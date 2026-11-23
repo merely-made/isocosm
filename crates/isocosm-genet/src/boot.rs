@@ -22,7 +22,7 @@ pub(crate) fn generator_pack_roots() -> Vec<std::path::PathBuf> {
     // The `core` pack ships the default beat vocabulary (strike, recoil, fall,
     // cheer...). It is a pack like any other, so a campaign overrides a beat
     // simply by declaring the same name: the app owns no choreography.
-    let resources = std::env::current_exe().ok().and_then(|exe| isocosm_campaign::content::bundle_resources(&exe));
+    let resources = std::env::current_exe().ok().and_then(|exe| isocosm_campaign::bundle_resources(&exe));
     let core = resources.as_ref().map_or_else(|| example_pack("core"), |dir| dir.join("core"));
     let mut roots = vec![core];
     if let Some(resources) = resources {
