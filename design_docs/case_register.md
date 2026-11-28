@@ -578,6 +578,7 @@ three design docs that cite it. The record holds the words.
 | 1106 | Every generated world founds each lineage with at least six; pinned fixtures are re-recorded. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1115 | World-time plants are founded with one or two stretches of four to eight segments and one seed a seeding. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1138 | Rarity sets a lineage's founding count, from one to common; a player's lineage may found below the floor. | [denizen](2026-11-02_denizen_plan.md) |
+| 1252 | A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written. | none |
 
 ## Organs: glyphs, impresa, hagiograph
 

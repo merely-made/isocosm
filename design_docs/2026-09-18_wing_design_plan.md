@@ -14104,6 +14104,22 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Mesocosm · draws on 1249, mesocosm.1, mesocosm.6, lineage-rounds D1 · plans lineage-rounds, mesocosm-overlay · summary Mesocosm's v1 is the middle scale's solo loop with members learning, the world map read-only between rounds, at 1249's tempo; the other kingdoms and levers after.
 
+1252. **A worldset is a world's settings; a seed picks one world out of it.**
+      Named by Mark on 2026-11-28: "Worldset". He had asked for a new world
+      with each slice and was answered with a fresh seed: "literally that you
+      would do a new seed of an existing world. Which is not what I asked."
+      The sim had no word for a kind of world as distinct from one instance
+      of it, and called every seed's output a world. The reading put to him,
+      taken with "I guess so": by analogy with ruleset and tileset, a
+      worldset is the whole of a world's settings, its conditions and rules
+      (the many things earlier cases call "a world setting", with terrain,
+      climate, materials, pressures and rates), and a seed picks one world
+      out of a worldset, so worlds of different worldsets differ in kind.
+      Found the same day: one worldset is written, `Founding::starter`, and
+      a seed draws only its map, roster and founders.
+
+      Links: area World generation · draws on 257, world.4, world.5 · summary A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -1302,6 +1302,11 @@ processes are its own metabolism, chosen where it is a critter or a sophont;
 its geology is its anatomy. Its storyteller is its own agency: a disposition
 and goals directing its weather, plagues and wild events, set by its founder.
 
+*Not yet built:* a world's settings, its worldset (case 1252), are not drawn.
+One is written (`generate/starter.rs`): a seed draws its map, its roster and
+its founders, while its rates, materials, pressures and which ecologies run
+are constants, so every founded world is the same world with another cast.
+
 Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010 · summary A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid.
 
 *Refined 2026-10-22 from cases 1008 and 1010 (Mark: "Storyteller to World

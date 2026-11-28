@@ -6661,6 +6661,13 @@ summary = "Mesocosm's v1 is the middle scale's solo loop with members learning, 
 draws_on = ["1249", "lineage-rounds D1", "mesocosm.1", "mesocosm.6"]
 plans = ["lineage-rounds", "mesocosm-overlay"]
 
+[cases."1252"]
+title = "A worldset is a world's settings; a seed picks one world out of it"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written."
+draws_on = ["257", "world.4", "world.5"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
