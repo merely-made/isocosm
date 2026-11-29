@@ -581,6 +581,7 @@ three design docs that cite it. The record holds the words.
 | 1252 | A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written. | [one product](2026-11-28_one_product_brief.md) |
 | 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_brief.md), [DOC README](DOC_README.md) |
 | 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_brief.md), [DOC README](DOC_README.md) |
+| 1257 | A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them. | none |
 
 ## Organs: glyphs, impresa, hagiograph
 

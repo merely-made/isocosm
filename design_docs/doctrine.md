@@ -1325,7 +1325,10 @@ sets) are founding choices, never the generator's defaults. Making a
 worldset and drawing an instance of one are two acts: a new worldset is a
 new world to set campaigns in, and a new seed draws another instance that
 conforms to it. A campaign's founding picks the world's configuration, the
-rules, and a generated instance that works for both.
+rules, and a generated instance that works for both. Each of a worldset's
+settings is fixed or given as bounds the seed draws within, and the edition
+paired with it may fix a setting or narrow its bounds; a worldset that
+cannot meet an edition's needs is not paired with it.
 
 *Not yet built:* a worldset kept apart from a seed (`Founding` holds both in
 one value), and any way to make one but writing it in code.
@@ -1334,12 +1337,15 @@ one value), and any way to make one but writing it in code.
 maps and enters a preview at its selected tick. The general editor for
 asserting, replacing and removing placed world content remains open in sim S5.
 
-Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made and a seed draws an instance of it.
+Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made, its settings fixed or bounded, and a seed draws an instance within it.
 
 *Refined 2026-10-22 from cases 1002 and 1003 (Mark: "Both as drafted").*
 
 *Refined 2026-11-28 from case 1255 (Mark: "you configure the world, pick the
 rules, pick a randomly generated world that works for the combo").*
+
+*Refined 2026-11-29 from case 1257 (Mark: "sure."; "indeed some settings
+might be necessitated by the ruleset, right?").*
 
 ### World 6. Sites are lifted to volume
 

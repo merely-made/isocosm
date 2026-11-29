@@ -6696,6 +6696,13 @@ area = "World generation"
 summary = "The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated."
 draws_on = ["1030", "1253", "1255", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
 
+[cases."1257"]
+title = "A worldset fixes some settings and bounds the rest; an edition may narrow them"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them."
+draws_on = ["257", "1029", "1252", "1255", "1256", "world.1", "world.4", "world.5", "world.8"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9052,8 +9059,8 @@ draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010"]
 title = "Founding and authoring"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made and a seed draws an instance of it."
-draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255"]
+summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made, its settings fixed or bounded, and a seed draws an instance within it."
+draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257"]
 
 [statements."world.6"]
 title = "Sites are lifted to volume"

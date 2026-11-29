@@ -14201,6 +14201,25 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1030, 1253, 1255, schema.1, world.4, world.5, world.10, vtt.5 · summary The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated.
 
+1257. **A worldset fixes some settings and bounds the rest; an edition may
+      narrow them.** Ruled by Mark on 2026-11-29: "sure.", asked in a draft
+      of the worldset whether a worldset may leave settings as bounds for
+      the seed to draw within, against one that fixes every setting and
+      leaves the seed only the map and cast. He added: "indeed some settings
+      might be necessitated by the ruleset, right?" The reading: each of a
+      worldset's settings is fixed or given as bounds, as World 4 already
+      words magic and materials and World 8 lineage variance, and a seed
+      draws an instance only within what is left open. The edition paired
+      with a worldset at founding may fix a setting or narrow its bounds (a
+      materials base matching the ruleset, World 4; a clock unit that fits
+      its round, 257), and a worldset that cannot meet an edition's needs
+      cannot be paired with it: 1255's "a randomly generated world that
+      works for the combo". Found the same day: the starter's shape odds
+      (one seed in four a sphere) are a constant in `generate/starter.rs`,
+      not a declared setting, though World 1 makes shape the world's.
+
+      Links: area World generation · draws on 257, 1029, 1252, 1255, 1256, world.1, world.4, world.5, world.8 · summary A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
