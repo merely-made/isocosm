@@ -3,8 +3,8 @@
 **Status:** 2026-11-28: ruled the same day as cases 1253 to 1256 (Mark: "i
 have quibbles, but sure. i think the boundaries are right"). Q2 is answered,
 its first option: tactical turns are the foundation, other fighting a mod
-(case 1254). Q1, Q3, Q4 and Q5 are open, and his quibbles are not yet
-stated. No code.
+(case 1254). Q1, Q3, Q4 and Q5 are open. His quibbles were the rest of the
+same message, ruled as 1254 to 1256. No code.
 
 **For:** Mark's 2026-11-28 direction to demote Mesocosm and Eponym to modules
 of Isocosm, so the table has an ecology, real-time exploration and people who

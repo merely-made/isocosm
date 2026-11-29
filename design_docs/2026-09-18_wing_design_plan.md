@@ -14132,8 +14132,8 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       action RPG, and Mesocosm's solo lineage round (1251) at its tempo
       (1249), are shelved as product goals. It reverses 381, where he chose
       "One host, modes" over "One game, one product", and the sim host
-      plan's D1. His quibbles are not yet stated, and the brief's Q1, Q3, Q4
-      and Q5 stay open.
+      plan's D1. His quibbles are the rest of that message, ruled the same day
+      as 1254 to 1256. The brief's Q1, Q3, Q4 and Q5 stay open.
 
       Links: area Naming · draws on 381, 1036, 1249, 1251, naming.1, directing.2, host.1 · summary One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat.
 
@@ -14186,7 +14186,9 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       repeating the same steps in the same world because every instance of
       every campaign is the same as the last one, just palette swapped. we
       gotta think about how to introduce meaningful variety..." The
-      reading, not yet put to him: what the product ships as written is the
+      reading, which he confirmed on 2026-11-29 ("agreed, 'the definition of
+      what to generate' sounds right to me"): what the product ships as
+      written is the
       definition of what to generate (a schema, a grammar, bounds, an
       edition's rules) and never a world's content; dialogue, towns, people,
       assets and animation are generated from rules and data, animation
