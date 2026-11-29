@@ -6703,6 +6703,28 @@ area = "World generation"
 summary = "A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them."
 draws_on = ["257", "1029", "1252", "1255", "1256", "world.1", "world.4", "world.5", "world.8"]
 
+[cases."1258"]
+title = "A world's shape is its worldset's"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A world's shape is a worldset setting, fixed or chosen among the shapes it allows; the starter's undeclared seed-drawn sphere odds are a defect."
+draws_on = ["998", "1252", "1257", "world.1"]
+
+[cases."1259"]
+title = "Whether the sim or the ruleset leads is the campaign's choice"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Whether the sim or the ruleset leads is chosen at a campaign's founding, among the directions its worldset supports; a worldset does not pick."
+draws_on = ["1014", "1029", "1257", "schema.8"]
+amends = ["538"]
+
+[cases."1260"]
+title = "A worldset may itself be generated"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data."
+draws_on = ["1255", "1256", "1257", "world.5"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8854,11 +8876,11 @@ summary = "Culture is read and named when noted; languages divide; art and ritua
 draws_on = ["165", "166", "170", "171", "record.6"]
 
 [statements."schema.8"]
-title = "One rules language; each world picks who leads"
+title = "One rules language; each campaign picks who leads"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "World rules and rulesets are one language; each world picks whether the sim or its ruleset leads, a table campaign defaulting to its ruleset; ledger and record stay inviolable."
-draws_on = ["41", "114", "218", "538", "1014"]
+summary = "World rules and rulesets are one language; each campaign picks at founding whether the sim or its ruleset leads, among those its worldset supports, defaulting to its ruleset; ledger and record stay inviolable."
+draws_on = ["41", "114", "218", "538", "1014", "1259"]
 
 [statements."schema.9"]
 title = "Saves stay readable"
@@ -9031,8 +9053,8 @@ draws_on = ["1253", "1254", "host.4", "processes.9", "vtt.1", "vtt.5"]
 title = "Shape and scale"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Terrain runs from region to planetary system with an interior; one shape per world, any shape; a region first."
-draws_on = ["11", "12", "13", "73", "124", "998"]
+summary = "Terrain runs from region to planetary system with an interior; one shape per world, any shape, the worldset's; a region first."
+draws_on = ["11", "12", "13", "73", "124", "998", "1258"]
 
 [statements."world.2"]
 title = "Worlds in company"
@@ -9059,8 +9081,8 @@ draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010"]
 title = "Founding and authoring"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made, its settings fixed or bounded, and a seed draws an instance within it."
-draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257"]
+summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it."
+draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257", "1260"]
 
 [statements."world.6"]
 title = "Sites are lifted to volume"

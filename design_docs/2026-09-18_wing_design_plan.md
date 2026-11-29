@@ -14220,6 +14220,39 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 257, 1029, 1252, 1255, 1256, world.1, world.4, world.5, world.8 · summary A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them.
 
+1258. **A world's shape is its worldset's.** Ruled by Mark on 2026-11-29:
+      "agreed.", to a recommendation he asked for ("hey no, what do you
+      think.") on the worldset draft's open questions: plane against sphere
+      changes adjacency, travel and climate, so a seed that flips it draws a
+      different kind of world. The reading: shape is a worldset setting
+      (World 1, "one shape per world"); under 1257 a worldset fixes it or
+      lists the shapes it allows, and the seed draws among those. The
+      starter's seed picking a sphere one time in four (`starter_grid` in
+      `generate/starter.rs`), with no declared setting, is a defect to fix
+      when the worldset is kept apart from the seed.
+
+      Links: area World generation · draws on 998, 1252, 1257, world.1 · summary A world's shape is a worldset setting, fixed or chosen among the shapes it allows; the starter's undeclared seed-drawn sphere odds are a defect.
+
+1259. **Whether the sim or the ruleset leads is the campaign's choice.**
+      Ruled by Mark on 2026-11-29: "agreed.", to the same recommendations:
+      1257 already makes the edition a pairing chosen at founding, so a
+      worldset may say which leads it supports but does not pick. The
+      reading: the direction of authority (538) is chosen at a campaign's
+      founding, beside its edition (1029), among the directions its
+      worldset supports; a table campaign still defaults to its ruleset
+      leading (1014). It amends 538, where each world chose.
+
+      Links: area The sim's schema and saves · amends 538 · draws on 1014, 1029, 1257, schema.8 · summary Whether the sim or the ruleset leads is chosen at a campaign's founding, among the directions its worldset supports; a worldset does not pick.
+
+1260. **A worldset may itself be generated.** Ruled by Mark on 2026-11-29:
+      "agreed.", to the same recommendations: bounds over a worldset's
+      settings, 1257's rule one level up. The reading: a worldset can be
+      drawn within bounds as well as configured by hand (1255). It is
+      allowed and not built: worldsets are kept as plain data so nothing
+      blocks a generator, and none is built yet.
+
+      Links: area World generation · draws on 1255, 1256, 1257, world.5 · summary A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

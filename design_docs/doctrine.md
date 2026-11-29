@@ -151,22 +151,26 @@ Links: draws on 165, 166, 170, 171, record.6 · summary Culture is read and name
 
 *Reviewed 2026-10-22, new. Mark: "Ages to Record".*
 
-### Schema 8. One rules language; each world picks who leads
+### Schema 8. One rules language; each campaign picks who leads
 
 World rules and game rulesets are one binding language, at founding and at
-play. Each world chooses whether the sim leads, rulesets calibrating to its
-background (114), or its ruleset leads, the sim's background following it
-wherever it specifies behaviour; the ledger, the record and the derivation
+play. Each campaign chooses at its founding whether the sim leads, rulesets
+calibrating to its background (114), or its ruleset leads, the sim's
+background following it wherever it specifies behaviour, among the
+directions its worldset supports; the ledger, the record and the derivation
 rule stay inviolable either way. A campaign founded at the table defaults to
 its ruleset leading, sim-led chosen at founding. A reading's bound and a
 competition's definition sit in the world's rules. Effects entailed by a
 world's composition, and a space scope, come later.
 
-*Not yet built:* the per-world choice.
+*Not yet built:* the per-campaign choice, and a worldset's list of the
+directions it supports.
 
-Links: draws on 41, 114, 218, 538, 1014 · summary World rules and rulesets are one language; each world picks whether the sim or its ruleset leads, a table campaign defaulting to its ruleset; ledger and record stay inviolable.
+Links: draws on 41, 114, 218, 538, 1014, 1259 · summary World rules and rulesets are one language; each campaign picks at founding whether the sim or its ruleset leads, among those its worldset supports, defaulting to its ruleset; ledger and record stay inviolable.
 
 *Refined 2026-10-30 from case 1014 (Mark: "Ruleset leads").*
+
+*Refined 2026-11-29 from case 1259 (Mark: "agreed.").*
 
 ### Schema 9. Saves stay readable
 
@@ -1241,11 +1245,17 @@ shape, any shape (a sphere, a ring, a world resting on a critter), with a free
 base unit and power-of-two cells within a chunk. For a world resting on a
 critter, what the critter does (walking, turning, sleeping, dying) reaches the
 world as its environment, one reason the map is held as adjacency. The first
-scale target is a region, larger scales not precluded.
+scale target is a region, larger scales not precluded. A world's shape is its
+worldset's: fixed, or chosen by the seed among the shapes the worldset allows.
 
-Links: draws on 11, 12, 13, 73, 124, 998 · summary Terrain runs from region to planetary system with an interior; one shape per world, any shape; a region first.
+*Not yet built:* shape as a declared setting; the starter's seed picks a
+sphere one time in four (`generate/starter.rs`).
+
+Links: draws on 11, 12, 13, 73, 124, 998, 1258 · summary Terrain runs from region to planetary system with an interior; one shape per world, any shape, the worldset's; a region first.
 
 *Refined 2026-10-22 from case 998 (Mark: "Both as drafted").*
+
+*Refined 2026-11-29 from case 1258 (Mark: "agreed.").*
 
 ### World 2. Worlds in company
 
@@ -1328,16 +1338,19 @@ conforms to it. A campaign's founding picks the world's configuration, the
 rules, and a generated instance that works for both. Each of a worldset's
 settings is fixed or given as bounds the seed draws within, and the edition
 paired with it may fix a setting or narrow its bounds; a worldset that
-cannot meet an edition's needs is not paired with it.
+cannot meet an edition's needs is not paired with it. A worldset may itself
+be generated within bounds over its settings, as well as configured, so
+worldsets are kept as plain data.
 
 *Not yet built:* a worldset kept apart from a seed (`Founding` holds both in
-one value), and any way to make one but writing it in code.
+one value), any way to make one but writing it in code, and a generator of
+worldsets.
 
 *Implementation status.* The [Mesocosm lineage editor](../mesocosm/README.md) edits founding body
 maps and enters a preview at its selected tick. The general editor for
 asserting, replacing and removing placed world content remains open in sim S5.
 
-Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made, its settings fixed or bounded, and a seed draws an instance within it.
+Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257, 1260 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it.
 
 *Refined 2026-10-22 from cases 1002 and 1003 (Mark: "Both as drafted").*
 
@@ -1346,6 +1359,8 @@ rules, pick a randomly generated world that works for the combo").*
 
 *Refined 2026-11-29 from case 1257 (Mark: "sure."; "indeed some settings
 might be necessitated by the ruleset, right?").*
+
+*Refined 2026-11-29 from case 1260 (Mark: "agreed.").*
 
 ### World 6. Sites are lifted to volume
 

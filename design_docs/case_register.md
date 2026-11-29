@@ -74,6 +74,7 @@ three design docs that cite it. The record holds the words.
 | 992 | A contingent polity borrows its host's enforcement, so it is cheap to found, and a host's failure cascades through what is contingent on it. | [DOC README](DOC_README.md) |
 | 1014 | A VTT campaign defaults to ruleset-led; sim-led is a founding choice; calibration binds only sim-led worlds. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1024 | "Any group decision-making" covers faction and polity; a constitution makes a faction a polity. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1259 | Whether the sim or the ruleset leads is chosen at a campaign's founding, among the directions its worldset supports; a worldset does not pick. | none |
 
 ## Processes and rules
 
@@ -582,6 +583,8 @@ three design docs that cite it. The record holds the words.
 | 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_brief.md), [DOC README](DOC_README.md) |
 | 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_brief.md), [DOC README](DOC_README.md) |
 | 1257 | A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them. | none |
+| 1258 | A world's shape is a worldset setting, fixed or chosen among the shapes it allows; the starter's undeclared seed-drawn sphere odds are a defect. | none |
+| 1260 | A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data. | none |
 
 ## Organs: glyphs, impresa, hagiograph
 
