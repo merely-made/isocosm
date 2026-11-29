@@ -14120,6 +14120,85 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 257, world.4, world.5 · summary A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written.
 
+1253. **Mesocosm and Eponym are modules of Isocosm.** Ruled by Mark on
+      2026-11-28: "demote mesocosm, demote eponym, demote them to modules of
+      isocosm. So the VTT has ecology, and the VTT has real-time character
+      directing." Shown what that looks like (the one product brief), he
+      answered: "i have quibbles, but sure. i think the boundaries are
+      right". The reading: one product, Isocosm, whose play is "interaction,
+      exploration, and combat" (his words). Eponym brings the driven body,
+      its motion and cameras, and orders as asks; Mesocosm brings generated
+      ecologies, creature minds, drift and worldsets. Eponym as its own
+      action RPG, and Mesocosm's solo lineage round (1251) at its tempo
+      (1249), are shelved as product goals. It reverses 381, where he chose
+      "One host, modes" over "One game, one product", and the sim host
+      plan's D1. His quibbles are not yet stated, and the brief's Q1, Q3, Q4
+      and Q5 stay open.
+
+      Links: area Naming · draws on 381, 1036, 1249, 1251, naming.1, directing.2, host.1 · summary One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat.
+
+1254. **Tactical turn-based combat is the foundation; other ways of fighting
+      are mods.** Ruled by Mark on 2026-11-28: "experimenting with something
+      like V.A.T.S., realtime combat alternatives like autobattle,
+      directional swings, etc. might be interesting later, but it can hardly
+      be a vtt if you can't do tactical turn-based combat, so that oughta be
+      the foundation (and it's what I originally wanted to do!)", such
+      changes being "mods if the boundaries are right". And of play around
+      it: "you can point click direct your PC to move in realtime and
+      interact with the environment/map/npcs like you would in a typical
+      vtt/ttrpg. when initiative is rolled, the area is divisible into a
+      battlemap's grid by virtue of the voxel structure, and characters move
+      in keeping with their rulesets, character sheets, etc." The reading:
+      out of a fight a player directs their character by pointing, in real
+      time; when initiative is rolled the ground they stand on is read as
+      the edition's grid off the voxel volume, and movement and acts follow
+      the ruleset and the sheet. Every fight opens the edition's encounter
+      (the one product brief's Q2, its first answer); Eponym's strikes and
+      any other real-time fighting come later, as mods.
+
+      Links: area The VTT · draws on 1253, vtt.1, vtt.5, processes.9, eponym.2 · summary Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod.
+
+1255. **A worldset is made; a seed draws an instance that conforms to it.**
+      Ruled by Mark on 2026-11-28, refining 1252: "the worldset is different
+      from the instance of the world, so you can both generate a new
+      instance of a world conformant with a worldset from a new seed, and
+      create a new worldset (e.g. a new world to set campaigns in). you
+      configure the world, pick the rules, pick a randomly generated world
+      that works for the combo." The reading: making a worldset and drawing
+      an instance are two acts, and a campaign's founding is three picks:
+      the world's configuration, the rules, and a generated instance that
+      works for both. Found the same day: the sim's `Founding` holds a
+      worldset's settings and the seed in one value, so no worldset is kept
+      apart from a seed, and one is written (1252).
+
+      Links: area World generation · draws on 1029, 1252, world.5, vtt.2 · summary Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both.
+
+1256. **What is written is what to generate, never the content.** Ruled by
+      Mark on 2026-11-28: "characters should have animations, which we can
+      fill out per ability/action/edition. I would hope we could
+      procedurally generate assets from some manner of rules/data, as
+      that's the stack way, but we'll definitely need to do that for npc
+      dialog trees, towns, npcs, all this stuff. crucially, the things that
+      are statically defined should not, never, be the content; we need to
+      be able to define what the game needs to generate, but we shouldn't
+      be trying to prescribe/handwrite a world, you know? that's all quite
+      possible but I'm angling for a sandbox that doesn't get old. not
+      repeating the same steps in the same world because every instance of
+      every campaign is the same as the last one, just palette swapped. we
+      gotta think about how to introduce meaningful variety..." The
+      reading, not yet put to him: what the product ships as written is the
+      definition of what to generate (a schema, a grammar, bounds, an
+      edition's rules) and never a world's content; dialogue, towns, people,
+      assets and animation are generated from rules and data, animation
+      filled out per ability, action and edition. A table's own authoring
+      still enters by assertion (Schema 1, World 5). Open: an edition's own
+      lists (a bestiary, ancestries, backgrounds) are written content the
+      table plays faithfully (VTT 5), and whether a world takes them as
+      given or generates within them is ruled for materials only (World 4);
+      and how variety is made meaningful, which he asked to think about.
+
+      Links: area World generation · draws on 1030, 1253, 1255, schema.1, world.4, world.5, world.10, vtt.5 · summary The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

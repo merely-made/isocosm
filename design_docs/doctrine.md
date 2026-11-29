@@ -1321,15 +1321,25 @@ editing the past asserts a fact there, which forks; the timeline shows legend
 first. A world is realigned to another ruleset by a generative round that
 advances time: the epoch boundary at a world's scale, which may add nesting
 steps as well as change the rules. Presets (pressures, bodies, named rate
-sets) are founding choices, never the generator's defaults.
+sets) are founding choices, never the generator's defaults. Making a
+worldset and drawing an instance of one are two acts: a new worldset is a
+new world to set campaigns in, and a new seed draws another instance that
+conforms to it. A campaign's founding picks the world's configuration, the
+rules, and a generated instance that works for both.
+
+*Not yet built:* a worldset kept apart from a seed (`Founding` holds both in
+one value), and any way to make one but writing it in code.
 
 *Implementation status.* The [Mesocosm lineage editor](../mesocosm/README.md) edits founding body
 maps and enters a preview at its selected tick. The general editor for
 asserting, replacing and removing placed world content remains open in sim S5.
 
-Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices.
+Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made and a seed draws an instance of it.
 
 *Refined 2026-10-22 from cases 1002 and 1003 (Mark: "Both as drafted").*
+
+*Refined 2026-11-28 from case 1255 (Mark: "you configure the world, pick the
+rules, pick a randomly generated world that works for the combo").*
 
 ### World 6. Sites are lifted to volume
 
@@ -1419,6 +1429,29 @@ Links: draws on 54, 63, 1017, 1023, 1025, 1027, naming.2, naming.3, processes.6,
 
 *Refined 2026-10-30 from cases 1023 and 1025 (Mark: "3 for sure. A quick
 start world is a modded, shared world!").*
+
+### World 11. What is written is what to generate
+
+What the product writes is the definition of what to generate (a schema, a
+grammar, bounds, an edition's rules) and never a world's content: dialogue,
+towns, people, assets and animation are generated from rules and data, so
+that no two campaigns are one world with the palette swapped. Animation is
+filled out per ability, action and edition. A table's own authoring still
+enters by assertion (Schema 1, World 5).
+
+*Not yet built:* peopled regions (World 10); dialogue from what a person
+knows, wants and thinks of the asker; any limb pose or animation.
+
+*Open:* an edition's own lists (a bestiary, ancestries, backgrounds) are
+written content the table plays faithfully (VTT 5); whether a world takes
+them as given or generates within them is ruled for materials only
+(World 4).
+
+Links: draws on 1030, 1256, schema.1, world.4, world.5, world.10, vtt.5 · summary The product writes what to generate and never a world's content; dialogue, towns, people, assets and animation are generated.
+
+*New 2026-11-28 from case 1256 (Mark: "the things that are statically
+defined should not, never, be the content"). The reading is not yet reviewed
+by him.*
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -1536,16 +1569,23 @@ tag-in) in the Eponym review ("As drafted, 187 into Directing 1").*
 (Recommended)", "Agreed, recorded, one at a time (Recommended)"): orders are
 asks, and driving in survival is agreed and recorded; tag-in stays creative's.*
 
-### Directing 2. Each game foregrounds one rung
+### Directing 2. One game plays interaction, exploration and combat
 
-Each game foregrounds one rung of the agent ladder (Mesocosm the critter and
-its lineage, Eponym the named entity and its factions, the VTT characters
-inside polities) and chooses its domain, ensemble, mechanics, controls,
-perspective and timescale. The other rungs are simmed and weakly expressed.
+One game, Isocosm, foregrounds characters inside polities; the critter and
+its lineage, and the named entity and its factions, live around them by
+their own minds and are met in play. Its play is interaction, exploration
+and combat: out of a fight it is real time, each seat directing its own
+body, and a fight is the edition's turns (VTT 8).
 
-Links: draws on 6, 35 · summary Each game foregrounds one rung of the agent ladder; the other rungs are simmed and weakly expressed.
+*Open:* whether a seat may play a creature or a lineage (the one product
+brief, Q3).
+
+Links: draws on 6, 35, 1253, 1254 · summary One game, Isocosm, foregrounds characters inside polities, the other rungs living around them; its play is interaction, exploration and combat.
 
 *Reviewed 2026-10-22, new. Mark: "All as drafted".*
+
+*Refined 2026-11-28 from case 1253 (Mark: "Interaction, exploration, and
+combat"). It was: each game foregrounds one rung of the agent ladder.*
 
 ### Directing 3. Directing below sapience, driving above it
 
@@ -1962,7 +2002,10 @@ default, the foreground walking on toward the last targets until its answers
 arrive; running it in step is a setting for debugging and exact-frame
 captures.
 
-Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081 · summary The embeddable core cosmograph-host holds world, session, clock and a typed driver; three product hosts sit on Assembly over it; a round's tick runs off the frame thread by default.
+*Owed:* case 1253 makes the three product hosts one, reversing 381; the
+code still has three.
+
+Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253 · summary The embeddable core cosmograph-host holds world, session, clock and a typed driver; three product hosts sit on Assembly over it; a round's tick runs off the frame thread by default.
 
 *Refined 2026-10-22 in the Stack and engine review: 381, the decision the core
 and product hosts carry out, cited (Mark: "Refile to Host, cited by Host 1").*
@@ -2025,6 +2068,10 @@ Links: draws on 923, 924, 959, 960, 962, record.1 · summary isonetry is the fam
 *Reviewed 2026-10-22, new. Mark moved 962's rule that products never manufacture keys, grants or trust roots to Stack and engine; the statement keeps 962's separate grant for full-world replication.*
 
 ## Mesocosm
+
+*Since case 1253 (2026-11-28) Mesocosm is a module of Isocosm. These
+statements stand for what the module brings; the solo lineage game they
+describe is shelved as a product goal and none has been re-read for it.*
 
 ### Mesocosm 1. What the player plays
 
@@ -2192,6 +2239,10 @@ different is the coordination"), drafted without a card round at his word:
 
 ## Eponym
 
+*Since case 1253 (2026-11-28) Eponym is a module of Isocosm. These
+statements stand for what the module brings; the action RPG they describe is
+shelved as a product goal, its strikes a later mod (case 1254), and none has
+been re-read for it.*
 
 ### Eponym 1. Lives and co-op
 
@@ -2384,21 +2435,50 @@ Links: draws on 1012, 1019, 1022, 1028, 1035, 1129 · summary A look is derived 
 
 *Refined 2026-10-30 from case 1035 (Mark: "Derived in layers").*
 
+### VTT 8. Out of a fight play is real time; a fight is tactical turns
+
+Out of a fight a player directs their character by pointing, in real time,
+and deals with the map, its things and its people as at any table. When
+initiative is rolled, the ground the fight stands on is read as the
+edition's grid off the voxel volume (VTT 1), and movement and acts follow
+the ruleset and the sheet (VTT 5). Tactical turn-based combat is the
+foundation; other ways of fighting (a targeting pause, an autobattle,
+directional swings) are mods over it.
+
+*Not yet built:* a wall-clock pace at the table; the sim-on battlemap lifted
+from a site (the VTT overlay plan's V2.3); bodies posed on the board.
+
+*Open:* what the rest of the table does while some are in an encounter, and
+what resolves an act out of a fight (the one product brief, Q1 and Q5).
+
+Links: draws on 1253, 1254, vtt.1, vtt.5, host.4, processes.9 · summary Out of a fight a player directs their character in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base, other fighting a mod.
+
+*New 2026-11-28 from case 1254 (Mark: "it can hardly be a vtt if you can't
+do tactical turn-based combat, so that oughta be the foundation").*
+
 ## Naming
 
 ### Naming 1. The family
 
-The products are peers: Isocosm (the VTT), Mesocosm and Eponym, with no
-family prefix. The sim they share is Cosmograph. The repository stays
-`isocosm`, the VTT being the original project. Crates follow: the sim's are
+There is one product, Isocosm, the VTT; Mesocosm and Eponym are its modules,
+with no family prefix. Mesocosm is its ecology (generated ecologies, creature
+minds, drift, worldsets) and Eponym its real-time directing (the driven body,
+its motion and cameras, orders as asks); neither is pursued as a game of its
+own. The sim under it is Cosmograph. The repository stays `isocosm`, the VTT
+being the original project. Crates follow: the sim's are
 `cosmograph*`, the VTT's `isocosm-*` (its adapter over the sim
 `isocosm-native`); `isonetry` and `isomere` keep their own names.
 
-*Owed:* carrying the rename through the tree (case 1037).
+*Owed:* carrying the rename through the tree (case 1037); folding the three
+workspaces and their hosts into the one product (case 1253).
 
-Links: draws on 1036, 1037 · summary Isocosm (the VTT), Mesocosm and Eponym are peer products; the sim is Cosmograph; the repository stays isocosm.
+Links: draws on 1036, 1037, 1253 · summary One product, Isocosm (the VTT), with Mesocosm and Eponym as its modules; the sim is Cosmograph; the repository stays isocosm.
 
 *Refined 2026-10-30 from case 1036 (Mark: "Cosmograph").*
+
+*Refined 2026-11-28 from case 1253 (Mark: "demote them to modules of
+isocosm"; then, shown the shape, "i have quibbles, but sure. i think the
+boundaries are right"). It was: the products are peers.*
 
 ### Naming 2. The of-note ladder
 

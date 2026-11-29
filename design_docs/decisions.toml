@@ -6668,6 +6668,34 @@ area = "World generation"
 summary = "A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written."
 draws_on = ["257", "world.4", "world.5"]
 
+[cases."1253"]
+title = "Mesocosm and Eponym are modules of Isocosm"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat."
+draws_on = ["381", "1036", "1249", "1251", "directing.2", "host.1", "naming.1"]
+
+[cases."1254"]
+title = "Tactical turn-based combat is the foundation; other ways of fighting are mods"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod."
+draws_on = ["1253", "eponym.2", "processes.9", "vtt.1", "vtt.5"]
+
+[cases."1255"]
+title = "A worldset is made; a seed draws an instance that conforms to it"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both."
+draws_on = ["1029", "1252", "vtt.2", "world.5"]
+
+[cases."1256"]
+title = "What is written is what to generate, never the content"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated."
+draws_on = ["1030", "1253", "1255", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8188,11 +8216,11 @@ summary = "Every surface derives from the participant's knowledge and control; o
 draws_on = ["180", "184", "187", "432", "445", "847", "868", "869", "870", "1142", "1144"]
 
 [statements."directing.2"]
-title = "Each game foregrounds one rung"
+title = "One game plays interaction, exploration and combat"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Each game foregrounds one rung of the agent ladder; the other rungs are simmed and weakly expressed."
-draws_on = ["6", "35"]
+summary = "One game, Isocosm, foregrounds characters inside polities, the other rungs living around them; its play is interaction, exploration and combat."
+draws_on = ["6", "35", "1253", "1254"]
 
 [statements."directing.3"]
 title = "Directing below sapience, driving above it"
@@ -8311,7 +8339,7 @@ title = "One sim host under three product hosts"
 source = "design_docs/doctrine.md"
 area = "Host and network"
 summary = "The embeddable core cosmograph-host holds world, session, clock and a typed driver; three product hosts sit on Assembly over it; a round's tick runs off the frame thread by default."
-draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081"]
+draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253"]
 
 [statements."host.2"]
 title = "Inspection is endpoints"
@@ -8478,8 +8506,8 @@ draws_on = ["623", "624", "625", "758", "772", "939"]
 title = "The family"
 source = "design_docs/doctrine.md"
 area = "Naming"
-summary = "Isocosm (the VTT), Mesocosm and Eponym are peer products; the sim is Cosmograph; the repository stays isocosm."
-draws_on = ["1036", "1037"]
+summary = "One product, Isocosm (the VTT), with Mesocosm and Eponym as its modules; the sim is Cosmograph; the repository stays isocosm."
+draws_on = ["1036", "1037", "1253"]
 
 [statements."naming.2"]
 title = "The of-note ladder"
@@ -8985,6 +9013,13 @@ area = "The VTT"
 summary = "A look is derived in layers (shape, material, make, style, condition, seed, overrides) into one Appearance read by preview and board."
 draws_on = ["1012", "1019", "1022", "1028", "1035", "1129"]
 
+[statements."vtt.8"]
+title = "Out of a fight play is real time; a fight is tactical turns"
+source = "design_docs/doctrine.md"
+area = "The VTT"
+summary = "Out of a fight a player directs their character in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base, other fighting a mod."
+draws_on = ["1253", "1254", "host.4", "processes.9", "vtt.1", "vtt.5"]
+
 [statements."world.1"]
 title = "Shape and scale"
 source = "design_docs/doctrine.md"
@@ -9017,8 +9052,8 @@ draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010"]
 title = "Founding and authoring"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices."
-draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003"]
+summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made and a seed draws an instance of it."
+draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255"]
 
 [statements."world.6"]
 title = "Sites are lifted to volume"
@@ -9054,3 +9089,10 @@ source = "design_docs/doctrine.md"
 area = "World generation"
 summary = "People grow out of a deep-time world (a quick-start world is modded and shared, its founders authored); places read as hamlet, town or city, never stored."
 draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2", "naming.3", "processes.6", "schema.12"]
+
+[statements."world.11"]
+title = "What is written is what to generate"
+source = "design_docs/doctrine.md"
+area = "World generation"
+summary = "The product writes what to generate and never a world's content; dialogue, towns, people, assets and animation are generated."
+draws_on = ["1030", "1256", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]

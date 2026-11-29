@@ -6,11 +6,11 @@ linked.
 
 ## The repository
 
-Three peer products over one simulator, Cosmograph: Isocosm (the VTT) at the
-root, Mesocosm in `mesocosm/`, Eponym in `eponym/` (doctrine, Naming 1).
-Each has its own Cargo workspace, kept separate to preserve source and patch
-policy; read the product's `CLAUDE.md` before editing it. Shared sim and wing
-crates are under `shared/`.
+One product over one simulator, Cosmograph: Isocosm (the VTT) at the root,
+with Mesocosm in `mesocosm/` and Eponym in `eponym/` as its modules since
+case 1253 (doctrine, Naming 1). Each still has its own Cargo workspace, kept
+separate to preserve source and patch policy; read the product's `CLAUDE.md`
+before editing it. Shared sim and wing crates are under `shared/`.
 
 Use `./scripts/wing.ps1 isocosm <cargo arguments>` (or `mesocosm`/`eponym`)
 to select a product. Tabletop-only machine overrides live in the ignored

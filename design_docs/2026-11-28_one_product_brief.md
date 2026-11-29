@@ -1,8 +1,10 @@
 # One product: Mesocosm and Eponym as modules of the VTT
 
-**Status:** 2026-11-28: brief for Mark to rule on. No code and no case yet:
-his direction is quoted in §1 and recorded once he has seen what it looks
-like. Questions open (§7).
+**Status:** 2026-11-28: ruled the same day as cases 1253 to 1256 (Mark: "i
+have quibbles, but sure. i think the boundaries are right"). Q2 is answered,
+its first option: tactical turns are the foundation, other fighting a mod
+(case 1254). Q1, Q3, Q4 and Q5 are open, and his quibbles are not yet
+stated. No code.
 
 **For:** Mark's 2026-11-28 direction to demote Mesocosm and Eponym to modules
 of Isocosm, so the table has an ecology, real-time exploration and people who

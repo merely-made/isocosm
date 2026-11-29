@@ -72,7 +72,7 @@ three design docs that cite it. The record holds the words.
 | 989 | Whether a means is efficacious is a track record, never asserted; the gap between a constitution and its members' preference is read at any time. | [DOC README](DOC_README.md) |
 | 991 | No will to continue is built into a polity; an institution seen clinging on is subordinated to its own officers' faction. | [DOC README](DOC_README.md) |
 | 992 | A contingent polity borrows its host's enforcement, so it is cheap to found, and a host's failure cascades through what is contingent on it. | [DOC README](DOC_README.md) |
-| 1014 | A VTT campaign defaults to ruleset-led; sim-led is a founding choice; calibration binds only sim-led worlds. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
+| 1014 | A VTT campaign defaults to ruleset-led; sim-led is a founding choice; calibration binds only sim-led worlds. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1024 | "Any group decision-making" covers faction and polity; a constitution makes a faction a polity. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Processes and rules
@@ -578,7 +578,9 @@ three design docs that cite it. The record holds the words.
 | 1106 | Every generated world founds each lineage with at least six; pinned fixtures are re-recorded. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1115 | World-time plants are founded with one or two stretches of four to eight segments and one seed a seeding. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1138 | Rarity sets a lineage's founding count, from one to common; a player's lineage may found below the floor. | [denizen](2026-11-02_denizen_plan.md) |
-| 1252 | A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written. | none |
+| 1252 | A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written. | [one product](2026-11-28_one_product_brief.md) |
+| 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_brief.md), [DOC README](DOC_README.md) |
+| 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_brief.md), [DOC README](DOC_README.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -641,7 +643,7 @@ three design docs that cite it. The record holds the words.
 | 1144 | Driving a companion needs its agreement, is recorded, one body at a time, and the companion may end it. | [denizen](2026-11-02_denizen_plan.md) |
 | 1167 | Travel crosses site borders map by map first, the lift hidden in the crossing; seamless later as a world setting. | none |
 | 1168 | The rendered area, and so the near tier, is bounded by the largest window measured inside 16.7 ms on the matched fixture. | none |
-| 1227 | A player's persona is their dramatis identity, minted if absent; bonds and regard key to it across worlds. | [sim host](2026-11-12_sim_host_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1227 | A player's persona is their dramatis identity, minted if absent; bonds and regard key to it across worlds. | [sim host](2026-11-12_sim_host_brief.md), [one product](2026-11-28_one_product_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1247 | Mesocosm runs to sapience and culture; civilisations are Eponym's and the VTT's, reached by inheritance. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Presentation
@@ -684,7 +686,7 @@ three design docs that cite it. The record holds the words.
 | 1161 | Live bodies nearby and cached local poses farther out, with slower image refresh as projected size falls; current roots and simulation cadence stay separate. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [denizen](2026-11-02_denizen_plan.md), [DOC README](DOC_README.md) |
 | 1169 | Mesocosm keeps live the played critter, the followed body and the dev focus; the sim's examined region joins after M4.8. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 1170 | Hybrid bodies light from the scene's sun; cached images rebake on a quantized sun stamp. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
-| 1171 | Held detail comes from the host: Mesocosm's stand-ins hold Sprite, posed bodies Live. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md), [per type styles](../mesocosm/design_docs/2026-11-08_per_type_styles_brief.md) |
+| 1171 | Held detail comes from the host: Mesocosm's stand-ins hold Sprite, posed bodies Live. | [one product](2026-11-28_one_product_brief.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 1176 | The hybrid and voxel body paths are traced and made to agree in colour. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 1177 | The quantized sun stamp's default step is 1/32. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md), [per type styles](../mesocosm/design_docs/2026-11-08_per_type_styles_brief.md) |
 | 1178 | Bodies and terrain share exact sRGB; a look is configuration chosen per class of thing; the class key and wider per-type styles are still to be designed. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md), [per type styles](../mesocosm/design_docs/2026-11-08_per_type_styles_brief.md) |
@@ -782,7 +784,7 @@ three design docs that cite it. The record holds the words.
 
 | Case | Decides | Cited by |
 | --- | --- | --- |
-| 381 | One host carries the three games as modes over one world save; each product is a build profile; different-mode players may share a trunk. | [games wing founding](2026-07-30_games_wing_founding.md), [sim host](2026-11-12_sim_host_brief.md), [DOC README](DOC_README.md) |
+| 381 | One host carries the three games as modes over one world save; each product is a build profile; different-mode players may share a trunk. | [games wing founding](2026-07-30_games_wing_founding.md), [sim host](2026-11-12_sim_host_brief.md), [one product](2026-11-28_one_product_brief.md) |
 | 443 | A window plays one mode and switches in place, keeping world, subject and embodiment; a second window can play another mode. | [sim host](2026-11-12_sim_host_brief.md), [DOC README](DOC_README.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 815 | Each active window contributes to one player's single attention set, taken as their union; closing a window withdraws only its contribution. | [sim host](2026-11-12_sim_host_brief.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 884 | Three uniform product hosts over one embeddable sim host handling world founding, live keys, pointer and save import. | [sim host](2026-11-12_sim_host_brief.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
@@ -868,8 +870,8 @@ three design docs that cite it. The record holds the words.
 | 1231 | A colony plays live, ridden or watched, and its colony-level choices also fall due at colony events, whichever view the player holds. | none |
 | 1244 | The player is the lineage's continuity: in one body at a moment, and at larger scales acting only through regard, learning and selection; world-scale levers are earned. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1248 | The world itself is the top world-class lineage, held by regard read from the web's health, its levers the bounded offsets, time's flow and cycles. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1249 | Time runs at play speed only while something attended needs it and otherwise passes over the coarse step, aiming at a round of an hour or two as a measured bar. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1251 | Mesocosm's v1 is the middle scale's solo loop with members learning, the world map read-only between rounds, at 1249's tempo; the other kingdoms and levers after. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1249 | Time runs at play speed only while something attended needs it and otherwise passes over the coarse step, aiming at a round of an hour or two as a measured bar. | [one product](2026-11-28_one_product_brief.md), [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1251 | Mesocosm's v1 is the middle scale's solo loop with members learning, the world map read-only between rounds, at 1249's tempo; the other kingdoms and levers after. | [one product](2026-11-28_one_product_brief.md), [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Eponym
 
@@ -991,6 +993,7 @@ three design docs that cite it. The record holds the words.
 | 1157 | Isocosm's first person uses the selected token, else the seat's own; its eye is the top of the root. | [denizen](2026-11-02_denizen_plan.md) |
 | 1158 | Isocosm's close views face the token's grid facing; V cycles them. | [denizen](2026-11-02_denizen_plan.md) |
 | 1190 | The VTT adopts isometer-core's style table now, a baseline tag on every class. | [board on isometer](2026-10-28_board_on_isometer_plan.md) |
+| 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [DOC README](DOC_README.md) |
 
 ## Naming
 
@@ -1017,6 +1020,7 @@ three design docs that cite it. The record holds the words.
 | 1218 | The five kingdoms are named plant, animal, fungus, microbe and world-class; the sim's keys are unchanged. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1219 | Kingdom is the word for a lineage's playstyle; the producer, consumer or decomposer reading gives the word up. | [mordial](2026-11-15_mordial_brief.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1222 | A body's producer, consumer or decomposer reading is its trophic reading; the kingdom type and colour are renamed trophic. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [DOC README](DOC_README.md) |
 
 ## Licensing and sources
 
