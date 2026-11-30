@@ -191,6 +191,7 @@ fn board_press(press: &KeyPress) -> Option<Press> {
 pub(crate) fn init(
     app: &Rc<RefCell<App>>,
     window: &dyn HostWindow,
+    commands: &cambium_genet_winit_host::WindowCommands,
     wake: &HostWake,
 ) -> Init<UiState, Logic> {
     let mut app = app.borrow_mut();
@@ -290,9 +291,9 @@ pub(crate) fn init(
     let (width, height) = window.inner_size();
     let device = window.scale_factor() as f32;
     let available = (width as f32 / device, height as f32 / device);
-    let zoom = cambium_genet_winit_host::fit_zoom(DESIGN_SIZE, available);
+    let zoom = cambium_genet_winit_host::fit_zoom(WINDOW_DESIGN_SIZE, available);
     let (logical_w, logical_h) = (available.0 / zoom, available.1 / zoom);
-    ui.viewport = ((logical_w - PANEL_W).max(0.0), logical_h);
+    ui.viewport = board_viewport((logical_w, logical_h), Some(window), zoom);
     app.last_viewport = ui.viewport;
     if app.terrain_receipt.is_some() {
         // The overflow receipt must frame the interior, not the boot corner.
@@ -366,7 +367,10 @@ pub(crate) fn init(
 
     Init {
         state: ui,
-        logic: board_root as Logic,
+        logic: Box::new({
+            let commands = commands.clone();
+            move |ui| isomere::host::game_window("I", "Isocosm", &commands, board_root(ui))
+        }),
         sheet: app.sheet.clone(),
         fonts: Vec::new(),
         images: Vec::new(),
@@ -378,8 +382,7 @@ impl App {
     /// viewport. Cheap-checked: writing the same two floats every frame would
     /// rebuild the retained tree for nothing.
     fn sync_viewport(&mut self, ctx: &mut Ctx<'_>) {
-        let (width, height) = ctx.logical_size;
-        let viewport = ((width - PANEL_W).max(0.0), height);
+        let viewport = board_viewport(ctx.logical_size, ctx.window, ctx.ui_zoom);
         if self.last_viewport == viewport {
             return;
         }

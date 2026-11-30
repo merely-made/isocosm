@@ -121,7 +121,11 @@ impl App {
         for diagnostic in &beat_diagnostics {
             eprintln!("[isocosm] choreography: {diagnostic}");
         }
-        let mut sheet = board_css();
+        let mut sheet = isomere::host::game_window_sheet(board_css());
+        sheet.push_str(
+            ".cambium-window { background:#14161d; color:#e6e8ed; }
+             .cambium-window-body > .app { height:100%; min-height:0; }",
+        );
         for beat in &pack_beats {
             sheet.push('\n');
             sheet.push_str(&beat.css);

@@ -81,7 +81,7 @@ fn scene_board() -> Option<BoardHarness> {
     let mut harness = Harness::with_hooks(
         Init {
             state: ui,
-            logic: board_root as Logic,
+            logic: Box::new(board_root) as Logic,
             sheet: board_css(),
             fonts: Vec::new(),
             images: Vec::new(),

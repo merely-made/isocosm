@@ -210,6 +210,7 @@ pub(crate) static KEYMAP: LazyLock<Keymap<'static, Press, Command>> = LazyLock::
 });
 
 pub(crate) struct SessionApp {
+    pub(super) window_commands: isomere::host::WindowCommands,
     /// The one session, plus the presentation policy the producer reads.
     pub(crate) model: SceneHandle,
     pub(crate) scene: Rc<RefCell<SceneProducer>>,
@@ -468,7 +469,8 @@ pub fn run() -> i32 {
     let saves = std::env::var_os("PAREDROS_SESSION_SAVES")
         .map(PathBuf::from)
         .unwrap_or_else(|| std::env::temp_dir().join("paredros-session"));
-    let state = SessionApp {
+    let mut state = SessionApp {
+        window_commands: Default::default(),
         model,
         scene,
         target,
@@ -515,16 +517,20 @@ pub fn run() -> i32 {
         .with_optional_lane(lanes.0)
         .with_optional_lane(lanes.1);
     let options = HostOptions {
+        window_frame: cambium_genet_winit_host::WindowFrame::App,
         title: "Eponym \u{b7} Session".into(),
         initial_logical_size: options.size,
         ..Default::default()
     };
-    if let Err(why) = host.run(options, move |_, _, _| Init {
+    if let Err(why) = host.run(options, move |_, commands, _| {
+        state.window_commands = commands.clone();
+        Init {
         state,
         logic: view::root as view::Logic,
         sheet: view::SHEET.clone(),
         fonts: Vec::new(),
         images: Vec::new(),
+        }
     }) {
         eprintln!("session: event loop failed: {why}");
         return 1;

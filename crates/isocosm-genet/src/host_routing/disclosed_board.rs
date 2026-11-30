@@ -66,7 +66,7 @@ fn table(actions: bool) -> VttProjectionView {
 fn disclosed_board_routes_only_the_painted_stride_to_its_card_and_cut() {
     let mut ui = UiState::new(isocosm_core::MapDocument::new("unused legacy map", 2, 2));
     ui.set_vtt_projections(vec![table(true)]);
-    let mut harness = Harness::new(board_css(), ui, board_root as Logic);
+    let mut harness = Harness::new(board_css(), ui, Box::new(board_root) as Logic);
     harness.layout_at(WINDOW.0, WINDOW.1);
     let tile = harness.with_dom(|dom| {
         let nodes = |class| taproot::matching_classes(dom, &Selector::class(class));
@@ -152,7 +152,7 @@ fn a_disconnected_invited_table_shows_its_status_and_clears_the_board() {
     let mut ui = UiState::new(isocosm_core::MapDocument::new("local", 2, 2));
     ui.invited_table = true;
     ui.set_vtt_projections(vec![table(true)]);
-    let mut harness = Harness::new(board_css(), ui, board_root as Logic);
+    let mut harness = Harness::new(board_css(), ui, Box::new(board_root) as Logic);
     harness.layout_at(WINDOW.0, WINDOW.1);
     harness.update(|ui| {
         ui.set_vtt_projections(Vec::new());

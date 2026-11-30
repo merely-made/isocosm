@@ -141,7 +141,7 @@ use net::NetBridge;
 use sprigging::ColorF;
 
 /// The view logic the runner diffs: one screen root over one state.
-pub(crate) type Logic = fn(&UiState) -> UiChild;
+pub(crate) type Logic = Box<dyn FnMut(&UiState) -> UiChild>;
 /// The runner the shared host drives.
 pub(crate) type Runner = cambium_genet_winit_host::Runner<UiState, Logic, UiChild>;
 /// What a hook is handed: the runner, plus the host's per-frame handles.
@@ -169,6 +169,15 @@ pub(crate) const BEAT_HOLD: Duration = Duration::from_millis(750);
 /// interface to whatever the display offers instead of cutting it off; on a
 /// display that has the room the factor is 1 and nothing moves.
 pub(crate) const DESIGN_SIZE: (f32, f32) = (1_100.0, 820.0);
+const TITLE_HEIGHT: f32 = 36.0;
+const WINDOW_DESIGN_SIZE: (f32, f32) = (DESIGN_SIZE.0, DESIGN_SIZE.1 + TITLE_HEIGHT);
+
+fn board_viewport(size: (f32, f32), window: Option<&dyn cambium_genet_winit_host::HostWindow>, zoom: f32) -> (f32, f32) {
+    let title_height = window.map_or(0.0, |window| {
+        (window.titlebar_insets().height / zoom).max(TITLE_HEIGHT)
+    });
+    ((size.0 - PANEL_W).max(0.0), (size.1 - title_height).max(0.0))
+}
 
 /// The overmap palette: the party's place reads warm-green, the rest of the
 /// discovered map cool-gray. The host owns the palette so no product-specific
@@ -465,18 +474,18 @@ fn main() {
         // shorter (1100x664) and cuts the side panel off below the Dice rows.
         // The host clamps this to the primary monitor's logical height less
         // 48, so a short display opens smaller than asked.
-        initial_logical_size: (DESIGN_SIZE.0 as f64, DESIGN_SIZE.1 as f64),
+        initial_logical_size: (
+            f64::from(WINDOW_DESIGN_SIZE.0),
+            f64::from(WINDOW_DESIGN_SIZE.1),
+        ),
         // ...and when it does, the interface is scaled to fit rather than cut
         // off. The panel is laid out for 820 and this laptop offers 752, so
         // the host lays out at `surface / fit` on every resize and Isocosm
         // does no zoom arithmetic of its own: `AppCtx::logical_size`, the
         // pointer, hit testing and the harness are all already in that space.
         // On a display with the room the factor is 1 and this is inert.
-        fit_design: Some(DESIGN_SIZE),
-        // Host decorations: Isocosm draws no client-side chrome, so the
-        // platform's own title bar and window buttons stay (`WindowFrame::Host`,
-        // the default). `initial_geometry` stays unset: Isocosm does not
-        // persist window geometry in this pass.
+        fit_design: Some(WINDOW_DESIGN_SIZE),
+        window_frame: cambium_genet_winit_host::WindowFrame::App,
         ..Default::default()
     };
     // M4 of the isomere plan: the seven closures are the shared assembly's,
@@ -485,8 +494,8 @@ fn main() {
     // same two environment variables and writing the same file name.
     isomere::host::Assembly::new(product::Isocosm(app))
         .with_capture(Some(isomere::host::Capture::from_env(product::CAPTURE)))
-        .run(options, move |window, _commands, wake| {
-            hooks::init(&init_app, window, wake)
+        .run(options, move |window, commands, wake| {
+            hooks::init(&init_app, window, commands, wake)
         })
         .expect("run app");
 }

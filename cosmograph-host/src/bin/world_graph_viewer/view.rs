@@ -23,6 +23,7 @@ pub type Child = Box<dyn AnyView<Viewer, (), GenetCtx, GenetElement>>;
 pub type Logic = fn(&Viewer) -> Child;
 
 pub struct Viewer {
+    pub window_commands: cambium_genet_winit_host::WindowCommands,
     pub client: Client,
     pub board: Rc<RefCell<Board>>,
     pub events: Vec<String>,
@@ -159,10 +160,14 @@ pub fn root(v: &Viewer) -> Child {
             },
         }
     });
-    Box::new(el("div", (panel, graph)).attr("class", "frame"))
+    cambium_genet_winit_host::desktop_window(
+        "W", "World graph", &v.window_commands,
+        Box::new(el("div", (panel, graph)).attr("class", "frame")),
+    )
 }
 
 pub const SHEET: &str = "
+.cambium-window { font-size:13px; background:#0b1216; color:#e8dcc0; }
 .frame { display: flex; font-size: 13px; background: #0b1216; color: #e8dcc0; height: 100%; }
 .panel { width: 300px; padding: 10px; overflow-y: auto; background: #111b21; }
 .group { margin-bottom: 10px; }

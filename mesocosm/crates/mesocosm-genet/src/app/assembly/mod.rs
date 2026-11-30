@@ -44,7 +44,7 @@ pub(super) struct State {
     source_lifetime: u64,
     presentation: presentation::Publication,
     frame_us: Vec<u64>,
-    commands: Option<isomere::host::WindowCommands>,
+    commands: isomere::host::WindowCommands,
     map_key: Option<(cosmograph_host::world::NativeRevision, Option<u64>)>,
     minimap: Option<mesocosm_views::MinimapLeaf>,
     refreshed_revision: Option<u64>,
@@ -77,7 +77,7 @@ impl State {
             source_lifetime: 0,
             presentation: Default::default(),
             frame_us: Vec::new(),
-            commands: None,
+            commands: Default::default(),
             map_key: None,
             minimap: None,
             refreshed_revision: None,
@@ -293,9 +293,7 @@ impl State {
             return;
         }
         if matches!(key, Key::Named(NamedKey::Escape)) && !self.host.directing_open() {
-            if let Some(commands) = &self.commands {
-                commands.close();
-            }
+            self.commands.close();
             return;
         }
         if self.host.try_camera_key(key) {
@@ -518,6 +516,7 @@ pub(super) fn run(config: HostConfig) -> i32 {
     let capture = config.capture.clone();
     let receipt = config.receipt.clone();
     let options = HostOptions {
+        window_frame: cambium_genet_winit_host::WindowFrame::App,
         title: if config.bench_world {
             "Mesocosm · Bench world"
         } else {
@@ -537,7 +536,7 @@ pub(super) fn run(config: HostConfig) -> i32 {
         Assembly::new(WindowProduct)
             .with_lane(lane)
             .run(options, move |_, commands, _| {
-                state.commands = Some(commands.clone());
+                state.commands = commands.clone();
                 Init {
                     state,
                     logic: view::root as view::Logic,
