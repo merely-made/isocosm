@@ -24,6 +24,7 @@ pub(super) type Logic = fn(&Bench) -> Child;
 
 /// The bench's state: the sim panel and what a scenario drains.
 pub(super) struct Bench {
+    window_commands: isomere::host::WindowCommands,
     sim: sim::Panel,
     founding: Option<founding::Panel>,
     refuge: Option<refuge::Panel>,
@@ -43,6 +44,7 @@ pub fn run(config: HostConfig, founding_editor: bool) -> Result<i32, Box<dyn std
         None => None,
     };
     let options = HostOptions {
+        window_frame: cambium_genet_winit_host::WindowFrame::App,
         title: if founding_editor { "Mesocosm · New world" } else { "Mesocosm · Bench" }.into(),
         initial_logical_size: (config.width as f64, config.height as f64),
         ..Default::default()
@@ -115,8 +117,9 @@ pub fn run(config: HostConfig, founding_editor: bool) -> Result<i32, Box<dyn std
     let seed = config.seed;
     cambium_genet_winit_host::run(
         options,
-        move |_, _, _| {
+        move |_, commands, _| {
             let mut state = Bench {
+                window_commands: commands.clone(),
                 sim: sim::Panel::new(seed),
                 founding: None,
                 refuge: None,
@@ -128,7 +131,14 @@ pub fn run(config: HostConfig, founding_editor: bool) -> Result<i32, Box<dyn std
             if founding_editor { state.open_founding(); } else { state.sim_found(); }
             Init {
                 state,
-                logic: sim::view as Logic,
+                logic: (|state: &Bench| {
+                    isomere::host::game_window(
+                        "M",
+                        "Mesocosm",
+                        &state.window_commands,
+                        sim::view(state),
+                    )
+                }) as Logic,
                 sheet: SHEET.clone(),
                 fonts: Vec::new(),
                 images: Vec::new(),
@@ -207,4 +217,8 @@ const RULES: &str = r#"
 "#;
 
 pub(super) static SHEET: LazyLock<String> =
-    LazyLock::new(|| isomere::sheet_with(&seeds(), &SIZES, &format!("{}\n{RULES}", cambium::GRAPH_CANVAS_SWATCH_CSS)));
+    LazyLock::new(|| {
+        isomere::host::game_window_sheet(isomere::sheet_with(
+            &seeds(), &SIZES, &format!("{}\n{RULES}", cambium::GRAPH_CANVAS_SWATCH_CSS),
+        ))
+    });

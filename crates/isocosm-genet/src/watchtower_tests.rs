@@ -149,7 +149,7 @@ fn board_tile_clips_its_hit_area_to_the_visible_diamond() {
     let mut ui = UiState::new(map);
     ui.camera = (160.0, 140.0);
     ui.viewport = (WINDOW.0 - PANEL_W, WINDOW.1);
-    let mut harness = Harness::new(board_css(), ui, board_root as Logic);
+    let mut harness = Harness::new(board_css(), ui, Box::new(board_root) as Logic);
     for zoom in [1.0, 0.93] {
         harness.set_ui_zoom(zoom);
         harness.update(|ui| ui.set_pixel_grid((2.0, zoom)));
@@ -196,7 +196,7 @@ fn watchtower() -> (WatchtowerHarness, Rc<RefCell<App>>) {
     let mut harness = Harness::with_hooks(
         Init {
             state: ui,
-            logic: board_root as Logic,
+            logic: Box::new(board_root) as Logic,
             sheet,
             fonts: Vec::new(),
             images: Vec::new(),

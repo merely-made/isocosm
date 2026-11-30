@@ -86,13 +86,14 @@ fn main() -> Result<(), String> {
     };
     let options = HostOptions {
         title: "World graph".into(),
+        window_frame: cambium_genet_winit_host::WindowFrame::App,
         initial_logical_size: (1280.0, 800.0),
         ..Default::default()
     };
-    run(options, move |_, _, _| Init {
-        state: Viewer { client, board, events: Vec::new(), graph_size: (960, 780), drag: None },
+    run(options, move |_, commands, _| Init {
+        state: Viewer { window_commands: commands.clone(), client, board, events: Vec::new(), graph_size: (960, 780), drag: None },
         logic: root as Logic,
-        sheet: SHEET.to_string(),
+        sheet: [SHEET, cambium::TITLE_BAR_CSS].join("\n"),
         fonts: Vec::new(),
         images: Vec::new(),
     }, hooks).map_err(|e| e.to_string())

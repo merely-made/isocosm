@@ -321,20 +321,12 @@ pub(super) fn root(state: &SessionApp) -> Child {
         .published_error
         .clone()
         .unwrap_or_else(|| "No viewport error.".to_owned());
-    Box::new(
+    let body = Box::new(
         el(
             "div",
             (
-                el(
-                    "header",
-                    (
-                        el("h1", text("Eponym · Session")),
-                        // The control-help line, read off the one declared
-                        // keymap the key handler dispatches through (M3), so
-                        // the sentence cannot outlive a binding.
-                        isomere::help_line("controls-help", super::KEYMAP.help()),
-                    ),
-                ),
+                // The help line uses the keymap the session dispatches.
+                isomere::help_line("controls-help", super::KEYMAP.help()),
                 el(
                     "main",
                     (
@@ -365,7 +357,8 @@ pub(super) fn root(state: &SessionApp) -> Child {
             ),
         )
         .attr("class", "session"),
-    )
+    );
+    isomere::host::game_window("E", "Eponym · Session", &state.window_commands, body)
 }
 
 /// The hex the session sheet has carried since it was written, handed to
@@ -443,7 +436,7 @@ const SIZES: Sizes = Sizes {
 /// order is the order the sheet was written in, and these land after the
 /// shared rules so a product override still wins.
 const PAREDROS_RULES: &str = r#"
-.session { padding:16px; min-height:100vh; background:var(--isomere-background); }
+.session { padding:16px; min-height:100%; background:var(--isomere-background); }
 .scene-column { flex:0 0 auto; min-width:240px; }
 .panel-column { display:flex; flex-direction:column; gap:12px; width:330px; }
 .panel { padding:12px; background:var(--isomere-panel); border:1px solid var(--isomere-border); }
@@ -463,4 +456,4 @@ const PAREDROS_RULES: &str = r#"
 /// and lengths, then the rules above. Built once, and `&'static str` because
 /// that is what the scenario lane's `Product::sheet` asks for.
 pub(super) static SHEET: LazyLock<String> =
-    LazyLock::new(|| isomere::sheet_with(&seeds(), &SIZES, PAREDROS_RULES));
+    LazyLock::new(|| isomere::host::game_window_sheet(isomere::sheet_with(&seeds(), &SIZES, PAREDROS_RULES)));

@@ -234,18 +234,10 @@ pub(super) fn root(state: &State) -> Child {
     if state.host.config.dev && !state.host.inspection.open {
         panels.push(inspector(state));
     }
-    Box::new(
+    let body = Box::new(
         el(
             "main",
             vec![
-                Box::new(el(
-                    "h1",
-                    text(if state.host.config.bench_world {
-                        "Mesocosm · Bench world"
-                    } else {
-                        "Mesocosm"
-                    }),
-                )) as Child,
                 Box::new(
                     el(
                         "div",
@@ -257,7 +249,7 @@ pub(super) fn root(state: &State) -> Child {
                         }),
                     )
                     .attr("class", "status"),
-                ),
+                ) as Child,
                 Box::new(el("div", vec![viewport, aside(panels)]).attr("class", "play")),
                 Box::new(
                     el(
@@ -275,7 +267,13 @@ pub(super) fn root(state: &State) -> Child {
             ],
         )
         .attr("class", "mesocosm"),
-    )
+    );
+    let title = if state.host.config.bench_world {
+        "Mesocosm · Bench world"
+    } else {
+        "Mesocosm"
+    };
+    isomere::host::game_window("M", title, &state.commands, body)
 }
 
 pub(super) fn sheet() -> String {
@@ -286,6 +284,6 @@ pub(super) fn sheet() -> String {
     css.push_str(mesocosm_views::board_css());
     css.push_str(mesocosm_views::succession_css());
     css.push_str(mesocosm_views::dev_css());
-    css.push_str(".mesocosm{background:#17211d;color:#e6eee8;font:14px sans-serif;min-height:100vh} .play aside{flex-shrink:0;min-width:0;max-width:250px;max-height:calc(100vh - 86px);overflow:auto} .aside-panel{display:contents} aside .board,aside .vitals,aside .dev,aside .checkpoint{box-sizing:border-box;width:250px;max-width:250px} aside .detail-row{white-space:normal;overflow-wrap:anywhere} aside .vitals .detail-value{display:block;margin-left:0}");
-    css
+    css.push_str(".mesocosm{background:#17211d;color:#e6eee8;font:14px sans-serif;min-height:100%} .play aside{flex-shrink:0;min-width:0;max-width:250px;max-height:calc(100vh - 86px);overflow:auto} .aside-panel{display:contents} aside .board,aside .vitals,aside .dev,aside .checkpoint{box-sizing:border-box;width:250px;max-width:250px} aside .detail-row{white-space:normal;overflow-wrap:anywhere} aside .vitals .detail-value{display:block;margin-left:0}");
+    isomere::host::game_window_sheet(css)
 }

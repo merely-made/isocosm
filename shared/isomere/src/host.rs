@@ -58,6 +58,14 @@ use cambium_rootstock::meristem_bounds::RootView;
 
 mod capture;
 
+pub use cambium_genet_winit_host::desktop_window as game_window;
+
+/// Add the shared window geometry to the game's own palette and type rules.
+pub fn game_window_sheet(mut css: String) -> String {
+    css.push_str(cambium::TITLE_BAR_CSS);
+    css
+}
+
 pub use capture::{Capture, CaptureNames};
 
 /// Re-exported so a [`Product`] impl names one crate rather than two for the
