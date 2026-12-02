@@ -63,13 +63,17 @@ register current, and checks the 600-line ceiling and pack formats.
 
 ## The VTT
 
-A pixel-art isometric virtual tabletop over the Cosmograph sim: a P2P map
-editor and turn-based play substrate for tabletop systems. Product
-description: `design_docs/PROJECT_DESCRIPTION.md`; vocabulary (map, tile,
-token, tileset, campaign, system plugin, session): `README.md` and the board
-plan. The substrate never knows what a hit point is; rules live in system
-plugins (PROJECT_DESCRIPTION). The session model is DM authority plus an
-ordered event log (`design_docs/2026-10-28_session_network_plan.md`).
+A pixel-art isometric virtual tabletop and living-world game over the
+Cosmograph sim (doctrine, VTT 1, VTT 8, Naming 1;
+`design_docs/2026-11-28_one_product_brief.md`, cases 1253-1256, which shelved
+`PROJECT_DESCRIPTION.md`'s earlier substrate-only framing). Out of a fight,
+play is real-time exploration and directing alongside Mesocosm ecology; when
+initiative is rolled, tactical turns run on the edition's voxel-derived grid
+(VTT 8). Vocabulary (map, tile, token, tileset, campaign, system plugin,
+session): `README.md` and the board plan. `isocosm-core` stays pure substrate
+geometry, documents, and turns, while edition rules and state live in
+`isocosm-system` beside the body (VTT 5). The session model is DM authority
+plus an ordered event log (`design_docs/2026-10-28_session_network_plan.md`).
 The wing's default view is the 2:1 dimetric in quarter turns (doctrine,
 Presentation 1).
 
