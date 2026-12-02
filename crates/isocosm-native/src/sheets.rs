@@ -184,7 +184,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                     value("State",if effect.applies(records.tick) {"active"} else if running {"suppressed"} else {"ended"}),
                     value("Seconds remaining",if running {effect.expires.saturating_sub(records.tick).saturating_mul(records.tick_microseconds)/1_000_000} else {0}),
                     value("End cause",ended)],choices);
-                if running && access.seat==Seat::Dm {
+                if running && access.seat==Seat::Dm && state.encounter.is_none() {
                     let game=crate::native::GameBindings::decode(sections.get("vtt").map_or(&[],Vec::as_slice))?;
                     if game.shared_players().is_some() {
                         built.push(Item {id:format!("effect-time:{}",effect.id),card:card("Effect and table time",vec![value("Remaining native ticks",effect.expires-records.tick)],&["time"]),
@@ -195,7 +195,11 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
             }
         }
         if pathfinder {
-            super::sheets_pf2e::table(&mut built,&state,access.seat==Seat::Dm,native.tick,propose, &visible);
+            super::sheets_pf2e::table(&mut built,&state,access.seat==Seat::Dm,ruleset::elapsed_clock(session, Some(&state))?,propose, &visible);
+            if access.seat == Seat::Dm && state.encounter.is_none() {
+                let sites = ruleset::pathfinder::play::encounter_sites(&map, session);
+                super::encounter_roster::append(&mut built, cx, session, &sites);
+            }
         }
         if let Some(catalog) = &ars {
             super::sheets_ars::covenant(&mut built, &catalog.records, &state, session, &game, &set, access.seat == Seat::Dm);
@@ -228,6 +232,10 @@ fn entry_mentions(entry: &ruleset::Log, subject: Option<u64>) -> bool {
         (Action::Damage { target, .. }, Some(id)) => *target == id,
         (
             Action::Create(actor)
+            | Action::Begin { actor, .. }
+            | Action::BattleMedicine { actor, .. }
+            | Action::Complete(actor)
+            | Action::Check { actor, .. }
             | Action::Choose { actor, .. }
             | Action::Undo(actor)
             | Action::Finish(actor)

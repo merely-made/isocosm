@@ -9,7 +9,7 @@ no longer exist; `eponym/crates/` holds `eponym-client`, `-motion`, `-play`, `-s
 Open: E3 (driving on Cosmograph, with the folded functional-loops and memory lanes), E4 (headed,
 two-peer, end to end), and the charter's open design as questions.
 
-**For:** Eponym as a game over the Cosmograph sim: E3, E4 and the lanes ruling 801 folded into E3
+**For:** embodied play in the Isocosm campaign over Cosmograph: E3, E4 and the lanes ruling 801 folded into E3
 (session and contact, death and continuation, strike quality, material work, memory and
 recall), plus the carried headed findings, save defects and the founding charter's open
 questions.
@@ -63,6 +63,12 @@ fights and technique (order ruled in 239). No per-family closeout is recorded.
 - From: `archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:260` (and §5 E2).
 
 ### E3.1. Driven life and succession
+At the shared table (1266–1267), an eligible seat can drive a life while a
+GM uses the board and another seat attends a lineage. Check that succession
+and an agreed change of body preserve other seats' subjects and grants.
+An outside character's travel and work use the same elapsed encounter time
+as everyone else. E3.8's real-time strikes remain optional under 1254.
+
 Complete first-life founding and start time, bonded succession through native `Take` (779), and
 creative control; keep accepted motion in the game and patch placement native.
 - Done when: "an uninterrupted played life and its successor replay through the same contract
@@ -142,6 +148,9 @@ read the edited revision.
 
 ### F3b1. Evidence into answers
 Recall is E3's; the background is the sim's (771; `shared/cosmograph/src/reach.rs`, `knowing.rs`).
+Personal opinion addresses the character (1271). Check two characters of one
+player against the same observer. A report about their relationship can affect
+the observer once received. Its source must be inspectable in the answer.
 - Done when: "every admitted observation points at an accepted event and never precedes it; an
   affected subject receives it by an explicit policy and an excluded one does not; an answer's
   support resolves to real entries and its explanation names the event or belief revision

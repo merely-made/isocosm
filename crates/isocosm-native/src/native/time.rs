@@ -16,6 +16,13 @@ pub use validation::{ready, validate_bindings};
 mod transition;
 pub use transition::validate_transition;
 
+#[cfg(feature = "endpoint")]
+pub(super) fn needs_downtime_clock(envelope: &VttIntentEnvelope) -> bool {
+    matches!(&envelope.intent, Intent::Game(VttIntent::Time(
+        TimeIntent::Downtime { .. } | TimeIntent::Advance { .. }
+    )))
+}
+
 /// The trusted host supplies this authenticated roster, never request bytes or
 /// player names. Its preimage identifies the actual declared roster source.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

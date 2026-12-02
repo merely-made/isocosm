@@ -71,6 +71,7 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
         .unwrap();
     assert_eq!(bound, seat);
     gm_click(&mut table, "vtt.pf2e-start-encounter");
+    gm_click(&mut table, "vtt.pf2e-confirm-encounter");
     let turn = table.edition_state().unwrap().unwrap().encounter.unwrap();
     if u64::from(turn.current().unwrap().token) != actor {
         gm_click(&mut table, "vtt.pf2e-end-turn");

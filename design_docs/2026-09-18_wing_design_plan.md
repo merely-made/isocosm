@@ -14445,6 +14445,77 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Licensing and sources · draws on 522, 541, 1064, 1067, licensing.1, vtt.5 · plans content-packs, vtt-overlay · summary The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted.
 
+1266. **Founding selects persistent module rules and makes their play available to eligible seats.**
+      On 2026-12-02 Mark answered the three-question alignment round
+      "1a, 2a, 3a." For question 1 he chose a persistent campaign selection
+      with independent seat play over one play profile for the whole table
+      or mutually exclusive campaign types joined by transfers. Mesocosm
+      ecology, an Eponym player and a conventional GM can share a campaign.
+      This refines VTT 2. Case 1269 subsequently settled changes after founding.
+
+      Links: area The VTT · draws on 1253, 1255, 1259, host.4 · plans one-product, sim-host, vtt-overlay, eponym-overlay, mesocosm-overlay · summary Founding selects persistent module rules and opens their play to eligible seats in the same campaign.
+
+1267. **Outside an encounter, seats keep acting on the encounter's clock.**
+      On 2026-12-02 Mark chose "2a" in the same round. One clock serves
+      the world. Outside seats keep acting and elapsed world time advances
+      in the encounter's increments. The alternatives paused outside seats
+      or let distant scenes run ahead and reconcile. This refines VTT 8
+      and answers the one-product brief's Q1.
+
+      Links: area The VTT · draws on 3, 257, 1254, vtt.2 · plans one-product, vtt-overlay, sim-host, session-network · summary Outside seats keep acting while the encounter sets the increments of the single world clock.
+
+1268. **Campaign seats may play creatures and review lineages.**
+      On 2026-12-02 Mark chose "3a" in the same round. A campaign can
+      grant a seat creature play and lineage review. Advancing world time
+      through the review follows the table's consent rules. The alternatives
+      reserved lineage decisions to the GM or collective, or made Mesocosm
+      founding and GM tools only. This refines Directing 2 and Mesocosm 1
+      and answers the one-product brief's Q3.
+
+      Links: area Directing and play · draws on 1249, 1253, 1266, 1267, vtt.2 · plans one-product, mesocosm-overlay, lineage-rounds · summary The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent.
+
+1269. **A supported change of persistent module rules can continue the same save.**
+      On 2026-12-02 Mark answered the second alignment round "all the
+      recommendations". For question 1 he chose a verified conversion at a
+      checkpoint over requiring a fork for every change. The conversion
+      accounts for affected state and outstanding obligations and records
+      when the new selection took effect. Earlier history replays under
+      its original rules. Unsupported changes leave the checkpoint intact.
+      This refines Record 4. Changing a seat's view is covered by 1266.
+
+      Links: area Record and history · draws on 90, 444, 1266, record.4 · plans one-product, sim-host · summary A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection.
+
+1270. **Edition-led exploration runs the printed activity on the shared clock.**
+      For question 2 Mark chose "all the recommendations". The edition
+      supplies the procedure, decisions, duration and costs of an activity.
+      Other seats may act during that interval. A named optional profile
+      may adapt the procedure. The alternative made the real-time adaptation
+      the default. This refines VTT 8 and answers the November brief's Q5
+      for edition-led campaigns. Founding still selects the lead (1259).
+
+      Links: area The VTT · draws on 1014, 1259, 1267, vtt.5, processes.3 · plans one-product, vtt-overlay · summary Edition-led exploration runs printed activities on the common clock, with explicit adaptations available by profile.
+
+1271. **A person's opinion follows the character and what that person knows.**
+      For question 3 Mark chose "all the recommendations". The person can
+      weigh direct dealings, reports, kinship or faction ties they know.
+      Playing another character gives the new character no personal credit
+      or blame by itself. The alternatives also carried a weaker reputation
+      for the player or made the player the primary subject of the opinion.
+      This refines Schema 4 and answers the November brief's Q4 (its option B).
+      A lineage's regard for a player's persona and its contribution to a
+      creature's bond still follow case 1227.
+
+      Links: area The sim's schema and saves · draws on 1227, schema.4, mesocosm.2 · plans one-product, eponym-overlay · summary Personal standing follows the known character and evidence that reached the observer. Lineage regard retains its persona key.
+
+1272. **The GM confirms the local Pathfinder roster before initiative.**
+      On 2026-12-02 Mark chose "Select a site, review its local characters,
+      and confirm the roster (Recommended)". The GM can include or exclude
+      eligible characters at the chosen site. Confirmation rolls initiative
+      for those characters. A character left outside keeps acting on the
+      shared clock under case 1267. This refines VTT 8.
+
+      Links: area The VTT · draws on 1267, 1270, vtt.8 · plans one-product, vtt-overlay · summary The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

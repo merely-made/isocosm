@@ -95,7 +95,7 @@ fn last_strike(state: &State, tokens: &[BoardToken], access: OrdinaryAccess) -> 
 
     state.encounter.as_ref()?;
     let mut entries = state.log.iter().rev().take_while(|entry| {
-        !matches!(entry.action, Action::StartEncounter | Action::EndEncounter)
+        !matches!(entry.action, Action::StartEncounter | Action::StartEncounterAt { .. } | Action::EndEncounter)
     });
     entries.find_map(|entry| {
         let (Action::Attack { actor, target } | Action::RuleAttack { actor, target }) = entry.action
@@ -126,7 +126,7 @@ pub(super) fn append(
     sections: &BTreeMap<String, Vec<u8>>,
     game: &GameBindings,
 ) -> Result<(), String> {
-    if game.positions().is_empty() || !sheets_pf2e::plays(sections)? {
+    if !sheets_pf2e::plays(sections)? {
         return Ok(());
     }
     let state = State::read(sections)?.unwrap_or_else(|| State::new(session.sim.genesis().seed));
@@ -147,7 +147,11 @@ pub(super) fn append(
         }
     }
     let active = state.encounter.as_ref().and_then(|e| e.current());
-    let mut start = sheets_pf2e::start_encounter(&state, access.seat == Seat::Dm);
+    let encounter_sites = if access.seat == Seat::Dm && state.encounter.is_none() {
+        play::encounter_sites(&state.current_map(session)?, session)
+    } else {
+        BTreeMap::new()
+    };
     let marked = game.positions().values().any(|p| p.spatial.is_some());
     for (site, positions) in sites {
         let eye = if player && marked {
@@ -191,8 +195,10 @@ pub(super) fn append(
         if board.tokens.is_empty() {
             continue;
         }
-        if let Some((id, label, why, act)) = start.take() {
-            board.offer(&id, &label, &why, act);
+        if encounter_sites.contains_key(&site) {
+            let (advertised, edit) = super::encounter_roster::review_action(site);
+            board.actions.push(advertised);
+            board.acts.push(edit);
         }
         let active_id = board.tokens.iter().find(|t| t.active).map(|t| t.body);
         // Frame around the acting character for a truth seat, or the actual
@@ -289,6 +295,8 @@ pub(super) fn append(
                     };
                     if target.body == actor
                         || sheet.int("dead").unwrap_or(0) != 0
+                        || !ruleset::token(target.body).ok().is_some_and(|target|
+                            state.encounter.as_ref().is_some_and(|encounter| encounter.turn(target.0).is_some()))
                         || (ruled && !gm)
                         || play::strike_reach(
                             &state,
@@ -334,6 +342,9 @@ pub(super) fn append(
             }
         }
         board.push(built, &state, access)?;
+    }
+    if access.seat == Seat::Dm && state.encounter.is_none() {
+        super::encounter_roster::append(built, cx, session, &encounter_sites);
     }
     Ok(())
 }

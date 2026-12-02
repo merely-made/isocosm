@@ -90,6 +90,16 @@ impl PathfinderSelftest {
         page.cards.iter().find(|c| c.actions.iter().any(|a| a.id == "vtt.sheet-create"))?
             .values.iter().find(|v| v.label == "Native body")?.value.parse().ok()
     }
+
+    fn start_encounter(&mut self, ctx: &mut Ctx<'_>) -> bool {
+        let action = {
+            let ui = ctx.runner.state();
+            let page = ui.vtt_projections.iter().find(|p| p.id == ui.vtt_selected_projection);
+            start_action(page)
+        };
+        let clicked = self.painted.button(ctx, action, None);
+        clicked && action == "vtt.pf2e-confirm-encounter"
+    }
     pub(crate) fn drive(&mut self, app: &mut App, ctx: &mut Ctx<'_>) {
         if self.done() {
             return;
@@ -131,7 +141,7 @@ impl PathfinderSelftest {
                 self.log = state.log.len();
                 let turn = state.encounter.as_ref().and_then(|e| e.current()).map(|t| (u64::from(t.token), t.actions));
                 let clicked = match turn {
-                    _ if !started => self.painted.button(ctx, "vtt.pf2e-start-encounter", None),
+                    _ if !started => self.start_encounter(ctx),
                     Some((who, actions)) if who == striker && actions > 0 =>
                         self.painted.button(ctx, &format!("vtt.pf2e-strike-{target}"), Some(striker)),
                     Some((who, _)) => self.painted.button(ctx, "vtt.pf2e-end-turn", Some(who)),
@@ -165,7 +175,7 @@ impl PathfinderSelftest {
                 self.log = state.log.len();
                 let current = state.encounter.as_ref().and_then(|e| e.current()).map(|t| u64::from(t.token));
                 let clicked = if !started {
-                    self.painted.button(ctx, "vtt.pf2e-start-encounter", None)
+                    self.start_encounter(ctx)
                 } else if current != Some(strider) {
                     self.painted.button(ctx, "vtt.pf2e-end-turn", if self.board { None } else { current })
                 } else if self.board {
@@ -215,13 +225,16 @@ impl PathfinderSelftest {
                 }
                 let current = state.encounter.as_ref().and_then(|e| e.current()).map(|t| u64::from(t.token));
                 self.body = current.or(self.body);
+                self.log = state.log.len();
+                if n == 0 {
+                    self.waiting = self.start_encounter(ctx);
+                    return;
+                }
                 let target = state.sheets.keys().map(|id| u64::from(id.0)).find(|id| Some(*id) != current);
                 let (intent, body) = match n {
-                    0 => ("vtt.pf2e-start-encounter".to_owned(), None),
                     1 | 2 => (format!("vtt.pf2e-rule-strike-{}", target.unwrap()), current),
                     _ => ("vtt.pf2e-raise-shield".to_owned(), current),
                 };
-                self.log = state.log.len();
                 if self.painted.button(ctx, &intent, body) {
                     self.waiting = true;
                 }
@@ -324,6 +337,15 @@ impl PathfinderSelftest {
             },
             Phase::Done => {},
         }
+    }
+}
+
+fn start_action(page: Option<&isocosm_views::VttProjectionView>) -> &'static str {
+    if page.is_some_and(|page| page.cards.iter().flat_map(|card| &card.actions)
+        .any(|action| action.id == "vtt.pf2e-confirm-encounter")) {
+        "vtt.pf2e-confirm-encounter"
+    } else {
+        "vtt.pf2e-start-encounter"
     }
 }
 

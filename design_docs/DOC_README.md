@@ -7,8 +7,8 @@ file is the canonical index for this directory, updated in the same session
 as any doc change. Each row is a link, what the doc is for and a dated status
 (wing design record, ruling 612); the docs hold the rest.
 
-Names: the products are Isocosm (the VTT), Mesocosm and Eponym, peers;
-the sim is Cosmograph (cases 1036 and 1037; earlier, rulings 109 to 111).
+Isocosm is the VTT over Cosmograph. Mesocosm and Eponym are modules whose
+play may coexist across campaign seats (1253, 1266–1268).
 
 ## Games wing entry points
 
@@ -52,10 +52,10 @@ the sim is Cosmograph (cases 1036 and 1037; earlier, rulings 109 to 111).
 | [2026-11-14_creature_baseline_brief.md](2026-11-14_creature_baseline_brief.md) | A baseline of authored creatures the three games seed from (Mark's 2026-11-13 idea, with the VTT as the commitment): what exists (334 SRD monsters in a pack, the parts catalog, five measured ecology rules), what World 5, World 10 and cases 1128 to 1131 already rule, a creature sheet over the catalog, how the sim stays the three games' while the VTT releases first (the overlay contract, case 154, and four proposed constraints), and five questions. | 2026-11-14: brief; Mark answered the same day (VTT first to release, foundation for all three; the sort by what a table sees withdrawn); questions open. |
 | [2026-11-02_denizen_plan.md](2026-11-02_denizen_plan.md) | Cases 1128-1131: denizen body plans and a creator, shared looks in Eponym, orders and direct control, a shared perspective camera. | 2026-11-03: P1 supplies the camera seam for L10's accepted hybrid (1161), without waiting for that integration. P1-P8 open, Q1-Q10 answered; P6 carries case 1134's pieces still to rule. |
 | [2026-07-07_optional_intelligence_vision.md](2026-07-07_optional_intelligence_vision.md) | Optional intelligence: a vision record. | Parked. |
-| [2026-11-15_body_geometry_brief.md](2026-11-15_body_geometry_brief.md) | What a body is geometrically, for bodies and terrain: what reads the box lattice today, seven alternatives including nested micro-voxels, what the stack offers, and nine forks for Mark (lineage rounds D41). | 2026-11-15: research brief by a lane; spot-checked, not fully verified; nothing ruled; no plan. |
+| [2026-11-15_body_geometry_brief.md](2026-11-15_body_geometry_brief.md) | What a body is geometrically, for bodies and terrain: what reads the box lattice today, seven alternatives including nested micro-voxels, what the stack offers, and nine forks for Mark (lineage rounds D41). | 2026-11-16: the recorded answers retain native boxes and per-part hashes. The nested display path remains open. |
 | [2026-11-15_mordial_brief.md](2026-11-15_mordial_brief.md) | A rhythm game of territory at microbial scale, as a possible fourth vessel that seeds Mesocosm: Mark's pitch, his answers so far, proposals and open questions. | 2026-11-15: research brief; nothing ruled as a case, no plan, speculative name. |
-| [2026-11-28_one_product_brief.md](2026-11-28_one_product_brief.md) | Mesocosm and Eponym as modules of the VTT (Mark's 2026-11-28 direction): what a session would be (real-time exploration, turn-based combat, people and creatures who form a view of you), what each product brings and what is shelved, what the doctrine already rules, what is built, and five questions. | 2026-11-28: ruled as cases 1253 to 1256; Q2 answered, Q1 and Q3 to Q5 open. |
-| [2026-11-28_one_product_plan.md](2026-11-28_one_product_plan.md) | Carrying case 1253 through the records, build and hosts (one workspace, one host), then the table's play: real-time exploration, initiative reading the voxel ground as the grid, the ecology on the map, people who form a view of you, worldsets made and drawn, and a brief on live poses. | 2026-11-29: plan; nothing built; its Q-A to Q-C answered, the brief's Q1 and Q3 to Q5 open. |
+| [2026-11-28_one_product_brief.md](2026-11-28_one_product_brief.md) | Mesocosm and Eponym as modules of the VTT (Mark's 2026-11-28 direction): what a session would be (real-time exploration, turn-based combat, people and creatures who form a view of you), what each product brings and what is shelved, what the doctrine already rules, what is built, and five questions. | 2026-12-02: the five November questions are answered by 1254, 1267, 1268, 1270 and 1271. |
+| [2026-11-28_one_product_plan.md](2026-11-28_one_product_plan.md) | Carrying case 1253 through the records, build and hosts (one workspace, one host), then the table's play: real-time exploration, initiative reading the voxel ground as the grid, the ecology on the map, people who form a view of you, worldsets made and drawn, and live board poses. | 2026-12-02: cases 1266–1271 govern seats, the shared clock, changes to saved rules, edition activities and personal standing. Case 1272 adds GM review of the local Pathfinder initiative roster. Open choices concern divergent lineages' stat blocks and concurrent fights. |
 
 ## Archive
 

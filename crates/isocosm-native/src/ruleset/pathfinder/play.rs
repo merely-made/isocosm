@@ -28,6 +28,39 @@ fn build(state: &State, id: TokenId) -> Result<Build, String> {
     state.drafts.get(&id).ok_or("no Pathfinder 2e character")?.finished(records::builtin())
 }
 
+/// Living Pathfinder sheets at their actual native residence. A body may be
+/// eligible even if a table has no admitted board position for that site yet.
+pub(crate) fn encounter_sites(map: &MapDocument, session: &Session) -> BTreeMap<u64, Vec<u64>> {
+    let mut sites = BTreeMap::<u64, Vec<u64>>::new();
+    for (id, sheet) in &map.sheets {
+        let id = u64::from(id.0);
+        if sheet.system == pf2e::SYSTEM && sheet.int("dead").unwrap_or(0) == 0
+            && let Some(body) = session.sim.state().population.get(id)
+            && body.alive && let Some(site) = body.resident_site()
+            && session.sim.state().sites.contains_key(&site)
+        {
+            sites.entry(site).or_default().push(id);
+        }
+    }
+    sites
+}
+
+fn confirmed_roster(state: &State, map: &MapDocument, session: &Session, site: u64, bodies: &[u64])
+    -> Result<Vec<(TokenId, Build)>, String> {
+    if bodies.is_empty() { return Err("select at least one character to roll initiative".into()); }
+    let unique: std::collections::BTreeSet<_> = bodies.iter().copied().collect();
+    if unique.len() != bodies.len() { return Err("the encounter roster names a character twice".into()); }
+    let sites = encounter_sites(map, session);
+    let residents = sites.get(&site).ok_or("the encounter site has no living Pathfinder characters")?;
+    unique.into_iter().map(|body| {
+        if !residents.contains(&body) {
+            return Err(format!("character {body} needs a living Pathfinder sheet at encounter site {site}"));
+        }
+        let id = token(body)?;
+        Ok((id, build(state, id)?))
+    }).collect()
+}
+
 /// The record behind an inventory item, if it is a Pathfinder one.
 pub(crate) fn item_of(state: &State, id: TokenId, item: &ItemId) -> Option<&'static Item> {
     let instance = state.inventories.get(&id)?.items.get(item)?;
@@ -56,6 +89,10 @@ pub(crate) fn down(map: &MapDocument, id: TokenId) -> bool {
 fn d20(state: &mut State) -> Result<(i64, u16), String> {
     let (_, dice) = isocosm_core::roll("1d20", &mut state.rng).ok_or("d20 unavailable")?;
     Ok((i64::from(dice[0]), dice[0]))
+}
+
+pub(crate) fn participating(state: &State, id: TokenId) -> bool {
+    state.encounter.as_ref().and_then(|encounter| encounter.turn(id.0)).is_some()
 }
 
 /// The acting creature's turn, which must be the current one, spending
@@ -183,7 +220,15 @@ pub(super) fn apply(
     use frame::authorize;
     let mut rolls = Vec::new();
     if state.pending.is_some() && !matches!(action, Action::Block { .. }) {
-        return Err("a hit waits on the defender's Shield Block decision".into());
+        let independent_actor = match action {
+            Action::Check { actor, .. } | Action::Equip { actor, .. } | Action::Complete(actor) => Some(*actor),
+            Action::BattleMedicine { actor, target } | Action::Begin { actor, target, .. }
+                if !participating(state, token(*target)?) => Some(*actor),
+            _ => None,
+        };
+        if independent_actor.map(token).transpose()?.is_none_or(|id| participating(state, id)) {
+            return Err("a hit waits on the defender's Shield Block decision".into());
+        }
     }
     let note = match action {
         Action::Block { target, block } => shield::decide(state, map, session, access, *target, *block)?,
@@ -233,18 +278,14 @@ pub(super) fn apply(
             inventory.equipped.insert(slot, item.clone());
             format!("Character {actor} readied {}", record.name)
         },
-        Action::StartEncounter => {
+        Action::StartEncounter => return Err("choose the encounter's native site and confirm its roster".into()),
+        Action::StartEncounterAt { site, bodies } => {
             gm(access)?;
             if state.encounter.is_some() {
                 return Err("an encounter is already running".into());
             }
-            let ids: Vec<TokenId> = map.sheets.iter()
-                .filter(|(id, s)| s.system == pf2e::SYSTEM && s.int("dead").unwrap_or(0) == 0
-                    && session.sim.state().population.get(u64::from(id.0)).is_some_and(|b| b.alive))
-                .map(|(id, _)| *id).collect();
             let mut order = Vec::new();
-            for id in ids {
-                let b = build(state, id)?;
+            for (id, b) in confirmed_roster(state, map, session, *site, bodies)? {
                 let modifier = rules::perception(&b) + b.initiative;
                 let (die, face) = d20(state)?;
                 rolls.push(RollRecord { by: format!("{} initiative", id.0),
@@ -252,12 +293,9 @@ pub(super) fn apply(
                 order.push(Turn { token: id.0, initiative: die + modifier, actions: 3, reaction: true,
                     attacks: 0, shield_raised: false });
             }
-            if order.is_empty() {
-                return Err("no living Pathfinder 2e character to take part".into());
-            }
             order.sort_by(|a, b| b.initiative.cmp(&a.initiative).then(a.token.cmp(&b.token)));
             state.encounter = Some(Encounter { round: 1, current: 0, order });
-            format!("Encounter begins; {}", begin_turn(state, map, session, &mut rolls)?)
+            format!("Encounter begins at site {site}; {}", begin_turn(state, map, session, &mut rolls)?)
         },
         Action::EndEncounter => {
             gm(access)?;
@@ -273,7 +311,8 @@ pub(super) fn apply(
             encounter.current += 1;
             if encounter.current >= encounter.order.len() {
                 encounter.current = 0;
-                encounter.round += 1;
+                encounter.round = encounter.round.checked_add(1).ok_or("encounter round overflow")?;
+                crate::ruleset::elapsed::advance_round(session, state, map)?;
             }
             format!("Character {actor} ends the turn; {}", begin_turn(state, map, session, &mut rolls)?)
         },

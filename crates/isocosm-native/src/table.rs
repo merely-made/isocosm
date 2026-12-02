@@ -32,6 +32,9 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     endpoint.world.read_sections(|session, sections| {
         let bytes = sections.get(super::MODE).map_or(&[][..], Vec::as_slice);
         let game = GameBindings::decode(bytes)?;
+        let edition = crate::ruleset::State::read(sections)?;
+        let encounter_active = edition.as_ref().is_some_and(|state| state.encounter.is_some());
+        let clock = crate::ruleset::elapsed_clock(session, edition.as_ref())?;
         super::encounter_board::append(&mut built, cx, session, sections, &game)?;
         time::validate_bindings(session, game.downtime(), game.time_holds())?;
         let roster = game.shared_roster();
@@ -40,7 +43,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
         super::table_seats::build(&mut built, cx, &game);
         let mut time_actions = Vec::new();
         let mut time_acts = Vec::new();
-        if seat == Seat::Dm && players.is_some() {
+        if seat == Seat::Dm && players.is_some() && !encounter_active {
             for ticks in [1u64, 10] {
                 time_actions.push(action(&format!("vtt.propose-{ticks}"), &format!("Propose {ticks} ticks"),
                     "Propose downtime for the table's consent.", NULL, DOMAIN));
@@ -68,7 +71,13 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
             .collect();
         values.extend(reading.sites().into_iter().map(|(key, id)| value("Site", format!("{key} ({id})"))));
         built.push(Item { id: "seat".into(), card: card("Seat cut", values, &["seat"]), actions: Vec::new() }, Vec::new());
-        built.push(Item { id: "time".into(), card: card("Table time", vec![value("Native tick", session.sim.state().tick)],
+        let mut time_values = vec![value("Native tick", clock.tick),
+            value("Microseconds per tick", clock.tick_microseconds),
+            value("Sub-tick microseconds", clock.remainder_microseconds)];
+        if encounter_active {
+            time_values.push(value("Advance", "Encounter rounds"));
+        }
+        built.push(Item { id: "time".into(), card: card("Table time", time_values,
             &["time"]), actions: time_actions }, time_acts);
         if seat == Seat::Dm {
             if players.is_none() {
@@ -93,6 +102,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
             let ready = roster.as_ref().map_or_else(|| Err("configure the saved table roster".into()),
                 |roster| time::ready(session, proposal, roster, game.time_holds()));
             let (status, available) = match ready {
+                Ok(_) if encounter_active => ("Waiting for the encounter to end".to_string(), false),
                 Ok(Some(_)) => ("Ready for the DM to choose".to_string(), true),
                 Ok(None) => ("Waiting for individual permissions".to_string(), false),
                 Err(reason) => (reason, false),

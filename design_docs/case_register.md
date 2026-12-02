@@ -74,7 +74,8 @@ three design docs that cite it. The record holds the words.
 | 992 | A contingent polity borrows its host's enforcement, so it is cheap to found, and a host's failure cascades through what is contingent on it. | [DOC README](DOC_README.md) |
 | 1014 | A VTT campaign defaults to ruleset-led; sim-led is a founding choice; calibration binds only sim-led worlds. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1024 | "Any group decision-making" covers faction and polity; a constitution makes a faction a polity. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 1259 | Whether the sim or the ruleset leads is chosen at a campaign's founding, among the directions its worldset supports; a worldset does not pick. | none |
+| 1259 | Whether the sim or the ruleset leads is chosen at a campaign's founding, among the directions its worldset supports; a worldset does not pick. | [one product](2026-11-28_one_product_brief.md) |
+| 1271 | Personal standing follows the known character and evidence that reached the observer. Lineage regard retains its persona key. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 
 ## Processes and rules
 
@@ -228,7 +229,6 @@ three design docs that cite it. The record holds the words.
 | 1181 | E7b first: death drawn once at maturity, redrawn when its odds change, checked in distribution; the comparator and the bar then rerun on the new draws. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1184 | Death is drawn once where its odds can't change; any hazard that could need a redraw keeps the per-tick draw. | none |
 | 1245 | Mesocosm's fantastical systems are the ruled ones: composed effects, collected glyphs and earned divinity, the world's shapes and kinds, and the editions a world may lead with. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1266 | The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Ecology
 
@@ -501,6 +501,7 @@ three design docs that cite it. The record holds the words.
 | 1073 | A world's identity hashes its rules' content, not their version; life history in world time is a save-format bump. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1246 | Deep time develops lineages until they change the world, reshuffling the board and its resources; its span is ecological, billions of years. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1250 | Played rounds stay short; unplayed deep time steps on a coarser rung whose epoch grows with distance from play, to millions of years. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1269 | A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection. | [one product](2026-11-28_one_product_plan.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 
 ## World generation
 
@@ -581,8 +582,8 @@ three design docs that cite it. The record holds the words.
 | 1115 | World-time plants are founded with one or two stretches of four to eight segments and one seed a seeding. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1138 | Rarity sets a lineage's founding count, from one to common; a player's lineage may found below the floor. | [denizen](2026-11-02_denizen_plan.md) |
 | 1252 | A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
-| 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
-| 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_plan.md) |
+| 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_plan.md) |
 | 1257 | A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them. | none |
 | 1258 | A world's shape is a worldset setting, fixed or chosen among the shapes it allows; the starter's undeclared seed-drawn sphere odds are a defect. | none |
 | 1260 | A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data. | none |
@@ -648,8 +649,9 @@ three design docs that cite it. The record holds the words.
 | 1144 | Driving a companion needs its agreement, is recorded, one body at a time, and the companion may end it. | [denizen](2026-11-02_denizen_plan.md) |
 | 1167 | Travel crosses site borders map by map first, the lift hidden in the crossing; seamless later as a world setting. | none |
 | 1168 | The rendered area, and so the near tier, is bounded by the largest window measured inside 16.7 ms on the matched fixture. | none |
-| 1227 | A player's persona is their dramatis identity, minted if absent; bonds and regard key to it across worlds. | [sim host](2026-11-12_sim_host_brief.md), [one product](2026-11-28_one_product_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
+| 1227 | A player's persona is their dramatis identity, minted if absent; bonds and regard key to it across worlds. | [sim host](2026-11-12_sim_host_brief.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1247 | Mesocosm runs to sapience and culture; civilisations are Eponym's and the VTT's, reached by inheritance. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1268 | The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 
 ## Presentation
 
@@ -876,8 +878,8 @@ three design docs that cite it. The record holds the words.
 | 1231 | A colony plays live, ridden or watched, and its colony-level choices also fall due at colony events, whichever view the player holds. | none |
 | 1244 | The player is the lineage's continuity: in one body at a moment, and at larger scales acting only through regard, learning and selection; world-scale levers are earned. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1248 | The world itself is the top world-class lineage, held by regard read from the web's health, its levers the bounded offsets, time's flow and cycles. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1249 | Time runs at play speed only while something attended needs it and otherwise passes over the coarse step, aiming at a round of an hour or two as a measured bar. | [one product](2026-11-28_one_product_brief.md), [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1251 | Mesocosm's v1 is the middle scale's solo loop with members learning, the world map read-only between rounds, at 1249's tempo; the other kingdoms and levers after. | [one product](2026-11-28_one_product_brief.md), [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1249 | Time runs at play speed only while something attended needs it and otherwise passes over the coarse step, aiming at a round of an hour or two as a measured bar. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1251 | Mesocosm's v1 is the middle scale's solo loop with members learning, the world map read-only between rounds, at 1249's tempo; the other kingdoms and levers after. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Eponym
 
@@ -999,16 +1001,20 @@ three design docs that cite it. The record holds the words.
 | 1157 | Isocosm's first person uses the selected token, else the seat's own; its eye is the top of the root. | [denizen](2026-11-02_denizen_plan.md) |
 | 1158 | Isocosm's close views face the token's grid facing; V cycles them. | [denizen](2026-11-02_denizen_plan.md) |
 | 1190 | The VTT adopts isometer-core's style table now, a baseline tag on every class. | [board on isometer](2026-10-28_board_on_isometer_plan.md) |
-| 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1262 | Optional rules are individually enabled by the GM and saved by source-qualified identity. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
 | 1263 | The GM can save a choice or select a pinned reconciliation for competing amendments. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1266 | Founding selects persistent module rules and opens their play to eligible seats in the same campaign. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
+| 1267 | Outside seats keep acting while the encounter sets the increments of the single world clock. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
+| 1270 | Edition-led exploration runs printed activities on the common clock, with explicit adaptations available by profile. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
+| 1272 | The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 
 ## Naming
 
 | Case | Decides | Cited by |
 | --- | --- | --- |
-| 110 | The family and sim are Isocosm; the tabletop is Isocosm: VTT; reservations eponym, isocosm, isocosm-vtt published to crates.io; the rename is planned. | [DOC README](DOC_README.md), [PROJECT DESCRIPTION](PROJECT_DESCRIPTION.md), [DOC README](../eponym/design_docs/DOC_README.md) |
-| 111 | Isometry is retired as a product word and kept as the plain technical prefix of the tabletop's crates; the tabletop is Isocosm: VTT only. | [DOC README](DOC_README.md), [PROJECT DESCRIPTION](PROJECT_DESCRIPTION.md), [DOC README](../eponym/design_docs/DOC_README.md) |
+| 110 | The family and sim are Isocosm; the tabletop is Isocosm: VTT; reservations eponym, isocosm, isocosm-vtt published to crates.io; the rename is planned. | [PROJECT DESCRIPTION](PROJECT_DESCRIPTION.md) |
+| 111 | Isometry is retired as a product word and kept as the plain technical prefix of the tabletop's crates; the tabletop is Isocosm: VTT only. | [PROJECT DESCRIPTION](PROJECT_DESCRIPTION.md) |
 | 112 | Mesocosm keeps its name; Eponym stays; the family is settled as Isocosm with Isocosm: VTT, Mesocosm and Eponym. | none |
 | 157 | A thing of note is a relic, an event of note a tale, and Mesocosm's body site a tract. | [campaign retirement](2026-10-28_campaign_retirement_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 200 | Of note means identified, denizen means named, sophont means sapient (every sophont is a denizen); denizen no longer names the of-note tier. | [games wing founding](2026-07-30_games_wing_founding.md), [campaign retirement](2026-10-28_campaign_retirement_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
@@ -1019,8 +1025,8 @@ three design docs that cite it. The record holds the words.
 | 341 | Seeding's two values are Grown and Acquired. | [anatomy](../mesocosm/design_docs/2026-10-02_anatomy_brief.md) |
 | 434 | The player's choice of which glyphs far marks show is called a filter; lens keeps one meaning, a projection. | [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 883 | The local checkout is Code/repos/isocosm; a naming-ledger line records it and lane worktrees and the testing tree keep their isometry names. | none |
-| 1036 | The products are Isocosm (the VTT), Mesocosm and Eponym as peers; the sim is Cosmograph; the repository stays isocosm. | [games wing founding](2026-07-30_games_wing_founding.md), [sim host](2026-11-12_sim_host_brief.md), [DOC README](DOC_README.md) |
-| 1037 | Sim crates become cosmograph*, the VTT's isometry-* become isocosm-*, isocosm-vtt becomes isocosm-native; isonetry and isomere stay; paths and visible strings follow. | [games wing founding](2026-07-30_games_wing_founding.md), [DOC README](DOC_README.md), [DOC README](../eponym/design_docs/DOC_README.md) |
+| 1036 | The products are Isocosm (the VTT), Mesocosm and Eponym as peers; the sim is Cosmograph; the repository stays isocosm. | [games wing founding](2026-07-30_games_wing_founding.md), [sim host](2026-11-12_sim_host_brief.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md) |
+| 1037 | Sim crates become cosmograph*, the VTT's isometry-* become isocosm-*, isocosm-vtt becomes isocosm-native; isonetry and isomere stay; paths and visible strings follow. | [games wing founding](2026-07-30_games_wing_founding.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 1039 | Env vars become ISOCOSM_* (VTT) and COSMOGRAPH_* (sim); persisted and wire identifiers are renamed under one version bump with a one-time migration. | none |
 | 1040 | Renamed stored names migrate at load, one version step per container; the chronicle moves to v1; 1030's nemeses are relation-based entity tracking, not rival-hierarchy promotion. | none |
 | 1091 | The site account of dead matter awaiting decomposers is world:detritus. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |

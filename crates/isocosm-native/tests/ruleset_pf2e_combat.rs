@@ -106,7 +106,9 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
         IntentResult::Accepted);
     let (rogue_card, fighter_card) = (format!("sheet:{rogue}"), format!("sheet:{fighter}"));
     assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-off-guard-on", &[]), IntentResult::Accepted);
-    assert_eq!(click(&mut gm, SHEETS, "pf2e-table", "vtt.pf2e-start-encounter", &[]), IntentResult::Accepted);
+    let site = host.read(|session, _| session.sim.state().population.get(fighter).unwrap().resident_site().unwrap()).unwrap();
+    assert_eq!(click(&mut gm, SHEETS, &format!("pf2e-encounter-site:{site}"), "vtt.pf2e-start-encounter", &[]), IntentResult::Accepted);
+    assert_eq!(click(&mut gm, SHEETS, &format!("pf2e-encounter-roster:{site}"), "vtt.pf2e-confirm-encounter", &[]), IntentResult::Accepted);
     let before = arrows(&host, rogue);
     let mut strikes = 0;
     let mut sneak = false;

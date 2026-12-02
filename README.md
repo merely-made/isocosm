@@ -129,7 +129,10 @@ invitation requests the owner's usual per-operation approval.
    guest's invitation from the host's handoff directory to the player's handoff
    directory. A shared folder performs the same exchange. The owner-selected
    binding persists when the table reopens.
-3. On **Table time and party**, the GM selects **Start encounter**. If Brisa wins initiative,
+3. On **Table time and party**, the GM selects **Review encounter roster** at the
+   occupied site, includes or excludes local characters, and selects **Start encounter**.
+   Each completed Pathfinder round advances the campaign clock six seconds. Characters
+   outside initiative can still travel and use their sheets. If Brisa wins initiative,
    the GM can select **End turn** to pass play to Arden. On Arden's turn, the
    player clicks a highlighted landing to Stride. A visible target in reach
    appears as a named Strike action on the board. The character sheets also

@@ -137,6 +137,12 @@ DM-authority core retired" is made true. VTT-only parts move to `isocosm-native`
   (the H7 follow-on; harvest src `:71-77,91-94`).
 
 ### H7d. Production admission, setup and durability
+Mixed-seat acceptance (1266–1268): admit a conventional GM and eligible
+module players to one sequenced campaign. Outside actions and encounter
+actions share the accepted clock. Rejoining restores the seat's disclosed
+view at that time. Check that opening lineage review with an ordinary
+character seat cannot acquire an ungranted operation (1264).
+
 Two native Genet windows on one Mac can play the same Pathfinder table through
 independent Djinn identities. The owner binds a contact to an existing player
 seat. Graphshell serves its projections and announces revisions. Murm's

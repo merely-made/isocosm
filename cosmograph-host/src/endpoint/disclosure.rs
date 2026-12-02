@@ -231,7 +231,11 @@ impl Disclosure {
         if self.snapshot.is_none() { return Err("intent arrived before a snapshot".into()); }
         self.catch_up()?;
         let snapshot = self.snapshot.as_ref().expect("checked above");
-        if intent.observed_epoch != snapshot.scene.epoch || intent.observed_revision.0 != self.revision {
+        // A notice can name a new revision before its actions have been disclosed.
+        if intent.observed_epoch != snapshot.scene.epoch
+            || intent.observed_revision != snapshot.scene.revision
+            || intent.observed_revision.0 != self.revision
+        {
             return Ok(Err(IntentResult::stale(snapshot.scene.epoch, Revision(self.revision))));
         }
         let advertised = (|| {

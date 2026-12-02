@@ -17,6 +17,8 @@ use isonetry::family::{FamilyHost, FamilyReplica, SessionId};
 mod content_fixture;
 #[path = "support/table.rs"]
 mod table;
+#[path = "ruleset_pf2e/clock.rs"]
+mod clock;
 
 fn founded(world: &World, edition: &str) {
     let draft = content_fixture::draft();
@@ -164,7 +166,35 @@ fn encounter_strikes_shield_checks_and_the_dying_track_reach_the_body() {
             }
         }
     }
-    assert_eq!(click(&mut seats[0], "pf2e-table", "vtt.pf2e-start-encounter"), IntentResult::Accepted);
+    let site = host.read(|session, _| session.sim.state().population.get(bodies[0]).unwrap().resident_site().unwrap()).unwrap();
+    let before_roster = host.world().save().unwrap();
+    let sequence = host.sequence();
+    let access = cosmograph_overlay::OrdinaryAccess { participant: dm, seat: Seat::Dm,
+        subject: Some(cosmograph_overlay::EntityHandle(bodies[0])) };
+    for action in [
+        isocosm_native::ruleset::Action::StartEncounterAt { site, bodies: vec![bodies[0], bodies[0]] },
+        isocosm_native::ruleset::Action::StartEncounterAt { site: u64::MAX, bodies: bodies.to_vec() },
+        isocosm_native::ruleset::Action::StartEncounterAt { site, bodies: vec![bodies[0], u64::MAX] },
+    ] {
+        let error = host.world().product_sections(host.world().cut().unwrap(), |session, sections| {
+            let mut candidate = sections.clone();
+            isocosm_native::ruleset::apply(session, &mut candidate, access, &action, &[])?;
+            Ok(((), candidate))
+        }).unwrap_err();
+        assert!(error.contains("twice") || error.contains("living Pathfinder"), "{error}");
+    }
+    let roster = format!("pf2e-encounter-roster:{site}");
+    assert_eq!(click(&mut seats[0], &format!("pf2e-encounter-site:{site}"), "vtt.pf2e-start-encounter"), IntentResult::Accepted);
+    for body in bodies {
+        assert_eq!(click(&mut seats[0], &roster, &format!("vtt.pf2e-encounter-exclude-{body}")), IntentResult::Accepted);
+    }
+    assert_ne!(click(&mut seats[0], &roster, "vtt.pf2e-confirm-encounter"), IntentResult::Accepted);
+    assert_eq!(host.sequence(), sequence);
+    assert_eq!(host.world().save().unwrap(), before_roster);
+    for body in bodies {
+        assert_eq!(click(&mut seats[0], &roster, &format!("vtt.pf2e-encounter-include-{body}")), IntentResult::Accepted);
+    }
+    assert_eq!(click(&mut seats[0], &roster, "vtt.pf2e-confirm-encounter"), IntentResult::Accepted);
     let first = state(&host).encounter.unwrap().current().unwrap().token;
     let (actor, target) = if u64::from(first) == bodies[0] { (bodies[0], bodies[1]) } else { (bodies[1], bodies[0]) };
     let card = format!("sheet:{actor}");

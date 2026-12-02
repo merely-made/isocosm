@@ -9,21 +9,26 @@ const TOOLKIT: &str = "healers-toolkit";
 /// The trained DC Player Core sets for Treat Wounds and Battle Medicine.
 const MEDICINE_DC: i64 = 15;
 
-/// Native ticks covering `seconds`.
-pub(crate) fn ticks(session: &Session, seconds: u64) -> u64 {
-    let micro = session.sim.genesis().rules.tick_microseconds().max(1);
-    (seconds * 1_000_000).div_ceil(micro)
-}
-
 fn toolkit(state: &State, id: TokenId) -> Result<(), String> {
     let wanted = format!("{ITEM}{TOOLKIT}");
     state.inventories.get(&id).is_some_and(|inv| inv.items.values().any(|i| i.template == wanted))
         .then_some(()).ok_or_else(|| "needs a healer's toolkit".into())
 }
 
-fn immune(state: &State, kind: &str, healer: TokenId, target: TokenId, now: u64) -> Result<(), String> {
-    match state.immunities.iter().find(|i| i.kind == kind && i.healer == healer.0 && i.target == target.0 && i.until > now) {
-        Some(i) => Err(format!("character {} cannot benefit from this {kind} again until native tick {}", target.0, i.until)),
+fn same_site(session: &Session, healer: u64, patient: u64) -> Result<(), String> {
+    if healer == patient { return Ok(()); }
+    let resident = |id| session.sim.state().population.get(id)
+        .filter(|body| body.alive).and_then(|body| body.resident_site());
+    let site = resident(healer);
+    if site.is_none() || site != resident(patient) {
+        return Err("the healer and patient must be at the same native site".into());
+    }
+    Ok(())
+}
+
+fn immune(state: &State, kind: &str, healer: TokenId, target: TokenId, now: ElapsedClock) -> Result<(), String> {
+    match state.immunities.iter().find(|i| i.kind == kind && i.healer == healer.0 && i.target == target.0 && now.remaining_microseconds(i.until, i.until_microseconds) > 0) {
+        Some(i) => Err(format!("character {} cannot benefit from this {kind} for another {} seconds", target.0, now.remaining_microseconds(i.until, i.until_microseconds).div_ceil(1_000_000))),
         None => Ok(()),
     }
 }
@@ -89,7 +94,8 @@ pub(super) fn battle_medicine(state: &mut State, map: &mut MapDocument, session:
         return Err("needs the Battle Medicine feat".into());
     }
     toolkit(state, a)?;
-    let now = session.sim.state().tick;
+    let now = elapsed_clock(session, Some(state))?;
+    same_site(session, actor, target)?;
     immune(state, "Battle Medicine", a, t, now)?;
     let adjacent = match state.cells_per_square {
         Some(scale) if a != t => {
@@ -110,8 +116,9 @@ pub(super) fn battle_medicine(state: &mut State, map: &mut MapDocument, session:
         spend(state, a, 1)?;
     }
     let (note, _) = medicine(state, map, session, a, t, rolls)?;
+    let (until, until_microseconds) = now.after_seconds(86_400)?;
     state.immunities.push(Immunity { kind: "Battle Medicine".into(), healer: a.0, target: t.0,
-        until: now + ticks(session, 86_400) });
+        until, until_microseconds });
     Ok(format!("Character {actor} uses Battle Medicine on {target} ({adjacent}): {note}"))
 }
 
@@ -119,18 +126,19 @@ pub(super) fn begin(state: &mut State, map: &MapDocument, session: &Session, acc
     actor: u64, target: u64, kind: &str) -> Result<String, String> {
     let a = frame::authorize(session, access, actor)?;
     let t = token(target)?;
-    if state.encounter.is_some() {
-        return Err("Treat Wounds and rest are for outside encounters".into());
+    if participating(state, a) || participating(state, t) {
+        return Err("Treat Wounds and rest require characters outside initiative".into());
     }
     if state.activities.iter().any(|x| x.actor == a.0) {
         return Err("this character is already busy".into());
     }
-    let now = session.sim.state().tick;
+    let now = elapsed_clock(session, Some(state))?;
     let seconds = match kind {
         "treat-wounds" => {
             if !build(state, a)?.trained("medicine") {
                 return Err("needs training in Medicine".into());
             }
+            same_site(session, actor, target)?;
             toolkit(state, a)?;
             immune(state, "Treat Wounds", a, t, now)?;
             600
@@ -139,20 +147,24 @@ pub(super) fn begin(state: &mut State, map: &MapDocument, session: &Session, acc
         "rest" => return Err("a character rests for themselves".into()),
         _ => return Err("unknown activity".into()),
     };
-    let until = now + ticks(session, seconds);
-    state.activities.push(Activity { kind: kind.into(), actor: a.0, target: t.0, until });
-    Ok(format!("Character {actor} begins {} for {target}; completes after native tick {until}",
+    let (until, until_microseconds) = now.after_seconds(seconds)?;
+    state.activities.push(Activity { kind: kind.into(), actor: a.0, target: t.0, until, until_microseconds });
+    Ok(format!("Character {actor} begins {} for {target}; takes {seconds} seconds",
         if kind == "rest" { "8 hours' rest" } else { "Treat Wounds (10 minutes)" }))
 }
 
 pub(super) fn complete(state: &mut State, map: &mut MapDocument, session: &mut Session, access: OrdinaryAccess,
     actor: u64, rolls: &mut Vec<RollRecord>) -> Result<String, String> {
     let a = frame::authorize(session, access, actor)?;
-    let now = session.sim.state().tick;
+    let now = elapsed_clock(session, Some(state))?;
     let index = state.activities.iter().position(|x| x.actor == a.0).ok_or("no activity is under way")?;
     let activity = state.activities[index].clone();
-    if now < activity.until {
-        return Err(format!("{} native ticks remain; propose downtime first", activity.until - now));
+    if participating(state, a) || participating(state, TokenId(activity.target)) {
+        return Err("the activity completes outside initiative".into());
+    }
+    let remaining = now.remaining_microseconds(activity.until, activity.until_microseconds);
+    if remaining > 0 {
+        return Err(format!("{} seconds remain in this activity", remaining.div_ceil(1_000_000)));
     }
     state.activities.remove(index);
     let t = TokenId(activity.target);
@@ -163,12 +175,14 @@ pub(super) fn complete(state: &mut State, map: &mut MapDocument, session: &mut S
         let note = restore(map, records::builtin(), &b, t, amount)?;
         return Ok(format!("Character {actor} rests 8 hours: {note}"));
     }
+    same_site(session, actor, u64::from(t.0))?;
     let (note, result) = medicine(state, map, session, a, t, rolls)?;
     if result >= Degree::Success {
         map.sheets.get_mut(&t).ok_or("no sheet")?.set_int("wounded", 0);
     }
+    let (until, until_microseconds) = now.after_seconds(3600)?;
     state.immunities.push(Immunity { kind: "Treat Wounds".into(), healer: a.0, target: t.0,
-        until: now + ticks(session, 3600) });
+        until, until_microseconds });
     Ok(format!("Character {actor} Treats {}'s Wounds: {note}{}", t.0,
         if result >= Degree::Success { "; wounded removed" } else { "" }))
 }

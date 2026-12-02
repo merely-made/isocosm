@@ -1,15 +1,14 @@
 # design_docs Index
 
-Eponym's documents. The [wing index](../../design_docs/DOC_README.md) links all
-three products; the wing's shared documents live in
+Eponym's documents. The [wing index](../../design_docs/DOC_README.md) links the VTT
+and both modules; the wing's shared documents live in
 [Mesocosm's index](../../mesocosm/design_docs/DOC_README.md). Per DOC_POLICY §5
 this file is the canonical index for this directory, updated in the same
 session as any doc change. Each row is a link, what the doc is for and a dated
 status (wing design record, ruling 612); the docs hold the rest.
 
-Names: the products are Isocosm (the VTT), Mesocosm and Eponym (formerly
-Paredros), peers; the sim is Cosmograph (cases 1036 and 1037; earlier,
-rulings 109 to 111). The native package is `eponym-client`.
+Isocosm is the VTT over Cosmograph. Eponym (formerly Paredros) and Mesocosm
+are its modules (1253, 1266–1268). The native Eponym client package is `eponym-client`.
 
 ## Working principles for AI assistants
 
@@ -37,7 +36,7 @@ rulings 109 to 111). The native package is `eponym-client`.
 | --- | --- | --- |
 | [DOC_POLICY.md](DOC_POLICY.md) | A link to the repository's one documentation policy. | Since 2026-10-06 (ruling 615). |
 | [PROJECT_DESCRIPTION.md](PROJECT_DESCRIPTION.md) | Eponym's goals and pillars: one named life in a persistent generated world. | Maintainer-owned; revised 2026-08-13. |
-| [2026-10-28_eponym_overlay_plan.md](2026-10-28_eponym_overlay_plan.md) | Eponym's overlay (W5): driving a sophont on Cosmograph (E3), the played loop (E4), and the founding charter's open questions. | 2026-11-03: E3.4 adopts the shared live/sprite direction (1161), with product zoom/contact acceptance open. E0 to E2 done; E3 and headed E4 open. |
+| [2026-10-28_eponym_overlay_plan.md](2026-10-28_eponym_overlay_plan.md) | Eponym's overlay (W5): driving a sophont on Cosmograph (E3), the played loop (E4), and the founding charter's open questions. | 2026-11-03: E3.4 adopts the shared live/sprite direction (1161), with product zoom/contact acceptance open. E0 to E2 done; E3 and headed E4 open. 2026-12-02: E3.1 carries the character seat and shared campaign clock. |
 
 ## Archive
 

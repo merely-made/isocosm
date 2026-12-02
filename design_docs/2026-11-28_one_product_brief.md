@@ -1,10 +1,9 @@
 # One product: Mesocosm and Eponym as modules of the VTT
 
-**Status:** 2026-11-28: ruled the same day as cases 1253 to 1256 (Mark: "i
-have quibbles, but sure. i think the boundaries are right"). Q2 is answered,
-its first option: tactical turns are the foundation, other fighting a mod
-(case 1254). Q1, Q3, Q4 and Q5 are open. His quibbles were the rest of the
-same message, ruled as 1254 to 1256. No code.
+**Status:** 2026-12-02. Cases 1253–1256 set the one-product direction and
+answer Q2. Cases 1266–1268 add persistent module rules and answer Q1 and Q3.
+Cases 1270 and 1271 answer Q5 and Q4. Section 5 records the November inspection. Current
+integration findings and acceptance are in the [one-product plan](2026-11-28_one_product_plan.md).
 
 **For:** Mark's 2026-11-28 direction to demote Mesocosm and Eponym to modules
 of Isocosm, so the table has an ecology, real-time exploration and people who
@@ -43,12 +42,12 @@ aspects that can suffice for prompting a table like a gm might" a holy grail
 
 ## 2. What a session would be
 
-One campaign, one world. At founding the table picks its edition and its
-world's settings (VTT 2), which is where a worldset (case 1252) and a seed
-are chosen. Play then moves between three things in one window, switching in
-place and keeping world, subject and body (Host 4):
+One campaign can have a conventional GM, an Eponym player and a Mesocosm
+player at once. Founding chooses the persistent rules available for play.
+Each seat uses its grants. Windows keep their own view and attention on the
+shared world (1266, Host 4).
 
-- **Exploration, in real time.** Each player drives one body on the map. The
+- **Exploration, in real time.** An Eponym player drives one body on the map. The
   party is opt-in and grants no control (VTT 3), so following a friend or
   walking off is each player's own choice. A companion is asked, never
   commanded: go, hold, fight, carry, weighed by its own mind and refusable
@@ -57,7 +56,11 @@ place and keeping world, subject and body (Host 4):
   forage, track, avoid or follow.
 - **Combat, in turns.** A fight opens the edition's encounter, resolved
   faithfully by its ruleset (VTT 5), and what it did returns to the sim in
-  the sim's terms (Processes 1).
+  the sim's terms (Processes 1). Outside seats keep acting while the encounter
+  sets elapsed time for the whole world (1267).
+- **Creature and lineage play.** A granted seat nudges a creature, follows
+  succession and reviews its lineage. A request to advance the world through
+  review uses table consent (1268, VTT 2).
 - **Interaction.** People and creatures hold a view of whoever deals with
   them, built from what was done to them and from how following that
   person's asks turned out, and it changes what they will do when asked.
@@ -70,8 +73,8 @@ arcs the sim ran reach the DM as hooks to take, drop or reshape (VTT 4).
 
 | | Comes into the VTT | Shelved as a product goal |
 | --- | --- | --- |
-| Eponym | The driven body and its motion (`eponym-motion` over conatus), the over-the-shoulder and first-person views, orders as asks, taking another life at a death | The second-person action RPG as its own game; whether its real-time strikes stay is Q2 |
-| Mesocosm | Generated ecologies, creature minds (the lineage policy, the bond, members' learning), drift and the boundary review, worldsets | The solo lineage round as a game (case 1251's v1) and its tempo bar (1249); whether a seat may still play a creature is Q3 |
+| Eponym | The driven body and its motion (`eponym-motion` over conatus), the over-the-shoulder and first-person views, orders as asks, taking another life at a death | The second-person action RPG as its own game; real-time strikes are an optional mod (1254) |
+| Mesocosm | Generated ecologies, minds, drift, worldsets, creature play and lineage review for a granted seat (1268) | Separate product release and an independently advancing clock |
 | The VTT | Editions, seats and consent, the board, the session layer, packs | "A substrate, not a game with rules of its own" (its project description) |
 
 Nothing in `shared/` is shelved: the sim, the contract, isometer and the host
@@ -93,7 +96,7 @@ mostly removes the product boundaries between statements that already agree.
 | For animals and for people alike | Directing 4: "every lineage whose members choose carries a small integer recurrent policy" |
 | The VTT has ecology | VTT 1: the table runs over the sim. VTT 4: the sim offers, the DM decides |
 
-## 5. What is built
+## 5. November 28 implementation survey
 
 Read in code on 2026-11-28; a subagent read the VTT and Eponym crates, and
 the lines marked * were checked here.
@@ -121,7 +124,7 @@ the lines marked * were checked here.
   disposition model at all. Imitation and teaching are unbuilt.
 - **Worlds.** One worldset is written (case 1252).
 
-## 6. What would have to change
+## 6. Integration work
 
 **In the records.** Naming 1 (peers) and Directing 2 (each game foregrounds
 one rung) are replaced. Host 1's three product hosts become one. Case 381
@@ -136,8 +139,8 @@ game, tracks geometry and turns only, and draws chunky sprites.
 1. Exploration as a mode of the table: a wall-clock pace, each seat driving
    its body between ticks, moves reaching the sim as one batch a tick (VTT 1
    already rules the batch).
-2. Bodies posed live near the camera on the board, and something to pose
-   them with. This is the largest unbuilt piece and nobody has it.
+2. Bind the site's live bodies and actions to Isometer's existing pose and
+   contact paths on the board (one-product P5 and P8).
 3. The sim's creatures drawn on the map the party stands in.
 4. The chooser opened to sapient members, with standing as a term the policy
    weighs as it weighs the bond, and trust per kind of ask learned from
@@ -151,7 +154,7 @@ tick; between ticks each peer walks its own body and shows the others as
 their positions arrive. What is hard is two players acting on one thing
 inside a tick (carrying together, a catch), which is not designed.
 
-## 7. Questions for Mark
+## 7. Questions and rulings
 
 **Q1. While some players are in an encounter, what happens to the rest?** A
 round of combat is seconds of world time and many minutes at the table.
@@ -161,6 +164,8 @@ round of combat is seconds of world time and many minutes at the table.
 - B. The fight is a bubble that falls behind and rejoins; the world holds two
   clocks for a while.
 - C. An encounter pauses everyone else.
+
+Answered 2026-12-02 by case 1267. Outside seats keep acting in encounter-time increments.
 
 **Q2. Does anything fight in real time?**
 - A. No: every fight opens the edition's encounter (recommended; one combat
@@ -176,14 +181,23 @@ round of combat is seconds of world time and many minutes at the table.
   world's wildlife.
 - C. No: people only; lineage play is shelved whole.
 
+Answered 2026-12-02 by case 1268. A campaign may grant a seat creature play and lineage review. A world advance requires table consent.
+
 **Q4. Whom does a person's opinion attach to?**
 - A. The character, with the player's persona carried as a fainter second
   key across characters and worlds (case 1227) (recommended).
 - B. The character only.
 - C. The persona only, as a creature's bond is today (Mesocosm 2).
 
+Answered 2026-12-02 by case 1271. A person's opinion follows the character and the evidence that reached the observer (B). A lineage's regard for the persona still contributes to the creature bond.
+
 **Q5. What does exploration resolve its acts with?** Sneaking, climbing,
 foraging, persuading.
 - A. The edition's own procedures, adapted to real time as a named profile
   (Processes 3; case 1014 already makes the ruleset lead) (recommended).
 - B. The sim's processes, with the edition only in encounters.
+
+Cases 1014 and 1259 already put the choice of lead at campaign founding.
+Answered 2026-12-02 by case 1270. An edition-led campaign runs the printed
+activity, with its decisions, costs and duration on the shared clock. Other
+seats may act during it. Option A's named adaptation is available by choice.

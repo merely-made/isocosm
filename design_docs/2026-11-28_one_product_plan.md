@@ -1,11 +1,10 @@
 # One product: folding Mesocosm and Eponym into Isocosm
 
-**Status:** 2026-11-29: plan, filed. Drafted 2026-11-28 from the
-[one product brief](2026-11-28_one_product_brief.md) and cases 1253 to 1256;
-its own Q-A, Q-B and Q-C are answered (the licensing split stands; one
-workspace; the crates.io reservations held). Nothing built for it. The
-brief's Q1, Q3, Q4 and Q5 are open; phases that wait on them say so. Lines
-marked **(guess)** were not checked in code or records.
+**Status:** 2026-12-02. Cases 1266–1268 settle campaign module selection,
+the encounter clock, and creature and lineage seats. Cases 1269–1271 settle
+changes to persistent rules, edition-led exploration and personal standing.
+Q-A through Q-C were answered on 2026-11-29. One workspace
+and one player-facing host are the target. Integration is open.
 
 **For:** carrying case 1253 through the records, the build and the hosts, and
 then building the table's three kinds of play (case 1253: "interaction,
@@ -36,6 +35,39 @@ No name is coined (Naming 3). "Module", "exploration", "interaction" and
 - Every file stays under the 600-line ceiling as code moves.
 - Done-conditions are draws, never fixtures (case 15).
 
+The shared simulation and its record belong to Cosmograph. Seiche supplies
+physical proposals and Firewheel is the intended audio backend (sim-host
+D5 and D8). The module owns the meaning of an action. A sound that reveals
+an accepted outcome follows the same disclosure as the corresponding view.
+
+## Campaign, seat and clock
+
+The campaign chooses its persistent module rules at founding (1266). The
+save must distinguish those rules from a window's active view. Mesocosm
+ecology can run while one player directs a character through Eponym and a GM
+uses the board. A granted seat can instead nudge a creature or review its
+lineage (1268). Existing knowledge, control and disclosure grants apply.
+
+One clock orders accepted events (1267). An encounter determines elapsed
+world time for everyone. Outside seats can keep acting during its rounds.
+Lineage review can inspect or preview candidates at the current revision.
+Committing an advance goes through the table's existing consent procedure,
+including holds for disconnected players (VTT 2).
+
+A supported conversion can change persistent module rules at a checkpoint
+in the same save (1269). `PackSet` pins edition content and `WorldSave`
+carries unknown sections. The host still needs to identify each required
+module revision, dispatch a converter for the selected change, and record
+the old and new selections at the effective revision. It must account for
+pending activity costs, agreements and other obligations owned by those
+rules. Keep character and data transfers between worlds available as a
+separate operation.
+
+Done when a supported change survives reopening, replay to before the cut
+reproduces the old hash, and replay across it reproduces the new one.
+Attempt the change with an obligation the converter cannot carry and verify
+that the saved world and its history stay at the original revision.
+
 ## Phases
 
 ### P0. The records say one product
@@ -43,11 +75,8 @@ No name is coined (Naming 3). "Module", "exploration", "interaction" and
 Mostly doc work; the doctrine edits that change a statement's substance wait
 on Mark's word, as always.
 
-- Host 1 rewritten from "three product hosts" to one, its *Owed* line
-  closed by P2 (the statement can be drafted now, ruled when P2 lands).
-- Stack 10 rewritten: it still says "the products keep separate workspaces"
-  and names an "all-modes host" in a workspace of its own. Its new text
-  follows Q-B below.
+- Host 1 now distinguishes the one-host ruling from the three current hosts.
+  P2 carries its implementation. Stack 10 and P1 carry the workspace ruling.
 - The wing plans that live under `mesocosm/design_docs/` but are the wing's,
   not the ecology's, re-homed to the root `design_docs/` with their
   `DOC_README` rows: `sim_plan`, `sim_host_plan`, `sim_execution_plan`,
@@ -56,18 +85,16 @@ on Mark's word, as always.
   `functional_generation_plan`, `scene_composition_plan`. **(guess)** that
   each is wing-level; their titles and status lines say so, their bodies
   were not read.
-- Shelved as product goals, archived or re-scoped per DOC_POLICY §8 (open
-  items extracted first): the lineage rounds plan's solo-round phases (1251,
-  1249), the game spine brief, the Eponym overlay plan's action-RPG parts.
-  What each holds that the modules still need (lineage minds, the boundary
-  review, motion, poses) is extracted into this plan or its owning plan.
+- Retain the lineage rounds, boundary review and game spine as module play
+  under a granted seat (1268). The Eponym overlay owns embodied play,
+  peer agreements and succession. Its real-time strikes are an optional
+  combat mod (1254). Each module plan keeps its open mechanics and tests.
 - Mesocosm's and Eponym's `PROJECT_DESCRIPTION.md` and the VTT's are Mark's
   to rewrite (DOC_POLICY §7). This plan drafts nothing into them.
 
-Done when: `responsa lookup 1253` lists every statement it changed; no
-doctrine statement says "three products", "peers" or "each game"; every
-wing-level plan is indexed in the root `DOC_README.md`; the shelved plans are
-archived with their open items carried; `prek run --all-files` passes.
+Done when the case lookups lead to the governing statements and plan owners,
+the root index points to each shared plan, and the module plans identify
+their obligations at a shared table. Keep historical case wording intact.
 
 ### P1. One workspace
 
@@ -104,7 +131,7 @@ Work:
   merged tree.
 - `shared/wing-integration` either joins the workspace or retires, its
   tests being ordinary root tests once one workspace holds all three.
-- Stack 10 is rewritten to say one workspace (P0).
+- Stack 10 records the ruling. Update its implementation status when the merge lands.
 
 Done when: `cargo check --workspace --all-features --all-targets` at the root
 passes with every module crate a member; the modules' tests pass from the
@@ -119,25 +146,18 @@ impls (`crates/isocosm-genet/src/product.rs`,
 `eponym-client/src/bin/session/model.rs`), all over `cosmograph-host`. The
 host is `isocosm-genet`.
 
-Sort each product host's code into one of three piles. The sort itself is
-**(guess)**: it is read from crate and module names, not from the code.
+The denizen plan's P1 already places shared perspective-camera policy in
+Isometer. Keep Eponym's controls, motion and agreements in its adapter.
+Mesocosm supplies the creature controls, lineage review and worldset authoring
+views. The campaign host binds each window to its seat and grants. Its
+module adapters share a `World`. Existing module clients and benches exercise
+these paths until the corresponding campaign paths are verified.
 
-| Code | Pile | Why |
-| --- | --- | --- |
-| `eponym-client` cameras (over-the-shoulder, first person) and the live body renderer (`gpu`, `producer`, `residency`) | Lift to `shared/isometer` or isomere, as the brief's "cameras" | The table needs them; the denizen plan's P1 already owns a shared perspective camera seam |
-| `eponym-client` room probe, sortie, frame health | Retire with the action RPG | Product receipts for a shelved goal |
-| `mesocosm-genet` boundary review and lineage views | Keep as a DM tool in the VTT host, if Q3 lands on B or A | The review is what the ecology offers the DM (VTT 4) |
-| `mesocosm-genet` founding bench | Becomes the worldset maker of P7 | 1255: making a worldset is its own act |
-| `mesocosm-genet` solo-round app loop | Retire | 1251's v1 is shelved |
-
-Host 4 already rules that a window switches mode in place keeping world,
-subject and body; this phase makes exploration and encounter the modes of one
-window rather than the three products.
-
-Done when: one binary, `isocosm-genet`, founds a world, opens a campaign on
-it, and can show the boundary review and an Eponym camera on that world;
-`mesocosm-genet` and `eponym-client` are either removed or reduced to
-examples over shared code; Host 1's new text is ruled.
+Done when a GM, an Eponym player and a Mesocosm lineage player use the same
+founded campaign. Closing or switching a window withdraws its attention,
+preserves the other seats and keeps the selected ecology running. Reopen the
+campaign and check the selected rules, grants and subjects. A seat lacking
+a lineage grant must be refused that operation (1266, 1268).
 
 ### P3. Exploration in real time at the table
 
@@ -155,9 +175,12 @@ over `eponym-motion` (Processes 7: anything finer than the tick is the
 foreground's). Peers show each other's positions as they arrive, sequenced by
 the one host (Host 5).
 
-Waits on Q1 (what the rest of the table does during an encounter) for the
-switch between the two paces, and on Q5 for what resolves an act out of a
-fight. Moving and looking need neither.
+Case 1267 sets the encounter pace. In edition-led exploration, the printed
+activity defines decisions, costs and elapsed time unless the campaign
+chooses a named adaptation (1270). Looking and pointing use current grants.
+Verify that another seat can act partway through a printed activity, that
+the activity resolves at its due time under the edition's conditions, and
+that reloading partway through preserves its costs and outstanding choices.
 
 Done when: two seats in two windows on one campaign each point-move a body
 across a site in real time, each seeing the other move; the sim's tick
@@ -168,33 +191,36 @@ advances by wall clock while they do; the run replays to the same hash
 ### P4. Initiative reads the ground as the grid
 
 What exists: `TurnList` with rounds (`crates/isocosm-core/src/turn.rs`); a
-Pathfinder 2e encounter played across peers (2026-11-23); the sim-on
+Pathfinder 2e encounter played across peers (2026-11-23). The GM reviews
+the living local sheets before rolling initiative (1272). A completed round
+adds six seconds to the shared clock. The host saves any fraction of a native
+tick, runs the sim for the whole ticks and uses the same clock for outside
+activities. The sim-on
 battlemap lifted from a site is the VTT overlay plan's V2.3, open, needing
 `board-on-isometer`.
 
-Work: rolling initiative during exploration stops the wall clock for the
-encounter's participants (exactly whom is Q1), reads the ground they stand on
-off the voxel volume as the edition's grid (1254), places each body on it,
-and hands the fight to the edition's procedures (VTT 5). The fight's results
-return in the sim's terms (Processes 1), and exploration resumes.
+Work: initiative reads the occupied ground as the edition's grid and
+hands the participants to its encounter procedures. Outside seats continue
+acting. All seats, timed effects and the living world receive the same elapsed
+interval. Leaving the encounter returns the table to exploration pace.
 
-Done when: from P3's run, a seat rolls initiative, the site under the party
-becomes a Pathfinder 2e grid, one round of Stride and Strike resolves by the
-pack's rules, the encounter ends, exploration resumes at the wall clock, and
-the whole run replays to the same hash. This is V2.3's done-condition plus
-the two transitions.
+Done when an outside seat takes a timed action during a Pathfinder round
+while another seat uses Stride and Strike on the lifted site. Compare the
+world clock, action order and effects on replay after returning to exploration.
+Spending wall time deliberating must add zero world time (1267).
 
 ### P5. The ecology on the map
 
-What exists: the VTT reads the sim for its party, overmap, journeys and
-hooks, and no sim creature is drawn on a map; board creatures are statted
-tokens from the bestiary.
+What exists: the native board draws supplied body documents and poses over
+voxel ground (`crates/isocosm-views/src/scene/board/native/source.rs`).
+The ordinary campaign still needs to supply its site's disclosed population
+from live state and keep those subjects through encounter and review.
 
 Work: the sim's living members in the party's site are drawn on the map and
 move by their own minds as the clock runs; meeting one can open an encounter
-(P4), which needs a sim creature read as the edition's statblock **(guess:
-no record rules how a generated creature gets an edition's stats; the
-creature baseline brief's creature sheet is the nearest)**.
+(P4). The 5e adapter already builds sheets from keyed bestiary records.
+Which stats a descendant uses when its lineage has diverged from its
+founder's published entry is open (World 11 and the questions below).
 
 Done when: in P3's run, creatures the sim placed in the site are drawn,
 feed and move by the sim's tick, and are the same members the boundary review
@@ -214,54 +240,67 @@ as a term the policy weighs as it weighs the bond, and trust per kind of ask
 learned from how following turned out. Standing stays a reading of deeds, so
 an opinion can always be explained by what was done.
 
-Waits on Q4 (does the opinion attach to the character, the persona, or
-both).
+Personal standing addresses the character (1271). An observer can learn of
+a deed or family tie through a report. The observer must have received that
+information before it can affect an answer. The creature bond separately
+uses the player's persona through lineage regard (1227).
 
-Done when: in a drawn world, a person asked the same thing twice by two
-characters with different histories with them answers differently, and the
-inspection endpoint shows which deeds and outcomes made the difference.
+Done when two characters played by one persona can earn different answers
+from the same person, a disclosed kinship or deed changes only the answers
+of observers who learned it, and inspection identifies the grounds for each
+answer. Replaying the same history must preserve those differences.
 
 ### P7. Worldsets made and drawn
 
 What exists: the sim's `Founding` holds a worldset's settings and the seed in
 one value; one worldset is written, in code (1252, 1255).
 
-Work: a worldset kept apart from a seed, made in its own act (the founding
-bench from P2), and a campaign's founding as three picks: configuration,
-rules, a generated instance that works for both (1255).
+Work: keep the worldset apart from the seed. Author fixed settings or
+bounds, intersect them with edition requirements, and draw an instance within
+the result (1255, 1257–1260). Shape is an explicit worldset setting.
 
-Done when: two campaigns founded from one worldset with two seeds differ in
-their drawn content and share every setting; a worldset is saved and loaded
-without a seed; no worldset is defined in Rust source.
+Done when two seeds under one worldset and edition preserve the fixed
+settings and stay inside the remaining bounds while drawing different content.
+Reopen the worldset without a seed and refuse incompatible edition bounds
+before founding a campaign.
 
-### P8. Bodies posed live (research first)
+### P8. Live poses on the board
 
-The brief calls this the largest unbuilt piece, and nobody has it. No
-skeleton, limb pose or gait exists in any product's voxel path; Eponym draws
-each part as a box; the board bakes four-facing sprites, with a static live
-mesh path behind `ISOCOSM_SCENE_BOARD`. World 11 rules animation generated,
-filled out per ability, action and edition. The body geometry brief
-(2026-11-15) holds nine unruled forks.
+The body geometry brief records the November 15–16 rulings. Parts and their
+boxes supply native truth. Isometer's `implicit/chains.rs` poses linked
+upper, lower and foot segments and can use physical contacts. The native VTT
+scene consumes body documents and root poses. Table integration must carry
+the current subject, part revision, action, contacts and edition context
+into that existing presentation path. Generated gestures for other actions
+and anatomies remain open.
 
-Work: a brief before a plan: what poses a body (Eponym 2's native poses are
-the nearest ruling), how a pose is generated from rules and data per
-ability and edition, and how it meets Presentation 2's ladder (live parts
-near, sprites the next rung).
-
-Done when: the brief is written and Mark has ruled its forks; the
-implementation is cut as its own plan.
-
-## Order
-
-P0 and P1 first: they are cheap and unblock everything. P3 is the spine of
-1254 and the first thing a player would feel. P4 and P5 follow P3 in either
-order. P6 can run beside P3 to P5 in the sim, since it changes the chooser,
-not the table. P7 is independent. P8's brief can start any time and should,
-since it is the longest.
+Done when the same campaign resident changes pose with its supported motion
+and actions, survives a close-camera to board switch and returns through
+initiative with its identity, injuries and native clearance intact. The
+scene's detail setting must leave the accepted world history unchanged.
 
 ## Questions
 
-The brief's Q1, Q3, Q4 and Q5 stand. This plan added three:
+The November brief's five questions are answered (1254, 1267, 1268, 1270,
+1271). Two design choices remain open after the December 2 rounds.
+
+- **A lineage diverges from its published founder (P5).** Under edition-led
+  play, does the descendant retain the founder's stat block with specific
+  inherited traits changing the relevant entries, or does the edition
+  adapter build a fresh block from the descendant's expressed capabilities
+  using the edition's creature-building rules? The former preserves a
+  recognizable game piece across generations. The latter lets accumulated
+  drift change the creature's role and difficulty as a whole. A GM placing
+  the published creature directly still has its published block.
+- **Two separate fights during the same round (P4).** Does the second fight
+  join the campaign's initiative order, or do separate fights take turns
+  locally and synchronize at each shared round boundary? The first gives
+  cross-site effects a single turn order. The second lets each group play
+  its turns independently and needs a rule for a body or effect crossing
+  between fights. Either spends the round's elapsed time once (1267).
+  The Pathfinder adapter currently stores one optional encounter.
+
+The earlier operational decisions follow.
 
 - **Q-A. Licensing.** Answered 2026-11-29 ("agreed", to the
   recommendation): the split stands. VTT crates stay MIT OR Apache-2.0 over
@@ -274,6 +313,14 @@ The brief's Q1, Q3, Q4 and Q5 stand. This plan added three:
 
 ## Findings
 
+- 2026-12-02: Pathfinder initiative and native travel use the same host transaction.
+  In `crates/isocosm-native/tests/ruleset_pf2e_stride/outside.rs`, an outside
+  player approves a one-native-tick journey while a local character Strikes
+  and Strides. The traveller arrives on the tenth six-second round of a
+  minute-tick world. Family replay reproduces the save. A second test
+  completes an outside rest at its fractional deadline during initiative. The
+  desktop GM confirmed the site roster, moved Arden by Stride, and reopened
+  the campaign at the same square with the same two actions remaining.
 - 2026-11-28: the root workspace's members are only `crates/*`; `mesocosm`,
   `eponym`, `cosmograph-host` and `shared/*` are excluded and taken by path
   (`Cargo.toml`, `[workspace] exclude`).
@@ -298,3 +345,8 @@ The brief's Q1, Q3, Q4 and Q5 stand. This plan added three:
   `860994e9`.
 - 2026-11-29: Q-B and Q-C answered; P1 recut as one workspace.
 - 2026-11-29: Q-A answered: the licensing split stands. Filed in `design_docs/`.
+- 2026-12-02: cases 1266–1268 carried through P0 and P2–P5. P7 and P8 now use the worldset and body-geometry rulings already on record. Mixed-seat campaign acceptance is open.
+- 2026-12-02: P4's Pathfinder site roster, common round clock and outside-seat
+  actions run through the native table. The existing admitted board supplies
+  the Stride landings. Continuous exploration movement (P3), the general
+  lifted-site battlemap (V2.3) and simultaneous encounters remain open.

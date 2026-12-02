@@ -10,6 +10,9 @@ use super::*;
 pub(crate) fn strike_reach(state: &State, session: &Session, sections: &BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess, actor: u64, target: u64, weapon: &Item, ruled: bool, payload: &[u8])
     -> Result<(Option<u64>, String, i64), String> {
+    if !participating(state, token(actor)?) || !participating(state, token(target)?) {
+        return Err("a Strike requires two encounter participants".into());
+    }
     let ranged = weapon.range.is_some();
     let built;
     let ruling: &[u8] = if ruled {
@@ -159,7 +162,7 @@ fn flanking(state: &State, map: &MapDocument, session: &Session, sections: &BTre
     let (from, at) = (frame::point(session, sections, a)?, frame::point(session, sections, t)?);
     for ally in allies {
         let Ok(id) = token(ally) else { continue };
-        if map.sheet(id).is_none_or(|s| s.system != pf2e::SYSTEM) || down(map, id)
+        if !participating(state, id) || map.sheet(id).is_none_or(|s| s.system != pf2e::SYSTEM) || down(map, id)
             || !sim.state().population.get(ally).is_some_and(|b| b.alive) {
             continue;
         }

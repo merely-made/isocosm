@@ -399,7 +399,10 @@ modes.
 ### EB1. Boundary certification
 Broader invariant and headed certification of the native boundary, review, revision and
 speciation, and the metabolic order of case 806.
-- Done when: not stated; owed
+- Done when a granted creature seat can inspect and draft at the boundary
+  beside a character seat. A missing grant refuses the edit. Reviewing a
+  candidate leaves the campaign clock alone. A requested world advance
+  honours bound players' holds and replays once after consent (1268).
 - Needs: `sim` lineages-family certification; the headed run (M4i.2)
 - Rulings: 791, 797, 806
 - From: `archive_docs/2026-10-28/2026-08-01_epoch_boundary_plan.md:3`, `:750-754`.

@@ -22,6 +22,7 @@
 #[path = "overmap.rs"] mod overmap;
 #[path = "table.rs"] mod table;
 #[path = "encounter_board.rs"] mod encounter_board;
+#[path = "encounter_roster.rs"] mod encounter_roster;
 #[path = "table_seats.rs"] mod table_seats;
 #[path = "sheets.rs"] mod sheets;
 #[path = "sheets_pf2e.rs"] mod sheets_pf2e;
@@ -83,6 +84,7 @@ pub(crate) enum Act {
     Overmap(Option<ViewSettings>),
     /// Preview a supplied operation of this kind; the operation is the payload.
     Quote(u8),
+    EncounterRoster(encounter_roster::Edit),
     EditRules(ars_rule_editor::Edit),
     BrowseBook { key: String, section: Option<String> },
     KeepBookReference { key: String, section: String },
@@ -125,9 +127,11 @@ pub(crate) struct Cx<'a> {
     pub party: Option<&'a str>,
     pub overmap: Option<&'a ViewSettings>,
     pub quote: Option<&'a str>,
+    encounter_draft: Option<&'a encounter_roster::Draft>,
 }
 
 pub struct VttEndpoint {
+    encounter_draft: Option<encounter_roster::Draft>,
     rules_draft: Option<ars_rule_editor::Draft>,
     book: Option<(String, Option<String>)>,
     world: World,
@@ -170,7 +174,7 @@ impl VttEndpoint {
     }
 
     fn with_window(world: &World, window: Window) -> Self {
-        Self { world: world.share(), window, party: None, overmap: None, quote: None, book: None, rules_draft: None,
+        Self { world: world.share(), window, party: None, overmap: None, quote: None, book: None, rules_draft: None, encounter_draft: None,
             disclosures: SESSIONS.iter().map(|(s, _)| (*s, Disclosure::new(s, world))).collect(), acts: BTreeMap::new() }
     }
 
@@ -193,7 +197,7 @@ impl VttEndpoint {
         // A released GM grant closes the truth view this window opened with.
         self.read(|_, game| crate::native::seats::require_held(game, cut.access))?;
         let cx = Cx { cut, party: self.party.as_deref(),
-            overmap: self.overmap.as_ref(), quote: self.quote.as_deref() };
+            overmap: self.overmap.as_ref(), quote: self.quote.as_deref(), encounter_draft: self.encounter_draft.as_ref() };
         match session {
             TABLE => table::build(self, &cx),
             JOURNEYS => journeys::build(self, &cx),
@@ -208,15 +212,7 @@ impl VttEndpoint {
 
     /// Game input bytes through the campaign's one admission path.
     fn submit(&mut self, bytes: &[u8]) -> Result<(), String> {
-        let access = self.window.projection()?.access;
-        let before = self.window.cut()?;
-        self.world.product_sections(before, |session, sections| {
-            let (_, next) = crate::native::submit_game_access(session, game(sections), bytes, access)?;
-            let mut sections = sections.clone();
-            sections.insert(MODE.into(), next);
-            crate::ruleset::settle(session, &mut sections)?;
-            Ok(((), sections))
-        })
+        self.submit_input(serde_json::from_slice(bytes).map_err(|error| error.to_string())?)
     }
 
     /// A decoded game input through the same admission path (D237).
@@ -224,7 +220,7 @@ impl VttEndpoint {
         let access = self.window.projection()?.access;
         let before = self.window.cut()?;
         self.world.product_sections(before, |session, sections| {
-            let (_, next) = crate::native::submit_game_input(session, game(sections), input, access)?;
+            let (_, next) = crate::native::submit_game_input(session, sections, input, access)?;
             let mut sections = sections.clone();
             sections.insert(MODE.into(), next);
             crate::ruleset::settle(session, &mut sections)?;
@@ -240,6 +236,7 @@ impl VttEndpoint {
 
     fn act(&mut self, act: Act, payload: &[u8]) -> Result<(), String> {
         match act {
+            Act::EncounterRoster(edit) => encounter_roster::edit(self, edit),
             Act::Ruleset(action) => {
                 let access = self.window.projection()?.access;
                 let before = self.window.cut()?;
@@ -247,7 +244,9 @@ impl VttEndpoint {
                     let mut next = sections.clone();
                     crate::ruleset::apply(session, &mut next, access, &action, payload)?;
                     Ok(((), next))
-                })
+                })?;
+                if matches!(action, crate::ruleset::Action::StartEncounterAt { .. }) { self.encounter_draft = None; }
+                Ok(())
             },
             // The intent's own payload is canonical CBOR (D231); built bytes are the game's JSON.
             Act::Submit(bytes) if bytes.is_empty() => {

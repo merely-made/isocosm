@@ -235,7 +235,7 @@ pub struct Pending {
 }
 
 /// An activity that takes native time: begun, then completed once the
-/// table's consented downtime has passed `until`.
+/// shared clock reaches the deadline. Older records fall on a whole tick.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Activity {
@@ -244,6 +244,9 @@ pub struct Activity {
     pub actor: u32,
     pub target: u32,
     pub until: u64,
+    /// Microseconds into the deadline's native tick.
+    #[serde(default, skip_serializing_if = "zero_offset")]
+    pub until_microseconds: u64,
 }
 
 /// A healer's effect a creature cannot benefit from again until `until`.
@@ -254,6 +257,13 @@ pub struct Immunity {
     pub healer: u32,
     pub target: u32,
     pub until: u64,
+    /// Microseconds into the deadline's native tick.
+    #[serde(default, skip_serializing_if = "zero_offset")]
+    pub until_microseconds: u64,
+}
+
+fn zero_offset(value: &u64) -> bool {
+    *value == 0
 }
 
 /// Hit Points healed (or, on a critical failure, damage dealt) by Treat

@@ -7,6 +7,12 @@
 
 Not here: H7, the family session layer (`isonetry` remade), is `session-network H7`. Every tick, frame or search-time bar, including case 966's 1.5 s, the 976 bar, the head's tempo (978) and TD2's aspiration, is `sim-execution` (its Speed bars). The host's lighting and launch-capture findings (964 to 969) are `orthographic-voxel-presentation`. The headed run of directing (old D5) is `mesocosm-overlay M4i.2`; the full in-site play is `mesocosm-overlay M4`.
 
+**2026-12-02. Current host target.** Case 1253 and the one-product plan's
+workspace ruling supersede D1's three-program arrangement. D2's shared-world
+reader and D3's lineage and persona learning still apply. The campaign host
+is `isocosm-genet`, over the `cosmograph-host` library. I3 below checks
+module seats together on one world and clock (1266–1268).
+
 ## Decisions
 
 - **D1, the games stay separate; what is shared first is reading any game's world (2026-11-12), refines 381:** "i'm ok with keeping them separate! for a cosmograph producer in a frame, i guess it would be important to be able to read any of the games' saves/worlds, most of all. that to me felt like an intuitive base for the rest of the games' code, if we could isolate and hotswap that bit, like wit or lua or a data format, whatever. as a host, i guess that's possible; as a lib or producer/supplier for the games, also possible". The three programs stay. The base every game stands on is one piece that opens any game's world or save, isolated behind a boundary that can be swapped (Stack 13's contract shape, a script, or a data format), whether it runs as a host or is linked as a library. Raised by the brief `design_docs/2026-11-12_sim_host_brief.md`.
@@ -46,10 +52,10 @@ Not here: H7, the family session layer (`isonetry` remade), is `session-network 
 - The core is a library in `cosmograph-host` with no product crate in its graph; products depend on it, not the reverse (884, 892).
 - A head refuses a generated world without 875's witness; the bench, a dev instrument, founds its own worlds (885, 897). The witness comes from the generator's A1 lane (888 to 891).
 - The inspection shell is a Graphshell endpoint; bench worlds prove the head before 875's inputs; all three product hosts sit on isomere's `Assembly` (896 to 898). Product panels are product-owned endpoints (900 to 903).
-- The core owns the clock and an explicit step; each product picks wall-clock or explicit pacing (927). The core defines its own `Press` and a keymap hook; the window still picks, and the core refuses a pick stamped with a stale world revision (954 to 957).
+- The core owns the clock and an explicit step; the campaign host selects wall-clock or explicit pacing for that world (927, 1267). The core defines its own `Press` and a keymap hook; the window still picks, and the core refuses a pick stamped with a stale world revision (954 to 957).
 - The society layer is behind `cosmograph`'s feature `society`; `cosmograph-host` takes `cosmograph` with `default-features = false` and passes `society` through a feature of its own, so a Mesocosm crate that depends on the core keeps it off (893, 894).
 - Isomere's boundary (Mark, 2026-09-14): isometer never names a Cambium widget; isomere never names a voxel. Anything a second non-game consumer could want goes to mere's cambium family, not isomere. A product keeps a residue of "what is about this host", not zero.
-- One host over one world save (381): the executable lives in a host workspace of its own, taking the three products' crates by path (442); a window plays one mode over the open world and switches in place, and two modes over one world on one machine are two windows (443); the save holds the sim's history and a section per mode, and a build without a mode carries its section through unread and unchanged (444); a window's access follows its participant's seat, never its mode (445); each active window contributes to one player's attention set, taken as their union (815).
+- One campaign host over one world save (1253, 1266): the product workspaces are to merge under the one-product plan; a window plays one mode over the open world and switches in place, and two modes over one world on one machine are two windows (443); the save holds the sim's history and a section per mode, and a build without a mode carries its section through unread and unchanged (444); a window's access follows its participant's seat, never its mode (445); each active window contributes to one player's attention set, taken as their union (815).
 - The shared default view is the 2:1 dimetric in quarter turns (382, 387); camera changes do not grant perception or select simulation fidelity.
 
 ## Phases
@@ -112,8 +118,16 @@ Mark deferred this on 2026-09-15 because Mesocosm's chrome lays out in physical 
 - From: `archive_docs/2026-10-28/2026-09-15_isomere_plan.md` §4 M6, lines 238-240, and Progress, lines 292-304.
 
 ### I3. Mode host acceptance
-The mode host runs in `cosmograph-host/` over one native session with borrowed VTT, Eponym and Mesocosm inputs, transactional saves and per-window attention. Open: the host runtime and headed two-window acceptance; the host's own gates; native attention (the bridge for a participant's attention, binding intentions stamped with participant and tick), shared-world and window lifecycle, save compatibility, and headed product binding. Inventory listing alone does not certify it. This is the one host-acceptance lane that directing's headed run, the host core binding and the mode host all pointed at.
-- Done when: "switching preserves world, subject and embodiment; knowledge follows the seat"
+The library owns the native session, transactional saves and per-window
+attention. The campaign executable owns binding the granted module inputs.
+- Done when switching a window preserves world, subject and embodiment.
+  Exercise different roles in concurrent windows. Closing a lineage review
+  leaves ecology running and preserves the other seat's attention. Only an
+  accepted campaign advance moves the common clock (1266–1268).
+- For a change of persistent rules (1269), require a supported converter at
+  a recorded checkpoint. Reopen and replay both sides under their respective
+  rule revisions. A converter unable to account for an open obligation must
+  leave the save intact. Carry unrelated opaque sections byte for byte.
 - Needs: `mesocosm-overlay M4i.2` (the headed host run, was directing D5); `mesocosm-overlay M4` (the host lands with Mesocosm's full in-site play on the old reading); rulings 815, 824, 826
 - Rulings: 442 to 445, 815, 824, 826
 - From: `archive_docs/2026-10-28/2026-09-15_isomere_plan.md` status and §2.4, lines 5, 281-290, 306; `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md` Progress, lines 455-479 and 724 (the host core binding item, merged here).

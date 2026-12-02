@@ -470,12 +470,18 @@ by a forward copy.
 - Rulings: 1215, D3, D13, D14, D15; Mesocosm 6
 
 ### LR4h. The loop, played
+At a mixed table (1266–1268), run the same nudge, succession, draft and
+review through a granted seat. Compare the world cut before and after a
+review preview. A held advance leaves every seat at the original time.
+After consent the campaign advances once, and all seats read the result.
+The existing solo check exercises the lineage mechanics separately.
+
 Three rounds in the headed host, solo, on a seed nobody chose: pick, play
 under the nudge, lose critters and continue, end a round, read the drift,
 draft against the sheet, start again.
 - Done when: the three rounds run end to end with receipts replaying, and
   Mark has played them and said whether he wants a fourth. His answer is
-  recorded as a case and decides what follows.
+  recorded as a case. Case 1268 establishes lineage play within the VTT.
 - Needs: LR1 to LR4; `mesocosm-overlay` M4i.2 (the headed switch)
 - Rulings: D1; the README's standing caveat
 

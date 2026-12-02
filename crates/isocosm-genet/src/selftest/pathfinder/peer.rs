@@ -105,7 +105,7 @@ impl Peer {
             let action = if turn.is_some() {
                 "vtt.pf2e-end-turn"
             } else {
-                "vtt.pf2e-start-encounter"
+                super::start_action(Some(view))
             };
             if painted.button(ctx, action, None) {
                 self.owner_click = Some(cut);

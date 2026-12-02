@@ -104,10 +104,12 @@ fn stride_carries_the_native_move_ruled_then_measured() {
         }
         assert_eq!(click(endpoint, SHEETS, &card, "vtt.draft-finish", &[]), IntentResult::Accepted);
     }
-    let (site_card, _, start, _) = boards(&mut gm).pop().unwrap();
+    let (site_card, board, start, _) = boards(&mut gm).pop().unwrap();
     assert!(start.iter().any(|id| id == "vtt.pf2e-start-encounter"));
     assert_ne!(click(&mut seat, TABLE, &site_card, "vtt.pf2e-start-encounter", &[]), IntentResult::Accepted);
     assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.pf2e-start-encounter", &[]), IntentResult::Accepted);
+    assert!(state(&host).encounter.is_none());
+    assert_eq!(click(&mut gm, TABLE, &format!("pf2e-encounter-roster:{}", board.site), "vtt.pf2e-confirm-encounter", &[]), IntentResult::Accepted);
     // Ruled: with no scale, the GM seat rules its own character's Stride.
     if state(&host).encounter.unwrap().current().unwrap().token == characters[0] as u32 {
         assert_eq!(click(&mut seat, TABLE, &site_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
@@ -198,3 +200,6 @@ fn payload_cbor(json: &[u8]) -> Vec<u8> {
     let value: serde_json::Value = serde_json::from_slice(json).expect("test payloads are JSON");
     chirograph::wire::encode(&value).expect("a JSON value encodes")
 }
+
+#[path = "ruleset_pf2e_stride/outside.rs"]
+mod outside;

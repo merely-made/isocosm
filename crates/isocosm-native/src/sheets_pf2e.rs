@@ -183,6 +183,19 @@ type Choices = Vec<(String, String, String, Action)>;
 /// The controlling seat's actions for a finished character.
 fn actions(choices: &mut Choices, state: &State, id: u64, token: TokenId, build: &pf2e::draft::Build, seat: &Seat) {
     let r = records::builtin();
+    let outside = !play::participating(state, token);
+    // A hit on this character waiting for the Shield Block decision.
+    if state.pending.as_ref().is_some_and(|p| p.target == token.0) {
+        choices.push(("vtt.pf2e-shield-block".into(), "Shield Block".into(),
+            "Reaction: the shield stops damage up to its Hardness; you and it each take the rest.".into(),
+            Action::Block { target: id, block: true }));
+        choices.push(("vtt.pf2e-take-hit".into(), "Take the hit".into(), "Keep your reaction; take the full damage.".into(),
+            Action::Block { target: id, block: false }));
+        return;
+    }
+    if state.pending.is_some() && !outside {
+        return;
+    }
     if let Some(inventory) = state.inventories.get(&token) {
         for (item_id, instance) in &inventory.items {
             if inventory.equipped.values().any(|e| e == item_id) {
@@ -198,6 +211,9 @@ fn actions(choices: &mut Choices, state: &State, id: u64, token: TokenId, build:
     let my_turn = encounter.and_then(|e| e.current()).is_some_and(|t| t.token == token.0 && t.actions > 0);
     if my_turn {
         for target in &seat.targets {
+            if !ruleset::token(*target).is_ok_and(|target| play::participating(state, target)) {
+                continue;
+            }
             let (intent, label, act) = if seat.measured {
                 (format!("vtt.pf2e-strike-{target}"), format!("Strike {target}"), Action::Attack { actor: id, target: *target })
             } else if seat.gm {
@@ -219,33 +235,25 @@ fn actions(choices: &mut Choices, state: &State, id: u64, token: TokenId, build:
                 "One action: the shield's bonus to AC until your next turn starts.".into(), Action::RaiseShield(id)));
         }
     }
-    // A hit on this character waiting for the Shield Block decision.
-    if state.pending.as_ref().is_some_and(|p| p.target == token.0) {
-        choices.push(("vtt.pf2e-shield-block".into(), "Shield Block".into(),
-            "Reaction: the shield stops damage up to its Hardness; you and it each take the rest.".into(),
-            Action::Block { target: id, block: true }));
-        choices.push(("vtt.pf2e-take-hit".into(), "Take the hit".into(), "Keep your reaction; take the full damage.".into(),
-            Action::Block { target: id, block: false }));
-        return;
-    }
-    if state.pending.is_some() {
-        return;
-    }
     let toolkit = state.inventories.get(&token).is_some_and(|inv| inv.items.values().any(|i| i.template == "pf2e:healers-toolkit"));
-    if (encounter.is_none() || my_turn) && toolkit && build.feats.iter().any(|f| f == "battle-medicine") {
+    if (outside || my_turn) && toolkit && build.feats.iter().any(|f| f == "battle-medicine") {
         for patient in std::iter::once(&id).chain(&seat.targets) {
+            if state.pending.is_some() && ruleset::token(*patient).is_ok_and(|tid| play::participating(state, tid)) {
+                continue;
+            }
             choices.push((format!("vtt.pf2e-battle-medicine-{patient}"), format!("Battle Medicine on {patient}"),
                 "One action: a Medicine check at DC 15 heals 2d8 (4d8 on a critical success); once a day per patient.".into(),
                 Action::BattleMedicine { actor: id, target: *patient }));
         }
     }
-    if encounter.is_none() {
+    if outside {
         match state.activities.iter().find(|a| a.actor == token.0) {
             Some(_) => choices.push(("vtt.pf2e-complete".into(), "Complete the activity".into(),
-                "Finish once the table's downtime has passed.".into(), Action::Complete(id))),
+                "Finish when the shared clock reaches the end of the activity.".into(), Action::Complete(id))),
             None => {
                 if toolkit && build.trained("medicine") {
-                    for patient in std::iter::once(&id).chain(&seat.targets) {
+                    for patient in std::iter::once(&id).chain(&seat.targets)
+                        .filter(|target| ruleset::token(**target).is_ok_and(|tid| !play::participating(state, tid))) {
                         choices.push((format!("vtt.pf2e-treat-wounds-{patient}"), format!("Begin Treat Wounds on {patient}"),
                             "Ten minutes: a Medicine check at DC 15 heals and removes wounded; once an hour per patient.".into(),
                             Action::Begin { actor: id, target: *patient, kind: "treat-wounds".into() }));
@@ -257,7 +265,7 @@ fn actions(choices: &mut Choices, state: &State, id: u64, token: TokenId, build:
             },
         }
     }
-    if encounter.is_none() || my_turn {
+    if outside || my_turn {
         for (skill, _) in records::SKILLS.iter().filter(|(s, _)| build.trained(s)) {
             choices.push((format!("vtt.pf2e-check-{skill}"), format!("{} check", records::title(skill)),
                 format!("{} against the table's DC; one action in an encounter.", r.step("check")),
@@ -270,14 +278,8 @@ fn actions(choices: &mut Choices, state: &State, id: u64, token: TokenId, build:
     }
 }
 
-/// One shared action for rolling the table into initiative from either surface.
-pub(super) fn start_encounter(state: &State, gm: bool) -> Option<(String, String, String, Action)> {
-    (gm && state.encounter.is_none()).then(|| ("vtt.pf2e-start-encounter".into(), "Start encounter".into(),
-        "Roll Perception for initiative. Each turn has three actions and a reaction.".into(), Action::StartEncounter))
-}
-
 /// The table's encounter and DC card.
-pub(crate) fn table(built: &mut Built, state: &State, gm: bool, tick: u64, propose: bool,
+pub(crate) fn table(built: &mut Built, state: &State, gm: bool, clock: ruleset::ElapsedClock, propose: bool,
     visible: &std::collections::BTreeSet<u64>) {
     let shows = |token: u32| gm || visible.contains(&u64::from(token));
     let mut values = vec![value("Ruleset", RULESET), value("Skill check DC", state.check_dc.unwrap_or(15))];
@@ -287,11 +289,13 @@ pub(crate) fn table(built: &mut Built, state: &State, gm: bool, tick: u64, propo
     }
     let activities = state.activities.iter().filter(|a| shows(a.actor) && shows(a.target));
     for a in activities.clone() {
-        values.push(value(format!("Character {}", a.actor), format!("{} for {}; {} native ticks to go",
-            a.kind, a.target, a.until.saturating_sub(tick))));
+        values.push(value(format!("Character {}", a.actor), format!("{} for {}; {} seconds to go",
+            a.kind, a.target, clock.remaining_microseconds(a.until, a.until_microseconds).div_ceil(1_000_000))));
     }
-    if propose {
-        if let Some(wait) = activities.map(|a| a.until.saturating_sub(tick)).filter(|w| *w > 0).max() {
+    if propose && state.encounter.is_none() {
+        let wait = activities.map(|a| clock.remaining_microseconds(a.until, a.until_microseconds))
+            .max().unwrap_or(0).div_ceil(u128::from(clock.tick_microseconds));
+        if let Ok(wait) = u64::try_from(wait) && wait > 0 {
             built.push(Item { id: "pf2e-activity-time".into(),
                 card: card("Activity and table time", vec![value("Native ticks needed", wait)], &["time"]),
                 actions: vec![action("vtt.pf2e-propose-downtime", "Propose downtime for the activities",
@@ -314,7 +318,6 @@ pub(crate) fn table(built: &mut Built, state: &State, gm: bool, tick: u64, propo
         },
         None => {
             values.push(value("Mode", "free play"));
-            choices.extend(start_encounter(state, gm));
         },
     }
     if gm {

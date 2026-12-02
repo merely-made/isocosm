@@ -6765,12 +6765,60 @@ draws_on = ["522", "541", "1064", "1067", "licensing.1", "vtt.5"]
 plans = ["content-packs", "vtt-overlay"]
 
 [cases."1266"]
-title = "The probe certifies each reading's equivalence at alpha, uncorrected; its difference family stays Holm-corrected"
+title = "Founding selects persistent module rules and makes their play available to eligible seats"
 source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "Processes and rules"
-summary = "The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected."
-draws_on = ["113", "317", "processes.6"]
-amends = ["1165"]
+area = "The VTT"
+summary = "Founding selects persistent module rules and opens their play to eligible seats in the same campaign."
+draws_on = ["1253", "1255", "1259", "host.4"]
+plans = ["eponym-overlay", "mesocosm-overlay", "one-product", "sim-host", "vtt-overlay"]
+
+[cases."1267"]
+title = "Outside an encounter, seats keep acting on the encounter's clock"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Outside seats keep acting while the encounter sets the increments of the single world clock."
+draws_on = ["3", "257", "1254", "vtt.2"]
+plans = ["one-product", "session-network", "sim-host", "vtt-overlay"]
+
+[cases."1268"]
+title = "Campaign seats may play creatures and review lineages"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent."
+draws_on = ["1249", "1253", "1266", "1267", "vtt.2"]
+plans = ["lineage-rounds", "mesocosm-overlay", "one-product"]
+
+[cases."1269"]
+title = "A supported change of persistent module rules can continue the same save"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection."
+draws_on = ["90", "444", "1266", "record.4"]
+plans = ["one-product", "sim-host"]
+
+[cases."1270"]
+title = "Edition-led exploration runs the printed activity on the shared clock"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Edition-led exploration runs printed activities on the common clock, with explicit adaptations available by profile."
+draws_on = ["1014", "1259", "1267", "processes.3", "vtt.5"]
+plans = ["one-product", "vtt-overlay"]
+
+[cases."1271"]
+title = "A person's opinion follows the character and what that person knows"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Personal standing follows the known character and evidence that reached the observer. Lineage regard retains its persona key."
+draws_on = ["1227", "mesocosm.2", "schema.4"]
+plans = ["eponym-overlay", "one-product"]
+
+[cases."1272"]
+title = "The GM confirms the local Pathfinder roster before initiative"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative."
+draws_on = ["1267", "1270", "vtt.8"]
+plans = ["one-product", "vtt-overlay"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -8292,11 +8340,11 @@ summary = "Every surface derives from the participant's knowledge and control; o
 draws_on = ["180", "184", "187", "432", "445", "847", "868", "869", "870", "1142", "1144"]
 
 [statements."directing.2"]
-title = "One game plays interaction, exploration and combat"
+title = "Seats foreground different subjects in one campaign"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "One game, Isocosm, foregrounds characters inside polities, the other rungs living around them; its play is interaction, exploration and combat, at chosen levels of control; a seat may play any body."
-draws_on = ["6", "35", "1253", "1254", "1265"]
+summary = "Creature, lineage, character and GM play can coexist under seat grants in one campaign, at chosen levels of control; a seat may play any body."
+draws_on = ["6", "35", "1253", "1254", "1265", "1266", "1268"]
 
 [statements."directing.3"]
 title = "Directing below sapience, driving above it"
@@ -8411,11 +8459,11 @@ summary = "Native recipes develop bodies and stock new items; fresh matter fits 
 draws_on = ["816", "818", "819", "825", "835", "1128"]
 
 [statements."host.1"]
-title = "One sim host under three product hosts"
+title = "One Isocosm host over the sim library"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "The embeddable core cosmograph-host holds world, session, clock and a typed driver; three product hosts sit on Assembly over it; a round's tick runs off the frame thread by default."
-draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253"]
+summary = "The Isocosm host serves module seats over one sim library, session and clock."
+draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253", "1266", "1267"]
 
 [statements."host.2"]
 title = "Inspection is endpoints"
@@ -8471,7 +8519,7 @@ title = "What the player plays"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "The player is the lineage's continuity, one critter at a time and otherwise acting through regard, learning and selection; a critter lives by instinct under the nudge until sapient; succession runs offspring, kin, nearest member; world-class lines, the world the top one, are held by regard and played between rounds; a microbe by switches and plasmids; speciating is the player's act."
-draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248"]
+draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248", "1268"]
 
 [statements."mesocosm.2"]
 title = "The only directive is a nudge"
@@ -8856,8 +8904,8 @@ draws_on = ["5", "55", "127", "129", "130", "131"]
 title = "Worlds fork and branch"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Forks found new worlds; branches return as proposals; lived outcomes are the player's choice at a merge; one save, a section per mode."
-draws_on = ["7", "104", "105", "126", "274", "444"]
+summary = "Forks found new worlds; branches return as proposals; lived outcomes are the player's choice at a merge; one save holds module sections and records verified rule changes."
+draws_on = ["7", "104", "105", "126", "274", "444", "1269"]
 
 [statements."record.5"]
 title = "The witness"
@@ -8906,7 +8954,7 @@ title = "Tenets, alignment and standing"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
 summary = "A tenet relates a process to its effect with opinion and trust; alignment comes from acts at every rung; standing is alignment, reputation, rank."
-draws_on = ["50", "51", "56", "79", "151"]
+draws_on = ["50", "51", "56", "79", "151", "1271"]
 
 [statements."schema.5"]
 title = "Polities"
@@ -8994,11 +9042,11 @@ summary = "Rooms are roofed air; patches split at necks; walking, routing and si
 draws_on = ["333", "702", "737", "738", "741", "743", "schema.11"]
 
 [statements."stack.7"]
-title = "Physics is conatus's"
+title = "Physics is Conatus's"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Physics is conatus's, replaying bit for bit across machines; isometer answers picks; bindings, when built, are generic conatus modules."
-draws_on = ["332", "347", "348", "349", "350", "351", "352", "604", "609", "695", "724", "1045"]
+summary = "Seiche owns physics queries and proposals; the sim records accepted outcomes; Isometer owns picking."
+draws_on = ["332", "347", "348", "349", "350", "351", "352", "604", "609", "695", "724", "1045", "sim-host D8"]
 stack = true
 
 [statements."stack.8"]
@@ -9021,8 +9069,9 @@ stack = true
 title = "Workspaces and builds"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Separate product workspaces plus a host workspace; one machine-local build-dir per checkout; isocosm at opt-level 1; narrow LF pins."
-draws_on = ["442", "643", "644", "648", "969"]
+summary = "One product workspace is ruled and the three manifests still await integration."
+draws_on = ["442", "643", "644", "648", "969", "1253"]
+plans = ["one-product"]
 stack = true
 
 [statements."stack.12"]
@@ -9058,8 +9107,8 @@ draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "schema.1"]
 title = "Roles are traded seats; time at the table is consent"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "GM, player and host are traded authorities, any number or none; the body's controller drafts; edition chosen at founding; downtime needs every bound player's yes."
-draws_on = ["156", "245", "246", "851", "852", "855", "856", "860", "1029", "1030", "1059", "1062", "record.1"]
+summary = "GM, player and host are traded authorities, any number or none; the body's controller drafts; founding selects the persistent module rules for play across seats; downtime needs every bound player's yes."
+draws_on = ["156", "245", "246", "851", "852", "855", "856", "860", "1029", "1030", "1059", "1062", "1266", "1268", "record.1"]
 
 [statements."vtt.3"]
 title = "A party is opt-in and grants no control"
@@ -9100,8 +9149,8 @@ draws_on = ["1012", "1019", "1022", "1028", "1035", "1129"]
 title = "Every fight runs the edition's turns, clocked or held"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock."
-draws_on = ["1253", "1254", "1265", "directing.4", "host.4", "processes.9", "vtt.1", "vtt.5"]
+summary = "Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock; encounters and printed activities share one clock with other seats."
+draws_on = ["1253", "1254", "1265", "1267", "1270", "1272", "directing.4", "host.4", "processes.9", "vtt.1", "vtt.5"]
 
 [statements."world.1"]
 title = "Shape and scale"

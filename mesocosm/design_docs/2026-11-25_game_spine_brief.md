@@ -123,6 +123,12 @@ menu over a body (pillar 1). A finite list, by timescale:
 - *Found*: a new world, in the editor (World 5).
 
 ## 5. A session
+At a campaign table the following loop belongs to a granted Mesocosm
+seat (1266, 1268). Other seats may continue embodied or tabletop play.
+During an encounter, every seat shares its elapsed increments (1267).
+Deep-time forecasts can inform the review. Advancing the played world
+through that review follows VTT 2, including disconnected players' holds.
+
 
 What an evening of play is, read from the doctrine. Most steps exist behind
 host options (named in brackets, from `mesocosm/README.md`) rather than in

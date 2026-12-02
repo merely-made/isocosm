@@ -377,12 +377,20 @@ fn submit_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: Ord
     dispatch(session, game, input, access, roster, shared)
 }
 
-/// [`submit_game_access`] for an input already decoded: the same access checks
-/// and the same shared-table semantics.
-pub(crate) fn submit_game_input(session: &mut Session, game: Vec<u8>, input: Input, access: OrdinaryAccess)
+/// Admit an input against the current shared table, including edition state.
+#[cfg(feature = "endpoint")]
+pub(crate) fn submit_game_input(session: &mut Session, sections: &BTreeMap<String, Vec<u8>>,
+    input: Input, access: OrdinaryAccess)
     -> Result<(String, Vec<u8>), String> {
+    let game = sections.get(crate::MODE).cloned().unwrap_or_default();
     super::movement::current_access(session, access)?;
     super::seats::require_held(&game, access)?;
+    if let Input::Play(envelope) = &input
+        && super::time::needs_downtime_clock(envelope)
+        && crate::ruleset::State::read(sections)?.is_some_and(|state| state.encounter.is_some())
+    {
+        return Err("encounter rounds own the clock until the encounter ends".into());
+    }
     dispatch(session, game, input, access, None, true)
 }
 

@@ -154,6 +154,10 @@ fn a_change_through_one_endpoint_stales_another_over_the_same_world() {
     let IntentResult::Stale { current_revision, .. } = b.invoke(invoke(&seen, "world", STEP, b"")).unwrap()
         else { panic!("a step through another endpoint stales this one") };
     assert!(current_revision.0 > seen.scene.revision.0);
+    let mut undisclosed = invoke(&seen, "world", STEP, b"");
+    undisclosed.observed_revision = current_revision;
+    assert!(matches!(b.invoke(undisclosed).unwrap(), IntentResult::Stale { .. }));
+    assert_eq!(world.cut().unwrap().tick, 1);
     let fresh = snapshot(&mut b);
     assert_eq!(fresh.scene.revision, current_revision);
     assert_eq!(b.invoke(invoke(&fresh, "world", STEP, b"")).unwrap(), IntentResult::Accepted);

@@ -37,6 +37,11 @@ pub fn table_with_native_geometry() -> Table {
 }
 
 fn prepared_table(sites: u32, physical: bool) -> Table {
+    configured_table(sites, physical, |_| {})
+}
+
+/// Configure the native rules before founding, keeping its receipt and replay valid.
+pub fn configured_table(sites: u32, physical: bool, configure: impl FnOnce(&mut cosmograph::simulation::Genesis)) -> Table {
     let mut genesis = Founding {
         seed: 11,
         sites,
@@ -72,6 +77,7 @@ fn prepared_table(sites: u32, physical: bool) -> Table {
         .rules
         .party_relations
         .insert(BAND.into(), MEMBER.into());
+    configure(&mut genesis);
     genesis.validate().unwrap();
     let world =
         cosmograph_host::founding::found(genesis, Execution::Individuals, Purpose::Bench, None)

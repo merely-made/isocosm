@@ -49,12 +49,16 @@ pub fn sighted_table(by_player: [bool; 2], range: u64) -> Admitted {
 }
 
 fn placed_table(by_player: [bool; 2], sight: Option<u64>) -> Admitted {
+    place_characters(table::table_with_native_geometry(), by_player, sight)
+}
+
+pub fn place_characters(table: table::Table, by_player: [bool; 2], sight: Option<u64>) -> Admitted {
     let table::Table {
         world,
         dm,
         player,
         bodies,
-    } = table::table_with_native_geometry();
+    } = table;
     let (mut session, mut sections) = world.into_parts().unwrap();
     sections
         .entry("vtt".into())

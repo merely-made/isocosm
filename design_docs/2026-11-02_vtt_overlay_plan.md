@@ -1,6 +1,6 @@
 # The VTT over the sim
 
-**Status:** 2026-11-02: cut from `2026-10-28_vtt_overlay_plan.md`, which is archived whole in `archive_docs/2026-11-02/` (DOC_POLICY §8: its Findings and Progress had grown past its open work; the run evidence they held is appended to `archive_docs/receipts/2026-10-28_vtt_overlay_plan_receipts.md`). V0 (the profile ruled) and V1 (the contract's VTT side, `shared/cosmograph-overlay/src/vtt/`) are done. V2 is partly placed in code: native founding, journeys, items, disclosure and the session protocol exist, and since 2026-11-01 telling (case 1066), several bodies per participant (cases 1062, 1065) and the wait ladder (cases 1072, 1073, 1075). The sim-off `CampaignWorld` reading with `party_known`, the inline `TravelResolved` event and the sim-on lifted-site battlemap remain. V2 as a whole, V3 and V4 are open. RS has built Pathfinder 2e creation, encounter mode, Stride and ordinary combat, and Ars Magica's first slice (the `ars5` pack). F10 to F12 are built except F10c and F11c.
+**Status:** 2026-11-02: cut from `2026-10-28_vtt_overlay_plan.md`, which is archived whole in `archive_docs/2026-11-02/` (DOC_POLICY §8: its Findings and Progress had grown past its open work; the run evidence they held is appended to `archive_docs/receipts/2026-10-28_vtt_overlay_plan_receipts.md`). V0 (the profile ruled) and V1 (the contract's VTT side, `shared/cosmograph-overlay/src/vtt/`) are done. V2 is partly placed in code: native founding, journeys, items, disclosure and the session protocol exist, and since 2026-11-01 telling (case 1066), several bodies per participant (cases 1062, 1065) and the wait ladder (cases 1072, 1073, 1075). The sim-off `CampaignWorld` reading with `party_known`, the inline `TravelResolved` event and the sim-on lifted-site battlemap remain. V2 as a whole, V3 and V4 are open. RS has built Pathfinder 2e creation, GM review of the site roster (1272), shared six-second rounds (1267), Stride and ordinary combat, and Ars Magica's first slice (the `ars5` pack). F10 to F12 are built except F10c and F11c.
 
 **For:** the VTT as a game over the Cosmograph sim: V2 (a campaign over a drawn world), V3 (the table over the sim, calibrated handoff), V4 (the played loop, W5's done-condition for the VTT), the VTT's rulesets and their edition procedures (RS, F10c and F11c), and how a ruleset reads the sim's environment at a battlemap. The VTT side of the overlay contract (ruling 154) lives in `shared/cosmograph-overlay`.
 Not here: the sim itself, which is `sim` (S1, S3, S5 are the phases V2 lands under); retiring `isocosm-campaign` and moving its world into Cosmograph, which is `campaign-retirement` R3; drawing the board and the DOM board's fate, which is `board-on-isometer`; the overmap's drawing as a second camera, which is `orthographic-voxel-presentation` L10; the session carrier and host handoff, which is `session-network`; pack terms and distribution, which is `content-packs`; Eponym's recalibration of its sortie scene, which is `eponym-overlay`.
@@ -8,6 +8,10 @@ Not here: the sim itself, which is `sim` (S1, S3, S5 are the phases V2 lands und
 ## Decisions
 
 None of its own: no `vtt-overlay D<n>` exists. The old plan's eight decisions (its section 6) were all taken, the eighth by ruling 231 (2026-09-25) and the first to seventh by rulings 243 to 250 (2026-09-26); they stay in the archived copy (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:12-69`), their rulings are cases in the design record, and the Constraints below carry what still binds.
+
+**2026-12-02.** Founding supplies persistent module rules to the campaign.
+Choosing an eligible seat's foreground keeps those rules in force (1266).
+The mixed-seat clock and consent checks belong to V2.6.
 
 ## Constraints
 
@@ -64,7 +68,11 @@ The overmap shows territory around each site the party knows, tinted by meaning 
 
 ### V2.6 Table time and downtime consent
 The VTT's own downtime logic in `crates/isocosm-views/src/downtime.rs`: every saved bound table player, disconnected included, holds downtime unless they release their own hold (851); a proposal binds its original tick and player roster, and a change needs a new proposal (852); a self-released hold covers current and future proposals until the player retakes it (855); the DM explicitly chooses which ready proposal advances (856). Pace (860) is native sim code outside the society layer and is not here. The sim's society plan does not test any of this; the tests belong here.
-- Done when: not stated; owed.
+- Open acceptance (1267–1268): during an encounter an outside seat completes
+  a timed act on the same elapsed clock. Opening a lineage review spends no
+  world time. A held epoch advance leaves the world at its original cut.
+  After consent, all seats see one accepted advance, including on reopen.
+- Open acceptance (1270): run a printed activity in an edition-led campaign. Another seat acts before it finishes. Reopen during the activity and verify its outstanding choices, elapsed time and costs against the edition. An adaptation identifies the selected profile.
 - Needs: V2.2 (unanimous consent, ruling 246)
 - Rulings: 851, 852, 855, 856, 246; 860 for pace only
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:124-129` (itself from `mesocosm/design_docs/archive_docs/2026-10-28/2026-10-14_stock_title_plan.md:162-166`)

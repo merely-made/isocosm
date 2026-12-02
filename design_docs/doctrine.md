@@ -86,14 +86,17 @@ it and the trust placed in it; whether a person may be owned is one, held or
 rejected like any other. Every agent's alignment comes from its acts: a
 sophont's; a faction's, weighting its members' by their influence; a
 polity's, from its decisions. Standing is alignment, reputation (the reach of
-one's deeds among those who know of them) and rank a polity asserts.
+one's deeds among those who know of them) and rank a polity asserts. A person's
+opinion follows the character. Direct dealings, reports, kinship and faction
+ties count insofar as the observer knows them. Lineage regard for a player's
+persona enters the creature bond under Mesocosm 2.
 
-*Not yet built:* alignment, reputation and standing; every entity holds its
-tenets.
+*Status:* the sim folds direct deeds between two subjects into standing.
+Opinion from reports and known ties, and its use by sapient peers, are owed.
 
-Links: draws on 50, 51, 56, 79, 151 · summary A tenet relates a process to its effect with opinion and trust; alignment comes from acts at every rung; standing is alignment, reputation, rank.
+Links: draws on 50, 51, 56, 79, 151, 1271 · summary A tenet relates a process to its effect with opinion and trust; alignment comes from acts at every rung; standing is alignment, reputation, rank.
 
-*Reviewed 2026-10-22, new. Mark: "Polities apart".*
+*Refined 2026-12-02 from case 1271. Mark chose "all the recommendations".*
 
 ### Schema 5. Polities
 
@@ -1188,11 +1191,14 @@ played (Record 1). Related worlds share a context without merging (branched
 worldlines, celestial neighbours). Where a merge would change lived outcomes
 the player chooses: keep the fork, let the replay adjust around them, or let
 it win and they become tales. One save holds the sim's history plus an opaque
-section per mode, carried unread by builds without that mode.
+section per mode, carried unread by builds without that mode. At a verified
+checkpoint the same world may change persistent module rules. Conversion
+accounts for affected state and open obligations, records the effective cut,
+and preserves replay before it. An unsupported conversion leaves the save intact.
 
-Links: draws on 7, 104, 105, 126, 274, 444 · summary Forks found new worlds; branches return as proposals; lived outcomes are the player's choice at a merge; one save, a section per mode.
+Links: draws on 7, 104, 105, 126, 274, 444, 1269 · summary Forks found new worlds; branches return as proposals; lived outcomes are the player's choice at a merge; one save holds module sections and records verified rule changes.
 
-*Reviewed 2026-10-22, new. Mark: "Both as drafted".*
+*Refined 2026-12-02 from case 1269. Mark chose "all the recommendations".*
 
 ### Record 5. The witness
 
@@ -1594,29 +1600,27 @@ tag-in) in the Eponym review ("As drafted, 187 into Directing 1").*
 (Recommended)", "Agreed, recorded, one at a time (Recommended)"): orders are
 asks, and driving in survival is agreed and recorded; tag-in stays creative's.*
 
-### Directing 2. One game plays interaction, exploration and combat
+### Directing 2. Seats foreground different subjects in one campaign
 
-One game, Isocosm, foregrounds characters inside polities; the critter and
-its lineage, and the named entity and its factions, live around them by
-their own minds and are met in play. Its play is interaction, exploration
-and combat: out of a fight it is real time, each seat directing its own
-body, and a fight is the edition's turns, clocked or held (VTT 8). It is
-one living world played at chosen levels of control: a seat may play any
-body, a creature included, and a body nobody is directing acts on its
-habits.
+Isocosm plays interaction, exploration and combat. A campaign can grant one
+seat a creature and its lineage, another a driven character among peers, and
+another the GM's table. Each sees and directs what its grants allow. Their
+subjects share one world, including the life around them. A lineage seat can
+review its line at the boundary and request a world advance under VTT 2.
+Out of a fight it is real time, each seat directing its own body, and a fight
+is the edition's turns, clocked or held (VTT 8). It is one living world played
+at chosen levels of control: a seat may play any body, a creature included,
+and a body nobody is directing acts on its habits.
 
-*Open:* whether a seat may play a lineage.
+*Owed:* mixed seats on the ordinary campaign host.
 
-Links: draws on 6, 35, 1253, 1254, 1265 · summary One game, Isocosm, foregrounds characters inside polities, the other rungs living around them; its play is interaction, exploration and combat, at chosen levels of control; a seat may play any body.
-
-*Reviewed 2026-10-22, new. Mark: "All as drafted".*
-
-*Refined 2026-11-28 from case 1253 (Mark: "Interaction, exploration, and
-combat"). It was: each game foregrounds one rung of the agent ladder.*
+Links: draws on 6, 35, 1253, 1254, 1265, 1266, 1268 · summary Creature, lineage, character and GM play can coexist under seat grants in one campaign, at chosen levels of control; a seat may play any body.
 
 *Refined 2026-12-02 from case 1265, Mark's through-line ("Playing as an
 animal is another way into the same world"), answering the one product
-brief's Q3 for bodies; a lineage stays open.*
+brief's Q3 for bodies.*
+
+*Refined 2026-12-02 from cases 1266 and 1268. Mark chose "1a" and "3a".*
 
 ### Directing 3. Directing below sapience, driving above it
 
@@ -1901,28 +1905,21 @@ Links: draws on 333, 702, 737, 738, 741, 743, schema.11 · summary Rooms are roo
 *Reviewed 2026-10-22, new; built in isometer-space but for stamped queries,
 owed with SP6.*
 
-### Stack 7. Physics is conatus's
+### Stack 7. Physics is Conatus's
 
-Physics lives in mere's conatus, parry and rapier private inside it. Every
-float path a game hands to the sim's physics replays bit for bit on any
-machine (rapier's enhanced determinism, libm, a digest diffed across Windows,
-macOS and Linux), checked by one labelled-digest crate in mere; until then a
-save promises same-machine replay. Isometer alone answers a pointer pick.
-Bindings, when built, are a conatus module generic over the key: bodies only,
-on a world shared with the terrain collider; accepted state arrives whole and
-per key, the two agreeing; a moved body keeps its id. Edits carry the
-source's stamp; conatus refreshes queries on call; a barrier on the stamp
-stays in the product until a second consumer plans it.
+Seiche's Conatus owns body queries and contact, with Parry and Rapier
+private inside it. Physics can propose an outcome from the CPU or GPU.
+The sim checks it against the world and records what it accepts. Peers
+replay that outcome. The deterministic CPU fallback retains its own
+trajectory check (sim-host D8). Isometer owns picking. Proposed Conatus
+bindings are generic over body keys and share the terrain collider's world.
+Whole-world and per-key updates must agree, and moving a body preserves its
+ID. Edits carry the source revision and Conatus refreshes queries on call.
+The product owns the revision barrier until a second consumer plans one.
 
-Links: draws on 332, 347, 348, 349, 350, 351, 352, 604, 609, 695, 724, 1045 · stack · summary Physics is conatus's, replaying bit for bit across machines; isometer answers picks; bindings, when built, are generic conatus modules.
+Links: draws on 332, 347, 348, 349, 350, 351, 352, 604, 609, 695, 724, 1045, sim-host D8 · stack · summary Seiche owns physics queries and proposals; the sim records accepted outcomes; Isometer owns picking.
 
-*Reviewed 2026-10-22, new. Built: parry private inside conatus, rapier's
-enhanced determinism, the query refresh, isometer's pick. Not yet built: the
-binding module, the labelled-digest crate, the cross-OS digest. Mark: "As
-drafted, tagged stack".*
-
-*Refined 2026-10-31 (1045): the barrier waits for a planned second consumer,
-not an arrived one. Mark: "Also isocosm Stack 7".*
+*Refined 2026-11-12 in sim-host D8. Mark chose "C plus E where natural".*
 
 ### Stack 8. Lit bodies over traced terrain
 
@@ -1960,15 +1957,15 @@ Presentation 5, which states it. Mark: "Both, 296 to Pres. 5".*
 
 ### Stack 10. Workspaces and builds
 
-The products keep separate workspaces with their own patch policies; the
-all-modes host builds in a workspace of its own, over them by path. A
-checkout shares one cargo build-dir, set in the machine-local root config,
-binaries staying per workspace. Every workspace that builds isocosm sets it to
-opt-level 1. Line endings are pinned narrowly, where a test depends on them.
+The Isocosm, Mesocosm and Eponym product crates are to share the root Cargo
+workspace, resolution and patch set (one-product P1). Today they still have
+three workspace manifests. Each checkout reuses its stable build target.
+Every workspace that builds Cosmograph sets its dev optimization to level 1.
+Line endings are pinned narrowly where a test depends on them.
 
-Links: draws on 442, 643, 644, 648, 969 · stack · summary Separate product workspaces plus a host workspace; one machine-local build-dir per checkout; isocosm at opt-level 1; narrow LF pins.
+Links: draws on 442, 643, 644, 648, 969, 1253 · plans one-product · stack · summary One product workspace is ruled and the three manifests still await integration.
 
-*Reviewed 2026-10-22, new; checked built. Mark: "Both, 296 to Pres. 5".*
+*Refined 2026-11-29 in one-product Q-B. Mark: "all three merge".*
 
 ### Stack 12. Three tiers, and what the sim never does
 
@@ -2022,27 +2019,21 @@ Stack 5 ("Split as drafted").*
 
 ## Host and network
 
-### Host 1. One sim host under three product hosts
+### Host 1. One Isocosm host over the sim library
 
-The embeddable core, `cosmograph-host` as a library, founds worlds and holds the
-world and its session (Mesocosm's included), the clock with an explicit step
-(each product picks wall-clock or explicit pacing), and a driver typed
-through a product trait. Three uniform product hosts sit on isomere's
-`Assembly` over it. In a round the minute tick runs off the frame thread by
-default, the foreground walking on toward the last targets until its answers
-arrive; running it in step is a setting for debugging and exact-frame
-captures.
+The Isocosm host uses isomere's Assembly over the embeddable
+`cosmograph-host`. The library holds the world, session, clock and typed
+driver. The table selects the pace for the shared world (VTT 8).
+The minute tick runs off the frame thread by default. The foreground
+continues toward accepted targets while it waits. In-step execution is
+available for debugging and exact-frame captures.
 
-*Owed:* case 1253 makes the three product hosts one, reversing 381; the
-code still has three.
+*Owed:* the VTT, Mesocosm and Eponym still have separate foreground hosts.
+The one-product plan owns integration in `isocosm-genet`.
 
-Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253 · summary The embeddable core cosmograph-host holds world, session, clock and a typed driver; three product hosts sit on Assembly over it; a round's tick runs off the frame thread by default.
+Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253, 1266, 1267 · summary The Isocosm host serves module seats over one sim library, session and clock.
 
-*Refined 2026-10-22 in the Stack and engine review: 381, the decision the core
-and product hosts carry out, cited (Mark: "Refile to Host, cited by Host 1").*
-
-*Refined 2026-11-02 from case 1081 (Mark: "Both, but this is what I meant by
-performance!").*
+*Refined 2026-12-02. Cases 1266 and 1267 apply to the host chosen in 1253.*
 
 ### Host 2. Inspection is endpoints
 
@@ -2103,36 +2094,31 @@ disclosed to that seat").*
 
 ## Mesocosm
 
-*Since case 1253 (2026-11-28) Mesocosm is a module of Isocosm. These
-statements stand for what the module brings; the solo lineage game they
-describe is shelved as a product goal and none has been re-read for it.*
+*Mesocosm is an Isocosm module (1253). Creature play and lineage review are
+available to a granted campaign seat (1268). The following statements describe
+its play at different scales.*
 
 ### Mesocosm 1. What the player plays
 
-The player is the lineage's continuity: they play one critter of it at a time,
-and at larger scales act only through what the line has gathered (regard, what
-members learned, what selection kept). How the rest of the lineage relates
-depends on its traits: competitors, a cohort, or extensions of one organism (a
-fungal monocreature, a swarm). The critter lives by its own instinct under the
-nudge (Mesocosm 2) and is driven only once sapient (Directing 3). At a birth
-the player keeps the parent or takes the offspring, reversibly; at a death
-they continue as its offspring, else its nearest kin in the round, else the
-nearest living member however far (Mesocosm 3). Players may share a lineage or
-each play their own. A world-class lineage, the world itself the top one, is
-held by regard (the world's read from its web's health) and played from the
-aggregate view between rounds: time's flow, cycles and the events its
-conditions raise. A microbe lineage is played by gene switches and one-shot
-plasmids from contact, any strain free to decompose, infect, aid, join or
-leave a host, its choices due at host and patch events, its spread watchable
-between. Speciating (splitting the line and naming it; "the name is the
-doing") is the player's act; expressing a candidate is the critter's own
-development.
+A granted seat plays one critter at a time and reviews its lineage. At
+larger scales it acts through regard, learning and selection. Traits
+determine whether members compete, form a cohort or extend one organism.
+The critter follows its instinct under the nudge until sapient (Directing 3).
+At birth the player can switch between parent and offspring. At death they
+continue as offspring, nearest kin in the round, or nearest living member
+at any distance, in that order (Mesocosm 3). Players can share a lineage or each play their own.
+Regard grants play of a world-class lineage between rounds, through its
+cycles and events in the aggregate view. The world itself is the top such
+lineage and its regard is read from the health of its web. Microbes use
+gene switches and one-shot plasmids from contact. Any strain can decompose,
+infect, aid, join or leave a host. Choices fall at host and patch events
+and spread can be watched between them. The player splits and names a line
+to speciate it. The critter develops the chosen candidate. A seat reviews
+the current state and advances world time through table consent (VTT 2).
 
-Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221, 1223, 1224, 1225, 1226, 1244, 1248 · summary The player is the lineage's continuity, one critter at a time and otherwise acting through regard, learning and selection; a critter lives by instinct under the nudge until sapient; succession runs offspring, kin, nearest member; world-class lines, the world the top one, are held by regard and played between rounds; a microbe by switches and plasmids; speciating is the player's act.
+Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221, 1223, 1224, 1225, 1226, 1244, 1248, 1268 · summary The player is the lineage's continuity, one critter at a time and otherwise acting through regard, learning and selection; a critter lives by instinct under the nudge until sapient; succession runs offspring, kin, nearest member; world-class lines, the world the top one, are held by regard and played between rounds; a microbe by switches and plasmids; speciating is the player's act.
 
-*Refined 2026-11-25 from cases 1244 and 1248 (Mark: "agreed"; "Top
-world-class line (Recommended)"), rewritten at his word: "Yes, rewrite
-them".*
+*Refined 2026-12-02 from case 1268. Mark chose "3a".*
 
 ### Mesocosm 2. The only directive is a nudge
 
@@ -2378,8 +2364,9 @@ authored content is native moved to Schema 1, and the table's own vocabulary
 GM, player and host are authorities over a shared world state that people
 hold, trade and share: any number may hold the GM seat or none, a GM may play
 characters beside the unclaimed, a participant may play several bodies at
-once, and the seat controlling a body drafts its character. A campaign's edition and world configuration are chosen at its
-founding. Downtime advances the world's time, a domain where order matters
+once, and the seat controlling a body drafts its character. A campaign chooses its edition, world configuration and persistent module
+rules at founding. Each selected module opens its play to eligible seats.
+A seat changing its view keeps the campaign's rules in force. Downtime advances the world's time, a domain where order matters
 (Record 1), and needs consent: every bound player holds it, disconnected
 players included, and only a player can release their own hold, which covers
 later proposals until they retake it. A proposal binds its tick and roster,
@@ -2391,10 +2378,9 @@ player, the sim's hooks arriving as proposals), a recognition vote standing
 behind it as gathered consent; claiming the GM seat needs the consent of the
 GMs seated, or of the table when none is.
 
-Links: draws on 156, 245, 246, 851, 852, 855, 856, 860, 1029, 1030, 1059, 1062, record.1 · summary GM, player and host are traded authorities, any number or none; the body's controller drafts; edition chosen at founding; downtime needs every bound player's yes.
+Links: draws on 156, 245, 246, 851, 852, 855, 856, 860, 1029, 1030, 1059, 1062, 1266, 1268, record.1 · summary GM, player and host are traded authorities, any number or none; the body's controller drafts; founding selects the persistent module rules for play across seats; downtime needs every bound player's yes.
 
-*Refined 2026-10-31 from case 1059 (Mark: "1, with 3 as fallback/consensus
-mechanism like downtime", "Needs consent").*
+*Refined 2026-12-02 from case 1266. Mark chose "1a".*
 
 ### VTT 3. A party is opt-in and grants no control
 
@@ -2476,7 +2462,10 @@ Links: draws on 1012, 1019, 1022, 1028, 1035, 1129 · summary A look is derived 
 ### VTT 8. Every fight runs the edition's turns, clocked or held
 
 Out of a fight a player directs their character by pointing, in real time,
-and deals with the map, its things and its people as at any table. A fight
+and deals with the map, its things and its people as at any table. In
+edition-led exploration the printed activity supplies decisions, duration and
+costs. Other seats may act during it. A named optional profile declares any
+adaptation. A fight
 runs the edition's rules through one resolver, on the edition's grid read off
 the voxel volume (VTT 1), movement and acts following the ruleset and the
 sheet (VTT 5), at a pace: clocked, a turn advancing when its share of the
@@ -2486,27 +2475,28 @@ deadline, or directed: a habit turn is chosen by the body's policy and learned
 delta among the edition's legal actions, each mapped to a native process key,
 and an ask that times out falls to habit. The table's call rules (a trigger,
 the seats it asks, a deadline) hold the clock; clocking it again needs a yes
-from every seat controlling a body in the fight. Other ways of fighting (a
-targeting pause, an autobattle, directional swings) are mods over it.
+from every seat controlling a body in the fight. In Pathfinder the GM selects
+a site, reviews its local characters and confirms who rolls. Seats outside the
+encounter keep acting. Elapsed time advances for the whole world in the
+encounter's increments. Other ways of fighting (a targeting pause, an
+autobattle, directional swings) are mods over it.
 
 *Not yet built:* the clocked pace, per-body modes and call rules (PF2e's
 `Encounter` is held only); pack-declared policy inputs; a wall-clock pace at
 the table; the sim-on battlemap lifted from a site (the VTT overlay plan's
-V2.3); bodies posed on the board.
+V2.3); bodies posed on the board; the transition between the two paces with
+an active outside seat.
 
-*Open:* what the rest of the table does while some are in an encounter, and
-what resolves an act out of a fight (the one product brief, Q1 and Q5);
-whether an animal's fight uses initiative.
+*Open:* whether an animal's fight uses initiative.
 
-Links: draws on 1253, 1254, 1265, vtt.1, vtt.5, host.4, processes.9, directing.4 · summary Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock.
-
-*New 2026-11-28 from case 1254 (Mark: "it can hardly be a vtt if you can't
-do tactical turn-based combat, so that oughta be the foundation").*
+Links: draws on 1253, 1254, 1265, 1267, 1270, 1272, vtt.1, vtt.5, host.4, processes.9, directing.4 · summary Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock; encounters and printed activities share one clock with other seats.
 
 *Refined 2026-12-02 from case 1265, Mark's through-line ("Let routine fights
 play out in real time ... When a fight demands more control, enter
 initiative"), its reading drafted at his go. It was: tactical turn-based
 combat is the foundation, other fighting a mod.*
+
+*Refined 2026-12-02 from case 1272. Mark chose "Select a site, review its local characters, and confirm the roster (Recommended)".*
 
 ## Naming
 

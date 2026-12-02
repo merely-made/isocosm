@@ -18,8 +18,11 @@ pub(crate) struct Scale {
 
 mod actions;
 pub mod ars;
+mod elapsed;
 mod frame;
 pub(crate) mod pathfinder;
+
+pub use elapsed::{ElapsedClock, elapsed_clock};
 
 pub const SECTION: &str = "isocosm-native:edition";
 pub(crate) const ARS_RULES: &str = "isocosm-native:ars-rules";
@@ -111,8 +114,10 @@ pub enum Action {
     Finish(u64),
     /// Abandon an unfinished draft.
     Discard(u64),
-    /// Roll initiative and begin encounter mode (a GM seat).
+    /// Earlier ledgers logged a start without its native site or confirmed roster.
     StartEncounter,
+    /// Roll initiative for the confirmed residents of one native site (GM only).
+    StartEncounterAt { site: u64, bodies: Vec<u64> },
     EndEncounter,
     EndTurn(u64),
     RaiseShield(u64),
@@ -209,6 +214,9 @@ pub struct State {
     /// order, actions, reaction and attacks per turn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encounter: Option<pf2e::play::Encounter>,
+    /// Accepted elapsed time below the next native tick, across encounters.
+    #[serde(default, skip_serializing_if = "cosmograph::schema::is_zero_tick")]
+    pub elapsed_remainder_microseconds: u64,
     /// The DC a GM seat set for skill checks; absent is the 1st-level 15.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub check_dc: Option<i64>,
@@ -240,6 +248,7 @@ impl State {
             log: Vec::new(),
             drafts: BTreeMap::new(),
             encounter: None,
+            elapsed_remainder_microseconds: 0,
             check_dc: None,
             pending: None,
             activities: Vec::new(),
@@ -299,6 +308,7 @@ impl State {
         map
     }
     pub fn current_map(&self, session: &Session) -> Result<MapDocument, String> {
+        elapsed_clock(session, Some(self))?;
         let mut map = self.map();
         effects::advance(&mut map, clock(session))?;
         Ok(map)
