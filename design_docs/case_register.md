@@ -228,6 +228,7 @@ three design docs that cite it. The record holds the words.
 | 1181 | E7b first: death drawn once at maturity, redrawn when its odds change, checked in distribution; the comparator and the bar then rerun on the new draws. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1184 | Death is drawn once where its odds can't change; any hazard that could need a redraw keeps the per-tick draw. | none |
 | 1245 | Mesocosm's fantastical systems are the ruled ones: composed effects, collected glyphs and earned divinity, the world's shapes and kinds, and the editions a world may lead with. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1262 | Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Ecology
 
@@ -306,7 +307,7 @@ three design docs that cite it. The record holds the words.
 | 1197 | Propagules are bodies with a dormant-stage trait, visited by no pass until they wake; pooled when 1163 lands. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1203 | A meal's yield is set by the eater's class, its kinship to the eaten and the ingredient's familiarity to its recipe. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1205 | Each edit proposes a child revision; matching edits merge, conflicting ones fork the lineage; the drift carries an unclaimed branch. | [sim host](2026-11-12_sim_host_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
-| 1208 | At the boundary a lineage's template moves to its members' recipes averaged by reproductive success; the forward copy weighs candidates from there. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1208 | At the boundary a lineage's template moves to its members' recipes averaged by reproductive success; the forward copy weighs candidates from there. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1240 | Ten routes to an ability: mutation, ingestion, kleptoplasty, symbiosis, horizontal transfer, hybridizing, imitation, guise, tools and farming, riding. | none |
 | 1241 | A route's skill is inherited as traits through the recipe and open to a critter when its grown body carries what the route needs. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1242 | Watching another creature gives behaviours and, over generations, a guise; organs and functions come only by genes or by taking the part. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
@@ -769,7 +770,7 @@ three design docs that cite it. The record holds the words.
 | 721 | Lineage vocabulary leaves isometer-core with the bodies family; provenance and species ids move to the sim keyed by PartId. | none |
 | 724 | The folded probe stays a standalone isometry probe in its own workspace under crates/probes, pinned to mere by rev. | none |
 | 735 | The kiss3d fork is v0.47.0 at crates/kiss3d (mark-ik fork, pinned by rev), with a mere crate over it owning device, targets, lights, depth pre-pass. | none |
-| 736 | Palette colours reach kiss3d as a texture addressed by UV, keeping the fork's diff narrow. | none |
+| 736 | Palette colours reach kiss3d as a texture addressed by UV, keeping the fork's diff narrow. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 737 | A room is roofed air: caves, tunnels and lintelled doorways are places with clearance on edges, and Cover::Roofed is the default. | [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 738 | A patch splits where walkable width drops below a world-rule width. | none |
 | 741 | Sight is a voxel ray with the place graph choosing candidates. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
@@ -1025,6 +1026,7 @@ three design docs that cite it. The record holds the words.
 | 1219 | Kingdom is the word for a lineage's playstyle; the producer, consumer or decomposer reading gives the word up. | [mordial](2026-11-15_mordial_brief.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1222 | A body's producer, consumer or decomposer reading is its trophic reading; the kingdom type and colour are renamed trophic. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1264 | Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Licensing and sources
 
@@ -1039,6 +1041,7 @@ three design docs that cite it. The record holds the words.
 | 1064 | Edition records ship as runtime packs; campaigns found on a set of packs; subsystems declare decision points and mix unless they overlap; scripted pack subsystems reserved. | [content packs](2026-10-28_content_packs_plan.md), [DOC README](DOC_README.md) |
 | 1067 | Edition packs are a manifest section bundled beside the app and sent at join by hash; a savepack compiles a world for play-only grants, updated from its origin. | [content packs](2026-10-28_content_packs_plan.md), [DOC README](DOC_README.md) |
 | 1068 | Pack transfer follows the identity work; stale pins refuse until an explicit repin; `time` is the decision point for an edition's unit of time. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
+| 1263 | procedural-pixel-creatures' genome, shape blocks, motor and genetics are written fresh from its design and credited by name; none of its code is ported. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Method and documents
 

@@ -521,15 +521,19 @@ teaching is an act of social or sapient lineages that costs time and matter,
 fastest from parent to young; and each parent passes a third of its delta at
 birth, a world rule. Kin share a base policy, so their deltas transfer
 directly; across lineages only acts can be imitated, slower and lossier.
+At the boundary a lineage's members' seeded draws always count, and their
+learned deltas only at the share the world's culture sets, zero by default.
 
 *Not yet built.*
 
-Links: draws on 167, 168, 169, schema.7, 1053, 1058 · summary Tongues and cultures descend like lineages; names come from tongue, tales and namer; culture and learned behaviour spread by contact, prestige (imitating the successful), teaching and imposition.
+Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262 · summary Tongues and cultures descend like lineages; names come from tongue, tales and namer; culture and learned behaviour spread by contact, prestige (imitating the successful), teaching and imposition; learned deltas reach the lineage only at the share a world's culture sets.
 
 *Refined 2026-10-31 from cases 1053 and 1058 (Mark: "Imitating the
 successful (Recommended), Teaching as an act, Parent to young should
 accelerate teaching"; "A third (Recommended)"), drafted without a card round
 at his word: "For the doctrine statements, you can rewrite".*
+
+*Refined 2026-12-02 from case 1262 (Mark: "Only via culture, per world").*
 
 ### Processes 15. Matter moves by declared processes
 

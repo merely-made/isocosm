@@ -14277,6 +14277,41 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Method and documents · draws on 1021, 1063, method.7 · summary The stated goal, full catalogs and horizontal systems included, is the target; no slices, MVPs or proving vignettes; no unasked build orders or advisory voice; elaboration is types, schemas, invariants, boundaries and edge cases.
 
+1262. **Learned habits enter a lineage's net only through a world's culture.**
+      Ruled by Mark on 2026-12-02: "Only via culture, per world"
+      (Recommended), on the creature lineages brief's card "Should
+      creatures' learned habits pass into their lineage's net?", whose
+      consequence read: "Off by default: only seeded draws are inherited. A
+      world can turn on a teaching mechanism, with a cost, that folds
+      learned habits into the line at a set rate." The reading: when the
+      boundary pools members into the lineage policy, their seeded draws
+      always count, and their learned deltas count only at the share a
+      world's culture mechanism sets (`absorb`), zero by default; the third
+      a parent passes at birth (1058) is unchanged.
+
+      Links: area Processes and rules · draws on 1051, 1053, 1058, processes.14, schema.10 · summary Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count.
+
+1263. **procedural-pixel-creatures is reimplemented from its design.**
+      Ruled by Mark on 2026-12-02: "Reimplement from its design", on the
+      card "Port procedural-pixel-creatures' code, or reimplement it from
+      its design?", whose consequence read: "Written fresh from its
+      architecture document, with credit only." The reading: its genome,
+      shape blocks, motor and genetics are written for the wing from its
+      architecture document and credited by name; none of its C# is
+      translated, so no license row for its code is needed.
+
+      Links: area Licensing and sources · draws on licensing.3, stack.8 · summary procedural-pixel-creatures' genome, shape blocks, motor and genetics are written fresh from its design and credited by name; none of its code is ported.
+
+1264. **The creature lineage terms keep their working labels.** Ruled by
+      Mark on 2026-12-02: "Keep the working labels", on the card "When
+      should the new terms (form genome, pool, absorb) get real names?",
+      whose consequence read: "The labels become the names as they are."
+      The reading: this card was the naming round Naming 3 asks for; the
+      names are form genome (`FormGenome`), `FormPart`, `pool`, `absorb` and
+      `FORM_GRAMMAR_V2`, as the creature lineages brief uses them.
+
+      Links: area Naming · draws on naming.3 · summary Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

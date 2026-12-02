@@ -6732,6 +6732,27 @@ area = "Method and documents"
 summary = "The stated goal, full catalogs and horizontal systems included, is the target; no slices, MVPs or proving vignettes; no unasked build orders or advisory voice; elaboration is types, schemas, invariants, boundaries and edge cases."
 draws_on = ["1021", "1063", "method.7"]
 
+[cases."1262"]
+title = "Learned habits enter a lineage's net only through a world's culture"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count."
+draws_on = ["1051", "1053", "1058", "processes.14", "schema.10"]
+
+[cases."1263"]
+title = "procedural-pixel-creatures is reimplemented from its design"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Licensing and sources"
+summary = "procedural-pixel-creatures' genome, shape blocks, motor and genetics are written fresh from its design and credited by name; none of its code is ported."
+draws_on = ["licensing.3", "stack.8"]
+
+[cases."1264"]
+title = "The creature lineage terms keep their working labels"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels."
+draws_on = ["naming.3"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8753,8 +8774,8 @@ draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012
 title = "How culture moves"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Tongues and cultures descend like lineages; names come from tongue, tales and namer; culture and learned behaviour spread by contact, prestige (imitating the successful), teaching and imposition."
-draws_on = ["167", "168", "169", "1053", "1058", "schema.7"]
+summary = "Tongues and cultures descend like lineages; names come from tongue, tales and namer; culture and learned behaviour spread by contact, prestige (imitating the successful), teaching and imposition; learned deltas reach the lineage only at the share a world's culture sets."
+draws_on = ["167", "168", "169", "1053", "1058", "1262", "schema.7"]
 
 [statements."processes.15"]
 title = "Matter moves by declared processes"
