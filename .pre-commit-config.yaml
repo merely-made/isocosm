@@ -37,32 +37,32 @@ repos:
         name: convergence
         entry: house convergence
         language: system
+        files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
         pass_filenames: false
-        always_run: true
       - id: convergence-eponym
         name: convergence eponym
         entry: house convergence --manifest eponym/Cargo.toml
         language: system
+        files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
         pass_filenames: false
-        always_run: true
       - id: convergence-mesocosm
         name: convergence mesocosm
         entry: house convergence --manifest mesocosm/Cargo.toml
         language: system
+        files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
         pass_filenames: false
-        always_run: true
       - id: convergence-shared-wing-integration
         name: convergence shared/wing-integration
         entry: house convergence --manifest shared/wing-integration/Cargo.toml
         language: system
+        files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
         pass_filenames: false
-        always_run: true
       - id: house-patches
         name: house patches
         entry: house patches --check
         language: system
+        files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
         pass_filenames: false
-        always_run: true
       # From hooks.local.yaml:
       # This repository's own hooks; `house hooks --local hooks.local.yaml` appends them.
       - id: pack-json
