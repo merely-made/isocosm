@@ -56,8 +56,12 @@ register current, and checks the 600-line ceiling and pack formats.
   diagnostic early.
 - Names are not coined mid-session; naming rounds are deliberate (doctrine,
   Naming 3).
+- The stated goal is the target: full catalogs and horizontal systems are
+  built whole, never cut to slices, MVPs or proving vignettes; write as the
+  implementer (types, schemas, invariants, boundaries, edge cases), with no
+  unasked build order and no "I'd pick" voice (doctrine, Method 11).
 - Surface a scope change before adding features beyond the active plan's
-  target.
+  target; narrowing the target is a scope change too.
 - The three pipeline laws (founding record §3) bind every product.
 - Licenses: doctrine, Licensing 3; content that may ship: Licensing 1.
 

@@ -1071,3 +1071,4 @@ three design docs that cite it. The record holds the words.
 | 939 | F1: the shipped pack ships the other ten process definitions so admission equals the native registry's fifteen. | none |
 | 953 | Every lane brief names the receipts its done-conditions need and caps their total (for example 100 MB); exploratory runs keep summaries only. | none |
 | 1160 | Retire Method 3's duplicate source-size statement and cite Mere stack.7. | none |
+| 1261 | The stated goal, full catalogs and horizontal systems included, is the target; no slices, MVPs or proving vignettes; no unasked build orders or advisory voice; elaboration is types, schemas, invariants, boundaries and edge cases. | none |
