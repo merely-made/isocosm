@@ -2719,3 +2719,24 @@ Links: draws on 623, 624, 625, 758, 772, 939 · summary Rosters and rulesets are
 *Reviewed 2026-10-22, new: drafted in the schema review and placed here at
 Mark's word ("To Method"); the six layout cases the datasheets plan executed
 are archived.*
+
+### Method 11. The stated goal is the target
+
+A goal is the target as stated: a full catalog (every book of an edition's
+corpus), a horizontal system or an autonomous simulation is built across the
+whole of what it covers, never cut to a vertical slice, a first playable, an
+MVP or a vignette that proves it. A system exists because the game needs it.
+A plan's phases (DOC_POLICY §8) partition that whole target by feature, each
+with done-conditions; none is a proving step, and a case naming a "first
+slice" orders work inside the catalog without capping it. An agent writes as
+the system's architect and implementer: elaborating a system means its data
+structures, schemas, Rust types, invariants, module boundaries,
+transformations, pipeline and edge cases across the whole catalog and world.
+It proposes no build order and no first-person advice ("I'd pick") unless
+asked to sequence work, and never answers a requested system with "start with
+X, not Y".
+
+Links: draws on 1261, 1021, 1063 · summary The stated goal is the target: no slices, MVPs or proving vignettes; phases partition the whole; no unasked build orders or advisory voice; elaboration is engineering.
+
+*New 2026-12-02 from case 1261 (Mark: "Treat the project's premise, scope,
+and systemic goals as settled").*

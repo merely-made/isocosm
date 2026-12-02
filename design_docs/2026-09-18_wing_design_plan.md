@@ -14253,6 +14253,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1255, 1256, 1257, world.5 · summary A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data.
 
+1261. **The stated goal is the target; agents write as its implementers.**
+      Ruled by Mark on 2026-12-02, setting the project's standing rules:
+      "Treat the project's premise, scope, and systemic goals as settled. Do
+      not reframe broad systems or full-catalog goals into 'vertical
+      slices,' 'first playable chunks,' MVP experiments, or toy vignettes to
+      prove the game is fun." "Do not propose build orders, phase plans, or
+      'what I'd pick/build first' unless explicitly asked to sequence work.
+      Never reject a requested system with 'Start with X, not Y.'" "When
+      asked to elaborate on a system, specify concrete data structures,
+      schemas, invariants, module boundaries, transformations, and edge
+      cases in the codebase—not gameplay vignettes or reasons why the
+      feature matters." "Write from inside the engineering problem (how the
+      system works across the whole catalog/world), not from outside as a
+      product advisor deciding how much of the game to build." He named
+      the behaviours banned: negotiating a goal down, making a system earn
+      its keep through a vignette, sequencing opinions in place of
+      engineering, and the first-person advisory voice ("I'd pick"). The
+      reading: a plan's phases (DOC_POLICY §8) partition the whole target
+      by feature; none is a proving step. An earlier case naming a "first
+      slice" (1021, 1063) orders work inside the full catalog and does not
+      cap it.
+
+      Links: area Method and documents · draws on 1021, 1063, method.7 · summary The stated goal, full catalogs and horizontal systems included, is the target; no slices, MVPs or proving vignettes; no unasked build orders or advisory voice; elaboration is types, schemas, invariants, boundaries and edge cases.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

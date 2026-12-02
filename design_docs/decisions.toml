@@ -6725,6 +6725,13 @@ area = "World generation"
 summary = "A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data."
 draws_on = ["1255", "1256", "1257", "world.5"]
 
+[cases."1261"]
+title = "The stated goal is the target; agents write as its implementers"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Method and documents"
+summary = "The stated goal, full catalogs and horizontal systems included, is the target; no slices, MVPs or proving vignettes; no unasked build orders or advisory voice; elaboration is types, schemas, invariants, boundaries and edge cases."
+draws_on = ["1021", "1063", "method.7"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8530,6 +8537,13 @@ source = "design_docs/doctrine.md"
 area = "Method and documents"
 summary = "Rosters and rulesets are TOML datasheets; every founding is data, hashes unchanged; sheets feed native recipes; the pack ships every definition."
 draws_on = ["623", "624", "625", "758", "772", "939"]
+
+[statements."method.11"]
+title = "The stated goal is the target"
+source = "design_docs/doctrine.md"
+area = "Method and documents"
+summary = "The stated goal is the target: no slices, MVPs or proving vignettes; phases partition the whole; no unasked build orders or advisory voice; elaboration is engineering."
+draws_on = ["1021", "1063", "1261"]
 
 [statements."naming.1"]
 title = "The family"
