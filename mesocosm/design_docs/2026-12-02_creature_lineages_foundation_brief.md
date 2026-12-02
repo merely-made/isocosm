@@ -8,7 +8,10 @@ mesocosm's lineages"). It changes no code. It reads that project's
 algorithm, says what the repo already holds, specifies the form genome, the
 voxelizer and the pooling reducer, and compares renderers against the shared
 device. Its questions were answered on 2026-12-02 as cases 1262 to 1264
-(§7); Processes 14 was refined from 1262 the same day. Read at `5a554eb`.
+(§8); Processes 14 was refined from 1262 the same day. Read at `5a554eb`.
+Corrected the same day against a full read of the source's `Core/` and of
+the repo's `lineage::drift`, `isometer-core::legs` and
+`isometer-render::implicit`: §9 lists what changed and what that leaves open.
 
 **For:** the engineering foundation of Mesocosm's lineages as bodies that
 look and move like procedural-pixel-creatures' and nets that learn as
@@ -37,38 +40,55 @@ tenant the question names already exists and already shares the host
 device; renderling was weighed against it in case 471 and lost.
 
 procedural-pixel-creatures adds an expression layer the repo lacks: typed
-genes in four independent seeded streams, bones carrying signed-distance
-primitives that soft-union within a group and stay rigid between groups,
-linkage-group crossover, and a motor with gait modules. Its group model maps
-one to one onto isometer parts. It is reimplemented from its design, not
-ported (1263).
+genes in four independent seeded streams, bones carrying primitives that
+fillet together within a group and stay distinct between groups,
+linkage-group crossover, and a motor with gait modules. Its bones map onto
+isometer parts, and its groups onto sets of parts that share a blend (§5.2).
+It is reimplemented from its design, not ported (1263).
 
 The learning half is mostly built. `LineagePolicy` (1051) is an integer net
 per lineage; each member expresses it with a seeded perturbation plus its
-own learned delta (M3.6), and young inherit a third (1058). The missing
-piece is a reducer that pools members' perturbations back into the lineage
-net at the boundary, as `lineage::drift` pools body templates. Learned
-deltas enter that pool only through a world's culture mechanism (1262).
+own learned delta (M3.6), and young inherit a third (1058). The reducer that
+pools members' perturbations back into the lineage net exists as well:
+`lineage::drift::policy` (1208), committed as `Command::Policy` where a
+world's `directing.drift` rule is on. It lacks the learned-delta term, which
+enters only through a world's culture mechanism (1262), a carried remainder,
+rank weighting and band scope (§6).
 
-Three crates change: `cosmograph` (form genome, pooling reducer),
-`isometer-mesh` (form grammar v2 voxelizer) and seiche's `tenant` (instanced
-draws keyed by `VolumeRef`, glTF from a part tree). The VTT root takes
-`tenant` as Mesocosm and Eponym already do.
+Four crates change: `cosmograph` (form genome, the reducer's extensions),
+`isometer-core` (gait rows in `legs`), `isometer-mesh` (form grammar v2
+voxelizer) and seiche's `tenant` (instanced draws keyed by `VolumeRef`, glTF
+from a part tree). The VTT root takes `tenant` as Mesocosm and Eponym
+already do.
 
 ## 3. What procedural-pixel-creatures does
 
 A Godot 4.5 C# project (MIT) whose `Core/` is engine-free .NET: every stage
-is a pure function of genome and seed, and only the motor holds state. Read
-from its `docs/ARCHITECTURE.md` and `Core/Genetics`, `Core/Anatomy`,
-`Core/Families`, `Core/Rendering`.
+is designed as a pure function of genome and seed, and only the motor holds
+state. Read from its `docs/ARCHITECTURE.md` and all of `Core/`. Its code
+departs from that document in three ways that matter here:
+
+- It has no 3D distance field. `Rendering/CreatureRenderer.cs` projects each
+  primitive to a 2D distance in view space; within a group each primitive
+  adds `0.5 - sd / (2k)`, clamped to (0, 1], and a pixel is the group's
+  where the sum reaches 0.5. `DMath.SMin`, the polynomial smooth minimum, is
+  never called.
+- A part group is a blend class across many bones, and a primitive can span
+  two or three bones. The quadruped's `body` group holds pelvis, spine,
+  chest, neck, head and tail; each leg is one group across four bones.
+- Its Core calls `System.Math` transcendentals in twelve places against its
+  own rule (`Motion/SpringChain.cs`, `Motion/SerpentineLocomotion.cs`,
+  `Families/AmorphousFamily.cs`, `Shapes/Gear.cs`, `Palettes/SurfaceSpec.cs`),
+  and its goldens were generated on one platform, so the determinism it
+  shows is same-machine.
 
 | Stage | What it does | Determinism device |
 | --- | --- | --- |
 | Genome | Family id; a `GeneSchema` of typed genes (float, int, choice, bool; range, default, step, mutation sigma, inheritance mode, linkage group, stream); values; four stream seeds (anatomy, color, pattern, motion); generator version; lineage (origin, generation, parents, provenance per linkage group) | Genes quantized to 6 decimals; seeds derived as SplitMix64 over parent seed XOR FNV-1a-64(label); PCG32 draws |
-| Anatomy | A family's `BuildAnatomy` makes a skeleton (bones with roles and rest pose), primitives on bones (ellipsoid, rounded cone, two-sided plate, each with material slot, pattern domain, flags), part groups with a blend radius, stamped features, and a `MotionRig` (legs by pair and side, wings, fins, tail chains) | Only the anatomy stream's seed and genes are read |
+| Anatomy | A family's `BuildAnatomy` makes a skeleton (bones with roles and rest pose), primitives on bones (ellipsoid on one bone, rounded cone across two, two-sided plate across three, each with material slot, pattern domain, flags), part groups with a blend radius, stamped features, and a `MotionRig` (legs by pair and side, wings, fins, tail chains) | Only the anatomy stream's seed and genes are read |
 | Shape blocks | Legs with rest-pose IK, tails, heads with snout and jaw, ears, horns, wings (membrane, feather, insect, with a designed fold), fins, crests, pincers; gear fitted to the torso cross-section | Registered by id |
 | Motion | Fixed 1/60 s motor: drive, facing with hysteresis, soft state weights, behaviours into `PoseParams`, `RigDriver` to bones, spring chains, two-bone IK with foot roll; modules legged (gaits by leg count), flight, swim, serpentine, hop, float | Pose depends only on step count and inputs |
-| Raster | CPU per pixel, oblique 30 degree camera: soft union with fillets inside a group, z-buffer between groups, body-anchored patterns, quantized light per material, contact shadows, outlines, into palette indices | Patterns placed by `StableHash.Hash01(seed, x, y, z)`; golden hashes per family |
+| Raster | CPU per pixel, oblique 30 degree camera: an additive screen-space fillet inside a group, z-buffer between groups, body-anchored patterns, quantized light per material, contact shadows, outlines, into palette indices | Patterns placed by `StableHash.Hash01(seed, x, y, z)`; golden hashes per family |
 | Genetics | Mutation: Gaussian per gene, three draws per gene always, so a lock never shifts another gene's draws; stream seeds re-roll at low odds. Crossover: per linkage group take A, B or a blend at t in [0.25, 0.75]; different families refused | Explicit seed combined with the parents' content hashes |
 
 Its topology is fixed per family by hand-written body plans, and crossing
@@ -84,10 +104,11 @@ motion and crossover layers.
 | Lineage beside the body | `cosmograph::lineage::LineageBody`: species, a `Lineal { mass_mg, provenance }` per part | Built |
 | Heritable plan | `isometer-core::plan::BodyPlan` and the recipe's `Development` (tagmata, segments, grammar) | Built; topology is grown |
 | Part volumes | `isometer-mesh::content::ContentEntry::generate(role, slot, half_extent)`, `VOXEL_GRAMMAR_V1`, 4 roles by 4 slots per pack, 64 cubed voxel cap, palette-indexed `Voxels` | Built; fixed templates per slot |
-| Template drift | `lineage::drift` (1208): integer mean of members' draws weighted by count plus offspring, ties toward the value held; grammar partitions skipped | Built for segments and absence odds |
+| Template drift | `lineage::drift` (1208): integer mean of members' draws weighted by count plus offspring, ties toward the value held; grammar partitions skipped | Built for segments, absence odds and the policy; off unless `directing.drift` |
 | Lineage net | `directing::policy::LineagePolicy` (1051): i16 drives per need in 64ths, priority, 8 hidden units over 8 inputs (i8), i8 out; `varied(seed, size)` | Built |
 | Member learning | `schema::Learned`, `directing::learn` (M3.6; 1053, 1058): deltas on drives and per-act weights, fading by spans, pending-act credit, a third to each child | Built; drives and acts only |
-| Boundary for nets | `policy::candidates`: members' varied policies ranked by matter held, one committed | Selection built; pooling not built |
+| Boundary for nets | `policy::candidates`: members' varied policies ranked by matter held, one committed. `lineage::drift::policy`: each weight moved to the weighted mean of members' `varied` nets, committed by `drift::commands` before candidates are gathered | Selection and draw pooling built; learned deltas, a carried remainder and rank weights not built |
+| Leg planning | `isometer-core::legs`: fixed-point chains (`UNIT = 1024`), an integer two-bone solve, serial `Stride` stages, support hull and `balance`. `isometer-render::implicit::gait` draws what it admits and states that presentation must not plan another gait | Built; one foot per stage |
 | Live draw | `isometer-render::live_body` (greedy meshes by `VolumeRef`, pose as instance data), `implicit` (rounded box, ellipsoid, capsule), `hybrid` (1161) | Built |
 | Lit bodies | seiche `tenant` over the `mark-ik/kiss3d` fork: `HostDevice`, `PaletteMesh` by UV palette (736), `add_gltf`, `play`, `advance`, `LightBlock`, tracer depth pre-pass, caller's encoder | Built; Mesocosm and Eponym hosts |
 | Sprites | `isometer-mesh::bake::bake_facing` at the locked angle | Built |
@@ -146,31 +167,47 @@ pub fn voxelize(part: &FormPart, half: [i32; 3]) -> Volume;
 `express` holds the shape blocks, written from procedural-pixel-creatures'
 design (1263): snout, jaw, ears, horns, wing membranes, fins, crests and
 pincers as functions from scoped genes to primitives, keyed by role and
-shape name. `voxelize` evaluates the signed distance at each voxel centre in
-fixed point: integer square root for ellipsoid and cone distances, and the
-polynomial smooth minimum `min(a, b) - h*h / (4k)` with
-`h = max(k - |a - b|, 0)` for fillets. The content address digests grammar
-version, role, half-extent, the genes in scope and the form seed, so
-relatives whose scoped genes agree share one volume.
+shape name. `voxelize` decides each voxel centre in fixed point, with an
+integer square root for ellipsoid and cone distances. The source gives no 3D
+field to follow (§3), so the union rule is this grammar's own. Two fit:
+
+- Additive, the source's 2D rule lifted to 3D: each primitive at distance
+  `d` adds `clamp(k - d, 0, 2k)` and a voxel is solid where the sum reaches
+  `k`. A sum commutes, so a volume's bytes do not depend on primitive order.
+  A lone primitive is solid exactly where `d <= 0`. Three meeting primitives
+  swell by up to `2k/3`.
+- The polynomial smooth minimum `min(a, b) - h*h / (4k)` with
+  `h = max(k - |a - b|, 0)`. Chained over more than two primitives it
+  depends on their order, so the grammar must fix one.
+
+The choice is open (§9). The content address digests grammar version, role,
+half-extent, the genes in scope and the form seed, so relatives whose scoped
+genes agree share one volume.
 
 ### 5.2 procedural-pixel-creatures onto isometer
 
 | procedural-pixel-creatures | Isometer and Cosmograph |
 | --- | --- |
 | Bone and rest offset | Part `pivot` plus `Attachment.offset`; continuous rest rotation baked into the part's voxels; posing stays presentation f32 |
-| Part group (soft union inside) | One part's volume |
-| Z-buffer between groups | Separate parts, drawn rigidly |
-| Primitive | `Prim` inside the part |
+| Part group (a blend class across many bones) | A set of parts that share one blend, declared on the form genome and read by the implicit rung and the skin |
+| Z-buffer between groups | A hard minimum between blend sets |
+| Primitive on one bone | `Prim` inside that part |
+| Rounded cone across two bones | The child part's own segment, from its pivot to its child's pivot |
+| Plate across three bones (membranes, fins, webbing) | No rigid part: generated per pose, as a presentation primitive at the live rung and voxelized per baked frame at the sprite rung |
 | Material slot | Palette index bank (`MATERIAL_BODY` to `MATERIAL_EDGE`, plus ramps); recolouring is a palette swap |
 | Pattern domain and stream | Evaluated at bake and draw from `StableHash(seed, x, y, z)` in body space, never written into the volume, so members share volumes and still differ |
 | Feature (eyes, nostrils) | A `Role::Sensor` part's stamped cluster |
 | MotionRig | Derived from roles and `legs::chains`, never stored |
-| Motion stream | Presentation motor parameters: energy, weight, stiffness, tempo |
+| Motion stream | Gait rows read by `isometer-core::legs`, and presentation parameters: energy, weight, stiffness, tempo |
 
 Joint invariant: a child's volume covers a ball of radius `j` about its
 pivot and the parent covers the same ball at the attachment, `j` read from
 the child's thinner half-extent, so a rigid rotation within the rig's limits
-never opens a gap.
+never opens a gap. Inside a blend set this leaves a crease where the source
+shows a fillet, because the source re-evaluates its fillet every frame. The
+fillet across a moving joint belongs to the implicit rung or the skin
+(§7.1); whether volumes also bake a neighbour's primitives at rest is open
+(§9).
 
 ### 5.3 Accepted revisions
 
@@ -234,9 +271,17 @@ pub fn pool<'a>(
 `pool` returns `θ_L + mean_w(ε_m) + absorb · mean_w(δ_m)`, with sums in
 i128, drift's `mean` for rounding, and each weight clamped to its i8 or i16
 bound. The weighted mean of perturbations is an evolution-strategy step on
-the population drift already weighs; the boundary offers the pooled net
-beside the member variants `candidates` offers now, and growing each
-forward decides.
+the population drift already weighs. `lineage::drift::policy` is `pool` at
+`absorb = 0` and is built: it pools `varied(drawn, size)` over drives,
+priority, hidden and out. `pool` generalises it with the learned term.
+
+Two things differ from what is built. `boundary::adapt_since_using` commits
+the drift before candidates are gathered, unscored; offering the pooled net
+beside the member variants, so that growing each forward decides, is the
+change this brief specifies. And `mean` rounds to nearest, so a shift under
+half a unit is dropped at each boundary: with `hidden` and `out` in i8, a
+line's net stands still under weak selection until a remainder is carried
+(§9).
 
 ### 6.2 Determinism
 
@@ -310,17 +355,20 @@ preset chooses among them and every threshold is a setting.
 
 | Technique | How | Fidelity | Where it runs |
 | --- | --- | --- | --- |
-| Rigid parts | One greedy mesh per part volume, pose as per-part instance transforms | Exact: the source's groups are rigid against each other | Near rung, every backend including WebGL2 |
-| Skinned body | Part tree exported as glTF (Bodies 2), one mesh, bone weights from part membership with a blend band at joints, clips from the motor | Smoother joints than the source | Near rung where storage buffers exist |
-| Implicit surface | `implicit` primitives from the same `FormPart`, snapped to the voxel grid in the shader | Closest to the source's fillets | Examined subjects, capped by the roster |
+| Rigid parts | One greedy mesh per part volume, pose as per-part instance transforms | Exact between blend sets; a crease at each joint inside one, where the source fillets | Near rung, every backend including WebGL2 |
+| Skinned body | Part tree exported as glTF (Bodies 2), one mesh, bone weights from part membership with a blend band at joints, clips from the motor | Smooth joints inside a blend set, near the source | Near rung where storage buffers exist |
+| Implicit surface | `implicit` primitives from the same `FormPart`, snapped to the voxel grid in the shader; a blend-set id per primitive, since `implicit::Surface` holds one blend for all | The source's fillets at every pose | Examined subjects, capped by the roster |
 | Baked sprite | `bake_facing` per facing per pose frame at 15 poses per second | The source's own output | Mid rung, crowds |
 
 The pixel-art finish is the low-resolution target plus `isometer-lens`'s
 grade pass (palette quantization, ordered dither) and an outline pass, both
-as netrender tasks over the tenant's target. The motor reimplements the
-source's `CreatureMotor`, locomotion modules and spring chains as
-presentation f32 beside `critter.rs`, reading the rig from roles and
-`legs::chains`; the sim's position stays authoritative.
+as netrender tasks over the tenant's target. The source's motor splits
+three ways here. Drive and facing are the sim's position and `Yaw`. Gait
+timing, foot planning and balance stay with `isometer-core::legs` in fixed
+point, which takes the source's gait tables (a duty factor and a phase per
+leg); `implicit::gait` forbids a second planner in presentation. Secondary
+motion (idle channels, spring chains, the serpentine trail) is presentation
+f32 beside `critter.rs`, and may move neither a planted sole nor the root.
 
 The tenant gains instanced draws keyed by `VolumeRef`, so a herd of one
 lineage revision is one draw per part form, and glTF built from a
@@ -336,3 +384,44 @@ lineage revision is one draw per part form, and glTF built from a
    genome, `FormPart`, `pool`, `absorb`, `FORM_GRAMMAR_V2`.
 4. File this as a dated brief with cases? "File as brief with cases": this
    document.
+
+## 9. Corrections, 2026-12-02
+
+Mark, on the review of the source's code: "Correct it". Each correction is a
+fact read from code; none is a new ruling, and cases 1262 to 1264 stand.
+
+| Was | Is | Read from |
+| --- | --- | --- |
+| The source's bones carry signed-distance primitives that soft-union | The source has no 3D field; its fillet is an additive 2D screen-space sum, and its smooth minimum is dead code (§3, §5.1) | `Rendering/CreatureRenderer.cs`, `Math/DMath.cs` |
+| A group maps one to one onto an isometer part | A bone maps onto a part; a group is a set of parts that share a blend; plates across three bones have no rigid part (§5.2) | `Families/QuadrupedFamily.cs`, `Shapes/Limbs.cs`, `Anatomy/AnatomyModel.cs` |
+| Rigid parts match the source exactly | Exact between blend sets, creased at joints inside one (§7.1) | the same |
+| Pooling members into the lineage net is not built | `lineage::drift::policy` pools members' draws and `drift::commands` commits it under `directing.drift`; it is `pool` at `absorb = 0` (§2, §4, §6.1) | `shared/cosmograph/src/lineage/drift.rs`, `drift_tests.rs`, `lineage/boundary.rs`, `rules/directing.rs` |
+| The motor is reimplemented as presentation f32 | Foot planning stays native in `legs`; only secondary motion is presentation (§7.1) | `isometer-core/src/legs/stride.rs`, `isometer-render/src/implicit/gait.rs` |
+| Every stage of the source is a pure function | By design; its Core breaks the rule in twelve places and its goldens are same-machine (§3) | the files named in §3 |
+
+One record disagrees with the code and is left for the next round on its
+area: Ecology 1 lists the success-weighted average as not yet built, and
+`lineage::drift` builds it behind `directing.drift`, weighting each member
+by its count plus its offspring since the boundary.
+
+Open after the corrections, none decided here:
+
+1. The union rule in `voxelize`: additive, or the polynomial smooth minimum
+   with a fixed primitive order (§5.1).
+2. Fillets at joints inside a blend set: the joint ball alone, which keeps a
+   volume's address local, or a neighbour's primitives baked at rest, which
+   makes a volume depend on what it attaches to (§5.2).
+3. The drifted net: committed ahead of candidates as today, or offered and
+   scored (§6.1).
+4. The remainder `mean` drops: a residue per weight on the lineage, or wider
+   weights shifted down at scoring. Either changes saves (Schema 9).
+5. Concurrent swings: `Stride` stages hold one foot each, and trot, pace,
+   gallop and tripod swing several. A stage that holds a set of swings is a
+   format change.
+6. Distinct volumes per lineage revision: quantizing each gene to
+   `form.steps` (§5.3) bounds a gene and leaves the product across genes
+   unbounded; a fixed count of variants per part kind bounds it by
+   construction.
+7. Clock-driven idle motion: `implicit/anatomy.rs` records that there is
+   deliberately none, and the source's breath and ear channels are exactly
+   that.
