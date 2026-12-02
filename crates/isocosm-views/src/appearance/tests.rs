@@ -133,6 +133,27 @@ fn material_make_and_condition_each_change_an_items_look() {
 }
 
 #[test]
+fn campaign_summa_appearance_bakes_only_from_the_exact_disclosed_pack() {
+    let library = Library::core();
+    let bakes = Bakes::default();
+    let params = isometer_mesh::bake::BakeParams::default();
+    let summa = item("ars5:summa", "other");
+    let pack = isocosm_campaign::bundled_pack("ars5-covenants").unwrap();
+    let pin = pack.pin();
+
+    assert!(bakes.item_uri(&library, &summa, &params).is_none());
+    let uri = bakes.campaign_item_uri(&library, &pin, &summa, &params).unwrap();
+    assert!(uri.starts_with("data:image/png;base64,iVBOR"));
+    assert_eq!(bakes.campaign_item_uri(&library, &pin, &summa, &params), Some(uri));
+    assert!(bakes.item_uri(&library, &summa, &params).is_none(), "rendering leaves the global library alone");
+
+    let stale = isocosm_campaign::PackPin { hash: "0".repeat(64), ..pin.clone() };
+    assert!(bakes.campaign_item_uri(&library, &stale, &summa, &params).is_none());
+    let stale = isocosm_campaign::PackPin { version: "0".into(), ..pin };
+    assert!(bakes.campaign_item_uri(&library, &stale, &summa, &params).is_none());
+}
+
+#[test]
 fn a_weapon_in_the_off_hand_is_mirrored_and_armour_wears_over_the_body() {
     let library = Library::core();
     let main = library.resolve_item(&item("pf2e:longsword", "main")).unwrap();

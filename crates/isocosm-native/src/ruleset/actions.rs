@@ -166,7 +166,7 @@ pub(super) fn apply(
             effects::cast(
                 map,
                 &state.inventories,
-                &Definitions::builtin()?,
+                &Definitions::from_packs(pack_set(sections)?.resolve()?)?,
                 &request,
                 &CastContext {
                     clock: clock(session),
@@ -309,7 +309,7 @@ pub(super) fn apply(
         | Action::Block { .. } | Action::BattleMedicine { .. } | Action::Begin { .. } | Action::Complete(_) => {
             return Err("this action belongs to the Pathfinder 2e edition".into());
         },
-        Action::CastSpell { .. } | Action::AddSumma | Action::Study { .. } => {
+        Action::CastSpell { .. } | Action::AddSumma | Action::BindSumma { .. } | Action::Study { .. } | Action::StudyCopy { .. } => {
             return Err("this action belongs to the Ars Magica edition".into());
         },
     };

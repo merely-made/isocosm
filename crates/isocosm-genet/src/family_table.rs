@@ -317,6 +317,16 @@ impl FamilyTable {
         self.host.read(|_,sections|isocosm_native::ruleset::State::read(sections))?
     }
 
+    #[cfg(test)]
+    pub(crate) fn test_player_endpoint(&self, participant: ParticipantHandle) -> Result<VttEndpoint, String> {
+        VttEndpoint::for_table(self.host.world(), participant, Seat::Player)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn test_host_snapshot(&self, projection: &str) -> Option<&ProjectionSnapshot> {
+        self.snapshots.get(projection)
+    }
+
     pub(crate) fn native_world(&self) -> Result<NativeWorld, String> {
         self.host.read(|session, _| {
             NativeWorld::from_session(session, self.content.clone(), self.origin.clone())
@@ -396,13 +406,7 @@ impl FamilyTable {
         }
         let sequence = self.sequence();
         if let Some(endpoint) = self.peer_endpoints.get_mut(pump.peer_key().as_bytes()) {
-            pump.update_notices(sequence, || {
-                endpoint.describe().projections.into_iter().map(|offer| {
-                    let snapshot = endpoint.snapshot(offer.request)?;
-                    Ok(chirograph::CarrierNotice { session: snapshot.session,
-                        epoch: snapshot.scene.epoch, revision: snapshot.scene.revision })
-                }).collect()
-            })?;
+            pump.update_notices(sequence, || endpoint.notices())?;
         }
         Ok(consumed)
     }

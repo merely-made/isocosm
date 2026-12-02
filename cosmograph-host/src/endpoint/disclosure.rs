@@ -6,10 +6,10 @@
 //! checked against the revision and against what the last snapshot
 //! advertised. The core's world projection and each product's own use it.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chirograph::{
-    AdvertisedAction, BoundsRelationship, CardValueV1, CachePolicy, ContentHash, IntentEffect,
+    AdvertisedAction, BoundsRelationship, CardValueV1, CachePolicy, CarrierNotice, ContentHash, IntentEffect,
     IntentInvocation, IntentReference, IntentResult, PortableCardV1, PresentationBinding,
     PresentationCapability, PresentationCodec, PresentationKey, PresentationManifest,
     PresentationOffer, PresentationSemantics, ProjectionRequest, ProjectionSession,
@@ -209,6 +209,20 @@ impl Disclosure {
         let bytes = self.resources.get(&request.resource).cloned()
             .ok_or("resource was not disclosed by this session")?;
         Ok(ResourceResponse { session: request.session, resource: request.resource, bytes })
+    }
+
+    /// Only the newest issued manifest authorizes a VTT seat's resource reads.
+    pub fn retain_snapshot_resources(&mut self, snapshot: &ProjectionSnapshot) {
+        let issued: BTreeSet<_> = snapshot.presentation.offers.values().flatten()
+            .map(|offer| offer.resource).collect();
+        self.resources.retain(|hash, _| issued.contains(hash));
+    }
+
+    /// Notice the next scene clock without building or issuing its resources.
+    pub fn notice(&mut self) -> Result<CarrierNotice, String> {
+        self.catch_up()?;
+        Ok(CarrierNotice { session: ProjectionSession(self.session.clone()),
+            epoch: SceneEpoch(1), revision: Revision(self.revision) })
     }
 
     /// The targeted item's source id, or the result that refuses the intent:

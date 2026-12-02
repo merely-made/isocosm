@@ -92,5 +92,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
             r#"{"type":"object","properties":{"cells_per_square":{"type":"integer","minimum":1}},"required":["cells_per_square"],"additionalProperties":false}"#,
             IntentEffect::DomainTruth),action("vtt.ruleset-rulings","Use DM reach rulings","Use your recorded reach decisions for this table.",cosmograph_host::endpoint::disclosure::NULL,IntentEffect::DomainTruth)]},
             vec![Act::Ruleset(crate::ruleset::Action::Calibrate),Act::Ruleset(crate::ruleset::Action::UseRulings)]);
+    super::ars_rule_editor::append(endpoint, &mut built)?;
+    super::book_browser::append(endpoint, &mut built)?;
     Ok(built)
 }

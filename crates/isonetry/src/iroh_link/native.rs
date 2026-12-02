@@ -98,9 +98,29 @@ impl HostNet {
         Ok(())
     }
 
+    pub async fn commit_native_setup_with_packs(
+        &self, setup: &isocosm_native::founding::Setup,
+        expected: &isocosm_native::founding::NativeWorld,
+        record: &isocosm_campaign::GenerationRecord,
+        item_owner: Option<isocosm_core::TokenId>, packs: isocosm_native::founding::PackSet,
+    ) -> Result<(), String> {
+        let out = self.session.lock().await
+            .commit_native_setup_with_packs(setup, expected, record, item_owner, packs)?;
+        dispatch(&self.peers, out).await;
+        Ok(())
+    }
+
     pub async fn commit_native_quickstart(&self, pack: &str, seed: u64, mode: cosmograph::Execution)
         -> Result<(), String> {
         let out = self.session.lock().await.commit_native_quickstart(pack, seed, mode)?;
+        dispatch(&self.peers, out).await;
+        Ok(())
+    }
+
+    pub async fn commit_native_quickstart_with_packs(
+        &self, pack: &str, seed: u64, mode: cosmograph::Execution, packs: isocosm_native::founding::PackSet,
+    ) -> Result<(), String> {
+        let out = self.session.lock().await.commit_native_quickstart_with_packs(pack, seed, mode, packs)?;
         dispatch(&self.peers, out).await;
         Ok(())
     }

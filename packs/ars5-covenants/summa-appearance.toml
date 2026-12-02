@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Original codex artwork by Mark Alan Boykin / Isocosm. Display geometry only.
+# The published Covenants book supplies the library rules and no cover artwork.
+format = 1
+
+[item_sorts]
+"ars5:summa" = "ars5:summa"
+
+[materials]
+"ars5:summa-binding" = "#385c54"
+
+[sorts."ars5:summa"]
+materials = ["ars5:summa-binding"]
+hand = "other"
+shapes = ["ars5:summa-closed"]
+material = "ars5:summa-binding"
+secondary = "#e5cfa2"
+accent = "#c3a25b"
+detail = "#223f3a"
+jitter = 3
+
+[layers."ars5:summa-closed"]
+fills = [
+    [1, 9, 0, 1, 1, 7, 0],  # back board
+    [2, 8, 1, 3, 1, 7, 1],  # page block
+    [1, 2, 1, 3, 1, 7, 3],  # spine
+    [1, 9, 3, 4, 1, 7, 0],  # front board
+    [2, 3, 3, 4, 2, 6, 3],  # tooled edge by the spine
+    [7, 8, 1, 4, 3, 4, 2],  # clasp
+    [4, 6, 3, 4, 3, 5, 2],  # original cover decoration
+]
+points = [[3, 3, 2, 2], [6, 3, 2, 2], [3, 3, 5, 2], [6, 3, 5, 2]]

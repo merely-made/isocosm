@@ -36,7 +36,11 @@ use std::time::Duration;
 type Records = FamilyReplicaNetwork<muniment::MemoryBackend>;
 const CHUNK: u32 = 512 * 1024;
 
-enum Command { Invoke(VttActionRequest) }
+enum Command {
+    Invoke(VttActionRequest),
+    #[cfg(test)]
+    ReadResource(chirograph::ResourceRequest, mpsc::Sender<Result<ResourceResponse, String>>),
+}
 
 enum Event {
     Status(String),
@@ -290,6 +294,16 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn personae::IdentityProvide
                 send(Event::Outcome(outcome));
                 carrier.dirty = true;
             }
+            #[cfg(test)]
+            Incoming::Action(Some(Command::ReadResource(request, reply))) => {
+                let result = carrier.request(CarrierRequestBody::Resource(request)).and_then(|body| {
+                    match body {
+                        CarrierResponseBody::Resource(resource) => Ok(resource),
+                        _ => Err("the owner answered another request".into()),
+                    }
+                });
+                let _ = reply.send(result);
+            }
             Incoming::Item(Some(item)) => match chirograph::wire::decode::<CarrierOutput>(&item).map_err(|e| e.to_string())? {
                 CarrierOutput::Notice(_) => carrier.dirty = true,
                 CarrierOutput::Response(_) => return Err("unexpected idle table response".into()),
@@ -336,6 +350,7 @@ fn views(request: &mut dyn FnMut(CarrierRequestBody) -> Result<CarrierResponseBo
         let CarrierResponseBody::Snapshot(snapshot) = request(CarrierRequestBody::Snapshot(offer.request.clone()))? else {
             return Err("the owner answered another request".into());
         };
+        if snapshot.session != offer.request.session { return Err("table snapshot belongs to another projection session".into()); }
         let id = offer.request.session.0.clone();
         views.push(projection_view(&mut |resource| match request(CarrierRequestBody::Resource(resource))? {
             CarrierResponseBody::Resource(response) => Ok(response),

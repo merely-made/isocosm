@@ -20,17 +20,20 @@ impl NetBridge {
         &mut self, setup: isocosm_native::founding::Setup,
         expected: isocosm_native::founding::NativeWorld,
         record: GenerationRecord, item_owner: Option<TokenId>,
+        packs: isocosm_native::founding::PackSet,
     ) -> Option<RequestId> {
         let request = self.request_ids.issue();
         self.actor.command(BridgeCommand::NativeSetup {
-            request, setup, expected, record, item_owner,
+            request, setup, expected, record, item_owner, packs,
         }).then_some(request)
     }
 
-    pub fn commit_native_quickstart(&mut self, pack: String, seed: u64, mode: cosmograph::Execution)
-        -> Option<RequestId> {
+    pub fn commit_native_quickstart(
+        &mut self, pack: String, seed: u64, mode: cosmograph::Execution,
+        packs: isocosm_native::founding::PackSet,
+    ) -> Option<RequestId> {
         let request = self.request_ids.issue();
-        self.actor.command(BridgeCommand::NativeQuickstart { request, pack, seed, mode }).then_some(request)
+        self.actor.command(BridgeCommand::NativeQuickstart { request, pack, seed, mode, packs }).then_some(request)
     }
 
     pub fn commit_native_campaign(

@@ -22,13 +22,14 @@ mod frame;
 pub(crate) mod pathfinder;
 
 pub const SECTION: &str = "isocosm-native:edition";
+pub(crate) const ARS_RULES: &str = "isocosm-native:ars-rules";
 const CAMPAIGN: &str = "isocosm-native:campaign";
 
 pub use crate::founding::{PackSet, default_edition, editions};
 
 /// The edition the campaign was founded under (case 1029); a world with no
 /// campaign record plays the 5e adapter it always has.
-pub fn edition(sections: &BTreeMap<String, Vec<u8>>) -> Result<String, String> {
+pub fn pack_set(sections: &BTreeMap<String, Vec<u8>>) -> Result<PackSet, String> {
     #[derive(Deserialize)]
     struct Founded {
         content: Founding,
@@ -39,15 +40,21 @@ pub fn edition(sections: &BTreeMap<String, Vec<u8>>) -> Result<String, String> {
         edition: PackSet,
     }
     let Some(bytes) = sections.get(CAMPAIGN) else {
+        if sections.contains_key(ARS_RULES) { return Err("saved Ars rules have no campaign".into()); }
         return Ok(default_edition());
     };
     let founded: Founded =
         serde_json::from_slice(bytes).map_err(|e| format!("campaign founding: {e}"))?;
-    let edition = founded.content.edition.edition;
-    if !editions().contains(&edition.as_str()) {
-        return Err(format!("unknown edition {edition}"));
+    let mut set = founded.content.edition;
+    if let Some(bytes) = sections.get(ARS_RULES) {
+        set.rules = serde_json::from_slice(bytes).map_err(|e| format!("campaign rule choices: {e}"))?;
     }
-    Ok(edition)
+    set.validate()?;
+    Ok(set)
+}
+
+pub fn edition(sections: &BTreeMap<String, Vec<u8>>) -> Result<String, String> {
+    Ok(pack_set(sections)?.edition)
 }
 
 pub use crate::founding::edition_label as label;
@@ -157,10 +164,16 @@ pub enum Action {
     /// A GM seat adds a summa to the Ars covenant's library; the payload
     /// names its subject, Level and Quality.
     AddSumma,
+    /// Associate a library copy with its already admitted physical item.
+    BindSumma { copy: ItemId },
     /// Begin a season of study from the covenant library's summa.
     Study {
         actor: u64,
         summa: usize,
+    },
+    StudyCopy {
+        actor: u64,
+        copy: ItemId,
     },
 }
 
@@ -240,7 +253,8 @@ impl State {
             .map(|bytes| {
                 let state: Self =
                     serde_json::from_slice(bytes).map_err(|e| format!("edition state: {e}"))?;
-                let edition = edition(sections)?;
+                let set = pack_set(sections)?;
+                let edition = set.edition.as_str();
                 if state.version != 1
                     || !state.experimental
                     || state.next_item == 0
@@ -256,7 +270,7 @@ impl State {
                     return Err("unsupported or invalid edition state".into());
                 }
                 if edition == isocosm_system::ars::SYSTEM {
-                    ars::check(&state)?;
+                    ars::check(&state, &ars::catalog(&set)?.records)?;
                 } else {
                     pathfinder::check(&state)?;
                 }
@@ -379,7 +393,8 @@ pub fn apply(
 ) -> Result<(), String> {
     crate::native::current_access(session, access)?;
     crate::native::seats::require_held(sections.get(crate::MODE).map_or(&[][..], Vec::as_slice), access)?;
-    let edition = edition(sections)?;
+    let set = pack_set(sections)?;
+    let edition = set.edition.as_str();
     let mut state =
         State::read(sections)?.unwrap_or_else(|| State::new(session.sim.genesis().seed));
     if state.log.len() >= 4096 {
@@ -389,7 +404,7 @@ pub fn apply(
     let (note, rolls) = if edition == pf2e::SYSTEM {
         pathfinder::apply(&mut state, &mut map, session, sections, access, action, payload)?
     } else if edition == isocosm_system::ars::SYSTEM {
-        ars::apply(&mut state, &mut map, session, access, action, payload)?
+        ars::apply(ars::catalog(&set)?.as_ref(), &mut state, &mut map, session, sections, access, action, payload)?
     } else {
         actions::apply(&mut state, &mut map, &*session, sections, access, action, payload)?
     };

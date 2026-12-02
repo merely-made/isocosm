@@ -14408,6 +14408,43 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · amends 1165 · draws on 113, 317, processes.6 · summary The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected.
 
+1262. **The GM enables individual optional rules.** Ruled by Mark on
+      2026-12-02: "Let the GM enable individual rules". The answer refines
+      VTT 5. Selecting a source book makes its options available. The
+      campaign saves each enabled rule under its source-qualified identity.
+      The adapter declares whether the GM applies it at the table or the
+      engine applies an executable amendment.
+
+      Links: area The VTT · draws on 538, 543, 1064, 1067, vtt.5 · plans content-packs, vtt-overlay · summary Optional rules are individually enabled by the GM and saved by source-qualified identity.
+
+1263. **The GM settles competing amendments.** Ruled by Mark on
+      2026-12-02: "Let the GM save a choice or select a reconciliation pack".
+      The answer refines VTT 5. The campaign can save a winning proposal
+      or select a pinned reconciliation that covers the full set of active
+      contenders on a field. Agreeing proposals compose. A disagreement
+      that still lacks a resolution prevents the campaign from applying
+      those amendments.
+
+      Links: area The VTT · draws on 540, 543, 1064, 1067, 1262, vtt.5 · plans content-packs, vtt-overlay · summary The GM can save a choice or select a pinned reconciliation for competing amendments.
+
+1264. **An ordinary guest downloads the content disclosed to its seat.**
+      Ruled by Mark on 2026-12-02: "Download only the content disclosed to
+      that seat". The answer refines Host 5. The host holds and executes
+      the campaign's pinned editions and supplements. A guest receives
+      the resources its seat may see. Full-world replication keeps its
+      separate grant.
+
+      Links: area Host and network · draws on 959, 960, 962, 1064, 1067, host.5 · plans content-packs, session-network · summary An ordinary guest downloads only seat-disclosed content under the host's authority.
+
+1265. **Earlier Ars Magica sources are references until adapted.** Ruled
+      by Mark on 2026-12-02, on the twelve indexed third- and fourth-edition
+      works: "Make them available as references until individually adapted".
+      The answer refines Licensing 1. A campaign can select an
+      edition-labeled reference and cite its sections. Adaptation is an
+      explicit admission of typed content to the fifth-edition campaign.
+
+      Links: area Licensing and sources · draws on 522, 541, 1064, 1067, licensing.1, vtt.5 · plans content-packs, vtt-overlay · summary The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

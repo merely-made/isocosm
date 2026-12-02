@@ -90,8 +90,16 @@ Rulings 538 to 543 (2026-10-03): the VTT plays recognized editions faithfully as
 - Open, by the same lines: flanking is tested as geometry, not yet over a native party in the running game; "Take a class kit" is refused for want of an ORC record (case 1042); Ars troupe play (case 1065's several bodies), recovery rolls at sunrise and sunset, aging and the Wound-cell question below; the 5e SRD, specified meanwhile.
 - Done when: not stated; owed.
 - Needs: V3; the sim-led versus ruleset-led world switch; `content-packs` for which rulesets may ship (doctrine Licensing 1)
+- 2026-12-02. Ars reads the campaign’s selected books. Drafts and sheets use the same record IDs as the host. Study uses stable library-copy IDs and the GM can link a copy to a physical item. The [content packs plan, CP6](2026-10-28_content_packs_plan.md#cp6-ars-books-in-a-living-campaign) tracks corpus coverage, world assets and hosting.
+- 2026-12-02. Cases 1262 and 1263 make individual optional rules and amendment
+  resolutions saved campaign choices. The native rule editor validates a
+  pending edit against the selected pack set and the existing edition state
+  before the host publishes it. Manual source options are adjudicated by the
+  GM. Case 1265 keeps the 12 historical Ars books as selectable references
+  until individually adapted. Ordinary seat disclosure is governed by case
+  1264 in the [session plan](2026-10-28_session_network_plan.md#h7d-production-admission-setup-and-durability).
 - Order (case 1013, 2026-10-30, Mark: "PF2e first"): Pathfinder 2e's Player Core Remaster is completed first for character creation and ordinary play; 5e SRD and Ars Magica are specified meanwhile. The default is ruleset-led (case 1014).
-- Rulings: 538, 539, 540, 541, 522, 542, 543, 114, 1013, 1014
+- Rulings: 538, 539, 540, 541, 522, 542, 543, 114, 1013, 1014, 1262, 1263, 1265
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:146-152` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:42-50`)
 
 ### F10c and F11c. Edition procedures still open

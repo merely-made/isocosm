@@ -18,6 +18,7 @@ pub(crate) const CSS: &str = r#"
 .vtt-card-title { font-size: 14px; font-weight: bold; color: #e8ebf2; margin-bottom: 5px; }
 .vtt-value { font-size: 12px; color: #cfd3dd; margin: 2px 0; }
 .vtt-badge { display: inline-block; color: #d6b36a; font-size: 11px; margin-right: 6px; }
+.vtt-item-appearance { display: inline-block; width: 68px; height: 44px; background-position: center; background-repeat: no-repeat; background-size: contain; image-rendering: pixelated; }
 .vtt-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .vtt-action { display: inline-block; background-color: #2c6e49; color: #eaffea; padding: 5px 9px; border-radius: 3px; cursor: pointer; font-size: 12px; }
 .vtt-action-help { color: #8a90a0; font-size: 11px; margin-top: 3px; }
@@ -39,7 +40,37 @@ fn tab(ui: &UiState, projection: &VttProjectionView) -> UiChild {
     ))
 }
 
-fn card(view: &VttProjectionView, item: &VttCardView) -> UiChild {
+const ITEM_APPEARANCE: &str = "Item appearance";
+const ITEM_BAKE: isometer_mesh::bake::BakeParams = isometer_mesh::bake::BakeParams {
+    half_w: 4,
+    cube_h: 4,
+    facings: 4,
+    margin: 1,
+};
+
+#[derive(serde::Deserialize)]
+struct ItemAppearance {
+    pack: isocosm_campaign::PackPin,
+    template: String,
+    seed: u64,
+}
+
+fn item_appearance(ui: &UiState, json: &str) -> Option<UiChild> {
+    let appearance: ItemAppearance = serde_json::from_str(json).ok()?;
+    let item = crate::appearance::ItemLook {
+        template: appearance.template,
+        hand: "other".into(),
+        seed: appearance.seed,
+        ..Default::default()
+    };
+    let uri = ui.appearance_bakes.campaign_item_uri(&ui.appearance, &appearance.pack, &item, &ITEM_BAKE)?;
+    Some(Box::new(el("span", ())
+        .attr("class", "vtt-item-appearance")
+        .attr("aria-hidden", "true")
+        .attr("style", format!("background-image: url(\"{uri}\");"))))
+}
+
+fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
     let is_board = board::is_board(view, item);
     let cut = (view.epoch, view.revision);
     let mut children: Vec<UiChild> = vec![Box::new(
@@ -57,8 +88,11 @@ fn card(view: &VttProjectionView, item: &VttCardView) -> UiChild {
         item.values
             .iter()
             .filter(|value| !(is_board && value.label == board::VALUE))
-            .map(|value| {
-                Box::new(
+            .filter_map(|value| {
+                if value.label == ITEM_APPEARANCE {
+                    return item_appearance(ui, &value.value);
+                }
+                Some(Box::new(
                     el(
                         "div",
                         (
@@ -67,7 +101,7 @@ fn card(view: &VttProjectionView, item: &VttCardView) -> UiChild {
                         ),
                     )
                     .attr("class", "vtt-value"),
-                ) as UiChild
+                ) as UiChild)
             }),
     );
     let mut strides = std::collections::BTreeSet::new();
@@ -156,7 +190,7 @@ pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
                 .cards
                 .iter()
                 .filter(|item| board::is_board(selected, item) == boards)
-                .map(|item| card(selected, item)),
+                .map(|item| card(ui, selected, item)),
         );
     }
     body.push(Box::new(

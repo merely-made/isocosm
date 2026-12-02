@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Adaptation of Covenants, Chapter Four, Magical Alternatives to Covenfolk, New Spells.
+# Reviewed Markdown blob 0a2f6fc230d047214aa3db22477c45eb224c3725. Summaries are original.
+version = 1
+
+[[spell]]
+id = "a-spell-to-milk-cattle"
+name = "A Spell to Milk Cattle"
+technique = "rego"
+form = "animal"
+level = 15
+range = "Touch"
+duration = "Conc"
+target = "Group"
+summary = "Milks cattle into waiting pails. Finesse affects how the animals respond."
+source = "https://github.com/OriginalMadman/Ars-Magica-Open-License/blob/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed/Ars%20Magica%205e%20-%20Covenants.md#L2793"
+
+[[spell]]
+id = "the-gentle-herd"
+name = "The Gentle Herd"
+technique = "rego"
+form = "animal"
+level = 20
+range = "Touch"
+duration = "Conc"
+target = "Group"
+summary = "Keeps a group of animals calm while the caster concentrates."
+source = "https://github.com/OriginalMadman/Ars-Magica-Open-License/blob/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed/Ars%20Magica%205e%20-%20Covenants.md#L2803"
+
+[[spell]]
+id = "the-carpenters-keen-eye"
+name = "The Carpenter’s Keen Eye"
+technique = "intellego"
+form = "herbam"
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Group"
+summary = "Reveals the suitability and condition of timber for carpentry."
+source = "https://github.com/OriginalMadman/Ars-Magica-Open-License/blob/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed/Ars%20Magica%205e%20-%20Covenants.md#L2811"
+
+[[spell]]
+id = "a-spell-to-kill-weeds"
+name = "A Spell to Kill Weeds"
+technique = "perdo"
+form = "herbam"
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Group"
+summary = "Destroys nearby weeds of the same kind as the plant touched."
+source = "https://github.com/OriginalMadman/Ars-Magica-Open-License/blob/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed/Ars%20Magica%205e%20-%20Covenants.md#L2819"
+
+[[spell]]
+id = "the-mystical-carpenter"
+name = "The Mystical Carpenter"
+technique = "rego"
+form = "herbam"
+level = 25
+range = "Touch"
+duration = "Mom"
+target = "Group"
+summary = "Works supplied timber into the form the caster intends."
+source = "https://github.com/OriginalMadman/Ars-Magica-Open-License/blob/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed/Ars%20Magica%205e%20-%20Covenants.md#L2827"
+
+[[spell]]
+id = "the-invisible-glass-worker"
+name = "The Invisible Glass-worker"
+technique = "rego"
+form = "terram"
+level = 4
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+summary = "Shapes a piece of glass. The quality of the result depends on Finesse."
+source = "https://github.com/OriginalMadman/Ars-Magica-Open-License/blob/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed/Ars%20Magica%205e%20-%20Covenants.md#L2839"
+
+[[spell]]
+id = "the-spell-of-wrought-iron"
+name = "The Spell of Wrought Iron"
+technique = "rego"
+form = "terram"
+level = 15
+range = "Touch"
+duration = "Mom"
+target = "Group"
+summary = "Refines pig iron into bars. Finesse determines how well the slag separates."
+source = "https://github.com/OriginalMadman/Ars-Magica-Open-License/blob/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed/Ars%20Magica%205e%20-%20Covenants.md#L2849"
+
+[[spell]]
+id = "the-phantom-blacksmith"
+name = "The Phantom Blacksmith"
+technique = "rego"
+form = "terram"
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Group"
+summary = "Works prepared iron into a finished object using the caster’s Finesse."
+source = "https://github.com/OriginalMadman/Ars-Magica-Open-License/blob/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed/Ars%20Magica%205e%20-%20Covenants.md#L2857"

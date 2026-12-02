@@ -7,39 +7,36 @@
 use super::*;
 use cosmograph::Command;
 use cosmograph::asserted::{Assertion, HistoryLine};
-use isocosm_system::active_effects::{CastContext, Definitions, Target, cast, Cast};
+use isocosm_system::active_effects::{CastContext, Target, cast, Cast};
 use isocosm_system::ars::{self, draft, records};
+use std::{cell::RefCell, sync::Arc};
 
-/// A summa in the covenant's library: a book on one Art or Ability.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Summa {
-    pub subject: String,
-    pub level: u32,
-    pub quality: u32,
-}
+mod library;
+pub use library::{Covenant, Study, Summa};
 
-/// A season of study under way.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Study {
-    pub summa: usize,
-    pub until: u64,
-}
-
-/// The covenant as edition state: its library and the studies under way.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Covenant {
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub library: Vec<Summa>,
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub studies: BTreeMap<TokenId, Study>,
+/// The installed pack inventory is immutable. Cache only the most recent
+/// selection on this thread, so alternating tables cannot mix their records.
+pub(crate) fn catalog(set: &PackSet) -> Result<Arc<records::Catalog>, String> {
+    thread_local! {
+        static LAST: RefCell<Option<(PackSet, Arc<records::Catalog>)>> = const { RefCell::new(None) };
+    }
+    LAST.with(|last| {
+        if let Some((previous, catalog)) = last.borrow().as_ref() {
+            if previous == set {
+                return Ok(Arc::clone(catalog));
+            }
+        }
+        let catalog = Arc::new(records::Catalog::configured(&set.resolve()?, &set.rules.enabled, &set.rules.resolutions)?);
+        last.replace(Some((set.clone(), Arc::clone(&catalog))));
+        Ok(catalog)
+    })
 }
 
 /// Every Ars draft still walks, and every Ars sheet has its draft.
-pub(super) fn check(state: &State) -> Result<(), String> {
-    let r = records::builtin();
+pub(super) fn check(state: &State, r: &records::Records) -> Result<(), String> {
+    if let Some(covenant) = &state.covenant {
+        covenant.validate(r)?;
+    }
     for d in state.drafts.values() {
         draft::walk(r, d)?;
     }
@@ -51,8 +48,12 @@ pub(super) fn check(state: &State) -> Result<(), String> {
 
 /// Native ticks in one season: the native year split as the pack declares.
 pub fn season_ticks(session: &Session) -> u64 {
+    season_ticks_for(session, records::builtin())
+}
+
+pub(crate) fn season_ticks_for(session: &Session, r: &records::Records) -> u64 {
     let unit = session.sim.genesis().rules.tick_microseconds();
-    cosmograph::rules::year_ticks(unit) / records::builtin().time.seasons_per_year
+    cosmograph::rules::year_ticks(unit) / r.time.seasons_per_year
 }
 
 fn year_ticks(session: &Session) -> u64 {
@@ -86,16 +87,32 @@ pub(crate) struct NewSumma {
     quality: u32,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SummaBinding {
+    pub item: ItemId,
+}
+
+pub(crate) fn book_pose(
+    session: &Session, game: &crate::native::GameBindings, item: &ItemId,
+) -> Result<crate::native::items::ItemPose, String> {
+    let entity = game.item_records().iter().filter_map(|record| record.binding.as_ref())
+        .find(|binding| &binding.item == item).ok_or_else(|| format!("item {} has no physical binding", item.0))?.entity;
+    crate::native::items::current_item(session, game, entity)
+}
+
 pub(super) fn apply(
+    catalog: &records::Catalog,
     state: &mut State,
     map: &mut MapDocument,
     session: &mut Session,
+    sections: &BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess,
     action: &Action,
     payload: &[u8],
 ) -> Result<(String, Vec<RollRecord>), String> {
     use frame::authorize;
-    let r = records::builtin();
+    let r = &catalog.records;
     let mut rolls = Vec::new();
     let note = match action {
         Action::Create(actor) => {
@@ -159,8 +176,9 @@ pub(super) fn apply(
             let s = r.spell(spell).ok_or("unknown spell")?;
             let procedure = s.procedure.clone()
                 .ok_or_else(|| format!("{} is learned, but its procedure is not built at this table", s.name))?;
-            let defs = Definitions::builtin()?;
-            if defs.get(&procedure)?.kind == isocosm_system::active_effects::Kind::Weapon {
+            let defs = &catalog.effects;
+            let kind = defs.get(&procedure)?.kind;
+            if kind == isocosm_system::active_effects::Kind::Weapon {
                 return Err(format!("{} needs a wielded metal weapon; Ars equipment is not in this slice", s.name));
             }
             let request = Cast {
@@ -169,13 +187,13 @@ pub(super) fn apply(
                 caster: id,
                 target: Target::Creature(id),
                 rank: u8::try_from(s.level).map_err(|_| "spell level")?,
-                size_change: if spell.contains("growth") { 1 } else { 0 },
+                size_change: if kind == isocosm_system::active_effects::Kind::Size { 1 } else { 0 },
                 willing: true,
                 ruling: None,
                 resisted: false,
             };
             let context = CastContext { clock: clock(session), feet_per_tile: 5, in_combat: false, line_of_effect: &|_, _| true };
-            let receipt = cast(map, &state.inventories, &defs, &request, &context, &mut state.rng)?;
+            let receipt = cast(map, &state.inventories, defs, &request, &context, &mut state.rng)?;
             let total = receipt.casting_total.unwrap_or(0);
             rolls.push(RollRecord { by: format!("{actor} {}", s.name), expr: format!("casting total vs level {}", s.level),
                 dice: receipt.dice.clone(), total: i32::try_from(total).unwrap_or(i32::MAX) });
@@ -220,20 +238,39 @@ pub(super) fn apply(
                 return Err("a summa has a Level and a Quality above zero".into());
             }
             let covenant = state.covenant.get_or_insert_with(Covenant::default);
-            covenant.library.push(Summa { subject: new.subject.clone(), level: new.level, quality: new.quality });
+            covenant.add(Summa { subject: new.subject.clone(), level: new.level, quality: new.quality, item: None })?;
             format!("GM ruling: the covenant's library gains a summa on {}, Level {}, Quality {}", r.name(&new.subject), new.level, new.quality)
         },
-        Action::Study { actor, summa } => {
+        Action::BindSumma { copy } => {
+            pathfinder::gm(access)?;
+            let SummaBinding { item } = chirograph::wire::decode(payload).map_err(|_| "supply the physical item ID")?;
+            let game = crate::native::GameBindings::decode(sections.get(crate::MODE).map_or(&[], Vec::as_slice))?;
+            let pose = book_pose(session, &game, &item)?;
+            let covenant = state.covenant.as_mut().ok_or("no covenant library")?;
+            if covenant.library.values().any(|book| book.item.as_ref() == Some(&item)) {
+                return Err("this physical item already represents a library copy".into());
+            }
+            let book = covenant.library.get_mut(copy).ok_or("unknown library copy")?;
+            if book.item.is_some() { return Err("the copy already has a physical item".into()); }
+            book.item = Some(item.clone());
+            format!("Summa {} bound to item {} (native body {})", copy.0, item.0, pose.entity)
+        },
+        Action::Study { actor, .. } | Action::StudyCopy { actor, .. } => {
             let id = authorize(session, access, *actor)?;
             map.sheet(id).ok_or("no finished Ars character")?;
             let covenant = state.covenant.get_or_insert_with(Covenant::default);
-            let book = covenant.library.get(*summa).ok_or("no such summa in the library")?.clone();
+            let copy = match action {
+                Action::Study { summa, .. } => library::copy_id(*summa),
+                Action::StudyCopy { copy, .. } => copy.clone(),
+                _ => unreachable!(),
+            };
+            let book = covenant.library.get(&copy).ok_or("no such summa in the library")?;
             if covenant.studies.contains_key(&id) {
                 return Err("one source a season: this character is already studying".into());
             }
             let now = session.sim.state().tick;
-            let until = now.checked_add(season_ticks(session)).ok_or("clock overflow")?;
-            covenant.studies.insert(id, Study { summa: *summa, until });
+            let until = now.checked_add(season_ticks_for(session, r)).ok_or("clock overflow")?;
+            covenant.studies.insert(id, Study { copy, until });
             format!("Character {actor} begins a season studying the summa on {}; completes after native tick {until}", r.name(&book.subject))
         },
         Action::Complete(actor) => {
@@ -244,7 +281,7 @@ pub(super) fn apply(
             if now < study.until {
                 return Err(format!("{} native ticks of the season remain; propose downtime first", study.until - now));
             }
-            let book = covenant.library[study.summa].clone();
+            let book = covenant.library.get(&study.copy).ok_or("the reserved copy is missing")?.clone();
             covenant.studies.remove(&id);
             let sheet = map.sheets.get_mut(&id).ok_or("no finished Ars character")?;
             let gain = ars::study(r, sheet, &book.subject, book.level, book.quality)?;

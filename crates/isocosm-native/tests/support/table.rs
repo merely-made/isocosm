@@ -94,8 +94,10 @@ fn prepared_table(sites: u32, physical: bool) -> Table {
                     .spatial_poses
                     .iter()
                     .map(|(&id, resident)| {
-                        let window =
-                            cosmograph::spatial::embodiment::site_window(template, resident.pose.at);
+                        let window = cosmograph::spatial::embodiment::site_window(
+                            template,
+                            resident.pose.at,
+                        );
                         let terrain = session
                             .sim
                             .site_geometry(resident.site, &window, template.places)

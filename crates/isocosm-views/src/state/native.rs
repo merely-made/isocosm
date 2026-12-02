@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 use cambium::TextInput;
-use isocosm_native::founding::{Campaign, NativeWorld, Offered, Purpose, Setup};
+use isocosm_native::founding::{ArsRuleKind, ArsRuleOptions, Campaign, NativeWorld, Offered, PackSet,
+    Purpose, RuleSelection, Setup};
 use isocosm_campaign::GenerationRecord;
+use std::sync::Arc;
 
 #[derive(Clone, Debug)]
 pub struct Selection {
@@ -13,7 +15,7 @@ pub struct Selection {
     pub profile_path: String,
     pub attachment_path: String,
     pub sites: Vec<String>,
-    pub edition: String,
+    pub packs: PackSet,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -51,13 +53,17 @@ pub struct NativeUi {
     /// The edition the campaign will be founded under (case 1029); empty
     /// until chosen, then one of `isocosm_native::founding::editions()`.
     pub edition: String,
+    pub supplements: std::collections::BTreeSet<String>,
+    pub supplements_open: bool,
+    pub rule_choices: RuleSelection,
+    pub rules_open: bool,
     pub preview_request: bool,
     pub selection: Option<Selection>,
     pub events:crate::NativeEventUi,
     /// Quick-start worlds the host can found in one step.
     pub quickstarts: Vec<QuickstartChoice>,
-    /// The index of the quick-start world asked for, once.
-    pub quickstart_request: Option<usize>,
+    /// The selected quick-start and the packs inspected when it was requested.
+    pub quickstart_request: Option<(usize, PackSet)>,
 }
 
 /// A quick-start world on offer: its pack's datasheet text and where it came from.
@@ -105,6 +111,15 @@ impl NativeUi {
     pub fn chosen_edition(&self) -> String {
         if self.edition.is_empty() { isocosm_native::founding::default_edition() } else { self.edition.clone() }
     }
+    pub fn chosen_packs(&self) -> Result<PackSet, String> {
+        let mut set = PackSet::selected(&self.chosen_edition(), &self.supplements)?;
+        set.rules = self.rule_choices.clone();
+        set.validate()?;
+        Ok(set)
+    }
+    pub fn rule_options(&self) -> Result<Arc<ArsRuleOptions>, String> {
+        PackSet::selected(&self.chosen_edition(), &self.supplements)?.rule_options()
+    }
     pub fn acceptance(&self, record: &GenerationRecord) -> Result<Acceptance, String> {
         if self.world.is_some() { return Err("this campaign already owns a native world".into()); }
         if !self.enabled { return Ok(Acceptance::TableOnly); }
@@ -122,16 +137,16 @@ impl NativeUi {
     ) -> Result<(), String> {
         let mut setup = Setup::decode(bytes)?;
         if let Some(bytes) = attachments { setup.replace_attachments(bytes)?; }
-        let edition = self.chosen_edition();
+        let packs = self.chosen_packs()?;
         let prepared = Campaign::from_setup_for(&setup, record, 16, purpose, offered)
             .map_err(|e| e.to_string())?;
-        let campaign = prepared.campaign.with_edition(&edition).map_err(|e| e.to_string())?;
+        let campaign = prepared.campaign.with_packs(packs.clone()).map_err(|e| e.to_string())?;
         let preview = NativeWorld::from_campaign(&campaign)?;
         let sites = campaign.reading().authored_places().iter().map(|(key, (id, place))|
             format!("{}: site {id} ({key})", place.name)).collect();
         self.selection = Some(Selection { setup, record: record.clone(), preview, sites,
             profile_path: self.profile_path.text().trim().into(),
-            attachment_path: self.attachment_path.text().trim().into(), edition });
+            attachment_path: self.attachment_path.text().trim().into(), packs });
         Ok(())
     }
     pub fn selected(&self, record: &GenerationRecord) -> Result<&Selection, String> {
@@ -140,8 +155,8 @@ impl NativeUi {
         if selected.profile_path != self.profile_path.text().trim()
             || selected.attachment_path != self.attachment_path.text().trim()
         { return Err("world profile selection changed since preview".into()); }
-        if selected.edition != self.chosen_edition() {
-            return Err("the campaign's edition changed since preview".into());
+        if selected.packs != self.chosen_packs()? {
+            return Err("the campaign's edition, books or optional rules changed since preview".into());
         }
         Ok(selected)
     }
@@ -197,14 +212,66 @@ impl super::UiState {
         if !self.can_edit_inventory { self.status = "the edition is chosen by the host".into(); return; }
         if self.native.world.is_some() { self.status = "this campaign is already founded".into(); return; }
         if !isocosm_native::founding::editions().contains(&edition) { self.status = format!("unknown edition {edition}"); return; }
+        if edition != self.native.chosen_edition() {
+            self.native.supplements.clear();
+            self.native.supplements_open = false;
+            self.native.rule_choices = RuleSelection::default();
+            self.native.rules_open = false;
+        }
         self.native.edition = edition.to_owned();
         self.status = format!("the campaign will be founded under {}", isocosm_native::founding::edition_label(edition));
     }
+
+    pub fn toggle_supplement(&mut self, id: &str) {
+        if !self.can_edit_inventory || self.native.world.is_some() { return; }
+        let mut selected = self.native.supplements.clone();
+        if !selected.remove(id) { selected.insert(id.to_owned()); }
+        let result = (|| {
+            let before = self.native.rule_options()?.conflicts(&self.native.rule_choices.enabled)?;
+            let options = PackSet::with_supplements(&self.native.chosen_edition(), &selected)?.rule_options()?;
+            let mut choices = self.native.rule_choices.clone();
+            choices.retain_available(&options)?;
+            let after = options.conflicts(&choices.enabled)?;
+            choices.resolutions.retain(|target, _| before.get(target) == after.get(target));
+            Ok::<_, String>(choices)
+        })();
+        match result {
+            Ok(choices) => {
+                self.native.supplements = selected;
+                self.native.rule_choices = choices;
+            }
+            Err(error) => self.status = error,
+        }
+    }
+
+    pub fn toggle_optional_rule(&mut self, id: &str) {
+        if !self.can_edit_inventory || self.native.world.is_some() { return; }
+        let result = self.native.rule_options().and_then(|options| {
+            let rule = options.rules.get(id).ok_or_else(|| format!("Optional rule {id} is not in the selected books"))?;
+            let choices = &mut self.native.rule_choices;
+            if !choices.enabled.remove(id) { choices.enabled.insert(id.to_owned()); }
+            if rule.kind == ArsRuleKind::Amendment { choices.resolutions.remove(&rule.target); }
+            Ok(())
+        });
+        if let Err(error) = result { self.status = error; }
+    }
+
+    pub fn choose_rule_resolution(&mut self, target: &str, choice: Option<&str>) {
+        if !self.can_edit_inventory || self.native.world.is_some() { return; }
+        let result = self.native.rule_options().and_then(|options|
+            self.native.rule_choices.choose_resolution(&options, target, choice));
+        if let Err(error) = result { self.status = error; }
+    }
+
     /// Ask the host to found the quick-start world at `index`.
     pub fn request_quickstart(&mut self, index: usize) {
         if !self.can_edit_inventory { self.status = "founding a world requires the host".into(); return; }
         if self.native.world.is_some() { self.status = "a native campaign is already founded".into(); return; }
-        if index < self.native.quickstarts.len() { self.native.quickstart_request = Some(index); }
+        if index >= self.native.quickstarts.len() { return; }
+        match self.native.chosen_packs() {
+            Ok(packs) => self.native.quickstart_request = Some((index, packs)),
+            Err(error) => self.status = error,
+        }
     }
 
     pub fn preview_native_world(&mut self) {

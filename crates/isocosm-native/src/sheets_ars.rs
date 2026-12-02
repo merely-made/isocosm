@@ -2,12 +2,12 @@
 //! decision at a time, then the sheet with its casting, study and Wounds,
 //! and the covenant's library.
 use super::{Act, Built};
-use crate::ruleset::{Action, State, ars::season_ticks};
+use crate::ruleset::{Action, State, ars::season_ticks_for};
 use chirograph::IntentEffect;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use cosmograph_overlay::vtt::{TimeIntent, VttIntent};
 use isocosm_core::{MapDocument, TokenId};
-use isocosm_system::active_effects::{Definitions, Kind};
+use isocosm_system::active_effects::Kind;
 use isocosm_system::ars::{self, draft::{Progress, walk}, records};
 
 const RULESET: &str = "Ars Magica Fifth Edition; experimental";
@@ -17,7 +17,7 @@ type Choices = Vec<(String, String, String, Act)>;
 fn push(built: &mut Built, id: String, title: &str, values: Vec<chirograph::CardValueV1>, choices: Choices,
     schema: Option<&'static str>) {
     let actions = choices.iter().map(|(intent, label, why, _)|
-        action(intent, label, why, schema.filter(|_| intent == "vtt.ars-add-summa").unwrap_or(NULL), IntentEffect::DomainTruth)).collect();
+        action(intent, label, why, schema.unwrap_or(NULL), IntentEffect::DomainTruth)).collect();
     built.push(Item { id, card: card(title, values, &["experimental"]), actions },
         choices.into_iter().map(|(_, _, _, act)| act).collect());
 }
@@ -45,9 +45,9 @@ fn line(r: &records::Records, sheet: &isocosm_core::SheetData, ids: impl Iterato
     if parts.is_empty() { "none".into() } else { parts.join(", ") }
 }
 
-pub(crate) fn body(built: &mut Built, state: &State, map: &MapDocument, session: &cosmograph::Session, id: u64,
+pub(crate) fn body(built: &mut Built, catalog: &records::Catalog, state: &State, map: &MapDocument, session: &cosmograph::Session, id: u64,
     token: TokenId, title: &str, seat: &Seat) -> Result<(), String> {
-    let r = records::builtin();
+    let r = &catalog.records;
     let mut values = vec![value("Native body", id), value("Ruleset", RULESET)];
     let mut choices: Choices = Vec::new();
     let Some(d) = state.drafts.get(&token) else {
@@ -85,13 +85,16 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &MapDocument, session:
         }).collect();
         values.push(value("Wounds", if int("dead") > 0 { "dead".into() } else if wounds.is_empty() { "none".into() } else { wounds.join(", ") }));
         let alive = seat.alive && int("dead") == 0;
-        let studying = state.covenant.as_ref().and_then(|c| c.studies.get(&token).map(|s| (s.clone(), c.library[s.summa].clone())));
+        let studying = state.covenant.as_ref().and_then(|c| {
+            let study = c.studies.get(&token)?;
+            Some((study, c.library.get(&study.copy)?))
+        });
         match &studying {
             Some((study, book)) => values.push(value("This season", format!("studying the summa on {}; {} native ticks to go",
                 r.name(&book.subject), study.until.saturating_sub(seat.tick)))),
             None => values.push(value("This season", "free")),
         }
-        let defs = Definitions::builtin()?;
+        let defs = &catalog.effects;
         for spell in build.spells.iter().filter_map(|s| r.spell(s)) {
             // A weapon procedure needs Ars equipment, which this slice lacks.
             let weapon = spell.procedure.as_deref().and_then(|p| defs.get(p).ok()).map(|d| d.kind == Kind::Weapon);
@@ -114,9 +117,10 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &MapDocument, session:
                 Some((study, _)) if seat.tick >= study.until => choices.push(rule("vtt.ars-complete", "Complete the season of study",
                     "Gain the summa's Quality in experience, never past its Level.", Action::Complete(id))),
                 Some(_) => {},
-                None => for (n, book) in state.covenant.iter().flat_map(|c| c.library.iter()).enumerate() {
-                    choices.push(rule(format!("vtt.ars-study-{n}"), format!("Study the summa on {} for a season", r.name(&book.subject)),
-                        "One source a season; the season passes as consented native downtime.", Action::Study { actor: id, summa: n }));
+                None => for (copy, book) in state.covenant.iter().flat_map(|c| c.library.iter()) {
+                    let key = copy.0.strip_prefix("ars5:summa:").unwrap_or(&copy.0);
+                    choices.push(rule(format!("vtt.ars-study-{key}"), format!("Study the summa on {} for a season", r.name(&book.subject)),
+                        "One source a season; the season passes as consented native downtime.", Action::StudyCopy { actor: id, copy: copy.clone() }));
                 },
             }
         }
@@ -174,10 +178,10 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &MapDocument, session:
 }
 
 /// The covenant's library and the season's length.
-pub(crate) fn covenant(built: &mut Built, state: &State, session: &cosmograph::Session, gm: bool) {
-    let r = records::builtin();
-    let mut values = vec![value("Ruleset", RULESET), value("A season", format!("{} native ticks", season_ticks(session)))];
-    let library: Vec<_> = state.covenant.iter().flat_map(|c| c.library.iter()).collect();
+pub(crate) fn covenant(built: &mut Built, r: &records::Records, state: &State, session: &cosmograph::Session,
+    game: &crate::native::GameBindings, set: &crate::founding::PackSet, gm: bool) {
+    let mut values = vec![value("Ruleset", RULESET), value("A season", format!("{} native ticks", season_ticks_for(session, r)))];
+    let library: Vec<_> = state.covenant.iter().flat_map(|c| c.library.values()).collect();
     if library.is_empty() {
         values.push(value("Library", "empty"));
     }
@@ -186,6 +190,33 @@ pub(crate) fn covenant(built: &mut Built, state: &State, session: &cosmograph::S
     }
     let mut choices: Choices = Vec::new();
     if gm {
+        for (copy, book) in state.covenant.iter().flat_map(|c| &c.library) {
+            let title = format!("Summa on {}", r.name(&book.subject));
+            let mut details = vec![value("Library copy", &copy.0)];
+            let mut actions = Vec::new();
+            if let Some(item) = &book.item {
+                details.push(value("Physical item", &item.0));
+                match crate::ruleset::ars::book_pose(session, game, item) {
+                    Ok(pose) => {
+                        details.push(value("Native body", pose.entity));
+                        details.push(value("Site", pose.site));
+                        details.push(value("Position", format!("{}, {}, {}", pose.at[0], pose.at[1], pose.at[2])));
+                        if let Some(carrier) = pose.carrier { details.push(value("Carried by", carrier)); }
+                        if let Some(pin) = set.packs.iter().find(|p| p.id == "ars5-covenants") {
+                            details.push(value("Item appearance", serde_json::json!({
+                                "pack": pin, "template": "ars5:summa", "seed": pose.entity
+                            })));
+                        }
+                    }
+                    Err(reason) => details.push(value("Current location unavailable", reason)),
+                }
+            } else {
+                actions.push(rule("vtt.ars-bind-summa", "Bind physical copy",
+                    "Use the item ID that was accepted in Native operation authoring.", Action::BindSumma { copy: copy.clone() }));
+            }
+            push(built, format!("summa:{}", copy.0), &title, details, actions,
+                Some(r#"{"type":"object","properties":{"item":{"type":"string","minLength":1}},"required":["item"],"additionalProperties":false}"#));
+        }
         choices.push(rule("vtt.ars-add-summa", "Add a summa to the library",
             "A GM ruling: the subject (an Art or Ability id), its Level and its Quality.", Action::AddSumma));
     }

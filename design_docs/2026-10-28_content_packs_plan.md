@@ -1,6 +1,6 @@
 # Content packs
 
-**Status:** 2026-10-28: cut from `2026-10-17_private_pack_authoring_plan.md`, `2026-08-08_extracted_receipts.md` and the pack parts of `2026-10-15_campaign_retirement_plan.md`, which are archived in `archive_docs/2026-10-28/`, with the Massif Press ask from the sim plan (`mesocosm/design_docs/archive_docs/2026-10-28/2026-09-22_sim_plan.md`). The private terminal authoring tool `pack-author` is landed (`crates/isocosm-system/src/pack_author/`, feature `pack-authoring`) over `ContentPackManifest` as the schema and `GeneratorPack::load` as the loader. The manifest carries optional `license` and `credit` (blank refused by `validate`). Nothing outside tests reads those terms yet. 2026-11-01: edition packs landed (cases 1064, 1067): the bundled `packs/5e-srd`, `packs/pf2e-srd` and `packs/ars5` are `[edition]` packs the founding pins; pack transfer at join is not built. Open: showing terms to the table, authoring them, the appearance preview and a real tileset, distribution, and the licenses of rulesets that may ship.
+**Status:** 2026-10-28: cut from `2026-10-17_private_pack_authoring_plan.md`, `2026-08-08_extracted_receipts.md` and the pack parts of `2026-10-15_campaign_retirement_plan.md`, which are archived in `archive_docs/2026-10-28/`, with the Massif Press ask from the sim plan (`mesocosm/design_docs/archive_docs/2026-10-28/2026-09-22_sim_plan.md`). The private terminal authoring tool `pack-author` is landed (`crates/isocosm-system/src/pack_author/`, feature `pack-authoring`) over `ContentPackManifest` as the schema and `GeneratorPack::load` as the loader. The manifest carries optional `license` and `credit` (blank refused by `validate`). The Ars GM book panel shows the selected publication’s license and credit. Pack terms in the general VTT and terminal authoring remain CP1. 2026-11-01: edition packs landed (cases 1064, 1067): the bundled `packs/5e-srd`, `packs/pf2e-srd` and `packs/ars5` are `[edition]` packs the founding pins; pack transfer at join is not built. Open: showing terms to the table, authoring them, the appearance preview and a real tileset, distribution, and the licenses of rulesets that may ship.
 
 **For:** packs as the unit content ships in: what a pack declares about its terms and how the VTT and the authoring tool treat them, the authoring tool's residue, how packs are distributed, how a pack's appearance is previewed and given a real tileset, and which rulesets may ship in a pack. Mark's doctrine statements are Licensing 1 (rulesets), Licensing 2 (publication) and Licensing 3 (licenses follow the layer).
 Not here: where the manifest schema lives after `isocosm-campaign` retires, which is `campaign-retirement`'s question (this plan waits on it); the session carrier packs are distributed over, which is `session-network` (K0, K1); the stylesheet-versus-voxel appearance ruling, which is `board-on-isometer`; the sim's generator and pack-requirement semantics (a pack displaces generated content where the world meets its requirements), which are `sim` and `vtt-overlay` V2.
@@ -13,7 +13,74 @@ Not here: where the manifest schema lives after `isocosm-campaign` retires, whic
 - **Assets**: original assets are CC BY-SA 4.0 with an attribution entry; imported assets keep their own licenses and are recorded (doctrine Licensing 3).
 - **The authoring tool stays private and terminal-only.** `ContentPackManifest` and its validator remain the real schema and `GeneratorPack::load` the loader. The tool changes no sim authority, grant, replication, catalogue admission, wire or domain hash. Authored manifests stay in their original TOML or externally supplied JSON (wing rulings 623, 624); unknown content stays in source; no new product identity encoding.
 
+## Decisions
+
+- Case 1262 refines VTT 5. Mark: "Let the GM enable individual rules".
+- Case 1263 refines VTT 5. Mark: "Let the GM save a choice or select a reconciliation pack".
+- Case 1264 refines Host 5. Mark: "Download only the content disclosed to that seat".
+- Case 1265 refines Licensing 1. Mark: "Make them available as references until individually adapted".
+
 ## Phases
+
+### CP6. Ars books in a living campaign
+
+**Status 2026-12-02.** In progress. The target is edition play, asset generation,
+world authoring and hosted play from the table's selected books. Each condition
+below applies to the running family table. A parser or a compendium alone
+cannot qualify a playable procedure.
+
+1. Resolve the founding pack pins in character creation, casting, validation,
+   sheet projection and seasonal actions. Let a GM select compatible books at
+   founding. Done when simultaneous campaigns offer and execute their own
+   records, including after reopening. Retain bare-edition saves and the bytes
+   of the existing pinned core. Refuse a stale pin or ambiguous record with
+   its source before changing a character, clock or dice stream.
+2. Index the reviewed corpus by book, section and pinned source. Author the
+   mechanics in typed records. Track references, playable procedures and
+   generation recipes separately. Distinguish new records, extensions and
+   explicit amendments. Done when every in-scope book is accounted for,
+   cross-book references resolve against the selected set, and a GM can see
+   which mechanics are executable or require a ruling.
+3. Give bodies, sites and objects recipes for their actual consumers. A body
+   declares parts and attachments, a site declares traversable spaces and
+   connections, and an object declares dimensions, materials and use. Bind
+   edition abilities to those recipes. Done when live geometry, baked art,
+   tactical passage, interactions and edition sheets agree on an instance
+   after changes to its body or site. Keep visual styling independently editable.
+4. In the GM editor, offer the published subject, a local draw within its
+   constraints, or a reference. Preview the actual records and admit them
+   through the family host with a stable request key. Preserve existing
+   requirements and force semantics. Done when a mixed selection survives
+   retries and restores the same instances, with a rejected request leaving
+   world and edition state intact.
+5. Bind study to physical book copies, labs to rooms and equipment,
+   enchantments to items, troupe members to bodies, and bestiary founders to
+   development recipes. Migrate existing study indices against the original
+   library order. Done when lending, interrupted study, seasonal research,
+   injury, equipment changes and inheritable trait changes reach the affected
+   systems and remain true on reload.
+6. Resolve live and asynchronous actions against the same admitted world and
+   edition. Retain accepted results, edits and exact content identities.
+   Done when a second device missing a supplement can join with the assets
+   appropriate to its grant, act, disconnect and return to the same history
+   after host advancement and a local catalog update. An ordinary guest and
+   a full replica each exercise their own disclosure and restore paths.
+
+Cases 1262–1265 govern optional rules, amendments, ordinary-seat disclosure and
+historical references. The primary edition and selected supplements are pinned
+at founding. Rule choices save source-qualified IDs and field-to-choice
+resolutions. Exact reconciling declarations identify their full contender set.
+The GM can save changes to the choices in an existing table through the
+campaign rule editor. An ordinary seat fetches the resources disclosed by its
+projection. The host resolves the pinned pack bytes. A full replica has a
+separate grant and restore path.
+
+The 12 indexed third- and fourth-edition sources are selectable reference
+packs. Three further fifth-edition files with an unconfirmed match to the
+publisher’s release list stay in the bibliographic index.
+The [overlay plan](2026-11-02_vtt_overlay_plan.md) owns edition procedures,
+the [board plan](2026-10-28_board_on_isometer_plan.md) owns drawing, and the
+[session plan](2026-10-28_session_network_plan.md) owns physical peer qualification.
 
 ### CP1. The VTT shows a pack's declared terms
 The VTT surfaces a pack's declared `license` and `credit` to the table, and decides what an undeclared pack shows. Where it shows (pack picker, compendium, campaign-open screen) is open.
@@ -64,6 +131,29 @@ The authoring tool's optional git dependencies (`mere-source-edit` on branch mai
 
 ## Findings
 
+- 2026-12-02: `founding/editions.rs` resolves a primary and additional pins.
+  At assessment `ruleset::edition` retained only the edition key, Ars sheets
+  and actions read the bundled core, and the effect registry loaded all installed
+  packs. `native/pack/admission.rs` stages preview and acceptance for an entire
+  adventure. Its legacy session handler and the shipping family endpoint both preview and admit adventures. At
+  assessment `ruleset/ars.rs` identified library copies by vector index.
+- 2026-12-02: `EditionPack::load` reads declared record files from a pack
+  directory and hashes them with the manifest. `bundled()` discovers valid
+  edition manifests in the active `packs` directory once per process. An
+  author-supplied directory there with a unique ID and `[edition]` declaring
+  `extends = "ars5"` is offered by the supplement picker after restart. The
+  active root is the source checkout’s `packs` in development when an adjacent
+  directory is absent, `packs` beside a standalone executable, or
+  `Contents/Resources/packs` in a macOS bundle. `ISOCOSM_PACK_DIRS` is a generator
+  and appearance path. Edition installation through the UI is open.
+- 2026-12-02: `ars::policy` reads version-1 TOML `[[rule]]` and
+  `[[reconciliation]]` rows from `[edition.records].options` in selected packs.
+  Active executable amendments can replace apprenticeship spell levels,
+  maximum virtue points or the first wound band. Each proposal names its
+  field and supplies a checked integer. A reconciliation names the same field,
+  a replacement integer and the full set of competing proposal IDs. The
+  published options currently available to the GM are manual.
+
 - 2026-10-28: nothing outside tests reads `license` or `credit`; the only use is the example-pack assertion in `crates/isocosm-system/src/tests/packs.rs`.
 - 2026-10-28: `ContentPackManifest::validate` refuses a blank `license` or `credit` (`BlankTerms`) in `crates/isocosm-campaign/src/content/pack.rs`; the bundled packs under `crates/isocosm-system/examples/packs/` are `core`, `demo`, `watchtower`.
 - 2026-10-28: the workspace toolchain is pinned to 1.99.1 (`rust-toolchain.toml`), so CP2's 1.97.1 resolution failure matters only to a consumer on the older cargo; the `needless_borrow` claim was not re-checked.
@@ -73,6 +163,68 @@ The authoring tool's optional git dependencies (`mere-source-edit` on branch mai
 - 2026-11-01: the founding record's `edition` is a pack set (`founding/editions.rs`): a bare key in older saves, reading as the edition's bundled pack, or the edition with pinned packs (id, version, hash) and an optional hybrid profile. A pin this host's bundled pack does not match is refused; pack transfer at join is not built.
 
 ## Progress
+
+- 2026-12-02, CP6. Founding passes the GM’s edition and book pins through
+  local and actor-backed quickstarts and generated preview acceptance. Ars
+  character drafts, sheets, effect resolution, study and wounds read the
+  campaign catalog. Earlier bare-edition saves still resolve the bundled base.
+- The [pinned reviewed corpus](https://github.com/OriginalMadman/Ars-Magica-Open-License/tree/5384ec89ff2c9c201157b1df346f5d84b9452272/reviewed)
+  has 58 distinct texts and 27,085 indexed headings. The 43 independently
+  selectable fifth-edition books matched to the [publisher’s release list](https://www.atlas-games.com/arsmagica/openars)
+  contain 22,384 sections. In 28 books, 1,804 sections expose the source lines
+  giving Arts, level, range, duration and target. Variant spells, talisman
+  effects and rituals keep their own section IDs and source context. `python scripts/index_ars_corpus.py --packs packs --check`
+  verifies upstream blobs and generated pack files. A GM can open a selected
+  publication, traverse its headings, and keep individual references in the
+  family ledger. The saved locator includes pack ID, hash, record and section.
+- Case 1265 adds 12 independently selectable historical reference books
+  (three third-edition and nine fourth-edition), with 2,755 section locators.
+  All 55 selectable publications now cover 25,139 sections. Each historical
+  book is labeled by edition and supplies headings and source links.
+- Cases 1262 and 1263 add the same saved choices to founding and the admitted
+  GM's rule editor. The selected books *Legends of Hermes*, *Between Sand &
+  Sea*, *Transforming Mythic Europe* and *Lords of Men* offer 22 individual
+  manual options, including the two source-specific swarm entries. Matching
+  amendments compose. Where enabled values disagree, save a winning
+  proposal or use an exact selected reconciliation. The editor revalidates the
+  configured catalog and current edition state before publishing a change.
+- All eight spells in *Covenants*, chapter four, “New Spells” have typed
+  learnable records alongside the twenty existing core spells. These eight
+  have no automated casting procedures. The two native core casts still
+  use their compiled procedures. Reference entries carry no executable rules.
+- A library copy has its own identity. Older study records migrate against
+  the original library order. The GM can associate a copy with an already
+  admitted physical item and see its current site, pose and carrier.
+  When the table selects *Covenants*, the copy’s GM card can draw its pack
+  voxel art. Lending and interruption rules, laboratory work, body/site
+  recipes and published and local generation choices remain open. Case 1264
+  keeps ordinary guest content on the seat-disclosure path. H7d owns the
+  physical-device join and rejoin gate for a guest missing a supplement.
+
+- Windows verification of cases 1262–1265. The founding picker, rules engine,
+  running GM editor, and campaign tests passed. Two GM windows editing the
+  same table preserved the committed choice. A separate host installation
+  loaded two authored wound amendments from disk, refused an unresolved
+  save, and reopened the saved winner. With an exact reconciliation selected,
+  the same damage produced a Light Wound where the base rule gives Heavy.
+  The authored values were test inputs.
+- The loopback guest ran in a separate process with only the base Ars edition
+  installed. Its invitation let it select *The Invisible Glass-worker* from
+  *Covenants*, and the host recorded the selection. The guest could not fetch
+  the GM’s reference cards, complete spell or reference files, or a separately
+  granted replica checkpoint. The desktop enabled *Swarms* and saved exactly
+  one family entry. Replay and reopening the ledger restored the same rule.
+  Captures and logs are under `testing/isocosm/ars-campaign-rules/`.
+
+- Verification on Windows, 2026-12-02. The campaign, native, system, views
+  and session library tests plus the selected integration tests passed
+  (312 passed, five ignored). Three Python importer tests passed.
+  The desktop reopened an admitted family ledger with the exact core and
+  *Covenants* pins and followed six book controls to *The Invisible
+  Glass-worker*. The rendered card showed its source lines, ReTe 4, Touch,
+  Mom and Ind. Browsing added zero family records. The capture and ledger
+  live under the workspace’s `testing/isocosm/ars-library/`. This run was
+  on one Windows machine. Physical two-device rejoin remains open.
 
 - 2026-10-28: cut from the private pack authoring plan, the extracted-receipts residues and the pack lines of the campaign retirement plan.
 - 2026-11-01: edition packs, step 1 of cases 1064 and 1067: the loader, the subsystem registry (`founding/subsystems.rs`, decision points from the adapters' action groups) with the founding conflict check, the 5e SRD, Pathfinder 2e and effect records moved into `packs/` (`effects.toml` stays compiled), founding offering the bundled editions and pinning the chosen pack. Next: sending a campaign's packs at join, checked against the pins.

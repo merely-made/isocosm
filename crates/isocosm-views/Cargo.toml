@@ -13,7 +13,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 isocosm-core = { workspace = true }
 isocosm-campaign = { workspace = true }
-isocosm-native = { workspace = true, default-features = false }
+isocosm-native = { workspace = true, default-features = false, features = ["ars-rules"] }
 cosmograph = { workspace = true }
 cosmograph-overlay = { workspace = true }
 isonetry = { workspace = true }

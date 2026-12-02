@@ -30,13 +30,13 @@ impl App {
     pub(crate) fn pump_quickstart(&mut self, ctx: &mut Ctx<'_>) {
         let mut chosen = None;
         ctx.runner.update(|ui| chosen = ui.native.quickstart_request.take()
-            .and_then(|index| ui.native.quickstarts.get(index).cloned()));
-        let Some(choice) = chosen else { return };
+            .and_then(|(index, packs)| ui.native.quickstarts.get(index).cloned().map(|choice| (choice, packs))));
+        let Some((choice, packs)) = chosen else { return };
         // A seed nobody chose: the table's generator tape (Method 1).
         let seed = self.generation_tape.draw();
         let mode = cosmograph::Execution::Individuals;
         if let Some(net) = self.net.as_mut() {
-            let request = net.commit_native_quickstart(choice.text.clone(), seed, mode);
+            let request = net.commit_native_quickstart(choice.text, seed, mode, packs);
             ctx.runner.update(|ui| ui.status = match request {
                 Some(request) => format!("founding {} (request {request})", choice.name),
                 None => "campaign authority actor stopped".into(),
@@ -45,7 +45,7 @@ impl App {
         }
         let snapshot = self.snapshot_of(ctx.runner.state());
         let mut host = HostSession::with_history(snapshot, self.campaign.clone(), self.history.clone());
-        match host.commit_native_quickstart(&choice.text, seed, mode) {
+        match host.commit_native_quickstart_with_packs(&choice.text, seed, mode, packs) {
             Ok(_) => {
                 self.campaign = host.campaign().clone();
                 self.history = host.history().clone();

@@ -55,7 +55,9 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
         let state=State::read(sections)?.unwrap_or_else(||State::new(session.sim.genesis().seed));
         let map=state.current_map(session)?;
         let pathfinder=super::sheets_pf2e::plays(sections)?;
-        let ars=ruleset::edition(sections)?==isocosm_system::ars::SYSTEM;
+        let set = ruleset::pack_set(sections)?;
+        let ars = (set.edition == isocosm_system::ars::SYSTEM)
+            .then(|| ruleset::ars::catalog(&set)).transpose()?;
         let game=crate::native::GameBindings::decode(sections.get("vtt").map_or(&[],Vec::as_slice))?;
         let propose=game.shared_players().is_some();
         let marked=pathfinder && access.seat==Seat::Player && game.positions().values().any(|p|p.spatial.is_some());
@@ -86,10 +88,10 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
             let dm=access.seat==Seat::Dm;
             // A GM edits any living body's sheet; acting for it is control (case 1059).
             let can_edit=dm && native.population.get(id).is_some_and(|b|b.alive);
-            if ars {
+            if let Some(catalog) = &ars {
                 let alive=native.population.get(id).is_some_and(|b|b.alive);
                 let seat=super::sheets_ars::Seat{control:can_control,gm:dm,alive,propose,tick:native.tick};
-                super::sheets_ars::body(&mut built,&state,&map,session,id,tid,&title,&seat)?;
+                super::sheets_ars::body(&mut built,catalog,&state,&map,session,id,tid,&title,&seat)?;
                 continue;
             }
             if pathfinder {
@@ -195,8 +197,8 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
         if pathfinder {
             super::sheets_pf2e::table(&mut built,&state,access.seat==Seat::Dm,native.tick,propose, &visible);
         }
-        if ars {
-            super::sheets_ars::covenant(&mut built,&state,session,access.seat==Seat::Dm);
+        if let Some(catalog) = &ars {
+            super::sheets_ars::covenant(&mut built, &catalog.records, &state, session, &game, &set, access.seat == Seat::Dm);
         }
         for (index,entry) in state.log.iter().enumerate().rev().take(8) {
             if access.seat!=Seat::Dm && !session.sim.played(access.participant.0).into_iter()

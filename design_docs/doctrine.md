@@ -2092,11 +2092,14 @@ world (Record 1): peers send requests over admitted stream and Graphshell
 requests, and the host replicates the accepted native log plus opaque section
 changes over Stickleback joined spaces. A replica never reruns a product
 adapter to decide an intent. Replicating the full world is a separate grant
-from seeing a projection or holding a seat.
+from seeing a projection or holding a seat. An ordinary invited seat downloads
+the content the host discloses to it. The host holds and resolves the exact
+campaign pack pins.
 
-Links: draws on 923, 924, 959, 960, 962, record.1 · summary isonetry is the family session layer: one host sequences, replicas take the accepted log and section changes.
+Links: draws on 923, 924, 959, 960, 962, 1264, record.1 · summary One host sequences; ordinary seats download disclosed content; a separately granted replica takes the accepted log and section changes.
 
-*Reviewed 2026-10-22, new. Mark moved 962's rule that products never manufacture keys, grants or trust roots to Stack and engine; the statement keeps 962's separate grant for full-world replication.*
+*Refined 2026-12-02 from case 1264 (Mark: "Download only the content
+disclosed to that seat").*
 
 ## Mesocosm
 
@@ -2434,11 +2437,15 @@ encounter runs under a named hybrid profile documenting each crossing. An
 uncalibrated edition plays experimentally: warned at open, every receipt
 marked.
 
-Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031 · summary The table builds TTRPG editions faithfully: GM decision points kept, edition state beside the body, hybrids by named profile, uncalibrated play marked.
+The GM enables individual source-qualified options, and the campaign saves
+their identities. Where enabled amendments disagree on a field, the GM saves
+a choice or selects a pinned reconciliation for the full contender set. The
+adapter distinguishes manual options from rules it executes.
 
-*Applied 2026-10-30, cases 1013, 1020, 1021: Pathfinder 2e is built whole
-first; its HP stays the edition's while crits, dying and death reach the body
-(Mark: "Crits and dying wound").*
+Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1262, 1263 · summary The table builds TTRPG editions faithfully; the GM enables individual options and settles competing amendments by a saved choice or a pinned reconciliation.
+
+*Refined 2026-12-02 from cases 1262 and 1263 (Mark: "Let the GM enable
+individual rules"; "Let the GM save a choice or select a reconciliation pack").*
 
 ### VTT 6. Each edition declares its campaign's shape
 
@@ -2580,12 +2587,14 @@ video games. Qualifying: the 5e SRD (CC BY 4.0), Pathfinder 2e (ORC),
 Lancer (with attribution), and Ars Magica 5th Edition's open text (CC BY-SA
 4.0, with Atlas Games' credit line; anything shipped from it is
 share-alike). Daggerheart does not qualify. An open text that informs the
-sim's design is a reference: nothing is copied into the sim.
+sim's design is a reference: nothing is copied into the sim. Released earlier
+Ars Magica books can be selected as edition-labeled references. Each
+adaptation into fifth-edition play is explicit and carries its source.
 
-Links: draws on 40, 522, 541 · summary A ruleset ships, per product, when its license draws no objection; an open text informing the sim is a reference, never copied in.
+Links: draws on 40, 522, 541, 1265 · summary Licensing is checked per product; earlier Ars Magica books are reference sources until individually adapted.
 
-*Refined 2026-10-22 in the VTT review: checked per product (Mark: "Named
-profile, licence per product").*
+*Refined 2026-12-02 from case 1265 (Mark: "Make them available as references
+until individually adapted").*
 
 ### Licensing 2. Publication
 

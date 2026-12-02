@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use isometer_mesh::bake::{BakeParams, bake_facing};
+use isocosm_campaign::{PackPin, bundled_pack};
 use isocosm_core::{Facing, TokenAppearance, TokenId};
 
 use super::{Library, LookInput};
@@ -94,6 +95,7 @@ pub fn bake_facing_of(facing: Facing) -> u8 {
 pub struct Bakes {
     held: RefCell<HashMap<(LookInput, u8, i32, u64), Rc<str>>>,
     items: RefCell<HashMap<(super::ItemLook, i32, u64), Rc<str>>>,
+    campaign_libraries: RefCell<HashMap<(String, String, String, u64), Library>>,
 }
 
 impl Bakes {
@@ -148,5 +150,43 @@ impl Bakes {
         }
         held.insert(key, uri.clone());
         Some(uri)
+    }
+
+    /// Render an item's appearance from its disclosed campaign pack pin.
+    /// Edition appearance records never enter the global appearance library.
+    pub(crate) fn campaign_item_uri(
+        &self,
+        base: &Library,
+        pin: &PackPin,
+        item: &super::ItemLook,
+        params: &BakeParams,
+    ) -> Option<Rc<str>> {
+        let key = (pin.id.clone(), pin.version.clone(), pin.hash.clone(), base.fingerprint());
+        let mut libraries = self.campaign_libraries.borrow_mut();
+        if let Some(library) = libraries.get(&key) {
+            return self.item_uri(library, item, params);
+        }
+        let pack = bundled_pack(&pin.id).ok()?;
+        if pack.hash() != pin.hash || pack.manifest().version != pin.version {
+            return None;
+        }
+        let sources = pack.records("appearance");
+        if sources.is_empty() {
+            return None;
+        }
+        let mut library = base.clone();
+        let read = |file: &str| {
+            pack.files().get(file).map(|text| text.as_bytes().to_vec())
+                .ok_or_else(|| format!("pack {} has no declared appearance file {file}", pin.id))
+        };
+        for source in sources {
+            library.overlay(source, &read).ok()?;
+        }
+        let uri = self.item_uri(&library, item, params);
+        if libraries.len() >= 32 {
+            libraries.clear();
+        }
+        libraries.insert(key, library);
+        uri
     }
 }

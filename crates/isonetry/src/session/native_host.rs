@@ -3,7 +3,7 @@
 
 use super::*;
 use cosmograph::Execution;
-use isocosm_native::founding::{Campaign, NativeWorld};
+use isocosm_native::founding::{Campaign, NativeWorld, PackSet, Prepared, Setup, default_edition};
 use cosmograph_host::founding::{Offered, Purpose};
 use std::collections::BTreeMap;
 
@@ -46,9 +46,16 @@ impl HostSession {
     pub fn commit_native_quickstart(
         &mut self, pack: &str, seed: u64, mode: Execution,
     ) -> Result<Vec<Outbound>, String> {
+        self.commit_native_quickstart_with_packs(pack, seed, mode, default_edition())
+    }
+
+    pub fn commit_native_quickstart_with_packs(
+        &mut self, pack: &str, seed: u64, mode: Execution, packs: PackSet,
+    ) -> Result<Vec<Outbound>, String> {
         if self.state.native.is_some() { return Err("native campaign already founded".into()); }
-        let prepared = Campaign::from_quickstart_for(pack, seed, mode, Purpose::Head, None)
+        let mut prepared = Campaign::from_quickstart_for(pack, seed, mode, Purpose::Head, None)
             .map_err(|e| e.to_string())?;
+        prepared.campaign = prepared.campaign.with_packs(packs).map_err(|e| e.to_string())?;
         self.publish_native_founding(prepared, None)
     }
 
@@ -68,13 +75,35 @@ impl HostSession {
     }
 
     pub fn commit_native_setup_for(
-        &mut self, setup: &isocosm_native::founding::Setup, expected: &NativeWorld,
+        &mut self, setup: &Setup, expected: &NativeWorld,
         record: &GenerationRecord, item_owner: Option<TokenId>,
         purpose: Purpose, offered: Option<Offered<'_>>,
     ) -> Result<Vec<Outbound>, String> {
+        self.commit_native_setup_with_packs_for(
+            setup, expected, record, item_owner, default_edition(), (purpose, offered),
+        )
+    }
+
+    /// Only the setup and selected edition packs inspected in the preview may be published.
+    pub fn commit_native_setup_with_packs(
+        &mut self, setup: &Setup, expected: &NativeWorld,
+        record: &GenerationRecord, item_owner: Option<TokenId>, packs: PackSet,
+    ) -> Result<Vec<Outbound>, String> {
+        self.commit_native_setup_with_packs_for(
+            setup, expected, record, item_owner, packs, (Purpose::Head, None),
+        )
+    }
+
+    pub fn commit_native_setup_with_packs_for(
+        &mut self, setup: &Setup, expected: &NativeWorld,
+        record: &GenerationRecord, item_owner: Option<TokenId>, packs: PackSet,
+        admission: (Purpose, Option<Offered<'_>>),
+    ) -> Result<Vec<Outbound>, String> {
         if self.state.native.is_some() { return Err("native campaign already founded".into()); }
-        let prepared = Campaign::from_setup_for(setup, record, 16, purpose, offered)
+        let (purpose, offered) = admission;
+        let mut prepared = Campaign::from_setup_for(setup, record, 16, purpose, offered)
             .map_err(|e| e.to_string())?;
+        prepared.campaign = prepared.campaign.with_packs(packs).map_err(|e| e.to_string())?;
         if &NativeWorld::from_campaign(&prepared.campaign)? != expected {
             return Err("native founding preview changed before acceptance".into());
         }
@@ -82,7 +111,7 @@ impl HostSession {
     }
 
     fn publish_native_founding(
-        &mut self, prepared: isocosm_native::founding::Prepared, item_owner: Option<TokenId>,
+        &mut self, prepared: Prepared, item_owner: Option<TokenId>,
     ) -> Result<Vec<Outbound>, String> {
         let mut private = self.campaign.clone();
         for secret in prepared.private.secrets() {

@@ -56,10 +56,14 @@ pub(crate) fn projection_view(
             .find(|offer| offer.codec == chirograph::PresentationCodec::PortableCardV1);
         let card = match portable {
             Some(offer) => {
-                let response = fetch(ResourceRequest {
+                let request = ResourceRequest {
                     session: snapshot.session.clone(),
                     resource: offer.resource.clone(),
-                })?;
+                };
+                let response = fetch(request.clone())?;
+                if !response.matches_request(&request) || response.bytes.len() as u64 != offer.byte_size {
+                    return Err("VTT portable card differs from the advertised session, address or size".into());
+                }
                 serde_json::from_slice::<PortableCardV1>(&response.bytes)
                     .map_err(|error| format!("VTT portable card is invalid: {error}"))?
             },

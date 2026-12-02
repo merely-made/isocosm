@@ -31,6 +31,9 @@ pub const MANIFEST_FILE: &str = "isocosm-pack.toml";
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EditionSection {
+    /// Edition a records-only supplement extends. A primary pack declares `system`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extends: Option<String>,
     /// The system key a campaign founded on this pack plays, such as
     /// `pf2e-srd`. Absent for a pack that only adds records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -126,13 +129,16 @@ impl EditionPack {
 
     /// The texts of one kind of record, in declared order; none is no error.
     pub fn records(&self, kind: &str) -> Vec<&str> {
+        self.record_files(kind).map(|(_, text)| text).collect()
+    }
+
+    pub fn record_files(&self, kind: &str) -> impl Iterator<Item = (&str, &str)> {
         self.edition()
             .records
             .get(kind)
             .into_iter()
             .flatten()
-            .map(|file| self.files[file].as_str())
-            .collect()
+            .map(|file| (file.as_str(), self.files[file].as_str()))
     }
 
     /// Every file a peer needs to rebuild this pack, manifest excluded.

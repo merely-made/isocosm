@@ -6,6 +6,51 @@ use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
+use isocosm_campaign::EditionPack;
+use crate::active_effects::{Definitions, Edition};
+use std::collections::BTreeSet;
+
+#[derive(Clone, Debug)]
+pub struct Catalog {
+    pub records: Records,
+    pub effects: Definitions,
+    pub books: BTreeMap<String, super::references::Book>,
+}
+
+impl Catalog {
+    pub fn from_packs(packs: &[&EditionPack]) -> Result<Self, String> {
+        if packs.first().and_then(|p| p.edition().system.as_deref()) != Some(PACK) {
+            return Err("Ars catalog requires the Ars primary pack".into());
+        }
+        let records = Records::from_packs(packs)?;
+        let effects = Definitions::from_packs(packs.iter().copied())?;
+        for spell in &records.spells {
+            if let Some(id) = &spell.procedure {
+                let effect = effects.get(id).map_err(|error| format!("spell {}: {error}", spell.id))?;
+                if effect.edition != Edition::Ars5 || u32::from(effect.level) != spell.level
+                    || effect.technique.as_ref() != Some(&spell.technique)
+                    || effect.form.as_ref() != Some(&spell.form) {
+                    return Err(format!("spell {} disagrees with procedure {id}", spell.id));
+                }
+            }
+        }
+        let books = super::references::load(packs)?;
+        Ok(Self { records, effects, books })
+    }
+
+    /// Compose this campaign's selected books and explicitly enabled options.
+    pub fn configured(
+        packs: &[&EditionPack],
+        enabled: &BTreeSet<String>,
+        resolutions: &BTreeMap<String, String>,
+    ) -> Result<Self, String> {
+        let mut catalog = Self::from_packs(packs)?;
+        super::policy::Options::from_packs(packs)?.apply(&mut catalog.records, enabled, resolutions)?;
+        catalog.records.check()?;
+        Ok(catalog)
+    }
+}
+
 /// The pack these records come from.
 pub const PACK: &str = "ars5";
 
@@ -123,6 +168,9 @@ pub struct Spell {
     #[serde(default)]
     pub ritual: bool,
     pub summary: String,
+    /// Edition source for the record, when the pack supplies a section locator.
+    #[serde(default)]
+    pub source: Option<String>,
     /// The effect record this spell casts through, when one is built.
     #[serde(default)]
     pub procedure: Option<String>,
@@ -205,18 +253,20 @@ pub struct Records {
     pub fatigue: Fatigue,
 }
 
-fn one<'a>(texts: &[&'a str], kind: &str) -> Result<&'a str, String> {
-    match texts {
-        [text] => Ok(text),
-        _ => Err(format!("the Ars pack must carry exactly one {kind} file")),
-    }
-}
-
 impl Records {
+    pub fn from_packs(packs: &[&EditionPack]) -> Result<Self, String> {
+        use super::compose::read;
+        Self::from_files(read(packs, "creation")?, read(packs, "spells")?, read(packs, "play")?)
+    }
+
     pub fn parse(creation: &str, spells: &str, play: &str) -> Result<Self, String> {
         let c: CreationFile = toml::from_str(creation).map_err(|e| format!("Ars creation records: {e}"))?;
         let s: SpellFile = toml::from_str(spells).map_err(|e| format!("Ars spells: {e}"))?;
         let p: PlayFile = toml::from_str(play).map_err(|e| format!("Ars play numbers: {e}"))?;
+        Self::from_files(c, s, p)
+    }
+
+    fn from_files(c: CreationFile, s: SpellFile, p: PlayFile) -> Result<Self, String> {
         if c.version != 1 || s.version != 1 || p.version != 1 {
             return Err("unsupported Ars record version".into());
         }
@@ -239,8 +289,16 @@ impl Records {
                 return Err(format!("Ars record id {id} is used twice"));
             }
         }
+        let mut traits = std::collections::BTreeSet::new();
+        for entry in self.virtues.iter().chain(&self.flaws) {
+            if !traits.insert(&entry.id) { return Err(format!("Ars trait {} is used twice", entry.id)); }
+        }
         for spell in &self.spells {
-            for art in std::iter::once(&spell.technique).chain([&spell.form]).chain(&spell.requisites) {
+            if !self.art(&spell.technique).is_some_and(|a| a.kind == "technique")
+                || !self.art(&spell.form).is_some_and(|a| a.kind == "form") {
+                return Err(format!("spell {} needs a known Technique and Form", spell.id));
+            }
+            for art in &spell.requisites {
                 self.art(art).ok_or_else(|| format!("spell {} names unknown Art {art}", spell.id))?;
             }
         }
@@ -284,11 +342,7 @@ impl Records {
 pub fn builtin() -> &'static Records {
     static RECORDS: OnceLock<Records> = OnceLock::new();
     RECORDS.get_or_init(|| {
-        let read = |kind: &str| isocosm_campaign::bundled_records(PACK, kind);
-        (|| {
-            let (creation, spells, play) = (read("creation")?, read("spells")?, read("play")?);
-            Records::parse(one(&creation, "creation")?, one(&spells, "spells")?, one(&play, "play")?)
-        })()
-        .expect("bundled Ars Magica records load")
+        let core = isocosm_campaign::bundled_pack(PACK).expect("bundled Ars Magica pack");
+        Records::from_packs(&[core]).expect("bundled Ars Magica records load")
     })
 }

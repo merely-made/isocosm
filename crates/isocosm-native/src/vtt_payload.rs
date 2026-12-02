@@ -47,6 +47,7 @@ pub fn vtt_payload(intent: &str, json: &[u8]) -> Result<Vec<u8>, String> {
         "vtt.apply" => typed::<Input>(json),
         "vtt.assert" => typed::<Vec<Assertion>>(json),
         "vtt.ruleset-scale" => typed::<crate::ruleset::Scale>(json),
+        "vtt.ars-bind-summa" => typed::<crate::ruleset::ars::SummaBinding>(json),
         "vtt.ars-add-summa" => typed::<crate::ruleset::ars::NewSumma>(json),
         other => Err(format!("the table cannot send a payload for `{other}`")),
     }
@@ -63,6 +64,9 @@ mod tests {
         let cbor = vtt_payload("vtt.ruleset-scale", scale).unwrap();
         let read: crate::ruleset::Scale = chirograph::wire::decode(&cbor).unwrap();
         assert_eq!(read.cells_per_square, 4);
+        let cbor = vtt_payload("vtt.ars-bind-summa", br#"{"item":"library:corpus"}"#).unwrap();
+        let binding: crate::ruleset::ars::SummaBinding = chirograph::wire::decode(&cbor).unwrap();
+        assert_eq!(binding.item.0, "library:corpus");
         let error = vtt_payload("vtt.invented", scale).unwrap_err();
         assert!(error.contains("vtt.invented"), "{error}");
         assert!(

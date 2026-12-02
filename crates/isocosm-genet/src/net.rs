@@ -397,16 +397,16 @@ async fn run_host(
                         request, result,
                     )));
                 },
-                BridgeCommand::NativeSetup { request, setup, expected, record, item_owner } => {
-                    let result = host.commit_native_setup(&setup, &expected, &record, item_owner).await;
+                BridgeCommand::NativeSetup { request, setup, expected, record, item_owner, packs } => {
+                    let result = host.commit_native_setup_with_packs(&setup, &expected, &record, item_owner, packs).await;
                     out.emit(BridgeUpdate::CampaignFinished(Correlated::new(request, result)));
                 },
                 BridgeCommand::NativeCampaign { request, profile, mode, record, item_owner } => {
                     let result = host.commit_native_campaign(&profile, &record, item_owner, mode).await;
                     out.emit(BridgeUpdate::CampaignFinished(Correlated::new(request, result)));
                 },
-                BridgeCommand::NativeQuickstart { request, pack, seed, mode } => {
-                    let result = host.commit_native_quickstart(&pack, seed, mode).await;
+                BridgeCommand::NativeQuickstart { request, pack, seed, mode, packs } => {
+                    let result = host.commit_native_quickstart_with_packs(&pack, seed, mode, packs).await;
                     out.emit(BridgeUpdate::CampaignFinished(Correlated::new(request, result)));
                 },
                 BridgeCommand::Campaign {

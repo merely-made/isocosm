@@ -88,19 +88,21 @@ struct Pack {
 
 impl Definitions {
     pub fn builtin() -> Result<Self, String> {
+        Self::from_packs(isocosm_campaign::bundled()?.iter())
+    }
+
+    pub fn from_packs<'a>(packs: impl IntoIterator<Item = &'a isocosm_campaign::EditionPack>) -> Result<Self, String> {
         let mut entries = BTreeMap::new();
-        // Every bundled edition pack's procedures (cases 1064, 1067).
-        let packs = isocosm_campaign::bundled()?;
-        for source in packs.iter().flat_map(|pack| pack.records("effects")) {
+        for (owner, path, source) in packs.into_iter().flat_map(|p| p.record_files("effects").map(move |(path, text)| (p.id(), path, text))) {
             let pack: Pack =
-                toml::from_str(source).map_err(|e| format!("effect procedures: {e}"))?;
+                toml::from_str(source).map_err(|e| format!("{owner}/{path}: {e}"))?;
             if pack.version != 1 {
                 return Err("unsupported effect procedure pack".into());
             }
             for definition in pack.effects {
                 definition.validate()?;
                 if entries.insert(definition.id.clone(), definition).is_some() {
-                    return Err("duplicate effect procedure".into());
+                    return Err(format!("duplicate effect procedure in {owner}/{path}"));
                 }
             }
         }

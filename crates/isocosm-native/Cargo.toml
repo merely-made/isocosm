@@ -12,7 +12,8 @@ categories = ["games"]
 
 [features]
 default = []
-endpoint = ["dep:chirograph", "dep:graphshell-endpoint", "cosmograph-host/endpoint", "dep:isocosm-system", "dep:isocosm-core"]
+ars-rules = ["dep:isocosm-system"]
+endpoint = ["dep:chirograph", "dep:graphshell-endpoint", "cosmograph-host/endpoint", "ars-rules", "dep:isocosm-core"]
 
 [dependencies]
 chirograph = { workspace = true, optional = true }

@@ -34,6 +34,11 @@ where the GM store and proposal lifecycle go on retirement
 
   Links: area Host and network · draws on record.1, host.5 · summary The no-CRDTs rule is withdrawn; whether an operation family needs a true CRDT is decided on its merits.
 
+- Case 1264 refines Host 5. Mark: "Download only the content disclosed to
+  that seat". The host holds the campaign's pinned edition books and rules.
+  An ordinary seat fetches the resources its projection discloses. The
+  checkpoint and accepted log remain under a separate replica grant.
+
 ## Constraints
 
 - **The no-second-runtime gate stands and governs** (shared-authority plan,
@@ -145,10 +150,16 @@ physical devices and recovery after power loss remain open here.
   same player rejoins the same seat with its permissions, and both see the
   same creature, location and recorded injury. Record the accepted action and
   the native state after rejoin.
+- Edition content (case 1264). One physical device hosts the pinned
+  supplement. Another device lacking the supplement joins an ordinary seat
+  and reads its disclosed resources, including after reconnect. An attempt
+  to fetch an undisclosed resource is refused. A separately granted replica
+  restores the accepted checkpoint and log. Qualify both paths with the
+  [content packs plan, CP6](2026-10-28_content_packs_plan.md#cp6-ars-books-in-a-living-campaign).
 - Durability also requires a separate power-loss recovery check.
 - The archived plan also tracks K0 and H7c. The single-host, two-seat
   encounter already runs while those migrations remain open.
-- Rulings: -
+- Rulings: 1264
 - From: `archive_docs/2026-10-28/2026-08-08_stickleback_migration_plan.md:3-12`.
 
 ### K0. `JoinedSpace` adoption

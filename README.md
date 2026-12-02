@@ -47,6 +47,37 @@ accepted table time. The effect examples describe the exact boundaries.
   <sub>A painted battlemap with terrain, tokens, editing tools, and turn order in view.</sub>
 </p>
 
+### Play with Ars Magica books
+
+In **Generate**, select **Ars Magica**, open **Show supplements**, choose the
+books, then open **Show optional rules** to see the options they offer.
+Enable the rules the campaign uses.
+When enabled amendments disagree, select the proposal to apply or a
+reconciliation from a selected pack. Choose the quick-start world to found
+the campaign. It saves the
+book versions and hashes, enabled rules and amendment choices.
+
+In an admitted GM table, open **Native operation authoring**. Under
+**Campaign rules**, **Configure rules** opens a pending edit and **Save rules**
+applies it. A selected book’s **Contents** opens its source sections, and
+**Keep as a reference** saves an individual section in the campaign. Earlier
+edition books are labeled **3e reference** or **4e reference**. **Character
+sheets** offers the campaign’s learnable spells and identifies which have
+casting procedures.
+
+Install an authored amendment or reconciliation pack in the active edition
+`packs` directory before starting the app. The supplement picker uses the
+pack’s `extends = "ars5"` manifest entry. See the [content packs
+plan](design_docs/2026-10-28_content_packs_plan.md#cp6-ars-books-in-a-living-campaign).
+Invited players receive the content disclosed to their seats from the host.
+
+To open an already admitted Ars table from a development build, run
+`ars_table campaigns/ars_bench.family --book ars5-covenants` in a fresh
+campaign directory with a `campaigns` subdirectory. Launch
+`isocosm-genet --campaign "Ars Bench"` from the same directory. The
+`ars_table` example belongs to `isocosm-native` with the `endpoint`
+feature. Repeat `--book` to include additional supplements.
+
 ### Play the Pathfinder encounter
 
 The installed macOS app includes the table tool and its rules packs. From the

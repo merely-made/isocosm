@@ -3,11 +3,14 @@
 //! Flaws, where a refused option shows its reason), `finished` (draft the
 //! sample Bonisagus magus and finish the sheet) or `study` (over an
 //! `ars_table --ready` ledger: study the covenant's summa, propose the rest of
-//! the season, advance it, and complete the study).
+//! the season, advance it, and complete the study). `books` opens Covenants
+//! from a ledger founded with `--book ars5-covenants` and browses its headings.
+//! `rules` enables Swarms in a ledger founded with just `--book ars5-legends-of-hermes`
+//! as its optional-rule source and verifies the saved choice.
 use super::painted::Painted;
 use super::*;
 use cambium_genet_winit_host::ScrollAlign;
-use isocosm_native::{SHEETS, TABLE};
+use isocosm_native::{AUTHORING, SHEETS, TABLE};
 use isocosm_system::ars::sample::BONISAGUS_MAGUS;
 use isonetry::family::{Checkpoint, FamilyReplica};
 
@@ -22,6 +25,8 @@ enum Phase {
     Finish,
     /// Study steps: begin, propose, advance (on the table tab), complete.
     Study(u8),
+    Book(usize),
+    Rules(u8),
     Verify,
     Capture(u8),
     Done,
@@ -41,7 +46,7 @@ pub(crate) struct ArsSelftest {
 impl ArsSelftest {
     pub(crate) fn from_env() -> Option<Self> {
         std::env::var("ISOCOSM_ARS_SELFTEST").ok().map(|mode| {
-            let mode = ["draft", "finished", "study"].into_iter().find(|m| *m == mode).expect("ars selftest mode");
+            let mode = ["draft", "finished", "study", "books", "rules"].into_iter().find(|m| *m == mode).expect("ars selftest mode");
             Self { mode, phase: Phase::Select, started: Instant::now(), painted: Painted::default(), body: None,
                 before: None, log: 0, waiting: false }
         })
@@ -74,6 +79,68 @@ impl ArsSelftest {
         };
         let logged = state.as_ref().map_or(0, |s| s.log.len());
         match self.phase {
+            Phase::Select if self.mode == "rules" => {
+                if self.painted.tab(ctx, AUTHORING) { self.phase = Phase::Rules(0); }
+            }
+            Phase::Rules(step) => {
+                let (intent, expected) = match step {
+                    0 | 3 => ("vtt.ars-rules-open", "vtt.ars-rules-save"),
+                    1 => ("vtt.ars-rule-enable", "vtt.ars-rule-disable"),
+                    2 => ("vtt.ars-rules-save", "vtt.ars-rules-open"),
+                    _ => unreachable!(),
+                };
+                if self.waiting {
+                    let page = ctx.runner.state().vtt_projections.iter().find(|p| p.id == AUTHORING).unwrap();
+                    if page.cards.iter().any(|c| c.actions.iter().any(|a| a.id == expected)) {
+                        self.waiting = false;
+                        let (checkpoint, start) = self.before.as_ref().unwrap();
+                        assert_eq!(table.sequence() - start, u64::from(step >= 2));
+                        if step == 3 {
+                            assert!(page.cards.iter().any(|c| c.title == "Swarms" && c.actions.iter().any(|a| a.id == "vtt.ars-rule-disable")));
+                            let records = table.persisted_suffix_after(*start).unwrap();
+                            let restored = FamilyReplica::install(checkpoint.clone(), &records, cosmograph::Execution::Grouped).unwrap();
+                            assert_eq!(restored.snapshot().unwrap(), table.replication_snapshot().unwrap());
+                            eprintln!("[ars-selftest] PASS mode=rules Swarms enabled, one saved record, replay exact");
+                            self.phase = Phase::Capture(0);
+                        } else { self.phase = Phase::Rules(step + 1); }
+                    }
+                } else {
+                    self.waiting = self.painted.button(ctx, intent, None);
+                }
+            }
+            Phase::Select if self.mode == "books" => {
+                if self.painted.tab(ctx, AUTHORING) {
+                    self.phase = Phase::Book(0);
+                }
+            }
+            Phase::Book(step) => {
+                let page = ctx.runner.state().vtt_projections.iter().find(|p| p.id == AUTHORING).unwrap();
+                let path = [
+                    "Covenants", "Chapter Four: Covenfolk", "Magical Alternatives to Covenfolk",
+                    "Spells", "New Spells", "The Invisible Glass-worker",
+                ];
+                let action = if step == 0 { "vtt.book-open" } else { "vtt.book-section" };
+                if self.waiting {
+                    if let Some(next) = path.get(step + 1) {
+                        if page.cards.iter().any(|card| card.title == *next
+                            && card.actions.iter().any(|a| a.id == "vtt.book-section")) {
+                            self.phase = Phase::Book(step + 1);
+                            self.waiting = false;
+                        }
+                    } else if page.cards.iter().any(|card| card.title == path[step]
+                        && card.values.iter().any(|v| v.label.starts_with("Arts and level") && v.value.contains("ReTe 4"))) {
+                        assert_eq!(table.sequence(), self.before.as_ref().unwrap().1, "browsing wrote a campaign event");
+                        eprintln!("[ars-selftest] PASS mode=books source=The Invisible Glass-worker parameters=ReTe 4");
+                        self.phase = Phase::Capture(0);
+                    }
+                    return;
+                }
+                let actions: Vec<_> = page.cards.iter().flat_map(|card| card.actions.iter()
+                    .filter(|a| a.id == action).map(move |a| (&card.title, &a.label))).collect();
+                let Some(ordinal) = actions.iter().position(|(title, _)| title.as_str() == path[step]) else { return };
+                let label = actions[ordinal].1.clone();
+                self.waiting = self.painted.click_ordinal(ctx, "vtt-action", &label, ordinal);
+            }
             Phase::Select => {
                 if self.painted.tab(ctx, SHEETS) {
                     let intent = if self.mode == "study" { "vtt.ars-study-0" } else { "vtt.sheet-create" };
@@ -152,11 +219,17 @@ impl ArsSelftest {
             },
             Phase::Capture(frames) => {
                 if frames == 0 {
-                    let wanted = match self.mode { "draft" => "Next decision: ", "finished" => "Character: ", _ => "Result: " };
+                    let (class, wanted) = match self.mode {
+                        "draft" => ("vtt-value", "Next decision: "),
+                        "finished" => ("vtt-value", "Character: "),
+                        "books" => ("vtt-card-title", "The Invisible Glass-worker"),
+                        "rules" => ("vtt-card-title", "Campaign rules"),
+                        _ => ("vtt-value", "Result: "),
+                    };
                     let node = {
                         let dom = ctx.runner.dom();
                         let dom = dom.borrow();
-                        dom.all_with_class(dom.document(), "vtt-value").into_iter().find(|node| {
+                        dom.all_with_class(dom.document(), class).into_iter().find(|node| {
                             dom.dom_children(*node).filter_map(|child| dom.text(child)).collect::<String>().starts_with(wanted)
                         })
                     };

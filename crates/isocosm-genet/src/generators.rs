@@ -181,7 +181,7 @@ impl App {
                         if let Some(net) = self.net.as_mut() {
                             let request = match selected {
                                 isocosm_views::NativeAcceptance::Native(selected) =>
-                                    net.commit_native_setup(selected.setup, selected.preview, record, item_owner),
+                                    net.commit_native_setup(selected.setup, selected.preview, record, item_owner, selected.packs),
                                 isocosm_views::NativeAcceptance::TableOnly =>
                                     net.commit_campaign(record, item_owner, party),
                             };
@@ -208,7 +208,9 @@ impl App {
                         );
                         let result = match selected {
                             isocosm_views::NativeAcceptance::Native(selected) =>
-                                host.commit_native_setup(&selected.setup, &selected.preview, &record, item_owner),
+                                host.commit_native_setup_with_packs(
+                                    &selected.setup, &selected.preview, &record, item_owner, selected.packs,
+                                ),
                             isocosm_views::NativeAcceptance::TableOnly => match party {
                                 Some(party) => host.commit_campaign_for_party(record.clone(), item_owner, &party),
                                 None => host.commit_campaign(record.clone(), item_owner),

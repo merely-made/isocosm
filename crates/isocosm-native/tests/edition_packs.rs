@@ -68,3 +68,40 @@ fn a_pinned_founding_plays_its_edition_and_a_stale_pin_refuses() {
     let refused = content(stale).validate().unwrap_err().to_string();
     assert!(refused.contains("pinned at"), "{refused}");
 }
+
+#[test]
+fn every_bundled_ars_book_composes_and_bad_records_name_the_conflict() {
+    use isocosm_campaign::{EditionPack, bundled, bundled_pack};
+    use isocosm_system::ars::records::Catalog;
+    let ids = bundled().unwrap().iter().filter(|pack| pack.edition().extends.as_deref() == Some("ars5"))
+        .map(|pack| pack.id().to_owned()).collect();
+    let set = PackSet::with_supplements("ars5", &ids).unwrap();
+    let catalog = Catalog::from_packs(&set.resolve().unwrap()).unwrap();
+    let packs = set.resolve().unwrap();
+    assert_eq!(catalog.books.len(), packs.iter().map(|p| p.records("references").len()).sum::<usize>());
+    let historical: Vec<_> = packs.iter().filter(|pack| pack.id().starts_with("ars-3e-") || pack.id().starts_with("ars-4e-")).collect();
+    assert_eq!(historical.len(), 12);
+    for pack in historical {
+        assert_eq!(pack.edition().records.keys().map(String::as_str).collect::<Vec<_>>(), ["references"]);
+    }
+    assert!(catalog.books.values().any(|book| book.title == "Covenants"));
+    assert!(catalog.records.spell("the-invisible-glass-worker").is_some());
+
+    let primary = bundled_pack("ars5").unwrap();
+    let supplement = bundled_pack("ars5-covenants").unwrap();
+    let manifest = "format=1\nid='ars-test'\nname='Invalid records'\nversion='1'\n[edition]\nextends='ars5'\n[edition.records]\nspells=['spells.toml']";
+    let spells = supplement.files()["spells.toml"].clone();
+    let test_pack = |body| EditionPack::from_files(manifest, [("spells.toml".into(),body)].into()).unwrap();
+    let duplicate = test_pack(spells.clone());
+    let error = Catalog::from_packs(&[primary, supplement, &duplicate]).unwrap_err();
+    assert!(error.contains("ars5-covenants/spells.toml") && error.contains("ars-test/spells.toml")
+        && error.contains("a-spell-to-milk-cattle"), "{error}");
+    let missing = test_pack(spells.replacen("level = 15", "level = 15\nprocedure = 'unknown-procedure'", 1));
+    let error = Catalog::from_packs(&[primary, &missing]).unwrap_err();
+    assert!(error.contains("a-spell-to-milk-cattle") && error.contains("unknown-procedure"), "{error}");
+
+    let mut wrong = set.clone();
+    wrong.packs[1].version = "uninstalled-version".into();
+    assert!(wrong.validate().unwrap_err().contains("expected uninstalled-version"));
+    assert!(PackSet::with_supplements("pf2e-srd", &["ars5-covenants".into()].into()).is_err());
+}

@@ -6733,33 +6733,36 @@ summary = "The stated goal, full catalogs and horizontal systems included, is th
 draws_on = ["1021", "1063", "method.7"]
 
 [cases."1262"]
-title = "Learned habits enter a lineage's net only through a world's culture"
+title = "The GM enables individual optional rules"
 source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "Processes and rules"
-summary = "Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count."
-draws_on = ["1051", "1053", "1058", "processes.14", "schema.10"]
+area = "The VTT"
+summary = "Optional rules are individually enabled by the GM and saved by source-qualified identity."
+draws_on = ["538", "543", "1064", "1067", "vtt.5"]
+plans = ["content-packs", "vtt-overlay"]
 
 [cases."1263"]
-title = "procedural-pixel-creatures is reimplemented from its design"
+title = "The GM settles competing amendments"
 source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "Licensing and sources"
-summary = "procedural-pixel-creatures' genome, shape blocks, motor and genetics are written fresh from its design and credited by name; none of its code is ported."
-draws_on = ["licensing.3", "stack.8"]
+area = "The VTT"
+summary = "The GM can save a choice or select a pinned reconciliation for competing amendments."
+draws_on = ["540", "543", "1064", "1067", "1262", "vtt.5"]
+plans = ["content-packs", "vtt-overlay"]
 
 [cases."1264"]
-title = "The creature lineage terms keep their working labels"
+title = "An ordinary guest downloads the content disclosed to its seat"
 source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "Naming"
-summary = "Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels."
-draws_on = ["naming.3"]
+area = "Host and network"
+summary = "An ordinary guest downloads only seat-disclosed content under the host's authority."
+draws_on = ["959", "960", "962", "1064", "1067", "host.5"]
+plans = ["content-packs", "session-network"]
 
 [cases."1265"]
-title = "One living world, played at chosen levels of control; real time with initiative on call is the base"
+title = "Earlier Ars Magica sources are references until adapted"
 source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "Directing and play"
-summary = "Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body."
-draws_on = ["1253", "1262", "directing.4", "processes.14", "vtt.2", "vtt.5", "vtt.8"]
-amends = ["1254"]
+area = "Licensing and sources"
+summary = "The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted."
+draws_on = ["522", "541", "1064", "1067", "licensing.1", "vtt.5"]
+plans = ["content-packs", "vtt-overlay"]
 
 [cases."1266"]
 title = "The probe certifies each reading's equivalence at alpha, uncorrected; its difference family stays Holm-corrected"
@@ -8439,15 +8442,15 @@ draws_on = ["443", "815"]
 title = "The family session"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "isonetry is the family session layer: one host sequences, replicas take the accepted log and section changes."
-draws_on = ["923", "924", "959", "960", "962", "record.1"]
+summary = "One host sequences; ordinary seats download disclosed content; a separately granted replica takes the accepted log and section changes."
+draws_on = ["923", "924", "959", "960", "962", "1264", "record.1"]
 
 [statements."licensing.1"]
 title = "Rulesets"
 source = "design_docs/doctrine.md"
 area = "Licensing and sources"
-summary = "A ruleset ships, per product, when its license draws no objection; an open text informing the sim is a reference, never copied in."
-draws_on = ["40", "522", "541"]
+summary = "Licensing is checked per product; earlier Ars Magica books are reference sources until individually adapted."
+draws_on = ["40", "522", "541", "1265"]
 
 [statements."licensing.2"]
 title = "Publication"
@@ -9076,8 +9079,8 @@ draws_on = ["190", "191", "323", "865"]
 title = "The table plays editions faithfully"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "The table builds TTRPG editions faithfully: GM decision points kept, edition state beside the body, hybrids by named profile, uncalibrated play marked."
-draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031"]
+summary = "The table builds TTRPG editions faithfully; the GM enables individual options and settles competing amendments by a saved choice or a pinned reconciliation."
+draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1262", "1263"]
 
 [statements."vtt.6"]
 title = "Each edition declares its campaign's shape"

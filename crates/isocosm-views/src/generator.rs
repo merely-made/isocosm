@@ -113,8 +113,10 @@ pub fn generator_overlay(ui: &UiState) -> Option<UiChild> {
     }
     let Some(choice) = ui.selected_generator() else {
         // No generator pack: the panel still offers the quick-start worlds.
-        let body = founding::quickstarts(ui);
-        if body.is_empty() { return None; }
+        let quickstarts = founding::quickstarts(ui);
+        if quickstarts.is_empty() { return None; }
+        let mut body = founding::edition_selection(ui);
+        body.extend(quickstarts);
         let close: UiChild = Box::new(clickable(
             el::<_, UiState, ()>("span", text("close")).attr("class", "btn btn-mini"),
             |ui: &mut UiState, _| ui.close_generator()));
@@ -205,19 +207,17 @@ pub fn generator_overlay(ui: &UiState) -> Option<UiChild> {
             ),
         ],
     };
-    let mut body = body;
-    body.extend(founding::quickstarts(ui));
-    body.insert(
-        0,
-        Box::new(clickable(
-            el("div", text(format!("Generator: {}", choice.name))).attr("class", "btn"),
-            |ui: &mut UiState, _| ui.cycle_generator(),
-        )),
-    );
+    let mut panel = founding::edition_selection(ui);
+    panel.push(Box::new(clickable(
+        el("div", text(format!("Generator: {}", choice.name))).attr("class", "btn"),
+        |ui: &mut UiState, _| ui.cycle_generator(),
+    )));
+    panel.extend(body);
+    panel.extend(founding::quickstarts(ui));
     Some(crate::widgets::overlay_panel(
         "generator",
         "Generate".to_owned(),
         actions,
-        body,
+        panel,
     ))
 }

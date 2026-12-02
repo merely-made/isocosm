@@ -23,7 +23,9 @@ mod table;
 mod quickstart;
 pub use quickstart::quickstart_draft;
 pub use content::{Content, TableMetadata};
-pub use editions::{PackSet, default_edition, edition_label, edition_pack, editions, is_default_edition};
+pub use editions::{PackSet, RuleSelection, default_edition, edition_label, edition_pack, editions, is_default_edition};
+#[cfg(feature = "ars-rules")]
+pub use isocosm_system::ars::policy::{Options as ArsRuleOptions, RuleKind as ArsRuleKind, target_label};
 pub use generation::GenerationOrigin;
 
 /// The VTT's declared vocabulary; other kinds remain the caller's founding

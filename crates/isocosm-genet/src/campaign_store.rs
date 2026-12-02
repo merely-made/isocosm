@@ -130,18 +130,29 @@ mod h7_bench_fixture;
 /// The bench table, opened as an in-memory family host, for tests.
 #[cfg(test)]
 pub(crate) fn bench_family_table() -> crate::family_table::FamilyTable {
+    bench_family_table_with_edition(isocosm_native::founding::default_edition(), Some([0x11; 32])).0
+}
+
+#[cfg(test)]
+pub(crate) fn bench_family_table_with_edition(
+    edition: isocosm_native::founding::PackSet,
+    player_key: Option<[u8; 32]>,
+) -> (crate::family_table::FamilyTable, u64) {
     use isocosm_native::{founding::NativeWorld, native::GameBindings};
-    let (world, host, player, content, origin) = h7_bench_fixture::native_table_fixture();
+    let (world, host, player, mut content, origin) = h7_bench_fixture::native_table_fixture();
+    content.edition = edition;
     let table = isonetry::NativeTable {
         version: 1,
         game: GameBindings::decode(&[]).unwrap().encode().unwrap(),
         host_participant: host,
-        peers: vec![isonetry::native_table::PeerParticipant { endpoint: [0x11; 32], participant: player }],
+        peers: player_key.into_iter().map(|endpoint| isonetry::native_table::PeerParticipant {
+            endpoint, participant: player,
+        }).collect(),
         boards: Vec::new(),
     };
     let (session, _) = world.into_parts().unwrap();
     let native = NativeWorld::from_session(&session, content, origin).unwrap();
-    crate::family_table::FamilyTable::open(Some(&native), Some(&table), None).unwrap()
+    (crate::family_table::FamilyTable::open(Some(&native), Some(&table), None).unwrap(), player)
 }
 
 #[cfg(test)]

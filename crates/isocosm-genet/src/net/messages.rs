@@ -17,13 +17,17 @@ pub(super) enum BridgeCommand {
         request: RequestId, setup: isocosm_native::founding::Setup,
         expected: isocosm_native::founding::NativeWorld,
         record: GenerationRecord, item_owner: Option<TokenId>,
+        packs: isocosm_native::founding::PackSet,
     },
     NativeCampaign {
         request: RequestId, profile: cosmograph::Founding, mode: cosmograph::Execution,
         record: GenerationRecord, item_owner: Option<TokenId>,
     },
     /// A quick-start pack's datasheet text, founded in one step.
-    NativeQuickstart { request: RequestId, pack: String, seed: u64, mode: cosmograph::Execution },
+    NativeQuickstart {
+        request: RequestId, pack: String, seed: u64, mode: cosmograph::Execution,
+        packs: isocosm_native::founding::PackSet,
+    },
     Event(GameEvent),
     Travel {
         request: RequestId,

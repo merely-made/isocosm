@@ -1,0 +1,268 @@
+//! The GM's source books and the exact source sections kept in the campaign.
+use std::collections::{BTreeMap, BTreeSet};
+
+use super::{Act, Built, VttEndpoint, game};
+use chirograph::{AdvertisedAction, IntentEffect};
+use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
+use cosmograph_overlay::Seat;
+use isocosm_campaign::EditionPack;
+use isocosm_system::ars::{
+    self,
+    records::Catalog,
+    references::{Book, Section},
+};
+use serde::{Deserialize, Serialize};
+
+const REFERENCES: &str = "isocosm-native:book-references";
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Reference {
+    pack_id: String,
+    pack_hash: String,
+    record: String,
+    section: String,
+}
+
+fn read(sections: &BTreeMap<String, Vec<u8>>) -> Result<BTreeSet<Reference>, String> {
+    sections.get(REFERENCES).map_or_else(
+        || Ok(BTreeSet::new()),
+        |bytes| {
+            serde_json::from_slice(bytes).map_err(|error| format!("campaign references: {error}"))
+        },
+    )
+}
+
+fn entry<'a>(
+    catalog: &'a Catalog,
+    key: &str,
+    section: &str,
+) -> Result<(&'a Book, &'a Section), String> {
+    let book = catalog
+        .books
+        .get(key)
+        .ok_or("book is absent from the campaign packs")?;
+    let section = book
+        .sections
+        .iter()
+        .find(|entry| entry.id == section)
+        .ok_or("section is absent from the campaign book")?;
+    Ok((book, section))
+}
+
+fn pack_for<'a>(packs: &[&'a EditionPack], id: &str) -> Result<&'a EditionPack, String> {
+    packs
+        .iter()
+        .copied()
+        .find(|pack| pack.id() == id)
+        .ok_or_else(|| "book pack is absent from the campaign pins".into())
+}
+
+pub(super) fn keep(endpoint: &VttEndpoint, key: &str, section: &str) -> Result<(), String> {
+    let access = endpoint.window.projection()?.access;
+    if access.seat != Seat::Dm {
+        return Err("keeping a book reference requires the GM seat".into());
+    }
+    endpoint
+        .world
+        .product_sections(endpoint.window.cut()?, |session, sections| {
+            crate::native::current_access(session, access)?;
+            crate::native::seats::require_held(&game(sections), access)?;
+            let set = crate::ruleset::pack_set(sections)?;
+            if set.edition != ars::SYSTEM {
+                return Err("this campaign has no Ars Magica book catalog".into());
+            }
+            let catalog = crate::ruleset::ars::catalog(&set)?;
+            entry(&catalog, key, section)?;
+            let (pack_id, record) = key
+                .split_once(':')
+                .ok_or("book source has no relative record")?;
+            let packs = set.resolve()?;
+            let pack = pack_for(&packs, pack_id)?;
+            let mut saved = read(sections)?;
+            let mut next = sections.clone();
+            if saved.insert(Reference {
+                pack_id: pack_id.into(),
+                pack_hash: pack.hash().into(),
+                record: record.into(),
+                section: section.into(),
+            }) {
+                let bytes = serde_json::to_vec(&saved).map_err(|error| error.to_string())?;
+                next.insert(REFERENCES.into(), bytes);
+            }
+            Ok(((), next))
+        })
+}
+
+fn source_text(line: &str) -> &str {
+    line.trim().trim_start_matches('#').trim().trim_end_matches("<br>").trim()
+}
+
+fn source_link(book: &Book, section: &Section) -> String {
+    format!("{}#L{}-L{}", book.url, section.first, section.last)
+}
+
+fn keep_action(key: &str, section: &str) -> (AdvertisedAction, Act) {
+    (
+        action(
+            "vtt.book-keep",
+            "Keep as a reference",
+            "Save this source section in the campaign.",
+            NULL,
+            IntentEffect::Curation,
+        ),
+        Act::KeepBookReference {
+            key: key.into(),
+            section: section.into(),
+        },
+    )
+}
+
+pub(super) fn append(endpoint: &VttEndpoint, built: &mut Built) -> Result<(), String> {
+    endpoint.world.read_sections(|_, sections| {
+        let set = crate::ruleset::pack_set(sections)?;
+        if set.edition != ars::SYSTEM {
+            return Ok(());
+        }
+        let catalog = crate::ruleset::ars::catalog(&set)?;
+        let packs = set.resolve()?;
+        for reference in read(sections)? {
+            if pack_for(&packs, &reference.pack_id)?.hash() != reference.pack_hash {
+                return Err("kept reference differs from the campaign's book pin".into());
+            }
+            let key = format!("{}:{}", reference.pack_id, reference.record);
+            let (book, section) = entry(&catalog, &key, &reference.section)?;
+            built.push(
+                Item {
+                    id: format!("book-kept:{key}:{}", section.id),
+                    card: card(
+                        &section.title,
+                        vec![
+                            value("Book", &book.title),
+                            value("Source", source_link(book, section)),
+                            value("Status", "Kept as a reference"),
+                        ],
+                        &["reference"],
+                    ),
+                    actions: Vec::new(),
+                },
+                Vec::new(),
+            );
+        }
+        for (key, book) in &catalog.books {
+            let open = Act::BrowseBook {
+                key: key.clone(),
+                section: None,
+            };
+            let open_action = action(
+                "vtt.book-open",
+                "Contents",
+                "Browse the sections of this book.",
+                NULL,
+                IntentEffect::Curation,
+            );
+            let mut details = vec![
+                value("Source", &book.url),
+                value("Sections", book.sections.len()),
+            ];
+            if endpoint.book.as_ref().is_some_and(|(id, _)| id == key) {
+                let (id, _) = key.split_once(':').ok_or("invalid book record")?;
+                let manifest = pack_for(&packs, id)?.manifest();
+                if let Some(license) = &manifest.license {
+                    details.push(value("License", license));
+                }
+                if let Some(credit) = &manifest.credit {
+                    details.push(value("Credit", credit));
+                }
+            }
+            built.push(
+                Item {
+                    id: format!("book:{key}"),
+                    card: card(&book.title, details, &["reference"]),
+                    actions: vec![open_action],
+                },
+                vec![open],
+            );
+            let Some((selected, parent)) = &endpoint.book else {
+                continue;
+            };
+            if selected != key {
+                continue;
+            }
+            if let Some(current) = parent
+                .as_ref()
+                .and_then(|id| book.sections.iter().find(|s| &s.id == id))
+            {
+                let (keep, save) = keep_action(key, &current.id);
+                let mut details = vec![value("Source", source_link(book, current))];
+                if let Some(parameters) = &current.parameters {
+                    for line in &parameters.arts_and_level {
+                        details.push(value(
+                            format!("Arts and level (line {})", line.line),
+                            source_text(&line.text),
+                        ));
+                    }
+                    let line = &parameters.range_duration_target;
+                    details.push(value(
+                        format!("Range, duration, target (line {})", line.line),
+                        source_text(&line.text),
+                    ));
+                }
+                built.push(
+                    Item {
+                        id: format!("book-current:{key}"),
+                        card: card(&current.title, details, &["reference"]),
+                        actions: vec![
+                            action(
+                                "vtt.book-parent",
+                                "Up one level",
+                                "Return to the enclosing section.",
+                                NULL,
+                                IntentEffect::Curation,
+                            ),
+                            keep,
+                        ],
+                    },
+                    vec![
+                        Act::BrowseBook {
+                            key: key.clone(),
+                            section: current.parent().map(str::to_owned),
+                        },
+                        save,
+                    ],
+                );
+            }
+            for entry in book
+                .sections
+                .iter()
+                .filter(|s| s.parent() == parent.as_deref())
+            {
+                let (keep, save) = keep_action(key, &entry.id);
+                built.push(
+                    Item {
+                        id: format!("book:{key}:{}", entry.id),
+                        card: card(&entry.title, Vec::new(), &["reference"]),
+                        actions: vec![
+                            action(
+                                "vtt.book-section",
+                                "Open section",
+                                "Show its source and subsections.",
+                                NULL,
+                                IntentEffect::Curation,
+                            ),
+                            keep,
+                        ],
+                    },
+                    vec![
+                        Act::BrowseBook {
+                            key: key.clone(),
+                            section: Some(entry.id.clone()),
+                        },
+                        save,
+                    ],
+                );
+            }
+        }
+        Ok(())
+    })?
+}

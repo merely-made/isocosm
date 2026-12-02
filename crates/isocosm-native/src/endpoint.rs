@@ -15,6 +15,8 @@
 
 #[path = "adventure.rs"] mod adventure;
 #[path = "authoring.rs"] mod authoring;
+#[path = "ars_rule_editor.rs"] mod ars_rule_editor;
+#[path = "book_browser.rs"] mod book_browser;
 #[path = "journeys.rs"] mod journeys;
 #[path = "knowledge.rs"] mod knowledge;
 #[path = "overmap.rs"] mod overmap;
@@ -81,6 +83,9 @@ pub(crate) enum Act {
     Overmap(Option<ViewSettings>),
     /// Preview a supplied operation of this kind; the operation is the payload.
     Quote(u8),
+    EditRules(ars_rule_editor::Edit),
+    BrowseBook { key: String, section: Option<String> },
+    KeepBookReference { key: String, section: String },
     /// Examine a site inside the seat's cut, or stop examining.
     Examine(Option<u64>),
     /// The DM's table contract assertions; the payload is their JSON array.
@@ -123,6 +128,8 @@ pub(crate) struct Cx<'a> {
 }
 
 pub struct VttEndpoint {
+    rules_draft: Option<ars_rule_editor::Draft>,
+    book: Option<(String, Option<String>)>,
     world: World,
     window: Window,
     party: Option<String>,
@@ -163,11 +170,16 @@ impl VttEndpoint {
     }
 
     fn with_window(world: &World, window: Window) -> Self {
-        Self { world: world.share(), window, party: None, overmap: None, quote: None,
+        Self { world: world.share(), window, party: None, overmap: None, quote: None, book: None, rules_draft: None,
             disclosures: SESSIONS.iter().map(|(s, _)| (*s, Disclosure::new(s, world))).collect(), acts: BTreeMap::new() }
     }
 
     pub fn world(&self) -> &World { &self.world }
+
+    /// A seat's projection clocks. A bell does not disclose a scene or its resources.
+    pub fn notices(&mut self) -> Result<Vec<CarrierNotice>, String> {
+        self.disclosures.values_mut().map(Disclosure::notice).collect()
+    }
     pub fn party(&self) -> Option<&str> { self.party.as_deref() }
     pub fn examined(&self) -> Option<u64> { self.window.binding().attention.examined.map(|place| place.0) }
 
@@ -307,6 +319,12 @@ impl VttEndpoint {
                 Ok(())
             },
             Act::Overmap(settings) => { self.overmap = settings; Ok(()) },
+            Act::EditRules(edit) => ars_rule_editor::edit(self, edit),
+            Act::BrowseBook { key, section } => {
+                self.book = Some((key, section));
+                Ok(())
+            }
+            Act::KeepBookReference { key, section } => book_browser::keep(self, &key, &section),
             Act::Quote(kind) => { self.quote = Some(authoring::quote(self, kind, payload)?); Ok(()) },
             Act::Assert => {
                 let access = self.window.projection()?.access;
@@ -351,7 +369,10 @@ impl ProjectionSource for VttEndpoint {
         let built = self.build(session)?;
         self.acts.insert(session, built.acts);
         let adapter = format!("isocosm-native.{session}");
-        self.disclosures.get_mut(session).expect("known session").snapshot(request, &adapter, &built.items, &built.links)
+        let disclosure = self.disclosures.get_mut(session).expect("known session");
+        let snapshot = disclosure.snapshot(request, &adapter, &built.items, &built.links)?;
+        disclosure.retain_snapshot_resources(&snapshot);
+        Ok(snapshot)
     }
 }
 

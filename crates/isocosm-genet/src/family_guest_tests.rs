@@ -133,3 +133,6 @@ fn explicitly_granted_replica_follows_the_signed_world_only_when_requested() {
 
 #[path = "family_guest_tests/encounter.rs"]
 mod encounter;
+
+#[path = "family_guest_tests/ars.rs"]
+mod ars;

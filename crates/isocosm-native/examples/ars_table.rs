@@ -2,6 +2,7 @@
 //! desktop trial: two admitted characters (who live through a season), an
 //! empty saved roster, and a covenant summa on Corpus. `--ready` also drafts
 //! and finishes the GM's character as the sample Bonisagus magus.
+//! `--book <pack-id>` pins an installed supplement (repeatable).
 //! `--inspect` reopens a saved ledger and prints what it replayed.
 #[path = "../tests/native_founding/fixture.rs"]
 mod content_fixture;
@@ -41,14 +42,26 @@ fn main() -> Result<(), String> {
     if path == "--inspect" {
         return inspect(&args.next().ok_or("supply the saved .family ledger path")?);
     }
-    let ready = args.next().as_deref() == Some("--ready");
+    let mut ready = false;
+    let mut books = std::collections::BTreeSet::new();
+    while let Some(option) = args.next() {
+        match option.as_str() {
+            "--ready" => ready = true,
+            "--book" => {
+                let book = args.next().ok_or("--book requires a supplement ID")?;
+                books.insert(book);
+            }
+            _ => return Err(format!("unknown option {option}")),
+        }
+    }
+    let edition = PackSet::with_supplements("ars5", &books)?;
     let a = admitted::admitted_table();
     let (session, mut sections) = a.world.into_parts()?;
     let draft = content_fixture::draft();
     let content = Content {
         id: "ars-bench".into(), name: "Ars Bench".into(), maps: draft.maps, storylets: draft.world.storylets,
         rewards: vec![], starting_map: draft.starting_map, final_storylet: draft.final_storylet,
-        table: TableMetadata::default(), edition: PackSet::bundled("ars5")?,
+        table: TableMetadata::default(), edition,
     };
     content.validate().map_err(|e| e.to_string())?;
     sections.entry("vtt".into()).or_insert(GameBindings::decode(&[])?.encode()?);
@@ -80,7 +93,7 @@ fn inspect(path: &str) -> Result<(), String> {
     let report = host.read(|session, sections| -> Result<_, String> {
         let state = isocosm_native::ruleset::State::read(sections)?.ok_or("no saved edition state")?;
         Ok(serde_json::json!({
-            "edition": isocosm_native::ruleset::edition(sections)?,
+            "edition": isocosm_native::ruleset::pack_set(sections)?,
             "tick": session.sim.state().tick,
             "sheets": state.sheets.iter().map(|(id, s)| serde_json::json!({"body": id.0, "system": s.system,
                 "corpus": s.int("ars:corpus"), "corpus_xp": s.int("ars:xp:corpus")})).collect::<Vec<_>>(),

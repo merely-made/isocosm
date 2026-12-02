@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 use cambium::{TextInput, caret_text_field, clickable, el, lens, text};
+use isocosm_native::founding::{ArsRuleKind, ArsRuleOptions, target_label};
 use crate::{board::UiChild, state::UiState};
 use crate::state::native::TableFileAction;
 
@@ -13,15 +14,6 @@ pub(super) fn selection(ui: &UiState) -> Vec<UiChild> {
             |ui: &mut UiState, _| ui.choose_native_world(true)),
     )).attr("class", "btn-row"))];
     if !ui.native.enabled { return body; }
-    let chosen = ui.native.chosen_edition();
-    // Founding offers the bundled edition packs (cases 1064, 1067).
-    let editions: Vec<UiChild> = isocosm_native::founding::editions().into_iter().map(|edition| {
-        let class = if edition == chosen { "btn btn-active" } else { "btn" };
-        Box::new(clickable(el("span", text(isocosm_native::founding::edition_label(edition))).attr("class", class),
-            move |ui: &mut UiState, _| ui.choose_edition(edition))) as UiChild
-    }).collect();
-    body.push(Box::new(el("div", (text("Edition "), el("span", editions).attr("class", "btn-row")))
-        .attr("class", "sheet-row")));
     body.push(Box::new(el("div", (text("World profile file "), lens(
         |field: &mut TextInput| caret_text_field(field, &[]),
         |ui: &mut UiState| &mut ui.native.profile_path,
@@ -41,6 +33,119 @@ pub(super) fn selection(ui: &UiState) -> Vec<UiChild> {
         }
     }
     body
+}
+
+pub(super) fn edition_selection(ui: &UiState) -> Vec<UiChild> {
+    if !ui.can_edit_inventory || ui.native.world.is_some() { return Vec::new(); }
+    let chosen = ui.native.chosen_edition();
+    let editions: Vec<UiChild> = isocosm_native::founding::editions().into_iter().map(|edition| {
+        let class = if edition == chosen { "btn btn-active" } else { "btn" };
+        Box::new(clickable(el("span", text(isocosm_native::founding::edition_label(edition))).attr("class", class),
+            move |ui: &mut UiState, _| ui.choose_edition(edition))) as UiChild
+    }).collect();
+    let mut body: Vec<UiChild> = vec![Box::new(el("div", (text("Edition "),
+        el("span", editions).attr("class", "btn-row"))).attr("class", "sheet-row"))];
+    body.extend(supplement_picker(ui, &chosen));
+    body.extend(rule_picker(ui));
+    body
+}
+
+fn supplement_picker(ui: &UiState, chosen: &str) -> Vec<UiChild> {
+    let mut body: Vec<UiChild> = Vec::new();
+    let Ok(packs) = isocosm_campaign::bundled() else { return body; };
+    let mut matching = packs.iter().filter(|pack| pack.edition().extends.as_deref() == Some(chosen)).peekable();
+    if matching.peek().is_none() { return body; }
+    let open = ui.native.supplements_open;
+    let label = format!("{} supplements ({} selected)", if open { "Hide" } else { "Show" },
+        ui.native.supplements.len());
+    body.push(Box::new(clickable(el("div", text(label)).attr("class", "btn"),
+        |ui: &mut UiState, _| ui.native.supplements_open = !ui.native.supplements_open)));
+    if !open { return body; }
+    for pack in matching {
+        let id = pack.id();
+        let selected = ui.native.supplements.contains(id);
+        let class = if selected { "btn btn-active" } else { "btn" };
+        let label = format!("{} {}", if selected { "Remove" } else { "Add" }, pack.manifest().name);
+        body.push(Box::new(clickable(el("div", text(label)).attr("class", class),
+            move |ui: &mut UiState, _| ui.toggle_supplement(id))));
+    }
+    body
+}
+
+fn book_name(id: &str) -> &str {
+    let pack = id.split_once(':').map_or(id, |(pack, _)| pack);
+    isocosm_campaign::bundled_pack(pack).map_or(pack, |book| book.manifest().name.as_str())
+}
+
+fn rule_picker(ui: &UiState) -> Vec<UiChild> {
+    let options = match ui.native.rule_options() {
+        Ok(options) => options,
+        Err(error) => return vec![Box::new(el("div", text(error)).attr("class", "side-line"))],
+    };
+    if options.rules.is_empty() { return Vec::new(); }
+
+    let selection = &ui.native.rule_choices;
+    let open = ui.native.rules_open;
+    let label = format!("{} optional rules ({} enabled)", if open { "Hide" } else { "Show" }, selection.enabled.len());
+    let mut body: Vec<UiChild> = vec![Box::new(clickable(el("div", text(label)).attr("class", "btn"),
+        |ui: &mut UiState, _| ui.native.rules_open = !ui.native.rules_open))];
+    if open {
+        for (id, rule) in &options.rules {
+            let enabled = selection.enabled.contains(id);
+            let class = if enabled { "btn btn-active" } else { "btn" };
+            let verb = if enabled { "Disable" } else { "Enable" };
+            let label = format!("{verb} {} · {}", rule.name, book_name(id));
+            let detail = match rule.kind {
+                ArsRuleKind::Manual => "GM applies at the table".to_owned(),
+                ArsRuleKind::Amendment => format!("{} = {}", target_label(&rule.target), rule.value.expect("amendment value")),
+            };
+            let id = id.clone();
+            body.push(Box::new(clickable(el("div", text(label)).attr("class", class),
+                move |ui: &mut UiState, _| ui.toggle_optional_rule(&id))));
+            body.push(Box::new(el("div", text(detail)).attr("class", "side-line")));
+        }
+    }
+    body.extend(rule_conflicts(ui, &options));
+    body
+}
+
+fn rule_conflicts(ui: &UiState, options: &ArsRuleOptions) -> Vec<UiChild> {
+    let choices = &ui.native.rule_choices;
+    let conflicts = match options.conflicts(&choices.enabled) {
+        Ok(conflicts) => conflicts,
+        Err(error) => return vec![Box::new(el("div", text(error)).attr("class", "side-line"))],
+    };
+    let mut body: Vec<UiChild> = Vec::new();
+    for (target, contenders) in conflicts {
+        let reconciliations: Vec<_> = options.matching_reconciliations(&target, &contenders).collect();
+        let explicit = choices.resolutions.get(&target);
+        let automatic = match reconciliations.as_slice() { [(id, _)] => Some(*id), _ => None };
+        let selected = explicit.or(automatic);
+        let status = if selected.is_some() { "Competing amendments resolved" } else { "Choose which amendment to use" };
+        body.push(Box::new(el("div", text(format!("{} · {status}", target_label(&target)))).attr("class", "side-line")));
+        for id in &contenders {
+            let rule = &options.rules[id];
+            let label = format!("Use {} ({}) · {}", rule.name, rule.value.expect("amendment value"), book_name(id));
+            body.push(resolution_button(label, &target, Some(id), selected == Some(id)));
+        }
+        for (id, rule) in reconciliations {
+            let label = format!("Use reconciliation {} ({}) · {}", rule.name, rule.value, book_name(id));
+            body.push(resolution_button(label, &target, Some(id), selected == Some(id)));
+        }
+        if explicit.is_some() {
+            let label = if automatic.is_some() { "Use the selected book's reconciliation" } else { "Clear resolution" };
+            body.push(resolution_button(label.to_owned(), &target, None, false));
+        }
+    }
+    body
+}
+
+fn resolution_button(label: String, target: &str, resolution: Option<&str>, selected: bool) -> UiChild {
+    let class = if selected { "btn btn-active" } else { "btn" };
+    let target = target.to_owned();
+    let resolution = resolution.map(str::to_owned);
+    Box::new(clickable(el("div", text(label)).attr("class", class), move |ui: &mut UiState, _|
+        ui.choose_rule_resolution(&target, resolution.as_deref())))
 }
 
 /// Quick-start worlds (case 1023; Mark: "Picker + packs from disk"): each founds its world in one step.

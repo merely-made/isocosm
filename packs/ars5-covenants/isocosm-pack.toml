@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+format = 1
+id = "ars5-covenants"
+name = "Covenants"
+version = "1"
+license = "CC-BY-SA-4.0"
+credit = """Based on the material for Ars Magica, copyright 1993–2024, licensed by Trident, Inc. d/b/a Atlas Games under https://creativecommons.org/licenses/by-sa/4.0/. Spell parameters are transcribed and descriptions adapted for Isocosm. Ars Magica Open License Logo ©2024 Trident, Inc. The Ars Magica Open License Logo, Ars Magica, and Mythic Europe are trademarks of Trident, Inc., and are used with permission. Order of Hermes, Tremere, Doissetep, and Grimgroth are trademarks of Paradox Interactive AB and are used with permission."""
+
+[edition]
+extends = "ars5"
+
+[edition.records]
+appearance = ["summa-appearance.toml"]
+spells = ["spells.toml"]
+references = ["references.toml"]
