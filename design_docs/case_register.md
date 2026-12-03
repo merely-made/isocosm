@@ -229,6 +229,8 @@ three design docs that cite it. The record holds the words.
 | 1181 | E7b first: death drawn once at maturity, redrawn when its odds change, checked in distribution; the comparator and the bar then rerun on the new draws. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1184 | Death is drawn once where its odds can't change; any hazard that could need a redraw keeps the per-tick draw. | none |
 | 1245 | Mesocosm's fantastical systems are the ruled ones: composed effects, collected glyphs and earned divinity, the world's shapes and kinds, and the editions a world may lead with. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1262 | Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1266 | The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Ecology
 
@@ -657,7 +659,8 @@ three design docs that cite it. The record holds the words.
 | 1168 | The rendered area, and so the near tier, is bounded by the largest window measured inside 16.7 ms on the matched fixture. | none |
 | 1227 | A player's persona is their dramatis identity, minted if absent; bonds and regard key to it across worlds. | [sim host](2026-11-12_sim_host_brief.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1247 | Mesocosm runs to sapience and culture; civilisations are Eponym's and the VTT's, reached by inheritance. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1268 | The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
+| 1265 | Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body. | none |
+| 1268 | The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 
 ## Presentation
 
@@ -824,7 +827,7 @@ three design docs that cite it. The record holds the words.
 | 1048 | H9 runs on a bench-founded generated world; a branch diverges by an act; pictograph draws it, the scene mapping extracted into the stack. | [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 1081 | A round's minute tick runs on a worker by default and in step as a setting; replay is exact either way; the tick's cost is the performance concern. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1083 | The sim's workbench reads, analyses and edits worlds and their generation outside a game; each game embeds it limited by play; the adaptation phase lives there. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
-| 1264 | An ordinary guest downloads only seat-disclosed content under the host's authority. | [content packs](2026-10-28_content_packs_plan.md), [session network](2026-10-28_session_network_plan.md), [DOC README](DOC_README.md) |
+| 1283 | An ordinary guest downloads only seat-disclosed content under the host's authority. | [content packs](2026-10-28_content_packs_plan.md), [session network](2026-10-28_session_network_plan.md), [DOC README](DOC_README.md) |
 
 ## Mesocosm
 
@@ -1008,14 +1011,14 @@ three design docs that cite it. The record holds the words.
 | 1158 | Isocosm's close views face the token's grid facing; V cycles them. | [denizen](2026-11-02_denizen_plan.md) |
 | 1190 | The VTT adopts isometer-core's style table now, a baseline tag on every class. | [board on isometer](2026-10-28_board_on_isometer_plan.md) |
 | 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
-| 1262 | Optional rules are individually enabled by the GM and saved by source-qualified identity. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
-| 1263 | The GM can save a choice or select a pinned reconciliation for competing amendments. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
-| 1266 | Founding selects persistent module rules and opens their play to eligible seats in the same campaign. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
-| 1267 | Outside seats keep acting while the encounter sets the increments of the single world clock. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
+| 1267 | Outside seats keep acting while the encounter sets the increments of the single world clock. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1270 | Edition-led exploration runs printed activities on the common clock, with explicit adaptations available by profile. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1272 | The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 | 1277 | One live table orders initiative across sites. Separate sessions permit independent orders. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1280 | An animal-only hunt follows ecological time until the ordinary initiative call. The player still nudges and the animal still chooses its action. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1281 | Optional rules are individually enabled by the GM and saved by source-qualified identity. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
+| 1282 | The GM can save a choice or select a pinned reconciliation for competing amendments. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
+| 1285 | Founding selects persistent module rules and opens their play to eligible seats in the same campaign. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 
 ## Naming
 
@@ -1043,6 +1046,7 @@ three design docs that cite it. The record holds the words.
 | 1219 | Kingdom is the word for a lineage's playstyle; the producer, consumer or decomposer reading gives the word up. | [mordial](2026-11-15_mordial_brief.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1222 | A body's producer, consumer or decomposer reading is its trophic reading; the kingdom type and colour are renamed trophic. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1264 | Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Licensing and sources
 
@@ -1057,7 +1061,8 @@ three design docs that cite it. The record holds the words.
 | 1064 | Edition records ship as runtime packs; campaigns found on a set of packs; subsystems declare decision points and mix unless they overlap; scripted pack subsystems reserved. | [content packs](2026-10-28_content_packs_plan.md) |
 | 1067 | Edition packs are a manifest section bundled beside the app and sent at join by hash; a savepack compiles a world for play-only grants, updated from its origin. | [content packs](2026-10-28_content_packs_plan.md) |
 | 1068 | Pack transfer follows the identity work; stale pins refuse until an explicit repin; `time` is the decision point for an edition's unit of time. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
-| 1265 | The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
+| 1263 | procedural-pixel-creatures' genome, shape blocks, motor and genetics are written fresh from its design and credited by name; none of its code is ported. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1284 | The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 
 ## Method and documents
 

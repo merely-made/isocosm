@@ -14408,55 +14408,8 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · amends 1165 · draws on 113, 317, processes.6 · summary The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected.
 
-1262. **The GM enables individual optional rules.** Ruled by Mark on
-      2026-12-02: "Let the GM enable individual rules". The answer refines
-      VTT 5. Selecting a source book makes its options available. The
-      campaign saves each enabled rule under its source-qualified identity.
-      The adapter declares whether the GM applies it at the table or the
-      engine applies an executable amendment.
-
-      Links: area The VTT · draws on 538, 543, 1064, 1067, vtt.5 · plans content-packs, vtt-overlay · summary Optional rules are individually enabled by the GM and saved by source-qualified identity.
-
-1263. **The GM settles competing amendments.** Ruled by Mark on
-      2026-12-02: "Let the GM save a choice or select a reconciliation pack".
-      The answer refines VTT 5. The campaign can save a winning proposal
-      or select a pinned reconciliation that covers the full set of active
-      contenders on a field. Agreeing proposals compose. A disagreement
-      that still lacks a resolution prevents the campaign from applying
-      those amendments.
-
-      Links: area The VTT · draws on 540, 543, 1064, 1067, 1262, vtt.5 · plans content-packs, vtt-overlay · summary The GM can save a choice or select a pinned reconciliation for competing amendments.
-
-1264. **An ordinary guest downloads the content disclosed to its seat.**
-      Ruled by Mark on 2026-12-02: "Download only the content disclosed to
-      that seat". The answer refines Host 5. The host holds and executes
-      the campaign's pinned editions and supplements. A guest receives
-      the resources its seat may see. Full-world replication keeps its
-      separate grant.
-
-      Links: area Host and network · draws on 959, 960, 962, 1064, 1067, host.5 · plans content-packs, session-network · summary An ordinary guest downloads only seat-disclosed content under the host's authority.
-
-1265. **Earlier Ars Magica sources are references until adapted.** Ruled
-      by Mark on 2026-12-02, on the twelve indexed third- and fourth-edition
-      works: "Make them available as references until individually adapted".
-      The answer refines Licensing 1. A campaign can select an
-      edition-labeled reference and cite its sections. Adaptation is an
-      explicit admission of typed content to the fifth-edition campaign.
-
-      Links: area Licensing and sources · draws on 522, 541, 1064, 1067, licensing.1, vtt.5 · plans content-packs, vtt-overlay · summary The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted.
-
-1266. **Founding selects persistent module rules and makes their play available to eligible seats.**
-      On 2026-12-02 Mark answered the three-question alignment round
-      "1a, 2a, 3a." For question 1 he chose a persistent campaign selection
-      with independent seat play over one play profile for the whole table
-      or mutually exclusive campaign types joined by transfers. Mesocosm
-      ecology, an Eponym player and a conventional GM can share a campaign.
-      This refines VTT 2. Case 1269 subsequently settled changes after founding.
-
-      Links: area The VTT · draws on 1253, 1255, 1259, host.4 · plans one-product, sim-host, vtt-overlay, eponym-overlay, mesocosm-overlay · summary Founding selects persistent module rules and opens their play to eligible seats in the same campaign.
-
 1267. **Outside an encounter, seats keep acting on the encounter's clock.**
-      On 2026-12-02 Mark chose "2a" in the same round. One clock serves
+      On 2026-12-02 Mark chose "2a" in the same round (1285). One clock serves
       the world. Outside seats keep acting and elapsed world time advances
       in the encounter's increments. The alternatives paused outside seats
       or let distant scenes run ahead and reconcile. This refines VTT 8
@@ -14472,7 +14425,7 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       founding and GM tools only. This refines Directing 2 and Mesocosm 1
       and answers the one-product brief's Q3.
 
-      Links: area Directing and play · draws on 1249, 1253, 1266, 1267, vtt.2 · plans one-product, mesocosm-overlay, lineage-rounds · summary The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent.
+      Links: area Directing and play · draws on 1249, 1253, 1285, 1267, vtt.2 · plans one-product, mesocosm-overlay, lineage-rounds · summary The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent.
 
 1269. **A supported change of persistent module rules can continue the same save.**
       On 2026-12-02 Mark answered the second alignment round "all the
@@ -14481,9 +14434,9 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       accounts for affected state and outstanding obligations and records
       when the new selection took effect. Earlier history replays under
       its original rules. Unsupported changes leave the checkpoint intact.
-      This refines Record 4. Changing a seat's view is covered by 1266.
+      This refines Record 4. Changing a seat's view is covered by 1285.
 
-      Links: area Record and history · draws on 90, 444, 1266, record.4 · plans one-product, sim-host · summary A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection.
+      Links: area Record and history · draws on 90, 444, 1285, record.4 · plans one-product, sim-host · summary A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection.
 
 1270. **Edition-led exploration runs the printed activity on the shared clock.**
       For question 2 Mark chose "all the recommendations". The edition
@@ -14639,6 +14592,53 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       VTT 8 and applies Mesocosm 2.
 
       Links: area The VTT · draws on 1253, 1267, 1268, 1277, mesocosm.2, directing.3, vtt.8 · plans one-product, mesocosm-overlay, vtt-overlay · summary An animal-only hunt follows ecological time until the ordinary initiative call. The player still nudges and the animal still chooses its action.
+
+1281. **The GM enables individual optional rules.** Ruled by Mark on
+      2026-12-02: "Let the GM enable individual rules". The answer refines
+      VTT 5. Selecting a source book makes its options available. The
+      campaign saves each enabled rule under its source-qualified identity.
+      The adapter declares whether the GM applies it at the table or the
+      engine applies an executable amendment.
+
+      Links: area The VTT · draws on 538, 543, 1064, 1067, vtt.5 · plans content-packs, vtt-overlay · summary Optional rules are individually enabled by the GM and saved by source-qualified identity.
+
+1282. **The GM settles competing amendments.** Ruled by Mark on
+      2026-12-02: "Let the GM save a choice or select a reconciliation pack".
+      The answer refines VTT 5. The campaign can save a winning proposal
+      or select a pinned reconciliation that covers the full set of active
+      contenders on a field. Agreeing proposals compose. A disagreement
+      that still lacks a resolution prevents the campaign from applying
+      those amendments.
+
+      Links: area The VTT · draws on 540, 543, 1064, 1067, 1281, vtt.5 · plans content-packs, vtt-overlay · summary The GM can save a choice or select a pinned reconciliation for competing amendments.
+
+1283. **An ordinary guest downloads the content disclosed to its seat.**
+      Ruled by Mark on 2026-12-02: "Download only the content disclosed to
+      that seat". The answer refines Host 5. The host holds and executes
+      the campaign's pinned editions and supplements. A guest receives
+      the resources its seat may see. Full-world replication keeps its
+      separate grant.
+
+      Links: area Host and network · draws on 959, 960, 962, 1064, 1067, host.5 · plans content-packs, session-network · summary An ordinary guest downloads only seat-disclosed content under the host's authority.
+
+1284. **Earlier Ars Magica sources are references until adapted.** Ruled
+      by Mark on 2026-12-02, on the twelve indexed third- and fourth-edition
+      works: "Make them available as references until individually adapted".
+      The answer refines Licensing 1. A campaign can select an
+      edition-labeled reference and cite its sections. Adaptation is an
+      explicit admission of typed content to the fifth-edition campaign.
+
+      Links: area Licensing and sources · draws on 522, 541, 1064, 1067, licensing.1, vtt.5 · plans content-packs, vtt-overlay · summary The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted.
+
+1285. **Founding selects persistent module rules and makes their play available to eligible seats.**
+      On 2026-12-02 Mark answered the three-question alignment round
+      "1a, 2a, 3a." For question 1 he chose a persistent campaign selection
+      with independent seat play over one play profile for the whole table
+      or mutually exclusive campaign types joined by transfers. Mesocosm
+      ecology, an Eponym player and a conventional GM can share a campaign.
+      This refines VTT 2. Case 1269 subsequently settled changes after founding.
+
+      Links: area The VTT · draws on 1253, 1255, 1259, host.4 · plans one-product, sim-host, vtt-overlay, eponym-overlay, mesocosm-overlay · summary Founding selects persistent module rules and opens their play to eligible seats in the same campaign.
 
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance

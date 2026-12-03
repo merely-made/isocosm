@@ -8,7 +8,7 @@ session as any doc change. Each row is a link, what the doc is for and a dated
 status (wing design record, ruling 612); the docs hold the rest.
 
 Isocosm is the VTT over Cosmograph. Eponym (formerly Paredros) and Mesocosm
-are its modules (1253, 1266–1268). The native Eponym client package is `eponym-client`.
+are its modules (1253, 1267, 1268 and 1285). The native Eponym client package is `eponym-client`.
 
 ## Working principles for AI assistants
 

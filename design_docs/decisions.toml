@@ -6733,44 +6733,41 @@ summary = "The stated goal, full catalogs and horizontal systems included, is th
 draws_on = ["1021", "1063", "method.7"]
 
 [cases."1262"]
-title = "The GM enables individual optional rules"
+title = "Learned habits enter a lineage's net only through a world's culture"
 source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "The VTT"
-summary = "Optional rules are individually enabled by the GM and saved by source-qualified identity."
-draws_on = ["538", "543", "1064", "1067", "vtt.5"]
-plans = ["content-packs", "vtt-overlay"]
+area = "Processes and rules"
+summary = "Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count."
+draws_on = ["1051", "1053", "1058", "processes.14", "schema.10"]
 
 [cases."1263"]
-title = "The GM settles competing amendments"
-source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "The VTT"
-summary = "The GM can save a choice or select a pinned reconciliation for competing amendments."
-draws_on = ["540", "543", "1064", "1067", "1262", "vtt.5"]
-plans = ["content-packs", "vtt-overlay"]
-
-[cases."1264"]
-title = "An ordinary guest downloads the content disclosed to its seat"
-source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "Host and network"
-summary = "An ordinary guest downloads only seat-disclosed content under the host's authority."
-draws_on = ["959", "960", "962", "1064", "1067", "host.5"]
-plans = ["content-packs", "session-network"]
-
-[cases."1265"]
-title = "Earlier Ars Magica sources are references until adapted"
+title = "procedural-pixel-creatures is reimplemented from its design"
 source = "design_docs/2026-09-18_wing_design_plan.md"
 area = "Licensing and sources"
-summary = "The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted."
-draws_on = ["522", "541", "1064", "1067", "licensing.1", "vtt.5"]
-plans = ["content-packs", "vtt-overlay"]
+summary = "procedural-pixel-creatures' genome, shape blocks, motor and genetics are written fresh from its design and credited by name; none of its code is ported."
+draws_on = ["licensing.3", "stack.8"]
+
+[cases."1264"]
+title = "The creature lineage terms keep their working labels"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels."
+draws_on = ["naming.3"]
+
+[cases."1265"]
+title = "One living world, played at chosen levels of control; real time with initiative on call is the base"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body."
+draws_on = ["1253", "1262", "directing.4", "processes.14", "vtt.2", "vtt.5", "vtt.8"]
+amends = ["1254"]
 
 [cases."1266"]
-title = "Founding selects persistent module rules and makes their play available to eligible seats"
+title = "The probe certifies each reading's equivalence at alpha, uncorrected; its difference family stays Holm-corrected"
 source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "The VTT"
-summary = "Founding selects persistent module rules and opens their play to eligible seats in the same campaign."
-draws_on = ["1253", "1255", "1259", "host.4"]
-plans = ["eponym-overlay", "mesocosm-overlay", "one-product", "sim-host", "vtt-overlay"]
+area = "Processes and rules"
+summary = "The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected."
+draws_on = ["113", "317", "processes.6"]
+amends = ["1165"]
 
 [cases."1267"]
 title = "Outside an encounter, seats keep acting on the encounter's clock"
@@ -6785,7 +6782,7 @@ title = "Campaign seats may play creatures and review lineages"
 source = "design_docs/2026-09-18_wing_design_plan.md"
 area = "Directing and play"
 summary = "The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent."
-draws_on = ["1249", "1253", "1266", "1267", "vtt.2"]
+draws_on = ["1249", "1253", "1267", "1285", "vtt.2"]
 plans = ["lineage-rounds", "mesocosm-overlay", "one-product"]
 
 [cases."1269"]
@@ -6793,7 +6790,7 @@ title = "A supported change of persistent module rules can continue the same sav
 source = "design_docs/2026-09-18_wing_design_plan.md"
 area = "Record and history"
 summary = "A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection."
-draws_on = ["90", "444", "1266", "record.4"]
+draws_on = ["90", "444", "1285", "record.4"]
 plans = ["one-product", "sim-host"]
 
 [cases."1270"]
@@ -6880,6 +6877,46 @@ area = "The VTT"
 summary = "An animal-only hunt follows ecological time until the ordinary initiative call. The player still nudges and the animal still chooses its action."
 draws_on = ["1253", "1267", "1268", "1277", "directing.3", "mesocosm.2", "vtt.8"]
 plans = ["mesocosm-overlay", "one-product", "vtt-overlay"]
+
+[cases."1281"]
+title = "The GM enables individual optional rules"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Optional rules are individually enabled by the GM and saved by source-qualified identity."
+draws_on = ["538", "543", "1064", "1067", "vtt.5"]
+plans = ["content-packs", "vtt-overlay"]
+
+[cases."1282"]
+title = "The GM settles competing amendments"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "The GM can save a choice or select a pinned reconciliation for competing amendments."
+draws_on = ["540", "543", "1064", "1067", "1281", "vtt.5"]
+plans = ["content-packs", "vtt-overlay"]
+
+[cases."1283"]
+title = "An ordinary guest downloads the content disclosed to its seat"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "An ordinary guest downloads only seat-disclosed content under the host's authority."
+draws_on = ["959", "960", "962", "1064", "1067", "host.5"]
+plans = ["content-packs", "session-network"]
+
+[cases."1284"]
+title = "Earlier Ars Magica sources are references until adapted"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Licensing and sources"
+summary = "The twelve indexed third- and fourth-edition Ars Magica works are references until individually adapted."
+draws_on = ["522", "541", "1064", "1067", "licensing.1", "vtt.5"]
+plans = ["content-packs", "vtt-overlay"]
+
+[cases."1285"]
+title = "Founding selects persistent module rules and makes their play available to eligible seats"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Founding selects persistent module rules and opens their play to eligible seats in the same campaign."
+draws_on = ["1253", "1255", "1259", "host.4"]
+plans = ["eponym-overlay", "mesocosm-overlay", "one-product", "sim-host", "vtt-overlay"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -8405,7 +8442,7 @@ title = "Seats foreground different subjects in one campaign"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
 summary = "Creature, lineage, character and GM play can coexist under seat grants in one campaign, at chosen levels of control; a seat may play any body."
-draws_on = ["6", "35", "1253", "1254", "1265", "1266", "1268"]
+draws_on = ["6", "35", "1253", "1254", "1265", "1268", "1285"]
 
 [statements."directing.3"]
 title = "Directing below sapience, driving above it"
@@ -8524,7 +8561,7 @@ title = "One Isocosm host over the sim library"
 source = "design_docs/doctrine.md"
 area = "Host and network"
 summary = "The Isocosm host serves module seats over one sim library, session and clock."
-draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253", "1266", "1267"]
+draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253", "1267", "1285"]
 
 [statements."host.2"]
 title = "Inspection is endpoints"
@@ -8552,14 +8589,14 @@ title = "The family session"
 source = "design_docs/doctrine.md"
 area = "Host and network"
 summary = "One host sequences; ordinary seats download disclosed content; a separately granted replica takes the accepted log and section changes."
-draws_on = ["923", "924", "959", "960", "962", "1264", "record.1"]
+draws_on = ["923", "924", "959", "960", "962", "1283", "record.1"]
 
 [statements."licensing.1"]
 title = "Rulesets"
 source = "design_docs/doctrine.md"
 area = "Licensing and sources"
 summary = "Licensing is checked per product; earlier Ars Magica books are reference sources until individually adapted."
-draws_on = ["40", "522", "541", "1265"]
+draws_on = ["40", "522", "541", "1284"]
 
 [statements."licensing.2"]
 title = "Publication"
@@ -9169,7 +9206,7 @@ title = "Roles are traded seats; time at the table is consent"
 source = "design_docs/doctrine.md"
 area = "The VTT"
 summary = "GM, player and host are traded authorities, any number or none; the body's controller drafts; founding selects the persistent module rules for play across seats; downtime needs every bound player's yes."
-draws_on = ["156", "245", "246", "851", "852", "855", "856", "860", "1029", "1030", "1059", "1062", "1266", "1268", "record.1"]
+draws_on = ["156", "245", "246", "851", "852", "855", "856", "860", "1029", "1030", "1059", "1062", "1268", "1285", "record.1"]
 
 [statements."vtt.3"]
 title = "A party is opt-in and grants no control"
@@ -9190,7 +9227,7 @@ title = "The table plays editions faithfully"
 source = "design_docs/doctrine.md"
 area = "The VTT"
 summary = "The table builds TTRPG editions faithfully; the GM enables individual options and settles competing amendments by a saved choice or a pinned reconciliation."
-draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1262", "1263"]
+draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282"]
 
 [statements."vtt.6"]
 title = "Each edition declares its campaign's shape"

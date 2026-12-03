@@ -470,7 +470,7 @@ by a forward copy.
 - Rulings: 1215, D3, D13, D14, D15; Mesocosm 6
 
 ### LR4h. The loop, played
-At a mixed table (1266–1268), run the same nudge, succession, draft and
+At a mixed table (1267, 1268 and 1285), run the same nudge, succession, draft and
 review through a granted seat. Compare the world cut before and after a
 review preview. A held advance leaves every seat at the original time.
 After consent the campaign advances once, and all seats read the result.

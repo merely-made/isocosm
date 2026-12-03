@@ -1633,13 +1633,13 @@ and a body nobody is directing acts on its habits.
 
 *Owed:* mixed seats on the ordinary campaign host.
 
-Links: draws on 6, 35, 1253, 1254, 1265, 1266, 1268 · summary Creature, lineage, character and GM play can coexist under seat grants in one campaign, at chosen levels of control; a seat may play any body.
+Links: draws on 6, 35, 1253, 1254, 1265, 1268, 1285 · summary Creature, lineage, character and GM play can coexist under seat grants in one campaign, at chosen levels of control; a seat may play any body.
 
 *Refined 2026-12-02 from case 1265, Mark's through-line ("Playing as an
 animal is another way into the same world"), answering the one product
 brief's Q3 for bodies.*
 
-*Refined 2026-12-02 from cases 1266 and 1268. Mark chose "1a" and "3a".*
+*Refined 2026-12-02 from cases 1285 and 1268. Mark chose "1a" and "3a".*
 
 ### Directing 3. Directing below sapience, driving above it
 
@@ -2050,9 +2050,9 @@ available for debugging and exact-frame captures.
 *Owed:* the VTT, Mesocosm and Eponym still have separate foreground hosts.
 The one-product plan owns integration in `isocosm-genet`.
 
-Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253, 1266, 1267 · summary The Isocosm host serves module seats over one sim library, session and clock.
+Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253, 1285, 1267 · summary The Isocosm host serves module seats over one sim library, session and clock.
 
-*Refined 2026-12-02. Cases 1266 and 1267 apply to the host chosen in 1253.*
+*Refined 2026-12-02. Cases 1285 and 1267 apply to the host chosen in 1253.*
 
 ### Host 2. Inspection is endpoints
 
@@ -2106,9 +2106,9 @@ from seeing a projection or holding a seat. An ordinary invited seat downloads
 the content the host discloses to it. The host holds and resolves the exact
 campaign pack pins.
 
-Links: draws on 923, 924, 959, 960, 962, 1264, record.1 · summary One host sequences; ordinary seats download disclosed content; a separately granted replica takes the accepted log and section changes.
+Links: draws on 923, 924, 959, 960, 962, 1283, record.1 · summary One host sequences; ordinary seats download disclosed content; a separately granted replica takes the accepted log and section changes.
 
-*Refined 2026-12-02 from case 1264 (Mark: "Download only the content
+*Refined 2026-12-02 from case 1283 (Mark: "Download only the content
 disclosed to that seat").*
 
 ## Mesocosm
@@ -2397,9 +2397,9 @@ player, the sim's hooks arriving as proposals), a recognition vote standing
 behind it as gathered consent; claiming the GM seat needs the consent of the
 GMs seated, or of the table when none is.
 
-Links: draws on 156, 245, 246, 851, 852, 855, 856, 860, 1029, 1030, 1059, 1062, 1266, 1268, record.1 · summary GM, player and host are traded authorities, any number or none; the body's controller drafts; founding selects the persistent module rules for play across seats; downtime needs every bound player's yes.
+Links: draws on 156, 245, 246, 851, 852, 855, 856, 860, 1029, 1030, 1059, 1062, 1285, 1268, record.1 · summary GM, player and host are traded authorities, any number or none; the body's controller drafts; founding selects the persistent module rules for play across seats; downtime needs every bound player's yes.
 
-*Refined 2026-12-02 from case 1266. Mark chose "1a".*
+*Refined 2026-12-02 from case 1285. Mark chose "1a".*
 
 ### VTT 3. A party is opt-in and grants no control
 
@@ -2447,9 +2447,9 @@ their identities. Where enabled amendments disagree on a field, the GM saves
 a choice or selects a pinned reconciliation for the full contender set. The
 adapter distinguishes manual options from rules it executes.
 
-Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1262, 1263 · summary The table builds TTRPG editions faithfully; the GM enables individual options and settles competing amendments by a saved choice or a pinned reconciliation.
+Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282 · summary The table builds TTRPG editions faithfully; the GM enables individual options and settles competing amendments by a saved choice or a pinned reconciliation.
 
-*Refined 2026-12-02 from cases 1262 and 1263 (Mark: "Let the GM enable
+*Refined 2026-12-02 from cases 1281 and 1282 (Mark: "Let the GM enable
 individual rules"; "Let the GM save a choice or select a reconciliation pack").*
 
 ### VTT 6. Each edition declares its campaign's shape
@@ -2602,9 +2602,9 @@ sim's design is a reference: nothing is copied into the sim. Released earlier
 Ars Magica books can be selected as edition-labeled references. Each
 adaptation into fifth-edition play is explicit and carries its source.
 
-Links: draws on 40, 522, 541, 1265 · summary Licensing is checked per product; earlier Ars Magica books are reference sources until individually adapted.
+Links: draws on 40, 522, 541, 1284 · summary Licensing is checked per product; earlier Ars Magica books are reference sources until individually adapted.
 
-*Refined 2026-12-02 from case 1265 (Mark: "Make them available as references
+*Refined 2026-12-02 from case 1284 (Mark: "Make them available as references
 until individually adapted").*
 
 ### Licensing 2. Publication

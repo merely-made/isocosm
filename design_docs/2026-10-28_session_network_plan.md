@@ -34,7 +34,7 @@ where the GM store and proposal lifecycle go on retirement
 
   Links: area Host and network · draws on record.1, host.5 · summary The no-CRDTs rule is withdrawn; whether an operation family needs a true CRDT is decided on its merits.
 
-- Case 1264 refines Host 5. Mark: "Download only the content disclosed to
+- Case 1283 refines Host 5. Mark: "Download only the content disclosed to
   that seat". The host holds the campaign's pinned edition books and rules.
   An ordinary seat fetches the resources its projection discloses. The
   checkpoint and accepted log remain under a separate replica grant.
@@ -202,11 +202,11 @@ DM-authority core retired" is made true. VTT-only parts move to `isocosm-native`
   (the H7 follow-on; harvest src `:71-77,91-94`).
 
 ### H7d. Production admission, setup and durability
-Mixed-seat acceptance (1266–1268): admit a conventional GM and eligible
+Mixed-seat acceptance (1267, 1268 and 1285): admit a conventional GM and eligible
 module players to one sequenced campaign. Outside actions and encounter
 actions share the accepted clock. Rejoining restores the seat's disclosed
 view at that time. Check that opening lineage review with an ordinary
-character seat cannot acquire an ungranted operation (1264).
+character seat cannot acquire an ungranted operation (1283).
 
 Two native Genet windows on one Mac can play the same Pathfinder table through
 independent Djinn identities. The owner binds a contact to an existing player
@@ -221,7 +221,7 @@ physical devices and recovery after power loss remain open here.
   same player rejoins the same seat with its permissions, and both see the
   same creature, location and recorded injury. Record the accepted action and
   the native state after rejoin.
-- Edition content (case 1264). One physical device hosts the pinned
+- Edition content (case 1283). One physical device hosts the pinned
   supplement. Another device lacking the supplement joins an ordinary seat
   and reads its disclosed resources, including after reconnect. An attempt
   to fetch an undisclosed resource is refused. A separately granted replica
@@ -230,7 +230,7 @@ physical devices and recovery after power loss remain open here.
 - Durability also requires a separate power-loss recovery check.
 - The archived plan also tracks K0 and H7c. The single-host, two-seat
   encounter already runs while those migrations remain open.
-- Rulings: 1264
+- Rulings: 1283
 - From: `archive_docs/2026-10-28/2026-08-08_stickleback_migration_plan.md:3-12`.
 
 ### K0. `JoinedSpace` adoption

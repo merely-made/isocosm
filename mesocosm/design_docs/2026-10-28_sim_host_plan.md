@@ -11,7 +11,7 @@ Not here: H7, the family session layer (`isonetry` remade), is `session-network 
 workspace ruling supersede D1's three-program arrangement. D2's shared-world
 reader and D3's lineage and persona learning still apply. The campaign host
 is `isocosm-genet`, over the `cosmograph-host` library. I3 below checks
-module seats together on one world and clock (1266–1268).
+module seats together on one world and clock (1267, 1268 and 1285).
 
 ## Decisions
 
@@ -55,7 +55,7 @@ module seats together on one world and clock (1266–1268).
 - The core owns the clock and an explicit step; the campaign host selects wall-clock or explicit pacing for that world (927, 1267). The core defines its own `Press` and a keymap hook; the window still picks, and the core refuses a pick stamped with a stale world revision (954 to 957).
 - The society layer is behind `cosmograph`'s feature `society`; `cosmograph-host` takes `cosmograph` with `default-features = false` and passes `society` through a feature of its own, so a Mesocosm crate that depends on the core keeps it off (893, 894).
 - Isomere's boundary (Mark, 2026-09-14): isometer never names a Cambium widget; isomere never names a voxel. Anything a second non-game consumer could want goes to mere's cambium family, not isomere. A product keeps a residue of "what is about this host", not zero.
-- One campaign host over one world save (1253, 1266): the product workspaces are to merge under the one-product plan; a window plays one mode over the open world and switches in place, and two modes over one world on one machine are two windows (443); the save holds the sim's history and a section per mode, and a build without a mode carries its section through unread and unchanged (444); a window's access follows its participant's seat, never its mode (445); each active window contributes to one player's attention set, taken as their union (815).
+- One campaign host over one world save (1253, 1285): the product workspaces are to merge under the one-product plan; a window plays one mode over the open world and switches in place, and two modes over one world on one machine are two windows (443); the save holds the sim's history and a section per mode, and a build without a mode carries its section through unread and unchanged (444); a window's access follows its participant's seat, never its mode (445); each active window contributes to one player's attention set, taken as their union (815).
 - The shared default view is the 2:1 dimetric in quarter turns (382, 387); camera changes do not grant perception or select simulation fidelity.
 
 ## Phases
@@ -123,7 +123,7 @@ attention. The campaign executable owns binding the granted module inputs.
 - Done when switching a window preserves world, subject and embodiment.
   Exercise different roles in concurrent windows. Closing a lineage review
   leaves ecology running and preserves the other seat's attention. Only an
-  accepted campaign advance moves the common clock (1266–1268).
+  accepted campaign advance moves the common clock (1267, 1268 and 1285).
 - For a change of persistent rules (1269), require a supported converter at
   a recorded checkpoint. Reopen and replay both sides under their respective
   rule revisions. A converter unable to account for an open obligation must

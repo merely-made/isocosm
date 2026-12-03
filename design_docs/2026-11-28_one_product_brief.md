@@ -1,7 +1,7 @@
 # One product: Mesocosm and Eponym as modules of the VTT
 
 **Status:** 2026-12-02. Cases 1253–1256 set the one-product direction and
-give the November answer to Q2. The December combat refinement is recorded below. Cases 1266–1268 add persistent module rules and answer Q1 and Q3.
+give the November answer to Q2. The December combat refinement is recorded below. Cases 1267, 1268 and 1285 add persistent module rules and answer Q1 and Q3.
 Cases 1270 and 1271 answer Q5 and Q4. Section 5 records the November inspection. Current
 integration findings and acceptance are in the [one-product plan](2026-11-28_one_product_plan.md).
 
@@ -45,7 +45,7 @@ aspects that can suffice for prompting a table like a gm might" a holy grail
 One campaign can have a conventional GM, an Eponym player and a Mesocosm
 player at once. Founding chooses the persistent rules available for play.
 Each seat uses its grants. Windows keep their own view and attention on the
-shared world (1266, Host 4).
+shared world (1285, Host 4).
 
 - **Exploration, in real time.** An Eponym player drives one body on the map. The
   party is opt-in and grants no control (VTT 3), so following a friend or

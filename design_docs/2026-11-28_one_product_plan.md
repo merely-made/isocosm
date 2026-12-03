@@ -1,6 +1,6 @@
 # One product: folding Mesocosm and Eponym into Isocosm
 
-**Status:** 2026-12-02. Cases 1266–1268 settle campaign module selection,
+**Status:** 2026-12-02. Cases 1267, 1268 and 1285 settle campaign module selection,
 the encounter clock, and creature and lineage seats. Cases 1269–1271 settle
 changes to persistent rules, edition-led exploration and personal standing.
 Cases 1276–1277 settle bestiary founding, drifted stats and split-party initiative.
@@ -44,7 +44,7 @@ an accepted outcome follows the same disclosure as the corresponding view.
 
 ## Campaign, seat and clock
 
-The campaign chooses its persistent module rules at founding (1266). The
+The campaign chooses its persistent module rules at founding (1285). The
 save must distinguish those rules from a window's active view. Mesocosm
 ecology can run while one player directs a character through Eponym and a GM
 uses the board. A granted seat can instead nudge a creature or review its
@@ -159,7 +159,7 @@ Done when a GM, an Eponym player and a Mesocosm lineage player use the same
 founded campaign. Closing or switching a window withdraws its attention,
 preserves the other seats and keeps the selected ecology running. Reopen the
 campaign and check the selected rules, grants and subjects. A seat lacking
-a lineage grant must be refused that operation (1266, 1268).
+a lineage grant must be refused that operation (1285, 1268).
 
 ### P3. Exploration in real time at the table
 
@@ -375,7 +375,7 @@ The earlier operational decisions follow.
   `860994e9`.
 - 2026-11-29: Q-B and Q-C answered; P1 recut as one workspace.
 - 2026-11-29: Q-A answered: the licensing split stands. Filed in `design_docs/`.
-- 2026-12-02: cases 1266–1268 carried through P0 and P2–P5. P7 and P8 now use the worldset and body-geometry rulings already on record. Mixed-seat campaign acceptance is open.
+- 2026-12-02: cases 1267, 1268 and 1285 carried through P0 and P2–P5. P7 and P8 now use the worldset and body-geometry rulings already on record. Mixed-seat campaign acceptance is open.
 - 2026-12-02: P4's Pathfinder site roster, common round clock and outside-seat
   actions run through the native table. The existing admitted board supplies
   the Stride landings. Continuous exploration movement (P3), the general

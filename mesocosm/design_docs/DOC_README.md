@@ -8,7 +8,7 @@ the same session as any doc change. Each row is a link, what the doc is for
 and a dated status (wing design record, ruling 612); the docs hold the rest.
 
 Isocosm is the VTT over Cosmograph. Mesocosm and Eponym are modules whose
-play may coexist across campaign seats (1253, 1266–1268).
+play may coexist across campaign seats (1253, 1267, 1268 and 1285).
 
 ## Working principles for AI assistants
 

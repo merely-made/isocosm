@@ -63,7 +63,7 @@ fights and technique (order ruled in 239). No per-family closeout is recorded.
 - From: `archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:260` (and §5 E2).
 
 ### E3.1. Driven life and succession
-At the shared table (1266–1267), an eligible seat can drive a life while a
+At the shared table (1267 and 1285), an eligible seat can drive a life while a
 GM uses the board and another seat attends a lineage. Check that succession
 and an agreed change of body preserve other seats' subjects and grants.
 An outside character's travel and work use the same elapsed encounter time

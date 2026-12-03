@@ -10,7 +10,7 @@ Not here: the sim itself, which is `sim` (S1, S3, S5 are the phases V2 lands und
 None of its own: no `vtt-overlay D<n>` exists. The old plan's eight decisions (its section 6) were all taken, the eighth by ruling 231 (2026-09-25) and the first to seventh by rulings 243 to 250 (2026-09-26); they stay in the archived copy (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:12-69`), their rulings are cases in the design record, and the Constraints below carry what still binds.
 
 **2026-12-02.** Founding supplies persistent module rules to the campaign.
-Choosing an eligible seat's foreground keeps those rules in force (1266).
+Choosing an eligible seat's foreground keeps those rules in force (1285).
 The mixed-seat clock and consent checks belong to V2.6.
 
 ## Constraints
@@ -107,15 +107,15 @@ Rulings 538 to 543 (2026-10-03): the VTT plays recognized editions faithfully as
 - Done when: not stated; owed.
 - Needs: V3; the sim-led versus ruleset-led world switch; `content-packs` for which rulesets may ship (doctrine Licensing 1)
 - 2026-12-02. Ars reads the campaign’s selected books. Drafts and sheets use the same record IDs as the host. Study uses stable library-copy IDs and the GM can link a copy to a physical item. The [content packs plan, CP6](2026-10-28_content_packs_plan.md#cp6-ars-books-in-a-living-campaign) tracks corpus coverage, world assets and hosting.
-- 2026-12-02. Cases 1262 and 1263 make individual optional rules and amendment
+- 2026-12-02. Cases 1281 and 1282 make individual optional rules and amendment
   resolutions saved campaign choices. The native rule editor validates a
   pending edit against the selected pack set and the existing edition state
   before the host publishes it. Manual source options are adjudicated by the
-  GM. Case 1265 keeps the 12 historical Ars books as selectable references
+  GM. Case 1284 keeps the 12 historical Ars books as selectable references
   until individually adapted. Ordinary seat disclosure is governed by case
-  1264 in the [session plan](2026-10-28_session_network_plan.md#h7d-production-admission-setup-and-durability).
+  1283 in the [session plan](2026-10-28_session_network_plan.md#h7d-production-admission-setup-and-durability).
 - Order (case 1013, 2026-10-30, Mark: "PF2e first"): Pathfinder 2e's Player Core Remaster is completed first for character creation and ordinary play; 5e SRD and Ars Magica are specified meanwhile. The default is ruleset-led (case 1014).
-- Rulings: 538, 539, 540, 541, 522, 542, 543, 114, 1013, 1014, 1262, 1263, 1265
+- Rulings: 538, 539, 540, 541, 522, 542, 543, 114, 1013, 1014, 1281, 1282, 1284
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:146-152` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:42-50`)
 
 ### F10c and F11c. Edition procedures still open

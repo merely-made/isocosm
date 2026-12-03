@@ -15,10 +15,10 @@ Not here: where the manifest schema lives after `isocosm-campaign` retires, whic
 
 ## Decisions
 
-- Case 1262 refines VTT 5. Mark: "Let the GM enable individual rules".
-- Case 1263 refines VTT 5. Mark: "Let the GM save a choice or select a reconciliation pack".
-- Case 1264 refines Host 5. Mark: "Download only the content disclosed to that seat".
-- Case 1265 refines Licensing 1. Mark: "Make them available as references until individually adapted".
+- Case 1281 refines VTT 5. Mark: "Let the GM enable individual rules".
+- Case 1282 refines VTT 5. Mark: "Let the GM save a choice or select a reconciliation pack".
+- Case 1283 refines Host 5. Mark: "Download only the content disclosed to that seat".
+- Case 1284 refines Licensing 1. Mark: "Make them available as references until individually adapted".
 
 ## Phases
 
@@ -69,7 +69,7 @@ cannot qualify a playable procedure.
    after host advancement and a local catalog update. An ordinary guest and
    a full replica each exercise their own disclosure and restore paths.
 
-Cases 1262–1265 govern optional rules, amendments, ordinary-seat disclosure and
+Cases 1281–1284 govern optional rules, amendments, ordinary-seat disclosure and
 historical references. The primary edition and selected supplements are pinned
 at founding. Rule choices save source-qualified IDs and field-to-choice
 resolutions. Exact reconciling declarations identify their full contender set.
@@ -180,11 +180,11 @@ The authoring tool's optional git dependencies (`mere-source-edit` on branch mai
   verifies upstream blobs and generated pack files. A GM can open a selected
   publication, traverse its headings, and keep individual references in the
   family ledger. The saved locator includes pack ID, hash, record and section.
-- Case 1265 adds 12 independently selectable historical reference books
+- Case 1284 adds 12 independently selectable historical reference books
   (three third-edition and nine fourth-edition), with 2,755 section locators.
   All 55 selectable publications now cover 25,139 sections. Each historical
   book is labeled by edition and supplies headings and source links.
-- Cases 1262 and 1263 add the same saved choices to founding and the admitted
+- Cases 1281 and 1282 add the same saved choices to founding and the admitted
   GM's rule editor. The selected books *Legends of Hermes*, *Between Sand &
   Sea*, *Transforming Mythic Europe* and *Lords of Men* offer 22 individual
   manual options, including the two source-specific swarm entries. Matching
@@ -200,11 +200,11 @@ The authoring tool's optional git dependencies (`mere-source-edit` on branch mai
   admitted physical item and see its current site, pose and carrier.
   When the table selects *Covenants*, the copy’s GM card can draw its pack
   voxel art. Lending and interruption rules, laboratory work, body/site
-  recipes and published and local generation choices remain open. Case 1264
+  recipes and published and local generation choices remain open. Case 1283
   keeps ordinary guest content on the seat-disclosure path. H7d owns the
   physical-device join and rejoin gate for a guest missing a supplement.
 
-- Windows verification of cases 1262–1265. The founding picker, rules engine,
+- Windows verification of cases 1281–1284. The founding picker, rules engine,
   running GM editor, and campaign tests passed. Two GM windows editing the
   same table preserved the committed choice. A separate host installation
   loaded two authored wound amendments from disk, refused an unresolved
