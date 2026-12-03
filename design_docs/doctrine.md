@@ -1503,13 +1503,16 @@ its expressed capabilities. In character creation an existing resident brings
 their own ties and history into view. Players can alter those connections.
 For a new character, edition choices and background cues can direct the draw
 of compatible people, communities, past circumstances and future hooks.
-Choices can displace incidental generated detail. Once people have acted on
-a fact, changing that history follows World 5 and Record 4.
+Choices can displace incidental detail. An unanswered cause stays open until
+play supplies it or an action or clue depends on it. At that point the sim
+uses the established facts and draws only what is still needed. The GM may
+privately generate, regenerate and queue suggestions earlier. A settled
+cause may remain hidden. Changing lived history follows World 5 and Record 4.
 
-Links: draws on 1030, 1256, 1276, 1287, schema.1, world.4, world.5, world.10, vtt.5 · summary The product specifies generation. A selected bestiary supplies faithful founders and the edition derives the blocks of drifted descendants.
+Links: draws on 1030, 1256, 1276, 1287, 1288, schema.1, world.4, world.5, world.10, vtt.5 · summary The product specifies generation. Founders reproduce the selected bestiary, descendants express drift, and character choices shape circumstances. An open cause is settled on demand; the GM can prepare suggestions earlier.
 
-*Refined 2026-12-03 from case 1287. Mark asked for "an event template from
-the criteria" and a resident's "own connections surfaced from the sim".*
+*Refined 2026-12-03 from case 1288. Mark: "on its own, the sim should
+generate an answer when needed, not before."*
 
 ## Organs: glyphs, impresa, hagiograph
 

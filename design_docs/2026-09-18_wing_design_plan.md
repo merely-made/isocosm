@@ -14675,6 +14675,21 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 89, 190, 191, 1256, 1276, world.5, world.11, record.4 · plans one-product, vtt-overlay · summary Surface a chosen resident's editable connections and use edition and background choices to generate compatible circumstances that play can develop or displace.
 
+1288. **An open cause is settled when play supplies it or the sim first needs it. The GM can prepare suggestions earlier.**
+      On 2026-12-03 Mark chose B over generating a private cause at
+      character creation: "b until the sim needs an answer, i think. if the
+      sister does something because of why she left, or there's a clue that
+      depends on it, settle it then. otherwise leave room for something that
+      happens in play to fill it in. or like, the gm should be able to
+      trigger and regenerate that suggestion ahead of the need, to plan and
+      start queuing things. but on its own, the sim should generate an
+      answer when needed, not before." An offstage choice can need the answer
+      before a player receives any clue. The GM can draw and redraw possible
+      answers privately and queue material for later play. An established
+      cause governs subsequent consequences. This refines World 11.
+
+      Links: area World generation · draws on 1287, record.1, world.11, vtt.4 · plans one-product, vtt-overlay · summary An unresolved cause stays open for play to supply. The first action or clue that needs an answer settles it; the GM can prepare, regenerate and queue suggestions ahead of time.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

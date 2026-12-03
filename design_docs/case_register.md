@@ -597,6 +597,7 @@ three design docs that cite it. The record holds the words.
 | 1275 | A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset. | none |
 | 1276 | The selected catalog supplies faithful creatures at the chosen starting time. An evolved descendant gets a block derived by its edition from its expressed capabilities. | [content packs](2026-10-28_content_packs_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1287 | Surface a chosen resident's editable connections and use edition and background choices to generate compatible circumstances that play can develop or displace. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1288 | An unresolved cause stays open for play to supply. The first action or clue that needs an answer settles it; the GM can prepare, regenerate and queue suggestions ahead of time. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 

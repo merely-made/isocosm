@@ -320,10 +320,27 @@ places or past events. A tie can point beyond the starting site. Admit the
 starting facts separately from the conditions for a future event. A family
 tie can be true even if its proposed reunion never occurs. If circumstances
 change, recheck the open hook against the world. A previously witnessed
-meeting remains in the history even after the hook is reshaped or dropped. When the
-player leaves a cause or motive unknown and the sim has not established it,
-whether the host settles it privately at creation or leaves it open to later
-events remains a design choice.
+meeting remains in the history even after the hook is reshaped or dropped.
+
+**Unanswered causes (1288).** The missing sister can have an identity, family
+ties and a last known departure while the reason she left stays open. If an
+action or clue would be the same whichever reason applies, play can continue
+without a draw. When her choice or a clue would depend on the reason, use
+anything already established in play. Generate only the missing answer
+consistent with the accepted facts. This can happen offstage. Her motive
+then governs later actions even if the players have yet to discover it.
+
+Proposed implementation: give the open question a stable key. Resolve it
+once in the host transaction for the first dependent action or clue. Record
+the answer and the event that needed it with their respective disclosure.
+A retry or a second reader uses the accepted answer; an abandoned action
+leaves no accidental resolution. A GM can privately draw, redraw, save and
+queue suggestions against the same question. Keep those drafts and their
+draws apart from autonomous simulation until used. Revalidate a queued
+suggestion against current facts and surface a conflict to the GM before
+using it. One detail remains open: if an earlier offstage event needs the
+answer, does a still-compatible queued suggestion take precedence there,
+or is its use confined to the scene the GM prepared?
 
 **Implementation boundary.** Pathfinder's saved draft and `Background` records
 supply choice IDs and mechanical grants. The campaign already has
@@ -346,6 +363,15 @@ different circumstances. Preview must leave the world untouched, accepting
 twice must create one history, and a conflicting played fact must be surfaced.
 Retire a cue when play overtakes it and verify that its accepted history,
 relationships and mechanical grants still have the right provenance.
+
+For case 1288, run unrelated play with the question open and confirm it
+remains unanswered. Let play establish a reason before the first dependent
+clue and verify that the clue uses it without another draw. On a separate
+run, let an offstage decision require the first draw; a later clue and a
+save/reopen must agree with that decision. Preview twice and queue a clue
+without advancing the clock or disclosing its private basis. Make the
+queued clue incompatible through play and verify that it cannot silently
+replace the established answer.
 
 ### P7. Worldsets made and drawn
 
