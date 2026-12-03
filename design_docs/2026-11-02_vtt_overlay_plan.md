@@ -60,6 +60,10 @@ Keep `MapTerrain` with the sim off. With it on, lift an isometer-space site (799
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:103-108` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:27-29,34-40,421-429`; `archive_docs/2026-10-28/2026-09-15_board_on_isometer_plan.md:5-12`)
 
 ### V2.4 Overmap travel resolves once
+For terrain fit the overmap uses the same passage check as an embodied
+mover. A result for the same requirements and current passage can be reused
+under case 1291. The host still resolves the journey and its other consequences.
+
 `GameEvent::TravelResolved` is an inline-struct variant whose clock, encounter and exhaustion consequences peers apply as they always did. It needs its own protocol break and qualification beyond the current protocol version. (This was the protocol hardening plan's H2, folded into V2 by ruling 801; the H here is not `sim-host`'s.) Still open from H0: a peer that never sends `Hello` is not version-gated and can push `Rolled`. The late-join replay receipt from the adjudication residue is carried here.
 - Done when: "Done when an overmap journey is one explicit `Resolved` naming every consequence; split-party clocks reconcile from the payload, never from peer derivation; a late joiner rebuilds the same state from the log alone; and a headed two-peer receipt exists."
 - Needs: V2.2
@@ -130,8 +134,13 @@ Rulings 538 to 543 (2026-10-03): the VTT plays recognized editions faithfully as
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:146-152` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:42-50`)
 
 ### F10c and F11c. Edition procedures still open
+Case 1290 extends the edition's saved effect instances across module boundaries.
+Bind a shared reference to the originating instance and expose it through
+the observer's detection rules. Dispatch a requested change to the originating
+resolver and publish its accepted lifecycle change to the affected consumers.
+
 F10a, F10b, F11a, F11b and F12 are built, with their receipts in `archive_docs/receipts/2026-10-28_vtt_overlay_plan_receipts.md`. These stay open. F10c: native persistent-effect bindings and permanent devices; F11 supplies the VTT lifecycle for the three temporary weapon spells, and a timed note is not an enchantment. F11c: complete edition exceptions, desktop casting for the other eight procedures, scene body and lighting consumers, concentration integration with other damage sources, live multiplayer admission and cross-map migration. Named work: D&D confined-space fitting, equipment meshes, object targets and Strength advantage rolls; PF2e group casting; Ars stress and botch, full resistance and laboratory devices. F12's first adapter is free play: initiative, class progression and other damage sources are not wired; native physical item enchantment and articulated weapon reach stay open, and the live peer gate is the session lane's. Native magic and calibration for unattended worlds are separate gates (`functional-generation`).
-- Done when: not stated; owed.
+- The cross-module binding is complete when an eligible consumer can discover and target the same saved instance after reopen, and consumers see the outcome of an allowed or refused operation under its originating rules.
 - Needs: the existing native `rules::Effect` and `Process` grammar; `isocosm-system` for edition content and inspection; `functional-generation` F4 for F10c; `session-network` for the live peer gate.
 - Rulings: `functional-generation` D1.
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:162-231`.

@@ -374,6 +374,22 @@ and actions, survives a close-camera to board switch and returns through
 initiative with its identity, injuries and native clearance intact. The
 scene's detail setting must leave the accepted world history unchanged.
 
+## Shared effects, travel and lineage drift
+
+- **Effects (1290).** The VTT, Eponym and Mesocosm refer to the same ongoing
+  effect by instance identity. A seat or creature discovers it through its
+  own senses or abilities. The module that originated it resolves requested
+  changes. The edition lifecycle exists. The shared binding belongs to
+  [functional generation F4](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#f4-persistent-effect-lifecycle).
+- **Travel (1291).** Regional travel, a driven body and the board can reuse
+  the same terrain-derived passage fit for equivalent movers. The
+  [place graph plan](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md#pg4-passage-survival-at-coarse-levels)
+  owns the fit inputs and their invalidation.
+- **Lineages (1292).** Where behavioral drift runs, unplayed lineages carry
+  observed drift into the next epoch before assessing further revisions.
+  The [lineages brief](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md#61-the-members-net)
+  follows Cosmograph's existing order.
+
 ## Questions
 
 The November brief's five questions are answered (1254, 1267, 1268, 1270,

@@ -13,6 +13,13 @@ Not here: SP7, the absorption join of Mesocosm's in-site play, Eponym's scope cr
 
   Links: area World generation · draws on 18, presentation.1 · summary 2D, 2.5D and 3D views are non-destructive projections of one store, as many per thing as needed, a creature's senses among them.
 
+- **D2, reuse terrain-derived passage fit (2026-12-03, promoted to 1291).**
+  Mark chose "2a" and asked to reuse a check for movers with the same
+  requirements until the terrain changes. Regional routes can consume that
+  answer. PG4 distinguishes fit from other crossing decisions.
+
+  Links: area Stack and engine · draws on 418, 702, 1291, stack.6 · plans place-graph-engine · summary Terrain-derived fit can be reused across equivalent movers.
+
 ## Constraints
 
 - Done-conditions are seeded draws from a declared space, never fixtures (ruling 15), and each check carries a control that fails when the property it guards is deliberately broken (old plan §A.5).
@@ -66,10 +73,30 @@ Rename the voxel material seeded as `world:soil` to `world:earth`, so `world:soi
 - From: `archive_docs/2026-10-28/2026-08-05_place_graph_engine_plan.md` lines 399-404 and 466-468.
 
 ### PG4. Passage survival at coarse levels
-A coarse lift point-samples each coarse cell's origin: `chunk()` in `lift/chunk.rs` reads each coarse column's surface at the cell origin only, and the edit replay in `edit/replay.rs` keeps only cells whose coordinates are multiples of the step. A carve, door, burrow or water channel narrower than the cell can vanish at a coarse ring. No test in `lift/tests.rs` or `edit/tests.rs` covers passages, and none of L10's done-conditions checks that a passage survives. The direction stated when this was raised: a coarse cell should stay open if any fine cell in it is carved, and carry the fine clearance. Mark doubts it ("sounds like full voxel territory"); the recommendation in Questions keeps coarse cells to a derived "opening here" bit.
-- Done when: not stated; owed. The form the harvest suggested: a seeded-edit control where a one-base-cell passage is present at base grain, its survival or absence at each ring level is stated and checked, and a control fails when origin-sampling drops it.
-- Needs: `orthographic-voxel-presentation L10` (its rings); SP2's `lift(site, level, at)`; the places derived at ring levels
-- Rulings: 425, 296
+Regional travel may plan over a coarse graph. A physical fit answer comes
+from the base terrain's derived passage. Isometer already retains the
+passage's wet flag and the undominated clearances. `Body::fits` requires
+one clearance to satisfy width, height and maximum step together, plus the
+ability to enter water when the passage is wet. Comparing another mover
+against this data needs no voxel read.
+
+Reuse either fit result for the same world, passage and effective movement
+requirements while the fit inputs hold. A changed mover uses its current
+profile. An edit can split, join or remove places outside the edited cells.
+Invalidate results for the affected passages, including cross-site joins
+when either side changes. A change elsewhere can leave a fit reusable.
+Occupancy, access and travel cost are separate checks at the time of travel.
+
+The clearance list already serves movers of different sizes. A separate
+cache of yes/no answers is optional. If used, key it by the passage's
+current fit inputs and the mover's profile. A fresh query must give the
+same answer after eviction or reopen.
+
+The coarse lift can drop a narrow opening. Whether a far view displays an
+opening marker remains a presentation decision.
+- Done when regional and local movement obtain the same physical fit on repeated queries for equivalent movers, including after a relevant edit changes an earlier success or failure.
+- Needs: SP5 passage derivation and joins for physical fit. L10 owns display at the different ring sizes.
+- Rulings: 418, 425, 296, 1291.
 - From: `archive_docs/2026-10-28/2026-09-11_orthographic_voxel_presentation_plan.md` lines 2394-2399 and 2436-2467; `shared/isometer/crates/isometer-space/src/lift/chunk.rs:91-113`, `edit/replay.rs:99-129`.
 
 ### PG5. VRAM residency policy
@@ -115,7 +142,7 @@ Before any product field enters `ResidentChunk`, its card names authority class,
 
 ## Questions for Mark
 - **Which air is "cut off from the sky" (417)**: no air path to the sky, or solid anywhere above. Both are built and a caller must name one. Related reading, not ruled: the sim never sees a member move within its site, so its game updates `patch` through `Command::Patch` as it moves it. From: `archive_docs/2026-10-28/2026-08-05_place_graph_engine_plan.md` lines 238-244 and 276-278; rulings 417, 737, 740.
-- **Passage rule at coarse levels**: Mark, 2026-10-28: "I don't know. Maybe not. I don't know. It kind of sounds like full voxel territory to me." Recommendation (not ruled): nothing physical reads a coarse lift (already §A.2.6: a coarse lift for a far view is presentation and never feeds a derivation), so fit, passage and sight for the sim always read base grain and its sparse exceptions, which are cheap to scan directly. A coarse cell keeps no fine geometry and no clearance; that would be voxel detail climbing the levels. It may carry one derived bit, "an opening is here", set when any exception falls inside it, so a far view or a coarsely sensing creature can show or notice that something is there without pretending to draw it. PG4 then checks only that the bit survives. From: `archive_docs/2026-10-28/2026-09-11_orthographic_voxel_presentation_plan.md` lines 2436-2467; Mark, 2026-10-28.
+- **Opening marker at coarse levels.** Case 1291 settles physical fit. Whether the far view or a coarse sense shows an opening too narrow to draw remains open (PG4).
 
 ## Findings
 - 2026-10-28: the border clause of SP5 is built: `places::join` builds passages across a border through the frame relation, with the cliff spans drawn (743, 744). The old SP5 annotation that it was "still open" is history.

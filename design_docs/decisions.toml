@@ -6950,6 +6950,30 @@ summary = "A queued suggestion applies to its prepared scene. Earlier dependenci
 draws_on = ["1261", "1287", "1288", "method.11", "vtt.4", "world.11"]
 plans = ["one-product", "vtt-overlay"]
 
+[cases."1290"]
+title = "Ongoing effects have a shared identity. The originating rules resolve requests"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Ongoing effects have shared identities. Discovery follows the observer's capabilities and the originating rules resolve operations on an instance."
+draws_on = ["404", "538", "vtt.5"]
+plans = ["functional-generation", "one-product", "vtt-overlay"]
+
+[cases."1291"]
+title = "Terrain settles passage fit once for movers with the same requirements"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold."
+draws_on = ["14", "418", "702", "stack.6"]
+plans = ["one-product", "place-graph-engine", "vtt-overlay"]
+
+[cases."1292"]
+title = "Observed behavioral drift sets the baseline for unplayed lineages"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "For unplayed lineages with behavioral drift enabled, observed drift commits before subsequent revisions are scored."
+draws_on = ["1208", "1262", "ecology.1"]
+plans = ["one-product"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -7045,6 +7069,14 @@ area = "Processes and rules"
 summary = "Domains overlap and are authored or clustered; teaching, planes reached by a crossing and the combining cost curve are accepted priorities."
 draws_on = ["62", "404", "1053", "1058"]
 plans = ["functional-generation", "lineage-rounds", "mesocosm-overlay"]
+
+[decisions."functional-generation D12"]
+title = "ongoing effects can be addressed across modules (2026-12-03, promoted to 1290)"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "The VTT"
+summary = "Each ongoing effect has a shared identity for discovery and operations under its originating rules."
+draws_on = ["404", "1290", "vtt.5"]
+plans = ["functional-generation", "vtt-overlay"]
 
 [decisions."lineage-rounds D1"]
 title = "the first slice (2026-11-09), applies Mesocosm 6"
@@ -7556,6 +7588,14 @@ source = "mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md"
 area = "World generation"
 summary = "2D, 2.5D and 3D views are non-destructive projections of one store, as many per thing as needed, a creature's senses among them."
 draws_on = ["18", "presentation.1"]
+
+[decisions."place-graph-engine D2"]
+title = "reuse terrain-derived passage fit (2026-12-03, promoted to 1291)"
+source = "mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md"
+area = "Stack and engine"
+summary = "Terrain-derived fit can be reused across equivalent movers."
+draws_on = ["418", "702", "1291", "stack.6"]
+plans = ["place-graph-engine"]
 
 [decisions."scene-composition D1"]
 title = "proceed with the experiment, applies the presentation boundary"
@@ -8515,8 +8555,8 @@ draws_on = ["103", "866", "1010", "vtt.4"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Reproduction rerolls expression; at the boundary a lineage's template moves to a success-weighted average and every lineage drifts by a forward copy; yields follow kingdom, kinship and familiarity; conflicting edits adopt or branch."
-draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219"]
+summary = "Reproduction rerolls expression. Success-weighted drift sets the lineage baseline before candidate scoring. Yields follow kingdom, kinship and familiarity. Conflicting edits adopt or branch."
+draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292"]
 
 [statements."ecology.2"]
 title = "Regions follow biomass"
@@ -9168,8 +9208,8 @@ draws_on = ["330", "331", "670", "675", "696", "697", "698", "701", "703", "720"
 title = "Places"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Rooms are roofed air; patches split at necks; walking, routing and sight run over places; navigation searches per query, stamped."
-draws_on = ["333", "702", "737", "738", "741", "743", "schema.11"]
+summary = "Places and passages support walking, routing and sight. A checked passage fit is reusable across equivalent movers while its inputs hold."
+draws_on = ["333", "418", "702", "737", "738", "741", "743", "1291", "schema.11"]
 
 [statements."stack.7"]
 title = "Physics is Conatus's"
@@ -9258,8 +9298,8 @@ draws_on = ["190", "191", "323", "865"]
 title = "The table plays editions faithfully"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "The table builds TTRPG editions faithfully; the GM enables individual options and settles competing amendments by a saved choice or a pinned reconciliation."
-draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282"]
+summary = "The table plays editions faithfully and saves enabled options and their reconciliation. Other modules can address ongoing effects and request operations under the originating rules."
+draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282", "1290"]
 
 [statements."vtt.6"]
 title = "Each edition declares its campaign's shape"

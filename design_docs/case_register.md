@@ -314,6 +314,7 @@ three design docs that cite it. The record holds the words.
 | 1241 | A route's skill is inherited as traits through the recipe and open to a critter when its grown body carries what the route needs. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1242 | Watching another creature gives behaviours and, over generations, a guise; organs and functions come only by genes or by taking the part. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1243 | Grown abilities are heritable, borrowed ones last while held, learned ones pass by teaching. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1292 | For unplayed lineages with behavioral drift enabled, observed drift commits before subsequent revisions are scored. | [one product](2026-11-28_one_product_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Bodies and anatomy
 
@@ -799,6 +800,7 @@ three design docs that cite it. The record holds the words.
 | 1084 | The sim chooses at place grain; in view a game's foreground walks and hands back the arrival; out of view a body arrives after its route's travel time. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1162 | Ground keeps uniform bricks now; the move to nisus must keep the form and brick-wise fill. | [DOC README](DOC_README.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 1179 | Voxel mode's bodies move onto the shared body pass now, retiring the tenant for them; smooth mode keeps its path. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
+| 1291 | Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 
 ## Host and network
 
@@ -1023,6 +1025,7 @@ three design docs that cite it. The record holds the words.
 | 1281 | Optional rules are individually enabled by the GM and saved by source-qualified identity. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
 | 1282 | The GM can save a choice or select a pinned reconciliation for competing amendments. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1285 | Founding selects persistent module rules and opens their play to eligible seats in the same campaign. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
+| 1290 | Ongoing effects have shared identities. Discovery follows the observer's capabilities and the originating rules resolve operations on an instance. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 
 ## Naming
 

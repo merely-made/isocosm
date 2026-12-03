@@ -275,13 +275,14 @@ the population drift already weighs. `lineage::drift::policy` is `pool` at
 `absorb = 0` and is built: it pools `varied(drawn, size)` over drives,
 priority, hidden and out. `pool` generalises it with the learned term.
 
-Two things differ from what is built. `boundary::adapt_since_using` commits
-the drift before candidates are gathered, unscored; offering the pooled net
-beside the member variants, so that growing each forward decides, is the
-change this brief specifies. And `mean` rounds to nearest, so a shift under
-half a unit is dropped at each boundary: with `hidden` and `out` in i8, a
-line's net stands still under weak selection until a remainder is carried
-(§9).
+Case 1292 keeps the order in `boundary::adapt_since_using`. For an unplayed
+lineage with drift enabled, the surviving population and its offspring set
+the new baseline. The boundary commits it before gathering candidates.
+Forward scoring compares staying with subsequent revisions from that same
+baseline. A world's culture mechanism still governs the learned term (1262).
+
+`mean` rounds to nearest, so shifts below half a unit drop at each boundary.
+How to retain weak selection in the i8 weights remains open (§9).
 
 ### 6.2 Determinism
 
@@ -299,7 +300,7 @@ line's net stands still under weak selection until a remainder is carried
 | --- | --- | --- | --- |
 | Member | Each chosen act settles (`learn_from`) | Served or bettered, pressing needs, the act | `δ_m` |
 | Group | A teaching or imitation act runs (Processes 14, 1053) | Band members' `δ_m`, weighted by trust | `δ_B`, which learners add at the act's cost |
-| Lineage | The epoch boundary | Members' `ε_m`, and `δ_m` where the world's culture admits it | A pooled `θ_L` candidate |
+| Lineage | The epoch boundary | Members' `ε_m`, and `δ_m` where the world's culture admits it | The pooled `θ_L` baseline (1292) |
 
 `absorb` is zero unless a world turns on a culture mechanism (1262): by
 default learning changes who prospers and only draws pass on. A nonzero
@@ -399,29 +400,25 @@ fact read from code; none is a new ruling, and cases 1262 to 1264 stand.
 | The motor is reimplemented as presentation f32 | Foot planning stays native in `legs`; only secondary motion is presentation (§7.1) | `isometer-core/src/legs/stride.rs`, `isometer-render/src/implicit/gait.rs` |
 | Every stage of the source is a pure function | By design; its Core breaks the rule in twelve places and its goldens are same-machine (§3) | the files named in §3 |
 
-One record disagrees with the code and is left for the next round on its
-area: Ecology 1 lists the success-weighted average as not yet built, and
-`lineage::drift` builds it behind `directing.drift`, weighting each member
-by its count plus its offspring since the boundary.
+Ecology 1 now records the built success-weighted average. Case 1292 settles
+the order of behavioral drift and forward scoring (§6.1).
 
-Open after the corrections, none decided here:
+Open after the corrections:
 
 1. The union rule in `voxelize`: additive, or the polynomial smooth minimum
    with a fixed primitive order (§5.1).
 2. Fillets at joints inside a blend set: the joint ball alone, which keeps a
    volume's address local, or a neighbour's primitives baked at rest, which
    makes a volume depend on what it attaches to (§5.2).
-3. The drifted net: committed ahead of candidates as today, or offered and
-   scored (§6.1).
-4. The remainder `mean` drops: a residue per weight on the lineage, or wider
+3. The remainder `mean` drops: a residue per weight on the lineage, or wider
    weights shifted down at scoring. Either changes saves (Schema 9).
-5. Concurrent swings: `Stride` stages hold one foot each, and trot, pace,
+4. Concurrent swings: `Stride` stages hold one foot each, and trot, pace,
    gallop and tripod swing several. A stage that holds a set of swings is a
    format change.
-6. Distinct volumes per lineage revision: quantizing each gene to
+5. Distinct volumes per lineage revision: quantizing each gene to
    `form.steps` (§5.3) bounds a gene and leaves the product across genes
    unbounded; a fixed count of variants per part kind bounds it by
    construction.
-7. Clock-driven idle motion: `implicit/anatomy.rs` records that there is
+6. Clock-driven idle motion: `implicit/anatomy.rs` records that there is
    deliberately none, and the source's breath and ear channels are exactly
    that.

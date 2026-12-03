@@ -14703,6 +14703,38 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1261, 1287, 1288, method.11, world.11, vtt.4 · plans one-product, vtt-overlay · summary A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play.
 
+1290. **Ongoing effects have a shared identity. The originating rules resolve requests.**
+      On 2026-12-03 Mark chose "1a" over exposing only the interactions an
+      edition explicitly bridges to each consumer. An eligible observer can
+      discover a lasting effect and another module can refer to that same
+      instance and ask to suppress, remove or alter it. The rules that
+      originated the effect decide the request. A shared identity alone
+      grants neither discovery nor the ability to alter the effect. This
+      refines VTT 5 and governs the native and edition effect lifecycles.
+
+      Links: area The VTT · draws on 404, 538, vtt.5 · plans functional-generation, vtt-overlay, one-product · summary Ongoing effects have shared identities. Discovery follows the observer's capabilities and the originating rules resolve operations on an instance.
+
+1291. **Terrain settles passage fit once for movers with the same requirements.**
+      On 2026-12-03 Mark chose "2a" over letting regional edges certify
+      movement classes independently: "for 2, if we've already checked that a body fits, can't we reuse that answer for movers with the same requirements until the terrain changes? that seems like a way to get most of b."
+      Regional travel can use a prior terrain-derived fit result for that
+      passage and effective movement profile. When the passage or an input
+      to fit changes, the next crossing needs a current answer. A route
+      across several passages depends on each of them. This refines Stack 6.
+
+      Links: area Stack and engine · draws on 14, 418, 702, stack.6 · plans place-graph-engine, vtt-overlay, one-product · summary Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold.
+
+1292. **Observed behavioral drift sets the baseline for unplayed lineages.**
+      On 2026-12-03 Mark chose "3a" over submitting the pooled behavior
+      alongside other candidates for a forecast to select. Where behavioral
+      drift is enabled, the population that survived and reproduced sets the
+      lineage's starting policy for the new epoch. Forward scoring evaluates
+      subsequent revisions from there. Case 1262 still governs whether a
+      member's learned changes can contribute through culture. This refines
+      Ecology 1.
+
+      Links: area Ecology · draws on 1208, 1262, ecology.1 · plans one-product · summary For unplayed lineages with behavioral drift enabled, observed drift commits before subsequent revisions are scored.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

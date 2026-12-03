@@ -45,9 +45,10 @@ A script has a fundamental character plus characteristics that vary with the sim
 
 ### F4. Persistent-effect lifecycle
 "an explicit lifecycle: activation, due updates, interruption and termination, including the event or condition that can stop them. Reevaluate a dependency when it changes, and schedule ongoing work at the mechanic's required grain. Self-amplifying interactions are not rejected merely for being strong; their resource accounting, feedback and execution cost must be inspectable." An atomic batch is not a timed action: sustained charging needs a product-owned action lifecycle and reevaluation on mutation.
-- Done when: not stated; owed
+- Give each active instance a stable reference that resolves to its owner after save and reopen. The observing seat or creature must qualify to detect it. The receiving module asks the owner to apply an operation such as suppression or removal. The owner's lifecycle records the outcome once.
+- Done when a second module can address a discovered instance and observe a change accepted by the originating rules. The owner can refuse a request, and undiscovered effects stay outside the observer's view.
 - Needs: F3; a product-owned action lifecycle (Eponym's `timed_action.rs` is one, see Findings)
-- Rulings: 404
+- Rulings: 404, 1290
 - From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:92-98`, `:192-203`
 
 ### F5. Rulesets and ways of casting
@@ -148,6 +149,13 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 
   Links: area Processes and rules · draws on 404, 1053, 1058, 62 · plans functional-generation, mesocosm-overlay, lineage-rounds · summary Domains overlap and are authored or clustered; teaching, planes reached by a crossing and the combining cost curve are accepted priorities.
 
+- **D12, ongoing effects can be addressed across modules (2026-12-03, promoted to 1290).**
+  Mark chose "1a". An observer with the relevant senses or abilities can
+  discover an instance. A module can then name it in an operation request.
+  The originating rules resolve that request.
+
+  Links: area The VTT · draws on 404, 1290, vtt.5 · plans functional-generation, vtt-overlay · summary Each ongoing effect has a shared identity for discovery and operations under its originating rules.
+
 ## Deferred and parked
 
 - **F1 and F3 to F9** remain parked with magic (`wing-organs` D1); F2, the cost curve, and F13 are accepted priorities for design (D11). F10 to F12, the catalogue and edition procedures D1 approved, are `vtt-overlay`'s since 2026-10-30. The first slice's lanes (evaluator, generation, consumer wiring) need no further work except as F8 records.
@@ -157,7 +165,6 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 - **Exact cost curve (404)**: "the exact curve is open." The old plan rules out tenfold growth and any D&D or Pathfinder rank as selections and names the quantities to treat explicitly (F2). It offered no candidate curve. From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:45-70`.
 - **Casting methods and ruleset adapters**: no universal mana pool, gesture, preparation or progression model is selected; CoreRPG and the individual system adapters are unresolved. From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:100-116`.
 - **Bounding script work**: how to bound script work without silently changing world outcomes. From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:72-98`.
-- **Lasting effects as addressable world objects (raised 2026-10-27)**: today a persistent effect is only a lifecycle inside a script and a chain's links are receipts; nothing makes a running enchantment, ward or curse a pointable thing that other effects can find, name, suspend or cancel. Is a lasting effect an entity or record in the world (addressable like an impresa subject, with provenance and a cause receipt), so detect, dispel and counter are ordinary operations against it, and what ends it besides its own termination condition? Attaches to F4 and F7; possible homes of addressability are `wing-organs` G7 and, as the counter's existing seed, G6 resistance. From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:92-98`, `:134-143`.
 - **A perception layer apart from truth (raised 2026-10-27)**: perception is per creature (rules 5 and 59) and "believing oneself unable" sits with belief and tenets (407), but magic has no axis for altering what a perceiver receives without altering the world. Does an illusion write to a perceiver's sensed or believed layer (a note on the knower) while the world fact stays true? Is that the manifestation axis of F1 or a separate layer? How does it meet the impresa belief reading (`wing-organs` G7) and Eponym survival mode, which "shows only what the creature knows" (`eponym-overlay` E3)? From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:118-132`; doctrine Organs 3.
 - **Ars Magica 5e as the native vocabulary (raised 2026-10-27)**: adopt its structural vocabulary (Technique x Form composition, level guidelines, casting methods formulaic, spontaneous and ritual, Arts and Realms) as the native grammar of the sim's magic, with the Hermetic tradition expressed as one preset over the six axes and not the baseline? This reverses or refines 522's "nothing copied", so it needs a ruling on what is structure (adoptable) versus content. It also sets the additive level arithmetic against 404's "a magnitude more energy" per level of combining (F2). From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:100-132`; design record ruling 522.
 - **Structurally different worlds**: the founding charter's question (`eponym-overlay` charter questions) whether worlds differ structurally touches world-dependent scripts (F3) and the axes (F1); recorded there, not restated here.

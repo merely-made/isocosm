@@ -633,9 +633,10 @@ Links: draws on 5, 84, 86, record.3 · summary Reach stores arrivals; knowing is
 Reproduction rerolls expression, a lottery set by the heterogeneity of its
 genes; the epoch boundary changes the lineage itself, like the shop between
 rounds, folding in what prospered (tracts and systems). There its template
-moves to its members' recipes averaged by reproductive success, and every
-lineage, played or not, weighs candidates from there against the rest of the
-web by growing a copy forward: its baseline drift. A player adds a draft
+moves to its members' recipes averaged by reproductive success. With behavioral
+drift enabled, unplayed lineages commit the observed policy before weighing
+further revisions by growing a copy forward. Learned changes enter lineage
+drift only through a world’s culture mechanism (Processes 14). A player adds a draft
 drawn from what their line incorporated (Mesocosm 6). Discovery is the
 lessons learned from eating a part whole; what a meal can teach depends on
 the eater's kingdom, its kinship to the eaten and how familiar the ingredient
@@ -645,16 +646,13 @@ Conflicting edits adopt or branch: matching ones merge and conflicting ones
 fork the line, as a player may also fork it, with a plan to compete or
 cooperate with its origin.
 
-*Not yet built:* the success-weighted average, yields by kingdom, kinship and
-familiarity, and adopt-or-branch between concurrent edits.
+Cosmograph implements success-weighted drift for segments, absence odds and
+policy. Yields by kingdom, kinship and familiarity, and adopt-or-branch
+between concurrent edits remain open.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219 · summary Reproduction rerolls expression; at the boundary a lineage's template moves to a success-weighted average and every lineage drifts by a forward copy; yields follow kingdom, kinship and familiarity; conflicting edits adopt or branch.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292 · summary Reproduction rerolls expression. Success-weighted drift sets the lineage baseline before candidate scoring. Yields follow kingdom, kinship and familiarity. Conflicting edits adopt or branch.
 
-*Refined 2026-11-09 from cases 1200, 1203, 1205, 1208 and 1219 (Mark: "3 as
-baseline aggregate drift representation, 1 for your input, 2 as creative (dev)
-mode"; "Kingdom, retire the enum"), drafted without a card round at his word:
-"Brief, cases, doctrine (Recommended)".*
-
+*Refined 2026-12-03 from case 1292, Mark's "3a".*
 
 ### Ecology 2. Regions follow biomass
 
@@ -1924,13 +1922,14 @@ room is roofed air: caves, tunnels and lintelled doorways are places. A
 patch splits where walkable width drops below a world rule, 2 by default.
 Walking, routing and sight run over places and passages, not raw voxels;
 sight is a voxel ray with the place graph choosing candidates. Navigation is
-a search per query, each result stamped with the revision it read (owed with
-SP6), cached only when a measured cost forces it.
+a search per query. Stamp results with the revision read (owed with SP6).
+Across all scales, a passage's terrain-derived fit can be reused for any
+mover with the same effective requirements until its fit inputs change.
+Caching whole route searches remains a measured-cost decision.
 
-Links: draws on 333, 702, 737, 738, 741, 743, schema.11 · summary Rooms are roofed air; patches split at necks; walking, routing and sight run over places; navigation searches per query, stamped.
+Links: draws on 333, 418, 702, 737, 738, 741, 743, 1291, schema.11 · summary Places and passages support walking, routing and sight. A checked passage fit is reusable across equivalent movers while its inputs hold.
 
-*Reviewed 2026-10-22, new; built in isometer-space but for stamped queries,
-owed with SP6.*
+*Refined 2026-12-03 from case 1291. Mark asked to reuse fit "for movers with the same requirements until the terrain changes".*
 
 ### Stack 7. Physics is Conatus's
 
@@ -2453,12 +2452,14 @@ marked.
 The GM enables individual source-qualified options, and the campaign saves
 their identities. Where enabled amendments disagree on a field, the GM saves
 a choice or selects a pinned reconciliation for the full contender set. The
-adapter distinguishes manual options from rules it executes.
+adapter distinguishes manual options from rules it executes. Ongoing effects
+have a shared instance identity. An observer's capabilities govern discovery.
+A module may request a change to a discovered effect under the originating
+rules, which resolve the request.
 
-Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282 · summary The table builds TTRPG editions faithfully; the GM enables individual options and settles competing amendments by a saved choice or a pinned reconciliation.
+Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282, 1290 · summary The table plays editions faithfully and saves enabled options and their reconciliation. Other modules can address ongoing effects and request operations under the originating rules.
 
-*Refined 2026-12-02 from cases 1281 and 1282 (Mark: "Let the GM enable
-individual rules"; "Let the GM save a choice or select a reconciliation pack").*
+*Refined 2026-12-03 from case 1290, Mark's "1a".*
 
 ### VTT 6. Each edition declares its campaign's shape
 
