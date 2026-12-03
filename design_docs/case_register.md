@@ -506,6 +506,7 @@ three design docs that cite it. The record holds the words.
 | 1269 | A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection. | [one product](2026-11-28_one_product_plan.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 1278 | A campaign can host scoped satellite sessions with independent parties. Results return to the parent, with focused contradictions subject to reconciliation. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 | 1279 | Prescribing satellite scope reserves dependencies by default. Both tables can agree at the split where play is provisional and reconciled on return. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md) |
+| 1286 | After an export diverges through play, either version may travel with the habits it learned in its own history. | [one product](2026-11-28_one_product_plan.md) |
 
 ## World generation
 
@@ -659,7 +660,7 @@ three design docs that cite it. The record holds the words.
 | 1168 | The rendered area, and so the near tier, is bounded by the largest window measured inside 16.7 ms on the matched fixture. | none |
 | 1227 | A player's persona is their dramatis identity, minted if absent; bonds and regard key to it across worlds. | [sim host](2026-11-12_sim_host_brief.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1247 | Mesocosm runs to sapience and culture; civilisations are Eponym's and the VTT's, reached by inheritance. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1265 | Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body. | none |
+| 1265 | Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body. | [one product](2026-11-28_one_product_plan.md) |
 | 1268 | The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 
 ## Presentation

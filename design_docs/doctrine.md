@@ -1172,15 +1172,18 @@ and what it keeps fades at that mind's rate unless renewed; physical notes
 (journals, diaries) do not fade. A thing stays of note while some mind
 remembers it or some bearer records it, then returns to the ambient. A player
 keeps things through who they play and what they pin; Eponym's player notes
-are diegetic, the VTT's and Mesocosm's are not.
+are diegetic, the VTT's and Mesocosm's are not. When an exported character
+and its original are both played, each learns from its own lived history.
+Either version can travel with those habits under the receiving campaign's
+admission policy (1265).
 
 *Not yet built (sim plan, S4):* fading at the holder's memory rate (a note's
 lifetime is today a fixed count set by the process that writes it) and the
 four criteria for what a mind keeps.
 
-Links: draws on 5, 55, 127, 129, 130, 131 · summary Memory is local, graded and fades at the holder's rate unless renewed; a thing is of note while remembered or recorded.
+Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286 · summary Memory is local, graded and fades at the holder's rate unless renewed; a thing is of note while remembered or recorded.
 
-*Reviewed 2026-10-22, new, with the unbuilt rules marked at Mark's word.*
+*Refined 2026-12-03 from case 1286. Mark chose "a".*
 
 ### Record 4. Worlds fork and campaign sessions can branch
 

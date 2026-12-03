@@ -70,6 +70,27 @@ reproduces the old hash, and replay across it reproduces the new one.
 Attempt the change with an obligation the converter cannot carry and verify
 that the saved world and its history stay at the original revision.
 
+### Portable characters
+
+Record the source and the point in its history from which the selected
+character was exported. Case 1265 carries the sheet, learned responses
+mapped by compatible need or action keys, and source-signed deed events
+under the receiving campaign's admission policy. Cosmograph currently reads
+a member's learned changes at a world tick (`directing/readings/learned.rs`);
+the weights in that reading use local need indices.
+
+Case 1286 requires the transfer to distinguish two versions with a common
+past. A returning version carries its own subsequent learning. Importing it
+must leave the other version's history and learned responses intact. This
+also applies when the destination admits habits alone.
+
+Done when the same character is exported and played on both sides of the
+split, learning different responses to the same need. Import each version
+in turn and verify the responses and source history of the selected life.
+Try importing the visitor's new response directly into the continuing home
+life as an update from its copy. Refuse that operation and verify on reopen
+that both histories and their respective learning are preserved.
+
 ## Phases
 
 ### P0. The records say one product
@@ -323,12 +344,10 @@ Case 1280 answers the animal initiative question left open in `640da215`.
 A creature-only hunt follows ecological time until the ordinary initiative
 call. Directing remains a nudge in either pace (P4).
 
-The same published record lets a receiving campaign admit a carried
-character's sheet, habits and source-signed deeds under its own policy.
-One portability question remains: if both the home character and its
-exported copy have since been played, may the home campaign adopt habits
-learned by the copy into the continuing home character? The alternative
-keeps learning attached to the particular life in which it occurred.
+The portability question is answered by case 1286. After an exported copy
+and the home character have both been played, either version can travel
+with its own learning. The receiving campaign applies its policy to the
+selected version (1265).
 
 The earlier operational decisions follow.
 

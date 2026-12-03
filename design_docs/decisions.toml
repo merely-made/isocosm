@@ -6918,6 +6918,14 @@ summary = "Founding selects persistent module rules and opens their play to elig
 draws_on = ["1253", "1255", "1259", "host.4"]
 plans = ["eponym-overlay", "mesocosm-overlay", "one-product", "sim-host", "vtt-overlay"]
 
+[cases."1286"]
+title = "After two versions of a character diverge, each keeps the habits it learned"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "After an export diverges through play, either version may travel with the habits it learned in its own history."
+draws_on = ["1265", "directing.4", "processes.14", "record.3"]
+plans = ["one-product"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8996,7 +9004,7 @@ title = "Memory is local and fades"
 source = "design_docs/doctrine.md"
 area = "Record and history"
 summary = "Memory is local, graded and fades at the holder's rate unless renewed; a thing is of note while remembered or recorded."
-draws_on = ["5", "55", "127", "129", "130", "131"]
+draws_on = ["5", "55", "127", "129", "130", "131", "1265", "1286"]
 
 [statements."record.4"]
 title = "Worlds fork and campaign sessions can branch"

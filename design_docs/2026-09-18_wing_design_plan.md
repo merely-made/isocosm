@@ -14640,6 +14640,18 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area The VTT · draws on 1253, 1255, 1259, host.4 · plans one-product, sim-host, vtt-overlay, eponym-overlay, mesocosm-overlay · summary Founding selects persistent module rules and opens their play to eligible seats in the same campaign.
 
+1286. **After two versions of a character diverge, each keeps the habits it learned.**
+      On 2026-12-03 Mark answered "a" to the portability question. Option A
+      kept learning with the life that earned it. Option B let the home
+      table import habits from the other version into its continuing
+      character. If both the original and an exported copy have been
+      played, either version can travel with its own history and instincts.
+      A common origin gives neither version the other's subsequent learning.
+      The receiving campaign still applies its admission policy (1265).
+      This refines Record 3.
+
+      Links: area Record and history · draws on 1265, record.3, directing.4, processes.14 · plans one-product · summary After an export diverges through play, either version may travel with the habits it learned in its own history.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
