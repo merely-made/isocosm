@@ -231,6 +231,7 @@ three design docs that cite it. The record holds the words.
 | 1245 | Mesocosm's fantastical systems are the ruled ones: composed effects, collected glyphs and earned divinity, the world's shapes and kinds, and the editions a world may lead with. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1262 | Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1266 | The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1295 | Appearance gives each observer sensory evidence. Belief and reporting follow the observer, except where an effect explicitly changes belief. | [one product](2026-11-28_one_product_plan.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Ecology
 
@@ -600,6 +601,7 @@ three design docs that cite it. The record holds the words.
 | 1287 | Surface a chosen resident's editable connections and use edition and background choices to generate compatible circumstances that play can develop or displace. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
 | 1288 | An unresolved cause stays open for play to supply. The first action or clue that needs an answer settles it; the GM can prepare, regenerate and queue suggestions ahead of time. | none |
 | 1289 | A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play. | none |
+| 1294 | A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -1026,6 +1028,7 @@ three design docs that cite it. The record holds the words.
 | 1282 | The GM can save a choice or select a pinned reconciliation for competing amendments. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1285 | Founding selects persistent module rules and opens their play to eligible seats in the same campaign. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1290 | Ongoing effects have shared identities. Discovery follows the observer's capabilities and the originating rules resolve operations on an instance. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1293 | Downtime may run up to an agreed duration and stop the shared clock on the first declared event its seat can notice. Continuing requires fresh consent. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
 
 ## Naming
 

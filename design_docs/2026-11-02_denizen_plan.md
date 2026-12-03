@@ -307,15 +307,24 @@ play: Eponym's generated outsider, a quick-start world's authored founder, a
 VTT character at creation. A life born in play stays drawn, with look
 overrides only (case 1135).
 
+**Admission during play (1294).** Once the campaign accepts the design,
+the VTT or Eponym can introduce the character and heritable lineage
+together. Record the arrival at its actual place and date. Chargen can
+establish living kin elsewhere, using existing compatible subjects or
+leaving constrained roles for the sim to fill. A necessary relative's
+existence is settled even while their location or circumstances remain
+open. Keep prior local encounters and ancestry consistent with played history.
+
 **What (cases 1134, 1137, 1138):** the designer shapes one individual in a
 voxel editor that snaps to P2's editable body-plan templates, and marks each
 trait as the lineage's or the individual's own. Rounds of drawn variants are
 then kept or discarded as fitting the lineage; the kept examples set its
 distribution, and a lone example is a blueprint with minor variance (palette
-swaps, for one). Rarity sets the founding count, from one, the last of its
-kind, to a common share; a player's lineage may found below six, and a lone
-member may find no mate, the sim deciding what follows. The rounds and the
-editor are built together.
+swaps, for one). Rarity sets the founding count, from one to a common share.
+A player's lineage may found below six. A single arrival in a running campaign
+can have kin elsewhere. Explicitly choosing the last living member constrains
+the whole line. The sim determines what follows from its circumstances.
+The rounds and the editor are built together.
 
 **Touches:**
 - The sim: a sibling under `shared/cosmograph/src/bodied/` that turns a
@@ -351,9 +360,7 @@ editor are built together.
   Isocosm, in `Code/testing/<product>/denizen/creator-*.png`.
 
 **Open, returned as questions at this phase's checkpoints** (case 1134 is
-working direction with its pieces still to rule): how a designed lineage
-enters a running world (founders arriving as outsiders, or only at a
-founding); how kept examples become a distribution (their span, or a fitted
+working direction with its pieces still to rule): how kept examples become a distribution (their span, or a fitted
 spread); what minor variance a blueprint allows beyond palette swaps; and
 how a voxel edit maps back to the grammar (within a part's box, or reshaping
 it). Mesocosm critters made playable in Eponym wait until the two meet on the
@@ -444,6 +451,9 @@ links. Here, the question each answers, the reading, and where it lands.
 - **1137:** the variant rounds and the voxel editor are built together. P6.
 - **1138:** rarity is the founding count; a player's lineage may found below
   the floor of six. P2, P6.
+- **1294, 2026-12-03:** A designed lineage can enter during play at chargen.
+  Mark chose "2a" and included kin elsewhere. P6 distinguishes local
+  arrivals from the admitted population and relations of the lineage.
 - **Q3, 1135:** the creator opens for lives not born in play (outsiders,
   quick-start founders, VTT characters at creation); births stay drawn,
   with look overrides only. P6.

@@ -6974,6 +6974,30 @@ summary = "For unplayed lineages with behavioral drift enabled, observed drift c
 draws_on = ["1208", "1262", "ecology.1"]
 plans = ["one-product"]
 
+[cases."1293"]
+title = "A downtime proposal can stop early on a condition known to its seat"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Downtime may run up to an agreed duration and stop the shared clock on the first declared event its seat can notice. Continuing requires fresh consent."
+draws_on = ["246", "852", "855", "856", "1267", "1268", "1270", "vtt.2"]
+plans = ["one-product", "vtt-overlay"]
+
+[cases."1294"]
+title = "Chargen can introduce a heritable lineage with kin elsewhere"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires."
+draws_on = ["1134", "1135", "1138", "1287", "1288", "world.5", "world.11"]
+plans = ["denizen", "one-product", "vtt-overlay"]
+
+[cases."1295"]
+title = "An appearance supplies sensory evidence to each observer"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Appearance gives each observer sensory evidence. Belief and reporting follow the observer, except where an effect explicitly changes belief."
+draws_on = ["59", "117", "407", "1290", "directing.1", "processes.11"]
+plans = ["functional-generation", "one-product"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -7077,6 +7101,14 @@ area = "The VTT"
 summary = "Each ongoing effect has a shared identity for discovery and operations under its originating rules."
 draws_on = ["404", "1290", "vtt.5"]
 plans = ["functional-generation", "vtt-overlay"]
+
+[decisions."functional-generation D13"]
+title = "an appearance supplies sensory evidence (2026-12-03, promoted to 1295)"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "Processes and rules"
+summary = "An appearance supplies evidence for the observer to interpret. Effects on belief must be explicit."
+draws_on = ["1290", "1295", "processes.11"]
+plans = ["functional-generation", "one-product"]
 
 [decisions."lineage-rounds D1"]
 title = "the first slice (2026-11-09), applies Mesocosm 6"
@@ -8990,8 +9022,8 @@ draws_on = ["161", "162", "163", "164", "227", "schema.6"]
 title = "Belief"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Any belief can be wrong; whether it takes weighs checking, teller, wish and manner; a secret is a taboo's set of knowers, ending by leaking."
-draws_on = ["87", "117", "118", "119", "241", "1001", "processes.19"]
+summary = "An appearance is sensory evidence. Belief weighs checking, teller, wish and manner. Secrets can leak into rumour."
+draws_on = ["87", "117", "118", "119", "241", "1001", "1295", "processes.19"]
 
 [statements."processes.12"]
 title = "Collective action"
@@ -9277,8 +9309,8 @@ draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "schema.1"]
 title = "Roles are traded seats; time at the table is consent"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "GM, player and host are traded authorities, any number or none; the body's controller drafts; founding selects the persistent module rules for play across seats; downtime needs every bound player's yes."
-draws_on = ["156", "245", "246", "851", "852", "855", "856", "860", "1029", "1030", "1059", "1062", "1268", "1285", "record.1"]
+summary = "Seats share campaign rules and consent to downtime. An agreed span may end early on a declared observable event. A fresh proposal governs continuation."
+draws_on = ["156", "245", "246", "851", "852", "855", "856", "860", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "record.1"]
 
 [statements."vtt.3"]
 title = "A party is opt-in and grants no control"
@@ -9396,5 +9428,5 @@ draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2",
 title = "What is written is what to generate"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "The product specifies generation. Founders reproduce the selected bestiary, descendants express drift, and character choices shape circumstances. Open causes settle on demand. GM suggestions are scoped to their scenes."
-draws_on = ["1030", "1256", "1276", "1287", "1288", "1289", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+summary = "Founders reproduce the selected bestiary. Chargen shapes lineages, relations and circumstances, including distant kin. Causes settle on demand and prepared suggestions belong to scenes."
+draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]

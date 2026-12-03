@@ -24,9 +24,14 @@ Not here: glyph canon, journey, ascension, chains and standing, the impresa (`wi
 
 ### F1. The six axes of a magic system
 A generated magic system is one trait of the world's genotype, drawn at founding or grown at a boundary, on six axes (case 1009, D30, accepted 2026-09-22): *source* (the world's fields, the caster's anatomy, a bearer, a god, the record's frequency); *gate* (unconditional, anatomical, acquired on a journey, skill-gated, social, placed); *orientation* (bending how a process runs, or yielding an effect outright); *cost and breach* (which account pays, which of the world's invariants the system may suspend, at what price, leaving what residue); *rhythm* (cyclical, continuous, once); *manifestation* (how it shows and is sensed). Divinity reads such a system through its effects, acquisition and frequency, so the ladder of sacrificed forms follows the gate axis. Mod authors and the generator should both be able to create such magic. Placed here at Mark's word, 2026-10-22: "Axes to the plan".
-- Done when: not stated; owed
+Case 1295 gives manifestation an observer-specific result. Resolve the
+appearance under the originating rules and supply that impression to the
+observer's view and senses. Its prior evidence and judgment can support
+doubt, memory or testimony. A rule that expressly imposes a belief can
+change it directly. The substrate and other observers keep their own state.
+- Done when a creature's own actions and its seat's view use the same sensory evidence, with reports and explicit belief changes attributable to their sources.
 - Needs: F2, F3, F4
-- Rulings: 1009, 101, 102, 49
+- Rulings: 1009, 101, 102, 49, 1295
 - From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:118-132`; design record case 1009 (`design_docs/2026-09-18_wing_design_plan.md:10933`)
 
 ### F2. Cost curve for combining
@@ -156,6 +161,12 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 
   Links: area The VTT · draws on 404, 1290, vtt.5 · plans functional-generation, vtt-overlay · summary Each ongoing effect has a shared identity for discovery and operations under its originating rules.
 
+- **D13, an appearance supplies sensory evidence (2026-12-03, promoted to 1295).**
+  Mark chose "3a". The effect specifies what appears to an observer. The
+  observer interprets it. An effect may explicitly change belief.
+
+  Links: area Processes and rules · draws on 1290, 1295, processes.11 · plans functional-generation, one-product · summary An appearance supplies evidence for the observer to interpret. Effects on belief must be explicit.
+
 ## Deferred and parked
 
 - **F1 and F3 to F9** remain parked with magic (`wing-organs` D1); F2, the cost curve, and F13 are accepted priorities for design (D11). F10 to F12, the catalogue and edition procedures D1 approved, are `vtt-overlay`'s since 2026-10-30. The first slice's lanes (evaluator, generation, consumer wiring) need no further work except as F8 records.
@@ -165,7 +176,6 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 - **Exact cost curve (404)**: "the exact curve is open." The old plan rules out tenfold growth and any D&D or Pathfinder rank as selections and names the quantities to treat explicitly (F2). It offered no candidate curve. From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:45-70`.
 - **Casting methods and ruleset adapters**: no universal mana pool, gesture, preparation or progression model is selected; CoreRPG and the individual system adapters are unresolved. From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:100-116`.
 - **Bounding script work**: how to bound script work without silently changing world outcomes. From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:72-98`.
-- **A perception layer apart from truth (raised 2026-10-27)**: perception is per creature (rules 5 and 59) and "believing oneself unable" sits with belief and tenets (407), but magic has no axis for altering what a perceiver receives without altering the world. Does an illusion write to a perceiver's sensed or believed layer (a note on the knower) while the world fact stays true? Is that the manifestation axis of F1 or a separate layer? How does it meet the impresa belief reading (`wing-organs` G7) and Eponym survival mode, which "shows only what the creature knows" (`eponym-overlay` E3)? From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:118-132`; doctrine Organs 3.
 - **Ars Magica 5e as the native vocabulary (raised 2026-10-27)**: adopt its structural vocabulary (Technique x Form composition, level guidelines, casting methods formulaic, spontaneous and ritual, Arts and Realms) as the native grammar of the sim's magic, with the Hermetic tradition expressed as one preset over the six axes and not the baseline? This reverses or refines 522's "nothing copied", so it needs a ruling on what is structure (adoptable) versus content. It also sets the additive level arithmetic against 404's "a magnitude more energy" per level of combining (F2). From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:100-132`; design record ruling 522.
 - **Structurally different worlds**: the founding charter's question (`eponym-overlay` charter questions) whether worlds differ structurally touches world-dependent scripts (F3) and the axes (F1); recorded there, not restated here.
 - **What influence between effects is (raised 2026-11-12)**: D10 makes a domain a cut of mutually influencing effects; F13 reads influence off effect scripts, which is unruled.

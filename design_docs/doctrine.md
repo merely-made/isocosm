@@ -448,7 +448,10 @@ way.*
 
 How knowledge spreads and resolves is Processes 19. Any belief can be wrong (deceit, honest
 mistake, a rumour retold), and entities act on what they believe; reach
-carries versions of an event. Whether a belief takes turns on what the
+carries versions of an event. An appearance supplies sensory evidence to each
+observer. Its judgment, memory and report can differ from the impression.
+An effect can explicitly alter belief under its originating rules.
+Whether a belief takes turns on what the
 receiver can check, who is telling, what it wants to hear and how it is told
 (posing is a telling's manner); each entity's disposition shifts a baseline
 drawn from the world entity's disposition. A secret is a taboo on telling, a
@@ -460,10 +463,9 @@ leaking into rumour.
 *Not yet built:* false beliefs, the four-way weighing, secrets and taboos.
 Knowing is notes plus reach, and tellings are built.
 
-Links: draws on 87, 117, 118, 119, 241, 1001, processes.19 · summary Any belief can be wrong; whether it takes weighs checking, teller, wish and manner; a secret is a taboo's set of knowers, ending by leaking.
+Links: draws on 87, 117, 118, 119, 241, 1001, 1295, processes.19 · summary An appearance is sensory evidence. Belief weighs checking, teller, wish and manner. Secrets can leak into rumour.
 
-*Refined 2026-10-22 from case 1001, its spread and resolution moved to
-Processes 19 (Mark: "Five points apart").*
+*Refined 2026-12-03 from case 1295, Mark's "3a".*
 
 ### Processes 12. Collective action
 
@@ -1497,17 +1499,18 @@ knows, wants and thinks of the asker; any limb pose or animation.
 At the chosen founding date, bestiary entries reproduce their edition or modpack
 blocks. After drift, the edition derives a descendant's block from its expressed
 capabilities. A taken resident brings editable ties and history. For a new character,
-edition choices guide the draw of subjects, relations, circumstances and future hooks.
+edition choices guide subjects, relations, circumstances and future hooks. Chargen may
+admit a new heritable lineage during play. One arrival can be the last survivor
+or have kin elsewhere, as the accepted background requires.
 Choices can displace incidental detail. An open cause settles when play supplies
 it or an event depends on it. The sim draws only what accepted facts leave open.
 GM suggestions can be drawn privately and queued for specific scenes. Earlier
 events resolve independently. The GM can revise overtaken material. Settled causes
 may remain hidden. Changing lived history follows World 5 and Record 4.
 
-Links: draws on 1030, 1256, 1276, 1287, 1288, 1289, schema.1, world.4, world.5, world.10, vtt.5 · summary The product specifies generation. Founders reproduce the selected bestiary, descendants express drift, and character choices shape circumstances. Open causes settle on demand. GM suggestions are scoped to their scenes.
+Links: draws on 1030, 1134, 1138, 1256, 1276, 1287, 1288, 1289, 1294, schema.1, world.4, world.5, world.10, vtt.5 · summary Founders reproduce the selected bestiary. Chargen shapes lineages, relations and circumstances, including distant kin. Causes settle on demand and prepared suggestions belong to scenes.
 
-*Refined 2026-12-03 from case 1289. Mark chose "B", keeping the queued
-suggestion attached to its planned scene.*
+*Refined 2026-12-03 from case 1294. Mark asked for "room for them" when chargen calls for kin elsewhere.*
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -2391,12 +2394,12 @@ GM, player and host are authorities over a shared world state that people
 hold, trade and share: any number may hold the GM seat or none, a GM may play
 characters beside the unclaimed, a participant may play several bodies at
 once, and the seat controlling a body drafts its character. A campaign chooses its edition, world configuration and persistent module
-rules at founding. Each selected module opens its play to eligible seats.
-A seat changing its view keeps the campaign's rules in force. Downtime advances the world's time, a domain where order matters
-(Record 1), and needs consent: every bound player holds it, disconnected
-players included, and only a player can release their own hold, which covers
-later proposals until they retake it. A proposal binds its tick and roster,
-and a change needs a new one; a GM chooses which ready proposal advances.
+rules at founding. Eligible seats may change views while those rules run.
+Downtime needs every bound player's consent, including disconnected players.
+Only the player may release their hold, which covers later proposals until retaken.
+A proposal binds its tick, roster, maximum span and any stops its seats can notice.
+The GM chooses a ready proposal. The earliest match ends the advance for everyone.
+Continuing or changing the terms requires a fresh proposal and consent (Record 1).
 Pace is an authored profile of duration and stock costs.
 
 With no GM seated, a declared decision policy chooses (by default any bound
@@ -2404,9 +2407,9 @@ player, the sim's hooks arriving as proposals), a recognition vote standing
 behind it as gathered consent; claiming the GM seat needs the consent of the
 GMs seated, or of the table when none is.
 
-Links: draws on 156, 245, 246, 851, 852, 855, 856, 860, 1029, 1030, 1059, 1062, 1285, 1268, record.1 · summary GM, player and host are traded authorities, any number or none; the body's controller drafts; founding selects the persistent module rules for play across seats; downtime needs every bound player's yes.
+Links: draws on 156, 245, 246, 851, 852, 855, 856, 860, 1029, 1030, 1059, 1062, 1268, 1285, 1293, record.1 · summary Seats share campaign rules and consent to downtime. An agreed span may end early on a declared observable event. A fresh proposal governs continuation.
 
-*Refined 2026-12-02 from case 1285. Mark chose "1a".*
+*Refined 2026-12-03 from case 1293, Mark's "1a".*
 
 ### VTT 3. A party is opt-in and grants no control
 

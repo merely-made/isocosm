@@ -79,6 +79,16 @@ The overmap shows territory around each site the party knows, tinted by meaning 
 
 ### V2.6 Table time and downtime consent
 The VTT's own downtime logic in `crates/isocosm-views/src/downtime.rs`: every saved bound table player, disconnected included, holds downtime unless they release their own hold (851); a proposal binds its original tick and player roster, and a change needs a new proposal (852); a self-released hold covers current and future proposals until the player retakes it (855); the DM explicitly chooses which ready proposal advances (856). Pace (860) is native sim code outside the society layer and is not here. The sim's society plan does not test any of this; the tests belong here.
+Case 1293 allows a proposal to name a maximum duration and optional stopping
+conditions. Bind each condition to the seat whose knowledge or grants make
+the event observable. At the first matching tick or required decision, record
+the actual interval and settle only the elapsed time across modules. Reveal
+the reason according to each seat's access. Continuing needs a new proposal
+from that tick under the existing consent and standing-release rules.
+`native/time.rs` currently advances the full declared duration, and
+`native/time/transition.rs` checks that exact endpoint on replay. Both
+paths need to recognize the earlier endpoint.
+
 - Open acceptance (1267–1268): during an encounter an outside seat completes
   a timed act on the same elapsed clock. Opening a lineage review spends no
   world time. A held epoch advance leaves the world at its original cut.
@@ -105,6 +115,10 @@ W5's done-condition for the VTT.
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:139-144` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:274-284`)
 
 ### RS. Rulesets as versioned editions
+
+Case 1294 lets a character and an admitted lineage enter an ongoing campaign.
+The chargen request carries established kin, including kin elsewhere, and any
+explicit last-survivor constraint into the denizen creator (P6).
 
 Cases 1287–1289 connect edition choices with world generation. Project an
 existing resident's relations under the seat's disclosure. For a new

@@ -14735,6 +14735,40 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Ecology · draws on 1208, 1262, ecology.1 · plans one-product · summary For unplayed lineages with behavioral drift enabled, observed drift commits before subsequent revisions are scored.
 
+1293. **A downtime proposal can stop early on a condition known to its seat.**
+      On 2026-12-03 Mark chose "1a" over committing to the entire span and
+      delegating optional opportunities until it ends. The table may approve
+      up to a duration and declare optional stops in the proposal. The first
+      matching tick ends the advance for everyone. A seat can name only
+      events it is entitled to notice. Required decisions still hold the
+      clock. Continuing needs a fresh proposal and consent under the existing
+      roster and hold rules. This refines VTT 2.
+
+      Links: area The VTT · draws on 246, 852, 855, 856, 1267, 1268, 1270, vtt.2 · plans vtt-overlay, one-product · summary Downtime may run up to an agreed duration and stop the shared clock on the first declared event its seat can notice. Continuing requires fresh consent.
+
+1294. **Chargen can introduce a heritable lineage with kin elsewhere.**
+      On 2026-12-03 Mark chose "2a" over limiting ordinary chargen in a
+      running world to lineages already admitted. He added: "for 2, the character can be the last of their kind, but they don't have to be, right? if chargen calls for kin elsewhere, the sim should have room for them."
+      A campaign can admit the character and their designed lineage together.
+      One arrival establishes neither local ancestors nor global rarity.
+      Being the last survivor is a possible premise. If chargen establishes
+      living kin elsewhere, honor that relation and allow the sim to place
+      them consistently. Other details can resolve when play needs them.
+      Descendants draw from the heritable traits. This refines World 11 and
+      applies the creator's trait and rarity choices (1134, 1138).
+
+      Links: area World generation · draws on 1134, 1135, 1138, 1287, 1288, world.5, world.11 · plans denizen, one-product, vtt-overlay · summary A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires.
+
+1295. **An appearance supplies sensory evidence to each observer.**
+      On 2026-12-03 Mark chose "3a" over making a successful apparent
+      deception establish a belief by default. When an effect specifies an
+      appearance, resolve what each observer experiences. The observer may
+      interpret it in light of other knowledge, doubt it, remember it or
+      report it. An explicit effect on belief follows the originating rules.
+      This refines Processes 11 and applies Directing 1.
+
+      Links: area Processes and rules · draws on 59, 117, 407, 1290, processes.11, directing.1 · plans functional-generation, one-product · summary Appearance gives each observer sensory evidence. Belief and reporting follow the observer, except where an effect explicitly changes belief.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

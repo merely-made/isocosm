@@ -54,7 +54,10 @@ One clock orders accepted events (1267). An encounter determines elapsed
 world time for everyone. Outside seats can keep acting during its rounds.
 Lineage review can inspect or preview candidates at the current revision.
 Committing an advance goes through the table's existing consent procedure,
-including holds for disconnected players (VTT 2).
+including holds for disconnected players (VTT 2). Under 1293 a proposal may
+set a maximum duration. Each seat may name stops it is entitled to notice.
+The first qualifying tick stops all seats. Continuing takes a fresh proposal
+and consent. Required choices still hold the clock.
 
 A supported conversion can change persistent module rules at a checkpoint
 in the same save (1269). `PackSet` pins edition content and `WorldSave`
@@ -304,6 +307,14 @@ fixes, preferences for the draw, requirements on the world, and open roles.
 The edition owns the mechanical grants. A narrative cue can give way to
 specific circumstances as the character's story develops.
 
+**Lineage admission (1294).** Chargen can introduce a campaign-compatible
+heritable line into the running world. Track who arrives here separately
+from what chargen establishes about the wider population. An explicit last
+survivor and a character with living kin elsewhere are both supported. Bind
+or reserve required relationships at admission. Resolve unspecified details
+as play requires them under 1287–1288. Track descent from accepted traits
+without inventing a prior local population.
+
 **Generation.** Use role constraints to bind existing subjects or propose
 compatible people, communities and places. The proposal describes relations
 between subjects, past circumstances, and conditions that might bring a
@@ -381,6 +392,10 @@ scene's detail setting must leave the accepted world history unchanged.
   own senses or abilities. The module that originated it resolves requested
   changes. The edition lifecycle exists. The shared binding belongs to
   [functional generation F4](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#f4-persistent-effect-lifecycle).
+  When an effect changes appearance, the VTT and survival views present what
+  each observer senses. Each autonomous creature can doubt or report its own
+  impression. Explicit belief effects retain
+  their own semantics (1295).
 - **Travel (1291).** Regional travel, a driven body and the board can reuse
   the same terrain-derived passage fit for equivalent movers. The
   [place graph plan](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md#pg4-passage-survival-at-coarse-levels)
