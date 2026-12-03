@@ -41,6 +41,11 @@ where the GM store and proposal lifecycle go on retirement
 
 ## Constraints
 
+One live session has one initiative order across sites (1277). A satellite
+session can keep its own order and play within the scope assigned by its parent
+(1278). The parent holds the campaign timeline. A second party can have a
+different cast and purpose in the same campaign. See satellite sessions below.
+
 - **The no-second-runtime gate stands and governs** (shared-authority plan,
   re-scoped 2026-08-08; Stickleback plan stop rule). In one sentence: no step
   may create a second Isocosm actor, host composition or private-delivery path
@@ -98,6 +103,66 @@ production admission and device setup work is tracked under H7d.
   new family API); mere transport (murm, `mere-transport`)
 - Rulings: 921, 923, 924, 959, 960
 - From: `mesocosm/design_docs/archive_docs/2026-10-28/2026-10-14_sim_host_plan.md:248-315`.
+
+### Satellite sessions in one campaign
+
+Cases 1278 and 1279 govern the parent, the prescribed scope, its reservations
+and provisional exceptions, and the return. The
+following is a proposed implementation. The existing host can own the
+campaign and validate a returning proposal under Host 5 and Record 1.
+
+- **When the satellite opens**, record the campaign and parent session,
+  the accepted starting revision and world tick, the participating seats,
+  and the sites, subsites, entities and actions in scope. Seat and module
+  grants still apply. In that same agreement, record which facts, entities
+  or quantities the satellite can count on. Reserve those dependencies by
+  default. Both tables may name subjects or actions open to provisional
+  play and later reconciliation. An exception applies only to what it names.
+  Give durable places and entities explicit identities.
+  Cosmograph already records attended sites, locations and frame bounds in
+  `Region`. Moving a camera must never extend the right to act.
+- **During play**, check an action against the recorded split agreement. If it
+  would invalidate a reservation, hold that action for handoff while other
+  play proceeds. Either table can use compatible facts in its own play.
+  Mark an agreed provisional outcome with the scope revision so the players
+  know at the time which result may change. Keep each action's intent, the facts
+  and revisions it depended on, the entities or resources it changed, and
+  the edition or module outcomes players received. A body, an item, a
+  message or a withdrawal can connect disjoint sites. Two players seeing
+  the same fact is compatible until an action depends on contradictory
+  versions of it. Background calculations that neither party relied on
+  can be discarded when rebuilding the campaign state.
+- **On return**, validate ancestry, scope and grants at the relevant
+  revisions. Start from the parent's accepted history. Replay the scoped
+  events against it, replacing overlapping aggregate predictions where the
+  played events supply compatible detail. Recompute downstream effects.
+  A consequence crossing the boundary goes to the parent for admission.
+  Compare resulting facts, costs and outcomes with those already played
+  on both sides. Surface any changed lived outcome under case 274. Keep
+  both source histories available while the table reviews the proposal.
+  A retry must recognize the same satellite events, including an accepted
+  transfer, and the campaign must charge each elapsed interval only once.
+
+Cosmograph's `Session::merge` currently unions both native logs and replays
+them at the same ending tick with matching genesis and movement semantics.
+It reports changed command outcomes. It does not know about a satellite's
+grant or which earlier facts a player saw and relied on. The VTT must also
+reconcile `WorldSave.sections` containing initiative, sheets and module
+data. A common return tick can carry several distinct revisions.
+
+Done when two unrelated parties in different campaign sites can reopen
+their sessions, return compatible actions to one history, and retry without
+duplicating an effect. At one site, exercise independent subsites. Then use
+different sites drawing from the same finite stock, move the same entity
+across a boundary, and change a fact one party acted upon. The review must
+identify the affected actions even where the sites never overlap. Reopen
+the parent and verify its clock, balances, played outcomes and module state.
+Run the shared-stock case twice. With the stock reserved, an outside debit
+that would consume the promised quantity must wait, even while disconnected.
+An unrelated action must still succeed. With both tables' prior agreement
+to provisional debits, record the same debit as provisional and show any
+changed outcome at reunion. Reopen both sessions and verify the same terms.
+A provisional debit must still respect a separate reservation it would affect.
 
 ### H7a. Atomic replication boundary and serialized peer records
 The first implementation gate: two in-process peers over serialized records

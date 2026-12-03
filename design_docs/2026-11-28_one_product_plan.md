@@ -3,6 +3,7 @@
 **Status:** 2026-12-02. Cases 1266–1268 settle campaign module selection,
 the encounter clock, and creature and lineage seats. Cases 1269–1271 settle
 changes to persistent rules, edition-led exploration and personal standing.
+Cases 1276–1277 settle bestiary founding, drifted stats and split-party initiative.
 Q-A through Q-C were answered on 2026-11-29. One workspace
 and one player-facing host are the target. Integration is open.
 
@@ -18,8 +19,9 @@ No name is coined (Naming 3). "Module", "exploration", "interaction" and
 
 ## Constraints
 
-- Tactical turn-based combat is the foundation; every fight opens the
-  edition's encounter, and real-time fighting is a later mod (1254, VTT 8).
+- The edition resolves combat. Routine fights can run on their own and a
+  table can hold for directed tactical turns. Published commit `640da215`
+  refines the combat premise of 1254. Initiative spans the live session (1277).
 - Out of a fight a player points to direct their character in real time
   (1254). A companion is asked, never commanded (Directing 1).
 - The VTT's crates are MIT OR Apache-2.0; Mesocosm's, Eponym's and the shared
@@ -202,12 +204,26 @@ battlemap lifted from a site is the VTT overlay plan's V2.3, open, needing
 Work: initiative reads the occupied ground as the edition's grid and
 hands the participants to its encounter procedures. Outside seats continue
 acting. All seats, timed effects and the living world receive the same elapsed
-interval. Leaving the encounter returns the table to exploration pace.
+interval. When another site enters initiative, confirm its local roster
+and admit those bodies into the existing session order under the edition's
+initiative rules (1277). Preserve the current turn, actions already spent
+and elapsed round time. Return to exploration pace when initiative ends.
 
 Done when an outside seat takes a timed action during a Pathfinder round
 while another seat uses Stride and Strike on the lifted site. Compare the
 world clock, action order and effects on replay after returning to exploration.
-Spending wall time deliberating must add zero world time (1267).
+Spending wall time deliberating during a held turn must add zero world time
+(1267). Admit a second site's fight mid-round, reject a duplicate admission,
+and verify one turn per entitlement and one world-time increment on replay.
+The current Pathfinder action refuses a second start while an encounter is active.
+
+An animal-only hunt can enter this same order on the ordinary initiative
+call (1280). The creature seat continues to nudge. The edition adapter
+offers legal actions to the animal's chooser. Preserve the hunter and
+prey, their injuries, the current nudge and its weight at the handoff.
+Verify that the animal can pass over a suggested attack on its turn.
+Resume ecological time with the accepted outcome applied once. The current
+Pathfinder roster looks up living characters with edition sheets.
 
 ### P5. The ecology on the map
 
@@ -219,12 +235,18 @@ from live state and keep those subjects through encounter and review.
 Work: the sim's living members in the party's site are drawn on the map and
 move by their own minds as the clock runs; meeting one can open an encounter
 (P4). The 5e adapter already builds sheets from keyed bestiary records.
-Which stats a descendant uses when its lineage has diverged from its
-founder's published entry is open (World 11 and the questions below).
+Generate the chosen edition or modpack's bestiary at the requested world
+date (1276). At zero elapsed creature history, require each founder to
+reproduce its published block. For a diverged member use the expressed
+body, traits and abilities as inputs to the edition's creature-building
+rules. Keep the source entry and edition revision for inspection.
 
 Done when: in P3's run, creatures the sim placed in the site are drawn,
 feed and move by the sim's tick, and are the same members the boundary review
-lists; one can be fought through P4.
+lists; one can be fought through P4. Compare the whole undrifted catalog
+against the pinned entries. For a lineage whose expressed capabilities have
+changed, verify the edition-derived actions and stats at that revision,
+including after save and reopen.
 
 ### P6. People who form a view of you
 
@@ -262,7 +284,9 @@ the result (1255, 1257–1260). Shape is an explicit worldset setting.
 Done when two seeds under one worldset and edition preserve the fixed
 settings and stay inside the remaining bounds while drawing different content.
 Reopen the worldset without a seed and refuse incompatible edition bounds
-before founding a campaign.
+before founding a campaign. Verify that the chosen start date and bestiary
+can give the table its published creatures without running them through
+prior ecological history (1276).
 
 ### P8. Live poses on the board
 
@@ -282,23 +306,29 @@ scene's detail setting must leave the accepted world history unchanged.
 ## Questions
 
 The November brief's five questions are answered (1254, 1267, 1268, 1270,
-1271). Two design choices remain open after the December 2 rounds.
+1271). The December round chose fresh edition-derived blocks for drifted
+descendants and one initiative order per live session (1276–1277).
 
-- **A lineage diverges from its published founder (P5).** Under edition-led
-  play, does the descendant retain the founder's stat block with specific
-  inherited traits changing the relevant entries, or does the edition
-  adapter build a fresh block from the descendant's expressed capabilities
-  using the edition's creature-building rules? The former preserves a
-  recognizable game piece across generations. The latter lets accumulated
-  drift change the creature's role and difficulty as a whole. A GM placing
-  the published creature directly still has its published block.
-- **Two separate fights during the same round (P4).** Does the second fight
-  join the campaign's initiative order, or do separate fights take turns
-  locally and synchronize at each shared round boundary? The first gives
-  cross-site effects a single turn order. The second lets each group play
-  its turns independently and needs a rule for a body or effect crossing
-  between fights. Either spends the round's elapsed time once (1267).
-  The Pathfinder adapter currently stores one optional encounter.
+Case 1278 selects a scoped satellite session returning to its parent
+campaign. Separate parties may pursue unrelated stories in the same world.
+The parent owns the common background, the satellite proposes what was
+played in its assigned sites, subsites and entities, and contradictions
+affecting either party's played outcomes require review. The session-network
+plan covers the return, including edition and module state. The split agreement
+reserves the satellite's dependencies by default (1279). A conflicting action
+waits for handoff. Both tables can agree up front to play provisionally in
+specified parts of the scope and reconcile those outcomes on return.
+
+Case 1280 answers the animal initiative question left open in `640da215`.
+A creature-only hunt follows ecological time until the ordinary initiative
+call. Directing remains a nudge in either pace (P4).
+
+The same published record lets a receiving campaign admit a carried
+character's sheet, habits and source-signed deeds under its own policy.
+One portability question remains: if both the home character and its
+exported copy have since been played, may the home campaign adopt habits
+learned by the copy into the continuing home character? The alternative
+keeps learning attached to the particular life in which it occurred.
 
 The earlier operational decisions follow.
 

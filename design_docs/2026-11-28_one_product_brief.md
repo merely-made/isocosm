@@ -1,7 +1,7 @@
 # One product: Mesocosm and Eponym as modules of the VTT
 
 **Status:** 2026-12-02. Cases 1253–1256 set the one-product direction and
-answer Q2. Cases 1266–1268 add persistent module rules and answer Q1 and Q3.
+give the November answer to Q2. The December combat refinement is recorded below. Cases 1266–1268 add persistent module rules and answer Q1 and Q3.
 Cases 1270 and 1271 answer Q5 and Q4. Section 5 records the November inspection. Current
 integration findings and acceptance are in the [one-product plan](2026-11-28_one_product_plan.md).
 
@@ -54,10 +54,10 @@ shared world (1266, Host 4).
   (Directing 1, Eponym 1). The world around them is alive: creatures feed,
   breed, flee and hunt by their own minds, and what they do is there to
   forage, track, avoid or follow.
-- **Combat, in turns.** A fight opens the edition's encounter, resolved
-  faithfully by its ruleset (VTT 5), and what it did returns to the sim in
-  the sim's terms (Processes 1). Outside seats keep acting while the encounter
-  sets elapsed time for the whole world (1267).
+- **Combat.** Routine fighting can run autonomously through the edition's
+  resolver. When held for tactical direction, fights at different sites
+  share one initiative order in the live session (1277). Outcomes return to
+  the sim and outside seats act on the same clock (Processes 1, 1267).
 - **Creature and lineage play.** A granted seat nudges a creature, follows
   succession and reviews its lineage. A request to advance the world through
   review uses table consent (1268, VTT 2).
@@ -173,6 +173,10 @@ Answered 2026-12-02 by case 1267. Outside seats keep acting in encounter-time in
 - B. Small fights resolve in real time by the sim, and the table opens an
   encounter when it wants one.
 - C. Eponym's strike system stays as a mode a campaign may pick.
+
+The published December refinement in commit `640da215` lets routine fights
+run in real time and lets the table call for tactical turns. Case 1277
+settles the order when more than one fight is in initiative.
 
 **Q3. May a seat still play a creature or a lineage?**
 - A. Yes: a seat's subject is any body, and a creature is nudged where a

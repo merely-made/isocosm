@@ -1182,13 +1182,18 @@ Links: draws on 5, 55, 127, 129, 130, 131 · summary Memory is local, graded and
 
 *Reviewed 2026-10-22, new, with the unbuilt rules marked at Mark's word.*
 
-### Record 4. Worlds fork and branch
+### Record 4. Worlds fork and campaign sessions can branch
 
 Any state can found a world. A fork founds a new world with its own history,
 related by descent and never merging back; a branch is the same world played
 apart that returns as a proposal against the trunk, whose clock runs when
-played (Record 1). Related worlds share a context without merging (branched
-worldlines, celestial neighbours). Where a merge would change lived outcomes
+played (Record 1). A satellite session has one parent campaign session and a
+prescribed scope of sites, subsites, entities and allowed actions. At the split
+the tables reserve what the satellite relies on. A conflicting act waits for
+handoff unless both tables agreed in advance to provisional play there. Unrelated
+parties may share a campaign. The parent keeps ambient history outside the grant.
+Reunion surfaces contradictions affecting played outcomes. Related worlds share
+a context without merging (branched worldlines, celestial neighbours). Where a merge would change lived outcomes
 the player chooses: keep the fork, let the replay adjust around them, or let
 it win and they become tales. One save holds the sim's history plus an opaque
 section per mode, carried unread by builds without that mode. At a verified
@@ -1196,9 +1201,10 @@ checkpoint the same world may change persistent module rules. Conversion
 accounts for affected state and open obligations, records the effective cut,
 and preserves replay before it. An unsupported conversion leaves the save intact.
 
-Links: draws on 7, 104, 105, 126, 274, 444, 1269 · summary Forks found new worlds; branches return as proposals; lived outcomes are the player's choice at a merge; one save holds module sections and records verified rule changes.
+Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279 · summary Forks found new worlds; satellites reserve dependencies by default and return provisional outcomes to the parent under the split agreement; lived outcomes are the player's choice at a merge; one save holds module sections and records verified rule changes.
 
-*Refined 2026-12-02 from case 1269. Mark chose "all the recommendations".*
+*Refined 2026-12-02 from case 1279. Mark: "reserve the things the satellite
+needs to count on".*
 
 ### Record 5. The witness
 
@@ -1487,16 +1493,15 @@ enters by assertion (Schema 1, World 5).
 *Not yet built:* peopled regions (World 10); dialogue from what a person
 knows, wants and thinks of the asker; any limb pose or animation.
 
-*Open:* an edition's own lists (a bestiary, ancestries, backgrounds) are
-written content the table plays faithfully (VTT 5); whether a world takes
-them as given or generates within them is ruled for materials only
-(World 4).
+A campaign can found its bestiary at the chosen date from the selected
+edition or modpack. At introduction its entries reproduce their catalog
+blocks. After deep-time drift the edition derives a descendant's block from
+its expressed capabilities. The ancestry and background lists remain open.
 
-Links: draws on 1030, 1256, schema.1, world.4, world.5, world.10, vtt.5 · summary The product writes what to generate and never a world's content; dialogue, towns, people, assets and animation are generated.
+Links: draws on 1030, 1256, 1276, schema.1, world.4, world.5, world.10, vtt.5 · summary The product specifies generation. A selected bestiary supplies faithful founders and the edition derives the blocks of drifted descendants.
 
-*New 2026-11-28 from case 1256 (Mark: "the things that are statically
-defined should not, never, be the content"). The reading is not yet reviewed
-by him.*
+*Refined 2026-12-02 from case 1276. Mark: "if you want vanilla, just don't
+expose the creatures to deep time".*
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -2477,40 +2482,42 @@ Links: draws on 1012, 1019, 1022, 1028, 1035, 1129 · summary A look is derived 
 
 Out of a fight a player directs their character by pointing, in real time,
 and deals with the map, its things and its people as at any table. In
-edition-led exploration the printed activity supplies decisions, duration and
-costs. Other seats may act during it. A named optional profile declares any
-adaptation. A fight
-runs the edition's rules through one resolver, on the edition's grid read off
-the voxel volume (VTT 1), movement and acts following the ruleset and the
-sheet (VTT 5), at a pace: clocked, a turn advancing when its share of the
+edition-led exploration a printed activity supplies its decisions, duration
+and costs. Other seats may act during it. A named profile declares any
+adaptation. Combat can run on its own or be held for directed tactical turns.
+A fight runs the edition's rules through one resolver, on the edition's grid
+read off the voxel volume (VTT 1), movement and acts following the ruleset and
+the sheet (VTT 5), at a pace: clocked, a turn advancing when its share of the
 round's wall-clock length runs out or its actions are spent, or held, a turn
 waiting on its controller. Each body is on habit, asked at its turn with a
 deadline, or directed: a habit turn is chosen by the body's policy and learned
 delta among the edition's legal actions, each mapped to a native process key,
 and an ask that times out falls to habit. The table's call rules (a trigger,
 the seats it asks, a deadline) hold the clock; clocking it again needs a yes
-from every seat controlling a body in the fight. In Pathfinder the GM selects
-a site, reviews its local characters and confirms who rolls. Seats outside the
-encounter keep acting. Elapsed time advances for the whole world in the
-encounter's increments. Other ways of fighting (a targeting pause, an
-autobattle, directional swings) are mods over it.
+from every seat controlling a body in the fight. When fights at different
+sites enter initiative, all participants in the live session share one
+order. A hunt runs in ecological time until someone calls for initiative
+under the same rules as any fight. The player nudges and the animal chooses
+in either pace (Mesocosm 2). In Pathfinder the GM confirms the local roster.
+Outside seats keep acting. Finishing a round advances the world once.
+Separate sessions can run their own initiative orders (Record 4). Other ways
+of fighting (a targeting pause, an autobattle, directional swings) are mods
+over it.
 
 *Not yet built:* the clocked pace, per-body modes and call rules (PF2e's
 `Encounter` is held only); pack-declared policy inputs; a wall-clock pace at
-the table; the sim-on battlemap lifted from a site (the VTT overlay plan's
-V2.3); bodies posed on the board; the transition between the two paces with
-an active outside seat.
+the table; cross-site additions to the active order; the sim-on battlemap
+lifted from a site (the VTT overlay plan's V2.3) with an active outside seat;
+bodies posed on the board.
 
-*Open:* whether an animal's fight uses initiative.
-
-Links: draws on 1253, 1254, 1265, 1267, 1270, 1272, vtt.1, vtt.5, host.4, processes.9, directing.4 · summary Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock; encounters and printed activities share one clock with other seats.
+Links: draws on 1253, 1254, 1265, 1267, 1270, 1272, 1277, 1280, mesocosm.2, vtt.1, vtt.5, host.4, processes.9, directing.4 · summary Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock; one live session shares initiative across its fights and keeps outside activities on the world clock.
 
 *Refined 2026-12-02 from case 1265, Mark's through-line ("Let routine fights
 play out in real time ... When a fight demands more control, enter
 initiative"), its reading drafted at his go. It was: tactical turn-based
 combat is the foundation, other fighting a mod.*
 
-*Refined 2026-12-02 from case 1272. Mark chose "Select a site, review its local characters, and confirm the roster (Recommended)".*
+*Refined 2026-12-03 from case 1280. Mark: "you're still nudging the animal either way".*
 
 ## Naming
 

@@ -46,8 +46,15 @@ Run travel and the overmap conditions (folded under 801) through the contract; r
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:96-101` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:23-26`)
 
 ### V2.3 Battlemap and replay
+
+For a hunt (1280), exercise hunters and prey already active on the site.
+Enter initiative under the ordinary call rules. The animal chooses from
+its legal actions after weighing the existing nudge. Exercise a nudge it
+declines, resume ecological time, and verify the same bodies, grants and
+injuries on replay with each accepted action accounted for once.
+
 Keep `MapTerrain` with the sim off. With it on, lift an isometer-space site (799), lower held map edits there, and prove one accepted assertion stream converges across connected peers. The lifted-site battlemap is drawn on the scene board; the scene lowering, selection and presentation gates for it are `board-on-isometer`'s. Open from the Q9 finding: native assertion admission can accept a held map edit naming a drawn `site:<id>` even when the sim-off `Asserted` fold cannot resolve it, so a native replay applies the caller's ordered entries through `Command::Assert` without that fold as a preliminary authority. Attachment (binding an existing site, or supplying native geometry for a new one) and native placement validation are open. Ruling 809: a Character's cell and optional participant owner persist in native table metadata beside the named site; native placement and control remain V2's work.
-- Done when: not stated beyond V2; owed.
+- Done when the hunt handoff above passes. Other battlemap criteria beyond V2 remain open.
 - Needs: V2.1; `board-on-isometer`
 - Rulings: 799, 243, 244, 89, 769, 809
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:103-108` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:27-29,34-40,421-429`; `archive_docs/2026-10-28/2026-09-15_board_on_isometer_plan.md:5-12`)
@@ -72,6 +79,7 @@ The VTT's own downtime logic in `crates/isocosm-views/src/downtime.rs`: every sa
   a timed act on the same elapsed clock. Opening a lineage review spends no
   world time. A held epoch advance leaves the world at its original cut.
   After consent, all seats see one accepted advance, including on reopen.
+- Open acceptance (1277): admit a second site's roster to the live initiative order. Preserve turns already taken and charge a single round on the session clock. Outside seats remain able to act.
 - Open acceptance (1270): run a printed activity in an edition-led campaign. Another seat acts before it finishes. Reopen during the activity and verify its outstanding choices, elapsed time and costs against the edition. An adaptation identifies the selected profile.
 - Needs: V2.2 (unanimous consent, ruling 246)
 - Rulings: 851, 852, 855, 856, 246; 860 for pace only

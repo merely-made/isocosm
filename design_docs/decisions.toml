@@ -6841,6 +6841,46 @@ area = "World generation"
 summary = "A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset."
 draws_on = ["1002", "1003", "1010", "1255", "1257", "vtt.4", "world.4", "world.5"]
 
+[cases."1276"]
+title = "The bestiary enters at the chosen time. Descendants get their own edition stats"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "The selected catalog supplies faithful creatures at the chosen starting time. An evolved descendant gets a block derived by its edition from its expressed capabilities."
+draws_on = ["1256", "1257", "vtt.5", "world.5", "world.11"]
+plans = ["content-packs", "creature-baseline", "one-product"]
+
+[cases."1277"]
+title = "One live session has one initiative order across sites"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "One live table orders initiative across sites. Separate sessions permit independent orders."
+draws_on = ["1267", "1272", "record.4", "vtt.8"]
+plans = ["one-product", "session-network", "vtt-overlay"]
+
+[cases."1278"]
+title = "A satellite session plays a prescribed scope and returns to its parent campaign"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "A campaign can host scoped satellite sessions with independent parties. Results return to the parent, with focused contradictions subject to reconciliation."
+draws_on = ["126", "274", "1277", "host.5", "record.1", "record.4"]
+plans = ["one-product", "session-network"]
+
+[cases."1279"]
+title = "The split agreement reserves dependencies by default and names provisional exceptions"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Prescribing satellite scope reserves dependencies by default. Both tables can agree at the split where play is provisional and reconciled on return."
+draws_on = ["274", "1278", "record.1", "record.4"]
+plans = ["one-product", "session-network"]
+
+[cases."1280"]
+title = "A hunt runs in ecological time until an ordinary initiative call. The animal still chooses"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "An animal-only hunt follows ecological time until the ordinary initiative call. The player still nudges and the animal still chooses its action."
+draws_on = ["1253", "1267", "1268", "1277", "directing.3", "mesocosm.2", "vtt.8"]
+plans = ["mesocosm-overlay", "one-product", "vtt-overlay"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8922,11 +8962,11 @@ summary = "Memory is local, graded and fades at the holder's rate unless renewed
 draws_on = ["5", "55", "127", "129", "130", "131"]
 
 [statements."record.4"]
-title = "Worlds fork and branch"
+title = "Worlds fork and campaign sessions can branch"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Forks found new worlds; branches return as proposals; lived outcomes are the player's choice at a merge; one save holds module sections and records verified rule changes."
-draws_on = ["7", "104", "105", "126", "274", "444", "1269"]
+summary = "Forks found new worlds; satellites reserve dependencies by default and return provisional outcomes to the parent under the split agreement; lived outcomes are the player's choice at a merge; one save holds module sections and records verified rule changes."
+draws_on = ["7", "104", "105", "126", "274", "444", "1269", "1278", "1279"]
 
 [statements."record.5"]
 title = "The witness"
@@ -9170,8 +9210,8 @@ draws_on = ["1012", "1019", "1022", "1028", "1035", "1129"]
 title = "Every fight runs the edition's turns, clocked or held"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock; encounters and printed activities share one clock with other seats."
-draws_on = ["1253", "1254", "1265", "1267", "1270", "1272", "directing.4", "host.4", "processes.9", "vtt.1", "vtt.5"]
+summary = "Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock; one live session shares initiative across its fights and keeps outside activities on the world clock."
+draws_on = ["1253", "1254", "1265", "1267", "1270", "1272", "1277", "1280", "directing.4", "host.4", "mesocosm.2", "processes.9", "vtt.1", "vtt.5"]
 
 [statements."world.1"]
 title = "Shape and scale"
@@ -9247,5 +9287,5 @@ draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2",
 title = "What is written is what to generate"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "The product writes what to generate and never a world's content; dialogue, towns, people, assets and animation are generated."
-draws_on = ["1030", "1256", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+summary = "The product specifies generation. A selected bestiary supplies faithful founders and the edition derives the blocks of drifted descendants."
+draws_on = ["1030", "1256", "1276", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]

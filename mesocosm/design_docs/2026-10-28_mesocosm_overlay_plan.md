@@ -67,6 +67,11 @@ round on 2026-10-31 that began with his "Shall we proceed to prototype the neura
 
 ## Constraints
 
+- **Hunts (1280).** An animal-only hunt follows ecological time until someone asks
+  for initiative under the table's usual rules. The creature seat keeps nudging
+  the animal it plays. Test its response under the same bond and nudge on
+  entering turns, including a suggested action it passes over. The VTT overlay
+  carries the encounter handoff and return to ecological time.
 - **Directing, never driving.** A click draws the critter's attention; it weighs each nudge by
   its bond (rulings 59, 60, 175 to 178, 214 to 216). Non-sapient critters are never driven (671);
   `Idle` has no role and the driving intents are the critter's own acts (679); 679 forbids

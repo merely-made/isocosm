@@ -55,7 +55,10 @@ cannot qualify a playable procedure.
    world and edition state intact.
 5. Bind study to physical book copies, labs to rooms and equipment,
    enchantments to items, troupe members to bodies, and bestiary founders to
-   development recipes. Migrate existing study indices against the original
+   development recipes. The catalog at the chosen date supplies the faithful
+   founding block. For creatures exposed to deep time, the adapter derives
+   the descendant's block from its expressed capabilities (1276). Verify both
+   against the same pinned catalog. Migrate existing study indices against the original
    library order. Done when lending, interrupted study, seasonal research,
    injury, equipment changes and inheritable trait changes reach the affected
    systems and remain true on reload.

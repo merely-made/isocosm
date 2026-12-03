@@ -484,7 +484,7 @@ three design docs that cite it. The record holds the words.
 | 130 | A player keeps things of note through who they play and what they pin; Eponym's notes are diegetic, the VTT's and Mesocosm's are not. | none |
 | 131 | A mind remembers what was new to it, mattered to it, was intense, or kept happening. | [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md) |
 | 172 | Ages are read and named, capped by the founder, can realign the world, and are the epochs of cultures and society. | none |
-| 274 | When a merge changes lived outcomes the player chooses: keep their fork, let the replay adjust around them, or let it win, making them tales. | none |
+| 274 | When a merge changes lived outcomes the player chooses: keep their fork, let the replay adjust around them, or let it win, making them tales. | [session network](2026-10-28_session_network_plan.md) |
 | 444 | The world save holds the sim's history plus an opaque section per mode, which builds without that mode carry through unchanged. | [sim host](2026-11-12_sim_host_brief.md), [DOC README](DOC_README.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 451 | An epoch ends by Timed, Gated or PlayerTriggered rule; Timed counts the world's unit and defaults to a year. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 452 | Deep time's span counts epochs in the world's rules, as Mesocosm does; under the default year a century is 100 epochs. | none |
@@ -502,6 +502,8 @@ three design docs that cite it. The record holds the words.
 | 1246 | Deep time develops lineages until they change the world, reshuffling the board and its resources; its span is ecological, billions of years. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1250 | Played rounds stay short; unplayed deep time steps on a coarser rung whose epoch grows with distance from play, to millions of years. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1269 | A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection. | [one product](2026-11-28_one_product_plan.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
+| 1278 | A campaign can host scoped satellite sessions with independent parties. Results return to the parent, with focused contradictions subject to reconciliation. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1279 | Prescribing satellite scope reserves dependencies by default. Both tables can agree at the split where play is provisional and reconciled on return. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md) |
 
 ## World generation
 
@@ -590,6 +592,7 @@ three design docs that cite it. The record holds the words.
 | 1273 | A worldset may hold a true cosmology, or none; tenets are beliefs about it from observation, true, false or partial; some truths are hard or impossible to observe. | none |
 | 1274 | A culture's understanding of its world's true cosmology is measured; each worldset chooses shown, read only or off, read only by default. | none |
 | 1275 | A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset. | none |
+| 1276 | The selected catalog supplies faithful creatures at the chosen starting time. An evolved descendant gets a block derived by its edition from its expressed capabilities. | [content packs](2026-10-28_content_packs_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md), [one product](2026-11-28_one_product_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -1011,6 +1014,8 @@ three design docs that cite it. The record holds the words.
 | 1267 | Outside seats keep acting while the encounter sets the increments of the single world clock. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1270 | Edition-led exploration runs printed activities on the common clock, with explicit adaptations available by profile. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1272 | The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1277 | One live table orders initiative across sites. Separate sessions permit independent orders. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
+| 1280 | An animal-only hunt follows ecological time until the ordinary initiative call. The player still nudges and the animal still chooses its action. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 
 ## Naming
 

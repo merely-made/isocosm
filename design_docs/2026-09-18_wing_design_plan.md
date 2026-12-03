@@ -14565,6 +14565,81 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1002, 1003, 1010, 1255, 1257, vtt.4, world.4, world.5 · summary A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset.
 
+1276. **The bestiary enters at the chosen time. Descendants get their own edition stats.**
+      On 2026-12-02 Mark chose B: "if you want vanilla, just don't expose the
+      creatures to deep time; generate the world at the requisite time with
+      the requisite bestiary from the requisite ruleset/modpack". Founding
+      at the desired date with that catalog and zero elapsed creature history
+      gives the published creatures. When a lineage has diverged, derive
+      the descendant's block from its expressed capabilities by the edition's
+      creature-building rules. The alternative retained the ancestor's block
+      and changed individual entries. This refines World 11 for bestiaries.
+
+      Links: area World generation · draws on 1256, 1257, world.5, world.11, vtt.5 · plans one-product, creature-baseline, content-packs · summary The selected catalog supplies faithful creatures at the chosen starting time. An evolved descendant gets a block derived by its edition from its expressed capabilities.
+
+1277. **One live session has one initiative order across sites.**
+      On 2026-12-02 Mark answered: "i would love it if b was possible, maybe
+      with a realtime constraint? but a sounds about right; if you want
+      separate initiatives, you can run separate sessions. reconciling two
+      forked worlds seems possible". He chose A for the live table. When two
+      fights are in initiative, participants share the order and a completed
+      round advances the world once. Separate sessions can run independent
+      orders. B would have synchronized independent local orders within a
+      live session. A real-time constraint was a suggestion. Whether to
+      reconcile independent world histories beyond the branch proposals of
+      Record 4 stays open. This refines VTT 8.
+
+      Links: area The VTT · draws on 1267, 1272, record.4, vtt.8 · plans one-product, vtt-overlay, session-network · summary One live table orders initiative across sites. Separate sessions permit independent orders.
+
+1278. **A satellite session plays a prescribed scope and returns to its parent campaign.**
+      On 2026-12-02 Mark chose A, rejoining one campaign, over founding a
+      third world from two permanently diverged worlds: "i think a is the
+      more realistic, because within the ambit of a campaign you can choose
+      to prescribe scope to one split vs another. so if you only have
+      parent-child relations between forks, then you always know what
+      ambient aggregate sim layer to discard in favor of the other. then
+      as long as you're not touching the same sites, subsites, or entities as
+      the main session, you're probably good. i guess for a, fork is too
+      strong a term, it's more like a split the party satellite session with
+      limited options relative to the main session of the campaign. but i
+      do like the idea of potentially unrelated sessions within a world and
+      campaign... and what's in the periphery is easy to manage, but what
+      is in focus and contradictions would require a more savvy approach".
+      The parent and child relationship specifies where results return and
+      which ambient simulation prevails. The campaign assigns the satellite
+      its sites, subsites, entities and permitted play. Parties can pursue
+      unrelated stories under that same campaign. A contradiction between
+      played outcomes needs reconciliation under Record 4. Case 1279 settles how the
+      tables prescribe reservations and provisional exceptions at the split.
+
+      Links: area Record and history · draws on 126, 274, 1277, record.1, record.4, host.5 · plans session-network, one-product · summary A campaign can host scoped satellite sessions with independent parties. Results return to the parent, with focused contradictions subject to reconciliation.
+
+1279. **The split agreement reserves dependencies by default and names provisional exceptions.**
+      On 2026-12-02 Mark chose A as the default and included B by agreement:
+      "a by default, i think. isn't that part of prescribing scope when you
+      split? reserve the things the satellite needs to count on, and let
+      the tables agree up front where they're willing to play provisionally
+      and reconcile later." When the satellite opens, the tables agree what
+      it can count on. A conflicting action at the other table waits for a
+      handoff. The same agreement may explicitly allow provisional play on
+      named subjects or actions, whose consequences return for reconciliation.
+      Unaffected play continues at both tables. This refines Record 4.
+
+      Links: area Record and history · draws on 274, 1278, record.1, record.4 · plans session-network, one-product · summary Prescribing satellite scope reserves dependencies by default. Both tables can agree at the split where play is provisional and reconciled on return.
+
+1280. **A hunt runs in ecological time until an ordinary initiative call. The animal still chooses.**
+      On 2026-12-03 Mark chose A: "a, i think. let the hunt run in
+      ecological time until someone asks for initiative, same as any other
+      fight. you're still nudging the animal either way, so why would going
+      into turns give you more control over it?" A creature seat may call
+      for initiative in an animal-only hunt under the same table rules as
+      any other fight. The alternative kept the hunt in ecological time
+      until a tabletop encounter brought the animals in. In either pace the
+      player nudges and the animal chooses how to respond. This refines
+      VTT 8 and applies Mesocosm 2.
+
+      Links: area The VTT · draws on 1253, 1267, 1268, 1277, mesocosm.2, directing.3, vtt.8 · plans one-product, mesocosm-overlay, vtt-overlay · summary An animal-only hunt follows ecological time until the ordinary initiative call. The player still nudges and the animal still chooses its action.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

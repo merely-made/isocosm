@@ -3,7 +3,7 @@
 **Status:** 2026-11-14: brief for Mark to rule on. No code. Mark answered the
 same day (§9): the VTT is the first release target and the foundation stays
 the three games'; the sort by what a table sees is withdrawn. Questions open
-(§8).
+(§8). Case 1276 answers how faithful founders and drifted descendants are statted.
 
 **For:** Mark's 2026-11-13 idea that the VTT, with optional generative aspects
 that prompt a table as a GM might, could be the wing's commitment, and that a
@@ -209,3 +209,8 @@ Read as: the VTT is the first release target; the foundation is built for
 all three games; the sort of mechanics by what a table sees, and the options
 that stopped the unseen half or made the VTT the sole commitment, are
 withdrawn. Whether this is a case for the design record is Mark's to say.
+
+On 2026-12-02 Mark chose the edition or modpack bestiary at the desired
+starting date for faithful creatures. Founders need zero prior exposure to
+deep time for this use. The edition derives an evolved descendant's block
+from its current expressed capabilities (1276, one-product P5 and P7).
