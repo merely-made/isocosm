@@ -14516,6 +14516,55 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area The VTT · draws on 1267, 1270, vtt.8 · plans one-product, vtt-overlay · summary The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative.
 
+1273. **A worldset may hold a true cosmology that beliefs are measured
+      against, or none.** Raised by Mark on 2026-11-29: "you know rimworld's
+      ideology system? what if that system, instead of defining how a colony
+      thinks about the world, defined how the world worked for real,
+      cosmologically? and then factions had various beliefs and thoughts
+      based on that foundational true epistemology, maybe true, maybe false,
+      maybe a mix from observable evidence...? like I think a way of judging
+      the evolving ecology/neural net/civilization is whether it understands
+      the way things actually are", and "we can always allow for worlds with
+      no epistemology too, so development doesn't converge except in
+      response to the conditions" and "discovering the truth of the world
+      should not be simple, although i suppose that depends on the truths.
+      some may indeed be impossible to discover anyway." On 2026-12-03 he
+      chose "Record it as a case". The reading: a worldset may hold how its
+      world really works (which processes yield which effects, and what its
+      gods, dead and magic are), or hold none. Tenets (50) are beliefs about
+      it, formed from what their holders observed (Processes 11), and each
+      can be true, false or partly true against it. Truths differ in how
+      hard they are to observe, and some cannot be observed, so cultures
+      need not converge; a false belief may still pay. Not built.
+
+      Links: area World generation · draws on 50, 1008, 1256, 1260, schema.4, processes.11, world.4, world.9 · summary A worldset may hold a true cosmology, or none; tenets are beliefs about it from observation, true, false or partial; some truths are hard or impossible to observe.
+
+1274. **How well a culture understands its world is a world setting, read
+      only by default.** Chosen by Mark on 2026-12-03: "A world setting,
+      read by default", over read only always or shown to the table. The
+      reading: where a worldset holds a true cosmology (1273), the sim can
+      measure how far a culture's tenets sit from it given what the culture
+      could have observed. Each worldset chooses whether that measure is
+      shown to the table, read only by the GM and the storyteller (as a lens
+      or a source of hooks), or off; read only is the default, so a table is
+      not shown a score of its own people unless it asks. Not built.
+
+      Links: area World generation · draws on 1010, 1273, vtt.4, world.4 · summary A culture's understanding of its world's true cosmology is measured; each worldset chooses shown, read only or off, read only by default.
+
+1275. **A worldset decides which of its settings a world-changing hook may
+      push past its bounds.** Raised by Mark on 2026-11-29: "some conditions
+      perhaps being made into campaign arc hooks that when addressed, change
+      the world!" Chosen on 2026-12-03: "The worldset decides", over within
+      bounds only or past bounds always. The reading: a hook the sim offers
+      (VTT 4), its arc a thread of cause-links (1010), may move a fluid
+      setting (World 4's "static or fluid over time under conditions").
+      Each worldset marks, per setting, whether a hook moves it only within
+      its bounds, the world still conforming (1255), or may push it past
+      them, which realigns the world (1002) as an instance of another
+      worldset, kept as a fork in the record (1003). Not built.
+
+      Links: area World generation · draws on 1002, 1003, 1010, 1255, 1257, vtt.4, world.4, world.5 · summary A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

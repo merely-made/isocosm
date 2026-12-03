@@ -587,6 +587,9 @@ three design docs that cite it. The record holds the words.
 | 1257 | A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them. | none |
 | 1258 | A world's shape is a worldset setting, fixed or chosen among the shapes it allows; the starter's undeclared seed-drawn sphere odds are a defect. | none |
 | 1260 | A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data. | none |
+| 1273 | A worldset may hold a true cosmology, or none; tenets are beliefs about it from observation, true, false or partial; some truths are hard or impossible to observe. | none |
+| 1274 | A culture's understanding of its world's true cosmology is measured; each worldset chooses shown, read only or off, read only by default. | none |
+| 1275 | A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset. | none |
 
 ## Organs: glyphs, impresa, hagiograph
 

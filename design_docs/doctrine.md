@@ -1321,16 +1321,25 @@ critter; a sophont; a god; dead, its entity on the planes); its agentless
 processes are its own metabolism, chosen where it is a critter or a sophont;
 its geology is its anatomy. Its storyteller is its own agency: a disposition
 and goals directing its weather, plagues and wild events, set by its founder.
+Its worldset may hold a true cosmology, how the world really works, or none;
+tenets are beliefs about it from what their holders observed, true, false or
+partly true, and some truths are hard or impossible to observe. How well a
+culture understands it is measured, shown, read only by the GM and
+storyteller, or off as the worldset sets, read only by default.
 
 *Not yet built:* a world's settings, its worldset (case 1252), are not drawn.
 One is written (`generate/starter.rs`): a seed draws its map, its roster and
 its founders, while its rates, materials, pressures and which ecologies run
 are constants, so every founded world is the same world with another cast.
+A true cosmology and the measure of understanding are not built.
 
-Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010 · summary A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid.
+Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010, 1273, 1274 · summary A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid; its worldset may hold a true cosmology that beliefs are measured against.
 
 *Refined 2026-10-22 from cases 1008 and 1010 (Mark: "Storyteller to World
 4").*
+
+*Refined 2026-12-03 from cases 1273 and 1274 (Mark: "Record it as a case";
+"A world setting, read by default").*
 
 ### World 5. Founding and authoring
 
@@ -1350,7 +1359,10 @@ settings is fixed or given as bounds the seed draws within, and the edition
 paired with it may fix a setting or narrow its bounds; a worldset that
 cannot meet an edition's needs is not paired with it. A worldset may itself
 be generated within bounds over its settings, as well as configured, so
-worldsets are kept as plain data.
+worldsets are kept as plain data. A hook that changes the world moves a
+fluid setting; the worldset marks, per setting, whether it stays within
+bounds or may be pushed past them, which realigns the world as a fork into
+another worldset.
 
 *Not yet built:* a worldset kept apart from a seed (`Founding` holds both in
 one value), any way to make one but writing it in code, and a generator of
@@ -1360,7 +1372,7 @@ worldsets.
 maps and enters a preview at its selected tick. The general editor for
 asserting, replacing and removing placed world content remains open in sim S5.
 
-Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257, 1260 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it.
+Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257, 1260, 1275 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it.
 
 *Refined 2026-10-22 from cases 1002 and 1003 (Mark: "Both as drafted").*
 
@@ -1371,6 +1383,8 @@ rules, pick a randomly generated world that works for the combo").*
 might be necessitated by the ruleset, right?").*
 
 *Refined 2026-11-29 from case 1260 (Mark: "agreed.").*
+
+*Refined 2026-12-03 from case 1275 (Mark: "The worldset decides").*
 
 ### World 6. Sites are lifted to volume
 

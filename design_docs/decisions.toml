@@ -6820,6 +6820,27 @@ summary = "The GM selects a site, reviews its local characters and confirms who 
 draws_on = ["1267", "1270", "vtt.8"]
 plans = ["one-product", "vtt-overlay"]
 
+[cases."1273"]
+title = "A worldset may hold a true cosmology that beliefs are measured against, or none"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A worldset may hold a true cosmology, or none; tenets are beliefs about it from observation, true, false or partial; some truths are hard or impossible to observe."
+draws_on = ["50", "1008", "1256", "1260", "processes.11", "schema.4", "world.4", "world.9"]
+
+[cases."1274"]
+title = "How well a culture understands its world is a world setting, read only by default"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A culture's understanding of its world's true cosmology is measured; each worldset chooses shown, read only or off, read only by default."
+draws_on = ["1010", "1273", "vtt.4", "world.4"]
+
+[cases."1275"]
+title = "A worldset decides which of its settings a world-changing hook may push past its bounds"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset."
+draws_on = ["1002", "1003", "1010", "1255", "1257", "vtt.4", "world.4", "world.5"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9177,15 +9198,15 @@ draws_on = ["72", "74", "88", "996", "997", "1004"]
 title = "The world is a generative entity"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid."
-draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010"]
+summary = "A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid; its worldset may hold a true cosmology that beliefs are measured against."
+draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010", "1273", "1274"]
 
 [statements."world.5"]
 title = "Founding and authoring"
 source = "design_docs/doctrine.md"
 area = "World generation"
 summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it."
-draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257", "1260"]
+draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257", "1260", "1275"]
 
 [statements."world.6"]
 title = "Sites are lifted to volume"
