@@ -293,6 +293,60 @@ from the same person, a disclosed kinship or deed changes only the answers
 of observers who learned it, and inspection identifies the grounds for each
 answer. Replaying the same history must preserve those differences.
 
+#### Taking a resident or creating a character (1287)
+
+**Taking a resident.** Start from the same native subject. Cosmograph's
+`Simulation::denizen` reads kin, other relations, standing, site and daily
+round for named individuals. Keep the native identity for unnamed residents
+as well. Surface the connections the seat may know, including people who
+live elsewhere. Offer additions and revisions against those
+subjects. Show what an edit would displace. An unplayed detail can yield to
+a choice. If the change revises something a player relied on, use the
+campaign's explicit history-edit path (World 5, Record 4). A later change
+in a relationship can also be a new event in its own right.
+
+**Creating a character.** Proposed implementation: the pinned edition or
+modpack maps its ancestry, background, selected lore, bond or flaw choices
+to criteria. Keep the choice's source record, any facts the player fixes,
+roles still open, requirements on the world, and conditions that could
+later present a hook. Distinguish a required fact from a preference the
+generator should favor. Only use fields the edition actually supplies.
+Published mechanical grants stay attached to the sheet. The prose cue can
+give way to a more particular relationship or event through play.
+
+Bind compatible existing subjects first where the player's choices call for
+them. Where there is room, use the criteria to propose people, communities,
+places or past events. A tie can point beyond the starting site. Admit the
+starting facts separately from the conditions for a future event. A family
+tie can be true even if its proposed reunion never occurs. If circumstances
+change, recheck the open hook against the world. A previously witnessed
+meeting remains in the history even after the hook is reshaped or dropped. When the
+player leaves a cause or motive unknown and the sim has not established it,
+whether the host settles it privately at creation or leaves it open to later
+events remains a design choice.
+
+**Implementation boundary.** Pathfinder's saved draft and `Background` records
+supply choice IDs and mechanical grants. The campaign already has
+`StoryletProposal` (requirements, role slots, effects) and `CastRoleRequest`
+(constraints and locks). The native host can preview against a world revision
+and admit supported facts and history. Its ordinary storylet reader supplies
+an empty set of private fact IDs. A hook using a hidden cause needs the
+host's private eligibility check before any seat receives the public result.
+Map chargen choices into those paths.
+The current role slot selects by tags. Binding a native kin relation, drawing
+a missing counterpart with a stable identity, and projecting the edits to
+the owning seat are integration work. An invitation to generate from a
+choice uses the campaign's existing authoring authority and disclosure.
+
+Done when taking a resident shows an existing off-site relation by its native
+identity and a permitted change persists after reopen. In the new-character
+path, use the same selected background with two compatible world draws.
+Both must honor the locked choices and edition grants while admitting
+different circumstances. Preview must leave the world untouched, accepting
+twice must create one history, and a conflicting played fact must be surfaced.
+Retire a cue when play overtakes it and verify that its accepted history,
+relationships and mechanical grants still have the right provenance.
+
 ### P7. Worldsets made and drawn
 
 What exists: the sim's `Founding` holds a worldset's settings and the seed in

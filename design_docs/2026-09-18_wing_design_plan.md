@@ -14652,6 +14652,29 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Record and history · draws on 1265, record.3, directing.4, processes.14 · plans one-product · summary After an export diverges through play, either version may travel with the habits it learned in its own history.
 
+1287. **Character creation can displace incidental content and guide the generation of personal circumstances.**
+      On 2026-12-03 the question offered A, choose a native character from
+      existing populations, or B, let the choice establish a community.
+      Mark reframed it: "you want to allow things players do to displace
+      content that would otherwise have no relevance to their decisions.
+      if you pick an existing entity to play, they should have their own
+      connections surfaced from the sim, that can then be altered (like
+      rimworld; sometimes initial colonists have family that isn't present,
+      or history, or other hooks for later events. bonds and flaws and whatnot
+      in dnd are like that too; it's prewritten guff to cue up a deeper
+      story that can displace it). and it would be nice if we could give the
+      generation some direction in b... like creating an event template from
+      the criteria and then generating specific circumstances and conditions
+      related to what you choose for your character in line with the
+      ruleset/background/chargen?" A taken resident brings their own
+      connections into play. Character choices can guide generation of a
+      compatible origin, people, past events and conditions for future
+      hooks. Play can supersede the starting prompt. This refines World 11
+      and applies the displacement and lived-history rules of World 5 and
+      Record 4. The proposed template mapping is in the one-product plan.
+
+      Links: area World generation · draws on 89, 190, 191, 1256, 1276, world.5, world.11, record.4 · plans one-product, vtt-overlay · summary Surface a chosen resident's editable connections and use edition and background choices to generate compatible circumstances that play can develop or displace.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

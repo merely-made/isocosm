@@ -1499,12 +1499,17 @@ knows, wants and thinks of the asker; any limb pose or animation.
 A campaign can found its bestiary at the chosen date from the selected
 edition or modpack. At introduction its entries reproduce their catalog
 blocks. After deep-time drift the edition derives a descendant's block from
-its expressed capabilities. The ancestry and background lists remain open.
+its expressed capabilities. In character creation an existing resident brings
+their own ties and history into view. Players can alter those connections.
+For a new character, edition choices and background cues can direct the draw
+of compatible people, communities, past circumstances and future hooks.
+Choices can displace incidental generated detail. Once people have acted on
+a fact, changing that history follows World 5 and Record 4.
 
-Links: draws on 1030, 1256, 1276, schema.1, world.4, world.5, world.10, vtt.5 · summary The product specifies generation. A selected bestiary supplies faithful founders and the edition derives the blocks of drifted descendants.
+Links: draws on 1030, 1256, 1276, 1287, schema.1, world.4, world.5, world.10, vtt.5 · summary The product specifies generation. A selected bestiary supplies faithful founders and the edition derives the blocks of drifted descendants.
 
-*Refined 2026-12-02 from case 1276. Mark: "if you want vanilla, just don't
-expose the creatures to deep time".*
+*Refined 2026-12-03 from case 1287. Mark asked for "an event template from
+the criteria" and a resident's "own connections surfaced from the sim".*
 
 ## Organs: glyphs, impresa, hagiograph
 

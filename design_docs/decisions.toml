@@ -6926,6 +6926,14 @@ summary = "After an export diverges through play, either version may travel with
 draws_on = ["1265", "directing.4", "processes.14", "record.3"]
 plans = ["one-product"]
 
+[cases."1287"]
+title = "Character creation can displace incidental content and guide the generation of personal circumstances"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Surface a chosen resident's editable connections and use edition and background choices to generate compatible circumstances that play can develop or displace."
+draws_on = ["89", "190", "191", "1256", "1276", "record.4", "world.5", "world.11"]
+plans = ["one-product", "vtt-overlay"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9333,4 +9341,4 @@ title = "What is written is what to generate"
 source = "design_docs/doctrine.md"
 area = "World generation"
 summary = "The product specifies generation. A selected bestiary supplies faithful founders and the edition derives the blocks of drifted descendants."
-draws_on = ["1030", "1256", "1276", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+draws_on = ["1030", "1256", "1276", "1287", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
