@@ -7,7 +7,12 @@
 //! The difference test permutes arm labels within each drawn world, which is
 //! exact for paired draws and for tied, discrete readings. The equivalence
 //! test certifies distance below the reading's bound by the DKW-Massart
-//! inequality applied to each arm. Both families are Holm-corrected. A draw
+//! inequality applied to each arm. The two families are corrected by what
+//! a comparison claims of them (case 1266). It is equivalent only if every
+//! reading is certified, an intersection-union test, which holds its level
+//! with each reading tested at alpha and no correction. It is different if
+//! any reading is detected, a union test, so the difference family is
+//! Holm-corrected. A draw
 //! an arm refused has no readings there and is left out of the comparison;
 //! a crowd under certification that refuses more than one draw in a hundred
 //! fails it, and a control's refusals are recorded with no bound.
@@ -26,8 +31,8 @@ pub struct ReadingResult {
     pub p_difference: f64,
     pub p_difference_holm: f64,
     pub detected: bool,
+    /// Uncorrected: certification is an intersection-union test.
     pub p_equivalence: f64,
-    pub p_equivalence_holm: f64,
     pub certified: bool,
 }
 
@@ -182,17 +187,14 @@ pub fn compare(
             p_difference_holm: 0.0,
             detected: false,
             p_equivalence: equivalence(d, bound, draws),
-            p_equivalence_holm: 0.0,
             certified: false,
         });
     }
     let difference = holm(&rows.iter().map(|r| r.p_difference).collect::<Vec<_>>());
-    let equivalent = holm(&rows.iter().map(|r| r.p_equivalence).collect::<Vec<_>>());
-    for (row, (pd, pe)) in rows.iter_mut().zip(difference.into_iter().zip(equivalent)) {
+    for (row, pd) in rows.iter_mut().zip(difference) {
         row.p_difference_holm = pd;
         row.detected = pd <= settings.alpha;
-        row.p_equivalence_holm = pe;
-        row.certified = pe <= settings.alpha;
+        row.certified = row.p_equivalence <= settings.alpha;
     }
     let equivalent = rows.iter().all(|r| r.certified);
     let different = rows.iter().any(|r| r.detected);

@@ -14386,6 +14386,28 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · amends 1254 · draws on 1253, 1262, directing.4, processes.14, vtt.2, vtt.5, vtt.8 · summary Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body.
 
+1266. **The probe certifies each reading's equivalence at alpha,
+      uncorrected; its difference family stays Holm-corrected.** Ruled by
+      Mark on 2026-12-03: "yeah, fix", on the field substrate brief's
+      cross-examination
+      (`mesocosm/design_docs/2026-12-03_field_substrate_brief.md`, §2),
+      which found that `cosmograph-probe` Holm-corrects its equivalence
+      family although a comparison is equivalent only if every reading is
+      certified. The reading: certification is an intersection-union test,
+      which holds its level with each reading tested at alpha and no
+      correction; Holm controls the familywise error of a union test, where
+      any one rejection makes the claim. The difference family is that case
+      (any detected reading fails a comparison), so Holm stays there; only
+      the equivalence family changes. It amends 1165's "the probe's Holm
+      corrected tests" to that split. `probe::check::compare` certifies a
+      reading when its own equivalence p is at most alpha, the receipt drops
+      `p_equivalence_holm`, and a test pins three alike readings near p 0.029
+      each, certified at 5%, which Holm over three had refused.
+      Certifications made before were stricter than needed, never looser, so
+      none is reopened.
+
+      Links: area Processes and rules · amends 1165 · draws on 113, 317, processes.6 · summary The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

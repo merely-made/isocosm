@@ -6761,6 +6761,14 @@ summary = "Isocosm is one living world played at chosen levels of control: every
 draws_on = ["1253", "1262", "directing.4", "processes.14", "vtt.2", "vtt.5", "vtt.8"]
 amends = ["1254"]
 
+[cases."1266"]
+title = "The probe certifies each reading's equivalence at alpha, uncorrected; its difference family stays Holm-corrected"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected."
+draws_on = ["113", "317", "processes.6"]
+amends = ["1165"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8727,7 +8735,7 @@ title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
 summary = "The noted run as individuals; the fungible agree in distribution; outside the rendered area the one sim's cohort form, mass-law demography and mass-derived encounters, fitted only where checks fail."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "sim-execution D2", "sim-execution D24"]
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "sim-execution D2", "sim-execution D24"]
 
 [statements."processes.7"]
 title = "Time"

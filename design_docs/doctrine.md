@@ -355,11 +355,11 @@ without creating personal histories. Advancing whole regions over a span by
 certified cohort rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, sim-execution D2, sim-execution D24 · summary The noted run as individuals; the fungible agree in distribution; outside the rendered area the one sim's cohort form, mass-law demography and mass-derived encounters, fitted only where checks fail.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24 · summary The noted run as individuals; the fungible agree in distribution; outside the rendered area the one sim's cohort form, mass-law demography and mass-derived encounters, fitted only where checks fail.
 
-*Refined 2026-11-08 from case 1163 (Mark: "Yes, one sim with C's form";
-"starting from the work of the field sounds smarter to me than winging
-it").*
+*Applied 2026-12-03, case 1266 (Mark: "yeah, fix"): each reading's
+equivalence is certified at alpha uncorrected; the difference family stays
+Holm-corrected.*
 
 ### Processes 7. Time
 

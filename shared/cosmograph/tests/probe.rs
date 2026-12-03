@@ -221,6 +221,28 @@ fn the_statistics_detect_what_they_should() {
     assert!(apart.different && !apart.equivalent && !apart.pass);
 }
 
+/// Certification is an intersection-union test (case 1266): a comparison is
+/// equivalent only if every reading is, so each is certified at alpha with no
+/// correction. Three alike readings whose equivalence p is about 0.029 each
+/// are certified; Holm over three would have put the smallest at 0.088.
+#[test]
+fn every_reading_is_certified_at_alpha_with_no_correction() {
+    let settings = Settings {
+        alpha: 0.05,
+        permutations: 199,
+        seed: 1,
+    };
+    let row = |k: u64| vec![k % 9, k % 5, k % 7];
+    let a: Vec<Vec<u64>> = (0..600).map(row).collect();
+    let readings: Vec<(String, u32)> = ["x", "y", "z"].iter().map(|k| (k.to_string(), 128)).collect();
+    let c = check::compare("alike", &readings, &a, &a, settings);
+    for r in &c.readings {
+        assert!(r.p_equivalence > settings.alpha / 3.0 && r.p_equivalence <= settings.alpha, "{}", r.p_equivalence);
+        assert!(r.certified);
+    }
+    assert!(c.equivalent && !c.different && c.pass);
+}
+
 #[test]
 fn a_crowd_under_certification_may_refuse_one_draw_in_a_hundred() {
     let settings = Settings {

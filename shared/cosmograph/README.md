@@ -27,8 +27,9 @@ speedup and whether every deterministic field came out as before.
 feeding when food is short, over drawn worlds of the `probe` module's domain.
 Each world runs four ways: twice through the exact individual runner, once as
 a crowd, and once as a crowd that averages reserves. Readings are derived from
-the definitions; each gets a difference test and an equivalence test against
-its bound, Holm-corrected. `--density` runs only the exact and crowd arms, to
+the definitions; each gets a difference test, Holm-corrected across the
+readings, and an equivalence test against its bound, certified at alpha with
+no correction since every reading must pass (case 1266). `--density` runs only the exact and crowd arms, to
 measure savings without a verdict; `--members LO HI` overrides the domain's
 members per site and lineage; `--water` has every world contest water as well
 as food; `--predators` adds a lineage that hunts the others by ruling 287's

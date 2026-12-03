@@ -61,7 +61,8 @@ fn arms(n: u64, b: impl Fn(&Aging, u64) -> u64) -> (Vec<Vec<u64>>, Vec<Vec<u64>>
 
 /// The distribution check, run in release: `DEATH_DRAWS` replicates per
 /// role (20,000 by default), each reading's distance bounded at 50 per
-/// mille, both test families Holm-corrected at 5%.
+/// mille, at 5%: the difference family Holm-corrected, each reading's
+/// equivalence uncorrected (case 1266).
 #[test]
 #[ignore = "tens of millions of per-tick draws; run in release"]
 fn a_death_drawn_once_matches_the_per_tick_draw_in_distribution() {
@@ -72,7 +73,7 @@ fn a_death_drawn_once_matches_the_per_tick_draw_in_distribution() {
         for r in &c.readings {
             eprintln!(
                 "{}: {}: distance {:.4}, means {:.1} / {:.1}, difference p {:.4}, equivalence p {:.2e}",
-                c.name, r.key, r.distance, r.mean_a, r.mean_b, r.p_difference_holm, r.p_equivalence_holm
+                c.name, r.key, r.distance, r.mean_a, r.mean_b, r.p_difference_holm, r.p_equivalence
             );
         }
         eprintln!("{}: pass {}", c.name, c.pass);
