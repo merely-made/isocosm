@@ -283,95 +283,65 @@ as a term the policy weighs as it weighs the bond, and trust per kind of ask
 learned from how following turned out. Standing stays a reading of deeds, so
 an opinion can always be explained by what was done.
 
-Personal standing addresses the character (1271). An observer can learn of
-a deed or family tie through a report. The observer must have received that
-information before it can affect an answer. The creature bond separately
-uses the player's persona through lineage regard (1227).
+Personal standing is specific to the observer and the character (1271).
+What an observer learns through dealings, reports or known relationships can
+affect later answers. Each answer can be traced to the evidence available
+to that observer at the time. Characters played by the same persona retain
+their own standing. The creature bond draws on lineage regard for the
+player's persona (1227).
 
-Done when two characters played by one persona can earn different answers
-from the same person, a disclosed kinship or deed changes only the answers
-of observers who learned it, and inspection identifies the grounds for each
-answer. Replaying the same history must preserve those differences.
+#### Generating relations, circumstances and events (1287–1289)
 
-#### Taking a resident or creating a character (1287)
+**Character inputs.** For an existing resident, start with the native subject
+and the relations, standing and history visible to its seat. Keep references
+to subjects who are elsewhere. Players can retain or alter those connections.
+A change to established history follows the campaign's history-edit rules
+(World 5, Record 4). A relationship changing through play produces a new event.
 
-**Taking a resident.** Start from the same native subject. Cosmograph's
-`Simulation::denizen` reads kin, other relations, standing, site and daily
-round for named individuals. Keep the native identity for unnamed residents
-as well. Surface the connections the seat may know, including people who
-live elsewhere. Offer additions and revisions against those
-subjects. Show what an edit would displace. An unplayed detail can yield to
-a choice. If the change revises something a player relied on, use the
-campaign's explicit history-edit path (World 5, Record 4). A later change
-in a relationship can also be a new event in its own right.
+For a new character, the pinned edition or modpack maps character-creation
+choices to generation criteria. Carry the source choice, facts the player
+fixes, preferences for the draw, requirements on the world, and open roles.
+The edition owns the mechanical grants. A narrative cue can give way to
+specific circumstances as the character's story develops.
 
-**Creating a character.** Proposed implementation: the pinned edition or
-modpack maps its ancestry, background, selected lore, bond or flaw choices
-to criteria. Keep the choice's source record, any facts the player fixes,
-roles still open, requirements on the world, and conditions that could
-later present a hook. Distinguish a required fact from a preference the
-generator should favor. Only use fields the edition actually supplies.
-Published mechanical grants stay attached to the sheet. The prose cue can
-give way to a more particular relationship or event through play.
+**Generation.** Use role constraints to bind existing subjects or propose
+compatible people, communities and places. The proposal describes relations
+between subjects, past circumstances, and conditions that might bring a
+future event into play. Record accepted facts with their source and world
+revision. A relation can persist while any number of hooks referring to it
+are taken up, reshaped or dropped. Player choices can displace incidental
+generated detail. Surface a conflict with history a player has relied on.
 
-Bind compatible existing subjects first where the player's choices call for
-them. Where there is room, use the criteria to propose people, communities,
-places or past events. A tie can point beyond the starting site. Admit the
-starting facts separately from the conditions for a future event. A family
-tie can be true even if its proposed reunion never occurs. If circumstances
-change, recheck the open hook against the world. A previously witnessed
-meeting remains in the history even after the hook is reshaped or dropped.
+**Open causes.** Give each unresolved question an identity its dependants
+can reference. While an event can proceed without its answer, leave the
+question open. When an action or consequence depends on it, the host reads
+the accepted facts and draws only what they leave undecided. Commit the
+answer and the dependent event together, with separate disclosure. Other
+dependants and replay reuse the accepted answer. Offstage activity can
+settle a cause before any player learns it.
 
-**Unanswered causes (1288).** The missing sister can have an identity, family
-ties and a last known departure while the reason she left stays open. If an
-action or clue would be the same whichever reason applies, play can continue
-without a draw. When her choice or a clue would depend on the reason, use
-anything already established in play. Generate only the missing answer
-consistent with the accepted facts. This can happen offstage. Her motive
-then governs later actions even if the players have yet to discover it.
+**Scene preparation.** A queued entry belongs to a scene and refers to the
+questions, candidate answers and world facts its material depends on. The GM
+can draw or regenerate candidates privately. Preparation leaves the world
+clock, accepted history and autonomous draws untouched. For an event outside
+the prepared scene, the sim resolves its dependencies independently of the
+queue, even when a queued candidate would fit. When the GM uses a scene,
+compare its premises with current facts. Show the GM which material still
+fits and which fact overtook a suggestion. The GM can keep compatible
+material or revise, regenerate or discard affected entries. Applying a
+scene uses the campaign's existing authoring and disclosure rules.
 
-Proposed implementation: give the open question a stable key. Resolve it
-once in the host transaction for the first dependent action or clue. Record
-the answer and the event that needed it with their respective disclosure.
-A retry or a second reader uses the accepted answer; an abandoned action
-leaves no accidental resolution. A GM can privately draw, redraw, save and
-queue suggestions against the same question. Keep those drafts and their
-draws apart from autonomous simulation until used. Revalidate a queued
-suggestion against current facts and surface a conflict to the GM before
-using it. One detail remains open: if an earlier offstage event needs the
-answer, does a still-compatible queued suggestion take precedence there,
-or is its use confined to the scene the GM prepared?
-
-**Implementation boundary.** Pathfinder's saved draft and `Background` records
-supply choice IDs and mechanical grants. The campaign already has
-`StoryletProposal` (requirements, role slots, effects) and `CastRoleRequest`
-(constraints and locks). The native host can preview against a world revision
-and admit supported facts and history. Its ordinary storylet reader supplies
-an empty set of private fact IDs. A hook using a hidden cause needs the
-host's private eligibility check before any seat receives the public result.
-Map chargen choices into those paths.
-The current role slot selects by tags. Binding a native kin relation, drawing
-a missing counterpart with a stable identity, and projecting the edits to
-the owning seat are integration work. An invitation to generate from a
-choice uses the campaign's existing authoring authority and disclosure.
-
-Done when taking a resident shows an existing off-site relation by its native
-identity and a permitted change persists after reopen. In the new-character
-path, use the same selected background with two compatible world draws.
-Both must honor the locked choices and edition grants while admitting
-different circumstances. Preview must leave the world untouched, accepting
-twice must create one history, and a conflicting played fact must be surfaced.
-Retire a cue when play overtakes it and verify that its accepted history,
-relationships and mechanical grants still have the right provenance.
-
-For case 1288, run unrelated play with the question open and confirm it
-remains unanswered. Let play establish a reason before the first dependent
-clue and verify that the clue uses it without another draw. On a separate
-run, let an offstage decision require the first draw; a later clue and a
-save/reopen must agree with that decision. Preview twice and queue a clue
-without advancing the clock or disclosing its private basis. Make the
-queued clue incompatible through play and verify that it cannot silently
-replace the established answer.
+**Stack.** Cosmograph's `Simulation::denizen` reads kin, other relations,
+standing, site and daily round for named residents. Preserve native subject
+identity for unnamed residents too. Pathfinder's draft and `Background`
+records supply choices and mechanical grants. `StoryletProposal` represents
+requirements, roles and effects. `CastRoleRequest` carries constraints and
+locks. The native host can preview against a world revision and admit facts
+and history. Its ordinary storylet reader currently supplies an empty set of
+private fact IDs. The work is to map edition choices into proposals, bind
+roles by native relations as well as tags, admit generated subjects with
+stable identities, and connect private eligibility, on-demand resolution and
+scene-scoped preparation to the host and seat views.
 
 ### P7. Worldsets made and drawn
 

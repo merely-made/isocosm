@@ -14690,6 +14690,19 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1287, record.1, world.11, vtt.4 · plans one-product, vtt-overlay · summary An unresolved cause stays open for play to supply. The first action or clue that needs an answer settles it; the GM can prepare, regenerate and queue suggestions ahead of time.
 
+1289. **Queued suggestions belong to their scenes. The sim settles earlier dependencies independently.**
+      On 2026-12-03 Mark chose "B" over preferring a compatible queued
+      answer whenever the sim first needs one. A suggestion stays with the
+      scene the GM prepared. If play elsewhere requires an answer first,
+      the sim resolves it from the accepted world and current circumstances.
+      An established answer applies when the scene comes up. If it overtakes
+      the suggestion, the GM sees what changed and can revise, regenerate
+      or discard the affected material. This refines World 11. Mark's
+      instruction to design a generative capability ("relations, not a
+      relation") applies Method 11 to the character and event plans.
+
+      Links: area World generation · draws on 1261, 1287, 1288, method.11, world.11, vtt.4 · plans one-product, vtt-overlay · summary A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

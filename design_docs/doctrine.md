@@ -1496,23 +1496,20 @@ enters by assertion (Schema 1, World 5).
 *Not yet built:* peopled regions (World 10); dialogue from what a person
 knows, wants and thinks of the asker; any limb pose or animation.
 
-A campaign can found its bestiary at the chosen date from the selected
-edition or modpack. At introduction its entries reproduce their catalog
-blocks. After deep-time drift the edition derives a descendant's block from
-its expressed capabilities. In character creation an existing resident brings
-their own ties and history into view. Players can alter those connections.
-For a new character, edition choices and background cues can direct the draw
-of compatible people, communities, past circumstances and future hooks.
-Choices can displace incidental detail. An unanswered cause stays open until
-play supplies it or an action or clue depends on it. At that point the sim
-uses the established facts and draws only what is still needed. The GM may
-privately generate, regenerate and queue suggestions earlier. A settled
-cause may remain hidden. Changing lived history follows World 5 and Record 4.
+At the chosen founding date, bestiary entries reproduce their edition or modpack
+blocks. After drift, the edition derives a descendant's block from its expressed
+capabilities. A taken resident brings editable ties and history. For a new character,
+edition choices guide the draw of subjects, relations, circumstances and future hooks.
+Choices can displace incidental detail. An open cause settles when play supplies
+it or an event depends on it. The sim draws only what accepted facts leave open.
+GM suggestions can be drawn privately and queued for specific scenes. Earlier
+events resolve independently. The GM can revise overtaken material. Settled causes
+may remain hidden. Changing lived history follows World 5 and Record 4.
 
-Links: draws on 1030, 1256, 1276, 1287, 1288, schema.1, world.4, world.5, world.10, vtt.5 · summary The product specifies generation. Founders reproduce the selected bestiary, descendants express drift, and character choices shape circumstances. An open cause is settled on demand; the GM can prepare suggestions earlier.
+Links: draws on 1030, 1256, 1276, 1287, 1288, 1289, schema.1, world.4, world.5, world.10, vtt.5 · summary The product specifies generation. Founders reproduce the selected bestiary, descendants express drift, and character choices shape circumstances. Open causes settle on demand. GM suggestions are scoped to their scenes.
 
-*Refined 2026-12-03 from case 1288. Mark: "on its own, the sim should
-generate an answer when needed, not before."*
+*Refined 2026-12-03 from case 1289. Mark chose "B", keeping the queued
+suggestion attached to its planned scene.*
 
 ## Organs: glyphs, impresa, hagiograph
 

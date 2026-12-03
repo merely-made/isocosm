@@ -6942,6 +6942,14 @@ summary = "An unresolved cause stays open for play to supply. The first action o
 draws_on = ["1287", "record.1", "vtt.4", "world.11"]
 plans = ["one-product", "vtt-overlay"]
 
+[cases."1289"]
+title = "Queued suggestions belong to their scenes. The sim settles earlier dependencies independently"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play."
+draws_on = ["1261", "1287", "1288", "method.11", "vtt.4", "world.11"]
+plans = ["one-product", "vtt-overlay"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9348,5 +9356,5 @@ draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2",
 title = "What is written is what to generate"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "The product specifies generation. Founders reproduce the selected bestiary, descendants express drift, and character choices shape circumstances. An open cause is settled on demand; the GM can prepare suggestions earlier."
-draws_on = ["1030", "1256", "1276", "1287", "1288", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+summary = "The product specifies generation. Founders reproduce the selected bestiary, descendants express drift, and character choices shape circumstances. Open causes settle on demand. GM suggestions are scoped to their scenes."
+draws_on = ["1030", "1256", "1276", "1287", "1288", "1289", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]

@@ -102,18 +102,16 @@ W5's done-condition for the VTT.
 
 ### RS. Rulesets as versioned editions
 
-For case 1287, use the saved edition draft's actual choices as inputs to a
-world proposal. Preview which resident ties would be reused or changed and
-which people or circumstances would be generated. For a taken resident,
-start from their seat-disclosed sim connections. Accept starting facts and
-relations through the host and leave conditional hooks eligible for later
-play. Tie any future offer to its source choices and recheck it at use.
-The GM can generate or regenerate suggestions for an open cause and queue
-dependent material (1288). Show which items are drafts, which depend on
-an open question and which have been overtaken by an established fact.
-Recheck a prepared item when used. Keep the private cause and the clue
-shown to a seat under separate disclosure. One-product P6 carries the
-checks for the first dependent action, replay and stale suggestions.
+Cases 1287–1289 connect edition choices with world generation. Project an
+existing resident's relations under the seat's disclosure. For a new
+character, turn the edition draft's choices into criteria for subjects,
+relations, circumstances and event conditions. The host previews and admits
+the resulting world changes. The GM's private queue groups suggestions by
+scene. Earlier simulation events resolve their own dependencies from the
+world. A scene shows which premises still fit and which established facts
+overtook its proposals, so the GM can revise the affected entries.
+One-product P6 defines the generation and resolution rules.
+
 Rulings 538 to 543 (2026-10-03): the VTT plays recognized editions faithfully as versioned rulesets, keeping the GM's decision points and recording their rulings, with a toolkit grown from what they repeat. A world chooses whether the sim or its ruleset leads, and 114's calibration holds only where the sim leads. An encounter across systems runs under a named hybrid profile. Ars Magica 5th Edition joins 5e and Pathfinder 2e (522). In a ruleset-led world an edition's own state persists beside the body with declared relations (542), and its procedures run unattended under declared decision policies (543). No phase or done-condition carried these.
 - Built, by the old plan's Progress (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:279-290`): Pathfinder 2e creation from a saved, explained draft (cases 1020, 1021, 1026, 1029 to 1031), the founding panel's edition picker (case 1033), encounter mode, Stride over admitted characters (case 1042) and ordinary combat (cases 1047, 1050); Ars Magica's first slice as the `ars5` pack (cases 1063, 1068, 1069).
 - Open, by the same lines: flanking is tested as geometry, not yet over a native party in the running game; "Take a class kit" is refused for want of an ORC record (case 1042); Ars troupe play (case 1065's several bodies), recovery rolls at sunrise and sunset, aging and the Wound-cell question below; the 5e SRD, specified meanwhile.
