@@ -650,6 +650,7 @@ three design docs that cite it. The record holds the words.
 | 1168 | The rendered area, and so the near tier, is bounded by the largest window measured inside 16.7 ms on the matched fixture. | none |
 | 1227 | A player's persona is their dramatis identity, minted if absent; bonds and regard key to it across worlds. | [sim host](2026-11-12_sim_host_brief.md), [one product](2026-11-28_one_product_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1247 | Mesocosm runs to sapience and culture; civilisations are Eponym's and the VTT's, reached by inheritance. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1265 | Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body. | none |
 
 ## Presentation
 

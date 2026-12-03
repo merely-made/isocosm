@@ -1600,17 +1600,23 @@ One game, Isocosm, foregrounds characters inside polities; the critter and
 its lineage, and the named entity and its factions, live around them by
 their own minds and are met in play. Its play is interaction, exploration
 and combat: out of a fight it is real time, each seat directing its own
-body, and a fight is the edition's turns (VTT 8).
+body, and a fight is the edition's turns, clocked or held (VTT 8). It is
+one living world played at chosen levels of control: a seat may play any
+body, a creature included, and a body nobody is directing acts on its
+habits.
 
-*Open:* whether a seat may play a creature or a lineage (the one product
-brief, Q3).
+*Open:* whether a seat may play a lineage.
 
-Links: draws on 6, 35, 1253, 1254 · summary One game, Isocosm, foregrounds characters inside polities, the other rungs living around them; its play is interaction, exploration and combat.
+Links: draws on 6, 35, 1253, 1254, 1265 · summary One game, Isocosm, foregrounds characters inside polities, the other rungs living around them; its play is interaction, exploration and combat, at chosen levels of control; a seat may play any body.
 
 *Reviewed 2026-10-22, new. Mark: "All as drafted".*
 
 *Refined 2026-11-28 from case 1253 (Mark: "Interaction, exploration, and
 combat"). It was: each game foregrounds one rung of the agent ladder.*
+
+*Refined 2026-12-02 from case 1265, Mark's through-line ("Playing as an
+animal is another way into the same world"), answering the one product
+brief's Q3 for bodies; a lineage stays open.*
 
 ### Directing 3. Directing below sapience, driving above it
 
@@ -2460,26 +2466,40 @@ Links: draws on 1012, 1019, 1022, 1028, 1035, 1129 · summary A look is derived 
 
 *Refined 2026-10-30 from case 1035 (Mark: "Derived in layers").*
 
-### VTT 8. Out of a fight play is real time; a fight is tactical turns
+### VTT 8. Every fight runs the edition's turns, clocked or held
 
 Out of a fight a player directs their character by pointing, in real time,
-and deals with the map, its things and its people as at any table. When
-initiative is rolled, the ground the fight stands on is read as the
-edition's grid off the voxel volume (VTT 1), and movement and acts follow
-the ruleset and the sheet (VTT 5). Tactical turn-based combat is the
-foundation; other ways of fighting (a targeting pause, an autobattle,
-directional swings) are mods over it.
+and deals with the map, its things and its people as at any table. A fight
+runs the edition's rules through one resolver, on the edition's grid read off
+the voxel volume (VTT 1), movement and acts following the ruleset and the
+sheet (VTT 5), at a pace: clocked, a turn advancing when its share of the
+round's wall-clock length runs out or its actions are spent, or held, a turn
+waiting on its controller. Each body is on habit, asked at its turn with a
+deadline, or directed: a habit turn is chosen by the body's policy and learned
+delta among the edition's legal actions, each mapped to a native process key,
+and an ask that times out falls to habit. The table's call rules (a trigger,
+the seats it asks, a deadline) hold the clock; clocking it again needs a yes
+from every seat controlling a body in the fight. Other ways of fighting (a
+targeting pause, an autobattle, directional swings) are mods over it.
 
-*Not yet built:* a wall-clock pace at the table; the sim-on battlemap lifted
-from a site (the VTT overlay plan's V2.3); bodies posed on the board.
+*Not yet built:* the clocked pace, per-body modes and call rules (PF2e's
+`Encounter` is held only); pack-declared policy inputs; a wall-clock pace at
+the table; the sim-on battlemap lifted from a site (the VTT overlay plan's
+V2.3); bodies posed on the board.
 
 *Open:* what the rest of the table does while some are in an encounter, and
-what resolves an act out of a fight (the one product brief, Q1 and Q5).
+what resolves an act out of a fight (the one product brief, Q1 and Q5);
+whether an animal's fight uses initiative.
 
-Links: draws on 1253, 1254, vtt.1, vtt.5, host.4, processes.9 · summary Out of a fight a player directs their character in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base, other fighting a mod.
+Links: draws on 1253, 1254, 1265, vtt.1, vtt.5, host.4, processes.9, directing.4 · summary Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock.
 
 *New 2026-11-28 from case 1254 (Mark: "it can hardly be a vtt if you can't
 do tactical turn-based combat, so that oughta be the foundation").*
+
+*Refined 2026-12-02 from case 1265, Mark's through-line ("Let routine fights
+play out in real time ... When a fight demands more control, enter
+initiative"), its reading drafted at his go. It was: tactical turn-based
+combat is the foundation, other fighting a mod.*
 
 ## Naming
 

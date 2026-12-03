@@ -14312,6 +14312,80 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Naming · draws on naming.3 · summary Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels.
 
+1265. **One living world, played at chosen levels of control; real time
+      with initiative on call is the base.** Stated by Mark on 2026-12-02
+      as Isocosm's through-line: "Isocosm is one living world you can play
+      at different levels of control. You can intervene closely when it
+      matters, then let characters, creatures, and other players carry
+      things forward without you. The VTT is the hub that makes those modes
+      part of the same game." "Combat can run on its own or go tactical.
+      Let routine fights play out in real time, Kenshi-style, with light
+      intervention. When a fight demands more control, enter initiative and
+      take deliberate turns on the voxel-derived grid. The Fallout/VATS
+      analogy is about changing how closely you direct the fight, not
+      starting a separate kind of encounter." "Characters develop instincts
+      from how you play. Your choices could teach a character what to do
+      when you're not issuing every command, much as Mesocosm creatures
+      learn from interaction. Those learned habits become part of the
+      character's story, and you should own that data and be able to carry
+      it into other people's games." "Start the ecology with faithful
+      creatures, then let it change. Represent each rules catalog's
+      bestiary using modular traits, abilities, and stats. That gives you a
+      recognizable starting ecology from which lineages can diverge and
+      hybrids can emerge. Playing as an animal is another way into the same
+      world: survival and lineage may matter more than winning encounters.
+      Whether animals use initiative is still open." "Give GMs and
+      generators the same worldbuilding tools. Hand-built, imported, and
+      generated environments should all be editable in the same voxel
+      world. The open art question is how to turn models, battle maps, and
+      illustrations into a coherent visual style without losing what makes
+      them useful. Favor open formats for both import and export." "Make
+      worlds easy to host and share. Friends should be able to join as
+      regulars or guests, play together live or asynchronously in a
+      play-by-post style, and help fill out the world with simple
+      generative tools." "The design question tying it together is: What
+      can the world handle on its own, and when is it worth putting a
+      person back in control? That applies to a sword fight, a creature's
+      life, and a campaign that keeps going between sessions." The reading,
+      drafted at his go ("?", to "Should I draft all of this as a case for
+      you to rule on?") and his to correct. It amends 1254: tactical turns
+      stop being the only way a fight runs and stay the unit every fight
+      resolves in, so every fight runs the edition's rules through one
+      resolver. An encounter has a pace: held, a turn advancing on its
+      controller's order (`pf2e::play::Encounter` today), or clocked, a
+      turn advancing when its share of the round's wall-clock length runs
+      out or its actions are spent. Each turn carries its controller's
+      mode: habit, asked with a deadline, or directed. A habit turn takes
+      the pack's legal actions, each mapped to a native process key, and
+      the body's policy and learned delta choose; an ask that times out
+      falls to habit. A table holds call rules, each a trigger (a body
+      down, surprise, a named foe, a condition the pack declares), the
+      seats it asks and a deadline; a firing rule holds the pace, and
+      clocking again needs a yes from every seat controlling a body in the
+      encounter, downtime's consent shape (VTT 2). Habits carry between
+      games as the member's delta re-keyed by need key (`Delta.weights` is
+      keyed by index into the world's needs list today) over inputs a pack
+      declares beside the native terms (`Terms.shape` is four flags today,
+      `INPUTS` a const 8, new inputs entering at zero weight: Schema 10).
+      Native inputs and process keys carry anywhere, pack inputs between
+      packs declaring the same key, the rest drops (Processes 14), so the
+      vocabulary sits under every worldset. A lineage's net still takes
+      learned deltas only through culture (1262). A carried character is
+      its sheet, the re-keyed delta and the deed events its host signed;
+      the receiving host admits it by campaign policy: whole, sheet capped,
+      habits only, or refused. Each catalog's bestiary, whole, is a body
+      plan, traits and residual overrides per entry, every undrifted entry
+      compiling back to its published block; drift re-derives the block by
+      the edition's derivation, marked uncalibrated (VTT 5). A seat may
+      play any body (the one product brief's Q3, A); whether an animal's
+      fight uses initiative stays open. Between sessions world time
+      advances under each bound player's standing release (VTT 2), their
+      bodies on habit. Imports (.dd2vtt, glTF, .vox, Tiled, Aseprite) are
+      edited in the same voxel world, a flat map's height asserted over the
+      import by brush or inference.
+
+      Links: area Directing and play · amends 1254 · draws on 1253, 1262, directing.4, processes.14, vtt.2, vtt.5, vtt.8 · summary Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -6753,6 +6753,14 @@ area = "Naming"
 summary = "Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels."
 draws_on = ["naming.3"]
 
+[cases."1265"]
+title = "One living world, played at chosen levels of control; real time with initiative on call is the base"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body."
+draws_on = ["1253", "1262", "directing.4", "processes.14", "vtt.2", "vtt.5", "vtt.8"]
+amends = ["1254"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8276,8 +8284,8 @@ draws_on = ["180", "184", "187", "432", "445", "847", "868", "869", "870", "1142
 title = "One game plays interaction, exploration and combat"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "One game, Isocosm, foregrounds characters inside polities, the other rungs living around them; its play is interaction, exploration and combat."
-draws_on = ["6", "35", "1253", "1254"]
+summary = "One game, Isocosm, foregrounds characters inside polities, the other rungs living around them; its play is interaction, exploration and combat, at chosen levels of control; a seat may play any body."
+draws_on = ["6", "35", "1253", "1254", "1265"]
 
 [statements."directing.3"]
 title = "Directing below sapience, driving above it"
@@ -9078,11 +9086,11 @@ summary = "A look is derived in layers (shape, material, make, style, condition,
 draws_on = ["1012", "1019", "1022", "1028", "1035", "1129"]
 
 [statements."vtt.8"]
-title = "Out of a fight play is real time; a fight is tactical turns"
+title = "Every fight runs the edition's turns, clocked or held"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "Out of a fight a player directs their character in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base, other fighting a mod."
-draws_on = ["1253", "1254", "host.4", "processes.9", "vtt.1", "vtt.5"]
+summary = "Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock."
+draws_on = ["1253", "1254", "1265", "directing.4", "host.4", "processes.9", "vtt.1", "vtt.5"]
 
 [statements."world.1"]
 title = "Shape and scale"
