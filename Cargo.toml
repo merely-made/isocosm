@@ -200,7 +200,6 @@ quadstore = { git = "https://github.com/merely-made/eidetic.git", branch = "main
 eidetic = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 gemot = { git = "https://github.com/merely-made/gemot.git", branch = "main" }
 hagiograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-luggage = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 mien = { git = "https://github.com/merely-made/gemot.git", branch = "main" }
 mooting = { git = "https://github.com/merely-made/gemot.git", branch = "main" }
 servitor = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
