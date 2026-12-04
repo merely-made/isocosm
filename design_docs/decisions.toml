@@ -7054,6 +7054,13 @@ area = "Naming"
 summary = "Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice."
 draws_on = ["1264", "1296", "1298", "1301", "1302", "naming.3"]
 
+[cases."1304"]
+title = "Members of a lineage vary in form within a budget the lineage spends"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable."
+draws_on = ["1208", "1264", "1299", "1301", "1303", "ecology.1", "schema.10"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"

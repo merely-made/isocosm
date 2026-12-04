@@ -318,6 +318,7 @@ three design docs that cite it. The record holds the words.
 | 1292 | For unplayed lineages with behavioral drift enabled, observed drift commits before subsequent revisions are scored. | [one product](2026-11-28_one_product_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1301 | A lineage carries the remainder its drift rounds away as a residue per weight, added back at the next boundary; scoring is unchanged. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1302 | Hidden units carry a mark from the boundary that added them; at a hybrid cross shared marks are averaged and the rest cross whole. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1304 | A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Bodies and anatomy
 
