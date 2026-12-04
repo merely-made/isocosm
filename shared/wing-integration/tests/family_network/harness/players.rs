@@ -10,9 +10,7 @@ impl Harness {
             return;
         }
         let player = Arc::new(
-            P2pandaTransport::builder_from_seed([identity; 32])
-                .alpns(vec![host_carrier::projection_alpn()])
-                .bind()
+            mount(identity, IrohOverlay::builder())
                 .await
                 .expect("ordinary player's projection transport"),
         );
@@ -24,7 +22,7 @@ impl Harness {
         self.players.insert(identity, player);
     }
 
-    pub(super) fn projection_player(&self) -> (&Arc<P2pandaTransport>, u8) {
+    pub(super) fn projection_player(&self) -> (&Arc<IrohOverlay>, u8) {
         match self.player {
             Some(key) => (&self.players[&key], key),
             None => (&self.guest, self.seed.wrapping_add(3)),

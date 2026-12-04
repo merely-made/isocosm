@@ -1,14 +1,13 @@
 //! Host composition of campaign storage with p2panda LogSync and gossip.
 
+use murm_overlay::sync::SyncHandle;
+use murm_overlay::LogSync;
 use murm_replication::MunimentStore;
-use murm_sync::SyncedSpace;
+use murm_sync::{IrohOverlay, SyncedSpace};
 use muniment::Backend;
 use p2panda_core::{Operation, Topic};
-use p2panda_net::sync::SyncHandle;
-use p2panda_net::LogSync;
 use p2panda_sync::protocols::TopicLogSyncEvent;
 use personae::Ed25519Keypair;
-use transport::P2pandaTransport;
 
 use crate::campaign_space::{
     CampaignCollaborationEvent, CampaignExt, CampaignSpace, CampaignSpaceError,
@@ -41,7 +40,7 @@ where
     B: Backend + Clone + Send + Sync + 'static,
 {
     pub async fn join(
-        transport: &P2pandaTransport,
+        transport: &IrohOverlay,
         space: CampaignSpace<B>,
     ) -> Result<Self, CampaignSyncError> {
         let (endpoint, gossip) = transport
@@ -93,11 +92,13 @@ where
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
     use std::time::Duration;
 
     use isocosm_campaign::{CampaignProposal, CampaignProposalMode};
     use muniment::MemoryBackend;
-    use transport::{Transport, sync_overlay_topic};
+    use murm_sync::sync_overlay_topic;
+    use transport::{IrohTransport, Transport};
 
     use super::*;
 
@@ -118,17 +119,21 @@ mod tests {
         }
     }
 
-    async fn transports() -> (P2pandaTransport, P2pandaTransport) {
-        let alice = P2pandaTransport::builder_from_seed([61; 32])
-            .gossip()
+    async fn overlay(seed: u8) -> IrohOverlay {
+        let carrier = IrohTransport::builder_from_seed_ref(&[seed; 32])
             .bind()
             .await
             .unwrap();
-        let bob = P2pandaTransport::builder_from_seed([62; 32])
+        IrohOverlay::builder()
             .gossip()
-            .bind()
+            .mount(Arc::new(carrier))
             .await
-            .unwrap();
+            .unwrap()
+    }
+
+    async fn transports() -> (IrohOverlay, IrohOverlay) {
+        let alice = overlay(61).await;
+        let bob = overlay(62).await;
         let alice_id = alice.local_peer_id();
         let bob_id = bob.local_peer_id();
         let overlay = sync_overlay_topic(CAMPAIGN);

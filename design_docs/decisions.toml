@@ -6998,6 +6998,69 @@ summary = "Appearance gives each observer sensory evidence. Belief and reporting
 draws_on = ["59", "117", "407", "1290", "directing.1", "processes.11"]
 plans = ["functional-generation", "one-product"]
 
+[cases."1296"]
+title = "A socket's class is read from the part's shape. A hand-made part may declare one"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "A socket's class is read from the part's shape by a geometric fit; a hand-made part may declare a class that overrides the reading."
+draws_on = ["699", "1088", "bodies.2", "bodies.16"]
+
+[cases."1297"]
+title = "A badly balanced body is left to selection. A world may refuse it"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Balance is a reading the world selects on by default; a world's rules may make it a refusal at revision."
+draws_on = ["1085", "1088", "bodies.11", "bodies.16", "schema.10"]
+
+[cases."1298"]
+title = "Part volumes meet at a joint ball. A volume bakes nothing of its neighbour"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Part volumes meet at a joint ball and bake none of a neighbour's primitives; the fillet across a joint belongs to the implicit and skinned rungs."
+draws_on = ["1263", "bodies.2", "presentation.2"]
+
+[cases."1299"]
+title = "The voxelizer's union is additive"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Within a blend set the form voxelizer sums each primitive's clamped falloff and thresholds it; no voxel or implicit-surface standard prescribes a blend."
+draws_on = ["1263", "1264", "bodies.2"]
+
+[cases."1300"]
+title = "A body may move at idle in presentation. A setting turns it off"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "Presentation may run idle channels that never move a planted sole or the root and that the sim never reads; a setting turns them off."
+draws_on = ["1161", "1169", "presentation.2"]
+
+[cases."1301"]
+title = "The remainder drift drops is carried per weight on the lineage"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "A lineage carries the remainder its drift rounds away as a residue per weight, added back at the next boundary; scoring is unchanged."
+draws_on = ["1208", "1262", "1292", "ecology.1", "schema.9"]
+
+[cases."1302"]
+title = "A hidden unit carries a mark from the boundary that added it"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Hidden units carry a mark from the boundary that added them; at a hybrid cross shared marks are averaged and the rest cross whole."
+draws_on = ["1051", "1262", "ecology.1"]
+
+[cases."1303"]
+title = "The labels from the creature review are the names"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice."
+draws_on = ["1264", "1296", "1298", "1301", "1302", "naming.3"]
+
+[cases."1304"]
+title = "Members of a lineage vary in form within a budget the lineage spends"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable."
+draws_on = ["1208", "1264", "1299", "1301", "1303", "ecology.1", "schema.10"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"

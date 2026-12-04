@@ -14769,6 +14769,132 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 59, 117, 407, 1290, processes.11, directing.1 · plans functional-generation, one-product · summary Appearance gives each observer sensory evidence. Belief and reporting follow the observer, except where an effect explicitly changes belief.
 
+1296. **A socket's class is read from the part's shape. A hand-made part may declare one.**
+      On 2026-12-04 Mark said "go" to the recommendation "read it from the
+      part's shape, with an optional declared override for hand-made parts",
+      over a class declared on every socket. Where parts join through typed
+      sockets (the creature lineages brief, §10), what may plug into a socket
+      is read from geometry by default: the plug's cross-section fits inside
+      the socket's face. A generated part declares nothing. A part made by
+      hand may declare a class, and the declared class overrides the reading
+      for that socket. Geometry stays the first source of what a part can
+      be, as `classify` reads a role from half-extents. This applies Bodies 2.
+
+      Links: area Bodies and anatomy · draws on 699, 1088, bodies.2, bodies.16 · summary A socket's class is read from the part's shape by a geometric fit; a hand-made part may declare a class that overrides the reading.
+
+1297. **A badly balanced body is left to selection. A world may refuse it.**
+      On 2026-12-04 Mark said "go" to the recommendation "leave it to
+      selection by default, with refusal as a world setting". The balance
+      test (the mass-weighted centre over the support of the body's feet;
+      the creature lineages brief, §10) is a reading by default: it bears on
+      the body's speed and on the gaits it can hold, and the world selects
+      on it. A world's rules may make it an admission test instead, so that
+      a development failing it is refused at revision. The setting is
+      optional and absent by default (Schema 10). This applies Bodies 11.
+
+      Links: area Bodies and anatomy · draws on 1085, 1088, bodies.11, bodies.16, schema.10 · summary Balance is a reading the world selects on by default; a world's rules may make it a refusal at revision.
+
+1298. **Part volumes meet at a joint ball. A volume bakes nothing of its neighbour.**
+      On 2026-12-04 Mark answered "a" to fillets at joints inside a blend
+      set: the joint ball alone, over baking a neighbour's primitives into
+      a part's volume at rest. A child's volume and its parent's both cover
+      a ball about the pivot (the creature lineages brief, §5.2), so a
+      rigid turn opens no gap. A volume's address reads only its own part,
+      so relatives whose genes agree share it whatever it attaches to.
+      Rigid parts crease at a joint inside a blend set; the implicit and
+      skinned rungs carry the fillet. This applies Bodies 2.
+
+      Links: area Bodies and anatomy · draws on 1263, bodies.2, presentation.2 · summary Part volumes meet at a joint ball and bake none of a neighbour's primitives; the fillet across a joint belongs to the implicit and skinned rungs.
+
+1299. **The voxelizer's union is additive.**
+      On 2026-12-04 Mark answered "a, unless, looking beyond ppc, there's a
+      clear set of voxel standards we should be looking at". Checked the
+      same day, and none prescribes a blend. OpenVDB's composite header
+      offers union, intersection, difference and per-voxel minimum, maximum
+      and sum, with no blended union. glTF's implicit shapes extension
+      "does not mandate any particular behaviour for these objects aside
+      from a description of their geometry". The voxelization literature
+      (Cohen-Or and Kaufman 1995; Laine 2013) sets separation, coverage and
+      tunnel-freeness, which bear on thin parts. The additive rule is the
+      soft-object sum of Wyvill, McPheeters and Wyvill 1986. So within a
+      blend set each primitive at distance d adds clamp(k - d, 0, 2k) and a
+      voxel is solid where the sum reaches k. The result does not depend on
+      primitive order. The polynomial smooth minimum is not used. Radii are
+      held to at least half a voxel's diagonal so a part stays 6-connected.
+      This applies Bodies 2.
+
+      Links: area Bodies and anatomy · draws on 1263, 1264, bodies.2 · summary Within a blend set the form voxelizer sums each primitive's clamped falloff and thresholds it; no voxel or implicit-surface standard prescribes a blend.
+
+1300. **A body may move at idle in presentation. A setting turns it off.**
+      On 2026-12-04 Mark answered "a, i suppose. presentation channels.
+      hmmm. customizable idle animation? prior art? interesting
+      approaches...? or is that more the sort of thing that would be
+      created outside and imported into a game?" Presentation may run idle
+      channels (breath, ears, tail, jaw) on its own clock. A channel never
+      moves a planted sole or the root, and the sim never reads one. A
+      setting turns them off. This reverses the note in
+      `implicit/anatomy.rs` that there is deliberately no clock-driven idle
+      motion. Where channels come from (built in, a pack's table, the
+      lineage's motion genes, an imported clip) stays open; the creature
+      lineages brief, §11.1, holds the prior art and a sketch. This refines
+      Presentation 2.
+
+      Links: area Presentation · draws on 1161, 1169, presentation.2 · summary Presentation may run idle channels that never move a planted sole or the root and that the sim never reads; a setting turns them off.
+
+1301. **The remainder drift drops is carried per weight on the lineage.**
+      On 2026-12-04 Mark answered "a": a residue per weight on the lineage,
+      over wider weights shifted down at scoring. Drift's mean rounds to
+      the nearest step, so a shift below half a step was lost at every
+      boundary. The lineage keeps the dropped part beside each weight and
+      adds it to the next boundary's sum. Scoring reads the weights as
+      before. A save without residues loads with them empty (Schema 9).
+      This refines Ecology 1.
+
+      Links: area Ecology · draws on 1208, 1262, 1292, ecology.1, schema.9 · summary A lineage carries the remainder its drift rounds away as a residue per weight, added back at the next boundary; scoring is unchanged.
+
+1302. **A hidden unit carries a mark from the boundary that added it.**
+      On 2026-12-04 Mark answered "b" for hybrid nets, over each hidden
+      unit crossing whole from one parent. Each unit of a lineage's net
+      carries a mark set when a boundary adds it. At a hybrid cross,
+      related lines align units by mark and average the ones both hold. A
+      unit only one parent holds, or one with no mark, still crosses whole.
+      This refines Ecology 1.
+
+      Links: area Ecology · draws on 1051, 1262, ecology.1 · summary Hidden units carry a mark from the boundary that added them; at a hybrid cross shared marks are averaged and the rest cross whole.
+
+1303. **The labels from the creature review are the names.**
+      On 2026-12-04 Mark answered "a unless they are no longer
+      descriptive" to keeping the working labels as names, as with 1264.
+      Checked against what was chosen the same day (1296 to 1302), each
+      still describes its thing: blend set, gait row, unit mark, residue,
+      socket class, fit, and joint ball (for port ball, since
+      `Template.port` is an intake port). "Form variant" is held: it names
+      one answer to member form variation, which is still open (the
+      creature lineages brief, §11.2). This applies Naming 3.
+
+      Links: area Naming · draws on 1264, 1296, 1298, 1301, 1302, naming.3 · summary Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice.
+
+1304. **Members of a lineage vary in form within a budget the lineage spends.**
+      On 2026-12-04 Mark chose "Budget of levels per gene group" over
+      "Fixed variants per part kind" and "Free per-member draws". He had
+      said of the first two: "b is more interesting but i don't know how to
+      do it. a, it seems like the limitation/constraint on variation there
+      would need to be expressive in some way, like budgeting...? and that
+      might end up b-ish anyway". Each linkage group of a lineage's form
+      genome holds a number of levels. A member draws one level per group
+      at birth and keeps it. A world setting caps the product of levels
+      over the groups one part kind reads, which is that kind's count of
+      distinct volumes in a lineage revision. How a line spends the cap
+      across its groups is heritable and changes at the boundary like any
+      revision. A volume is kept while a living member holds it, so
+      nothing is evicted. "Form variant" is not taken up as a name, since a
+      member's form is a level per group and no pick from a list (1303).
+      The words for the levels and the cap await a naming round (Naming
+      3). The creature lineages brief, §11.2, holds the mechanism. This
+      refines Ecology 1.
+
+      Links: area Ecology · draws on 1208, 1264, 1299, 1301, 1303, ecology.1, schema.10 · summary A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

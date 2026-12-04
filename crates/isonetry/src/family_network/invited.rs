@@ -16,9 +16,11 @@ use graphshell_native::{
 };
 use notochord::{AdmittedPrincipal, LocalNetworkPolicy, NetworkId, ProfileRef, TrustedRoot};
 use p2panda_core::{SigningKey, VerifyingKey};
+use murm_sync::IrohOverlay;
 use personae::IdentityProvider;
 use serde::{Deserialize, Serialize};
-use transport::{P2pandaTransport, PeerID, Transport};
+use std::sync::Arc;
+use transport::{IrohStream, IrohTransport, PeerID, Transport};
 
 /// Graphshell's projection service: an invited family peer is admitted to it
 /// under the product's path, as Graphshell co-op's guests are.
@@ -29,14 +31,17 @@ pub fn profile() -> ProfileRef {
     ProfileRef { id: "mere.base".into(), revision: 1 }
 }
 
-/// Bind the transport on the key `identity` derives under `terms.salt`, so a
-/// contact's attested key is the peer id a guest dials and admission reads.
+/// Bind the carrier on the key `identity` derives under `terms.salt`, so a
+/// contact's attested key is the peer id a guest dials and admission reads,
+/// and mount the overlay on it, with gossip when `records` asks for the lane.
 pub async fn bind(identity: &dyn IdentityProvider, terms: &InvitationTerms, records: bool)
--> Result<P2pandaTransport, String> {
+-> Result<IrohOverlay, String> {
     let key = identity.derived_keypair(terms.salt).map_err(|e| e.to_string())?;
-    let builder = P2pandaTransport::builder_for(&key).alpns(vec![projection_alpn()]);
+    let carrier = IrohTransport::builder_for(&key).alpns(vec![projection_alpn()]).bind().await
+        .map_err(|e| e.to_string())?;
+    let builder = IrohOverlay::builder();
     let builder = if records { builder.gossip() } else { builder };
-    builder.bind().await
+    builder.mount(Arc::new(carrier)).await
         .map_err(|e| e.to_string())
 }
 
@@ -94,8 +99,8 @@ impl FamilyCard {
 
 /// The guest's dial: reach the card's holder from its ticket, check it is the
 /// owner, and open an admitted stream with the invitation's hello.
-pub async fn dial(transport: &P2pandaTransport, identity: &dyn IdentityProvider, terms: &InvitationTerms,
-    invitation: &Invitation, card: &Card) -> Result<(PeerID, <P2pandaTransport as Transport>::Stream), String> {
+pub async fn dial(transport: &IrohOverlay, identity: &dyn IdentityProvider, terms: &InvitationTerms,
+    invitation: &Invitation, card: &Card) -> Result<(PeerID, IrohStream), String> {
     let peer = transport.add_peer_ticket(&card.ticket).await.map_err(|e| e.to_string())?;
     if peer.to_bytes() != card.owner.peer() {
         return Err("the card's ticket names another holder".into());

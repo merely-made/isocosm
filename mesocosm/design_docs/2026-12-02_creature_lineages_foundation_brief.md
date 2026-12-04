@@ -12,6 +12,9 @@ device. Its questions were answered on 2026-12-02 as cases 1262 to 1264
 Corrected the same day against a full read of the source's `Core/` and of
 the repo's `lineage::drift`, `isometer-core::legs` and
 `isometer-render::implicit`: §9 lists what changed and what that leaves open.
+§10, added 2026-12-04, sets typed parts and a derived skeleton beside it,
+with Mark's answers as cases 1296 and 1297. §11 holds his answers of the
+same day to the review's open choices, cases 1298 to 1304.
 
 **For:** the engineering foundation of Mesocosm's lineages as bodies that
 look and move like procedural-pixel-creatures' and nets that learn as
@@ -169,20 +172,23 @@ design (1263): snout, jaw, ears, horns, wing membranes, fins, crests and
 pincers as functions from scoped genes to primitives, keyed by role and
 shape name. `voxelize` decides each voxel centre in fixed point, with an
 integer square root for ellipsoid and cone distances. The source gives no 3D
-field to follow (§3), so the union rule is this grammar's own. Two fit:
+field to follow (§3), so the union rule is this grammar's own, and it is
+additive (1299), the source's 2D rule lifted to 3D: each primitive at
+distance `d` adds `clamp(k - d, 0, 2k)` and a voxel is solid where the sum
+reaches `k`. A sum commutes, so a volume's bytes do not depend on primitive
+order. A lone primitive is solid exactly where `d <= 0`. Three meeting
+primitives swell by up to `2k/3`. Sums run inside a blend set; between sets
+the union is hard. The polynomial smooth minimum was the alternative; chained
+over more than two primitives it depends on their order.
 
-- Additive, the source's 2D rule lifted to 3D: each primitive at distance
-  `d` adds `clamp(k - d, 0, 2k)` and a voxel is solid where the sum reaches
-  `k`. A sum commutes, so a volume's bytes do not depend on primitive order.
-  A lone primitive is solid exactly where `d <= 0`. Three meeting primitives
-  swell by up to `2k/3`.
-- The polynomial smooth minimum `min(a, b) - h*h / (4k)` with
-  `h = max(k - |a - b|, 0)`. Chained over more than two primitives it
-  depends on their order, so the grammar must fix one.
+No voxel or implicit-surface standard prescribes a blend (1299). The
+voxelization literature adds a floor on thin parts: a primitive whose every
+radius is at least half a voxel's diagonal fills each voxel its axis touches
+and stays 6-connected, as `content::connected` demands. `express` clamps to it.
 
-The choice is open (§9). The content address digests grammar version, role,
-half-extent, the genes in scope and the form seed, so relatives whose scoped
-genes agree share one volume.
+The content address digests grammar version, role, half-extent, the genes in
+scope and the form seed, so relatives whose scoped genes agree share one
+volume.
 
 ### 5.2 procedural-pixel-creatures onto isometer
 
@@ -206,18 +212,17 @@ the child's thinner half-extent, so a rigid rotation within the rig's limits
 never opens a gap. Inside a blend set this leaves a crease where the source
 shows a fillet, because the source re-evaluates its fillet every frame. The
 fillet across a moving joint belongs to the implicit rung or the skin
-(§7.1); whether volumes also bake a neighbour's primitives at rest is open
-(§9).
+(§7.1). A volume bakes none of its neighbour's primitives (1298), so its
+address stays local to its part.
 
 ### 5.3 Accepted revisions
 
 The form genome sits on `schema::Lineage` beside `development` and `policy`,
 and changes only by a logged `Command::Form { lineage, genome }`: from
 drift, a player's draft (Mesocosm 6), or a cross at hybridization. Members
-express the template plus a draw from `drawn`, quantized to the world's
-`form.steps` so distinct volumes per lineage revision stay bounded; the
-snapshot carries the generated `ContentPack` bytes, as v1 does, so restore
-validates old content instead of regenerating it.
+express the template plus a draw from `drawn`, bounded by the lineage's
+budget (1304; §11.2). The snapshot carries the generated `ContentPack` bytes, as v1
+does, so restore validates old content instead of regenerating it.
 
 Drift extends `lineage::drift` per kind, weighted as there:
 
@@ -282,7 +287,13 @@ Forward scoring compares staying with subsequent revisions from that same
 baseline. A world's culture mechanism still governs the learned term (1262).
 
 `mean` rounds to nearest, so shifts below half a unit drop at each boundary.
-How to retain weak selection in the i8 weights remains open (§9).
+The lineage carries what is dropped (1301): `LineagePolicy` gains a
+`residue` per weight, in `1/R` of a step. At a boundary
+`q = mean(R * sum + residue * total, total)` is the pooled value in `1/R`
+steps; the weight takes `q` rounded to a whole step and the residue keeps
+the rest. A weight clamped at its bound clears its residue. Scoring reads
+weights only, `Command::Policy` carries both, and a save without residues
+loads them empty (Schema 9).
 
 ### 6.2 Determinism
 
@@ -316,9 +327,14 @@ requires of new rules.
   `Learned.hidden` and faded like drives.
 - Hidden units are interchangeable, so averaging nets from unrelated lines
   mixes unrelated units. Pooling runs only within a line, where every delta
-  is relative to one `θ_L`. At a hybrid cross each hidden unit (its input row
-  and out weight) is a linkage block taken whole from A or B; drives align
-  by the world's need list and cross gene-wise.
+  is relative to one `θ_L`. Each unit carries a mark from the boundary that
+  added it (1302): `LineagePolicy.marks`, index-aligned with `hidden`, drawn
+  from the root lineage, the tick and the index, with the founding units
+  marked at genesis. At a hybrid cross, units whose mark both parents hold
+  are averaged weight by weight with drift's `mean`; a unit one parent
+  holds, or an unmarked one from an older save, is a linkage block taken
+  whole from A or B. Drives align by the world's need list and cross
+  gene-wise.
 - `hidden` is already a `Vec`, so a line's capacity grows at a boundary by a
   unit whose out weight is zero, which leaves every score unchanged;
   `policy.max_hidden` bounds it per world. Widening `INPUTS` to read the
@@ -370,6 +386,7 @@ point, which takes the source's gait tables (a duty factor and a phase per
 leg); `implicit::gait` forbids a second planner in presentation. Secondary
 motion (idle channels, spring chains, the serpentine trail) is presentation
 f32 beside `critter.rs`, and may move neither a planted sole nor the root.
+Idle channels are allowed, behind a setting (1300; §11.1).
 
 The tenant gains instanced draws keyed by `VolumeRef`, so a herd of one
 lineage revision is one draw per part form, and glTF built from a
@@ -403,22 +420,181 @@ fact read from code; none is a new ruling, and cases 1262 to 1264 stand.
 Ecology 1 now records the built success-weighted average. Case 1292 settles
 the order of behavioral drift and forward scoring (§6.1).
 
-Open after the corrections:
+The corrections left six choices open, and §11 answers five. One remains:
+concurrent swings (`Stride` stages hold one foot each; a stage holding a set
+of swings is a format change).
 
-1. The union rule in `voxelize`: additive, or the polynomial smooth minimum
-   with a fixed primitive order (§5.1).
-2. Fillets at joints inside a blend set: the joint ball alone, which keeps a
-   volume's address local, or a neighbour's primitives baked at rest, which
-   makes a volume depend on what it attaches to (§5.2).
-3. The remainder `mean` drops: a residue per weight on the lineage, or wider
-   weights shifted down at scoring. Either changes saves (Schema 9).
-4. Concurrent swings: `Stride` stages hold one foot each, and trot, pace,
-   gallop and tripod swing several. A stage that holds a set of swings is a
-   format change.
-5. Distinct volumes per lineage revision: quantizing each gene to
-   `form.steps` (§5.3) bounds a gene and leaves the product across genes
-   unbounded; a fixed count of variants per part kind bounds it by
-   construction.
-6. Clock-driven idle motion: `implicit/anatomy.rs` records that there is
-   deliberately none, and the source's breath and ear channels are exactly
-   that.
+## 10. Typed parts and a derived skeleton
+
+Mark, 2026-12-02: "I suppose the alternative to skeleton is inverse
+kinematics and describing body part types with math, then summing the parts
+in some balanceable equation in which only some parts can connect to each
+other."
+
+Inverse kinematics needs a joint chain in either model, so the difference is
+whether the chain is authored or read out of the connected parts. The source
+authors it per family. The repo already reads it out:
+
+| Question | The repo today | Gap |
+| --- | --- | --- |
+| Where the joint chain comes from | No bone type. Parts join by `Attachment { parent, offset, yaw }`, and `legs::chains` reads hip, knee and ankle out of the tree | One convention: terminal foot, upright shin, lateral thigh, all `Role::Limb` |
+| Where a part goes | `BodyPlan.preferences` (a `Facing` per `Role`), `tolerance`, `Symmetry`; the recipe's `Tagma { socket, anchor, facing, chain }` | A socket is a facing on a box, with no position or type of its own |
+| What may join what | `classify` reads a role from half-extents; `Affinity::verdict` returns `Native`, `Adapter` or `Refused` by lineage domain; a kingdom bounds operators and parts | Compatibility follows whose part it was, never what kind of part it is |
+| Balance | `BodyDocument::centre_of_mass`; `embodiment::support` tests that centre against the bearing polygon; `legs::support::balance` | Tested when standing and stepping, never when a part joins a body |
+| Part shape as math | `express(role, shape, half, genes) -> FormPart` (§5.1) | None |
+
+### 10.1 Types
+
+Illustrative, not compile-ready. Socket class and fit are names by 1303.
+
+```rust
+// isometer-core::body
+pub struct Socket {
+    pub at: [i32; 3],     // on the part's envelope, in its voxel space
+    pub facing: Facing,
+    pub class: Option<u8>, // None: read from shape (1296)
+    pub joint: Joint,
+}
+pub enum Joint {
+    Fixed,
+    Hinge { axis: u8, min: i16, max: i16 }, // 1/4096 of a turn
+    Ball { cone: i16, twist: i16 },
+}
+// Attachment gains `socket: Option<u8>`; None keeps today's convention.
+```
+
+`Joint` is Bodies 16's axis and angle range, drawn per lineage (1088). The
+rest pose stays in quarter turns; a joint's range bounds posed motion in
+`legs` and in presentation and never changes `Attachment.yaw`.
+
+### 10.2 What may join
+
+A part joins a parent at a socket when the socket is free, the child's
+rotated box clears every other part outside the joint ball
+(`graft/placement.rs` computes those boxes), the kingdom admits the kind
+(Bodies 1), `Affinity::verdict` by domain does not refuse it, and the socket
+fits the plug. The fit is read from shape (1296): the plug's cross-section
+lies inside the socket's face on both face axes. A hand-made part may
+declare a class, which overrides that reading for its socket. Growth rules
+(`Rule::Branch`, `Tagma.socket`) then choose among admitted sockets, in the
+order `BodyPlan::candidates(role)` gives.
+
+### 10.3 The balance equation
+
+The budget half is built: `Rule::Allocate { total }` and `Partition` share a
+reserve, and the ledger makes mass add up. The mechanical half is integer
+and divides nothing:
+
+- `M = sum(m_i)` and `C = sum(m_i * c_i)` in i128, `c_i` each part's rest
+  pivot in `legs::UNIT`, `m_i` from the ledger (`LineageBody::mass_mg`).
+  `embodiment::support::centre_local` weighs by box volume today.
+- `H = hull(rest soles)` over the feet of the derived chains; a body with no
+  chain bears on the footprint of its lowest parts.
+- The body is balanced where `C` lies inside `H` scaled by `M`, by at least
+  `margin * M`. The same test against each stage's stance hull says which
+  gait rows a body can hold.
+- A leg's share of `M`, by lever arm along the body axis, is held against a
+  strength proportional to its cross-section, so large bodies need thick
+  legs.
+
+By default the result is a reading: it bears on speed and on the rows a
+body can hold, and the world selects on it. A world's rules may make it a
+refusal in `Simulation::revisable` instead (1297).
+
+### 10.4 With drift and the leg planner
+
+- The mean of two balanced bodies can be unbalanced, as the mean of two
+  legal allocations can be illegal. Under the default reading drift needs no
+  guard. Under refusal, `drift::development` returns `None` through
+  `revisable`, as it does for any illegal result.
+- A socket choice is categorical and drifts by plurality over its linkage
+  group, never by a mean.
+- `legs::chains` generalises to a rule: a chain is a maximal path through
+  joints that are not `Fixed`, ending at a leaf, and its kind is read from
+  where it ends at rest. Only contact-bearing chains need the fixed-point
+  solve; tails, necks and tentacles stay presentation chains.
+- A severed leg (Bodies 12) changes `H`, so the rows a body can hold are
+  read again.
+
+Open: the rule that derives chains beyond the leg convention, and where a
+generated part's sockets sit (v1's `attachment_skeleton` uses face centres).
+
+## 11. Answers, 2026-12-04
+
+Mark answered the review's open choices by number. The review stays a doc
+and this brief carries its findings ("9. a").
+
+| Choice | Answer | Case |
+| --- | --- | --- |
+| Fillets at joints inside a blend set | "a": the joint ball alone (§5.2) | 1298 |
+| Union rule in `voxelize` | "a, unless, looking beyond ppc, there's a clear set of voxel standards we should be looking at": additive; none found (§5.1) | 1299 |
+| Idle motion | "a, i suppose. presentation channels.": allowed, behind a setting (§11.1) | 1300 |
+| The remainder `mean` drops | "a": a residue per weight (§6.1) | 1301 |
+| Hybrid nets | "b": unit marks (§6.4) | 1302 |
+| Names | "a unless they are no longer descriptive": blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; "form variant" is dropped (1304) | 1303 |
+| Member form variation | "Budget of levels per gene group" (§11.2) | 1304 |
+
+### 11.1 Idle channels
+
+Mark asked whether idle animation is customizable, or made outside and
+imported. Prior art does both, on fixed rigs: Minecraft's packs key
+expression-valued channels (Molang) to named bones and ignore missing ones,
+and Live2D's breath is a sine on a standard parameter that authored motions
+also write. A grown body has no fixed bone names, so a channel names a kind
+of part. Placeholders:
+
+```rust
+// isometer-render::implicit, presentation f32
+pub struct IdleChannel {
+    pub target: Target, // Role(Role) | Tagma(Key) | Chain(ChainKind)
+    pub axis: Axis,     // Pitch | Yaw | Roll | Swell
+    pub wave: Wave,     // Sine | Triangle | Table(Vec<i16>)
+    pub period_ms: u32,
+    pub peak: i16,      // 1/4096 turn; for Swell, 1/4096 of the half-extent
+    pub offset: i16,
+    pub phase: Phase,   // Fixed(u16) | AlongChain(u16) | Member
+    pub weight: Weight, // Always | Resting | Alert | Moving
+}
+```
+
+Three sources, each overriding the one before: built-in defaults by role; a
+content pack's or a world's `idle` table; the lineage's motion stream, whose
+genes scale period and peak inside the pack's bounds and drift like any
+gene. `Phase::Member` reads `draw(drawn, "idle", ..)`, so a herd does not
+breathe in step. A channel whose target a body lacks is skipped. Channels
+apply after `legs` has planted the feet: a contact chain is solved again
+with its soles held, the root never moves, and each turn is clamped to its
+`Joint` range (§10.1). The sim never reads a channel. `presentation.idle` is
+`on`, `reduced` or `off`. Imported clips serve hand-made bodies: the
+tenant's `add_gltf` and `play` run one on a fixed skeleton. A grown body
+needs retargeting by role, not designed here.
+
+### 11.2 Member form variation
+
+Mark: "b is more interesting but i don't know how to do it. a, it seems like
+the limitation/constraint on variation there would need to be expressive in
+some way, like budgeting...? and that might end up b-ish anyway". Offered
+the budget below, he chose it (1304). `levels` and `form.shapes` are
+placeholders:
+
+- Each linkage group on the form genome holds `levels: u8` and a `half` step
+  per gene. A member's value is `template + (2l + 1 - levels) * half`, with
+  `l = draw(drawn, "form", &[group]) % levels`, fixed at birth. One level
+  locks the group. A Choice or Flag group's levels are its choices with
+  nonzero odds, which is a morph.
+- A world's `form.shapes` bounds the product of `levels` over the groups one
+  part kind reads: the kind's distinct volumes per lineage revision. A fixed
+  list of variants is the same budget spent without structure.
+- Levels and steps are heritable. They cross with their group, and a
+  boundary candidate moves a level from one group to another. This is the
+  heterogeneity Ecology 1 says sets the lottery.
+- Template drift moves in whole steps and carries a residue, so adjacent
+  revisions share all but one level of volumes. A volume is counted by its
+  living members and dropped at zero, so no eviction rule is needed.
+- The additive union makes a part the sum of its shape blocks' field grids,
+  thresholded at `k`: a cache holds the sum of the levels and reaches their
+  product. Four roles at 16 shapes are 64 volumes and 65,536 bodies.
+- The mid rung bakes sprites from the template, or from the nearest of
+  `form.sprite_shapes` stand-ins; the near rung draws the member's parts.
+- Form stays inside the envelope, so a gene is neutral under selection
+  unless the schema gives it a reading the sim takes (a limb radius, §10.3).
