@@ -6998,6 +6998,20 @@ summary = "Appearance gives each observer sensory evidence. Belief and reporting
 draws_on = ["59", "117", "407", "1290", "directing.1", "processes.11"]
 plans = ["functional-generation", "one-product"]
 
+[cases."1296"]
+title = "A socket's class is read from the part's shape. A hand-made part may declare one"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "A socket's class is read from the part's shape by a geometric fit; a hand-made part may declare a class that overrides the reading."
+draws_on = ["699", "1088", "bodies.2", "bodies.16"]
+
+[cases."1297"]
+title = "A badly balanced body is left to selection. A world may refuse it"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Balance is a reading the world selects on by default; a world's rules may make it a refusal at revision."
+draws_on = ["1085", "1088", "bodies.11", "bodies.16", "schema.10"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"

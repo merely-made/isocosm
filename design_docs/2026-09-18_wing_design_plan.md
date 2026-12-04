@@ -14769,6 +14769,31 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 59, 117, 407, 1290, processes.11, directing.1 · plans functional-generation, one-product · summary Appearance gives each observer sensory evidence. Belief and reporting follow the observer, except where an effect explicitly changes belief.
 
+1296. **A socket's class is read from the part's shape. A hand-made part may declare one.**
+      On 2026-12-04 Mark said "go" to the recommendation "read it from the
+      part's shape, with an optional declared override for hand-made parts",
+      over a class declared on every socket. Where parts join through typed
+      sockets (the creature lineages brief, §10), what may plug into a socket
+      is read from geometry by default: the plug's cross-section fits inside
+      the socket's face. A generated part declares nothing. A part made by
+      hand may declare a class, and the declared class overrides the reading
+      for that socket. Geometry stays the first source of what a part can
+      be, as `classify` reads a role from half-extents. This applies Bodies 2.
+
+      Links: area Bodies and anatomy · draws on 699, 1088, bodies.2, bodies.16 · summary A socket's class is read from the part's shape by a geometric fit; a hand-made part may declare a class that overrides the reading.
+
+1297. **A badly balanced body is left to selection. A world may refuse it.**
+      On 2026-12-04 Mark said "go" to the recommendation "leave it to
+      selection by default, with refusal as a world setting". The balance
+      test (the mass-weighted centre over the support of the body's feet;
+      the creature lineages brief, §10) is a reading by default: it bears on
+      the body's speed and on the gaits it can hold, and the world selects
+      on it. A world's rules may make it an admission test instead, so that
+      a development failing it is refused at revision. The setting is
+      optional and absent by default (Schema 10). This applies Bodies 11.
+
+      Links: area Bodies and anatomy · draws on 1085, 1088, bodies.11, bodies.16, schema.10 · summary Balance is a reading the world selects on by default; a world's rules may make it a refusal at revision.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

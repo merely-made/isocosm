@@ -446,7 +446,7 @@ three design docs that cite it. The record holds the words.
 | 1079 | World agency is a three-way world setting; members keep a prior reading per sense; use shapes conducting networks; influence fields share reach's machinery; non-neural bodies join systems slowly. | [DOC README](DOC_README.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1085 | A body's speed is a world baseline scaled by size times an anatomy factor, relative to the route's difficulty; it bounds the handback and out-of-view travel. | [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md) |
 | 1087 | Speed's anatomy factor follows leg length by the Froude rule, stride capped by joint swing; legless bodies move in body lengths per second. | none |
-| 1088 | Each joint carries an axis and an angle range drawn per lineage within its form; animation, stride and foot placement keep within them. | [denizen](2026-11-02_denizen_plan.md) |
+| 1088 | Each joint carries an axis and an angle range drawn per lineage within its form; animation, stride and foot placement keep within them. | [denizen](2026-11-02_denizen_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1112 | Speed is a world baseline times the root of leg over a reference leg; legless bodies move body lengths per second; the joint-swing cap waits for 1088. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1128 | Playable sophonts and denizens are sim body plans drawn per lineage, editable in a creator within their bounds. | [denizen](2026-11-02_denizen_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md), [DOC README](DOC_README.md) |
 | 1133 | A denizen is a drawn family of upright trunk, head and paired jointed limbs, proportions per lineage within world bounds. | [denizen](2026-11-02_denizen_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md) |
@@ -466,6 +466,8 @@ three design docs that cite it. The record holds the words.
 | 1237 | A parasite or symbiont's access follows its attachment: gut taps intake, nerves add nudges to the host's choices, reproductive parts carry it into offspring. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1238 | One dial sets what a parasite or symbiont takes against the functions it gives its host; regard follows the balance, and long mutualism may become a composite. | none |
 | 1239 | A parasite or symbiont changes hosts by being eaten along the food web, by contact, through the host's offspring, or by a free-living stage. | none |
+| 1296 | A socket's class is read from the part's shape by a geometric fit; a hand-made part may declare a class that overrides the reading. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1297 | Balance is a reading the world selects on by default; a world's rules may make it a refusal at revision. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Record and history
 

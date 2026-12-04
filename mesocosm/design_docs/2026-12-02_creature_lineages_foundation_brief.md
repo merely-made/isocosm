@@ -12,6 +12,8 @@ device. Its questions were answered on 2026-12-02 as cases 1262 to 1264
 Corrected the same day against a full read of the source's `Core/` and of
 the repo's `lineage::drift`, `isometer-core::legs` and
 `isometer-render::implicit`: §9 lists what changed and what that leaves open.
+§10, added 2026-12-04, sets typed parts and a derived skeleton beside it,
+with Mark's answers as cases 1296 and 1297.
 
 **For:** the engineering foundation of Mesocosm's lineages as bodies that
 look and move like procedural-pixel-creatures' and nets that learn as
@@ -422,3 +424,98 @@ Open after the corrections:
 6. Clock-driven idle motion: `implicit/anatomy.rs` records that there is
    deliberately none, and the source's breath and ear channels are exactly
    that.
+
+## 10. Typed parts and a derived skeleton
+
+Mark, 2026-12-02: "I suppose the alternative to skeleton is inverse
+kinematics and describing body part types with math, then summing the parts
+in some balanceable equation in which only some parts can connect to each
+other."
+
+Inverse kinematics needs a joint chain in either model, so the difference is
+whether the chain is authored or read out of the connected parts. The source
+authors it per family. The repo already reads it out:
+
+| Question | The repo today | Gap |
+| --- | --- | --- |
+| Where the joint chain comes from | No bone type. Parts join by `Attachment { parent, offset, yaw }`, and `legs::chains` reads hip, knee and ankle out of the tree | One convention: terminal foot, upright shin, lateral thigh, all `Role::Limb` |
+| Where a part goes | `BodyPlan.preferences` (a `Facing` per `Role`), `tolerance`, `Symmetry`; the recipe's `Tagma { socket, anchor, facing, chain }` | A socket is a facing on a box, with no position or type of its own |
+| What may join what | `classify` reads a role from half-extents; `Affinity::verdict` returns `Native`, `Adapter` or `Refused` by lineage domain; a kingdom bounds operators and parts | Compatibility follows whose part it was, never what kind of part it is |
+| Balance | `BodyDocument::centre_of_mass`; `embodiment::support` tests that centre against the bearing polygon; `legs::support::balance` | Tested when standing and stepping, never when a part joins a body |
+| Part shape as math | `express(role, shape, half, genes) -> FormPart` (§5.1) | None |
+
+### 10.1 Types
+
+Illustrative, not compile-ready; the new names are placeholders (Naming 3).
+
+```rust
+// isometer-core::body
+pub struct Socket {
+    pub at: [i32; 3],     // on the part's envelope, in its voxel space
+    pub facing: Facing,
+    pub class: Option<u8>, // None: read from shape (1296)
+    pub joint: Joint,
+}
+pub enum Joint {
+    Fixed,
+    Hinge { axis: u8, min: i16, max: i16 }, // 1/4096 of a turn
+    Ball { cone: i16, twist: i16 },
+}
+// Attachment gains `socket: Option<u8>`; None keeps today's convention.
+```
+
+`Joint` is Bodies 16's axis and angle range, drawn per lineage (1088). The
+rest pose stays in quarter turns; a joint's range bounds posed motion in
+`legs` and in presentation and never changes `Attachment.yaw`.
+
+### 10.2 What may join
+
+A part joins a parent at a socket when the socket is free, the child's
+rotated box clears every other part outside the joint ball
+(`graft/placement.rs` computes those boxes), the kingdom admits the kind
+(Bodies 1), `Affinity::verdict` by domain does not refuse it, and the socket
+fits the plug. The fit is read from shape (1296): the plug's cross-section
+lies inside the socket's face on both face axes. A hand-made part may
+declare a class, which overrides that reading for its socket. Growth rules
+(`Rule::Branch`, `Tagma.socket`) then choose among admitted sockets, in the
+order `BodyPlan::candidates(role)` gives.
+
+### 10.3 The balance equation
+
+The budget half is built: `Rule::Allocate { total }` and `Partition` share a
+reserve, and the ledger makes mass add up. The mechanical half is integer
+and divides nothing:
+
+- `M = sum(m_i)` and `C = sum(m_i * c_i)` in i128, `c_i` each part's rest
+  pivot in `legs::UNIT`, `m_i` from the ledger (`LineageBody::mass_mg`).
+  `embodiment::support::centre_local` weighs by box volume today.
+- `H = hull(rest soles)` over the feet of the derived chains; a body with no
+  chain bears on the footprint of its lowest parts.
+- The body is balanced where `C` lies inside `H` scaled by `M`, by at least
+  `margin * M`. The same test against each stage's stance hull says which
+  gait rows a body can hold.
+- A leg's share of `M`, by lever arm along the body axis, is held against a
+  strength proportional to its cross-section, so large bodies need thick
+  legs.
+
+By default the result is a reading: it bears on speed and on the rows a
+body can hold, and the world selects on it. A world's rules may make it a
+refusal in `Simulation::revisable` instead (1297).
+
+### 10.4 With drift and the leg planner
+
+- The mean of two balanced bodies can be unbalanced, as the mean of two
+  legal allocations can be illegal. Under the default reading drift needs no
+  guard. Under refusal, `drift::development` returns `None` through
+  `revisable`, as it does for any illegal result.
+- A socket choice is categorical and drifts by plurality over its linkage
+  group, never by a mean.
+- `legs::chains` generalises to a rule: a chain is a maximal path through
+  joints that are not `Fixed`, ending at a leaf, and its kind is read from
+  where it ends at rest. Only contact-bearing chains need the fixed-point
+  solve; tails, necks and tentacles stay presentation chains.
+- A severed leg (Bodies 12) changes `H`, so the rows a body can hold are
+  read again.
+
+Open: the rule that derives chains beyond the leg convention, and where a
+generated part's sockets sit (v1's `attachment_skeleton` uses face centres).
