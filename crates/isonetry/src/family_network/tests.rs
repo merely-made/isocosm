@@ -12,7 +12,8 @@ use murm_replication::MunimentStore;
 use p2panda_core::SigningKey;
 use personae::IdentityProvider;
 use personae::delegation::Issue;
-use transport::{P2pandaTransport, Transport, sync_overlay_topic};
+use murm_sync::{IrohOverlay, sync_overlay_topic};
+use transport::{IrohTransport, Transport};
 
 use super::*;
 use crate::family::{FamilyHost, FamilyReplica, HostAdmission};
@@ -144,20 +145,18 @@ impl IntentSink for FamilyFixtureEndpoint {
     }
 }
 
-async fn transports() -> (P2pandaTransport, P2pandaTransport) {
-    let alpn = graphshell_native::carrier::projection_alpn();
-    let owner = P2pandaTransport::builder_from_seed([0x51; 32])
-        .alpns(vec![alpn.clone()])
-        .gossip()
+async fn overlay(seed: u8) -> IrohOverlay {
+    let carrier = IrohTransport::builder_from_seed_ref(&[seed; 32])
+        .alpns(vec![graphshell_native::carrier::projection_alpn()])
         .bind()
-        .await
-        .expect("owner transport");
-    let guest = P2pandaTransport::builder_from_seed([0x75; 32])
-        .alpns(vec![alpn])
-        .gossip()
-        .bind()
-        .await
-        .expect("guest transport");
+        .await;
+    let carrier = std::sync::Arc::new(carrier.expect("carrier binds"));
+    let mounted = IrohOverlay::builder().gossip().mount(carrier).await;
+    mounted.expect("overlay mounts")
+}
+
+async fn transports() -> (IrohOverlay, IrohOverlay) {
+    let (owner, guest) = (overlay(0x51).await, overlay(0x75).await);
     let owner_id = owner.local_peer_id();
     let guest_id = guest.local_peer_id();
     let overlay = sync_overlay_topic(TOPIC);
@@ -290,8 +289,8 @@ async fn admitted_graphshell_stream_and_host_signed_lane_converge_and_shutdown()
                 None,
             );
             // Keep both endpoints alive outside their one-shot session tasks.
-            // P2pandaTransport documents that dropping an open endpoint aborts
-            // QUIC connections and makes the peer observe a lost connection.
+            // Dropping an open iroh endpoint aborts its QUIC connections and
+            // makes the peer observe a lost connection.
             let host_side = std::sync::Arc::new(owner_transport);
             let guest_side = std::sync::Arc::new(guest_transport);
             let accepting_host_side = std::sync::Arc::clone(&host_side);

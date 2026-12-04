@@ -13,9 +13,9 @@ use crate::family::{AcceptedRecord, Checkpoint, FamilyReplica, SessionId, WireLi
 use chirograph::{ProjectionSession, ResourceResponse};
 use muniment::Backend;
 use murm_replication::{JoinError, MunimentStore};
+use murm_sync::IrohOverlay;
 use p2panda_core::{SigningKey, VerifyingKey};
 use std::collections::VecDeque;
-use transport::P2pandaTransport;
 
 pub const MAX_REPLICA_RECORD_QUEUE: usize = 64;
 
@@ -48,7 +48,7 @@ where
     /// Incoming records are persisted and verified by `FamilyRecordLane`;
     /// they are not applied to this host's authoritative world.
     pub async fn join(
-        transport: &P2pandaTransport,
+        transport: &IrohOverlay,
         store: MunimentStore<B, super::FamilyRecordExt>,
         session: SessionId,
         topic: [u8; 32],
@@ -263,7 +263,7 @@ where
     /// Subscribe before fetching the bootstrap resource so records arriving
     /// during that request remain queued behind the bounded receiver.
     pub async fn join(
-        transport: &P2pandaTransport,
+        transport: &IrohOverlay,
         store: MunimentStore<B, super::FamilyRecordExt>,
         descriptor: &FamilyCheckpointDescriptor,
         topic: [u8; 32],

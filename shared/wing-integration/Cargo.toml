@@ -29,10 +29,11 @@ sceno = { git = "https://github.com/merely-made/graphshell.git", branch = "main"
 muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 murm-replication = { package = "stickleback", git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 transport = { package = "mere-transport", git = "https://github.com/merely-made/murm.git", branch = "main" }
+murm-sync = { git = "https://github.com/merely-made/murm.git", branch = "main" }
 personae = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 insigne = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 notochord = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
-p2panda-core = { package = "p2mere-core", version = "0.12.1" }
+p2panda-core = { package = "p2mere-core", version = ">=0.13.0" }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "macros", "io-util", "time"] }
 serde_json = "1"
 

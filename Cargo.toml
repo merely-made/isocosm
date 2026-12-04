@@ -100,19 +100,12 @@ gemot = { git = "https://github.com/merely-made/gemot.git", branch = "main" }
 # override in .cargo/tabletop-local.toml must say so.
 transport = { package = "mere-transport", git = "https://github.com/merely-made/murm.git", branch = "main" }
 murm = { git = "https://github.com/merely-made/murm.git", branch = "main" }
-p2panda-core = { package = "p2mere-core", version = "0.12.1" }
-# Match the registry source and features used by mere-transport so LogSync can
-# use its endpoint. The address book uses Stickleback's Muniment-backed store.
-p2panda-net = { package = "p2mere-net", version = "0.12.1", default-features = false, features = [
-    "address_book",
-    "iroh_endpoint",
-    "iroh_mdns",
-    "discovery",
-    "gossip",
-    "sync",
-] }
-p2panda-store = { package = "p2mere-store", version = "0.12.1", default-features = false }
-p2panda-sync = { package = "p2mere-sync", version = "0.12.1" }
+p2panda-core = { package = "p2mere-core", version = ">=0.13.0" }
+# p2panda-net's LogSync and gossip, moved into Murm (p2mere 0.13), so LogSync
+# runs on the overlay murm-sync mounts on the carrier.
+murm-overlay = { version = ">=0.0.1", git = "https://github.com/merely-made/murm.git", branch = "main" }
+p2panda-store = { package = "p2mere-store", version = ">=0.13.0", default-features = false }
+p2panda-sync = { package = "p2mere-sync", version = ">=0.13.0" }
 thiserror = "2"
 
 # Product-free projection score and analytic solvers. Isocosm owns the

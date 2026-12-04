@@ -27,7 +27,7 @@ use std::collections::BTreeMap;
 use graphshell_client::pump::ItemPump;
 use transport::Transport;
 use tokio::sync::mpsc as command;
-type Stream = <transport::P2pandaTransport as Transport>::Stream;
+type Stream = transport::IrohStream;
 const TIMEOUT: Duration = Duration::from_secs(15);
 use std::path::PathBuf;
 use std::sync::{Arc, mpsc};
@@ -57,7 +57,7 @@ enum Event {
 pub(crate) struct FamilyGuest {
     runtime: tokio::runtime::Runtime,
     commands: command::UnboundedSender<Command>,
-    transport: Arc<transport::P2pandaTransport>,
+    transport: Arc<murm_sync::IrohOverlay>,
     worker: std::thread::JoinHandle<()>,
     events: mpsc::Receiver<Event>,
     replica: Option<FamilyReplica>,
@@ -229,7 +229,7 @@ impl GuestCarrier<'_> {
 enum SeatCard { Current(Card), Legacy(FamilyCard) }
 
 fn run(handle: &tokio::runtime::Handle, identity: &dyn personae::IdentityProvider,
-    transport: &transport::P2pandaTransport, invitation_path: &std::path::Path,
+    transport: &murm_sync::IrohOverlay, invitation_path: &std::path::Path,
     card_path: &std::path::Path, offer_path: Option<&std::path::Path>,
     commands: &mut command::UnboundedReceiver<Command>, send: &dyn Fn(Event)) -> Result<(), String> {
     let invitation: Invitation = read_json(invitation_path)?;
@@ -259,7 +259,7 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn personae::IdentityProvide
             let records = handle.block_on(Records::join(transport, murm_replication::MunimentStore::new(
                 muniment::MemoryBackend::new()), &offer.card.checkpoint, topic, pinned,
                 FamilyRecordAccess::until(owner.to_bytes(), expires), WireLimits::default(), 64))?;
-            handle.block_on(transport.set_topics(owner, &[transport::sync_overlay_topic(topic)]))
+            handle.block_on(transport.set_topics(owner, &[murm_sync::sync_overlay_topic(topic)]))
                 .map_err(|e| e.to_string())?;
             let response = fetch_checkpoint(&mut |body| carrier.request(body), &offer.card.checkpoint)?;
             Ok(Event::Bootstrap { response, descriptor: offer.card.checkpoint, pinned, records: Box::new(records) })

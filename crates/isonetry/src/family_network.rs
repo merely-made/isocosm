@@ -3,7 +3,7 @@
 
 use muniment::Backend;
 use murm_replication::{JoinError, MunimentStore, lane_id};
-use murm_sync::JoinedSpace;
+use murm_sync::{IrohOverlay, JoinedSpace};
 use p2panda_core::{
     Body, Hash, Header, Operation, SigningKey, Topic, VerifyingKey, operation::validate_operation,
 };
@@ -12,7 +12,6 @@ use std::sync::{
     Arc,
     atomic::{AtomicU64, Ordering},
 };
-use transport::P2pandaTransport;
 
 use crate::family::{AcceptedRecord, FAMILY_FORMAT_VERSION, SessionId, WireLimits};
 
@@ -178,7 +177,7 @@ where
     /// Start the host-only record lane. Authenticated records are persisted in
     /// Stickleback before they are sent to the owner's local world thread.
     pub async fn join(
-        transport: &P2pandaTransport,
+        transport: &IrohOverlay,
         store: MunimentStore<B, FamilyRecordExt>,
         session: SessionId,
         topic: [u8; 32],

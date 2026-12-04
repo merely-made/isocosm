@@ -35,7 +35,7 @@ campaign-p2p-net = [
     "dep:murm-sync",
     "campaign-p2p",
     "dep:transport",
-    "dep:p2panda-net",
+    "dep:murm-overlay",
     "dep:p2panda-sync",
     "dep:tokio",
 ]
@@ -48,7 +48,6 @@ family-net = [
     "dep:personae",
     "dep:p2panda-core",
     "dep:p2panda-store",
-    "dep:p2panda-net",
     "dep:p2panda-sync",
     "dep:transport",
     "dep:tokio",
@@ -91,7 +90,7 @@ mooting = { workspace = true, optional = true }
 murm-replication = { workspace = true, optional = true }
 gemot = { workspace = true, optional = true }
 p2panda-core = { workspace = true, optional = true }
-p2panda-net = { workspace = true, optional = true }
+murm-overlay = { workspace = true, optional = true }
 p2panda-store = { workspace = true, optional = true }
 p2panda-sync = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }

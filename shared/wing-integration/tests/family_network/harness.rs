@@ -22,10 +22,11 @@ use isonetry::family_network::{
 };
 use muniment::MemoryBackend;
 use murm_replication::MunimentStore;
+use murm_sync::{IrohOverlay, sync_overlay_topic};
 use p2panda_core::SigningKey;
 use personae::{IdentityProvider, InMemoryProvider};
 use std::cell::RefCell;
-use transport::{P2pandaTransport, Transport, sync_overlay_topic};
+use transport::{IrohTransport, Transport};
 
 use isonetry::family_network::stream::{
     admission, carrier as host_carrier, lifecycle, network_carrier, session_loop,
@@ -49,12 +50,24 @@ pub struct Harness {
     guest_lane: FamilyRecordLane<MemoryBackend>,
     owner_rx: tokio::sync::mpsc::Receiver<AcceptedRecord>,
     guest_rx: tokio::sync::mpsc::Receiver<AcceptedRecord>,
-    owner: Arc<P2pandaTransport>,
-    guest: Arc<P2pandaTransport>,
+    owner: Arc<IrohOverlay>,
+    guest: Arc<IrohOverlay>,
     host_key: SigningKey,
     seed: u8,
-    players: std::collections::BTreeMap<u8, Arc<P2pandaTransport>>,
+    players: std::collections::BTreeMap<u8, Arc<IrohOverlay>>,
     player: Option<u8>,
+}
+
+/// Bind a projection carrier on `seed` and mount `overlay` on it.
+async fn mount(
+    seed: u8,
+    overlay: murm_sync::overlay::IrohOverlayBuilder,
+) -> Result<IrohOverlay, transport::TransportError> {
+    let carrier = IrohTransport::builder_from_seed_ref(&[seed; 32])
+        .alpns(vec![host_carrier::projection_alpn()])
+        .bind()
+        .await?;
+    overlay.mount(Arc::new(carrier)).await
 }
 
 impl Harness {
@@ -100,23 +113,10 @@ impl Harness {
         let replica = FamilyReplica::install(checkpoint, &[], Execution::Individuals)
             .expect("replica installs current host checkpoint");
 
-        let alpn = host_carrier::projection_alpn();
-        let owner = Arc::new(
-            P2pandaTransport::builder_from_seed([seed.wrapping_add(2); 32])
-                .alpns(vec![alpn.clone()])
-                .gossip()
-                .bind()
-                .await
-                .expect("family host transport"),
-        );
-        let guest = Arc::new(
-            P2pandaTransport::builder_from_seed([seed.wrapping_add(3); 32])
-                .alpns(vec![alpn])
-                .gossip()
-                .bind()
-                .await
-                .expect("family guest transport"),
-        );
+        let owner = mount(seed.wrapping_add(2), IrohOverlay::builder().gossip()).await;
+        let owner = Arc::new(owner.expect("family host transport"));
+        let guest = mount(seed.wrapping_add(3), IrohOverlay::builder().gossip()).await;
+        let guest = Arc::new(guest.expect("family guest transport"));
         let overlay = sync_overlay_topic(topic);
         let owner_id = owner.local_peer_id();
         let guest_id = guest.local_peer_id();

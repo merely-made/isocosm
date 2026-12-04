@@ -18,9 +18,8 @@ use isonetry::family_network::{
     stream::{carrier, lifecycle},
 };
 use std::path::PathBuf;
-use transport::Transport;
 
-type Stream = <transport::P2pandaTransport as Transport>::Stream;
+type Stream = transport::IrohStream;
 
 pub(crate) const CARD_FILE: &str = "table.card.json";
 const CONTACT_SUFFIX: &str = ".contact.json";
@@ -32,7 +31,7 @@ const MAX_HANDOFF_BYTES: u64 = 65_536;
 pub(crate) struct HostNet {
     runtime: tokio::runtime::Runtime,
     signer: Arc<dyn Signer + Send + Sync>,
-    transport: Arc<transport::P2pandaTransport>,
+    transport: Arc<murm_sync::IrohOverlay>,
     handoff: PathBuf,
     handoff_dirty: Arc<std::sync::atomic::AtomicBool>,
     admitted: std::sync::mpsc::Receiver<notochord::AdmittedSession<Stream>>,
@@ -206,7 +205,7 @@ impl HostNet {
                 Ok((mut bridge, pump)) => {
                     if let Some((topic, _)) = self.record_topic.filter(|(_, access)| access.permits(session.principal.subject, now_ms())) {
                         if let Ok(peer) = transport::PeerID::from_bytes(&session.principal.subject) {
-                            let _ = self.runtime.block_on(self.transport.set_topics(peer, &[transport::sync_overlay_topic(topic)]));
+                            let _ = self.runtime.block_on(self.transport.set_topics(peer, &[murm_sync::sync_overlay_topic(topic)]));
                         }
                     }
                     pumps.push(pump);
