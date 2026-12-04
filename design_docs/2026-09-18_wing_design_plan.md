@@ -14874,6 +14874,27 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Naming · draws on 1264, 1296, 1298, 1301, 1302, naming.3 · summary Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice.
 
+1304. **Members of a lineage vary in form within a budget the lineage spends.**
+      On 2026-12-04 Mark chose "Budget of levels per gene group" over
+      "Fixed variants per part kind" and "Free per-member draws". He had
+      said of the first two: "b is more interesting but i don't know how to
+      do it. a, it seems like the limitation/constraint on variation there
+      would need to be expressive in some way, like budgeting...? and that
+      might end up b-ish anyway". Each linkage group of a lineage's form
+      genome holds a number of levels. A member draws one level per group
+      at birth and keeps it. A world setting caps the product of levels
+      over the groups one part kind reads, which is that kind's count of
+      distinct volumes in a lineage revision. How a line spends the cap
+      across its groups is heritable and changes at the boundary like any
+      revision. A volume is kept while a living member holds it, so
+      nothing is evicted. "Form variant" is not taken up as a name, since a
+      member's form is a level per group and no pick from a list (1303).
+      The words for the levels and the cap await a naming round (Naming
+      3). The creature lineages brief, §11.2, holds the mechanism. This
+      refines Ecology 1.
+
+      Links: area Ecology · draws on 1208, 1264, 1299, 1301, 1303, ecology.1, schema.10 · summary A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -14,7 +14,7 @@ the repo's `lineage::drift`, `isometer-core::legs` and
 `isometer-render::implicit`: §9 lists what changed and what that leaves open.
 §10, added 2026-12-04, sets typed parts and a derived skeleton beside it,
 with Mark's answers as cases 1296 and 1297. §11 holds his answers of the
-same day to the review's open choices, cases 1298 to 1303.
+same day to the review's open choices, cases 1298 to 1304.
 
 **For:** the engineering foundation of Mesocosm's lineages as bodies that
 look and move like procedural-pixel-creatures' and nets that learn as
@@ -220,8 +220,8 @@ address stays local to its part.
 The form genome sits on `schema::Lineage` beside `development` and `policy`,
 and changes only by a logged `Command::Form { lineage, genome }`: from
 drift, a player's draft (Mesocosm 6), or a cross at hybridization. Members
-express the template plus a draw from `drawn`; how that draw is bounded is
-open (§11.2). The snapshot carries the generated `ContentPack` bytes, as v1
+express the template plus a draw from `drawn`, bounded by the lineage's
+budget (1304; §11.2). The snapshot carries the generated `ContentPack` bytes, as v1
 does, so restore validates old content instead of regenerating it.
 
 Drift extends `lineage::drift` per kind, weighted as there:
@@ -420,9 +420,9 @@ fact read from code; none is a new ruling, and cases 1262 to 1264 stand.
 Ecology 1 now records the built success-weighted average. Case 1292 settles
 the order of behavioral drift and forward scoring (§6.1).
 
-The corrections left six choices open, and §11 answers four. Two remain:
+The corrections left six choices open, and §11 answers five. One remains:
 concurrent swings (`Stride` stages hold one foot each; a stage holding a set
-of swings is a format change) and volumes per lineage revision (§11.2).
+of swings is a format change).
 
 ## 10. Typed parts and a derived skeleton
 
@@ -531,8 +531,8 @@ and this brief carries its findings ("9. a").
 | Idle motion | "a, i suppose. presentation channels.": allowed, behind a setting (§11.1) | 1300 |
 | The remainder `mean` drops | "a": a residue per weight (§6.1) | 1301 |
 | Hybrid nets | "b": unit marks (§6.4) | 1302 |
-| Names | "a unless they are no longer descriptive": blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; "form variant" waits on §11.2 | 1303 |
-| Member form variation | Open (§11.2) | |
+| Names | "a unless they are no longer descriptive": blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; "form variant" is dropped (1304) | 1303 |
+| Member form variation | "Budget of levels per gene group" (§11.2) | 1304 |
 
 ### 11.1 Idle channels
 
@@ -569,12 +569,13 @@ with its soles held, the root never moves, and each turn is clamped to its
 tenant's `add_gltf` and `play` run one on a fixed skeleton. A grown body
 needs retargeting by role, not designed here.
 
-### 11.2 Member form variation (open)
+### 11.2 Member form variation
 
 Mark: "b is more interesting but i don't know how to do it. a, it seems like
 the limitation/constraint on variation there would need to be expressive in
-some way, like budgeting...? and that might end up b-ish anyway". A budget,
-as a third option (`levels` and `form.shapes` are placeholders):
+some way, like budgeting...? and that might end up b-ish anyway". Offered
+the budget below, he chose it (1304). `levels` and `form.shapes` are
+placeholders:
 
 - Each linkage group on the form genome holds `levels: u8` and a `half` step
   per gene. A member's value is `template + (2l + 1 - levels) * half`, with
