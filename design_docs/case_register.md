@@ -316,6 +316,8 @@ three design docs that cite it. The record holds the words.
 | 1242 | Watching another creature gives behaviours and, over generations, a guise; organs and functions come only by genes or by taking the part. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1243 | Grown abilities are heritable, borrowed ones last while held, learned ones pass by teaching. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1292 | For unplayed lineages with behavioral drift enabled, observed drift commits before subsequent revisions are scored. | [one product](2026-11-28_one_product_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1301 | A lineage carries the remainder its drift rounds away as a residue per weight, added back at the next boundary; scoring is unchanged. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1302 | Hidden units carry a mark from the boundary that added them; at a hybrid cross shared marks are averaged and the rest cross whole. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Bodies and anatomy
 
@@ -468,6 +470,8 @@ three design docs that cite it. The record holds the words.
 | 1239 | A parasite or symbiont changes hosts by being eaten along the food web, by contact, through the host's offspring, or by a free-living stage. | none |
 | 1296 | A socket's class is read from the part's shape by a geometric fit; a hand-made part may declare a class that overrides the reading. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1297 | Balance is a reading the world selects on by default; a world's rules may make it a refusal at revision. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1298 | Part volumes meet at a joint ball and bake none of a neighbour's primitives; the fillet across a joint belongs to the implicit and skinned rungs. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1299 | Within a blend set the form voxelizer sums each primitive's clamped falloff and thresholds it; no voxel or implicit-surface standard prescribes a blend. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Record and history
 
@@ -721,6 +725,7 @@ three design docs that cite it. The record holds the words.
 | 1186 | Per-material terrain styles wait on a measured tracer cost. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1187 | 2D comes first from sprite-pinned types under the orthographic camera, no new renderer. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1188 | An optional [presentation] table in pack data sets scene defaults; player flags override. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
+| 1300 | Presentation may run idle channels that never move a planted sole or the root and that the sim never reads; a setting turns them off. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Stack and engine
 
@@ -1059,6 +1064,7 @@ three design docs that cite it. The record holds the words.
 | 1222 | A body's producer, consumer or decomposer reading is its trophic reading; the kingdom type and colour are renamed trophic. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 | 1264 | Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1303 | Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Licensing and sources
 
