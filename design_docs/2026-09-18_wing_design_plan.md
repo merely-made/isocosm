@@ -14895,44 +14895,44 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Ecology · draws on 1208, 1264, 1299, 1301, 1303, ecology.1, schema.10 · summary A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable.
 
-1305. **Bodies and pieces are drawn by a box raster that marches their voxels.**
+1305. **Bodies and hunks are drawn by a box raster that marches their voxels.**
       On 2026-12-06 Mark shared the Game Developer article on Teardown's
       voxel framework ("The treating volumes as the base unit instead of
       voxels, fascinating. The rest, the raytracing too") and asked what it
       would require. Of the recommendations he answered "Yeah, I'm good
       with those": add a Stack 8 line, and have body parts join the march
-      pass. Terrain stays traced. Each living part and each piece is drawn
+      pass. Terrain stays traced. Each living part and each hunk is drawn
       as its box under `tenant`, a fragment shader marching its voxels and
       writing the hit's depth, so everything joins the traced terrain by
       depth and lights alike. What of the kiss3d fork remains is open. The
       destructible volumes brief, §10, holds the pass. This refines Stack 8.
 
-      Links: area Stack and engine · draws on 471, 472, 473, 749, stack.8 · summary Bodies and pieces are boxes rasterised under tenant whose fragment shader marches their voxels and writes depth, joining traced terrain; the kiss3d fork's remaining role is open.
+      Links: area Stack and engine · draws on 471, 472, 473, 749, stack.8 · summary Bodies and hunks are boxes rasterised under tenant whose fragment shader marches their voxels and writes depth, joining traced terrain; the kiss3d fork's remaining role is open.
 
-1306. **Pieces are loose voxel volumes whose orientation snaps at rest.**
-      Answered with 1305 ("Yeah, I'm good with those"). A piece (a crate, a
+1306. **Hunks are loose voxel volumes whose orientation snaps at rest.**
+      Answered with 1305 ("Yeah, I'm good with those"). A hunk (a crate, a
       door, rubble, lifted rock, a severed part) is immutable voxel content
       in the world's material ids with an integer placement: a position at
       1/65 536 of a cell and a fixed-point quat while it moves, snapped to
       one of the 24 cube rotations when it comes to rest. Keeping every
-      piece to cube rotations is a world setting. Its footprint joins the
+      hunk to cube rotations is a world setting. Its footprint joins the
       ground in one occupancy view; a carve splits it by face connectivity
       in a fixed order; matter is conserved. The destructible volumes
       brief, §5 to §9, holds it. This is new, Stack 15.
 
-      Links: area Stack and engine · draws on 414, 670, 696, stack.5, stack.7, world.7 · summary Pieces are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order.
+      Links: area Stack and engine · draws on 414, 670, 696, stack.5, stack.7, world.7 · summary Hunks are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order.
 
-1307. **Living parts are never carved; severed parts lie as pieces.**
+1307. **Living parts are never carved; severed parts lie as hunks.**
       Answered with 1305 ("Yeah, I'm good with those"). Bodies 12 stands:
       physiology never writes geometry. Wounds show through a presentation
       mask per part, a seeded choice of voxels hidden in the march pass,
       and touch no document. Severing stays the rules event it is; each
-      severed part becomes a piece at its posed placement, joined to its
-      neighbours by ball joints, and a carcass stays pieces that can be
-      carved. A fragment that regrows lies as pieces until a seedling is
+      severed part becomes a hunk at its posed placement, joined to its
+      neighbours by ball joints, and a carcass stays hunks that can be
+      carved. A fragment that regrows lies as hunks until a seedling is
       placed. This applies Bodies 12 and refines Bodies 13.
 
-      Links: area Bodies and anatomy · draws on 712, 715, 1298, bodies.12, bodies.13, mesocosm.4 · summary Living parts are never carved and wounds show through a presentation mask; a severed part becomes pieces; carcasses are carvable; a regrowing fragment lies as pieces until placed.
+      Links: area Bodies and anatomy · draws on 712, 715, 1298, bodies.12, bodies.13, mesocosm.4 · summary Living parts are never carved and wounds show through a presentation mask; a severed part becomes hunks; carcasses are carvable; a regrowing fragment lies as hunks until placed.
 
 1308. **The battlemap's lattice is fixed while its volume changes.**
       On 2026-12-06 Mark: "I'm also intrigued with the idea of a
@@ -14953,6 +14953,18 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       VTT 1.
 
       Links: area The VTT · draws on 768, processes.2, processes.15, schema.4, vtt.1, vtt.8 · summary A battlemap's squares are a fixed lattice over the volume; spells, acts and DM tools edit the volume through one path; destroying owned matter is a deed against its owners.
+
+1309. **A loose voxel volume is a hunk; the volume terms take plain names.**
+      On 2026-12-06 Mark chose "hunk" over "piece" and "prop" for the
+      loose voxel volume (crates, debris, lifted rock, severed parts), a
+      word used nowhere else in the repository, and "Take the list" for
+      the rest: orientation, cube rotation, quat, placement, footprint
+      (solid, contact), occupancy view, rubble and weld. "Turn" is not
+      used, since it is an initiative turn, and "volume" keeps its present
+      senses. The destructible volumes brief, §4, holds each name's sense.
+      This applies Naming 3.
+
+      Links: area Naming · draws on 1306, 1308, naming.3 · summary A loose voxel volume is a hunk; orientation, cube rotation, quat, placement, footprint, occupancy view, rubble and weld are names; turn is not used.
 
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance

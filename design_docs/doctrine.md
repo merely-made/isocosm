@@ -1027,10 +1027,10 @@ tick at part of the cell price, never resting below the starving line. Where a
 lineage regrows from fragments, a trait of its own, a severed subtree lives,
 re-rooted as a seedling and counted a birth without provision, physiology
 deciding which fragments last; otherwise it is a carcass. A severed part lies
-as pieces (Stack 15) until a seedling is placed; a carcass stays pieces and
+as hunks (Stack 15) until a seedling is placed; a carcass stays hunks and
 can be carved, a living part never.
 
-Links: draws on 227, 470, 485, 486, 712, 713, 714, 715, 719, 810, 811, 812, 1307 · summary Healing lineages regrow lost cells and severed parts at a price; any body can rest to heal; fragments of fragment-regrowing lineages live on; severed parts lie as pieces, carcasses carvable, living parts never.
+Links: draws on 227, 470, 485, 486, 712, 713, 714, 715, 719, 810, 811, 812, 1307 · summary Healing lineages regrow lost cells and severed parts at a price; any body can rest to heal; fragments of fragment-regrowing lineages live on; severed parts lie as hunks, carcasses carvable, living parts never.
 
 *Refined 2026-12-06 from case 1307. Mark: "Yeah, I'm good with those."*
 
@@ -1951,11 +1951,11 @@ Links: draws on 332, 347, 348, 349, 350, 351, 352, 604, 609, 695, 724, 1045, sim
 
 *Refined 2026-11-12 in sim-host D8. Mark chose "C plus E where natural".*
 
-### Stack 8. Marched bodies and pieces over traced terrain
+### Stack 8. Marched bodies and hunks over traced terrain
 
-Terrain is traced; bodies and pieces (Stack 15) are drawn as boxes
+Terrain is traced; bodies and hunks (Stack 15) are drawn as boxes
 rasterised under mere's `tenant` crate, a fragment shader marching each
-living part's or piece's voxels and writing the hit's depth, so they join the
+living part's or hunk's voxels and writing the hit's depth, so they join the
 traced terrain by depth. Tenant owns the device, targets, light block and
 depth pre-pass, so games never touch the renderer. One stack-owned light and
 environment block is read by tracer and march alike; a one-bit occlusion
@@ -1968,7 +1968,7 @@ walk, its start clamped into the box, rather than copying it. Other engines
 through the kiss3d fork under `tenant` onto a transparent target netrender
 layers over the traced colour; what of the fork remains is open.
 
-Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1305 · stack · summary Terrain is traced; bodies and pieces are boxes rasterised under tenant whose fragments march their voxels and join by depth; one light block for tracer and march; WGSL raster, CubeCL compute.
+Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1305 · stack · summary Terrain is traced; bodies and hunks are boxes rasterised under tenant whose fragments march their voxels and join by depth; one light block for tracer and march; WGSL raster, CubeCL compute.
 
 *Refined 2026-12-06 from case 1305. Mark: "Yeah, I'm good with those."*
 
@@ -2047,21 +2047,21 @@ Links: draws on 76, 1000, mere:stack.3 · stack · summary The wing's rungs: ope
 *Refined 2026-10-22: the rungs and their rule moved to mere's doctrine as
 Stack 5 ("Split as drafted").*
 
-### Stack 15. Pieces over the world grid
+### Stack 15. Hunks over the world grid
 
-A piece is a loose voxel volume beside the world grid: immutable bricks in
+A hunk is a loose voxel volume beside the world grid: immutable bricks in
 the world's material ids, and a placement in integers, its position at
 1/65 536 of a cell and its orientation a fixed-point quat while it moves,
-snapped to a cube rotation at rest. A world setting can keep every piece to
+snapped to a cube rotation at rest. A world setting can keep every hunk to
 cube rotations. Its footprint, computed and never stored, joins the ground
 in one occupancy view that places, sight and the board read. A carve splits
-a piece by face connectivity in a fixed order, and ground left without
-support lifts out as pieces; matter is conserved throughout. Conatus
+a hunk by face connectivity in a fixed order, and ground left without
+support lifts out as hunks; matter is conserved throughout. Conatus
 proposes motion, the sim admits the quantized end state, peers replay it.
 
 *Not yet built.*
 
-Links: draws on 414, 670, 696, 1306, stack.5, stack.7, world.7 · stack · summary A piece is immutable voxel content with an integer placement, free quat while moving and a cube rotation at rest; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
+Links: draws on 414, 670, 696, 1306, stack.5, stack.7, world.7 · stack · summary A hunk is immutable voxel content with an integer placement, free quat while moving and a cube rotation at rest; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
 
 *Applied 2026-12-06, new, from case 1306. Mark: "Yeah, I'm good with those."*
 

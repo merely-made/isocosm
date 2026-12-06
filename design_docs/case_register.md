@@ -473,7 +473,7 @@ three design docs that cite it. The record holds the words.
 | 1297 | Balance is a reading the world selects on by default; a world's rules may make it a refusal at revision. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1298 | Part volumes meet at a joint ball and bake none of a neighbour's primitives; the fillet across a joint belongs to the implicit and skinned rungs. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1299 | Within a blend set the form voxelizer sums each primitive's clamped falloff and thresholds it; no voxel or implicit-surface standard prescribes a blend. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1307 | Living parts are never carved and wounds show through a presentation mask; a severed part becomes pieces; carcasses are carvable; a regrowing fragment lies as pieces until placed. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
+| 1307 | Living parts are never carved and wounds show through a presentation mask; a severed part becomes hunks; carcasses are carvable; a regrowing fragment lies as hunks until placed. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 
 ## Record and history
 
@@ -812,8 +812,8 @@ three design docs that cite it. The record holds the words.
 | 1162 | Ground keeps uniform bricks now; the move to nisus must keep the form and brick-wise fill. | [DOC README](DOC_README.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 1179 | Voxel mode's bodies move onto the shared body pass now, retiring the tenant for them; smooth mode keeps its path. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 1291 | Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
-| 1305 | Bodies and pieces are boxes rasterised under tenant whose fragment shader marches their voxels and writes depth, joining traced terrain; the kiss3d fork's remaining role is open. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
-| 1306 | Pieces are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
+| 1305 | Bodies and hunks are boxes rasterised under tenant whose fragment shader marches their voxels and writes depth, joining traced terrain; the kiss3d fork's remaining role is open. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
+| 1306 | Hunks are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 
 ## Host and network
 
@@ -1070,6 +1070,7 @@ three design docs that cite it. The record holds the words.
 | 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 | 1264 | Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1303 | Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1309 | A loose voxel volume is a hunk; orientation, cube rotation, quat, placement, footprint, occupancy view, rubble and weld are names; turn is not used. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 
 ## Licensing and sources
 
