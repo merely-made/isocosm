@@ -7096,6 +7096,35 @@ area = "Naming"
 summary = "A loose voxel volume is a hunk; orientation, cube rotation, quat, placement, footprint, occupancy view, rubble and weld are names; turn is not used."
 draws_on = ["1306", "1308", "naming.3"]
 
+[cases."1310"]
+title = "A resting hunk is on the grid, always"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "A resting hunk is a cube rotation on whole cells, one exact footprint, always weldable; free quats and sub-cell positions exist only on moving and held hunks; nothing rests leaning."
+draws_on = ["1306", "1309", "stack.15"]
+
+[cases."1311"]
+title = "Stored conditions are a fourth field class"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Stored conditions are a fourth field class: integer, stored, hashed and bit-equal; cell-grain heat and fluid amounts are sim state inside the witness, fluid in ledger units; the class's name is pending."
+draws_on = ["1308", "processes.4", "processes.15", "stack.5"]
+
+[cases."1312"]
+title = "A changed site volume is kept as deviation bricks in the nisus store"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded."
+draws_on = ["330", "331", "1306", "processes.18", "schema.12", "stack.5"]
+
+[cases."1313"]
+title = "The kiss3d fork retires; the march joins isometer's body pass"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate."
+draws_on = ["26", "27", "472", "606", "1179", "bodies.2", "stack.8"]
+amends = ["471", "476", "1305"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8524,8 +8553,8 @@ draws_on = ["39", "58", "467", "480", "488", "497", "499", "500", "1201", "1207"
 title = "Geometry is isometer's, physiology the sim's"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Geometry is isometer's body document (glTF for render and interchange); physiology is the sim's, keyed by part id; measurements are named."
-draws_on = ["26", "405", "462", "674", "699", "706", "stack.5"]
+summary = "Geometry is isometer's body document (glTF for animation and interchange, drawn by isometer's passes); physiology is the sim's, keyed by part id; measurements are named."
+draws_on = ["26", "405", "462", "674", "699", "706", "1313", "stack.5", "stack.8"]
 
 [statements."bodies.3"]
 title = "Functions"
@@ -9331,8 +9360,8 @@ draws_on = ["1", "20", "92", "154", "192", "197", "203", "204", "254", "483", "1
 title = "Isometer owns in-site space"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "In-site space is isometer's: the sim records edits, isometer applies them and derives places; nisus as its store is owed (SP6)."
-draws_on = ["330", "331", "670", "675", "696", "697", "698", "701", "703", "720", "721", "756"]
+summary = "In-site space is isometer's: the sim records edits, isometer applies them and derives places; a site's volume is its baseline plus deviation bricks in nisus (SP6), edits kept as provenance."
+draws_on = ["330", "331", "670", "675", "696", "697", "698", "701", "703", "720", "721", "756", "1312"]
 
 [statements."stack.6"]
 title = "Places"
@@ -9353,8 +9382,8 @@ stack = true
 title = "Marched bodies and hunks over traced terrain"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Terrain is traced; bodies and hunks are boxes rasterised under tenant whose fragments march their voxels and join by depth; one light block for tracer and march; WGSL raster, CubeCL compute."
-draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1305"]
+summary = "Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d and tenant are retired; WGSL raster, CubeCL compute."
+draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313"]
 stack = true
 
 [statements."stack.9"]
@@ -9400,8 +9429,8 @@ stack = true
 title = "Hunks over the world grid"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "A hunk is immutable voxel content with an integer placement, free quat while moving and a cube rotation at rest; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter."
-draws_on = ["414", "670", "696", "1306", "stack.5", "stack.7", "world.7"]
+summary = "A hunk is immutable voxel content with an integer placement, a free quat while moving and a cube rotation on whole cells at rest, always; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter."
+draws_on = ["414", "670", "696", "1306", "1310", "stack.5", "stack.7", "world.7"]
 stack = true
 
 [statements."vtt.1"]

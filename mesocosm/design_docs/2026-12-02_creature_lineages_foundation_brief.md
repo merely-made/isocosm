@@ -353,14 +353,26 @@ they fit dev-mode analysis of policies.
 
 ## 7. Renderers against the shared device
 
-The tenant over the kiss3d fork is the one body renderer that already meets
-every seam: the host's device, targets and encoder, the tracer's depth, one
-light block.
+**Corrected 2026-12-06 (cases 1179, 1313).** This section was written as
+though bodies drew through `tenant`. Since case 1179 (2026-11-08) voxel
+bodies draw in isometer's shared body pass, and the kiss3d fork drew only
+Eponym's room and body. Case 1313 retires the fork and `tenant`: the
+stack-native row below is the body renderer, the skinned rung of §7.1 is a
+native pass in `isometer-render`, and glTF is written by an exporter for
+animation and interchange. Wherever this brief says the tenant gains or
+runs something (§2, §3, §7.1, §11), read isometer's shared body pass. The
+destructible volumes brief
+(`design_docs/2026-12-06_destructible_volumes_brief.md`, §10) holds the
+pass.
+
+As first written: the tenant over the kiss3d fork is the one body renderer
+that already meets every seam: the host's device, targets and encoder, the
+tracer's depth, one light block.
 
 | Option | Device and targets | Render graph | Voxel bodies | Cost | Standing |
 | --- | --- | --- | --- | --- | --- |
 | Stack-native: `isometer-render` live body and implicit, `isometer-lens` tracer, netrender composite | Caller's device and pass | Native; the lens is slated to become a netrender task | Greedy meshes by `VolumeRef`; SDF primitives; brick march | Flat-lit unless it grows the tenant's lighting; tracer roster capped at 256 capsules for the WebGL2 uniform budget | Terrain, the implicit option, picking |
-| `tenant` over the kiss3d fork | `HostDevice` clones; caller's target and encoder; no internal submits | Transparent target netrender layers over traced colour | `PaletteMesh` by UV palette; glTF with skins and morph clips | Skinning needs five vertex storage buffers, else rest poses; no GPU-driven instancing yet | The body renderer (Stack 8; 471, 606, 735, 736) |
+| `tenant` over the kiss3d fork | `HostDevice` clones; caller's target and encoder; no internal submits | Transparent target netrender layers over traced colour | `PaletteMesh` by UV palette; glTF with skins and morph clips | Skinning needs five vertex storage buffers, else rest poses; no GPU-driven instancing yet | Retired by case 1313; it drew Eponym's room only |
 | renderling as a second tenant | Its slab allocator and CubeCL's cannot share buffers: one device, two allocators, a publication copy | Its own depth join, built once (D1) and retired | Meshes in GPU slabs | Patch debt outside the repo, retired at `4d8bd703`; duplicates the tenant | Donor of GPU-driven slab instancing, taken by name with a license row |
 | Stock kiss3d | Thread-local `Context`, wants a window | None | Meshes | The reshape exists to remove both | Superseded by the fork |
 | vello | Shared device | netrender's 2D | None | n/a | Documents: genome editor, lineage tree, sheets in Cambium views |
@@ -373,7 +385,7 @@ preset chooses among them and every threshold is a setting.
 | Technique | How | Fidelity | Where it runs |
 | --- | --- | --- | --- |
 | Rigid parts | One greedy mesh per part volume, pose as per-part instance transforms | Exact between blend sets; a crease at each joint inside one, where the source fillets | Near rung, every backend including WebGL2 |
-| Skinned body | Part tree exported as glTF (Bodies 2), one mesh, bone weights from part membership with a blend band at joints, clips from the motor | Smooth joints inside a blend set, near the source | Near rung where storage buffers exist |
+| Skinned body | One mesh from the part tree drawn by a native pass in `isometer-render` (case 1313): bone weights from part membership with a blend band at joints, a per-body bone matrix buffer, clips from the motor; the same buffers export as glTF (Bodies 2) | Smooth joints inside a blend set, near the source | Near rung |
 | Implicit surface | `implicit` primitives from the same `FormPart`, snapped to the voxel grid in the shader; a blend-set id per primitive, since `implicit::Surface` holds one blend for all | The source's fillets at every pose | Examined subjects, capped by the roster |
 | Baked sprite | `bake_facing` per facing per pose frame at 15 poses per second | The source's own output | Mid rung, crowds |
 
@@ -388,9 +400,10 @@ motion (idle channels, spring chains, the serpentine trail) is presentation
 f32 beside `critter.rs`, and may move neither a planted sole nor the root.
 Idle channels are allowed, behind a setting (1300; §11.1).
 
-The tenant gains instanced draws keyed by `VolumeRef`, so a herd of one
-lineage revision is one draw per part form, and glTF built from a
-`BodyDocument`. Neither needs a second renderer.
+The shared body pass already draws instances keyed by `VolumeRef` (case
+1179), so a herd of one lineage revision is one draw per part form. It
+gains the skinned pass and a glTF exporter built from a `BodyDocument`
+(case 1313). Neither needs a second renderer.
 
 ## 8. Questions, answered 2026-12-02
 

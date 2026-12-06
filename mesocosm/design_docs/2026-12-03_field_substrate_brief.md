@@ -6,7 +6,9 @@ except the probe's certification (case 1266, §2). Read at `640da21`. Type
 names marked *(placeholder)* wait for a naming round (doctrine, Naming 3).
 Drafted in a Claude Doc
 (https://claude.ai/artifact/EhaxcwjpXsMGEpoz3KCVxH); this file is the
-record.
+record. 2026-12-06: case 1311 adds a fourth class and a cell grain (§4 to
+§6, §10), the guarded helpers' home is `isometer-core` (§7), and §11's
+device owner is corrected to the host (case 1313).
 
 **For:** regional aggregates, forces and trends held as GPU-resident fields,
 with individual NPCs and creatures lifted out of them when observed and
@@ -104,6 +106,19 @@ never runs the model again. This is the resident_ground receipt's split
 (`PlaneClass::Exact` versus `PlaneClass::Temporary`), widened from one carve
 to the whole substrate.
 
+**A fourth class (case 1311, 2026-12-06).** Fire's heat has memory, is not
+matter, and is read by the sim, so it fits none of the three. Mark chose "A
+fourth class for stored conditions". Its name waits on the naming round.
+
+| Class | Holds | Arithmetic | Stored and hashed | Who reads it |
+| --- | --- | --- | --- | --- |
+| Stored condition (name pending) | A condition kept on the environment at a grain (Processes 4): heat and the burning flag per cell | Integer only | Yes: it is sim state, sparse, inside the witness; the plane is its cache | The sim, through kernels whose output is a state transition |
+
+It has one definition, the CPU reference, and every backend must equal it
+bit for bit, as for Conserved and Pure. The destructible volumes brief
+(`design_docs/2026-12-06_destructible_volumes_brief.md`, §11.5) holds its
+first channels.
+
 ## 5. Grains and the coarsening pyramid
 
 Fields live at three grains, matching what the sim already keys by.
@@ -118,6 +133,12 @@ Fields live at three grains, matching what the sim already keys by.
 - **Regions.** A label per site, re-derived each round from biomass by trophic
   slot (Ecology 2). A region is a reduction over sites, never a separate
   store.
+- **Cells** (case 1311). Per site, the voxel cells of active bricks only,
+  sparse. Fire and fluids run here. `conatus::resident::ChunkBounds` is
+  already three-dimensional, and the kernels read the material plane
+  resident_ground keeps on the device. G1 at this grain: per site and fluid
+  account, the sum over cells equals the site's account, the pyramid being
+  brick sums over the sparse set.
 
 Conserved channels at column grain carry an exact pyramid, the Phasis idea
 taken by name: each parent cell stores the sum of its 2×2 children, and the
@@ -163,9 +184,13 @@ pub enum Meaning {
     Pressure { process: Key },
     /// A model's estimate of another channel `horizon` ticks ahead.
     Forecast { of: Key, horizon: Tick, model: Digest },
+    /// A stored condition of the environment at this grain (case 1311).
+    Condition { condition: Key },
 }
 
-pub enum Grain { Columns, Sites, Regions }
+pub enum Grain { Columns, Sites, Regions, Cells }
+/// Case 1311 adds a fourth class, stored conditions; its variant is unnamed
+/// until the naming round.
 pub enum Class { Conserved, Pure, Advisory }
 
 /// A band slot is band.rs's Band key less its site and lineage:
@@ -187,6 +212,12 @@ Admission rules, each a refusal when broken:
    into an approximate slot.
 5. Every key must resolve in the world's rules or lineages at admission; an
    unknown key refuses the schema.
+6. The stored-condition class (case 1311) admits only `Condition`, whose key
+   resolves to a condition the rules declare. Its cells are sim state.
+
+Rule 1 at cell grain: a fluid cell holds its amount in the ledger's unit,
+from zero to its material's density, full at density, so no scale factor
+enters. Such a channel declares a width of one `u32`.
 
 On the device each channel group is one resident plane through
 `conatus::resident` (`insert_plane`, `PlaneId`, `ChunkStamp`, `ReadEpoch`), as
@@ -232,7 +263,8 @@ What keeps K1 true:
   guaranteed. Every kernel and the CPU reference call the same helpers:
 
 ```rust
-// Shared by the #[cube] kernels and the CPU reference; one definition.
+// Shared by the #[cube] kernels and the CPU reference; one definition, in
+// isometer-core, which cosmograph and the hunk arithmetic both reach.
 fn div_u(n: u32, d: u32) -> u32 { n / select(d, 1, d == 0) }      // x/0 = x, as WGSL
 fn rem_u(n: u32, d: u32) -> u32 { select(n % select(d, 1, d == 0), 0, d == 0) }
 fn shl(x: u32, s: u32) -> u32 { x << (s & 31) }                   // spec: mod bit width
@@ -576,7 +608,9 @@ difference, signed, and its ordinal returns to the herd's vacant set.
 **Accepted history.** Conserved and Pure passes are not commands: they run
 inside an advance, as `percolate` does inside its process, and replay
 recomputes them under K1. The checkpoint `Witness` covers the ledgers and
-bands, never a plane. Advisory output enters only as accepted commands, each
+bands, never a plane; cell-grain conditions and fluid amounts are state
+beside them, and their planes are caches like any other (case 1311).
+Advisory output enters only as accepted commands, each
 `Entry` carrying its integer payload and an outcome string. A plane is a
 cache: dropping every plane and rebuilding it from state gives the same
 planes.
@@ -644,9 +678,10 @@ Plain wgpu compute was ruled out because it would give up CubeCL's allocator,
 which the place-graph plan already names as the residency pool, and
 `conatus::resident`'s planes, which the receipt proves out.
 
-**One device.** mere's `tenant` owns the device (Stack 8). The field crate
-registers it with CubeCL through Burn's `init_device` with a `WgpuSetup` built
-from tenant's instance, adapter, device and queue, once (repeat registration
+**One device.** The host owns the device and lends it as `HostDevice`
+(Stack 8). The field crate registers it with CubeCL through Burn's
+`init_device` with a `WgpuSetup` built from the host's instance, adapter,
+device and queue, once (repeat registration
 is not detected), then builds `ResidentClient::from_registered_device` from
 the returned key, as resident_ground does with `init_setup` today. Burn 0.22.1
 and the repo's wgpu 30.0.2 pin already coexist in isometer-lens; a Burn or
@@ -655,7 +690,7 @@ CubeCL upgrade moves with the stack's wgpu pin.
 What the shared device requires, read from CubeCL 0.11.1's source:
 
 - **Features.** CubeCL decides what to emit (i64, passthrough modules) from
-  the *adapter's* features, not the device's. Tenant creates the device with
+  the *adapter's* features, not the device's. The host creates the device with
   every feature CubeCL will read, or the field crate filters the adapter it
   hands over; otherwise CubeCL can emit modules the device rejects.
 - **Submission.** CubeCL records into its own encoder and submits every 32

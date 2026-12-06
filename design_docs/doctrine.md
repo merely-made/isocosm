@@ -815,18 +815,21 @@ without a card round at his word: "Brief, cases, doctrine (Recommended)".*
 ### Bodies 2. Geometry is isometer's, physiology the sim's
 
 A body's geometry is isometer's body document, one for every game and the
-lens, rendered and exchanged as glTF generated from the part tree. The sim
+lens, animated and exchanged as glTF generated from the part tree and drawn
+by isometer's own passes (Stack 8). The sim
 keeps physiology keyed by isometer's part ids; the body document carries situs
 and the shape name, and its mass is a reading of the sim's ledger (Stack 5).
 Construction declares function and geometry measures what a mechanic needs,
 each reading naming its measurement: the sim keeps where each part attaches,
 for reach, clearance and contact, and physiology never writes geometry.
 
-*Not yet built:* glTF.
+*Not yet built:* the glTF exporter and the skinned pass that shares its
+buffers.
 
-Links: draws on 26, 405, 462, 674, 699, 706, stack.5 · summary Geometry is isometer's body document (glTF for render and interchange); physiology is the sim's, keyed by part id; measurements are named.
+Links: draws on 26, 405, 462, 674, 699, 706, 1313, stack.5, stack.8 · summary Geometry is isometer's body document (glTF for animation and interchange, drawn by isometer's passes); physiology is the sim's, keyed by part id; measurements are named.
 
-*Reviewed 2026-10-22, new. Mark: "As drafted, glTF marked".*
+*Refined 2026-12-06 from case 1313. Mark: "Retire it, native skinned
+pass".*
 
 ### Bodies 3. Functions
 
@@ -1908,16 +1911,20 @@ derives places, passages and travel cost. Movement and physical reach read
 isometer's space; the reach field (when news arrives), soil and its diffusion
 stay the sim's, keyed by isometer's columns. Lineage, provenance and mass are
 the sim's, isometer keeping an opaque tag and its own fixtures. Its store is
-to be mere's nisus, the voxel authority, a revision log carrying each edit to
-its consumers (owed as the place-graph plan's SP6).
+Seiche's nisus, the voxel authority: a site's volume is the baseline the
+lift derives plus the bricks that differ from it, stored under one revision
+whose log carries each change to its consumers. Edits stay in the history
+as provenance and are not replayed (the place-graph plan's SP6).
 
-Links: draws on 330, 331, 670, 675, 696, 697, 698, 701, 703, 720, 721, 756 · summary In-site space is isometer's: the sim records edits, isometer applies them and derives places; nisus as its store is owed (SP6).
+*Not yet built:* the nisus store. Isometer still applies edits to `Ground`
+and each lift replays the sim's edit list. Places, the lift, isometer's
+fixtures and the opaque tag are built; SP6's done-condition covers stamped
+queries too.
 
-*Reviewed 2026-10-22, new. Places, the lift, isometer's fixtures and the
-opaque tag are built; nisus is not yet under isometer, which still applies
-edits to `Ground`. The place-graph plan's SP6 already owed the move; Mark:
-"Owe nisus in a plan", so SP6's done-condition now covers stamped queries
-too.*
+Links: draws on 330, 331, 670, 675, 696, 697, 698, 701, 703, 720, 721, 756, 1312 · summary In-site space is isometer's: the sim records edits, isometer applies them and derives places; a site's volume is its baseline plus deviation bricks in nisus (SP6), edits kept as provenance.
+
+*Refined 2026-12-06 from case 1312. Mark: "Deviation bricks in nisus
+(SP6)".*
 
 ### Stack 6. Places
 
@@ -1953,28 +1960,33 @@ Links: draws on 332, 347, 348, 349, 350, 351, 352, 604, 609, 695, 724, 1045, sim
 
 ### Stack 8. Marched bodies and hunks over traced terrain
 
-Terrain is traced; bodies and hunks (Stack 15) are drawn as boxes
-rasterised under mere's `tenant` crate, a fragment shader marching each
+Terrain is traced; voxel bodies and hunks (Stack 15) are drawn as boxes
+rasterised in isometer's shared body pass, a fragment shader marching each
 living part's or hunk's voxels and writing the hit's depth, so they join the
-traced terrain by depth. Tenant owns the device, targets, light block and
-depth pre-pass, so games never touch the renderer. One stack-owned light and
-environment block is read by tracer and march alike; a one-bit occlusion
-volume serves shadows, occlusion and sight. Raster shaders are WGSL/WESL,
-compute is CubeCL; vello draws documents. Isometer calls modulus's exact CPU
-walk, its start clamped into the box, rather than copying it. Other engines
-(scenevm) are donors of techniques, taken by name with a license row.
+traced terrain by depth. The host owns the device and targets and lends
+them; games never touch a renderer. One stack-owned light and environment
+block, plain data, is read by tracer, march and skinned pass alike; a
+one-bit occlusion volume serves shadows and ambient occlusion, and no rule
+reads it. A body's soft look is the implicit lens and its skinned look a
+native pass over the part tree; the kiss3d fork and `tenant` are retired.
+Raster shaders are WGSL/WESL, compute is CubeCL; vello draws documents.
+Isometer calls modulus's exact CPU walk, its start clamped into the box,
+rather than copying it. Other engines (scenevm) are donors of techniques,
+taken by name with a license row.
 
-*Not yet built:* the march pass and the occlusion volume. Bodies draw today
-through the kiss3d fork under `tenant` onto a transparent target netrender
-layers over the traced colour; what of the fork remains is open.
+*Not yet built:* the march, the skinned pass, point lights in the shared
+block and the occlusion volume. Voxel bodies draw today as greedy meshes in
+the shared body pass (case 1179); Eponym's room still draws through the
+kiss3d fork under Seiche's `tenant`.
 
-Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1305 · stack · summary Terrain is traced; bodies and hunks are boxes rasterised under tenant whose fragments march their voxels and join by depth; one light block for tracer and march; WGSL raster, CubeCL compute.
+Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313 · stack · summary Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d and tenant are retired; WGSL raster, CubeCL compute.
 
-*Refined 2026-12-06 from case 1305. Mark: "Yeah, I'm good with those."*
+*Refined 2026-12-06 from case 1313. Mark: "Retire it, native skinned
+pass".*
 
 ### Stack 9. The atlas and residency
 
-mere's atlas is sized by plain-data limits the host fills from the device, so
+Seiche's atlas is sized by plain-data limits the host fills from the device, so
 modulus stays GPU-free. Residency mechanics are a product-neutral isometer
 helper, each product's rule its own. The CPU side pages too, computing bricks
 from the map on demand, and the pointer volume keeps spare layers above the
@@ -2051,19 +2063,21 @@ Stack 5 ("Split as drafted").*
 
 A hunk is a loose voxel volume beside the world grid: immutable bricks in
 the world's material ids, and a placement in integers, its position at
-1/65 536 of a cell and its orientation a fixed-point quat while it moves,
-snapped to a cube rotation at rest. A world setting can keep every hunk to
-cube rotations. Its footprint, computed and never stored, joins the ground
-in one occupancy view that places, sight and the board read. A carve splits
-a hunk by face connectivity in a fixed order, and ground left without
-support lifts out as hunks; matter is conserved throughout. Conatus
+1/65 536 of a cell and its orientation a fixed-point quat while it moves.
+At rest it is on the grid, always: a cube rotation with its origin on whole
+cells, each voxel one world cell, so nothing rests leaning and any resting
+hunk can weld. A world setting can keep every hunk to cube rotations while
+it moves too. Its footprint, computed and never stored, joins the ground and
+fluid cells in one occupancy view that places, sight and the board read. A
+carve splits a hunk by face connectivity in a fixed order, and ground left
+without support lifts out as hunks; matter is conserved throughout. Conatus
 proposes motion, the sim admits the quantized end state, peers replay it.
 
 *Not yet built.*
 
-Links: draws on 414, 670, 696, 1306, stack.5, stack.7, world.7 · stack · summary A hunk is immutable voxel content with an integer placement, free quat while moving and a cube rotation at rest; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
+Links: draws on 414, 670, 696, 1306, 1310, stack.5, stack.7, world.7 · stack · summary A hunk is immutable voxel content with an integer placement, a free quat while moving and a cube rotation on whole cells at rest, always; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
 
-*Applied 2026-12-06, new, from case 1306. Mark: "Yeah, I'm good with those."*
+*Refined 2026-12-06 from case 1310. Mark: "On the grid at rest, always".*
 
 ## Host and network
 

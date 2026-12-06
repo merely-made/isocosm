@@ -14966,6 +14966,98 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Naming · draws on 1306, 1308, naming.3 · summary A loose voxel volume is a hunk; orientation, cube rotation, quat, placement, footprint, occupancy view, rubble and weld are names; turn is not used.
 
+1310. **A resting hunk is on the grid, always.** 2026-12-06, from the
+      review of the destructible volumes brief against the stack. Question:
+      case 1306 and Stack 15 snap a hunk to a cube rotation at rest, while
+      the brief's §5 to §7 snapped only inside a snap angle and so let a
+      hunk rest at a free angle, which needs a second, contact footprint by
+      a fixed-point separating-axis test, standing surfaces that are
+      stair-steps of a slope, and hunks that can never weld; what is a
+      resting hunk? Options: on the grid at rest, always (recommended);
+      free rest inside a snap angle, as the brief had it; both, per world.
+      Mark chose "On the grid at rest, always". So a resting hunk is a cube
+      rotation with its local origin on whole cells, each voxel exactly one
+      world cell: one footprint, exact, and every resting hunk can weld. A
+      free quat and a sub-cell position exist only on moving and held
+      hunks. Nothing rests leaning; a thing meant to lean is content
+      voxelized at the lean. The contact footprint, the separating-axis
+      test and the snap angle leave the brief, whose §5, §6 and §9 hold the
+      rule and the snap. This refines Stack 15.
+
+      Links: area Stack and engine · draws on 1306, 1309, stack.15 · summary A resting hunk is a cube rotation on whole cells, one exact footprint, always weldable; free quats and sub-cell positions exist only on moving and held hunks; nothing rests leaning.
+
+1311. **Stored conditions are a fourth field class.** 2026-12-06, from the
+      same review. Question: the field substrate brief has three classes,
+      Conserved (matter and members), Pure (a function of rules, place and
+      tick, nothing stored) and Advisory (no reader in the sim); fire's
+      heat has memory, is not matter and is read by the sim, and a fluid
+      amount at 1/1024 of a cell breaks the rule that a Conserved channel
+      takes the ledger's unit with no scale factor; how does heat fit?
+      Options: a fourth class for stored conditions, cell-grain state in
+      the sim's witness, fluid amounts in ledger units (recommended); heat
+      as a conserved account with a combustion source and a loss sink. Mark
+      chose "A fourth class for stored conditions". So a channel of the
+      fourth class is integer, stored, hashed, defined by its CPU reference
+      and bit-equal on every backend, its meaning a condition key. Heat,
+      the burning flag and fluid amounts per cell are the sim's state,
+      sparse by brick, inside the witness; a device plane of them is a
+      cache. A fluid cell holds its amount in the ledger's own unit, from
+      zero to the material's density. The class's name waits on the field
+      brief's naming round (Naming 3). The destructible volumes brief,
+      §11.5, and the field substrate brief, §4 to §6, hold it. This applies
+      Processes 4 and Stack 5.
+
+      Links: area Processes and rules · draws on 1308, processes.4, processes.15, stack.5 · summary Stored conditions are a fourth field class: integer, stored, hashed and bit-equal; cell-grain heat and fluid amounts are sim state inside the witness, fluid in ledger units; the class's name is pending.
+
+1312. **A changed site volume is kept as deviation bricks in the nisus store.**
+      2026-12-06, from the same review. Question: a site's volume is today
+      a replay, every lift applying every edit in the sim's list, and
+      nothing is stored; islands, welds, burns, conjured expiry and
+      section damage are cell sets or per-cell state that a sphere, box or
+      route cannot say, and island detection by flood depends on which
+      chunks are resident; how is a changed volume kept? Options: baseline
+      plus deviation bricks in the store SP6 owes, edits kept as provenance
+      (recommended); keep replaying the edit list, with cuts and stamps by
+      content and each island and burnt voxel recorded as an edit. Mark
+      chose "Deviation bricks in nisus (SP6)". So per site the lifted
+      baseline stays derived and the bricks that differ from it are stored,
+      content-addressed, under one revision with a dirty set, in nisus.
+      Edits stay in the history as provenance, which deeds, the ledger and
+      undo read, and no longer define the volume; nothing is replayed.
+      Islands are found once, at the carve, by the authority, and recorded
+      as cuts. Saves hold the deviation bricks. SP6 becomes part of the
+      hunk work. The destructible volumes brief, §6 and §7, holds it. This
+      refines Stack 5.
+
+      Links: area Stack and engine · draws on 330, 331, 1306, processes.18, schema.12, stack.5 · summary A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded.
+
+1313. **The kiss3d fork retires; the march joins isometer's body pass.**
+      2026-12-06, from the same review. Question: case 1305 put the box-and-march pass "under `tenant`", but
+      since case 1179 voxel bodies draw in isometer's shared body pass,
+      which has the instance cache, depth join, sprite bake and picking,
+      and the kiss3d fork draws only Eponym's room and body; where does the
+      pass live and what stays of the fork? Options: isometer's body pass,
+      with kiss3d kept for the skinned glTF rung and Eponym's room
+      (recommended); the same with the fork retired; inside `tenant` as
+      ruled. Mark chose "Isometer's body pass, kiss3d for skins", then
+      asked: "ehhh, what would retiring it look like?" Shown what depends
+      on the fork, what moves and what is given up, and asked again
+      (retire it with a native skinned pass, recommended; retire it and
+      drop the skinned rung; keep kiss3d for skins), he chose "Retire it,
+      native skinned pass". So the march is the fragment stage of
+      isometer's shared body pass and hunks join its cache. The fork and
+      `tenant` leave the stack; `HostDevice`, `LightBlock` and `Camera`
+      move to a plain-data crate in Seiche, and Eponym's room and body draw
+      through the shared pass. The skinned rung becomes one pipeline in
+      `isometer-render` fed by the part tree, weights from part membership
+      and clips from the motor. glTF stays the body's animation and
+      interchange model, written by an exporter (26). Given up: displaying
+      third-party glTF, kiss3d's shadows, light clustering and tonemap, and
+      476's lit 2D path. The destructible volumes brief, §10, holds it.
+      This refines Stack 8 and Bodies 2.
+
+      Links: area Stack and engine · amends 471, 476, 1305 · draws on 26, 27, 472, 606, 1179, bodies.2, stack.8 · summary The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
