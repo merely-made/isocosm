@@ -1026,12 +1026,13 @@ severed part by reviving its tombstone. Any body can rest to heal a cell a
 tick at part of the cell price, never resting below the starving line. Where a
 lineage regrows from fragments, a trait of its own, a severed subtree lives,
 re-rooted as a seedling and counted a birth without provision, physiology
-deciding which fragments last; otherwise it is a carcass.
+deciding which fragments last; otherwise it is a carcass. A severed part lies
+as pieces (Stack 15) until a seedling is placed; a carcass stays pieces and
+can be carved, a living part never.
 
-Links: draws on 227, 470, 485, 486, 712, 713, 714, 715, 719, 810, 811, 812 · summary Healing lineages regrow lost cells and severed parts at a price; any body can rest to heal; fragments of fragment-regrowing lineages live on.
+Links: draws on 227, 470, 485, 486, 712, 713, 714, 715, 719, 810, 811, 812, 1307 · summary Healing lineages regrow lost cells and severed parts at a price; any body can rest to heal; fragments of fragment-regrowing lineages live on; severed parts lie as pieces, carcasses carvable, living parts never.
 
-*Reviewed 2026-10-22, new; checked built. 227's rest rounds came here at
-Mark's word ("Healing to Bodies"). Mark: "Two statements".*
+*Refined 2026-12-06 from case 1307. Mark: "Yeah, I'm good with those."*
 
 ### Bodies 14. Defence
 
@@ -1950,26 +1951,26 @@ Links: draws on 332, 347, 348, 349, 350, 351, 352, 604, 609, 695, 724, 1045, sim
 
 *Refined 2026-11-12 in sim-host D8. Mark chose "C plus E where natural".*
 
-### Stack 8. Lit bodies over traced terrain
+### Stack 8. Marched bodies and pieces over traced terrain
 
-Terrain is traced and bodies rasterised, joined by depth. Bodies are lit by
-kiss3d, reshaped as the stack's tenant: a fork of upstream (v0.47.0) taking
-balaur's commits one at a time by name, under mere's `tenant` crate, which owns
-the device, targets, light block and depth pre-pass, so games never touch
-kiss3d. One stack-owned light and environment block is read by tracer and
-rasteriser alike. Bodies draw onto a transparent target that netrender layers
-over the traced colour; palette colours reach kiss3d as a texture by UV.
-Raster shaders are WGSL/WESL, compute is CubeCL; vello draws documents,
-kiss3d's 2D only lit 2D games. Isometer calls modulus's exact CPU walk, its
-start clamped into the box, rather than copying it. Other engines (scenevm)
-are donors of techniques, taken by name with a license row.
+Terrain is traced; bodies and pieces (Stack 15) are drawn as boxes
+rasterised under mere's `tenant` crate, a fragment shader marching each
+living part's or piece's voxels and writing the hit's depth, so they join the
+traced terrain by depth. Tenant owns the device, targets, light block and
+depth pre-pass, so games never touch the renderer. One stack-owned light and
+environment block is read by tracer and march alike; a one-bit occlusion
+volume serves shadows, occlusion and sight. Raster shaders are WGSL/WESL,
+compute is CubeCL; vello draws documents. Isometer calls modulus's exact CPU
+walk, its start clamped into the box, rather than copying it. Other engines
+(scenevm) are donors of techniques, taken by name with a license row.
 
-Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749 · stack · summary Bodies are lit by the reshaped kiss3d under mere's tenant crate; one light block for tracer and rasteriser; WGSL raster, CubeCL compute.
+*Not yet built:* the march pass and the occlusion volume. Bodies draw today
+through the kiss3d fork under `tenant` onto a transparent target netrender
+layers over the traced colour; what of the fork remains is open.
 
-*Reviewed 2026-10-22, new. Built: the fork under mere's `tenant` crate with its
-light block, bodies drawn through it in Eponym and Mesocosm, modulus's walk.
-Unconfirmed: that the tracer reads the tenant's light block (isometer-lens
-does not depend on `tenant`). Mark: "As drafted, tagged stack".*
+Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1305 · stack · summary Terrain is traced; bodies and pieces are boxes rasterised under tenant whose fragments march their voxels and join by depth; one light block for tracer and march; WGSL raster, CubeCL compute.
+
+*Refined 2026-12-06 from case 1305. Mark: "Yeah, I'm good with those."*
 
 ### Stack 9. The atlas and residency
 
@@ -2045,6 +2046,24 @@ Links: draws on 76, 1000, mere:stack.3 · stack · summary The wing's rungs: ope
 
 *Refined 2026-10-22: the rungs and their rule moved to mere's doctrine as
 Stack 5 ("Split as drafted").*
+
+### Stack 15. Pieces over the world grid
+
+A piece is a loose voxel volume beside the world grid: immutable bricks in
+the world's material ids, and a placement in integers, its position at
+1/65 536 of a cell and its orientation a fixed-point quat while it moves,
+snapped to a cube rotation at rest. A world setting can keep every piece to
+cube rotations. Its footprint, computed and never stored, joins the ground
+in one occupancy view that places, sight and the board read. A carve splits
+a piece by face connectivity in a fixed order, and ground left without
+support lifts out as pieces; matter is conserved throughout. Conatus
+proposes motion, the sim admits the quantized end state, peers replay it.
+
+*Not yet built.*
+
+Links: draws on 414, 670, 696, 1306, stack.5, stack.7, world.7 · stack · summary A piece is immutable voxel content with an integer placement, free quat while moving and a cube rotation at rest; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
+
+*Applied 2026-12-06, new, from case 1306. Mark: "Yeah, I'm good with those."*
 
 ## Host and network
 
@@ -2376,17 +2395,20 @@ A campaign may run with the sim off, as a plain board. Its session still
 carries its facts as assertions (Schema 1), so the sim can be switched on
 later over the same history. With the sim on, a battlemap is projected from
 the generated volume and the DM's map is an edit over it; moves within it
-reach the sim as per-tick batches, never a call per token. A character's map
+reach the sim as per-tick batches, never a call per token. The battlemap's
+squares are a fixed lattice over the volume: spells, acts and the DM's tools
+edit the volume, so a square's reading changes and its spacing never does,
+and destroying owned matter is a deed against its owners. A character's map
 cell and owner are table metadata that grant no control and move no body; the
 table's note kinds (reveal, narration, history) are declared in its world's
 founding rules; an event's handle is the adapter's reading of its native key,
 one mapping shared and checked.
 
-Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, schema.1 · summary A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume and moves batch per tick.
+Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, schema.1, processes.2, schema.4 · summary A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed.
 
-*Reviewed 2026-10-22, new. Mark: "VTT 2 to the schema": the rule that
-authored content is native moved to Schema 1, and the table's own vocabulary
-(807, 809, 814) stays here.*
+*Refined 2026-12-06 from case 1308. Mark: "understanding that spacing would
+remain the same, so we could determine relative movement across a
+destructible environment".*
 
 ### VTT 2. Roles are traded seats; time at the table is consent
 

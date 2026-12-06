@@ -471,8 +471,9 @@ three design docs that cite it. The record holds the words.
 | 1239 | A parasite or symbiont changes hosts by being eaten along the food web, by contact, through the host's offspring, or by a free-living stage. | none |
 | 1296 | A socket's class is read from the part's shape by a geometric fit; a hand-made part may declare a class that overrides the reading. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1297 | Balance is a reading the world selects on by default; a world's rules may make it a refusal at revision. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1298 | Part volumes meet at a joint ball and bake none of a neighbour's primitives; the fillet across a joint belongs to the implicit and skinned rungs. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1298 | Part volumes meet at a joint ball and bake none of a neighbour's primitives; the fillet across a joint belongs to the implicit and skinned rungs. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1299 | Within a blend set the form voxelizer sums each primitive's clamped falloff and thresholds it; no voxel or implicit-surface standard prescribes a blend. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1307 | Living parts are never carved and wounds show through a presentation mask; a severed part becomes pieces; carcasses are carvable; a regrowing fragment lies as pieces until placed. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 
 ## Record and history
 
@@ -556,7 +557,7 @@ three design docs that cite it. The record holds the words.
 | 403 | A lift's voxel materials are world-local ids into a table saved with the world, seeded with air, water, soil and rock as the world's nis. | none |
 | 412 | Earth is matter: the volume is the world's own body; carving moves each cell's mass to the carver, filling draws from them; soil stays separate. | [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 413 | Volume edits are stored as ordered shape operations per site (carve a sphere, fill a box, dig a route), replayed onto any chunk they overlap. | [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
-| 414 | An edit reaching across a border is stored once, in its origin site's frame, and neighbours read it through the border's frame relation. | none |
+| 414 | An edit reaching across a border is stored once, in its origin site's frame, and neighbours read it through the border's frame relation. | [destructible volumes](2026-12-06_destructible_volumes_brief.md) |
 | 415 | A lift carries caves and overhangs as columns plus a sparse list of exception cells that differ from the column rule. | none |
 | 512 | The generator draws each founded lineage's recipe by its kingdom; the eight authored Mesocosm bodies ship as founding presets. | [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 525 | Only worlds that ask for bodies found lineages from recipes; the ecology family keeps extentless bodies as the scale control. | none |
@@ -811,6 +812,8 @@ three design docs that cite it. The record holds the words.
 | 1162 | Ground keeps uniform bricks now; the move to nisus must keep the form and brick-wise fill. | [DOC README](DOC_README.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 1179 | Voxel mode's bodies move onto the shared body pass now, retiring the tenant for them; smooth mode keeps its path. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 1291 | Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1305 | Bodies and pieces are boxes rasterised under tenant whose fragment shader marches their voxels and writes depth, joining traced terrain; the kiss3d fork's remaining role is open. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
+| 1306 | Pieces are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 
 ## Host and network
 
@@ -1037,6 +1040,7 @@ three design docs that cite it. The record holds the words.
 | 1285 | Founding selects persistent module rules and opens their play to eligible seats in the same campaign. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1290 | Ongoing effects have shared identities. Discovery follows the observer's capabilities and the originating rules resolve operations on an instance. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 | 1293 | Downtime may run up to an agreed duration and stop the shared clock on the first declared event its seat can notice. Continuing requires fresh consent. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
+| 1308 | A battlemap's squares are a fixed lattice over the volume; spells, acts and DM tools edit the volume through one path; destroying owned matter is a deed against its owners. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 
 ## Naming
 

@@ -14895,6 +14895,65 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Ecology · draws on 1208, 1264, 1299, 1301, 1303, ecology.1, schema.10 · summary A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable.
 
+1305. **Bodies and pieces are drawn by a box raster that marches their voxels.**
+      On 2026-12-06 Mark shared the Game Developer article on Teardown's
+      voxel framework ("The treating volumes as the base unit instead of
+      voxels, fascinating. The rest, the raytracing too") and asked what it
+      would require. Of the recommendations he answered "Yeah, I'm good
+      with those": add a Stack 8 line, and have body parts join the march
+      pass. Terrain stays traced. Each living part and each piece is drawn
+      as its box under `tenant`, a fragment shader marching its voxels and
+      writing the hit's depth, so everything joins the traced terrain by
+      depth and lights alike. What of the kiss3d fork remains is open. The
+      destructible volumes brief, §10, holds the pass. This refines Stack 8.
+
+      Links: area Stack and engine · draws on 471, 472, 473, 749, stack.8 · summary Bodies and pieces are boxes rasterised under tenant whose fragment shader marches their voxels and writes depth, joining traced terrain; the kiss3d fork's remaining role is open.
+
+1306. **Pieces are loose voxel volumes whose orientation snaps at rest.**
+      Answered with 1305 ("Yeah, I'm good with those"). A piece (a crate, a
+      door, rubble, lifted rock, a severed part) is immutable voxel content
+      in the world's material ids with an integer placement: a position at
+      1/65 536 of a cell and a fixed-point quat while it moves, snapped to
+      one of the 24 cube rotations when it comes to rest. Keeping every
+      piece to cube rotations is a world setting. Its footprint joins the
+      ground in one occupancy view; a carve splits it by face connectivity
+      in a fixed order; matter is conserved. The destructible volumes
+      brief, §5 to §9, holds it. This is new, Stack 15.
+
+      Links: area Stack and engine · draws on 414, 670, 696, stack.5, stack.7, world.7 · summary Pieces are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order.
+
+1307. **Living parts are never carved; severed parts lie as pieces.**
+      Answered with 1305 ("Yeah, I'm good with those"). Bodies 12 stands:
+      physiology never writes geometry. Wounds show through a presentation
+      mask per part, a seeded choice of voxels hidden in the march pass,
+      and touch no document. Severing stays the rules event it is; each
+      severed part becomes a piece at its posed placement, joined to its
+      neighbours by ball joints, and a carcass stays pieces that can be
+      carved. A fragment that regrows lies as pieces until a seedling is
+      placed. This applies Bodies 12 and refines Bodies 13.
+
+      Links: area Bodies and anatomy · draws on 712, 715, 1298, bodies.12, bodies.13, mesocosm.4 · summary Living parts are never carved and wounds show through a presentation mask; a severed part becomes pieces; carcasses are carvable; a regrowing fragment lies as pieces until placed.
+
+1308. **The battlemap's lattice is fixed while its volume changes.**
+      On 2026-12-06 Mark: "I'm also intrigued with the idea of a
+      destructible battle map, understanding that spacing would remain the
+      same, so we could determine relative movement across a destructible
+      environment. Players could do things like blow up a wall to get
+      through, you know? Of course, that would have impacts on the NPCs
+      around them. They maybe wouldn't like that if it's the wall of a
+      tavern or something, but just being able to edit a VTT map in real
+      time, I mean, suddenly Create Earth is much more plausible, you know,
+      or a big wall of fire or tons and tons of water." A lifted
+      battlemap's squares are a fixed lattice over the volume. Spells, acts
+      and the DM's tools edit the volume through one path, so a square's
+      reading changes and its spacing never does. Destroying owned matter
+      is a deed against its owners, folded into standing (Processes 2,
+      Schema 4). The destructible volumes brief, §11 and §12, holds the
+      board, the effects, fire and fluids, and the table side. This refines
+      VTT 1.
+
+      Links: area The VTT · draws on 768, processes.2, processes.15, schema.4, vtt.1, vtt.8 · summary A battlemap's squares are a fixed lattice over the volume; spells, acts and DM tools edit the volume through one path; destroying owned matter is a deed against its owners.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
