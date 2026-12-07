@@ -150,7 +150,7 @@ gating this lane:
   host is `ControlFlow::Wait` and pumps `tick_animations` only in networked
   sessions. A dedicated tick loop enables idle-bob and cursor-pulse.
 - **Camera / animation interplay (probe during W1).** Windowing may leverage
-  genet's CSS-transitions work (repos/genet/docs/2026-07-05_css_transitions_plan.md).
+  genet's CSS-transitions work (repos/genet/design_docs/archive_docs/2026-12-07/2026-07-05_css_transitions_plan.md).
   Two angles: (a) tiles entering/leaving the windowed viewport fade or slide
   in via the RepaintOnly transition path rather than popping; (b) a camera
   pan animates a transform on the board container instead of re-emitting

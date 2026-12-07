@@ -439,7 +439,7 @@ clicks (`_attack_rng.png`); bumping STR 10->14 via the stepper re-derives
   receipts (debug, ~108-node session): steady chrome 4.3ms, structural
   frame 24.3ms chrome + 45ms raster, settled surfaces dirty_tiles=0.
   Full receipts in
-  `repos/genet/docs/2026-07-03_shell_paint_emission_raster_plan.md` and
+  `repos/genet/design_docs/archive_docs/2026-12-07/2026-07-03_shell_paint_emission_raster_plan.md` and
   the mere render perf plan
   (`repos/mere/design_docs/mere_docs/implementation_strategy/2026-06-24_meerkat_render_perf_plan.md`).
 
