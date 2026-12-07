@@ -4,6 +4,9 @@
 //! A drawn grid of square sites, the tests' stand-in for a product's world.
 
 use crate::{Atlas, Border, Footprint, Materials, Result, SiteId};
+use isometer_core::VolumeRef;
+use isometer_core::hunk::HunkContent;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Debug)]
 pub struct Grid {
@@ -15,6 +18,8 @@ pub struct Grid {
     pub torus: bool,
     /// Each site's elevation, relief and water, by id.
     pub skeleton: Vec<[i64; 3]>,
+    /// Hunk content edits may name, by address.
+    pub contents: BTreeMap<VolumeRef, HunkContent>,
 }
 
 impl Grid {
@@ -34,6 +39,7 @@ impl Grid {
             side,
             torus,
             skeleton,
+            contents: BTreeMap::new(),
         }
     }
 
@@ -91,6 +97,10 @@ impl Atlas for Grid {
             flipped: false,
         };
         Some(((nj * w + ni) as SiteId, border))
+    }
+
+    fn content(&self, at: VolumeRef) -> Option<&HunkContent> {
+        self.contents.get(&at)
     }
 
     fn materials(&self) -> Result<Materials> {

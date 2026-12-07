@@ -19,7 +19,7 @@ pub struct Geometry {
     pub edit: Edit,
 }
 
-fn extent(shape: &Shape) -> Result<[[i64; 3]; 2]> {
+fn extent<A: Atlas + ?Sized>(shape: &Shape, atlas: &A) -> Result<[[i64; 3]; 2]> {
     let around = |point: &[i64; 3], radius: u64| -> Result<()> {
         let radius = i64::try_from(radius).map_err(|_| "shape radius overflow")?;
         for c in point {
@@ -38,8 +38,10 @@ fn extent(shape: &Shape) -> Result<[[i64; 3]; 2]> {
         Shape::Box { min, max } => {
             for k in 0..3 { max[k].checked_sub(min[k]).ok_or("shape extent overflow")?; }
         },
+        Shape::Content { .. } | Shape::OrientedBox { .. } | Shape::Wall { .. } =>
+            return Err("operation geometry is a sphere, a box or a route".into()),
     }
-    let bounds = shape.extent();
+    let bounds = shape.extent(atlas)?;
     if (0..3).any(|k| bounds[1][k] <= bounds[0][k]) {
         return Err("empty or inverted operation geometry".into());
     }
@@ -56,8 +58,8 @@ pub(crate) fn price(sim: &Simulation, request: &Request, geometry: &Geometry)
         || sim.state().tick != request.tick || sim.genesis().rules.revision() != request.revision
     { return Err("operation placement or revision changed".into()); }
     let atlas = sim.atlas()?;
-    let bounds = extent(&geometry.edit.shape)?;
-    geometry.edit.check(atlas.footprint())?;
+    let bounds = extent(&geometry.edit.shape, &atlas)?;
+    geometry.edit.check(&atlas)?;
     let expected = match &request.change {
         Change::Carve => Op::Carve,
         Change::Deposit { material } => {

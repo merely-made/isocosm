@@ -25,6 +25,8 @@
 //! BodyDocument   parts, attachment frames, per-part origin tags
 //! BodyPlan       the heritable rules that decide where growth goes
 //! Ground         brick truth: solid voxels, revisions, a dirty queue
+//! hunk           loose voxel volumes: content, cube rotations, quats
+//! guarded        the integer helpers every rule and kernel share
 //! snapshot       postcard encode/decode plus the FNV-1a state witness
 //! wire           the shared framed header
 //! ```
@@ -34,6 +36,8 @@ pub mod body;
 #[cfg(feature = "fixtures")]
 pub mod fixtures;
 pub mod ground;
+pub mod guarded;
+pub mod hunk;
 pub mod legs;
 pub mod plan;
 pub mod skin;

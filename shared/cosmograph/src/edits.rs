@@ -30,7 +30,7 @@ impl Simulation {
         if !self.state.sites.contains_key(&site) {
             return Err("unknown site".into());
         }
-        edit.check(atlas.footprint())?;
+        edit.check(&atlas)?;
         if let Op::Fill(id) = edit.op
             && (usize::from(id) >= self.genesis.world.materials.len() || id == atlas.materials()?.air)
         {

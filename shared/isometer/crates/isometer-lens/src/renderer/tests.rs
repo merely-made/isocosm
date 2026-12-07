@@ -39,7 +39,7 @@ fn a_steady_frame_has_no_resource_or_upload_churn() {
     assert_eq!(second.diagnostics.resource_creations, 0);
     assert_eq!(second.diagnostics.bind_group_rebuilds, 0);
     assert_eq!(second.pixels, first.pixels);
-    assert_eq!(second.diagnostics.march_passes, 1);
+    assert_eq!(second.diagnostics.heightfield_passes, 1);
     assert_eq!(second.diagnostics.grade_passes, 1);
     assert_eq!(second.diagnostics.readback_bytes, (96 * 64 * 4) as u64);
 }
@@ -69,7 +69,7 @@ fn camera_and_dirty_region_updates_stay_narrow() {
     assert_eq!(camera.diagnostics.map_upload_bytes, 0);
     assert_eq!(
         camera.diagnostics.uniform_upload_bytes,
-        size_of::<MarchParams>() as u64
+        size_of::<HeightfieldParams>() as u64
     );
     assert_eq!(camera.diagnostics.resource_creations, 0);
 

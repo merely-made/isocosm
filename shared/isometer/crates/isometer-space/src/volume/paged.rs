@@ -3,10 +3,22 @@
 
 //! The same column and edit rules without materializing the whole window.
 use super::*;
+use isometer_core::hunk::HunkContent;
+
+/// An edit reaching the window, with the content a content shape names and
+/// the cells it can touch, resolved once when the volume is paged.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Held { edit: Edit, content: Option<HunkContent>, extent: [[i64; 3]; 2] }
+
+impl Held {
+    fn written(&self, m: Materials, x: i64, z: i64) -> Vec<([i64; 2], u8)> {
+        written(&self.edit, self.content.as_ref(), m, x, z)
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Paged {
-    rule:SiteRule, edits:Vec<Edit>, pub ceiling:i64,
+    rule:SiteRule, edits:Vec<Held>, pub ceiling:i64,
     columns:Option<([i64;2],usize,Vec<i64>)>,
 }
 impl Paged {
@@ -16,8 +28,8 @@ impl Paged {
     }
     pub(super) fn material(&self, [x,y,z]:[i64;3]) -> u8 {
         for edit in self.edits.iter().rev() {
-            if runs(&edit.shape,x,z).iter().any(|r| (r[0]..r[1]).contains(&y)) {
-                return edit.op.material(self.rule.m);
+            if let Some((_, m)) = edit.written(self.rule.m,x,z).into_iter().find(|(r, _)| (r[0]..r[1]).contains(&y)) {
+                return m;
             }
         }
         self.rule.rule(self.top(x,z),y)
@@ -30,8 +42,7 @@ impl Paged {
             ([top+1,r.water+1],r.m.water), ([top.max(r.water)+1,i64::MAX],r.m.air)];
         out.retain(|(s,_)| s[0]<s[1]);
         for edit in &self.edits {
-            let m = edit.op.material(r.m);
-            for span in runs(&edit.shape,x,z) { lay(&mut out,span,m); }
+            for (span, m) in edit.written(r.m,x,z) { lay(&mut out,span,m); }
         }
         let mut clipped: Vec<([i64;2],u8)> = Vec::new();
         for (s,m) in out {
@@ -55,12 +66,12 @@ impl Paged {
     /// surviving non-air edits allocate bricks. A write below the datum fails.
     fn replay_ceiling(&self, min: [i64; 2], max: [i64; 2], datum: i64, mut high: i64) -> Result<i64> {
         for edit in &self.edits {
-            let [lo, hi] = edit.shape.extent();
-            let raises = edit.op.material(self.rule.m) != self.rule.m.air;
+            let [lo, hi] = edit.extent;
+            let raises = edit.edit.op.material(self.rule.m) != Some(self.rule.m.air);
             if lo[1] >= datum && (!raises || hi[1] <= high + 1) { continue; }
             for z in lo[2].max(min[1])..hi[2].min(max[1]) {
                 for x in lo[0].max(min[0])..hi[0].min(max[0]) {
-                    for [bottom, end] in runs(&edit.shape, x, z) {
+                    for ([bottom, end], _) in edit.written(self.rule.m, x, z) {
                         if bottom < datum { return Err("an edit reaching below the window's datum".into()); }
                         if raises && end > high + 1
                             && let Some((span, _)) = self.column(x, z, [bottom.max(high + 1), end])
@@ -133,13 +144,15 @@ impl Volume {
             } else {
                 (None, rule.heights(min, max))
             };
-        let edits: Vec<_> = reaching(a, site, edits)
-            .into_iter()
-            .filter(|e| {
-                let [lo, hi] = e.shape.extent();
-                lo[0] < max[0] && hi[0] > min[0] && lo[2] < max[1] && hi[2] > min[1]
-            })
-            .collect();
+        let mut held = Vec::new();
+        for edit in reaching(a, site, edits) {
+            let [lo, hi] = edit.shape.extent(a)?;
+            if lo[0] < max[0] && hi[0] > min[0] && lo[2] < max[1] && hi[2] > min[1] {
+                let content = edit.shape.held(a)?.cloned();
+                held.push(Held { edit, content, extent: [lo, hi] });
+            }
+        }
+        let edits = held;
         let datum = low - rule.soil - depth.max(0);
         let extent = ((max[0] - min[0]).max(max[1] - min[1]) / 2) as i32;
         let ground = Ground::empty(extent, (rule.water - datum) as i32);

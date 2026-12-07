@@ -79,7 +79,7 @@ pub struct FrameDiagnostics {
     pub bind_group_rebuilds: u32,
     pub map_recreated: bool,
     pub target_recreated: bool,
-    pub march_passes: u32,
+    pub heightfield_passes: u32,
     pub grade_passes: u32,
     pub readback_bytes: u64,
 }

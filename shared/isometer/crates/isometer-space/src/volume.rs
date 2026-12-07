@@ -9,7 +9,7 @@
 //! offset into them and lifted by a datum: everything below the datum reads
 //! as rock, the bedrock `Ground` already assumes there.
 
-use crate::edit::{Edit, SiteRule, reaching, runs, touched};
+use crate::edit::{Edit, SiteRule, reaching, touched, written};
 use crate::lift::Materials;
 use crate::{Atlas, Result, SiteId};
 use isometer_core::ground::{BRICK, Ground, Terrain};
@@ -125,7 +125,7 @@ impl Volume {
             columns: None,
             chart: None,
         };
-        let cells = touched(&reaching(a, site, edits), m, min, max, 1);
+        let cells = touched(a, &reaching(a, site, edits), m, min, max, 1)?;
         volume.write(cells.into_iter().map(|(([x, z], y), m)| ([x, y, z], m)))?;
         volume.ground.drain_dirty();
         Ok(volume)
@@ -136,11 +136,11 @@ impl Volume {
     pub fn apply<A: Atlas + ?Sized>(&mut self, a: &A, made_in: SiteId, edit: &Edit) -> Result<u32> {
         let mut cells = Vec::new();
         for copy in reaching(a, self.site, &[(made_in, edit.clone())]) {
-            let [lo, hi] = copy.shape.extent();
-            let material = copy.op.material(self.materials);
+            let [lo, hi] = copy.shape.extent(a)?;
+            let held = copy.shape.held(a)?;
             for x in lo[0].max(self.min[0])..hi[0].min(self.max[0]) {
                 for z in lo[2].max(self.min[1])..hi[2].min(self.max[1]) {
-                    for [y0, y1] in runs(&copy.shape, x, z) {
+                    for ([y0, y1], material) in written(&copy, held, self.materials, x, z) {
                         cells.extend((y0..y1).map(|y| ([x, y, z], material)));
                     }
                 }

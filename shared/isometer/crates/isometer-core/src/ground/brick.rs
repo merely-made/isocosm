@@ -43,12 +43,12 @@ enum Form {
 }
 
 impl Brick {
-    pub(super) fn empty() -> Self {
+    pub(crate) fn empty() -> Self {
         Self(Form::Uniform(AIR))
     }
 
     /// A brick from all its voxels, uniform when they share a palette material.
-    pub(super) fn from_materials(materials: Vec<u8>) -> Self {
+    pub(crate) fn from_materials(materials: Vec<u8>) -> Self {
         let cells: Box<[u8; CELLS]> = materials
             .into_boxed_slice()
             .try_into()
@@ -65,7 +65,7 @@ impl Brick {
         }
     }
 
-    pub(super) fn index(local: [i32; 3]) -> usize {
+    pub(crate) fn index(local: [i32; 3]) -> usize {
         ((local[1] * BRICK + local[2]) * BRICK + local[0]) as usize
     }
 

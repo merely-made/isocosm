@@ -4,19 +4,19 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-License-Identifier: MPL-2.0
 
-// The march: per-pixel raymarch over a heightfield, the Voxel Space lineage
+// The heightfield pass: per-pixel raymarch over a heightfield, the Voxel Space lineage
 // generalised from per-column spans to free pitch. Inputs are two images and
 // a camera; outputs are colour (rgb) and normalised hit distance (a), which
 // the grade pass reads as its fog and depth term.
 
-struct MarchParams {
+struct HeightfieldParams {
     // Camera position in map units (x, height, z).
     eye: vec3<f32>,
     yaw: f32,
     pitch: f32,
     // Horizontal field of view in radians.
     fov: f32,
-    // Furthest march distance, map units.
+    // Furthest raymarch distance, map units.
     far: f32,
     // Map side length in texels (square maps).
     map_side: f32,
@@ -43,7 +43,7 @@ struct CritterParams {
 @group(0) @binding(0) var height_map: texture_2d<f32>;
 @group(0) @binding(1) var color_map: texture_2d<f32>;
 @group(0) @binding(2) var map_sampler: sampler;
-@group(0) @binding(3) var<uniform> params: MarchParams;
+@group(0) @binding(3) var<uniform> params: HeightfieldParams;
 @group(0) @binding(4) var<uniform> critter: CritterParams;
 
 struct VsOut {

@@ -21,7 +21,7 @@ impl Lens {
             .is_none_or(|maps| maps.side != input.maps.side);
         if recreate {
             self.maps = Some(create_maps(&self.device, input.maps, diagnostics));
-            self.march_bind = None;
+            self.heightfield_bind = None;
             self.grade_bind = None;
             diagnostics.map_recreated = true;
         }
@@ -50,14 +50,20 @@ impl Lens {
         }
         let width = (self.width / downscale).max(1);
         let height = (self.height / downscale).max(1);
-        let marched = make_target(&self.device, "lens marched", width, height, FRAME_FORMAT);
-        let marched_view = marched.create_view(&Default::default());
+        let heightfield = make_target(
+            &self.device,
+            "lens heightfield target",
+            width,
+            height,
+            FRAME_FORMAT,
+        );
+        let heightfield_view = heightfield.create_view(&Default::default());
         self.target = Some(TargetResources {
             width: self.width,
             height: self.height,
             downscale,
-            _marched: marched,
-            marched_view,
+            _heightfield: heightfield,
+            heightfield_view,
         });
         self.grade_bind = None;
         diagnostics.resource_creations += 1;
@@ -69,7 +75,7 @@ impl Lens {
         input: FrameInput<'_>,
         diagnostics: &mut FrameDiagnostics,
     ) {
-        let march = MarchParams {
+        let heightfield = HeightfieldParams {
             eye: input.flight.eye,
             yaw: input.flight.yaw,
             pitch: input.flight.pitch,
@@ -79,9 +85,9 @@ impl Lens {
         };
         write_changed(
             &self.queue,
-            &self.march_params,
-            &mut self.last_march,
-            march,
+            &self.heightfield_params,
+            &mut self.last_heightfield,
+            heightfield,
             diagnostics,
         );
         let critter = critter_params(input.pose);
@@ -110,34 +116,35 @@ impl Lens {
     }
 
     pub(super) fn ensure_bind_groups(&mut self, diagnostics: &mut FrameDiagnostics) {
-        if self.march_bind.is_none() {
+        if self.heightfield_bind.is_none() {
             let maps = self.maps.as_ref().unwrap();
-            self.march_bind = Some(self.device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("lens march"),
-                layout: &self.march_layout,
-                entries: &[
-                    wgpu::BindGroupEntry {
-                        binding: 0,
-                        resource: wgpu::BindingResource::TextureView(&maps.height_view),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 1,
-                        resource: wgpu::BindingResource::TextureView(&maps.color_view),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 2,
-                        resource: wgpu::BindingResource::Sampler(&self.sampler),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 3,
-                        resource: self.march_params.as_entire_binding(),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 4,
-                        resource: self.critter_params.as_entire_binding(),
-                    },
-                ],
-            }));
+            self.heightfield_bind =
+                Some(self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                    label: Some("lens heightfield"),
+                    layout: &self.heightfield_layout,
+                    entries: &[
+                        wgpu::BindGroupEntry {
+                            binding: 0,
+                            resource: wgpu::BindingResource::TextureView(&maps.height_view),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 1,
+                            resource: wgpu::BindingResource::TextureView(&maps.color_view),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 2,
+                            resource: wgpu::BindingResource::Sampler(&self.sampler),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 3,
+                            resource: self.heightfield_params.as_entire_binding(),
+                        },
+                        wgpu::BindGroupEntry {
+                            binding: 4,
+                            resource: self.critter_params.as_entire_binding(),
+                        },
+                    ],
+                }));
             diagnostics.resource_creations += 1;
             diagnostics.bind_group_rebuilds += 1;
         }
@@ -150,7 +157,7 @@ impl Lens {
                 entries: &[
                     wgpu::BindGroupEntry {
                         binding: 0,
-                        resource: wgpu::BindingResource::TextureView(&target.marched_view),
+                        resource: wgpu::BindingResource::TextureView(&target.heightfield_view),
                     },
                     wgpu::BindGroupEntry {
                         binding: 1,

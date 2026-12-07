@@ -4,7 +4,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-License-Identifier: MPL-2.0
 
-// The grade: the soul as a data block. Reads the march's colour + distance,
+// The grade: the soul as a data block. Reads the heightfield pass's colour + distance,
 // applies fog, then either quantises against a palette LUT under an ordered
 // dither (retro) or passes the ramp through smooth (clay). One shader, every
 // look a uniform away.

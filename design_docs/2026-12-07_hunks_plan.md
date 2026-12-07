@@ -1,6 +1,7 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-07: plan. Nothing here is built. The design is
+**Status:** 2026-12-07: plan. H1, H2 and H9's rename are built; every
+other phase waits on a Seiche seam (Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
 to 1317, with no design fork open. Read at `b90a2dd`, Seiche at `552ee68`.
 
@@ -336,7 +337,35 @@ table, and each provisional row has a finding or a question.
 
 ## Questions
 
-None open. A question raised during the work takes the next `hunks D<n>`.
+A question raised during the work takes the next `hunks D<n>`. Each states
+what was built meanwhile, so a ruling either confirms it or names the change.
+
+- **hunks D1: content read across a flipped border.** The frame relation
+  across a `flipped` border is a mirror (ruling 414), and a mirrored hunk is
+  not one of the 24 cube rotations, so `Shape::Content` as the brief writes
+  it (§6.2) cannot say the cells it holds in the neighbour's frame. Built:
+  `Shape::Content` carries `flipped: bool`, false wherever a shape is made
+  and set only by `Shape::across`; content cell `v` is mirrored in `x`
+  before the rotation. The alternative is a 48-element signed permutation
+  type in place of `CubeRotation` there, which would need a name.
+- **hunks D2: an oriented box across a quarter-turned border.** Across a
+  border whose frames differ by a quarter turn, the box's quat is turned by
+  the rounded product, since a quarter turn's quat has components of √½.
+  A half turn, no turn and a mirror are exact. Every drawn box held the
+  same cells across all 32 square borders, but a cell whose centre lies
+  within about 2⁻²⁹ of a face could differ. Built: the rounded product. The
+  exact alternative carries the frame's cube rotation in the shape beside
+  the quat.
+- **hunks D3: the wall's reading.** The brief gives `Wall { points,
+  thickness, height }` and no more. Built: a cell is inside when its centre
+  lies within `thickness / 2` of a segment across the ground (round joints
+  and ends, inclusive, so an odd thickness on a grid line takes the cells
+  either side) and its height is at or above the segment's height at the
+  nearest point, linear between points, and under that plus `height`.
+- **hunks D4: `ActId` and `BodyKey`.** Brief §5 names both and neither
+  exists anywhere; `isometer-core` cannot name cosmograph's ids, which are
+  `u64`. Built: both as opaque `u64` newtypes in `isometer_core::hunk`, as an
+  origin tag is opaque (Stack 5). Neither name came from a naming round.
 
 ## Findings
 
@@ -357,8 +386,48 @@ None open. A question raised during the work takes the next `hunks D<n>`.
   `Whisper` is the only message outside the log.
 - 2026-12-07: `nisus` depends on serde alone, so `isometer-space` can take
   it and stay wgpu-free.
+- 2026-12-07, H1: compose as the brief specifies it (the product shifted 30
+  with rounding, then renormalized from a floored `isqrt`) is within two
+  units of the exact normalized product over 400 drawn pairs, and past one
+  unit in some: one unit per rounding step, two steps. Rotate stays within
+  one unit.
+- 2026-12-07, H2: an oriented box's centre is in doubled base cells as its
+  half-extents are. With the centre in base cells a box of odd size could
+  not equal any `Box`, which H2's done-condition requires.
+- 2026-12-07, H2: `Shape::extent` and `Edit::check` take the `Atlas`, which
+  answers content by address (`Atlas::content`, none by default), since a
+  content shape's cells are its content's. Cosmograph's `View` answers none
+  until H4's content table, so the sim refuses edits by content until then.
+  Cosmograph's operation geometry, Isocosm's physical map and Eponym's
+  terrain input refuse the three new shapes until H14 and H16 route them.
+- 2026-12-07: `cargo check --all-features` in the isometer workspace fails
+  in `conatus` at Seiche `552ee68`, reached through `isometer-lens`'s
+  `resident-ground-receipt` feature: `Tensor::from_primitive` is absent from
+  the resolved burn. Conatus does not depend on isometer, so the hunks work
+  did not cause it; every other crate in the workspace passes with all
+  features. Eponym's workspace does not resolve against branch heads
+  (`icu_segmenter` between genet's parley and netrender's), and resolves
+  from the recorded lock (`house resolved show <commit> --write`).
 
 ## Progress
 
 - 2026-12-07: plan written from the brief at `b90a2dd` and cases 1305 to
   1317.
+- 2026-12-07: H1 built. `isometer_core::hunk` (types, `CubeRotation`,
+  `Quat`, `HunkContent`, footprints) and `isometer_core::guarded`;
+  `eponym_play::MOTION_SCALE` re-exports it; `Rotation` rounds through
+  `guarded::div_round`. Every done-condition is a test over draws; the
+  content digest is recorded in `hunk/tests.rs` and checked on x86_64 only.
+- 2026-12-07: H2 built. `Op::Stamp` and `Shape::{Content, OrientedBox,
+  Wall}` in `isometer-space/src/edit/`, replayed and tallied per cell with
+  each run's material; the pre-phase edits are kept as bytes in
+  `edit/pre_stamp_edits.hex`. Questions D1 to D3 come from it.
+- 2026-12-07: H9's rename built (case 1314): `isometer-lens`'s
+  `march.wgsl` is `heightfield.wgsl`, `MarchParams` is `HeightfieldParams`,
+  and its pipeline, bindings and diagnostics say heightfield. The rest of
+  H9 needs S4.
+- 2026-12-07: blocked on Seiche. H3 needs S1, and H4, H5, H6, H8, H13,
+  H14, H15, H16 and H17 need H3 through H4. H7 needs S2 and S3 besides.
+  H9's pass needs S4; H11 needs H9; H10 and H12 need S5. H18 has no
+  setting to bind until those phases land: the size cap reaches H1 only as
+  `HunkContent::check`'s argument.

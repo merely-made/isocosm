@@ -2,15 +2,81 @@
 // SPDX-License-Identifier: MPL-2.0
 
 //! The cells of a shape, column by column: the half-open runs `[y0, y1)` a
-//! vertical line through a column's centre spends inside it. Every shape is
-//! a union of convex pieces, so each piece gives one run and a route's runs
-//! are merged. Doubled coordinates keep cell centres integral.
+//! vertical line through a column's centre spends inside it. Every shape
+//! but content is a union of convex pieces, so each piece gives one run and
+//! a route's or a wall's runs are merged. Doubled coordinates keep cell
+//! centres integral.
 
-use super::Shape;
+use super::{Edit, Op, Shape, content, oriented};
+use crate::lift::Materials;
+use isometer_core::hunk::HunkContent;
 
-/// The runs of column `(x, z)` inside `shape`, sorted and disjoint.
+/// The runs of column `(x, z)` an edit writes, each with the material it
+/// writes there, sorted and disjoint. `held` is the content a content shape
+/// names; without it a content shape writes nothing.
+pub(crate) fn written(
+    edit: &Edit,
+    held: Option<&HunkContent>,
+    m: Materials,
+    x: i64,
+    z: i64,
+) -> Vec<([i64; 2], u8)> {
+    if let Shape::Content {
+        at,
+        rotation,
+        flipped,
+        ..
+    } = &edit.shape
+    {
+        let Some(content) = held else {
+            return Vec::new();
+        };
+        let cells = content::runs(content, *at, *rotation, *flipped, x, z);
+        return match edit.op {
+            Op::Stamp => cells,
+            op => merge(cells.into_iter().map(|(run, _)| run).collect())
+                .into_iter()
+                .map(|run| (run, op.material(m).unwrap_or(m.air)))
+                .collect(),
+        };
+    }
+    match edit.op.material(m) {
+        Some(material) => runs(&edit.shape, x, z)
+            .into_iter()
+            .map(|run| (run, material))
+            .collect(),
+        None => Vec::new(),
+    }
+}
+
+fn merge(runs: Vec<[i64; 2]>) -> Vec<[i64; 2]> {
+    let mut merged: Vec<[i64; 2]> = Vec::with_capacity(runs.len());
+    for run in runs {
+        match merged.last_mut() {
+            Some(last) if run[0] <= last[1] => last[1] = last[1].max(run[1]),
+            _ => merged.push(run),
+        }
+    }
+    merged
+}
+
+/// The runs of column `(x, z)` inside `shape`, sorted and disjoint. A
+/// content shape's runs need its content: see [`written`].
 pub(crate) fn runs(shape: &Shape, x: i64, z: i64) -> Vec<[i64; 2]> {
     match shape {
+        Shape::Content { .. } => Vec::new(),
+        Shape::OrientedBox {
+            centre,
+            half,
+            orientation,
+        } => oriented::boxed(*centre, *half, *orientation, x, z)
+            .into_iter()
+            .collect(),
+        Shape::Wall {
+            points,
+            thickness,
+            height,
+        } => oriented::wall(points, *thickness, *height, x, z),
         Shape::Sphere { centre, radius } => sphere(*centre, *radius, x, z).into_iter().collect(),
         Shape::Box { min, max } => {
             let inside = min[0] <= x && x < max[0] && min[2] <= z && z < max[2];
@@ -29,20 +95,16 @@ pub(crate) fn runs(shape: &Shape, x: i64, z: i64) -> Vec<[i64; 2]> {
                     .collect(),
             };
             runs.sort_unstable();
-            let mut merged: Vec<[i64; 2]> = Vec::with_capacity(runs.len());
-            for run in runs {
-                match merged.last_mut() {
-                    Some(last) if run[0] <= last[1] => last[1] = last[1].max(run[1]),
-                    _ => merged.push(run),
-                }
-            }
-            merged
+            merge(runs)
         },
     }
 }
 
 fn sphere(c: [i64; 3], r: u64, x: i64, z: i64) -> Option<[i64; 2]> {
-    let (dx, dz) = (i128::from(2 * x + 1 - 2 * c[0]), i128::from(2 * z + 1 - 2 * c[2]));
+    let (dx, dz) = (
+        i128::from(2 * x + 1 - 2 * c[0]),
+        i128::from(2 * z + 1 - 2 * c[2]),
+    );
     let r2 = 2 * i128::from(r);
     let k = r2 * r2 - dx * dx - dz * dz;
     if k < 0 {

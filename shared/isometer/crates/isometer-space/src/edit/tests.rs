@@ -8,10 +8,10 @@ use crate::fixture::Grid;
 use crate::volume::Volume;
 use crate::{Atlas, SiteId, draw};
 
-const SIDE: u64 = 64;
+pub(super) const SIDE: u64 = 64;
 
 /// Edits drawn near the surface of the grid's sites, some across borders.
-fn edits(seed: u64, grid: &Grid, n: u64) -> Vec<(SiteId, Edit)> {
+pub(super) fn edits(seed: u64, grid: &Grid, n: u64) -> Vec<(SiteId, Edit)> {
     let r = |k: u64, i: u64, m: u64| draw(seed, "edits", &[k, i]) % m;
     (0..n)
         .map(|i| {
@@ -41,7 +41,7 @@ fn edits(seed: u64, grid: &Grid, n: u64) -> Vec<(SiteId, Edit)> {
         .collect()
 }
 
-fn inside(shape: &Shape, [x, y, z]: [i64; 3]) -> bool {
+pub(super) fn inside(shape: &Shape, [x, y, z]: [i64; 3]) -> bool {
     let d2 = |p: [i64; 3], c: [i64; 3]| -> i128 {
         (0..3).map(|k| i128::from(2 * p[k] + 1 - 2 * c[k]).pow(2)).sum()
     };
@@ -69,6 +69,7 @@ fn inside(shape: &Shape, [x, y, z]: [i64; 3]) -> bool {
                 }
             })
         },
+        _ => unreachable!("the old shapes' oracle"),
     }
 }
 
@@ -76,7 +77,7 @@ fn inside(shape: &Shape, [x, y, z]: [i64; 3]) -> bool {
 fn runs_hold_exactly_the_cells_whose_centres_lie_inside() {
     let grid = Grid::drawn(3, 2, 2, SIDE, false);
     for (_, edit) in edits(11, &grid, 60) {
-        let [lo, hi] = edit.shape.extent();
+        let [lo, hi] = edit.shape.extent(&grid).unwrap();
         for x in lo[0] - 1..hi[0] + 1 {
             for z in lo[2] - 1..hi[2] + 1 {
                 let runs = runs(&edit.shape, x, z);
@@ -220,7 +221,7 @@ fn a_coarse_lift_samples_each_edited_cell_at_its_origin() {
     for level in 1..=2u8 {
         let step = 1i64 << level;
         let coarse = grid.lift_edited(0, level, [0, 0], &edits).unwrap();
-        let cells = touched(&reach, coarse.materials, [0, 0], [SIDE as i64; 2], step);
+        let cells = touched(&grid, &reach, coarse.materials, [0, 0], [SIDE as i64; 2], step).unwrap();
         for (([x, z], y), m) in cells {
             let (cx, cz) = ((x / step) as u32, (z / step) as u32);
             assert_eq!(coarse.material(cx, cz, y / step), m);
@@ -231,7 +232,7 @@ fn a_coarse_lift_samples_each_edited_cell_at_its_origin() {
 
 #[test]
 fn edits_spanning_a_side_or_turned_inside_out_are_refused() {
-    let footprint = crate::Footprint { sides: 4, side: SIDE };
+    let footprint = Grid::drawn(1, 1, 1, SIDE, false);
     let wide = Edit {
         op: Op::Carve,
         shape: Shape::Sphere {
@@ -239,7 +240,7 @@ fn edits_spanning_a_side_or_turned_inside_out_are_refused() {
             radius: SIDE / 2,
         },
     };
-    assert!(wide.check(footprint).is_err());
+    assert!(wide.check(&footprint).is_err());
     let flipped = Edit {
         op: Op::Carve,
         shape: Shape::Box {
@@ -247,7 +248,7 @@ fn edits_spanning_a_side_or_turned_inside_out_are_refused() {
             max: [0, 1, 1],
         },
     };
-    assert!(flipped.check(footprint).is_err());
+    assert!(flipped.check(&footprint).is_err());
     let empty = Edit {
         op: Op::Carve,
         shape: Shape::Route {
@@ -255,5 +256,6 @@ fn edits_spanning_a_side_or_turned_inside_out_are_refused() {
             radius: 1,
         },
     };
-    assert!(empty.check(footprint).is_err());
+    assert!(empty.check(&footprint).is_err());
 }
+

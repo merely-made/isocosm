@@ -6,7 +6,8 @@
 
 //! The biosphere lens.
 //!
-//! Two passes project presentation data supplied by a caller. The **march**
+//! Two passes project presentation data supplied by a caller. The
+//! **heightfield pass** (case 1314; "march" is the box pass for bodies and hunks)
 //! renders a heightfield and optional SDF/capsule body; the **grade** applies
 //! fog, palette quantisation, and ordered dither. Simulation authority stays
 //! outside this crate.

@@ -6,7 +6,7 @@
 //! as exceptions (ruling 415); and what one edit moves, counted run by run
 //! against the column rule rather than cell by cell (ruling 412).
 
-use super::{Edit, Op, runs};
+use super::{Edit, Op, written};
 use crate::lift::{Chunk, Exception, Lattice, Materials, soil_depth};
 use crate::{Atlas, Result, SiteId};
 use std::collections::BTreeMap;
@@ -64,10 +64,12 @@ impl SiteRule {
 }
 
 impl Op {
-    pub(crate) fn material(self, m: Materials) -> u8 {
+    /// The one material the op writes; a stamp writes each voxel's own.
+    pub(crate) fn material(self, m: Materials) -> Option<u8> {
         match self {
-            Op::Carve => m.air,
-            Op::Fill(id) => id,
+            Op::Carve => Some(m.air),
+            Op::Fill(id) => Some(id),
+            Op::Stamp => None,
         }
     }
 }
@@ -97,23 +99,28 @@ pub fn reaching<A: Atlas + ?Sized>(a: &A, site: SiteId, edits: &[(SiteId, Edit)]
 /// by column and height, the last edit to touch a cell deciding it. Only
 /// cells whose coordinates are multiples of `step` are kept: a coarse lift
 /// point-samples each coarse cell's origin.
-pub(crate) fn touched(
+///
+/// # Errors
+///
+/// An edit by content `a` does not hold.
+pub(crate) fn touched<A: Atlas + ?Sized>(
+    a: &A,
     edits: &[Edit],
     m: Materials,
     min: [i64; 2],
     max: [i64; 2],
     step: i64,
-) -> BTreeMap<([i64; 2], i64), u8> {
+) -> Result<BTreeMap<([i64; 2], i64), u8>> {
     let up = |v: i64| v + (step - v.rem_euclid(step)) % step;
     let mut out = BTreeMap::new();
     for edit in edits {
-        let [lo, hi] = edit.shape.extent();
-        let material = edit.op.material(m);
+        let [lo, hi] = edit.shape.extent(a)?;
+        let held = edit.shape.held(a)?;
         let (x0, x1) = (up(lo[0].max(min[0])), hi[0].min(max[0]));
         let (z0, z1) = (up(lo[2].max(min[1])), hi[2].min(max[1]));
         for x in (x0..x1).step_by(step as usize) {
             for z in (z0..z1).step_by(step as usize) {
-                for [y0, y1] in runs(&edit.shape, x, z) {
+                for ([y0, y1], material) in written(edit, held, m, x, z) {
                     for y in (up(y0)..y1).step_by(step as usize) {
                         out.insert(([x, z], y), material);
                     }
@@ -121,7 +128,7 @@ pub(crate) fn touched(
             }
         }
     }
-    out
+    Ok(out)
 }
 
 pub(crate) fn lift_edited<A: Atlas + ?Sized>(
@@ -141,7 +148,7 @@ pub(crate) fn lift_edited<A: Atlas + ?Sized>(
     let side = a.footprint().side as i64;
     let min = origin.map(|o| o * step);
     let max = [0, 1].map(|k| ((origin[k] + i64::from(chunk.columns[k])) * step).min(side));
-    for (([x, z], y), material) in touched(&reach, chunk.materials, min, max, step) {
+    for (([x, z], y), material) in touched(a, &reach, chunk.materials, min, max, step)? {
         let column = [(x / step - origin[0]) as u32, (z / step - origin[1]) as u32];
         let y = y.div_euclid(step);
         if material != chunk.rule(column[0], column[1], y) {
@@ -179,17 +186,17 @@ pub fn tally<A: Atlas + ?Sized>(
     let mut moved = Moved::new();
     for (at, copy) in copies {
         let rule = SiteRule::of(a, at)?;
-        let [lo, hi] = copy.shape.extent();
+        let [lo, hi] = copy.shape.extent(a)?;
         let (min, max) = ([lo[0].max(0), lo[2].max(0)], [hi[0].min(side), hi[2].min(side)]);
         if min[0] >= max[0] || min[1] >= max[1] {
             continue;
         }
-        let before = touched(&reaching(a, at, prior), rule.m, min, max, 1);
-        let after = copy.op.material(rule.m);
+        let before = touched(a, &reaching(a, at, prior), rule.m, min, max, 1)?;
+        let held = copy.shape.held(a)?;
         for x in min[0]..max[0] {
             for z in min[1]..max[1] {
                 let top = rule.top(x, z);
-                for run in runs(&copy.shape, x, z) {
+                for (run, after) in written(&copy, held, rule.m, x, z) {
                     let mut count = |m: u8, n: i64| *moved.entry(m).or_default() += n;
                     for (m, n) in rule.counts(top, run) {
                         count(m, n);

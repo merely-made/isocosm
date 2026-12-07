@@ -3,7 +3,6 @@
 
 use super::*;
 use cosmograph::{projects::{DebitPreview,DebitSelection},rules::AccountKind};
-use isometer_space::Atlas;
 
 pub(super) fn check(input:&PhysicalMapInput) -> Result<(),String> {
     if input.metadata.key.trim().is_empty() || input.metadata.cells.is_empty()
@@ -62,6 +61,8 @@ fn extent(shape:&Shape) -> Result<[[i64;3];2],String> {
             }
             Ok(bounds)
         },
+        Shape::Content { .. } | Shape::OrientedBox { .. } | Shape::Wall { .. } =>
+            Err("physical map shapes are spheres, boxes and routes".into()),
     }
 }
 
@@ -82,7 +83,7 @@ pub(super) fn command(session:&Session,input:&PhysicalMapInput,index:usize) -> R
         return Err("physical edit shape exceeds its explicit realized native window".into());
     }
     let edit=Edit { op,shape:geometry.shape.clone() };
-    edit.check(session.sim.atlas()?.footprint())?;
+    edit.check(&session.sim.atlas()?)?;
     Ok(Command::Edit { site:input.geometry.site,edit,by:Some(input.actor) })
 }
 

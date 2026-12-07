@@ -4,14 +4,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-License-Identifier: MPL-2.0
 
-//! The march's input images: the world painted as a heightmap and a colormap.
+//! The heightfield pass's input images: the world painted as a heightmap and a colormap.
 //!
-//! The march consumes these two and nothing else, so a biosphere is whatever
+//! The heightfield pass consumes these two and nothing else, so a biosphere is whatever
 //! gets painted into them. Painting them is the caller's job; Mesocosm's probe
 //! synthesiser lives in `mesocosm-genet` because it partitions with `Places`
 //! and seeds with `Rng`, which are the game's, not the lens's.
 
-/// The two images the march eats, plus the palette the grade may use.
+/// The two images the heightfield pass eats, plus the palette the grade may use.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct BiomeMaps {
     pub side: u32,
@@ -47,7 +47,7 @@ pub(crate) fn probe(seed: u64, side: u32) -> BiomeMaps {
         for col in 0..side {
             let i = (row * side + col) as usize;
             let (u, v) = (col as f32 / side as f32, row as f32 / side as f32);
-            // A single broad ridge, so the march has relief to hit and the
+            // A single broad ridge, so the heightfield pass has relief to hit and the
             // grade has a range to quantise.
             let h = (0.25 + 0.5 * (u * std::f32::consts::PI).sin() * (v * std::f32::consts::PI).sin())
                 .clamp(0.0, 1.0);

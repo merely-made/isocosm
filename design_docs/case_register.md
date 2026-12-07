@@ -558,7 +558,7 @@ three design docs that cite it. The record holds the words.
 | 403 | A lift's voxel materials are world-local ids into a table saved with the world, seeded with air, water, soil and rock as the world's nis. | none |
 | 412 | Earth is matter: the volume is the world's own body; carving moves each cell's mass to the carver, filling draws from them; soil stays separate. | [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 413 | Volume edits are stored as ordered shape operations per site (carve a sphere, fill a box, dig a route), replayed onto any chunk they overlap. | [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
-| 414 | An edit reaching across a border is stored once, in its origin site's frame, and neighbours read it through the border's frame relation. | [destructible volumes](2026-12-06_destructible_volumes_brief.md) |
+| 414 | An edit reaching across a border is stored once, in its origin site's frame, and neighbours read it through the border's frame relation. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md) |
 | 415 | A lift carries caves and overhangs as columns plus a sparse list of exception cells that differ from the column rule. | none |
 | 512 | The generator draws each founded lineage's recipe by its kingdom; the eight authored Mesocosm bodies ship as founding presets. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 525 | Only worlds that ask for bodies found lineages from recipes; the ecology family keeps extentless bodies as the scale control. | none |

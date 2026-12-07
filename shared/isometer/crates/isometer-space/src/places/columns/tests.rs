@@ -103,7 +103,7 @@ fn a_room_walled_in_by_fills_is_found_and_a_control_without_seeds_beside_them_mi
         // carve could make a room.
         let cells = Cells::new(&v, rules);
         let walled = |a: [i64; 3]| shell.iter().any(|(_, e)| {
-            let [lo, hi] = e.shape.extent();
+            let [lo, hi] = e.shape.extent(&grid).unwrap();
             (lo[0]..hi[0]).contains(&a[0]) && (lo[2]..hi[2]).contains(&a[2])
         });
         let seeds = cells.everywhere().into_iter().filter(|&a| !walled(a)).collect();

@@ -10,7 +10,8 @@
 use isometer_core::ground::Ground;
 use serde::{Deserialize, Serialize};
 
-pub const MOTION_SCALE: i64 = 65_536;
+/// Defined in isometer-core beside hunk placements (case 1314).
+pub use isometer_core::hunk::MOTION_SCALE;
 const S: i64 = MOTION_SCALE;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

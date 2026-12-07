@@ -75,6 +75,13 @@ pub trait Atlas {
     /// The product's ids for what a column holds.
     fn materials(&self) -> Result<Materials>;
 
+    /// Hunk content by its address, which edits shaped by content read
+    /// (destructible volumes brief §6.2). A product that holds no content
+    /// answers none, and such edits are refused.
+    fn content(&self, _at: isometer_core::VolumeRef) -> Option<&isometer_core::hunk::HunkContent> {
+        None
+    }
+
     /// Every slot naming the same point as corner `corner` of `site`.
     fn corner_class(&self, site: SiteId, corner: u8) -> Vec<CornerKey> {
         lift::corner_class(self, site, corner)

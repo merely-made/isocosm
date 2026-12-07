@@ -31,7 +31,7 @@ pub const FRAME_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Pod, Zeroable)]
-struct MarchParams {
+struct HeightfieldParams {
     eye: [f32; 3],
     yaw: f32,
     pitch: f32,
@@ -76,8 +76,8 @@ struct TargetResources {
     width: u32,
     height: u32,
     downscale: u32,
-    _marched: wgpu::Texture,
-    marched_view: wgpu::TextureView,
+    _heightfield: wgpu::Texture,
+    heightfield_view: wgpu::TextureView,
 }
 
 struct CaptureResources {
@@ -97,21 +97,21 @@ pub struct Lens {
     output_format: wgpu::TextureFormat,
     width: u32,
     height: u32,
-    march: wgpu::RenderPipeline,
+    heightfield: wgpu::RenderPipeline,
     grade: wgpu::RenderPipeline,
-    march_layout: wgpu::BindGroupLayout,
+    heightfield_layout: wgpu::BindGroupLayout,
     grade_layout: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
     nearest: wgpu::Sampler,
-    march_params: wgpu::Buffer,
+    heightfield_params: wgpu::Buffer,
     critter_params: wgpu::Buffer,
     grade_params: wgpu::Buffer,
     maps: Option<MapResources>,
     target: Option<TargetResources>,
     capture: Option<CaptureResources>,
-    march_bind: Option<wgpu::BindGroup>,
+    heightfield_bind: Option<wgpu::BindGroup>,
     grade_bind: Option<wgpu::BindGroup>,
-    last_march: Option<MarchParams>,
+    last_heightfield: Option<HeightfieldParams>,
     last_critter: Option<CritterParams>,
     last_grade: Option<GradeParams>,
     pending_resource_creations: u32,
@@ -166,26 +166,27 @@ impl Lens {
             ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
             count: None,
         };
-        let march_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("lens march layout"),
-            entries: &[texture(0), texture(1), sampling(2), uniform(3), uniform(4)],
-        });
+        let heightfield_layout =
+            device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                label: Some("lens heightfield layout"),
+                entries: &[texture(0), texture(1), sampling(2), uniform(3), uniform(4)],
+            });
         let grade_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("lens grade layout"),
             entries: &[texture(0), sampling(1), texture(2), uniform(3)],
         });
         // The pose array size is the Rust cap, injected rather than written
         // twice: a drift between the two layouts is a silent misread.
-        let march_source = format!(
+        let heightfield_source = format!(
             "const POSE_PAIRS = {};\n{}",
             MAX_CAPSULES * 2,
-            include_str!("march.wgsl")
+            include_str!("heightfield.wgsl")
         );
-        let march = pipeline(
+        let heightfield = pipeline(
             &device,
-            "lens march",
-            &march_source,
-            &march_layout,
+            "lens heightfield",
+            &heightfield_source,
+            &heightfield_layout,
             FRAME_FORMAT,
         );
         let grade = pipeline(
@@ -217,7 +218,10 @@ impl Lens {
                 mapped_at_creation: false,
             })
         };
-        let march_params = make_uniform("lens march params", size_of::<MarchParams>() as u64);
+        let heightfield_params = make_uniform(
+            "lens heightfield params",
+            size_of::<HeightfieldParams>() as u64,
+        );
         let critter_params = make_uniform("lens critter params", size_of::<CritterParams>() as u64);
         let grade_params = make_uniform("lens grade params", size_of::<GradeParams>() as u64);
         Self {
@@ -226,21 +230,21 @@ impl Lens {
             output_format,
             width: width.max(1),
             height: height.max(1),
-            march,
+            heightfield,
             grade,
-            march_layout,
+            heightfield_layout,
             grade_layout,
             sampler,
             nearest,
-            march_params,
+            heightfield_params,
             critter_params,
             grade_params,
             maps: None,
             target: None,
             capture: None,
-            march_bind: None,
+            heightfield_bind: None,
             grade_bind: None,
-            last_march: None,
+            last_heightfield: None,
             last_critter: None,
             last_grade: None,
             pending_resource_creations: 9,
@@ -279,7 +283,7 @@ impl Lens {
         self.grade_bind = None;
     }
 
-    /// Encode march and grade into a caller-owned target. The caller submits
+    /// Encode the heightfield pass and grade into a caller-owned target. The caller submits
     /// the encoder, so this composes with netrender and other same-device work.
     pub fn encode(
         &mut self,
@@ -307,15 +311,19 @@ impl Lens {
         self.ensure_bind_groups(&mut diagnostics);
         diagnostics.cpu_prepare_us = started.elapsed().as_micros() as u64;
 
-        let marched = &self.target.as_ref().expect("target ensured").marched_view;
+        let shaded = &self
+            .target
+            .as_ref()
+            .expect("target ensured")
+            .heightfield_view;
         encode_pass(
             encoder,
-            "lens march",
-            &self.march,
-            self.march_bind.as_ref().unwrap(),
-            marched,
+            "lens heightfield",
+            &self.heightfield,
+            self.heightfield_bind.as_ref().unwrap(),
+            shaded,
         );
-        diagnostics.march_passes = 1;
+        diagnostics.heightfield_passes = 1;
         encode_pass(
             encoder,
             "lens grade",

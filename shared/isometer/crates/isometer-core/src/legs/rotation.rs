@@ -3,6 +3,7 @@
 //! Deterministic horizontal frames for sampled turns; authored yaw stays exact.
 use super::{Bounds, Point, UNIT};
 use crate::Yaw;
+use crate::guarded::div_round;
 
 const SCALE: i64 = 1 << 30;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,9 +50,7 @@ impl Rotation {
     pub fn rotate(self, [x, y, z]: Point) -> Option<Point> {
         let c = i128::from(self.cosine);
         let s = i128::from(self.sine);
-        let round = |n: i128| {
-            i64::try_from((n + n.signum() * i128::from(SCALE / 2)) / i128::from(SCALE)).ok()
-        };
+        let round = |n: i128| i64::try_from(div_round(n, i128::from(SCALE))).ok();
         Some([
             round(c * i128::from(x) + s * i128::from(z))?,
             y,

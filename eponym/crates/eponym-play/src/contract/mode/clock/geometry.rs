@@ -88,6 +88,8 @@ pub(super) fn terrain(mode: &ModeState, state: &State, pending: &cosmograph::ope
         Shape::Box { min, max } => Shape::Box { min: add(root, *min)?, max: add(root, *max)? },
         Shape::Route { points, radius } => Shape::Route {
             points: points.iter().map(|p| add(root, *p)).collect::<Result<_, _>>()?, radius: *radius },
+        Shape::Content { .. } | Shape::OrientedBox { .. } | Shape::Wall { .. } =>
+            return Err("terrain input shapes are spheres, boxes and routes".into()),
     };
     let op = match &r.change {
         cosmograph::operations::Change::Carve => Op::Carve,

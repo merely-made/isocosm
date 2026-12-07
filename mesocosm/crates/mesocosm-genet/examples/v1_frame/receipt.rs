@@ -45,7 +45,7 @@ pub struct LensReceipt {
     pub bind_group_rebuilds: u32,
     pub map_recreated: bool,
     pub target_recreated: bool,
-    pub march_passes: u32,
+    pub heightfield_passes: u32,
     pub grade_passes: u32,
     pub readback_bytes: u64,
 }
@@ -129,7 +129,7 @@ impl From<FrameDiagnostics> for LensReceipt {
             bind_group_rebuilds: value.bind_group_rebuilds,
             map_recreated: value.map_recreated,
             target_recreated: value.target_recreated,
-            march_passes: value.march_passes,
+            heightfield_passes: value.heightfield_passes,
             grade_passes: value.grade_passes,
             readback_bytes: value.readback_bytes,
         }
