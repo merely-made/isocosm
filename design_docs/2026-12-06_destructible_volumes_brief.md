@@ -9,7 +9,8 @@ retirement. On 2026-12-07 cases 1314 to 1317 settled what that left open:
 the names, the fourth class's name, lifted water and what a peer draws
 between admitted placements. This revision carries all of them and the
 review's corrections. §15 lists what is still open, §16 the settings and
-their defaults, §17 what Seiche owes.
+their defaults, §17 what Seiche owes. The implementation plan is
+`2026-12-07_hunks_plan.md`.
 
 **For:** Mark's question on Teardown's voxel framework, "What would that
 require?", and his follow-up on a destructible battle map. It says what the

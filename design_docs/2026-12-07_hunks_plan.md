@@ -1,0 +1,364 @@
+# Hunks and the destructible board: implementation plan
+
+**Status:** 2026-12-07: plan. Nothing here is built. The design is
+`2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
+to 1317, with no design fork open. Read at `b90a2dd`, Seiche at `552ee68`.
+
+**For:** building the brief whole: hunks over the world grid, the stored
+site volume, splitting and islands, physics and admission, the march in
+isometer's shared body pass, the skinned pass, the kiss3d fork's removal,
+the destructible board, world effects, fire and fluids, the table side and
+what peers draw. It is written for an implementer working without this
+project's conversation, under Mark's workflow of 2026-12-03: decisions are
+made in the project, the implementer builds from a plan, the work is
+reviewed in the project.
+
+Not here: Seiche's own changes, which need a plan in that repository
+("What Seiche lands" states what this plan requires of it); the field
+substrate's column, site and region grains (the field substrate brief); the
+content of creature lineages (the creature lineages brief), which only
+meets this plan at the skinned pass.
+
+No name is coined (Naming 3). Names come from cases 1309, 1314 and 1315 and
+from the brief. A name the work turns out to need goes to Questions.
+
+## Constraints
+
+- **The brief is the specification.** Types, invariants and edge cases are
+  in its §5 to §14 and are not restated here. Where code and brief disagree,
+  stop and write a finding; where the brief is silent on something that
+  changes behaviour, write a question (`hunks D<n>`) and leave it for Mark.
+  The implementer writes no case and edits no doctrine statement.
+- **Authority is integer.** No `f32` or `f64` in `isometer-core`,
+  `isometer-space` or `cosmograph` hunk code. Floats live in conatus and the
+  render crates.
+- **Purity.** `isocosm-core` takes no `wgpu`, `iroh`, genet crate or file
+  I/O. `isometer-core` and `isometer-space` stay wgpu-free. `cosmograph`
+  takes no render crate (World 6). No rule reads a render structure.
+- **Hashes.** Hunk content is hashed in house brick order (y-major, then z,
+  then x). Anything that changes a save bumps the schema and loads older
+  saves (Schema 9).
+- **Seiche is a git dependency on its `main`.** A phase that needs a Seiche
+  change names its seam (S1 to S5) and starts when that seam is on Seiche's
+  `main`. No product patch goes in `.cargo/config.toml`.
+- **Licences.** Shared crates are MPL-2.0 and the `isocosm-*` crates MIT OR
+  Apache-2.0. Code does not move between them by copying (Licensing 3).
+- **Files stay under 600 lines**, split along seams the code already has.
+- **Tests are draws** (case 15): a done-condition is checked over seeded
+  draws from a generator under a seed nobody chose, never over a hand-built
+  instance alone.
+- **Feature-gated code.** Every campaign feature is `default = []`. Run
+  `cargo check --workspace --all-features --all-targets` in each touched
+  workspace, and `prek run --all-files`, before each landing.
+- **Git.** Commit to `main` and push. No pull requests, no attribution
+  trailers.
+- **Every value in the brief's §16 is a world setting** or, where marked, a
+  per-peer setting. None is a constant in code.
+
+## What Seiche lands
+
+These are requirements on another repository. Its plan is written there.
+Each seam is done when it is on Seiche's `main` with its own tests.
+
+| Seam | Crate | What this plan needs from it |
+| --- | --- | --- |
+| S1 | `nisus` | A sparse brick store keyed by brick coordinate under one revision: read a brick, write cells under `apply_edits(expected_revision, ..)` returning a `VoxelPatch` with previous values, drain a dirty set. `VoxelChunk` is dense today |
+| S2 | `conatus` | Joints in the body vocabulary and `BodyCommand`: fixed, hinge with an axis and limits, ball. Spawn, remove, and report broken |
+| S3 | `conatus` | A voxel shape handle shared across bodies, built once per content. Mass by material: either colliders per material under one body or explicit mass properties on `BodyDesc` |
+| S4 | `modulus` | A pointer base in `BrickTraceSpace` and `BRICK_DDA_WGSL`, so one atlas serves many pointer grids. A second slot key space for content beside `BrickMap`'s `[i16; 3]` grid, with eviction |
+| S5 | `tenant` | `HostDevice`, `LightBlock` (sun, ambient, points) and `Camera` as plain data with wgpu the only dependency. `Tenant`, `PaletteMesh`, the frame encoder and the kiss3d dependency removed |
+
+The nested 4×4×4 path (Mark, 2026-11-16) is Seiche's later work. This plan
+stores parts and hunks as 8³ bricks and does not wait for it.
+
+## Phases
+
+Each phase names what it needs. Nothing else orders them.
+
+### H1. Hunk types and integer arithmetic
+
+In `isometer-core`, a `hunk` module beside `ground` and `body`: `HunkId`
+with its two ranges, `CubeRotation`, `Quat`, `Orientation`, `Placement`,
+`HunkContent`, `Hunk`, `Rest`, `Support`, `Joint` (brief §5). `MOTION_SCALE`
+is defined here and `eponym_play` re-exports it. The guarded division,
+remainder and shift helpers get one module here, and
+`legs::rotation::Rotation` shares its rounding helper with the quat.
+
+Done when, over drawn inputs:
+
+- The 24 cube rotations close under composition, each has its inverse, and
+  every `Yaw` maps to one without loss.
+- Quat compose and rotate match an exact rational reference to within one
+  unit per operation, and the canonical sign is stable under a round trip.
+- The nearest cube rotation of each cube rotation's own quat is itself, and
+  ties resolve to the lowest index.
+- A content's `VolumeRef` is the same on every target the workspace builds
+  for, checked against one digest recorded in the test.
+- A resting hunk's footprint equals its voxel set mapped cell for cell.
+- `eponym_play::MOTION_SCALE` still resolves for its 20 present users.
+
+### H2. Edits by content and the new shapes
+
+In `isometer-space/src/edit/`: `Op::Stamp`, `Shape::Content`,
+`Shape::OrientedBox`, `Shape::Wall` (brief §6.2), each producing the
+per-column runs `edit/shape.rs` already produces, by the
+centre-in-doubled-integers rule.
+
+Done when every edit serialized before this phase still deserializes to the
+same value; a `Carve` then a `Stamp` of the same content at the same place
+restores drawn ground byte for byte; and an oriented box at a cube rotation
+selects the same cells as the equal `Box`.
+
+### H3. The site store
+
+Needs S1. `isometer-space` reads a site's volume from a `SiteStore`: a brick
+is its deviation or else the baseline the lift derives. Writes go through
+the revision and return a `VoxelPatch`; a brick equal to its baseline is
+dropped. `Simulation::volume` stops replaying `state.edits`, which stays as
+provenance. A save holds deviation bricks; an older save's edit list builds
+them once at load (brief §6.1). This is the place-graph plan's SP6.
+
+Done when, for drawn worlds with drawn edit histories, the stored volume
+equals the replayed volume cell for cell (the replay is kept as the test's
+oracle and nowhere else); an edit followed by its patch's inverse leaves no
+deviation; a save round trip preserves the volume's hash; and an older save
+loads to the same volume it had.
+
+### H4. The hunk table and the occupancy view
+
+Needs H1, H3. The site record holds stored hunks, deviations of derived
+ones, content by `VolumeRef` with a count of holders, and joints. The
+occupancy view composes the store, resting footprints and fluid cells read
+through a trait the sim implements (empty with the sim off). Places, the
+sight ray and `embodiment` read the view where they read `Ground` today
+(brief §6.3, §6.4).
+
+Done when a resting hunk is standable and blocks the sight ray in drawn
+sites; a move re-derives only places whose bricks are dirty, and the result
+equals a full re-derivation; a derived hunk costs no stored bytes until it
+is disturbed and loses its deviation when returned; and admitting two
+overlapping resting footprints is refused.
+
+### H5. Carving, splitting, islands and welding
+
+Needs H2, H4. Components by union-find over 6 neighbours, the id-keeping
+rule, children with cropped content and kept world positions, joints
+following anchors, the size-cap division, island detection at the carve
+against the site with the flood budget, cuts recorded as `Carve` over
+`Shape::Content`, weld as `Stamp`, the rubble threshold and cap
+(brief §7). `MatterTo` names where each carve's matter goes.
+
+Done when, over drawn carves, ids and content hashes are identical across
+runs and across the order bricks were visited; an island found through one
+lifted window equals the island found through any other; a flood that
+reaches its budget leaves the ground anchored; a component over the cap
+divides into pieces within it joined `Fixed`; weld then lift returns the
+same content; and voxel counts per material are conserved across every
+operation.
+
+### H6. Books, sources and deeds
+
+Needs H5. In `cosmograph`: books by account held against a hunk's id; the
+split's sum-preserving division; the four `MatterTo` destinations;
+`Edited.by` grown to `EditBy`, an old `None` reading as `Dev` and an old
+`Some(id)` as `Actor`; deeds for debited owned lots and none where
+`projects/consent.rs` finds authorization; conjured fills from a source
+account, with expiry as a cut by content; holding through custody's `Carry`,
+`Drop`, `Equip` and `Unequip` (brief §7, §8, §11.4, §11.6).
+
+Done when the sim's conserved total is unchanged across drawn sequences of
+carve, split, lift, weld, burn, rubble pooling and conjuration with expiry;
+a split's children sum to the parent in every account; a carve of an owned
+lot yields exactly one deed per owner and none with consent; a table hand's
+edit yields none; and a carried hunk appears in no footprint while its
+bounds block its holder's path.
+
+### H7. Physics, the snap and admission
+
+Needs H4, H6, S2, S3. One collider per content, mass from books, joints,
+buoyancy as `ApplyForce`, held bodies kinematic. Quantize at handback, snap
+at rest, the geometric half of admission in `isometer-space` and the ledger
+half in `cosmograph`, moving admissions, the integer settle, the speed
+bound (brief §5, §9). `mesocosm-runtime`'s tactile adapter
+(`voxel_profile.rs`, `tactile.rs`) moves to a shared crate both hosts reach.
+
+Done when, over drawn collapses, every resting admission is a cube rotation
+on whole cells and the resting invariant holds after each; a snap with no
+clear candidate is refused and recorded, and the hunk settles from its last
+admitted placement; a site that leaves view mid-collapse reaches the same
+admitted state on every run; and no admitted displacement exceeds the
+bound.
+
+### H8. Severed parts in authority
+
+Needs H5, H6. The authority's integer fill for a part's voxels by case
+1299's rule, the tissue-to-material mapping in the world's material table,
+severing into hunks at posed placements with `Ball` joints, books from the
+part's ledger, carcasses carvable (brief §8).
+
+Done when the authority's fill for drawn parts is identical on every
+target; a severed subtree's hunks hold books summing to the parts' ledgers;
+living parts are refused as carve targets; and a regrowing fragment lies as
+hunks until the arrival search places a seedling.
+
+### H9. The march in the shared body pass
+
+Needs H1, S4. First the rename case 1314 rules: `isometer-lens`'s
+`march.wgsl` and `MarchParams` become the heightfield pass. Then, in
+`isometer-render`'s `live_body` and `isometer/src/scene/body_pass.rs`:
+content uploaded as bricks with a pointer grid per content ref, counted by
+instances; the instance buffer; the box pipeline whose fragment stage walks
+with modulus's WGSL and writes `frag_depth`; mips; the sprite bake rendering
+through the pass; the damage mask; eviction with the mip and sprite
+fallback; picking in the hit thing's local frame (brief §10).
+
+Done when, for drawn bodies and hunks at drawn placements, coverage and
+depth equal the greedy-mesh pass they replace on the reference adapter;
+hunks, bodies and traced terrain occlude each other per pixel in a drawn
+scene; identical content draws from one upload; the pass runs within the
+WebGL2-class limits the tracer already holds; and a pick returns the same
+voxel the CPU walk finds.
+
+### H10. One light block and the occlusion volume
+
+Needs H9, S5. `TraceLight`, `BodyLight` and Mesocosm's
+`section::light::Block` are replaced by `tenant::LightBlock`. The tracer,
+the march and the sprite bake shade point lights. The occlusion volume is
+rebuilt on the CPU per dirty brick, with a CubeCL kernel as its cache where
+compute exists (brief §10).
+
+Done when a point light shades terrain, bodies and hunks alike in a drawn
+scene; the kernel's volume equals the CPU rebuild bit for bit over drawn
+edits; and no crate under `cosmograph` or `isocosm-system` can name the
+volume's type.
+
+### H11. The skinned pass and the glTF exporter
+
+Needs H9. One pipeline in `isometer-render`: position, normal, palette
+index, four joints and four weights; weights from part membership with a
+blend band at joints; a per-body bone matrix buffer; clips sampled from the
+motor. An exporter writes glTF from the part tree and the same buffers
+(brief §10, creature lineages brief §7.1).
+
+Done when the skinned pass at rest pose covers the same pixels as rigid
+parts for drawn bodies; every vertex's weights sum to one; and an exported
+file reads back with the same joints, weights and clip samples.
+
+### H12. kiss3d leaves the build
+
+Needs H9, H10, S5. Eponym's client draws its room and body through the
+shared body pass; `eponym-client/src/gpu/body.rs` no longer wraps a
+`Tenant`.
+
+Done when the `room`, `crossing` and `d1_depth` bins and the `rg3c` test
+run on the shared pass; `cargo tree -i kiss3d` finds nothing in the
+Mesocosm and Eponym workspaces; and both `duplicates.toml` files have lost
+their kiss3d rows.
+
+### H13. The lattice and square readings
+
+Needs H4. `Lattice`, `Square`, `Spot`, `SquareReading` in `isocosm-core`;
+readings filled by `isocosm-system` per edition pack (5e SRD and PF2e
+today) from the occupancy view; cover and line of effect through
+`isometer-space`'s sight ray; stale moves; height (brief §11.1).
+
+Done when distances between drawn squares are unchanged by drawn edits;
+only squares over dirty bricks are re-read and the result equals a full
+re-read; each edition's cover rule agrees with its printed examples; and a
+move planned at an older revision stops at the last reachable spot.
+
+### H14. World effects, sections and conjured matter
+
+Needs H6, H13. `WorldEffect` emission from Rust procedures and pack Lua;
+section damage under `SectionKey`; strikes that end in carves with
+`MatterTo::Heap`; conjured stamps and their expiry (brief §11.2 to §11.4).
+The catalog is whole: every spell, feature and action in the 5e SRD and
+PF2e packs is classified as editing matter or not, and each that does emits
+its effect.
+
+Done when the classification covers both packs with no entry unread; a
+section's damage moves and turns with its hunk and divides at a split;
+emptying a section leaves its matter as hunks and rubble with the conserved
+total unchanged; and a conjured wall cut before expiry returns only its
+remaining cells.
+
+### H15. Fire and fluids
+
+Needs H4, H6. The `Stored` class and the `Cells` grain in the field schema;
+heat, the burning flag and fluid amounts as sim state inside the witness,
+sparse by brick; the fire rule; the fluid rule in ledger units; baseline
+water as a level the site holds (case 1316); sleeping bricks and the join
+with store water; conversions; the basin solve at the active-cell cap; the
+per-cell reference run to quiescence when an exact world's site leaves
+view; cell-grain kernels equal to the CPU reference (brief §11.5).
+
+Done when, over drawn sites, the sum of cell amounts equals the site's
+fluid account after every tick; a space dug below the water level floods to
+the level and stops; dropping every device plane rebuilds the same planes
+from state; each kernel equals its reference bit for bit; and an exact
+world reaches the same state whether or not the site was in view.
+
+### H16. The table side
+
+Needs H6, H13. `EditRight` on case 1059's grants in
+`isocosm-native/src/native/seats.rs`; edit, placement and split events on
+the DM-authority log, checked against a seat's rights in `isonetry`;
+brushes, selection, lift and weld, prefabs, pour and ignite, previews
+admitted against their revision, undo by the kept `VoxelPatch`; the sim-off
+path (brief §12).
+
+Done when a command outside a seat's rights is refused on the host for
+drawn rights and commands; two GMs' colliding commits resolve by log order
+with the later refused as stale; undo of any drawn edit restores the prior
+volume hash; and the same edits with the sim off produce the same volume.
+
+### H17. What peers draw
+
+Needs H7, H16. Per hunk an admitted placement and a shown pose; local
+conatus bodies spawned from logged edits, splits and pushes; easing at each
+admission; the two per-peer settings (case 1317, brief §9).
+
+Done when two peers fed the same log hold equal admitted state while their
+shown poses differ; the shown pose's type lives in a presentation crate
+that `cosmograph` and `isometer-space` cannot depend on; a late joiner
+converges at the next admission; and with simulation off a peer shows only
+admitted placements and the ease.
+
+### H18. Settings and their measurements
+
+Needs the phase each setting belongs to. Every row of the brief's §16 is a
+world or per-peer setting with its default. Each provisional default is
+measured as its row says, and the number and its measurement go to
+Findings.
+
+Done when no value from §16 is a literal in code outside the defaults
+table, and each provisional row has a finding or a question.
+
+## Questions
+
+None open. A question raised during the work takes the next `hunks D<n>`.
+
+## Findings
+
+- 2026-12-06: `conatus` accepts `ColliderShape::VoxelGrid` on
+  `BodyKind::Dynamic`. A scratch probe at Seiche `552ee68` dropped a tilted
+  4³ grid onto a fixed 32 by 32 slab and a second onto the first, 600 steps
+  at 60 Hz: both slept by step 300, each within 4° of a cube rotation.
+- 2026-12-06: `Simulation::volume` replays every `Edited`
+  (`shared/cosmograph/src/edits.rs`); uncarved ground is outside the
+  conserved total, and `edit_by` adds carved mass to it.
+- 2026-12-06: since case 1179 voxel bodies draw through
+  `isometer-render::live_body`; kiss3d draws only through
+  `eponym-client/src/gpu/body.rs`. No crate calls `add_gltf` or `exports()`.
+- 2026-12-07: default materials (`shared/cosmograph/src/map/mod.rs`) have no
+  density and no account, so only the dev source edits them. A fluid that
+  flows needs both declared.
+- 2026-12-07: `isonetry`'s `NetMessage` has no presentation traffic;
+  `Whisper` is the only message outside the log.
+- 2026-12-07: `nisus` depends on serde alone, so `isometer-space` can take
+  it and stay wgpu-free.
+
+## Progress
+
+- 2026-12-07: plan written from the brief at `b90a2dd` and cases 1305 to
+  1317.
