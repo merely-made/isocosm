@@ -15027,9 +15027,9 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       Islands are found once, at the carve, by the authority, and recorded
       as cuts. Saves hold the deviation bricks. SP6 becomes part of the
       hunk work. The destructible volumes brief, §6 and §7, holds it. This
-      refines Stack 5.
+      refines Stack 5 and World 7.
 
-      Links: area Stack and engine · draws on 330, 331, 1306, processes.18, schema.12, stack.5 · summary A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded.
+      Links: area Stack and engine · draws on 330, 331, 1306, processes.18, schema.12, stack.5, world.7 · summary A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded.
 
 1313. **The kiss3d fork retires; the march joins isometer's body pass.**
       2026-12-06, from the same review. Question: case 1305 put the box-and-march pass "under `tenant`", but

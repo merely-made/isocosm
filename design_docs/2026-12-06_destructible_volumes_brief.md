@@ -70,7 +70,7 @@ choices are cases 1310 to 1313.
 | 1309 | The names (§4) | Applies Naming 3 |
 | 1310 | A resting hunk is on the grid, always: a cube rotation on whole cells. Nothing rests leaning | Refines Stack 15 |
 | 1311 | Stored conditions are a fourth field class; cell-grain state sits in the sim's witness; fluid amounts are held in ledger units | Applies Processes 4, Stack 5 |
-| 1312 | A changed site volume is kept as deviation bricks in the nisus store (SP6); edits stay as provenance | Refines Stack 5 |
+| 1312 | A changed site volume is kept as deviation bricks in the nisus store (SP6); edits stay as provenance | Refines Stack 5 and World 7 |
 | 1313 | The kiss3d fork and `tenant` retire. The march joins isometer's shared body pass; the skinned rung is a native pass; glTF stays for animation and interchange | Refines Stack 8 and Bodies 2 |
 
 ## 3. What the code holds
@@ -770,6 +770,11 @@ fluid on a reactive solid, run declared conversions (Processes 15): water on
 lava makes stone. A fluid cell past a depth threshold reads as water to
 places (swimmable, not walkable) and to the board (§11.1). Hunks float when
 their mass is under the fluid they displace.
+
+The cell amounts are the field. Case 28 and Processes 5 allow
+nondeterministic water where a field directs it, since outcomes read the
+field and never the particles: splashes and spray drawn over these cells are
+presentation and reach no rule.
 
 **One water.** Lifted sea and lake water is a `Ground` material that places
 already read as water; a flowing front is cell amounts. One rule joins them:

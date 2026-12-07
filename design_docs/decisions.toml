@@ -7115,7 +7115,7 @@ title = "A changed site volume is kept as deviation bricks in the nisus store"
 source = "design_docs/2026-09-18_wing_design_plan.md"
 area = "Stack and engine"
 summary = "A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded."
-draws_on = ["330", "331", "1306", "processes.18", "schema.12", "stack.5"]
+draws_on = ["330", "331", "1306", "processes.18", "schema.12", "stack.5", "world.7"]
 
 [cases."1313"]
 title = "The kiss3d fork retires; the march joins isometer's body pass"
@@ -9535,8 +9535,8 @@ draws_on = ["147", "148", "391", "392", "393", "394", "396", "399", "400", "401"
 title = "The volume is the world's body"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Earth is matter: carving and filling conserve mass; edits are ordered shape operations read across borders."
-draws_on = ["412", "413", "414", "415"]
+summary = "Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks."
+draws_on = ["412", "413", "414", "415", "1312"]
 
 [statements."world.8"]
 title = "Founded lineages are drawn within what bodies allow"

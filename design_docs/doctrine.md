@@ -1421,12 +1421,17 @@ link. Mark: "As drafted, 670 amends 392 and 393".*
 
 Carving moves each cell's mass to whoever carved, and filling draws from
 them; edible soil is its own pool. Edits are ordered shape operations per
-site, replayed onto any chunk they touch, and an edit across a border is
-stored once and read across.
+site, kept as provenance; the volume they leave is stored as deviation
+bricks (Stack 5) and read without replay. An edit across a border is stored
+once and read across.
 
-Links: draws on 412, 413, 414, 415 · summary Earth is matter: carving and filling conserve mass; edits are ordered shape operations read across borders.
+*Not yet built:* the stored volume; each lift still replays the edits onto
+the chunks they touch.
 
-*Reviewed 2026-10-22, new. Mark: "As drafted".*
+Links: draws on 412, 413, 414, 415, 1312 · summary Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks.
+
+*Refined 2026-12-06 from case 1312. Mark: "Deviation bricks in nisus
+(SP6)".*
 
 ### World 8. Founded lineages are drawn within what bodies allow
 
