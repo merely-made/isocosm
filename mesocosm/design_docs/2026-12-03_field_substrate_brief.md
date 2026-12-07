@@ -8,7 +8,8 @@ Drafted in a Claude Doc
 (https://claude.ai/artifact/EhaxcwjpXsMGEpoz3KCVxH); this file is the
 record. 2026-12-06: case 1311 adds a fourth class and a cell grain (§4 to
 §6, §10), the guarded helpers' home is `isometer-core` (§7), and §11's
-device owner is corrected to the host (case 1313).
+device owner is corrected to the host (case 1313). 2026-12-07: case 1315
+names the fourth class `Stored`.
 
 **For:** regional aggregates, forces and trends held as GPU-resident fields,
 with individual NPCs and creatures lifted out of them when observed and
@@ -108,11 +109,12 @@ to the whole substrate.
 
 **A fourth class (case 1311, 2026-12-06).** Fire's heat has memory, is not
 matter, and is read by the sim, so it fits none of the three. Mark chose "A
-fourth class for stored conditions". Its name waits on the naming round.
+fourth class for stored conditions", and on 2026-12-07 named it "Stored"
+(case 1315).
 
 | Class | Holds | Arithmetic | Stored and hashed | Who reads it |
 | --- | --- | --- | --- | --- |
-| Stored condition (name pending) | A condition kept on the environment at a grain (Processes 4): heat and the burning flag per cell | Integer only | Yes: it is sim state, sparse, inside the witness; the plane is its cache | The sim, through kernels whose output is a state transition |
+| Stored | A condition kept on the environment at a grain (Processes 4): heat and the burning flag per cell | Integer only | Yes: it is sim state, sparse, inside the witness; the plane is its cache | The sim, through kernels whose output is a state transition |
 
 It has one definition, the CPU reference, and every backend must equal it
 bit for bit, as for Conserved and Pure. The destructible volumes brief
@@ -189,9 +191,8 @@ pub enum Meaning {
 }
 
 pub enum Grain { Columns, Sites, Regions, Cells }
-/// Case 1311 adds a fourth class, stored conditions; its variant is unnamed
-/// until the naming round.
-pub enum Class { Conserved, Pure, Advisory }
+/// `Stored` is case 1311's fourth class, named by case 1315.
+pub enum Class { Conserved, Pure, Advisory, Stored }
 
 /// A band slot is band.rs's Band key less its site and lineage:
 /// age band, felt needs, and the form digest in varied worlds.
@@ -212,7 +213,7 @@ Admission rules, each a refusal when broken:
    into an approximate slot.
 5. Every key must resolve in the world's rules or lineages at admission; an
    unknown key refuses the schema.
-6. The stored-condition class (case 1311) admits only `Condition`, whose key
+6. `Stored` (cases 1311, 1315) admits only `Condition`, whose key
    resolves to a condition the rules declare. Its cells are sim state.
 
 Rule 1 at cell grain: a fluid cell holds its amount in the ledger's unit,

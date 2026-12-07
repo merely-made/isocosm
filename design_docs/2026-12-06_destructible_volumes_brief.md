@@ -5,10 +5,11 @@ authority, living parts, the board's fixed lattice and the names. The same
 day the brief was reviewed against the stack, read at `949b1e3` and Seiche at
 `552ee68`, and cases 1310 to 1313 settled the four forks that review found:
 rest on the grid, stored conditions, deviation bricks, and the kiss3d fork's
-retirement. This revision carries those rulings and the review's
-corrections. §15 lists what is still open, §16 the settings and their
-defaults, §17 what Seiche owes. Type names marked *(placeholder)* wait for a
-naming round (Naming 3).
+retirement. On 2026-12-07 cases 1314 to 1317 settled what that left open:
+the names, the fourth class's name, lifted water and what a peer draws
+between admitted placements. This revision carries all of them and the
+review's corrections. §15 lists what is still open, §16 the settings and
+their defaults, §17 what Seiche owes.
 
 **For:** Mark's question on Teardown's voxel framework, "What would that
 require?", and his follow-up on a destructible battle map. It says what the
@@ -71,7 +72,11 @@ choices are cases 1310 to 1313.
 | 1310 | A resting hunk is on the grid, always: a cube rotation on whole cells. Nothing rests leaning | Refines Stack 15 |
 | 1311 | Stored conditions are a fourth field class; cell-grain state sits in the sim's witness; fluid amounts are held in ledger units | Applies Processes 4, Stack 5 |
 | 1312 | A changed site volume is kept as deviation bricks in the nisus store (SP6); edits stay as provenance | Refines Stack 5 and World 7 |
-| 1313 | The kiss3d fork and `tenant` retire. The march joins isometer's shared body pass; the skinned rung is a native pass; glTF stays for animation and interchange | Refines Stack 8 and Bodies 2 |
+| 1313 | The kiss3d fork retires. The march joins isometer's shared body pass; the skinned rung is a native pass; glTF stays for animation and interchange. Its "`tenant` leaves" is amended by 1314 | Refines Stack 8 and Bodies 2 |
+| 1314 | "March" is the box pass and the lens's older pass becomes the heightfield pass; `tenant` stays as the plain-data crate's name; the type names of §5 to §12 | Applies Naming 3, refines Stack 8 |
+| 1315 | The fourth field class is `Stored` | Applies Naming 3 |
+| 1316 | Lifted water is a level the site holds; poured, conjured and settled water is finite | Refines World 7 |
+| 1317 | Between admitted placements each peer shows its own simulation, eased at admission | Refines Stack 7 |
 
 ## 3. What the code holds
 
@@ -93,7 +98,7 @@ and fluids do not.
 | Physics | seiche `conatus`; `eponym-motion/src/solver.rs`; `mesocosm-runtime/src/tactile.rs` | Rapier inside conatus; the ground a voxel collider; `VoxelGrid` colliders on `Dynamic` bodies fall, stack and sleep (probe, §9); f32 outcomes quantized at 65 536 before admission | No joints, no shared shape, one density per collider |
 | Terrain render | `isometer-lens/src/tracer.rs`, `bricks.rs` | Fragment-only tracer over `modulus::BrickMap` and Seiche's atlas; `examples/resident_ground.rs` has conatus patch an atlas allocation the tracer reads without a CPU upload | One grid in world axes |
 | Body render | `isometer-render/src/live_body*`, `isometer/src/scene/body_pass.rs` | Since case 1179 voxel bodies draw in isometer's shared body pass: a cache keyed by `VolumeRef`, pose and tint as instance data, the depth join, the hybrid sprite bake, `pick_bodies` | Greedy meshes, sun and ambient only |
-| kiss3d | seiche `tenant`; `eponym-client/src/gpu/body.rs` | Draws Eponym's room and body. Mesocosm takes only `HostDevice` and `LightBlock` from it | Retired by case 1313 |
+| kiss3d | seiche `tenant`; `eponym-client/src/gpu/body.rs` | Draws Eponym's room and body. Mesocosm takes only `HostDevice` and `LightBlock` from it | The kiss3d wrapper retires (case 1313); the plain types stay (case 1314) |
 | Board | `isocosm-core/src/encounter_board.rs`, `map.rs`, `event.rs` | `EncounterBoard { cells_per_square, cells, tokens }` in base cells; the sim-off map's tile layers, props among them | Reads terrain only |
 | Spells | `isocosm-system/src/active_effects/` | Definitions with range, duration and edition; procedures that charge, project and expire | Emit sheet changes only |
 | Seats | `isocosm-native/src/native/seats.rs` | Case 1059's grants: `Seats { gms, claims, revision }`, the GM grant, the player grant, claims by consent | No edit scope |
@@ -123,9 +128,15 @@ initiative turn.
 
 Case 1309 gave footprint two senses, solid and contact. Under case 1310 a
 resting hunk's cells are one exact set, so the two are the same set and the
-contact sense has no reader. "March" already names `isometer-lens`'s
-heightfield pass (`march.wgsl`, which feeds the grade pass); this brief's
-pass and that one cannot both keep the word (§15).
+contact sense has no reader.
+
+Case 1314 settles the rest. "March" is this brief's box pass, as case 1305
+and Stack 8 use it; `isometer-lens`'s older pass (`march.wgsl`,
+`MarchParams`), a heightfield raymarch that one example still uses, becomes
+the heightfield pass. The crate holding `HostDevice`, `LightBlock` and
+`Camera` keeps the name `tenant`. The type names are `MOTION_SCALE`,
+`SiteStore`, `EditBy`, `MatterTo`, `EditRight` and `SectionKey`. Case 1315
+names the fourth field class `Stored`.
 
 ## 5. Hunks
 
@@ -135,10 +146,10 @@ authoritative is integer; floats live only in conatus and the renderer.
 ```rust
 // isometer-core: pure, integer, no wgpu.
 
-/// Sub-cell units per base cell for hunk placements. Defined here and
-/// re-exported upward; eponym_play::MOTION_SCALE becomes this constant.
+/// Sub-cell units per base cell for hunk placements and body motion.
+/// Defined here (case 1314); eponym_play re-exports it.
 /// Body feet at legs::UNIT (1/1024) embed exactly: 65_536 = 64 * 1024.
-pub const PLACEMENT_SCALE: i64 = 65_536; // (placeholder)
+pub const MOTION_SCALE: i64 = 65_536;
 
 /// Stable within a site, never reused. The top bit names the range:
 /// clear, allocated by the site counter; set, derived from the low 63 bits
@@ -258,7 +269,7 @@ deviations from a derived baseline (Schema 12, Processes 18):
 
 ```rust
 // The site store, in nisus (SP6); read through isometer-space.
-pub struct SiteStore {                      // (placeholder)
+pub struct SiteStore {
     pub revision: u64,
     /// Bricks that differ from the lifted baseline, content-addressed.
     pub deviations: BTreeMap<BrickKey, BrickRef>,
@@ -357,7 +368,7 @@ Every reader that consults `Ground` today consults the occupancy view:
 2. **Where the matter goes.** Each carve names it, and none is implied:
 
    ```rust
-   pub enum Yield {         // (placeholder)
+   pub enum MatterTo {
        Carver,   // digging: the actor's ledger, as edit_by does now
        Heap,     // breaking: rubble beside the cut (Processes 15)
        Source,   // a conjured cell expiring: back to its source account
@@ -438,13 +449,13 @@ books.
   hashed into state, so the fill that makes a severed part's content runs in
   the authority, integer and device-free: case 1299's rule (each primitive
   adds `clamp(k − d, 0, 2k)`, solid where the sum reaches `k`) with `d` an
-  integer square root at `PLACEMENT_SCALE`. Each voxel takes the world
+  integer square root at `MOTION_SCALE`. Each voxel takes the world
   material its tissue maps to in the world's material table.
 - **Severing.** When a part loses every cell its subtree is tombstoned as now,
   and each part in it becomes a hunk at its posed placement, joined to its
   neighbours by `Ball` joints mirroring the attachments, origin `(body, part)`,
   its books the part's ledger. A carcass stays hunks and can be carved
-  (butchering is a carve with `Yield::Carver`). A fragment of a lineage that
+  (butchering is a carve with `MatterTo::Carver`). A fragment of a lineage that
   regrows from fragments (Bodies 13) re-roots as a seedling body once the
   arrival search places it; until then it lies as hunks, and a refused
   placement never undoes the native act (Mesocosm 4, Method 8).
@@ -486,9 +497,28 @@ within 4° of a cube rotation. Voxel against voxel contact works as shipped.
 - **Moving admissions.** A hunk still moving at a tick boundary is admitted
   as `Moving` with its quantized free placement (case 1306). It stays out of
   the view until it rests.
-- **Peers.** Admitted placements, edits and splits ride the DM-authority log;
-  peers replay them without physics. What a peer draws between two admitted
-  placements is presentation and is open (§15).
+- **Peers (case 1317).** Admitted placements, edits and splits ride the
+  DM-authority log, and a peer's physics decides nothing. Between two
+  admitted placements each peer shows its own simulation; sim-host D4
+  already holds that motion between facts is local colour.
+  - Per hunk a peer keeps the admitted placement and an f32 shown pose, and
+    draws the shown pose.
+  - A logged edit, split or push spawns or wakes local conatus bodies from
+    the admitted placements, with the logged impulse.
+  - A logged admission eases the shown pose to the admitted placement over
+    the ease time (§16). A resting admission also fixes the local body
+    there.
+  - No rule, footprint or occupancy read touches a shown pose. A command
+    names `(HunkId, revision)` and the host checks it against its own
+    state, so a pick made against a shown pose can be refused as stale and
+    can do nothing else.
+  - A late joiner starts each moving hunk at its admitted placement with
+    zero velocity, since velocity is not in the log.
+  - A per-peer setting turns the local simulation off: hunks stay at their
+    last admitted placement and ease to the next.
+  - Nothing is added to the wire. Peers on the CPU fallback agree step for
+    step, since conatus builds Rapier with `enhanced-determinism`; others
+    differ until the admission corrects them.
 - **The integer settle.** Out of view nothing steps. A hunk still moving when
   its site leaves view snaps (§5), then drops in whole cells along −y until
   it has support, in integers on the CPU, and that is admitted.
@@ -563,10 +593,12 @@ tonemap or `exports()`.
 
 - Eponym's room and body draw through the shared body pass: the room as
   traced `Ground` and hunks, the body as marched parts.
-- `HostDevice`, `LightBlock` and `Camera` move to a plain-data crate in
-  Seiche whose only dependency is wgpu. `tenant` is deleted, and `kiss3d`
-  and `kiss3d-macro` leave Mesocosm's and Eponym's builds and
-  `duplicates.toml`.
+- `tenant` keeps its name and becomes plain data (case 1314):
+  `HostDevice`, `LightBlock` and `Camera`, which are what a host hands its
+  tenants, with wgpu its only dependency. Its kiss3d wrapper (`Tenant`,
+  `PaletteMesh`, `add_gltf`, the frame encoder) is deleted, and `kiss3d` and
+  `kiss3d-macro` leave Mesocosm's and Eponym's builds and `duplicates.toml`.
+  No import of `tenant::HostDevice` or `tenant::LightBlock` changes.
 - **The skinned rung** (creature lineages brief §7.1) becomes one pipeline
   in `isometer-render`. A vertex is position, normal, palette index, four
   joint indices and four weights; weights come from part membership with a
@@ -650,7 +682,7 @@ event: an `Edited` with its source.
 
 ```rust
 // cosmograph: Edited.by grows from Option<Id>.
-pub enum By {                       // (placeholder)
+pub enum EditBy {
     Dev,                            // the dev source, as None is today
     Actor(Id),                      // a body in the fiction, under the rules
     Seat(Id),                       // a table hand, outside the fiction
@@ -661,7 +693,7 @@ pub enum By {                       // (placeholder)
 pub enum WorldEffect {
     /// An edit of §6.2 with where its matter goes. `limit` carves only what
     /// a section's hit points no longer hold (§11.3).
-    Edit { edit: Edit, matter: Yield, mode: FillMode, limit: Option<u64>,
+    Edit { edit: Edit, matter: MatterTo, mode: FillMode, limit: Option<u64>,
            expires: Option<Tick> },
     /// Move matter: a carve whose books become the fill. Nothing is conjured.
     Shift { from: Shape, to: Shape },
@@ -678,7 +710,7 @@ pub enum WorldEffect {
 pub enum FillMode { AirOnly, DisplaceLoose, ReplaceSoft }
 ```
 
-The source of a fill is its `By`: an actor's ledger, a seat's GM source
+The source of a fill is its `EditBy`: an actor's ledger, a seat's GM source
 account, or the account an effect names.
 
 ### 11.3 Sections and object damage
@@ -692,7 +724,7 @@ statistics; the world's material table supplies defaults.
 Partial damage is kept in the site record under the thing damaged:
 
 ```rust
-pub enum SectionKey {               // (placeholder)
+pub enum SectionKey {
     Ground { square: Square, level: i32 },
     /// A hunk's own section grid, cells_per_square voxels a side from its
     /// local origin, so damage moves and turns with the hunk.
@@ -702,7 +734,7 @@ pub enum SectionKey {               // (placeholder)
 
 A half-broken crate shoved to the next square keeps its damage. A split
 gives each child the damage of the sections it holds. At zero the section's
-solid is carved with `Yield::Heap`, then splits and islands follow (§7). An
+solid is carved with `MatterTo::Heap`, then splits and islands follow (§7). An
 area effect strikes every section in its template that it has line of effect
 to, by the edition's rule. "Blow up a wall to get through" is a strike or a
 carve that empties a section in the wall; the squares behind it re-read as
@@ -714,7 +746,7 @@ Processes 15 keeps matter conserved and gives placements from outside the
 total a labelled source. A conjured fill draws from a source account named by
 its effect; the history carries the label. An effect with a duration keeps
 what it stamped as content and a placement (§6.2) in the site record. At
-expiry a `Carve` over that content with `Yield::Source` returns to air each
+expiry a `Carve` over that content with `MatterTo::Source` returns to air each
 cell still holding the conjured material, and its mass to the source. Cells
 carved or moved since are already debited and are skipped. A permanent
 conjuration (an edition's instantaneous creation) has no expiry, and its
@@ -729,10 +761,10 @@ columns, sites and regions, held only in active bricks.
 Pure (a function of rules, place and tick, nothing stored) and Advisory (no
 reader in the sim). Heat has memory, is not matter, and the sim reads it. It
 is a condition kept at cell grain (Processes 4 keeps the environment's
-conditions on places), and it takes the fourth class case 1311 adds: stored
-conditions. A channel of that class is integer, stored, hashed, defined by
-its CPU reference and held to K1's bit equality, and its meaning names a
-condition key. Its name waits on the field brief's naming round.
+conditions on places), and it takes the fourth class case 1311 adds, which
+case 1315 names `Stored`. A `Stored` channel is integer, stored, hashed,
+defined by its CPU reference and held to K1's bit equality, and its meaning
+names a condition key.
 
 **State.** The field brief's witness covers ledgers and bands and never a
 plane. Heat, the burning flag and fluid amounts are state, so they live in
@@ -745,7 +777,7 @@ the kernels read the material plane `resident_ground` keeps on the device.
 ignition heat, a burn rate in mass per tick and their products (ash as a
 solid fill, smoke as a gas fluid, heat to neighbours). A burning cell spends
 its voxel's books at the burn rate; at zero the voxel is carved with
-`Yield::Products`. Spread sums neighbour heat with integer weights; a cell
+`MatterTo::Products`. Spread sums neighbour heat with integer weights; a cell
 ignites past its threshold when its draw passes. Draws are SHA-256 keyed by
 (world seed, cell, tick). An effect's emitter adds heat in its shape for its
 duration; whether it ignites what it touches is the edition's rule, declared
@@ -776,12 +808,32 @@ nondeterministic water where a field directs it, since outcomes read the
 field and never the particles: splashes and spray drawn over these cells are
 presentation and reach no rule.
 
-**One water.** Lifted sea and lake water is a `Ground` material that places
-already read as water; a flowing front is cell amounts. One rule joins them:
-a full cell in a sleeping brick is written to the store as that material and
-leaves the cell state, and a store water voxel beside newly opened air wakes
-as a full cell amount. Whether a lifted lake is a finite account or a level
-held by a labelled source is open (§15).
+**One water (case 1316).** Lifted sea and lake water is the site's water
+level: `SiteRule.water`, one world level kept per site as the
+`terrain:water` condition, under which the lift fills every column with no
+test of connection. It behaves as a water table, and the site holds it:
+
+- A cell the baseline has as water always reads full. It is never in the
+  cell state and no account counts it, as no account counts uncarved ground
+  (World 7).
+- Flow out of a baseline water cell into a neighbour credits the site's
+  fluid account from the ground, as a carve credits its carver, and the cell
+  stays full. Flow into one debits the account back to the ground.
+- So a space dug below the level floods to the level and stops, and no
+  channel drains the sea.
+- Everything else is finite: poured and conjured fluid, and water that has
+  settled. A full cell in a sleeping brick is written to the store as a
+  deviation voxel and leaves the cell state; it wakes as a full cell amount
+  when air opens beside it.
+- G1 sums cell-state amounts only.
+- Filling a baseline water cell with solid stores a deviation and moves no
+  fluid account.
+- When the site's water condition changes the baseline moves with it. That
+  is the handle for a flood or a drought at site scale.
+
+A fluid that flows needs a declared density and matter account, since its
+amounts are in the ledger's unit. The default materials declare neither, so
+a world that wants flowing water declares them for it.
 
 **Scale and determinism.** A world rule caps active cells per site, and past
 it fluids settle by a basin solve (fill the connected basin to the level
@@ -838,15 +890,15 @@ end advances them once (VTT 8).
 
 ### 12.1 Two hands
 
-An edit's `By` (§11.2) says whose hand made it.
+An edit's `EditBy` (§11.2) says whose hand made it.
 
-**Act** (`By::Actor`). A character picks up, pushes, drags, opens or breaks
+**Act** (`EditBy::Actor`). A character picks up, pushes, drags, opens or breaks
 a hunk as an edition action (5e's object interaction, PF2e's Interact).
 Picking up and putting down are custody's `Carry` and `Drop`, under its
 capacity expression (§8); pushing is a `Push` into conatus; breaking is a
 strike. Deeds follow.
 
-**Table** (`By::Seat`). A seat's hand moves, spawns, deletes, carves or fills
+**Table** (`EditBy::Seat`). A seat's hand moves, spawns, deletes, carves or fills
 directly. It writes no deed and no standing. Matter it makes or removes
 passes through a GM source account with the seat in the label (Processes
 15's dev-source pattern), so conservation holds.
@@ -858,7 +910,7 @@ held in `Seats { gms, claims, revision }` and changed by claims. Edit rights
 are fields on those grants, under the same revision and claim rules:
 
 ```rust
-pub struct EditRight {              // (placeholder)
+pub struct EditRight {
     pub scope: Scope,
     pub ops: Ops,
     pub until: Option<Tick>,
@@ -903,7 +955,7 @@ Directing 1 and Presentation 7.
   Commit sends the edit; the host admits it against the revision it was
   previewed at, refusing it as stale if a hunk or brick it touches changed.
 - **Fiction from the GM.** An edit the GM means as an in-world event (the
-  ogre hits the pillar) is issued as `By::Actor` for a body the GM controls,
+  ogre hits the pillar) is issued as `EditBy::Actor` for a body the GM controls,
   and deeds follow.
 - **Undo** appends the inverse: an edit's receipt holds its `VoxelPatch`
   (§6.1), so its inverse is an exact write of the previous values; a split's
@@ -918,7 +970,7 @@ Directing 1 and Presentation 7.
 
 | Crate | Holds |
 | --- | --- |
-| `isometer-core` | `HunkContent`, `Placement`, `Orientation`, the footprint, components and split, the guarded fixed-point helpers, `PLACEMENT_SCALE` |
+| `isometer-core` | `HunkContent`, `Placement`, `Orientation`, the footprint, components and split, the guarded fixed-point helpers, `MOTION_SCALE` |
 | `isometer-space` | The occupancy view and its revision, edits and shapes, cuts and stamps, islands, the snap and the geometric half of admission, the sight ray cover reads, place re-derivation. Runs with the sim off |
 | `nisus` (seiche) | The site store: baseline and deviation bricks under one revision, patches, dirty sets |
 | `cosmograph` | Hunk books and sources, the ledger half of admission, deeds and attribution, edits as provenance, custody, the cell-grain state and its CPU reference for fire and fluids. No render crate (World 6) |
@@ -927,7 +979,7 @@ Directing 1 and Presentation 7.
 | field substrate crate (name pending) | Cell-grain CubeCL kernels equal to the CPU reference |
 | `isometer-render`, `isometer` | The shared body pass: instances, the box march, the skinned pass, the sprite bake, picking |
 | `isometer-lens` | Atlas allocations, the occlusion volume, the tracer |
-| plain-data crate (seiche, name pending) | `HostDevice`, `LightBlock`, `Camera` |
+| `tenant` (seiche) | `HostDevice`, `LightBlock`, `Camera`; plain data |
 | `isocosm-core` | `Lattice`, `Square`, `Spot`, `SquareReading`; pure |
 | `isocosm-system` | Square readings per edition, section statistics, `WorldEffect` emission from procedures |
 | `isocosm-native`, `isonetry` | Edit rights on seat grants; edit, placement and split events on the DM-authority log |
@@ -961,6 +1013,10 @@ the VTT host reaches it.
 12. The volume is read from the store and never replayed; islands are found
     once and recorded (case 1312).
 13. No rule reads a render structure.
+14. Baseline water is counted by no account and is never in cell state
+    (case 1316).
+15. A shown pose is presentation: nothing in the log, the view or a rule
+    reads it (case 1317).
 
 **Edge cases**
 
@@ -973,6 +1029,9 @@ the VTT host reaches it.
 - A snap can turn a hunk visibly, up to 62.8°. Box-like content rests within
   a few degrees unaided (probe, §9).
 - A component of zero voxels after a carve is tombstoned.
+- A space dug below the site's water level floods to the level and stops.
+- A peer that joins while hunks are moving shows them from rest until the
+  next admission.
 - A derived hunk that returns to its generated content and placement has its
   deviation dropped.
 - A conjured wall cut through before it expires returns only its remaining
@@ -988,15 +1047,8 @@ the VTT host reaches it.
 
 ## 15. Open
 
-- **Names** (Naming 3): the fourth field class; a word for this brief's pass
-  or for the lens's `march.wgsl`; the plain-data crate; the field substrate
-  crate; each type marked *(placeholder)*.
-- **What a peer draws between admitted placements.** Either the host sends
-  unordered presentation transforms beside the log, or each peer runs
-  advisory conatus from the last admitted placement and is corrected at
-  admission. Both are presentation and neither touches the log.
-- **Lifted lakes and seas:** a finite account, or a level held by a labelled
-  source.
+- **The field substrate crate's name**, which stays with that brief's
+  naming round.
 - **Provisional defaults** in §16, each with the measurement that fixes it.
 - **Seiche's plan** for §17, in that repository.
 
@@ -1021,6 +1073,8 @@ the rest are provisional.
 | Active cells per site | 262 144 | 6 bytes a cell across heat, amount and material: 1.5 MiB | Provisional; measure kernel time |
 | Settle count, ticks | 8 | None | Provisional |
 | Player table hand out of initiative | `Owned`, `arrange` | §12.2 | Provisional |
+| Peer simulation between admissions, per peer | On | Case 1317 | Ruled |
+| Ease time to an admitted placement, per peer | 200 ms | None | Provisional; judge by eye on a collapsing wall |
 
 The speed bound on admission is not a setting: it is free fall over one tick
 plus a margin, and follows from the tick length the host runs the site at.
@@ -1037,5 +1091,5 @@ nisus; all three have been Seiche's since the engine split of 2026-11-07.
 | `conatus` | Joints (fixed, hinge, ball) in the body vocabulary and `BodyCommand`. A shared voxel shape handle: `ColliderDesc` owns `occupied: Vec<[i32; 3]>`, 12 bytes a cell, cloned per spawn. Mass by material: one collider per material under one body, or explicit mass properties on `BodyDesc` |
 | `modulus` | A pointer base in `BrickTraceSpace` and `BRICK_DDA_WGSL` (a shader ABI change). A second slot key space with eviction beside `BrickMap`'s `[i16; 3]` grid. Later the nested 4×4×4 path |
 | `nisus` | The site store of §6.1 over `VoxelChunk`'s revisions and patches |
-| `tenant` | Deleted. `HostDevice`, `LightBlock` and `Camera` to a plain-data crate |
+| `tenant` | Its kiss3d wrapper deleted and the dependency dropped; `HostDevice`, `LightBlock` and `Camera` stay as plain data (case 1314) |
 | `numen` | Nothing; the field crate is the wing's |

@@ -611,6 +611,7 @@ three design docs that cite it. The record holds the words.
 | 1288 | An unresolved cause stays open for play to supply. The first action or clue that needs an answer settles it; the GM can prepare, regenerate and queue suggestions ahead of time. | none |
 | 1289 | A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play. | none |
 | 1294 | A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
+| 1316 | Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -818,6 +819,7 @@ three design docs that cite it. The record holds the words.
 | 1310 | A resting hunk is a cube rotation on whole cells, one exact footprint, always weldable; free quats and sub-cell positions exist only on moving and held hunks; nothing rests leaning. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 | 1312 | A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 | 1313 | The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1317 | Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 
 ## Host and network
 
@@ -1075,6 +1077,8 @@ three design docs that cite it. The record holds the words.
 | 1264 | Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1303 | Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1309 | A loose voxel volume is a hunk; orientation, cube rotation, quat, placement, footprint, occupancy view, rubble and weld are names; turn is not used. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
+| 1314 | March is the box pass for bodies and hunks and the lens's older pass is the heightfield pass; tenant stays as the plain-data crate's name; MOTION_SCALE, SiteStore, EditBy, MatterTo, EditRight and SectionKey are names. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1315 | The fourth field class, for stored conditions, is named Stored. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 
 ## Licensing and sources
 

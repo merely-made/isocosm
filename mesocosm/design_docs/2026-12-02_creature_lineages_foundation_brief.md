@@ -356,7 +356,8 @@ they fit dev-mode analysis of policies.
 **Corrected 2026-12-06 (cases 1179, 1313).** This section was written as
 though bodies drew through `tenant`. Since case 1179 (2026-11-08) voxel
 bodies draw in isometer's shared body pass, and the kiss3d fork drew only
-Eponym's room and body. Case 1313 retires the fork and `tenant`: the
+Eponym's room and body. Case 1313 retires the fork, and `tenant` keeps
+only plain device, light and camera types (case 1314): the
 stack-native row below is the body renderer, the skinned rung of §7.1 is a
 native pass in `isometer-render`, and glTF is written by an exporter for
 animation and interchange. Wherever this brief says the tenant gains or

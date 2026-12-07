@@ -1423,15 +1423,17 @@ Carving moves each cell's mass to whoever carved, and filling draws from
 them; edible soil is its own pool. Edits are ordered shape operations per
 site, kept as provenance; the volume they leave is stored as deviation
 bricks (Stack 5) and read without replay. An edit across a border is stored
-once and read across.
+once and read across. Water the lift lays under a site's water level is a
+level the site holds: such a cell always reads full and no account counts
+it, what flows out of it is issued from the ground as a carve is, and what
+flows in is taken back. Poured, conjured and settled water is finite.
 
-*Not yet built:* the stored volume; each lift still replays the edits onto
-the chunks they touch.
+*Not yet built:* the stored volume (each lift still replays the edits onto
+the chunks they touch) and flowing water.
 
-Links: draws on 412, 413, 414, 415, 1312 · summary Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks.
+Links: draws on 412, 413, 414, 415, 1312, 1316 · summary Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks; lifted water is a level the site holds, other water is finite.
 
-*Refined 2026-12-06 from case 1312. Mark: "Deviation bricks in nisus
-(SP6)".*
+*Refined 2026-12-07 from case 1316. Mark: "A level the site holds".*
 
 ### World 8. Founded lineages are drawn within what bodies allow
 
@@ -1952,16 +1954,18 @@ Links: draws on 333, 418, 702, 737, 738, 741, 743, 1291, schema.11 · summary Pl
 Seiche's Conatus owns body queries and contact, with Parry and Rapier
 private inside it. Physics can propose an outcome from the CPU or GPU.
 The sim checks it against the world and records what it accepts. Peers
-replay that outcome. The deterministic CPU fallback retains its own
+replay that outcome; between recorded outcomes each peer shows its own
+simulation and eases to the next. The deterministic CPU fallback retains its own
 trajectory check (sim-host D8). Isometer owns picking. Proposed Conatus
 bindings are generic over body keys and share the terrain collider's world.
 Whole-world and per-key updates must agree, and moving a body preserves its
 ID. Edits carry the source revision and Conatus refreshes queries on call.
 The product owns the revision barrier until a second consumer plans one.
 
-Links: draws on 332, 347, 348, 349, 350, 351, 352, 604, 609, 695, 724, 1045, sim-host D8 · stack · summary Seiche owns physics queries and proposals; the sim records accepted outcomes; Isometer owns picking.
+Links: draws on 332, 347, 348, 349, 350, 351, 352, 604, 609, 695, 724, 1045, 1317, sim-host D8 · stack · summary Seiche owns physics queries and proposals; the sim records accepted outcomes; peers replay them and show their own simulation in between; Isometer owns picking.
 
-*Refined 2026-11-12 in sim-host D8. Mark chose "C plus E where natural".*
+*Refined 2026-12-07 from case 1317. Mark: "Each peer simulates, eased at
+admission".*
 
 ### Stack 8. Marched bodies and hunks over traced terrain
 
@@ -1973,7 +1977,8 @@ them; games never touch a renderer. One stack-owned light and environment
 block, plain data, is read by tracer, march and skinned pass alike; a
 one-bit occlusion volume serves shadows and ambient occlusion, and no rule
 reads it. A body's soft look is the implicit lens and its skinned look a
-native pass over the part tree; the kiss3d fork and `tenant` are retired.
+native pass over the part tree; the kiss3d fork is retired, and Seiche's
+`tenant` holds only the plain device, light and camera types.
 Raster shaders are WGSL/WESL, compute is CubeCL; vello draws documents.
 Isometer calls modulus's exact CPU walk, its start clamped into the box,
 rather than copying it. Other engines (scenevm) are donors of techniques,
@@ -1982,12 +1987,11 @@ taken by name with a license row.
 *Not yet built:* the march, the skinned pass, point lights in the shared
 block and the occlusion volume. Voxel bodies draw today as greedy meshes in
 the shared body pass (case 1179); Eponym's room still draws through the
-kiss3d fork under Seiche's `tenant`.
+kiss3d fork inside `tenant`.
 
-Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313 · stack · summary Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d and tenant are retired; WGSL raster, CubeCL compute.
+Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313, 1314 · stack · summary Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d is retired and tenant holds plain types only; WGSL raster, CubeCL compute.
 
-*Refined 2026-12-06 from case 1313. Mark: "Retire it, native skinned
-pass".*
+*Refined 2026-12-07 from case 1314. Mark: "Take the list".*
 
 ### Stack 9. The atlas and residency
 

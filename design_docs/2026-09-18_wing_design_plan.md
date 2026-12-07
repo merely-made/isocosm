@@ -15058,6 +15058,77 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Stack and engine · amends 471, 476, 1305 · draws on 26, 27, 472, 606, 1179, bodies.2, stack.8 · summary The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate.
 
+1314. **The march is the box pass, and the hunk brief's remaining names are taken.**
+      On 2026-12-07 Mark asked for recommendations on what the
+      destructible volumes brief left open ("yeah, research and give me
+      recommendations"). Of the names, with take the list (recommended),
+      take it with a new crate name, and go through them one at a time as
+      the options, he chose "Take the list". "March" names the box pass
+      that draws bodies and hunks, as case 1305 and Stack 8 use it;
+      `isometer-lens`'s older heightfield raymarch (`march.wgsl`,
+      `MarchParams`), which one example still uses, becomes the
+      heightfield pass, the older sense giving up the word in this round.
+      The crate holding `HostDevice`, `LightBlock` and `Camera` keeps the
+      name `tenant`, those being what a host hands its tenants, so what
+      case 1313 retires is the kiss3d wrapper inside it and no import
+      changes. `MOTION_SCALE` keeps its name and is defined in
+      `isometer-core`. An edit's source is `EditBy`; where carved matter
+      goes is `MatterTo`, "yield" being a process's output already;
+      `SiteStore`, `EditRight` and `SectionKey` stand. The destructible
+      volumes brief, §4, lists them. This applies Naming 3 and refines
+      Stack 8.
+
+      Links: area Naming · amends 1313 · draws on 1305, 1309, naming.3, stack.8 · summary March is the box pass for bodies and hunks and the lens's older pass is the heightfield pass; tenant stays as the plain-data crate's name; MOTION_SCALE, SiteStore, EditBy, MatterTo, EditRight and SectionKey are names.
+
+1315. **The fourth field class is Stored.** Asked with 1314. Case 1311
+      added a class for stored conditions beside Conserved, Pure and
+      Advisory and left its name to a naming round. Options: Stored
+      (recommended), since its cells are the state itself where a Conserved
+      plane projects a ledger and a Pure one stores nothing; Kept;
+      Condition. Mark chose "Stored". The field substrate brief, §4 and §6,
+      and the destructible volumes brief, §11.5, use it. This applies
+      Naming 3.
+
+      Links: area Naming · draws on 1311, naming.3 · summary The fourth field class, for stored conditions, is named Stored.
+
+1316. **Lifted water is a level the site holds.** Asked with 1314.
+      Question: the lift fills every column under one world water level,
+      kept per site as a condition, with no test of connection; ground is
+      outside the conserved total until carved, and default water has no
+      density or account; when hunks and fluids open that water to air, is
+      a lifted lake or sea a finite amount or a level? Options: a level the
+      site holds (recommended); a finite account per basin; held where open
+      to the site's border and finite where closed. Mark chose "A level the
+      site holds". So a cell the baseline has as water always reads full,
+      is never in the cell state and is counted by no account. Flow out of
+      it credits the site's fluid account from the ground, as a carve
+      credits its carver, and flow into it is taken back. A space dug below
+      the level floods to the level and stops, and no channel drains the
+      sea. Poured, conjured and settled water is finite, and a change to
+      the site's water condition moves the level. A fluid that flows needs
+      a declared density and matter account. The destructible volumes
+      brief, §11.5, holds it. This refines World 7.
+
+      Links: area World generation · draws on 28, 412, 1311, 1312, processes.15, world.7 · summary Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite.
+
+1317. **Between admitted placements each peer shows its own simulation.**
+      Asked with 1314. Question: admitted hunk placements, edits and splits
+      ride the DM-authority log and peers replay them without physics
+      deciding anything, so what does a peer draw while a hunk moves?
+      Options: each peer simulates and eases at admission (recommended);
+      the host streams transforms beside the log; simulate, with the host's
+      stream as a table setting. Mark chose "Each peer simulates, eased at
+      admission". So each peer runs its own conatus bodies from the logged
+      edit, split or push, draws that shown pose, and eases it to each
+      admitted placement as the log delivers it. No rule, footprint or
+      occupancy read touches a shown pose, and nothing is added to the
+      wire. A late joiner starts moving hunks from rest. A per-peer setting
+      turns the local simulation off, leaving the ease alone. It follows
+      sim-host D4, motion between facts being local colour. The
+      destructible volumes brief, §9, holds it. This refines Stack 7.
+
+      Links: area Stack and engine · draws on 604, 1306, 1310, sim-host D4, sim-host D8, stack.7 · summary Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

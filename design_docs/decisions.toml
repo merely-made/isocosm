@@ -7125,6 +7125,35 @@ summary = "The kiss3d fork and tenant retire; the box march joins isometer's sha
 draws_on = ["26", "27", "472", "606", "1179", "bodies.2", "stack.8"]
 amends = ["471", "476", "1305"]
 
+[cases."1314"]
+title = "The march is the box pass, and the hunk brief's remaining names are taken"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "March is the box pass for bodies and hunks and the lens's older pass is the heightfield pass; tenant stays as the plain-data crate's name; MOTION_SCALE, SiteStore, EditBy, MatterTo, EditRight and SectionKey are names."
+draws_on = ["1305", "1309", "naming.3", "stack.8"]
+amends = ["1313"]
+
+[cases."1315"]
+title = "The fourth field class is Stored"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "The fourth field class, for stored conditions, is named Stored."
+draws_on = ["1311", "naming.3"]
+
+[cases."1316"]
+title = "Lifted water is a level the site holds"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite."
+draws_on = ["28", "412", "1311", "1312", "processes.15", "world.7"]
+
+[cases."1317"]
+title = "Between admitted placements each peer shows its own simulation"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off."
+draws_on = ["604", "1306", "1310", "sim-host D4", "sim-host D8", "stack.7"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9374,16 +9403,16 @@ draws_on = ["333", "418", "702", "737", "738", "741", "743", "1291", "schema.11"
 title = "Physics is Conatus's"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Seiche owns physics queries and proposals; the sim records accepted outcomes; Isometer owns picking."
-draws_on = ["332", "347", "348", "349", "350", "351", "352", "604", "609", "695", "724", "1045", "sim-host D8"]
+summary = "Seiche owns physics queries and proposals; the sim records accepted outcomes; peers replay them and show their own simulation in between; Isometer owns picking."
+draws_on = ["332", "347", "348", "349", "350", "351", "352", "604", "609", "695", "724", "1045", "1317", "sim-host D8"]
 stack = true
 
 [statements."stack.8"]
 title = "Marched bodies and hunks over traced terrain"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d and tenant are retired; WGSL raster, CubeCL compute."
-draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313"]
+summary = "Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d is retired and tenant holds plain types only; WGSL raster, CubeCL compute."
+draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313", "1314"]
 stack = true
 
 [statements."stack.9"]
@@ -9535,8 +9564,8 @@ draws_on = ["147", "148", "391", "392", "393", "394", "396", "399", "400", "401"
 title = "The volume is the world's body"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks."
-draws_on = ["412", "413", "414", "415", "1312"]
+summary = "Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks; lifted water is a level the site holds, other water is finite."
+draws_on = ["412", "413", "414", "415", "1312", "1316"]
 
 [statements."world.8"]
 title = "Founded lineages are drawn within what bodies allow"
