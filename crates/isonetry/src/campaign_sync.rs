@@ -1,19 +1,17 @@
-//! Host composition of campaign storage with p2panda LogSync and gossip.
+//! Host composition of campaign storage with murm space sync.
 
-use murm_overlay::sync::SyncHandle;
-use murm_overlay::LogSync;
-use murm_replication::MunimentStore;
-use murm_sync::{IrohOverlay, SyncedSpace};
 use muniment::Backend;
-use p2panda_core::{Operation, Topic};
-use p2panda_sync::protocols::TopicLogSyncEvent;
+use murm_replication::{JoinError, lane_id};
+use murm_sync::{IrohOverlay, JoinedSpace, SyncStatus};
+use p2panda_core::Operation;
 use personae::Ed25519Keypair;
 
 use crate::campaign_space::{
     CampaignCollaborationEvent, CampaignExt, CampaignSpace, CampaignSpaceError,
 };
 
-type CampaignHandle = SyncHandle<Operation<CampaignExt>, TopicLogSyncEvent<CampaignExt>>;
+/// The campaign lane's kind, scoped to the campaign id by [`lane_id`].
+pub const CAMPAIGN_LANE: &str = "isocosm/campaign/v1";
 
 #[derive(Debug, thiserror::Error)]
 pub enum CampaignSyncError {
@@ -23,6 +21,12 @@ pub enum CampaignSyncError {
     Campaign(#[from] CampaignSpaceError),
 }
 
+impl From<JoinError> for CampaignSyncError {
+    fn from(error: JoinError) -> Self {
+        Self::Sync(error.to_string())
+    }
+}
+
 /// One joined campaign branch. The host owns this pump; campaign semantics
 /// remain in [`CampaignSpace`], and endpoint mechanics remain in transport.
 pub struct CampaignSyncSession<B>
@@ -30,9 +34,7 @@ where
     B: Backend + Clone + Send + Sync + 'static,
 {
     pub space: CampaignSpace<B>,
-    handle: CampaignHandle,
-    synced: SyncedSpace,
-    _log_sync: LogSync<MunimentStore<B, CampaignExt>, [u8; 32], CampaignExt>,
+    joined: JoinedSpace<CampaignExt>,
 }
 
 impl<B> CampaignSyncSession<B>
@@ -43,32 +45,24 @@ where
         transport: &IrohOverlay,
         space: CampaignSpace<B>,
     ) -> Result<Self, CampaignSyncError> {
-        let (endpoint, gossip) = transport
-            .sync_parts()
+        let (host, peers) = transport
+            .space_parts()
             .ok_or_else(|| CampaignSyncError::Sync("transport gossip is disabled".into()))?;
-        let log_sync = LogSync::builder(space.sync_store(), endpoint, gossip)
-            .spawn()
-            .await
-            .map_err(|error| CampaignSyncError::Sync(error.to_string()))?;
-        let handle = log_sync
-            .stream(Topic::from(space.campaign_id()), true)
-            .await
-            .map_err(|error| CampaignSyncError::Sync(error.to_string()))?;
-        let subscription = handle
-            .subscribe()
-            .await
-            .map_err(|error| CampaignSyncError::Sync(error.to_string()))?;
+        let campaign = space.campaign_id();
         let receiving_space = space.clone();
-        let synced = SyncedSpace::drive(subscription, move |operation: Operation<CampaignExt>| {
-            let space = receiving_space.clone();
-            async move { matches!(space.insert(&operation).await, Ok(true)) }
-        });
-        Ok(Self {
-            space,
-            handle,
-            synced,
-            _log_sync: log_sync,
-        })
+        let joined = JoinedSpace::join::<_, [u8; 32], _, _>(
+            &host,
+            &peers,
+            lane_id(CAMPAIGN_LANE, campaign),
+            space.sync_store(),
+            campaign,
+            move |operation: Operation<CampaignExt>| {
+                let space = receiving_space.clone();
+                async move { matches!(space.insert(&operation).await, Ok(true)) }
+            },
+        )
+        .await?;
+        Ok(Self { space, joined })
     }
 
     pub async fn author(
@@ -78,15 +72,18 @@ where
         parents: Vec<[u8; 32]>,
     ) -> Result<Operation<CampaignExt>, CampaignSyncError> {
         let operation = self.space.author(keypair, event, parents).await?;
-        // p2panda 0.7: SyncHandle::publish is no longer async.
-        self.handle
-            .publish(operation.clone())
-            .map_err(|error| CampaignSyncError::Sync(error.to_string()))?;
+        self.joined.publish(operation.clone())?;
         Ok(operation)
     }
 
-    pub fn synced(&self) -> &SyncedSpace {
-        &self.synced
+    /// Sync activity on the campaign lane.
+    pub fn sync_status(&self) -> SyncStatus {
+        self.joined.sync_status()
+    }
+
+    /// Close the lane and wait until its sessions and store handles are gone.
+    pub async fn leave_and_wait(self) -> Result<(), CampaignSyncError> {
+        Ok(self.joined.leave_and_wait().await?)
     }
 }
 
@@ -195,7 +192,7 @@ mod tests {
             alice.space.materialize().await.unwrap(),
             bob.space.materialize().await.unwrap()
         );
-        assert!(alice.synced().sync_status().ops_received >= 1);
-        assert!(bob.synced().sync_status().ops_received >= 1);
+        assert!(alice.sync_status().ops_received >= 1);
+        assert!(bob.sync_status().ops_received >= 1);
     }
 }

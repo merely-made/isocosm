@@ -77,7 +77,7 @@ pub(crate) fn decode_event(
     decode_cbor(body.to_bytes().as_slice()).map_err(|_| CampaignSpaceError::MalformedBody)
 }
 
-/// Backend-neutral campaign store suitable for p2panda LogSync.
+/// Backend-neutral campaign store suitable for murm space sync.
 #[derive(Clone)]
 pub struct CampaignSpace<B> {
     store: MunimentStore<B, CampaignExt>,
@@ -105,7 +105,7 @@ where
         self.branch_id
     }
 
-    /// Clone the p2panda-compatible store handle for host-composed LogSync.
+    /// Clone the p2panda-compatible store handle for host-composed space sync.
     pub fn sync_store(&self) -> MunimentStore<B, CampaignExt>
     where
         B: Clone,
@@ -135,8 +135,8 @@ where
                 resolution
                     .validate()
                     .map_err(CampaignSpaceError::InvalidGovernanceResolution)?
-            }
-            _ => {}
+            },
+            _ => {},
         }
 
         let fresh = self
@@ -154,7 +154,7 @@ where
     }
 
     /// Sign and persist one event. A host publishes the returned operation;
-    /// LogSync handles peers that were offline.
+    /// space sync handles peers that were offline.
     pub async fn author(
         &self,
         keypair: &Ed25519Keypair,
@@ -213,10 +213,10 @@ where
                             parents: operation.header.extensions.parents,
                         },
                     );
-                }
+                },
                 CampaignCollaborationEvent::Endorsed { subject, .. } => {
                     view.endorsements.entry(subject).or_default().insert(author);
-                }
+                },
                 CampaignCollaborationEvent::GovernanceProposed { binding, .. } => {
                     view.governance_proposals.insert(
                         operation_id,
@@ -226,7 +226,7 @@ where
                             parents: operation.header.extensions.parents,
                         },
                     );
-                }
+                },
                 CampaignCollaborationEvent::GovernanceClaimed {
                     proposal,
                     context_hash,
@@ -239,7 +239,7 @@ where
                             author,
                             context_hash,
                         });
-                }
+                },
                 CampaignCollaborationEvent::GovernanceResolutionProposed { resolution, .. } => {
                     view.governance_resolution_proposals.insert(
                         operation_id,
@@ -249,7 +249,7 @@ where
                             parents: operation.header.extensions.parents,
                         },
                     );
-                }
+                },
                 CampaignCollaborationEvent::GovernanceResolutionClaimed {
                     proposal,
                     context_hash,
@@ -262,7 +262,7 @@ where
                             author,
                             context_hash,
                         });
-                }
+                },
                 CampaignCollaborationEvent::RecognitionClaimed {
                     proposal,
                     resulting_head,
@@ -277,10 +277,9 @@ where
                             resulting_head,
                             context_hash,
                         });
-                }
+                },
             }
         }
         Ok(view)
     }
 }
-

@@ -126,10 +126,15 @@ pub struct FamilyRecordAccess {
 
 impl FamilyRecordAccess {
     pub fn until(peer: [u8; 32], expires_at_ms: u64) -> Self {
-        Self { peer, expires_at_ms }
+        Self {
+            peer,
+            expires_at_ms,
+        }
     }
 
-    pub fn is_live(&self, now_ms: u64) -> bool { now_ms <= self.expires_at_ms }
+    pub fn is_live(&self, now_ms: u64) -> bool {
+        now_ms <= self.expires_at_ms
+    }
 
     pub fn permits(&self, peer: [u8; 32], now_ms: u64) -> bool {
         self.peer == peer && self.is_live(now_ms)
@@ -145,11 +150,20 @@ struct RecordSyncGate {
 impl murm_sync::SyncHooks for RecordSyncGate {
     type Handshake = Topic;
 
-    async fn after_handshake(&self, remote: VerifyingKey, topic: &Topic)
-        -> murm_sync::AfterHandshakeOutcome {
+    async fn after_handshake(
+        &self,
+        remote: VerifyingKey,
+        topic: &Topic,
+    ) -> murm_sync::AfterHandshakeOutcome {
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
-        if *topic == Topic::from(self.topic) && now.is_ok_and(|time|
-            self.access.permits(*remote.as_bytes(), u64::try_from(time.as_millis()).unwrap_or(u64::MAX))) {
+        if *topic == Topic::from(self.topic)
+            && now.is_ok_and(|time| {
+                self.access.permits(
+                    *remote.as_bytes(),
+                    u64::try_from(time.as_millis()).unwrap_or(u64::MAX),
+                )
+            })
+        {
             murm_sync::AfterHandshakeOutcome::Accept
         } else {
             murm_sync::AfterHandshakeOutcome::Reject
@@ -186,18 +200,18 @@ where
         limits: WireLimits,
         received: tokio::sync::mpsc::Sender<AcceptedRecord>,
     ) -> Result<Self, JoinError> {
-        let (endpoint, gossip) = transport
-            .sync_parts()
+        let (space_host, space_peers) = transport
+            .space_parts()
             .ok_or_else(|| JoinError::Spawn("transport gossip is disabled".into()))?;
         let receiving_store = store.clone();
         let topic_for_accept = topic;
         let rejected_records = Arc::new(AtomicU64::new(0));
         let rejects = Arc::clone(&rejected_records);
         let joined = JoinedSpace::join_with_hooks::<_, [u8; 16], _, _, _>(
+            &space_host,
+            &space_peers,
             lane_id("cosmograph/family-records/v1", topic),
             store.clone(),
-            endpoint,
-            gossip,
             topic,
             move |operation: Operation<FamilyRecordExt>| {
                 let store = receiving_store.clone();

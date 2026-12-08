@@ -103,9 +103,7 @@ murm = { git = "https://github.com/merely-made/murm.git", branch = "main" }
 p2panda-core = { package = "p2mere-core", version = ">=0.13.0" }
 # p2panda-net's LogSync and gossip, moved into Murm (p2mere 0.13), so LogSync
 # runs on the overlay murm-sync mounts on the carrier.
-murm-overlay = { version = ">=0.0.1", git = "https://github.com/merely-made/murm.git", branch = "main" }
 p2panda-store = { package = "p2mere-store", version = ">=0.13.0", default-features = false }
-p2panda-sync = { package = "p2mere-sync", version = ">=0.13.0" }
 thiserror = "2"
 
 # Product-free projection score and analytic solvers. Isocosm owns the
@@ -209,6 +207,10 @@ muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main"
 # revision as mere's Cambium consumes, necessarily.
 layout-dom-api = { git = "https://github.com/merely-made/genet.git", branch = "main", version = ">=0.1.1" }
 genet-scripted-dom = { git = "https://github.com/merely-made/genet.git", branch = "main", version = ">=0.1.2" }
+# Inker reaches the document session seam through crates.io while webcue takes
+# genet's git copy; two copies are two `DocumentSession` traits, so the registry
+# edge takes the same git source.
+document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 # house patches --from https://github.com/merely-made/mere.git
 # Written by `house patches` (eidetic, crates/house) from the upstream's [patch.crates-io]; `house patches --check` fails when they drift.
 oxjsonld = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
