@@ -144,6 +144,11 @@ wgpu = { version = "30.0.2", default-features = false, features = [
 [patch.crates-io]
 # Lua: the family fork of piccolo, matching genet's script-engine-piccolo.
 piccolo = { git = "https://github.com/merely-made/didgeridoo", branch = "main" }
+# webcue reaches document-session-api through crates.io while cambium, inker
+# and genet-render take genet's git copy; two copies are two `DocumentSession`
+# traits, so the registry edge takes the same git source (as the Isocosm root
+# does).
+document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 # Canonical promoted families; keep registry and Git consumers type-identical.
 fieldbook = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 hodograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }

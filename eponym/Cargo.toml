@@ -33,6 +33,11 @@ members = [
 netrender-vello = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-encoding = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-shaders = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
+# Webcue (wgpu-cue) takes the document session seam through crates.io while
+# cambium, inker and genet-render take genet's git copy; two copies are two
+# `DocumentSession` traits, so the registry edge takes the same git source
+# (as the Isocosm root does).
+document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 # Genet's vendored layout. `[patch]` does not inherit through a git dep, so a
 # consumer of genet-livery restates it at the same genet revision the
 # workspace dependencies pin (plan P0). No parley or fontique row: genet

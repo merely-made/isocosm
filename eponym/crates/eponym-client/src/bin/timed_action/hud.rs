@@ -81,7 +81,7 @@ impl Text {
         builder.push_default(StyleProperty::FontFamily(FontFamily::named(&self.family)));
         let mut layout: Layout<[f32; 4]> = builder.build(text);
         layout.break_all_lines(Some(width));
-        layout.align(Alignment::Start, AlignmentOptions::default());
+        layout.set_alignment(Alignment::Start, AlignmentOptions::default());
         netrender_text::push_layout(scene, &layout, xy);
     }
 }
