@@ -13,7 +13,7 @@
 //! doubled integer coordinates and a shape read across a border through the
 //! frame relation (ruling 414) holds exactly the cells it held at home. The
 //! one exception is an oriented box read across a border that turns a
-//! quarter: its quat is turned with a rounding (hunks plan, Questions).
+//! quarter: its quat is turned with a rounding (hunks D2).
 
 mod content;
 mod oriented;

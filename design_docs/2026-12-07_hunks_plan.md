@@ -337,35 +337,50 @@ table, and each provisional row has a finding or a question.
 
 ## Questions
 
-A question raised during the work takes the next `hunks D<n>`. Each states
-what was built meanwhile, so a ruling either confirms it or names the change.
+None open. A question raised during the work takes the next `hunks D<n>`.
 
-- **hunks D1: content read across a flipped border.** The frame relation
-  across a `flipped` border is a mirror (ruling 414), and a mirrored hunk is
-  not one of the 24 cube rotations, so `Shape::Content` as the brief writes
-  it (§6.2) cannot say the cells it holds in the neighbour's frame. Built:
-  `Shape::Content` carries `flipped: bool`, false wherever a shape is made
-  and set only by `Shape::across`; content cell `v` is mirrored in `x`
-  before the rotation. The alternative is a 48-element signed permutation
-  type in place of `CubeRotation` there, which would need a name.
-- **hunks D2: an oriented box across a quarter-turned border.** Across a
-  border whose frames differ by a quarter turn, the box's quat is turned by
-  the rounded product, since a quarter turn's quat has components of √½.
-  A half turn, no turn and a mirror are exact. Every drawn box held the
-  same cells across all 32 square borders, but a cell whose centre lies
-  within about 2⁻²⁹ of a face could differ. Built: the rounded product. The
-  exact alternative carries the frame's cube rotation in the shape beside
-  the quat.
-- **hunks D3: the wall's reading.** The brief gives `Wall { points,
-  thickness, height }` and no more. Built: a cell is inside when its centre
-  lies within `thickness / 2` of a segment across the ground (round joints
-  and ends, inclusive, so an odd thickness on a grid line takes the cells
-  either side) and its height is at or above the segment's height at the
-  nearest point, linear between points, and under that plus `height`.
-- **hunks D4: `ActId` and `BodyKey`.** Brief §5 names both and neither
-  exists anywhere; `isometer-core` cannot name cosmograph's ids, which are
-  `u64`. Built: both as opaque `u64` newtypes in `isometer_core::hunk`, as an
-  origin tag is opaque (Stack 5). Neither name came from a naming round.
+## Decisions
+
+Answered by Mark on 2026-12-08, in answer order, all four at once: "agreed
+with the recommendations." Each was built as recommended on 2026-12-07
+(commit `2024934`), so the code stands as it is.
+
+- **D1, content across a flipped border (2026-12-08):** "agreed with the
+  recommendations." The frame relation across a `flipped` border is a
+  mirror (ruling 414), and a mirrored hunk is not one of the 24 cube
+  rotations, so `Shape::Content` carries `flipped: bool`: false wherever a
+  shape is made, set only by `Shape::across`, and content cell `v` is
+  mirrored in `x` before the rotation. Offered against a 48-element signed
+  permutation type in place of `CubeRotation`, which would need a name.
+
+  Links: area Stack and engine · draws on 414, 1309, stack.5 · summary A content edit read across a flipped border is mirrored by a flag beside its cube rotation, set only by the frame relation.
+
+- **D2, an oriented box across a quarter-turned border (2026-12-08):**
+  "agreed with the recommendations." Across a border whose frames differ by
+  a quarter turn, the box's quat is turned by the rounded product, since a
+  quarter turn's quat has components of √½; no turn, a half turn and a
+  mirror stay exact. A cell whose centre lies within about 2⁻²⁹ of a face
+  may differ from its home reading. Offered against carrying the frame's
+  cube rotation in the shape beside the quat.
+
+  Links: area Stack and engine · draws on 414, stack.5 · summary An oriented box read across a quarter-turned border takes the rounded quat product; other borders stay exact.
+
+- **D3, the wall's reading (2026-12-08):** "agreed with the
+  recommendations." A cell is inside a `Wall` when its centre lies within
+  `thickness / 2` of a segment across the ground (round joints and ends,
+  inclusive, so an odd thickness on a grid line takes the cells either
+  side) and its height is at or above the segment's height at the nearest
+  point, linear between points, and under that plus `height`.
+
+  Links: area Stack and engine · draws on 1308, stack.5 · summary A wall is the cells within half its thickness of the path across the ground, from the path's height up by its height.
+
+- **D4, `ActId` and `BodyKey` (2026-12-08):** "agreed with the
+  recommendations." Brief §5 names both and neither existed;
+  `isometer-core` cannot name cosmograph's ids, which are `u64`. Both are
+  opaque `u64` newtypes in `isometer_core::hunk`, as an origin tag is opaque
+  (Stack 5), and keep the brief's names.
+
+  Links: area Naming · draws on 1314, naming.3, stack.5 · summary ActId and BodyKey keep the brief's names as opaque u64 keys in isometer-core.
 
 ## Findings
 
@@ -421,7 +436,7 @@ what was built meanwhile, so a ruling either confirms it or names the change.
 - 2026-12-07: H2 built. `Op::Stamp` and `Shape::{Content, OrientedBox,
   Wall}` in `isometer-space/src/edit/`, replayed and tallied per cell with
   each run's material; the pre-phase edits are kept as bytes in
-  `edit/pre_stamp_edits.hex`. Questions D1 to D3 come from it.
+  `edit/pre_stamp_edits.hex`. Decisions D1 to D3 come from it.
 - 2026-12-07: H9's rename built (case 1314): `isometer-lens`'s
   `march.wgsl` is `heightfield.wgsl`, `MarchParams` is `HeightfieldParams`,
   and its pipeline, bindings and diagnostics say heightfield. The rest of
@@ -431,3 +446,4 @@ what was built meanwhile, so a ruling either confirms it or names the change.
   H9's pass needs S4; H11 needs H9; H10 and H12 need S5. H18 has no
   setting to bind until those phases land: the size cap reaches H1 only as
   `HunkContent::check`'s argument.
+- 2026-12-08: Mark answered D1 to D4 as built; no code changes.
