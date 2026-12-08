@@ -11,7 +11,7 @@ use super::*;
 /// are built from `BTreeMap` iteration and list order, so pack code sees the
 /// same structure for a given request on every host.
 pub(crate) fn generator_request_table<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     request: &GeneratorRequest,
 ) -> Table<'gc> {
     let table = Table::new(&ctx);
@@ -31,7 +31,7 @@ pub(crate) fn generator_request_table<'gc>(
     table
 }
 
-pub(crate) fn gen_value_table<'gc>(ctx: piccolo::Context<'gc>, value: &GenValue) -> Table<'gc> {
+pub(crate) fn gen_value_table<'gc>(ctx: didgeridoo::Context<'gc>, value: &GenValue) -> Table<'gc> {
     let table = Table::new(&ctx);
     match value {
         GenValue::Text { value } => {
@@ -156,7 +156,7 @@ pub(crate) fn gen_value_table<'gc>(ctx: piccolo::Context<'gc>, value: &GenValue)
     table
 }
 
-pub(crate) fn lua_strings<'gc>(ctx: piccolo::Context<'gc>, strings: &[String]) -> Table<'gc> {
+pub(crate) fn lua_strings<'gc>(ctx: didgeridoo::Context<'gc>, strings: &[String]) -> Table<'gc> {
     let table = Table::new(&ctx);
     for (index, string) in strings.iter().enumerate() {
         table
@@ -166,14 +166,14 @@ pub(crate) fn lua_strings<'gc>(ctx: piccolo::Context<'gc>, strings: &[String]) -
     table
 }
 
-pub(crate) fn map_point_table<'gc>(ctx: piccolo::Context<'gc>, point: MapPoint) -> Table<'gc> {
+pub(crate) fn map_point_table<'gc>(ctx: didgeridoo::Context<'gc>, point: MapPoint) -> Table<'gc> {
     let table = Table::new(&ctx);
     table.set(ctx, "col", point.col).unwrap();
     table.set(ctx, "row", point.row).unwrap();
     table
 }
 
-pub(crate) fn map_cells_table<'gc>(ctx: piccolo::Context<'gc>, cells: &[MapCellProposal]) -> Table<'gc> {
+pub(crate) fn map_cells_table<'gc>(ctx: didgeridoo::Context<'gc>, cells: &[MapCellProposal]) -> Table<'gc> {
     let table = Table::new(&ctx);
     for (index, cell) in cells.iter().enumerate() {
         let value = Table::new(&ctx);
@@ -193,7 +193,7 @@ pub(crate) fn map_cells_table<'gc>(ctx: piccolo::Context<'gc>, cells: &[MapCellP
     table
 }
 
-pub(crate) fn spawn_zones_table<'gc>(ctx: piccolo::Context<'gc>, zones: &[SpawnZone]) -> Table<'gc> {
+pub(crate) fn spawn_zones_table<'gc>(ctx: didgeridoo::Context<'gc>, zones: &[SpawnZone]) -> Table<'gc> {
     let table = Table::new(&ctx);
     for (index, zone) in zones.iter().enumerate() {
         let value = Table::new(&ctx);
@@ -210,7 +210,7 @@ pub(crate) fn spawn_zones_table<'gc>(ctx: piccolo::Context<'gc>, zones: &[SpawnZ
     table
 }
 
-pub(crate) fn transitions_table<'gc>(ctx: piccolo::Context<'gc>, transitions: &[MapTransition]) -> Table<'gc> {
+pub(crate) fn transitions_table<'gc>(ctx: didgeridoo::Context<'gc>, transitions: &[MapTransition]) -> Table<'gc> {
     let table = Table::new(&ctx);
     for (index, transition) in transitions.iter().enumerate() {
         let value = Table::new(&ctx);
@@ -228,7 +228,7 @@ pub(crate) fn transitions_table<'gc>(ctx: piccolo::Context<'gc>, transitions: &[
 }
 
 pub(crate) fn encounter_anchors_table<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     anchors: &[EncounterAnchor],
 ) -> Table<'gc> {
     let table = Table::new(&ctx);
@@ -248,19 +248,19 @@ pub(crate) fn encounter_anchors_table<'gc>(
 
 pub(crate) fn set_lua_string<'gc>(
     table: Table<'gc>,
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     key: &'static str,
     value: &str,
 ) {
     table.set(ctx, key, lua_string(ctx, value)).unwrap();
 }
 
-pub(crate) fn lua_string<'gc>(ctx: piccolo::Context<'gc>, value: &str) -> piccolo::String<'gc> {
-    piccolo::String::from_slice(&ctx, value.as_bytes())
+pub(crate) fn lua_string<'gc>(ctx: didgeridoo::Context<'gc>, value: &str) -> didgeridoo::String<'gc> {
+    didgeridoo::String::from_slice(&ctx, value.as_bytes())
 }
 
 /// Drive a generator executor to completion on a finite total fuel budget and
-/// a heap ceiling, via `piccolo::drive`. Unlike `Lua::execute` it never
+/// a heap ceiling, via `didgeridoo::drive`. Unlike `Lua::execute` it never
 /// refuels, so untrusted pack generators cannot run unbounded.
 pub(crate) fn drive_generator(
     lua: &mut Lua,
@@ -268,22 +268,22 @@ pub(crate) fn drive_generator(
     total_fuel: i32,
     max_heap_bytes: usize,
 ) -> Result<(), String> {
-    let limits = piccolo::DriveLimits {
+    let limits = didgeridoo::DriveLimits {
         max_ops: Some(u64::try_from(total_fuel).unwrap_or(0)),
         max_heap_bytes,
     };
-    piccolo::drive(lua, executor, limits)
+    didgeridoo::drive(lua, executor, limits)
         .map(|_| ())
         .map_err(|e| match e {
-            piccolo::DriveError::OutOfFuel { .. } => "generator exhausted fuel".to_owned(),
-            piccolo::DriveError::OverHeap { max_heap_bytes } => {
+            didgeridoo::DriveError::OutOfFuel { .. } => "generator exhausted fuel".to_owned(),
+            didgeridoo::DriveError::OverHeap { max_heap_bytes } => {
                 format!("generator exceeded its heap ceiling of {max_heap_bytes} bytes")
             }
-            piccolo::DriveError::Runtime(e) => format!("run generator: {e}"),
+            didgeridoo::DriveError::Runtime(e) => format!("run generator: {e}"),
         })
 }
 
-pub(crate) fn execute_bounded<R: for<'gc> piccolo::FromMultiValue<'gc>>(
+pub(crate) fn execute_bounded<R: for<'gc> didgeridoo::FromMultiValue<'gc>>(
     lua: &mut Lua,
     executor: &StashedExecutor,
     total_fuel: i32,

@@ -15,7 +15,7 @@
 //! nested past the policy or a list longer than the policy becomes a named
 //! [`Refused`] rather than a panic inside somebody else's script.
 
-use piccolo::{Context, Table, Value};
+use didgeridoo::{Context, Table, Value};
 
 use super::request::{Ambient, Definition, PartView, Request, TractView};
 use super::{Expression, Policy, Proposal, Refused};
@@ -219,8 +219,8 @@ fn text<'gc>(ctx: Context<'gc>, table: Table<'gc>, key: &'static str) -> Result<
 // Small shared helpers
 // ---------------------------------------------------------------------------
 
-pub(super) fn string<'gc>(ctx: Context<'gc>, value: &str) -> piccolo::String<'gc> {
-    piccolo::String::from_slice(&ctx, value.as_bytes())
+pub(super) fn string<'gc>(ctx: Context<'gc>, value: &str) -> didgeridoo::String<'gc> {
+    didgeridoo::String::from_slice(&ctx, value.as_bytes())
 }
 
 fn put_str<'gc>(ctx: Context<'gc>, table: Table<'gc>, key: &'static str, value: &str) {
@@ -233,7 +233,7 @@ fn clamp(value: u64) -> i64 {
     i64::try_from(value).unwrap_or(i64::MAX)
 }
 
-fn set<'gc, K: piccolo::IntoValue<'gc>, V: piccolo::IntoValue<'gc>>(
+fn set<'gc, K: didgeridoo::IntoValue<'gc>, V: didgeridoo::IntoValue<'gc>>(
     table: Table<'gc>,
     ctx: Context<'gc>,
     key: K,

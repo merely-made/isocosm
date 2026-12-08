@@ -28,7 +28,7 @@ use isocosm_campaign::{
 use isocosm_core::{
     Beat, FieldValue, Rng, RollRecord, SheetData, SheetDelta, TileCoord, TokenId, roll,
 };
-use piccolo::{Closure, Executor, IntoValue, Lua, StashedExecutor, Table, Value};
+use didgeridoo::{Closure, Executor, IntoValue, Lua, StashedExecutor, Table, Value};
 
 mod bestiary;
 pub mod effect_catalogue;

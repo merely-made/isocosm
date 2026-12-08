@@ -329,15 +329,15 @@ impl System {
             .try_enter(move |ctx| {
                 // Intern each key into a `'gc` Lua string so no borrow of the
                 // owned field vectors crosses the higher-ranked `'gc` boundary.
-                let build = |fields: &[(String, FieldValue)]| -> Result<Table<'_>, piccolo::Error<'_>> {
+                let build = |fields: &[(String, FieldValue)]| -> Result<Table<'_>, didgeridoo::Error<'_>> {
                     let table = Table::new(&ctx);
                     for (k, v) in fields {
-                        let key = piccolo::String::from_slice(&ctx, k.as_bytes());
+                        let key = didgeridoo::String::from_slice(&ctx, k.as_bytes());
                         match v {
                             FieldValue::Int(n) => table.set(ctx, key, *n)?,
                             FieldValue::Bool(b) => table.set(ctx, key, *b)?,
                             FieldValue::Text(s) => {
-                                let ls = piccolo::String::from_slice(&ctx, s.as_bytes());
+                                let ls = didgeridoo::String::from_slice(&ctx, s.as_bytes());
                                 table.set(ctx, key, ls)?
                             }
                             FieldValue::Float(f) => table.set(ctx, key, *f)?,
@@ -362,7 +362,7 @@ impl System {
                     Some(m) => Value::Integer(m),
                     None => Value::Nil,
                 };
-                let fname = piccolo::String::from_slice(&ctx, func.as_bytes());
+                let fname = didgeridoo::String::from_slice(&ctx, func.as_bytes());
                 let f = ctx.globals().get_value(ctx, fname);
                 let Value::Function(f) = f else {
                     return Err("not a function".into_value(ctx).into());
@@ -384,11 +384,11 @@ fn drive_rules(
     lua: &mut Lua,
     executor: &StashedExecutor,
     limits: RulesLimits,
-) -> Result<u64, piccolo::DriveError> {
-    piccolo::drive(
+) -> Result<u64, didgeridoo::DriveError> {
+    didgeridoo::drive(
         lua,
         executor,
-        piccolo::DriveLimits {
+        didgeridoo::DriveLimits {
             max_ops: Some(limits.fuel),
             max_heap_bytes: limits.max_heap_bytes,
         },

@@ -27,7 +27,7 @@ pub(crate) fn execute_bounded_gen_value(
 }
 
 pub(crate) fn lua_value_to_gen<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     value: Value<'gc>,
     depth: usize,
     max_depth: usize,
@@ -167,7 +167,7 @@ pub(crate) fn lua_value_to_gen<'gc>(
 }
 
 pub(crate) fn lua_table_string<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
     key: &'static str,
 ) -> Result<String, String> {
@@ -182,7 +182,7 @@ pub(crate) fn lua_table_string<'gc>(
 }
 
 pub(crate) fn lua_table_table<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
     key: &'static str,
 ) -> Result<Table<'gc>, String> {
@@ -196,7 +196,7 @@ pub(crate) fn lua_table_table<'gc>(
 }
 
 pub(crate) fn lua_table_u32<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
     key: &'static str,
 ) -> Result<u32, String> {
@@ -212,7 +212,7 @@ pub(crate) fn lua_table_u32<'gc>(
 }
 
 pub(crate) fn lua_optional_string<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
     key: &'static str,
 ) -> Result<Option<String>, String> {
@@ -229,7 +229,7 @@ pub(crate) fn lua_optional_string<'gc>(
 }
 
 pub(crate) fn lua_optional_u8<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
     key: &'static str,
 ) -> Result<Option<u8>, String> {
@@ -245,7 +245,7 @@ pub(crate) fn lua_optional_u8<'gc>(
     }
 }
 
-pub(crate) fn lua_map_point<'gc>(ctx: piccolo::Context<'gc>, table: Table<'gc>) -> Result<MapPoint, String> {
+pub(crate) fn lua_map_point<'gc>(ctx: didgeridoo::Context<'gc>, table: Table<'gc>) -> Result<MapPoint, String> {
     Ok(MapPoint {
         col: lua_table_u32(ctx, table, "col")?,
         row: lua_table_u32(ctx, table, "row")?,
@@ -253,7 +253,7 @@ pub(crate) fn lua_map_point<'gc>(ctx: piccolo::Context<'gc>, table: Table<'gc>) 
 }
 
 pub(crate) fn lua_map_points<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
 ) -> Result<Vec<MapPoint>, String> {
     let length = usize::try_from(table.length())
@@ -270,7 +270,7 @@ pub(crate) fn lua_map_points<'gc>(
 }
 
 pub(crate) fn lua_map_cells<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
 ) -> Result<Vec<MapCellProposal>, String> {
     let length = usize::try_from(table.length())
@@ -292,7 +292,7 @@ pub(crate) fn lua_map_cells<'gc>(
 }
 
 pub(crate) fn lua_spawn_zones<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
 ) -> Result<Vec<SpawnZone>, String> {
     let length = usize::try_from(table.length())
@@ -311,7 +311,7 @@ pub(crate) fn lua_spawn_zones<'gc>(
 }
 
 pub(crate) fn lua_transitions<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
 ) -> Result<Vec<MapTransition>, String> {
     let length = usize::try_from(table.length())
@@ -332,7 +332,7 @@ pub(crate) fn lua_transitions<'gc>(
 }
 
 pub(crate) fn lua_encounter_anchors<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
 ) -> Result<Vec<EncounterAnchor>, String> {
     let length = usize::try_from(table.length())
@@ -352,7 +352,7 @@ pub(crate) fn lua_encounter_anchors<'gc>(
 }
 
 pub(crate) fn lua_gen_list<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
     depth: usize,
     max_depth: usize,
@@ -365,7 +365,7 @@ pub(crate) fn lua_gen_list<'gc>(
 }
 
 pub(crate) fn lua_string_list<'gc>(
-    ctx: piccolo::Context<'gc>,
+    ctx: didgeridoo::Context<'gc>,
     table: Table<'gc>,
 ) -> Result<Vec<String>, String> {
     let length = usize::try_from(table.length())

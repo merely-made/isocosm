@@ -22,7 +22,7 @@
 //! - **No host functions.** The runner registers nothing in the globals. There
 //!   is no callback into Rust, so there is no Rust value a script could reach
 //!   to change. Its whole world is the tables it was given and what
-//!   [`Lua::core`](piccolo::Lua::core) provides.
+//!   [`Lua::core`](didgeridoo::Lua::core) provides.
 //! - **No I/O in the sandbox.** `Lua::core()` deliberately omits the `io`
 //!   library, and piccolo 0.3 has no `os`, `require`, `dofile` or `loadfile` at
 //!   all — so there is no network, filesystem, environment or wall clock to

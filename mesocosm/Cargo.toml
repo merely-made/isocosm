@@ -143,7 +143,7 @@ wgpu = { version = "30.0.2", default-features = false, features = [
 # netrender carries its own.
 [patch.crates-io]
 # Lua: the family fork of piccolo, matching genet's script-engine-piccolo.
-piccolo = { git = "https://github.com/merely-made/didgeridoo", branch = "main" }
+didgeridoo = { git = "https://github.com/merely-made/didgeridoo", branch = "main" }
 # webcue reaches document-session-api through crates.io while cambium, inker
 # and genet-render take genet's git copy; two copies are two `DocumentSession`
 # traits, so the registry edge takes the same git source (as the Isocosm root

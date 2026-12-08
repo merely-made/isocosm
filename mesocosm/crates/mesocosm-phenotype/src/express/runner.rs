@@ -8,7 +8,7 @@
 //!
 //! One script, one entrypoint, one call, and a fixed budget for all of it.
 
-use piccolo::{Closure, DriveError, DriveLimits, Executor, IntoValue, Lua, StashedExecutor, Value};
+use didgeridoo::{Closure, DriveError, DriveLimits, Executor, IntoValue, Lua, StashedExecutor, Value};
 
 use super::marshal::{entropy_table, proposal_of, request_table, string};
 use super::{Entropy, Policy, Proposal, Refused, Request};
@@ -140,7 +140,7 @@ impl Runner {
 }
 
 /// Drives one executor to completion on a finite total budget and a heap
-/// ceiling, through `piccolo::drive`.
+/// ceiling, through `didgeridoo::drive`.
 ///
 /// `Lua::execute` refuels internally, which is right for host formulas and
 /// wrong for authored content: the budget is the whole of what a call may spend.
@@ -149,7 +149,7 @@ fn run(lua: &mut Lua, executor: &StashedExecutor, policy: Policy) -> Result<(), 
         max_ops: Some(u64::try_from(policy.fuel).unwrap_or(0)),
         max_heap_bytes: policy.max_heap_bytes,
     };
-    piccolo::drive(lua, executor, limits)
+    didgeridoo::drive(lua, executor, limits)
         .map(|_| ())
         .map_err(|e| match e {
             DriveError::OutOfFuel { .. } => Refused::Fuel { limit: policy.fuel },
