@@ -58,7 +58,8 @@ from the brief. A name the work turns out to need goes to Questions.
 
 ## What Seiche lands
 
-These are requirements on another repository. Its plan is written there.
+These are requirements on another repository. Its plan is written there:
+seiche `design_docs/seiche_docs/implementation_strategy/2026-12-08_hunk_seams_plan.md`.
 Each seam is done when it is on Seiche's `main` with its own tests.
 
 | Seam | Crate | What this plan needs from it |
@@ -447,3 +448,9 @@ with the recommendations." Each was built as recommended on 2026-12-07
   setting to bind until those phases land: the size cap reaches H1 only as
   `HunkContent::check`'s argument.
 - 2026-12-08: Mark answered D1 to D4 as built; no code changes.
+- 2026-12-08: Seiche's plan for S1 to S5 written and pushed (seiche
+  `5646a62`, `2026-12-08_hunk_seams_plan.md`). S5 lands in two halves: S5a
+  (the plain types alone, the kiss3d wrapper behind a default feature) is
+  what H10 and H12 need; S5b (the wrapper deleted) follows H12, since
+  Eponym's client resolves Seiche `main` by branch. The names that plan
+  needs wait on its `hunk_seams D1`.
