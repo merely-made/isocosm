@@ -1,6 +1,6 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-09: building. H1 to H11 are built, with D5 to D9 open
+**Status:** 2026-12-09: building. H1 to H12 are built, with D5 to D9 open
 (Questions); Seiche's S1 to S4 and S5a have landed
 (Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
@@ -636,6 +636,34 @@ with the recommendations." Each was built as recommended on 2026-12-07
   rides as `_PALETTE`, beside `COLOR_0` from `material_colour`. The
   `gltf` crate (1.4, `utils` and `extras`) reads it back in the draw, as
   a dev-dependency only.
+- 2026-12-09, H12: Eponym's triangle lists (the room, the body, the
+  crossing's props and bodies, the D1 pillars) draw through H11's skinned
+  pipeline, each as one mesh with a single joint at rest, so nothing in
+  the pass is special to them. The pass applies a face's shade itself, so
+  each vertex colour is divided by its face's shade and kept as a
+  display-encoded palette entry; past 256 colours a vertex takes the
+  nearest entry. The target is `Rgba8Unorm` holding display bytes, as the
+  tracer's target does, where kiss3d drew into `Rgba8UnormSrgb` through a
+  linear view. Light comes from the stack's light block (`scene::torch`),
+  so the room and body are lit as every body is: brighter than kiss3d's
+  tonemapped picture at the same torch. With a depth pre-pass the pass
+  draws into the tracer's depth directly rather than copying it first.
+  The pass submits nothing of its own, so the receipts' internal
+  submission count is gone with it.
+- 2026-12-09, H12: `d1_depth`'s receipt fails with either path (run on
+  lavapipe), the pre-H12 kiss3d tenant included, at the same pillars. Its
+  witnesses sit in the room's rock: the carve is a sphere of radius 4
+  about the room's centre, so the pillar "standing before the wall" has
+  its face flush with the wall for two cells of its height (the
+  raster and the trace fight there), and the "buried" pillar's open span
+  and the third pillar lie wholly in rock. `scene::d1_pillars` places them
+  by fixed offsets from the centre and the radius, unchanged since
+  `3f26671`, as are `ROOM_RADIUS` and the sphere's cells. The bin runs and
+  draws on the shared pass; the receipt needs witnesses placed from the
+  carved ground.
+- 2026-12-09, H12: both `duplicates.toml` files lose exactly the rows
+  that only kiss3d's subtree brought in (49 each), read from each lock
+  before the change.
 
 ## Progress
 
@@ -782,6 +810,17 @@ with the recommendations." Each was built as recommended on 2026-12-07
   bones do not match its mesh is refused; and a written file reads back
   through the `gltf` crate with the same joints, inverse binds, weights,
   palette indices and clip samples.
+- 2026-12-09: H12 built. Eponym's `gpu::body::Tenant` keeps its calls
+  (`set_room`, `set_body`, `light`, `look`, `set_background`,
+  `set_depth_prepass`, `draw`) and draws through isometer's
+  `LiveBodyRenderer`, each triangle list a single-joint `SkinnedMesh`
+  (`SkinnedMesh::new` builds one from vertices). Mesocosm and Eponym take
+  `tenant` without its `kiss3d` feature, so neither lock holds kiss3d and
+  both `duplicates.toml` files lose its rows. `rg3c` passes on the shared
+  pass; `room`, `crossing` (its smoke replays equal and moves) and
+  `d1_depth` run on it under a virtual display; `d1_depth`'s receipt
+  fails as it did before (Findings). The severance draw counts march
+  loads beside mesh builds, which H9 had left out.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,

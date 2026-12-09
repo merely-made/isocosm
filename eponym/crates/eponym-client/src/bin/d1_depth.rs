@@ -281,7 +281,7 @@ fn configure(live: &mut Live) {
 }
 
 /// Whether a pixel can only be a witness pillar. Cyan-dominant survives the
-/// torch falloff and the body tenant's tonemap; nothing else in the frame is in
+/// torch falloff and the body pass's shading; nothing else in the frame is in
 /// the cyan family.
 fn is_cyan(pixel: &[u8]) -> bool {
     let (r, g, b) = (pixel[0] as u32, pixel[1] as u32, pixel[2] as u32);
@@ -359,7 +359,7 @@ fn report(
         vessel: "paredros",
         mechanism: "modulus::BRICK_DDA_WGSL via isometer::lens::BrickTracer::encode_with_depth \
                     writes colour and frag_depth from the shared clip_from_world first; \
-                    tenant::Tenant takes that Depth32Float as its pre-pass and netrender \
+                    isometer's shared body pass draws into that Depth32Float and netrender \
                     layers the bodies over the traced colour",
         adapter: &live.adapter,
         size: SIZE,

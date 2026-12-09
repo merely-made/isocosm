@@ -73,7 +73,7 @@ pub(super) fn report(
             fallback_count: receipt.fallback_count,
             scene_op_boundary: receipt.scene_op_boundary,
             shared_device: true,
-            tenant_format: "Rgba8UnormSrgb",
+            tenant_format: "Rgba8Unorm",
             master_format: "Rgba8Unorm",
             logical_opaque_producer_boundaries: receipt.logical_opaque_producer_boundaries,
             graph_encoder_batches: receipt.graph_encoder_batches,

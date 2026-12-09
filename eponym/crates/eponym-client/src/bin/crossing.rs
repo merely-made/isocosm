@@ -222,8 +222,6 @@ impl App {
         live.tenant.set_body(&crossing::body_geometry(world));
         let validation_scope = live.device.push_error_scope(wgpu::ErrorFilter::Validation);
         let report = live.tenant.draw();
-        let internal_queue_submissions = report.internal_submissions;
-        assert_eq!(internal_queue_submissions, 0, "caller-owned tenant encoder");
         let chrome = live.hud.scene(world, self.player);
         let (master, composition) =
             live.composer
@@ -280,7 +278,7 @@ impl App {
             capture
                 .write_png(&output.join("crossing.png"))
                 .expect("crossing capture");
-            let receipt = serde_json::json!({"fixture":"damaged-crossing","body":format!("{:?}",self.body),"ticks":self.ticks,"moved":true,"start_position":self.initial_position,"end_position":final_position,"recorded_inputs":world.recorded_inputs().len(),"graph_encoder_batches":composition.graph_encoder_batches,"graph_submission_boundaries":composition.graph_submission_boundaries,"internal_queue_submissions":internal_queue_submissions,"replay_equal":true,"validation_error":false,"capture":output.join("crossing.png"),"distinct_colours":capture.distinct,"manual_play":false});
+            let receipt = serde_json::json!({"fixture":"damaged-crossing","body":format!("{:?}",self.body),"ticks":self.ticks,"moved":true,"start_position":self.initial_position,"end_position":final_position,"recorded_inputs":world.recorded_inputs().len(),"graph_encoder_batches":composition.graph_encoder_batches,"graph_submission_boundaries":composition.graph_submission_boundaries,"replay_equal":true,"validation_error":false,"capture":output.join("crossing.png"),"distinct_colours":capture.distinct,"manual_play":false});
             std::fs::create_dir_all(&output).expect("crossing output directory");
             std::fs::write(
                 output.join("crossing.json"),

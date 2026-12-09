@@ -26,7 +26,9 @@ members = [
 ]
 
 [workspace.dependencies]
-tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
+# The stack's plain render data (cases 1313 and 1314), without its kiss3d
+# wrapper.
+tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main", default-features = false }
 # Eidetic's append-only journal, pinned with its source family. Its causal
 # shape landed 2026-08-01 for exactly this use.
 muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }

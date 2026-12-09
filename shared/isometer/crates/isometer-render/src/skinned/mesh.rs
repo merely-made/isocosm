@@ -130,6 +130,23 @@ fn cuts(lo: f32, hi: f32, axis: usize, boxes: &[Box3], band: f32) -> Vec<f32> {
 }
 
 impl SkinnedMesh {
+    /// A mesh over `parts`' joints from vertices and triangles a host built
+    /// itself, keyed by their content.
+    pub fn new(vertices: Vec<SkinnedVertex>, indices: Vec<u32>, parts: Vec<PartId>) -> Self {
+        let mut hash = Sha256::new();
+        for part in &parts {
+            hash.update(part.0.to_le_bytes());
+        }
+        hash.update(bytemuck::cast_slice(&vertices));
+        hash.update(bytemuck::cast_slice(&indices));
+        Self {
+            vertices,
+            indices,
+            parts,
+            key: hash.finalize().into(),
+        }
+    }
+
     /// Weights `mesh`'s placements over `skeleton`, which must be
     /// [`Skeleton::of`] the same mesh.
     pub fn build(
@@ -173,12 +190,7 @@ impl SkinnedMesh {
             })
             .collect();
         let children = skeleton.children();
-        let mut out = Self {
-            vertices: Vec::new(),
-            indices: Vec::new(),
-            parts: skeleton.joints.iter().map(|j| j.part).collect(),
-            key: [0; 32],
-        };
+        let (mut vertices, mut indices) = (Vec::new(), Vec::new());
         for (i, placement) in mesh.placements.iter().enumerate() {
             let (at, pivot, yaw) = (placement.pivot_at, placement.pivot, placement.yaw);
             // Joined parts' boxes in this part's voxel space.
@@ -218,7 +230,7 @@ impl SkinnedMesh {
                 normal[usize::from(quad.axis)] = if quad.positive { 1 } else { -1 };
                 let normal = yaw.rotate(normal).map(|n| n as f32);
                 let swing = super::skeleton::turn(yaw);
-                let base = out.vertices.len() as u32;
+                let base = vertices.len() as u32;
                 for &s in &vs {
                     for &r in &us {
                         let mut local = a.map(|c| c as f32);
@@ -237,7 +249,7 @@ impl SkinnedMesh {
                         let rel =
                             glam::Vec3::from_array([0, 1, 2].map(|k| local[k] - pivot[k] as f32));
                         let body = swing * rel + glam::Vec3::from_array(at.map(|c| c as f32));
-                        out.vertices.push(SkinnedVertex {
+                        vertices.push(SkinnedVertex {
                             position: body.to_array(),
                             normal,
                             palette: u32::from(quad.material),
@@ -255,18 +267,12 @@ impl SkinnedMesh {
                         } else {
                             [at(0, 0), at(0, 1), at(1, 1), at(1, 0)]
                         };
-                        out.indices.extend([0, 1, 2, 0, 2, 3].map(|k| corners[k]));
+                        indices.extend([0, 1, 2, 0, 2, 3].map(|k| corners[k]));
                     }
                 }
             }
         }
-        let mut hash = Sha256::new();
-        for part in &out.parts {
-            hash.update(part.0.to_le_bytes());
-        }
-        hash.update(bytemuck::cast_slice(&out.vertices));
-        hash.update(bytemuck::cast_slice(&out.indices));
-        out.key = hash.finalize().into();
-        Ok(out)
+        let parts = skeleton.joints.iter().map(|j| j.part).collect();
+        Ok(Self::new(vertices, indices, parts))
     }
 }

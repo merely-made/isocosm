@@ -4,7 +4,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // SPDX-License-Identifier: MPL-2.0
 
-//! The picture: mere's body tenant on netrender's device.
+//! The picture: isometer's shared body pass on netrender's device.
 //!
 //! One `wgpu::Device` serves both. The tenant draws the room into a texture
 //! it owns; netrender renders the chrome into its master and composites that
@@ -25,7 +25,8 @@ use netrender::{
     Compositor, ExternalTextureComposite, ExternalTexturePlacement, NetrenderOptions,
     PresentedFrame, Renderer, Scene, SurfaceKey, WgpuHandles, create_netrender_instance,
 };
-use tenant::{DeviceNeeds, FrameReport};
+use isometer::render::BodyDrawStats;
+use tenant::DeviceNeeds;
 mod body;
 pub use body::{PRODUCER_PATH, ROOM_BACKGROUND, TARGET_FORMAT, Tenant};
 
@@ -47,11 +48,12 @@ pub struct BrickAbi {
     pub atlas_bytes: usize,
 }
 
-/// What the body tenant wants from the shared device, in netrender's terms.
+/// What the body pass wants from the shared device, in netrender's terms:
+/// nothing beyond wgpu's defaults, since it runs within WebGL2-class limits.
 /// Netrender's own requirement and limit minimum are not stated here: they
 /// belong to netrender and it applies them.
 fn tenant_needs() -> netrender::TenantNeeds {
-    let needs = DeviceNeeds::tenant();
+    let needs = DeviceNeeds::default();
     netrender::TenantNeeds {
         required_features: needs.required_features,
         optional_features: needs.optional_features,
@@ -409,9 +411,8 @@ impl Composer {
         &self,
         chrome: &Scene,
         tenant: &Tenant,
-        tenant_report: FrameReport,
+        _tenant_report: BodyDrawStats,
     ) -> (wgpu::Texture, netrender::OpaqueTenantReceipt) {
-        assert_eq!(tenant_report.internal_submissions, 0);
         let input = netrender::OpaqueTenantInput::new(
             tenant.target_texture(),
             netrender::OpaqueTenantMetadata::new(

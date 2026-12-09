@@ -14,7 +14,7 @@ fn draw_tenant(
     tenant: &mut Tenant,
     probe: &Probe,
     room: &[isometer::render::geometry::Vertex],
-) -> tenant::FrameReport {
+) -> isometer::render::BodyDrawStats {
     let aspect = SIZE[0] as f32 / SIZE[1] as f32;
     let camera = scene::camera(probe.room(), probe.at(), probe.heading(), aspect);
     tenant.look(&camera);
@@ -64,7 +64,6 @@ fn rg3c_fixed_room_graph_matches_legacy_composition() {
     assert_eq!(receipt.fallback_count, 0);
     assert_eq!(receipt.scene_op_boundary, 0);
     assert_eq!(receipt.caller_reported_physical_submission_count, Some(1));
-    assert_eq!(candidate_report.internal_submissions, 0);
     assert_eq!(receipt.logical_opaque_producer_boundaries, 1);
     assert_eq!(receipt.graph_encoder_batches, 1);
     assert_eq!(receipt.graph_submission_boundaries, 1);
@@ -74,7 +73,7 @@ fn rg3c_fixed_room_graph_matches_legacy_composition() {
             .contains("rasterizer=Classic execution_boundary=opaque_submission")
     );
     println!(
-        "{{\"shared_device\":true,\"tenant_format\":\"Rgba8UnormSrgb\",\"master_format\":\"Rgba8Unorm\",\"tenant_name\":\"{}\",\"producer_path\":\"{}\",\"fallback_count\":{},\"scene_op_boundary\":{},\"logical_opaque_producer_boundaries\":{},\"graph_encoder_batches\":{},\"graph_submission_boundaries\":{},\"caller_reported_physical_submission_count\":1,\"tenant_internal_submissions\":{},\"capture_distinct_colours\":{},\"plan_dump\":{:?},\"dependency_provenance\":\"mere tenant 4d8bd703 encode -> netrender 9607d16f\"}}",
+        "{{\"shared_device\":true,\"tenant_format\":\"Rgba8Unorm\",\"master_format\":\"Rgba8Unorm\",\"tenant_name\":\"{}\",\"producer_path\":\"{}\",\"fallback_count\":{},\"scene_op_boundary\":{},\"logical_opaque_producer_boundaries\":{},\"graph_encoder_batches\":{},\"graph_submission_boundaries\":{},\"caller_reported_physical_submission_count\":1,\"capture_distinct_colours\":{},\"plan_dump\":{:?},\"dependency_provenance\":\"isometer shared body pass -> netrender\"}}",
         receipt.tenant_name,
         receipt.producer_path,
         receipt.fallback_count,
@@ -82,7 +81,6 @@ fn rg3c_fixed_room_graph_matches_legacy_composition() {
         receipt.logical_opaque_producer_boundaries,
         receipt.graph_encoder_batches,
         receipt.graph_submission_boundaries,
-        candidate_report.internal_submissions,
         candidate.distinct,
         receipt.logical_plan_dump,
     );

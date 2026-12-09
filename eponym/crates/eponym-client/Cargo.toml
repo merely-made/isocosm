@@ -63,8 +63,9 @@ isometer = { path = "../../../shared/isometer" }
 isomere = { path = "../../../shared/isomere", features = ["host"] }
 paint_list_api = { workspace = true }
 paint_list_render = { workspace = true }
-# The lit body tenant over the reshaped kiss3d (wing rulings 471, 734 to 736,
-# L7). Its API is plain arrays and wgpu; glam below is this crate's own math.
+# The stack's plain render data: the device needs, camera and light block
+# (case 1314). Its kiss3d wrapper is off (case 1313); glam below is this
+# crate's own math.
 tenant = { workspace = true }
 glam = "0.30"
 wgpu = { version = "30.0.2", default-features = false, features = [

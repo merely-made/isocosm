@@ -73,9 +73,10 @@ fn a_severed_part_leaves_the_next_frame_without_reuploading_the_rest() {
         )
     });
     before.write_png("sever-before");
+    let initial = initial_stats.expect("at least one camera rendered");
     assert!(
-        initial_stats.expect("at least one camera rendered").mesh_builds > 0,
-        "the first frame must build its volume geometry"
+        initial.mesh_builds + initial.march_loads > 0,
+        "the first frame must build or load its volume geometry"
     );
 
     let severed = fixture.sever_target_limb();

@@ -58,8 +58,9 @@ opt-level = 1
 [workspace.dependencies]
 conatus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
 modulus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
-# The lit body tenant (mere's crates/conatus/tenant, wing rulings 745 to 748).
-tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
+# The stack's plain render data (Seiche's tenant, cases 1313 and 1314),
+# without its kiss3d wrapper.
+tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main", default-features = false }
 netrender = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
 netrender_text = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
 
