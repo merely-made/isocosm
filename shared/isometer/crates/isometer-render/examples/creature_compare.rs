@@ -143,9 +143,16 @@ fn frame(cam: Camera, w: u32, h: u32, zoom: f32) -> implicit::Frame {
     implicit::Frame {
         clip_from_world: matrix(cam, w, h, zoom),
         clip: ClipSlab::new([0.0, 1.0, 0.0], -1.0e6, 1.0e6),
-        toward_sun: [-0.45, 0.8, 0.4],
-        ambient: 0.4,
-        sun: [0.7; 3],
+        light: isometer_render::LightBlock {
+            sun: Some(isometer_render::Sun {
+                direction: [0.45, -0.8, -0.4],
+                color: [1.0; 3],
+                intensity: 0.7,
+                casts_shadows: false,
+            }),
+            ambient: isometer_render::Ambient { color: [1.0; 3], intensity: 0.4 },
+            points: Vec::new(),
+        },
     }
 }
 fn surfaces(

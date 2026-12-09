@@ -69,7 +69,7 @@ fn hybrid_section_replaces_the_native_wounded_anatomy() {
         bodies: BodyMode::Hybrid,
         budget: section::DEFAULT_BODY_BUDGET,
         light: 1.0,
-        sky: section::SkyBlock::fixed(),
+        sky: section::light::fixed(),
         terrain: section::TerrainStyle::default(),
         terrain_y: camera.centre[1],
         looking: section::perspective::Looking::overview(),

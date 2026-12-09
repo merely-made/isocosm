@@ -50,6 +50,8 @@ struct Image {
 
 struct Request<'a> {
     body: HybridBody<'a>,
+    /// The body's quantized light in its bake's frame.
+    light: Option<isometer_render::light::LightBlock>,
     revisions: SpriteRevisions,
     period: NonZeroU64,
     coverage: u32,
@@ -98,7 +100,7 @@ impl HybridFrame {
         size: [u32; 2],
         host: &dyn SceneHost,
         settings: HybridSettings,
-        light: Option<isometer_render::live_body::BodyLight>,
+        light: Option<&isometer_render::light::LightBlock>,
     ) -> BTreeMap<SubjectKey, u32> {
         self.frame += 1;
         self.stats = HybridStats::default();
@@ -115,8 +117,10 @@ impl HybridFrame {
         let mut facing = DefaultHasher::new();
         axes.map(|axis| axis.map(f32::to_bits)).hash(&mut facing);
         let facing = facing.finish();
-        let lighting = light.map_or(0, |light| light.stamp());
-        self.stats.light_stamp = lighting;
+        let quantized = |block: &isometer_render::light::LightBlock| {
+            isometer_render::light::quantized(block, settings.light_step)
+        };
+        self.stats.light_stamp = light.map_or(0, |light| isometer_render::light::stamp(&quantized(light)));
         let previous = std::mem::take(&mut self.previous);
         let last_coverage = std::mem::take(&mut self.coverage);
         let step = 16_u32.div_ceil(settings.transition_frames.clamp(1, 16));
@@ -159,7 +163,20 @@ impl HybridFrame {
                 self.stats.live_fallbacks += 1;
                 continue;
             }
+            // The body's own share of the light, in the bake's frame: its
+            // image rebakes when a point near it moves a step, not when one
+            // across the scene does.
+            let baked = light.map(|light| {
+                quantized(&isometer_render::light::local(
+                    light,
+                    body.live.origin,
+                    body.live.scale,
+                    body.bounds,
+                ))
+            });
+            let lighting = baked.as_ref().map_or(0, isometer_render::light::stamp);
             requests.push(Request {
+                light: baked,
                 revisions: body.revisions(facing, lighting),
                 period: settings.policy.refresh_period(choice.refresh),
                 coverage,
@@ -194,7 +211,6 @@ impl HybridFrame {
                 !requests.is_empty() && self.retiring.is_some() && capacity.is_some();
             return BTreeMap::new();
         };
-        resident.atlas.set_light(light);
         self.stats.retained_bytes = resident.atlas.retained_bytes();
         self.stats.sprite_instance_buffer_bytes = resident.atlas.instance_buffer_bytes();
         self.stats.capacity = resident.capacity;
@@ -244,6 +260,9 @@ impl HybridFrame {
             };
             let subject = request.body.subject;
             resident.atlas.set_display(request.body.display);
+            if resident.atlas.set_light(request.light.as_ref()).is_err() {
+                continue;
+            }
             let Some((slot, displaced)) = resident.slots.admit(subject, self.frame) else {
                 break;
             };

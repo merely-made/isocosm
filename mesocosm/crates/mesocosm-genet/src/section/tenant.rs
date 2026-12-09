@@ -6,7 +6,7 @@
 //! the smooth implicit bodies still render here, and the frame composites
 //! this target over the traced terrain.
 
-use super::light::Block;
+use isometer::LightBlock;
 use isometer::{BodyLayer, SlabCamera};
 use tenant::HostDevice;
 
@@ -15,7 +15,7 @@ const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 pub(super) struct BodyTenant {
     target: wgpu::Texture,
     light: f32,
-    block: Block,
+    block: LightBlock,
     smooth: super::smooth::Bodies,
 }
 
@@ -27,7 +27,7 @@ impl BodyTenant {
         Self {
             target: target(&host.device, size),
             light: 1.0,
-            block: Block::fixed(),
+            block: super::light::fixed(),
             smooth: super::smooth::Bodies::new(host, FORMAT, size),
         }
     }
@@ -49,11 +49,11 @@ impl BodyTenant {
         self.light
     }
 
-    pub fn block(&self) -> Block {
-        self.block
+    pub fn block(&self) -> &LightBlock {
+        &self.block
     }
 
-    pub fn set_block(&mut self, block: Block) {
+    pub fn set_block(&mut self, block: LightBlock) {
         self.block = block;
     }
 
@@ -70,7 +70,7 @@ impl BodyTenant {
             layer,
             camera,
             scene,
-            self.block,
+            &self.block,
             self.light,
             &self.target,
         )

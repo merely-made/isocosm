@@ -15,8 +15,9 @@ pub struct HybridSettings {
     /// Maximum duration of the ordered dither, clamped to 1–16 frames.
     /// Quantizing the weight to sixteenths can complete it sooner.
     pub transition_frames: u32,
-    /// Quantum for the sun the bodies and their images are lit by, so images
-    /// rebake only when the light moves by a step (case 1170). Zero keeps it
+    /// Quantum for the light the bodies and their images are lit by, so
+    /// images rebake only when the light they take moves by a step (case
+    /// 1170). Zero keeps it
     /// exact. A tuning value, not a product default.
     pub light_step: f32,
     /// Frames a body whose content the march could not make resident draws

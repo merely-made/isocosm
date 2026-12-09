@@ -1,78 +1,58 @@
 // Copyright 2026 Mark Alan Boykin
 // SPDX-License-Identifier: MPL-2.0
 
-//! The one light block terrain and bodies read (ruling 472): made once from
-//! the sim's sun (971), then projected to the tracer's slot and the tenant's
-//! `LightBlock`. Both projections come from the same three numbers, so they
-//! cannot disagree.
+//! The one light block terrain and bodies read (rulings 472, 971): the
+//! stack's `LightBlock`, made once from the sim's sun and handed to the
+//! scene's terrain and, scaled by `--body-light`, to its bodies. Both read
+//! the same block, so they cannot disagree.
 
-use isometer::lens::TraceLight;
 use cosmograph::light::Light;
 use tenant::{Ambient, LightBlock, Sun};
 
 /// The sun's weight in the terrain's Lambert term at full strength: the
 /// tracer's literal 0.62 (ruling 970); ambient is the light's own.
 const SUN_WEIGHT: f32 = 0.62;
-/// Ruling 970's fixed sun, toward the sun, for a bench with no sim.
-const FIXED_TOWARD_SUN: [f32; 3] = [0.4, 0.8, 0.3];
 
-/// Direction toward the sun, ambient, and the sun's per-channel weight
-/// (zero at night, where `toward` is straight up and unused).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Block {
-    pub toward: [f32; 3],
-    pub ambient: f32,
-    pub sun: [f32; 3],
+/// Ruling 970's fixed sun, the tracer's own: the bench default.
+pub fn fixed() -> LightBlock {
+    isometer::lens::fixed_light()
 }
 
-impl Block {
-    /// Ruling 970's fixed sun: the bench default.
-    pub fn fixed() -> Self {
-        Self { toward: FIXED_TOWARD_SUN, ambient: 0.38, sun: [SUN_WEIGHT; 3] }
+/// The sim's light (971): its sun at [`SUN_WEIGHT`], white ambient.
+pub fn from_sim(light: Light) -> LightBlock {
+    LightBlock {
+        sun: light.sun.map(|sun| Sun {
+            direction: sun.direction.map(|c| -c),
+            color: sun.colour,
+            intensity: sun.intensity * SUN_WEIGHT,
+            casts_shadows: false,
+        }),
+        ambient: Ambient { color: [1.0; 3], intensity: light.ambient },
+        points: Vec::new(),
     }
+}
 
-    pub fn from_sim(light: Light) -> Self {
-        match light.sun {
-            Some(sun) => Self {
-                toward: sun.direction,
-                ambient: light.ambient,
-                sun: sun.colour.map(|c| c * sun.intensity * SUN_WEIGHT),
-            },
-            None => Self { toward: [0.0, 1.0, 0.0], ambient: light.ambient, sun: [0.0; 3] },
-        }
+/// `block` with every term scaled by `scale`, as `--body-light` scales the
+/// bodies' (1 matches the terrain, 0 is dark).
+pub fn scaled(block: &LightBlock, scale: f32) -> LightBlock {
+    LightBlock {
+        sun: block.sun.map(|sun| Sun { intensity: sun.intensity * scale, ..sun }),
+        ambient: Ambient { intensity: block.ambient.intensity * scale, ..block.ambient },
+        points: block
+            .points
+            .iter()
+            .map(|point| tenant::PointLight { intensity: point.intensity * scale, ..*point })
+            .collect(),
     }
+}
 
-    /// For the shared body pass and its images (case 1170): the terrain's
-    /// Lambert term with both terms scaled by `--body-light`, as the tenant's.
-    pub fn body(self, scale: f32) -> isometer::BodyLight {
-        isometer::BodyLight {
-            toward_sun: self.toward,
-            ambient: self.ambient * scale,
-            sun: self.sun.map(|c| c * scale),
-        }
-    }
-
-    pub fn trace(self) -> TraceLight {
-        TraceLight { toward_sun: self.toward, ambient: self.ambient, sun: self.sun }
-    }
-
-    /// For the tenant, both terms scaled by `--body-light` (1 matches the
-    /// terrain, 0 is dark). kiss3d's diffuse is albedo / pi * N.L * intensity,
-    /// so the sun's intensity carries the pi that makes it the Lambert term.
-    pub fn tenant(self, scale: f32) -> LightBlock {
-        let strongest = self.sun.into_iter().fold(0.0, f32::max);
-        let colour = if strongest > 0.0 { self.sun.map(|c| c / strongest) } else { [1.0; 3] };
-        LightBlock {
-            sun: Some(Sun {
-                direction: self.toward.map(|c| -c),
-                color: colour,
-                intensity: strongest * std::f32::consts::PI * scale,
-                casts_shadows: false,
-            }),
-            ambient: Ambient { color: [1.0; 3], intensity: self.ambient * scale },
-            ..Default::default()
-        }
-    }
+/// How bright the sky reads, 0 at night to 1 by mid-morning: the sun's
+/// strongest channel times its height, over half the tracer's full sun.
+pub fn daylight(block: &LightBlock) -> f32 {
+    block.sun.map_or(0.0, |sun| {
+        let strongest = sun.color.into_iter().fold(0.0, f32::max) * sun.intensity;
+        (strongest * -sun.direction[1] / 0.5).clamp(0.0, 1.0)
+    })
 }
 
 /// Where the sky comes from: the sim at the presented tick, the sim at a
@@ -93,11 +73,11 @@ impl SunSource {
         }
     }
 
-    pub fn block(self, rules: &cosmograph::rules::Rules, tick: u64) -> Block {
+    pub fn block(self, rules: &cosmograph::rules::Rules, tick: u64) -> LightBlock {
         match self {
-            Self::Fixed => Block::fixed(),
-            Self::Sim => Block::from_sim(cosmograph::light::at(rules, tick, None)),
-            Self::At(at) => Block::from_sim(cosmograph::light::at(rules, at, None)),
+            Self::Fixed => fixed(),
+            Self::Sim => from_sim(cosmograph::light::at(rules, tick, None)),
+            Self::At(at) => from_sim(cosmograph::light::at(rules, at, None)),
         }
     }
 }
@@ -112,53 +92,69 @@ mod tests {
             ..Default::default() }.generate().unwrap().rules
     }
 
-    #[test]
-    fn the_fixed_block_is_the_tracers_default() {
-        let fixed = Block::fixed().trace();
-        let tracer = TraceLight::default();
-        assert_eq!((fixed.toward_sun, fixed.ambient, fixed.sun),
-            (tracer.toward_sun, tracer.ambient, tracer.sun));
-        // And the sim's tidal lock reproduces it.
-        let locked = rules(Some(Preset::TidalShelf));
-        let block = Block::from_sim(light::at(&locked, 12_345, None));
-        let len = FIXED_TOWARD_SUN.iter().map(|c| c * c).sum::<f32>().sqrt();
-        assert!(block.toward.iter().zip(FIXED_TOWARD_SUN).all(|(a, b)| (a - b / len).abs() < 1e-6));
-        assert!((block.ambient - 0.38).abs() < 1e-6);
-        assert!(block.sun.iter().all(|c| (c - SUN_WEIGHT).abs() < 1e-6));
+    fn unit(v: [f32; 3]) -> [f32; 3] {
+        let len = v.iter().map(|c| c * c).sum::<f32>().sqrt();
+        v.map(|c| c / len)
     }
 
-    /// The CPU control (972): across a day and a season, tracer and tenant
-    /// receive the same direction, ambient and sun weight from the block.
+    /// The sim's tidal lock reproduces ruling 970's fixed sun, the tracer's.
     #[test]
-    fn tracer_and_tenant_receive_identical_values() {
+    fn the_fixed_block_is_the_tracers_default() {
+        let fixed = fixed();
+        let locked = rules(Some(Preset::TidalShelf));
+        let block = from_sim(light::at(&locked, 12_345, None));
+        let (sun, want) = (block.sun.expect("a sun"), fixed.sun.expect("a sun"));
+        let (a, b) = (unit(sun.direction), unit(want.direction));
+        assert!(a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-6), "{a:?} vs {b:?}");
+        assert!((block.ambient.intensity - fixed.ambient.intensity).abs() < 1e-6);
+        let weight = |sun: Sun| sun.color.map(|c| c * sun.intensity);
+        assert!(weight(sun).iter().zip(weight(want)).all(|(a, b)| (a - b).abs() < 1e-6));
+    }
+
+    /// The CPU control (972): across a day and a season the block is valid
+    /// and the sun's weight is the sim's at [`SUN_WEIGHT`].
+    #[test]
+    fn the_block_carries_the_sims_sun_across_a_day_and_a_season() {
         for preset in [None, Some(Preset::HeavyDeep), Some(Preset::LongYear)] {
             let rules = rules(preset);
             for tick in (0..3 * 1_440).step_by(37).chain([131_490, 394_470]) {
-                let block = Block::from_sim(light::at(&rules, tick, None));
-                let (trace, lit) = (block.trace(), block.tenant(1.0));
-                assert!(lit.is_valid(), "tick {tick}");
-                let sun = lit.sun.expect("sun");
-                assert!(sun.direction.iter().zip(trace.toward_sun).all(|(d, t)| *d == -t));
-                assert_eq!(lit.ambient.intensity, trace.ambient);
-                for channel in 0..3 {
-                    let weight = sun.color[channel] * sun.intensity / std::f32::consts::PI;
-                    assert!((weight - trace.sun[channel]).abs() < 1e-6, "tick {tick}");
+                let sim = light::at(&rules, tick, None);
+                let block = from_sim(sim);
+                assert!(block.is_valid(), "tick {tick}");
+                assert_eq!(block.ambient.intensity, sim.ambient);
+                if let (Some(lit), Some(sun)) = (block.sun, sim.sun) {
+                    assert!(lit.direction.iter().zip(sun.direction).all(|(d, t)| *d == -t));
+                    for channel in 0..3 {
+                        let weight = lit.color[channel] * lit.intensity;
+                        let want = sun.colour[channel] * sun.intensity * SUN_WEIGHT;
+                        assert!((weight - want).abs() < 1e-6, "tick {tick}");
+                    }
                 }
             }
         }
     }
 
     #[test]
-    fn night_is_ambient_only_and_body_light_scales_both() {
-        let night = Block::from_sim(light::at(&rules(None), 0, None));
-        assert_eq!(night.sun, [0.0; 3]);
-        assert!(night.ambient < 0.38);
-        assert_eq!(night.tenant(1.0).sun.expect("sun").intensity, 0.0);
-        let dark = Block::fixed().tenant(0.0);
+    fn night_is_ambient_only_and_body_light_scales_every_term() {
+        let night = from_sim(light::at(&rules(None), 0, None));
+        assert_eq!(night.sun.map_or(0.0, |sun| sun.intensity), 0.0);
+        assert!(night.ambient.intensity < 0.38);
+        assert_eq!(daylight(&night), 0.0);
+        let mut torchlit = fixed();
+        torchlit.points.push(tenant::PointLight {
+            position: [1.0, 2.0, 3.0],
+            color: [1.0, 0.5, 0.2],
+            intensity: 4.0,
+            radius: 6.0,
+            casts_shadows: false,
+        });
+        let dark = scaled(&torchlit, 0.0);
         assert!(dark.is_valid());
         assert_eq!(dark.ambient.intensity, 0.0);
-        let peak = Block::fixed().tenant(1.0);
-        let sun = peak.sun.expect("sun");
-        assert!((peak.ambient.intensity + sun.intensity / std::f32::consts::PI - 1.0).abs() < 1e-6);
+        assert_eq!(dark.sun.expect("sun").intensity, 0.0);
+        assert_eq!(dark.points[0].intensity, 0.0);
+        assert_eq!(scaled(&torchlit, 1.0), torchlit);
+        // The fixed sun is full daylight (0.62 at height 0.8, over 0.5).
+        assert!((daylight(&fixed()) - 0.992).abs() < 1e-6);
     }
 }

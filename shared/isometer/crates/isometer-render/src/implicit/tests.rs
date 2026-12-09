@@ -5,6 +5,15 @@ use glam::{Mat4, Vec3};
 use isometer_core::{Attachment, BodyDocument, VolumeRef, Yaw};
 use isometer_mesh::{Volume, VolumeMap, mesh_body};
 
+/// Ambient white at one, no sun: the old `ambient: 1, sun: 0` frame.
+fn ambient_only() -> crate::light::LightBlock {
+    crate::light::LightBlock {
+        sun: None,
+        ambient: crate::light::Ambient { color: [1.0; 3], intensity: 1.0 },
+        points: Vec::new(),
+    }
+}
+
 fn clip() -> ClipSlab {
     ClipSlab::new([0., 0., 1.], -100., 100.)
 }
@@ -270,9 +279,7 @@ fn gpu_surface_agrees_with_picker_and_respects_terrain_depth() {
                 Frame {
                     clip_from_world: matrix.to_cols_array_2d(),
                     clip: clip(),
-                    toward_sun: [0., 1., 0.],
-                    ambient: 1.,
-                    sun: [0.; 3],
+                    light: ambient_only(),
                 },
                 &[&surface],
             )
@@ -352,9 +359,7 @@ fn gpu_surface_draws_under_a_perspective_and_respects_terrain_depth() {
             .encode(device, queue, &mut encoder, &colour, &terrain, Frame {
                 clip_from_world: matrix.to_cols_array_2d(),
                 clip: clip(),
-                toward_sun: [0., 1., 0.],
-                ambient: 1.,
-                sun: [0.; 3],
+                light: ambient_only(),
             }, &[&surface])
             .unwrap();
         gpu.read_back(encoder, &colour).unwrap()

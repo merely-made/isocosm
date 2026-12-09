@@ -5,7 +5,8 @@
 // instanced box per placed content, whose fragment stage walks the content's
 // pointer grid and bricks as modulus's `brick_dda` walks them, and writes the
 // hit's colour and depth. Concatenated after modulus's `BRICK_DDA_WGSL`
-// (group 0, bindings 0 and 1), `ordered_dither.wgsl` and `body_shade.wgsl`.
+// (group 0, bindings 0 and 1), the light block, `ordered_dither.wgsl` and
+// `body_shade.wgsl`.
 
 @group(0) @binding(2)
 var<uniform> frame: Frame;
@@ -232,11 +233,9 @@ fn fs_march(input: MarchOut) -> MarchFrag {
         let peak = max(max(lit.x, lit.y), lit.z);
         colour = mix(lit, mark * peak, 0.72);
     }
-    if (frame.light_sun_enabled.w > 0.5) {
+    if (frame.slab_max_enabled.y > 0.5) {
         let normal = normalize((model * vec4<f32>(hit.normal, 0.0)).xyz);
-        let lambert = frame.light_toward_ambient.w + frame.light_sun_enabled.xyz
-            * max(dot(normal, frame.light_toward_ambient.xyz), 0.0);
-        colour = colour / max(shade, 0.001) * lambert;
+        colour = colour / max(shade, 0.001) * body_light(world.xyz, normal);
     }
     colour = mix(colour, vec3<f32>(1.0, 0.55, 0.10), input.tint.w * 0.28);
     var out: vec4<f32>;

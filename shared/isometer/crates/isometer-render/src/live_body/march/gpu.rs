@@ -147,6 +147,7 @@ impl MarchGpu {
             source: wgpu::ShaderSource::Wgsl(
                 [
                     modulus::BRICK_DDA_WGSL,
+                    &crate::light::light_wgsl(),
                     include_str!("../../ordered_dither.wgsl"),
                     include_str!("../../body_shade.wgsl"),
                     include_str!("../../march.wgsl"),

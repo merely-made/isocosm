@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MPL-2.0
 //! Product policy: native anatomy and actual Ground contacts into Isometer's
 //! shared implicit renderer. No derived pose is written back to the simulation.
-use super::{SiteScene, light::Block};
+use super::{SiteScene, light};
+use isometer::LightBlock;
 use isometer::render::implicit::{self, Frame};
 use isometer::{BodyLayer, SlabCamera};
 mod motion;
@@ -53,8 +54,8 @@ impl Bodies {
         layer: &mut BodyLayer,
         camera: SlabCamera,
         scene: &SiteScene,
-        block: Block,
-        light: f32,
+        block: &LightBlock,
+        scale: f32,
         target: &wgpu::Texture,
     ) -> Result<(), String> {
         let physical: Vec<_> = scene
@@ -139,9 +140,7 @@ impl Bodies {
             Frame {
                 clip_from_world: camera.clip_from_world(),
                 clip: camera.clip(),
-                toward_sun: block.toward,
-                ambient: block.ambient * light,
-                sun: block.sun.map(|v| v * light),
+                light: light::scaled(block, scale),
             },
             &batch,
         )?;

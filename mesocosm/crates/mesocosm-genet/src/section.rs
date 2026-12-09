@@ -18,15 +18,16 @@
 
 pub(crate) mod bodies;
 mod camera;
+mod capture;
 mod capsules;
 mod host;
 pub mod host_device;
 use host::SectionHost;
-mod light;
+pub mod light;
 mod smooth;
 mod tenant;
 pub use capsules::{pose_of, roster_of};
-pub use light::{Block as SkyBlock, SunSource};
+pub use light::SunSource;
 mod terrain;
 pub use terrain::{TerrainStyle, terrain_cell};
 mod inspection;
@@ -311,10 +312,14 @@ impl Section {
     }
 
     /// One light block for terrain and bodies (472), from the sim's sun at
-    /// the presented tick. Unset, both read ruling 970's fixed sun.
-    pub fn set_sky(&mut self, block: SkyBlock) {
-        self.scene.set_light(block.trace());
+    /// the presented tick. Unset, both read ruling 970's fixed sun. An
+    /// invalid block is refused and both keep their light.
+    pub fn set_sky(&mut self, block: isometer::LightBlock) -> Result<(), String> {
+        self.scene
+            .set_light(block.clone())
+            .map_err(|error| format!("sky: {error}"))?;
         self.body_tenant.set_block(block);
+        Ok(())
     }
 
     /// Transparent lit bodies, layered over the terrain by Netrender.
@@ -496,111 +501,6 @@ impl Section {
     /// The completed terrain texture imported by Netrender's frame graph.
     pub fn display_texture(&self) -> &wgpu::Texture {
         self.scene.display_texture()
-    }
-
-    /// Replace departed/refused native input in display, capture and queries.
-    /// No substitute terrain or body is created for an off-site critter.
-    pub fn withdraw(
-        &mut self,
-        encoder: &mut wgpu::CommandEncoder,
-        surface: Option<&wgpu::TextureView>,
-    ) {
-        self.invalidate_query();
-        self.scene.bodies_mut().clear_inspection();
-        self.scene.bodies_mut().stats = BodyFrameStats::default();
-        self.host_bodies.fallback.clear();
-        self.host_bodies.played_fallback = None;
-        let terrain = self
-            .scene
-            .display_texture()
-            .create_view(&Default::default());
-        let bodies = self.body_tenant.view();
-        for (view, colour) in std::iter::once((&terrain, wgpu::Color::BLACK))
-            .chain(std::iter::once((&bodies, wgpu::Color::TRANSPARENT)))
-            .chain(surface.map(|view| (view, wgpu::Color::BLACK)))
-        {
-            let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("Mesocosm withdrawn native view"),
-                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view,
-                    depth_slice: None,
-                    resolve_target: None,
-                    ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(colour),
-                        store: wgpu::StoreOp::Store,
-                    },
-                })],
-                depth_stencil_attachment: None,
-                timestamp_writes: None,
-                occlusion_query_set: None,
-                multiview_mask: None,
-            });
-        }
-    }
-
-    /// Reads the most recently traced frame back as RGBA8, with `overlay`
-    /// given the chance to composite chrome over it first. The staging buffer
-    /// and the row padding are the scene's.
-    pub fn capture(
-        &self,
-        overlay: impl FnOnce(&mut wgpu::CommandEncoder, &wgpu::TextureView, wgpu::TextureFormat),
-    ) -> Option<(u32, u32, Vec<u8>)> {
-        self.scene.capture(|encoder, view, format| {
-            if let Some(body) = self.body_view() {
-                Composite::new(&self.device, format).draw(
-                    &self.device,
-                    &self.queue,
-                    encoder,
-                    view,
-                    &body,
-                    (0.0, 0.0, self.width as f32, self.height as f32),
-                    (self.width, self.height),
-                );
-            }
-            overlay(encoder, view, format);
-        })
-    }
-
-    /// Reads a completed frame master back as RGBA8. RG3 uses this route so
-    /// its evidence crosses the same imported-tenant master as the live
-    /// window.
-    pub fn capture_from(
-        &self,
-        master: &wgpu::Texture,
-        overlay: impl FnOnce(&mut wgpu::CommandEncoder, &wgpu::TextureView, wgpu::TextureFormat),
-    ) -> Option<(u32, u32, Vec<u8>)> {
-        self.scene.capture_from(master, overlay)
-    }
-
-    /// Chromeless fallback: trace and composite directly into the surface.
-    pub fn draw(
-        &mut self,
-        encoder: &mut wgpu::CommandEncoder,
-        surface: &wgpu::TextureView,
-        frame: SectionFrame<'_>,
-    ) -> Result<(), String> {
-        self.render(encoder, frame)?;
-        self.composite.draw(
-            &self.device,
-            &self.queue,
-            encoder,
-            surface,
-            self.scene.display_view(),
-            (0.0, 0.0, self.width as f32, self.height as f32),
-            (self.width, self.height),
-        );
-        if let Some(body) = self.body_view() {
-            self.composite.draw(
-                &self.device,
-                &self.queue,
-                encoder,
-                surface,
-                &body,
-                (0.0, 0.0, self.width as f32, self.height as f32),
-                (self.width, self.height),
-            );
-        }
-        Ok(())
     }
 }
 

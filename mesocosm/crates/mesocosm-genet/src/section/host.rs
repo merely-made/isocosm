@@ -55,9 +55,13 @@ impl isometer::SceneHost for SectionHost<'_> {
         }
     }
 
-    /// The tenant's sun, for the shared pass hybrid draws with (case 1170).
-    fn body_light(&self) -> Option<isometer::BodyLight> {
-        Some(self.tenant.block().body(self.tenant.light()))
+    /// The sky's block scaled by `--body-light`, for the shared pass and
+    /// its images (cases 472, 1170).
+    fn body_light(&self) -> Option<isometer::LightBlock> {
+        Some(super::light::scaled(
+            self.tenant.block(),
+            self.tenant.light(),
+        ))
     }
 
     /// The pack's style for the body's declared tag, resolved at projection

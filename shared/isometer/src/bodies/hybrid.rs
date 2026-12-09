@@ -71,9 +71,9 @@ impl BodyLayer {
             .collect();
     }
 
-    /// The sun later live draws take; `None` keeps the fixed face shade.
-    pub(crate) fn set_light(&mut self, light: Option<BodyLight>) {
-        self.renderer.set_light(light);
+    /// The light later live draws take; `None` keeps the fixed face shade.
+    pub(crate) fn set_light(&mut self, light: Option<&LightBlock>) -> Result<(), LightError> {
+        self.renderer.set_light(light)
     }
 
     /// Each subject's presentation style for the next draw (case 1178).

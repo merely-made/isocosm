@@ -18,7 +18,7 @@ struct Host {
     examined: Option<SubjectKey>,
     /// A subject whose world holds only a sprite.
     held_sprite: Option<SubjectKey>,
-    light: Option<crate::BodyLight>,
+    light: Option<crate::LightBlock>,
     display: crate::BodyDisplay,
 }
 
@@ -36,8 +36,8 @@ impl SceneHost for Host {
             crate::hybrid::BodyDetail::Live
         }
     }
-    fn body_light(&self) -> Option<crate::BodyLight> {
-        self.light
+    fn body_light(&self) -> Option<crate::LightBlock> {
+        self.light.clone()
     }
     fn body_display(&self, _subject: SubjectKey) -> crate::BodyDisplay {
         self.display

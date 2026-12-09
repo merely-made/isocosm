@@ -10,7 +10,7 @@
 use bytemuck::{Pod, Zeroable};
 use modulus::BrickMap;
 
-use super::{LeasedAtlas, TraceLight};
+use super::{LeasedAtlas, LightBlock, LightError};
 use crate::{CritterPose, Flight, Grade, TerrainAppearance, TerrainPalette};
 
 const PERSPECTIVE: u32 = 0;
@@ -351,8 +351,9 @@ pub struct BrickFrameInput<'a> {
     /// from a producer promise into a tracer-validated identity: a lease
     /// at any other epoch is refused and the CPU path fills the frame.
     pub expected_read_epoch: Option<u64>,
-    /// The terrain's light; the default is the old literal sun, byte for byte.
-    pub light: TraceLight,
+    /// The terrain's light; `None` is ruling 970's fixed sun
+    /// ([`super::fixed_light`]).
+    pub light: Option<&'a LightBlock>,
 }
 
 impl<'a> BrickFrameInput<'a> {
@@ -385,12 +386,12 @@ impl<'a> BrickFrameInput<'a> {
             leased_atlas: None,
             clip_from_world: None,
             expected_read_epoch: None,
-            light: TraceLight::default(),
+            light: None,
         }
     }
 
-    pub fn with_light(mut self, light: TraceLight) -> Self {
-        self.light = light;
+    pub fn with_light(mut self, light: &'a LightBlock) -> Self {
+        self.light = Some(light);
         self
     }
 
@@ -517,6 +518,8 @@ pub enum BrickTraceError {
     MissingClipFromWorld,
     DevicePoll(String),
     Readback(String),
+    /// The frame's light block has no packed form.
+    Light(LightError),
 }
 
 impl std::fmt::Display for BrickTraceError {
@@ -542,6 +545,7 @@ impl std::fmt::Display for BrickTraceError {
             },
             Self::DevicePoll(message) => write!(f, "device poll failed: {message}"),
             Self::Readback(message) => write!(f, "readback failed: {message}"),
+            Self::Light(error) => write!(f, "terrain light: {error}"),
         }
     }
 }
@@ -549,52 +553,4 @@ impl std::fmt::Display for BrickTraceError {
 impl std::error::Error for BrickTraceError {}
 
 #[cfg(test)]
-mod camera_tests {
-    use super::*;
-
-    #[test]
-    fn orthographic_rays_share_direction_but_move_across_the_slab() {
-        let camera = TraceCamera::orthographic_slab(
-            [0.0, 4.0, 8.0],
-            [0.0, 0.0, -1.0],
-            [0.0, 1.0, 0.0],
-            5.0,
-            2.0,
-            6.0,
-        )
-        .unwrap();
-        let left = camera.ray_at([-1.0, 0.0]).unwrap();
-        let right = camera.ray_at([1.0, 0.0]).unwrap();
-        assert_eq!(left.1, right.1);
-        assert_eq!(left.0[0], -10.0);
-        assert_eq!(right.0[0], 10.0);
-        assert_eq!(left.0[2], 11.0);
-        assert_eq!(camera.far(), 6.0);
-        assert!(camera.ray_at([f32::NAN, 0.0]).is_none());
-        let invalid = TraceCamera {
-            forward: [0.0, 0.0, -2.0],
-            ..camera
-        };
-        assert!(invalid.ray_at([0.0, 0.0]).is_none());
-    }
-
-    #[test]
-    fn perspective_rays_share_an_eye_and_diverge() {
-        let camera = TraceCamera::perspective(
-            [0.0, 0.0, 0.0],
-            [0.0, 0.0, -1.0],
-            [0.0, 1.0, 0.0],
-            std::f32::consts::FRAC_PI_2,
-            1.0,
-            20.0,
-        )
-        .unwrap();
-        let left = camera.ray_at([-1.0, 0.0]).unwrap();
-        let right = camera.ray_at([1.0, 0.0]).unwrap();
-        assert_eq!(left.0, right.0);
-        assert!(left.1[0] < 0.0);
-        assert!(right.1[0] > 0.0);
-        assert_eq!(camera.far(), 20.0);
-        assert!(camera.ray_at([0.0, f32::INFINITY]).is_none());
-    }
-}
+mod camera_tests;

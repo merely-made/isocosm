@@ -50,7 +50,7 @@ pub(crate) struct Presentation {
     pub budget: usize,
     pub light: f32,
     /// The sky at the presented tick, from the sim (971).
-    pub sky: section::SkyBlock,
+    pub sky: isometer::LightBlock,
     pub terrain: section::TerrainStyle,
     pub terrain_y: f32,
     pub focus: Option<Id>,

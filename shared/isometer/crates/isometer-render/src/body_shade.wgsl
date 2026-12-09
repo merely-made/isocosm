@@ -6,10 +6,21 @@ struct Frame {
     slab_max_enabled: vec4<f32>,
     bounds_min: vec4<f32>,
     bounds_max: vec4<f32>,
-    // Toward the sun and ambient; sun weight and 1 when lit (case 1170).
-    light_toward_ambient: vec4<f32>,
-    light_sun_enabled: vec4<f32>,
+    // The stack's one light block (case 472), read when
+    // `slab_max_enabled.y` is 1; `LIGHT_BLOCK_WGSL` is prepended.
+    light: LightBlock,
 };
+
+// The block's light on a body surface at `world` facing `normal` (unit,
+// world): ambient, the sun and each point.
+fn body_light(world: vec3<f32>, normal: vec3<f32>) -> vec3<f32> {
+    var light = light_ambient(frame.light) + light_sun(frame.light, normal);
+    let points = min(u32(frame.light.header.x), LIGHT_POINTS);
+    for (var i = 0u; i < points; i = i + 1u) {
+        light = light + light_point(frame.light, i, world, normal);
+    }
+    return light;
+}
 
 // One body's colour table. Entry i is material i, and its w marks an entry the
 // table actually names; an all-zero block is "no table" and every material

@@ -76,12 +76,17 @@ impl Scene {
             ..
         } = &mut *self;
         let settings = host.hybrid_settings();
-        // One light for the live draw and every bake this frame; quantized
-        // under hybrid so images rebake only on a visible change (1170).
-        let light = host
-            .body_light()
-            .map(|light| settings.map_or(light, |s| light.quantized(s.light_step)));
-        bodies.set_light(light);
+        // One light for the live draw this frame, its points the nearest the
+        // camera; quantized under hybrid so images rebake only on a visible
+        // change (1170). Bakes take each body's own share of the whole block.
+        let light = host.body_light();
+        let live = light.as_ref().map(|light| {
+            let near = isometer_render::light::nearest(light, camera.centre);
+            settings.map_or(near.clone(), |s| isometer_render::light::quantized(&near, s.light_step))
+        });
+        bodies
+            .set_light(live.as_ref())
+            .map_err(|error| format!("body light: {error}"))?;
         let styles = bodies
             .drawn()
             .map(|subject| (subject, host.body_display(subject)))
@@ -98,7 +103,7 @@ impl Scene {
                 [*width, *height],
                 host,
                 settings,
-                light,
+                light.as_ref(),
             );
             bodies.draw_hybrid(device, queue, encoder, traced_view, camera, &coverage)
         } else {

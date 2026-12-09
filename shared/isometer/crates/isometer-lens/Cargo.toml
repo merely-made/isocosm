@@ -24,6 +24,9 @@ resident-ground-receipt = ["dep:burn", "conatus/burn"]
 # revision the resolver sees do not move with the crate.
 [dependencies]
 modulus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
+# The stack's one light block and its GPU form (case 472, brief §10); the
+# plain data alone, without the kiss3d wrapper.
+tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main", default-features = false }
 # Body documents and brick ground, from the family floor. The lens names no
 # product type in production code.
 isometer-core = { path = "../isometer-core" }

@@ -31,10 +31,11 @@ mod query;
 mod resident;
 mod vertex;
 
-pub use frame::{BodyDisplay, BodyLight};
+pub use frame::BodyDisplay;
 pub use march::{BodyGeometry, MarchHit, MarchSettings, PartDamage};
 use march::{MarchContents, MarchGpu};
 use frame::FrameUniform;
+use crate::light::{LIGHT_LEN, LightBlock, LightError};
 pub use materials::{PartMaterial, TISSUE_CHANNELS, tissue_average, tissue_colour};
 pub use palette::{MaterialPalette, PALETTE_ENTRIES, PaletteColour, linear_from_display};
 pub use query::{BodyHit, BodyQueryError, body_bounds, part_transform, pick_bodies, posed_quad};
@@ -256,7 +257,8 @@ pub struct LiveBodyRenderer {
     clock: u64,
     last_frame: Option<FrameUniform>,
     last_stats: BodyDrawStats,
-    light: Option<BodyLight>,
+    /// The packed light block, or `None` for the fixed face shade.
+    light: Option<[[f32; 4]; LIGHT_LEN]>,
     /// The style of bodies drawn without one of their own, and of bakes.
     display: BodyDisplay,
     geometry: BodyGeometry,
@@ -276,11 +278,13 @@ impl LiveBodyRenderer {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("mesocosm live body"),
             source: wgpu::ShaderSource::Wgsl(
-                concat!(
+                [
+                    &crate::light::light_wgsl(),
                     include_str!("ordered_dither.wgsl"),
                     include_str!("body_shade.wgsl"),
-                    include_str!("live_body.wgsl")
-                )
+                    include_str!("live_body.wgsl"),
+                ]
+                .concat()
                 .into(),
             ),
         });
@@ -405,10 +409,12 @@ impl LiveBodyRenderer {
         &self.unresident
     }
 
-    /// Light later draws and bakes by the scene's sun, or restore the fixed
-    /// face shade with `None`.
-    pub fn set_light(&mut self, light: Option<BodyLight>) {
-        self.light = light;
+    /// Light later draws and bakes by `light`, or restore the fixed face
+    /// shade with `None`. A block with more points than the pass holds is
+    /// refused and the light is unchanged.
+    pub fn set_light(&mut self, light: Option<&LightBlock>) -> Result<(), LightError> {
+        self.light = light.map(crate::light::packed).transpose()?;
+        Ok(())
     }
 
     /// The style for later bakes and for bodies drawn without a style.
@@ -503,7 +509,7 @@ impl LiveBodyRenderer {
                 self.cache_mesh(device, placement.volume.0, part_mesh, &mut stats);
             }
         }
-        let frame = FrameUniform::new(clip_from_world, clip_slab, self.light);
+        let frame = FrameUniform::new(clip_from_world, clip_slab, self.light.as_ref());
         let mut write = |buffer: &wgpu::Buffer, offset, bytes: &[u8]| match queue {
             Some(queue) => queue.write_buffer(buffer, offset, bytes),
             None => upload_in_order(device, encoder, buffer, offset, bytes),

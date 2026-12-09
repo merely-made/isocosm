@@ -41,8 +41,7 @@ impl Section {
             ..Grade::clay()
         };
         let [soil, rock, unknown] = terrain_colours(style);
-        let sky_light = self.body_tenant.block();
-        let daylight = (sky_light.sun.into_iter().fold(0.0, f32::max) * sky_light.toward[1] / 0.5).clamp(0.0, 1.0);
+        let daylight = super::light::daylight(self.body_tenant.block());
         let sky = [0.64, 0.73, 0.76];
         let night = [0.09, 0.13, 0.18];
         self.terrain_appearance = Some(TerrainAppearance {

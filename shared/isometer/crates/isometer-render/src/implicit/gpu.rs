@@ -3,6 +3,7 @@
 
 use super::{Primitive, Surface};
 use crate::ClipSlab;
+use crate::light::{LIGHT_LEN, LightBlock};
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Vec3, Vec4};
 
@@ -17,8 +18,7 @@ struct Uniform {
     limits: [f32; 4],
     bounds_min: [f32; 4],
     bounds_max: [f32; 4],
-    light: [f32; 4],
-    sun: [f32; 4],
+    light: [[f32; 4]; LIGHT_LEN],
 }
 #[derive(Clone, Copy, Pod, Zeroable)]
 #[repr(C)]
@@ -32,9 +32,8 @@ struct Draw {
 pub struct Frame {
     pub clip_from_world: [[f32; 4]; 4],
     pub clip: ClipSlab,
-    pub toward_sun: [f32; 3],
-    pub ambient: f32,
-    pub sun: [f32; 3],
+    /// Ambient (times the surface's sky term), the sun and each point.
+    pub light: LightBlock,
 }
 
 /// One caller-owned encoder, the existing terrain depth, and a bounded batch
@@ -86,7 +85,11 @@ impl Renderer {
         });
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("implicit anatomy"),
-            source: wgpu::ShaderSource::Wgsl(include_str!("surface.wgsl").into()),
+            source: wgpu::ShaderSource::Wgsl(
+                [&crate::light::light_wgsl(), include_str!("surface.wgsl")]
+                    .concat()
+                    .into(),
+            ),
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("implicit anatomy"),
@@ -225,13 +228,8 @@ impl Renderer {
             limits: [clip.max, 0.0, 0.0, 0.0],
             bounds_min: [min[0], min[1], min[2], enabled],
             bounds_max: [max[0], max[1], max[2], 0.0],
-            light: [
-                frame.toward_sun[0],
-                frame.toward_sun[1],
-                frame.toward_sun[2],
-                frame.ambient,
-            ],
-            sun: [frame.sun[0], frame.sun[1], frame.sun[2], 0.0],
+            light: crate::light::packed(&frame.light)
+                .map_err(|error| format!("implicit body light: {error}"))?,
         };
         queue.write_buffer(&self.frame, 0, bytemuck::bytes_of(&uniform));
         if !parts.is_empty() {

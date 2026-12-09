@@ -52,6 +52,11 @@ pub use skin::PartSkin;
 pub use style::{BodyDisplay, Style, StyleTable, UnknownStyle};
 pub use wire::{WireError, frame, unframe};
 
+/// Point lights each pass's light block holds (destructible volumes brief
+/// §10): the tracer's, the body pass's and the soft lens's uniforms carry
+/// this many, and a scene keeps the nearest this many of a host's points.
+pub const LIGHT_POINTS: usize = 16;
+
 /// The flat wire form of a part's origin, shared with every other v0
 /// reader; a product writes it from its own lineage (756).
 pub use wing_formats::PartOrigin;

@@ -13,10 +13,15 @@ use isometer_mesh::{Volume, VolumeMap};
 
 const SIDE: u32 = 129;
 
-struct Plain;
-impl SceneHost for Plain {}
+/// A host whose bodies take `0` (or the fixed face shade).
+pub(super) struct Lit(pub(super) Option<crate::LightBlock>);
+impl SceneHost for Lit {
+    fn body_light(&self) -> Option<crate::LightBlock> {
+        self.0.clone()
+    }
+}
 
-struct Flat;
+pub(super) struct Flat;
 impl Terrain for Flat {
     fn sea_level(&self, _extent: i32) -> i32 {
         1
@@ -26,7 +31,7 @@ impl Terrain for Flat {
     }
 }
 
-fn draw(seed: u64, k: u64, n: u64) -> u64 {
+pub(super) fn draw(seed: u64, k: u64, n: u64) -> u64 {
     let mut z = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ k.wrapping_add(0xD1B5_4A32_D192_ED03);
     z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
     z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
@@ -34,7 +39,7 @@ fn draw(seed: u64, k: u64, n: u64) -> u64 {
 }
 
 /// `size` cells of material `base` with drawn holes and other materials.
-fn volume(seed: u64, size: [u32; 3], base: u8) -> Volume {
+pub(super) fn volume(seed: u64, size: [u32; 3], base: u8) -> Volume {
     let mut v = Volume::solid(size, base);
     for x in 0..size[0] {
         for y in 0..size[1] {
@@ -51,7 +56,7 @@ fn volume(seed: u64, size: [u32; 3], base: u8) -> Volume {
     v
 }
 
-fn at(subject: u64, document: &BodyDocument, position: [f32; 3]) -> SceneBody<'_> {
+pub(super) fn at(subject: u64, document: &BodyDocument, position: [f32; 3]) -> SceneBody<'_> {
     SceneBody {
         pose: Pose {
             position,
@@ -68,9 +73,24 @@ fn shot(
     map: &VolumeMap,
     terrain: Option<&GroundTerrain<'_>>,
 ) -> Vec<[u8; 4]> {
+    shot_under(None, geometry, bodies, map, terrain)
+}
+
+/// As [`shot`], with terrain and bodies both lit by `light`, or the
+/// tracer's fixed sun and the fixed face shade.
+pub(super) fn shot_under(
+    light: Option<&crate::LightBlock>,
+    geometry: BodyGeometry,
+    bodies: &[SceneBody<'_>],
+    map: &VolumeMap,
+    terrain: Option<&GroundTerrain<'_>>,
+) -> Vec<[u8; 4]> {
     let (device, queue) = crate::test_gpu::device().expect("an adapter");
     let mut scene = Scene::new(device, queue, SIDE, SIDE).unwrap();
     scene.bodies_mut().set_geometry(geometry);
+    if let Some(light) = light {
+        scene.set_light(light.clone()).expect("a valid light");
+    }
     let mut encoder = scene.device.create_command_encoder(&Default::default());
     scene
         .render(
@@ -89,7 +109,7 @@ fn shot(
                 body_budget: 8,
                 capsules: None,
             },
-            &mut Plain,
+            &mut Lit(light.cloned()),
         )
         .unwrap();
     scene.queue.submit([encoder.finish()]);
@@ -101,7 +121,7 @@ fn shot(
         .collect()
 }
 
-fn near(a: [u8; 4], b: [u8; 4]) -> bool {
+pub(super) fn near(a: [u8; 4], b: [u8; 4]) -> bool {
     (0..3).all(|i| a[i].abs_diff(b[i]) <= 3)
 }
 

@@ -35,10 +35,10 @@ struct TraceParams {
     terrain: array<vec4<f32>, TERRAIN_ENTRIES>,
     // Column-major world-to-clip for the depth join; identity when unused.
     clip_from_world: mat4x4<f32>,
-    // Terrain light: [0] toward the sun (xyz) and ambient (w); [1] the sun's
-    // per-channel weight. Today's literal by default. Ahead of the pose,
-    // whose declared length here is shorter than the host's buffer.
-    light: array<vec4<f32>, 2>,
+    // Terrain light, the stack's one block (`LIGHT_BLOCK_WGSL`, prepended
+    // with `LIGHT_POINTS`). Ruling 970's fixed sun by default. Ahead of the
+    // pose, whose declared length here is shorter than the host's buffer.
+    light: LightBlock,
     critter: CritterParams,
 };
 
@@ -464,8 +464,12 @@ fn trace_sample(in: VsOut) -> TraceSample {
         );
         return TraceSample(vec4(colour, 1.0), ray.origin + ray.direction * params.camera.far, false);
     }
-    let sun = normalize(params.light[0].xyz);
-    let light = vec3(params.light[0].w) + params.light[1].xyz * max(0.0, dot(hit.normal, sun));
+    let surface = ray.origin + ray.direction * hit.t;
+    var light = light_ambient(params.light) + light_sun(params.light, hit.normal);
+    let points = min(u32(params.light.header.x), LIGHT_POINTS);
+    for (var i = 0u; i < points; i = i + 1u) {
+        light = light + light_point(params.light, i, surface, hit.normal);
+    }
     // Where the section's own wall stands inside solid ground.
     //
     // The DDA seeds its normal to `+y` and returns that seed unchanged for a

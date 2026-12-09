@@ -17,10 +17,10 @@
 use isometer_lens::{
     AtlasLimits, BrickChange, BrickDiagnostics, BrickFrameInput, BrickMap, BrickRevision,
     BrickTracer, CritterPose, FRAME_FORMAT, Grade, TerrainAppearance, TerrainPalette,
-    TraceLight,
 };
+use isometer_render::light::{LightBlock, LightError};
 
-use crate::bodies::{BodyFrameStats, BodyLayer, SceneBody, SceneVolumes};
+use crate::bodies::{BodyLayer, SceneBody, SceneVolumes};
 use crate::camera::SlabCamera;
 use crate::glyphs::GlyphLayer;
 use crate::query::PresentedFrame;
@@ -36,6 +36,8 @@ mod residency;
 mod terrain;
 pub use bands::{BandStats, TerrainBands};
 mod coordinates;
+mod host;
+pub use host::SceneHost;
 pub use columns::ColumnTerrain;
 pub use residency::{
     BRICK_BYTES, BrickSource, FramedBricks, PagedTerrain, Rebuild, Residency, ResidencySettings,
@@ -90,76 +92,6 @@ pub struct SceneStats {
     pub terrain_drawn: bool,
 }
 
-/// The host policy a frame calls back into.
-///
-/// Every method here is a seam of this extraction rather than a permanent
-/// one: the capsule fallback is Mesocosm's alone — the scene reports that a
-/// body would not project and the host decides what the frame shows instead.
-pub trait SceneHost {
-    /// A host-owned body pass runs after the terrain depth pre-pass.
-    fn uses_body_tenant(&self) -> bool {
-        false
-    }
-
-    fn encode_body_tenant(
-        &mut self,
-        _encoder: &mut wgpu::CommandEncoder,
-        _bodies: &mut BodyLayer,
-        _camera: SlabCamera,
-    ) -> Result<(), String> {
-        Ok(())
-    }
-
-    /// Product quality for the shared voxel body pass. The default keeps all
-    /// bodies live, as do host-owned body tenants.
-    fn hybrid_settings(&self) -> Option<crate::hybrid::HybridSettings> {
-        None
-    }
-
-    /// Product examination policy, in addition to the body layer's focus,
-    /// selected part and controlled specimen.
-    fn hybrid_examined(&self, _subject: crate::SubjectKey) -> bool {
-        false
-    }
-
-    /// The finest rung the product's world holds for a subject (case 1171).
-    fn hybrid_held(&self, _subject: crate::SubjectKey) -> crate::hybrid::BodyDetail {
-        crate::hybrid::BodyDetail::Live
-    }
-
-    /// The scene's sun for the shared body pass and its images (case 1170).
-    /// The default keeps the fixed face shade.
-    fn body_light(&self) -> Option<crate::BodyLight> {
-        None
-    }
-
-    /// A subject's presentation style; the host keys it on whatever class of
-    /// thing it chooses (case 1178). The default is the exact-sRGB baseline.
-    fn body_display(&self, _subject: crate::SubjectKey) -> crate::BodyDisplay {
-        crate::BodyDisplay::Srgb
-    }
-
-    /// Before the frame's bodies are projected.
-    fn begin(&mut self) {}
-
-    /// One body whose projection or bounds failed, with the frame's counters
-    /// so a substitute presentation still spends the frame's budget.
-    fn fallback(&mut self, _body: &SceneBody<'_>, _stats: &mut BodyFrameStats) {}
-
-    /// After the projection pass, for counters only the host can read back.
-    fn prepared(&mut self, _bodies: &mut BodyLayer) {}
-
-    /// Capsule stand-ins for everything but the always-visible body.
-    fn roster(&self) -> &[CritterPose] {
-        &[]
-    }
-
-    /// The always-visible body's stand-in, at full capsule fidelity.
-    fn played(&self) -> Option<&CritterPose> {
-        None
-    }
-}
-
 pub struct Scene {
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
@@ -171,9 +103,10 @@ pub struct Scene {
     /// tileset or a biome names it once and the frames after it inherit it.
     /// `None` keeps the tracer's fixed soil, rock and unknown arithmetic.
     terrain_palette: Option<TerrainPalette>,
-    /// The terrain's light, host state like the palette. Default: the
-    /// tracer's literal sun, so hosts that never set it are unchanged.
-    light: TraceLight,
+    /// The terrain's light in world units, host state like the palette.
+    /// Default: the tracer's literal sun, so hosts that never set it are
+    /// unchanged.
+    light: LightBlock,
     /// A CPU map change that has not reached a successful terrain encode.
     /// Isolated previews and failed frames must not consume its upload.
     terrain_upload_pending: bool,
@@ -223,7 +156,7 @@ impl Scene {
             map: None,
             query_terrain: Default::default(),
             terrain_palette: None,
-            light: TraceLight::default(),
+            light: isometer_lens::fixed_light(),
             terrain_upload_pending: true,
             terrain_diagnostics: None,
             terrain_cell: 1.0,
@@ -339,9 +272,15 @@ impl Scene {
         self.terrain_palette = palette;
     }
 
-    /// Lights the traced terrain with `light` from the next frame on.
-    pub fn set_light(&mut self, light: TraceLight) {
+    /// Lights the traced terrain with `light` (world units) from the next
+    /// frame on; each frame takes the points nearest its camera. An invalid
+    /// block is refused and the light is unchanged.
+    pub fn set_light(&mut self, light: LightBlock) -> Result<(), LightError> {
+        if !light.is_valid() {
+            return Err(LightError::Invalid);
+        }
         self.light = light;
+        Ok(())
     }
 
     /// Binds a map the host built itself, pending a full upload.
@@ -495,7 +434,8 @@ impl Scene {
             .with_roster(&roster);
             input.terrain_appearance = coordinates::appearance(frame.terrain_appearance,cell);
             input.terrain_palette = terrain_palette.as_ref();
-            input.light = *light;
+            let light = coordinates::light(light, camera.centre, cell);
+            input.light = Some(&light);
             if let Some(pose) = &played {
                 input = input.with_pose(pose);
             }
@@ -532,7 +472,8 @@ impl Scene {
             .with_roster(&roster);
             input.terrain_appearance = coordinates::appearance(frame.terrain_appearance,cell);
             input.terrain_palette = terrain_palette.as_ref();
-            input.light = *light;
+            let light = coordinates::light(light, camera.centre, cell);
+            input.light = Some(&light);
             if let Some(pose) = &played {
                 input = input.with_pose(pose);
             }

@@ -27,6 +27,7 @@ pub mod composite;
 pub mod geometry;
 pub mod hybrid;
 pub mod implicit;
+pub mod light;
 pub mod live_body;
 pub mod sprites;
 
@@ -34,12 +35,13 @@ use isometer_mesh::BodyMesh;
 use wgpu::util::DeviceExt;
 
 pub use camera::Camera;
+pub use light::{Ambient, LightBlock, LightError, PointLight, Sun};
 pub use geometry::{
     SceneItem, Vertex, build_scene_vertices, build_vertices, deadened, face_shade, trophic_colour,
     material_colour, warning_colour,
 };
 pub use live_body::{
-    BodyDisplay, BodyDrawStats, BodyLight, ClipSlab, LiveBody, LiveBodyError, LiveBodyRenderer, MaterialPalette,
+    BodyDisplay, BodyDrawStats, ClipSlab, LiveBody, LiveBodyError, LiveBodyRenderer, MaterialPalette,
     PALETTE_ENTRIES, PaletteColour, PartMaterial, TISSUE_CHANNELS, linear_from_display,
     tissue_average, tissue_colour,
 };

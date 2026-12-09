@@ -1,6 +1,6 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-09: building. H1 to H9 are built, with D5 to D9 open
+**Status:** 2026-12-09: building. H1 to H10 are built, with D5 to D9 open
 (Questions); Seiche's S1 to S4 and S5a have landed
 (Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
@@ -563,6 +563,45 @@ with the recommendations." Each was built as recommended on 2026-12-07
   `fd591ee`: `webcue` takes `document-session-api` from crates.io while
   inker takes genet's, which the Isocosm root and Mesocosm patch. The
   isometer manifest now carries the same patch row.
+- 2026-12-09, H10: the scene's light block is in world units. The tracer
+  takes it in its cells (each point's position and radius divided by the
+  cell, its intensity by the cell squared), and a sprite bake in its
+  body's own frame (`isometer_render::light::local`). A frame keeps the
+  `LIGHT_POINTS` (16) points nearest the camera; a bake keeps those
+  nearest its body that reach it. Each image keys its own share of the
+  light, quantized by `light_step`, so a torch moving by one body rebakes
+  that body's image alone. A block of more points than a pass holds is
+  refused by the pass, not truncated. The trace uniform grows from 9 664
+  to 10 208 bytes, 62.3% of WebGL2's 16 KiB binding.
+- 2026-12-09, H10: `SceneHost::body_light` returns a `LightBlock`; `None`
+  keeps the fixed face shade, so Eponym's and Isocosm's hosts, which set
+  none, draw as before. Mesocosm's `--body-light` scales every term of
+  the sky's block (sun, ambient and points), and its `section::light`
+  module now makes blocks (`fixed`, `from_sim`, `scaled`, `daylight`);
+  the kiss3d form with its π went with the kiss3d body path. The soft
+  lens keeps its sky term (0.82 + 0.48·n.y) on the ambient and adds each
+  point.
+- 2026-12-09, H10: the occlusion volume (`isometer::occlusion`) is
+  defined in integers: cell centres and mover origins at 1/16 cell, turns
+  at 1/16384 rounded from the quat's Q30, packed relative to the ring's
+  low corner, so every product stays under 2³¹ for movers up to 256 cells
+  a side and rings up to 4096 bricks. A hunk moving at a grid placement
+  covers exactly its footprint; a posed part is its oriented box. The
+  kernel (CubeCL 0.12.0-pre.3, Seiche's version, a thread a word) equals
+  the definition bit for bit on lavapipe over drawn edits and movers. No
+  host feeds it yet and no pass marches it: shadows and ambient occlusion
+  wait on Presentation 6's testing pass, and bits nothing reads would be
+  paid for each frame.
+- 2026-12-09, H10: three `isometer-lens` draws fail at `fd591ee` as they
+  do here, before any of this work: the unbound palette's habitat soil
+  (the habitat path encodes sRGB and the draw expects linear), the level
+  section's per-channel ladder, and the unlit floor's gate; so does
+  `isometer`'s `scene::bands` chart camera draw. They are left as found.
+- 2026-12-09, H10: three files left over the line ceiling were split
+  along seams they had: `SceneHost` to `isometer/src/scene/host.rs`,
+  Mesocosm's section output (`withdraw`, `capture`, `draw`) to
+  `section/capture.rs`, and the tracer's camera tests to
+  `tracer/types/camera_tests.rs`.
 
 ## Progress
 
@@ -676,6 +715,22 @@ with the recommendations." Each was built as recommended on 2026-12-07
   mesh under both projections, one upload per content and none on return,
   WebGL2-class limits, the coarser mip and the mesh fallback, the damage
   mask, the pick, the scene's per-pixel occlusion, and the sprite hold.
+- 2026-12-09: H10 built. `TraceLight`, `BodyLight` and Mesocosm's
+  `section::light::Block` are gone; the tracer (`BrickFrameInput::light`),
+  the body pass and the march (`FrameUniform`'s packed block and
+  `body_shade.wgsl`'s `body_light`), the soft lens (`implicit::Frame::
+  light`) and the sprite bake read `tenant::LightBlock` with its points
+  through `LIGHT_BLOCK_WGSL`. `Scene::set_light` takes a block and
+  refuses an invalid one. `isometer::occlusion`: the CPU volume laid per
+  dirty box and composed per dirty brick, and its CubeCL cache behind
+  `cubecl`. Draws: a torch three cells over the ground lights it by the
+  window; a point light brightens traced terrain, a hunk and a body,
+  alone and together, and darkens nothing, with a torch out of range
+  changing no pixel; a point rebakes only the images it reaches; the
+  dirty rebuild equals the whole one over drawn edits; a moving hunk on
+  the grid covers its footprint; the kernel equals the definition bit for
+  bit; and no crate under `cosmograph` or `isocosm-system` reaches
+  `isometer` by any path dependency.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
@@ -699,4 +754,11 @@ with the recommendations." Each was built as recommended on 2026-12-07
   `SceneBody::damage`, `HybridSettings::starved_frames`,
   `HybridStats::starved_bodies`, the counters `march_upload_bytes`,
   `march_loads`, `marched`, `unresident` and `content_upload_bytes`, and
-  the shader files `march.wgsl` and `body_shade.wgsl`.
+  the shader files `march.wgsl` and `body_shade.wgsl`; from H10,
+  `LIGHT_POINTS`, `fixed_light`, `isometer_render::light::{quantized,
+  stamp, local, nearest}`, `BrickTraceError::Light`, the WGSL
+  `body_light`, Mesocosm's `section::light::{fixed, from_sim, scaled,
+  daylight}`, and `isometer::occlusion` with `Occlusion`, `Mover`
+  (`hunk`, `part`), `Packed`, `Bits`, `OcclusionError`, `kernel::Cache`,
+  the constants `WORDS`, `SUB`, `TURN`, `SPAN`, `RING`, `RECORD`, and the
+  `cubecl` feature.

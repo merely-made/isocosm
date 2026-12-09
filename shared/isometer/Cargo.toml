@@ -41,9 +41,20 @@ cambium-rootstock = { git = "https://github.com/merely-made/graphshell.git", bra
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl"] }
 # The frame receipt is serialized by the hosts' bench and receipts lanes.
 serde = { version = "1", features = ["derive"] }
+# The occlusion volume's cache where compute exists (hunks plan H10): the
+# CubeCL kernel, at the version Seiche's resident client registers, so one
+# host device serves both. Off by default.
+cubecl = { version = "=0.12.0-pre.3", default-features = false, features = ["std", "wgpu"], optional = true }
+bytemuck = { version = "1", optional = true }
+
+[features]
+cubecl = ["dep:cubecl", "dep:bytemuck"]
 
 [dev-dependencies]
 serde_json = "1"
+# The drawn grid H10's occlusion draws edit, and the manifests they walk.
+isometer-space = { path = "crates/isometer-space", features = ["fixtures"] }
+toml = "1"
 pollster = "1"
 # The host render core a `ProducerContext` carries, at the sources
 # cambium-rootstock resolves, so the test's core is the host's own type.

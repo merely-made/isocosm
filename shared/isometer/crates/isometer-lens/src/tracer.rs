@@ -33,7 +33,9 @@ use params::{
 use residency::ResidentMap;
 
 pub use lease::LeasedAtlas;
-pub use light::TraceLight;
+pub use light::{
+    Ambient, LIGHT_BLOCK_WGSL, LightBlock, LightError, PointLight, Sun, fixed_light,
+};
 pub use types::{
     BrickCapture, BrickChange, BrickDiagnostics, BrickFrameInput, BrickRevision, BrickTraceError,
     SlabWall, TraceCamera,
@@ -149,8 +151,9 @@ impl BrickTracer {
         // layouts is a silent misread of the uniform.
         let shader_source = format!(
             "{BRICK_DDA_WGSL}\nconst ROSTER_MEMBERS = {MAX_ROSTER};\nconst ROSTER_PAIRS = {};\n\
-             const TERRAIN_BASE = {TERRAIN_BASE}u;\nconst TERRAIN_ENTRIES = {TERRAIN_ENTRIES}u;\n{}",
+             const TERRAIN_BASE = {TERRAIN_BASE}u;\nconst TERRAIN_ENTRIES = {TERRAIN_ENTRIES}u;\n{}{}",
             MAX_ROSTER_CAPSULES * 2,
+            light::light_wgsl(),
             include_str!("tracer.wgsl")
         );
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -337,7 +340,7 @@ impl BrickTracer {
             ..Default::default()
         };
         self.ensure_map(input, &mut diagnostics);
-        let params = TraceParams::from_input(input);
+        let params = TraceParams::from_input(input)?;
         if self.last_params != Some(params) {
             self.queue
                 .write_buffer(&self.params, 0, bytemuck::bytes_of(&params));

@@ -20,7 +20,8 @@ pub use isometer_render::live_body::{BodyGeometry, MarchSettings, PartDamage};
 
 /// The renderer's colour table and its entries, reached through the facade so
 /// a host names one crate.
-pub use isometer_render::live_body::{BodyDisplay, BodyLight, MaterialPalette, PaletteColour};
+pub use isometer_render::light::{Ambient, LightBlock, LightError, PointLight, Sun};
+pub use isometer_render::live_body::{BodyDisplay, MaterialPalette, PaletteColour};
 
 use crate::camera::{SlabCamera, SlabWindow};
 use crate::volumes::DeclaredExtentVolumes;

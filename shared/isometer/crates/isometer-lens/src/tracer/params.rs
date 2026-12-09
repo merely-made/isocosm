@@ -41,10 +41,10 @@ pub(super) struct TraceParams {
     pub terrain: [[f32; 4]; TERRAIN_ENTRIES],
     /// Column-major, identity when the frame carries no depth join.
     pub clip_from_world: [[f32; 4]; 4],
-    /// Terrain light: toward the sun and ambient, then the sun's weight.
-    /// Ahead of the pose, which the shader declares shorter than the host
-    /// buffer, so a field after it would not line up.
-    pub light: [[f32; 4]; 2],
+    /// Terrain light, the packed block (sun, ambient, points). Ahead of the
+    /// pose, which the shader declares shorter than the host buffer, so a
+    /// field after it would not line up.
+    pub light: [[f32; 4]; super::light::LIGHT_LEN],
     pub critter: CritterParams,
 }
 
@@ -78,8 +78,8 @@ pub(super) const ROSTER_BUFFER_BYTES: u64 =
     ROSTER_HEADER_BYTES + (MAX_ROSTER * size_of::<RosterPose>()) as u64;
 
 impl TraceParams {
-    pub(super) fn from_input(input: BrickFrameInput<'_>) -> Self {
-        Self {
+    pub(super) fn from_input(input: BrickFrameInput<'_>) -> Result<Self, BrickTraceError> {
+        Ok(Self {
             camera: input.camera,
             space: BrickTraceSpace::from_map(input.map),
             fog: [
@@ -96,9 +96,9 @@ impl TraceParams {
             ],
             terrain: terrain_of(input),
             clip_from_world: input.clip_from_world.unwrap_or(IDENTITY),
-            light: input.light.packed(),
+            light: super::light::packed(input.light).map_err(BrickTraceError::Light)?,
             critter: CritterParams::from_pose(input.pose),
-        }
+        })
     }
 }
 
@@ -404,10 +404,11 @@ mod tests {
         assert!(ROSTER_BUFFER_BYTES < limit);
         assert!((size_of::<TraceParams>() as u64) < limit);
         // Both bindings are live at once, and each has to fit the same limit
-        // on its own. The frame uniform (header 1 376 B + pose, the slab wall,
-        // the 1 KiB material palette and modulus's 64-byte trace space with its
-        // pointer base included) spends 59.0%, the roster 93.8%.
-        assert_eq!(size_of::<TraceParams>(), 9664);
+        // on its own. The frame uniform (header 1 920 B + pose, the slab wall,
+        // the 1 KiB material palette, modulus's 64-byte trace space with its
+        // pointer base, and the 576-byte light block of 16 points) spends
+        // 62.3%, the roster 93.8%.
+        assert_eq!(size_of::<TraceParams>(), 10_208);
         assert_eq!(ROSTER_BUFFER_BYTES * 100 / limit, 93);
         // The budget §3 writes as `M × (C + 1) ≤ 511`, checked rather than
         // recited: 40 members at 11 capsules is 480, and one more capsule each

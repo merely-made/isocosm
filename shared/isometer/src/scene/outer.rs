@@ -58,7 +58,8 @@ impl Scene {
         .with_clip_from_world(camera.clip_from_world());
         input.terrain_palette = self.terrain_palette.as_ref();
         input.terrain_appearance = coordinates::appearance(frame.terrain_appearance, band.cell);
-        input.light = self.light;
+        let light = coordinates::light(&self.light, frame.camera.centre, band.cell);
+        input.light = Some(&light);
         let outer = band
             .tracer
             .encode_with_depth(encoder, &self.traced_view, &self.bodies.depth_view, input)

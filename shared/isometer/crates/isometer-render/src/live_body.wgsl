@@ -93,11 +93,10 @@ fn fs_main(input: VertexOut) -> @location(0) vec4<f32> {
         // Retain the caller's body tint, including its deadened carrion tone.
         colour = mix(input.color, mark * shade, 0.72);
     }
-    if (frame.light_sun_enabled.w > 0.5) {
-        // Replace the fixed face shade with the scene sun's Lambert term.
-        let lambert = frame.light_toward_ambient.w + frame.light_sun_enabled.xyz
-            * max(dot(input.normal_shade.xyz, frame.light_toward_ambient.xyz), 0.0);
-        colour = colour / max(input.normal_shade.w, 0.001) * lambert;
+    if (frame.slab_max_enabled.y > 0.5) {
+        // Replace the fixed face shade with the light block's.
+        let lit = body_light(input.world_position, input.normal_shade.xyz);
+        colour = colour / max(input.normal_shade.w, 0.001) * lit;
     }
     // Selection remains an accent. Replacing the material colour with amber
     // would conceal the tissue reading the inspection asked for.

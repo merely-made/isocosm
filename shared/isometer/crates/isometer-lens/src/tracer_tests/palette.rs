@@ -18,8 +18,9 @@ use isometer_core::ground::{Ground, Terrain};
 
 use crate::{
     BrickFrameInput, BrickMap, BrickRevision, BrickTracer, Grade, TerrainAppearance,
-    TerrainPalette, TraceCamera, TraceLight,
+    TerrainPalette, TraceCamera,
 };
+use crate::{Ambient, LightBlock, PointLight, Sun, fixed_light};
 
 /// Bands two columns wide, one material each. 0..=15 are palette entries
 /// 1..=16; the last band is past the table and has to read as entry 0.
@@ -235,11 +236,13 @@ fn an_unbound_palette_keeps_the_classic_and_habitat_colours_exact() {
     );
 }
 
-/// The light slot: the default is the shader's old literal (the receipts
-/// above), and a named light replaces both terms. A top face straight under
-/// a sun at the zenith reads `ambient + sun`; with the sun out, `ambient`.
+/// The light block: the default is ruling 970's fixed sun (the receipts
+/// above), and a named block replaces it. A top face straight under a sun
+/// at the zenith reads `ambient + sun`; with the sun out, `ambient`; a point
+/// light three cells over it adds its inverse square inside its radius and
+/// nothing past it.
 #[test]
-fn the_light_slot_replaces_the_literal_sun() {
+fn the_light_block_replaces_the_fixed_sun_and_its_points_light_the_ground() {
     let ground = Ground::grow(&Bands, EXTENT);
     let map = BrickMap::from_ground(&ground).expect("atlas capacity");
     let Some(mut tracer) = crate::test_gpu::tracer(WIDTH, HEIGHT) else {
@@ -251,19 +254,40 @@ fn the_light_slot_replaces_the_literal_sun() {
     let input =
         BrickFrameInput::for_camera(&map, BrickRevision(ground.revision()), overhead(), &grade);
     let soil = [0.38, 0.24, 0.13];
-    let read = |tracer: &mut BrickTracer, light| {
+    let read = |tracer: &mut BrickTracer, light: &LightBlock| {
         let frame = tracer.capture(input.with_light(light)).expect("lit frame");
         frame.pixels[at..at + 3].to_vec()
     };
     let default = tracer.capture(input).expect("default frame");
-    assert_eq!(read(&mut tracer, TraceLight::default()), default.pixels[at..at + 3]);
+    assert_eq!(read(&mut tracer, &fixed_light()), default.pixels[at..at + 3]);
 
-    let zenith = |ambient, sun| TraceLight { toward_sun: [0.0, 1.0, 0.0], ambient, sun };
+    let ambient = |intensity| Ambient { color: [1.0; 3], intensity };
+    let zenith = |intensity, sun: f32| LightBlock {
+        sun: Some(Sun { direction: [0.0, -1.0, 0.0], color: [1.0; 3], intensity: sun, casts_shadows: false }),
+        ambient: ambient(intensity),
+        points: Vec::new(),
+    };
+    // The top face is the plane y = SURFACE + 1.
+    let top = SURFACE as f32 + 1.0;
+    let torch = |height: f32| LightBlock {
+        sun: None,
+        ambient: ambient(0.1),
+        points: vec![PointLight {
+            position: [0.5, top + height, 0.5],
+            color: [1.0; 3],
+            intensity: 2.0,
+            radius: 12.0,
+            casts_shadows: false,
+        }],
+    };
+    let window = (1.0f32 - (3.0f32 / 12.0).powi(4)).powi(2);
     for (light, level, what) in [
-        (zenith(0.2, [0.5; 3]), 0.7, "ambient and sun"),
-        (zenith(0.1, [0.0; 3]), 0.1, "night: ambient only"),
+        (zenith(0.2, 0.5), 0.7, "ambient and sun"),
+        (zenith(0.1, 0.0), 0.1, "night: ambient only"),
+        (torch(3.0), 0.1 + 2.0 * window / 9.0, "a point light three cells up"),
+        (torch(13.0), 0.1, "a point light past its radius"),
     ] {
-        let got = read(&mut tracer, light);
+        let got = read(&mut tracer, &light);
         for channel in 0..3 {
             let expected = (soil[channel] * level * 255.0_f32).round() as i32;
             assert!((expected - got[channel] as i32).abs() <= 2, "{what}: channel {channel}");

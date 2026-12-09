@@ -233,10 +233,14 @@ impl SpriteAtlas {
         ))
     }
 
-    /// Light later bakes by the scene's sun; images baked under another
-    /// light must be invalidated by the caller's lighting revision.
-    pub fn set_light(&mut self, light: Option<crate::live_body::BodyLight>) {
-        self.baker.set_light(light);
+    /// Light later bakes by `light`, in the baked body's own frame (see
+    /// [`crate::light::local`]); images baked under another light must be
+    /// invalidated by the caller's lighting revision.
+    pub fn set_light(
+        &mut self,
+        light: Option<&crate::light::LightBlock>,
+    ) -> Result<(), crate::light::LightError> {
+        self.baker.set_light(light)
     }
 
     /// The presentation style later bakes use; the caller keys images by it.
