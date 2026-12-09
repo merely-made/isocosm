@@ -14,7 +14,7 @@ use crate::camera::Camera;
 use isometer_core::{VolumeRef, Yaw};
 use isometer_mesh::{BodyMesh, Volume};
 
-const SIDE: u32 = 96;
+pub(in crate::live_body) const SIDE: u32 = 96;
 
 fn draw(seed: u64, k: u64, n: u64) -> u64 {
     use sha2::{Digest, Sha256};
@@ -24,7 +24,7 @@ fn draw(seed: u64, k: u64, n: u64) -> u64 {
     u64::from_le_bytes(h.finalize()[..8].try_into().unwrap()) % n.max(1)
 }
 
-fn device(limits: wgpu::Limits) -> Option<(wgpu::Device, wgpu::Queue)> {
+pub(in crate::live_body) fn device(limits: wgpu::Limits) -> Option<(wgpu::Device, wgpu::Queue)> {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
     let adapter = pollster::block_on(instance.request_adapter(&Default::default())).ok()?;
     let descriptor = wgpu::DeviceDescriptor {
@@ -54,13 +54,13 @@ fn volume(seed: u64, n: u32) -> Volume {
     v
 }
 
-struct Shot {
-    colour: Vec<u8>,
-    depth: Vec<f32>,
-    stats: BodyDrawStats,
+pub(in crate::live_body) struct Shot {
+    pub(in crate::live_body) colour: Vec<u8>,
+    pub(in crate::live_body) depth: Vec<f32>,
+    pub(in crate::live_body) stats: BodyDrawStats,
 }
 
-fn shoot(
+pub(in crate::live_body) fn shoot(
     (device, queue): &(wgpu::Device, wgpu::Queue),
     live: &mut LiveBodyRenderer,
     clip: [[f32; 4]; 4],
@@ -207,14 +207,18 @@ fn bodies<'a>(meshes: &'a [BodyMesh], poses: &[([f32; 3], f32, Yaw)]) -> Vec<Liv
         .collect()
 }
 
-fn clip() -> [[f32; 4]; 4] {
+pub(in crate::live_body) fn clip() -> [[f32; 4]; 4] {
     Camera::framing([-12, -8, -12], [20, 18, 20], 1.0).view_proj_array()
 }
 
 /// A perspective camera over the same bodies, depth 0 to 1.
 #[allow(deprecated)]
-fn perspective() -> [[f32; 4]; 4] {
-    let view = Mat4::look_at_rh(Vec3::new(30.0, 26.0, 34.0), Vec3::new(0.0, 0.0, 0.0), Vec3::Y);
+pub(in crate::live_body) fn perspective() -> [[f32; 4]; 4] {
+    let view = Mat4::look_at_rh(
+        Vec3::new(30.0, 26.0, 34.0),
+        Vec3::new(0.0, 0.0, 0.0),
+        Vec3::Y,
+    );
     (Mat4::perspective_rh(0.9, 1.0, 1.0, 200.0) * view).to_cols_array_2d()
 }
 

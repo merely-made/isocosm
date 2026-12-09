@@ -58,6 +58,9 @@ pub(super) fn validate_body(body: LiveBody<'_>) -> Result<(), LiveBodyError> {
     if !valid_materials(body.materials) {
         return Err(LiveBodyError::InvalidMaterials);
     }
+    if !super::skin::valid_skin(body.skin) {
+        return Err(LiveBodyError::InvalidSkin);
+    }
     Ok(())
 }
 

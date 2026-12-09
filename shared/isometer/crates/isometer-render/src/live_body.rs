@@ -29,6 +29,7 @@ mod palette;
 mod pose;
 mod query;
 mod resident;
+mod skin;
 mod vertex;
 
 pub use frame::BodyDisplay;
@@ -39,6 +40,8 @@ use crate::light::{LIGHT_LEN, LightBlock, LightError};
 pub use materials::{PartMaterial, TISSUE_CHANNELS, tissue_average, tissue_colour};
 pub use palette::{MaterialPalette, PALETTE_ENTRIES, PaletteColour, linear_from_display};
 pub use query::{BodyHit, BodyQueryError, body_bounds, part_transform, pick_bodies, posed_quad};
+pub use skin::SkinnedPose;
+use skin::SkinGpu;
 pub(crate) use resident::upload_in_order;
 
 use materials::part_appearance;
@@ -46,7 +49,7 @@ use materials::part_appearance;
 use materials::valid_materials;
 use palette::{PaletteBlock, PaletteTable, palette_slot};
 use pose::{model_matrix, validate_body, validate_clip};
-use vertex::BodyVertex;
+use vertex::{BodyVertex, Instance};
 
 /// A body owned by the caller's projection. Identity remains alongside this
 /// lightweight draw item in the host's attributed projection.
@@ -78,6 +81,8 @@ pub struct LiveBody<'a> {
     pub palette: Option<MaterialPalette<'a>>,
     /// Each part's damage mask for the march; empty hides nothing.
     pub damage: &'a [PartDamage],
+    /// Draw as one skinned mesh by these bones in place of rigid parts.
+    pub skin: Option<SkinnedPose<'a>>,
 }
 
 impl<'a> LiveBody<'a> {
@@ -93,6 +98,7 @@ impl<'a> LiveBody<'a> {
             materials: &[],
             palette: None,
             damage: &[],
+            skin: None,
         }
     }
 }
@@ -148,6 +154,8 @@ pub struct BodyDrawStats {
     /// Contents with voxels and no level resident: drawn by their mesh, for
     /// the host to draw as sprites.
     pub unresident: usize,
+    /// Bodies drawn by the skinned rung.
+    pub skinned: usize,
 }
 
 impl BodyDrawStats {
@@ -176,6 +184,9 @@ pub enum LiveBodyError {
     InvalidMaterials,
     InvalidClip,
     InvalidSpriteCoverage,
+    /// A skinned body's bones are not one finite matrix per joint of its
+    /// mesh.
+    InvalidSkin,
 }
 
 struct CachedMesh {
@@ -188,59 +199,6 @@ struct CachedInstances {
     buffer: wgpu::Buffer,
     capacity: usize,
     bytes: Vec<u8>,
-}
-
-#[repr(C)]
-#[derive(Clone, Copy, Pod, Zeroable, PartialEq)]
-struct Instance {
-    model: [[f32; 4]; 4],
-    tint: [f32; 4],
-    expression: [f32; 4],
-    expression_tail: [f32; 4],
-}
-
-impl Instance {
-    const LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
-        array_stride: size_of::<Self>() as wgpu::BufferAddress,
-        step_mode: wgpu::VertexStepMode::Instance,
-        attributes: &[
-            wgpu::VertexAttribute {
-                offset: 0,
-                shader_location: 2,
-                format: wgpu::VertexFormat::Float32x4,
-            },
-            wgpu::VertexAttribute {
-                offset: 16,
-                shader_location: 3,
-                format: wgpu::VertexFormat::Float32x4,
-            },
-            wgpu::VertexAttribute {
-                offset: 32,
-                shader_location: 4,
-                format: wgpu::VertexFormat::Float32x4,
-            },
-            wgpu::VertexAttribute {
-                offset: 48,
-                shader_location: 5,
-                format: wgpu::VertexFormat::Float32x4,
-            },
-            wgpu::VertexAttribute {
-                offset: 64,
-                shader_location: 6,
-                format: wgpu::VertexFormat::Float32x4,
-            },
-            wgpu::VertexAttribute {
-                offset: 80,
-                shader_location: 7,
-                format: wgpu::VertexFormat::Float32x4,
-            },
-            wgpu::VertexAttribute {
-                offset: 96,
-                shader_location: 8,
-                format: wgpu::VertexFormat::Float32x4,
-            },
-        ],
-    };
 }
 
 /// Draws cached volume meshes into a pass that the caller owns.
@@ -263,6 +221,7 @@ pub struct LiveBodyRenderer {
     display: BodyDisplay,
     geometry: BodyGeometry,
     march: Option<(MarchContents, MarchGpu)>,
+    skin: SkinGpu,
     unresident: Vec<VolumeRef>,
     colour_format: wgpu::TextureFormat,
 }
@@ -361,6 +320,7 @@ impl LiveBodyRenderer {
                 let gpu = MarchGpu::new(device, colour_format, &frame_buffer, &palettes.layout, &contents);
                 (contents, gpu)
             });
+        let skin = SkinGpu::new(device, colour_format, &frame_buffer, &palettes.layout);
         Self {
             pipeline,
             frame_buffer,
@@ -376,6 +336,7 @@ impl LiveBodyRenderer {
             display: BodyDisplay::Srgb,
             geometry: BodyGeometry::default(),
             march,
+            skin,
             unresident: Vec::new(),
             colour_format,
         }
@@ -464,7 +425,7 @@ impl LiveBodyRenderer {
                 sprite_coverage.get(index).copied().unwrap_or(0) as f32,
                 frame::lane(styles.get(index).copied().unwrap_or(self.display)),
             ]);
-            for placement in &body.mesh.placements {
+            for placement in body.mesh.placements.iter().filter(|_| body.skin.is_none()) {
                 let key = (placement.volume.0, slot);
                 volumes.insert(placement.volume.0);
                 let model = model_matrix(*body, placement.yaw, placement.pivot, placement.pivot_at);
@@ -498,7 +459,7 @@ impl LiveBodyRenderer {
                 capacity: self.max_cached_meshes,
             });
         }
-        for body in bodies {
+        for body in bodies.iter().filter(|body| body.skin.is_none()) {
             for placement in &body.mesh.placements {
                 let Some(part_mesh) = body.mesh.mesh_for(placement.volume) else {
                     continue;
@@ -522,6 +483,17 @@ impl LiveBodyRenderer {
         let mut blocks = vec![PaletteBlock::zeroed()];
         blocks.extend(tables.iter().map(|table| PaletteBlock::of(*table)));
         stats.palette_upload_bytes = self.palettes.upload(device, &blocks, &mut write);
+        let (clock, limit) = (self.clock, self.max_cached_meshes);
+        let skinned = self.skin.prepare(
+            device,
+            &mut write,
+            bodies,
+            &slots,
+            &lanes,
+            clock,
+            limit,
+            &mut stats,
+        );
         for (key, batch) in &instances {
             stats.instances += batch.len();
             stats.draw_parts += batch.len();
@@ -579,6 +551,7 @@ impl LiveBodyRenderer {
         if let Some((_, gpu)) = &self.march {
             stats.draws += gpu.record(&mut pass, self.palettes.bind_group(), &marched.runs);
         }
+        stats.draws += self.skin.record(&mut pass, self.palettes.bind_group(), &skinned);
         drop(pass);
         stats.cached_meshes = self.meshes.len();
         self.last_stats = stats;

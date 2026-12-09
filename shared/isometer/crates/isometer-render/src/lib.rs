@@ -29,6 +29,7 @@ pub mod hybrid;
 pub mod implicit;
 pub mod light;
 pub mod live_body;
+pub mod skinned;
 pub mod sprites;
 
 use isometer_mesh::BodyMesh;
@@ -45,6 +46,7 @@ pub use live_body::{
     PALETTE_ENTRIES, PaletteColour, PartMaterial, TISSUE_CHANNELS, linear_from_display,
     tissue_average, tissue_colour,
 };
+pub use live_body::SkinnedPose;
 
 /// Colour the frame is cleared to. Distinct from every material colour, so
 /// coverage can be measured by "not this".

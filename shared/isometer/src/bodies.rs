@@ -138,6 +138,7 @@ impl PlacedBody {
             focused: false,
             selected_part: None,
             damage: &self.damage,
+            skin: None,
         }
     }
 }

@@ -196,6 +196,7 @@ fn glyph_stroke_edges_share_voxel_depth_and_camera() {
                                     selected_part: None,
                                     palette: None,
                                     damage: &[],
+                                    skin: None,
                                 }],
                             )
                             .expect("real voxel occluder");

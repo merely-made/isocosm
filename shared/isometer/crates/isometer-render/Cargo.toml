@@ -34,9 +34,12 @@ tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main", d
 sha2 = "0.11"
 glam = "0.33"
 pollster = "1"
+# The skinned rung's glTF writer (hunks plan H11).
+serde_json = "1"
 
 [dev-dependencies]
-serde_json = "1"
+# Reads the writer's files back, as another program would.
+gltf = { version = "1.4", default-features = false, features = ["utils", "extras"] }
 
 [lints]
 workspace = true

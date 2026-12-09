@@ -131,7 +131,11 @@ pub(super) fn bricks(volume: &Volume) -> BTreeMap<[u32; 3], Vec<u8>> {
 /// grows along under an orthographic one.
 pub(super) fn view_eye(clip_from_world: [[f32; 4]; 4]) -> Vec4 {
     let eye = Mat4::from_cols_array_2d(&clip_from_world).inverse() * Vec4::Z;
-    if eye.w.abs() <= 1e-7 * eye.truncate().length() { eye.truncate().extend(0.0) } else { eye }
+    if eye.w.abs() <= 1e-7 * eye.truncate().length() {
+        eye.truncate().extend(0.0)
+    } else {
+        eye
+    }
 }
 
 /// What one content resolved to this frame: the level drawn and its space.
@@ -349,7 +353,7 @@ impl LiveBodyRenderer {
         let mut placed = Vec::new();
         let mut nearest: BTreeMap<[u8; 32], (f32, Arc<Volume>)> = BTreeMap::new();
         for (index, body) in bodies.iter().enumerate() {
-            for placement in &body.mesh.placements {
+            for placement in body.mesh.placements.iter().filter(|_| body.skin.is_none()) {
                 let Some(voxels) = body
                     .mesh
                     .mesh_for(placement.volume)
@@ -520,4 +524,4 @@ impl LiveBodyRenderer {
 
 #[cfg(test)]
 #[path = "march_tests.rs"]
-mod tests;
+pub(super) mod tests;

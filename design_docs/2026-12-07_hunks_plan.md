@@ -1,6 +1,6 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-09: building. H1 to H10 are built, with D5 to D9 open
+**Status:** 2026-12-09: building. H1 to H11 are built, with D5 to D9 open
 (Questions); Seiche's S1 to S4 and S5a have landed
 (Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
@@ -602,6 +602,40 @@ with the recommendations." Each was built as recommended on 2026-12-07
   Mesocosm's section output (`withdraw`, `capture`, `draw`) to
   `section/capture.rs`, and the tracer's camera tests to
   `tracer/types/camera_tests.rs`.
+- 2026-12-09, H11: a joint is a placed part, its frame at the part's
+  pivot turned by its quarter yaw, built from `Yaw::rotate` and not
+  `from_rotation_y`, so every bind is exact in f32. Weights are whole
+  multiples of 2⁻¹⁶ (`WEIGHT_UNIT`), so each vertex's four add to
+  exactly one in f32 and, at rest, every bone is the identity and the
+  shader's blend returns each vertex unchanged. A vertex takes its own
+  part at 1 and each joined part (parent or child) at `1 − d / band`
+  within the band, `d` its distance to that part's box; the top four are
+  kept. Greedy quads are cut at each joined box's faces and band edges, so
+  a joint bends across the band and not a whole face. `band` is a
+  setting (`SkinSettings`, 2 voxels by default).
+- 2026-12-09, H11: the pass binds one uniform slot a body by dynamic
+  offset: the body's world matrix, its lanes, and 128 bones (`MAX_JOINTS`)
+  each with its part's tint and expression, 12 368 bytes within WebGL2's
+  16 KiB. It reuses `live_body.wgsl`'s fragment stage, so tissue marks,
+  the light block, the slab, the sprite hand-off and the style are the
+  rigid parts'. Unlit, a skinned face takes the face shade blended by its
+  posed normal's squares, so a part turned a quarter shades by its body
+  axis where the rigid pass shades by its own; a palette entry or
+  `material_colour` gives its colour. Picking stays the rigid parts'
+  (exact at rest).
+- 2026-12-09, H11: at rest the skin covers the rigid parts' pixels on
+  lavapipe except where a pixel centre lies within 1/100 voxel of a voxel
+  edge, where the rasterizer's subpixel snap of two triangulations (band
+  cuts against the greedy quads' T-junctions) picks the other face of a
+  corner: 3 of 5 237 pixels over the draws, none elsewhere, depth within
+  3·10⁻⁷. The draw excuses edge ties as H9's does.
+- 2026-12-09, H11: the glTF file is binary glTF 2.0 written by hand with
+  `serde_json`: node *i* is joint *i* at its rest offset, the node after
+  them holds the skinned mesh, inverse binds are exact, and each clip is
+  an animation of a linear sampler per joint and path. The palette index
+  rides as `_PALETTE`, beside `COLOR_0` from `material_colour`. The
+  `gltf` crate (1.4, `utils` and `extras`) reads it back in the draw, as
+  a dev-dependency only.
 
 ## Progress
 
@@ -731,6 +765,23 @@ with the recommendations." Each was built as recommended on 2026-12-07
   the grid covers its footprint; the kernel equals the definition bit for
   bit; and no crate under `cosmograph` or `isocosm-system` reaches
   `isometer` by any path dependency.
+- 2026-12-09: H11 built. `isometer_render::skinned` reads joints out of
+  a body's placements and attachments, weights one mesh from its greedy
+  quads with a blend band at joints, poses it (`Pose::bones`, one 3×4
+  matrix a joint), samples clips from a motor closure on the CPU, and
+  writes glTF (`glb`). The live body pass draws a body whose `skin` is set
+  through one indexed skinned pipeline beside its rigid parts and the
+  march, caching each mesh by key and uploading only bones per frame.
+  Draws: every vertex's weights sum to exactly one over drawn bodies,
+  with the band blending at joints and none without it; the band reaches
+  as far as it is set; at rest every bone is the identity and the skin
+  lands on the rigid surface; a pose read from frames gives the frames
+  back; a clip reads its own samples and between them as glTF's linear
+  sampler; the skinned pass at rest covers the rigid parts' pixels under
+  either projection, a posed skin moving 1 046 of 5 237; a skin whose
+  bones do not match its mesh is refused; and a written file reads back
+  through the `gltf` crate with the same joints, inverse binds, weights,
+  palette indices and clip samples.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
@@ -761,4 +812,11 @@ with the recommendations." Each was built as recommended on 2026-12-07
   daylight}`, and `isometer::occlusion` with `Occlusion`, `Mover`
   (`hunk`, `part`), `Packed`, `Bits`, `OcclusionError`, `kernel::Cache`,
   the constants `WORDS`, `SUB`, `TURN`, `SPAN`, `RING`, `RECORD`, and the
-  `cubecl` feature.
+  `cubecl` feature; from H11, `isometer_render::skinned` with `Skeleton`,
+  `Joint` (`bind`, `rest`), `SkinnedMesh` (`key`), `SkinnedVertex`,
+  `SkinSettings` (`band`), `SkinError`, `Pose` (`rest`, `frames`, `bones`,
+  `from_frames`), `JointPose`, `Bone`, `Clip` (`sample`, `at`), `glb`,
+  `MAX_JOINTS`, `WEIGHT_UNIT`, `LiveBody::skin` with `SkinnedPose`,
+  `LiveBodyError::InvalidSkin`, `BodyDrawStats::skinned`, the glTF
+  attribute `_PALETTE`, and the shader file `skinned.wgsl` (`vs_skin`,
+  `fixed_shade`).
