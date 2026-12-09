@@ -35,7 +35,8 @@ fn wall(f: &Fixture, op: isometer_space::Op) -> Command {
     let right = boxes.iter().map(|b| b[1][0]).max().unwrap();
     Command::Edit {
         site: at.site.0,
-        by: None,
+        by: Default::default(),
+        to: Default::default(),
         edit: isometer_space::Edit {
             op,
             shape: isometer_space::Shape::Box {

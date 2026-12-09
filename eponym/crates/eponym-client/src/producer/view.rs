@@ -58,6 +58,7 @@ impl SceneModel {
             tint: self.appearance.played,
             materials: &[],
             always_visible: true,
+            damage: &[],
         };
         let volumes = DeclaredExtentVolumes::from_documents([record.document.doc()], self.appearance.material);
         let part: Option<PartId> = game.world().entity(played)

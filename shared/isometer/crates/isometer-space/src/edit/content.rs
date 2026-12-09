@@ -24,7 +24,7 @@ pub(super) fn cell(at: [i64; 3], rotation: CubeRotation, flipped: bool, v: [i64;
 }
 
 /// The content cell that lands on world cell `w`.
-fn source(at: [i64; 3], rotation: CubeRotation, flipped: bool, w: [i64; 3]) -> [i64; 3] {
+pub(super) fn source(at: [i64; 3], rotation: CubeRotation, flipped: bool, w: [i64; 3]) -> [i64; 3] {
     let mut c = rotation
         .inverse()
         .apply([0, 1, 2].map(|k| 2 * (w[k] - at[k]) + 1));
@@ -82,4 +82,18 @@ pub(super) fn runs(
         }
     }
     out
+}
+
+/// Every solid cell of a content shape with its voxel's material, in house
+/// order of the content's voxels.
+pub(crate) fn cells(
+    content: &HunkContent,
+    at: [i64; 3],
+    rotation: CubeRotation,
+    flipped: bool,
+) -> Vec<([i64; 3], u8)> {
+    content
+        .solid()
+        .map(|(v, m)| (cell(at, rotation, flipped, v.map(i64::from)), m))
+        .collect()
 }

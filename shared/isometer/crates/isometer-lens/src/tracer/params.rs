@@ -404,9 +404,10 @@ mod tests {
         assert!(ROSTER_BUFFER_BYTES < limit);
         assert!((size_of::<TraceParams>() as u64) < limit);
         // Both bindings are live at once, and each has to fit the same limit
-        // on its own. The frame uniform (header 1 360 B + pose, the slab wall and
-        // the 1 KiB material palette included) spends 58.7%, the roster 93.8%.
-        assert_eq!(size_of::<TraceParams>(), 9648);
+        // on its own. The frame uniform (header 1 376 B + pose, the slab wall,
+        // the 1 KiB material palette and modulus's 64-byte trace space with its
+        // pointer base included) spends 59.0%, the roster 93.8%.
+        assert_eq!(size_of::<TraceParams>(), 9664);
         assert_eq!(ROSTER_BUFFER_BYTES * 100 / limit, 93);
         // The budget §3 writes as `M × (C + 1) ≤ 511`, checked rather than
         // recited: 40 members at 11 capsules is 480, and one more capsule each

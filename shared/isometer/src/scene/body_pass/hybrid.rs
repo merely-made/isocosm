@@ -26,6 +26,8 @@ pub(in crate::scene) struct HybridFrame {
     frame: u64,
     previous: BTreeMap<SubjectKey, BodyChoice>,
     coverage: BTreeMap<SubjectKey, u32>,
+    /// Subjects the march starved, held to their sprite until the frame.
+    starved: BTreeMap<SubjectKey, u64>,
     resident: Option<Resident>,
     retiring: Option<(u64, Arc<AtomicBool>)>,
     pub(in crate::scene) stats: HybridStats,
@@ -78,6 +80,7 @@ impl HybridFrame {
     pub(in crate::scene) fn inactive(&mut self, queue: &wgpu::Queue) {
         self.previous.clear();
         self.coverage.clear();
+        self.starved.clear();
         self.needs_frame = false;
         self.stats = HybridStats::default();
         self.retire(queue);
@@ -117,6 +120,11 @@ impl HybridFrame {
         let previous = std::mem::take(&mut self.previous);
         let last_coverage = std::mem::take(&mut self.coverage);
         let step = 16_u32.div_ceil(settings.transition_frames.clamp(1, 16));
+        let frame = self.frame;
+        self.starved.retain(|_, until| *until > frame);
+        for body in layer.hybrid_bodies().filter(|body| layer.starved(body.subject)) {
+            self.starved.insert(body.subject, frame + u64::from(settings.starved_frames));
+        }
         let mut requests = Vec::new();
         for body in layer.hybrid_bodies() {
             let Some(pixels) = projected_size(camera, body.bounds, size) else {
@@ -125,12 +133,20 @@ impl HybridFrame {
             let prior = previous.get(&body.subject).copied();
             let examined = body.examined || host.hybrid_examined(body.subject);
             let held = host.hybrid_held(body.subject);
-            let choice = settings.policy.select(pixels, prior, examined, held).choice;
+            let mut choice = settings.policy.select(pixels, prior, examined, held).choice;
             self.previous.insert(body.subject, choice);
             let old = last_coverage.get(&body.subject).copied().unwrap_or(0);
+            // A starved body takes its sprite at once: its mesh stand-in is a
+            // fallback, not a rung to dither from.
+            let starved = self.starved.contains_key(&body.subject);
+            if starved {
+                choice.detail = BodyDetail::Sprite;
+                self.stats.starved_bodies += 1;
+            }
             // The chosen rung decides, so a held bound keeps an examined
             // subject a sprite; examination promotes held live detail at once.
             let coverage = match (choice.detail, examined, prior.is_some()) {
+                _ if starved => 16,
                 (BodyDetail::Sprite, _, false) => 16,
                 (BodyDetail::Sprite, _, true) => (old + step).min(16),
                 (BodyDetail::Live, false, _) => old.saturating_sub(step),

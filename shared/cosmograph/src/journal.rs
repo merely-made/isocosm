@@ -13,6 +13,16 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+/// The volume as the sim holds it: stores, hunk tables, books and the
+/// conjurations that expire.
+type Space = (
+    BTreeMap<Id, isometer_space::store::SiteStore<u8>>,
+    BTreeMap<Id, isometer_space::hunks::HunkTable>,
+    crate::hunks::Books,
+    Vec<crate::hunks::Conjured>,
+    crate::hunks::Parts,
+);
+
 #[derive(Clone, Debug)]
 pub(crate) struct Journal {
     tick: Tick,
@@ -38,6 +48,9 @@ pub(crate) struct Journal {
     projects: crate::projects::Projects,
     institutions: crate::institutions::Records,
     spatial_poses: BTreeMap<Id, crate::spatial::foraging::Resident>,
+    /// The site stores, hunk tables and books as they stood before the
+    /// advance's first edit.
+    space: Option<Space>,
     /// Debug builds keep the whole world too, to check each rollback.
     #[cfg(debug_assertions)]
     before: Box<State>,
@@ -65,6 +78,7 @@ impl Journal {
             projects: state.projects.snapshot(),
             institutions: state.institutions.clone(),
             spatial_poses: state.spatial_poses.clone(),
+            space: None,
             #[cfg(debug_assertions)]
             before: Box::new(state.clone()),
         }
@@ -100,6 +114,10 @@ impl Journal {
     pub(crate) fn nudges(&mut self, was: &[crate::directing::Nudge]) {
         self.nudges.get_or_insert_with(|| was.to_vec());
     }
+    pub(crate) fn space(&mut self, state: &State) {
+        self.space
+            .get_or_insert_with(|| (state.stores.clone(), state.hunks.clone(), state.books.clone(), state.conjured.clone(), state.parts.clone()));
+    }
     pub(crate) fn event(&mut self, id: &Key) {
         self.events.insert(id.clone());
     }
@@ -114,6 +132,9 @@ impl Journal {
         s.institutions = self.institutions;
         s.next_action = self.next_action;
         s.edits.truncate(self.edits);
+        if let Some((stores, hunks, books, conjured, parts)) = self.space {
+            (s.stores, s.hunks, s.books, s.conjured, s.parts) = (stores, hunks, books, conjured, parts);
+        }
         s.population.next_id = self.next_id;
         for (first, was) in self.groups {
             match was {

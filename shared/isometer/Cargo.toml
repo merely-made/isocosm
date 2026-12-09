@@ -73,6 +73,11 @@ wgpu = { version = "30.0.2", default-features = false, features = [
 netrender-vello = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-encoding = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-shaders = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
+# webcue reaches document-session-api through crates.io while cambium, inker
+# and genet-render take genet's git copy; two copies are two `DocumentSession`
+# traits, so the registry edge takes the same git source (as the Isocosm root
+# and Mesocosm do).
+document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 # No parley or fontique row: genet published its forks as `genet-parley` and
 # `genet-fontique` at 5ae30cad, so genet.git answers to neither name.
 # No taffy row: Livery and Buckram select the published genet-taffy 0.16, as

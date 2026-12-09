@@ -559,22 +559,13 @@ impl Founding {
                 base_unit_micrometres: self.base_unit_micrometres,
                 static_traits: BTreeSet::new(),
                 magic: BTreeMap::new(),
-                canon: wing_glyphs::CanonSpec {
-                    version: 1,
-                    id: "world:canon".into(),
-                    revision: 1,
-                    glyphs: vec![wing_glyphs::GlyphDefinition {
-                        id: "glyph:cycle".into(),
-                        display: "↻".into(),
-                        effect: "effect:cycle".into(),
-                    }],
-                    variants: vec![],
-                    limits: Default::default(),
-                },
+                canon: defaults::canon(),
                 parent_world: None,
                 neighbours: BTreeMap::new(),
                 footprint,
                 materials,
+                hunks: Default::default(),
+                tissues: Default::default(),
             },
         };
         habitats::found(self, roster, &mut genesis)?;

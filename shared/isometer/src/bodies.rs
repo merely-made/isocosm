@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 use isometer_core::{BodyDocument, PartId};
 use isometer_mesh::{BodyDependencyRevision, BodyMesh, LiveBodyProjector, MeshError, VolumeMap};
 use isometer_render::live_body::{LiveBody, LiveBodyRenderer};
+pub use isometer_render::live_body::{BodyGeometry, MarchSettings, PartDamage};
 
 /// The renderer's colour table and its entries, reached through the facade so
 /// a host names one crate.
@@ -79,6 +80,8 @@ pub struct SceneBody<'a> {
     /// In shot regardless of the window, and first in draw order. Mesocosm's
     /// controlled critter; a host with no such body leaves this false.
     pub always_visible: bool,
+    /// Each part's damage mask for the march; empty hides nothing.
+    pub damage: &'a [PartDamage],
 }
 
 impl SceneBody<'_> {
@@ -118,6 +121,7 @@ struct PlacedBody {
     /// change its registry between prepare and draw without the frame
     /// changing colour half-way through.
     palette: Vec<PaletteColour>,
+    damage: Vec<PartDamage>,
 }
 
 impl PlacedBody {
@@ -132,6 +136,7 @@ impl PlacedBody {
             tint: self.tint,
             focused: false,
             selected_part: None,
+            damage: &self.damage,
         }
     }
 }
@@ -155,6 +160,8 @@ pub struct BodyLayer {
     pub depth_view: wgpu::TextureView,
     /// Each drawn subject's presentation style, from the host (1178).
     styles: BTreeMap<SubjectKey, BodyDisplay>,
+    /// Subjects the last live draw had a content of with no level resident.
+    starved: std::collections::BTreeSet<SubjectKey>,
 }
 
 impl BodyLayer {
@@ -191,6 +198,7 @@ impl BodyLayer {
             depth,
             depth_view,
             styles: BTreeMap::new(),
+            starved: Default::default(),
         }
     }
 
@@ -439,6 +447,7 @@ impl BodyLayer {
                             .get(&body.subject)
                             .cloned()
                             .unwrap_or_default(),
+                        damage: body.damage.to_vec(),
                     };
                     match isometer_render::live_body::body_bounds(placed.live()) {
                         Ok(Some(bounds)) if body.always_visible || intersects(bounds, window) => {
@@ -542,9 +551,12 @@ impl BodyLayer {
             .map_err(|error| format!("voxel bodies: {error:?}"))?;
         self.stats.mesh_builds = stats.mesh_builds;
         self.stats.mesh_upload_bytes = stats.mesh_upload_bytes as u64;
+        self.stats.march_upload_bytes = stats.march_upload_bytes as u64;
+        (self.stats.march_loads, self.stats.marched, self.stats.unresident) = (stats.march_loads, stats.marched, stats.unresident);
         self.stats.instance_upload_bytes = stats.instance_upload_bytes as u64;
         self.stats.frame_upload_bytes = stats.frame_upload_bytes as u64;
         self.stats.draw_parts = stats.draw_parts;
+        self.note_starved();
         Ok(matrix)
     }
 }

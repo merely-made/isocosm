@@ -92,7 +92,7 @@ impl mandrake::Product for SessionProduct {
         CostObservation {
             totals: Totals {
                 redraws: scene.renders(),
-                mesh_bytes: stats.mesh_upload_bytes,
+                mesh_bytes: stats.mesh_upload_bytes + stats.march_upload_bytes,
                 instance_bytes: stats.instance_upload_bytes,
             },
             valid: scene.last_error().is_none(),

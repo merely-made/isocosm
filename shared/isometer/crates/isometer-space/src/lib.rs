@@ -10,8 +10,10 @@
 //! facts of its own, and reads them across through [`Atlas`]. What lives
 //! here is derived from those facts and may be discarded: a site lifted into
 //! columns ([`lift`]), edits applied as shape operations ([`edit`]), the
-//! volume they realize in `Ground` ([`volume`]), and the places, passages
-//! and travel cost over its bricks ([`places`]).
+//! bricks that differ from the lift kept in a site store ([`store`]), the
+//! volume they realize in `Ground` ([`volume`]), the hunks resting on it
+//! and the occupancy view they compose ([`hunks`]), and the places,
+//! passages and travel cost over its bricks ([`places`]).
 //!
 //! Integers throughout, so every derivation is the same bytes on every
 //! machine. Coordinates are base units in a site's own frame: `x` and `z`
@@ -19,10 +21,14 @@
 
 pub mod border;
 pub mod edit;
-#[cfg(test)]
-mod fixture;
+/// A drawn grid of square sites, for this crate's suites and its
+/// neighbours' (the tactile crate's drops land on it).
+#[cfg(any(test, feature = "fixtures"))]
+pub mod fixture;
+pub mod hunks;
 pub mod lift;
 pub mod places;
+pub mod store;
 pub mod volume;
 
 use serde::{Deserialize, Serialize};
@@ -80,6 +86,14 @@ pub trait Atlas {
     /// answers none, and such edits are refused.
     fn content(&self, _at: isometer_core::VolumeRef) -> Option<&isometer_core::hunk::HunkContent> {
         None
+    }
+
+    /// The hunks `site`'s genesis places (Schema 12): derived ids, content
+    /// and placements, a function of genesis alone, each with its content
+    /// answered by [`Atlas::content`]. Nothing is stored for one until it
+    /// is disturbed ([`hunks::HunkTable`]). None by default.
+    fn hunks(&self, _site: SiteId) -> Result<Vec<isometer_core::hunk::Hunk>> {
+        Ok(Vec::new())
     }
 
     /// Every slot naming the same point as corner `corner` of `site`.

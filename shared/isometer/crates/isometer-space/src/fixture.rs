@@ -5,7 +5,7 @@
 
 use crate::{Atlas, Border, Footprint, Materials, Result, SiteId};
 use isometer_core::VolumeRef;
-use isometer_core::hunk::HunkContent;
+use isometer_core::hunk::{Hunk, HunkContent};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug)]
@@ -20,6 +20,8 @@ pub struct Grid {
     pub skeleton: Vec<[i64; 3]>,
     /// Hunk content edits may name, by address.
     pub contents: BTreeMap<VolumeRef, HunkContent>,
+    /// The hunks each site's genesis places, by site.
+    pub derived: BTreeMap<SiteId, Vec<Hunk>>,
 }
 
 impl Grid {
@@ -40,6 +42,7 @@ impl Grid {
             torus,
             skeleton,
             contents: BTreeMap::new(),
+            derived: BTreeMap::new(),
         }
     }
 
@@ -101,6 +104,10 @@ impl Atlas for Grid {
 
     fn content(&self, at: VolumeRef) -> Option<&HunkContent> {
         self.contents.get(&at)
+    }
+
+    fn hunks(&self, site: SiteId) -> Result<Vec<Hunk>> {
+        Ok(self.derived.get(&site).cloned().unwrap_or_default())
     }
 
     fn materials(&self) -> Result<Materials> {

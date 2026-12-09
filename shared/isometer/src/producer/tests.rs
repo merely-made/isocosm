@@ -103,6 +103,7 @@ fn scene_bodies<'a>(documents: &'a [BodyDocument], poses: &'a [Pose]) -> Vec<Sce
             tint: [1.0; 3],
             materials: &[],
             always_visible: false,
+            damage: &[],
         })
         .collect()
 }

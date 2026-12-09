@@ -26,6 +26,9 @@ wgpu = { version = "30.0.2", default-features = false, features = [
     "webgpu",
 ] }
 bytemuck = { version = "1", features = ["derive"] }
+# The content atlas, its pointer pages and the shared walk (the hunks plan's H9).
+modulus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
+sha2 = "0.11"
 glam = "0.33"
 pollster = "1"
 

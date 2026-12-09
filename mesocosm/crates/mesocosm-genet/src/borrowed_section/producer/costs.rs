@@ -38,7 +38,8 @@ impl BodyBytes {
     fn add(&mut self, stats: &BodyFrameStats) {
         self.draws = self.draws.saturating_add(1);
         for (total, bytes) in [
-            (&mut self.mesh_bytes, stats.mesh_upload_bytes),
+            // Body content: greedy-mesh vertices or the march's atlas bricks.
+            (&mut self.mesh_bytes, stats.mesh_upload_bytes + stats.march_upload_bytes),
             (&mut self.instance_bytes, stats.instance_upload_bytes),
             (&mut self.frame_bytes, stats.frame_upload_bytes),
         ] {
@@ -212,6 +213,7 @@ impl Costs {
             || body.mesh_builds > 0
             || body.body_upload_measurement.is_some()
             || body.mesh_upload_bytes > 0
+            || body.march_upload_bytes > 0
             || body.instance_upload_bytes > 0
             || body.frame_upload_bytes > 0
         {

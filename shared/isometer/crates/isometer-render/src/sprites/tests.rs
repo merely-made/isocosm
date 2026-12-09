@@ -165,7 +165,7 @@ fn layers_refresh_independently_and_held_images_follow_root_and_depth() {
             .bake_voxel(device, queue, &mut encoder, slot as u32, projection, body)
             .unwrap();
         assert_eq!(stats.draw_parts, 1);
-        assert_eq!(stats.mesh_uploads, usize::from(slot == 0));
+        assert_eq!((stats.mesh_uploads + stats.march_loads), usize::from(slot == 0));
     }
     let mut shoot =
         |mut encoder: wgpu::CommandEncoder, depth, sprites: &[SpriteDraw], clip: Mat4| {

@@ -335,7 +335,8 @@ impl Borrowed<'_> {
                     self.run(Command::Edit {
                         site: self.site(),
                         edit,
-                        by: Some(body),
+                        by: cosmograph::schema::EditBy::Actor(body),
+                        to: Default::default(),
                     })?
                 },
                 // An item the body uses up runs out itself.

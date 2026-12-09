@@ -84,7 +84,7 @@ pub(super) fn command(session:&Session,input:&PhysicalMapInput,index:usize) -> R
     }
     let edit=Edit { op,shape:geometry.shape.clone() };
     edit.check(&session.sim.atlas()?)?;
-    Ok(Command::Edit { site:input.geometry.site,edit,by:Some(input.actor) })
+    Ok(Command::Edit { site:input.geometry.site,edit,by:cosmograph::schema::EditBy::Actor(input.actor),to:Default::default() })
 }
 
 pub(super) fn movements(session:&Session,command:&Command) -> Result<Vec<MaterialQuantity>,String> {

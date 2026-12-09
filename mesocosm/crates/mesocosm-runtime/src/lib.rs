@@ -30,9 +30,12 @@ pub mod runtime;
 mod profile;
 pub mod succession;
 pub mod spatial;
-pub mod tactile;
+// The tactile adapter and the ground profile moved to isometer-tactile so
+// every host reaches them (destructible volumes brief §13); their paths here
+// are kept.
+pub use isometer_tactile::tactile;
 pub mod terrain;
-pub mod voxel_profile;
+pub use isometer_tactile::voxel_profile;
 pub mod world_rules;
 
 pub use cosmograph_host::drive::{Advance, Button, Clock, Context, InputRefusal, Named, Pick, Pointed, Press};

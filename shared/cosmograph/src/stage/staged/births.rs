@@ -25,6 +25,16 @@ impl Staged<'_> {
         };
         self.stage.birth_places.push(mark);
     }
+    /// A living fragment's arrival search, under the fragment trait's own
+    /// process (Bodies 13).
+    pub(super) fn fragment_birth(&mut self, parent: Id, child: Id) {
+        let mark = crate::spatial::BirthMark {
+            action: self.stage.action.clone(), process: crate::harm::FRAGMENT.into(), parent,
+            child, ordinal: self.stage.birth_places.len() as u64,
+            parent_alive: self.sim.body_at_start(parent).is_some_and(|p| p.alive),
+        };
+        self.stage.birth_places.push(mark);
+    }
     /// The next child's identity.
     pub(super) fn next_child(&mut self) -> Result<Id> {
         let (sim, born) = (self.sim, self.stage.births.len() as u64);

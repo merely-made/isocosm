@@ -115,6 +115,7 @@ impl HostBodies {
             tint: body.tint,
             materials: &body.materials,
             always_visible: Some(body.id) == played,
+            damage: &[],
         }
     }
 

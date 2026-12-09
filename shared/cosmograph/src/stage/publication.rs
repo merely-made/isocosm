@@ -14,21 +14,28 @@ impl Simulation {
         let step = stage.step.take();
         let travel = stage.travel.take();
         let births = std::mem::take(&mut stage.birth_places);
+        let severed = std::mem::take(&mut stage.severed);
         let institution = stage.institution_producer.take();
         let direction = stage.direction.take();
         let action = stage.action.clone();
         if institution.is_none() && self.genesis.rules.spread_capacity.is_none() && self.genesis.rules.item_custody.is_none() {
             self.commit(stage, next, process);
+            for (id, laid) in &severed {
+                self.lay(*id, laid)?;
+            }
             self.commit_geometry(terrain);
             self.commit_step(step);
             self.commit_travel(travel);
             self.place_births(&births);
             self.published_ecology(ecology);
-            return Ok(());
+            return self.unlay_parts();
         }
         let before = self.state.clone();
         let mut candidate = self.clone();
         candidate.commit(stage, next, process);
+        for (id, laid) in &severed {
+            candidate.lay(*id, laid)?;
+        }
         candidate.commit_geometry(terrain);
         candidate.commit_step(step);
         candidate.commit_travel(travel);
@@ -53,7 +60,7 @@ impl Simulation {
         self.publish_candidate(candidate)?;
         self.place_births(&births);
         self.published_ecology(ecology);
-        Ok(())
+        self.unlay_parts()
     }
 
     /// Clocked native arrival has already journaled its residency changes.

@@ -72,6 +72,10 @@ impl Quad {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PartMesh {
     pub quads: Vec<Quad>,
+    /// The voxels it was meshed from, which the march walks in place of the
+    /// quads (the hunks plan's H9). Not saved: a loaded mesh has none.
+    #[serde(skip)]
+    pub voxels: Option<std::sync::Arc<Volume>>,
 }
 
 impl PartMesh {
@@ -101,7 +105,7 @@ pub fn mesh_volume(volume: &Volume) -> PartMesh {
             mesh_axis(volume, axis, positive, &mut quads);
         }
     }
-    PartMesh { quads }
+    PartMesh { quads, voxels: Some(std::sync::Arc::new(volume.clone())) }
 }
 
 /// Meshes without merging. Kept because it is the honest baseline the merged
@@ -137,7 +141,7 @@ pub fn mesh_volume_naive(volume: &Volume) -> PartMesh {
             }
         }
     }
-    PartMesh { quads }
+    PartMesh { quads, voxels: Some(std::sync::Arc::new(volume.clone())) }
 }
 
 fn plane_of(axis: usize) -> (usize, usize) {

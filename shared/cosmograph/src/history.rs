@@ -25,8 +25,10 @@ pub struct Entry {
 }
 
 /// Saves have their own version: `crate::VERSION` also gates every genesis.
-/// v5 records how the world's life history was founded (case 1073).
-pub const SAVE_VERSION: u32 = 5;
+/// v5 records how the world's life history was founded (case 1073); v6
+/// witnesses the site stores (case 1312), which an older save's replayed
+/// edits build once at load.
+pub const SAVE_VERSION: u32 = 6;
 
 /// An epoch boundary's per-field entries (rulings 633 and 651).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -208,7 +210,7 @@ impl Session {
             matches!(
                 e.command,
                 Command::PlaceMatter { .. }
-                    | Command::Edit { by: None, .. }
+                    | Command::Edit { by: crate::schema::EditBy::Dev | crate::schema::EditBy::Seat(_), .. }
                     | Command::ForceBirth { .. }
                     | Command::Kill { .. }
                     | Command::AttachSite { attachment: crate::site_authoring::Attachment::New { .. }, .. }
@@ -253,7 +255,7 @@ impl Session {
         let (movement, life_history) = match (saved.version, saved.movement, saved.life_history) {
             (3, None, None) => (Movement::ImmediateV3, LifeHistory::Ticks),
             (4, Some(movement), None) => (movement, LifeHistory::Ticks),
-            (SAVE_VERSION, Some(movement), Some(life)) => (movement, life),
+            (5 | SAVE_VERSION, Some(movement), Some(life)) => (movement, life),
             _ => return Err("save version, movement or life-history semantics mismatch".into()),
         };
         if crate::digest(&saved.genesis) != saved.genesis_digest {
@@ -276,8 +278,16 @@ impl Session {
         if ticks(&session.checkpoints) != ticks(&saved.checkpoints) {
             return Err("checkpoint history mismatch".into());
         }
+        // Before v6 a witness held no site stores, hunks or books; the
+        // replay built them from the edits, and they are read past here.
+        let read = |w: &Witness| match saved.version < 6 {
+            true => ["stores", "hunks", "books"]
+                .iter()
+                .fold(w.clone(), |w, label| crate::simulation::witness::without(&w, label)),
+            false => w.clone(),
+        };
         for (ours, theirs) in session.checkpoints.iter().zip(&saved.checkpoints) {
-            if let Some(d) = first_divergence(&theirs.witness, &ours.witness) {
+            if let Some(d) = first_divergence(&theirs.witness, &read(&ours.witness)) {
                 return Err(format!(
                     "checkpoint at tick {} diverges first at {}",
                     ours.tick, d.label
@@ -287,7 +297,7 @@ impl Session {
         if saved.state_hash != saved.witness.digest() {
             return Err("save state hash mismatch".into());
         }
-        if let Some(d) = first_divergence(&saved.witness, &session.sim.witness()) {
+        if let Some(d) = first_divergence(&saved.witness, &read(&session.sim.witness())) {
             return Err(format!("save state diverges first at {}", d.label));
         }
         Ok(Self { life_history, ..session })

@@ -563,5 +563,7 @@ pub(super) fn world_traits() -> WorldTraits {
         neighbours: BTreeMap::new(),
         footprint: None,
         materials: Vec::new(),
+        hunks: Default::default(),
+        tissues: Default::default(),
     }
 }

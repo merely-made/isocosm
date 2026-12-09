@@ -193,6 +193,7 @@ pub(super) fn actual(state: &State, source: StockSource, account: &str) -> u64 {
         StockSource::Place(id) => state.spreads.places.iter().find(|place| place.place == id)
             .and_then(|place| place.accounts.get(account).copied()).unwrap_or(0),
         StockSource::Transit(id) => transit_amount(state,id,account).unwrap_or(0),
+        StockSource::Hunk(site, id) => crate::hunks::held(state, site, id).get(account).copied().unwrap_or(0),
     }
 }
 

@@ -13,6 +13,7 @@ impl Staged<'_> {
             return Err("a body with no cells to wound".into());
         }
         let at = self.compute(|_, draw, _| draw(total, slot))?;
+        let wounded = sim.bound(self.stage.actor, self.stage.target, who)?;
         let e = self.body(who)?;
         let part = harm::part_at(e, at).ok_or("a wound outside the body")?;
         let regrows = sim
@@ -22,6 +23,7 @@ impl Staged<'_> {
             .is_some_and(|l| l.traits.contains(harm::FRAGMENT));
         let cells = u32::try_from(cells).map_err(|_| "wound exceeds cell range")?;
         let before = crate::anatomy::books(e);
+        let laid = sim.laid(wounded, e, part);
         let hit = harm::hurt(&sim.genesis.rules, e, part, cells, sim.state.tick, regrows)?;
         self.guard_owned_body_change(who,&before)?;
         let parent = sim.bound(self.stage.actor, self.stage.target, who)?;
@@ -43,7 +45,14 @@ impl Staged<'_> {
             if sim.flowing() {
                 self.stage.legs.extend(fragment.legs(parent, id));
             }
+            let living = fragment.child.alive;
             self.stage.births.push(fragment.child);
+            if let Some(laid) = laid {
+                self.stage.severed.push((id, laid));
+            }
+            if living && sim.fragments_arrive() {
+                self.fragment_birth(parent, id);
+            }
         }
         Ok(())
     }

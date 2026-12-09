@@ -17,6 +17,7 @@ fn source(source: StockSource) -> String {
         StockSource::Site(id) => format!("site {id}"),
         StockSource::Place(id) => format!("place in site {} at ({}, {}, {})", id.site, id.cell[0], id.cell[1], id.cell[2]),
         StockSource::Transit(id) => format!("transfer {}", id.0),
+        StockSource::Hunk(site, id) => format!("hunk {} in site {site}", id.0),
     }
 }
 

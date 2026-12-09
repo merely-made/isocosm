@@ -18,7 +18,7 @@ fn native_space_lifts_admitted_edits_and_replays_exact_site_bytes() {
         .unwrap().campaign;
     let before = campaign.reading().lift(0, 0, [0, 0]).unwrap();
     let y = before.surface[0];
-    let command = Command::Edit { site: 0, by: None, edit: Edit {
+    let command = Command::Edit { site: 0, by: Default::default(), to: Default::default(), edit: Edit {
         op: Op::Carve, shape: Shape::Box { min: [0, y, 0], max: [1, y + 1, 1] },
     }};
     let edited = campaign.with_commands(&[command], 0).unwrap();

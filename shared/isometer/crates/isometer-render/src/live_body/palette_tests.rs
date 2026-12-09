@@ -365,7 +365,7 @@ fn bodies_sharing_a_table_share_its_slot() {
     let (_, stats) = probe.shoot(&host, ABOVE, &split);
     assert_eq!(stats.draws, 2, "two tables split the batch");
     assert_eq!(
-        stats.mesh_builds, 0,
+        (stats.mesh_builds + stats.march_loads), 0,
         "and the immutable volume cache is untouched by either"
     );
 }

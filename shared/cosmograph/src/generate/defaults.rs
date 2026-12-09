@@ -47,3 +47,19 @@ impl Default for Founding {
         }
     }
 }
+
+/// A founded world's glyph canon: the one cycle glyph.
+pub(super) fn canon() -> wing_glyphs::CanonSpec {
+    wing_glyphs::CanonSpec {
+        version: 1,
+        id: "world:canon".into(),
+        revision: 1,
+        glyphs: vec![wing_glyphs::GlyphDefinition {
+            id: "glyph:cycle".into(),
+            display: "↻".into(),
+            effect: "effect:cycle".into(),
+        }],
+        variants: vec![],
+        limits: Default::default(),
+    }
+}

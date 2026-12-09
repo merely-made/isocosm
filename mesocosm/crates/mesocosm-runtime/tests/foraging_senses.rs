@@ -81,7 +81,8 @@ fn terrain_hides_food_from_choice_and_removing_it_reveals_the_same_meal() {
     };
     let edit = |op| Command::Edit {
         site: at.site.0,
-        by: None,
+        by: Default::default(),
+        to: Default::default(),
         edit: isometer_space::Edit {
             op,
             shape: wall.clone(),

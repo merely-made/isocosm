@@ -6,24 +6,30 @@
 
 //! The tactile projection: Conatus advice beside the integer record.
 //!
-//! T1's adapter (engine review §5). [`TactileWorld`] keeps a
-//! [`conatus::BodyWorld`] holding the ground's occupied cells as one voxel
-//! collider and each named critter as capsule colliders, synchronized from
+//! T1's adapter (engine review §5), moved here from mesocosm-runtime so
+//! every host reaches it (destructible volumes brief §13). [`TactileWorld`]
+//! keeps a [`conatus::BodyWorld`] holding the ground's occupied cells as one
+//! voxel collider, each named critter as capsule colliders, and each hunk as
+//! a body (brief §9, in [`hunks`]), the ground synchronized from
 //! [`GroundVoxelProfile`] updates under the same stale/regressed-revision
-//! refusals the profile itself enforces. Queries answer with world cells
-//! and critter keys; Rapier stays private inside `conatus`, and nothing
-//! here writes into the record — tactile answers are advice.
+//! refusals the profile itself enforces. Queries answer with world cells,
+//! critter keys and hunk ids; Rapier stays private inside `conatus`, and
+//! nothing here writes into the record: tactile answers are advice, and a
+//! hunk's handback is a proposal the sim admits or refuses.
 
 use std::{collections::BTreeMap, error::Error, fmt};
 
 use conatus::{
-    BodyDesc, BodyError, BodyId, BodyKind, BodyWorld, ColliderDesc, ColliderShape, SpatialFilter,
-    Transform, VoxelEdit,
+    BodyDesc, BodyError, BodyId, BodyKind, BodyWorld, ColliderDesc, ColliderShape, JointId,
+    ShapeId, SpatialFilter, Transform, VoxelEdit,
 };
-use isometer_core::ground::{AIR, BRICK};
-use crate::voxel_profile::{
-    GroundChunkChange, GroundVoxelProfile, GroundVoxelUpdate,
-};
+use isometer_core::VolumeRef;
+use isometer_core::ground::BRICK;
+use isometer_core::hunk::HunkId;
+
+use crate::voxel_profile::{GroundChunkChange, GroundVoxelProfile, GroundVoxelUpdate};
+
+pub use hunks::{GRAVITY, mass, time_scale};
 
 /// One capsule of a critter's presented pose, world coordinates. A tapered
 /// pose capsule is carried at its mean radius; taper is a recorded
@@ -43,6 +49,8 @@ pub enum TactilePick {
     Ground { cell: [i32; 3] },
     /// A critter, named by the key its capsules were set under.
     Critter { key: u64 },
+    /// A hunk, by its id in this world's site.
+    Hunk { id: HunkId },
 }
 
 /// A pick with its geometric evidence.
@@ -63,6 +71,11 @@ pub enum TactileError {
     },
     /// The ground held no occupied cell to project.
     EmptyGround,
+    /// A hunk call this world cannot carry out, and why.
+    Hunk {
+        id: HunkId,
+        why: &'static str,
+    },
     Body(BodyError),
 }
 
@@ -74,6 +87,7 @@ impl fmt::Display for TactileError {
                 "tactile world is at source revision {actual}, not {expected}"
             ),
             Self::EmptyGround => write!(formatter, "the ground profile has no occupied cell"),
+            Self::Hunk { id, why } => write!(formatter, "hunk {}: {why}", id.0),
             Self::Body(source) => write!(formatter, "tactile body world refused: {source}"),
         }
     }
@@ -101,6 +115,14 @@ pub struct TactileWorld {
     terrain_collider: conatus::ColliderId,
     critters: BTreeMap<u64, BodyId>,
     source_revision: u64,
+    /// The site cell at this world's origin, so a body's f32 pose stays
+    /// small however far into its site the window lies.
+    frame: [i64; 3],
+    hunks: BTreeMap<HunkId, hunks::Body>,
+    /// One shared voxel shape per content, with the count of hunk bodies
+    /// naming it.
+    shapes: BTreeMap<VolumeRef, (ShapeId, u32)>,
+    joints: Vec<JointId>,
 }
 
 impl TactileWorld {
@@ -108,15 +130,15 @@ impl TactileWorld {
     pub fn from_profile(profile: &GroundVoxelProfile) -> Result<Self, TactileError> {
         let mut occupied = Vec::new();
         for (key, chunk) in profile.chunks() {
-            for cell in chunk.occupied_cells(|material| *material != AIR) {
+            for cell in chunk.occupied_cells(|material| profile.occupies(*material)) {
                 occupied.push(world_cell(key, cell));
             }
         }
         if occupied.is_empty() {
             return Err(TactileError::EmptyGround);
         }
-        // Gravity is irrelevant: everything here is fixed and stepped never,
-        // queried always.
+        // No gravity until a host sets one: ground and critters are fixed,
+        // and only hunk bodies step ([`TactileWorld::set_gravity`]).
         let mut world = BodyWorld::try_new([0.0, 0.0, 0.0])?;
         let terrain_body = world.spawn(BodyDesc::new(BodyKind::Fixed).with_collider(
             ColliderDesc::new(ColliderShape::VoxelGrid {
@@ -136,6 +158,10 @@ impl TactileWorld {
             terrain_collider,
             critters: BTreeMap::new(),
             source_revision: profile.source_revision(),
+            frame: [0; 3],
+            hunks: BTreeMap::new(),
+            shapes: BTreeMap::new(),
+            joints: Vec::new(),
         };
         Ok(tactile)
     }
@@ -250,14 +276,16 @@ impl TactileWorld {
             TactilePick::Ground {
                 cell: face_cell(hit.point, hit.normal),
             }
+        } else if let Some((key, _)) = self.critters.iter().find(|(_, critter)| **critter == body) {
+            TactilePick::Critter { key: *key }
         } else {
-            let key = self
-                .critters
+            let id = self
+                .hunks
                 .iter()
-                .find(|(_, critter)| **critter == body)
-                .map(|(key, _)| *key)
-                .expect("a tactile hit names either the terrain or a set critter");
-            TactilePick::Critter { key }
+                .find(|(_, hunk)| hunk.body == body)
+                .map(|(id, _)| *id)
+                .expect("a tactile hit names the terrain, a set critter or a set hunk");
+            TactilePick::Hunk { id }
         };
         Ok(Some(TactileHit {
             pick,
@@ -343,129 +371,7 @@ fn rotation_from_y(direction: [f32; 3]) -> [f32; 4] {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use isometer_core::ground::Ground;
-
-    fn ground() -> Ground {
-        isometer_core::fixtures::ground(4_242, 64)
-    }
-
-    fn down_pick(world: &TactileWorld, x: i32, z: i32) -> TactileHit {
-        world
-            .pick(
-                [x as f32 + 0.5, 200.0, z as f32 + 0.5],
-                [0.0, -1.0, 0.0],
-                400.0,
-            )
-            .expect("a vertical pick is a valid query")
-            .expect("a grown column has ground under it")
-    }
-
-    #[test]
-    fn a_vertical_pick_names_the_exact_surface_cell() {
-        let ground = ground();
-        let profile = GroundVoxelProfile::from_ground(&ground).unwrap();
-        let world = TactileWorld::from_profile(&profile).unwrap();
-
-        for (x, z) in [(4, 4), (4, 18), (10, 3)] {
-            let top = ground.surface(x, z).expect("a grown column");
-            let hit = down_pick(&world, x, z);
-            assert_eq!(hit.pick, TactilePick::Ground { cell: [x, top, z] });
-            assert!(hit.normal[1] > 0.9, "a top face looks up: {:?}", hit.normal);
-        }
-    }
-
-    #[test]
-    fn a_committed_carve_reaches_the_pick_through_sync() {
-        let mut ground = ground();
-        let mut profile = GroundVoxelProfile::from_ground(&ground).unwrap();
-        let mut world = TactileWorld::from_profile(&profile).unwrap();
-        let before = ground.revision();
-        let top = ground.surface(4, 4).expect("a grown column");
-        assert!(ground.carve([4, top, 4], 0) > 0);
-
-        let update = profile.sync(before, &ground).unwrap();
-        let changed = world.sync(&update).unwrap();
-
-        assert!(changed > 0);
-        assert_eq!(world.source_revision(), ground.revision());
-        let hit = down_pick(&world, 4, 4);
-        let after = ground.surface(4, 4).expect("carving one voxel leaves rock");
-        assert!(after < top);
-        assert_eq!(
-            hit.pick,
-            TactilePick::Ground {
-                cell: [4, after, 4]
-            }
-        );
-    }
-
-    #[test]
-    fn a_stale_update_is_refused_before_any_edit() {
-        let mut ground = ground();
-        let mut profile = GroundVoxelProfile::from_ground(&ground).unwrap();
-        let mut world = TactileWorld::from_profile(&profile).unwrap();
-        let before = ground.revision();
-        let top = ground.surface(4, 4).expect("a grown column");
-        assert!(ground.carve([4, top, 4], 0) > 0);
-        let update = profile.sync(before, &ground).unwrap();
-        world.sync(&update).unwrap();
-        let held = down_pick(&world, 4, 4);
-
-        assert!(matches!(
-            world.sync(&update),
-            Err(TactileError::StaleSource { .. })
-        ));
-        assert_eq!(world.source_revision(), ground.revision());
-        assert_eq!(down_pick(&world, 4, 4), held);
-    }
-
-    #[test]
-    fn a_critter_capsule_is_picked_before_the_ground_under_it() {
-        let ground = ground();
-        let profile = GroundVoxelProfile::from_ground(&ground).unwrap();
-        let mut world = TactileWorld::from_profile(&profile).unwrap();
-        // Above every column the capsule spans, whatever the fixture's relief.
-        let top = (3..=6)
-            .map(|x| ground.surface(x, 18).expect("the fixture columns"))
-            .max()
-            .unwrap() as f32;
-        // The G2 fixture: one X-aligned tapered capsule hovering over the
-        // surface.
-        let centre = [4.5, top + 1.15, 18.5];
-        world
-            .set_critter(
-                7,
-                &[TactileCapsule {
-                    a: [centre[0] - 0.7, centre[1], centre[2]],
-                    b: [centre[0] + 0.7, centre[1], centre[2]],
-                    ra: 0.65,
-                    rb: 0.52,
-                }],
-            )
-            .unwrap();
-
-        // Straight down through the capsule's off-centre length: only a
-        // correctly rotated capsule is there to hit.
-        let through_end = world
-            .pick([centre[0] + 0.6, 200.0, centre[2]], [0.0, -1.0, 0.0], 400.0)
-            .unwrap()
-            .expect("the capsule end is under this ray");
-        assert_eq!(through_end.pick, TactilePick::Critter { key: 7 });
-
-        // Beside the capsule, the same ray reaches the ground.
-        let beside = world
-            .pick([centre[0] + 2.5, 200.0, centre[2]], [0.0, -1.0, 0.0], 400.0)
-            .unwrap()
-            .expect("ground continues beside the critter");
-        assert!(matches!(beside.pick, TactilePick::Ground { .. }));
-
-        world.clear_critter(7).unwrap();
-        let cleared = world
-            .pick([centre[0] + 0.6, 200.0, centre[2]], [0.0, -1.0, 0.0], 400.0)
-            .unwrap()
-            .expect("ground remains after the critter leaves");
-        assert!(matches!(cleared.pick, TactilePick::Ground { .. }));
-    }
-}
+mod hunk_tests;
+mod hunks;
+#[cfg(test)]
+mod tests;

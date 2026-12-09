@@ -39,11 +39,14 @@ mod climate_tests;
 mod climate_needs_tests;
 pub mod collapse;
 mod edits;
+pub mod hunks;
 pub mod effects;
 mod execute;
 mod exertion;
 #[cfg(test)]
 mod exertion_tests;
+#[cfg(test)]
+mod hunk_view_tests;
 #[cfg(test)]
 mod dormancy_tests;
 #[cfg(test)]

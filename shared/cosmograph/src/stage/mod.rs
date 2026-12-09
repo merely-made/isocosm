@@ -43,6 +43,8 @@ pub(crate) struct Stage {
     ecology_credits: Vec<crate::ecology::Credit>,
     ecology_debits: BTreeMap<(Holder, Key), u128>,
     pub(crate) birth_places: Vec<crate::spatial::BirthMark>,
+    /// Severed parts to lay as hunks, by their fragment's identity.
+    pub(crate) severed: Vec<(Id, crate::hunks::Laid)>,
     pub(crate) terrain: Option<crate::operations::StagedTerrain>,
     pub(crate) step: Option<crate::spatial::StagedStep>,
     /// A traveller's departure (case 1084).
@@ -135,6 +137,7 @@ impl Simulation {
             ecology_credits: Vec::new(),
             ecology_debits: BTreeMap::new(),
             birth_places: Vec::new(),
+            severed: Vec::new(),
             terrain: None,
             step: None,
             travel: None,

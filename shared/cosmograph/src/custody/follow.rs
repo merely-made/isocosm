@@ -72,7 +72,7 @@ impl Simulation {
         let links = self.custody_links()?;
         let mut done = BTreeSet::new();
         for item in links.keys() { self.follow_item(*item, &links, &mut done)?; }
-        Ok(())
+        self.hold_hunks()
     }
 
     fn follow_item(&mut self, item: Id, links: &BTreeMap<Id, Id>, done: &mut BTreeSet<Id>) -> Result<()> {

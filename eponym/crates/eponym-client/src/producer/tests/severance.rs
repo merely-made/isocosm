@@ -115,7 +115,7 @@ fn a_severed_part_leaves_the_next_frame_without_reuploading_the_rest() {
         "the rest of the target must still be drawn"
     );
     assert_eq!(
-        (stats.mesh_builds, stats.mesh_upload_bytes),
+        (stats.mesh_builds + stats.march_loads, stats.mesh_upload_bytes + stats.march_upload_bytes),
         (0, 0),
         "unchanged bodies must not re-upload static geometry"
     );

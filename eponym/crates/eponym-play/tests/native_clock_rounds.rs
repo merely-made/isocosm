@@ -87,7 +87,7 @@ fn a_refused_handback_leaves_the_binding() {
     let root = eponym_play::walking::to_site(&volume, before.pose.cell().unwrap());
     let ground = volume.material([root[0], root[1] - 1, root[2]]).unwrap();
     let eye = [root[0], root[1] + 1, root[2]];
-    c.native.command(Command::Edit { site: before.site, by: None, edit: isometer_space::Edit {
+    c.native.command(Command::Edit { site: before.site, by: Default::default(), to: Default::default(), edit: isometer_space::Edit {
         op: isometer_space::Op::Fill(ground),
         shape: isometer_space::edit::Shape::Box { min: eye, max: [eye[0] + 1, eye[1] + 1, eye[2] + 1] } } })
         .expect("the eye is filled");

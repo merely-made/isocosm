@@ -26,13 +26,32 @@ pub enum Command {
         amount: u64,
     },
     /// An edit to a site's volume (rulings 412, 696 and 739): by a member,
-    /// through its ledger, or with none by the dev source.
+    /// through its ledger, by a seat or an effect, or by the dev source;
+    /// a carve names where its matter goes (destructible volumes brief §7.2).
     Edit {
         site: Id,
         edit: isometer_space::Edit,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        by: Option<Id>,
+        #[serde(default, skip_serializing_if = "crate::schema::EditBy::is_dev")]
+        by: crate::schema::EditBy,
+        #[serde(default, skip_serializing_if = "crate::history::command::carver")]
+        to: isometer_space::hunks::MatterTo,
     },
+    /// An effect conjures a fill or a stamp from the source account it
+    /// names, cast by a member standing in the site; with `lasts` it expires
+    /// that many ticks on (destructible volumes brief §11.4).
+    Conjure {
+        site: Id,
+        edit: isometer_space::Edit,
+        effect: Id,
+        caster: Id,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        lasts: Option<Tick>,
+    },
+    /// A host hands back a step's moved hunks of a site, quantized, for
+    /// admission (destructible volumes brief §9).
+    AdmitHunks { site: Id, moved: Vec<crate::hunks::Moved> },
+    /// A site leaves view: its moving hunks take the integer settle.
+    SettleHunks { site: Id },
     /// A game places a member in a patch or room of its site, or takes it
     /// out (rulings 422 and 740).
     Patch {
@@ -197,4 +216,9 @@ pub enum Command {
     /// A holder of a world-class lineage shifts the world's temperature by
     /// `shift` degrees, within the climate's bound (cases 1216, 1217).
     Turn { participant: Id, lineage: Key, shift: i32 },
+}
+
+/// Whether a carve's matter goes to the carver, which saves leave unsaid.
+pub(crate) fn carver(to: &isometer_space::hunks::MatterTo) -> bool {
+    *to == isometer_space::hunks::MatterTo::Carver
 }

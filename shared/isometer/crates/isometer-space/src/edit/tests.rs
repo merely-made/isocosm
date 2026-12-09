@@ -11,7 +11,7 @@ use crate::{Atlas, SiteId, draw};
 pub(super) const SIDE: u64 = 64;
 
 /// Edits drawn near the surface of the grid's sites, some across borders.
-pub(super) fn edits(seed: u64, grid: &Grid, n: u64) -> Vec<(SiteId, Edit)> {
+pub(crate) fn edits(seed: u64, grid: &Grid, n: u64) -> Vec<(SiteId, Edit)> {
     let r = |k: u64, i: u64, m: u64| draw(seed, "edits", &[k, i]) % m;
     (0..n)
         .map(|i| {

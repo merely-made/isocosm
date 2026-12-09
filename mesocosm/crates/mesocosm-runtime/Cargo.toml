@@ -17,19 +17,17 @@ cosmograph = { workspace = true }
 # The contract a host speaks; this crate translates it into native commands
 # (wing ruling 686). The contract depends on nothing sim-internal.
 cosmograph-overlay = { path = "../../../shared/cosmograph-overlay" }
-# The brick ground the tactile adapter and the voxel profile read, and the
-# site edits the glyph reading recognizes.
+# The brick ground, and the site edits the glyph reading recognizes.
 isometer-core = { workspace = true }
 isometer-space = { path = "../../../shared/isometer/crates/isometer-space" }
-nisus = { workspace = true }
 serde = { workspace = true }
 sha2 = "0.10"
 # The pack's expression scripts, the review's second source (wing ruling 781).
 mesocosm-phenotype = { workspace = true }
-# T1 (engine review §5): the permanent product home of the Conatus tactile
-# adapter. Rapier stays private inside conatus; this crate holds ids and
-# arrays only, and tactile answers are advice, never record authority.
-conatus = { workspace = true }
+# T1 (engine review §5): the Conatus tactile adapter and the ground profile,
+# moved to the shared isometer-tactile so the VTT host reaches them too
+# (destructible volumes brief §13), re-exported under their old paths.
+isometer-tactile = { path = "../../../shared/isometer/crates/isometer-tactile" }
 
 # Opt-in disposable glyph progression; the world and its saves stay unchanged.
 wing-glyphs = { path = "../../../shared/wing-glyphs" }

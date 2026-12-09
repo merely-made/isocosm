@@ -174,8 +174,8 @@ impl Simulation {
         let edit = terrain.edit.expect("only resolved geometry can commit");
         self.conserved = self.conserved.checked_add(terrain.gained)
             .and_then(|n| n.checked_sub(terrain.paid)).expect("staged geometry pricing checked");
-        self.state.edits.push(Edited { tick: self.state.tick, site: terrain.request.site,
-            edit, by: Some(terrain.request.actor) });
+        self.staged_edit(terrain.request.site, edit, terrain.request.actor)
+            .expect("staged geometry was admitted against the same world");
         self.geometry_resolutions.used.insert(terrain.request.action);
     }
 }

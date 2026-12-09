@@ -13,15 +13,22 @@ publish = false
 # sites across through `Atlas` and keeps its map, its skeleton and its edits
 # as facts of its own.
 [dependencies]
-# `Ground`, the brick store edits are applied to until nisus sits under it
-# (ruling 733).
+# `Ground`, the brick grid a window of a site is realized in (ruling 733).
 isometer-core = { path = "../isometer-core" }
+# The site store: a site's deviation bricks over the lifted baseline
+# (case 1312; Seiche's hunk seams plan, S1).
+nisus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
 serde = { version = "1", features = ["derive"] }
 # Byte equality in the lift's checks.
 postcard = { version = "1", features = ["alloc"] }
 # The lift's draws: the same domain-separated hash the sim drew them with
 # before the move, so a lift's bytes did not change with its home.
 sha2 = "0.11"
+
+[features]
+# The drawn grid the suites stand in for a product's world with, for
+# neighbouring crates' suites.
+fixtures = []
 
 [lints]
 workspace = true

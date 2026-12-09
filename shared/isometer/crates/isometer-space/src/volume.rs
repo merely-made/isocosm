@@ -1,9 +1,9 @@
 // Copyright 2026 Mark Alan Boykin
 // SPDX-License-Identifier: MPL-2.0
 
-//! A window of a site realized as voxels in `Ground`, where isometer applies
-//! edits (rulings 696 and 733). `Ground` is the store until nisus sits under
-//! this API; its revision and dirty bricks are what places re-derive from.
+//! A window of a site realized as voxels in `Ground` (rulings 696 and 733):
+//! the lifted baseline with the site store's deviations over it (case
+//! 1312). Its revision and dirty bricks are what places re-derive from.
 //!
 //! Ground's columns run `-extent..=extent` from `y = 0`, so the window is
 //! offset into them and lifted by a datum: everything below the datum reads
@@ -11,6 +11,7 @@
 
 use crate::edit::{Edit, SiteRule, reaching, touched, written};
 use crate::lift::Materials;
+use crate::store::{Baseline, SiteStore, deviating};
 use crate::{Atlas, Result, SiteId};
 use isometer_core::ground::{BRICK, Ground, Terrain};
 use std::sync::Arc;
@@ -72,7 +73,9 @@ fn brick_ceiling(datum: i64, top_brick: i64) -> i64 {
 
 impl Volume {
     /// Base columns `min..max` of `site` with `edits` replayed, holding
-    /// `depth` cells of rock under the window's lowest soil.
+    /// `depth` cells of rock under the window's lowest soil. The sim reads
+    /// its sites through [`Volume::stored`]; replaying is the check it is
+    /// held to.
     pub fn lift<A: Atlas + ?Sized>(
         a: &A,
         site: SiteId,
@@ -80,6 +83,46 @@ impl Volume {
         max: [i64; 2],
         depth: i64,
         edits: &[(SiteId, Edit)],
+    ) -> Result<Self> {
+        let mut volume = Self::grown(a, site, min, max, depth)?;
+        let m = volume.materials;
+        let cells = touched(a, &reaching(a, site, edits), m, min, max, 1)?;
+        volume.write(cells.into_iter().map(|(([x, z], y), m)| ([x, y, z], m)))?;
+        volume.ground.drain_dirty();
+        Ok(volume)
+    }
+
+    /// Base columns `min..max` of `site` as `store` holds them (case 1312):
+    /// the baseline grown, then every stored cell that differs from it.
+    /// Nothing is replayed.
+    pub fn stored<A: Atlas + ?Sized>(
+        a: &A,
+        site: SiteId,
+        min: [i64; 2],
+        max: [i64; 2],
+        depth: i64,
+        store: &SiteStore<u8>,
+    ) -> Result<Self> {
+        let mut volume = Self::grown(a, site, min, max, depth)?;
+        let baseline = Baseline::of(a, site)?;
+        let mut cells = Vec::new();
+        for ([x, z], runs) in deviating(store, &baseline, min, max) {
+            for ([y0, y1], m) in runs {
+                cells.extend((y0..y1).map(|y| ([x, y, z], m)));
+            }
+        }
+        volume.write(cells)?;
+        volume.ground.drain_dirty();
+        Ok(volume)
+    }
+
+    /// The unedited window, grown from the column rule.
+    fn grown<A: Atlas + ?Sized>(
+        a: &A,
+        site: SiteId,
+        min: [i64; 2],
+        max: [i64; 2],
+        depth: i64,
     ) -> Result<Self> {
         let side = a.footprint().side as i64;
         if (0..2).any(|k| min[k] < 0 || max[k] > side || min[k] >= max[k]) {
@@ -114,7 +157,7 @@ impl Volume {
             let top = columns.top(gx, gz).unwrap_or(0);
             rule.rule(top, top.max(rule.water) - i64::from(depth))
         });
-        let mut volume = Self {
+        Ok(Self {
             site,
             min: columns.min,
             max,
@@ -124,11 +167,7 @@ impl Volume {
             ground,
             columns: None,
             chart: None,
-        };
-        let cells = touched(a, &reaching(a, site, edits), m, min, max, 1)?;
-        volume.write(cells.into_iter().map(|(([x, z], y), m)| ([x, y, z], m)))?;
-        volume.ground.drain_dirty();
-        Ok(volume)
+        })
     }
 
     /// Applies one edit made in `made_in`, read across a border when that is
@@ -147,6 +186,22 @@ impl Volume {
             }
         }
         self.write(cells)
+    }
+
+    /// Lays `cells` over the window, each with its material: written into
+    /// `Ground` where the volume is realized, which marks their bricks
+    /// dirty, and laid over the stored runs where it is paged. Cells outside
+    /// the window's columns are skipped. What the occupancy view composes
+    /// over the store (destructible volumes brief §6.4).
+    pub(crate) fn lay(&mut self, cells: Vec<([i64; 3], u8)>) -> Result<()> {
+        let cells: Vec<_> = cells.into_iter().filter(|(at, _)| self.holds(at[0], at[2])).collect();
+        match &mut self.columns {
+            Some(paged) => {
+                Arc::make_mut(paged).lay(&cells, self.datum)?;
+                Ok(())
+            },
+            None => self.write(cells).map(|_| ()),
+        }
     }
 
     fn write(&mut self, cells: impl IntoIterator<Item = ([i64; 3], u8)>) -> Result<u32> {

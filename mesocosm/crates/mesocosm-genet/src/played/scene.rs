@@ -50,8 +50,7 @@ pub(crate) fn site_scene_at(sim: &Simulation, site: Id, played: Option<Id>, visi
 pub(crate) fn watched_site(sim: &Simulation, site: Id, played: Option<Id>, visible: &View)
     -> Result<SiteScene, String> {
     let atlas = sim.atlas()?;
-    let edits: Vec<_> = sim.state().edits.iter().map(|e| (e.site, e.edit.clone())).collect();
-    let volume = isometer::space::volume::Volume::charted(&atlas, site, DEPTH, &edits)?;
+    let volume = isometer::space::volume::Volume::charted_stored(&atlas, site, DEPTH, &sim.state().stores)?;
     in_volume(sim, site, played, Some(visible), volume)
 }
 
@@ -227,8 +226,9 @@ pub fn site_scene_physical(sim: &Simulation, played: Option<Id>, visible: &View,
     let volume = if cosmograph::spatial::embodiment::whole_site(sim) {
         let t = sim.genesis().rules.spatial_templates.as_ref().expect("site templates");
         let view = cosmograph::terrain::View::over(sim.genesis(),&sim.state().sites)?;
-        let edits:Vec<_> = sim.state().edits.iter().map(|e| (e.site,e.edit.clone())).collect();
-        isometer::space::volume::Volume::paged(&view,site,t.window.min,t.window.max,t.window.depth,&edits)?
+        let empty = isometer::space::store::empty(0);
+        let store = sim.state().stores.get(&site).unwrap_or(&empty);
+        isometer::space::volume::Volume::paged_stored(&view,site,t.window.min,t.window.max,t.window.depth,store)?
     } else { sim.site_volume(site, window)?.as_ref().clone() };
     let mut bodies = placed_physical(sim, site, &volume, visible, game)?;
     let volumes = body_volumes(&mut bodies)?;

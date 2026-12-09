@@ -329,6 +329,7 @@ impl SceneModel {
                 tint: if *subject == played { tints.0 } else { tints.1 },
                 materials: &[],
                 always_visible: *subject == played,
+                damage: &[],
             })
             .collect();
         let mut encoder = request

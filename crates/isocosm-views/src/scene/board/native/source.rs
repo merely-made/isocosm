@@ -65,7 +65,7 @@ impl BoardSource {
             let subject=SubjectKey(body.entity);
             SceneBody {subject,document:skin.documents.get(&subject).unwrap_or(&body.document),pose:body.pose,scale:p.scale,
                 grounded:false,tint:if body.played {p.played_tint}else{p.other_tint},
-                materials:skin.marks.get(&subject).unwrap_or(&none),always_visible:body.played}
+                materials:skin.marks.get(&subject).unwrap_or(&none),always_visible:body.played,damage:&[]}
         }).collect();
         for body in &bodies {scene.bodies_mut().set_palette(body.subject,skin.palettes.get(&body.subject).cloned());}
         let volumes=&skin.volumes;

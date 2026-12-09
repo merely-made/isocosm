@@ -56,7 +56,7 @@ impl Session {
                     bindings.push((crate::rules::Binding::Place,StockSource::Site(site)));
                 }
             },
-            Command::Edit { by:Some(actor),site, .. } => {
+            Command::Edit { by:crate::schema::EditBy::Actor(actor),site, .. } => {
                 bindings.push((crate::rules::Binding::Actor,StockSource::Entity(*actor)));
                 bindings.push((crate::rules::Binding::Place,StockSource::Site(*site)));
             },

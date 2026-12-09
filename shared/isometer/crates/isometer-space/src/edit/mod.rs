@@ -17,15 +17,18 @@
 
 mod content;
 mod oriented;
+mod point;
 mod replay;
 mod shape;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 #[cfg(test)]
 mod tests_h2;
 
 pub use replay::{Moved, reaching, tally};
 pub(crate) use replay::{SiteRule, lift_edited, touched};
+pub(crate) use content::cells as content_cells;
+pub(crate) use point::inside;
 #[cfg(test)]
 pub(crate) use shape::runs;
 pub(crate) use shape::written;
@@ -140,6 +143,31 @@ impl Shape {
                 height,
             } => path(points, thickness.div_ceil(2), *height),
         })
+    }
+
+    /// [`Shape::extent`], a content shape reading `held` when it is given
+    /// rather than asking `a`.
+    ///
+    /// # Errors
+    ///
+    /// A content shape whose content is neither given nor held by `a`.
+    pub(crate) fn extent_holding<A: Atlas + ?Sized>(
+        &self,
+        a: &A,
+        held: Option<&HunkContent>,
+    ) -> Result<[[i64; 3]; 2]> {
+        match (self, held) {
+            (
+                Shape::Content {
+                    at,
+                    rotation,
+                    flipped,
+                    ..
+                },
+                Some(c),
+            ) => Ok(content::extent(c, *at, *rotation, *flipped)),
+            _ => self.extent(a),
+        }
     }
 
     /// The content a content shape names, `None` for any other shape.

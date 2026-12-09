@@ -56,12 +56,21 @@ pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String
             sim.place(*site, account, *amount)?;
             Ok("placed".into())
         },
-        Command::Edit { site, edit, by } => {
-            match by {
-                None => sim.edit(*site, edit.clone())?,
-                Some(actor) => sim.edit_by(*actor, *site, edit.clone())?,
-            }
+        Command::Edit { site, edit, by, to } => {
+            sim.edit_as(*site, edit.clone(), *by, *to)?;
             Ok("edited".into())
+        },
+        Command::AdmitHunks { site, moved } => {
+            let admitted = sim.admit_hunks(*site, moved)?;
+            serde_json::to_string(&admitted).map_err(|e| e.to_string())
+        },
+        Command::SettleHunks { site } => {
+            let admitted = sim.settle_hunks(*site)?;
+            serde_json::to_string(&admitted).map_err(|e| e.to_string())
+        },
+        Command::Conjure { site, edit, effect, caster, lasts } => {
+            sim.conjure(*site, edit.clone(), *effect, *caster, *lasts)?;
+            Ok("conjured".into())
         },
         Command::Patch { entity, patch } => {
             sim.set_patch(*entity, *patch)?;

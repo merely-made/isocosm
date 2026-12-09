@@ -1,7 +1,8 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-07: plan. H1, H2 and H9's rename are built; every
-other phase waits on a Seiche seam (Progress). The design is
+**Status:** 2026-12-09: building. H1 to H9 are built, with D5 to D9 open
+(Questions); Seiche's S1 to S4 and S5a have landed
+(Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
 to 1317, with no design fork open. Read at `b90a2dd`, Seiche at `552ee68`.
 
@@ -338,7 +339,47 @@ table, and each provisional row has a finding or a question.
 
 ## Questions
 
-None open. A question raised during the work takes the next `hunks D<n>`.
+A question raised during the work takes the next `hunks D<n>`. Each states
+what was built meanwhile, so a ruling either confirms it or names the change.
+
+- **hunks D5: where a weld's books go.** Brief §7 returns a welded hunk's
+  books to the place's ledger, and the ground stays outside the conserved
+  total (World 7). So a stone welded, then carved again, enters the total a
+  second time: its books sit in the site's ledger while the carve credits
+  the carver from the ground. Built as the brief says: the site's ledger,
+  rubble pooled past the cap likewise. The alternative takes the books out
+  of the total at the weld, as a dev carve of a hunk does, so the ground
+  holds the stone once.
+- **hunks D6: an owned lot across a split.** The brief says a carve debits
+  lots and owners gain deeds (§11.6), and is silent on the pieces. Built: a
+  lot stays on its hunk's id, and whatever leaves that id (the cut and the
+  children with new ids) debits it, in key order, to what the id holds
+  after; children carry no lot until one is asserted. The alternative
+  divides each lot over the children by the same shares as the books, new
+  lots keyed from the old, and debits only the cut.
+- **hunks D7: deeds toward a polity.** Standing is between bodies, and a
+  deed's `toward` is a body. Built: an owner that is a polity gains no deed;
+  its lots are still debited. The alternative records the deed toward each
+  member of its electorate.
+- **hunks D8: a severed part's primitives.** Brief §8 fills a part's
+  voxels by case 1299's rule, and no primitives exist in authority: body
+  documents carry `UNDRAWN`, and the creature lineages brief's form
+  grammar (`express`) is not built. Built meanwhile: the fill
+  (`isometer_core::hunk::fill`, over `Prim` sets) and each part's form as
+  the ellipsoid inscribed in its half-extent box (`inscribed`), the
+  implicit rung's reading, radii held to half a voxel's diagonal. The
+  alternative builds the form grammar in H8.
+- **hunks D9: what holds a dead fragment.** Today a severed subtree is a
+  fragment entity, and carrion, rot, spoilage and decomposer feeding read
+  dead entities. Brief §8 gives each severed part's hunk "its books the
+  part's ledger". Being built: the fragment entity stays, and its parts lie
+  as hunks whose books are its part ledgers read in place (no entry in
+  `State.books`, so nothing counts twice); a carve of one debits that
+  ledger; a hunk goes when its part's matter is gone, or the fragment is
+  placed as a seedling or removed. Built so in H8 (Progress). The
+  alternative moves the matter into
+  hunk books, drops dead fragment entities, and moves rot and detritus
+  feeding onto hunks through the carve path.
 
 ## Decisions
 
@@ -425,6 +466,104 @@ with the recommendations." Each was built as recommended on 2026-12-07
   (`icu_segmenter` between genet's parley and netrender's), and resolves
   from the recorded lock (`house resolved show <commit> --write`).
 
+- 2026-12-09, H6: a split divides an account by voxels × density over the
+  materials it is the account of, falling back to voxel count where none
+  are (a severed part's ledger). With one material per account this is the
+  brief's voxel share; with two materials in one account it divides as the
+  ground filled it.
+- 2026-12-09, H6: a moving rubble hunk past the cap waits until it rests
+  to weld, since a weld needs a footprint; with welding off it pools at
+  once. H7's admission at rest holds the cap again.
+- 2026-12-09, H6: a hunk table's contents are saved as a list, each
+  address read back from its content, since a save's JSON maps take string
+  keys and `VolumeRef` is bytes.
+- 2026-12-09, H7: at the default base unit (1 000 µm, a millimetre a
+  cell) real gravity stepped at 60 Hz falls through the voxel ground, CCD
+  or not: drawn drops sank thousands of cells at 1 mm, one drop of the
+  third seed's five sank at 1 cm, and none sank at 10 cm. Hunks therefore step in scaled time:
+  gravity is 9.806 65 cells per scaled second², and a scaled second is
+  `√(unit / 1 m)` real seconds. Uniform gravity with rigid contact and
+  Coulomb friction is unchanged by `x → λx, t → √λ t`, so the motion is
+  the real one, and conatus's absolute tolerances hold at every unit as at
+  a metre a cell. Sixty steps per scaled second is about 1 900 per real
+  second at a millimetre a cell; a drop sleeps within a few hundred.
+- 2026-12-09, H7: the brief names support as part of the resting rule but
+  no path released a resting hunk whose support was cut. Every edit now
+  releases, after islands, each resting hunk of a touched site with no
+  support left, as moving with the edit as its cause, until nothing more
+  falls (`isometer_space::hunks::unsupported`). A hunk resting on a body is
+  the host's to release.
+- 2026-12-09, H7: "out of view" is read from the sim: a participant's
+  viewed sites are its camera frames' sites and its played bodies' sites.
+  At each tick boundary a host hands back each viewed site's moving hunks
+  (`AdmitHunks`) and settles every other site holding one (`SettleHunks`),
+  both logged, so a headless world settles its rubble and a replay admits
+  the same placements. Mesocosm's round runs this after the clock, so the
+  minute's walks are checked against the geometry they planned on.
+- 2026-12-09, H7: the speed bound at a minute tick and a millimetre a cell
+  is about 17.6 million cells, so it binds only short ticks and held turns.
+- 2026-12-09, H7: the ground profile reads fluids as unoccupied
+  (`GroundVoxelProfile::with_fluids`), since a body floats in water rather
+  than stands on it; picks through water now reach the bed.
+
+- 2026-12-09, H8: a part lies as the ellipsoid inscribed in the box it
+  stood in, read with `spatial::embodiment::part_boxes`, unturned and on
+  whole cells. Quarter-turn yaws give the same voxels as turning the
+  part's own fill; an articulated part (legs with joint angles) lies in
+  its posed box's bounds, so a bent leg lies straight across its box until
+  the form grammar gives it primitives (D8). A part whose box passes the
+  size cap, or whose class the world maps to no material, lies as nothing.
+- 2026-12-09, H8: a severed part lies as hunks only where its body stood
+  at a spatial pose and the world maps tissue (`WorldTraits::tissues`,
+  keyed `dead:litter`, `dead:wood`, `dead:carrion`, the classes
+  `ecology::categories` reads). Unset, nothing is laid and every world
+  founds and hashes as before.
+- 2026-12-09, H8: the arrival search a living fragment waits on is birth
+  placement under the fragment trait's own process (`growth:fragment`): a
+  world that profiles a birth by that process places fragments as it
+  places births; one that does not leaves them lying as hunks. Severed
+  parts' hunks never weld and are not taken as rubble, since their matter
+  is their body's.
+
+- 2026-12-09, H9: the march keeps its own content atlas and pointer pool
+  (modulus `ContentMap` from row 0, 8 MiB and 64³ pointer cells by
+  default, `MarchSettings`) rather than rows above the tracer's: the
+  tracer's atlas is `isometer-lens`'s, and the body renderer also runs
+  with no tracer (each sprite atlas's baker, Eponym's client). A body's
+  content and its mips are addressed by content, so a scene with both
+  holds each brick of terrain once and each content once. A sprite
+  atlas's baker is a renderer of its own and holds a second atlas of the
+  same budget.
+- 2026-12-09, H9: residency is coarsest level first, nearest first, then
+  finer levels nearest first; a content draws at its finest resident
+  level. A level is kept only while it spans fewer bricks than the one
+  above it, so a content of one brick has no mip. Contents a frame does
+  not want stay resident behind its own at the lowest priority and are the
+  first evicted, so one that leaves and returns, or the next sprite bake's,
+  loads nothing while the atlas has room. A content with no level resident
+  draws by its greedy mesh that frame and is listed; under hybrid
+  settings its body takes its sprite for `HybridSettings::starved_frames`
+  frames (60 by default), then tries the march again.
+- 2026-12-09, H9: on the reference adapter (lavapipe here) the march's
+  coverage and depth equal the greedy mesh's under orthographic and
+  perspective cameras over 12 drawn frames, but for 5 pixels whose ray
+  meets a voxel edge (raster snapping and the walk's exact crossing pick
+  different faces there), with depth within 3·10⁻⁷. A drawn scene of a
+  sunk hunk, a body standing through it and traced terrain, off the cell
+  grid, equals the mesh's frame pixel for pixel; on the grid, faces in the
+  terrain's plane and edges through pixel centres are ties either pass
+  may win.
+- 2026-12-09, H9: the walk takes the damage mask; the pick
+  (`LiveBodyRenderer::pick_marched`) does not, so a pick may land on a
+  voxel the mask hides. The live body pipeline's palette binding is now
+  visible to the vertex and fragment stages, since the march reads it in
+  the fragment stage. Every `SceneBody` carries `damage` (empty hides
+  nothing), and a sprite's appearance revision hashes it.
+- 2026-12-09, H9: the `isometer` crate had not built standalone at
+  `fd591ee`: `webcue` takes `document-session-api` from crates.io while
+  inker takes genet's, which the Isocosm root and Mesocosm patch. The
+  isometer manifest now carries the same patch row.
+
 ## Progress
 
 - 2026-12-07: plan written from the brief at `b90a2dd` and cases 1305 to
@@ -454,3 +593,110 @@ with the recommendations." Each was built as recommended on 2026-12-07
   what H10 and H12 need; S5b (the wrapper deleted) follows H12, since
   Eponym's client resolves Seiche `main` by branch. The names that plan
   needs wait on its `hunk_seams D1`.
+- 2026-12-09: Seiche's S1 to S4 and S5a built and pushed (seiche
+  `5cc493a`). S5b waits on H12.
+- 2026-12-09: H3 built. `isometer_space::store` (`SiteStore` over nisus,
+  `Baseline`, write, undo, `put`, `cells_holding`, `tally`, `chunk`);
+  `Volume::stored`, `paged_stored`, `charted_stored`. Cosmograph keeps
+  `State.stores`; every edit writes them once and nothing replays edits;
+  saves are v6, and an older save builds its stores from its edits at
+  load, its witness read without stores, hunks and books. Mesocosm's scene
+  and `site_geometry` read the store.
+- 2026-12-09: H4 built. `isometer_space::hunks`: `HunkTable` (allocated
+  hunks, deviations of derived ones, content by address, joints, the site
+  counter), `Occupancy` (store, fluid cells and resting footprints laid
+  into a volume, revision `[store, hunks, fluids]`), `admit`, the `Fluids`
+  trait with `()` while fluids are off, `Atlas::hunks` for derived hunks.
+  Cosmograph keeps `State.hunks`; `Simulation::volume` reads the occupancy
+  view, so places, sight and embodiment stand on resting hunks, and the
+  scene reads the store alone since hunks draw in the body pass.
+- 2026-12-09: H5 built. `edit/point.rs` (the point test at any scale);
+  `hunks/split.rs`, `islands.rs`, `carve.rs` (`carve`, `heap`,
+  `lift_islands`, `lift`), `weld.rs` (`weld`, `over_cap`, `is_rubble`). Hunk ids are a
+  site's own, so anything that skips a hunk keys it by (site, id).
+- 2026-12-09: H6 built. Cosmograph `hunks/`: every edit goes through
+  `Simulation::edit_as(site, edit, EditBy, MatterTo)` on copies of the
+  stores, tables and books, kept whole or not at all: hunks carved and
+  split, the store written with fill cells over resting footprints
+  dropped, the ground's matter moved by hand and `MatterTo`, islands lifted
+  and recorded as cuts, the rubble cap held. `State.books` holds each
+  hunk's books and joins the conserved total; `StockSource::Hunk` holds
+  lots; `deed:lot-debited` is recorded where the world declares it.
+  `Command::Conjure` and `State.conjured` keep conjurations with a duration,
+  and an advance stops at each expiry tick. Custody sets `Rest::Held` from
+  an item hunk's origin; `walking_body` puts held hunks on their holder for
+  step checks, routes and placement. `MatterTo::Products` is refused until
+  H15 declares a burn's products, so the burn in H6's done-condition is
+  checked there. An act's staged geometry keeps its stage pricing for the
+  ground and goes through the same work for hunks and islands.
+- 2026-12-09: H7 built. `isometer_space::hunks` gains the snap, support,
+  the integer settle, the speed-bound test and `unsupported`. Cosmograph
+  `hunks/admission.rs`: `Simulation::admit_hunks` checks a handback's
+  revision and the speed bound, snaps an asleep hunk (a failed snap is
+  recorded and the hunk settles from its last admitted placement), admits
+  a moving one as `Moving`; `settle_hunks` settles a site's moving hunks in
+  id order; both keep the rubble cap. `Command::AdmitHunks` and
+  `Command::SettleHunks` log them. `hunks/host.rs` gives a host the store
+  alone as ground, a site's hunks and joints, a hunk's mass from its books,
+  viewed sites and moving sites. The tactile adapter and the ground profile
+  moved from `mesocosm-runtime` to the shared `isometer-tactile`
+  (re-exported under their old paths): one shared voxel shape per content,
+  mass and inertia from books and densities, joints, held hunks kinematic,
+  a logged push, quantized handback. `cosmograph-host::drive::hunks` runs a
+  tick boundary for any host; Mesocosm's round calls it. Buoyancy joins
+  with H15's fluid rule; what a peer draws between admissions is H17's.
+- 2026-12-09: H8 built. `isometer_core::hunk::fill` fills `Prim` sets by
+  case 1299's rule in integers, `boxed` and `inscribed` give a part's
+  ellipsoid; drawn fills hash to a pinned digest. Cosmograph
+  `hunks/parts.rs`: `Simulation::laid` reads a severing's boxes, classes
+  and attachments before the body lets go, `lay` puts each part as a
+  moving hunk with its origin the fragment and `Ball` joints at the
+  child's pivot, and `unlay_parts` takes each away once its matter, its
+  fragment or its unplaced life is gone, after every wound, act and
+  advance. `State.parts` links each to its fragment's part; `hunks::held`
+  reads that ledger in place; a carve of a carcass debits it, the piece
+  with the most voxels keeping the link and the rest taking books of their
+  own; a carve meeting a living part is refused. Both wound paths lay
+  (the command and a staged act), and a living fragment searches for its
+  arrival where the world profiles `growth:fragment`. `WorldTraits` and
+  `Material` moved to `schema/world.rs`.
+- 2026-12-09: H9 built. `isometer-render`'s `live_body::march`: each
+  part's voxels kept beside its mesh (`PartMesh::voxels`), bricks and
+  mips (`march/mip.rs`, the most massive child by `set_mip_weights`) in a
+  `ContentMap`, one instanced box per placement drawn front to back whose
+  fragment stage walks modulus's `BRICK_DDA_WGSL` brick layout and writes
+  `frag_depth` (`march.wgsl`, the shade shared with the mesh in
+  `body_shade.wgsl`), the damage mask (`PartDamage`), and
+  `pick_marched` in the hit content's local frame. `BodyGeometry::Mesh`
+  keeps the greedy mesh. The sprite bake draws through the same pass. The
+  scene: `SceneBody::damage`, `BodyLayer::{set_geometry,
+  set_march_settings}`, the starved-body hold in the hybrid frame, and
+  the march counters in `BodyFrameStats`; Mesocosm's and Eponym's upload
+  receipts count the march's bytes. Draws: coverage and depth against the
+  mesh under both projections, one upload per content and none on return,
+  WebGL2-class limits, the coarser mip and the mesh fallback, the damage
+  mask, the pick, the scene's per-pixel occlusion, and the sprite hold.
+- 2026-12-09: provisional names, for one naming round with Mark:
+  `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
+  `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
+  `Command::Conjure` with `lasts`, `Conjured`, `deed:lot-debited`
+  (`LOT_DEBITED`), `HunkTable::gone` and `is_bare`; from H7, `Moved`,
+  `Admitted`, `Command::AdmitHunks`, `Command::SettleHunks`,
+  `unsupported`, the crate `isometer-tactile`, `GRAVITY`, `time_scale`,
+  `TactilePick::Hunk`, `TactileError::Hunk`, `GroundVoxelProfile::
+  with_fluids` and `occupies`, `TactileWorld::{set_frame, set_hunk,
+  clear_hunk, set_joints, hold, push, moved}`, `HUNK_STEPS_PER_SECOND`,
+  `hunk_steps`, `hunk_handbacks`, `hunk_minute`, and `Simulation::
+  {store_volume, site_hunks, hunk_mass, voxel_weight, viewed_sites,
+  moving_sites}`; from H8, `Prim` (the creature lineages brief's word),
+  `fill`, `boxed`, `inscribed`, `WorldTraits::tissues`, `TISSUES`,
+  `State.parts` and `Parts`, `Laid`, `Simulation::{laid, lay,
+  unlay_parts, fragments_arrive}`, and the `fixtures` feature of
+  `isometer-core` and `isometer-space`; from H9, `BodyGeometry`,
+  `MarchSettings`, `PartDamage` (`seed`, `hidden`), `MarchHit`,
+  `pick_marched`, `set_geometry`, `set_march_settings`,
+  `set_mip_weights`, `last_unresident`, `PartMesh::voxels`,
+  `SceneBody::damage`, `HybridSettings::starved_frames`,
+  `HybridStats::starved_bodies`, the counters `march_upload_bytes`,
+  `march_loads`, `marched`, `unresident` and `content_upload_bytes`, and
+  the shader files `march.wgsl` and `body_shade.wgsl`.

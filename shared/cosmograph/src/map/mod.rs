@@ -100,6 +100,12 @@ pub(crate) fn validate_sites(g: &Genesis, sites: &BTreeMap<Id, Site>) -> Result<
             _ => return Err("a material's density and matter account set apart".into()),
         }
     }
+    for (class, m) in &g.world.tissues {
+        let material = g.world.materials.get(usize::from(*m)).ok_or("a tissue mapped to no material")?;
+        if !crate::hunks::TISSUES.contains(&class.as_str()) || material.key == "world:air" {
+            return Err("a tissue map names no dead class or maps one to air".into());
+        }
+    }
     if g.world.materials.len() > 256 {
         return Err("more materials than a voxel can name".into());
     }

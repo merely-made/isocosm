@@ -19,6 +19,7 @@ impl Simulation {
             StockSource::Place(id) => self.state.spreads.places.iter().find(|place| place.place == id)
                 .ok_or("stock finer place is absent")?.accounts.clone(),
             StockSource::Transit(_) => return Err("spread transit cannot hold an ordinary rule account".into()),
+            StockSource::Hunk(site, id) => crate::hunks::held(&self.state, site, id),
         };
         Ok(ledger.get(account).copied().unwrap_or(0))
     }
@@ -31,6 +32,7 @@ impl Simulation {
             StockSource::Site(id) => Substrate::Site(id),
             StockSource::Place(id) => Substrate::Place(id),
             StockSource::Transit(id) => return debit::transit_amount(&self.state,id,&identity.key()),
+            StockSource::Hunk(..) => return Err("a hunk holds no spread identity".into()),
         };
         crate::spread::held(&self.state,at,identity)
     }

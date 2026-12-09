@@ -13,6 +13,7 @@ mod file_save;
 mod founding;
 mod lifecycle;
 mod save;
+mod hunks;
 mod spatial;
 mod world;
 

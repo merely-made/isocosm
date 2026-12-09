@@ -11,6 +11,7 @@ const VIEW: u32 = 65;
 const SLOT_BYTES: u64 = 32 * 32 * 8;
 
 mod light;
+mod march;
 
 struct Host {
     settings: HybridSettings,
@@ -75,6 +76,7 @@ fn body(id: u64, x: f32, document: &BodyDocument) -> SceneBody<'_> {
         tint: [1.0; 3],
         materials: &[],
         always_visible: false,
+        damage: &[],
     }
 }
 

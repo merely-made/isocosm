@@ -19,6 +19,9 @@ pub struct HybridSettings {
     /// rebake only when the light moves by a step (case 1170). Zero keeps it
     /// exact. A tuning value, not a product default.
     pub light_step: f32,
+    /// Frames a body whose content the march could not make resident draws
+    /// as its sprite before it tries the live pass again.
+    pub starved_frames: u32,
 }
 
 impl HybridSettings {
@@ -35,6 +38,7 @@ impl HybridSettings {
             max_refreshes,
             transition_frames: 8,
             light_step: 0.0,
+            starved_frames: 60,
         }
     }
 
@@ -45,6 +49,11 @@ impl HybridSettings {
 
     pub const fn with_light_step(mut self, step: f32) -> Self {
         self.light_step = step;
+        self
+    }
+
+    pub const fn with_starved_frames(mut self, frames: u32) -> Self {
+        self.starved_frames = frames;
         self
     }
 }
@@ -78,4 +87,7 @@ pub struct HybridStats {
     pub retiring_bytes: u64,
     /// The lighting revision images were keyed by this frame; 0 when unlit.
     pub light_stamp: u64,
+    /// Bodies held to their sprite because the march had no level of one
+    /// of their contents resident.
+    pub starved_bodies: u32,
 }

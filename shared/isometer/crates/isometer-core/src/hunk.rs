@@ -13,13 +13,17 @@
 
 mod content;
 mod cube;
+mod fill;
 mod quat;
+mod settings;
 #[cfg(test)]
 mod tests;
 
 pub use content::{ContentError, HunkContent};
 pub use cube::CubeRotation;
+pub use fill::{Prim, boxed, fill, inscribed};
 pub use quat::{ONE, Quat};
+pub use settings::Settings;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -207,6 +211,15 @@ pub struct Joint {
     pub a: Anchor,
     pub b: Anchor,
     pub kind: JointKind,
+}
+
+impl Joint {
+    /// Whether either end is anchored to `id`.
+    pub fn touches(&self, id: HunkId) -> bool {
+        [self.a, self.b]
+            .iter()
+            .any(|end| matches!(end, Anchor::Hunk(h, _) if *h == id))
+    }
 }
 
 /// One end of a joint, at 1/`MOTION_SCALE`: a world point, or a point local

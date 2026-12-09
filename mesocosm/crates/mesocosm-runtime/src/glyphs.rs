@@ -117,7 +117,7 @@ impl GlyphReading {
         let me = self.rules.organism;
         let tick = session.sim.state().tick;
         for entry in &session.entries[self.seen.min(session.entries.len())..] {
-            let carved = matches!(&entry.command, Command::Edit { by: Some(by), edit, .. }
+            let carved = matches!(&entry.command, Command::Edit { by: cosmograph::schema::EditBy::Actor(by), edit, .. }
                 if *by == me && matches!(edit.op, isometer_space::Op::Carve));
             if carved {
                 self.grant(AcceptedKind::Carved, entry.tick, &entry.id);

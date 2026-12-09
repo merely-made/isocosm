@@ -62,7 +62,12 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
                 _ => cosmograph_host::drive::world_foreground_minute(&session.sim, participant),
             }
         })?;
-        driver.borrow_mut().advance_clock_with_geometry(session, geometry, &handbacks).map(|out| out.flows)
+        let flows = driver.borrow_mut().advance_clock_with_geometry(session, geometry, &handbacks)?.flows;
+        // The minute's hunks, after its walks were checked against the
+        // geometry they planned on: those in view stepped and handed back,
+        // the rest settled where nothing steps (brief §9).
+        crate::profile::measure("round.hunks", || cosmograph_host::drive::hunk_minute(session, participant))?;
+        Ok(flows)
     };
     let mut scorer = scoring::Scorer::default();
     let mut score = |session: &Session, lineage: &str, choice: &boundary::Candidate, ticks|

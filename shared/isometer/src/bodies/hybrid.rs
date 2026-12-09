@@ -26,6 +26,9 @@ impl HybridBody<'_> {
             material.fraction.to_bits().hash(&mut appearance);
         }
         self.body.palette.hash(&mut appearance);
+        for damage in &self.body.damage {
+            (damage.part.0, damage.seed, damage.hidden.to_bits()).hash(&mut appearance);
+        }
         self.display.hash(&mut appearance);
         let mut facing = DefaultHasher::new();
         camera_facing.hash(&mut facing);
@@ -40,6 +43,34 @@ impl HybridBody<'_> {
 }
 
 impl BodyLayer {
+    /// How later live draws and bakes take each volume.
+    pub fn set_geometry(&mut self, geometry: BodyGeometry) {
+        self.renderer.set_geometry(geometry);
+    }
+
+    /// Rebuilds the march's atlas and pool to `settings`; refused, the old
+    /// budgets stand.
+    pub fn set_march_settings(&mut self, device: &wgpu::Device, settings: MarchSettings) -> Result<(), String> {
+        self.renderer.set_march_settings(device, settings)
+    }
+
+    /// Whether the last live draw had one of this subject's contents with no
+    /// level resident, so it drew by its mesh: under hybrid settings the
+    /// next frames take its sprite.
+    pub(crate) fn starved(&self, subject: SubjectKey) -> bool {
+        self.starved.contains(&subject)
+    }
+
+    pub(super) fn note_starved(&mut self) {
+        let unresident: std::collections::BTreeSet<_> = self.renderer.last_unresident().iter().map(|v| v.0).collect();
+        self.starved = self
+            .placed
+            .iter()
+            .filter(|body| body.mesh.placements.iter().any(|p| unresident.contains(&p.volume.0)))
+            .map(|body| body.subject)
+            .collect();
+    }
+
     /// The sun later live draws take; `None` keeps the fixed face shade.
     pub(crate) fn set_light(&mut self, light: Option<BodyLight>) {
         self.renderer.set_light(light);

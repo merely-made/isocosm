@@ -1,0 +1,29 @@
+[package]
+rust-version = "1.97.1"
+name = "isometer-tactile"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+description = "The tactile projection every host reaches: Conatus advice beside the integer record. Ground as one voxel collider, critters as capsules, hunks as bodies quantized at handback."
+repository = "https://github.com/merely-made/isocosm"
+publish = false
+
+# Moved out of mesocosm-runtime so the VTT host reaches it too (destructible
+# volumes brief §13; the hunks plan's H7). Rapier stays private inside
+# conatus; this crate holds ids, arrays and the integer hunk types, and its
+# answers are advice the sim admits or refuses, never record authority.
+[dependencies]
+# The brick ground, and the hunk types a handback is quantized into.
+isometer-core = { path = "../isometer-core" }
+# The disposable voxel chunks the ground profile lowers into.
+nisus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
+# Bodies, voxel colliders, shared shapes, mass and joints (Seiche S2, S3).
+conatus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
+
+[dev-dependencies]
+isometer-core = { path = "../isometer-core", features = ["fixtures"] }
+# The drawn grid and the snap a dropped hunk's handback is admitted by.
+isometer-space = { path = "../isometer-space", features = ["fixtures"] }
+
+[lints]
+workspace = true

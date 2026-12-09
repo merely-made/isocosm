@@ -11,6 +11,7 @@ fn retained_steep_pose_uses_paid_intermediate_stances() {
         footprint: f.footprint,
         skeleton: &f.skeleton,
         materials: &f.materials,
+        hunks: None,
     };
     let volume = Volume::paged(&atlas, f.site, [555, 165], [630, 240], 64, &[]).unwrap();
     check(&volume, &f.document, &f.before).unwrap();

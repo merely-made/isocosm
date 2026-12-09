@@ -47,7 +47,8 @@ fn an_edit_is_a_fact_isometer_replays_and_a_save_keeps() {
         .command(Command::Edit {
             site: 0,
             edit: edit.clone(),
-            by: None,
+            by: Default::default(),
+            to: Default::default(),
         })
         .unwrap();
     assert!(session.assisted());
@@ -77,8 +78,8 @@ fn edits_the_lift_cannot_read_are_refused() {
         op: Op::Fill(0),
         ..edit.clone()
     };
-    assert!(session.command(Command::Edit { site: 0, edit: fill_air, by: None }).is_err());
-    assert!(session.command(Command::Edit { site: 9_999, edit, by: None }).is_err());
+    assert!(session.command(Command::Edit { site: 0, edit: fill_air, by: Default::default(), to: Default::default() }).is_err());
+    assert!(session.command(Command::Edit { site: 9_999, edit, by: Default::default(), to: Default::default() }).is_err());
     let unmapped = Session::new(Founding::default().generate().unwrap(), Execution::Individuals);
     let mut unmapped = unmapped.unwrap();
     let flat = Edit {
@@ -88,7 +89,7 @@ fn edits_the_lift_cannot_read_are_refused() {
             max: [1; 3],
         },
     };
-    assert!(unmapped.command(Command::Edit { site: 0, edit: flat, by: None }).is_err());
+    assert!(unmapped.command(Command::Edit { site: 0, edit: flat, by: Default::default(), to: Default::default() }).is_err());
 }
 
 /// A mapped world whose voxel materials carry a density and move through
@@ -124,7 +125,7 @@ fn a_members_carve_credits_its_ledger_by_density_and_conserves() {
     assert!(cells > 0);
     let held = |s: &Session| s.sim.state().population.get(actor).unwrap().accounts.get("world:earth").copied().unwrap_or(0);
     let (before, matter) = (held(&session), session.sim.matter());
-    session.command(Command::Edit { site, edit: edit.clone(), by: Some(actor) }).unwrap();
+    session.command(Command::Edit { site, edit: edit.clone(), by: cosmograph::schema::EditBy::Actor(actor), to: Default::default() }).unwrap();
     assert_eq!(held(&session), before + 3 * cells as u64);
     assert_eq!(session.sim.matter(), matter + 3 * cells as u128);
     assert!(!session.assisted(), "a member's edit is no dev act");
@@ -135,7 +136,7 @@ fn a_members_carve_credits_its_ledger_by_density_and_conserves() {
         op: Op::Fill(3),
         shape: Shape::Box { min: [16, top + 1, 16], max: [17, top + 1 + h, 17] },
     };
-    let fill = |h: i64| Command::Edit { site, edit: wall(h), by: Some(actor) };
+    let fill = |h: i64| Command::Edit { site, edit: wall(h), by: cosmograph::schema::EditBy::Actor(actor), to: Default::default() };
     assert!(session.command(fill(cells + 1)).is_err());
     session.command(fill(1)).unwrap();
     assert_eq!(held(&session), before + 3 * (cells as u64 - 1));
@@ -145,9 +146,9 @@ fn a_members_carve_credits_its_ledger_by_density_and_conserves() {
 fn a_material_without_a_density_is_the_dev_sources_alone() {
     let mut session = Session::new(mapped(53), Execution::Individuals).unwrap();
     let (actor, site, edit) = digger(&session.sim);
-    let by = Some(actor);
-    assert!(session.command(Command::Edit { site, edit: edit.clone(), by }).is_err());
-    session.command(Command::Edit { site, edit, by: None }).unwrap();
+    let by = cosmograph::schema::EditBy::Actor(actor);
+    assert!(session.command(Command::Edit { site, edit: edit.clone(), by, to: Default::default() }).is_err());
+    session.command(Command::Edit { site, edit, by: Default::default(), to: Default::default() }).unwrap();
     let mut g = weighed(53);
     g.world.materials[3].account = None;
     assert!(g.validate().is_err(), "a density without its account");

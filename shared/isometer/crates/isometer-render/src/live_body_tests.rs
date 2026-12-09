@@ -154,7 +154,7 @@ fn an_unchanged_frame_reuses_all_gpu_uploads() {
         )
         .unwrap();
     host.queue().submit(Some(first.finish()));
-    assert!(uploaded.mesh_upload_bytes > 0);
+    assert!(uploaded.content_upload_bytes() > 0);
     assert!(uploaded.instance_upload_bytes > 0);
     assert!(uploaded.frame_upload_bytes > 0);
 
@@ -172,7 +172,7 @@ fn an_unchanged_frame_reuses_all_gpu_uploads() {
         )
         .unwrap();
     host.queue().submit(Some(second.finish()));
-    assert_eq!(reused.mesh_upload_bytes, 0);
+    assert_eq!(reused.content_upload_bytes(), 0);
     assert_eq!(reused.instance_upload_bytes, 0);
     assert_eq!(reused.frame_upload_bytes, 0);
     assert_eq!(reused.draw_parts, 1);
@@ -194,7 +194,7 @@ fn an_unchanged_frame_reuses_all_gpu_uploads() {
         .unwrap();
     host.queue().submit(Some(movement.finish()));
     assert_eq!(
-        moved.mesh_upload_bytes, 0,
+        moved.content_upload_bytes(), 0,
         "movement reuses immutable volume geometry"
     );
     assert!(
@@ -223,7 +223,7 @@ fn an_unchanged_frame_reuses_all_gpu_uploads() {
         .unwrap();
     host.queue().submit(Some(selection.finish()));
     assert_eq!(
-        selected.mesh_upload_bytes, 0,
+        selected.content_upload_bytes(), 0,
         "selection reuses static geometry"
     );
     assert!(
@@ -245,7 +245,7 @@ fn an_unchanged_frame_reuses_all_gpu_uploads() {
         )
         .unwrap();
     host.queue().submit(Some(unchanged_selection.finish()));
-    assert_eq!(unchanged_selected.mesh_upload_bytes, 0);
+    assert_eq!(unchanged_selected.content_upload_bytes(), 0);
     assert_eq!(unchanged_selected.instance_upload_bytes, 0);
 
     let mut attached_mesh = mesh.clone();
@@ -269,7 +269,7 @@ fn an_unchanged_frame_reuses_all_gpu_uploads() {
         .unwrap();
     host.queue().submit(Some(attachment.finish()));
     assert_eq!(
-        grown.mesh_upload_bytes, 0,
+        grown.content_upload_bytes(), 0,
         "a shared volume needs no immutable upload"
     );
     assert!(
@@ -294,7 +294,7 @@ fn an_unchanged_frame_reuses_all_gpu_uploads() {
         .unwrap();
     host.queue().submit(Some(severing.finish()));
     assert_eq!(
-        severed.mesh_upload_bytes, 0,
+        severed.content_upload_bytes(), 0,
         "severing does not rebuild shared geometry"
     );
     assert!(
@@ -328,10 +328,10 @@ fn an_unchanged_frame_reuses_all_gpu_uploads() {
             .unwrap();
         host.queue().submit(Some(rotation.finish()));
         assert_eq!(
-            rotated.mesh_builds, 0,
+            (rotated.mesh_builds + rotated.march_loads), 0,
             "parent pose reuses immutable geometry"
         );
-        assert_eq!(rotated.mesh_upload_bytes, 0);
+        assert_eq!(rotated.content_upload_bytes(), 0);
         assert_eq!(rotated.frame_upload_bytes, 0);
         assert_eq!(rotated.instance_upload_bytes > 0, changed);
         assert_eq!(rotated.instances, 1);
@@ -485,7 +485,7 @@ fn changed_expression_reuses_the_immutable_volume_upload() {
         )
         .unwrap();
     host.queue().submit(Some(first.finish()));
-    assert!(first_stats.mesh_upload_bytes > 0);
+    assert!(first_stats.content_upload_bytes() > 0);
     assert_eq!(
         first_stats.instances, 2,
         "one VolumeRef can have distinct process material instances"
@@ -515,7 +515,7 @@ fn changed_expression_reuses_the_immutable_volume_upload() {
         .unwrap();
     host.queue().submit(Some(second.finish()));
     assert_eq!(
-        changed.mesh_upload_bytes, 0,
+        changed.content_upload_bytes(), 0,
         "expression must not rebuild VolumeRef geometry"
     );
     assert!(

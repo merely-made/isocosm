@@ -35,6 +35,7 @@ fn body<'a>(subject: SubjectKey, document: &'a BodyDocument, position: [f32; 3])
         tint: [1.0; 3],
         materials: &[],
         always_visible: false,
+        damage: &[],
     }
 }
 

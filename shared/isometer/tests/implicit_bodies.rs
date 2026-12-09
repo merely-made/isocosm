@@ -25,6 +25,7 @@ fn posed_surface_replaces_box_picking_and_expires_with_its_native_revision() {
         tint: [1.; 3],
         materials: &[],
         always_visible: true,
+        damage: &[],
     };
     let camera = SlabCamera::new([0.; 3], [0., 0., -1.], 4., 1., 16.).unwrap();
     layer.prepare(

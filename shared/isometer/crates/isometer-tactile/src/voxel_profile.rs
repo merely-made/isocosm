@@ -64,6 +64,9 @@ impl GroundVoxelUpdate {
 pub struct GroundVoxelProfile {
     source_revision: u64,
     chunks: BTreeMap<GroundChunkKey, VoxelChunk<u8>>,
+    /// Materials read as unoccupied beside air: a world's fluids, which a
+    /// body floats in rather than stands on (destructible volumes brief §9).
+    fluids: Vec<u8>,
 }
 
 impl GroundVoxelProfile {
@@ -82,7 +85,22 @@ impl GroundVoxelProfile {
         Ok(Self {
             source_revision: ground.revision(),
             chunks,
+            fluids: Vec::new(),
         })
+    }
+
+    /// The same profile with `fluids` read as unoccupied, as air is.
+    #[must_use]
+    pub fn with_fluids(mut self, fluids: impl IntoIterator<Item = u8>) -> Self {
+        self.fluids = fluids.into_iter().filter(|m| *m != AIR).collect();
+        self.fluids.sort_unstable();
+        self.fluids.dedup();
+        self
+    }
+
+    /// Whether a cell of `material` is occupied: neither air nor a fluid.
+    pub fn occupies(&self, material: u8) -> bool {
+        material != AIR && self.fluids.binary_search(&material).is_err()
     }
 
     pub const fn source_revision(&self) -> u64 {
@@ -152,7 +170,7 @@ impl GroundVoxelProfile {
                         .apply_edits(chunk.revision(), CELLS_PER_CHUNK, edits)
                         .map_err(|source| GroundVoxelProfileError::Chunk { key: *key, source })?;
                     let occupancy_edits = patch
-                        .occupancy_edits(|material| *material != AIR)
+                        .occupancy_edits(|material| self.occupies(*material))
                         .map_err(|source| GroundVoxelProfileError::Chunk { key: *key, source })?;
                     let drained = chunk.drain_dirty_regions();
                     debug_assert_eq!(drained, patch.dirty_regions);
@@ -166,7 +184,7 @@ impl GroundVoxelProfile {
                     let chunk = VoxelChunk::from_cells(CHUNK_EXTENT, brick.raw().to_vec(), 0)
                         .map_err(|source| GroundVoxelProfileError::Chunk { key: *key, source })?;
                     let occupancy_edits = chunk
-                        .occupied_cells(|material| *material != AIR)
+                        .occupied_cells(|material| self.occupies(*material))
                         .into_iter()
                         .map(|cell| VoxelEdit { cell, filled: true })
                         .collect();
@@ -191,7 +209,7 @@ impl GroundVoxelProfile {
                 .remove(&key)
                 .expect("the removal key came from the chunk map");
             let occupancy_edits = chunk
-                .occupied_cells(|material| *material != AIR)
+                .occupied_cells(|material| self.occupies(*material))
                 .into_iter()
                 .map(|cell| VoxelEdit {
                     cell,

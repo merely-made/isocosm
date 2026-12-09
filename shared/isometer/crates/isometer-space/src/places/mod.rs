@@ -40,6 +40,12 @@ pub fn steps(volume: &Volume, rules: Rules, at: [i64; 3]) -> Vec<([i64; 3], i64)
     cells.steps(at).into_iter().filter(|(_, rise)| climbs(*rise)).collect()
 }
 
+/// Whether `at` is a stance: air over solid, as places read it.
+#[cfg(test)]
+pub(crate) fn stance(volume: &Volume, at: [i64; 3]) -> bool {
+    Cells::new(volume, Rules::ruled(Cover::Sealed)).stance(at)
+}
+
 use crate::volume::Volume;
 use crate::{Result, SiteId};
 use cells::Cells;

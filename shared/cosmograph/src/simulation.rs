@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) mod preimage;
 mod knowing;
-mod witness;
+pub(crate) mod witness;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Execution {
@@ -101,6 +101,29 @@ pub struct State {
     /// temperature by (cases 1216, 1217); nought, its default, hashes as before.
     #[serde(default, skip_serializing_if = "crate::schema::is_zero_turn")]
     pub turn: i64,
+    /// Each site's bricks that differ from its lifted baseline (case 1312):
+    /// the volume, which edits write once and nothing replays. Absent from
+    /// runs with no edit, which serialize and hash as before.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub stores: BTreeMap<Id, isometer_space::store::SiteStore<u8>>,
+    /// Each site's hunk table (destructible volumes brief §6.1): hunks the
+    /// site counter allocated, deviations of derived ones, content by
+    /// address and joints. Absent from runs with no hunk.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub hunks: BTreeMap<Id, isometer_space::hunks::HunkTable>,
+    /// Each site's hunks' books (destructible volumes brief §7.6): their
+    /// matter by account, in the conserved total. Absent with no hunk
+    /// holding any.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub books: crate::hunks::Books,
+    /// Conjurations that expire (destructible volumes brief §11.4), oldest
+    /// first. Absent with none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub conjured: Vec<crate::hunks::Conjured>,
+    /// Severed parts lying as hunks (brief §8, hunks D9), by site: the
+    /// fragment and part whose ledger is each one's books. Absent with none.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub parts: crate::hunks::Parts,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -241,6 +264,11 @@ impl Simulation {
             institutions: Default::default(),
             spatial_poses: crate::spatial::foraging::founding_poses(&genesis),
             turn: 0,
+            stores: BTreeMap::new(),
+            hunks: BTreeMap::new(),
+            books: BTreeMap::new(),
+            conjured: Vec::new(),
+            parts: BTreeMap::new(),
         };
         let conserved = matter(&state, &genesis.rules);
         Ok(Self {
@@ -358,7 +386,7 @@ impl Simulation {
             .checked_add(ticks)
             .ok_or("clock exhausted")?;
         let outer = self.begin();
-        let work = self.advance_to(end);
+        let work = self.advance_expiring(end);
         self.finish(outer, work.is_ok());
         work
     }
@@ -483,4 +511,5 @@ pub(crate) fn matter(state: &State, rules: &Rules) -> u128 {
         + state.spreads.places.iter().map(|p| mass(&p.accounts)).sum::<u128>()
         + state.spreads.transit.iter().map(|t| u128::from(t.amount)).sum::<u128>()
         + state.projects.records.values().map(|p| mass(&p.reserved) + mass(&p.construction)).sum::<u128>()
+        + state.books.values().flat_map(|b| b.values()).map(mass).sum::<u128>()
 }

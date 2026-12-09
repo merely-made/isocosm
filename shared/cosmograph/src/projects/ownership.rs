@@ -7,6 +7,9 @@ use crate::rules::{AccountKind, Binding};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum StockSource {
     Entity(Id), Site(Id), Place(isometer_space::places::PlaceId), Transit(crate::spread::TransitId),
+    /// A hunk's books (destructible volumes brief §7.6, §11.6), by site and
+    /// the site's own id for it.
+    Hunk(Id, isometer_core::hunk::HunkId),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -82,6 +85,7 @@ impl Simulation {
             StockSource::Place(id) => self.state.spreads.places.iter().find(|p| p.place == id)
                 .ok_or("stock finer place is absent")?.accounts.clone(),
             StockSource::Transit(id) => return crate::projects::debit::transit_amount(&self.state,id,account),
+            StockSource::Hunk(site, id) => crate::hunks::held(&self.state, site, id),
         };
         Ok(ledger.get(account).copied().unwrap_or(0))
     }

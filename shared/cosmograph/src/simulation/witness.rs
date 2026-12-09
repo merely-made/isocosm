@@ -62,6 +62,10 @@ impl Simulation {
         if !s.institutions.is_empty() { put(&mut w, "institutions", &s.institutions); }
         if !s.spatial_poses.is_empty() { put(&mut w, "spatial_poses", &s.spatial_poses); }
         if s.turn != 0 { put(&mut w, "turn", &s.turn); }
+        if !s.stores.is_empty() { put(&mut w, "stores", &s.stores); }
+        if !s.hunks.is_empty() { put(&mut w, "hunks", &s.hunks); }
+        if !s.books.is_empty() { put(&mut w, "books", &s.books); }
+        if !s.conjured.is_empty() { put(&mut w, "conjured", &s.conjured); }
         w
     }
     /// One entry per entity, every critter by id, its cohort's digest
@@ -161,6 +165,18 @@ impl Simulation {
         if !s.institutions.is_empty() { put(&mut w, "institutions", &s.institutions); }
         for (id, pose) in &s.spatial_poses { put(&mut w, label("spatial_pose", [id]), pose); }
         if s.turn != 0 { put(&mut w, "turn", &s.turn); }
+        for (id, store) in &s.stores { put(&mut w, label("store", [id]), store); }
+        for (id, table) in &s.hunks { put(&mut w, label("hunks", [id]), table); }
+        for (id, books) in &s.books { put(&mut w, label("books", [id]), books); }
+        if !s.conjured.is_empty() { put(&mut w, "conjured", &s.conjured); }
         w
     }
+}
+
+/// `w` without the entry `label`: what a witness read the same state as
+/// before that entry existed.
+pub(crate) fn without(w: &Witness, label: &str) -> Witness {
+    let kept: Vec<_> = w.entries().iter().filter(|e| e.label != label).cloned().collect();
+    serde_json::from_value(serde_json::to_value(kept).expect("entries encode"))
+        .expect("a witness's own entries, in order, read back")
 }

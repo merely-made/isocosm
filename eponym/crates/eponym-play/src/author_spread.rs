@@ -57,7 +57,7 @@ pub(crate) fn substrate(source: cosmograph::projects::StockSource) -> Result<Sub
         StockSource::Entity(id) => Ok(Substrate::Host(id)),
         StockSource::Site(id) => Ok(Substrate::Site(id)),
         StockSource::Place(id) => Ok(Substrate::Place(id)),
-        StockSource::Transit(_) => Err(crate::WorldError::Refused),
+        StockSource::Transit(_) | StockSource::Hunk(..) => Err(crate::WorldError::Refused),
     }
 }
 

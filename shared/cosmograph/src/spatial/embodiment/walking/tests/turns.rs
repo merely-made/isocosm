@@ -11,6 +11,7 @@ fn the_first_unchosen_support_refusal_can_shift_its_body_during_a_paid_turn() {
         footprint: f.footprint,
         skeleton: &f.skeleton,
         materials: &f.materials,
+        hunks: None,
     };
     let volume = Volume::paged(
         &atlas,

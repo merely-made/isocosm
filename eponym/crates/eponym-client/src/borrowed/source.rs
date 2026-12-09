@@ -116,7 +116,7 @@ impl SceneSource for Source {
             let bodies:Vec<_>=picture.bodies.iter().map(|body|SceneBody {
                 subject:SubjectKey(body.entity),document:&body.document,pose:feet_pose(body,p.scale),
                 scale:p.scale,grounded:true,tint:if Some(body.entity)==picture.played {p.played_tint}else{p.other_tint},
-                materials:&[],always_visible:Some(body.entity)==picture.played,
+                materials:&[],always_visible:Some(body.entity)==picture.played,damage:&[],
             }).collect();
             let ground=GroundTerrain(picture.volume.ground());
             let mut encoder=r.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {label:Some("borrowed Eponym scene")});

@@ -147,7 +147,8 @@ pub fn check_step(sim: &Simulation, request: &Request, geometry: &Geometry) -> R
     {
         return Err("step differs from the native resident terrain window".into());
     }
-    let document = actor.body.as_ref().ok_or("step body absent")?;
+    let document = sim.walking_body(request.actor).ok_or("step body absent")?;
+    let document = document.as_ref();
     if places.place_at(geometry.path[0].at) != Some(request.patch)
         || if whole {
             embodiment::check_member(sim, &volume, actor, &geometry.path[0]).is_err()

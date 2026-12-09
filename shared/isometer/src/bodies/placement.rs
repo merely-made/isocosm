@@ -42,6 +42,12 @@ pub struct BodyFrameStats {
     pub controlled_drawn: bool,
     pub mesh_builds: usize,
     pub mesh_upload_bytes: u64,
+    /// Content atlas bytes and levels the march loaded.
+    pub march_upload_bytes: u64,
+    pub march_loads: usize,
+    /// Placements the march drew, and contents it had no level of resident.
+    pub marched: usize,
+    pub unresident: usize,
     pub instance_upload_bytes: u64,
     pub frame_upload_bytes: u64,
     pub draw_parts: usize,

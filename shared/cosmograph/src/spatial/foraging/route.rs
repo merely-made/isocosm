@@ -124,13 +124,18 @@ impl Simulation {
             .ok_or("step profile absent")?;
         let terrain = self.site_geometry(at.site, window, profile.places)?;
         let member = embodiment::motion_member(self, actor)?;
-        let document = member.body.as_ref().ok_or("walking body absent")?;
+        // A held hunk rides on its holder as a rigid part (destructible
+        // volumes brief §8).
+        let document = match self.walking_body(actor) {
+            Some(std::borrow::Cow::Owned(held)) => held,
+            _ => member.body.clone().ok_or("walking body absent")?,
+        };
         embodiment::check_member(self, &terrain.volume, member, &at.pose)?;
         let input = Input {
             actor,
             site: at.site,
             terrain,
-            document: document.clone(),
+            document,
             before: at.pose.clone(),
             profile: profile.clone(),
             walking: embodiment::walking_rules(self),

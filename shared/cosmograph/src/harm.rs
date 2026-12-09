@@ -91,6 +91,7 @@ impl Simulation {
             .get(&e.lineage)
             .is_some_and(|l| l.traits.contains(FRAGMENT));
         let before = anatomy::books(&e);
+        let laid = self.laid(entity, &e, part);
         let mut hit = hurt(
             &self.genesis.rules,
             &mut e,
@@ -127,9 +128,25 @@ impl Simulation {
                     self.state.relations.insert(relation);
                 }
             }
+            if let Some(laid) = &laid {
+                self.lay(id, laid)?;
+            }
+            if living && self.fragments_arrive() {
+                let alive = !hit.wounded.died;
+                self.place_births(&[crate::spatial::BirthMark {
+                    action: "Wound".into(), process: FRAGMENT.into(), parent: entity, child: id, ordinal: 0, parent_alive: alive,
+                }]);
+            }
         }
         self.flowed(crate::flows::MadeBy::Command("Wound".into()), legs, 1);
+        self.unlay_parts()?;
         Ok(hit.wounded)
+    }
+
+    /// Whether a living fragment searches for its arrival: the world
+    /// profiles a birth by the fragment trait's own process (Bodies 13).
+    pub(crate) fn fragments_arrive(&self) -> bool {
+        self.genesis.rules.birth_profiles.values().any(|p| p.process == FRAGMENT)
     }
 
     /// The part a wound lands on, drawn by living cells, so bigger parts

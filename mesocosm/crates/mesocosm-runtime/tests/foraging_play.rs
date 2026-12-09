@@ -245,7 +245,8 @@ fn a_terrain_wall_blocks_food_walking_without_invalidating_the_source_pose() {
     f.session
         .command(Command::Edit {
             site: member.site.0,
-            by: None,
+            by: Default::default(),
+            to: Default::default(),
             edit: isometer_space::Edit {
                 op: isometer_space::Op::Fill(2),
                 shape: isometer_space::Shape::Box {

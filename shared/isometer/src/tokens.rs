@@ -174,6 +174,7 @@ mod tests {
             tint: [1.0; 3],
             materials: &[],
             always_visible: false,
+            damage: &[],
         }];
         let mut encoder = scene.device.create_command_encoder(&Default::default());
         scene

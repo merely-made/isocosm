@@ -218,19 +218,14 @@ impl Simulation {
         if at.site != site || member.resident_site() != Some(site) || member.arrived != at.arrived {
             return None;
         }
-        embodiment::boxes(member.body.as_ref()?, &at.pose).ok()
+        embodiment::boxes(self.walking_body(id)?.as_ref(), &at.pose).ok()
     }
 
     pub(crate) fn spatial_destination_clear(&self, actor: Id, site: Id, pose: &Pose) -> bool {
-        let Some(document) = self
-            .state
-            .population
-            .get(actor)
-            .and_then(|e| e.body.as_ref())
-        else {
+        let Some(document) = self.walking_body(actor) else {
             return false;
         };
-        let Ok(boxes) = embodiment::boxes(document, pose) else {
+        let Ok(boxes) = embodiment::boxes(document.as_ref(), pose) else {
             return false;
         };
         self.state

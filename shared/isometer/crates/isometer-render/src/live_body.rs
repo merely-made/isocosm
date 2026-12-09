@@ -23,6 +23,7 @@ use wgpu::util::DeviceExt;
 
 mod draws;
 mod frame;
+mod march;
 mod materials;
 mod palette;
 mod pose;
@@ -31,6 +32,8 @@ mod resident;
 mod vertex;
 
 pub use frame::{BodyDisplay, BodyLight};
+pub use march::{BodyGeometry, MarchHit, MarchSettings, PartDamage};
+use march::{MarchContents, MarchGpu};
 use frame::FrameUniform;
 pub use materials::{PartMaterial, TISSUE_CHANNELS, tissue_average, tissue_colour};
 pub use palette::{MaterialPalette, PALETTE_ENTRIES, PaletteColour, linear_from_display};
@@ -72,6 +75,8 @@ pub struct LiveBody<'a> {
     /// Per-instance data like the tint: the immutable volume cache is keyed by
     /// volume bytes alone, and a palette never enters it.
     pub palette: Option<MaterialPalette<'a>>,
+    /// Each part's damage mask for the march; empty hides nothing.
+    pub damage: &'a [PartDamage],
 }
 
 impl<'a> LiveBody<'a> {
@@ -86,6 +91,7 @@ impl<'a> LiveBody<'a> {
             selected_part: None,
             materials: &[],
             palette: None,
+            damage: &[],
         }
     }
 }
@@ -132,6 +138,22 @@ pub struct BodyDrawStats {
     pub draw_parts: usize,
     pub draws: usize,
     pub evictions: usize,
+    /// Content atlas bytes the march loaded this call.
+    pub march_upload_bytes: usize,
+    /// Content levels the march loaded this call, mips counted apart.
+    pub march_loads: usize,
+    /// Placements the march drew.
+    pub marched: usize,
+    /// Contents with voxels and no level resident: drawn by their mesh, for
+    /// the host to draw as sprites.
+    pub unresident: usize,
+}
+
+impl BodyDrawStats {
+    /// Content bytes this call uploaded, by either geometry.
+    pub fn content_upload_bytes(&self) -> usize {
+        self.mesh_upload_bytes + self.march_upload_bytes
+    }
 }
 
 /// The adapter declines a frame before recording a partial body draw when its
@@ -237,6 +259,10 @@ pub struct LiveBodyRenderer {
     light: Option<BodyLight>,
     /// The style of bodies drawn without one of their own, and of bakes.
     display: BodyDisplay,
+    geometry: BodyGeometry,
+    march: Option<(MarchContents, MarchGpu)>,
+    unresident: Vec<VolumeRef>,
+    colour_format: wgpu::TextureFormat,
 }
 
 impl LiveBodyRenderer {
@@ -252,6 +278,7 @@ impl LiveBodyRenderer {
             source: wgpu::ShaderSource::Wgsl(
                 concat!(
                     include_str!("ordered_dither.wgsl"),
+                    include_str!("body_shade.wgsl"),
                     include_str!("live_body.wgsl")
                 )
                 .into(),
@@ -324,6 +351,12 @@ impl LiveBodyRenderer {
             multiview_mask: None,
             cache: None,
         });
+        let march = MarchContents::new(MarchSettings::default(), device.limits().max_texture_dimension_3d)
+            .ok()
+            .map(|contents| {
+                let gpu = MarchGpu::new(device, colour_format, &frame_buffer, &palettes.layout, &contents);
+                (contents, gpu)
+            });
         Self {
             pipeline,
             frame_buffer,
@@ -337,7 +370,39 @@ impl LiveBodyRenderer {
             last_stats: BodyDrawStats::default(),
             light: None,
             display: BodyDisplay::Srgb,
+            geometry: BodyGeometry::default(),
+            march,
+            unresident: Vec::new(),
+            colour_format,
         }
+    }
+
+    /// How later draws take each volume: the march, or the greedy mesh.
+    pub fn set_geometry(&mut self, geometry: BodyGeometry) {
+        self.geometry = geometry;
+    }
+
+    /// Rebuilds the march's atlas and pool to `settings`, dropping what was
+    /// resident. Refused, the march keeps its old budgets.
+    pub fn set_march_settings(&mut self, device: &wgpu::Device, settings: MarchSettings) -> Result<(), String> {
+        let contents = MarchContents::new(settings, device.limits().max_texture_dimension_3d).map_err(|e| format!("{e:?}"))?;
+        let gpu = MarchGpu::new(device, self.colour_format, &self.frame_buffer, &self.palettes.layout, &contents);
+        self.march = Some((contents, gpu));
+        Ok(())
+    }
+
+    /// Weighs each material in a mip's reduction (its density), so the most
+    /// massive child wins; `None` counts voxels.
+    pub fn set_mip_weights(&mut self, weights: Option<[u64; 256]>) {
+        if let Some((contents, _)) = &mut self.march {
+            contents.weights = weights.map(Box::new);
+        }
+    }
+
+    /// The contents the last draw had no level of resident, which drew by
+    /// their mesh: a host draws them as sprites.
+    pub fn last_unresident(&self) -> &[VolumeRef] {
+        &self.unresident
     }
 
     /// Light later draws and bakes by the scene's sun, or restore the fixed
@@ -384,8 +449,15 @@ impl LiveBodyRenderer {
         let mut instances: BTreeMap<([u8; 32], u32), Vec<Instance>> = BTreeMap::new();
         let mut tables: Vec<MaterialPalette<'_>> = Vec::new();
         let mut volumes: BTreeSet<[u8; 32]> = BTreeSet::new();
+        let mut slots = Vec::with_capacity(bodies.len());
+        let mut lanes = Vec::with_capacity(bodies.len());
         for (index, body) in bodies.iter().enumerate() {
             let slot = palette_slot(body.palette, &mut tables);
+            slots.push(slot);
+            lanes.push([
+                sprite_coverage.get(index).copied().unwrap_or(0) as f32,
+                frame::lane(styles.get(index).copied().unwrap_or(self.display)),
+            ]);
             for placement in &body.mesh.placements {
                 let key = (placement.volume.0, slot);
                 volumes.insert(placement.volume.0);
@@ -405,6 +477,9 @@ impl LiveBodyRenderer {
                 });
             }
         }
+        let marched = self.march_frame(device, queue, encoder, clip_from_world, bodies, &slots, &lanes, &mut stats);
+        instances.retain(|(volume, _), _| !marched.volumes.contains(volume));
+        volumes.retain(|volume| !marched.volumes.contains(volume));
         // The cache holds geometry, so its capacity is counted in distinct
         // volumes rather than in batches a palette may have split.
         if volumes.len() > self.max_cached_meshes {
@@ -422,6 +497,9 @@ impl LiveBodyRenderer {
                 let Some(part_mesh) = body.mesh.mesh_for(placement.volume) else {
                     continue;
                 };
+                if marched.volumes.contains(&placement.volume.0) {
+                    continue;
+                }
                 self.cache_mesh(device, placement.volume.0, part_mesh, &mut stats);
             }
         }
@@ -491,6 +569,9 @@ impl LiveBodyRenderer {
             pass.set_vertex_buffer(1, instance_buffer.slice(..));
             pass.draw(0..cached.vertex_count, 0..batch.len() as u32);
             stats.draws += 1;
+        }
+        if let Some((_, gpu)) = &self.march {
+            stats.draws += gpu.record(&mut pass, self.palettes.bind_group(), &marched.runs);
         }
         drop(pass);
         stats.cached_meshes = self.meshes.len();

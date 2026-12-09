@@ -492,6 +492,7 @@ impl SceneSource for BoardSource {
                 tint: owner_tint(token.owner.as_deref()),
                 materials: &[],
                 always_visible: false,
+                damage: &[],
             });
         }
         self.placeholders = missing;

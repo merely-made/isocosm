@@ -61,10 +61,21 @@ pub struct Chart {
     skeleton: BTreeMap<SiteId, Skeleton>,
     tiles: BTreeMap<[i64; 2], Tile>,
     edits: Vec<(SiteId, Edit)>,
+    /// Each site's store (case 1312), read in place of `edits` when held.
+    stores: Option<BTreeMap<SiteId, SiteStore<u8>>>,
     depth: i64,
 }
 impl Chart {
     fn new(a: &impl Atlas, root: SiteId, edits: &[(SiteId, Edit)], depth: i64) -> Result<Self> {
+        Self::over(a, root, edits, None, depth)
+    }
+    fn over(
+        a: &impl Atlas,
+        root: SiteId,
+        edits: &[(SiteId, Edit)],
+        stores: Option<&BTreeMap<SiteId, SiteStore<u8>>>,
+        depth: i64,
+    ) -> Result<Self> {
         let mut skeleton = BTreeMap::new();
         for id in a.sites() {
             skeleton.insert(
@@ -85,6 +96,7 @@ impl Chart {
             skeleton,
             tiles: BTreeMap::new(),
             edits: edits.to_vec(),
+            stores: stores.cloned(),
             depth,
         };
         let first = Tile {
@@ -146,6 +158,11 @@ impl Chart {
             .map(|(&p, &v)| (p, v))
     }
     pub fn volume(&self, site: SiteId) -> Result<Volume> {
+        if let Some(stores) = &self.stores {
+            let none = crate::store::empty(0);
+            let store = stores.get(&site).unwrap_or(&none);
+            return Volume::paged_over(self, site, [0; 2], [self.side(); 2], self.depth, &[], Some(store), false);
+        }
         Volume::paged_with(
             self,
             site,
@@ -197,6 +214,24 @@ impl Volume {
         let mut volume = Self::paged(a, site, [0; 2], [side; 2], depth, edits)?;
         if a.footprint().sides == 4 {
             volume.chart = Some(Arc::new(Chart::new(a, site, edits, depth)?));
+        }
+        Ok(volume)
+    }
+
+    /// The whole site paged over its store, charted with its neighbours
+    /// over theirs (case 1312).
+    pub fn charted_stored(
+        a: &impl Atlas,
+        site: SiteId,
+        depth: i64,
+        stores: &BTreeMap<SiteId, SiteStore<u8>>,
+    ) -> Result<Self> {
+        let side = a.footprint().side as i64;
+        let none = crate::store::empty(0);
+        let store = stores.get(&site).unwrap_or(&none);
+        let mut volume = Self::paged_stored(a, site, [0; 2], [side; 2], depth, store)?;
+        if a.footprint().sides == 4 {
+            volume.chart = Some(Arc::new(Chart::over(a, site, &[], Some(stores), depth)?));
         }
         Ok(volume)
     }

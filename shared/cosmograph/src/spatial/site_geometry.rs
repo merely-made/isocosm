@@ -20,7 +20,8 @@ impl Key {
             (id, site.terrain_seed, g.rules.skeleton.as_ref().map(|s| [
                 site.conditions.get(&s.elevation), site.conditions.get(&s.relief),
                 site.conditions.get(&s.water)]), &site.routes)).collect();
-        let terrain = crate::digest(&(g.seed, &g.world, &g.rules.skeleton, sites, &sim.state().edits));
+        let terrain = crate::digest(&(g.seed, &g.world, &g.rules.skeleton, sites, &sim.state().edits,
+            &sim.state().hunks));
         Self { site, window: window.clone(), terrain }
     }
 }
@@ -59,8 +60,9 @@ impl Simulation {
         let span = crate::profile::Span::new("terrain.volume");
         let volume = if super::embodiment::whole_site(self) {
             let view=crate::terrain::View::over(self.genesis(),&self.state().sites)?;
-            let edits:Vec<_>=self.state().edits.iter().map(|e|(e.site,e.edit.clone())).collect();
-            Volume::paged(&view,site,window.min,window.max,window.depth,&edits)?
+            let empty = isometer_space::store::empty(0);
+            let store = self.state().stores.get(&site).unwrap_or(&empty);
+            self.occupied(Volume::paged_stored(&view,site,window.min,window.max,window.depth,store)?)?
         } else {self.volume(site, window.min, window.max, window.depth)?};
         let volume = Arc::new(volume);
         drop(span);

@@ -131,7 +131,7 @@ impl StockRules {
 pub(crate) fn direct_operation(command: &Command) -> Result<DirectOperation> {
     match command {
         Command::Wound { .. } => Ok(DirectOperation::Wound),
-        Command::Edit { by: Some(_), .. } => Ok(DirectOperation::Edit),
+        Command::Edit { by: crate::schema::EditBy::Actor(_), .. } => Ok(DirectOperation::Edit),
         Command::Spread(crate::spread::Command::Overflow { .. }) => Ok(DirectOperation::SpreadOverflow),
         Command::Spread(crate::spread::Command::ForkStrain { .. }) => Ok(DirectOperation::ForkStrain),
         Command::Spread(crate::spread::Command::Place(_)) => Ok(DirectOperation::SpreadPlace),

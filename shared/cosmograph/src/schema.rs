@@ -461,39 +461,7 @@ pub struct Note {
     pub expires: Option<Tick>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct WorldTraits {
-    pub shape: Key,
-    pub scale: Key,
-    pub base_unit_micrometres: u64,
-    pub static_traits: BTreeSet<Key>,
-    pub magic: BTreeMap<Key, Magic>,
-    pub canon: wing_glyphs::CanonSpec,
-    pub parent_world: Option<Key>,
-    pub neighbours: BTreeMap<Key, Key>,
-    /// Every site's outline, on worlds with geometry. Absent worlds serialize
-    /// and hash as before.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub footprint: Option<Footprint>,
-    /// What a voxel's material id names, by position (ruling 403). Empty in
-    /// worlds without terrain, which serialize and hash as before.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub materials: Vec<Material>,
-}
-
-/// A voxel material: the nis it is, by key, and the lineage it is nis of.
-/// A founder may give it a density, the amount one base-unit cell holds,
-/// and the matter account that amount moves through (rulings 412 and
-/// 739); until both are set, only the dev source edits it.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Material {
-    pub key: Key,
-    pub lineage: Key,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub density: Option<u64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub account: Option<Key>,
-}
+pub use world::{Material, WorldTraits};
 
 /// An edit to a site's volume as the sim keeps it (rulings 413 and 696):
 /// when, in which site's frame, and the shape operation itself. Its place
@@ -503,10 +471,10 @@ pub struct Edited {
     pub tick: Tick,
     pub site: Id,
     pub edit: isometer_space::Edit,
-    /// The member whose ledger it moved matter through, or none for the
-    /// dev source.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub by: Option<Id>,
+    /// Whose hand made it (destructible volumes brief §11.2): absent for
+    /// the dev source, a bare id for a member, as before it grew.
+    #[serde(default, skip_serializing_if = "EditBy::is_dev")]
+    pub by: EditBy,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -529,6 +497,9 @@ pub struct Event {
     pub authored: Option<crate::asserted::HistoryLine>,
 }
 
+mod edit_by;
+mod world;
+pub use edit_by::EditBy;
 mod event_wire;
 
 #[cfg(test)]

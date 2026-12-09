@@ -22,6 +22,9 @@ pub struct View<'a> {
     pub footprint: Footprint,
     pub skeleton: &'a Skeleton,
     pub materials: &'a [Material],
+    /// The running state's hunk tables, whose content edits by content
+    /// and the occupancy view read; none for genesis alone.
+    pub hunks: Option<&'a BTreeMap<Id, isometer_space::hunks::HunkTable>>,
 }
 
 impl<'a> View<'a> {
@@ -46,6 +49,7 @@ impl<'a> View<'a> {
                 .as_ref()
                 .ok_or("a world without a skeleton")?,
             materials: &genesis.world.materials,
+            hunks: None,
         })
     }
 
@@ -120,6 +124,12 @@ impl Atlas for View<'_> {
             soil: self.material("world:soil")?,
             rock: self.material("world:rock")?,
         })
+    }
+
+    /// Content any site's hunk table holds by `at`: an address names the
+    /// same voxels wherever it is read, across a border too.
+    fn content(&self, at: isometer_core::VolumeRef) -> Option<&isometer_core::hunk::HunkContent> {
+        self.hunks?.values().find_map(|t| t.contents.get(&at).map(|(c, _)| c))
     }
 }
 

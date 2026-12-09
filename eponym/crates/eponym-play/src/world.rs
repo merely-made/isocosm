@@ -392,7 +392,7 @@ impl World {
         match command {
             Command::Arrive(_) | Command::Embody { .. } | Command::Develop { .. }
             | Command::Assert(_) => self.run(command),
-            Command::Edit { by: None, .. } => self.run(command),
+            Command::Edit { by: cosmograph::schema::EditBy::Dev, .. } => self.run(command),
             _ => Err(WorldError::NotFounding),
         }
     }
@@ -457,7 +457,8 @@ impl World {
                         self.found(Command::Edit {
                             site: self.site,
                             edit: edit.clone(),
-                            by: None,
+                            by: Default::default(),
+                            to: Default::default(),
                         })?;
                     },
                 }
@@ -480,7 +481,7 @@ impl World {
                 let atlas = self.session.sim.atlas().map_err(|_| WorldError::Refused)?;
                 let mut projection = self.volume.clone();
                 let moved = projection.apply(&atlas, self.site, &edit).map_err(|_| WorldError::Refused)?;
-                self.found(Command::Edit { site: self.site, edit, by: None })?;
+                self.found(Command::Edit { site: self.site, edit, by: Default::default(), to: Default::default() })?;
                 let ground_revision = projection.revision();
                 self.volume = projection;
                 WorldEvent::MaterialEdited { tick, moved, ground_revision }

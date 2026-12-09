@@ -143,7 +143,7 @@ fn a_resting_body_whose_stance_stops_balancing_resettles_and_stays_realized() {
         let mut s=session.clone();
         let edit=isometer_space::Edit { op:isometer_space::Op::Carve, shape:isometer_space::Shape::Box {
             min:[at[0]+lo[0],at[1]-16,at[2]+lo[1]], max:[at[0]+hi[0]+1,at[1]+8,at[2]+hi[1]+1] } };
-        s.command(Command::Edit { site, edit, by:None }).unwrap();
+        s.command(Command::Edit { site, edit, by:Default::default(), to:Default::default() }).unwrap();
         let off=!balanced(&s,&held.pose);
         (s,off)
     }).find(|(_,off)| *off).expect("a side whose ground the stance needs");
