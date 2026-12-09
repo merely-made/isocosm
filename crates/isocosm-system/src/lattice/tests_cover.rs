@@ -202,7 +202,7 @@ fn a_reading_keeps_cover_by_attacker_until_the_view_or_bodies_change() {
     let mut r = Readings::read(
         &s.view,
         s.lattice,
-        Edition::Srd5e.rule(Size::Medium, CPS),
+        Edition::Srd5e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default()),
         super::tests::AREA,
     );
     let (a, t) = (s.body(1, 3, Size::Medium), s.body(5, 3, Size::Medium));

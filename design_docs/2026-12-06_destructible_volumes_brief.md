@@ -1055,27 +1055,28 @@ the VTT host reaches it.
 
 ## 16. World settings and defaults
 
-Every value is a world setting. Three follow from arithmetic or a ruling;
-the rest are provisional.
+Every value is a world setting. Three follow from arithmetic or a ruling,
+two from measurement (the hunks plan's H18, with the rest's measurements in
+its Findings); the rest are provisional.
 
 | Setting | Default | Basis | Standing |
 | --- | --- | --- | --- |
 | Hunk size cap, cells a side | 64 | Worst case 512 bricks: 256 KiB, 3% of the 8 MiB atlas, and 262 144 cells. At 128 it is a quarter of the atlas; at 256, twice it. The cap is authority, since it decides where a tower divides, so it cannot follow a device | Derived |
 | Connectivity for splits | 6 (faces) | Case 1299 holds part volumes 6-connected | By analogy |
 | Cube rotations only, moving too | Off | Case 1306 names it as the setting | Ruled |
-| Snap search radius, cells | 8 | None | Provisional; measure refusals on a collapsing wall |
-| Settle step budget within an act | 600 steps (10 s at 60 Hz) | Probe: a 4³ crate dropped 5 cells slept inside 200 steps, a stacked pair inside 300 | Provisional; measure on a collapsing wall |
-| Island flood budget, cells | 1 048 576 | A 128 KiB visited bitmap; has to exceed the largest structure meant to fall whole | Provisional; measure flood time on a generated town |
+| Snap search radius, cells | 8 | Drawn collapsing walls (hunks plan H18): 14 of 66 snaps refused at 2, none at 4, 8 or 16; a snap moves a hunk 5 cells at most | Measured |
+| Settle step budget within an act | 900 steps (15 s at 60 Hz) | Drawn collapsing walls (H18) slept within 615 steps, 550 at the 95th percentile and 344 at the median; the first probe's crate slept inside 200, a stacked pair inside 300 | Measured |
+| Island flood budget, cells | 1 048 576 | Has to exceed the largest structure meant to fall whole. A flood at the budget takes 1.03 s on the cloud build machine, 0.23 s at 2^18 (H18); no world generates a town into the store yet | Provisional; measured on a floating block |
 | Rubble threshold, voxels | Under 27 | Smaller than a 3³ block | Provisional |
-| Rubble cap per site, hunks | 4 096 | Instance buffer size | Provisional; measure frame cost |
+| Rubble cap per site, hunks | 4 096 | 704 KiB of instances and 2 MiB of content at the cap, one draw; on a software adapter a steady frame takes 113 ms against 0.7 ms for one piece (H18) | Provisional; measure frame cost on a card once a host draws hunks |
 | Weld | On | Case 1310 makes it total | Provisional |
 | Square blocked | Solid fraction of the body-height band at or over 1/2 | Edition packs override per size | Provisional; check each edition's printed examples |
 | Square difficult | Floor covered at or over 1/4 | As above | Provisional |
-| Active cells per site | 262 144 | 6 bytes a cell across heat, amount and material: 1.5 MiB | Provisional; measure kernel time |
+| Active cells per site | 262 144 | 6 bytes a cell across heat, amount and material: 1.5 MiB. A tick's passes at the cap take 54 ms on a software adapter and 52 ms in the CPU reference (H18) | Provisional; measured on a software adapter |
 | Settle count, ticks | 8 | None | Provisional |
 | Player table hand out of initiative | `Owned`, `arrange` | §12.2 | Provisional |
 | Peer simulation between admissions, per peer | On | Case 1317 | Ruled |
-| Ease time to an admitted placement, per peer | 200 ms | None | Provisional; judge by eye on a collapsing wall |
+| Ease time to an admitted placement, per peer | 200 ms | None | Provisional; judge by eye on a collapsing wall once a host draws hunks |
 
 The speed bound on admission is not a setting: it is free fall over one tick
 plus a margin, and follows from the tick length the host runs the site at.

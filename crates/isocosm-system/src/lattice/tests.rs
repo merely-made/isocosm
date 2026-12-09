@@ -50,7 +50,12 @@ pub(super) const AREA: [Square; 2] = [Square { col: 0, row: 0 }, Square { col: 7
 
 fn read(v: &Volume) -> Readings {
     let g = ground(&window(&flat(), &[]));
-    Readings::read(v, lattice(g), Edition::Pf2e.rule(Size::Medium, CPS), AREA)
+    Readings::read(
+        v,
+        lattice(g),
+        Edition::Pf2e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default()),
+        AREA,
+    )
 }
 
 fn at(r: &Readings, col: i32, row: i32) -> &isocosm_core::lattice::SquareReading {
@@ -148,7 +153,8 @@ fn only_squares_over_dirty_bricks_are_read_again_and_they_equal_a_whole_read() {
     for seed in 0..12u64 {
         let mut v = window(&grid, &[]);
         let g = ground(&v);
-        let rule = Edition::Srd5e.rule(Size::Medium, CPS);
+        let rule =
+            Edition::Srd5e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
         let mut kept = Readings::read(&v, lattice(g), rule, AREA);
         let pairs: Vec<(Square, Square)> = (0..16u64)
             .map(|i| {

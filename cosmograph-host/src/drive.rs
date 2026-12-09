@@ -23,7 +23,7 @@ pub use stepper::{STEPS_PER_MINUTE, Step, Walk, foreground_minute, walk_handback
 #[cfg(test)]
 mod stepper_tests;
 pub mod hunks;
-pub use hunks::{HUNK_STEPS_PER_SECOND, PeerEntry, hunk_handbacks, hunk_minute, hunk_steps, peer_entry, peer_view};
+pub use hunks::{HUNK_STEPS_PER_SECOND, PeerEntry, hunk_act, hunk_handbacks, hunk_minute, hunk_steps, peer_entry, peer_view};
 pub mod input;
 pub use input::{Button, Context, DEFAULT_MAX_BACKLOG, InputRefusal, Named, Pick, Pointed, Press};
 

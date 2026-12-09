@@ -54,10 +54,19 @@ pub fn hunk_steps(sim: &Simulation) -> u32 {
 
 /// Steps `site`'s hunks for at most `steps` steps and hands back each one
 /// still dynamic, in id order. Empty when nothing in the site moves.
+///
+/// # Errors
+///
+/// The site has no ground to build, or a hunk no body.
 pub fn hunk_handbacks(sim: &Simulation, site: Id, steps: u32) -> Result<Vec<Moved>, String> {
+    Ok(stepped(sim, site, steps)?.0)
+}
+
+/// [`hunk_handbacks`] with the steps it took.
+pub(crate) fn stepped(sim: &Simulation, site: Id, steps: u32) -> Result<(Vec<Moved>, u32), String> {
     let (hunks, joints) = sim.site_hunks(site)?;
     if !hunks.iter().any(|(h, _)| h.rest == Rest::Moving) {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), 0));
     }
     let mut world = ground(sim, site)?;
     // Held hunks ride their holders, which this world does not pose.
@@ -86,13 +95,15 @@ pub fn hunk_handbacks(sim: &Simulation, site: Id, steps: u32) -> Result<Vec<Move
         .collect();
     world.set_joints(&joints).map_err(|e| e.to_string())?;
     let dt = 1.0 / HUNK_STEPS_PER_SECOND as f32;
-    for _ in 0..steps {
+    let mut taken = 0;
+    while taken < steps {
         world.step(dt).map_err(|e| e.to_string())?;
+        taken += 1;
         if world.moved().iter().all(|m| m.3) {
             break;
         }
     }
-    Ok(world
+    let moved = world
         .moved()
         .into_iter()
         .map(|(id, revision, placement, asleep)| Moved {
@@ -101,15 +112,36 @@ pub fn hunk_handbacks(sim: &Simulation, site: Id, steps: u32) -> Result<Vec<Move
             placement,
             asleep,
         })
-        .collect())
+        .collect();
+    Ok((moved, taken))
 }
 
 /// A tick boundary's hunks for `participant`'s view: each viewed site with
 /// a hunk moving hands back what its foreground stepped, and every other
 /// such site settles. Returns the commands' outcomes in site order.
+///
+/// # Errors
+///
+/// A site cannot be stepped, or the sim refuses its command.
 pub fn hunk_minute(session: &mut Session, participant: Id) -> Result<Vec<String>, String> {
-    let viewed = session.sim.viewed_sites(participant);
     let steps = hunk_steps(&session.sim);
+    hunk_boundary(session, participant, steps)
+}
+
+/// The hunks an act moved while turns are held (brief §9): as at a tick
+/// boundary, with the world's settle step budget in place of the tick's
+/// steps.
+///
+/// # Errors
+///
+/// As [`hunk_minute`].
+pub fn hunk_act(session: &mut Session, participant: Id) -> Result<Vec<String>, String> {
+    let steps = session.sim.genesis().world.hunks.settle_steps;
+    hunk_boundary(session, participant, steps)
+}
+
+fn hunk_boundary(session: &mut Session, participant: Id, steps: u32) -> Result<Vec<String>, String> {
+    let viewed = session.sim.viewed_sites(participant);
     let mut out = Vec::new();
     for site in session.sim.moving_sites()? {
         let command = if viewed.contains(&site) {

@@ -33,7 +33,7 @@ fn a_stale_move_stops_at_the_last_spot_it_still_reaches() {
         let d = |k: u64, m: u64| isometer_space::draw(seed, "board-moves", &[k]) % m;
         let mut v = window(&grid, &[]);
         let g = ground(&v);
-        let rule = Edition::Pf2e.rule(Size::Medium, CPS);
+        let rule = Edition::Pf2e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
         let mut readings = Readings::read(&v, lattice(g), rule, AREA);
         let old = readings.clone();
         let row = d(0, 8) as i32;
@@ -107,7 +107,7 @@ fn a_body_whose_floor_is_carved_away_falls_by_the_edition() {
                 [6 * C, g + 10, 2 * C],
             )],
         );
-        let rule = edition.rule(Size::Medium, CPS);
+        let rule = edition.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
         let mut readings = Readings::read(&v, lattice(g), rule, AREA);
         let old = readings.clone();
         let planned = PlannedMove {
@@ -162,7 +162,7 @@ fn steps_read_as_each_edition_states_them() {
     assert_eq!(Edition::from_pack("5e-srd"), Some(Edition::Srd5e));
     assert_eq!(Edition::from_pack(crate::pf2e::SYSTEM), Some(Edition::Pf2e));
     assert_eq!(Edition::from_pack("ars-magica"), None);
-    let rule = Edition::Pf2e.rule(Size::Medium, CPS);
+    let rule = Edition::Pf2e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
     assert_eq!(rule.step, 2);
     // A rise within the step is a walk either way.
     for e in [Edition::Srd5e, Edition::Pf2e] {

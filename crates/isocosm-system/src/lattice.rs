@@ -8,6 +8,7 @@
 //! squares and read nothing here, so an edit never changes them.
 
 use isocosm_core::lattice::{Diagonals, Lattice, OccupancyRevision};
+use isometer_core::hunk::Settings;
 use isometer_space::hunks::Occupancy;
 use isometer_space::volume::Volume;
 
@@ -145,16 +146,25 @@ impl Edition {
         5
     }
 
+    /// The body-height band of `size` on a lattice of `cells_per_square`:
+    /// the size's height in cells.
+    pub fn band(self, size: Size, cells_per_square: u32) -> u32 {
+        (size.levels_halved() * cells_per_square.max(1))
+            .div_ceil(2)
+            .max(1)
+    }
+
     /// The reading rule for a body of `size` on a lattice of
-    /// `cells_per_square`: the brief's provisional shares, a band of the
-    /// size's height, a step of half a level.
-    pub fn rule(self, size: Size, cells_per_square: u32) -> ReadingRule {
-        let cps = cells_per_square.max(1);
+    /// `cells_per_square` in a world of `settings`: the world's blocked and
+    /// difficult shares (brief §16), a band of the size's height, a step of
+    /// half a level. No edition pack overrides a share by size yet.
+    pub fn rule(self, size: Size, cells_per_square: u32, settings: &Settings) -> ReadingRule {
+        let share = |[num, den]: [u32; 2]| Share { num, den };
         ReadingRule {
-            band: (size.levels_halved() * cps).div_ceil(2).max(1),
-            blocked: Share { num: 1, den: 2 },
-            difficult: Share { num: 1, den: 4 },
-            step: (cps / 2).max(1),
+            band: self.band(size, cells_per_square),
+            blocked: share(settings.square_blocked),
+            difficult: share(settings.square_difficult),
+            step: (cells_per_square.max(1) / 2).max(1),
         }
     }
 }
@@ -232,10 +242,11 @@ impl BoardView for Occupancy {
     }
 }
 
-/// The base box of a body of `size` standing at `spot`: `[lo, hi)`.
+/// The base box of a body of `size` standing at `spot`, `band` cells tall:
+/// `[lo, hi)`.
 pub fn body_box(
     lattice: &Lattice,
-    rule: &ReadingRule,
+    band: u32,
     spot: isocosm_core::lattice::Spot,
     size: Size,
 ) -> [[i64; 3]; 2] {
@@ -243,6 +254,6 @@ pub fn body_box(
     let side = i64::from(size.squares()) * i64::from(lattice.cells_per_square.max(1));
     [
         [x0, spot.floor, z0],
-        [x0 + side, spot.floor + i64::from(rule.band), z0 + side],
+        [x0 + side, spot.floor + i64::from(band), z0 + side],
     ]
 }

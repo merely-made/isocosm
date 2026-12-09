@@ -3,8 +3,8 @@
 
 //! The world settings hunks and the site store run under (destructible
 //! volumes brief §16; the hunks plan's H18). Each default is the brief's,
-//! and every value is the world's to change; nothing outside this table is
-//! a literal for one of them. The per-peer settings (simulation between
+//! as its measurements fixed them, and every value is the world's to
+//! change; nothing outside this table is a literal for one of them. The per-peer settings (simulation between
 //! admissions, ease time) are presentation and live with the peer.
 
 use serde::{Deserialize, Serialize};
@@ -23,12 +23,16 @@ pub struct Settings {
     /// Every admitted placement a cube rotation, moving ones too (case
     /// 1306). Ruled.
     pub cube_only: bool,
-    /// Cells a resting snap searches from its rounded origin. Provisional.
+    /// Cells a resting snap searches from its rounded origin. Measured
+    /// (the hunks plan's H18): drawn collapsing walls refuse a fifth of
+    /// their snaps at 2 and none from 4, and a snap moves a hunk 5 cells
+    /// at most.
     pub snap_radius: u32,
-    /// Physics steps an act may settle within. Provisional.
+    /// Physics steps an act may settle within. Measured (H18): drawn
+    /// collapsing walls sleep within 615 steps, half within 344.
     pub settle_steps: u32,
     /// Cells an island flood visits before it leaves the ground anchored.
-    /// Provisional.
+    /// Provisional: a flood at the budget takes about a second (H18).
     pub flood_budget: u64,
     /// A hunk with fewer voxels than this is rubble. Provisional.
     pub rubble_under: u32,
@@ -85,7 +89,7 @@ impl Default for Settings {
             connectivity: 6,
             cube_only: false,
             snap_radius: 8,
-            settle_steps: 600,
+            settle_steps: 900,
             flood_budget: 1 << 20,
             rubble_under: 27,
             rubble_cap: 4096,

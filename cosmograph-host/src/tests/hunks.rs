@@ -20,7 +20,41 @@ use isometer_space::{Atlas, Edit, Op, Shape, hunks::MatterTo};
 /// A drawn plane with one participant playing a member, and rubble heaped
 /// out of the ground beside where that member stands.
 fn heaped(seed: u64) -> (Session, Id, Id) {
-    let genesis = Founding {
+    heaped_with(seed, |_| {})
+}
+
+/// [`heaped`] in a world `edit` changed.
+pub(super) fn heaped_with(seed: u64, edit: impl FnOnce(&mut cosmograph::simulation::Genesis)) -> (Session, Id, Id) {
+    let (mut session, participant, site, top) = played(seed, edit);
+    let r = |domain: &str, n: u64| (cosmograph::draw(seed, domain, &[]) % n) as i64;
+    let [x, z] = [8 + r("x", 40), 8 + r("z", 40)];
+    let [w, d, h] = [2 + r("w", 4), 2 + r("d", 4), 1 + r("h", 3)];
+    let cut = Edit {
+        op: Op::Carve,
+        shape: Shape::Box {
+            min: [x, top - h, z],
+            max: [x + w, top + 1, z + d],
+        },
+    };
+    session
+        .command(Command::Edit {
+            site,
+            edit: cut,
+            by: EditBy::Dev,
+            to: MatterTo::Heap,
+        })
+        .unwrap();
+    (session, participant, site)
+}
+
+/// A drawn plane in a world `edit` changed, with one participant playing a
+/// member: the session, the participant, the member's site and the
+/// plane's top cell there.
+pub(super) fn played(
+    seed: u64,
+    edit: impl FnOnce(&mut cosmograph::simulation::Genesis),
+) -> (Session, Id, Id, i64) {
+    let mut genesis = Founding {
         seed,
         sites: 4,
         population: 24,
@@ -44,6 +78,7 @@ fn heaped(seed: u64) -> (Session, Id, Id) {
     }
     .generate()
     .unwrap();
+    edit(&mut genesis);
     let mut session = Session::new(genesis, Execution::Individuals).unwrap();
     let subject = session
         .sim
@@ -83,28 +118,10 @@ fn heaped(seed: u64) -> (Session, Id, Id) {
         .lift(site, 0, [0, 0])
         .unwrap()
         .surface[0];
-    let r = |domain: &str, n: u64| (cosmograph::draw(seed, domain, &[]) % n) as i64;
-    let [x, z] = [8 + r("x", 40), 8 + r("z", 40)];
-    let [w, d, h] = [2 + r("w", 4), 2 + r("d", 4), 1 + r("h", 3)];
-    let cut = Edit {
-        op: Op::Carve,
-        shape: Shape::Box {
-            min: [x, top - h, z],
-            max: [x + w, top + 1, z + d],
-        },
-    };
-    session
-        .command(Command::Edit {
-            site,
-            edit: cut,
-            by: EditBy::Dev,
-            to: MatterTo::Heap,
-        })
-        .unwrap();
-    (session, participant, site)
+    (session, participant, site, top)
 }
 
-fn rested(session: &Session, site: Id) {
+pub(super) fn rested(session: &Session, site: Id) {
     let (hunks, _) = session.sim.site_hunks(site).unwrap();
     assert!(!hunks.is_empty());
     for (hunk, _) in &hunks {

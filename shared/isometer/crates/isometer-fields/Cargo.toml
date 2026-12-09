@@ -17,5 +17,9 @@ isometer-space = { path = "../isometer-space" }
 cubecl = { version = "=0.12.0-pre.3", default-features = false, features = ["std", "wgpu"] }
 bytemuck = "1"
 
+[dev-dependencies]
+# The world settings' defaults the measurements size by.
+isometer-core = { path = "../isometer-core" }
+
 [lints]
 workspace = true

@@ -22,6 +22,8 @@ mod split;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_h18;
+#[cfg(test)]
 mod tests_h5;
 #[cfg(test)]
 mod tests_h7;

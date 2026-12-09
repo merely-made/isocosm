@@ -1,8 +1,7 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-09: building. H1 to H17 are built, with D5 to D9 open
-(Questions); Seiche's S1 to S4 and S5a have landed
-(Progress). The design is
+**Status:** 2026-12-09: built. H1 to H18 are built, with D5 to D9 open
+(Questions); Seiche's S1 to S5 have landed (Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
 to 1317, with no design fork open. Read at `b90a2dd`, Seiche at `552ee68`.
 
@@ -863,6 +862,70 @@ with the recommendations." Each was built as recommended on 2026-12-07
   and `peer_entry` are what a host's frame loop feeds `Shown` from when it
   does, and `Shown::pose` is what it draws.
 
+- 2026-12-09, H18: every row of the brief's §16 is read from
+  `isometer_core::hunk::Settings` (the world's) or `isometer_tactile::
+  PeerSettings` (the peer's). The square shares reach the board through
+  `Edition::rule`, which now takes the settings; the settle budget reaches
+  the host through `hunk_act`, which steps an act's hunks for it as
+  `hunk_minute` steps a tick's. A search by value over the hunk, cell,
+  table, tactile and lattice modules finds no §16 value outside the two
+  defaults tables. The release measurements below are `#[ignore]` tests
+  named `measure_*`, run on the cloud build machine (4 cores, lavapipe as
+  the only adapter).
+- 2026-12-09, H18: the snap radius and settle budget, on collapsing walls
+  (`cosmograph-host`'s `tests::hunks_act`): 16 drawn walls of rock, 16 to
+  31 long and 12 to 21 high, leaning a cell every 2 to 4 rows over a
+  trench dug along their front, divided by 1 to 3 full-height slots and
+  cut free at the foot, 66 hunks in all. At radius 2, 14 of 66 snaps are
+  refused (each falls back to the integer settle from its last admitted
+  placement); at 4, 8 and 16, none. A snap moves a hunk 2 cells at the
+  median, 4 at the 95th percentile and 5 at most. Steps to sleep: 344 at
+  the median, 550 at the 95th percentile, 615 at most, past the brief's
+  600, so the default is 900 (15 s at 60 Hz), and the brief's row says so.
+  Every wall rested in one boundary.
+- 2026-12-09, H18: the island flood (`isometer-space`'s
+  `hunks::tests_h18`): no world generates a town into the store, so the
+  measurement takes the worst case the budget allows, a block floating
+  over a site's interior columns (62 by 273 by 62, 1 049 412 cells) walked
+  from a cut beneath it until it anchors at the budget. 2^14 cells in 12
+  ms, 2^16 in 52 ms, 2^18 in 231 ms, 2^20 in 1.03 s, from 0.7 to 1 µs a
+  cell as the visited set grows. The visited cells are a tree set, not the
+  brief's 128 KiB bitmap; the times are that set's.
+- 2026-12-09, H18: the active-cell cap (`isometer-fields`): 512 bricks of
+  drawn held water, rock, wood, water, smoke and heat, 262 144 cells. A
+  tick's fall, rise, level and spread take 54 ms through the kernels on
+  lavapipe and 52 ms in the CPU reference, with the planes equal after 16
+  ticks; the upload takes 10 ms. Lavapipe runs the kernels on the same
+  CPU, so the device time says nothing of a card's.
+- 2026-12-09, H18: the rubble cap (`isometer-render`'s
+  `live_body::march::rubble_tests`): 4 096 drawn pieces (a 3 a side block
+  less 1 to 4 cells, each its own content) march in one draw. The first
+  frame loads 2.06 MiB of content and 704 KiB of instances (176 bytes a
+  piece) in 206 ms; a steady frame uploads nothing and takes 113 ms against
+  0.67 ms for one piece, at 96 by 96 on lavapipe. A card's frame cost waits
+  for a host that draws hunks (H17).
+- 2026-12-09, H18: rows with no measurement named stand as the brief has
+  them: the rubble threshold (the drawn walls made no rubble, the foot
+  cut's heap being a whole course), weld on (D5 asks where a weld's books
+  go), the settle count of 8 ticks, and the player hand (`arrange`; H16
+  found `Owned` untested). The ease time cannot be judged by eye until a
+  host draws a hunk layer (H17), and stays 200 ms.
+- 2026-12-09, H18: the square shares. Neither edition prints a share: the
+  5e SRD and PF2e name blocked and difficult terrain by examples (walls,
+  rubble, undergrowth, ice). H13's draws read walls as blocked, rubble
+  over a floor as difficult, bridges open and water as water at 1/2 and
+  1/4. No pack overrides a share by size, since neither edition gives one
+  to override with; `Edition::rule` reads the world's shares for every
+  size.
+- 2026-12-09, H18: two paths stop short of the VTT. Isocosm's native
+  table runs no hunk boundary and no act's settle: only Mesocosm's round
+  calls `hunk_minute`, and `hunk_act` has no caller, so a hunk set moving
+  in VTT play stays `Moving` until a host steps it. And the emissions in
+  `Resolution::world` and `Receipt::world` are read by nothing: no host
+  instantiates them on a lattice into `Command::Effect`. H14's row ends at
+  emission and H16's at the table's edits, so both are wiring past this
+  plan's rows.
+
 ## Progress
 
 - 2026-12-07: plan written from the brief at `b90a2dd` and cases 1305 to
@@ -1019,6 +1082,8 @@ with the recommendations." Each was built as recommended on 2026-12-07
   `d1_depth` run on it under a virtual display; `d1_depth`'s receipt
   fails as it did before (Findings). The severance draw counts march
   loads beside mesh builds, which H9 had left out.
+- 2026-12-09: Seiche's S5b built and pushed (seiche `ad56220`): the
+  kiss3d wrapper is deleted from `tenant`, leaving the plain types.
 - 2026-12-09: H13 built. `isocosm_core::lattice`: `Lattice` (origin,
   cells a square; squares by floor division, levels a square's side),
   `Square`, `Spot`, `SquareReading`, `SpotReading`, `Terrain`, `CoverMemo`,
@@ -1127,6 +1192,15 @@ with the recommendations." Each was built as recommended on 2026-12-07
   joiner starts moving hunks at their admitted placements from rest; a
   waiting push wakes a resting hunk once; over a real sim, peers fed the
   log draw a logged push's flight and then the admitted placements.
+- 2026-12-09: H18 built. `Edition::rule` takes the world's `Settings`
+  for the square shares; `cosmograph_host::drive::hunk_act` settles an
+  act's hunks within `settle_steps`; the settle budget's default is 900
+  from the collapsing-wall measurement, and the brief's §16 records the
+  measured rows. Draws: an act's hunks rest within the world's budget
+  while a budget of one step leaves them moving. Measurements (Findings):
+  the snap radius and settle budget on collapsing walls, the island flood
+  at budgets up to the default, the cell passes at the active-cell cap,
+  and 4 096 rubble pieces on the march.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
@@ -1225,4 +1299,6 @@ with the recommendations." Each was built as recommended on 2026-12-07
   `Admitted` (the same word as `cosmograph::hunks::Admitted`, an
   admission's outcome), `PeerSettings` (`simulate`, `ease_ms`),
   `TactileWorld::seat`, `peer_view`, `peer_entry` and `PeerEntry`
-  (`waiting`).
+  (`waiting`); from H18, `hunk_act`, `Edition::band`, and the private
+  `hunk_boundary`, `stepped`, `SiteCells` (in `isometer_space::table`) and
+  `Sited`.

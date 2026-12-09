@@ -525,3 +525,7 @@ impl LiveBodyRenderer {
 #[cfg(test)]
 #[path = "march_tests.rs"]
 pub(super) mod tests;
+
+#[cfg(test)]
+#[path = "march_rubble_tests.rs"]
+mod rubble_tests;

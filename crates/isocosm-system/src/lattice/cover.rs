@@ -92,8 +92,8 @@ impl CoverPf2e {
 type Box3 = [[i64; 3]; 2];
 
 fn space(edition: Edition, lattice: &Lattice, body: BodySpace) -> Box3 {
-    let rule = edition.rule(body.size, lattice.cells_per_square);
-    body_box(lattice, &rule, body.spot, body.size)
+    let band = edition.band(body.size, lattice.cells_per_square);
+    body_box(lattice, band, body.spot, body.size)
 }
 
 /// A box's eight corners in half cells.

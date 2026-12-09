@@ -34,6 +34,11 @@ fn drawn(seed: u64) -> Window {
     let bricks: Vec<[i64; 3]> = (0..6_i64)
         .map(|k| [(k % 3) - 1, k / 3 - 1, i64::from(k == 4)])
         .collect();
+    drawn_over(seed, bricks)
+}
+
+/// `bricks` holding drawn held water, rock, wood, water, smoke and heat.
+fn drawn_over(seed: u64, bricks: Vec<[i64; 3]>) -> Window {
     let mut w = Window::open(bricks);
     for c in 0..w.amount.len() {
         let k = c as u64;
@@ -183,4 +188,54 @@ fn the_device_draw_is_the_reference_draw() {
             );
         }
     }
+}
+
+#[test]
+#[ignore = "a release measurement: kernel time at the active cell cap"]
+fn measure_kernel_time_at_the_active_cell_cap() {
+    use std::time::{Duration, Instant};
+    let cap = isometer_core::hunk::Settings::default().active_cells as usize;
+    let count = (cap / BRICK).max(1);
+    let side = (1..=count).find(|n| n * n * n >= count).unwrap_or(count) as i64;
+    let bricks: Vec<[i64; 3]> = (0..count as i64)
+        .map(|k| {
+            [
+                k % side - side / 2,
+                (k / side) % side - side / 2,
+                k / (side * side),
+            ]
+        })
+        .collect();
+    let k = kernels();
+    let r = rules();
+    let rp = k.rules(&r);
+    let mut cpu = drawn_over(5, bricks);
+    let cells = cpu.amount.len();
+    let started = Instant::now();
+    let mut gpu = k.upload(&cpu);
+    let upload = started.elapsed();
+    let ticks = 16_u64;
+    let (mut on_cpu, mut on_gpu) = (Duration::ZERO, Duration::ZERO);
+    for t in 0..ticks {
+        let tick = 1_000 + t;
+        let started = Instant::now();
+        cells::fall(&mut cpu, &r, false);
+        cells::fall(&mut cpu, &r, true);
+        cells::level(&mut cpu, &r, tick);
+        let a = cells::spread(&mut cpu, &r, 5, tick);
+        on_cpu += started.elapsed();
+        let started = Instant::now();
+        k.fall(&mut gpu, &rp, false);
+        k.fall(&mut gpu, &rp, true);
+        k.level(&mut gpu, &rp, tick);
+        let b = k.spread(&mut gpu, &rp, 5, tick);
+        on_gpu += started.elapsed();
+        assert_eq!(a, b, "tick {tick}");
+    }
+    assert!(k.download(&gpu) == cpu, "the planes differ");
+    eprintln!(
+        "H18 kernels: {cells} cells; upload {upload:?}; a tick's fall, rise, level and spread: device {:?}, CPU reference {:?}",
+        on_gpu / ticks as u32,
+        on_cpu / ticks as u32,
+    );
 }
