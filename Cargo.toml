@@ -186,7 +186,7 @@ didgeridoo = { git = "https://github.com/merely-made/didgeridoo", branch = "main
 armillary = { git = "https://github.com/merely-made/armillary.git", branch = "main" }
 fieldbook = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 hodograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-portolan = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
+periplus = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 quadstore = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 eidetic = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 gemot = { git = "https://github.com/merely-made/gemot.git", branch = "main" }
