@@ -221,6 +221,10 @@ impl Simulation {
         let mut w = Worked::empty(self);
         w.tables = tables;
         self.rubble(&mut w, &a, site)?;
-        self.keep(w, EditBy::Dev)
+        self.keep(w, EditBy::Dev)?;
+        // A host's step applied the site's waiting pushes, or the integer
+        // settle passed them by.
+        self.state.pushes.retain(|p| p.site != site);
+        Ok(())
     }
 }

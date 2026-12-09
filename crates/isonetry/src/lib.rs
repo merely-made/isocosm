@@ -13,7 +13,7 @@
 pub use isocosm_native::founding::NativeWorld;
 #[cfg(feature = "vtt")]
 pub use session::{NativePublication, NativeTravelResolved, NativeTimeResolved, NativePartyResolved,
-    NativeJourneyResolved, NativeHookResolved, NativePackResolved, NativePhysicalResolved, NativeItemsResolved, TravelMember, TravelTableResult};
+    NativeJourneyResolved, NativeHookResolved, NativePackResolved, NativePhysicalResolved, NativeItemsResolved, NativeEditResolved, TravelMember, TravelTableResult};
 #[cfg(feature = "vtt")]
 pub use session::{InstitutionSender,NativeInstitutionInput,NativeInstitutionQuote,NativeInstitutionsResolved};
 #[cfg(feature = "vtt")]

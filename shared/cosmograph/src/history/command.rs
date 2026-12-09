@@ -47,6 +47,22 @@ pub enum Command {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         lasts: Option<Tick>,
     },
+    /// A world effect an edition procedure emitted, admitted through the
+    /// edit path (destructible volumes brief §11.2).
+    Effect {
+        site: Id,
+        effect: crate::hunks::WorldEffect,
+        #[serde(default, skip_serializing_if = "crate::schema::EditBy::is_dev")]
+        by: crate::schema::EditBy,
+    },
+    /// Sections struck on a site's grid, read by the edition (brief §11.3).
+    Strike {
+        site: Id,
+        grid: crate::hunks::SectionGrid,
+        hits: Vec<crate::hunks::SectionHit>,
+        #[serde(default, skip_serializing_if = "crate::schema::EditBy::is_dev")]
+        by: crate::schema::EditBy,
+    },
     /// A host hands back a step's moved hunks of a site, quantized, for
     /// admission (destructible volumes brief §9).
     AdmitHunks { site: Id, moved: Vec<crate::hunks::Moved> },
@@ -216,6 +232,20 @@ pub enum Command {
     /// A holder of a world-class lineage shifts the world's temperature by
     /// `shift` degrees, within the climate's bound (cases 1216, 1217).
     Turn { participant: Id, lineage: Key, shift: i32 },
+    /// A table hand's act on a site's volume (destructible volumes brief
+    /// §12.3), admitted against what its preview saw. Its outcome is the
+    /// act's receipt, whose inverse `Undo` writes.
+    Table {
+        site: Id,
+        act: isometer_space::table::TableAct,
+        by: crate::schema::EditBy,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        seen: Option<isometer_space::table::Seen>,
+    },
+    /// Undoes the act logged as entry `entry`, a `Table` or an `Undo`, by
+    /// appending its inverse: the log is never rewritten. Its outcome is
+    /// the undo's own receipt.
+    Undo { entry: Key, by: crate::schema::EditBy },
 }
 
 /// Whether a carve's matter goes to the carver, which saves leave unsaid.

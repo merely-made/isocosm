@@ -66,15 +66,29 @@ impl Simulation {
     }
 
     /// `volume`, a window of its site's store, as the occupancy view reads
-    /// it. The sim holds no fluid cells until the fluid rule's state lands
-    /// (the hunks plan's H15), so none are laid.
+    /// it: resting hunks and the fluid cells at or over the world's depth.
     pub(crate) fn occupied(&self, volume: Volume) -> Result<Volume> {
-        if self.state.hunks.is_empty() {
+        if self.state.hunks.is_empty() && self.state.cells.is_empty() {
             return Ok(volume);
         }
         let empty = store::empty(0);
         let held = self.state.stores.get(&volume.site).unwrap_or(&empty);
-        Ok(isometer_space::hunks::Occupancy::over(&self.atlas()?, volume, held, &self.state.hunks, &())?.into_volume())
+        let full: Vec<u32> = self
+            .genesis
+            .world
+            .materials
+            .iter()
+            .map(|m| match (m.flow, m.density) {
+                (Some(_), Some(d)) => u32::try_from(d).unwrap_or(u32::MAX),
+                _ => 0,
+            })
+            .collect();
+        let fluids = crate::cells::FluidView {
+            cells: &self.state.cells,
+            full: &full,
+            depth: self.genesis.world.hunks.fluid_depth,
+        };
+        Ok(isometer_space::hunks::Occupancy::over(&self.atlas()?, volume, held, &self.state.hunks, &fluids)?.into_volume())
     }
 
     /// The cells of each material `edit` would move if asserted now.

@@ -498,8 +498,11 @@ pub struct Event {
 }
 
 mod edit_by;
+pub mod fields;
 mod world;
 pub use edit_by::EditBy;
+pub(crate) use fields::validate as validate_fields;
+pub use fields::{BURNING, Burn, Channel, Class, FieldSchema, Flow, Grain, HEAT, Meaning};
 mod event_wire;
 
 #[cfg(test)]

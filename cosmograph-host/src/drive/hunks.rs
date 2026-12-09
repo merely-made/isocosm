@@ -12,15 +12,22 @@
 //! logged commands, so a replay admits the same placements.
 //!
 //! A host showing hunks between ticks keeps a tactile world of its own for
-//! what it draws (brief §9, peers); what it hands back is this.
+//! what it draws (brief §9, peers; case 1317): [`peer_view`] over the same
+//! ground, fed each log entry's [`peer_entry`]. What it hands back is the
+//! foreground's alone.
 
 use std::collections::BTreeSet;
 
-use cosmograph::{Command, Session, Simulation, hunks::Moved, schema::Id};
-use isometer_core::hunk::Rest;
+use cosmograph::{
+    Command, Session, Simulation,
+    hunks::{Moved, Pushed},
+    schema::Id,
+};
+use isometer_core::hunk::{Hunk, HunkContent, HunkId, MOTION_SCALE, Rest};
 use isometer_space::Atlas;
 use isometer_tactile::{
-    GRAVITY, TactileWorld, mass, time_scale, voxel_profile::GroundVoxelProfile,
+    Admitted, GRAVITY, MassProperties, PeerSettings, Shown, TactileWorld, mass, time_scale,
+    voxel_profile::GroundVoxelProfile,
 };
 
 /// Physics steps per scaled second of the tick's foreground: sixty, as for
@@ -52,31 +59,22 @@ pub fn hunk_handbacks(sim: &Simulation, site: Id, steps: u32) -> Result<Vec<Move
     if !hunks.iter().any(|(h, _)| h.rest == Rest::Moving) {
         return Ok(Vec::new());
     }
-    let atlas = sim.atlas()?;
-    let side = i64::try_from(Atlas::footprint(&atlas).side).map_err(|_| "a site side past i64")?;
-    let volume = sim.store_volume(site, [0, 0], [side, side], DEPTH)?;
-    let water = Atlas::materials(&atlas)?.water;
-    let profile = GroundVoxelProfile::from_ground(volume.ground())
-        .map_err(|e| e.to_string())?
-        .with_fluids([water]);
-    let mut world = TactileWorld::from_profile(&profile).map_err(|e| e.to_string())?;
-    world
-        .set_frame(volume.to_ground([0, 0, 0]).map(|c| -i64::from(c)))
-        .map_err(|e| e.to_string())?;
-    world.set_gravity(GRAVITY).map_err(|e| e.to_string())?;
+    let mut world = ground(sim, site)?;
     // Held hunks ride their holders, which this world does not pose.
     let mut present = BTreeSet::new();
     for (hunk, content) in hunks
         .iter()
         .filter(|(h, _)| !matches!(h.rest, Rest::Held { .. }))
     {
-        let books = sim.hunk_mass(site, hunk.id).max(1) as f32;
-        let m =
-            mass(content, hunk.pivot, |v| sim.voxel_weight(v), books).map_err(|e| e.to_string())?;
         world
-            .set_hunk(hunk, content, m, None)
+            .set_hunk(hunk, content, weighed(sim, site, hunk, content)?, None)
             .map_err(|e| e.to_string())?;
         present.insert(hunk.id);
+        for p in sim.pushes(site).filter(|p| p.hunk == hunk.id) {
+            world
+                .push(hunk.id, impulse(sim, p))
+                .map_err(|e| e.to_string())?;
+        }
     }
     let held = |end: isometer_core::hunk::Anchor| match end {
         isometer_core::hunk::Anchor::Hunk(id, _) => present.contains(&id),
@@ -123,4 +121,84 @@ pub fn hunk_minute(session: &mut Session, participant: Id) -> Result<Vec<String>
         out.push(session.command(command)?);
     }
     Ok(out)
+}
+
+/// A site's ground as the foreground steps it: the store alone, with
+/// [`DEPTH`] cells under the window's lowest soil, fluids clear, gravity
+/// set, and no hunk.
+fn ground(sim: &Simulation, site: Id) -> Result<TactileWorld, String> {
+    let atlas = sim.atlas()?;
+    let side = i64::try_from(Atlas::footprint(&atlas).side).map_err(|_| "a site side past i64")?;
+    let volume = sim.store_volume(site, [0, 0], [side, side], DEPTH)?;
+    let water = Atlas::materials(&atlas)?.water;
+    let profile = GroundVoxelProfile::from_ground(volume.ground())
+        .map_err(|e| e.to_string())?
+        .with_fluids([water]);
+    let mut world = TactileWorld::from_profile(&profile).map_err(|e| e.to_string())?;
+    world
+        .set_frame(volume.to_ground([0, 0, 0]).map(|c| -i64::from(c)))
+        .map_err(|e| e.to_string())?;
+    world.set_gravity(GRAVITY).map_err(|e| e.to_string())?;
+    Ok(world)
+}
+
+/// A hunk's mass from its books, each voxel weighted by its material.
+fn weighed(sim: &Simulation, site: Id, hunk: &Hunk, content: &HunkContent) -> Result<MassProperties, String> {
+    let books = sim.hunk_mass(site, hunk.id).max(1) as f32;
+    mass(content, hunk.pivot, |v| sim.voxel_weight(v), books).map_err(|e| e.to_string())
+}
+
+/// A world effect's push as an impulse: its change of velocity, in
+/// 1/`MOTION_SCALE` cells a scaled second, taken by the hunk's books.
+fn impulse(sim: &Simulation, p: &Pushed) -> [f32; 3] {
+    let books = sim.hunk_mass(p.site, p.hunk).max(1) as f32;
+    p.impulse.map(|c| c as f32 / MOTION_SCALE as f32 * books)
+}
+
+/// A peer's own view of `site`'s hunks (brief §9; case 1317), over the
+/// ground the foreground steps, at its step rate and the world's time
+/// scale. Feed it each log entry's [`peer_entry`].
+///
+/// # Errors
+///
+/// The site has no ground to build.
+pub fn peer_view(sim: &Simulation, site: Id, settings: PeerSettings) -> Result<Shown, String> {
+    let scale = time_scale(sim.genesis().world.base_unit_micrometres);
+    Ok(Shown::new(settings, ground(sim, site)?, scale, HUNK_STEPS_PER_SECOND))
+}
+
+/// `site`'s hunks as a log entry leaves them, for a peer's view: each with
+/// its content and mass, and the pushes waiting for the host's step.
+pub struct PeerEntry {
+    pub hunks: Vec<(Hunk, HunkContent, MassProperties)>,
+    pub waiting: Vec<(HunkId, [f32; 3])>,
+}
+
+impl PeerEntry {
+    /// The hunks as [`Shown::admit`] takes them. A split's parent is not
+    /// in the log, so a new hunk starts from rest.
+    pub fn admitted(&self) -> Vec<Admitted<'_>> {
+        self.hunks
+            .iter()
+            .map(|(hunk, content, mass)| Admitted { hunk, content, mass: *mass, from: None })
+            .collect()
+    }
+}
+
+/// Reads [`PeerEntry`] for `site` from a peer's replica of the sim.
+///
+/// # Errors
+///
+/// The site is unknown, or a hunk's mass cannot be built.
+pub fn peer_entry(sim: &Simulation, site: Id) -> Result<PeerEntry, String> {
+    let (hunks, _) = sim.site_hunks(site)?;
+    let hunks = hunks
+        .into_iter()
+        .map(|(hunk, content)| {
+            let m = weighed(sim, site, &hunk, &content)?;
+            Ok((hunk, content, m))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let waiting = sim.pushes(site).map(|p| (p.hunk, impulse(sim, p))).collect();
+    Ok(PeerEntry { hunks, waiting })
 }

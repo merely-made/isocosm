@@ -66,6 +66,11 @@ impl Simulation {
         if !s.hunks.is_empty() { put(&mut w, "hunks", &s.hunks); }
         if !s.books.is_empty() { put(&mut w, "books", &s.books); }
         if !s.conjured.is_empty() { put(&mut w, "conjured", &s.conjured); }
+        if !s.parts.is_empty() { put(&mut w, "parts", &s.parts); }
+        if !s.sections.is_empty() { put(&mut w, "sections", &s.sections); }
+        if !s.emitters.is_empty() { put(&mut w, "emitters", &s.emitters); }
+        if !s.pushes.is_empty() { put(&mut w, "pushes", &s.pushes); }
+        if !s.cells.is_empty() { put(&mut w, "cells", &s.cells); }
         w
     }
     /// One entry per entity, every critter by id, its cohort's digest
@@ -169,6 +174,12 @@ impl Simulation {
         for (id, table) in &s.hunks { put(&mut w, label("hunks", [id]), table); }
         for (id, books) in &s.books { put(&mut w, label("books", [id]), books); }
         if !s.conjured.is_empty() { put(&mut w, "conjured", &s.conjured); }
+        for (id, parts) in &s.parts { put(&mut w, label("parts", [id]), parts); }
+        for (id, sections) in &s.sections { put(&mut w, label("sections", [id]), sections); }
+        if !s.emitters.is_empty() { put(&mut w, "emitters", &s.emitters); }
+        if !s.pushes.is_empty() { put(&mut w, "pushes", &s.pushes); }
+        for (id, cells) in &s.cells.sites { put(&mut w, label("cells", [id]), cells); }
+        if !s.cells.is_empty() { put(&mut w, "cells_stepped", &s.cells.stepped); }
         w
     }
 }

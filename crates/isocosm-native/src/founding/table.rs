@@ -23,6 +23,19 @@ impl Campaign {
         Ok((Self { replay, ..self.clone() }, game, accepted))
     }
 
+    /// A seat's table edit, with whether an initiative runs, which the
+    /// trusted host says (a player's own hand holds only out of it).
+    ///
+    /// # Errors
+    ///
+    /// As [`crate::native::submit_edit`]: no right covers it, or the sim
+    /// refuses it.
+    pub fn with_table_edit(&self, game: Vec<u8>, access: OrdinaryAccess,
+        input: &crate::native::EditInput, initiative: bool) -> Result<(Self, Vec<u8>, String), String> {
+        let (replay, game, accepted) = self.replay.with_table_edit(game, access, input, initiative)?;
+        Ok((Self { replay, ..self.clone() }, game, accepted))
+    }
+
     /// The roster comes from the trusted table host, separately from the
     /// authenticated player's typed request and the immutable campaign content.
     pub fn with_table_time(&self, game: Vec<u8>, access: OrdinaryAccess,

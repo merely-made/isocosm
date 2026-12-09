@@ -165,3 +165,11 @@ fn wall(
     let y = p[1].checked_mul(den)?;
     Some(base <= y && y < top)
 }
+
+impl Shape {
+    /// Whether `cell`'s centre lies in the shape. A content shape needs
+    /// `held`, its content; without it nothing is inside.
+    pub fn holds(&self, held: Option<&HunkContent>, cell: [i64; 3]) -> bool {
+        inside(self, held, cell.map(|c| 2 * i128::from(c) + 1), 1)
+    }
+}

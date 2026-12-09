@@ -565,5 +565,7 @@ pub(super) fn world_traits() -> WorldTraits {
         materials: Vec::new(),
         hunks: Default::default(),
         tissues: Default::default(),
+        fields: Default::default(),
+        conversions: Vec::new(),
     }
 }

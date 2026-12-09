@@ -31,6 +31,11 @@ pub struct Conjured {
     pub content: HunkContent,
     pub at: [i64; 3],
     pub expires: Tick,
+    /// An opening rather than a fill (a passage an effect holds open): the
+    /// content is what it carved, and expiry fills back each cell still
+    /// open with it, from the effect's source.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub opened: bool,
 }
 
 /// The cells `w`'s edit wrote solid, by site, as content and its corner.
@@ -78,16 +83,30 @@ impl Simulation {
         caster: Id,
         lasts: Option<Tick>,
     ) -> Result<()> {
+        self.admit(site, &edit)?;
+        self.conjure_held(site, edit, None, effect, caster, lasts)
+    }
+
+    /// [`Simulation::conjure`] of an edit by `content` where no table holds
+    /// it: cells a world effect chose, already checked.
+    pub(super) fn conjure_held(
+        &mut self,
+        site: Id,
+        edit: Edit,
+        content: Option<HunkContent>,
+        effect: Id,
+        caster: Id,
+        lasts: Option<Tick>,
+    ) -> Result<()> {
         if edit.op == Op::Carve {
             return Err("a conjuration fills".into());
         }
         if lasts == Some(0) {
             return Err("a conjuration lasting no time".into());
         }
-        self.admit(site, &edit)?;
         let by = EditBy::Effect { effect, caster };
         self.hand(site, by)?;
-        let w = self.work(site, &edit, by, MatterTo::Carver, false, None)?;
+        let w = self.work(site, &edit, by, MatterTo::Carver, false, content)?;
         let air =
             isometer_space::Atlas::materials(&View::over(&self.genesis, &self.state.sites)?)?.air;
         let kept = written(&w, air);
@@ -106,6 +125,7 @@ impl Simulation {
                 content,
                 at,
                 expires,
+                opened: false,
             });
         }
         Ok(())
@@ -135,10 +155,22 @@ impl Simulation {
         let baseline = store::Baseline::of(&view, c.site)?;
         let empty = store::empty(0);
         let held = self.state.stores.get(&c.site).unwrap_or(&empty);
+        let resting: std::collections::BTreeSet<[i64; 3]> = self
+            .site_hunks(c.site)?
+            .0
+            .iter()
+            .flat_map(|(h, content)| h.footprint(content).unwrap_or_default())
+            .map(|(cell, _)| cell)
+            .collect();
         let still = HunkContent::from_fn(c.content.size, |v| {
             let m = c.content.get(v);
             let at = [0, 1, 2].map(|k| c.at[k] + i64::from(v[k]));
-            match m != AIR && m != air && store::material(held, &baseline, at) == m {
+            let now = store::material(held, &baseline, at);
+            let keeps = match c.opened {
+                true => now == air && !resting.contains(&at),
+                false => now == m,
+            };
+            match m != AIR && m != air && keeps {
                 true => m,
                 false => AIR,
             }
@@ -147,7 +179,7 @@ impl Simulation {
             return Ok(());
         }
         let edit = Edit {
-            op: Op::Carve,
+            op: if c.opened { Op::Stamp } else { Op::Carve },
             shape: Shape::Content {
                 content: still.volume_ref(),
                 at: c.at,
@@ -177,12 +209,14 @@ impl Simulation {
                 .min();
             let stop = next.filter(|t| *t < end).unwrap_or(end);
             let done = self.advance_to(stop)?;
+            self.cells_through(stop)?;
             work.evaluations += done.evaluations;
             work.represented += done.represented;
             work.accepted += done.accepted;
             work.blocked += done.blocked;
             work.arrivals += done.arrivals;
             self.expire_conjured()?;
+            self.expire_emitters();
             self.unlay_parts()?;
             if stop == end {
                 return Ok(work);

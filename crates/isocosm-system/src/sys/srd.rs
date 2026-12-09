@@ -156,6 +156,8 @@ pub fn srd_5e() -> System {
                 recruit_on_hit: false,
                 afford_func: None,
                 turn_effect: Vec::new(),
+                world_on_hit: None,
+                world_func: None,
             }),
         },
         // The other half of the contrast, and the reason both exist: a shove
@@ -187,6 +189,8 @@ pub fn srd_5e() -> System {
                 recruit_on_hit: false,
                 afford_func: None,
                 turn_effect: Vec::new(),
+                world_on_hit: None,
+                world_func: None,
             }),
         },
         // Trip: the first condition-inflicting action. No damage, no shove: a
@@ -218,6 +222,8 @@ pub fn srd_5e() -> System {
                 recruit_on_hit: false,
                 afford_func: None,
                 turn_effect: Vec::new(),
+                world_on_hit: None,
+                world_func: None,
             }),
         },
         // Convince: win a creature over to your side. A social action shaped
@@ -252,6 +258,8 @@ pub fn srd_5e() -> System {
                 recruit_on_hit: true,
                 afford_func: None,
                 turn_effect: Vec::new(),
+                world_on_hit: None,
+                world_func: None,
             }),
         },
         check("str"),

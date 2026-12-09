@@ -373,5 +373,6 @@ fn rotation_from_y(direction: [f32; 3]) -> [f32; 4] {
 #[cfg(test)]
 mod hunk_tests;
 mod hunks;
+pub mod shown;
 #[cfg(test)]
 mod tests;

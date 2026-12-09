@@ -13,15 +13,49 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The volume as the sim holds it: stores, hunk tables, books and the
-/// conjurations that expire.
-type Space = (
-    BTreeMap<Id, isometer_space::store::SiteStore<u8>>,
-    BTreeMap<Id, isometer_space::hunks::HunkTable>,
-    crate::hunks::Books,
-    Vec<crate::hunks::Conjured>,
-    crate::hunks::Parts,
-);
+/// The volume as the sim holds it: stores, hunk tables, books, the
+/// conjurations that expire, severed parts, section damage, emitters,
+/// waiting pushes and the cell grain.
+#[derive(Clone, Debug)]
+struct Space {
+    stores: BTreeMap<Id, isometer_space::store::SiteStore<u8>>,
+    hunks: BTreeMap<Id, isometer_space::hunks::HunkTable>,
+    books: crate::hunks::Books,
+    conjured: Vec<crate::hunks::Conjured>,
+    parts: crate::hunks::Parts,
+    sections: crate::hunks::Sections,
+    emitters: Vec<crate::hunks::Emitter>,
+    pushes: Vec<crate::hunks::Pushed>,
+    cells: crate::cells::Cells,
+}
+
+impl Space {
+    fn of(s: &State) -> Self {
+        Self {
+            stores: s.stores.clone(),
+            hunks: s.hunks.clone(),
+            books: s.books.clone(),
+            conjured: s.conjured.clone(),
+            parts: s.parts.clone(),
+            sections: s.sections.clone(),
+            emitters: s.emitters.clone(),
+            pushes: s.pushes.clone(),
+            cells: s.cells.clone(),
+        }
+    }
+
+    fn restore(self, s: &mut State) {
+        s.stores = self.stores;
+        s.hunks = self.hunks;
+        s.books = self.books;
+        s.conjured = self.conjured;
+        s.parts = self.parts;
+        s.sections = self.sections;
+        s.emitters = self.emitters;
+        s.pushes = self.pushes;
+        s.cells = self.cells;
+    }
+}
 
 #[derive(Clone, Debug)]
 pub(crate) struct Journal {
@@ -115,8 +149,7 @@ impl Journal {
         self.nudges.get_or_insert_with(|| was.to_vec());
     }
     pub(crate) fn space(&mut self, state: &State) {
-        self.space
-            .get_or_insert_with(|| (state.stores.clone(), state.hunks.clone(), state.books.clone(), state.conjured.clone(), state.parts.clone()));
+        self.space.get_or_insert_with(|| Space::of(state));
     }
     pub(crate) fn event(&mut self, id: &Key) {
         self.events.insert(id.clone());
@@ -132,9 +165,10 @@ impl Journal {
         s.institutions = self.institutions;
         s.next_action = self.next_action;
         s.edits.truncate(self.edits);
-        if let Some((stores, hunks, books, conjured, parts)) = self.space {
-            (s.stores, s.hunks, s.books, s.conjured, s.parts) = (stores, hunks, books, conjured, parts);
+        if let Some(space) = self.space {
+            space.restore(s);
         }
+        s.cells.stepped = s.cells.stepped.min(self.tick);
         s.population.next_id = self.next_id;
         for (first, was) in self.groups {
             match was {

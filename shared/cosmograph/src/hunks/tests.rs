@@ -19,6 +19,8 @@ use isometer_space::{Atlas, Edit, Op, Shape};
 mod admission;
 mod deeds;
 mod parts;
+mod sections;
+mod table;
 
 pub(super) const STONE: &str = "test:stone";
 
@@ -474,6 +476,10 @@ fn a_conjuration_expires_back_to_its_source() {
             f.holds();
             f.sim.advance(3).unwrap();
             f.holds();
+            // The expiry takes back only the cells still conjured: the one
+            // carved before it stays the carver's.
+            let stone = |l: &Ledger| l.get(STONE).copied().unwrap_or(0);
+            assert_eq!(stone(&f.ledger(f.actor)), stone(&before) + 5);
             let v = f
                 .sim
                 .volume(f.site, [at[0] - 1, at[2] - 1], [at[0] + 4, at[2] + 4], 4)

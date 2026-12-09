@@ -200,8 +200,30 @@ impl Session {
             Command::AdvanceBirthSpatial { ticks, terrain, steps, arrivals, births, handbacks } =>
                 self.advance_birth_spatial(*ticks, terrain, steps, arrivals, births, handbacks),
             Command::BirthSpatial { command, births } => self.birth_spatial(command, births),
+            Command::Undo { entry, by } => {
+                let receipt = self.receipt(entry)?;
+                let undone = self.sim.undo(&receipt, *by)?;
+                self.sim.refresh_attention();
+                self.sim.protect_attention();
+                serde_json::to_string(&undone).map_err(|e| e.to_string())
+            },
             _ => run(&mut self.sim, command),
         }
+    }
+    /// The receipt the logged table act or undo `entry` kept.
+    pub fn table_receipt(&self, entry: &str) -> Result<isometer_space::table::Receipt> {
+        self.receipt(entry)
+    }
+    fn receipt(&self, entry: &str) -> Result<isometer_space::table::Receipt> {
+        let e = self
+            .entries
+            .iter()
+            .find(|e| e.id == entry)
+            .ok_or("no such entry to undo")?;
+        if !matches!(e.command, Command::Table { .. } | Command::Undo { .. }) {
+            return Err("only a table act or an undo is undone".into());
+        }
+        serde_json::from_str(&e.outcome).map_err(|e| e.to_string())
     }
     /// Whether a dev placed matter or edited a volume in this run: the run is assisted
     /// (ruling 271), read from the history, which is the record (ruling 344).
@@ -211,6 +233,8 @@ impl Session {
                 e.command,
                 Command::PlaceMatter { .. }
                     | Command::Edit { by: crate::schema::EditBy::Dev | crate::schema::EditBy::Seat(_), .. }
+                    | Command::Table { .. }
+                    | Command::Undo { .. }
                     | Command::ForceBirth { .. }
                     | Command::Kill { .. }
                     | Command::AttachSite { attachment: crate::site_authoring::Attachment::New { .. }, .. }

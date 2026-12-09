@@ -1,6 +1,6 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-09: building. H1 to H13 are built, with D5 to D9 open
+**Status:** 2026-12-09: building. H1 to H17 are built, with D5 to D9 open
 (Questions); Seiche's S1 to S4 and S5a have landed
 (Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
@@ -691,6 +691,177 @@ with the recommendations." Each was built as recommended on 2026-12-07
 - 2026-12-09, H13: native Stride (`isocosm-native`'s encounter board and
   PF2e sheet) still measures with `pf2e::combat::feet`, not the lattice
   and its readings; moving them over is the table side's (H16).
+- 2026-12-09, H14: the classification read every record of both packs:
+  of 1,400 in the 5e pack (319 spells, 841 monster actions keyed
+  `monsters/<monster>/<action>`, 237 items, 3 effect procedures) 70 edit
+  matter, and of 241 in the PF2e pack 2 do (flint and steel, the torch).
+  The line drawn: an effect edits matter when it damages, moves, makes,
+  unmakes, reshapes or ignites objects or ground, changes a fluid, or
+  stands a field the world carries over cells (gas, fog, fire, heat, wind,
+  slick ground, growth, spikes, ink). Effects only on creatures, senses or
+  minds, illusions, light and darkness, carried items, and force or energy
+  that only hinders creatures (blade barrier, black tentacles, prismatic
+  wall, a resilient sphere around its target) are none. Barriers of force
+  that stand on the board (wall of force, tiny hut, forcecage) are fills
+  of a `force` material that takes no damage. Breath weapons are none as
+  the SRD writes them (no object clause); generic weapon attacks against
+  objects are the table side's (H16).
+- 2026-12-09, H14: provisional, from no table: 5e's tier ladder (a
+  section under 1 inch of mean thickness reads as a fragile Medium
+  object, under 12 inches a resilient Medium one, else a resilient Large
+  one); PF2e's thin stone (hardness 4, 16 hit points), soil in both,
+  mithral, adamantine and web in PF2e; the 1 and 12 inch thresholds in
+  both. `world:soil` reads as soil and any material whose key's last
+  segment names no substance reads as stone.
+- 2026-12-09, H14: templates the edition text leaves open: a cone's and a
+  line's squares stand as boxes from the caster's floor, a cone as tall
+  as the edition's spread makes it (half its length in 5e, its length in
+  PF2e); a cylinder is a one-point wall; a dome (tiny hut, the ice devil's)
+  stands as its bounding box's faces, since no hollow shape exists; a
+  push is the area's speed in feet a second as an impulse in
+  1/`MOTION_SCALE` cells a second; ignition is the `fire` channel for one
+  tick, for the fire rule (H15) to read; gallons become ledger units by
+  the cell's volume and the fluid rule's units a cell. Mending, wall of
+  stone's permanence after a full concentration, enlarge or reduce on an
+  object, control weather and a digging rate for the pick and shovel
+  (carved a cubic foot a use) are not expressed by a world effect:
+  mending needs a weld effect, permanence a lifecycle ruling, scaling
+  breaks rest on the grid (case 1310), and weather is `climate`'s.
+- 2026-12-09, H14: a strike reaches only resting hunks and the ground;
+  a moving hunk is struck when it comes to rest. Fill with
+  `DisplaceLoose` lifts loose hunks clear before the fill and sets them
+  moving.
+- 2026-12-09, H14: emitters, section damage and waiting pushes, and
+  severed parts since H8, entered neither witness nor the journal's undo
+  snapshot; all four now do, each absent while empty, so digests of worlds
+  without them are unchanged.
+- 2026-12-09, H15: the CPU reference is `isometer_space::cells`, not
+  cosmograph: the kernel crate (`isometer-fields`, provisional) cannot
+  depend on cosmograph, and cosmograph depends on isometer-space. The
+  field brief's boundary bends accordingly: `FieldSchema` and admission
+  are cosmograph's (`schema::fields`), the passes isometer-space's, and
+  `cosmograph::cells` drives them as state transitions.
+- 2026-12-09, H15: `FieldSchema` is built at the cell grain only.
+  `Meaning` holds `Account` and `Condition`; a channel at another grain is
+  refused as unbuilt, so a world cannot declare a field nothing runs.
+  Heat and burning are `Stored` channels naming `cell:heat` and
+  `cell:burning`, which the rules must declare; fluid amounts are
+  `Conserved` channels naming a flowing material's account, which no other
+  material may share.
+- 2026-12-09, H15: the cell grain stands at every tick between events:
+  the scheduler runs its tick `t` after `t`'s events and before `t + 1`'s,
+  and an idle grain only moves its clock. So an advance cut anywhere
+  reaches the same cells, stores and edits, and the view never gates it:
+  an exact world steps every site every tick it has work, and the run to
+  quiescence on leaving view has nothing left to do. No statistical world
+  exists in cosmograph, so the coarse burn-out and basin terms are unbuilt.
+- 2026-12-09, H15: an emitter's heat is signed (the plane holds it over
+  `EMIT_ZERO`), so a snuff takes heat; a burning cell goes out below its
+  ignition heat. The kernels changed with the reference and stay
+  bit-equal. The edition's ignite emits 255 for its tick (`IGNITES`),
+  certain to catch whatever is seven past its ignition.
+- 2026-12-09, H15: a burning cell puts its smoke in the first open cell
+  beside it with room (up, the four sideways in the tick's order, down);
+  with none it is smothered and goes out. Ground gives its smoke from
+  outside the total; a resting hunk's cell spends its hunk's books (or
+  its severed part's ledger) in its material's account, and at burn-out
+  is carved with `MatterTo::Products`, its share of the books leaving the
+  total into the ground, its ash stamped as ground. A neighbour site's
+  hunk lying across the border reads as unburning matter in this site.
+  Burn-outs are recorded under the act that lit the region.
+- 2026-12-09, H15: conversions run on full cells only, so a film of water
+  on lava never quenches it; they are recorded under the dev source,
+  since no hand stands for the world's own processes (one would be a new
+  `EditBy` and a ruling).
+- 2026-12-09, H15: only water settles into the store: the hunk code reads
+  water alone as not solid, so another fluid's full cells sleep in their
+  brick. Water settled where the baseline holds water is dropped by the
+  store as equal to it and becomes held: a room under the level joins it.
+- 2026-12-09, H15: a fill over fluid cells buries their amounts, which
+  leave the total into the ground with no hand credited; the cells an
+  island's lift opens do not wake the grain (only the edit's written cells
+  do). A pour fills a cell to full at a time, nearest first; a drain takes
+  topmost first and gets nothing from held water.
+- 2026-12-09, H15: three settings beside the brief's table, provisional:
+  `cooling` (1 a tick), `fluid_depth` (a cell at half full reads as its
+  fluid to places and the board) and `fluid_ceiling` (a fluid's bricks
+  reach 64 cells over the highest ground beneath them, so smoke pools
+  under a lid rather than rising without end).
+- 2026-12-09, H15: hunks float when lighter than the fluid they displace
+  (brief §11.5) is in no phase's row: it is buoyancy in the host's
+  physics (H7's tactile world reading the fluid cells), not the cell
+  grain. Left for the table side or a row of its own.
+
+- 2026-12-09, H16: an edit's whole geometry (the carve, the store write
+  less resting cells, heap, islands, unsupported hunks) and the rubble cap
+  are `isometer_space::hunks::{apply, cap}`; the sim's edit work and the
+  sim-off `Board` call the same two, so the same acts make the same volume
+  and the same receipts. Turning the sim on replays the board's acts as
+  `Command::Table`, which books each hunk as it is made; nothing adopts a
+  board's tables directly.
+- 2026-12-09, H16: the brief's `Scope::Hunks(BTreeSet<HunkId>)` is keyed
+  by `(SiteId, HunkId)`, since hunk ids are a site's own. It covers an act
+  on those hunks alone, with the cells it reaches by its own placement
+  (where an arrangement rests, what a weld writes back); an act that makes
+  a hunk or names none is outside it.
+- 2026-12-09, H16: what each act needs: a carve brush, a lift and an
+  ignition need carve; a fill brush and a pour need fill and the material;
+  a stamp needs carve, fill and its content's materials; a weld needs fill
+  and its hunk's materials; arrange, spawn (with its content's materials)
+  and remove need theirs. An undo needs what its receipt writes back:
+  carve where the act filled, fill with the previous materials where it
+  opened, remove for hunks it made, spawn for hunks it took and arrange
+  for hunks it moved or changed.
+- 2026-12-09, H16: `Owned` reads lots at `StockSource::Hunk` and
+  `StockSource::Place` whose owners name a body the participant plays;
+  places are derived from the table window and place rules of that body's
+  position binding on the site, and with no binding there the scope
+  covers no cell. The drawn rights test leaves `Places` and `Owned` out
+  (the table fixture's characters own nothing and hold no position
+  binding), so neither scope has a test yet.
+- 2026-12-09, H16: whether an initiative runs: the shared endpoint reads
+  the ruleset state's encounter; isonetry reads the table's turn list,
+  records it in `NativeEditResolved`, and each peer refuses a result whose
+  record differs from its own turn list. Where a caller cannot say (the
+  standalone table dispatch), a player holds only its granted rights.
+- 2026-12-09, H16: arrangements and prefabs rest where placed or drop by
+  the integer settle; they are refused on overlap, outside the site, or
+  with no support inside the snap radius. Severed parts are neither
+  welded, removed nor undone by a table hand. Store revision logs are not
+  saved (S1), so an undo or a commit previewed before a reload is refused
+  as stale after it.
+- 2026-12-09, H16: the session protocol is v26 (ALPN
+  `isocosm/session/v26`) for `NetMessage::NativeEdit` and
+  `GameEvent::NativeEditResolved`. No isonetry test drives a native table
+  input end to end (items have none either: no isonetry fixture admits a
+  native table); the host's path is `Campaign::with_table_edit`, which the
+  drawn rights test drives through `submit_edit`.
+
+- 2026-12-09, H17: the shown pose lives in `isometer-tactile`
+  (`tactile::shown`), the projection every host reaches, beside the
+  conatus bodies it draws from; `cosmograph`, `isometer-space` and
+  `isometer-core` reach it through no path dependency (a test walks their
+  manifests, with `cosmograph-host` as the control that does).
+- 2026-12-09, H17: the brief's "eases the shown pose to the admitted
+  placement" is built as a correction: at an admission a moving body is
+  re-seated at its admitted placement with the velocity it had and a
+  resting one fixed there, and what carried the admitted placement onto
+  where the hunk was drawn eases away over the ease time (smoothstep) while
+  the body moves on. A first build blended from the drawn pose toward the
+  moving body, which hid motion shorter than the ease: at a small base unit
+  a pushed hunk's whole flight falls within two real frames.
+- 2026-12-09, H17: a split's parent is in no log entry (`Carved::children`
+  is the edit's result, not state), so `peer_entry` names none and a
+  split child starts from rest on a peer; `Admitted::from` takes a parent
+  where a caller has one. A waiting push is applied once, in the entry it
+  first waits in; the host's admission empties the list.
+- 2026-12-09, H17: `PeerSettings` (`simulate`, `ease_ms`) are the peer's,
+  beside the shown view, not in the world's `Settings`. A peer steps at the
+  host's `HUNK_STEPS_PER_SECOND` in scaled time from its real frame time.
+- 2026-12-09, H17: no host draws a hunk layer yet: Mesocosm, Eponym and
+  Isocosm's genet host feed no hunk to the march pass (H9). `peer_view`
+  and `peer_entry` are what a host's frame loop feeds `Shown` from when it
+  does, and `Shown::pose` is what it draws.
 
 ## Progress
 
@@ -866,6 +1037,96 @@ with the recommendations." Each was built as recommended on 2026-12-07
   move stops at the last spot it reaches, blocked, unreachable or low,
   with the unchanged readings walking it to the end; a carved floor drops
   its body by the edition's fall.
+- 2026-12-09: H14 built. `cosmograph::hunks`: sections on the site's
+  grid and each hunk's own (`SectionKey`, `SectionGrid`, `SiteSections`,
+  `Section`, `SectionHit`), `sections_in` and `strike` carving an emptied
+  section with `MatterTo::Heap`, damage following carves and splits (each
+  child takes the least hit points left among the parent sections it
+  holds); `WorldEffect` (edit with matter, mode, limit and expiry; shift;
+  emit; pour; drain; strike; push), `FillMode`, kept `Emitter`s and
+  `Pushed` hunks the host's step applies, `Conjured::opened` for openings
+  that fill back at expiry where still open, and `Command::Effect` and
+  `Command::Strike`. `isocosm_system::world_effects`: each pack's
+  `world-effects.toml` (declared as `world` records) listing every record
+  as `none` or with templates in feet (strike, ignite, carve, fill, open,
+  shift, emit, pour, drain, push over target, sphere, cylinder, cube,
+  slab, cone, line, wall, panels, passage, shell or a drawn shape),
+  instantiated on a `Lattice` and an `Aim` into world effects; section
+  statistics per edition read by `read_strike`; `TargetSpec::
+  world_on_hit` and `world_func` emitting into `Resolution::world`, and
+  `Definition::world` into `Receipt::world`. Draws: a section's damage
+  moves and turns with its hunk and divides at a split; an emptied
+  section leaves hunks and rubble with the conserved total unchanged; a
+  conjured wall cut before expiry returns only its remaining cells; an
+  opening fills back only where still open; every record of both packs is
+  classified once; every effect of every record instantiates under each
+  option; strikes read each edition's statistics, immunities and
+  hardness; an action naming a record emits on a hit and not on a miss or
+  a closed gate.
+- 2026-12-09: H15 built. `isometer_space::cells`, the CPU reference:
+  `Window` (bricks, neighbours, ground, material, fluid, amount, heat,
+  burning, emit), `CellRules`, `fall`, `level` (sideways in an order that
+  turns with the tick), `spread` (heat, the SHA-256 ignition draw, signed
+  emitters), and `basin` (filling to the held level first). The crate
+  `isometer-fields`: `Kernels` running the same passes in CubeCL over
+  `Planes` rebuilt from a `Window`. `cosmograph`: `FieldSchema` and
+  material `Flow` and `Burn` with conversions, admitted with the world;
+  `State.cells` (bricks of fluid, amount, heat and burning with the act
+  and mass spent, a still count, a fluid revision) inside the witness and
+  the undo snapshot; the grain stepped between events; held water
+  crediting the site's account from the ground; conversions; burning to
+  smoke and burn-outs as `MatterTo::Products` edits; settling into the
+  store and waking; the basin solve past the active-cell cap; pours and
+  drains admitted; the occupancy view laying fluid cells at depth. Draws:
+  the device kernels equal the reference bit for bit and rebuild the
+  same planes from state; a room dug under the water level floods to it
+  through a cut wall and stops, its settled water waking into a hole dug
+  beneath; G1 and the conserved total after every tick of floods, pours,
+  drains and fires; wood burns to ash and smoke under the act that lit
+  it while wood out of reach stands; a snuff puts a fire out and a
+  smothered cell goes out; water on lava makes glass with the masses
+  balanced; an advance cut three ways, and a watcher inspecting the site,
+  reach the same cells, stores, edits and total; a world declaring no
+  flow or burn holds no cell and serializes as before; flows, burns,
+  conversions and channels it cannot run are refused.
+- 2026-12-09: H16 built. `isometer_space::table`: `TableAct` (brush,
+  lift, weld, arrange, spawn, remove), `act`, `Receipt` (store patches and
+  each hunk's `Change`, made from the diff of the stores and tables),
+  `undo` (previous values written back, made hunks taken, changed hunks
+  put back under their ids, taken hunks under new ids, stale when changed
+  since), `Seen` (store and hunk revisions a preview read; `admit`
+  refuses a commit whose reach or patches changed since), `Reach`,
+  `reach` and `reach_edit`; `isometer_space::board::Board`, the sim-off
+  table. `cosmograph`: `Command::Table` and `Command::Undo` by a seat or
+  the dev source, books for what an act makes, changes and takes, welds
+  pooled to the site's ledger, `preview_table`, `table_needs`,
+  `undo_needs` and `Session::table_receipt`. `isocosm-native`:
+  `EditRight`, `Scope`, `Ops` on the seat grants with `SeatAction::
+  {GrantEdit, RevokeEdits}`, the world's `PlayerHand` (arrange by
+  default) out of initiative, `EditInput` with `TableEdit::{Act, Undo,
+  Pour, Ignite}` and `submit_edit`; isonetry's `NativeEdit` and
+  `NativeEditResolved`, re-admitted by every peer. Draws: the same acts
+  with the sim off make the same volume and receipts while the sim books
+  every hunk and keeps its total; the undo of any drawn act restores the
+  volume it found, and its redo the volume after; of two GMs' commits
+  from one revision the later is stale where they meet; a player's drawn
+  edit under drawn rights (scopes, ops, materials, expiry, initiative) is
+  refused exactly when no right covers it, leaving the session as it
+  was, and otherwise has the GM's outcome.
+- 2026-12-09: H17 built. `isometer_tactile::tactile::shown`: `Shown`
+  (`admit` each entry's hunks and waiting pushes, `advance` by real
+  seconds, `pose`, `admitted`), `ShownPose`, `Admitted`, `PeerSettings`
+  (simulation on, 200 ms ease), and `TactileWorld::seat`;
+  `cosmograph_host::drive::{peer_view, peer_entry, PeerEntry}`. Draws: a
+  host's log of drawn collapses fed to several peers gives one admitted
+  state on all while a simulating peer's shown poses differ from a peer's
+  with its simulation off, two alike peers draw alike, the peer with its
+  simulation off shows only admitted placements and the ease between
+  them, and a late joiner holds the admitted state from its first entry
+  and draws as the others once a hunk rests and its ease ends; a late
+  joiner starts moving hunks at their admitted placements from rest; a
+  waiting push wakes a resting hunk once; over a real sim, peers fed the
+  log draw a logged push's flight and then the admitted placements.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
@@ -913,4 +1174,55 @@ with the recommendations." Each was built as recommended on 2026-12-07
   `Cell`, `BoardView`, `body_box`, `read_square`, `Readings` (`reread`,
   `holds`, `clear_cover`), `BodySpace`, `Cover5e`, `CoverPf2e`, `Step`,
   `Damage`, `Fall`, `Jumper`, `Jump`, `PlannedMove`, `Stop`, `Walked`,
-  `walk` and `drop`.
+  `walk` and `drop`; from H14, `SectionGrid` (`ground`, `ground_box`,
+  `of_voxel`), `SiteSections` (`left`), `Sections`, `Section`,
+  `SectionHit`, `sections_in`, `strike`, `WorldEffect::{Edit, Shift,
+  Emit, Pour, Drain, Strike, Push}`, `FillMode::{AirOnly, DisplaceLoose,
+  ReplaceSoft}`, `Emitter`, `Pushed`, `world_effect`, `emitters`,
+  `pushes`, `Shape::holds`, `Carved::offsets`, `Conjured::opened`,
+  `Command::{Effect, Strike}`, `conjure_held`, the module
+  `world_effects` with `Area::{Target, Sphere, Cylinder, Cube, Slab,
+  Cone, Line, Wall, Panels, Passage, Shell, Drawn}`, `At`, `Way`,
+  `Matter`, `Mode`, `Template::{Strike, Ignite, Carve, Fill, Open, Shift,
+  Emit, Pour, Drain, Push}`, `Effect` (`option`, `count`), `Record`,
+  `WorldFile`, `WorldRecords`, `Emission`, `Aim` (`drawn`), `Instancing`,
+  `Scale`, `SectionRules`, `SectionStats`, `Substance`, `Tier::{Thin,
+  Object, Structure}`, `read_strike`, `FIRE`, `TargetSpec::world_on_hit`
+  and `world_func`, the pack record kind `world` and file
+  `world-effects.toml`, and the channel names `fire`, `heat`, `fog`,
+  `gas`, `wind`, `slick`, `overgrowth`, `spikes`, `hail`, `ink`,
+  `tremor`, `parted`, `current`, `whirlpool`, `bearings`, `caltrops`,
+  `oil`; from H15, the modules `isometer_space::cells` and
+  `cosmograph::cells`, `Window`, `CellRules` (`full`, `gas`, `ignition`,
+  `burn_heat`, `held`, `cooling`, `inert`), `Moved` (`credited`,
+  `bricks`, `join`), `OPEN`, `SOLID`, `HELD`, `SIDE`, `BRICK`,
+  `brick_of`, `cell_of`, `fall`, `level`, `order`, `spread`, `basin`,
+  `IGNITE`, `ignition_draw`, `EMIT_ZERO`, the crate `isometer-fields`
+  with `Kernels`, `Planes`, `RulePlanes` and `NONE`; `FieldSchema`,
+  `Channel`, `Meaning::{Account, Condition}`, `Grain::{Columns, Sites,
+  Regions, Cells}`, `Class::{Conserved, Pure, Advisory, Stored}` (the
+  field brief's placeholders), `Flow` (`gas`), `Burn` (`ignition`,
+  `rate`, `heat`, `ash`, `smoke`), `fields::Conversion` (`fluid`,
+  `meets`, `makes`), `HEAT` (`cell:heat`), `BURNING` (`cell:burning`),
+  `WorldTraits::{fields, conversions}`, `Material::{flow, burn}`,
+  `Cells` (`stepped`), `SiteCells` (`revision`), `CellBrick` (`still`),
+  `Burning` (`by`, `spent`), `Physics`, `Burns`, `FluidView`,
+  `Simulation::{cells, cells_through, cells_waking, cells_touched, pour,
+  drain, products, hand_ledger}`, `Settings::{cooling, fluid_depth,
+  fluid_ceiling}`, and `IGNITES`; from H16, `Applied`, `cap`, the
+  modules `isometer_space::table` and `board`, `TableAct::{Brush, Lift,
+  Weld, Arrange, Spawn, Remove}`, `Acted`, `Change`, `Receipt`
+  (`between`, `made_and_taken`), `Seen` (`of`, `admit`), `Reach`,
+  `reach_edit`, `Board`, `Command::{Table, Undo}`, `TableNeeds`,
+  `preview_table`, `table_needs`, `undo_needs`, `table_receipt`,
+  `PlayerHand` and `Settings::player_hand`, `EditRight`, `Scope::{
+  Everywhere, Site, Places, Hunks, Owned}`, `Ops`, `Hand`,
+  `SeatAction::{GrantEdit, RevokeEdits}`, `Seats::edits`, `EditInput`,
+  `TableEdit::{Act, Undo, Pour, Ignite}`, `submit_edit`, the input kind
+  `vtt:edit`, `with_table_edit`, `NetMessage::NativeEdit` and
+  `NativeEditResolved`; from H17, the module `shown`, `Shown` (`admit`,
+  `advance`, `pose`, `admitted`, `ids`, `easing`), `ShownPose` (`of`),
+  `Admitted` (the same word as `cosmograph::hunks::Admitted`, an
+  admission's outcome), `PeerSettings` (`simulate`, `ease_ms`),
+  `TactileWorld::seat`, `peer_view`, `peer_entry` and `PeerEntry`
+  (`waiting`).

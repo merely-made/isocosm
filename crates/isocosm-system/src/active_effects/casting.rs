@@ -185,6 +185,7 @@ pub fn cast(
         outcome: String::new(),
         definition_revision: def.revision(),
         experimental: true,
+        world: Vec::new(),
     };
     let mut success = procedures::charge(
         &mut candidate,
@@ -255,6 +256,14 @@ pub fn cast(
         );
         receipt.effect = Some(id);
         receipt.outcome = "effect activated".into();
+        receipt.world = def
+            .world
+            .iter()
+            .map(|record| crate::world_effects::Emission {
+                record: record.clone(),
+                damage: 0,
+            })
+            .collect();
     } else {
         receipt.outcome = "cast resolved without an effect".into();
     }

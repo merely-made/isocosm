@@ -235,6 +235,11 @@ impl Simulation {
                 self.arrive_all_until(next, work)?;
             }
             let Some((due, priority, _, id)) = queue.pop_first() else { break; };
+            // The cell grain stands at every tick between events, after
+            // that tick's (destructible volumes brief §11.5).
+            if due > self.state.tick {
+                self.cells_through(due - 1)?;
+            }
             self.state.tick = due;
             let ripen = crate::profile::Span::new("pass.ripen");
             self.refresh_attention();

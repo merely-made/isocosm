@@ -60,6 +60,14 @@ pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String
             sim.edit_as(*site, edit.clone(), *by, *to)?;
             Ok("edited".into())
         },
+        Command::Effect { site, effect, by } => {
+            sim.world_effect(*site, effect, *by)?;
+            Ok("effected".into())
+        },
+        Command::Strike { site, grid, hits, by } => {
+            let emptied = sim.strike(*site, *grid, hits, *by)?;
+            serde_json::to_string(&emptied).map_err(|e| e.to_string())
+        },
         Command::AdmitHunks { site, moved } => {
             let admitted = sim.admit_hunks(*site, moved)?;
             serde_json::to_string(&admitted).map_err(|e| e.to_string())
@@ -103,6 +111,11 @@ pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String
         Command::Unhold { participant, lineage } => sim.unhold(*participant, lineage).map(|()| "unheld".into()),
         Command::Steer { participant, lineage, on, off } => sim.steer(*participant, lineage, on, off),
         Command::Turn { participant, lineage, shift } => sim.turn(*participant, lineage, *shift).map(|()| "turned".into()),
+        Command::Table { site, act, by, seen } => {
+            let receipt = sim.table(*site, act, *by, seen.as_ref())?;
+            serde_json::to_string(&receipt).map_err(|e| e.to_string())
+        },
+        Command::Undo { .. } => Err("an undo needs its native Session".into()),
         Command::Nudge {
             participant,
             critter,

@@ -39,6 +39,14 @@ pub struct WorldTraits {
     /// hashes as before.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub tissues: BTreeMap<Key, u8>,
+    /// The world's declared fields (field substrate brief §6). Empty, it
+    /// runs none, and serializes and hashes as before.
+    #[serde(default, skip_serializing_if = "super::FieldSchema::is_empty")]
+    pub fields: super::FieldSchema,
+    /// Where fluids meet what they convert (destructible volumes brief
+    /// §11.5). Empty in worlds with none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub conversions: Vec<super::fields::Conversion>,
 }
 
 /// A voxel material: the nis it is, by key, and the lineage it is nis of.
@@ -53,4 +61,10 @@ pub struct Material {
     pub density: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub account: Option<Key>,
+    /// How it flows as cell amounts, if it does (brief §11.5).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow: Option<super::Flow>,
+    /// How it burns, if it does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub burn: Option<super::Burn>,
 }

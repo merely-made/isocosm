@@ -309,6 +309,26 @@ impl TactileWorld {
         Ok(self.world.apply_impulse(body, impulse)?)
     }
 
+    /// Re-seats a dynamic hunk's body at the placement `hunk` was admitted
+    /// at, keeping its velocity, and takes its revision: a peer's local
+    /// body carried on from each admitted fact (brief §9, peers).
+    ///
+    /// # Errors
+    ///
+    /// The hunk has no body here, or conatus refuses the pose.
+    pub fn seat(&mut self, hunk: &Hunk) -> Result<(), TactileError> {
+        let pose = self.transform(&hunk.placement);
+        let b = self.hunks.get_mut(&hunk.id).ok_or(TactileError::Hunk {
+            id: hunk.id,
+            why: "no body here",
+        })?;
+        b.revision = hunk.revision;
+        let body = b.body;
+        self.world.set_transform(body, pose, true)?;
+        self.world.refresh_queries();
+        Ok(())
+    }
+
     /// Steps every body `dt` seconds.
     ///
     /// # Errors
@@ -462,16 +482,16 @@ fn at_point(state: &BodyState, p: [f32; 3]) -> Velocity {
 }
 
 /// A Q30 quat as conatus's `[x, y, z, w]`.
-fn f32_quat(q: Quat) -> [f32; 4] {
+pub(super) fn f32_quat(q: Quat) -> [f32; 4] {
     let [w, x, y, z] = q.parts().map(|c| (c as f64 / ONE as f64) as f32);
     [x, y, z, w]
 }
 
-fn conj(q: [f32; 4]) -> [f32; 4] {
+pub(super) fn conj(q: [f32; 4]) -> [f32; 4] {
     [-q[0], -q[1], -q[2], q[3]]
 }
 
-fn mul(a: [f32; 4], b: [f32; 4]) -> [f32; 4] {
+pub(super) fn mul(a: [f32; 4], b: [f32; 4]) -> [f32; 4] {
     let [ax, ay, az, aw] = a;
     let [bx, by, bz, bw] = b;
     [

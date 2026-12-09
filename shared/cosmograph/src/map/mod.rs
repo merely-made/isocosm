@@ -72,6 +72,8 @@ pub fn default_materials() -> Vec<Material> {
             lineage: "world:ground".into(),
             density: None,
             account: None,
+            flow: None,
+            burn: None,
         })
         .collect()
 }
@@ -109,6 +111,7 @@ pub(crate) fn validate_sites(g: &Genesis, sites: &BTreeMap<Id, Site>) -> Result<
     if g.world.materials.len() > 256 {
         return Err("more materials than a voxel can name".into());
     }
+    crate::schema::validate_fields(&g.world, &g.rules)?;
     let bordered = sites.values()
         .flat_map(|s| &s.routes)
         .any(|r| r.border.is_some());

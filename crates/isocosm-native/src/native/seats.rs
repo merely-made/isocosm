@@ -25,6 +25,11 @@ pub struct Seats {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub claims: BTreeMap<Id, Claim>,
     pub revision: u64,
+    /// Edit rights a GM granted each player grant (destructible volumes
+    /// brief §12.2), under the same revision. The GM grant carries every
+    /// right and needs none here.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub edits: BTreeMap<Id, Vec<super::edit_rights::EditRight>>,
 }
 
 /// An open claim on the GM grant and the yeses it needs.
@@ -55,6 +60,10 @@ pub enum SeatAction {
     Withdraw,
     Consent { claimant: Id },
     Release,
+    /// A GM grants a player grant an edit right.
+    GrantEdit { to: Id, right: super::edit_rights::EditRight },
+    /// A GM takes back every edit right it granted `from`.
+    RevokeEdits { from: Id },
 }
 
 impl SeatInput {
@@ -73,7 +82,7 @@ impl Seats {
 
     pub fn validate(&self, session: &Session) -> Result<(), String> {
         let native = |id: &Id| session.sim.state().population.get(*id).is_some_and(cosmograph::directing::is_participant);
-        if !self.gms.iter().all(native) || !self.claims.keys().all(native) {
+        if !self.gms.iter().all(native) || !self.claims.keys().all(native) || !self.edits.keys().all(native) {
             return Err("saved seats name no actual native participant".into());
         }
         if self.claims.iter().any(|(claimant, claim)| self.gms.contains(claimant)
@@ -107,7 +116,8 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess, i
         if input.action != SeatAction::Configure || access.seat != Seat::Dm || input.expected_revision != 0 {
             return Err("this table keeps no seats yet; its DM window configures them first".into());
         }
-        bindings.record_seats(Seats { gms: BTreeSet::from([me]), claims: BTreeMap::new(), revision: 1 });
+        bindings.record_seats(Seats { gms: BTreeSet::from([me]), claims: BTreeMap::new(), revision: 1,
+            edits: BTreeMap::new() });
         bindings.validate(session)?;
         return Ok(("seats configured; this participant holds the GM grant".into(), bindings.encode()?));
     };
@@ -144,6 +154,25 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess, i
                 grant(&mut seats, *claimant);
                 "GM claim granted".to_string()
             } else { "yes recorded on the GM claim".to_string() }
+        },
+        SeatAction::GrantEdit { to, right } => {
+            if access.seat != Seat::Dm || !seats.holds_gm(me) {
+                return Err("only a GM window grants edit rights".into());
+            }
+            if seats.holds_gm(*to) || !players.contains(to) {
+                return Err("edit rights go to a bound player without the GM grant".into());
+            }
+            seats.edits.entry(*to).or_default().push(right.clone());
+            seats.revision = seats.revision.checked_add(1).ok_or("seat revision overflow")?;
+            "edit right granted".to_string()
+        },
+        SeatAction::RevokeEdits { from } => {
+            if access.seat != Seat::Dm || !seats.holds_gm(me) {
+                return Err("only a GM window takes back edit rights".into());
+            }
+            seats.edits.remove(from).ok_or("that participant holds no granted edit right")?;
+            seats.revision = seats.revision.checked_add(1).ok_or("seat revision overflow")?;
+            "edit rights taken back".to_string()
         },
         SeatAction::Release => {
             if access.seat != Seat::Dm || !seats.gms.remove(&me) {

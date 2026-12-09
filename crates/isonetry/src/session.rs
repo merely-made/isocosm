@@ -45,6 +45,8 @@ pub use native_physical::NativePhysicalResolved;
 mod native_items;
 mod native_item_metadata;
 pub use native_items::NativeItemsResolved;
+mod native_edit;
+pub use native_edit::NativeEditResolved;
 mod native_institutions;
 mod native_secret;
 pub use native_secret::NativeSecretResolved;

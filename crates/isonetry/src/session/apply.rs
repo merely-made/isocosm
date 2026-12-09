@@ -71,6 +71,7 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
         GameEvent::NativePackResolved(result) => super::native_pack::apply_native_pack(state, result),
         GameEvent::NativePhysicalResolved(result) => super::native_physical::apply_native_physical(state, result),
         GameEvent::NativeItemsResolved(result) => super::native_items::apply_native_items(state, result),
+        GameEvent::NativeEditResolved(result) => super::native_edit::apply_native_edit(state, result),
         GameEvent::NativeInstitutionsResolved(result) => super::native_institutions::apply_native_institutions(state, result),
         GameEvent::NativeSecretResolved(result) => super::native_secret::apply_native_secret(state, result),
         GameEvent::NativeComposedStoryletResolved(result) => super::native_composed_storylet::apply_native_composed_storylet(state, result),

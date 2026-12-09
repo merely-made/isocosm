@@ -4,7 +4,9 @@
 //! A tick boundary's hunks over drawn worlds (the hunks plan's H7): rubble
 //! heaped in a viewed site is stepped, handed back and admitted resting on
 //! the grid, the same on every run; the same rubble out of view settles in
-//! integers. Each beside a control.
+//! integers; peers fed the log hold its admitted hunks, draw their own
+//! flight after a logged push, and draw the admitted placements once eased.
+//! Each beside a control.
 
 use super::*;
 use cosmograph::{
@@ -186,5 +188,71 @@ fn rubble_out_of_view_settles_in_integers() {
             "seed {seed}"
         );
         rested(&session, site);
+    }
+}
+
+#[test]
+fn peers_fed_the_log_hold_its_admitted_hunks_and_draw_them_once_eased() {
+    use isometer_core::hunk::MOTION_SCALE;
+    use isometer_tactile::{PeerSettings, ShownPose};
+    let off = PeerSettings { simulate: false, ..PeerSettings::default() };
+    let frame = 1.0 / 60.0;
+    let eased = (PeerSettings::default().ease_ms as f32 / 1000.0 / frame).ceil() as usize;
+    for seed in 20..23 {
+        let (mut session, participant, site) = heaped(seed);
+        crate::drive::hunk_minute(&mut session, participant).unwrap();
+        rested(&session, site);
+        // Two peers joining with the heap at rest.
+        let mut on = crate::drive::peer_view(&session.sim, site, PeerSettings::default()).unwrap();
+        let mut still = crate::drive::peer_view(&session.sim, site, off).unwrap();
+        let feed = |sim: &cosmograph::Simulation, peer: &mut isometer_tactile::Shown| {
+            let entry = crate::drive::peer_entry(sim, site).unwrap();
+            peer.admit(&entry.admitted(), &entry.waiting).unwrap();
+            for (hunk, _, _) in &entry.hunks {
+                assert_eq!(peer.admitted(hunk.id), Some((hunk.placement, hunk.revision)));
+            }
+            assert_eq!(peer.ids().count(), entry.hunks.len());
+        };
+        feed(&session.sim, &mut on);
+        feed(&session.sim, &mut still);
+        // A logged push upward, waiting for the host's step.
+        let side = 64;
+        let push = cosmograph::hunks::WorldEffect::Push {
+            shape: Shape::Box { min: [0, -64, 0], max: [side, 256, side] },
+            impulse: [0, 4 * MOTION_SCALE, 0],
+        };
+        session.command(Command::Effect { site, effect: push, by: EditBy::Dev }).unwrap();
+        assert!(session.sim.pushes(site).next().is_some(), "seed {seed}: the push waits");
+        feed(&session.sim, &mut on);
+        feed(&session.sim, &mut still);
+        let (heap, _) = session.sim.site_hunks(site).unwrap();
+        // Between admissions the simulating peer draws its own flight; the
+        // other shows the admitted placements.
+        let mut rose = 0.0f32;
+        for _ in 0..20 {
+            on.advance(frame).unwrap();
+            still.advance(frame).unwrap();
+            for (h, _) in &heap {
+                let admitted = ShownPose::of(&h.placement);
+                rose = rose.max(on.pose(h.id).unwrap().at[1] - admitted.at[1]);
+                assert_eq!(still.pose(h.id), Some(admitted), "seed {seed}");
+            }
+        }
+        assert!(rose > 0.25, "seed {seed}: rose {rose}");
+        crate::drive::hunk_minute(&mut session, participant).unwrap();
+        rested(&session, site);
+        assert!(session.sim.pushes(site).next().is_none());
+        feed(&session.sim, &mut on);
+        feed(&session.sim, &mut still);
+        for _ in 0..eased {
+            on.advance(frame).unwrap();
+            still.advance(frame).unwrap();
+        }
+        let (rest, _) = session.sim.site_hunks(site).unwrap();
+        for (h, _) in &rest {
+            let want = Some(ShownPose::of(&h.placement));
+            assert_eq!(on.pose(h.id), want, "seed {seed}: eased onto the admitted placement");
+            assert_eq!(still.pose(h.id), want, "seed {seed}");
+        }
     }
 }

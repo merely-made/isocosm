@@ -10,7 +10,7 @@ use super::books::{self, Books, Counts};
 use crate::{Result, meaning::credit, schema::*, simulation::Simulation, terrain::View};
 use isometer_core::hunk::{ActId, HunkContent, HunkId};
 use isometer_space::hunks::{self, Carved, HunkTable, MatterTo};
-use isometer_space::store::{self, Patches, SiteStore};
+use isometer_space::store::{Patches, SiteStore};
 use isometer_space::{Edit, Op, Shape};
 use std::collections::BTreeMap;
 
@@ -41,6 +41,8 @@ pub(super) struct Worked {
     /// Severed parts lying as hunks, and each part ledger a carve left.
     pub parts: super::Parts,
     pub ledgers: BTreeMap<(Id, PartId), Ledger>,
+    /// Section damage, carried across the carve's splits.
+    pub sections: super::Sections,
 }
 
 impl Worked {
@@ -61,6 +63,7 @@ impl Worked {
             written: BTreeMap::new(),
             parts: sim.state.parts.clone(),
             ledgers: BTreeMap::new(),
+            sections: sim.state.sections.clone(),
         }
     }
 }
@@ -95,7 +98,7 @@ fn moved(patches: &BTreeMap<Id, Patches>, air: u8) -> BTreeMap<u8, i64> {
 }
 
 impl Simulation {
-    fn mass(&self, ledger: &Ledger) -> u128 {
+    pub(super) fn mass(&self, ledger: &Ledger) -> u128 {
         crate::spread::ledger_mass(ledger, &self.genesis.rules, &self.state.spreads)
     }
 
@@ -115,7 +118,6 @@ impl Simulation {
         let base = View::over(&self.genesis, &self.state.sites)?;
         let settings = &self.genesis.world.hunks;
         let materials = &self.genesis.world.materials;
-        let retain = settings.store_log as usize;
         let air = isometer_space::Atlas::materials(&base)?.air;
         let act = Some(ActId(self.state.edits.len() as u64));
         let weight = |m: u8| {
@@ -127,79 +129,41 @@ impl Simulation {
         let mut w = Worked::empty(self);
         w.records.push((site, edit.clone()));
         let held = content.or_else(|| held(&w.tables, &base, &edit.shape));
-        let mut touched = Vec::new();
-        // A conjuration's expiry cuts only the store cells still holding
-        // what it wrote: hunks moved since were debited then.
-        if edit.op == Op::Carve && to != MatterTo::Source {
-            let carved = hunks::carve(
-                &base,
-                site,
-                edit,
-                held.as_ref(),
-                &w.stores,
-                &mut w.tables,
-                settings,
-                &weight,
-                act,
-                to,
-            )?;
-            self.rebook(&mut w, &base, &carved, by, to)?;
-        }
-        let mut cells = store::cells_holding(&base, site, edit, held.as_ref())?;
-        for (s, c) in &mut cells {
-            let resting =
-                hunks::resting_cells(&base, *s, &w.tables, None, |at| c.contains_key(&at))?;
-            c.retain(|at, _| !resting.contains_key(at));
-        }
-        w.written = cells.clone();
-        let patches = store::put(&base, &mut w.stores, cells, retain)?;
-        w.ground = moved(&patches, air);
-        let opened = hunks::opened(&base, &patches)?;
-        if !priced {
-            self.through_ground(&mut w, by, to)?;
-        }
-        if to == MatterTo::Heap {
-            let heaped = hunks::heap(&base, &opened, &mut w.tables, settings, &weight, act)?;
-            self.book_ground(&mut w, &base, &heaped)?;
-            touched.extend(heaped.made.iter().map(|(s, _)| *s));
-        }
-        let islands = hunks::lift_islands(
+        let applied = hunks::apply(
             &base,
-            &opened,
+            site,
+            edit,
+            held.as_ref(),
             &mut w.stores,
             &mut w.tables,
             settings,
             &weight,
             act,
-            retain,
+            to,
         )?;
-        self.book_ground(&mut w, &base, &islands)?;
-        touched.extend(islands.made.iter().map(|(s, _)| *s));
+        // A conjuration's expiry cut only the store cells still holding
+        // what it wrote: hunks moved since were debited then.
+        if edit.op == Op::Carve && to != MatterTo::Source {
+            self.rebook(&mut w, &base, &applied.carved, by, to)?;
+            super::sections::follow(&mut w.sections, &base, &w.tables, &applied.carved)?;
+        }
+        w.written = applied.written.clone();
+        w.ground = moved(&applied.patches, air);
+        if !priced {
+            self.through_ground(&mut w, by, to)?;
+        }
+        if to == MatterTo::Heap {
+            self.book_ground(&mut w, &base, &applied.heaped)?;
+        }
+        self.book_ground(&mut w, &base, &applied.islands)?;
         w.records.extend(
-            islands
+            applied
+                .islands
                 .islands
                 .iter()
                 .map(|(s, record, _)| (*s, record.clone())),
         );
-        // What rested on a cut cell or a moved hunk loses its support.
-        let changed: std::collections::BTreeSet<Id> = patches
-            .keys()
-            .copied()
-            .chain(
-                w.tables
-                    .iter()
-                    .filter(|(s, t)| self.state.hunks.get(s) != Some(*t))
-                    .map(|(s, _)| *s),
-            )
-            .collect();
-        hunks::unsupported(&base, &changed, &w.stores, &mut w.tables, act)?;
-        let touched: std::collections::BTreeSet<Id> = w
-            .debited
-            .iter()
-            .map(|((s, _), _)| *s)
-            .chain(touched)
-            .collect();
-        for s in touched {
+        for s in applied.touched() {
             self.rubble(&mut w, &base, s)?;
         }
         Ok(w)
@@ -230,7 +194,7 @@ impl Simulation {
                         .unwrap_or_else(|| super::parts::ledger(&self.state, link))
                 },
                 None => {
-                    if by.body().is_some() {
+                    if by.body().is_some() && to != MatterTo::Products {
                         self.movable(cut)?;
                     }
                     w.books
@@ -307,6 +271,7 @@ impl Simulation {
                         }
                     }
                 },
+                MatterTo::Products => w.left += self.mass(&cut_books),
                 _ => match by.body() {
                     Some(_) => {
                         for (account, amount) in &cut_books {
@@ -384,7 +349,10 @@ impl Simulation {
                 false => filled.insert(*m, n.unsigned_abs()),
             };
         }
-        let Some(_) = by.body().filter(|_| to != MatterTo::Source) else {
+        let Some(_) = by
+            .body()
+            .filter(|_| to != MatterTo::Source && to != MatterTo::Products)
+        else {
             return Ok(());
         };
         self.movable(&cut)?;
@@ -409,7 +377,7 @@ impl Simulation {
 
     /// Books each hunk `carved` made out of the ground: its cells × density,
     /// entering the conserved total.
-    fn book_ground(&self, w: &mut Worked, a: &View<'_>, carved: &Carved) -> Result<()> {
+    pub(super) fn book_ground(&self, w: &mut Worked, a: &View<'_>, carved: &Carved) -> Result<()> {
         for (site, id) in &carved.made {
             let table = w.tables.get(site).ok_or("a made hunk's site holds none")?;
             let hunk = table

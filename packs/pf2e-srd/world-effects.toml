@@ -1,0 +1,347 @@
+# What the Pathfinder 2e pack's records do to matter (hunks plan H14; the
+# destructible volumes brief, §11.2 to §11.4). Every ancestry, heritage,
+# background, class, feat, item and effect procedure is listed once: in
+# `none`, or as a record with its effect templates in feet. Original fields
+# over Player Core and GM Core (ORC); the manifest carries the credit.
+version = 1
+
+# Every record of the pack that edits no matter: it acts on creatures,
+# senses, minds, items carried, or the table, never on a cell, a hunk, a
+# fluid or a field the world carries.
+none = [
+    "effects/pf2:darkvision",
+    "effects/pf2:enlarge",
+    "effects/pf2:runic-weapon",
+    "ancestry/human",
+    "ancestry/dwarf",
+    "heritage/skilled-human",
+    "heritage/versatile-human",
+    "heritage/ancient-blooded-dwarf",
+    "heritage/death-warden-dwarf",
+    "heritage/forge-dwarf",
+    "heritage/rock-dwarf",
+    "heritage/strong-blooded-dwarf",
+    "background/acolyte",
+    "background/acrobat",
+    "background/animal-whisperer",
+    "background/artisan",
+    "background/artist",
+    "background/bandit",
+    "background/barkeep",
+    "background/barrister",
+    "background/bounty-hunter",
+    "background/charlatan",
+    "background/cook",
+    "background/criminal",
+    "background/cultist",
+    "background/detective",
+    "background/emissary",
+    "background/entertainer",
+    "background/farmhand",
+    "background/field-medic",
+    "background/fortune-teller",
+    "background/gambler",
+    "background/gladiator",
+    "background/guard",
+    "background/herbalist",
+    "background/hermit",
+    "background/hunter",
+    "background/laborer",
+    "background/martial-disciple",
+    "background/merchant",
+    "background/miner",
+    "background/noble",
+    "background/nomad",
+    "background/prisoner",
+    "background/raised-by-belief",
+    "background/sailor",
+    "background/scholar",
+    "background/scout",
+    "background/street-urchin",
+    "background/teacher",
+    "background/tinker",
+    "background/warrior",
+    "class/fighter",
+    "class/rogue",
+    "feat/reactive-strike",
+    "feat/sneak-attack",
+    "feat/surprise-attack",
+    "feat/thief",
+    "feat/ruffian",
+    "feat/scoundrel",
+    "feat/mastermind",
+    "feat/double-slice",
+    "feat/exacting-strike",
+    "feat/point-blank-stance",
+    "feat/snagging-strike",
+    "feat/vicious-swing",
+    "feat/nimble-dodge",
+    "feat/overextending-feint",
+    "feat/plant-evidence",
+    "feat/tumble-behind",
+    "feat/twin-feint",
+    "feat/adapted-cantrip",
+    "feat/cooperative-nature",
+    "feat/general-training",
+    "feat/haughty-obstinacy",
+    "feat/natural-ambition",
+    "feat/natural-skill",
+    "feat/unconventional-weaponry",
+    "feat/dwarven-doughtiness",
+    "feat/dwarven-lore",
+    "feat/dwarven-weapon-familiarity",
+    "feat/mountain-strategy",
+    "feat/rock-runner",
+    "feat/stonemasons-eye",
+    "feat/unburdened-iron",
+    "feat/adopted-ancestry",
+    "feat/armor-proficiency",
+    "feat/breath-control",
+    "feat/canny-acumen",
+    "feat/diehard",
+    "feat/fast-recovery",
+    "feat/feather-step",
+    "feat/fleet",
+    "feat/incredible-initiative",
+    "feat/pet",
+    "feat/ride",
+    "feat/shield-block",
+    "feat/toughness",
+    "feat/weapon-proficiency",
+    "feat/assurance",
+    "feat/bargain-hunter",
+    "feat/battle-medicine",
+    "feat/cat-fall",
+    "feat/charming-liar",
+    "feat/courtly-graces",
+    "feat/dubious-knowledge",
+    "feat/experienced-professional",
+    "feat/experienced-smuggler",
+    "feat/experienced-tracker",
+    "feat/fascinating-performance",
+    "feat/forager",
+    "feat/group-coercion",
+    "feat/group-impression",
+    "feat/hefty-hauler",
+    "feat/hobnobber",
+    "feat/impressive-performance",
+    "feat/intimidating-glare",
+    "feat/lie-to-me",
+    "feat/multilingual",
+    "feat/natural-medicine",
+    "feat/oddity-identification",
+    "feat/pickpocket",
+    "feat/quick-coercion",
+    "feat/quick-jump",
+    "feat/schooled-in-secrets",
+    "feat/seasoned",
+    "feat/specialty-crafting",
+    "feat/steady-balance",
+    "feat/streetwise",
+    "feat/student-of-the-canon",
+    "feat/survey-wildlife",
+    "feat/terrain-expertise",
+    "feat/train-animal",
+    "feat/underwater-marauder",
+    "item/breastplate",
+    "item/chain-mail",
+    "item/chain-shirt",
+    "item/explorers-clothing",
+    "item/hide-armor",
+    "item/leather-armor",
+    "item/padded-armor",
+    "item/scale-mail",
+    "item/studded-leather-armor",
+    "item/buckler",
+    "item/steel-shield",
+    "item/tower-shield",
+    "item/wooden-shield",
+    "item/arbalest",
+    "item/bastard-sword",
+    "item/battle-axe",
+    "item/blowgun",
+    "item/bo-staff",
+    "item/bola",
+    "item/clan-dagger",
+    "item/club",
+    "item/crossbow",
+    "item/dagger",
+    "item/dart",
+    "item/dogslicer",
+    "item/dwarven-war-axe",
+    "item/elven-curve-blade",
+    "item/falchion",
+    "item/filchers-fork",
+    "item/flail",
+    "item/gauntlet",
+    "item/glaive",
+    "item/gnome-flickmace",
+    "item/gnome-hooked-hammer",
+    "item/greataxe",
+    "item/greatclub",
+    "item/greatpick",
+    "item/greatsword",
+    "item/guisarme",
+    "item/halberd",
+    "item/halfling-sling-staff",
+    "item/hand-crossbow",
+    "item/hatchet",
+    "item/heavy-crossbow",
+    "item/horsechopper",
+    "item/javelin",
+    "item/kama",
+    "item/katana",
+    "item/katar",
+    "item/khakkhara",
+    "item/kukri",
+    "item/lance",
+    "item/light-hammer",
+    "item/light-mace",
+    "item/light-pick",
+    "item/longbow",
+    "item/longspear",
+    "item/longsword",
+    "item/mace",
+    "item/main-gauche",
+    "item/maul",
+    "item/morningstar",
+    "item/nunchaku",
+    "item/orc-knuckle-dagger",
+    "item/orc-necksplitter",
+    "item/pick",
+    "item/ranseur",
+    "item/rapier",
+    "item/sai",
+    "item/sap",
+    "item/sawtooth-saber",
+    "item/scimitar",
+    "item/scythe",
+    "item/shield-boss",
+    "item/shield-spikes",
+    "item/shortbow",
+    "item/shortsword",
+    "item/shuriken",
+    "item/sickle",
+    "item/sling",
+    "item/spear",
+    "item/spiked-chain",
+    "item/spiked-gauntlet",
+    "item/staff",
+    "item/starknife",
+    "item/sword-cane",
+    "item/temple-sword",
+    "item/trident",
+    "item/wakizashi",
+    "item/war-flail",
+    "item/warhammer",
+    "item/whip",
+    "item/backpack",
+    "item/bedroll",
+    "item/chalk",
+    "item/rope",
+    "item/rations",
+    "item/soap",
+    "item/waterskin",
+    "item/adventurers-pack",
+    "item/arrows",
+    "item/bolts",
+    "item/sling-bullets",
+    "item/blowgun-darts",
+    "item/healers-toolkit",
+]
+
+# Section statistics (GM Core, Material Statistics): hardness and hit
+# points by material, thin, whole or structure; hardness comes off every
+# hit. Thin stone, soil, the precious metals, web and the tier ladder are
+# provisional (not in the table). Objects take no bleed, mental, poison,
+# spirit, vitality or void damage. Force (a wall of force) takes none.
+[sections]
+immune = ["bleed", "mental", "poison", "spirit", "vitality", "void"]
+object_in = 1
+structure_in = 12
+default = "stone"
+
+[sections.materials]
+"world:rock" = "stone"
+"world:soil" = "soil"
+rock = "stone"
+soil = "soil"
+crystal = "glass"
+ice = "glass"
+metal = "iron"
+steel = "iron"
+thorns = "wood"
+paper = "cloth"
+rope = "cloth"
+
+[[sections.substances]]
+substance = "cloth"
+thin = { hit_points = 1 }
+object = { hit_points = 4, hardness = 1 }
+structure = { hit_points = 4, hardness = 1 }
+
+[[sections.substances]]
+substance = "glass"
+thin = { hit_points = 1 }
+object = { hit_points = 4, hardness = 1 }
+structure = { hit_points = 8, hardness = 2 }
+
+[[sections.substances]]
+substance = "wood"
+thin = { hit_points = 12, hardness = 3 }
+object = { hit_points = 20, hardness = 5 }
+structure = { hit_points = 40, hardness = 10 }
+
+[[sections.substances]]
+substance = "stone"
+thin = { hit_points = 16, hardness = 4 }
+object = { hit_points = 28, hardness = 7 }
+structure = { hit_points = 56, hardness = 14 }
+
+[[sections.substances]]
+substance = "iron"
+thin = { hit_points = 20, hardness = 5 }
+object = { hit_points = 36, hardness = 9 }
+structure = { hit_points = 72, hardness = 18 }
+
+[[sections.substances]]
+substance = "mithral"
+thin = { hit_points = 20, hardness = 5 }
+object = { hit_points = 36, hardness = 9 }
+structure = { hit_points = 72, hardness = 18 }
+
+[[sections.substances]]
+substance = "adamantine"
+thin = { hit_points = 40, hardness = 10 }
+object = { hit_points = 56, hardness = 14 }
+structure = { hit_points = 80, hardness = 20 }
+
+[[sections.substances]]
+substance = "soil"
+thin = { hit_points = 8, hardness = 2 }
+object = { hit_points = 12, hardness = 3 }
+structure = { hit_points = 20, hardness = 5 }
+
+[[sections.substances]]
+substance = "web"
+thin = { hit_points = 5 }
+object = { hit_points = 5 }
+structure = { hit_points = 5 }
+
+[[sections.substances]]
+substance = "force"
+thin = { hit_points = 1, hardness = 1000000 }
+object = { hit_points = 1, hardness = 1000000 }
+structure = { hit_points = 1, hardness = 1000000 }
+
+[[records]]
+id = "item/flint-and-steel"
+effects = [
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "item/torch"
+effects = [
+    { template = "ignite", area = "target" },
+]

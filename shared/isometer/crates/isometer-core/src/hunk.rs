@@ -23,7 +23,7 @@ pub use content::{ContentError, HunkContent};
 pub use cube::CubeRotation;
 pub use fill::{Prim, boxed, fill, inscribed};
 pub use quat::{ONE, Quat};
-pub use settings::Settings;
+pub use settings::{PlayerHand, Settings};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

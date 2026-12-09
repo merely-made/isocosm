@@ -34,6 +34,9 @@ pub struct Carved {
     /// What each carved hunk left of itself: its children, the one keeping
     /// its id first when one does.
     pub children: BTreeMap<(SiteId, HunkId), Vec<HunkId>>,
+    /// Each child's offset in its parent's content: a child's voxel `v`
+    /// was its parent's `v + offset`.
+    pub offsets: BTreeMap<(SiteId, HunkId), [u32; 3]>,
     /// The hunks each carved hunk's cut matter was heaped into.
     pub heaped: BTreeMap<(SiteId, HunkId), Vec<HunkId>>,
     /// Each island lifted from the ground: the cut recorded for it, made in
@@ -246,6 +249,9 @@ pub fn carve<A: Atlas + ?Sized>(
                 (site, hunk.id),
                 done.children.iter().map(|c| c.hunk.id).collect(),
             );
+            for c in &done.children {
+                carved.offsets.insert((site, c.hunk.id), c.offset);
+            }
             if to == MatterTo::Heap {
                 let mut heap = Hunk {
                     rest: Rest::Moving,

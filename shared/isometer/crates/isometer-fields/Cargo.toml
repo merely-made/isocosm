@@ -1,0 +1,21 @@
+[package]
+rust-version = "1.97.1"
+name = "isometer-fields"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+description = "The cell grain's device kernels: CubeCL passes equal to isometer-space's CPU reference bit for bit, over resident planes that rebuild from the sim's state."
+repository = "https://github.com/merely-made/isocosm"
+publish = false
+
+# The field brief's kernel crate (field substrate brief §11), provisionally
+# named until that brief's naming round: the sim stays GPU-free and its CPU
+# reference is always present; this crate is the cache where compute exists.
+[dependencies]
+# The window layout and the CPU reference the kernels equal.
+isometer-space = { path = "../isometer-space" }
+cubecl = { version = "=0.12.0-pre.3", default-features = false, features = ["std", "wgpu"] }
+bytemuck = "1"
+
+[lints]
+workspace = true

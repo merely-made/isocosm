@@ -22,6 +22,11 @@ impl HostNet {
         dispatch(&self.peers,out).await;
         Ok(())
     }
+    pub async fn native_edit(&self,input:&isocosm_native::native::EditInput)->Result<(),String> {
+        let out=self.session.lock().await.native_edit(crate::native_table::TableSender::Host,input)?;
+        dispatch(&self.peers,out).await;
+        Ok(())
+    }
     pub async fn quote_native_physical(&self, input: &isocosm_native::native::physical_map::PhysicalMapInput)
         -> Result<isocosm_native::native::physical_map::PhysicalMapPreview, String> {
         self.session.lock().await.quote_native_physical(input)
@@ -145,5 +150,8 @@ impl ClientNet {
     }
     pub async fn native_items(&self,input:isocosm_native::native::items::ItemInput)->Result<(),String> {
         write_frame(&mut *self.send.lock().await,&crate::NetMessage::NativeItem(input)).await
+    }
+    pub async fn native_edit(&self,input:isocosm_native::native::EditInput)->Result<(),String> {
+        write_frame(&mut *self.send.lock().await,&crate::NetMessage::NativeEdit(input)).await
     }
 }

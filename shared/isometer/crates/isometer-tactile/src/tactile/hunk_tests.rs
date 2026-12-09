@@ -20,15 +20,15 @@ use isometer_space::volume::Volume;
 use isometer_space::{Atlas, SiteId, draw};
 use std::collections::BTreeMap;
 
-const SIDE: i64 = 64;
-const STEP: f32 = 1.0 / 60.0;
+pub(super) const SIDE: i64 = 64;
+pub(super) const STEP: f32 = 1.0 / 60.0;
 
 fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     draw(seed, domain, values) % n
 }
 
 /// A drawn site's ground as a tactile world, fluids clear, in scaled time.
-fn site(seed: u64) -> (Grid, TactileWorld) {
+pub(super) fn site(seed: u64) -> (Grid, TactileWorld) {
     let grid = Grid::drawn(seed, 2, 2, SIDE as u64, false);
     let volume = Volume::stored(&grid, 0, [0, 0], [SIDE; 2], 32, &store::empty(0)).unwrap();
     let water = grid.materials().unwrap().water;
@@ -55,7 +55,7 @@ fn top(grid: &Grid, x: i64, z: i64) -> i64 {
 
 /// Drawn boxes stacked in the air over a drawn patch, each at a drawn cube
 /// rotation nudged off it, moving.
-fn drops(seed: u64, grid: &Grid, n: u64) -> (HunkTable, Vec<(Hunk, HunkContent)>) {
+pub(super) fn drops(seed: u64, grid: &Grid, n: u64) -> (HunkTable, Vec<(Hunk, HunkContent)>) {
     let mut table = HunkTable::default();
     let mut out = Vec::new();
     let [x, z] = [

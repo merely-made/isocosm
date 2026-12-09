@@ -118,6 +118,8 @@ impl System {
             recruit_on_hit: spec.recruit_on_hit,
             afford_func: spec.afford_func.clone(),
             turn_effect: spec.turn_effect.clone(),
+            world_on_hit: spec.world_on_hit.clone(),
+            world_func: spec.world_func.clone(),
         };
         let by = actor_sheet.text("name").unwrap_or("?").to_owned();
 
@@ -341,6 +343,29 @@ impl System {
             .map(|(key, delta)| (actor, key.clone(), *delta))
             .collect();
 
+        // What the action does to matter: the record, on a hit or by the
+        // system's gate, with the damage the blow dealt.
+        let world = match &spec.world_on_hit {
+            Some(record) => {
+                let emits = match spec.world_func.as_ref() {
+                    Some(f) => {
+                        self.call_int_ctx(f, actor_sheet, Some(target_sheet), Some(degree))
+                            .ok_or_else(|| ActionError::ScriptFailed(f.clone()))?
+                            != 0
+                    },
+                    None => hit,
+                };
+                emits
+                    .then(|| crate::world_effects::Emission {
+                        record: record.clone(),
+                        damage: u64::try_from(dealt).unwrap_or(0),
+                    })
+                    .into_iter()
+                    .collect()
+            },
+            None => Vec::new(),
+        };
+
         Ok(Resolution {
             attack,
             degree,
@@ -354,6 +379,7 @@ impl System {
             mobility,
             recruited,
             turn_counters,
+            world,
         })
     }
 }

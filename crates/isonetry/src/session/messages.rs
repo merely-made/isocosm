@@ -162,6 +162,15 @@ impl HostSession {
                     Err(reason) => vec![(Recipient::One(from), NetMessage::Rejected { reason })],
                 }
             }
+            NetMessage::NativeEdit(input) => {
+                let accepted = self.peer_endpoints.get(&from).copied()
+                    .ok_or_else(|| "native edit request arrived without an authenticated endpoint".to_string())
+                    .and_then(|endpoint| self.native_edit(crate::native_table::TableSender::Endpoint(endpoint), &input));
+                match accepted {
+                    Ok(out) => out,
+                    Err(reason) => vec![(Recipient::One(from), NetMessage::Rejected { reason })],
+                }
+            }
             NetMessage::NativeInstitution(input) => {
                 let accepted = self.peer_endpoints.get(&from).copied()
                     .ok_or_else(|| "institution request arrived without an authenticated endpoint".to_string())
@@ -238,7 +247,7 @@ impl HostSession {
                 | GameEvent::NativeHookResolved(_) | GameEvent::NativePackResolved(_)
                 | GameEvent::NativePhysicalResolved(_) | GameEvent::NativeItemsResolved(_)
                 | GameEvent::NativeInstitutionsResolved(_) | GameEvent::NativeSecretResolved(_)
-                | GameEvent::NativeComposedStoryletResolved(_) => {
+                | GameEvent::NativeComposedStoryletResolved(_) | GameEvent::NativeEditResolved(_) => {
                 Some("native results are admitted by the host".to_owned())
             },
             GameEvent::TravelResolved { .. } => {

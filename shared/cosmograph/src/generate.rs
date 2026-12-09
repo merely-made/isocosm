@@ -566,6 +566,8 @@ impl Founding {
                 materials,
                 hunks: Default::default(),
                 tissues: Default::default(),
+                fields: Default::default(),
+                conversions: Vec::new(),
             },
         };
         habitats::found(self, roster, &mut genesis)?;

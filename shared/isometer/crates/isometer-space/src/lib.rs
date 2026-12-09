@@ -19,7 +19,9 @@
 //! machine. Coordinates are base units in a site's own frame: `x` and `z`
 //! across its footprint from corner 0, `y` up.
 
+pub mod board;
 pub mod border;
+pub mod cells;
 pub mod edit;
 /// A drawn grid of square sites, for this crate's suites and its
 /// neighbours' (the tactile crate's drops land on it).
@@ -29,6 +31,7 @@ pub mod hunks;
 pub mod lift;
 pub mod places;
 pub mod store;
+pub mod table;
 pub mod volume;
 
 use serde::{Deserialize, Serialize};

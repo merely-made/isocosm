@@ -60,7 +60,8 @@ pub(crate) enum Input { Assertions(Vec<Assertion>), Admissions(AdmissionBatch), 
     Item(super::items::ItemInput), Graft(super::graft::GraftInput),
     ProjectCarry(super::items::ProjectCarryConfig),
     ComposedStorylet(super::storylets::ComposedStoryletInput), Statement(super::party::StatementInput),
-    Location(super::party::LocationInput), Seat(super::seats::SeatInput) }
+    Location(super::party::LocationInput), Seat(super::seats::SeatInput),
+    Edit(super::edits::EditInput) }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -385,6 +386,10 @@ pub(crate) fn submit_game_input(session: &mut Session, sections: &BTreeMap<Strin
     let game = sections.get(crate::MODE).cloned().unwrap_or_default();
     super::movement::current_access(session, access)?;
     super::seats::require_held(&game, access)?;
+    if let Input::Edit(edit) = &input {
+        let initiative = crate::ruleset::State::read(sections)?.is_some_and(|state| state.encounter.is_some());
+        return super::submit_edit(session, game, access, edit, initiative);
+    }
     if let Input::Play(envelope) = &input
         && super::time::needs_downtime_clock(envelope)
         && crate::ruleset::State::read(sections)?.is_some_and(|state| state.encounter.is_some())
@@ -399,6 +404,9 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
     match input {
         Input::Seat(input) if shared => super::seats::submit(session, game, access, &input),
         Input::Seat(_) => Err("standalone table seats are the external host's".into()),
+        // Where the caller cannot say whether an initiative runs, a
+        // player's own hand is held as in one: only granted rights.
+        Input::Edit(input) => super::submit_edit(session, game, access, &input, true),
         Input::Location(input) => super::party::submit_location(session, game, access, &input),
         Input::Statement(input) => super::party::submit_statement_source(session, game, access, &input),
         Input::ProjectCarry(input) => Ok(("configured native project carry providers".into(),
@@ -470,6 +478,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
         Input::Statement(_) => return Err("statement sources require the actual DM assertion seat cut".into()),
         Input::Location(_) => return Err("Location authoring requires the actual DM seat cut".into()),
         Input::Seat(_) => return Err("seat grants require an actual native seat cut".into()),
+        Input::Edit(_) => return Err("table edits require an actual native seat cut".into()),
         Input::Physical(_) => return Err("physical map edits require the actual native seat and played body".into()),
         Input::Institution(_) => return Err("institution operations require the actual native seat and played body".into()),
         Input::Item(_) => return Err("physical item operations require the actual native seat and played body".into()),

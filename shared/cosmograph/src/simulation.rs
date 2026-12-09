@@ -124,6 +124,20 @@ pub struct State {
     /// fragment and part whose ledger is each one's books. Absent with none.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub parts: crate::hunks::Parts,
+    /// Each struck site's section grid and the damage its sections hold
+    /// (brief §11.3). Absent from runs with no strike.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sections: crate::hunks::Sections,
+    /// Field emitters world effects keep (brief §11.2). Absent with none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub emitters: Vec<crate::hunks::Emitter>,
+    /// Pushes waiting for a host's step. Absent with none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pushes: Vec<crate::hunks::Pushed>,
+    /// The cell grain: heat, burning and fluid amounts by brick (brief
+    /// §11.5). Absent from worlds that never held a cell.
+    #[serde(default, skip_serializing_if = "crate::cells::Cells::is_empty")]
+    pub cells: crate::cells::Cells,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -269,6 +283,13 @@ impl Simulation {
             books: BTreeMap::new(),
             conjured: Vec::new(),
             parts: BTreeMap::new(),
+            sections: BTreeMap::new(),
+            emitters: Vec::new(),
+            pushes: Vec::new(),
+            cells: crate::cells::Cells {
+                sites: Default::default(),
+                stepped: genesis.started,
+            },
         };
         let conserved = matter(&state, &genesis.rules);
         Ok(Self {

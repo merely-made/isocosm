@@ -14,6 +14,8 @@ isocosm-campaign = { workspace = true }
 cosmograph = { workspace = true }
 # The occupancy view and its sight ray, which the board reads (case 1308).
 isometer-space = { workspace = true }
+# MOTION_SCALE, the unit a world effect's push is written in.
+isometer-core = { workspace = true }
 serde = { workspace = true }
 # Sheets, saves and generator records; the SRD lists now load from packs/ as TOML.
 serde_json = { workspace = true }

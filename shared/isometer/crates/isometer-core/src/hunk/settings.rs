@@ -52,6 +52,30 @@ pub struct Settings {
     /// plan). Provisional: measure the slowest consumer's lag during a
     /// collapse.
     pub store_log: u32,
+    /// Heat every cell loses a tick (brief §11.5). Provisional.
+    pub cooling: u8,
+    /// A fluid cell at or over this share of full reads as its fluid to
+    /// places and the board; under it, as air (brief §11.5). Provisional.
+    pub fluid_depth: [u32; 2],
+    /// Cells over the highest ground beneath it a fluid's bricks reach
+    /// upward; past them the air reads as a lid. Provisional.
+    pub fluid_ceiling: u32,
+    /// The table hand a player grant holds out of initiative, over what its
+    /// characters own inside places they own (brief §12.2): each op off
+    /// turns it off. Provisional.
+    pub player_hand: PlayerHand,
+}
+
+/// The ops a player's table hand holds by the world's setting (brief
+/// §12.2): move and turn hunks, stamp prefabs, remove hunks, carve, fill.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PlayerHand {
+    pub arrange: bool,
+    pub spawn: bool,
+    pub remove: bool,
+    pub carve: bool,
+    pub fill: bool,
 }
 
 impl Default for Settings {
@@ -71,6 +95,10 @@ impl Default for Settings {
             active_cells: 1 << 18,
             settle_ticks: 8,
             store_log: 1024,
+            cooling: 1,
+            fluid_depth: [1, 2],
+            fluid_ceiling: 64,
+            player_hand: PlayerHand { arrange: true, ..PlayerHand::default() },
         }
     }
 }
@@ -108,6 +136,9 @@ impl Settings {
         }
         if !ratio(self.square_difficult) {
             return Err("square_difficult");
+        }
+        if !ratio(self.fluid_depth) {
+            return Err("fluid_depth");
         }
         if self.active_cells == 0 {
             return Err("active_cells");

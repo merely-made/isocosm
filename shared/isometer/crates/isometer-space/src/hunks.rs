@@ -13,6 +13,7 @@
 //! creation. Content is held by address with a count of the stored hunks
 //! holding it.
 
+mod apply;
 mod carve;
 mod islands;
 mod occupancy;
@@ -26,6 +27,7 @@ mod tests_h5;
 mod tests_h7;
 mod weld;
 
+pub use apply::{Applied, apply, cap};
 pub use carve::{Carved, carve, heap, lift, lift_islands, opened, voxels_inside};
 pub use islands::islands;
 pub use occupancy::{Fluids, Occupancy, admit, resting_cells};

@@ -23,8 +23,10 @@ use serde::{Deserialize, Serialize};
 /// the space: a body that *does* decode and means something else. Bump it for
 /// any change to the wire shape, and move `iroh_link::ALPN` with it so an
 /// incompatible peer cannot even dial. 24 renamed the ALPN from `isometry/`
-/// to `isocosm/` (case 1039); a v23 peer is refused, not degraded.
-pub const PROTOCOL_VERSION: u16 = 25;
+/// to `isocosm/` (case 1039); a v23 peer is refused, not degraded. 26 added
+/// table edits (`NativeEdit`, `NativeEditResolved`) and the hunk store in the
+/// native world.
+pub const PROTOCOL_VERSION: u16 = 26;
 
 /// A peer's identity within a session. For the iroh transport this wraps
 /// the remote node id; the pure-sync core only needs it to route.
@@ -451,6 +453,8 @@ pub enum GameEvent {
     NativeInstitutionsResolved(crate::session::NativeInstitutionsResolved),
     NativeSecretResolved(crate::session::NativeSecretResolved),
     NativeComposedStoryletResolved(crate::session::NativeComposedStoryletResolved),
+    /// A seat's table edit, admitted under its edit rights (hunks plan H16).
+    NativeEditResolved(crate::session::NativeEditResolved),
 }
 
 /// One message on the wire. The host is the authority: clients send
@@ -513,6 +517,9 @@ pub enum NetMessage {
     NativeJourney(isocosm_native::native::joint_journey::JourneyEnvelope),
     NativeItem(isocosm_native::native::items::ItemInput),
     NativeInstitution(crate::session::NativeInstitutionInput),
+    /// A seat's table edit request: a brush, lift, weld, arrangement, spawn,
+    /// removal, undo, pour or ignition, held against its edit rights.
+    NativeEdit(isocosm_native::native::EditInput),
 }
 
 /// A player asking to act. Everything about the outcome is the host's to say.

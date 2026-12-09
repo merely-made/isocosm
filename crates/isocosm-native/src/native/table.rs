@@ -22,6 +22,13 @@ impl Replay {
         Ok((Self { session }, game, accepted))
     }
 
+    pub(crate) fn with_table_edit(&self, game: Vec<u8>, access: OrdinaryAccess,
+        input: &super::edits::EditInput, initiative: bool) -> Result<(Self, Vec<u8>, String), String> {
+        let mut session = self.session.clone();
+        let (accepted, game) = super::submit_edit(&mut session, game, access, input, initiative)?;
+        Ok((Self { session }, game, accepted))
+    }
+
     pub(crate) fn with_table_time(&self, game: Vec<u8>, access: OrdinaryAccess,
         roster: &super::time::Roster, envelope: &cosmograph_overlay::vtt::VttIntentEnvelope)
         -> Result<(Self, Vec<u8>, String), String> {

@@ -9,63 +9,49 @@
 
 use super::work::Worked;
 use crate::{Result, meaning::credit, schema::*, simulation::Simulation, terrain::View};
-use isometer_core::hunk::{HunkId, Rest};
+use isometer_core::hunk::HunkId;
 use isometer_space::hunks;
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 
 impl Simulation {
-    /// Takes hunk `id` of `site` out of `w`, by weld when `weld`, its books
-    /// to the site's ledger; a lot owned in it is debited as by a carve.
-    fn unmake(&self, w: &mut Worked, a: &View<'_>, site: Id, id: HunkId, weld: bool) -> Result<()> {
-        let retain = self.genesis.world.hunks.store_log as usize;
+    /// Holds `site` to its rubble cap in `w`, its severed parts aside:
+    /// each rubble hunk taken passes its books to the site's ledger.
+    pub(super) fn rubble(&self, w: &mut Worked, a: &View<'_>, site: Id) -> Result<()> {
+        let keep: BTreeSet<HunkId> = w
+            .parts
+            .get(&site)
+            .map(|p| p.keys().copied().collect())
+            .unwrap_or_default();
+        let taken = hunks::cap(
+            a,
+            site,
+            &mut w.stores,
+            &mut w.tables,
+            &self.genesis.world.hunks,
+            &keep,
+        )?;
+        for (id, stamp) in taken {
+            if let Some(stamp) = stamp {
+                w.records.push((site, stamp));
+            }
+            self.pool(w, site, id)?;
+        }
+        Ok(())
+    }
+
+    /// Passes taken hunk `id`'s books to `site`'s ledger; a lot owned in
+    /// it is debited as by a carve.
+    pub(super) fn pool(&self, w: &mut Worked, site: Id, id: HunkId) -> Result<()> {
         let books = w
             .books
             .get_mut(&site)
             .and_then(|b| b.remove(&id))
             .unwrap_or_default();
-        match weld {
-            true => {
-                let (stamp, _) = hunks::weld(a, site, id, &mut w.stores, &mut w.tables, retain)?;
-                w.records.push((site, stamp));
-            },
-            false => {
-                w.tables
-                    .get_mut(&site)
-                    .ok_or("a site with no hunks")?
-                    .remove(a, site, id)?;
-            },
-        }
         let ledger = w.sites.entry(site).or_default();
         for (account, amount) in &books {
             credit(ledger, account, *amount)?;
         }
         w.debited.push(((site, id), books));
-        Ok(())
-    }
-
-    /// Holds `site` to its rubble cap in `w`.
-    pub(super) fn rubble(&self, w: &mut Worked, a: &View<'_>, site: Id) -> Result<()> {
-        let settings = &self.genesis.world.hunks;
-        let Some(table) = w.tables.get(&site) else {
-            return Ok(());
-        };
-        let rest: BTreeMap<HunkId, Rest> = table
-            .all(a, site)?
-            .into_iter()
-            .map(|(id, h)| (id, h.rest))
-            .collect();
-        let severed = w.parts.get(&site).cloned().unwrap_or_default();
-        for id in hunks::over_cap(a, site, table, settings)?
-            .into_iter()
-            .filter(|id| !severed.contains_key(id))
-        {
-            let resting = matches!(rest.get(&id), Some(Rest::Resting { .. }));
-            match (settings.weld, resting) {
-                (true, true) => self.unmake(w, a, site, id, true)?,
-                (false, _) => self.unmake(w, a, site, id, false)?,
-                (true, false) => {},
-            }
-        }
         Ok(())
     }
 
@@ -87,7 +73,10 @@ impl Simulation {
         let a = View::over(&self.genesis, &self.state.sites)?;
         let mut w = Worked::empty(self);
         w.records.clear();
-        self.unmake(&mut w, &a, site, id, true)?;
+        let retain = self.genesis.world.hunks.store_log as usize;
+        let (stamp, _) = hunks::weld(&a, site, id, &mut w.stores, &mut w.tables, retain)?;
+        w.records.push((site, stamp));
+        self.pool(&mut w, site, id)?;
         self.keep(w, by)
     }
 }

@@ -116,6 +116,10 @@ impl ClientSession {
         (Recipient::Host, NetMessage::NativeJourney(input))
     }
 
+    pub fn native_edit(&self, input: isocosm_native::native::EditInput) -> Outbound {
+        (Recipient::Host, NetMessage::NativeEdit(input))
+    }
+
     /// Ask the host to resolve an action. The client never decides the outcome,
     /// so this carries no roll, no damage and no verdict: only the request.
     ///
@@ -187,7 +191,8 @@ impl ClientSession {
             | NetMessage::NativeParty(_)
             | NetMessage::NativeJourney(_)
             | NetMessage::NativeItem(_)
-            | NetMessage::NativeInstitution(_) => {}
+            | NetMessage::NativeInstitution(_)
+            | NetMessage::NativeEdit(_) => {}
         }
         Vec::new()
     }

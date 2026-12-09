@@ -11,9 +11,12 @@ mod admission;
 mod books;
 mod conjured;
 mod deeds;
+mod effects;
 mod held;
 mod host;
 mod parts;
+mod sections;
+mod table;
 mod weld;
 mod work;
 
@@ -24,8 +27,11 @@ pub use admission::{Admitted, Moved};
 pub use books::Books;
 pub use conjured::Conjured;
 pub use deeds::LOT_DEBITED;
+pub use effects::{Emitter, FillMode, Pushed, WorldEffect};
 pub(crate) use parts::Laid;
 pub use parts::{Parts, TISSUES};
+pub use table::TableNeeds;
+pub use sections::{Section, SectionGrid, SectionHit, SectionKey, Sections, SiteSections};
 
 use crate::{
     Result,
@@ -58,7 +64,7 @@ impl Simulation {
     /// the cut left lifted, each recorded. Refused whole if a hand in the
     /// fiction moves a material with no density, or an actor cannot pay
     /// for a fill. `MatterTo::Source` is only a conjuration's expiry, and
-    /// `MatterTo::Products` waits on fire (the hunks plan's H15).
+    /// `MatterTo::Products` is the fire rule's and the conversions' own.
     pub fn edit_as(&mut self, site: Id, edit: Edit, by: EditBy, to: MatterTo) -> Result<()> {
         self.admit(site, &edit)?;
         self.hand(site, by)?;
@@ -69,7 +75,7 @@ impl Simulation {
                 return Err("matter goes back to its source only as a conjuration expires".into());
             },
             (MatterTo::Products, _) => {
-                return Err("a burn's products are declared with fire".into());
+                return Err("a burn's products are the fire rule's".into());
             },
         }
         if matches!(by, EditBy::Effect { .. }) && edit.op != Op::Carve {
@@ -87,6 +93,24 @@ impl Simulation {
         self.keep(w, by)
     }
 
+    /// Keeps what fire and conversions leave (destructible volumes brief
+    /// §11.5): `cells` carved, or stamped with the material each names,
+    /// with `MatterTo::Products` under `by`. No hand gains or pays: a
+    /// hunk's carved share leaves the total into the ground, and the
+    /// ground's own cells stay ground.
+    pub(crate) fn products(
+        &mut self,
+        site: Id,
+        cells: std::collections::BTreeMap<[i64; 3], u8>,
+        op: Op,
+        by: EditBy,
+    ) -> Result<()> {
+        let (content, at) = sections::content_of(&cells);
+        let edit = effects::by_content(op, &content, at);
+        let w = self.work(site, &edit, by, MatterTo::Products, false, Some(content))?;
+        self.keep(w, by)
+    }
+
     /// Asserts an edit by the dev source.
     pub fn edit(&mut self, site: Id, edit: Edit) -> Result<()> {
         self.edit_as(site, edit, EditBy::Dev, MatterTo::Carver)
@@ -99,8 +123,17 @@ impl Simulation {
         self.edit_as(site, edit, EditBy::Actor(actor), MatterTo::Carver)
     }
 
+    /// The hand's body's ledger after it gains `gained` and pays `paid`,
+    /// checked as an edit's are; none for a hand with no body.
+    pub(crate) fn hand_ledger(&self, by: EditBy, gained: Ledger, paid: Ledger) -> Result<Option<(Id, Ledger)>> {
+        let mut w = Worked::empty(self);
+        w.gained = gained;
+        w.paid = paid;
+        self.ledger_after(&w, by)
+    }
+
     /// Refuses a hand in the fiction not standing, alive, in `site`.
-    fn hand(&self, site: Id, by: EditBy) -> Result<()> {
+    pub(crate) fn hand(&self, site: Id, by: EditBy) -> Result<()> {
         if let Some(id) = by.body() {
             let member = self.state.population.get(id).ok_or("unknown actor")?;
             if !member.alive || member.resident_site() != Some(site) {
@@ -181,6 +214,7 @@ impl Simulation {
         self.state.hunks = w.tables;
         self.state.books = w.books;
         self.state.parts = w.parts;
+        self.state.sections = w.sections;
         for ((fragment, part), held) in w.ledgers {
             let e = self.state.population.lift(fragment)?;
             e.part_mut(&part)
@@ -200,6 +234,7 @@ impl Simulation {
                 by,
             });
         }
-        self.settle_lots(lots, by)
+        self.settle_lots(lots, by)?;
+        self.cells_touched(&w.written)
     }
 }

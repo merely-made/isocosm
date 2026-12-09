@@ -1,0 +1,1875 @@
+# What the SRD 5.1 pack's records do to matter (hunks plan H14; the
+# destructible volumes brief, §11.2 to §11.4). Every spell, monster action
+# (keyed monsters/<monster>/<action>), item and effect procedure is listed
+# once: in `none`, or as a record with its effect templates in feet.
+# Original fields over SRD 5.1 (CC-BY-4.0); the manifest carries the credit.
+version = 1
+
+# Every record of the pack that edits no matter: it acts on creatures,
+# senses, minds, items carried, or the table, never on a cell, a hunk, a
+# fluid or a field the world carries.
+none = [
+    "spells/acid-arrow",
+    "spells/acid-splash",
+    "spells/aid",
+    "spells/alarm",
+    "spells/alter-self",
+    "spells/animal-friendship",
+    "spells/animal-messenger",
+    "spells/animal-shapes",
+    "spells/animate-dead",
+    "spells/animate-objects",
+    "spells/antilife-shell",
+    "spells/antimagic-field",
+    "spells/antipathy-sympathy",
+    "spells/arcane-eye",
+    "spells/arcane-lock",
+    "spells/arcane-sword",
+    "spells/arcanists-magic-aura",
+    "spells/astral-projection",
+    "spells/augury",
+    "spells/awaken",
+    "spells/bane",
+    "spells/banishment",
+    "spells/barkskin",
+    "spells/beacon-of-hope",
+    "spells/bestow-curse",
+    "spells/black-tentacles",
+    "spells/blade-barrier",
+    "spells/bless",
+    "spells/blight",
+    "spells/blindness-deafness",
+    "spells/blink",
+    "spells/blur",
+    "spells/branding-smite",
+    "spells/call-lightning",
+    "spells/calm-emotions",
+    "spells/charm-person",
+    "spells/chill-touch",
+    "spells/circle-of-death",
+    "spells/clairvoyance",
+    "spells/clone",
+    "spells/color-spray",
+    "spells/command",
+    "spells/commune",
+    "spells/commune-with-nature",
+    "spells/comprehend-languages",
+    "spells/compulsion",
+    "spells/cone-of-cold",
+    "spells/confusion",
+    "spells/conjure-animals",
+    "spells/conjure-celestial",
+    "spells/conjure-elemental",
+    "spells/conjure-fey",
+    "spells/conjure-minor-elementals",
+    "spells/conjure-woodland-beings",
+    "spells/contact-other-plane",
+    "spells/contagion",
+    "spells/contingency",
+    "spells/continual-flame",
+    "spells/control-weather",
+    "spells/counterspell",
+    "spells/create-undead",
+    "spells/cure-wounds",
+    "spells/dancing-lights",
+    "spells/darkness",
+    "spells/darkvision",
+    "spells/daylight",
+    "spells/death-ward",
+    "spells/demiplane",
+    "spells/detect-evil-and-good",
+    "spells/detect-magic",
+    "spells/detect-poison-and-disease",
+    "spells/detect-thoughts",
+    "spells/dimension-door",
+    "spells/disguise-self",
+    "spells/dispel-evil-and-good",
+    "spells/dispel-magic",
+    "spells/divination",
+    "spells/divine-favor",
+    "spells/divine-word",
+    "spells/dominate-beast",
+    "spells/dominate-monster",
+    "spells/dominate-person",
+    "spells/dream",
+    "spells/eldritch-blast",
+    "spells/enhance-ability",
+    "spells/enlarge-reduce",
+    "spells/enthrall",
+    "spells/etherealness",
+    "spells/expeditious-retreat",
+    "spells/eyebite",
+    "spells/faerie-fire",
+    "spells/faithful-hound",
+    "spells/false-life",
+    "spells/fear",
+    "spells/feather-fall",
+    "spells/feeblemind",
+    "spells/find-familiar",
+    "spells/find-steed",
+    "spells/find-traps",
+    "spells/find-the-path",
+    "spells/finger-of-death",
+    "spells/fire-shield",
+    "spells/flame-blade",
+    "spells/flame-strike",
+    "spells/flesh-to-stone",
+    "spells/floating-disk",
+    "spells/fly",
+    "spells/forbiddance",
+    "spells/foresight",
+    "spells/freedom-of-movement",
+    "spells/gaseous-form",
+    "spells/gate",
+    "spells/geas",
+    "spells/gentle-repose",
+    "spells/giant-insect",
+    "spells/glibness",
+    "spells/globe-of-invulnerability",
+    "spells/glyph-of-warding",
+    "spells/goodberry",
+    "spells/greater-invisibility",
+    "spells/greater-restoration",
+    "spells/guardian-of-faith",
+    "spells/guidance",
+    "spells/guiding-bolt",
+    "spells/hallow",
+    "spells/hallucinatory-terrain",
+    "spells/harm",
+    "spells/haste",
+    "spells/heal",
+    "spells/healing-word",
+    "spells/hellish-rebuke",
+    "spells/heroes-feast",
+    "spells/heroism",
+    "spells/hideous-laughter",
+    "spells/hold-monster",
+    "spells/hold-person",
+    "spells/holy-aura",
+    "spells/hunters-mark",
+    "spells/hypnotic-pattern",
+    "spells/identify",
+    "spells/illusory-script",
+    "spells/imprisonment",
+    "spells/inflict-wounds",
+    "spells/insect-plague",
+    "spells/instant-summons",
+    "spells/invisibility",
+    "spells/irresistible-dance",
+    "spells/jump",
+    "spells/knock",
+    "spells/legend-lore",
+    "spells/lesser-restoration",
+    "spells/light",
+    "spells/locate-animals-or-plants",
+    "spells/locate-creature",
+    "spells/locate-object",
+    "spells/longstrider",
+    "spells/mage-armor",
+    "spells/mage-hand",
+    "spells/magic-circle",
+    "spells/magic-jar",
+    "spells/magic-missile",
+    "spells/magic-mouth",
+    "spells/magic-weapon",
+    "spells/magnificent-mansion",
+    "spells/major-image",
+    "spells/mass-cure-wounds",
+    "spells/mass-heal",
+    "spells/mass-healing-word",
+    "spells/mass-suggestion",
+    "spells/maze",
+    "spells/meld-into-stone",
+    "spells/mending",
+    "spells/message",
+    "spells/mind-blank",
+    "spells/minor-illusion",
+    "spells/mirage-arcane",
+    "spells/mirror-image",
+    "spells/mislead",
+    "spells/misty-step",
+    "spells/modify-memory",
+    "spells/moonbeam",
+    "spells/nondetection",
+    "spells/pass-without-trace",
+    "spells/phantasmal-killer",
+    "spells/phantom-steed",
+    "spells/planar-ally",
+    "spells/planar-binding",
+    "spells/plane-shift",
+    "spells/poison-spray",
+    "spells/polymorph",
+    "spells/power-word-kill",
+    "spells/power-word-stun",
+    "spells/prayer-of-healing",
+    "spells/prismatic-spray",
+    "spells/prismatic-wall",
+    "spells/private-sanctum",
+    "spells/produce-flame",
+    "spells/programmed-illusion",
+    "spells/project-image",
+    "spells/protection-from-energy",
+    "spells/protection-from-evil-and-good",
+    "spells/protection-from-poison",
+    "spells/purify-food-and-drink",
+    "spells/raise-dead",
+    "spells/ray-of-enfeeblement",
+    "spells/ray-of-frost",
+    "spells/regenerate",
+    "spells/reincarnate",
+    "spells/remove-curse",
+    "spells/resilient-sphere",
+    "spells/resistance",
+    "spells/resurrection",
+    "spells/revivify",
+    "spells/rope-trick",
+    "spells/sacred-flame",
+    "spells/sanctuary",
+    "spells/scorching-ray",
+    "spells/scrying",
+    "spells/secret-chest",
+    "spells/see-invisibility",
+    "spells/seeming",
+    "spells/sending",
+    "spells/sequester",
+    "spells/shapechange",
+    "spells/shield",
+    "spells/shield-of-faith",
+    "spells/shillelagh",
+    "spells/shocking-grasp",
+    "spells/silence",
+    "spells/silent-image",
+    "spells/simulacrum",
+    "spells/sleep",
+    "spells/slow",
+    "spells/spare-the-dying",
+    "spells/speak-with-animals",
+    "spells/speak-with-dead",
+    "spells/spider-climb",
+    "spells/spirit-guardians",
+    "spells/spiritual-weapon",
+    "spells/stoneskin",
+    "spells/suggestion",
+    "spells/sunbeam",
+    "spells/sunburst",
+    "spells/symbol",
+    "spells/telepathic-bond",
+    "spells/teleport",
+    "spells/teleportation-circle",
+    "spells/thaumaturgy",
+    "spells/time-stop",
+    "spells/tongues",
+    "spells/transport-via-plants",
+    "spells/tree-stride",
+    "spells/true-polymorph",
+    "spells/true-resurrection",
+    "spells/true-seeing",
+    "spells/true-strike",
+    "spells/unseen-servant",
+    "spells/vampiric-touch",
+    "spells/vicious-mockery",
+    "spells/warding-bond",
+    "spells/water-breathing",
+    "spells/water-walk",
+    "spells/weird",
+    "spells/wind-walk",
+    "spells/wish",
+    "spells/word-of-recall",
+    "spells/zone-of-truth",
+    "monsters/aboleth/Multiattack",
+    "monsters/aboleth/Tentacle",
+    "monsters/aboleth/Tail",
+    "monsters/aboleth/Enslave",
+    "monsters/acolyte/Club",
+    "monsters/adult-black-dragon/Multiattack",
+    "monsters/adult-black-dragon/Bite",
+    "monsters/adult-black-dragon/Claw",
+    "monsters/adult-black-dragon/Tail",
+    "monsters/adult-black-dragon/Frightful Presence",
+    "monsters/adult-black-dragon/Acid Breath",
+    "monsters/adult-blue-dragon/Multiattack",
+    "monsters/adult-blue-dragon/Bite",
+    "monsters/adult-blue-dragon/Claw",
+    "monsters/adult-blue-dragon/Tail",
+    "monsters/adult-blue-dragon/Frightful Presence",
+    "monsters/adult-blue-dragon/Lightning Breath",
+    "monsters/adult-brass-dragon/Multiattack",
+    "monsters/adult-brass-dragon/Bite",
+    "monsters/adult-brass-dragon/Claw",
+    "monsters/adult-brass-dragon/Tail",
+    "monsters/adult-brass-dragon/Frightful Presence",
+    "monsters/adult-brass-dragon/Breath Weapons",
+    "monsters/adult-bronze-dragon/Multiattack",
+    "monsters/adult-bronze-dragon/Bite",
+    "monsters/adult-bronze-dragon/Claw",
+    "monsters/adult-bronze-dragon/Tail",
+    "monsters/adult-bronze-dragon/Frightful Presence",
+    "monsters/adult-bronze-dragon/Breath Weapons",
+    "monsters/adult-copper-dragon/Multiattack",
+    "monsters/adult-copper-dragon/Bite",
+    "monsters/adult-copper-dragon/Claw",
+    "monsters/adult-copper-dragon/Tail",
+    "monsters/adult-copper-dragon/Frightful Presence",
+    "monsters/adult-copper-dragon/Breath Weapons",
+    "monsters/adult-gold-dragon/Multiattack",
+    "monsters/adult-gold-dragon/Bite",
+    "monsters/adult-gold-dragon/Claw",
+    "monsters/adult-gold-dragon/Tail",
+    "monsters/adult-gold-dragon/Frightful Presence",
+    "monsters/adult-gold-dragon/Breath Weapons",
+    "monsters/adult-green-dragon/Multiattack",
+    "monsters/adult-green-dragon/Bite",
+    "monsters/adult-green-dragon/Claw",
+    "monsters/adult-green-dragon/Tail",
+    "monsters/adult-green-dragon/Frightful Presence",
+    "monsters/adult-green-dragon/Poison Breath",
+    "monsters/adult-red-dragon/Multiattack",
+    "monsters/adult-red-dragon/Bite",
+    "monsters/adult-red-dragon/Claw",
+    "monsters/adult-red-dragon/Tail",
+    "monsters/adult-red-dragon/Frightful Presence",
+    "monsters/adult-red-dragon/Fire Breath",
+    "monsters/adult-silver-dragon/Multiattack",
+    "monsters/adult-silver-dragon/Bite",
+    "monsters/adult-silver-dragon/Claw",
+    "monsters/adult-silver-dragon/Tail",
+    "monsters/adult-silver-dragon/Frightful Presence",
+    "monsters/adult-silver-dragon/Breath Weapons",
+    "monsters/adult-white-dragon/Multiattack",
+    "monsters/adult-white-dragon/Bite",
+    "monsters/adult-white-dragon/Claw",
+    "monsters/adult-white-dragon/Tail",
+    "monsters/adult-white-dragon/Frightful Presence",
+    "monsters/adult-white-dragon/Cold Breath",
+    "monsters/air-elemental/Multiattack",
+    "monsters/air-elemental/Slam",
+    "monsters/air-elemental/Whirlwind",
+    "monsters/ancient-black-dragon/Multiattack",
+    "monsters/ancient-black-dragon/Bite",
+    "monsters/ancient-black-dragon/Claw",
+    "monsters/ancient-black-dragon/Tail",
+    "monsters/ancient-black-dragon/Frightful Presence",
+    "monsters/ancient-black-dragon/Acid Breath",
+    "monsters/ancient-blue-dragon/Multiattack",
+    "monsters/ancient-blue-dragon/Bite",
+    "monsters/ancient-blue-dragon/Claw",
+    "monsters/ancient-blue-dragon/Tail",
+    "monsters/ancient-blue-dragon/Frightful Presence",
+    "monsters/ancient-blue-dragon/Lightning Breath",
+    "monsters/ancient-brass-dragon/Multiattack",
+    "monsters/ancient-brass-dragon/Bite",
+    "monsters/ancient-brass-dragon/Claw",
+    "monsters/ancient-brass-dragon/Tail",
+    "monsters/ancient-brass-dragon/Frightful Presence",
+    "monsters/ancient-brass-dragon/Breath Weapons",
+    "monsters/ancient-brass-dragon/Change Shape",
+    "monsters/ancient-bronze-dragon/Multiattack",
+    "monsters/ancient-bronze-dragon/Bite",
+    "monsters/ancient-bronze-dragon/Claw",
+    "monsters/ancient-bronze-dragon/Tail",
+    "monsters/ancient-bronze-dragon/Frightful Presence",
+    "monsters/ancient-bronze-dragon/Breath Weapons",
+    "monsters/ancient-bronze-dragon/Change Shape",
+    "monsters/ancient-copper-dragon/Multiattack",
+    "monsters/ancient-copper-dragon/Bite",
+    "monsters/ancient-copper-dragon/Claw",
+    "monsters/ancient-copper-dragon/Tail",
+    "monsters/ancient-copper-dragon/Frightful Presence",
+    "monsters/ancient-copper-dragon/Breath Weapons",
+    "monsters/ancient-copper-dragon/Change Shape",
+    "monsters/ancient-gold-dragon/Multiattack",
+    "monsters/ancient-gold-dragon/Bite",
+    "monsters/ancient-gold-dragon/Claw",
+    "monsters/ancient-gold-dragon/Tail",
+    "monsters/ancient-gold-dragon/Frightful Presence",
+    "monsters/ancient-gold-dragon/Breath Weapons",
+    "monsters/ancient-gold-dragon/Change Shape",
+    "monsters/ancient-green-dragon/Multiattack",
+    "monsters/ancient-green-dragon/Bite",
+    "monsters/ancient-green-dragon/Claw",
+    "monsters/ancient-green-dragon/Tail",
+    "monsters/ancient-green-dragon/Frightful Presence",
+    "monsters/ancient-green-dragon/Poison Breath",
+    "monsters/ancient-red-dragon/Multiattack",
+    "monsters/ancient-red-dragon/Bite",
+    "monsters/ancient-red-dragon/Claw",
+    "monsters/ancient-red-dragon/Tail",
+    "monsters/ancient-red-dragon/Frightful Presence",
+    "monsters/ancient-red-dragon/Fire Breath",
+    "monsters/ancient-silver-dragon/Multiattack",
+    "monsters/ancient-silver-dragon/Bite",
+    "monsters/ancient-silver-dragon/Claw",
+    "monsters/ancient-silver-dragon/Tail",
+    "monsters/ancient-silver-dragon/Frightful Presence",
+    "monsters/ancient-silver-dragon/Breath Weapons",
+    "monsters/ancient-silver-dragon/Change Shape",
+    "monsters/ancient-white-dragon/Multiattack",
+    "monsters/ancient-white-dragon/Bite",
+    "monsters/ancient-white-dragon/Claw",
+    "monsters/ancient-white-dragon/Tail",
+    "monsters/ancient-white-dragon/Frightful Presence",
+    "monsters/ancient-white-dragon/Cold Breath",
+    "monsters/androsphinx/Multiattack",
+    "monsters/androsphinx/Claw",
+    "monsters/androsphinx/Roar",
+    "monsters/animated-armor/Multiattack",
+    "monsters/animated-armor/Slam",
+    "monsters/ankheg/Bite",
+    "monsters/ankheg/Acid Spray",
+    "monsters/ape/Multiattack",
+    "monsters/ape/Fist",
+    "monsters/ape/Rock",
+    "monsters/archmage/Dagger",
+    "monsters/assassin/Multiattack",
+    "monsters/assassin/Shortsword",
+    "monsters/assassin/Light Crossbow",
+    "monsters/awakened-shrub/Rake",
+    "monsters/awakened-tree/Slam",
+    "monsters/axe-beak/Beak",
+    "monsters/azer/Warhammer",
+    "monsters/baboon/Bite",
+    "monsters/badger/Bite",
+    "monsters/balor/Multiattack",
+    "monsters/balor/Longsword",
+    "monsters/balor/Whip",
+    "monsters/balor/Teleport",
+    "monsters/bandit/Scimitar",
+    "monsters/bandit/Light Crossbow",
+    "monsters/bandit-captain/Multiattack",
+    "monsters/bandit-captain/Scimitar",
+    "monsters/bandit-captain/Dagger",
+    "monsters/barbed-devil/Multiattack",
+    "monsters/barbed-devil/Claw",
+    "monsters/barbed-devil/Tail",
+    "monsters/basilisk/Bite",
+    "monsters/bat/Bite",
+    "monsters/bearded-devil/Multiattack",
+    "monsters/bearded-devil/Beard",
+    "monsters/bearded-devil/Glaive",
+    "monsters/behir/Multiattack",
+    "monsters/behir/Bite",
+    "monsters/behir/Constrict",
+    "monsters/behir/Lightning Breath",
+    "monsters/behir/Swallow",
+    "monsters/berserker/Greataxe",
+    "monsters/black-bear/Multiattack",
+    "monsters/black-bear/Bite",
+    "monsters/black-bear/Claws",
+    "monsters/black-dragon-wyrmling/Bite",
+    "monsters/black-dragon-wyrmling/Acid Breath",
+    "monsters/black-pudding/Pseudopod",
+    "monsters/blink-dog/Bite",
+    "monsters/blink-dog/Teleport",
+    "monsters/blood-hawk/Beak",
+    "monsters/blue-dragon-wyrmling/Bite",
+    "monsters/blue-dragon-wyrmling/Lightning Breath",
+    "monsters/boar/Tusk",
+    "monsters/bone-devil/Multiattack",
+    "monsters/bone-devil/Claw",
+    "monsters/bone-devil/Sting",
+    "monsters/brass-dragon-wyrmling/Bite",
+    "monsters/brass-dragon-wyrmling/Breath Weapons",
+    "monsters/bronze-dragon-wyrmling/Bite",
+    "monsters/bronze-dragon-wyrmling/Breath Weapons",
+    "monsters/brown-bear/Multiattack",
+    "monsters/brown-bear/Bite",
+    "monsters/brown-bear/Claws",
+    "monsters/bugbear/Morningstar",
+    "monsters/bugbear/Javelin",
+    "monsters/bulette/Bite",
+    "monsters/bulette/Deadly Leap",
+    "monsters/camel/Bite",
+    "monsters/cat/Claws",
+    "monsters/centaur/Multiattack",
+    "monsters/centaur/Pike",
+    "monsters/centaur/Hooves",
+    "monsters/centaur/Longbow",
+    "monsters/chain-devil/Multiattack",
+    "monsters/chain-devil/Chain",
+    "monsters/chain-devil/Animate Chains",
+    "monsters/chimera/Multiattack",
+    "monsters/chimera/Bite",
+    "monsters/chimera/Horns",
+    "monsters/chimera/Claws",
+    "monsters/chimera/Fire Breath",
+    "monsters/chuul/Multiattack",
+    "monsters/chuul/Pincer",
+    "monsters/chuul/Tentacles",
+    "monsters/clay-golem/Multiattack",
+    "monsters/clay-golem/Slam",
+    "monsters/clay-golem/Haste",
+    "monsters/cloaker/Multiattack",
+    "monsters/cloaker/Bite",
+    "monsters/cloaker/Tail",
+    "monsters/cloaker/Moan",
+    "monsters/cloaker/Phantasms",
+    "monsters/cloud-giant/Multiattack",
+    "monsters/cloud-giant/Morningstar",
+    "monsters/cloud-giant/Rock",
+    "monsters/cockatrice/Bite",
+    "monsters/commoner/Club",
+    "monsters/constrictor-snake/Bite",
+    "monsters/constrictor-snake/Constrict",
+    "monsters/copper-dragon-wyrmling/Bite",
+    "monsters/copper-dragon-wyrmling/Breath Weapons",
+    "monsters/couatl/Bite",
+    "monsters/couatl/Constrict",
+    "monsters/couatl/Change Shape",
+    "monsters/crab/Claw",
+    "monsters/crocodile/Bite",
+    "monsters/cult-fanatic/Multiattack",
+    "monsters/cult-fanatic/Dagger",
+    "monsters/cultist/Scimitar",
+    "monsters/darkmantle/Crush",
+    "monsters/darkmantle/Darkness Aura",
+    "monsters/death-dog/Multiattack",
+    "monsters/death-dog/Bite",
+    "monsters/deep-gnome-svirfneblin/War Pick",
+    "monsters/deep-gnome-svirfneblin/Poisoned Dart",
+    "monsters/deer/Bite",
+    "monsters/deva/Multiattack",
+    "monsters/deva/Mace",
+    "monsters/deva/Healing Touch",
+    "monsters/deva/Change Shape",
+    "monsters/dire-wolf/Bite",
+    "monsters/djinni/Multiattack",
+    "monsters/djinni/Scimitar",
+    "monsters/djinni/Create Whirlwind",
+    "monsters/doppelganger/Multiattack",
+    "monsters/doppelganger/Slam",
+    "monsters/doppelganger/Read Thoughts",
+    "monsters/draft-horse/Hooves",
+    "monsters/dragon-turtle/Multiattack",
+    "monsters/dragon-turtle/Bite",
+    "monsters/dragon-turtle/Claw",
+    "monsters/dragon-turtle/Tail",
+    "monsters/dragon-turtle/Steam Breath",
+    "monsters/dretch/Multiattack",
+    "monsters/dretch/Bite",
+    "monsters/dretch/Claws",
+    "monsters/dretch/Fetid Cloud",
+    "monsters/drider/Multiattack",
+    "monsters/drider/Bite",
+    "monsters/drider/Longsword",
+    "monsters/drider/Longbow",
+    "monsters/drow/Shortsword",
+    "monsters/drow/Hand Crossbow",
+    "monsters/druid/Quarterstaff",
+    "monsters/dryad/Club",
+    "monsters/dryad/Fey Charm",
+    "monsters/duergar/Enlarge",
+    "monsters/duergar/War Pick",
+    "monsters/duergar/Javelin",
+    "monsters/duergar/Invisibility",
+    "monsters/dust-mephit/Claws",
+    "monsters/dust-mephit/Blinding Breath",
+    "monsters/eagle/Talons",
+    "monsters/earth-elemental/Multiattack",
+    "monsters/earth-elemental/Slam",
+    "monsters/efreeti/Multiattack",
+    "monsters/efreeti/Scimitar",
+    "monsters/efreeti/Hurl Flame",
+    "monsters/elephant/Gore",
+    "monsters/elephant/Stomp",
+    "monsters/elk/Ram",
+    "monsters/elk/Hooves",
+    "monsters/erinyes/Multiattack",
+    "monsters/erinyes/Longsword",
+    "monsters/erinyes/Longbow",
+    "monsters/ettercap/Multiattack",
+    "monsters/ettercap/Bite",
+    "monsters/ettercap/Claws",
+    "monsters/ettercap/Web",
+    "monsters/ettin/Multiattack",
+    "monsters/ettin/Battleaxe",
+    "monsters/ettin/Morningstar",
+    "monsters/fire-elemental/Multiattack",
+    "monsters/fire-giant/Multiattack",
+    "monsters/fire-giant/Greatsword",
+    "monsters/fire-giant/Rock",
+    "monsters/flesh-golem/Multiattack",
+    "monsters/flesh-golem/Slam",
+    "monsters/flying-snake/Bite",
+    "monsters/flying-sword/Longsword",
+    "monsters/frost-giant/Multiattack",
+    "monsters/frost-giant/Greataxe",
+    "monsters/frost-giant/Rock",
+    "monsters/gargoyle/Multiattack",
+    "monsters/gargoyle/Bite",
+    "monsters/gargoyle/Claws",
+    "monsters/gelatinous-cube/Pseudopod",
+    "monsters/gelatinous-cube/Engulf",
+    "monsters/ghast/Bite",
+    "monsters/ghast/Claws",
+    "monsters/ghost/Withering Touch",
+    "monsters/ghost/Etherealness",
+    "monsters/ghost/Horrifying Visage",
+    "monsters/ghost/Possession",
+    "monsters/ghoul/Bite",
+    "monsters/ghoul/Claws",
+    "monsters/giant-ape/Multiattack",
+    "monsters/giant-ape/Fist",
+    "monsters/giant-ape/Rock",
+    "monsters/giant-badger/Multiattack",
+    "monsters/giant-badger/Bite",
+    "monsters/giant-badger/Claws",
+    "monsters/giant-bat/Bite",
+    "monsters/giant-boar/Tusk",
+    "monsters/giant-centipede/Bite",
+    "monsters/giant-constrictor-snake/Bite",
+    "monsters/giant-constrictor-snake/Constrict",
+    "monsters/giant-crab/Claw",
+    "monsters/giant-crocodile/Multiattack",
+    "monsters/giant-crocodile/Bite",
+    "monsters/giant-crocodile/Tail",
+    "monsters/giant-eagle/Multiattack",
+    "monsters/giant-eagle/Beak",
+    "monsters/giant-eagle/Talons",
+    "monsters/giant-elk/Ram",
+    "monsters/giant-elk/Hooves",
+    "monsters/giant-fire-beetle/Bite",
+    "monsters/giant-frog/Bite",
+    "monsters/giant-frog/Swallow",
+    "monsters/giant-goat/Ram",
+    "monsters/giant-hyena/Bite",
+    "monsters/giant-lizard/Bite",
+    "monsters/giant-octopus/Tentacles",
+    "monsters/giant-owl/Talons",
+    "monsters/giant-poisonous-snake/Bite",
+    "monsters/giant-rat/Bite",
+    "monsters/giant-rat-diseased/Bite",
+    "monsters/giant-scorpion/Claw",
+    "monsters/giant-scorpion/Multiattack",
+    "monsters/giant-scorpion/Sting",
+    "monsters/giant-sea-horse/Ram",
+    "monsters/giant-shark/Bite",
+    "monsters/giant-spider/Bite",
+    "monsters/giant-spider/Web",
+    "monsters/giant-toad/Bite",
+    "monsters/giant-toad/Swallow",
+    "monsters/giant-vulture/Multiattack",
+    "monsters/giant-vulture/Beak",
+    "monsters/giant-vulture/Talons",
+    "monsters/giant-wasp/Sting",
+    "monsters/giant-weasel/Bite",
+    "monsters/giant-wolf-spider/Bite",
+    "monsters/gibbering-mouther/Multiattack",
+    "monsters/gibbering-mouther/Bites",
+    "monsters/gibbering-mouther/Blinding Spittle",
+    "monsters/glabrezu/Multiattack",
+    "monsters/glabrezu/Pincer",
+    "monsters/glabrezu/Fist",
+    "monsters/gladiator/Multiattack",
+    "monsters/gladiator/Spear",
+    "monsters/gladiator/Shield Bash",
+    "monsters/gnoll/Bite",
+    "monsters/gnoll/Spear",
+    "monsters/gnoll/Longbow",
+    "monsters/goat/Ram",
+    "monsters/goblin/Scimitar",
+    "monsters/goblin/Shortbow",
+    "monsters/gold-dragon-wyrmling/Bite",
+    "monsters/gold-dragon-wyrmling/Breath Weapons",
+    "monsters/gorgon/Gore",
+    "monsters/gorgon/Hooves",
+    "monsters/gorgon/Petrifying Breath",
+    "monsters/gray-ooze/Pseudopod",
+    "monsters/green-dragon-wyrmling/Bite",
+    "monsters/green-dragon-wyrmling/Poison Breath",
+    "monsters/green-hag/Claws",
+    "monsters/green-hag/Illusory Appearance",
+    "monsters/green-hag/Invisible Passage",
+    "monsters/grick/Multiattack",
+    "monsters/grick/Tentacles",
+    "monsters/grick/Beak",
+    "monsters/griffon/Multiattack",
+    "monsters/griffon/Beak",
+    "monsters/griffon/Claws",
+    "monsters/grimlock/Spiked Bone Club",
+    "monsters/guard/Spear",
+    "monsters/guardian-naga/Bite",
+    "monsters/guardian-naga/Spit Poison",
+    "monsters/gynosphinx/Multiattack",
+    "monsters/gynosphinx/Claw",
+    "monsters/half-red-dragon-veteran/Multiattack",
+    "monsters/half-red-dragon-veteran/Longsword",
+    "monsters/half-red-dragon-veteran/Shortsword",
+    "monsters/half-red-dragon-veteran/Heavy Crossbow",
+    "monsters/half-red-dragon-veteran/Fire Breath",
+    "monsters/harpy/Multiattack",
+    "monsters/harpy/Claws",
+    "monsters/harpy/Club",
+    "monsters/harpy/Luring Song",
+    "monsters/hawk/Talons",
+    "monsters/hell-hound/Bite",
+    "monsters/hell-hound/Fire Breath",
+    "monsters/hezrou/Multiattack",
+    "monsters/hezrou/Bite",
+    "monsters/hezrou/Claws",
+    "monsters/hill-giant/Multiattack",
+    "monsters/hill-giant/Greatclub",
+    "monsters/hill-giant/Rock",
+    "monsters/hippogriff/Multiattack",
+    "monsters/hippogriff/Beak",
+    "monsters/hippogriff/Claws",
+    "monsters/hobgoblin/Longsword",
+    "monsters/hobgoblin/Longbow",
+    "monsters/homunculus/Bite",
+    "monsters/horned-devil/Multiattack",
+    "monsters/horned-devil/Fork",
+    "monsters/horned-devil/Tail",
+    "monsters/hunter-shark/Bite",
+    "monsters/hydra/Multiattack",
+    "monsters/hydra/Bite",
+    "monsters/hyena/Bite",
+    "monsters/ice-devil/Multiattack",
+    "monsters/ice-devil/Bite",
+    "monsters/ice-devil/Claws",
+    "monsters/ice-devil/Tail",
+    "monsters/ice-mephit/Claws",
+    "monsters/ice-mephit/Frost Breath",
+    "monsters/imp/Sting (Bite in Beast Form)",
+    "monsters/imp/Invisibility",
+    "monsters/invisible-stalker/Multiattack",
+    "monsters/invisible-stalker/Slam",
+    "monsters/iron-golem/Multiattack",
+    "monsters/iron-golem/Slam",
+    "monsters/iron-golem/Sword",
+    "monsters/iron-golem/Poison Breath",
+    "monsters/jackal/Bite",
+    "monsters/killer-whale/Bite",
+    "monsters/knight/Multiattack",
+    "monsters/knight/Greatsword",
+    "monsters/knight/Heavy Crossbow",
+    "monsters/knight/Leadership",
+    "monsters/kobold/Dagger",
+    "monsters/kobold/Sling",
+    "monsters/kraken/Multiattack",
+    "monsters/kraken/Bite",
+    "monsters/kraken/Tentacle",
+    "monsters/kraken/Fling",
+    "monsters/kraken/Lightning Storm",
+    "monsters/lamia/Multiattack",
+    "monsters/lamia/Claws",
+    "monsters/lamia/Dagger",
+    "monsters/lamia/Intoxicating Touch",
+    "monsters/lemure/Fist",
+    "monsters/lich/Paralyzing Touch",
+    "monsters/lion/Bite",
+    "monsters/lion/Claw",
+    "monsters/lizard/Bite",
+    "monsters/lizardfolk/Multiattack",
+    "monsters/lizardfolk/Bite",
+    "monsters/lizardfolk/Heavy Club",
+    "monsters/lizardfolk/Javelin",
+    "monsters/lizardfolk/Spiked Shield",
+    "monsters/mage/Dagger",
+    "monsters/magma-mephit/Claws",
+    "monsters/magma-mephit/Fire Breath",
+    "monsters/mammoth/Gore",
+    "monsters/mammoth/Stomp",
+    "monsters/manticore/Multiattack",
+    "monsters/manticore/Bite",
+    "monsters/manticore/Claw",
+    "monsters/manticore/Tail Spike",
+    "monsters/marilith/Multiattack",
+    "monsters/marilith/Longsword",
+    "monsters/marilith/Tail",
+    "monsters/marilith/Teleport",
+    "monsters/mastiff/Bite",
+    "monsters/medusa/Multiattack",
+    "monsters/medusa/Snake Hair",
+    "monsters/medusa/Shortsword",
+    "monsters/medusa/Longbow",
+    "monsters/merfolk/Spear",
+    "monsters/merrow/Multiattack",
+    "monsters/merrow/Bite",
+    "monsters/merrow/Claws",
+    "monsters/merrow/Harpoon",
+    "monsters/mimic/Pseudopod",
+    "monsters/mimic/Bite",
+    "monsters/minotaur/Greataxe",
+    "monsters/minotaur/Gore",
+    "monsters/minotaur-skeleton/Greataxe",
+    "monsters/minotaur-skeleton/Gore",
+    "monsters/mule/Hooves",
+    "monsters/mummy/Multiattack",
+    "monsters/mummy/Rotting Fist",
+    "monsters/mummy/Dreadful Glare",
+    "monsters/mummy-lord/Multiattack",
+    "monsters/mummy-lord/Rotting Fist",
+    "monsters/mummy-lord/Dreadful Glare",
+    "monsters/nalfeshnee/Multiattack",
+    "monsters/nalfeshnee/Bite",
+    "monsters/nalfeshnee/Claw",
+    "monsters/nalfeshnee/Horror Nimbus",
+    "monsters/nalfeshnee/Teleport",
+    "monsters/night-hag/Claws (Hag Form Only)",
+    "monsters/night-hag/Change Shape",
+    "monsters/night-hag/Etherealness",
+    "monsters/night-hag/Nightmare Haunting",
+    "monsters/nightmare/Hooves",
+    "monsters/nightmare/Ethereal Stride",
+    "monsters/noble/Rapier",
+    "monsters/ochre-jelly/Pseudopod",
+    "monsters/octopus/Tentacles",
+    "monsters/ogre/Greatclub",
+    "monsters/ogre/Javelin",
+    "monsters/ogre-zombie/Morningstar",
+    "monsters/oni/Multiattack",
+    "monsters/oni/Claw (Oni Form Only)",
+    "monsters/oni/Glaive",
+    "monsters/oni/Change Shape",
+    "monsters/orc/Greataxe",
+    "monsters/orc/Javelin",
+    "monsters/otyugh/Multiattack",
+    "monsters/otyugh/Bite",
+    "monsters/otyugh/Tentacle",
+    "monsters/otyugh/Tentacle Slam",
+    "monsters/owl/Talons",
+    "monsters/owlbear/Multiattack",
+    "monsters/owlbear/Beak",
+    "monsters/owlbear/Claws",
+    "monsters/panther/Bite",
+    "monsters/panther/Claw",
+    "monsters/pegasus/Hooves",
+    "monsters/phase-spider/Bite",
+    "monsters/pit-fiend/Multiattack",
+    "monsters/pit-fiend/Bite",
+    "monsters/pit-fiend/Claw",
+    "monsters/pit-fiend/Mace",
+    "monsters/pit-fiend/Tail",
+    "monsters/planetar/Multiattack",
+    "monsters/planetar/Greatsword",
+    "monsters/planetar/Healing Touch",
+    "monsters/plesiosaurus/Bite",
+    "monsters/poisonous-snake/Bite",
+    "monsters/polar-bear/Multiattack",
+    "monsters/polar-bear/Bite",
+    "monsters/polar-bear/Claws",
+    "monsters/pony/Hooves",
+    "monsters/priest/Mace",
+    "monsters/pseudodragon/Bite",
+    "monsters/pseudodragon/Sting",
+    "monsters/purple-worm/Multiattack",
+    "monsters/purple-worm/Bite",
+    "monsters/purple-worm/Tail Stinger",
+    "monsters/quasit/Claw (Bite in Beast Form)",
+    "monsters/quasit/Scare",
+    "monsters/quasit/Invisibility",
+    "monsters/quipper/Bite",
+    "monsters/rakshasa/Multiattack",
+    "monsters/rakshasa/Claw",
+    "monsters/rat/Bite",
+    "monsters/raven/Beak",
+    "monsters/red-dragon-wyrmling/Bite",
+    "monsters/red-dragon-wyrmling/Fire Breath",
+    "monsters/reef-shark/Bite",
+    "monsters/remorhaz/Bite",
+    "monsters/remorhaz/Swallow",
+    "monsters/rhinoceros/Gore",
+    "monsters/riding-horse/Hooves",
+    "monsters/roc/Multiattack",
+    "monsters/roc/Beak",
+    "monsters/roc/Talons",
+    "monsters/roper/Multiattack",
+    "monsters/roper/Bite",
+    "monsters/roper/Tendril",
+    "monsters/roper/Reel",
+    "monsters/rug-of-smothering/Smother",
+    "monsters/rust-monster/Bite",
+    "monsters/saber-toothed-tiger/Bite",
+    "monsters/saber-toothed-tiger/Claw",
+    "monsters/sahuagin/Multiattack",
+    "monsters/sahuagin/Bite",
+    "monsters/sahuagin/Claws",
+    "monsters/sahuagin/Spear",
+    "monsters/salamander/Multiattack",
+    "monsters/salamander/Spear",
+    "monsters/salamander/Tail",
+    "monsters/satyr/Ram",
+    "monsters/satyr/Shortsword",
+    "monsters/satyr/Shortbow",
+    "monsters/scorpion/Sting",
+    "monsters/scout/Multiattack",
+    "monsters/scout/Shortsword",
+    "monsters/scout/Longbow",
+    "monsters/sea-hag/Claws",
+    "monsters/sea-hag/Death Glare",
+    "monsters/sea-hag/Illusory Appearance",
+    "monsters/shadow/Strength Drain",
+    "monsters/shambling-mound/Multiattack",
+    "monsters/shambling-mound/Slam",
+    "monsters/shambling-mound/Engulf",
+    "monsters/shield-guardian/Multiattack",
+    "monsters/shield-guardian/Fist",
+    "monsters/silver-dragon-wyrmling/Bite",
+    "monsters/silver-dragon-wyrmling/Breath Weapons",
+    "monsters/skeleton/Shortsword",
+    "monsters/skeleton/Shortbow",
+    "monsters/solar/Multiattack",
+    "monsters/solar/Greatsword",
+    "monsters/solar/Slaying Longbow",
+    "monsters/solar/Flying Sword",
+    "monsters/solar/Healing Touch",
+    "monsters/specter/Life Drain",
+    "monsters/spider/Bite",
+    "monsters/spirit-naga/Bite",
+    "monsters/sprite/Longsword",
+    "monsters/sprite/Shortbow",
+    "monsters/sprite/Heart Sight",
+    "monsters/sprite/Invisibility",
+    "monsters/spy/Multiattack",
+    "monsters/spy/Shortsword",
+    "monsters/spy/Hand Crossbow",
+    "monsters/steam-mephit/Claws",
+    "monsters/steam-mephit/Steam Breath",
+    "monsters/stirge/Blood Drain",
+    "monsters/stone-giant/Multiattack",
+    "monsters/stone-giant/Greatclub",
+    "monsters/stone-giant/Rock",
+    "monsters/stone-golem/Multiattack",
+    "monsters/stone-golem/Slam",
+    "monsters/stone-golem/Slow",
+    "monsters/storm-giant/Multiattack",
+    "monsters/storm-giant/Greatsword",
+    "monsters/storm-giant/Rock",
+    "monsters/storm-giant/Lightning Strike",
+    "monsters/succubus-incubus/Claw (Fiend Form Only)",
+    "monsters/succubus-incubus/Charm",
+    "monsters/succubus-incubus/Draining Kiss",
+    "monsters/succubus-incubus/Etherealness",
+    "monsters/swarm-of-bats/Bites",
+    "monsters/swarm-of-beetles/Bites",
+    "monsters/swarm-of-centipedes/Bites",
+    "monsters/swarm-of-insects/Bites",
+    "monsters/swarm-of-poisonous-snakes/Bites",
+    "monsters/swarm-of-quippers/Bites",
+    "monsters/swarm-of-rats/Bites",
+    "monsters/swarm-of-ravens/Beaks",
+    "monsters/swarm-of-spiders/Bites",
+    "monsters/swarm-of-wasps/Bites",
+    "monsters/tarrasque/Multiattack",
+    "monsters/tarrasque/Bite",
+    "monsters/tarrasque/Claw",
+    "monsters/tarrasque/Horns",
+    "monsters/tarrasque/Tail",
+    "monsters/tarrasque/Frightful Presence",
+    "monsters/tarrasque/Swallow",
+    "monsters/thug/Multiattack",
+    "monsters/thug/Mace",
+    "monsters/thug/Heavy Crossbow",
+    "monsters/tiger/Bite",
+    "monsters/tiger/Claw",
+    "monsters/treant/Multiattack",
+    "monsters/treant/Slam",
+    "monsters/treant/Rock",
+    "monsters/treant/Animate Trees",
+    "monsters/tribal-warrior/Spear",
+    "monsters/triceratops/Gore",
+    "monsters/triceratops/Stomp",
+    "monsters/troll/Multiattack",
+    "monsters/troll/Bite",
+    "monsters/troll/Claw",
+    "monsters/tyrannosaurus-rex/Multiattack",
+    "monsters/tyrannosaurus-rex/Bite",
+    "monsters/tyrannosaurus-rex/Tail",
+    "monsters/unicorn/Multiattack",
+    "monsters/unicorn/Hooves",
+    "monsters/unicorn/Horn",
+    "monsters/unicorn/Healing Touch",
+    "monsters/unicorn/Teleport",
+    "monsters/vampire-vampire/Multiattack",
+    "monsters/vampire-vampire/Unarmed Strike",
+    "monsters/vampire-vampire/Bite",
+    "monsters/vampire-vampire/Charm",
+    "monsters/vampire-vampire/Children of the Night",
+    "monsters/vampire-bat/Bite",
+    "monsters/vampire-bat/Charm",
+    "monsters/vampire-bat/Children of the Night",
+    "monsters/vampire-spawn/Multiattack",
+    "monsters/vampire-spawn/Bite",
+    "monsters/vampire-spawn/Claws",
+    "monsters/veteran/Multiattack",
+    "monsters/veteran/Longsword",
+    "monsters/veteran/Shortsword",
+    "monsters/veteran/Heavy Crossbow",
+    "monsters/violet-fungus/Multiattack",
+    "monsters/violet-fungus/Rotting Touch",
+    "monsters/vrock/Multiattack",
+    "monsters/vrock/Beak",
+    "monsters/vrock/Talons",
+    "monsters/vrock/Spores",
+    "monsters/vrock/Stunning Screech",
+    "monsters/vulture/Beak",
+    "monsters/warhorse/Hooves",
+    "monsters/warhorse-skeleton/Hooves",
+    "monsters/water-elemental/Multiattack",
+    "monsters/water-elemental/Slam",
+    "monsters/water-elemental/Whelm",
+    "monsters/weasel/Bite",
+    "monsters/werebear-bear/Multiattack",
+    "monsters/werebear-bear/Bite",
+    "monsters/werebear-bear/Claw",
+    "monsters/werebear-human/Multiattack",
+    "monsters/werebear-human/Greataxe",
+    "monsters/werebear-hybrid/Multiattack",
+    "monsters/werebear-hybrid/Bite",
+    "monsters/werebear-hybrid/Claw",
+    "monsters/werebear-hybrid/Greataxe",
+    "monsters/wereboar-boar/Tusks",
+    "monsters/wereboar-human/Multiattack",
+    "monsters/wereboar-human/Maul",
+    "monsters/wereboar-hybrid/Multiattack",
+    "monsters/wereboar-hybrid/Maul",
+    "monsters/wereboar-hybrid/Tusks",
+    "monsters/wererat-human/Multiattack",
+    "monsters/wererat-human/Shortsword",
+    "monsters/wererat-human/Hand Crossbow",
+    "monsters/wererat-hybrid/Multiattack",
+    "monsters/wererat-hybrid/Bite",
+    "monsters/wererat-hybrid/Shortsword",
+    "monsters/wererat-hybrid/Hand Crossbow",
+    "monsters/wererat-rat/Bite",
+    "monsters/weretiger-human/Multiattack",
+    "monsters/weretiger-human/Scimitar",
+    "monsters/weretiger-human/Longbow",
+    "monsters/weretiger-hybrid/Multiattack",
+    "monsters/weretiger-hybrid/Bite",
+    "monsters/weretiger-hybrid/Claw",
+    "monsters/weretiger-hybrid/Scimitar",
+    "monsters/weretiger-hybrid/Longbow",
+    "monsters/weretiger-tiger/Bite",
+    "monsters/weretiger-tiger/Claw",
+    "monsters/werewolf-human/Multiattack",
+    "monsters/werewolf-human/Spear",
+    "monsters/werewolf-hybrid/Multiattack",
+    "monsters/werewolf-hybrid/Bite",
+    "monsters/werewolf-hybrid/Claws",
+    "monsters/werewolf-wolf/Bite",
+    "monsters/white-dragon-wyrmling/Bite",
+    "monsters/white-dragon-wyrmling/Cold Breath",
+    "monsters/wight/Multiattack",
+    "monsters/wight/Life Drain",
+    "monsters/wight/Longsword",
+    "monsters/wight/Longbow",
+    "monsters/will-o-wisp/Shock",
+    "monsters/will-o-wisp/Invisibility",
+    "monsters/winter-wolf/Bite",
+    "monsters/winter-wolf/Cold Breath",
+    "monsters/wolf/Bite",
+    "monsters/worg/Bite",
+    "monsters/wraith/Life Drain",
+    "monsters/wraith/Create Specter",
+    "monsters/wyvern/Multiattack",
+    "monsters/wyvern/Bite",
+    "monsters/wyvern/Claws",
+    "monsters/wyvern/Stinger",
+    "monsters/xorn/Multiattack",
+    "monsters/xorn/Bite",
+    "monsters/xorn/Claw",
+    "monsters/young-black-dragon/Multiattack",
+    "monsters/young-black-dragon/Bite",
+    "monsters/young-black-dragon/Claw",
+    "monsters/young-black-dragon/Acid Breath",
+    "monsters/young-blue-dragon/Multiattack",
+    "monsters/young-blue-dragon/Bite",
+    "monsters/young-blue-dragon/Claw",
+    "monsters/young-blue-dragon/Lightning Breath",
+    "monsters/young-brass-dragon/Multiattack",
+    "monsters/young-brass-dragon/Bite",
+    "monsters/young-brass-dragon/Claw",
+    "monsters/young-brass-dragon/Breath Weapons",
+    "monsters/young-bronze-dragon/Multiattack",
+    "monsters/young-bronze-dragon/Bite",
+    "monsters/young-bronze-dragon/Claw",
+    "monsters/young-bronze-dragon/Breath Weapons",
+    "monsters/young-copper-dragon/Multiattack",
+    "monsters/young-copper-dragon/Bite",
+    "monsters/young-copper-dragon/Claw",
+    "monsters/young-copper-dragon/Breath Weapons",
+    "monsters/young-gold-dragon/Multiattack",
+    "monsters/young-gold-dragon/Bite",
+    "monsters/young-gold-dragon/Claw",
+    "monsters/young-gold-dragon/Breath Weapons",
+    "monsters/young-green-dragon/Multiattack",
+    "monsters/young-green-dragon/Bite",
+    "monsters/young-green-dragon/Claw",
+    "monsters/young-green-dragon/Poison Breath",
+    "monsters/young-red-dragon/Multiattack",
+    "monsters/young-red-dragon/Bite",
+    "monsters/young-red-dragon/Claw",
+    "monsters/young-red-dragon/Fire Breath",
+    "monsters/young-silver-dragon/Multiattack",
+    "monsters/young-silver-dragon/Bite",
+    "monsters/young-silver-dragon/Claw",
+    "monsters/young-silver-dragon/Breath Weapons",
+    "monsters/young-white-dragon/Multiattack",
+    "monsters/young-white-dragon/Bite",
+    "monsters/young-white-dragon/Claw",
+    "monsters/young-white-dragon/Cold Breath",
+    "monsters/zombie/Slam",
+    "items/club",
+    "items/dagger",
+    "items/greatclub",
+    "items/handaxe",
+    "items/javelin",
+    "items/light-hammer",
+    "items/mace",
+    "items/quarterstaff",
+    "items/sickle",
+    "items/spear",
+    "items/crossbow-light",
+    "items/dart",
+    "items/shortbow",
+    "items/sling",
+    "items/battleaxe",
+    "items/flail",
+    "items/glaive",
+    "items/greataxe",
+    "items/greatsword",
+    "items/halberd",
+    "items/lance",
+    "items/longsword",
+    "items/maul",
+    "items/morningstar",
+    "items/pike",
+    "items/rapier",
+    "items/scimitar",
+    "items/shortsword",
+    "items/trident",
+    "items/war-pick",
+    "items/warhammer",
+    "items/whip",
+    "items/blowgun",
+    "items/crossbow-hand",
+    "items/crossbow-heavy",
+    "items/longbow",
+    "items/net",
+    "items/padded-armor",
+    "items/leather-armor",
+    "items/studded-leather-armor",
+    "items/hide-armor",
+    "items/chain-shirt",
+    "items/scale-mail",
+    "items/breastplate",
+    "items/half-plate-armor",
+    "items/ring-mail",
+    "items/chain-mail",
+    "items/splint-armor",
+    "items/plate-armor",
+    "items/shield",
+    "items/abacus",
+    "items/alms-box",
+    "items/arrow",
+    "items/block-of-incense",
+    "items/blowgun-needle",
+    "items/censer",
+    "items/crossbow-bolt",
+    "items/sling-bullet",
+    "items/amulet",
+    "items/antitoxin-vial",
+    "items/crystal",
+    "items/orb",
+    "items/rod",
+    "items/staff",
+    "items/wand",
+    "items/backpack",
+    "items/barrel",
+    "items/basket",
+    "items/bedroll",
+    "items/bell",
+    "items/blanket",
+    "items/block-and-tackle",
+    "items/book",
+    "items/bottle-glass",
+    "items/bucket",
+    "items/candle",
+    "items/case-crossbow-bolt",
+    "items/case-map-or-scroll",
+    "items/chain-10-feet",
+    "items/chalk-1-piece",
+    "items/chest",
+    "items/clothes-common",
+    "items/clothes-costume",
+    "items/clothes-fine",
+    "items/clothes-travelers",
+    "items/component-pouch",
+    "items/crowbar",
+    "items/sprig-of-mistletoe",
+    "items/totem",
+    "items/wooden-staff",
+    "items/yew-wand",
+    "items/emblem",
+    "items/fishing-tackle",
+    "items/flask-or-tankard",
+    "items/grappling-hook",
+    "items/hammer",
+    "items/hammer-sledge",
+    "items/holy-water-flask",
+    "items/hourglass",
+    "items/hunting-trap",
+    "items/ink-1-ounce-bottle",
+    "items/ink-pen",
+    "items/jug-or-pitcher",
+    "items/climbers-kit",
+    "items/disguise-kit",
+    "items/forgery-kit",
+    "items/herbalism-kit",
+    "items/healers-kit",
+    "items/mess-kit",
+    "items/poisoners-kit",
+    "items/ladder-10-foot",
+    "items/lamp",
+    "items/lantern-bullseye",
+    "items/lantern-hooded",
+    "items/little-bag-of-sand",
+    "items/lock",
+    "items/manacles",
+    "items/mirror-steel",
+    "items/paper-one-sheet",
+    "items/parchment-one-sheet",
+    "items/perfume-vial",
+    "items/piton",
+    "items/poison-basic-vial",
+    "items/pole-10-foot",
+    "items/pot-iron",
+    "items/pouch",
+    "items/quiver",
+    "items/ram-portable",
+    "items/rations-1-day",
+    "items/reliquary",
+    "items/robes",
+    "items/rope-hempen-50-feet",
+    "items/rope-silk-50-feet",
+    "items/sack",
+    "items/scale-merchants",
+    "items/sealing-wax",
+    "items/signal-whistle",
+    "items/signet-ring",
+    "items/small-knife",
+    "items/soap",
+    "items/spellbook",
+    "items/spike-iron",
+    "items/spyglass",
+    "items/string-10-feet",
+    "items/tent-two-person",
+    "items/vestments",
+    "items/vial",
+    "items/waterskin",
+    "items/whetstone",
+    "items/burglars-pack",
+    "items/diplomats-pack",
+    "items/dungeoneers-pack",
+    "items/entertainers-pack",
+    "items/explorers-pack",
+    "items/priests-pack",
+    "items/scholars-pack",
+    "items/alchemists-supplies",
+    "items/brewers-supplies",
+    "items/calligraphers-supplies",
+    "items/carpenters-tools",
+    "items/cartographers-tools",
+    "items/cobblers-tools",
+    "items/cooks-utensils",
+    "items/glassblowers-tools",
+    "items/jewelers-tools",
+    "items/leatherworkers-tools",
+    "items/masons-tools",
+    "items/painters-supplies",
+    "items/potters-tools",
+    "items/smiths-tools",
+    "items/tinkers-tools",
+    "items/weavers-tools",
+    "items/woodcarvers-tools",
+    "items/dice-set",
+    "items/playing-card-set",
+    "items/bagpipes",
+    "items/drum",
+    "items/dulcimer",
+    "items/flute",
+    "items/lute",
+    "items/lyre",
+    "items/horn",
+    "items/pan-flute",
+    "items/shawm",
+    "items/viol",
+    "items/navigators-tools",
+    "items/thieves-tools",
+    "items/camel",
+    "items/donkey",
+    "items/mule",
+    "items/elephant",
+    "items/horse-draft",
+    "items/horse-riding",
+    "items/mastiff",
+    "items/pony",
+    "items/warhorse",
+    "items/barding-padded",
+    "items/barding-leather",
+    "items/barding-studded-leather",
+    "items/barding-hide",
+    "items/barding-chain-shirt",
+    "items/barding-scale-mail",
+    "items/barding-breastplate",
+    "items/barding-half-plate",
+    "items/barding-ring-mail",
+    "items/barding-chain-mail",
+    "items/barding-splint",
+    "items/barding-plate",
+    "items/bit-and-bridle",
+    "items/carriage",
+    "items/cart",
+    "items/chariot",
+    "items/animal-feed-1-day",
+    "items/saddle-exotic",
+    "items/saddle-military",
+    "items/saddle-pack",
+    "items/saddle-riding",
+    "items/saddlebags",
+    "items/sled",
+    "items/stabling-1-day",
+    "items/wagon",
+    "items/galley",
+    "items/keelboat",
+    "items/longship",
+    "items/rowboat",
+    "items/sailing-ship",
+    "items/warship",
+    "effects/dnd5:darkvision",
+    "effects/dnd5:enlarge-reduce",
+    "effects/dnd5:magic-weapon",
+]
+
+# Section statistics (SRD 5.1, Objects): armour class by substance, hit
+# points by size and fragility. A section is one square's box, so a thin
+# one reads as a fragile Medium object, a whole one as a resilient Medium
+# object, a structure as a resilient Large one (provisional ladder). Mean
+# thickness in inches sets the tier. Objects take no poison or psychic
+# damage. Force (a wall of force) takes no damage at all.
+[sections]
+immune = ["poison", "psychic"]
+object_in = 1
+structure_in = 12
+default = "stone"
+
+[sections.materials]
+"world:rock" = "stone"
+"world:soil" = "soil"
+rock = "stone"
+soil = "soil"
+crystal = "glass"
+ice = "glass"
+metal = "iron"
+steel = "iron"
+thorns = "wood"
+paper = "cloth"
+rope = "cloth"
+
+[[sections.substances]]
+substance = "cloth"
+thin = { ac = 11, hit_points = 4 }
+object = { ac = 11, hit_points = 18 }
+structure = { ac = 11, hit_points = 27 }
+
+[[sections.substances]]
+substance = "glass"
+thin = { ac = 13, hit_points = 4 }
+object = { ac = 13, hit_points = 18 }
+structure = { ac = 13, hit_points = 27 }
+
+[[sections.substances]]
+substance = "wood"
+thin = { ac = 15, hit_points = 4 }
+object = { ac = 15, hit_points = 18 }
+structure = { ac = 15, hit_points = 27 }
+
+[[sections.substances]]
+substance = "stone"
+thin = { ac = 17, hit_points = 4 }
+object = { ac = 17, hit_points = 18 }
+structure = { ac = 17, hit_points = 27 }
+
+[[sections.substances]]
+substance = "iron"
+thin = { ac = 19, hit_points = 4 }
+object = { ac = 19, hit_points = 18 }
+structure = { ac = 19, hit_points = 27 }
+
+[[sections.substances]]
+substance = "mithral"
+thin = { ac = 21, hit_points = 4 }
+object = { ac = 21, hit_points = 18 }
+structure = { ac = 21, hit_points = 27 }
+
+[[sections.substances]]
+substance = "adamantine"
+thin = { ac = 23, hit_points = 4 }
+object = { ac = 23, hit_points = 18 }
+structure = { ac = 23, hit_points = 27 }
+
+[[sections.substances]]
+substance = "soil"
+thin = { ac = 11, hit_points = 4 }
+object = { ac = 11, hit_points = 18 }
+structure = { ac = 11, hit_points = 27 }
+
+[[sections.substances]]
+substance = "web"
+thin = { ac = 10, hit_points = 5 }
+object = { ac = 10, hit_points = 5 }
+structure = { ac = 10, hit_points = 5 }
+
+[[sections.substances]]
+substance = "force"
+thin = { hit_points = 1, hardness = 1000000 }
+object = { hit_points = 1, hardness = 1000000 }
+structure = { hit_points = 1, hardness = 1000000 }
+
+[[records]]
+id = "spells/arcane-hand"
+effects = [
+    { option = "clenched-fist", template = "strike", area = "target", kind = "force" },
+]
+
+[[records]]
+id = "spells/burning-hands"
+effects = [
+    { at = "caster", template = "ignite", area = { cone = { length = 15 } } },
+]
+
+[[records]]
+id = "spells/chain-lightning"
+effects = [
+    { count = 4, template = "strike", area = "target", kind = "lightning" },
+]
+
+[[records]]
+id = "spells/cloudkill"
+effects = [
+    { template = "emit", area = { sphere = { radius = 20 } }, channel = "gas", rate = 1, lasts_s = 600 },
+]
+
+[[records]]
+id = "spells/control-water"
+effects = [
+    { option = "flood", template = "pour", material = "water", gallons = 1496104 },
+    { option = "part", template = "emit", area = { passage = { width = 10, height = 100, depth = 100 } }, channel = "parted", rate = 1, lasts_s = 600 },
+    { option = "redirect", template = "emit", area = { cube = { side = 100 } }, channel = "current", rate = 1, lasts_s = 600 },
+    { option = "whirlpool", template = "emit", area = { cube = { side = 50 } }, channel = "whirlpool", rate = 1, lasts_s = 600 },
+]
+
+[[records]]
+id = "spells/create-food-and-water"
+effects = [
+    { template = "pour", material = "water", gallons = 30 },
+]
+
+[[records]]
+id = "spells/create-or-destroy-water"
+effects = [
+    { option = "create", template = "pour", material = "water", gallons = 10 },
+    { option = "destroy", template = "drain", area = { cube = { side = 30 } }, material = "water", gallons = 10 },
+    { option = "clear-fog", template = "emit", area = { cube = { side = 30 } }, channel = "fog", rate = -1, lasts_s = 6 },
+]
+
+[[records]]
+id = "spells/creation"
+effects = [
+    { option = "vegetable", template = "fill", area = { drawn = { side = 5 } }, material = "wood", lasts_s = 86400 },
+    { option = "stone", template = "fill", area = { drawn = { side = 5 } }, material = "stone", lasts_s = 43200 },
+    { option = "metal", template = "fill", area = { drawn = { side = 5 } }, material = "metal", lasts_s = 3600 },
+    { option = "gems", template = "fill", area = { drawn = { side = 5 } }, material = "crystal", lasts_s = 600 },
+    { option = "adamantine", template = "fill", area = { drawn = { side = 5 } }, material = "adamantine", lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/delayed-blast-fireball"
+effects = [
+    { template = "ignite", area = { sphere = { radius = 20 } } },
+]
+
+[[records]]
+id = "spells/disintegrate"
+effects = [
+    { template = "carve", area = { cube = { side = 10 } }, matter = "heap" },
+]
+
+[[records]]
+id = "spells/druidcraft"
+effects = [
+    { option = "light", template = "ignite", area = "target" },
+    { option = "snuff", template = "emit", area = "target", channel = "fire", rate = -1, lasts_s = 6 },
+]
+
+[[records]]
+id = "spells/earthquake"
+effects = [
+    { template = "strike", area = { cylinder = { radius = 100, height = 100 } }, kind = "bludgeoning", fixed = 50 },
+    { template = "emit", area = { cylinder = { radius = 100, height = 5 } }, channel = "tremor", rate = 1, lasts_s = 60 },
+    { template = "carve", area = { drawn = { side = 100 } }, matter = "heap" },
+]
+
+[[records]]
+id = "spells/entangle"
+effects = [
+    { template = "emit", area = { cube = { side = 20 } }, channel = "overgrowth", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/fabricate"
+effects = [
+    { template = "shift", area = { cube = { side = 10 } } },
+]
+
+[[records]]
+id = "spells/fire-bolt"
+effects = [
+    { template = "strike", area = "target", kind = "fire" },
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "spells/fire-storm"
+effects = [
+    { count = 10, template = "strike", area = { cube = { side = 10 } }, kind = "fire" },
+    { count = 10, template = "ignite", area = { cube = { side = 10 } } },
+]
+
+[[records]]
+id = "spells/fireball"
+effects = [
+    { template = "ignite", area = { sphere = { radius = 20 } } },
+]
+
+[[records]]
+id = "spells/flaming-sphere"
+effects = [
+    { template = "ignite", area = { sphere = { radius = 5 } } },
+]
+
+[[records]]
+id = "spells/fog-cloud"
+effects = [
+    { template = "emit", area = { sphere = { radius = 20 } }, channel = "fog", rate = 1, lasts_s = 3600 },
+]
+
+[[records]]
+id = "spells/forcecage"
+effects = [
+    { template = "fill", area = { shell = { side = 20, floor = true } }, material = "force", lasts_s = 3600 },
+]
+
+[[records]]
+id = "spells/freezing-sphere"
+effects = [
+    { template = "fill", area = { slab = { side = 30, depth_in = 6 } }, material = "ice", mode = "replace_soft", lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/grease"
+effects = [
+    { template = "emit", area = { cube = { side = 10 } }, channel = "slick", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/guards-and-wards"
+effects = [
+    { option = "fog", template = "emit", area = { drawn = { side = 50 } }, channel = "fog", rate = 1, lasts_s = 86400 },
+    { option = "web", template = "fill", area = { drawn = { side = 50 } }, material = "web", lasts_s = 86400 },
+]
+
+[[records]]
+id = "spells/gust-of-wind"
+effects = [
+    { at = "caster", template = "emit", area = { line = { length = 60, width = 10 } }, channel = "wind", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/heat-metal"
+effects = [
+    { template = "emit", area = "target", channel = "heat", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/ice-storm"
+effects = [
+    { template = "emit", area = { cylinder = { radius = 20, height = 40 } }, channel = "hail", rate = 1, lasts_s = 6 },
+]
+
+[[records]]
+id = "spells/incendiary-cloud"
+effects = [
+    { template = "emit", area = { sphere = { radius = 20 } }, channel = "fire", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/levitate"
+effects = [
+    { template = "push", area = "target", feet = 20, way = "up" },
+]
+
+[[records]]
+id = "spells/lightning-bolt"
+effects = [
+    { at = "caster", template = "ignite", area = { line = { length = 100, width = 5 } } },
+]
+
+[[records]]
+id = "spells/meteor-swarm"
+effects = [
+    { count = 4, template = "strike", area = { sphere = { radius = 40 } }, kind = "fire" },
+    { count = 4, template = "ignite", area = { sphere = { radius = 40 } } },
+]
+
+[[records]]
+id = "spells/move-earth"
+effects = [
+    { template = "shift", area = { slab = { side = 40, depth_in = 240 } } },
+]
+
+[[records]]
+id = "spells/passwall"
+effects = [
+    { template = "open", area = { passage = { width = 5, height = 8, depth = 20 } }, lasts_s = 3600 },
+]
+
+[[records]]
+id = "spells/plant-growth"
+effects = [
+    { option = "overgrowth", template = "emit", area = { cylinder = { radius = 100, height = 10 } }, channel = "overgrowth", rate = 1 },
+]
+
+[[records]]
+id = "spells/prestidigitation"
+effects = [
+    { option = "light", template = "ignite", area = "target" },
+    { option = "snuff", template = "emit", area = "target", channel = "fire", rate = -1, lasts_s = 6 },
+    { option = "warm", template = "emit", area = { cube = { side = 1 } }, channel = "heat", rate = 1, lasts_s = 3600 },
+    { option = "chill", template = "emit", area = { cube = { side = 1 } }, channel = "heat", rate = -1, lasts_s = 3600 },
+]
+
+[[records]]
+id = "spells/reverse-gravity"
+effects = [
+    { template = "push", area = { cylinder = { radius = 50, height = 100 } }, feet = 100, way = "up" },
+]
+
+[[records]]
+id = "spells/shatter"
+effects = [
+    { template = "strike", area = { sphere = { radius = 10 } }, kind = "thunder" },
+]
+
+[[records]]
+id = "spells/sleet-storm"
+effects = [
+    { template = "emit", area = { cylinder = { radius = 40, height = 20 } }, channel = "slick", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/speak-with-plants"
+effects = [
+    { option = "clear", at = "caster", template = "emit", area = { sphere = { radius = 30 } }, channel = "overgrowth", rate = -1, lasts_s = 600 },
+    { option = "grow", at = "caster", template = "emit", area = { sphere = { radius = 30 } }, channel = "overgrowth", rate = 1, lasts_s = 600 },
+]
+
+[[records]]
+id = "spells/spike-growth"
+effects = [
+    { template = "emit", area = { cylinder = { radius = 20, height = 5 } }, channel = "spikes", rate = 1, lasts_s = 600 },
+]
+
+[[records]]
+id = "spells/stinking-cloud"
+effects = [
+    { template = "emit", area = { sphere = { radius = 20 } }, channel = "gas", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/stone-shape"
+effects = [
+    { template = "shift", area = { cube = { side = 5 } } },
+]
+
+[[records]]
+id = "spells/storm-of-vengeance"
+effects = [
+    { option = "acid", template = "strike", area = { cylinder = { radius = 360, height = 100 } }, kind = "acid" },
+    { option = "lightning", count = 6, template = "strike", area = "target", kind = "lightning" },
+    { option = "storm", template = "emit", area = { cylinder = { radius = 360, height = 100 } }, channel = "slick", rate = 1, lasts_s = 6 },
+]
+
+[[records]]
+id = "spells/telekinesis"
+effects = [
+    { option = "object", template = "push", area = "target", feet = 30, way = "away" },
+]
+
+[[records]]
+id = "spells/thunderwave"
+effects = [
+    { at = "caster", template = "push", area = { cube = { side = 15 } }, feet = 10, way = "away" },
+]
+
+[[records]]
+id = "spells/tiny-hut"
+effects = [
+    { at = "caster", template = "fill", area = { shell = { side = 20, floor = false } }, material = "force", lasts_s = 28800 },
+]
+
+[[records]]
+id = "spells/wall-of-fire"
+effects = [
+    { template = "emit", area = { wall = { length = 60, height = 20, thickness_in = 12 } }, channel = "fire", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "spells/wall-of-force"
+effects = [
+    { template = "fill", area = { panels = { count = 10, side = 10, thickness_in = 1 } }, material = "force", lasts_s = 600 },
+]
+
+[[records]]
+id = "spells/wall-of-ice"
+effects = [
+    { template = "fill", area = { panels = { count = 10, side = 10, thickness_in = 12 } }, material = "ice", lasts_s = 600 },
+]
+
+[[records]]
+id = "spells/wall-of-stone"
+effects = [
+    { template = "fill", area = { panels = { count = 10, side = 10, thickness_in = 6 } }, material = "stone", lasts_s = 600 },
+]
+
+[[records]]
+id = "spells/wall-of-thorns"
+effects = [
+    { template = "fill", area = { wall = { length = 60, height = 10, thickness_in = 60 } }, material = "thorns", lasts_s = 600 },
+]
+
+[[records]]
+id = "spells/web"
+effects = [
+    { template = "fill", area = { cube = { side = 20 } }, material = "web", lasts_s = 3600 },
+]
+
+[[records]]
+id = "spells/wind-wall"
+effects = [
+    { template = "emit", area = { wall = { length = 50, height = 15, thickness_in = 12 } }, channel = "wind", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "monsters/barbed-devil/Hurl Flame"
+effects = [
+    { template = "strike", area = "target", kind = "fire" },
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "monsters/fire-elemental/Touch"
+effects = [
+    { template = "strike", area = "target", kind = "fire" },
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "monsters/giant-octopus/Ink Cloud"
+effects = [
+    { at = "caster", template = "emit", area = { sphere = { radius = 20 } }, channel = "ink", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "monsters/horned-devil/Hurl Flame"
+effects = [
+    { template = "strike", area = "target", kind = "fire" },
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "monsters/ice-devil/Wall of Ice"
+effects = [
+    { option = "wall", template = "fill", area = { wall = { length = 30, height = 10, thickness_in = 12 } }, material = "ice", lasts_s = 60 },
+    { option = "dome", template = "fill", area = { shell = { side = 20, floor = false } }, material = "ice", lasts_s = 60 },
+]
+
+[[records]]
+id = "monsters/magmin/Touch"
+effects = [
+    { template = "strike", area = "target", kind = "fire" },
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "monsters/octopus/Ink Cloud"
+effects = [
+    { at = "caster", template = "emit", area = { sphere = { radius = 5 } }, channel = "ink", rate = 1, lasts_s = 60 },
+]
+
+[[records]]
+id = "monsters/rust-monster/Antennae"
+effects = [
+    { template = "carve", area = { cube = { side = 1 } }, matter = "heap" },
+]
+
+[[records]]
+id = "items/acid-vial"
+effects = [
+    { template = "strike", area = "target", kind = "acid" },
+]
+
+[[records]]
+id = "items/alchemists-fire-flask"
+effects = [
+    { template = "strike", area = "target", kind = "fire" },
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "items/ball-bearings-bag-of-1000"
+effects = [
+    { template = "emit", area = { cube = { side = 10 } }, channel = "bearings", rate = 1 },
+]
+
+[[records]]
+id = "items/caltrops"
+effects = [
+    { template = "emit", area = { cube = { side = 5 } }, channel = "caltrops", rate = 1 },
+]
+
+[[records]]
+id = "items/magnifying-glass"
+effects = [
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "items/oil-flask"
+effects = [
+    { option = "pour", template = "emit", area = { cube = { side = 5 } }, channel = "oil", rate = 1 },
+]
+
+[[records]]
+id = "items/pick-miners"
+effects = [
+    { template = "carve", area = { cube = { side = 1 } }, matter = "carver" },
+]
+
+[[records]]
+id = "items/shovel"
+effects = [
+    { template = "carve", area = { cube = { side = 1 } }, matter = "carver" },
+]
+
+[[records]]
+id = "items/tinderbox"
+effects = [
+    { template = "ignite", area = "target" },
+]
+
+[[records]]
+id = "items/torch"
+effects = [
+    { template = "ignite", area = "target" },
+]

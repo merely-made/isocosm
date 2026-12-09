@@ -51,6 +51,10 @@ pub struct Definition {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub technique: Option<String>,
     pub form: Option<String>,
+    /// The world record (a [`crate::world_effects`] id) the procedure
+    /// emits on success; none edits no matter.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub world: Option<String>,
     pub source: String,
     pub license: String,
     pub credit: String,

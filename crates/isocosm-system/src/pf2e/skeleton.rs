@@ -159,6 +159,8 @@ pub fn pf2e_srd() -> System {
                 ("actions_spent".to_owned(), 1),
                 ("strikes".to_owned(), 1),
             ],
+            world_on_hit: None,
+            world_func: None,
         }),
     },
     // Demoralize: the reason conditions had to carry a number. It deals no
@@ -196,6 +198,8 @@ pub fn pf2e_srd() -> System {
             recruit_on_hit: false,
             afford_func: Some("p_afford_strike".to_owned()),
             turn_effect: vec![("actions_spent".to_owned(), 1)],
+            world_on_hit: None,
+            world_func: None,
         }),
     }];
 

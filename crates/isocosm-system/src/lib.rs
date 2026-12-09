@@ -39,6 +39,7 @@ pub mod lattice;
 pub mod pf2e;
 mod spells;
 mod sys;
+pub mod world_effects;
 
 // The machinery moved into `sys` on 2026-07-24; its public vocabulary stays at
 // the crate root, so consumers see the same API as before the split.
@@ -176,6 +177,12 @@ pub struct TargetSpec {
     /// ledger and resets them when its turn begins; what they cost and mean is
     /// the ruleset's.
     pub turn_effect: Vec<(String, i64)>,
+    /// The world record (a [`world_effects`] id) the action emits on a hit:
+    /// a burning bolt's strike and ignition. `None` edits no matter.
+    pub world_on_hit: Option<String>,
+    /// Lua `f(c, t, degree) -> 1|0`: whether the record emits, in place of
+    /// "on a hit" (an area that burns whether or not the save is made).
+    pub world_func: Option<String>,
 }
 
 /// Why an intent was refused. Every one of these is checked before any die is
@@ -236,6 +243,9 @@ pub struct Resolution {
     /// delta)` on the actor. The host applies them to the substrate's per-turn
     /// ledger; they reset at turn start.
     pub turn_counters: Vec<(TokenId, String, i64)>,
+    /// What the action does to matter: the record and the damage it rolled.
+    /// The host aims it on the board and admits its world effects.
+    pub world: Vec<world_effects::Emission>,
 }
 
 /// The outcome of one leg of overmap travel, as the system rules it: the travel

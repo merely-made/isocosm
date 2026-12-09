@@ -25,4 +25,5 @@ creation = [
     "steps.toml",
 ]
 effects = ["effects.toml"]
+world = ["world-effects.toml"]
 play = ["play.toml"]

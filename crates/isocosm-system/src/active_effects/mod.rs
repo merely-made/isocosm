@@ -269,6 +269,9 @@ pub struct Receipt {
     /// These specific procedures have executable evidence, not a calibrated
     /// complete edition. Kept on every receipt as required by VTT 5.
     pub experimental: bool,
+    /// What the procedure did to matter, for the host to aim and admit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub world: Vec<crate::world_effects::Emission>,
 }
 
 /// Geometry comes from the host's current terrain/visibility machinery. The
