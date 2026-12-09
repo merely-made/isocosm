@@ -1,6 +1,6 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-09: building. H1 to H12 are built, with D5 to D9 open
+**Status:** 2026-12-09: building. H1 to H13 are built, with D5 to D9 open
 (Questions); Seiche's S1 to S4 and S5a have landed
 (Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
@@ -664,6 +664,33 @@ with the recommendations." Each was built as recommended on 2026-12-07
 - 2026-12-09, H12: both `duplicates.toml` files lose exactly the rows
   that only kiss3d's subtree brought in (49 each), read from each lock
   before the change.
+- 2026-12-09, H13: the SRD states 5e's cover by examples only (a low
+  wall, a narrow trunk or a creature for half; a portcullis, an arrow slit
+  or a thick trunk for three-quarters). The rule built is the common grid
+  method carried into three dimensions: lines from each of the eight
+  corners of the attacker's space (the attacker's choice) to the eight of
+  the target's, at most four blocked for half and more for three-quarters
+  while a line of effect remains. A creature on the lines gives half and
+  no more, as the SRD says of creatures. The draws pin the low wall, the
+  narrow trunk, a creature of any size and the arrow slit; the thick trunk
+  and the portcullis are not pinned, the slit standing for three-quarters.
+- 2026-12-09, H13: PF2e's centre-to-centre line would give an archer
+  standing at an arrow slit cover against its own target, which Player
+  Core's example rules out. Terrain within a cell of the attacker's space
+  shields nobody from it, so the archer at the slit shoots out at none and
+  a target behind the slit has greater cover from afar. A wall half a
+  Medium band high lies with its top on the centre line (half the band up)
+  and the segment walk passes a grazed face, so it reads no PF2e cover;
+  Take Cover against it is the table side's (H16).
+- 2026-12-09, H13: the segment walk (`isometer_space::places::segment`)
+  is exact in integers: points in 1/scale cells, each crossing of a cell
+  boundary found as a rational step in i128, and each piece of the line a
+  region of one, two, four or eight cells (on a face, edge or corner) the
+  caller judges. A grazed face or edge passes unless every cell beside it
+  is solid. `ray` is unchanged.
+- 2026-12-09, H13: native Stride (`isocosm-native`'s encounter board and
+  PF2e sheet) still measures with `pf2e::combat::feet`, not the lattice
+  and its readings; moving them over is the table side's (H16).
 
 ## Progress
 
@@ -821,6 +848,24 @@ with the recommendations." Each was built as recommended on 2026-12-07
   `d1_depth` run on it under a virtual display; `d1_depth`'s receipt
   fails as it did before (Findings). The severance draw counts march
   loads beside mesh builds, which H9 had left out.
+- 2026-12-09: H13 built. `isocosm_core::lattice`: `Lattice` (origin,
+  cells a square; squares by floor division, levels a square's side),
+  `Square`, `Spot`, `SquareReading`, `SpotReading`, `Terrain`, `CoverMemo`,
+  `OccupancyRevision`, `Diagonals` with the editions' plane distance and
+  `distance3`, and templates (burst from a corner, emanation, cone by the
+  edition's spread, line through square interiors). `isocosm_system::
+  lattice`: `Edition` (from a pack's id) and its `ReadingRule` per size,
+  `BoardView` over a `Volume` and the occupancy view, `read_square` and
+  `Readings` (re-reading only squares meeting dirty boxes), cover in each
+  edition through the segment walk with a memo by attacker spot, `step`,
+  `fall` and `jump` by edition, and `walk` and `drop` for moves planned at
+  an older revision. Draws: distances between drawn squares unchanged by
+  drawn edits; the dirty re-read equals a whole read and reads only the
+  squares the dirty boxes meet; bridges, walls, rubble and water read by
+  the rule; cover against each edition's examples (Findings); a stale
+  move stops at the last spot it reaches, blocked, unreachable or low,
+  with the unchanged readings walking it to the end; a carved floor drops
+  its body by the edition's fall.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
@@ -858,4 +903,14 @@ with the recommendations." Each was built as recommended on 2026-12-07
   `MAX_JOINTS`, `WEIGHT_UNIT`, `LiveBody::skin` with `SkinnedPose`,
   `LiveBodyError::InvalidSkin`, `BodyDrawStats::skinned`, the glTF
   attribute `_PALETTE`, and the shader file `skinned.wgsl` (`vs_skin`,
-  `fixed_shade`).
+  `fixed_shade`); from H13, `SpotReading` (`floor`, `headroom`,
+  `cover_from`), `Terrain::{Open, Difficult, Hazard, Water, Blocked}`,
+  `CoverMemo`, `OccupancyRevision`, `Diagonals::{Uniform, Alternating}`
+  and `plane`, `distance3`, `square_of`, `level_of`, `columns`,
+  `squares_meeting`, `Facing8`, `burst`, `emanation`, `cone`, `line`,
+  `places::segment`, `Edition::{Srd5e, Pf2e}` and `from_pack`, `Size`,
+  `Share`, `ReadingRule` (`band`, `blocked`, `difficult`, `step`),
+  `Cell`, `BoardView`, `body_box`, `read_square`, `Readings` (`reread`,
+  `holds`, `clear_cover`), `BodySpace`, `Cover5e`, `CoverPf2e`, `Step`,
+  `Damage`, `Fall`, `Jumper`, `Jump`, `PlannedMove`, `Stop`, `Walked`,
+  `walk` and `drop`.

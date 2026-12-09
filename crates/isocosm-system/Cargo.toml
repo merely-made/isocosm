@@ -12,6 +12,8 @@ description = "Isocosm's system-plugin lane: a game system is a schema plus Lua 
 isocosm-core = { workspace = true }
 isocosm-campaign = { workspace = true }
 cosmograph = { workspace = true }
+# The occupancy view and its sight ray, which the board reads (case 1308).
+isometer-space = { workspace = true }
 serde = { workspace = true }
 # Sheets, saves and generator records; the SRD lists now load from packs/ as TOML.
 serde_json = { workspace = true }
@@ -23,6 +25,7 @@ didgeridoo = { git = "https://github.com/merely-made/didgeridoo", branch = "main
 [dev-dependencies]
 isocosm-native = { workspace = true, default-features = false }
 isometer-core = { workspace = true }
+isometer-space = { workspace = true, features = ["fixtures"] }
 
 # App-local terminal authoring; normal runtime builds do not carry syntax tooling.
 [features]

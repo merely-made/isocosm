@@ -26,10 +26,12 @@ mod sight;
 mod tests;
 #[cfg(test)]
 mod reuse_tests;
+#[cfg(test)]
+mod segment_tests;
 
 pub use join::join;
 pub use route::{Body, route_over};
-pub use sight::ray;
+pub use sight::{ray, segment};
 
 /// The stances a walker at stance `at` can step to across one column under
 /// `rules`' climb, each with its rise; a drop of any depth within headroom
