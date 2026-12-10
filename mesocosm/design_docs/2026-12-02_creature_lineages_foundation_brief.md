@@ -190,6 +190,37 @@ The content address digests grammar version, role, half-extent, the genes in
 scope and the form seed, so relatives whose scoped genes agree share one
 volume.
 
+**As built, 2026-12-10 (hunks D8).** Mark chose to build the grammar with
+the hunks work, so a severed part fills from its lineage's own form. It
+differs from the sketch above in these places:
+
+- The grammar is `isometer_core::form`, under the sim and the mesh both,
+  because a severed part's content is hashed into state and Cosmograph does
+  not depend on `isometer-mesh`. `isometer_mesh::form` re-exports it and
+  holds `voxelize(part, half) -> Volume`. The material slots 240 to 245 are
+  defined once, in the core.
+- `Prim` is `isometer_core::hunk::Prim`, in `i64` at 1/65 536 of a voxel
+  (the hunk fill's unit), and `FormPart::blend` is in the same unit. Genes
+  stay `i32` at 1/4096.
+- `express` takes `genes: &[(String, i32)]` and reads the last of a
+  repeated key, so a caller lists the widest scope first. Sixteen blocks
+  answer by name: the four roles' (lump, rod, sheet, point), branch, joint,
+  tube and shell, and snout, jaw, ear, horn, wing, fin, crest and pincer.
+  Each block's doc lists its genes with defaults and clamps.
+- The fill is `form::solid`, with `form::content` for the sim's materials.
+  It keeps the largest 6-connected component, and a voxel takes the slot
+  and pattern domain of a primitive it lies inside, trim over feature over
+  bulk, which is how a nose, a tooth or a rib is stamped.
+- The joint ball sits at the part's centre, which is every Cosmograph
+  part's pivot. The tube and the shell leave it out: their hollow is what
+  their name declares (ruling 494). The parent's half of the invariant, the
+  same ball at the attachment, is not built.
+- `FormGenome` carries `levels` by linkage group and a half `steps` per
+  gene (§11.2), and the world's catalogue is `WorldTraits::forms`
+  (`schemas`, `shapes`). `Command::Form` admits a genome against it.
+- Not built: drift and crossing of form genes (§5.3), morph odds on choice
+  and flag groups (§11.2), the shape cache, and the presentation rungs.
+
 ### 5.2 procedural-pixel-creatures onto isometer
 
 | procedural-pixel-creatures | Isometer and Cosmograph |

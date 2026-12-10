@@ -966,6 +966,67 @@ over the stand-in; D9 confirms what H8 built.
   `LotAt::Source` over `StockSource::Hunk`, as an asserted lot's is;
   when no child keeps the parent's id, the lot's own key moves to the
   first child holding any of it (`LotAt::Held`), and with none it closes.
+- 2026-12-10, D8: the grammar is `isometer_core::form`, not
+  `isometer-mesh` as the lineages brief sketched it: Cosmograph hashes a
+  severed part's content into state and depends on `isometer-core` alone.
+  `isometer_mesh::form` re-exports it and adds `voxelize` to a `Volume`;
+  the material slots 240 to 245 moved to the core, one definition.
+- 2026-12-10, D8: `Prim` gained `Plate`, a triangle with a thickness. Its
+  distance is the triangle's nearest point by Voronoi region in `i128`,
+  region tests exact and weights rounded at 1/65 536; coordinates are read
+  to 256 voxels so the products stay in range. H8's pinned fill digest did
+  not move.
+- 2026-12-10, D8: `express` holds sixteen blocks, written in the part's
+  own proportions (axes ranked long, mid, thin; coordinates at 1/4096 of a
+  half-extent), so one block serves every box. Radii are held to
+  `hunk::THIN`. At their defaults every block fills one 6-connected solid
+  over drawn boxes with nothing dropped, and every voxel centre inside the
+  joint ball is solid. Under drawn genes the largest component is kept,
+  which is the guard, not the rule.
+- 2026-12-10, D8: a voxel's slot and domain are those of a primitive it
+  lies inside, trim over feature over bulk. The fill's own lead (the
+  primitive adding most) ties wherever two primitives are both deeper
+  than the blend, which left a lens, a nose or a rib unseen inside the
+  bulk. Severed parts read neither: every voxel is the tissue's material.
+- 2026-12-10, D8: the tube and the shell carry no joint ball. A ball of
+  the thinnest half-extent at the centre would plug the hollow their name
+  declares (ruling 494). A tube too slim for a bore fills.
+- 2026-12-10, D8: a severed part's content is its own frame (`2 · half`
+  a side), placed with the cube rotation of the pose's yaw over the
+  part's composed yaw, its centre on the middle of the box it stood in. A
+  rigid part's voxels land inside that box exactly. An articulated part's
+  box is its posed bounds, so its rest form is centred there on whole
+  cells and may pass the bounds: a bent leg lies straight, as before, now
+  in its own shape. A joint's anchors are read back through the turn.
+- 2026-12-10, D8: over ten drawn severings, 44 of 45 parts with two
+  half-extents of three or more took other voxels under a genome (girth
+  a half, two levels) than under the grammar's defaults. Parts of one
+  voxel's half-extent fill whole either way: the thin floor is the size of
+  the box.
+- 2026-12-10, D8: the fill's time at the size cap
+  (`form::tests::measure_fill_time_at_the_size_cap`, release, one core):
+  a part 64 a side fills in 39 ms as a lump, 80 ms as a wing, 82 ms as a
+  tube and 125 ms as a shell; 32 a side takes 5 to 15 ms and 8 a side
+  under half a millisecond. Before each primitive was bounded the tube
+  took 906 ms and the shell 607 ms: `Prim::reach` gives the box outside
+  which a primitive adds nothing at a blend, and the fill skips it there.
+  Drawn points outside a reach are all at least the blend away, and both
+  pinned digests stand.
+- 2026-12-10, D8: the form genome is `cosmograph::lineage::form`, on
+  `Lineage::form`, admitted against `WorldTraits::forms` and changed only
+  by `Command::Form`, which draws its living members as a policy's
+  adoption does (`Entity::drawn`, one draw serving both). A member's level
+  in a linkage group is `draw(drawn, "form:<group>") % levels`. The budget
+  `forms.shapes` bounds the product of levels over the groups whose form
+  genes one kind of part reads, a kind being a role, a tagma and a shape
+  name the schema scopes by; unset, it is one and every group is locked.
+- 2026-12-10, D8: left for the lineages work, each outside this plan's
+  rows: drift and crossing of form genes (lineages brief §5.3), morph odds
+  on choice and flag groups (§11.2; those kinds take no step here), the
+  parent's side of the joint ball at an attachment, a cache of filled
+  shapes by `form::address`, and the presentation rungs. No world's
+  generator writes a form schema yet, so a generated lineage's parts take
+  the grammar's defaults until one is declared or a `Command::Form` lands.
 
 ## Progress
 
@@ -1249,6 +1310,19 @@ over the stand-in; D9 confirms what H8 built.
   pieces by book shares with only the cut debited; a carve of a polity's
   lot deeds toward its members, its representatives, or nobody once it
   has ended.
+- 2026-12-10: D8 built. `isometer_core::form` (`express`, `solid`,
+  `content`, `address`, the plate primitive), `isometer_mesh::form::
+  voxelize`, `cosmograph::lineage::form` (`FormGenome`, `FormSchema`,
+  `Command::Form`), and severed parts filling from them
+  (`hunks/parts.rs`). Draws: each block at its defaults is one connected
+  solid holding its joint ball; a gene moves the block that reads it and
+  no other key does; a fill is the same in any primitive order and hashes
+  to a pinned digest; a plate's distance agrees with a sampled triangle; a
+  world admits a genome inside its ranges and budget and refuses each
+  breach; a member expresses its group's level; a form changes only by
+  its logged command, which replays; a severed part's hunk is its form's
+  voxels, turned as it stood, inside its box, beside a line with no
+  genome taking the defaults.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
@@ -1351,4 +1425,20 @@ over the stand-in; D9 confirms what H8 built.
   `hunk_boundary`, `stepped`, `SiteCells` (in `isometer_space::table`) and
   `Sited`; from D5 to D7, the private `Debit` (`at`, `before`, `left`),
   `welded`, `taken`, `owed`, `divided`, `piece_key` and `Debited::made`,
-  and the lot key form `key#<hunk id>`, which reaches saves.
+  and the lot key form `key#<hunk id>`, which reaches saves; from D8,
+  `isometer_core::form` with `FormPart`, `express`, `solid`, `content`,
+  `address`, `GENE_UNIT`, `DOMAIN_CORE`, `DOMAIN_FEATURE`, `DOMAIN_TRIM`,
+  `Prim::Plate`, `Prim::{reach, reaches}`, `hunk::THIN`, the sixteen block
+  names and every gene key
+  (`form:blend`, `form:girth`, `form:taper`, `form:belly`, `form:lobes`,
+  `form:lobe`, `form:bend`, `form:knob`, `form:width`, `form:thickness`,
+  `form:rib`, `form:bead`, `form:lens`, `form:forks`, `form:spread`,
+  `form:wall`, `form:open`, and the dotted keys of snout, jaw, ear, horn,
+  wing, fin, crest and pincer), which reach saves through a genome's
+  schema; `isometer_mesh::form::voxelize`; `cosmograph::lineage::form`
+  with `Stream`, `Scope`, `GeneKind`, `GeneDef`, `FormSchema` (`template`,
+  `fingerprint`), `FormCatalogue` (`schemas`, `shapes`), `FormGenome`
+  (`levels`, `steps`, `levels_of`, `shapes`, `value`, `scoped`),
+  `PartForm`, `Simulation::{part_form, adopt_form}`, `Lineage::form`,
+  `WorldTraits::forms`, `Command::Form` and its outcome `formed`; and
+  `LaidPart` (`bounds`, `form`, `half`, `turn`, `centre`).

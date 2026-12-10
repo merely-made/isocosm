@@ -56,18 +56,11 @@ pub const VOXEL_GRAMMAR_V1: u16 = 1;
 pub const MAX_PACK_VOLUMES: usize = 16;
 /// Safety bound for an independently serialised volume before allocation.
 pub const MAX_VOLUME_VOXELS: usize = 64 * 64 * 64;
-/// Neutral structural surface: bulk and stem tissue.
-pub const MATERIAL_BODY: u8 = 240;
-/// Neutral structural surface: limbs and tendrils.
-pub const MATERIAL_LIMB: u8 = 241;
-/// Neutral structural surface: leaves, plates and shells.
-pub const MATERIAL_PLATE: u8 = 242;
-/// Neutral structural surface: sensory bead or lens.
-pub const MATERIAL_SENSOR: u8 = 243;
-/// A dark structural seam, used on a limb's central joint plane.
-pub const MATERIAL_JOINT: u8 = 244;
-/// A pale structural edge, used sparingly on plate and sensor surfaces.
-pub const MATERIAL_EDGE: u8 = 245;
+// The structural material slots, 240 to 245, are the form grammar's
+// (`isometer_core::form`), which both the sim and this crate fill by.
+pub use isometer_core::form::{
+    MATERIAL_BODY, MATERIAL_EDGE, MATERIAL_JOINT, MATERIAL_LIMB, MATERIAL_PLATE, MATERIAL_SENSOR,
+};
 
 /// Generated content and the palette whose templates cite it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

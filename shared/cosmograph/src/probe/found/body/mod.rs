@@ -229,6 +229,7 @@ impl BodyFounding {
         let mut lineages = BTreeMap::from([(
             "world:ground".into(),
             Lineage {
+                form: None,
                 policy: None,
                 parent: None,
                 revision: 1,
@@ -267,6 +268,7 @@ impl BodyFounding {
             lineages.insert(
                 lineage,
                 Lineage {
+                    form: None,
                     policy: None,
                     parent: None,
                     revision: 1,

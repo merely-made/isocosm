@@ -21,7 +21,7 @@ mod tests;
 
 pub use content::{ContentError, HunkContent};
 pub use cube::CubeRotation;
-pub use fill::{Prim, boxed, fill, inscribed};
+pub use fill::{Prim, THIN, boxed, fill, inscribed};
 pub use quat::{ONE, Quat};
 pub use settings::{PlayerHand, Settings};
 

@@ -39,6 +39,14 @@ pub struct WorldTraits {
     /// hashes as before.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub tissues: BTreeMap<Key, u8>,
+    /// The world's form schemas and its budget of shapes (creature
+    /// lineages brief §5.1, §11.2). Empty, no lineage holds a form genome,
+    /// and the world serializes and hashes as before.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::lineage::form::FormCatalogue::is_empty"
+    )]
+    pub forms: crate::lineage::form::FormCatalogue,
     /// The world's declared fields (field substrate brief §6). Empty, it
     /// runs none, and serializes and hashes as before.
     #[serde(default, skip_serializing_if = "super::FieldSchema::is_empty")]

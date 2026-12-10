@@ -26,6 +26,7 @@
 //! BodyPlan       the heritable rules that decide where growth goes
 //! Ground         brick truth: solid voxels, revisions, a dirty queue
 //! hunk           loose voxel volumes: content, cube rotations, quats
+//! form           the form grammar: a part's primitives from its genes
 //! guarded        the integer helpers every rule and kernel share
 //! snapshot       postcard encode/decode plus the FNV-1a state witness
 //! wire           the shared framed header
@@ -35,6 +36,7 @@ pub mod anatomy;
 pub mod body;
 #[cfg(feature = "fixtures")]
 pub mod fixtures;
+pub mod form;
 pub mod ground;
 pub mod guarded;
 pub mod hunk;

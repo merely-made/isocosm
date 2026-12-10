@@ -106,6 +106,7 @@ pub fn genesis(seed: u64, side: u32, extent: u64) -> Result<Genesis> {
     };
     let mut g = founding.generate()?;
     let lineage = |kingdom: &str| Lineage {
+        form: None,
         parent: None,
         revision: 1,
         traits: BTreeSet::new(),
@@ -187,6 +188,7 @@ pub(crate) fn legacy_genesis_v2(seed: u64, side: u32, extent: u64) -> Result<Gen
     };
     let mut g = founding.generate()?;
     let lineage = |kingdom: &str| Lineage {
+        form: None,
         parent: None,
         revision: 1,
         traits: BTreeSet::new(),

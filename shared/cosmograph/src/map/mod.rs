@@ -108,6 +108,7 @@ pub(crate) fn validate_sites(g: &Genesis, sites: &BTreeMap<Id, Site>) -> Result<
             return Err("a tissue map names no dead class or maps one to air".into());
         }
     }
+    crate::lineage::form::validate(&g.world, &g.lineages)?;
     if g.world.materials.len() > 256 {
         return Err("more materials than a voxel can name".into());
     }

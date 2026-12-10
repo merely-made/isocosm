@@ -6,17 +6,50 @@
 //! ball per attachment; a world mapping no tissue lays none; a carve of a
 //! carcass debits its part's ledger while a living part is refused; a
 //! regrowing fragment lies as hunks until it is placed, and a dead part's
-//! hunk goes with its matter.
+//! hunk goes with its matter. And hunks D8: a part's voxels are its
+//! lineage's form, turned as it stood.
 
 use super::*;
+use crate::lineage::form::{FormGenome, FormSchema, GeneDef, GeneKind, Scope, Stream};
 use crate::spatial::{Pose, foraging::Resident};
-use isometer_core::{PartId, Yaw};
+use isometer_core::{PartId, Role, Yaw};
+
+const SCHEMA: &str = "form:test";
+
+/// A body's girth and a limb's taper, in one linkage group.
+fn schema() -> FormSchema {
+    let gene = |key: &str, scope, min, max| GeneDef {
+        key: key.into(),
+        linkage: "g:build".into(),
+        stream: Stream::Form,
+        scope,
+        kind: GeneKind::Scalar { min, max },
+        sigma: 50,
+    };
+    FormSchema {
+        genes: vec![
+            gene("form:girth", Scope::Body, 1024, 4096),
+            gene("form:taper", Scope::Role(Role::Limb), -3584, 3584),
+        ],
+    }
+}
+
+/// A slim build, two levels wide.
+fn genome() -> FormGenome {
+    let mut g = schema().template(SCHEMA, [7, 0, 0, 0]);
+    g.genes = vec![2048, 2000];
+    g.levels = [("g:build".to_string(), 2)].into();
+    g.steps = vec![512, 400];
+    g
+}
 
 /// A world whose dead flesh, litter and wood fill as rock, or one mapping
 /// no tissue.
 fn severable(seed: u64, mapped: bool) -> Fixture {
     let bodies = |f: &mut crate::Founding| f.bodies = Some(crate::bodied::Bodies::default());
     founded_with(seed, bodies, |g| {
+        g.world.forms.schemas.insert(SCHEMA.into(), schema());
+        g.world.forms.shapes = 4;
         if mapped {
             let rock = g
                 .world
@@ -218,18 +251,13 @@ fn a_carcass_is_carved_from_its_ledger_and_a_living_part_is_refused() {
             let (id, p) = links(fx, fragment)[0];
             let hunk = fx.table().hunks[&id].clone();
             let content = fx.table().contents[&hunk.content].0.clone();
-            let (v, _) = content.solid().next().unwrap();
-            let origin = hunk.placement.at.map(|c| c.div_euclid(MOTION_SCALE));
-            let pivot = hunk.pivot.map(|c| c.div_euclid(MOTION_SCALE));
-            let cell = [0, 1, 2].map(|k| origin[k] - pivot[k] + i64::from(v[k]));
-            // Resting on the grid at its laid box, so the carve meets it.
+            // It is laid on whole cells; resting there, the carve meets it.
             let mut table = fx.table();
             let mut resting = hunk.clone();
             resting.rest = Rest::Resting {
                 on: Support::Ground,
             };
-            resting.placement.at =
-                [0, 1, 2].map(|k| (origin[k] - pivot[k]) * MOTION_SCALE + hunk.pivot[k]);
+            let (cell, _) = resting.footprint(&content).expect("laid on the grid")[0];
             let view = View::over(&fx.sim.genesis, &fx.sim.state.sites).unwrap();
             table.put(&view, fx.site, resting, content.clone()).unwrap();
             fx.sim.state.hunks.insert(fx.site, table);
@@ -356,4 +384,100 @@ fn a_regrowing_fragment_lies_until_placed_and_a_dead_part_goes_with_its_matter()
         drawn += 1;
     }
     assert!(drawn >= 3, "too few drawn fragments: {drawn}");
+}
+
+#[test]
+fn a_severed_part_fills_from_its_lineages_form_turned_as_it_stood() {
+    let (mut drawn, mut differ, mut sizeable) = (0, 0, 0);
+    for seed in 0..10 {
+        let mut f = severable(seed, true);
+        let Some((body, part, cells)) = posed(&mut f, seed) else {
+            continue;
+        };
+        let mut plain = severable(seed, true);
+        posed(&mut plain, seed).unwrap();
+        let e = f.sim.state.population.get(body).unwrap().clone();
+        f.sim.adopt_form(&e.lineage, &genome()).unwrap();
+        // The standing body, drawn by the adoption, and where its parts stood.
+        let e = f.sim.state.population.get(body).unwrap().clone();
+        assert!(e.drawn.is_some());
+        let doc = e.body.as_ref().unwrap();
+        let pose = f.sim.state.spatial_poses[&body].pose.clone();
+        let boxes = crate::spatial::embodiment::part_boxes(doc, &pose).unwrap();
+        let subtree = doc.descendants(part);
+        let fragment = f
+            .sim
+            .wound(body, Some(part), cells)
+            .unwrap()
+            .fragment
+            .unwrap();
+        let bare = plain
+            .sim
+            .wound(body, Some(part), cells)
+            .unwrap()
+            .fragment
+            .unwrap();
+        f.holds();
+        let (table, control) = (f.table(), plain.table());
+        let unformed: std::collections::BTreeMap<PartId, HunkId> = links(&plain, bare)
+            .into_iter()
+            .map(|(h, p)| (p, h))
+            .collect();
+        let laid = links(&f, fragment);
+        assert!(!laid.is_empty(), "seed {seed}");
+        for (id, p) in laid {
+            let old = subtree[p.0 as usize];
+            let form = f.sim.part_form(&e, old).unwrap();
+            let schema = schema();
+            let role = isometer_core::classify(form.half);
+            assert_eq!(
+                form.genes,
+                genome().scoped(
+                    &schema,
+                    role,
+                    e.situs(old).map(|s| s[0]),
+                    &form.shape,
+                    e.drawn
+                ),
+                "seed {seed}: the member's own genes"
+            );
+            assert_eq!((form.seed, form.genes[0].0.as_str()), (7, "form:girth"));
+            let rock = f.rock;
+            let want = isometer_core::form::content(&form.express(), form.half, &|_, _| rock);
+            let hunk = &table.hunks[&id];
+            assert_eq!(
+                hunk.content,
+                want.volume_ref(),
+                "seed {seed}: its form's voxels"
+            );
+            let turn = CubeRotation::from_yaw(pose.yaw.compose(doc.world_yaw(old).unwrap()));
+            assert_eq!(hunk.placement.orientation, Orientation::Cube(turn));
+            // Every voxel is one site cell inside the box the part stood in.
+            assert_eq!(hunk.rest, Rest::Moving);
+            let mut resting = hunk.clone();
+            resting.rest = Rest::Resting {
+                on: Support::Ground,
+            };
+            let stood = resting.footprint(&want).expect("laid on whole cells");
+            let [lo, hi] = boxes[&old];
+            assert_eq!(stood.len(), want.solid().count());
+            for (c, m) in &stood {
+                assert!((0..3).all(|k| lo[k] <= c[k] && c[k] < hi[k]), "seed {seed}");
+                assert_eq!(*m, rock);
+            }
+            // Control: the same part of a line with no genome takes the
+            // grammar's defaults.
+            let defaults = isometer_core::form::express(role, &form.shape, form.half, &[], 0);
+            let plainly = isometer_core::form::content(&defaults, form.half, &|_, _| rock);
+            assert_eq!(control.hunks[&unformed[&p]].content, plainly.volume_ref());
+            sizeable += usize::from(form.half.iter().filter(|h| **h >= 3).count() >= 2);
+            differ += usize::from(plainly != want);
+        }
+        drawn += 1;
+    }
+    assert!(drawn >= 3, "too few drawn severings: {drawn}");
+    assert!(
+        sizeable == 0 || differ > 0,
+        "{sizeable} sizeable parts, none moved by the genome"
+    );
 }

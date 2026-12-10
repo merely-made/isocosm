@@ -246,6 +246,12 @@ pub enum Command {
     /// appending its inverse: the log is never rewritten. Its outcome is
     /// the undo's own receipt.
     Undo { entry: Key, by: crate::schema::EditBy },
+    /// A lineage commits a form genome (creature lineages brief §5.3;
+    /// hunks D8): the only way one changes.
+    Form {
+        lineage: Key,
+        genome: crate::lineage::form::FormGenome,
+    },
 }
 
 /// Whether a carve's matter goes to the carver, which saves leave unsaid.

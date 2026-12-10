@@ -143,7 +143,9 @@ pub(crate) fn found(f: &Founding, g: &mut Genesis, played: Played) -> Result<()>
         }
         for (&first, cohort) in &mut g.population.groups {
             let of = &cohort.entity.lineage;
-            if cohort.entity.drawn.is_none() && g.lineages.get(of).is_some_and(|l| l.policy.is_some()) {
+            if cohort.entity.drawn.is_none()
+                && g.lineages.get(of).is_some_and(|l| l.policy.is_some() || l.form.is_some())
+            {
                 cohort.entity_mut().drawn = Some(crate::draw(seed, "policy:expression", &[first]));
             }
         }

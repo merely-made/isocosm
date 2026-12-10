@@ -273,6 +273,11 @@ pub struct Lineage {
     /// the hand-written score, which serializes and hashes as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub policy: Option<crate::directing::policy::LineagePolicy>,
+    /// Its form genome (creature lineages brief §5.3; hunks D8); absent,
+    /// its parts take the form grammar's defaults, which serializes and
+    /// hashes as before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub form: Option<crate::lineage::form::FormGenome>,
     /// What it has eaten whole, by kind (case 1203; lineage-rounds D10);
     /// empty unless the world's draft rule is set, which serializes and
     /// hashes as before.

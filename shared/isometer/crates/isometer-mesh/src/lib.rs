@@ -48,6 +48,7 @@
 pub mod bake;
 pub mod content;
 pub mod flatten;
+pub mod form;
 pub mod greedy;
 pub mod live;
 pub mod profile;

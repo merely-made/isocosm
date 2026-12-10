@@ -3,10 +3,13 @@
 
 //! Severed parts as hunks (destructible volumes brief §8, Bodies 13). When a
 //! part loses every cell its subtree is tombstoned as before, and each part
-//! of the fragment lies as a hunk at the box it stood in, filled by case
-//! 1299's rule from the ellipsoid inscribed in that box (hunks D8), each
-//! voxel the material the world maps its tissue's dead class to, joined to
-//! its neighbours by `Ball` joints mirroring the attachments. The fragment
+//! of the fragment lies as a hunk where it stood, filled by case 1299's
+//! rule from the primitives the form grammar gives it (hunks D8): its
+//! role's or its name's shape block, read with the genes its lineage's
+//! form genome scopes to it in that member. The content is the part's own
+//! frame, turned as the part stood; each voxel is the material the world
+//! maps its tissue's dead class to. Neighbours are joined by `Ball` joints
+//! mirroring the attachments. The fragment
 //! entity stays (hunks D9): a hunk's books are its part's ledger, read in
 //! place, so rot and the dead-stock mouths go on reaching it; a carve
 //! debits that ledger. A part's hunk goes when its matter is gone, its
@@ -14,6 +17,7 @@
 //! never meets a living part.
 
 use crate::{Result, schema::*, simulation::Simulation, spatial::embodiment::Box3, terrain::View};
+use isometer_core::form::FormPart;
 use isometer_core::hunk::{
     self as h, Anchor, CubeRotation, Hunk, HunkId, Joint, JointKind, MOTION_SCALE,
 };
@@ -29,14 +33,44 @@ pub type Parts = BTreeMap<Id, BTreeMap<HunkId, (Id, PartId)>>;
 pub const TISSUES: [&str; 3] = ["dead:litter", "dead:wood", "dead:carrion"];
 
 /// A severed subtree's geometry, taken as it stood before the body let it
-/// go: each of the fragment's parts by its id there, with its placed box and
-/// the material its tissue maps to, and a `Ball` joint per attachment at the
-/// child's pivot, at 1/`MOTION_SCALE`.
+/// go: each of the fragment's parts, and a `Ball` joint per attachment at
+/// the child's pivot, at 1/`MOTION_SCALE`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Laid {
     pub site: Id,
-    pub parts: Vec<(PartId, Box3, u8)>,
+    pub parts: Vec<LaidPart>,
     pub joints: Vec<(PartId, PartId, [i64; 3])>,
+}
+
+/// One part of a severed subtree: its id in the fragment, the box it
+/// stood in, the material its tissue maps to, its form in its own frame
+/// with the half-extents that frame spans, and how that frame stood
+/// turned in the site.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct LaidPart {
+    pub id: PartId,
+    pub bounds: Box3,
+    pub material: u8,
+    pub form: FormPart,
+    pub half: [i32; 3],
+    pub turn: CubeRotation,
+}
+
+impl LaidPart {
+    /// The part's content in its own frame, every voxel its material.
+    pub(crate) fn content(&self) -> h::HunkContent {
+        let material = self.material;
+        isometer_core::form::content(&self.form, self.half, &move |_, _| material)
+    }
+
+    /// The site cell of the content's centre: the middle of the box the
+    /// part stood in, moved to the whole cells the turned content spans
+    /// (an articulated part's box is its posed bounds, not its own).
+    pub(crate) fn centre(&self) -> [i64; 3] {
+        let [lo, hi] = self.bounds;
+        let turned = self.turn.apply(self.half.map(i64::from)).map(i64::abs);
+        [0, 1, 2].map(|k| (lo[k] + hi[k] - 2 * turned[k]).div_euclid(2) + turned[k])
+    }
 }
 
 /// The dead class part `id` of `e` would be: wood or litter for a plant by
@@ -99,10 +133,22 @@ impl Simulation {
             let Some(material) = tissues.get(class(e, *old)) else {
                 continue;
             };
-            if (0..3).any(|k| hi[k] - lo[k] > cap || hi[k] <= lo[k]) {
+            let (Some(form), Some(yaw)) = (self.part_form(e, *old), doc.world_yaw(*old)) else {
+                continue;
+            };
+            if (0..3)
+                .any(|k| 2 * i64::from(form.half[k]) > cap || form.half[k] <= 0 || hi[k] <= lo[k])
+            {
                 continue;
             }
-            laid.parts.push((ids[old], [lo, hi], *material));
+            laid.parts.push(LaidPart {
+                id: ids[old],
+                bounds: [lo, hi],
+                material: *material,
+                form: form.express(),
+                half: form.half,
+                turn: CubeRotation::from_yaw(at.pose.yaw.compose(yaw)),
+            });
         }
         for old in subtree.iter().filter(|id| **id != part) {
             let Some(parent) = doc
@@ -143,22 +189,28 @@ impl Simulation {
         {
             let a = View::over(&self.genesis, &self.state.sites)?;
             let table: &mut HunkTable = tables.entry(laid.site).or_default();
-            let mut put: BTreeMap<PartId, (HunkId, [i64; 3], [u32; 3])> = BTreeMap::new();
-            for (part, [lo, hi], material) in &laid.parts {
-                let size = [0, 1, 2].map(|k| (hi[k] - lo[k]) as u32);
-                let content = h::fill(size, &[vec![(h::boxed(size), *material)]], MOTION_SCALE);
+            // Each laid part's hunk, with the site point of its content's
+            // centre and how it is turned, for the joints' local anchors.
+            let mut put: BTreeMap<PartId, (HunkId, [i64; 3], &LaidPart)> = BTreeMap::new();
+            for part in &laid.parts {
+                let content = part.content();
                 if content.solid().next().is_none() {
                     continue;
                 }
                 let pivot = isometer_space::hunks::centroid(&content, &weight);
+                let centre = part.centre().map(|c| c * MOTION_SCALE);
+                // A content point p stands at `at + turn · (p − pivot)`,
+                // and the content's own centre stands at `centre`.
+                let own = part.half.map(|v| i64::from(v) * MOTION_SCALE);
+                let off = part.turn.apply([0, 1, 2].map(|k| pivot[k] - own[k]));
                 let id = table.allocate()?;
                 let hunk = Hunk {
                     id,
                     content: content.volume_ref(),
                     pivot,
                     placement: Placement {
-                        at: [0, 1, 2].map(|k| lo[k] * MOTION_SCALE + pivot[k]),
-                        orientation: Orientation::Cube(CubeRotation::IDENTITY),
+                        at: [0, 1, 2].map(|k| centre[k] + off[k]),
+                        orientation: Orientation::Cube(part.turn),
                     },
                     rest: Rest::Moving,
                     cause: None,
@@ -169,19 +221,25 @@ impl Simulation {
                 links
                     .entry(laid.site)
                     .or_default()
-                    .insert(id, (fragment, *part));
-                put.insert(*part, (id, *lo, size));
+                    .insert(id, (fragment, part.id));
+                put.insert(part.id, (id, centre, part));
             }
             for (parent, child, point) in &laid.joints {
                 let (Some(p), Some(c)) = (put.get(parent), put.get(child)) else {
                     continue;
                 };
-                let local = |(id, lo, size): &(HunkId, [i64; 3], [u32; 3])| {
-                    let at = [0, 1, 2].map(|k| {
-                        (point[k] - lo[k] * MOTION_SCALE)
-                            .clamp(0, i64::from(size[k]) * MOTION_SCALE)
-                    });
-                    Anchor::Hunk(*id, at)
+                // The joint's point in a hunk's content: back through its
+                // turn from the content's centre, held inside the content.
+                let local = |(id, centre, part): &(HunkId, [i64; 3], &LaidPart)| {
+                    let own = part.half.map(|v| i64::from(v) * MOTION_SCALE);
+                    let back = part
+                        .turn
+                        .inverse()
+                        .apply([0, 1, 2].map(|k| point[k] - centre[k]));
+                    Anchor::Hunk(
+                        *id,
+                        [0, 1, 2].map(|k| (own[k] + back[k]).clamp(0, 2 * own[k])),
+                    )
                 };
                 table.joints.push(Joint {
                     a: local(p),

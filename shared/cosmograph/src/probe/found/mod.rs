@@ -180,6 +180,7 @@ impl ProbeFounding {
         let mut lineages = BTreeMap::from([(
             "world:ground".into(),
             Lineage {
+                form: None,
                 policy: None,
                 parent: None,
                 revision: 1,
@@ -214,6 +215,7 @@ impl ProbeFounding {
             lineages.insert(
                 lineage,
                 Lineage {
+                    form: None,
                     policy: None,
                     parent: None,
                     revision: 1,
@@ -253,6 +255,7 @@ impl ProbeFounding {
             lineages.insert(
                 lineage,
                 Lineage {
+                    form: None,
                     policy: None,
                     parent: None,
                     revision: 1,
@@ -542,6 +545,7 @@ pub(super) fn member(
 
 pub(super) fn world_traits() -> WorldTraits {
     WorldTraits {
+        forms: Default::default(),
         shape: "shape:graph".into(),
         scale: "scale:macro".into(),
         base_unit_micrometres: 1000,

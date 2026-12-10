@@ -150,6 +150,10 @@ pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String
             sim.adopt_policy(lineage, policy)?;
             Ok("adopted".into())
         },
+        Command::Form { lineage, genome } => {
+            sim.adopt_form(lineage, genome)?;
+            Ok("formed".into())
+        },
         Command::Speciate { founder, name } => sim.speciate(*founder, name),
         Command::Assert(assertion) => sim.assert(assertion).and_then(|o| sim.founding_event(command, o)),
         Command::AttachSite { place, attachment } => sim.attach_site(place, attachment),

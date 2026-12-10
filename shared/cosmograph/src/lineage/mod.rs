@@ -18,6 +18,7 @@ pub mod boundary;
 pub mod chronicle;
 pub mod draft;
 pub mod drift;
+pub mod form;
 pub(crate) mod offspring;
 pub mod grammar;
 pub mod program;
@@ -43,6 +44,8 @@ mod tests;
 mod draft_tests;
 #[cfg(test)]
 mod drift_tests;
+#[cfg(test)]
+mod form_tests;
 #[cfg(test)]
 mod grammar_tests;
 #[cfg(test)]

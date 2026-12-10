@@ -487,6 +487,7 @@ fn tips_world() -> (Rules, Development) {
 
 fn lines(d: &Development) -> BTreeMap<String, Lineage> {
     let line = Lineage {
+        form: None,
         parent: None,
         revision: 1,
         traits: BTreeSet::new(),

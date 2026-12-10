@@ -33,13 +33,135 @@ pub enum Prim {
         ra: i64,
         rb: i64,
     },
+    /// A triangle of points thickened by `thick`, half to each side, its
+    /// rim rounded: a membrane, fin or wall facet.
+    Plate { p: [[i64; 3]; 3], thick: i64 },
 }
 
+/// Half a voxel's diagonal, √3 / 2 at 1/`MOTION_SCALE`, rounded up: 56 756.
+/// A primitive whose every radius is at least this fills each voxel its
+/// axis touches, so a thin form stays 6-connected (creature lineages brief
+/// §5.1).
+pub const THIN: i64 = (MOTION_SCALE * 866_026 + 999_999) / 1_000_000;
+
+/// The widest coordinate a plate's distance reads, 256 voxels: past it a
+/// point is clamped, so the triangle test's products stay inside `i128`.
+const REACH: i64 = 256 * MOTION_SCALE;
+
+/// The point of triangle `t` nearest `p`, by the Voronoi regions of its
+/// corners, edges and face. Region tests are exact; a weight along an edge
+/// or across the face rounds at 1/`MOTION_SCALE`. A triangle with no area
+/// reads as its edges.
+fn nearest_on(t: [[i128; 3]; 3], p: [i128; 3]) -> [i128; 3] {
+    let s = i128::from(MOTION_SCALE);
+    let sub = |a: [i128; 3], b: [i128; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    let dot = |a: [i128; 3], b: [i128; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let along = |from: [i128; 3], dir: [i128; 3], n: i128, d: i128| {
+        let w = if d == 0 {
+            0
+        } else {
+            div_round(n * s, d).clamp(0, s)
+        };
+        [0, 1, 2].map(|k| from[k] + div_round(dir[k] * w, s))
+    };
+    let [a, b, c] = t;
+    let (ab, ac, ap) = (sub(b, a), sub(c, a), sub(p, a));
+    let (d1, d2) = (dot(ab, ap), dot(ac, ap));
+    if d1 <= 0 && d2 <= 0 {
+        return a;
+    }
+    let bp = sub(p, b);
+    let (d3, d4) = (dot(ab, bp), dot(ac, bp));
+    if d3 >= 0 && d4 <= d3 {
+        return b;
+    }
+    let vc = d1 * d4 - d3 * d2;
+    if vc <= 0 && d1 >= 0 && d3 <= 0 {
+        return along(a, ab, d1, d1 - d3);
+    }
+    let cp = sub(p, c);
+    let (d5, d6) = (dot(ab, cp), dot(ac, cp));
+    if d6 >= 0 && d5 <= d6 {
+        return c;
+    }
+    let vb = d5 * d2 - d1 * d6;
+    if vb <= 0 && d2 >= 0 && d6 <= 0 {
+        return along(a, ac, d2, d2 - d6);
+    }
+    let va = d3 * d6 - d5 * d4;
+    if va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0 {
+        return along(b, sub(c, b), d4 - d3, (d4 - d3) + (d5 - d6));
+    }
+    let denom = va + vb + vc;
+    if denom == 0 {
+        return a;
+    }
+    let (v, w) = (div_round(vb * s, denom), div_round(vc * s, denom));
+    [0, 1, 2].map(|k| a[k] + div_round(ab[k] * v + ac[k] * w, s))
+}
+
+/// What a distance's rounding may add to a primitive's reach: a plate's
+/// nearest point rounds a weight at 1/`MOTION_SCALE` along an edge of up to
+/// `REACH`, 128 units, and the roots and quotients a few more.
+const SLACK: i64 = 512;
+
 impl Prim {
+    /// A box outside which the primitive adds nothing at blend `k`: past
+    /// it on any axis, `distance` is at least `k`. Its extent grown by
+    /// `k` and the distance's rounding, so a fill may skip it there and
+    /// change no voxel.
+    pub fn reach(&self, k: i64) -> [[i64; 3]; 2] {
+        let k = k.max(0);
+        let around = |lo: [i64; 3], hi: [i64; 3], by: [i64; 3]| {
+            [
+                [0, 1, 2].map(|a| lo[a].saturating_sub(by[a])),
+                [0, 1, 2].map(|a| hi[a].saturating_add(by[a])),
+            ]
+        };
+        match *self {
+            Prim::Ellipsoid { c, r } => {
+                let r = r.map(|v| v.max(1));
+                let least = i128::from(r.iter().copied().min().unwrap_or(1));
+                // The distance is the normalized radius less one, scaled by
+                // the least radius: under `k` only within each radius
+                // grown by `(k + 1) / least` of itself.
+                let by = r.map(|ri| {
+                    let grown = (i128::from(ri) * i128::from(k + 1) + least - 1) / least;
+                    let all = i128::from(ri) + grown + i128::from(SLACK);
+                    i64::try_from(all).unwrap_or(i64::MAX)
+                });
+                around(c, c, by)
+            },
+            Prim::Cone { a, b, ra, rb } => {
+                let by = ra.max(rb).max(0).saturating_add(k).saturating_add(SLACK);
+                around(
+                    [0, 1, 2].map(|i| a[i].min(b[i])),
+                    [0, 1, 2].map(|i| a[i].max(b[i])),
+                    [by; 3],
+                )
+            },
+            Prim::Plate { p, thick } => {
+                let p = p.map(|v| v.map(|c| c.clamp(-REACH, REACH)));
+                let by = (thick.max(0) / 2).saturating_add(k).saturating_add(SLACK);
+                around(
+                    [0, 1, 2].map(|i| p[0][i].min(p[1][i]).min(p[2][i])),
+                    [0, 1, 2].map(|i| p[0][i].max(p[1][i]).max(p[2][i])),
+                    [by; 3],
+                )
+            },
+        }
+    }
+
+    /// Whether `p` lies in the box [`Prim::reach`] gave.
+    pub fn reaches(bounds: &[[i64; 3]; 2], p: [i64; 3]) -> bool {
+        (0..3).all(|a| bounds[0][a] <= p[a] && p[a] <= bounds[1][a])
+    }
+
     /// Signed distance from `p` to the surface, negative inside, at
     /// 1/`MOTION_SCALE`. Exact for a sphere and a cylinder-capped cone's
     /// axis; an ellipsoid's is its normalized radius scaled by its smallest
     /// radius, which is exact at the surface and keeps the sign everywhere.
+    /// A plate's is the distance to its triangle less half its thickness.
     pub fn distance(&self, p: [i64; 3]) -> i64 {
         let s = i128::from(MOTION_SCALE);
         match *self {
@@ -72,6 +194,13 @@ impl Prim {
                 let radius = i128::from(ra) + div_round((i128::from(rb) - i128::from(ra)) * t, s);
                 (isqrt_round(d2) as i128 - radius) as i64
             },
+            Prim::Plate { p: t, thick } => {
+                let wide = |v: [i64; 3]| v.map(|c| i128::from(c.clamp(-REACH, REACH)));
+                let q = wide(p);
+                let near = nearest_on(t.map(wide), q);
+                let d2: u128 = (0..3).map(|k| (q[k] - near[k]).pow(2) as u128).sum();
+                (isqrt_round(d2) as i128 - i128::from(thick.max(0)) / 2) as i64
+            },
         }
     }
 }
@@ -82,13 +211,21 @@ impl Prim {
 pub fn fill(size: [u32; 3], sets: &[Vec<(Prim, u8)>], k: i64) -> HunkContent {
     let k = k.max(1);
     let half = MOTION_SCALE / 2;
+    // Where each primitive can add at all: outside it the sum is unmoved.
+    let reach: Vec<Vec<[[i64; 3]; 2]>> = sets
+        .iter()
+        .map(|set| set.iter().map(|(prim, _)| prim.reach(k)).collect())
+        .collect();
     HunkContent::from_fn(size, |v| {
         let p = v.map(|c| i64::from(c) * MOTION_SCALE + half);
         let mut best: Option<(i64, u8)> = None;
-        for set in sets {
+        for (set, reach) in sets.iter().zip(&reach) {
             let mut sum = 0i64;
             let mut lead: Option<(i64, u8)> = None;
-            for (prim, material) in set {
+            for ((prim, material), bounds) in set.iter().zip(reach) {
+                if !Prim::reaches(bounds, p) {
+                    continue;
+                }
                 let add = (k - prim.distance(p)).clamp(0, 2 * k);
                 sum = sum.saturating_add(add);
                 if add > 0 && lead.is_none_or(|(a, m)| add > a || (add == a && *material < m)) {
@@ -124,134 +261,12 @@ pub fn inscribed(doc: &BodyDocument, part: PartId) -> Option<([u32; 3], Prim)> {
 /// 6-connected.
 pub fn boxed(size: [u32; 3]) -> Prim {
     let c = size.map(|n| i64::from(n) * MOTION_SCALE / 2);
-    // √3 / 2 of a voxel, rounded up: 56 756 at 1/65 536.
-    let floor = (MOTION_SCALE * 866_026 + 999_999) / 1_000_000;
     Prim::Ellipsoid {
         c,
-        r: c.map(|v| v.max(floor)),
+        r: c.map(|v| v.max(THIN)),
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::ground::AIR;
-
-    /// The digest the drawn fills hash to, pinned 2026-12-09.
-    const PINNED: &str = "44c5eee3446e2ab383c8f06b01e3f157cab4b39b1ea8a682b7e1c19f425342cf";
-
-    fn draw(seed: u64, k: u64, n: u64) -> u64 {
-        use sha2::{Digest, Sha256};
-        let mut h = Sha256::new();
-        h.update(seed.to_le_bytes());
-        h.update(k.to_le_bytes());
-        u64::from_le_bytes(h.finalize()[..8].try_into().unwrap()) % n
-    }
-
-    fn prim(seed: u64, i: u64, size: [u32; 3]) -> Prim {
-        let s = MOTION_SCALE as u64;
-        let at = |k: u64| {
-            (0..3)
-                .map(|a| draw(seed, k * 3 + a, u64::from(size[a as usize]) * s) as i64)
-                .collect::<Vec<_>>()
-        };
-        if draw(seed, 100 + i, 2) == 0 {
-            let c = at(10 + i);
-            let r = [0, 1, 2].map(|a| (s + draw(seed, 20 + i * 3 + a, 3 * s)) as i64);
-            Prim::Ellipsoid {
-                c: [c[0], c[1], c[2]],
-                r,
-            }
-        } else {
-            let (a, b) = (at(30 + i), at(40 + i));
-            Prim::Cone {
-                a: [a[0], a[1], a[2]],
-                b: [b[0], b[1], b[2]],
-                ra: (s + draw(seed, 50 + i, 2 * s)) as i64,
-                rb: (s + draw(seed, 60 + i, 2 * s)) as i64,
-            }
-        }
-    }
-
-    #[test]
-    fn a_fill_is_the_same_in_any_primitive_order_and_a_lone_primitive_is_its_inside() {
-        for seed in 0..12 {
-            let size = [0, 1, 2].map(|a| 4 + draw(seed, 900 + a, 10) as u32);
-            let set: Vec<(Prim, u8)> = (0..4)
-                .map(|i| (prim(seed, i, size), 2 + (i % 2) as u8))
-                .collect();
-            let k = MOTION_SCALE / 2 + draw(seed, 7, MOTION_SCALE as u64) as i64;
-            let forward = fill(size, &[set.clone()], k);
-            let mut reversed = set.clone();
-            reversed.reverse();
-            assert_eq!(fill(size, &[reversed], k), forward, "seed {seed}");
-            // A lone primitive fills exactly the voxel centres inside it.
-            let (one, m) = set[0];
-            let lone = fill(size, &[vec![(one, m)]], k);
-            let half = MOTION_SCALE / 2;
-            for (v, got) in (0..size[1])
-                .flat_map(|y| (0..size[2]).flat_map(move |z| (0..size[0]).map(move |x| [x, y, z])))
-                .map(|v| (v, lone.get(v)))
-            {
-                let inside = one.distance(v.map(|c| i64::from(c) * MOTION_SCALE + half)) <= 0;
-                assert_eq!(got != AIR, inside, "seed {seed} at {v:?}");
-            }
-            // Control: blending only adds; the sum covers each lone fill.
-            for (p, m) in &set {
-                let single = fill(size, &[vec![(*p, *m)]], k);
-                for (v, _) in single.solid() {
-                    assert_ne!(forward.get(v), AIR, "seed {seed}");
-                }
-            }
-        }
-    }
-
-    /// Every target computes the same fill: the drawn boxes' contents hash
-    /// to one pinned digest, and one voxel's change moves it.
-    #[test]
-    fn drawn_fills_hash_to_the_pinned_digest_on_every_target() {
-        use sha2::{Digest, Sha256};
-        let mut h = Sha256::new();
-        let mut last = None;
-        for seed in 0..24 {
-            let size = [0, 1, 2].map(|a| 1 + draw(seed, 300 + a, 12) as u32);
-            let set: Vec<(Prim, u8)> = (0..3).map(|i| (prim(seed, i, size), 1 + i as u8)).collect();
-            let filled = fill(size, &[vec![(boxed(size), 4)], set], MOTION_SCALE);
-            h.update(filled.volume_ref().0);
-            last = Some(filled);
-        }
-        let digest: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
-        assert_eq!(digest, PINNED, "the integer fill moved");
-        // Control: one voxel changed changes the address the digest reads.
-        let last = last.unwrap();
-        let flip = if last.get([0, 0, 0]) == 9 { 8 } else { 9 };
-        let changed =
-            HunkContent::from_fn(
-                last.size,
-                |v| if v == [0, 0, 0] { flip } else { last.get(v) },
-            );
-        assert_ne!(changed.volume_ref(), last.volume_ref());
-    }
-
-    #[test]
-    fn an_inscribed_part_is_one_connected_solid_inside_its_box() {
-        for seed in 0..16 {
-            let half = [0, 1, 2].map(|a| 1 + draw(seed, a, 6) as i32);
-            let doc = BodyDocument::new(crate::VolumeRef([0; 32]), half);
-            let (size, p) = inscribed(&doc, doc.root).unwrap();
-            let content = fill(size, &[vec![(p, 3)]], MOTION_SCALE);
-            assert_eq!(content.size, half.map(|h| (2 * h) as u32));
-            assert!(
-                content.check(64).is_ok(),
-                "seed {seed}: one 6-connected component"
-            );
-            // The centre voxel is solid and every corner voxel of a box
-            // wider than two in each axis is not.
-            let mid = half.map(|h| h as u32);
-            assert_ne!(content.get(mid), AIR);
-            if half.iter().all(|h| *h >= 2) {
-                assert_eq!(content.get([0, 0, 0]), AIR, "seed {seed}");
-            }
-        }
-    }
-}
+#[path = "fill_tests.rs"]
+mod tests;

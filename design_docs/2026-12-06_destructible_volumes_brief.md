@@ -453,7 +453,11 @@ to a site rubble account with their books.
   the authority, integer and device-free: case 1299's rule (each primitive
   adds `clamp(k − d, 0, 2k)`, solid where the sum reaches `k`) with `d` an
   integer square root at `MOTION_SCALE`. Each voxel takes the world
-  material its tissue maps to in the world's material table.
+  material its tissue maps to in the world's material table. The primitives
+  are the form grammar's (hunks D8; creature lineages brief §5):
+  `isometer_core::form::express` reads the part's role, its shape name and
+  the genes its lineage's form genome scopes to it in that member, and the
+  content is the part's own frame, turned as the part stood.
 - **Severing.** When a part loses every cell its subtree is tombstoned as now,
   and each part in it becomes a hunk at its posed placement, joined to its
   neighbours by `Ball` joints mirroring the attachments, origin `(body, part)`,
