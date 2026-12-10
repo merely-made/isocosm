@@ -6,7 +6,7 @@
 
 use chirograph::{ContentHash, ProjectionSession, ResourceRequest, ResourceResponse};
 use p2panda_core::{
-    Body, Header, Operation, SigningKey, VerifyingKey, operation::validate_operation,
+    Body, Header, Operation, VerifyingKey, operation::validate_operation,
 };
 use serde::{Deserialize, Serialize};
 
@@ -51,7 +51,7 @@ impl FamilyCheckpointResource {
     /// Sign and encode a checkpoint under the sole host's key.
     pub fn new(
         checkpoint: &Checkpoint,
-        key: &SigningKey,
+        key: &dyn murm_replication::WriterKey,
         projection_session: ProjectionSession,
         limits: WireLimits,
     ) -> Result<Self, String> {
@@ -60,17 +60,16 @@ impl FamilyCheckpointResource {
         let mut signed_body = Vec::with_capacity(CHECKPOINT_MAGIC.len() + body.len());
         signed_body.extend_from_slice(CHECKPOINT_MAGIC);
         signed_body.extend_from_slice(&body);
-        let header = Header::builder()
+        let builder = Header::builder()
             .body(&signed_body)
             .seq_num(0)
-            .backlink(None)
-            .build(
-                key,
-                super::FamilyRecordExt {
-                    session: checkpoint.session,
-                    format: FAMILY_FORMAT_VERSION,
-                },
-            );
+            .backlink(None);
+        let extensions = super::FamilyRecordExt {
+            session: checkpoint.session,
+            format: FAMILY_FORMAT_VERSION,
+        };
+        let header = murm_replication::header_by(key, builder, extensions)
+            .map_err(|error| error.to_string())?;
         let header = header.encode();
         let header_len =
             u32::try_from(header.len()).map_err(|_| "checkpoint header is too large")?;

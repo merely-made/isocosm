@@ -15,7 +15,7 @@ use chirograph::{
     CarrierRequestBody, CarrierResponseBody, IntentResult, ProjectionSnapshot, ResourceChunkRequest,
     ResourceResponse,
 };
-use graphshell_host::invitation::{Card, Contact, Invitation};
+use graphshell_host::invitation::{Card, Contact, Invitation, Signer};
 use isocosm_views::{VttActionRequest, VttProjectionView};
 use isonetry::family::{FamilyReplica, WireLimits};
 use isonetry::family_network::{
@@ -75,7 +75,7 @@ fn hex(bytes: &[u8]) -> String { bytes.iter().map(|b| format!("{b:02x}")).collec
 
 impl FamilyGuest {
     /// Write this identity's contact and start waiting for the owner's files.
-    pub(crate) fn start(identity: Arc<dyn personae::IdentityProvider + Send + Sync>, handoff: PathBuf,
+    pub(crate) fn start(identity: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
         replicate: bool, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(Self, PathBuf), String> {
         std::fs::create_dir_all(&handoff).map_err(|e| format!("{}: {e}", handoff.display()))?;
         let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()
@@ -228,7 +228,7 @@ impl GuestCarrier<'_> {
 #[serde(untagged)]
 enum SeatCard { Current(Card), Legacy(FamilyCard) }
 
-fn run(handle: &tokio::runtime::Handle, identity: &dyn personae::IdentityProvider,
+fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
     transport: &murm_sync::IrohOverlay, invitation_path: &std::path::Path,
     card_path: &std::path::Path, offer_path: Option<&std::path::Path>,
     commands: &mut command::UnboundedReceiver<Command>, send: &dyn Fn(Event)) -> Result<(), String> {

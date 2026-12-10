@@ -1,15 +1,24 @@
 //! Identity operations the table declares to Djinn on its application connection.
 
-use crate::family_table::invite::{RECORD_SALT, TABLE_SALT, TERMS};
+use crate::family_table::invite::{RECORD_SALT, TABLE_LABEL, TERMS};
 use castellan_client::custody_identity::CustodyIdentity;
 use ostiary::declaration::{
     AppDeclaration, CustodyOperation as Op, CustodyUse, NamePattern, SaltPattern, SaltUse,
 };
 
 fn declaration(hosting: bool, records: bool) -> AppDeclaration {
+    // The table's carrier is this device's, listed in its documents under
+    // the table's label (dramatis persona document D94).
     let mut custody = CustodyUse {
-        operations: [Op::Status, Op::WatchLock, Op::Release, Op::Attest].into(),
-        salts: vec![SaltUse::persona(SaltPattern::Exact(TABLE_SALT.into()))],
+        operations: [
+            Op::Status,
+            Op::WatchLock,
+            Op::DeviceCarrierKey,
+            Op::Documents,
+            Op::PublishDeviceEntries,
+        ]
+        .into(),
+        device_labels: vec![NamePattern::exact(TABLE_LABEL)],
         ..Default::default()
     };
     if hosting {
@@ -20,8 +29,10 @@ fn declaration(hosting: bool, records: bool) -> AppDeclaration {
                 TERMS.domain.into(),
             )));
         if records {
+            // Signed in custody and attested on the replica's card (D92).
+            custody.operations.insert(Op::Attest);
             custody
-                .salts
+                .acts
                 .push(SaltUse::persona(SaltPattern::Exact(RECORD_SALT.into())));
         }
     }
@@ -55,7 +66,8 @@ mod tests {
             assert_eq!(grant.app.as_str(), "isocosm");
             assert_eq!(grant.routes, requested.routes);
             assert_eq!(grant.custody.operations, requested.custody.operations);
-            assert_eq!(grant.custody.salts, requested.custody.salts);
+            assert_eq!(grant.custody.secrets, requested.custody.secrets);
+            assert_eq!(grant.custody.device_labels, requested.custody.device_labels);
             assert_eq!(grant.custody.acts, requested.custody.acts);
             let pin = grant.identity.unwrap().macos.unwrap();
             assert_eq!((pin.team.as_str(), pin.identifier.as_str()), ("HWVZ5S7ACJ", "com.merely.isocosm"));
@@ -66,21 +78,17 @@ mod tests {
     fn only_the_replication_host_requests_the_record_key() {
         for (host, records) in [(false, false), (true, false), (true, true)] {
             let wants = declaration(host, records).custody;
-            assert!(
-                wants
-                    .salts
-                    .iter()
-                    .any(|key| *key == SaltUse::persona(SaltPattern::Exact(TABLE_SALT.into())))
-            );
+            assert!(wants.secrets.is_empty(), "the table releases no key");
+            assert_eq!(wants.device_labels, vec![NamePattern::exact(TABLE_LABEL)]);
             assert_eq!(
                 wants
-                    .salts
+                    .acts
                     .iter()
                     .any(|key| *key == SaltUse::persona(SaltPattern::Exact(RECORD_SALT.into()))),
                 records
             );
             assert_eq!(wants.operations.contains(&Op::Sign), host);
-            assert_eq!(wants.acts.len(), usize::from(host));
+            assert_eq!(wants.acts.len(), usize::from(host) + usize::from(records));
         }
     }
 }

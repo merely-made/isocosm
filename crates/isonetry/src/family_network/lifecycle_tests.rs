@@ -6,7 +6,7 @@ use crate::family_network::{FamilyHostNetwork, FamilyRecordOutbox, FamilyReplica
 use cosmograph::{Command, Execution};
 use muniment::MemoryBackend;
 use murm_replication::MunimentStore;
-use p2panda_core::SigningKey;
+use crate::family_network::test_key::TestKey;
 use std::collections::BTreeMap;
 use std::time::Duration;
 
@@ -15,7 +15,7 @@ async fn lifecycle_wrappers_checkpoint_publish_retry_apply_and_leave() {
     tokio::task::LocalSet::new()
         .run_until(async {
             let (owner_transport, guest_transport) = transports().await;
-            let key = SigningKey::from_bytes(&[0x51; 32]);
+            let key = TestKey::from_seed([0x51; 32]);
             let host_key = key.verifying_key();
             let limits = WireLimits::default();
             let mut host = host();
@@ -24,7 +24,7 @@ async fn lifecycle_wrappers_checkpoint_publish_retry_apply_and_leave() {
 
             let host_store = MunimentStore::new(MemoryBackend::new());
             let host_network =
-                FamilyHostNetwork::join(&owner_transport, host_store, SESSION, TOPIC, key,
+                FamilyHostNetwork::join(&owner_transport, host_store, SESSION, TOPIC, key.writer(),
                     FamilyRecordAccess::until(guest_transport.local_peer_id().to_bytes(), u64::MAX), limits)
                     .await
                     .expect("host lifecycle joins signed lane");

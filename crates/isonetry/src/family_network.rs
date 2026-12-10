@@ -2,10 +2,10 @@
 //! stays on its owner thread; accepted records cross by Tokio channel.
 
 use muniment::Backend;
-use murm_replication::{JoinError, MunimentStore, lane_id};
+use murm_replication::{JoinError, MunimentStore, WriterKey, header_by, lane_id};
 use murm_sync::{IrohOverlay, JoinedSpace};
 use p2panda_core::{
-    Body, Hash, Header, Operation, SigningKey, Topic, VerifyingKey, operation::validate_operation,
+    Body, Hash, Header, Operation, Topic, VerifyingKey, operation::validate_operation,
 };
 use serde::{Deserialize, Serialize};
 use std::sync::{
@@ -36,10 +36,17 @@ impl Default for FamilyRecordExt {
     }
 }
 
+/// The verifying key of a record writer.
+pub fn writer_key(key: &dyn WriterKey) -> Result<VerifyingKey, String> {
+    VerifyingKey::from_bytes(&key.public_key()).map_err(|error| error.to_string())
+}
+
 /// Sign one bounded record at its host log position (record sequence is log + 1).
+/// The key signs wherever it is kept: the owner's, in custody (dramatis
+/// persona document D92).
 pub fn sign_record(
     record: &AcceptedRecord,
-    key: &SigningKey,
+    key: &dyn WriterKey,
     sequence: u32,
     backlink: Option<[u8; 32]>,
     limits: WireLimits,
@@ -49,17 +56,15 @@ pub fn sign_record(
     }
     let bytes = record.encode_with_limits(limits)?;
     let body = Body::from_bytes(&bytes);
-    let header = Header::builder()
+    let builder = Header::builder()
         .body(&bytes)
         .seq_num(sequence)
-        .backlink(backlink.map(Hash::from))
-        .build(
-            key,
-            FamilyRecordExt {
-                session: record.session,
-                format: FAMILY_FORMAT_VERSION,
-            },
-        );
+        .backlink(backlink.map(Hash::from));
+    let extensions = FamilyRecordExt {
+        session: record.session,
+        format: FAMILY_FORMAT_VERSION,
+    };
+    let header = header_by(key, builder, extensions).map_err(|error| error.to_string())?;
     let hash = header.hash();
     Ok(Operation {
         hash,
@@ -251,10 +256,10 @@ where
     pub async fn publish(
         &self,
         record: &AcceptedRecord,
-        key: &SigningKey,
+        key: &dyn WriterKey,
         limits: WireLimits,
     ) -> Result<Operation<FamilyRecordExt>, String> {
-        let author = key.verifying_key();
+        let author = writer_key(key)?;
         if author != self.host {
             return Err("record signing key differs from pinned family host".into());
         }
@@ -306,6 +311,10 @@ where
 #[cfg(test)]
 #[path = "family_network/tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "family_network/test_key.rs"]
+pub(crate) mod test_key;
 
 #[path = "family_network/acceptance.rs"]
 mod acceptance;

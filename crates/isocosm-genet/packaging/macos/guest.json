@@ -15,15 +15,13 @@
     "operations": [
       "status",
       "watch_lock",
-      "release",
-      "attest"
+      "device_carrier_key",
+      "documents",
+      "publish_device_entries"
     ],
-    "salts": [
+    "device_labels": [
       {
-        "source": "persona",
-        "name": {
-          "exact": "isocosm/table/v1"
-        }
+        "exact": "isocosm-table"
       }
     ]
   }

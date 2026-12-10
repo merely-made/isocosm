@@ -7,6 +7,7 @@ use crate::family::{
 use cosmograph::Command;
 use muniment::MemoryBackend;
 use murm_replication::MunimentStore;
+use crate::family_network::test_key::TestKey;
 use p2panda_core::{Body, Header, Operation, Signature, SigningKey, Topic};
 use std::collections::BTreeMap;
 use std::sync::{
@@ -74,7 +75,7 @@ fn sign_with_format(
 #[test]
 fn signed_records_reject_tampering_wrong_envelopes_positions_and_caps() {
     let (record, next) = accepted_pair();
-    let key = SigningKey::from_bytes(&[0x51; 32]);
+    let key = TestKey::from_seed([0x51; 32]);
     let author = key.verifying_key();
     let valid = sign_record(&record, &key, 0, None, WireLimits::default()).unwrap();
     assert_eq!(
@@ -124,7 +125,7 @@ async fn insert(
 #[tokio::test]
 async fn stored_suffix_rejects_broken_chains_gaps_bad_cursors_and_limits() {
     let (first, second) = accepted_pair();
-    let key = SigningKey::from_bytes(&[0x51; 32]);
+    let key = TestKey::from_seed([0x51; 32]);
     let author = key.verifying_key();
     let first_op = sign_record(&first, &key, 0, None, WireLimits::default()).unwrap();
     let broken_link =
@@ -208,7 +209,7 @@ async fn stored_suffix_rejects_broken_chains_gaps_bad_cursors_and_limits() {
 #[tokio::test]
 async fn wrong_family_parent_is_refused_before_store_queue_and_recovery_return() {
     let (first, second) = accepted_pair();
-    let key = SigningKey::from_bytes(&[0x51; 32]);
+    let key = TestKey::from_seed([0x51; 32]);
     let author = key.verifying_key();
     let first_op = sign_record(&first, &key, 0, None, WireLimits::default()).unwrap();
     let mut wrong_parent = second;

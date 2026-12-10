@@ -9,7 +9,7 @@ use cosmograph::{Command, Execution, Founding, Session};
 use cosmograph_host::world::World;
 use muniment::MemoryBackend;
 use murm_replication::MunimentStore;
-use p2panda_core::SigningKey;
+use crate::family_network::test_key::TestKey;
 use personae::IdentityProvider;
 use personae::delegation::Issue;
 use murm_sync::{IrohOverlay, sync_overlay_topic};
@@ -201,8 +201,8 @@ async fn admitted_graphshell_stream_and_host_signed_lane_converge_and_shutdown()
     tokio::task::LocalSet::new()
         .run_until(async {
             let (owner_transport, guest_transport) = transports().await;
-            let host_key = SigningKey::from_bytes(&[0x51; 32]);
-            let other_key = SigningKey::from_bytes(&[0x62; 32]);
+            let host_key = TestKey::from_seed([0x51; 32]);
+            let other_key = TestKey::from_seed([0x62; 32]);
             let host_author = host_key.verifying_key();
 
             let family_host = Rc::new(RefCell::new(host()));
@@ -587,8 +587,8 @@ mod lifecycle_tests;
 async fn record_sync_gate_checks_the_granted_transport_peer_topic_and_expiry() {
     use murm_sync::{AfterHandshakeOutcome as Decision, SyncHooks};
     use super::{FamilyRecordAccess, RecordSyncGate};
-    let selected = SigningKey::from_bytes(&[1; 32]).verifying_key();
-    let seat = SigningKey::from_bytes(&[2; 32]).verifying_key();
+    let selected = TestKey::from_seed([1; 32]).verifying_key();
+    let seat = TestKey::from_seed([2; 32]).verifying_key();
     let topic = p2panda_core::Topic::from(TOPIC);
     let gate = RecordSyncGate { access: FamilyRecordAccess::until(*selected.as_bytes(), u64::MAX), topic: TOPIC };
     assert!(matches!(gate.after_handshake(selected, &topic).await, Decision::Accept));

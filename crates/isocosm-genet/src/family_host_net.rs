@@ -1,7 +1,8 @@
 //! Hosting the table for invited peers (isocosm case 1060).
 //!
-//! The transport and record keys are the owner's custody identity's derived
-//! keys. The owner publishes a family card into a handoff folder; a guest's
+//! The transport is this device's carrier under the table's label, and the
+//! record key signs in the owner's custody (dramatis persona document D92,
+//! D94). The owner publishes a family card into a handoff folder; a guest's
 //! contact file dropped there is invited (one accepted record joins and
 //! binds its participant) and its invitation written back beside it, so the
 //! files can be carried to another machine. Admitted sessions are served
@@ -9,7 +10,7 @@
 //! contact may also receive the signed full-world checkpoint and record log.
 
 use super::*;
-use super::invite::{RECORD_TERMS, REPLICA_TERMS, ReplicaOffer, TERMS, now_ms};
+use super::invite::{RECORD_SALT, REPLICA_TERMS, ReplicaOffer, TERMS, now_ms};
 use graphshell_host::invitation::{Card, Contact, Invitation, Signer};
 use isonetry::family_network::{
     FamilyRecordAccess, FamilyHostNetwork, FamilyRecordBatch, FamilyRecordOutbox,
@@ -71,9 +72,9 @@ impl FamilyTable {
         let identity: &dyn personae::IdentityProvider = &*signer;
         let owner = signer.master_public_key().to_bytes();
         if self.owner_root(&*signer)? != owner { return Err("only the table's recorded owner can host it".into()); }
-        let transport = Arc::new(runtime.block_on(invited::bind(identity, &TERMS, replica_contact.is_some()))?);
+        let transport = Arc::new(runtime.block_on(invited::bind(&*signer, &TERMS, replica_contact.is_some()))?);
         let session = self.invitation_session();
-        let card = Card { version: 1, session, owner: Contact::create(identity, &TERMS)?,
+        let card = Card { version: graphshell_host::invitation::VERSION, session, owner: Contact::create(&*signer, &TERMS)?,
             ticket: runtime.block_on(transport.ticket()).map_err(|e| e.to_string())? };
         self.checkpoint = None;
         let mut record_topic = None;
@@ -86,7 +87,7 @@ impl FamilyTable {
             let topic = invited::topic(&TERMS, owner, session);
             let network = runtime.block_on(FamilyHostNetwork::join(&transport,
                 murm_replication::MunimentStore::new(muniment::MemoryBackend::new()), self.host.session(), topic,
-                invited::record_key(identity, &RECORD_TERMS)?, access, isonetry::family::WireLimits::default()))
+                invited::record_key(signer.clone(), RECORD_SALT.as_bytes())?, access, isonetry::family::WireLimits::default()))
                 .map_err(|e| e.to_string())?;
             if self.durable {
                 let batch = FamilyRecordBatch::persisted(self.host.persisted_suffix_after(0)?)?;
@@ -99,8 +100,9 @@ impl FamilyTable {
             }
             let resource = runtime.block_on(network.signed_checkpoint(self.host.checkpoint()?,
                 chirograph::ProjectionSession("isocosm-family-checkpoint".into())))?;
-            let offer = ReplicaOffer { grant, card: FamilyCard { version: 1, card: card.clone(),
-                records: Contact::create(identity, &RECORD_TERMS)?, checkpoint: resource.descriptor().clone() } };
+            let offer = ReplicaOffer { grant, card: FamilyCard { version: FamilyCard::VERSION, card: card.clone(),
+                records: invited::record_attestation(identity, RECORD_SALT.as_bytes())?,
+                checkpoint: resource.descriptor().clone() } };
             write_json(&handoff.join(replica_file(&contact)), &offer)?;
             self.checkpoint = Some((access, resource));
             record_topic = Some((topic, access));

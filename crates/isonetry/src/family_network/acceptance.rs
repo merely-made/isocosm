@@ -7,7 +7,8 @@ use std::sync::{
 
 use muniment::Backend;
 use murm_replication::MunimentStore;
-use p2panda_core::{Operation, SigningKey, Topic};
+use murm_replication::WriterKey;
+use p2panda_core::{Operation, Topic};
 
 use super::{FamilyRecordExt, sign_record, verify_host_record};
 use crate::family::{AcceptedRecord, SessionId, WireLimits};
@@ -100,7 +101,7 @@ where
 pub(super) async fn sign_next_record<B>(
     store: &MunimentStore<B, FamilyRecordExt>,
     record: &AcceptedRecord,
-    key: &SigningKey,
+    key: &dyn WriterKey,
     host: &p2panda_core::VerifyingKey,
     session: SessionId,
     limits: WireLimits,

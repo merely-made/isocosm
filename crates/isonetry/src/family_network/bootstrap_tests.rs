@@ -3,9 +3,9 @@ use crate::family::FamilyReplica;
 use crate::family_network::tests::host;
 use chirograph::ResourceResponse;
 use cosmograph::Execution;
-use p2panda_core::SigningKey;
+use crate::family_network::test_key::TestKey;
 
-fn checkpoint_resource(key: &SigningKey) -> FamilyCheckpointResource {
+fn checkpoint_resource(key: &TestKey) -> FamilyCheckpointResource {
     let mut host = host();
     let checkpoint = host.checkpoint().unwrap();
     FamilyCheckpointResource::new(
@@ -19,7 +19,7 @@ fn checkpoint_resource(key: &SigningKey) -> FamilyCheckpointResource {
 
 #[test]
 fn signed_checkpoint_resource_verifies_before_fresh_replica_install() {
-    let key = SigningKey::from_bytes(&[0x61; 32]);
+    let key = TestKey::from_seed([0x61; 32]);
     let resource = checkpoint_resource(&key);
     let response = resource.response();
     let descriptor = resource.descriptor();
@@ -40,11 +40,11 @@ fn signed_checkpoint_resource_verifies_before_fresh_replica_install() {
 
 #[test]
 fn signed_checkpoint_resource_rejects_wrong_pin_session_and_resource_bytes() {
-    let key = SigningKey::from_bytes(&[0x62; 32]);
+    let key = TestKey::from_seed([0x62; 32]);
     let resource = checkpoint_resource(&key);
     let response = resource.response();
     let descriptor = resource.descriptor();
-    let foreign = SigningKey::from_bytes(&[0x63; 32]);
+    let foreign = TestKey::from_seed([0x63; 32]);
     assert!(
         verify_checkpoint_resource(
             response,

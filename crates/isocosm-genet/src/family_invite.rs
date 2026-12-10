@@ -16,24 +16,21 @@ pub(crate) fn now_ms() -> u64 {
         .map_or(0, |since| u64::try_from(since.as_millis()).unwrap_or(u64::MAX))
 }
 
-/// The table's admission terms over the lifted invitation.
-pub(crate) const TABLE_SALT: &str = "isocosm/table/v1";
+/// The table's admission terms over the lifted invitation. Each party's
+/// carrier is its device's carrier key under this label (dramatis persona
+/// document D94).
+pub(crate) const TABLE_LABEL: &str = "isocosm-table";
+/// The key the owner signs accepted records with, in custody (D92).
 pub(crate) const RECORD_SALT: &str = "isocosm/table/records/v1";
 
 pub(crate) const TERMS: InvitationTerms = InvitationTerms {
     domain: isonetry::family_network::invited::DOMAIN,
-    salt: TABLE_SALT.as_bytes(),
+    label: TABLE_LABEL,
     network_label: b"isocosm.table/v1",
     path_root: "/services/projection/isocosm-table",
 };
 
-/// The key the owner signs accepted records with; only its salt is read.
-pub(crate) const RECORD_TERMS: InvitationTerms = InvitationTerms {
-    salt: RECORD_SALT.as_bytes(),
-    ..TERMS
-};
-
-/// A separately granted service using the same attested transport key as the seat.
+/// A separately granted service using the same carrier as the seat.
 pub(crate) const REPLICA_TERMS: InvitationTerms = InvitationTerms {
     path_root: "/services/projection/isocosm-full-replica",
     ..TERMS
@@ -58,7 +55,7 @@ impl ReplicaOffer {
             || now < cert.not_before_ms {
             return Err("replication grant does not cover this seat and table".into());
         }
-        self.card.check(&TERMS, &RECORD_TERMS, seat)
+        self.card.check(&TERMS, RECORD_SALT.as_bytes(), seat)
     }
 }
 
@@ -84,7 +81,7 @@ impl FamilyTable {
         if signer.master_public_key().to_bytes() != self.owner_root(signer)? {
             return Err("only the table's owner identity invites".into());
         }
-        if let Some(existing) = self.access.invitations.iter().find(|i| i.guest.binding == guest.binding) {
+        if let Some(existing) = self.access.invitations.iter().find(|i| i.guest.same_party(&guest)) {
             let participant = self.participant_for_peer(guest.peer())
                 .ok_or("an invited guest has lost its participant binding")?;
             if player.is_some_and(|selected| selected != participant) {

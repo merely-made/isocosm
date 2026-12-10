@@ -14,7 +14,8 @@ use chirograph::{ProjectionSession, ResourceResponse};
 use muniment::Backend;
 use murm_replication::{JoinError, MunimentStore};
 use murm_sync::IrohOverlay;
-use p2panda_core::{SigningKey, VerifyingKey};
+use murm_replication::Writer;
+use p2panda_core::VerifyingKey;
 use std::collections::VecDeque;
 
 pub const MAX_REPLICA_RECORD_QUEUE: usize = 64;
@@ -31,7 +32,8 @@ where
 {
     lane: FamilyRecordLane<B>,
     store: MunimentStore<B, FamilyRecordExt>,
-    signing_key: SigningKey,
+    signing_key: Writer,
+    host_key: VerifyingKey,
     session: SessionId,
     limits: WireLimits,
     // Serializes host-log writes with checkpoint-tail validation so a
@@ -52,10 +54,12 @@ where
         store: MunimentStore<B, super::FamilyRecordExt>,
         session: SessionId,
         topic: [u8; 32],
-        signing_key: SigningKey,
+        signing_key: Writer,
         access: FamilyRecordAccess,
         limits: WireLimits,
-    ) -> Result<Self, JoinError> {
+    ) -> Result<Self, String> {
+        let host_key = VerifyingKey::from_bytes(&signing_key.public_key())
+            .map_err(|error| format!("the record key: {error}"))?;
         let (incoming, mut echoes) = tokio::sync::mpsc::channel(1);
         let discarded_echoes = tokio::spawn(async move { while echoes.recv().await.is_some() {} });
         let lane = match FamilyRecordLane::join(
@@ -63,7 +67,7 @@ where
             store.clone(),
             session,
             topic,
-            signing_key.verifying_key(),
+            host_key,
             access,
             limits,
             incoming,
@@ -73,13 +77,14 @@ where
             Ok(lane) => lane,
             Err(error) => {
                 let _ = discarded_echoes.await;
-                return Err(error);
+                return Err(error.to_string());
             },
         };
         Ok(Self {
             lane,
             store,
             signing_key,
+            host_key,
             session,
             limits,
             publication_gate: tokio::sync::Mutex::new(()),
@@ -103,7 +108,7 @@ where
         if checkpoint.session != self.session {
             return Err("family host network and World name different sessions".into());
         }
-        let host_key = self.signing_key.verifying_key();
+        let host_key = self.host_key;
         if checkpoint.sequence == 0 {
             let stored = read_stored_suffix(
                 &self.store,
@@ -188,7 +193,7 @@ where
             let stored = read_stored_suffix(
                 &self.store,
                 self.session,
-                &self.signing_key.verifying_key(),
+                &self.host_key,
                 after_sequence,
                 1,
                 self.limits.max_bytes,
@@ -228,7 +233,7 @@ where
     }
 
     pub fn host_key(&self) -> VerifyingKey {
-        self.signing_key.verifying_key()
+        self.host_key
     }
 
     /// Leave the accepted-record topic and wait for its replication task.

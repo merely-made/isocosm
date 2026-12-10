@@ -8,7 +8,7 @@ use std::{
 };
 
 #[cfg(feature = "family-net")]
-use p2panda_core::SigningKey;
+use crate::family_network::test_key::TestKey;
 
 struct TestDirectory(PathBuf);
 
@@ -223,7 +223,7 @@ fn recovered_records_resign_deterministically_and_continue_the_host_log() {
     let directory = TestDirectory::new();
     let path = directory.ledger();
     let session = SessionId([48; 16]);
-    let key = SigningKey::from_bytes(&[0x48; 32]);
+    let key = TestKey::from_seed([0x48; 32]);
     let author = key.verifying_key();
     let mut host = FamilyHost::create_file(
         &path,
