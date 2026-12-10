@@ -1,7 +1,8 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-09: built. H1 to H18 are built, with D5 to D9 open
-(Questions); Seiche's S1 to S5 have landed (Progress). The design is
+**Status:** 2026-12-10: built. H1 to H18 are built and D1 to D9 are
+answered (Decisions), with no question open; Seiche's S1 to S5 have landed
+(Progress). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
 to 1317, with no design fork open. Read at `b90a2dd`, Seiche at `552ee68`.
 
@@ -341,44 +342,7 @@ table, and each provisional row has a finding or a question.
 A question raised during the work takes the next `hunks D<n>`. Each states
 what was built meanwhile, so a ruling either confirms it or names the change.
 
-- **hunks D5: where a weld's books go.** Brief §7 returns a welded hunk's
-  books to the place's ledger, and the ground stays outside the conserved
-  total (World 7). So a stone welded, then carved again, enters the total a
-  second time: its books sit in the site's ledger while the carve credits
-  the carver from the ground. Built as the brief says: the site's ledger,
-  rubble pooled past the cap likewise. The alternative takes the books out
-  of the total at the weld, as a dev carve of a hunk does, so the ground
-  holds the stone once.
-- **hunks D6: an owned lot across a split.** The brief says a carve debits
-  lots and owners gain deeds (§11.6), and is silent on the pieces. Built: a
-  lot stays on its hunk's id, and whatever leaves that id (the cut and the
-  children with new ids) debits it, in key order, to what the id holds
-  after; children carry no lot until one is asserted. The alternative
-  divides each lot over the children by the same shares as the books, new
-  lots keyed from the old, and debits only the cut.
-- **hunks D7: deeds toward a polity.** Standing is between bodies, and a
-  deed's `toward` is a body. Built: an owner that is a polity gains no deed;
-  its lots are still debited. The alternative records the deed toward each
-  member of its electorate.
-- **hunks D8: a severed part's primitives.** Brief §8 fills a part's
-  voxels by case 1299's rule, and no primitives exist in authority: body
-  documents carry `UNDRAWN`, and the creature lineages brief's form
-  grammar (`express`) is not built. Built meanwhile: the fill
-  (`isometer_core::hunk::fill`, over `Prim` sets) and each part's form as
-  the ellipsoid inscribed in its half-extent box (`inscribed`), the
-  implicit rung's reading, radii held to half a voxel's diagonal. The
-  alternative builds the form grammar in H8.
-- **hunks D9: what holds a dead fragment.** Today a severed subtree is a
-  fragment entity, and carrion, rot, spoilage and decomposer feeding read
-  dead entities. Brief §8 gives each severed part's hunk "its books the
-  part's ledger". Being built: the fragment entity stays, and its parts lie
-  as hunks whose books are its part ledgers read in place (no entry in
-  `State.books`, so nothing counts twice); a carve of one debits that
-  ledger; a hunk goes when its part's matter is gone, or the fragment is
-  placed as a seedling or removed. Built so in H8 (Progress). The
-  alternative moves the matter into
-  hunk books, drops dead fragment entities, and moves rot and detritus
-  feeding onto hunks through the carve path.
+None open. D5 to D9 were answered on 2026-12-10 (Decisions).
 
 ## Decisions
 
@@ -422,6 +386,65 @@ with the recommendations." Each was built as recommended on 2026-12-07
   (Stack 5), and keep the brief's names.
 
   Links: area Naming · draws on 1314, naming.3, stack.5 · summary ActId and BodyKey keep the brief's names as opaque u64 keys in isometer-core.
+
+Answered by Mark on 2026-12-10, each by its card. D5, D6 and D7 had been
+built the other way and were changed that day; D8 chose the form grammar
+over the stand-in; D9 confirms what H8 built.
+
+- **D5, where a weld's books go (2026-12-10):** "Out of the total, ground
+  holds it." A weld stamps the hunk's content into the site and its books
+  leave the conserved total, as a dev carve's do: the ground holds the
+  matter once, and a later carve of it credits from the ground as any
+  carve of ground does. Rubble welded past the cap goes the same way. With
+  welding off, rubble past the cap still passes to the site's rubble
+  account with its books, since nothing is stamped. Amends brief §7's
+  "its books returning to the place's ledger". Offered against the
+  brief's reading, under which a stone welded and carved again entered
+  the total twice.
+
+  Links: area World generation · draws on 1310, 1312, world.7 · summary A welded hunk's books leave the conserved total and the ground holds the matter once.
+
+- **D6, an owned lot across a split (2026-12-10):** "Divide by the book
+  shares." When a carve splits a hunk, each lot on it divides over the cut
+  and the children by the shares of the lot's account in their books
+  (largest remainder, seeded ties, as the books divide). The child keeping
+  the parent's id keeps the lot's key; each other child gains a lot keyed
+  `key#<hunk id>` with the same owners and collectives, its source that
+  hunk. Only the cut's share is debited, and only it makes a deed. A hunk
+  that goes whole (welded, pooled, taken) debits its lots to what its id
+  still holds. Offered against the lot staying on the id and every
+  departing child debiting it.
+
+  Links: area Processes and rules · draws on 1305, processes.2 · summary An owned lot divides over a split hunk's pieces by their book shares, and only the cut is debited.
+
+- **D7, deeds toward a polity (2026-12-10):** "A deed toward each
+  electorate member." A debited lot owned by a polity records one deed
+  against the actor toward each living member of its electorate: the
+  lot's representatives where its decision policy names them, else the
+  constitution's members. An ended polity yields none, and the actor is
+  never a victim of the actor's own act. Offered against a polity gaining
+  no deed.
+
+  Links: area Processes and rules · draws on 1305, processes.2, schema.4 · summary Damage to a polity's lot records a deed toward each living member of its electorate.
+
+- **D8, a severed part's primitives (2026-12-10):** "Build the form
+  grammar in H8." The creature lineages brief's `express` and `voxelize`
+  (§5, §10; cases 1298, 1299, 1303) are built now, and a severed part
+  fills from its lineage's own form: primitives from the scoped genes of
+  its role and shape, unioned by case 1299's rule. The inscribed
+  ellipsoid stays only as `inscribed`, no longer what a part lies as.
+  Offered against keeping the ellipsoid until the lineages work.
+
+  Links: area Bodies and anatomy · draws on 1298, 1299, 1303, 1307 · summary A severed part's voxels come from the form grammar's primitives, built in the hunks work.
+
+- **D9, what holds a dead fragment (2026-12-10):** "Keep the entity, hunks
+  read it." A severed subtree stays a fragment entity, the ecology's
+  carrion, and its parts lie as hunks whose books are its part ledgers
+  read in place; a carve debits that ledger, and the hunk goes when the
+  part's matter is gone. Built so in H8. Offered against moving the matter
+  into hunk books and rot onto the carve path.
+
+  Links: area Ecology · draws on 1307, world.7 · summary A dead fragment stays an entity and its hunks read its part ledgers in place.
 
 ## Findings
 
@@ -925,6 +948,24 @@ with the recommendations." Each was built as recommended on 2026-12-07
   instantiates them on a lattice into `Command::Effect`. H14's row ends at
   emission and H16's at the table's edits, so both are wiring past this
   plan's rows.
+- 2026-12-10, D5: `hunks::weld::welded` takes a welded hunk's books and
+  adds their mass to the work's `left`, where `pool` (rubble past the cap
+  with welding off) still credits the site's ledger. The draw: a weld
+  lowers the conserved total by the hunk's mass and leaves the site's
+  ledger as it was, and an actor's carve of the welded stone restores the
+  total with the carver credited.
+- 2026-12-10, D6 and D7: `Worked::debited` holds a `Debit` per changed
+  hunk: its books before, and the children with their shares.
+  `debit_lots` divides a lot by `books::divide` over `[cut, children]`
+  weighted by the lot's account, then caps each child's piece by its books
+  in key order, so two lots on one hunk never claim more than it holds. A
+  lot whose kept total fell makes a deed unless the owners authorized the
+  act or the hand is outside the fiction. A piece's key is the parent's
+  with `#<hunk id>`, so a piece of a piece reads `key#7#12`.
+- 2026-12-10, D6: a lot's `at` on a child with a new id is
+  `LotAt::Source` over `StockSource::Hunk`, as an asserted lot's is;
+  when no child keeps the parent's id, the lot's own key moves to the
+  first child holding any of it (`LotAt::Held`), and with none it closes.
 
 ## Progress
 
@@ -1201,6 +1242,13 @@ with the recommendations." Each was built as recommended on 2026-12-07
   the snap radius and settle budget on collapsing walls, the island flood
   at budgets up to the default, the cell passes at the active-cell cap,
   and 4 096 rubble pieces on the march.
+- 2026-12-10: Mark answered D5 to D9. D5, D6 and D7 changed in code
+  (`hunks/{weld, table, work, deeds}.rs`); D9 stands as built; D8's form
+  grammar follows. Draws: a weld takes its books out of the total and a
+  carve of the welded stone restores it; a lot divides over a split's
+  pieces by book shares with only the cut debited; a carve of a polity's
+  lot deeds toward its members, its representatives, or nobody once it
+  has ended.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
@@ -1301,4 +1349,6 @@ with the recommendations." Each was built as recommended on 2026-12-07
   `TactileWorld::seat`, `peer_view`, `peer_entry` and `PeerEntry`
   (`waiting`); from H18, `hunk_act`, `Edition::band`, and the private
   `hunk_boundary`, `stepped`, `SiteCells` (in `isometer_space::table`) and
-  `Sited`.
+  `Sited`; from D5 to D7, the private `Debit` (`at`, `before`, `left`),
+  `welded`, `taken`, `owed`, `divided`, `piece_key` and `Debited::made`,
+  and the lot key form `key#<hunk id>`, which reaches saves.

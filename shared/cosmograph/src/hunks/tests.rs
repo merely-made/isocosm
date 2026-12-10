@@ -356,7 +356,7 @@ fn heaped_matter_and_islands_are_booked_from_the_ground() {
 }
 
 #[test]
-fn a_weld_returns_books_to_the_site_and_rubble_pools_past_the_cap() {
+fn a_weld_takes_books_out_of_the_total_and_rubble_pools_past_the_cap() {
     for seed in 100..103 {
         let mut f = world(seed);
         let content = HunkContent::from_fn([2, 2, 2], |_| f.rock);
@@ -378,10 +378,21 @@ fn a_weld_returns_books_to_the_site_and_rubble_pools_past_the_cap() {
             .get(STONE)
             .copied()
             .unwrap_or(0);
+        let total = f.sim.conserved;
         f.sim.weld(f.site, id, EditBy::Dev).unwrap();
         f.holds();
         assert!(f.table().hunks.is_empty());
-        assert_eq!(f.sim.state.sites[&f.site].accounts[STONE] - site_before, 40);
+        // The books leave the total into the ground with the stone (D5).
+        assert_eq!(
+            f.sim.state.sites[&f.site]
+                .accounts
+                .get(STONE)
+                .copied()
+                .unwrap_or(0),
+            site_before,
+            "seed {seed}: the site's ledger gains nothing"
+        );
+        assert_eq!(total - f.sim.conserved, 40, "seed {seed}");
         let v = f
             .sim
             .volume(f.site, [at[0] - 2, at[2] - 2], [at[0] + 4, at[2] + 4], 4)
@@ -390,6 +401,25 @@ fn a_weld_returns_books_to_the_site_and_rubble_pools_past_the_cap() {
             v.material(at),
             Some(f.rock),
             "seed {seed}: the weld is in the store"
+        );
+        // Carved again by an actor, the stone enters the total once.
+        let before = f.ledger(f.actor);
+        let cut = Edit {
+            op: Op::Carve,
+            shape: Shape::Box {
+                min: at,
+                max: [at[0] + 2, at[1] + 2, at[2] + 2],
+            },
+        };
+        f.sim
+            .edit_as(f.site, cut, EditBy::Actor(f.actor), MatterTo::Carver)
+            .unwrap();
+        f.holds();
+        assert_eq!(f.sim.conserved, total, "seed {seed}: in the total once");
+        assert_eq!(
+            gained(&f.ledger(f.actor), &before).get(STONE).copied(),
+            Some(40),
+            "seed {seed}"
         );
         // Control: a world that does not weld refuses it.
         let mut g = world_with(seed, |g| g.world.hunks.weld = false);

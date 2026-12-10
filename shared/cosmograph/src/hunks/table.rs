@@ -57,9 +57,8 @@ impl Simulation {
     /// Does table act `act` on `site` by table hand `by`, admitted against
     /// `seen` when it was previewed. Returns its receipt, which `undo`
     /// inverts. A brush runs as an edit by that hand; the other acts book
-    /// what they make out of the ground or the GM source, pass a welded
-    /// hunk's books to the site's ledger, and send a removed hunk's books
-    /// out of the total.
+    /// what they make out of the ground or the GM source, and send a welded
+    /// or removed hunk's books out of the total.
     ///
     /// # Errors
     ///
@@ -128,11 +127,11 @@ impl Simulation {
             )?;
         }
         if !matches!(act, TableAct::Brush { .. }) {
-            let pooled = match act {
+            let welded = match act {
                 TableAct::Weld { hunk } => Some((site, *hunk)),
                 _ => None,
             };
-            self.rebook_table(&mut w, &base, &receipt, pooled)?;
+            self.rebook_table(&mut w, &base, &receipt, welded)?;
             w.written = written(&receipt);
         }
         self.keep(w, by)?;
@@ -352,21 +351,21 @@ impl Simulation {
 
     /// Books what a table act changed: a hunk it made, or whose content it
     /// changed, holds its cells' books, entering the total from the ground
-    /// or the GM source; one it took sends its books out of the total, but
-    /// `pooled`, a welded hunk, passes them to its site's ledger; one it
-    /// only moved keeps its books.
+    /// or the GM source; one it took sends its books out of the total, as
+    /// `welded` does into the ground (D5); one it only moved keeps its
+    /// books.
     fn rebook_table(
         &self,
         w: &mut Worked,
         a: &View<'_>,
         receipt: &Receipt,
-        pooled: Option<(Id, HunkId)>,
+        welded: Option<(Id, HunkId)>,
     ) -> Result<()> {
         let materials = &self.genesis.world.materials;
         for (site, hunks) in &receipt.hunks {
             for (id, change) in hunks {
-                if pooled == Some((*site, *id)) {
-                    self.pool(w, *site, *id)?;
+                if welded == Some((*site, *id)) {
+                    self.welded(w, *site, *id);
                     continue;
                 }
                 let now = match change.after {
@@ -393,7 +392,11 @@ impl Simulation {
                     .unwrap_or_default();
                 w.left += self.mass(&old);
                 if change.before.is_some() {
-                    w.debited.push(((*site, *id), old));
+                    w.debited.push(super::work::Debit {
+                        at: (*site, *id),
+                        before: old,
+                        left: Vec::new(),
+                    });
                 }
                 if let Some(content) = now {
                     let held = super::books::of_cells(&super::books::counts(&content), materials)?;

@@ -7294,6 +7294,41 @@ area = "Naming"
 summary = "ActId and BodyKey keep the brief's names as opaque u64 keys in isometer-core."
 draws_on = ["1314", "naming.3", "stack.5"]
 
+[decisions."hunks D5"]
+title = "where a weld's books go (2026-12-10)"
+source = "design_docs/2026-12-07_hunks_plan.md"
+area = "World generation"
+summary = "A welded hunk's books leave the conserved total and the ground holds the matter once."
+draws_on = ["1310", "1312", "world.7"]
+
+[decisions."hunks D6"]
+title = "an owned lot across a split (2026-12-10)"
+source = "design_docs/2026-12-07_hunks_plan.md"
+area = "Processes and rules"
+summary = "An owned lot divides over a split hunk's pieces by their book shares, and only the cut is debited."
+draws_on = ["1305", "processes.2"]
+
+[decisions."hunks D7"]
+title = "deeds toward a polity (2026-12-10)"
+source = "design_docs/2026-12-07_hunks_plan.md"
+area = "Processes and rules"
+summary = "Damage to a polity's lot records a deed toward each living member of its electorate."
+draws_on = ["1305", "processes.2", "schema.4"]
+
+[decisions."hunks D8"]
+title = "a severed part's primitives (2026-12-10)"
+source = "design_docs/2026-12-07_hunks_plan.md"
+area = "Bodies and anatomy"
+summary = "A severed part's voxels come from the form grammar's primitives, built in the hunks work."
+draws_on = ["1298", "1299", "1303", "1307"]
+
+[decisions."hunks D9"]
+title = "what holds a dead fragment (2026-12-10)"
+source = "design_docs/2026-12-07_hunks_plan.md"
+area = "Ecology"
+summary = "A dead fragment stays an entity and its hunks read its part ledgers in place."
+draws_on = ["1307", "world.7"]
+
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
 source = "design_docs/archive_docs/2026-11-06/2026-11-06_isometer_tests_plan.md"

@@ -425,12 +425,14 @@ as declared matter processes (Processes 15) writing voxels to air through the
 same path.
 
 **Weld.** Any resting hunk can weld (world setting): a `Stamp` of its content
-at its placement, its books returning to the place's ledger. Case 1310 is
+at its placement, its books leaving the conserved total, since the ground
+holds the matter and stands outside it (World 7; hunks D5). A later carve of
+the welded cells credits from the ground as any carve does. Case 1310 is
 what makes this total.
 
 **Rubble cap.** Past a per-site count of rubble hunks the smallest weld where
-they lie, or, with welding off, pass to a site rubble account with their
-books.
+they lie, their books leaving the total likewise, or, with welding off, pass
+to a site rubble account with their books.
 
 ## 8. Bodies (case 1307)
 
@@ -858,6 +860,12 @@ Destruction reaches residents through what the sim already keeps, by act.
   gains a deed against the actor, its magnitude read from the lots (mass, and
   worth where the world prices matter), folded into standing (Schema 4, the
   part already built). Ground with no asserted owner yields no victim.
+  When the carve splits the hunk, each lot divides over the pieces by the
+  shares of its account in their books, a piece on a new hunk keyed from the
+  lot's key and that hunk's id with the same owners, and only the cut's
+  share is debited (hunks D6). A lot a polity owns yields a deed toward each
+  living member of its electorate: the lot's representatives where its
+  policy names them, else the constitution's members (hunks D7).
 - **Consent.** Owners grant access to work on their lots, and
   `projects/consent.rs` checks it. A carve the owners authorized is work:
   its receipt names the authorization and it makes no deed.

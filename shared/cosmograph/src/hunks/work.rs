@@ -22,7 +22,7 @@ pub(super) struct Worked {
     /// What the hand's body gains, and what it pays.
     pub gained: Ledger,
     pub paid: Ledger,
-    /// What each site's ledger gains: books welded or pooled there.
+    /// What each site's ledger gains: books of rubble pooled there.
     pub sites: BTreeMap<Id, Ledger>,
     /// Mass that entered the conserved total from the ground, and that left
     /// it to the dev source or a table hand.
@@ -31,8 +31,8 @@ pub(super) struct Worked {
     /// The records kept, each made in its site: the edit, then each
     /// island's cut.
     pub records: Vec<(Id, Edit)>,
-    /// Each hunk a carve debited, with its books before.
-    pub debited: Vec<((Id, HunkId), Ledger)>,
+    /// Each hunk whose books an edit took from.
+    pub debited: Vec<Debit>,
     /// Every cell moved through the ground, by material: cut out positive,
     /// filled in negative.
     pub ground: BTreeMap<u8, i64>,
@@ -66,6 +66,15 @@ impl Worked {
             sections: sim.state.sections.clone(),
         }
     }
+}
+
+/// A hunk an edit took books from: its books before, and what a carve
+/// left of it, each child with its share of those books, the one keeping
+/// the id first. No child when the hunk was taken whole.
+pub(super) struct Debit {
+    pub at: (Id, HunkId),
+    pub before: Ledger,
+    pub left: Vec<(HunkId, Ledger)>,
 }
 
 /// The content an edit by content names, from whichever table holds it.
@@ -281,7 +290,15 @@ impl Simulation {
                     None => w.left += self.mass(&cut_books),
                 },
             }
-            w.debited.push(((*site, *parent), before));
+            w.debited.push(Debit {
+                at: (*site, *parent),
+                before,
+                left: children
+                    .iter()
+                    .copied()
+                    .zip(shares[1..].iter().cloned())
+                    .collect(),
+            });
         }
         Ok(())
     }
