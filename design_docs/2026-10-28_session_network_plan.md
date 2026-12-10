@@ -356,6 +356,13 @@ parked (`wing-organs` D1).
   `:313-330`.
 
 ## Questions for Mark
+- **What supplies a campaign's secret audience once Murm's cabals are gone**:
+  `CampaignSecretMembership` froze a Murm cabal's signed Join/Leave projection
+  (`murm::CabalMembership`). Murm retires its conversation crate, cabals with it
+  (murm `design_docs/2026-12-09_layer_map_plan.md`, layer_map D2), so `capture`
+  and `verify_current` now take the channel, members and revision from their
+  caller. Which record supplies those values, and what `cabal_id` then names,
+  is open. From: 2026-12-10, `crates/isonetry/src/campaign_secrets.rs`.
 - **CRDT data types**: which operation families need true CRDT types beyond
   set-valued folds? Map cells, ordered dialogue choices, inventory uniqueness
   and counters must each name their conflict rule before AU2. From:
@@ -379,6 +386,18 @@ parked (`wing-organs` D1).
   `archive_docs/2026-10-28/2026-08-08_stickleback_migration_plan.md:46-50`.
 
 ## Findings
+- 2026-12-10: `campaign-murm` no longer depends on Murm. `murm::CabalMembership`
+  was its only import (`crates/isonetry/src/campaign_secrets.rs`), and nothing
+  outside that module's tests calls `CampaignSecretMembership::capture` or
+  `verify_current`, so no caller builds the audience from a running cabal. Both
+  take the channel, members and revision directly; no field, feature or error
+  is renamed. The root manifest's `murm` dependency and its retinue patch went
+  with it. `cargo check --workspace --all-features --all-targets` stops in
+  `family_network/invited.rs` before and after this change: graphshell-host's
+  `InvitationTerms` has no `salt` field and `Invitation::hello` takes an
+  `InvitationParty` (graphshell `8e7640e`), so `family-net`, and with it
+  `isocosm-genet`, does not build against graphshell's `main`. Every other
+  workspace member checks with every other feature and all targets.
 - 2026-10-31, working table: the shipping desktop has had no two-peer path since
   566903f5 (2026-10-17): `--host`/`--join` still parse (`isocosm-genet/src/boot.rs:48`)
   but nothing spawns a transport, and `register_admitted_family_session` has no

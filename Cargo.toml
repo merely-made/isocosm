@@ -100,7 +100,6 @@ gemot = { git = "https://github.com/merely-made/gemot.git", branch = "main" }
 # and `[patch]` keys match the *package* name, so both this dep and the local
 # override in .cargo/tabletop-local.toml must say so.
 transport = { package = "mere-transport", git = "https://github.com/merely-made/murm.git", branch = "main" }
-murm = { git = "https://github.com/merely-made/murm.git", branch = "main" }
 p2panda-core = { package = "p2mere-core", version = ">=0.13.0" }
 # p2panda-net's LogSync and gossip, moved into Murm (p2mere 0.13), so LogSync
 # runs on the overlay murm-sync mounts on the carrier.
@@ -254,7 +253,6 @@ opt-level = 1
 
 [patch."https://github.com/merely-made/retinue.git"]
 mere-transport = { git = "https://github.com/merely-made/murm.git", branch = "main" }
-murm = { git = "https://github.com/merely-made/murm.git", branch = "main" }
 murm-webrtc = { git = "https://github.com/merely-made/murm.git", branch = "main" }
 
 # Keep the actor and apparatus-core on one published Armillary source

@@ -38,7 +38,7 @@ campaign-p2p-net = [
     "dep:tokio",
 ]
 campaign-moot = ["campaign-p2p", "dep:gemot", "dep:tokio"]
-campaign-murm = ["vtt", "dep:murm", "dep:thiserror"]
+campaign-murm = ["vtt", "dep:thiserror"]
 family-net = [
     "dep:murm-sync",
     "dep:muniment",
@@ -90,7 +90,6 @@ p2panda-core = { workspace = true, optional = true }
 p2panda-store = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
 transport = { workspace = true, optional = true }
-murm = { workspace = true, optional = true }
 
 # iroh feature only. iroh 1.0 + tickets 1.0, matching mere-transport so the
 # whole graph carries a single iroh (and thus a single ed25519-dalek): the
