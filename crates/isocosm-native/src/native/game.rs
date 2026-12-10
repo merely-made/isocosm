@@ -375,7 +375,10 @@ fn submit_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: Ord
     super::movement::current_access(session, access)?;
     super::seats::require_held(&game, access)?;
     let input: Input = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
-    dispatch(session, game, input, access, roster, shared)
+    let accepted = dispatch(session, game, input, access, roster, shared)?;
+    // Whatever the input set moving (a dropped carry, an edit) settles now.
+    super::hunks::settle(session)?;
+    Ok(accepted)
 }
 
 /// Admit an input against the current shared table, including edition state.
@@ -396,7 +399,9 @@ pub(crate) fn submit_game_input(session: &mut Session, sections: &BTreeMap<Strin
     {
         return Err("encounter rounds own the clock until the encounter ends".into());
     }
-    dispatch(session, game, input, access, None, true)
+    let accepted = dispatch(session, game, input, access, None, true)?;
+    super::hunks::settle(session)?;
+    Ok(accepted)
 }
 
 fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: OrdinaryAccess,

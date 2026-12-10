@@ -35,7 +35,7 @@ fn shapes_of(e: &Effect, aim: &Aim, ctx: &Instancing) -> Vec<Shape> {
     instantiate::effect(e, 0, aim, ctx)
         .expect("instantiates")
         .into_iter()
-        .map(|w| match w {
+        .map(|(w, _)| match w {
             WorldEffect::Emit { shape, .. } => shape,
             other => panic!("not an emitter: {other:?}"),
         })

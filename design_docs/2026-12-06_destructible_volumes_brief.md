@@ -720,6 +720,16 @@ pub enum FillMode { AirOnly, DisplaceLoose, ReplaceSoft }
 The source of a fill is its `EditBy`: an actor's ledger, a seat's GM source
 account, or the account an effect names.
 
+At the table (hunks plan H19) the host aims an emission on its user's site:
+the user stands on the first open cell under its pose's pivot, the lattice
+is the site's section grid once a strike has fixed one, else the table's
+calibrated cells a square, else the world's physical measure of the
+edition's square. A record no built procedure resolves is used by a GM
+seat's ruling, which names the record, its user, the aim and the dice
+(hunks D10). A pack's material name reads as the world material the table
+mapped it to, else the one keyed by that name, else the first the pack's
+section rules read as that substance.
+
 ### 11.3 Sections and object damage
 
 Editions give objects armour class, hit points or hardness by material and
@@ -893,7 +903,11 @@ Destruction reaches residents through what the sim already keeps, by act.
 ### 11.7 Clocked and held
 
 In a clocked fight an edit lands when its act resolves on the clock, and
-moving hunks reach the sim as per-tick batches (VTT 1). In held turns an
+moving hunks reach the sim as per-tick batches (VTT 1). The table's clock
+stands between the spans it agrees to and an encounter's rounds, which is
+the held pace: every admitted input settles what it set moving, and an
+advance steps its hunks at each tick, for the sites any seat views (hunks
+plan H19). In held turns an
 edit lands within its act's resolution, settles within the step budget, and
 the next turn reads the re-read squares. Fire and fluids step on the world
 clock in both paces; a held turn sees the state at its start, and the round's

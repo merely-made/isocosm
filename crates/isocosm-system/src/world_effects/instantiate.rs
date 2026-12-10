@@ -31,13 +31,15 @@ fn area(t: &Template) -> Option<&Area> {
     }
 }
 
-/// The world effects of one effect of a record.
+/// The world effects of one effect of a record, each with the spot its
+/// line of effect runs from: the caster for an area that leaves the caster
+/// (a cone, a line, anything standing on them), else the area's own point.
 pub(super) fn effect(
     e: &Effect,
     damage: u64,
     aim: &Aim,
     ctx: &Instancing,
-) -> Result<Vec<WorldEffect>, String> {
+) -> Result<Vec<(WorldEffect, Spot)>, String> {
     let walls = matches!(
         area(&e.template),
         Some(Area::Wall { .. } | Area::Panels { .. })
@@ -51,9 +53,19 @@ pub(super) fn effect(
             .take(usize::try_from(e.count.max(1)).unwrap_or(usize::MAX))
             .collect(),
     };
+    let cast = e.at == At::Caster
+        || matches!(
+            area(&e.template),
+            Some(Area::Cone { .. } | Area::Line { .. })
+        );
     let mut out = Vec::new();
     for anchor in anchors {
-        out.extend(one(&e.template, e.at, damage, aim, anchor, ctx)?);
+        let from = if cast { aim.from } else { anchor };
+        out.extend(
+            one(&e.template, e.at, damage, aim, anchor, ctx)?
+                .into_iter()
+                .map(|w| (w, from)),
+        );
     }
     Ok(out)
 }

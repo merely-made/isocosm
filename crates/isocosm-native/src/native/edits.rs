@@ -153,8 +153,9 @@ fn command(session: &Session, input: &EditInput, participant: Id) -> Result<Comm
 /// Admits a seat's table edit: refused unless a right on its grant covers
 /// it (the GM grant covers all; a player's grant its granted rights, and
 /// out of `initiative` the world's player hand over what it owns), then
-/// issued by the seat. The game bindings are unchanged; the outcome is the
-/// sim's (a table act's receipt).
+/// issued by the seat, and the hunks it set moving settled. The game
+/// bindings are unchanged; the outcome is the sim's (a table act's
+/// receipt).
 ///
 /// # Errors
 ///
@@ -187,6 +188,7 @@ pub fn submit_edit(
     let command = command(session, input, participant)?;
     let mut candidate = session.clone();
     let outcome = candidate.command(command)?;
+    super::hunks::settle(&mut candidate)?;
     *session = candidate;
     Ok((outcome, game))
 }

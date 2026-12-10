@@ -35,6 +35,7 @@ pub use seats::{SeatAction, SeatInput, Seats};
 pub mod edit_rights;
 pub use edit_rights::{EditRight, Ops, Scope};
 pub mod edits;
+pub mod hunks;
 pub use edits::{EditInput, TableEdit, submit_edit};
 mod movement;
 pub use movement::{seat_controls, submit_table};

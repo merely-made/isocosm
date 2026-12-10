@@ -208,7 +208,7 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             let record = Record::Completed { participant:access.participant.0, proposal:key.clone(),
                 event:*downtime, from, to, roster:roster.clone(), allowances:allowances.clone() };
             let witness = append(&mut candidate, &record)?;
-            candidate.advance(proposal.declaration.ticks)?;
+            super::hunks::advance(&mut candidate, proposal.declaration.ticks)?;
             proposal.completed = Some(Completion { from, to, roster:roster.clone(), witness, allowances });
             bindings.record_downtime(key, proposal);
             format!("native downtime advanced from {from} to {to}")

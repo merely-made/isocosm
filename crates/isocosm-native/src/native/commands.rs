@@ -31,10 +31,9 @@ impl Replay {
                 }
             }
         }
-        session.advance(ticks).map_err(|reason| ReplayError {
-            phase: Phase::Advance,
-            reason,
-        })?;
+        let advance = |reason| ReplayError { phase: Phase::Advance, reason };
+        super::hunks::settle(&mut session).map_err(advance)?;
+        super::hunks::advance(&mut session, ticks).map_err(advance)?;
         Ok(Self { session })
     }
 }

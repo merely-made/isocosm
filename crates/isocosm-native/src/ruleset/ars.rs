@@ -194,10 +194,12 @@ pub(super) fn apply(
             };
             let context = CastContext { clock: clock(session), feet_per_tile: 5, in_combat: false, line_of_effect: &|_, _| true };
             let receipt = cast(map, &state.inventories, defs, &request, &context, &mut state.rng)?;
+            let by = cosmograph::schema::EditBy::Effect { effect: super::world::use_id(session, state), caster: *actor };
+            let world = super::world::emitted(session, sections, state, *actor, *actor, &receipt.world, by)?;
             let total = receipt.casting_total.unwrap_or(0);
             rolls.push(RollRecord { by: format!("{actor} {}", s.name), expr: format!("casting total vs level {}", s.level),
                 dice: receipt.dice.clone(), total: i32::try_from(total).unwrap_or(i32::MAX) });
-            format!("Character {actor} casts {} (casting total {total} against level {}): {}", s.name, s.level, receipt.outcome)
+            format!("Character {actor} casts {} (casting total {total} against level {}): {}{world}", s.name, s.level, receipt.outcome)
         },
         Action::Damage { target, amount } => {
             pathfinder::gm(access)?;

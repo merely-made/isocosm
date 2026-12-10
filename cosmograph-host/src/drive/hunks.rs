@@ -21,7 +21,7 @@ use std::collections::BTreeSet;
 use cosmograph::{
     Command, Session, Simulation,
     hunks::{Moved, Pushed},
-    schema::Id,
+    schema::{Id, Tick},
 };
 use isometer_core::hunk::{Hunk, HunkContent, HunkId, MOTION_SCALE, Rest};
 use isometer_space::Atlas;
@@ -116,16 +116,17 @@ pub(crate) fn stepped(sim: &Simulation, site: Id, steps: u32) -> Result<(Vec<Mov
     Ok((moved, taken))
 }
 
-/// A tick boundary's hunks for `participant`'s view: each viewed site with
-/// a hunk moving hands back what its foreground stepped, and every other
-/// such site settles. Returns the commands' outcomes in site order.
+/// A tick boundary's hunks for `viewers`' views (one participant's in a
+/// lone game, every seat's at a table): each viewed site with a hunk moving
+/// hands back what its foreground stepped, and every other such site
+/// settles. Returns the commands' outcomes in site order.
 ///
 /// # Errors
 ///
 /// A site cannot be stepped, or the sim refuses its command.
-pub fn hunk_minute(session: &mut Session, participant: Id) -> Result<Vec<String>, String> {
+pub fn hunk_minute(session: &mut Session, viewers: &[Id]) -> Result<Vec<String>, String> {
     let steps = hunk_steps(&session.sim);
-    hunk_boundary(session, participant, steps)
+    hunk_boundary(session, viewers, steps)
 }
 
 /// The hunks an act moved while turns are held (brief §9): as at a tick
@@ -135,15 +136,105 @@ pub fn hunk_minute(session: &mut Session, participant: Id) -> Result<Vec<String>
 /// # Errors
 ///
 /// As [`hunk_minute`].
-pub fn hunk_act(session: &mut Session, participant: Id) -> Result<Vec<String>, String> {
+pub fn hunk_act(session: &mut Session, viewers: &[Id]) -> Result<Vec<String>, String> {
     let steps = session.sim.genesis().world.hunks.settle_steps;
-    hunk_boundary(session, participant, steps)
+    hunk_boundary(session, viewers, steps)
 }
 
-fn hunk_boundary(session: &mut Session, participant: Id, steps: u32) -> Result<Vec<String>, String> {
-    let viewed = session.sim.viewed_sites(participant);
+/// Advances `ticks` with every tick boundary's hunks (brief §9, §11.7), as
+/// a clock that jumps a span owes them. A replay advances once from each
+/// logged entry to the next, and a world reached by two advances need not
+/// be the one a single advance reaches, so every advance here is a single
+/// one from the session as its last entry left it: to the first tick that
+/// ends with a hunk moving, where its [`hunk_minute`] logs the placements,
+/// or to the span's end. With nothing set moving that is one copy and one
+/// advance; a hunk set moving inside the span is found by probes from the
+/// same start, doubling and then halving.
+///
+/// # Errors
+///
+/// The clock refuses the span, or [`hunk_minute`]'s.
+pub fn hunk_span(session: &mut Session, viewers: &[Id], ticks: Tick) -> Result<Vec<String>, String> {
+    let end = session
+        .sim
+        .state()
+        .tick
+        .checked_add(ticks)
+        .ok_or("clock overflow")?;
     let mut out = Vec::new();
-    for site in session.sim.moving_sites()? {
+    while session.sim.state().tick < end {
+        let now = session.sim.state().tick;
+        // A hunk moving now is most often still moving a tick on.
+        let mut still = now;
+        let mut next = None;
+        if !at_rest(session)? {
+            let probe = reach(session, now + 1)?;
+            match at_rest(&probe)? {
+                true => still = now + 1,
+                false => next = Some(probe),
+            }
+        }
+        *session = match next {
+            Some(next) => next,
+            None => first_moving(session, still, end)?,
+        };
+        out.extend(hunk_minute(session, viewers)?);
+    }
+    Ok(out)
+}
+
+fn at_rest(session: &Session) -> Result<bool, String> {
+    Ok(session.sim.moving_sites()?.is_empty())
+}
+
+/// `base` after one advance to `tick`.
+fn reach(base: &Session, tick: Tick) -> Result<Session, String> {
+    let mut session = base.clone();
+    session.advance(tick - base.sim.state().tick)?;
+    Ok(session)
+}
+
+/// `base` after one advance to the first tick past `still` that ends with a
+/// hunk moving, or to `end` when none does; every tick up to `still` is
+/// known to end at rest.
+fn first_moving(base: &Session, mut still: Tick, end: Tick) -> Result<Session, String> {
+    let ahead = reach(base, end)?;
+    if at_rest(&ahead)? {
+        return Ok(ahead);
+    }
+    let (mut moving, mut found, mut width): (Tick, Session, Tick) = (end, ahead, 1);
+    while still.saturating_add(width) < moving {
+        let at = still + width;
+        let probe = reach(base, at)?;
+        if at_rest(&probe)? {
+            still = at;
+            width = width.saturating_mul(2);
+        } else {
+            (moving, found) = (at, probe);
+        }
+    }
+    while moving - still > 1 {
+        let mid = still + (moving - still) / 2;
+        let probe = reach(base, mid)?;
+        match at_rest(&probe)? {
+            true => still = mid,
+            false => (moving, found) = (mid, probe),
+        }
+    }
+    Ok(found)
+}
+
+fn hunk_boundary(session: &mut Session, viewers: &[Id], steps: u32) -> Result<Vec<String>, String> {
+    let moving = session.sim.moving_sites()?;
+    if moving.is_empty() {
+        return Ok(Vec::new());
+    }
+    let viewed: BTreeSet<Id> = viewers
+        .iter()
+        .flat_map(|v| session.sim.viewed_sites(*v))
+        .collect();
+    let mut out = Vec::new();
+    for site in moving {
         let command = if viewed.contains(&site) {
             let moved = hunk_handbacks(&session.sim, site, steps)?;
             Command::AdmitHunks { site, moved }

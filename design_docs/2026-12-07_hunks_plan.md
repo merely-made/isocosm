@@ -1,8 +1,9 @@
 # Hunks and the destructible board: implementation plan
 
 **Status:** 2026-12-10: built. H1 to H18 are built and D1 to D9 are
-answered (Decisions), with no question open; Seiche's S1 to S5 have landed
-(Progress). The design is
+answered (Decisions); Seiche's S1 to S5 have landed (Progress). H19, the
+table's own wiring that Mark asked for on 2026-12-10, is built on D10's
+first option while D10 and D11 wait (Questions). The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
 to 1317, with no design fork open. Read at `b90a2dd`, Seiche at `552ee68`.
 
@@ -337,12 +338,59 @@ Findings.
 Done when no value from §16 is a literal in code outside the defaults
 table, and each provisional row has a finding or a question.
 
+### H19. The table steps its hunks and lands edition effects
+
+Needs H7, H14, H16, H18. Added 2026-12-10 on Mark's word that both gaps of
+the H18 report "can be addressed": only Mesocosm's round stepped hunks, and
+nothing read an edition's emissions.
+
+- **Stepping** (brief §9, §11.7). The table's clock stands between the
+  spans a table agrees to and an encounter's rounds, so every admitted
+  input that leaves a hunk moving settles it within the world's step
+  budget, and every clock advance steps its hunks at each tick: table
+  edits, every other native input, edition actions, downtime spans,
+  encounter rounds and host command batches. A site any seat views steps
+  in the host's tactile world; every other site takes the integer settle.
+  The placements are commands of the native suffix, so a replica steps
+  nothing.
+- **Emissions** (brief §11.2 to §11.4). An emission is aimed on its user's
+  site and instantiated by the pack's world records on the site's lattice.
+  A strike is read into section hits by the pack's section rules, over the
+  sections it has line of effect to, and issued as `Command::Strike`;
+  every other effect as `Command::Effect`. The 5e attack's resolution and
+  the 5e and Ars cast receipts are admitted this way. A record no built
+  procedure resolves is used by a GM seat's ruling (D10).
+
+Done when a table edit that heaps rubble leaves nothing moving within its
+own admission, by commands a replica replays to the same state, beside the
+bare command that leaves it moving; a span steps each tick a hunk moves,
+replays by the journal's rule (one advance to each entry's tick) to the
+span's own state, and is one advance when nothing moves; every record a bundled pack classifies as
+editing matter lands through a ruled use in a world that holds what it
+names; a strike breaks the sections it sees and not the wall in their
+shadow; and a ruled use is refused to a player seat, for an unclassified
+record, and for a strike with no dice.
+
 ## Questions
 
 A question raised during the work takes the next `hunks D<n>`. Each states
 what was built meanwhile, so a ruling either confirms it or names the change.
 
-None open. D5 to D9 were answered on 2026-12-10 (Decisions).
+D5 to D9 were answered on 2026-12-10 (Decisions). Open, each put to Mark
+by card on 2026-12-10:
+
+- **D10, how a record with no built procedure reaches the world.** The
+  packs classify 72 records as editing matter (70 in `5e-srd`, 2 in
+  `pf2e-srd`), and the table resolves weapon attacks, Magic Weapon and Ars
+  self-casts only; the effect procedures have three kinds (sight, size,
+  weapon), none of which edits matter. Options: a table use for every
+  world record, a GM seat ruling the ones no procedure resolves; only what
+  procedures emit; or the 72 casting procedures built. Built meanwhile:
+  the first (H19), which also carries the second's wiring.
+- **D11, the naming round.** Options: take the provisional list
+  (Progress) as built; a round on the names that reach saves, packs and
+  the wire; or a round on every word a GM, player or pack author reads.
+  Built meanwhile: the list as it stands, with H19's names added.
 
 ## Decisions
 
@@ -1028,6 +1076,84 @@ over the stand-in; D9 confirms what H8 built.
   generator writes a form schema yet, so a generated lineage's parts take
   the grammar's defaults until one is declared or a `Command::Form` lands.
 
+- 2026-12-10, H19: stepping needed no question. The brief rules both
+  paces (§9, §11.7), and the table's stopped clock between spans is the
+  held pace, so a table edit's rubble falls within the edit's admission.
+  Whose view steps a site is every seat's: `viewed_sites` over each
+  participant, where Mesocosm's round passes its one.
+- 2026-12-10, H19: a span cuts its advance only where it logs. The
+  family journal replays a commit by one `advance` to each entry's tick,
+  then the entry, then one to the final tick, and refuses a candidate the
+  replay does not reproduce. `hunk_span` therefore makes every advance a
+  single one from the session as its last entry left it: to the first
+  tick that ends with a hunk moving, where `hunk_minute` logs the
+  placements, or to the span's end. With nothing set moving that is one
+  copy and one advance. A hunk set moving inside the span (harm laying a
+  severed part, a conjuration expiring from under matter) is found by
+  probes from the same start, doubling and then halving, each a copy and
+  an advance. A hunk set moving and at rest again inside one advance was
+  never stepped.
+- 2026-12-10, H19: an advance is not the sum of its parts in the Ars
+  founding world, against the sim's own rule (D41; `advance_expiring`:
+  "the world is the same however an advance is cut"). In
+  `tests/ruleset_ars.rs`, a season of 131 490 ticks from the founding
+  reaches one state by a single advance and another by an advance of 1
+  tick followed by the rest: the witness entries `events`, `next_action`,
+  `notes`, `population`, `reach` and `sites` differ. Cuts after 60, 1 440,
+  65 745 and 131 489 ticks agree with the single advance. The world holds
+  no hunk, store, conjuration or cell state there, so the difference is in
+  the sim's own advance, not in this plan's code. Measured once, not kept
+  as a draw; not traced to a cause. The span above does not depend on it.
+- 2026-12-10, H19: a use's lattice is the site's own once a strike has
+  fixed its section grid (the sim refuses a second grid). Before that it
+  stands at the site's origin on the table's calibrated cells a square,
+  or, where the table declared none, on the world's physical measure of
+  the edition's square (its feet over the base unit). The fixture worlds'
+  base unit is a millimetre, which makes that measure 1 524 cells, so the
+  tests calibrate.
+- 2026-12-10, H19: a body's pose is its root pivot, above its feet by the
+  body's stance. A use stands its user, and a procedure's target, on the
+  first open cell over the solid under the pivot (ground or a resting
+  hunk), searched a site's side down.
+- 2026-12-10, H19: a strike is bounded as an edit is, to less than a
+  site's side (`Edit::check`), since `sections_in` walks the shape's
+  whole extent. On a 64-cell site at one cell a square that refuses one
+  use of the catalog, storm of vengeance's acid (a 360-foot cylinder).
+- 2026-12-10, H19: line of effect to a section is the straight walk of
+  cells from the effect's origin to the section's nearest cell, crossing
+  no other section's solid. The origin is the middle of the caster's
+  square for a cone, a line or an area standing on the caster, else of
+  the area's own point (`WorldRecords::emit_from` returns it). Solid
+  outside the struck shape does not block, which is exact for a convex
+  area holding its origin and loose for a wall's or a passage's.
+- 2026-12-10, H19: a pack's material name reads as the world material the
+  table mapped it to (`Action::MapMaterial`, kept in the edition state),
+  else the one keyed by that name (`ice` as `world:ice`), else the first
+  the pack's section rules read as that substance (`stone` for
+  `world:rock`). A name the world holds nothing for refuses the use and
+  says which.
+- 2026-12-10, H19: a ruled use's matter is by `EditBy::Effect`, its
+  caster the user and its effect id drawn from the world seed, the tick
+  and the edition log's length under `vtt:use`, so conjured fills, pours
+  and openings draw on a source account and expire; an attack's emission
+  is by `EditBy::Actor`. An item's pour (an oil flask) is conjured the
+  same way, since edition inventories are not native ledgers.
+- 2026-12-10, H19: over both packs, 90 uses (each record under each of
+  its options) run through a ruling in a furnished world at one cell a
+  square: 89 are admitted and 85 land at least one command; the others
+  find no matter in reach. In the default world (air, water, soil, rock,
+  no flow, no heat, a minute's tick) 14 are refused for a material the
+  world lacks, 4 for a world that runs no fluid, 5 for a duration the
+  clock cannot hold, and 1 for soil with no density (measured once, not
+  kept as a draw).
+- 2026-12-10, H19: not built. No bundled action spec or effect definition
+  names a world record yet, so the attack and cast paths admit nothing
+  until one does, and no test drives them. Creatures in a use's area take
+  no edition damage from it: that is each record's procedure (D10's third
+  option). No window offers the ruling or the material mapping: both are
+  edition actions (`Action::RuleUse`, `Action::MapMaterial`) with no card
+  in `sheets` or `encounter_board`, as H16's table edits have none.
+
 ## Progress
 
 - 2026-12-07: plan written from the brief at `b90a2dd` and cases 1305 to
@@ -1323,6 +1449,14 @@ over the stand-in; D9 confirms what H8 built.
   its logged command, which replays; a severed part's hunk is its form's
   voxels, turned as it stood, inside its box, beside a line with no
   genome taking the defaults.
+- 2026-12-10: H19 built on D10's first option. `cosmograph_host::drive`
+  takes a list of viewers (`hunk_minute`, `hunk_act`) and gains
+  `hunk_span`; `isocosm_native::native::hunks` (`settle`, `advance`) is
+  called from table edits, the native input paths, edition actions,
+  downtime, rounds and command batches; `isocosm_native::ruleset::world`
+  aims and admits emissions, and holds the GM's rulings. Draws: the Done
+  list of H19, in `cosmograph-host` (`tests/hunks_act.rs`) and
+  `isocosm-native` (`tests/table_hunks.rs`, `tests/ruleset_world.rs`).
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
@@ -1441,4 +1575,11 @@ over the stand-in; D9 confirms what H8 built.
   (`levels`, `steps`, `levels_of`, `shapes`, `value`, `scoped`),
   `PartForm`, `Simulation::{part_form, adopt_form}`, `Lineage::form`,
   `WorldTraits::forms`, `Command::Form` and its outcome `formed`; and
-  `LaidPart` (`bounds`, `form`, `half`, `turn`, `centre`).
+  `LaidPart` (`bounds`, `form`, `half`, `turn`, `centre`); from H19,
+  `hunk_span`, `native::hunks::{settle, advance}`, the module
+  `ruleset::world` with `UseAim` (`to`, `points`, `drawn`, `option`),
+  `Admitted` (`effects`, `struck`, `emptied`), `admit`, `emitted`,
+  `standing`, `use_id` and its draw domain `vtt:use`,
+  `Action::{RuleUse, MapMaterial}` and `State::materials`, which reach
+  saves in the edition state, and `WorldRecords::{emit_from, rolls,
+  materials}`.

@@ -76,7 +76,7 @@ pub(super) fn advance_round(
     let (end, carry) = reading.after_seconds(SECONDS_PER_ROUND)?;
     let ticks = end - reading.tick;
     if ticks != 0 {
-        session.advance(ticks)?;
+        crate::native::hunks::advance(session, ticks)?;
         effects::advance(map, clock(session))?;
     }
     state.elapsed_remainder_microseconds = carry;

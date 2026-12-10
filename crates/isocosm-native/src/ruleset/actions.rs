@@ -1,12 +1,13 @@
 use super::*;
 use effects::{Cast, CastContext, Definitions, Target};
 use isocosm_campaign::{EquipmentSlot, ItemInstance};
+use cosmograph::schema::EditBy;
 use isocosm_system::{srd_5e, srd_items};
 
 pub(super) fn apply(
     state: &mut State,
     map: &mut MapDocument,
-    session: &Session,
+    session: &mut Session,
     sections: &BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess,
     action: &Action,
@@ -163,7 +164,7 @@ pub(super) fn apply(
                 ruling: None,
                 resisted: false,
             };
-            effects::cast(
+            let receipt = effects::cast(
                 map,
                 &state.inventories,
                 &Definitions::from_packs(pack_set(sections)?.resolve()?)?,
@@ -176,8 +177,11 @@ pub(super) fn apply(
                 },
                 &mut state.rng,
             )?;
+            // What the procedure did to matter lands with the cast.
+            let by = EditBy::Effect { effect: world::use_id(session, state), caster: *actor };
+            let world = world::emitted(session, sections, state, *actor, *actor, &receipt.world, by)?;
             format!(
-                "Character {actor} cast Magic Weapon on {name} using a level {rank} slot; concentration started"
+                "Character {actor} cast Magic Weapon on {name} using a level {rank} slot; concentration started{world}"
             )
         },
         Action::Attack { actor, target } | Action::RuleAttack { actor, target } => {
@@ -267,6 +271,9 @@ pub(super) fn apply(
                 )?;
                 rolls.push(damage);
             }
+            // A hit that names a world record lands it where the target stands.
+            let by = EditBy::Actor(*actor);
+            extra.push_str(&world::emitted(session, sections, state, *actor, *target, &result.world, by)?);
             format!(
                 "{actor} attacked {target}: {}{extra}; {ruling}",
                 if result.hit { "hit" } else { "miss" }
@@ -311,6 +318,9 @@ pub(super) fn apply(
         },
         Action::CastSpell { .. } | Action::AddSumma | Action::BindSumma { .. } | Action::Study { .. } | Action::StudyCopy { .. } => {
             return Err("this action belongs to the Ars Magica edition".into());
+        },
+        Action::RuleUse { .. } | Action::MapMaterial { .. } => {
+            return Err("a world ruling is resolved before the edition".into());
         },
     };
     Ok((note, rolls))

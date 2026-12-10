@@ -66,7 +66,7 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
         // The minute's hunks, after its walks were checked against the
         // geometry they planned on: those in view stepped and handed back,
         // the rest settled where nothing steps (brief §9).
-        crate::profile::measure("round.hunks", || cosmograph_host::drive::hunk_minute(session, participant))?;
+        crate::profile::measure("round.hunks", || cosmograph_host::drive::hunk_minute(session, &[participant]))?;
         Ok(flows)
     };
     let mut scorer = scoring::Scorer::default();

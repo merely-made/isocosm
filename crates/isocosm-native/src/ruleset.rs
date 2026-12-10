@@ -21,6 +21,7 @@ pub mod ars;
 mod elapsed;
 mod frame;
 pub(crate) mod pathfinder;
+pub mod world;
 
 pub use elapsed::{ElapsedClock, elapsed_clock};
 
@@ -180,6 +181,23 @@ pub enum Action {
         actor: u64,
         copy: ItemId,
     },
+    /// A GM seat rules a use of a world record (a spell, action or item
+    /// that edits matter; destructible volumes brief §11.2) by `actor`,
+    /// aimed on the actor's site. `damage` is the dice the use rolls where
+    /// the record's strike states none.
+    RuleUse {
+        actor: u64,
+        record: String,
+        aim: world::UseAim,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        damage: Option<String>,
+    },
+    /// A GM seat names the world material a pack's material name reads as
+    /// at this table; no key puts the name back to the world's own.
+    MapMaterial {
+        name: String,
+        key: Option<String>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -231,6 +249,10 @@ pub struct State {
     /// Ars Magica's covenant, in edition state for now (case 1063).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub covenant: Option<ars::Covenant>,
+    /// Pack material names to the world material keys this table reads
+    /// them as, where a GM seat named one ([`world`]).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub materials: BTreeMap<String, String>,
 }
 
 impl State {
@@ -254,6 +276,7 @@ impl State {
             activities: Vec::new(),
             immunities: Vec::new(),
             covenant: None,
+            materials: BTreeMap::new(),
         }
     }
     pub fn read(sections: &BTreeMap<String, Vec<u8>>) -> Result<Option<Self>, String> {
@@ -411,13 +434,18 @@ pub fn apply(
         return Err("edition history limit reached".into());
     }
     let mut map = state.current_map(session)?;
-    let (note, rolls) = if edition == pf2e::SYSTEM {
+    let (note, rolls) = if let Some(ruled) = world::rule(&set, &mut state, session, sections, access, action)? {
+        ruled
+    } else if edition == pf2e::SYSTEM {
         pathfinder::apply(&mut state, &mut map, session, sections, access, action, payload)?
     } else if edition == isocosm_system::ars::SYSTEM {
         ars::apply(ars::catalog(&set)?.as_ref(), &mut state, &mut map, session, sections, access, action, payload)?
     } else {
-        actions::apply(&mut state, &mut map, &*session, sections, access, action, payload)?
+        actions::apply(&mut state, &mut map, session, sections, access, action, payload)?
     };
+    // An action's edits land within its resolution, and what they set
+    // moving settles before the next turn reads the board (brief §11.7).
+    crate::native::hunks::settle(session)?;
     state.take_map(map);
     state.log.push(Log {
         by: access.participant.0,

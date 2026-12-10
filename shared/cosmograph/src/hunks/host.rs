@@ -90,6 +90,10 @@ impl Simulation {
 
     /// The sites holding a moving hunk, in id order.
     pub fn moving_sites(&self) -> Result<Vec<Id>> {
+        // A world that holds no hunk has none moving, footprint or not.
+        if self.state.hunks.is_empty() {
+            return Ok(Vec::new());
+        }
         let a = View::over(&self.genesis, &self.state.sites)?;
         let mut out = Vec::new();
         for (site, table) in &self.state.hunks {

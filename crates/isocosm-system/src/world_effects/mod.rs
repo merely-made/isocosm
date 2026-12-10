@@ -314,6 +314,27 @@ impl WorldRecords {
         aim: &Aim,
         ctx: &Instancing,
     ) -> Result<Vec<WorldEffect>, String> {
+        Ok(self
+            .emit_from(emission, aim, ctx)?
+            .into_iter()
+            .map(|(effect, _)| effect)
+            .collect())
+    }
+
+    /// [`Self::emit`], each effect with the spot its line of effect runs
+    /// from: the caster for a cone, a line or an area standing on the
+    /// caster, else the area's own point. A strike's sections are seen
+    /// from there.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::emit`].
+    pub fn emit_from(
+        &self,
+        emission: &Emission,
+        aim: &Aim,
+        ctx: &Instancing,
+    ) -> Result<Vec<(WorldEffect, Spot)>, String> {
         if self.none.contains(&emission.record) {
             return Ok(Vec::new());
         }
@@ -335,6 +356,31 @@ impl WorldRecords {
             ));
         }
         Ok(out)
+    }
+
+    /// Whether a use of `id` must supply its damage: a strike of its that
+    /// states none.
+    pub fn rolls(&self, id: &str) -> bool {
+        self.records.get(id).is_some_and(|r| {
+            r.effects
+                .iter()
+                .any(|e| matches!(e.template, Template::Strike { fixed: None, .. }))
+        })
+    }
+
+    /// Every material name `id`'s fills, pours and drains use.
+    pub fn materials(&self, id: &str) -> BTreeSet<String> {
+        self.records
+            .get(id)
+            .into_iter()
+            .flat_map(|r| r.effects.iter())
+            .filter_map(|e| match &e.template {
+                Template::Fill { material, .. }
+                | Template::Pour { material, .. }
+                | Template::Drain { material, .. } => Some(material.clone()),
+                _ => None,
+            })
+            .collect()
     }
 
     /// Every option a record names.
