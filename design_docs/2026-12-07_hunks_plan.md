@@ -1,9 +1,9 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-10: built. H1 to H18 are built and D1 to D9 are
-answered (Decisions); Seiche's S1 to S5 have landed (Progress). H19, the
-table's own wiring that Mark asked for on 2026-12-10, is built on D10's
-first option while D10 and D11 wait (Questions). The design is
+**Status:** 2026-12-11: built. H1 to H19 are built and D1 to D11 are
+answered (Decisions); Seiche's S1 to S5 have landed (Progress). H19 is the
+table's own wiring that Mark asked for on 2026-12-10, built on the option
+D10 then chose. No question is open. The design is
 `2026-12-06_destructible_volumes_brief.md` (the brief), ruled by cases 1305
 to 1317, with no design fork open. Read at `b90a2dd`, Seiche at `552ee68`.
 
@@ -376,21 +376,8 @@ record, and for a strike with no dice.
 A question raised during the work takes the next `hunks D<n>`. Each states
 what was built meanwhile, so a ruling either confirms it or names the change.
 
-D5 to D9 were answered on 2026-12-10 (Decisions). Open, each put to Mark
-by card on 2026-12-10:
-
-- **D10, how a record with no built procedure reaches the world.** The
-  packs classify 72 records as editing matter (70 in `5e-srd`, 2 in
-  `pf2e-srd`), and the table resolves weapon attacks, Magic Weapon and Ars
-  self-casts only; the effect procedures have three kinds (sight, size,
-  weapon), none of which edits matter. Options: a table use for every
-  world record, a GM seat ruling the ones no procedure resolves; only what
-  procedures emit; or the 72 casting procedures built. Built meanwhile:
-  the first (H19), which also carries the second's wiring.
-- **D11, the naming round.** Options: take the provisional list
-  (Progress) as built; a round on the names that reach saves, packs and
-  the wire; or a round on every word a GM, player or pack author reads.
-  Built meanwhile: the list as it stands, with H19's names added.
+D5 to D9 were answered on 2026-12-10 and D10 and D11 on 2026-12-11
+(Decisions). None is open.
 
 ## Decisions
 
@@ -493,6 +480,32 @@ over the stand-in; D9 confirms what H8 built.
   into hunk books and rot onto the carve path.
 
   Links: area Ecology · draws on 1307, world.7 · summary A dead fragment stays an entity and its hunks read its part ledgers in place.
+
+- **D10, how a record with no built procedure reaches the world
+  (2026-12-11):** "A use for every world record." The packs classify 72
+  records as editing matter (70 in `5e-srd`, 2 in `pf2e-srd`), and the
+  table resolves weapon attacks, Magic Weapon and Ars self-casts only.
+  Every classified record is usable at the table: what a built procedure
+  emits is admitted as it resolves, and a GM seat rules the use of any
+  record no procedure resolves, aimed on the user's site, with dice where
+  the record's strike rolls (`Action::RuleUse`), and maps a pack's
+  material names to the world's (`Action::MapMaterial`). Built so in H19.
+  Offered against admitting only what procedures emit, and against
+  building the 72 casting procedures.
+
+  Links: area The VTT · draws on 1305, vtt.5 · summary Every world effect record a pack classifies is usable at the table, by a GM seat's ruling where no procedure resolves it.
+
+- **D11, the naming round (2026-12-11):** "Take the list." The
+  provisional names listed in Progress, with H19's, stand as built: the
+  types, commands, keys, crate, features, shader files and constants of
+  H3 to H19 and D5 to D9, among them the names that reach saves and the
+  wire (the lot key form `key#<hunk id>`, the form gene keys,
+  `Command::{Conjure, AdmitHunks, SettleHunks, Strike, Effect, Form}`,
+  `Action::{RuleUse, MapMaterial}`). Offered against a round on the names
+  that reach saves, packs and the wire, and against a round on every word
+  a GM, player or pack author reads.
+
+  Links: area Naming · draws on 1314, naming.3 · summary The hunks build's provisional names stand as built.
 
 ## Findings
 
@@ -1457,6 +1470,9 @@ over the stand-in; D9 confirms what H8 built.
   aims and admits emissions, and holds the GM's rulings. Draws: the Done
   list of H19, in `cosmograph-host` (`tests/hunks_act.rs`) and
   `isocosm-native` (`tests/table_hunks.rs`, `tests/ruleset_world.rs`).
+- 2026-12-11: D10 and D11 answered by card. D10 chose the option H19 was
+  built on, so the build stands. D11 took the names list below as built;
+  its names are no longer provisional.
 - 2026-12-09: provisional names, for one naming round with Mark:
   `HunkTable`, `Occupancy`, `Fluids`, `Carved`, `Child`, `Split`,
   `EditBy::{Dev, Actor, Seat, Effect}`, `Books`, `StockSource::Hunk`,
