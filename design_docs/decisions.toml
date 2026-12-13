@@ -7154,6 +7154,118 @@ area = "Stack and engine"
 summary = "Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off."
 draws_on = ["604", "1306", "1310", "sim-host D4", "sim-host D8", "stack.7"]
 
+[cases."1318"]
+title = "Retraction issues a new active checkpoint and keeps the original log under retention"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Retraction issues a new active checkpoint baseline and retains the original log under its retention policy."
+draws_on = ["record.1", "record.2"]
+plans = ["session-network"]
+
+[cases."1319"]
+title = "Keep signed sequencer transfer and private saves; retire the competing prototypes"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Keep explicit sequencer transfer and existing private saves; retire duplicate peer validation, private transfer and commit-reveal prototypes."
+draws_on = ["959", "960", "host.5", "record.1"]
+plans = ["session-network"]
+
+[cases."1320"]
+title = "A secret channel freezes its Gemot group's signed audience"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Freeze a secret channel's Gemot readers and signed frontier, exclude Pull, and recheck on disclosure."
+draws_on = ["1283", "1319", "host.5"]
+plans = ["session-network"]
+
+[cases."1321"]
+title = "Authors retract their facts; others need recognized moderation"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Collaborative authors retract their own facts directly; another person's fact requires a recognized moderation proposal."
+draws_on = ["1318", "record.1", "record.2"]
+plans = ["session-network"]
+
+[cases."1322"]
+title = "Keep the family ledger and freeze on uncertain publication"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Keep the .family file and confirm publication before advancing; if uncertain, freeze until verified reopen."
+draws_on = ["959", "960", "host.5"]
+plans = ["session-network"]
+
+[cases."1323"]
+title = "Draft map cells merge independently; competing drafts stay visible"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Merge independent drafted cells; preserve alternatives on one cell until resolution against the reviewed revision."
+draws_on = ["960", "record.1"]
+plans = ["session-network"]
+
+[cases."1324"]
+title = "Dialogue options have stable identities and explicit order keys"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Stable option IDs survive reordering; preserve conflicting authored orders for explicit resolution."
+draws_on = ["960", "record.1"]
+plans = ["session-network"]
+
+[cases."1325"]
+title = "A signed lease can name a different person's successor"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Sign an explicit successor against the accepted cut and freeze the old host; keep ownership, private saves and replica grants separate."
+draws_on = ["1319", "host.5", "record.1"]
+plans = ["session-network"]
+
+[cases."1326"]
+title = "One signed successor card serves live and offline reconnects"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Live guests follow a signed redirect; offline guests get the same successor card from the folder and use their original seat rights."
+draws_on = ["1283", "1325", "host.5"]
+plans = ["session-network"]
+
+[cases."1327"]
+title = "The willing replica keeps its address as the table's successor"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "A willing named replica becomes host in its existing window after terminal replay, with its existing address."
+draws_on = ["1325", "1326", "host.5"]
+plans = ["session-network"]
+
+[cases."1328"]
+title = "Pack drafts merge by record and resolve to a new exact version"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Merge independent pack records, retain alternatives on one record, and issue a new exact version after resolution."
+draws_on = ["1323", "record.1"]
+plans = ["session-network"]
+
+[cases."1329"]
+title = "Inventory drafts merge independent changes and show contested fields"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Merge independent item draft fields and retain conflicting locations, slots and values for review."
+draws_on = ["1323", "record.1"]
+plans = ["session-network"]
+
+[cases."1330"]
+title = "Unbounded counters count authorized changes once"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Fold each authorized unbounded counter delta once; keep physical stock and bounds sequenced."
+draws_on = ["1329", "record.1"]
+plans = ["session-network"]
+
+[cases."1331"]
+title = "The campaign explicitly accepts its recognition rule"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Confirm the recognition rule at campaign creation or binding; packs and Moots only suggest."
+draws_on = ["1318", "1321", "record.1"]
+plans = ["session-network"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -7936,6 +8048,104 @@ source = "design_docs/2026-10-28_session_network_plan.md"
 area = "Host and network"
 summary = "The no-CRDTs rule is withdrawn; whether an operation family needs a true CRDT is decided on its merits."
 draws_on = ["host.5", "record.1"]
+
+[decisions."session-network D2"]
+title = "retraction checkpoint (2026-12-12), refines Record 2; promoted to case 1318"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Retraction issues a fresh active baseline and keeps the original log under retention."
+draws_on = ["1318", "record.2"]
+
+[decisions."session-network D3"]
+title = "authority tier dispositions (2026-12-12), refines Host 5; promoted to case 1319"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "Keep an explicit sequencer transfer and private saves; retire peer readjudication, private transfer and commit-reveal prototypes."
+draws_on = ["1319", "host.5", "record.1"]
+
+[decisions."session-network D4"]
+title = "secret audiences (2026-12-12), refines Host 5; promoted to case 1320"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "Use the secret channel's signed Gemot readers and frontier, independent of the voting roster."
+draws_on = ["1320", "host.5"]
+
+[decisions."session-network D5"]
+title = "fact retraction authority (2026-12-12), refines Record 2; promoted to case 1321"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Retract one's own collaborative fact directly; use a recognized proposal to retract another's."
+draws_on = ["1318", "1321", "record.1", "record.2"]
+
+[decisions."session-network D6"]
+title = "uncertain publication (2026-12-12), refines Host 5; promoted to case 1322"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "Confirm publication of the existing family ledger before acceptance and stop serving a cut with uncertain publication until reopen."
+draws_on = ["1322", "host.5"]
+
+[decisions."session-network D7"]
+title = "draft map cells (2026-12-12), refines Record 1; promoted to case 1323"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Merge disjoint draft cells and resolve collisions against the reviewed revision."
+draws_on = ["1323", "record.1"]
+
+[decisions."session-network D8"]
+title = "dialogue ordering (2026-12-12), refines Record 1; promoted to case 1324"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Keep stable option identities and explicit order keys with unresolved concurrent orders."
+draws_on = ["1324", "record.1"]
+
+[decisions."session-network D9"]
+title = "named sequencer successor (2026-12-12), refines Host 5; promoted to case 1325"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "One signed handoff names the successor at the last accepted cut and freezes the old writer without granting ownership, private saves or replication."
+draws_on = ["1325", "host.5", "record.1"]
+
+[decisions."session-network D10"]
+title = "signed reconnect (2026-12-12), refines Host 5; promoted to case 1326"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "Live and offline guests follow the same signed successor card, delivered over the old connection or by folder."
+draws_on = ["1325", "1326", "host.5"]
+
+[decisions."session-network D11"]
+title = "willing successor (2026-12-13), refines Host 5; promoted to case 1327"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "Reuse the willing replica's existing window and carrier once the terminal record has replayed."
+draws_on = ["1325", "1327", "host.5"]
+
+[decisions."session-network D12"]
+title = "pack records (2026-12-13), refines Record 1; promoted to case 1328"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Preserve same-record alternatives and publish a new exact pack version after resolving them."
+draws_on = ["1328", "record.1"]
+
+[decisions."session-network D13"]
+title = "inventory drafts (2026-12-13), refines Record 1; promoted to case 1329"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Merge distinct item fields and retain conflicting values, locations and slots."
+draws_on = ["1329", "record.1"]
+
+[decisions."session-network D14"]
+title = "unbounded counters (2026-12-13), refines Record 1; promoted to case 1330"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Count exactly once by authorized operation, separate from bounded or physical stock."
+draws_on = ["1330", "record.1"]
+
+[decisions."session-network D15"]
+title = "campaign recognition policy (2026-12-13), refines Record 1; promoted to case 1331"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "The campaign confirms its own rule; external defaults are suggestions."
+draws_on = ["1331", "record.1"]
 
 [decisions."sim-execution D1"]
 title = "draw keys (2026-10-19), refines Processes 7"
@@ -8996,8 +9206,8 @@ draws_on = ["443", "815"]
 title = "The family session"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "One host sequences; ordinary seats download disclosed content; a separately granted replica takes the accepted log and section changes."
-draws_on = ["923", "924", "959", "960", "962", "1283", "record.1"]
+summary = "A signed transfer freezes the old sequencer and redirects guests to the willing replica's existing address; ownership, disclosure, and durable publication keep their own checks."
+draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "record.1"]
 
 [statements."licensing.1"]
 title = "Rulesets"
@@ -9389,15 +9599,15 @@ draws_on = ["5", "84", "86", "record.3"]
 title = "Consistency is chosen per domain"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Order is chosen per domain: a handed-off sequencer refuses stale intents where order matters; signed concurrent work is materialized where it does not."
-draws_on = ["104", "105", "910", "956", "960"]
+summary = "Live order uses a sequencer; authored catalog changes merge independent work and retain alternatives. Campaign rules require confirmation, and authorized unbounded counter deltas count once."
+draws_on = ["104", "105", "910", "956", "960", "1323", "1324", "1328", "1329", "1330", "1331"]
 
 [statements."record.2"]
 title = "Three tiers of keeping"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Ambient, of note, legend; the significant record is never lossy; collection is graded GC rooted in what players care about."
-draws_on = ["4", "69", "70", "71", "80", "125", "993", "994"]
+summary = "Collection preserves significant history; own-fact or recognized retraction replaces the active checkpoint while retaining the original log under its policy."
+draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321"]
 
 [statements."record.3"]
 title = "Memory is local and fades"

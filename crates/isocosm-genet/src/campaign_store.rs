@@ -138,6 +138,15 @@ pub(crate) fn bench_family_table_with_edition(
     edition: isocosm_native::founding::PackSet,
     player_key: Option<[u8; 32]>,
 ) -> (crate::family_table::FamilyTable, u64) {
+    bench_family_table_at(edition, player_key, None)
+}
+
+#[cfg(test)]
+pub(crate) fn bench_family_table_at(
+    edition: isocosm_native::founding::PackSet,
+    player_key: Option<[u8; 32]>,
+    ledger: Option<&std::path::Path>,
+) -> (crate::family_table::FamilyTable, u64) {
     use isocosm_native::{founding::NativeWorld, native::GameBindings};
     let (world, host, player, mut content, origin) = h7_bench_fixture::native_table_fixture();
     content.edition = edition;
@@ -152,7 +161,7 @@ pub(crate) fn bench_family_table_with_edition(
     };
     let (session, _) = world.into_parts().unwrap();
     let native = NativeWorld::from_session(&session, content, origin).unwrap();
-    (crate::family_table::FamilyTable::open(Some(&native), Some(&table), None).unwrap(), player)
+    (crate::family_table::FamilyTable::open(Some(&native), Some(&table), ledger).unwrap(), player)
 }
 
 #[cfg(test)]

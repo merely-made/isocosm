@@ -59,6 +59,16 @@ pub enum CampaignCollaborationEvent {
         context_hash: [u8; 32],
         at_ms: u64,
     },
+    /// Public authored text. Its signed operation id distinguishes competing
+    /// assertions even if they describe the same world object.
+    FactAuthored { fact: isocosm_campaign::WorldFact, at_ms: u64 },
+    /// An author's withdrawal of their own fact. Another person's fact
+    /// requires a typed, recognized campaign proposal instead.
+    FactRetracted { fact: [u8; 32], at_ms: u64 },
+    /// A working map cell or dialogue order, without live play authority.
+    DraftProposed { change: CampaignDraftChange, at_ms: u64 },
+    /// Frictionless arithmetic only for explicitly unbounded collaborative counters.
+    CounterChanged { counter: String, delta: i64, context: [u8; 32], at_ms: u64 },
 }
 
 impl CampaignCollaborationEvent {
@@ -70,7 +80,11 @@ impl CampaignCollaborationEvent {
             | Self::GovernanceClaimed { at_ms, .. }
             | Self::GovernanceResolutionProposed { at_ms, .. }
             | Self::GovernanceResolutionClaimed { at_ms, .. }
-            | Self::RecognitionClaimed { at_ms, .. } => *at_ms,
+            | Self::RecognitionClaimed { at_ms, .. }
+            | Self::FactAuthored { at_ms, .. }
+            | Self::FactRetracted { at_ms, .. }
+            | Self::DraftProposed { at_ms, .. }
+            | Self::CounterChanged { at_ms, .. } => *at_ms,
         }
     }
 }

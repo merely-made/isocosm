@@ -136,6 +136,29 @@ where
                     .validate()
                     .map_err(CampaignSpaceError::InvalidGovernanceResolution)?
             },
+            CampaignCollaborationEvent::FactAuthored { fact, .. }
+                if fact.kind.trim().is_empty() || fact.text.trim().is_empty() =>
+            {
+                return Err(CampaignSpaceError::InvalidOperation(
+                    "a public fact needs a kind and text".into(),
+                ));
+            },
+            CampaignCollaborationEvent::FactRetracted { fact, .. } if fact == [0; 32] => {
+                return Err(CampaignSpaceError::InvalidOperation(
+                    "retraction needs a signed fact id".into(),
+                ));
+            },
+            CampaignCollaborationEvent::DraftProposed { change, .. } => {
+                change
+                    .validate()
+                    .map_err(CampaignSpaceError::InvalidOperation)?;
+            },
+            CampaignCollaborationEvent::CounterChanged { counter, delta, context, .. }
+                if counter.trim().is_empty() || delta == 0 || context == [0; 32] => {
+                return Err(CampaignSpaceError::InvalidOperation(
+                    "counter delta needs an id, a nonzero change and an authorization context".into(),
+                ));
+            },
             _ => {},
         }
 
@@ -199,8 +222,14 @@ where
     }
 
     pub async fn materialize(&self) -> Result<CampaignSpaceView, CampaignSpaceError> {
+        Self::materialize_from(self.operations().await?)
+    }
+
+    pub(super) fn materialize_from(
+        operations: Vec<Operation<CampaignExt>>,
+    ) -> Result<CampaignSpaceView, CampaignSpaceError> {
         let mut view = CampaignSpaceView::default();
-        for operation in self.operations().await? {
+        for operation in operations {
             let operation_id = *operation.hash.as_bytes();
             let author = *operation.header.verifying_key.as_bytes();
             match decode_event(&operation)? {
@@ -278,6 +307,12 @@ where
                             context_hash,
                         });
                 },
+                // Active text is served from its checkpoint, not this vote
+                // and governance fold over the retained log.
+                CampaignCollaborationEvent::FactAuthored { .. }
+                | CampaignCollaborationEvent::FactRetracted { .. }
+                | CampaignCollaborationEvent::DraftProposed { .. }
+                | CampaignCollaborationEvent::CounterChanged { .. } => {},
             }
         }
         Ok(view)

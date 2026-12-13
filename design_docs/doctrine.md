@@ -1129,21 +1129,18 @@ role (host, relay, peer).
 Where order does not matter (campaign authoring: facts, drafts, maps,
 packs), writers sign concurrent operations, and a type-specific materializer
 with the group's policy derives the view, keeping competing work rather than
-refusing it.
+refusing it. Separate draft cells merge; competing drafts for one cell stay
+until resolution against a revision. Dialogue option IDs survive changes to
+their order keys; keep conflicting orders for explicit resolution. Merge
+distinct pack records and inventory fields; keep competing values for review.
+Resolve pack edits into an exact next version. Count each authorized unbounded
+delta once. The campaign confirms its rule; a pack or Moot only suggests it.
 
 An offline branch returns as a proposal against the trunk.
 
-Links: draws on 104, 105, 910, 956, 960 · summary Order is chosen per domain: a handed-off sequencer refuses stale intents where order matters; signed concurrent work is materialized where it does not.
+Links: draws on 104, 105, 910, 956, 960, 1323, 1324, 1328, 1329, 1330, 1331 · summary Live order uses a sequencer; authored catalog changes merge independent work and retain alternatives. Campaign rules require confirmation, and authorized unbounded counter deltas count once.
 
-*Reviewed 2026-10-22, new. First drafted as "one authority accepts; everything
-else proposes against a revision". Mark: "if it composes well with the stack
-and doesn't limit the concurrency benefits of p2p networking... client/server,
-host/guest are networking and authority axes intersecting. and peers can sit
-anywhere on either axis ... there could be two players with GM authority". The
-VTT's shared-authority plan (2026-08-08) had already corrected the one-log
-view ("too broad"), choosing consistency per domain and making the sequencer a
-lease separate from edit mode; the redraft follows it. Mark: "Adopt this
-version, in Record and history".*
+*Refined 2026-12-13 from cases 1328–1331. Mark: "Confirm a rule at creation or binding. A pack or Moot can suggest it, but the campaign must accept it."*
 
 ### Record 2. Three tiers of keeping
 
@@ -1158,14 +1155,16 @@ reachability: a thing of note is kept while something reaches it from a root
 events, legend), and collected only when nothing reachable could tell it from
 its regenerated self, counts and masses conserved. It sheds in steps: the full
 individual, a stub an event names it by, then the event alone. Examining
-counts as play.
+counts as play. Authors retract their collaborative facts; retracting another's
+needs a recognized proposal. Issue a fresh active checkpoint without the fact;
+the original log stays under its retention policy.
 
 *Not yet built (sim plan, S4):* graded collection. Today collection folds
 only exactly equivalent state.
 
-Links: draws on 4, 69, 70, 71, 80, 125, 993, 994 · summary Ambient, of note, legend; the significant record is never lossy; collection is graded GC rooted in what players care about.
+Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321 · summary Collection preserves significant history; own-fact or recognized retraction replaces the active checkpoint while retaining the original log under its policy.
 
-*Refined 2026-10-22 from cases 993 and 994 (Mark: "As drafted").*
+*Refined 2026-12-12 from case 1321 (Mark: "Authors can retract their own facts; retracting another person’s requires a recognized proposal").*
 
 ### Record 3. Memory is local and fades
 
@@ -2156,12 +2155,18 @@ changes over Stickleback joined spaces. A replica never reruns a product
 adapter to decide an intent. Replicating the full world is a separate grant
 from seeing a projection or holding a seat. An ordinary invited seat downloads
 the content the host discloses to it. The host holds and resolves the exact
-campaign pack pins.
+campaign pack pins. A signed transfer names the next holder at the last
+accepted record and freezes the old host. The same signed card redirects
+live and offline guests. The willing replica replays the frozen record and
+takes over on its existing carrier. Ownership, private saves and replica grants stay
+separate. Peers replay accepted records without redeciding intent.
+Freeze a secret channel's Gemot readers and signed revision, excluding Pull;
+recheck before disclosure. Confirm `.family` publication on each platform;
+uncertain publication freezes the host until verified reopen.
 
-Links: draws on 923, 924, 959, 960, 962, 1283, record.1 · summary One host sequences; ordinary seats download disclosed content; a separately granted replica takes the accepted log and section changes.
+Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, record.1 · summary A signed transfer freezes the old sequencer and redirects guests to the willing replica's existing address; ownership, disclosure, and durable publication keep their own checks.
 
-*Refined 2026-12-02 from case 1283 (Mark: "Download only the content
-disclosed to that seat").*
+*Refined 2026-12-13 from case 1327 (Mark: "The named replica opts in and its existing window becomes host after replaying the frozen record. Its address stays valid.").*
 
 ## Mesocosm
 

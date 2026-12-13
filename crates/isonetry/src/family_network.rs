@@ -337,6 +337,7 @@ pub use record_outbox::{
 };
 /// Invited peers: the owner's card and the guest's dial (isocosm case 1060).
 pub mod invited;
+pub mod handoff;
 mod lifecycle;
 pub use lifecycle::{FamilyHostNetwork, FamilyReplicaNetwork, MAX_REPLICA_RECORD_QUEUE};
 

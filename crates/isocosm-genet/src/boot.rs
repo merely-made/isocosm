@@ -49,11 +49,13 @@ fn example_pack(name: &str) -> std::path::PathBuf {
         .join(name)
 }
 
-/// Parse `--host` or `--join <ticket>` from the command line.
+/// Parse original hosting, guest join or successor reopen from the command line.
 pub(crate) fn parse_net_intent() -> Option<NetIntent> {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--host") {
         Some(NetIntent::Host)
+    } else if let Some(i) = args.iter().position(|a| a == "--resume-handoff") {
+        args.get(i + 1).map(|path| NetIntent::ResumeHandoff(path.clone()))
     } else if let Some(i) = args.iter().position(|a| a == "--join") {
         args.get(i + 1).map(|t| NetIntent::Join(t.clone()))
     } else {

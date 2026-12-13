@@ -99,21 +99,27 @@ built executables. It writes `dist/Isocosm.app`.
 python3 scripts/package-macos.py /path/to/isocosm-genet /path/to/pf2e_table dist
 ```
 
-The packaged roles require a Merely-signed build.
+The packaged roles require a Merely-signed build. To prepare an ordinary
+guest installation without a host's supplement, stage the guest's selected
+pack directories under a separate root (for example, copy only `packs/ars5`
+for an Ars guest). Pass `--pack-root <root>` when packaging the guest, before
+signing the bundle. The guest reads the selected supplement's disclosed
+resources over the seat connection; it does not install that supplement.
 
 The example prints the **player participant** and the two **body** IDs. Arden is
 the player's rogue, and Brisa is the GM's fighter. The seat assignment below
 takes the participant ID.
 
 Each device needs an unlocked Djinn identity and an owner grant for `isocosm`.
-Both seats use the `isocosm/table/v1` key. The host also signs invitations for
+Both seats use the device carrier labeled `isocosm-table`. The host also signs invitations for
 the `mere.graphshell` delegation scope. A host can name its open persona with
 `--persona <name>`. The signed app includes matching owner grant templates in
 `Contents/Resources/djinn/guest.json` and `host.json`. Each pins the Merely
 team and the `com.merely.isocosm` identifier. Add the file for that device's
 role to the `applications` array in the selected Djinn profile's owner settings.
-The custodian's current-persona policy must admit the table salt. A host
-invitation requests the owner's usual per-operation approval.
+A host invitation requests the owner's usual per-operation approval. Only put
+contacts the owner intends to invite into the host's handoff folder; the host
+processes every valid contact placed there.
 
 1. On the player's device, run `isocosm-genet --join ./handoff`. The log names
    the contact file to give the GM. Each device uses its own Djinn identity.
@@ -137,13 +143,37 @@ invitation requests the owner's usual per-operation approval.
    player clicks a highlighted landing to Stride. A visible target in reach
    appears as a named Strike action on the board. The character sheets also
    carry encounter controls. Reopen the same campaign and rejoin with the
-   same identity to resume from the accepted position and turn.
+   same identity to resume from the accepted position and turn. If the devices
+   exchange files by copy rather than using a shared folder, return the newly
+   written table card after restarting the host, and any renewed invitation.
+   If the host reports an uncertain ledger publication, close it and reopen
+   the same campaign before continuing. The reopened ledger is authoritative;
+   check the recorded outcome before resubmitting an action.
 
 An ordinary invitation carries the player's views and actions. The host can
 also authorize one contact to receive the full world and its accepted history
-with `--replica-contact <contact-file>`. This role also uses the host's
-`isocosm/table/records/v1` key. That guest carries their
+with `--replica-contact <contact-file>`. Use the packaged `replica-host.json`
+grant instead of `host.json` for this role. It lets the host attest and sign
+with its `isocosm/table/records/v1` key in custody. That guest carries their
 `*.replica.json` offer and joins with `--replicate`.
+
+For a guest installation without a supplement, build the macOS app with
+`scripts/package-macos.py ... --pack-root <guest-pack-folder>`. Keep the
+guest's base edition in that folder and omit the supplement. The invited
+player receives only the resources the host discloses to that seat; joining
+does not install the missing book or grant access to the full campaign.
+
+To hand over sequencing, the named replica joins with `--replicate
+--accept-handoff <new-ledger.family>` and the host selects the same contact
+with `--replica-contact` and `--handoff-to`. The replica needs the host role
+grant to sign its opt-in, as well as the table's independent replica offer.
+Keep the old host open until the replica window says it is hosting. The old
+table freezes at the accepted handoff. Connected players follow automatically;
+players returning later need `table.successor.json` alongside their original
+invitation. Copy the opt-in request and signed successor file when exchanging
+files instead of sharing a handoff folder. Reopen the new host with
+`--resume-handoff <new-ledger.family> --handoff <folder>`. The successor keeps
+its existing player seat; sequencing does not transfer private saves or grants.
 
 ### Status
 

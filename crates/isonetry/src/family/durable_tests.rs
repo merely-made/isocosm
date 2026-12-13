@@ -4,7 +4,8 @@ use cosmograph::{Execution, Founding, Session};
 use std::{
     fs,
     path::PathBuf,
-    time::{SystemTime, UNIX_EPOCH},
+    process::{Command as Process, Stdio},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 #[cfg(feature = "family-net")]
@@ -123,6 +124,127 @@ fn file_host_restarts_from_verified_ledger_and_returns_suffix_for_republish() {
     assert!(resumed.persisted_suffix_after(1).unwrap().is_empty());
     assert!(resumed.persisted_suffix_after(2).is_err());
     drop(resumed);
+}
+
+#[test]
+fn an_accepted_record_survives_termination_of_its_host_process() {
+    let directory = TestDirectory::new();
+    let path = directory.ledger();
+    let expected_path = directory.0.join("accepted.json");
+    let mut child = Process::new(std::env::current_exe().unwrap())
+        .args([
+            "--ignored",
+            "--exact",
+            "family::durable_tests::hold_open_process_for_crash_test",
+        ])
+        .env("ISONETRY_CRASH_TEST_LEDGER", &path)
+        .stdin(Stdio::piped())
+        .spawn()
+        .expect("start the isolated file host");
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let expected = loop {
+        if let Ok(bytes) = fs::read(&expected_path) {
+            if let Ok(pair) = serde_json::from_slice::<(AcceptedRecord, WorldSave)>(&bytes) {
+                break Some(pair);
+            }
+        }
+        if child.try_wait().unwrap().is_some() || Instant::now() >= deadline {
+            break None;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    let killed = child.kill();
+    let exit = child.wait().expect("reap the isolated file host");
+    let (record, save) =
+        expected.expect("child acknowledged a committed record before termination");
+    killed.expect("the test killed a live child without letting it drop its host");
+    assert!(!exit.success());
+
+    let mut resumed = FamilyHost::resume_file(
+        &path,
+        Execution::Individuals,
+        FamilyLimits::default(),
+        file_limits(),
+    )
+    .expect("the next host acquires the writer lock and recovers the ledger");
+    assert_eq!(resumed.sequence(), 1);
+    assert_eq!(resumed.world().save().unwrap(), save);
+    assert_eq!(
+        resumed.persisted_suffix_after(0).unwrap(),
+        vec![record.clone()]
+    );
+    let next = append_join(&mut resumed);
+    assert_eq!(next.sequence, record.sequence + 1);
+    assert_eq!(next.parent_digest, record.digest);
+}
+
+#[test]
+fn uncertain_publication_freezes_the_writer_until_verified_reopen() {
+    let directory = TestDirectory::new();
+    let path = directory.ledger();
+    let host = FamilyHost::create_file(
+        &path,
+        SessionId([48; 16]),
+        initial_world(),
+        FamilyLimits::default(),
+        file_limits(),
+    )
+    .unwrap();
+    host.journal.fail_confirmation_once();
+    let before = host.world().save().unwrap();
+    let error = host.world().command(Command::Join).unwrap_err();
+    assert!(error.contains("publication uncertain"), "{error}");
+    assert_eq!(host.world().save().unwrap(), before);
+    assert_eq!(host.sequence(), 0);
+    assert!(host.drain_records().is_empty());
+    assert!(host.persisted_suffix_after(0).is_err());
+    let error = host.world().command(Command::Join).unwrap_err();
+    assert!(error.contains("close and reopen"), "{error}");
+    drop(host);
+
+    let mut resumed = FamilyHost::resume_file(
+        &path,
+        Execution::Individuals,
+        FamilyLimits::default(),
+        file_limits(),
+    )
+    .unwrap();
+    // The injected error followed replacement: disk had the new sequence,
+    // which a stale retry in the first process must not overwrite or repeat.
+    assert_eq!(resumed.sequence(), 1);
+    let suffix = resumed.persisted_suffix_after(0).unwrap();
+    assert_eq!(suffix.len(), 1);
+    assert_eq!(suffix[0].native_suffix[0].command, Command::Join);
+    assert_eq!(append_join(&mut resumed).parent_digest, suffix[0].digest);
+}
+
+#[test]
+#[ignore = "spawned and terminated by the file host crash test"]
+fn hold_open_process_for_crash_test() {
+    let Some(path) = std::env::var_os("ISONETRY_CRASH_TEST_LEDGER").map(PathBuf::from) else {
+        return;
+    };
+    let mut host = FamilyHost::create_file(
+        &path,
+        SessionId([47; 16]),
+        initial_world(),
+        FamilyLimits::default(),
+        file_limits(),
+    )
+    .unwrap();
+    let record = append_join(&mut host);
+    let save = host.world().save().unwrap();
+    fs::write(
+        path.with_file_name("accepted.json"),
+        serde_json::to_vec(&(record, save)).unwrap(),
+    )
+    .unwrap();
+    // The parent keeps this pipe open, so neither the host nor its writer lock
+    // gets dropped before the child is terminated. EOF also lets it exit if
+    // the test runner itself goes away.
+    let mut byte = [0];
+    let _ = std::io::Read::read(&mut std::io::stdin().lock(), &mut byte);
+    drop(host);
 }
 
 #[test]

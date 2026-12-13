@@ -204,6 +204,7 @@ impl AdmittedEndpointRequest {
 pub struct AdmittedRequestPump {
     requests: Receiver<AdmittedEndpointRequest>,
     peer_key: AuthenticatedPeerKey,
+    expires_at_ms: Option<u64>,
     notice_tx: tokio::sync::watch::Sender<Option<chirograph::CarrierNotice>>,
     observed: std::cell::RefCell<Option<(u64, Vec<chirograph::CarrierNotice>)>>,
     limits: EndpointBridgeLimits,
@@ -211,6 +212,12 @@ pub struct AdmittedRequestPump {
 
 impl AdmittedRequestPump {
     pub fn peer_key(&self) -> AuthenticatedPeerKey { self.peer_key }
+
+    /// The retained carrier grant must still be live when the owner dispatches
+    /// queued work, even if the carrier checked it before enqueueing.
+    pub fn grant_is_live(&self, now_ms: u64) -> bool {
+        self.expires_at_ms.is_none_or(|end| now_ms <= end)
+    }
 
     /// Publish a coalesced bell only when a disclosed projection's own clock changes.
     pub fn update_notices(&self, sequence: u64,
@@ -311,7 +318,7 @@ impl BridgeEndpoint {
                 wake,
             },
             AdmittedRequestPump {
-                requests: receiver, peer_key, notice_tx, observed: Default::default(),
+                requests: receiver, peer_key, expires_at_ms: None, notice_tx, observed: Default::default(),
                 limits,
             },
         ))
@@ -325,9 +332,7 @@ impl BridgeEndpoint {
         descriptor: EndpointDescriptor,
         limits: EndpointBridgeLimits,
     ) -> Result<(Self, AdmittedRequestPump), EndpointBridgeError> {
-        let peer_key = AuthenticatedPeerKey::from_admitted_session(session)
-            .map_err(|error| EndpointBridgeError(error.to_string()))?;
-        Self::new(peer_key, descriptor, limits)
+        Self::admitted(session, descriptor, limits, None)
     }
 
     /// Construct an admitted-session bridge that wakes the owner after each
@@ -339,9 +344,21 @@ impl BridgeEndpoint {
         limits: EndpointBridgeLimits,
         wake: Arc<dyn Fn() + Send + Sync>,
     ) -> Result<(Self, AdmittedRequestPump), EndpointBridgeError> {
+        Self::admitted(session, descriptor, limits, Some(wake))
+    }
+
+    fn admitted<S>(
+        session: &AdmittedSession<S>,
+        descriptor: EndpointDescriptor,
+        limits: EndpointBridgeLimits,
+        wake: Option<Arc<dyn Fn() + Send + Sync>>,
+    ) -> Result<(Self, AdmittedRequestPump), EndpointBridgeError> {
         let peer_key = AuthenticatedPeerKey::from_admitted_session(session)
             .map_err(|error| EndpointBridgeError(error.to_string()))?;
-        Self::new_with_wake(peer_key, descriptor, limits, wake)
+        let (bridge, mut pump) = Self::new_with_wake_inner(peer_key, descriptor, limits, wake)?;
+        pump.expires_at_ms = session.claims.delegations.iter()
+            .filter_map(|cert| cert.certificate.expires_at_ms).min();
+        Ok((bridge, pump))
     }
 
     /// Route a resume callback supplied to `serve_admitted_session` through

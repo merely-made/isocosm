@@ -29,34 +29,7 @@ use notochord::AdmittedSession;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
-use super::App;
-
 const MAX_ADMITTED_FAMILY_STREAMS: usize = 8;
-
-impl App {
-    /// Register one caller-admitted stream with this app's owner-thread pump.
-    /// The caller still owns admission, serving, and stream shutdown.
-    pub(crate) fn register_admitted_family_session<S>(
-        &mut self,
-        session: &AdmittedSession<S>,
-    ) -> Result<BridgeEndpoint, String> {
-        if self.family_request_pumps.len() >= MAX_ADMITTED_FAMILY_STREAMS {
-            return Err("family admitted-stream limit reached".into());
-        }
-        let wake = self
-            .family_wake
-            .as_ref()
-            .ok_or("family owner-thread wake is unavailable")?
-            .callback();
-        let table = self
-            .family_table
-            .as_mut()
-            .ok_or("family table is not open")?;
-        let (endpoint, pump) = table.admitted_endpoint(session, wake)?;
-        self.family_request_pumps.push(pump);
-        Ok(endpoint)
-    }
-}
 
 const VTT_SECTION: &str = "vtt";
 const CAMPAIGN_SECTION: &str = "isocosm-native:campaign";
@@ -83,11 +56,14 @@ pub(crate) mod invite;
 pub(crate) mod view;
 #[path = "family_host_net.rs"]
 pub(crate) mod host_net;
+#[path = "family_redirect.rs"]
+pub(crate) mod redirect;
 
 /// A local VTT host imported from the app's one-time native publication.
 pub(crate) struct FamilyTable {
     host: FamilyHost,
     endpoint: VttEndpoint,
+    local_invited_peer: Option<[u8; 32]>,
     content: Content,
     origin: Option<GenerationOrigin>,
     access: TableAccess,
@@ -165,6 +141,20 @@ impl FamilyTable {
             },
         };
 
+        Self::from_host(host, native_table, durable, resumed, None)
+    }
+
+    pub(super) fn successor(host: FamilyHost, peer: [u8; 32]) -> Result<Self, String> {
+        Self::from_host(host, None, true, true, Some(peer))
+    }
+
+    fn from_host(
+        host: FamilyHost,
+        native_table: Option<&isonetry::NativeTable>,
+        durable: bool,
+        resumed: bool,
+        successor: Option<[u8; 32]>,
+    ) -> Result<Self, String> {
         let (metadata, access) = host.read(|session, sections| {
             let metadata = sections
                 .get(CAMPAIGN_SECTION)
@@ -229,14 +219,19 @@ impl FamilyTable {
                 host.read(|session, _| cosmograph::digest(&session.save()))?,
             );
         }
-        let endpoint = VttEndpoint::for_table(
-            host.world(),
-            ParticipantHandle(access.host_participant),
-            Seat::Dm,
-        )?;
+        let (participant, seat) = match successor {
+            None => (access.host_participant, Seat::Dm),
+            Some(peer) => {
+                let binding = access.peers.iter().find(|binding| binding.endpoint == peer)
+                    .ok_or("the successor's local window needs its own saved participant binding")?;
+                (binding.participant, Seat::Player)
+            },
+        };
+        let endpoint = VttEndpoint::for_table(host.world(), ParticipantHandle(participant), seat)?;
         Ok(Self {
             host,
             endpoint,
+            local_invited_peer: successor,
             content: metadata.content,
             origin: metadata.origin,
             access,
@@ -249,6 +244,11 @@ impl FamilyTable {
     }
 
     pub(crate) fn projections(&mut self) -> Result<Vec<VttProjectionView>, String> {
+        self.host.ensure_confirmed()?;
+        if !self.local_seat_live() {
+            self.snapshots.clear();
+            return Ok(Vec::new());
+        }
         let offers = self.endpoint.describe().projections;
         let mut views = Vec::with_capacity(offers.len());
         let mut snapshots = BTreeMap::new();
@@ -269,12 +269,24 @@ impl FamilyTable {
     }
 
     pub(crate) fn invoke(&mut self, request: VttActionRequest) -> Result<IntentResult, String> {
+        self.host.ensure_confirmed()?;
+        if !self.local_seat_live() { return Err("the successor's local seat invitation expired".into()); }
         let invocation = view::invocation(&self.snapshots, request)?;
         let result = self.endpoint.invoke(invocation)?;
         if result == IntentResult::Accepted {
             if let Some(wake) = &self.publication_wake { wake(); }
         }
         Ok(result)
+    }
+
+    fn local_seat_live(&self) -> bool {
+        let now = invite::now_ms();
+        self.local_invited_peer.is_none_or(|peer| {
+            self.access.invitations.iter().any(|grant| grant.guest.peer() == peer
+                && grant.grant.certificate.not_before_ms <= now
+                && grant.check(&invite::TERMS).is_ok()
+                && grant.guest_access(peer, false, false, now).is_ok())
+        })
     }
 
     pub(crate) fn drain_records(&self) -> Vec<AcceptedRecord> {
@@ -358,20 +370,17 @@ impl FamilyTable {
         session: &AdmittedSession<S>,
         wake: Arc<dyn Fn() + Send + Sync>,
     ) -> Result<(BridgeEndpoint, AdmittedRequestPump), String> {
+        self.host.ensure_confirmed()?;
         let peer_key = AuthenticatedPeerKey::from_admitted_session(session)
             .map_err(|error| error.to_string())?;
-        // A table that keeps invitations admits only a guest whose stored,
-        // unexpired grant the admitted claims carry, on its own transport key.
-        let participant = if self.access.invitations.is_empty() {
-            self.participant_for_peer(*peer_key.as_bytes())
-                .ok_or("admitted peer has no native table participant binding")?
-        } else {
-            if session.principal.subject != *peer_key.as_bytes() {
-                return Err("the admitted subject is not the authenticated transport key".into());
-            }
-            self.admits(&session.principal, &session.claims.delegations, invite::now_ms())?
-        };
-        let descriptor = self.peer_endpoint(*peer_key.as_bytes(), participant)?.describe();
+        // A pre-existing participant binding is not an invitation. The
+        // admitted claims must carry the stored, live grant for this key.
+        if session.principal.subject != *peer_key.as_bytes() {
+            return Err("the admitted subject is not the authenticated transport key".into());
+        }
+        let participant = self.admits(&session.principal, &session.claims.delegations, invite::now_ms())?;
+        let mut descriptor = self.peer_endpoint(*peer_key.as_bytes(), participant)?.describe();
+        descriptor.projections.push(redirect::offer());
         BridgeEndpoint::for_admitted_session_with_wake(
             session,
             descriptor,
@@ -391,6 +400,10 @@ impl FamilyTable {
     ) -> Result<usize, String> {
         let mut consumed = 0;
         while consumed < budget {
+            self.host.ensure_confirmed()?;
+            if !pump.grant_is_live(invite::now_ms()) {
+                return Err("the admitted table grant expired".into());
+            }
             let Some(request) = pump.try_next().map_err(|error| error.to_string())? else {
                 break;
             };
@@ -405,8 +418,13 @@ impl FamilyTable {
             let _ = request.respond(answer);
         }
         let sequence = self.sequence();
+        let route_notice = redirect::frozen_notice(&self.host)?;
         if let Some(endpoint) = self.peer_endpoints.get_mut(pump.peer_key().as_bytes()) {
-            pump.update_notices(sequence, || endpoint.notices())?;
+            pump.update_notices(sequence, || {
+                let mut notices = endpoint.notices()?;
+                notices.extend(route_notice);
+                Ok(notices)
+            })?;
         }
         Ok(consumed)
     }
@@ -429,6 +447,9 @@ impl FamilyTable {
         let participant = self
             .participant_for_peer(peer_key)
             .ok_or_else(|| "admitted peer has no native table participant binding".to_owned())?;
+        if let Some(answer) = redirect::answer(&self.host, &request.call)? {
+            return Ok(answer);
+        }
         if let Some(answer) = self.checkpoint_answer(peer_key, &request.call) {
             return answer;
         }

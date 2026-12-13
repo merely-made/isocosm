@@ -15129,6 +15129,121 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Stack and engine · draws on 604, 1306, 1310, sim-host D4, sim-host D8, stack.7 · summary Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off.
 
+1318. **Retraction issues a new active checkpoint and keeps the original log under retention.**
+      2026-12-12. When an authored fact is retracted, should the campaign
+      give new readers a compacted checkpoint or continue replaying the
+      original facts into their active state? Mark: "Issue a new checkpoint
+      baseline and retain the original log under its retention policy".
+      The active state omits the retracted fact; retraction does not erase
+      copies already held by peers or rewrite accepted history.
+
+      Links: area Record and history · draws on record.1, record.2 · plans session-network · summary Retraction issues a new active checkpoint baseline and retains the original log under its retention policy.
+
+1319. **Keep signed sequencer transfer and private saves; retire the competing prototypes.**
+      2026-12-12. For the session authority tiers, Mark: "Keep explicit host
+      transfer and existing private saves; retire duplicate peer validation,
+      private transfer and commit-reveal prototypes". The table's lease can
+      pass explicitly while each world retains one sequencer; the private save
+      is not a transfer protocol. Auditing host records on replay is still
+      required, but peers do not run product admission again.
+
+      Links: area Host and network · draws on 959, 960, host.5, record.1 · plans session-network · summary Keep explicit sequencer transfer and existing private saves; retire duplicate peer validation, private transfer and commit-reveal prototypes.
+
+1320. **A secret channel freezes its Gemot group's signed audience.**
+      2026-12-12. Murm's cabal no longer supplies membership. Mark: "Bind
+      the channel to its Gemot group. Freeze the readers and signed revision;
+      exclude Pull and recheck on disclosure." The Gemot membership store
+      supplies stable Personae roots and the signed frontier. It is not the
+      campaign policy's voting roster, and the secret is not a public log entry.
+
+      Links: area Host and network · draws on 1283, 1319, host.5 · plans session-network · summary Freeze a secret channel's Gemot readers and signed frontier, exclude Pull, and recheck on disclosure.
+
+1321. **Authors retract their facts; others need recognized moderation.**
+      2026-12-12. Mark: "Authors can retract their own facts; retracting
+      another person’s requires a recognized proposal." This governs the
+      collaborative fact log and its active baseline, without rewriting native
+      replay or deleting copies already held elsewhere.
+
+      Links: area Record and history · draws on 1318, record.1, record.2 · plans session-network · summary Collaborative authors retract their own facts directly; another person's fact requires a recognized moderation proposal.
+
+1322. **Keep the family ledger and freeze on uncertain publication.**
+      2026-12-12. Mark: "Keep .family, confirm publication per platform,
+      and freeze for reopen if the result is uncertain." A failed check
+      after replacement must not advance the live materialization or advertise
+      a possibly stale cut. Reopen the existing format and verify the ledger.
+
+      Links: area Host and network · draws on 959, 960, host.5 · plans session-network · summary Keep the .family file and confirm publication before advancing; if uncertain, freeze until verified reopen.
+
+1323. **Draft map cells merge independently; competing drafts stay visible.**
+      2026-12-12. Mark: "Merge separate cells. Keep both drafts of the same
+      cell until someone resolves them against a revision." The review names
+      the cell, the alternatives and the selected draft; resolving authored
+      drafts does not take authority over live cells away from the sequencer.
+
+      Links: area Record and history · draws on 960, record.1 · plans session-network · summary Merge independent drafted cells; preserve alternatives on one cell until resolution against the reviewed revision.
+
+1324. **Dialogue options have stable identities and explicit order keys.**
+      2026-12-12. Mark: "Give options stable IDs and order keys. Keep
+      conflicting orders for explicit resolution." Signed proposals about an
+      option's position survive concurrent delivery. Live dialogue effects
+      remain accepted against the world revision.
+
+      Links: area Record and history · draws on 960, record.1 · plans session-network · summary Stable option IDs survive reordering; preserve conflicting authored orders for explicit resolution.
+
+1325. **A signed lease can name a different person's successor.**
+      2026-12-12. Mark: "Allow a named successor, including a different
+      person. Sign the handoff against the last accepted record and freeze
+      the old host. Ownership, private saves and replica rights stay separate."
+      The new sequencer is named and authenticated separately from those
+      rights. The old host cannot accept another play action after transfer.
+
+      Links: area Host and network · draws on 1319, host.5, record.1 · plans session-network · summary Sign an explicit successor against the accepted cut and freeze the old host; keep ownership, private saves and replica grants separate.
+
+1326. **One signed successor card serves live and offline reconnects.**
+      2026-12-12. Mark: "Send a signed redirect for automatic reconnect.
+      Offline players use the same signed successor card from the folder."
+      A seat checks the named successor against the signed lease and retains
+      its own admitted rights when opening a new transport.
+
+      Links: area Host and network · draws on 1325, 1283, host.5 · plans session-network · summary Live guests follow a signed redirect; offline guests get the same successor card from the folder and use their original seat rights.
+
+1327. **The willing replica keeps its address as the table's successor.**
+      2026-12-13. Mark: "The named replica opts in and its existing window
+      becomes host after replaying the frozen record. Its address stays valid."
+      A separately granted replica explicitly opts in, replays and saves the
+      old host's terminal accepted record, and keeps its bound carrier when it
+      becomes the sequencer.
+
+      Links: area Host and network · draws on 1325, 1326, host.5 · plans session-network · summary A willing named replica becomes host in its existing window after terminal replay, with its existing address.
+
+1328. **Pack drafts merge by record and resolve to a new exact version.**
+      2026-12-13. Mark: "Merge different records. Keep both edits to the
+      same record until resolved, then issue a new exact version." Changes to
+      the working corpus do not replace an edition's existing pin by inference.
+
+      Links: area Record and history · draws on 1323, record.1 · plans session-network · summary Merge independent pack records, retain alternatives on one record, and issue a new exact version after resolution.
+
+1329. **Inventory drafts merge independent changes and show contested fields.**
+      2026-12-13. Mark: "Merge different items and independent fields. Show
+      conflicting locations, slots and values for resolution." Live stock and
+      equipment actions still use accepted table records.
+
+      Links: area Record and history · draws on 1323, record.1 · plans session-network · summary Merge independent item draft fields and retain conflicting locations, slots and values for review.
+
+1330. **Unbounded counters count authorized changes once.**
+      2026-12-13. Mark: "Count each authorized increase or decrease once
+      for unbounded counters." This does not authorize an offline debit
+      against contested physical stock, charges, or a bounded quantity.
+
+      Links: area Record and history · draws on 1329, record.1 · plans session-network · summary Fold each authorized unbounded counter delta once; keep physical stock and bounds sequenced.
+
+1331. **The campaign explicitly accepts its recognition rule.**
+      2026-12-13. Mark: "Confirm a rule at creation or binding. A pack or
+      Moot can suggest it, but the campaign must accept it." A suggested
+      rule does not establish authority over settled campaign records.
+
+      Links: area Record and history · draws on 1318, 1321, record.1 · plans session-network · summary Confirm the recognition rule at campaign creation or binding; packs and Moots only suggest.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

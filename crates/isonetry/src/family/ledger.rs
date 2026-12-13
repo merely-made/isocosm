@@ -4,6 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use cosmograph_host::file_save::{self, PublicationError};
 use serde::{Deserialize, Serialize};
 
 use super::{AcceptedRecord, Checkpoint};
@@ -44,6 +45,9 @@ pub(super) struct FileLedger {
     path: PathBuf,
     _lock: File,
     limits: FamilyLedgerLimits,
+    uncertain: bool,
+    #[cfg(test)]
+    fail_confirmation_once: bool,
 }
 
 impl FileLedger {
@@ -53,7 +57,7 @@ impl FileLedger {
         limits: FamilyLedgerLimits,
     ) -> Result<Self, String> {
         let path = path.as_ref().to_path_buf();
-        let ledger = Self::lock(path, limits)?;
+        let mut ledger = Self::lock(path, limits)?;
         if ledger.path.exists() {
             return Err("family ledger already exists; resume it instead".into());
         }
@@ -76,8 +80,10 @@ impl FileLedger {
         if encoded.format != LEDGER_FORMAT {
             return Err("unsupported family ledger format".into());
         }
-        if encoded.checkpoint.sequence != 0 || !encoded.checkpoint.parent_digest.is_empty() {
-            return Err("family ledger anchor is not its initial checkpoint".into());
+        if encoded.checkpoint.sequence != 0
+            && !encoded.checkpoint.world.sections.contains_key(super::handoff::LEASE_SECTION)
+        {
+            return Err("family ledger anchor is not its initial or accepted handoff checkpoint".into());
         }
         encoded.checkpoint.validate()?;
         Ok((
@@ -111,6 +117,9 @@ impl FileLedger {
             path,
             _lock: lock,
             limits,
+            uncertain: false,
+            #[cfg(test)]
+            fail_confirmation_once: false,
         })
     }
 
@@ -131,7 +140,22 @@ impl FileLedger {
         Ok(bytes)
     }
 
-    pub(super) fn write(&self, snapshot: &LedgerSnapshot) -> Result<(), String> {
+    pub(super) fn ensure_confirmed(&self) -> Result<(), String> {
+        if self.uncertain {
+            return Err(
+                "family ledger publication was uncertain; close and reopen the table".into(),
+            );
+        }
+        Ok(())
+    }
+
+    #[cfg(test)]
+    pub(super) fn fail_confirmation_once(&mut self) {
+        self.fail_confirmation_once = true;
+    }
+
+    pub(super) fn write(&mut self, snapshot: &LedgerSnapshot) -> Result<(), String> {
+        self.ensure_confirmed()?;
         let bytes = serde_json::to_vec(&EncodedLedger {
             format: LEDGER_FORMAT,
             checkpoint: snapshot.checkpoint.clone(),
@@ -141,8 +165,28 @@ impl FileLedger {
         if bytes.len() > self.limits.max_bytes {
             return Err("family ledger reached configured byte limit".into());
         }
-        cosmograph_host::file_save::replace(&self.path, &bytes)
-            .map_err(|error| format!("family ledger replacement failed: {error}"))
+        let published = file_save::replace_durable(&self.path, &bytes);
+        #[cfg(test)]
+        let published = published.and_then(|()| {
+            if std::mem::take(&mut self.fail_confirmation_once) {
+                return Err(PublicationError::Uncertain(std::io::Error::other(
+                    "forced confirmation failure",
+                )));
+            }
+            Ok(())
+        });
+        match published {
+            Ok(()) => Ok(()),
+            Err(PublicationError::NotPublished(error)) => {
+                Err(format!("family ledger replacement failed: {error}"))
+            },
+            Err(PublicationError::Uncertain(error)) => {
+                self.uncertain = true;
+                Err(format!(
+                    "family ledger publication uncertain; close and reopen the table: {error}"
+                ))
+            },
+        }
     }
 }
 
@@ -161,6 +205,7 @@ impl DurableState {
     }
 
     pub(super) fn suffix_after(&self, sequence: u64) -> Result<Vec<AcceptedRecord>, String> {
+        self.storage.ensure_confirmed()?;
         let latest = self
             .snapshot
             .records

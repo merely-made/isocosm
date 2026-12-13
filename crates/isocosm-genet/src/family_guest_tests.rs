@@ -45,6 +45,9 @@ fn has_action(views: &[VttProjectionView], id: &str) -> bool {
     views.iter().flat_map(|v| &v.cards).flat_map(|c| &c.actions).any(|a| a.id == id)
 }
 
+#[path = "family_guest_tests/handoff.rs"]
+mod handoff;
+
 #[test]
 fn ordinary_guest_follows_seat_changes_and_acts_without_receiving_a_replica() {
     let mut table = crate::campaign_store::bench_family_table();

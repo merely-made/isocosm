@@ -334,8 +334,7 @@ impl HostSession {
             // Attribution is *not* verified, because `by` legitimately carries a
             // character or side name ("Knight", "side A") rather than the
             // peer's, so it cannot be compared against the sender without a
-            // schema change. Worth revisiting with the tier-3 commit-reveal
-            // randomness the shared-authority plan describes.
+            // schema change. This is the legacy friendly-table path.
             GameEvent::Rolled(_) => None,
         }
     }

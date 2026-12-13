@@ -219,7 +219,7 @@ pub(crate) fn init(
             }
         }
     }
-    let can_restore = !matches!(app.net_intent.as_ref(), Some(NetIntent::Join(_)));
+    let can_restore = matches!(app.net_intent.as_ref(), None | Some(NetIntent::Host));
     let mut restore_status = None;
     let mut restored_public = None;
     let family_ledger = app.campaign_arg.as_deref().filter(|_| can_restore).map(crate::boot::family_path);
@@ -313,7 +313,7 @@ pub(crate) fn init(
         ui.turns.add(id);
     }
     let initial_snapshot = app.snapshot_of(&ui);
-    if !matches!(app.net_intent.as_ref(), Some(NetIntent::Join(_))) {
+    if can_restore {
         app.ensure_history_origin(&initial_snapshot);
     }
     if let Some(origin) = app.history_origin.clone() {

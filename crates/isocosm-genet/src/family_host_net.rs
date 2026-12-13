@@ -16,11 +16,14 @@ use isonetry::family_network::{
     FamilyRecordAccess, FamilyHostNetwork, FamilyRecordBatch, FamilyRecordOutbox,
     MAX_FAMILY_RECORD_BATCH_BYTES,
     invited::{self, FamilyCard},
+    handoff::{HandoffHead, HandoffRequest, SignedHandoff},
     stream::{carrier, lifecycle},
 };
+use std::io::Read;
 use std::path::PathBuf;
 
 type Stream = transport::IrohStream;
+type PendingPeer = (notochord::AdmittedSession<Stream>, tokio::sync::OwnedSemaphorePermit);
 
 pub(crate) const CARD_FILE: &str = "table.card.json";
 const CONTACT_SUFFIX: &str = ".contact.json";
@@ -35,9 +38,12 @@ pub(crate) struct HostNet {
     transport: Arc<murm_sync::IrohOverlay>,
     handoff: PathBuf,
     handoff_dirty: Arc<std::sync::atomic::AtomicBool>,
-    admitted: std::sync::mpsc::Receiver<notochord::AdmittedSession<Stream>>,
+    admitted: std::sync::mpsc::Receiver<PendingPeer>,
     outbox: Option<FamilyRecordOutbox>,
     record_topic: Option<([u8; 32], FamilyRecordAccess)>,
+    published_handoff: Option<chirograph::ContentHash>,
+    transfer_to: Option<PathBuf>,
+    can_invite: bool,
 }
 
 pub(crate) fn replica_file(contact: &Contact) -> String {
@@ -45,19 +51,26 @@ pub(crate) fn replica_file(contact: &Contact) -> String {
     format!("guest-{key}.replica.json")
 }
 
+pub(crate) fn successor_request_file(contact: &Contact) -> String {
+    replica_file(contact).replace(".replica.json", ".successor-request.json")
+}
+
 pub(crate) fn write_json(path: &std::path::Path, value: &impl serde::Serialize) -> Result<(), String> {
     let bytes = serde_json::to_vec_pretty(value).map_err(|e| e.to_string())?;
-    let partial = path.with_extension("json.tmp");
-    std::fs::write(&partial, bytes).map_err(|e| format!("{}: {e}", partial.display()))?;
-    std::fs::rename(&partial, path).map_err(|e| format!("{}: {e}", path.display()))
+    if bytes.len() as u64 > MAX_HANDOFF_BYTES {
+        return Err(format!("{} is too large for a handoff file", path.display()));
+    }
+    cosmograph_host::file_save::replace(path, &bytes).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 pub(crate) fn read_json<T: serde::de::DeserializeOwned>(path: &std::path::Path) -> Result<T, String> {
-    let size = std::fs::metadata(path).map_err(|e| format!("{}: {e}", path.display()))?.len();
-    if size > MAX_HANDOFF_BYTES {
+    let mut bytes = Vec::new();
+    std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?
+        .take(MAX_HANDOFF_BYTES + 1).read_to_end(&mut bytes)
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    if bytes.len() as u64 > MAX_HANDOFF_BYTES {
         return Err(format!("{} is too large for a handoff file", path.display()));
     }
-    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     serde_json::from_slice(&bytes).map_err(|e| format!("{}: {e}", path.display()))
 }
 
@@ -126,6 +139,48 @@ impl FamilyTable {
             });
             Some(outbox)
         } else { None };
+        self.open_admission(runtime, signer, transport, handoff, card, outbox, record_topic, true, wake)
+    }
+
+    /// Keep the named replica's already bound carrier when becoming host.
+    /// The old owner still issues invitations; becoming the sequencer is not
+    /// permission to issue grants or automatically keep a full-record lane.
+    pub(crate) fn successor_peers(&mut self, runtime: tokio::runtime::Runtime,
+        signer: Arc<dyn Signer + Send + Sync>, transport: Arc<murm_sync::IrohOverlay>, handoff: PathBuf,
+        card: Card, wake: Arc<dyn Fn() + Send + Sync>) -> Result<HostNet, String> {
+        self.open_admission(runtime, signer, transport, handoff, card, None, None, false, wake)
+    }
+
+    /// Reopen the successor's own ledger with the original seat and the
+    /// exact retained lease. The old owner's file remains frozen.
+    pub(crate) fn resume_successor(path: &Path, signer: Arc<dyn Signer + Send + Sync>,
+        handoff: PathBuf, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(Self, HostNet), String> {
+        let host = FamilyHost::resume_file(path, Execution::Grouped, FamilyLimits::default(), FamilyLedgerLimits::default())?;
+        let party = Contact::create(&*signer, &TERMS)?;
+        let mut table = Self::successor(host, party.peer())?;
+        let owner = &table.access.invitations.first().ok_or("the saved table has no invitation authority")?.owner;
+        let cards = redirect::SuccessorCards::read(&handoff.join(redirect::FILE))?;
+        let now = now_ms();
+        cards.check_chain(table.host.session(), owner, now)?;
+        let lease = cards.last().ok_or("the folder has no signed successor card")?;
+        let previous = cards.predecessor();
+        let predecessor = previous.map_or(owner, |prior| &prior.route.successor.owner);
+        lease.take_host(&TERMS, &table.host, predecessor, previous, &*signer, now)?;
+        let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()
+            .map_err(|error| error.to_string())?;
+        let transport = Arc::new(runtime.block_on(invited::bind(&*signer, &TERMS, false))?);
+        let mut card = lease.route.successor.clone();
+        card.ticket = runtime.block_on(transport.ticket()).map_err(|error| error.to_string())?;
+        let network = table.successor_peers(runtime, signer, transport, handoff, card, wake)?;
+        Ok((table, network))
+    }
+
+    fn open_admission(&mut self, runtime: tokio::runtime::Runtime,
+        signer: Arc<dyn Signer + Send + Sync>, transport: Arc<murm_sync::IrohOverlay>, handoff: PathBuf,
+        card: Card, outbox: Option<FamilyRecordOutbox>, record_topic: Option<([u8; 32], FamilyRecordAccess)>,
+        can_invite: bool, wake: Arc<dyn Fn() + Send + Sync>) -> Result<HostNet, String> {
+        let owner = self.owner_root(&*signer)?;
+        let session = self.invitation_session();
         write_json(&handoff.join(CARD_FILE), &card)?;
         // External handoffs can arrive while the window is asleep. All local writers
         // atomically replace files, and copied files can also change in place.
@@ -140,7 +195,8 @@ impl FamilyTable {
                     .filter_map(|entry| {
                         let name = entry.file_name();
                         let text = name.to_str()?;
-                        if !(text.ends_with(CONTACT_SUFFIX) || text.ends_with(INVITATION_SUFFIX)) { return None; }
+                        if !(text.ends_with(CONTACT_SUFFIX) || text.ends_with(INVITATION_SUFFIX)
+                            || text.ends_with(".successor-request.json")) { return None; }
                         let metadata = entry.metadata().ok()?;
                         Some((name, (metadata.len(), metadata.modified().ok()?)))
                     }).collect();
@@ -153,7 +209,8 @@ impl FamilyTable {
             }
         });
         self.publication_wake = Some(Arc::clone(&wake));
-        let (admitted_tx, admitted) = std::sync::mpsc::channel();
+        let (admitted_tx, admitted) = std::sync::mpsc::sync_channel(MAX_ADMITTED_FAMILY_STREAMS);
+        let slots = Arc::new(tokio::sync::Semaphore::new(MAX_ADMITTED_FAMILY_STREAMS));
         let accepting = Arc::clone(&transport);
         let policy = invited::policy(&TERMS, owner, session);
         runtime.spawn(async move {
@@ -163,7 +220,15 @@ impl FamilyTable {
                     &notochord::RevocationLedger::default(), now_ms(), 0, &check).await;
                 match accepted {
                     Ok(Ok(session)) => {
-                        if admitted_tx.send(session).is_err() { break; }
+                        let Ok(slot) = Arc::clone(&slots).try_acquire_owned() else {
+                            eprintln!("[isocosm-family] admitted-stream limit reached");
+                            continue;
+                        };
+                        match admitted_tx.try_send((session, slot)) {
+                            Ok(()) => {},
+                            Err(std::sync::mpsc::TrySendError::Disconnected(_)) => break,
+                            Err(std::sync::mpsc::TrySendError::Full(_)) => continue,
+                        }
                         wake();
                     },
                     Ok(Err(refusal)) => eprintln!("[isocosm-family] peer refused: {refusal:?}"),
@@ -174,7 +239,8 @@ impl FamilyTable {
                 }
             }
         });
-        Ok(HostNet { runtime, signer, transport, handoff, handoff_dirty, admitted, outbox, record_topic })
+        Ok(HostNet { runtime, signer, transport, handoff, handoff_dirty, admitted, outbox, record_topic,
+            published_handoff: None, transfer_to: None, can_invite })
     }
 
     /// The signed checkpoint, served to an admitted peer that asks for exactly it.
@@ -199,10 +265,14 @@ impl HostNet {
     -> (Vec<AdmittedRequestPump>, Vec<String>) {
         let mut notes = Vec::new();
         if self.handoff_dirty.swap(false, std::sync::atomic::Ordering::AcqRel) {
-            if let Err(error) = self.invite_contacts(table, &mut notes) { notes.push(error); }
+            if self.can_invite {
+                if let Err(error) = self.invite_contacts(table, &mut notes) { notes.push(error); }
+            }
+            if let Err(error) = self.try_transfer(table) { notes.push(error); }
         }
+        if let Err(error) = self.publish_redirect(table) { notes.push(error); }
         let mut pumps = Vec::new();
-        while let Ok(mut session) = self.admitted.try_recv() {
+        while let Ok((mut session, slot)) = self.admitted.try_recv() {
             match table.admitted_endpoint(&session, Arc::clone(&wake)) {
                 Ok((mut bridge, pump)) => {
                     if let Some((topic, _)) = self.record_topic.filter(|(_, access)| access.permits(session.principal.subject, now_ms())) {
@@ -215,16 +285,21 @@ impl HostNet {
                         table.participant_for_peer(session.principal.subject).unwrap_or_default()));
                     let handle = self.runtime.handle().clone();
                     let expires = session.claims.delegations.iter().filter_map(|cert| cert.certificate.expires_at_ms).min();
-                    std::thread::spawn(move || handle.block_on(async move {
-                        let authority = lifecycle::SessionAuthority::retain_admitted(&session);
-                        let mut resume = |bridge: &mut BridgeEndpoint, request| bridge.resume(request).map_err(|e| e.to_string());
-                        let ledger = std::sync::RwLock::new(notochord::RevocationLedger::default());
-                        if let Err(error) = graphshell_host::session_notices::serve_admitted_session_notifying_checked(&mut session, &authority, &ledger,
-                            &mut bridge, &mut resume, now_ms, std::time::Duration::from_millis(100),
-                            |_| expires.is_none_or(|end| now_ms() <= end)).await {
-                            eprintln!("[isocosm-family] peer session ended: {error}");
-                        }
-                    }));
+                    let wake = Arc::clone(&wake);
+                    std::thread::spawn(move || {
+                        handle.block_on(async move {
+                            let authority = lifecycle::SessionAuthority::retain_admitted(&session);
+                            let mut resume = |bridge: &mut BridgeEndpoint, request| bridge.resume(request).map_err(|e| e.to_string());
+                            let ledger = std::sync::RwLock::new(notochord::RevocationLedger::default());
+                            if let Err(error) = graphshell_host::session_notices::serve_admitted_session_notifying_checked(&mut session, &authority, &ledger,
+                                &mut bridge, &mut resume, now_ms, std::time::Duration::from_millis(100),
+                                |_| expires.is_none_or(|end| now_ms() <= end)).await {
+                                eprintln!("[isocosm-family] peer session ended: {error}");
+                            }
+                        });
+                        drop(slot);
+                        wake();
+                    });
                 },
                 Err(error) => notes.push(format!("Peer refused: {error}")),
             }
@@ -238,21 +313,74 @@ impl HostNet {
         (pumps, notes)
     }
 
+    pub(crate) fn request_transfer(&mut self, preferred: &Contact) -> Result<(), String> {
+        if !self.record_topic.is_some_and(|(_, grant)| grant.permits(preferred.peer(), now_ms())) {
+            return Err("the named successor needs this table's independent live replication grant".into());
+        }
+        self.transfer_to = Some(self.handoff.join(successor_request_file(preferred)));
+        self.handoff_dirty.store(true, std::sync::atomic::Ordering::Release);
+        Ok(())
+    }
+
+    fn try_transfer(&mut self, table: &mut FamilyTable) -> Result<(), String> {
+        let Some(path) = self.transfer_to.as_ref().filter(|path| path.exists()) else { return Ok(()); };
+        if !table.durable || self.outbox.is_none() {
+            return Err("host transfer needs a durable table and its accepted-record publisher".into());
+        }
+        let request: HandoffRequest = read_json(path)?;
+        let now = now_ms();
+        let contact = &request.candidate.owner;
+        let (_, access) = self.record_topic.ok_or("the successor needs a live replica grant")?;
+        if !access.permits(contact.peer(), now) || table.participant_for_peer(contact.peer()).is_none() {
+            return Err("the named successor has no independently admitted seat and replica grant".into());
+        }
+        request.check(&TERMS, table.invitation_session(), now)?;
+        let checkpoint = table.host.checkpoint()?;
+        let head = HandoffHead { sequence: checkpoint.sequence, digest: checkpoint.parent_digest };
+        let cards = redirect::SuccessorCards::read(&self.handoff.join(redirect::FILE))?;
+        let old = Contact::create(&*self.signer, &TERMS)?;
+        let signed = SignedHandoff::issue(&*self.signer, &TERMS, cards.last(), request.candidate, head, now)?;
+        signed.freeze_host(&TERMS, &table.host, &old, cards.last(), access, now)?;
+        self.transfer_to = None;
+        Ok(())
+    }
+
     fn invite_contacts(&self, table: &mut FamilyTable, notes: &mut Vec<String>) -> Result<(), String> {
         let entries = std::fs::read_dir(&self.handoff).map_err(|e| format!("{}: {e}", self.handoff.display()))?;
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
             let Some(stem) = name.strip_suffix(CONTACT_SUFFIX) else { continue };
-            let invitation_path = self.handoff.join(format!("{stem}{INVITATION_SUFFIX}"));
-            let contact: Contact = read_json(&entry.path())?;
-            let now = now_ms();
-            let (invitation, participant) = table.invite(&*self.signer, contact, now,
-                now + INVITATION_LIFETIME_MS)?;
-            if read_json::<Invitation>(&invitation_path).is_ok_and(|prior| prior == invitation) { continue; }
-            write_json(&invitation_path, &invitation)?;
-            notes.push(format!("Invited {stem} as participant {participant}"));
+            match self.invite_contact(table, &entry.path(), stem) {
+                Ok(Some(participant)) => notes.push(format!("Invited {stem} as participant {participant}")),
+                Ok(None) => {},
+                Err(error) => notes.push(format!("Contact {stem} not invited: {error}")),
+            }
         }
         Ok(())
+    }
+
+    fn publish_redirect(&mut self, table: &FamilyTable) -> Result<(), String> {
+        let Some(route) = SignedHandoff::frozen_route(&table.host)? else { return Ok(()); };
+        let address = route.id()?;
+        if self.published_handoff != Some(address) {
+            let path = self.handoff.join(redirect::FILE);
+            redirect::SuccessorCards::read(&path)?.save_next(&path, route)?;
+            self.published_handoff = Some(address);
+        }
+        Ok(())
+    }
+
+    fn invite_contact(&self, table: &mut FamilyTable, path: &std::path::Path, stem: &str)
+    -> Result<Option<cosmograph::schema::Id>, String> {
+        let contact: Contact = read_json(path)?;
+        let now = now_ms();
+        let (invitation, participant) = table.invite(&*self.signer, contact, now, now + INVITATION_LIFETIME_MS)?;
+        let invitation_path = self.handoff.join(format!("{stem}{INVITATION_SUFFIX}"));
+        if read_json::<Invitation>(&invitation_path).is_ok_and(|prior| prior == invitation) {
+            return Ok(None);
+        }
+        write_json(&invitation_path, &invitation)?;
+        Ok(Some(participant))
     }
 
     pub(crate) fn close(self) {

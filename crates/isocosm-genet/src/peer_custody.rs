@@ -54,15 +54,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn packaged_grants_match_the_ordinary_seats_and_pin_the_signed_app() {
+    fn packaged_grants_match_each_role_and_pin_the_signed_app() {
         use ostiary::declaration::AppGrant;
-        for (host, json) in [
-            (false, include_str!("../packaging/macos/guest.json")),
-            (true, include_str!("../packaging/macos/host.json")),
+        for (host, records, json) in [
+            (false, false, include_str!("../packaging/macos/guest.json")),
+            (true, false, include_str!("../packaging/macos/host.json")),
+            (true, true, include_str!("../packaging/macos/replica-host.json")),
         ] {
             let grant: AppGrant = serde_json::from_str(json).unwrap();
             grant.validate().unwrap();
-            let requested = declaration(host, false);
+            let requested = declaration(host, records);
             assert_eq!(grant.app.as_str(), "isocosm");
             assert_eq!(grant.routes, requested.routes);
             assert_eq!(grant.custody.operations, requested.custody.operations);

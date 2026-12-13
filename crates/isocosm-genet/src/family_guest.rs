@@ -6,9 +6,11 @@
 //! Full replicas additionally require an owner-issued replication grant and a local opt-in.
 
 use crate::family_table::{
-    host_net::{CARD_FILE, read_json, replica_file, write_json},
+    host_net::{CARD_FILE, HostNet, read_json, replica_file, successor_request_file, write_json},
     invite::{ReplicaOffer, TERMS, now_ms},
+    redirect::{self, SuccessorCards},
     view::{invocation, projection_view},
+    FamilyTable,
 };
 use chirograph::{
     CarrierOutput, CarrierRequest,
@@ -20,8 +22,8 @@ use isocosm_views::{VttActionRequest, VttProjectionView};
 use isonetry::family::{FamilyReplica, WireLimits};
 use isonetry::family_network::{
     FamilyCheckpointDescriptor, FamilyRecordAccess, FamilyReplicaNetwork,
+    handoff::{HandoffRequest, SignedHandoff},
     invited::{self, FamilyCard},
-
 };
 use std::collections::BTreeMap;
 use graphshell_client::pump::ItemPump;
@@ -51,6 +53,7 @@ enum Event {
     /// Nothing new from the owner's stream; records may still have arrived.
     Tick,
     Disconnected(mpsc::Sender<()>),
+    Transfer(Box<PendingTransfer>),
 }
 
 /// One guest's join, owned by the app's owner thread.
@@ -62,6 +65,21 @@ pub(crate) struct FamilyGuest {
     events: mpsc::Receiver<Event>,
     replica: Option<FamilyReplica>,
     records: Option<Box<Records>>,
+    opt_in: Option<OptIn>,
+    transfer: Option<Box<PendingTransfer>>,
+}
+
+#[derive(Clone)]
+struct OptIn {
+    signer: Arc<dyn Signer + Send + Sync>,
+    handoff: PathBuf,
+    ledger: PathBuf,
+}
+
+struct PendingTransfer {
+    handoff: SignedHandoff,
+    predecessor: Contact,
+    previous: Option<SignedHandoff>,
 }
 
 /// What a guest turn produced for the page.
@@ -77,15 +95,27 @@ impl FamilyGuest {
     /// Write this identity's contact and start waiting for the owner's files.
     pub(crate) fn start(identity: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
         replicate: bool, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(Self, PathBuf), String> {
+        Self::start_with_transfer(identity, handoff, replicate, None, wake)
+    }
+
+    pub(crate) fn start_with_transfer(identity: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
+        replicate: bool, ledger: Option<PathBuf>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(Self, PathBuf), String> {
+        if ledger.as_ref().is_some_and(|path| !replicate || path.exists()) {
+            return Err("accepting handoff needs --replicate and a new successor ledger path".into());
+        }
+        let opt_in = ledger.map(|ledger| OptIn { signer: Arc::clone(&identity), handoff: handoff.clone(), ledger });
         std::fs::create_dir_all(&handoff).map_err(|e| format!("{}: {e}", handoff.display()))?;
         let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()
             .map_err(|e| e.to_string())?;
         let contact = Contact::create(&*identity, &TERMS)?;
-        let legacy = format!("guest-{}", hex(&contact.root()[..4]));
-        let name = if read_json::<Contact>(&handoff.join(format!("{legacy}.contact.json")))
-            .is_ok_and(|prior| prior == contact) {
-            legacy
-        } else { format!("guest-{}", hex(&contact.root())) };
+        let root = contact.root();
+        let name = [hex(&root), hex(&root[..4])].into_iter()
+            .map(|legacy| format!("guest-{legacy}"))
+            .find(|legacy| read_json::<Contact>(&handoff.join(format!("{legacy}.contact.json")))
+                .is_ok_and(|prior| prior.same_party(&contact)))
+            // Different devices can act as the same persona. Invitations name
+            // the device's carrier, so the new file must not shadow another's.
+            .unwrap_or_else(|| format!("guest-{}", hex(&contact.peer())));
         let contact_path = handoff.join(format!("{name}.contact.json"));
         // A fresh join also asks the owner to inspect an existing, possibly expired invitation.
         write_json(&contact_path, &contact)?;
@@ -95,16 +125,18 @@ impl FamilyGuest {
         let handle = runtime.handle().clone();
         let invitation_path = handoff.join(format!("{name}.invitation.json"));
         let card_path = handoff.join(CARD_FILE);
+        let route_path = handoff.join(redirect::FILE);
         let worker_transport = Arc::clone(&transport);
         let offer_path = handoff.join(replica_file(&contact));
+        let request_path = opt_in.as_ref().map(|_| handoff.join(successor_request_file(&contact)));
         let worker = std::thread::Builder::new().name("isocosm-guest".into()).spawn(move || {
             let send = |event| { let _ = event_tx.send(event); wake(); };
             send(Event::Status("Waiting for the owner's invitation in the handoff folder".into()));
             loop {
                 if command_rx.is_closed() { break; }
-                if invitation_path.exists() && card_path.exists() {
+                if invitation_path.exists() && (card_path.exists() || route_path.exists()) {
                     match run(&handle, &*identity, &worker_transport, &invitation_path, &card_path,
-                        replicate.then_some(offer_path.as_path()), &mut command_rx, &send) {
+                        replicate.then_some(offer_path.as_path()), request_path.as_deref(), &mut command_rx, &send) {
                         Ok(()) => break,
                         Err(error) => {
                             send(Event::Status(format!("Reconnecting to the table: {error}")));
@@ -123,7 +155,8 @@ impl FamilyGuest {
                 }
             }
         }).map_err(|e| e.to_string())?;
-        Ok((Self { runtime, commands, events, transport, worker, replica: None, records: None }, contact_path))
+        Ok((Self { runtime, commands, events, transport, worker, replica: None, records: None,
+            opt_in, transfer: None }, contact_path))
     }
 
     /// Ask the owner to apply one page action for this seat.
@@ -139,6 +172,10 @@ impl FamilyGuest {
             match event {
                 Event::Status(status) => turn.status = Some(status),
                 Event::Tick => {},
+                Event::Transfer(transfer) => {
+                    turn.status = Some("Replaying the frozen record before taking over the table".into());
+                    self.transfer = Some(transfer);
+                },
                 Event::Disconnected(released) => {
                     turn.projections = Some(Vec::new());
                     self.replica = None;
@@ -179,6 +216,31 @@ impl FamilyGuest {
 
     /// The accepted record this guest's replica has reached.
     pub(crate) fn sequence(&self) -> Option<u64> { self.replica.as_ref().map(FamilyReplica::sequence) }
+
+    pub(crate) fn ready_to_host(&self) -> bool {
+        self.transfer.as_ref().zip(self.replica.as_ref()).is_some_and(|(transfer, replica)| {
+            transfer.handoff.route.head.sequence.checked_add(1) == Some(replica.sequence())
+        })
+    }
+
+    /// There is no second carrier during handoff. Drop only the old log
+    /// subscription and guest traffic; move the bound overlay into the host.
+    pub(crate) fn become_host(self, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(FamilyTable, HostNet), String> {
+        let Self { runtime, commands, transport, worker, events, replica, records, opt_in, transfer } = self;
+        let opt_in = opt_in.ok_or("this replica did not opt into handoff")?;
+        let transfer = transfer.ok_or("there is no accepted transfer to this replica")?;
+        let host = transfer.handoff.save_successor(&TERMS, &opt_in.ledger,
+            replica.ok_or("no verified replica to promote")?, &transfer.predecessor,
+            transfer.previous.as_ref(), &*opt_in.signer, now_ms())?;
+        drop(commands);
+        drop(events);
+        let _ = worker.join();
+        if let Some(records) = records { let _ = runtime.block_on(records.leave_and_wait()); }
+        let mut table = FamilyTable::successor(host, transport.local_peer_id().to_bytes())?;
+        let net = table.successor_peers(runtime, opt_in.signer, transport, opt_in.handoff,
+            transfer.handoff.route.successor, wake)?;
+        Ok((table, net))
+    }
 
     #[cfg(test)]
     pub(crate) fn replica(&self) -> Option<&FamilyReplica> { self.replica.as_ref() }
@@ -230,11 +292,22 @@ enum SeatCard { Current(Card), Legacy(FamilyCard) }
 
 fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
     transport: &murm_sync::IrohOverlay, invitation_path: &std::path::Path,
-    card_path: &std::path::Path, offer_path: Option<&std::path::Path>,
+    card_path: &std::path::Path, offer_path: Option<&std::path::Path>, request_path: Option<&std::path::Path>,
     commands: &mut command::UnboundedReceiver<Command>, send: &dyn Fn(Event)) -> Result<(), String> {
     let invitation: Invitation = read_json(invitation_path)?;
-    let card = match read_json(card_path)? { SeatCard::Current(card) => card, SeatCard::Legacy(old) => old.card };
-    card.check(&TERMS, &invitation)?;
+    let route_path = card_path.with_file_name(redirect::FILE);
+    let mut successors = SuccessorCards::read(&route_path)?;
+    let peer = transport.local_peer_id().to_bytes();
+    let saved_card = || read_json(card_path).map(|card| match card { SeatCard::Current(card) => card, SeatCard::Legacy(old) => old.card });
+    let card = if let Some(successor) = successors.check(&invitation, peer, now_ms())? {
+        saved_card().ok().filter(|card| card.session == successor.session
+            && card.version == successor.version && card.owner.same_party(&successor.owner))
+            .unwrap_or_else(|| successor.clone())
+    } else {
+        let card = saved_card()?;
+        card.check(&TERMS, &invitation)?;
+        card
+    };
     let (owner, stream) = handle.block_on(async {
         tokio::time::timeout(TIMEOUT, invited::dial(transport, identity, &TERMS, &invitation, &card)).await
             .map_err(|_| "table connection timed out")?
@@ -245,6 +318,7 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
             .map_err(|_| "table open timed out")?.map_err(|e| e.to_string())
     })?;
     let descriptor = opened.descriptor;
+    follow_redirect(&mut carrier, &descriptor, &invitation, peer, &route_path, &mut successors, false)?;
     let mut snapshots = BTreeMap::new();
     send(Event::Projections(Ok(views(&mut |body| carrier.request(body), &descriptor, &mut snapshots)?)));
     send(Event::Status("Joined the table as an invited player".into()));
@@ -265,7 +339,20 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
             Ok(Event::Bootstrap { response, descriptor: offer.card.checkpoint, pinned, records: Box::new(records) })
         })();
         match bootstrap {
-            Ok(event) => { send(event); following = true; }
+            Ok(event) => {
+                send(event);
+                following = true;
+                if let Some(path) = request_path {
+                    let contact = Contact::create(identity, &TERMS)?;
+                    let ticket = handle.block_on(transport.ticket()).map_err(|e| e.to_string())?;
+                    let card = Card { version: graphshell_host::invitation::VERSION, session: invitation.session,
+                        owner: contact, ticket };
+                    let expires = invitation.grant.certificate.expires_at_ms.ok_or("seat invitation has no expiry")?;
+                    let request = HandoffRequest::issue(identity, &TERMS, card, now_ms(), expires)?;
+                    write_json(path, &request)?;
+                    send(Event::Status(format!("Willing replica: handoff request is {}", path.display())));
+                }
+            },
             Err(error) => send(Event::Status(format!("Full replication unavailable: {error}"))),
         }
     }
@@ -273,6 +360,20 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
     loop {
         if carrier.dirty {
             carrier.dirty = false;
+            if let Some(transfer) = follow_redirect(&mut carrier, &descriptor, &invitation, peer,
+                &route_path, &mut successors, following && request_path.is_some())? {
+                send(Event::Transfer(Box::new(transfer)));
+                // Keep polling the existing log, even if the old projection
+                // connection stops. Dropping the command sender ends the worker.
+                while !commands.is_closed() {
+                    match handle.block_on(async { tokio::time::timeout(Duration::from_millis(250), commands.recv()).await }) {
+                        Ok(None) => break,
+                        Ok(Some(_)) => send(Event::Status("Wait for the accepted handoff before acting".into())),
+                        Err(_) => send(Event::Tick),
+                    }
+                }
+                return Ok(());
+            }
             let next = views(&mut |body| carrier.request(body), &descriptor, &mut snapshots)?;
             send(Event::Projections(Ok(next)));
             continue;
@@ -314,6 +415,37 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
     }
 }
 
+fn follow_redirect(
+    carrier: &mut GuestCarrier<'_>,
+    descriptor: &chirograph::EndpointDescriptor,
+    invitation: &Invitation,
+    peer: [u8; 32],
+    path: &std::path::Path,
+    successors: &mut SuccessorCards,
+    willing: bool,
+) -> Result<Option<PendingTransfer>, String> {
+    let Some(offer) = descriptor.projections.iter().find(|offer| redirect::is_route(&offer.request.session)) else { return Ok(None); };
+    let CarrierResponseBody::Snapshot(snapshot) = carrier.request(CarrierRequestBody::Snapshot(offer.request.clone()))? else {
+        return Err("table returned no sequencer route snapshot".into());
+    };
+    let next = redirect::fetch(&snapshot, |request| match carrier.request(CarrierRequestBody::Resource(request))? {
+        CarrierResponseBody::Resource(response) => Ok(response),
+        _ => Err("table returned no signed successor resource".into()),
+    })?;
+    if let Some(next) = next {
+        next.check_seat(&TERMS, successors.last(), invitation, peer, None, now_ms())?;
+        let previous = successors.last().cloned();
+        successors.save_next(path, next.clone())?;
+        if willing && next.route.successor.owner.peer() == peer {
+            let predecessor = previous.as_ref().map_or_else(|| invitation.owner.clone(),
+                |prior| prior.route.successor.owner.clone());
+            return Ok(Some(PendingTransfer { handoff: next, predecessor, previous }));
+        }
+        return Err("Following the signed successor card".into());
+    }
+    Ok(None)
+}
+
 /// The checkpoint, read in chunks and checked against the card's address.
 fn fetch_checkpoint(request: &mut dyn FnMut(CarrierRequestBody) -> Result<CarrierResponseBody, String>,
     descriptor: &FamilyCheckpointDescriptor) -> Result<ResourceResponse, String> {
@@ -347,6 +479,7 @@ fn views(request: &mut dyn FnMut(CarrierRequestBody) -> Result<CarrierResponseBo
 -> Result<Vec<VttProjectionView>, String> {
     let mut views = Vec::new();
     for offer in &descriptor.projections {
+        if redirect::is_route(&offer.request.session) { continue; }
         let CarrierResponseBody::Snapshot(snapshot) = request(CarrierRequestBody::Snapshot(offer.request.clone()))? else {
             return Err("the owner answered another request".into());
         };

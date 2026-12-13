@@ -280,14 +280,14 @@ impl HostNet {
         self.session.lock().await.take_action_intents()
     }
 
-    /// A host-only copy for durable save or future host handoff. This never
-    /// travels through the public session stream.
+    /// A host-only copy for durable save. This never travels through a
+    /// public session stream or with a sequencer lease.
     pub async fn campaign(&self) -> CampaignStore {
         self.session.lock().await.campaign().clone()
     }
 
-    /// The authoritative append-only history, for checkpoint persistence and
-    /// later host handoff. It never travels in a normal peer snapshot.
+    /// The authoritative append-only history for checkpoint persistence.
+    /// It never travels in a normal peer snapshot.
     pub async fn history(&self) -> Journal<GameEvent> {
         self.session.lock().await.history().clone()
     }

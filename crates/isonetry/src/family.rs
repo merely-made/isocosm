@@ -6,8 +6,9 @@
 //! without repeating product admission. With `family-net`, records are signed
 //! by the pinned host and travel over Stickleback; a bounded signed checkpoint
 //! can bootstrap a fresh peer through Graphshell's admitted resource stream.
-//! These mechanisms preserve a single-host authority model. They do not yet
-//! make the world and operation store crash-atomic.
+//! These mechanisms preserve a single-host authority model. The file host
+//! confirms ledger publication before advancing; transport publication is
+//! separate and can resume from persisted records after reopening.
 
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -28,6 +29,7 @@ mod ledger;
 use ledger::DurableState;
 pub use ledger::{DEFAULT_MAX_LEDGER_BYTES, FamilyLedgerLimits};
 mod durable;
+mod handoff;
 
 /// Version of the family checkpoint and accepted-record envelope.
 pub const FAMILY_FORMAT_VERSION: u16 = 1;
@@ -226,6 +228,7 @@ impl FamilyHost {
         durable: Option<DurableState>,
     ) -> Result<Self, String> {
         let world = world.into_exclusive()?;
+        let frozen = world.section(handoff::LEASE_SECTION)?.is_some();
         let journal = Rc::new(FamilyJournal::new_at(
             session,
             sequence,
@@ -233,6 +236,7 @@ impl FamilyHost {
             limits,
             durable,
         ));
+        if frozen { journal.freeze_for_handoff(); }
         world.install_commit_gate(journal.clone())?;
         Ok(Self {
             session,
@@ -255,6 +259,7 @@ impl FamilyHost {
             world,
             sequence,
             head_digest,
+            ..
         } = replica;
         Self::attach_journal(session, world, sequence, head_digest, limits, None)
     }
@@ -290,6 +295,11 @@ impl FamilyHost {
         self.journal.outbox_bytes()
     }
 
+    /// Refuse requests while the save's last publication outcome is uncertain.
+    pub fn ensure_confirmed(&self) -> Result<(), String> {
+        self.journal.ensure_confirmed()
+    }
+
     /// Remove accepted records ready for transport, freeing the bounded
     /// local outbox. The operation log remains the durable external layer.
     pub fn drain_records(&self) -> Vec<AcceptedRecord> {
@@ -304,6 +314,7 @@ impl FamilyHost {
 
     /// Current join point for a new or reconnecting replica.
     pub fn checkpoint(&mut self) -> Result<Checkpoint, String> {
+        self.ensure_confirmed()?;
         let snapshot = self.world.replication_snapshot()?;
         let sequence = self.journal.sequence();
         let parent_digest = if sequence == 0 {
@@ -322,6 +333,7 @@ impl FamilyHost {
         &mut self,
         admit: impl FnOnce(&Session, &BTreeMap<String, Vec<u8>>) -> Result<HostAdmission<T>, String>,
     ) -> Result<(T, Vec<String>, Option<AcceptedRecord>), String> {
+        self.ensure_confirmed()?;
         let before = self.world.replication_snapshot()?;
         let before_cut = cut(&before.save);
         let previous_sequence = self.journal.sequence();
@@ -382,6 +394,8 @@ pub struct FamilyReplica {
     world: World,
     sequence: u64,
     head_digest: Digest,
+    #[cfg(feature = "family-net")]
+    last_parent_digest: Option<Digest>,
 }
 
 impl FamilyReplica {
@@ -408,6 +422,8 @@ impl FamilyReplica {
             world,
             sequence: checkpoint.sequence,
             head_digest,
+            #[cfg(feature = "family-net")]
+            last_parent_digest: None,
         };
         for record in suffix {
             replica.apply(record.clone())?;
@@ -417,6 +433,11 @@ impl FamilyReplica {
 
     pub fn sequence(&self) -> u64 {
         self.sequence
+    }
+
+    #[cfg(feature = "family-net")]
+    pub(crate) fn session(&self) -> SessionId {
+        self.session
     }
 
     pub fn read<T>(
@@ -490,6 +511,10 @@ impl FamilyReplica {
             verify,
         )?;
         self.sequence = next_sequence;
+        #[cfg(feature = "family-net")]
+        {
+            self.last_parent_digest = Some(record.parent_digest);
+        }
         self.head_digest = record.digest;
         Ok(())
     }

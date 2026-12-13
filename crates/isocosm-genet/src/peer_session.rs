@@ -24,6 +24,7 @@ use graphshell_host::invitation::Contact;
 struct HostOptions {
     player: Option<(Contact, u64)>,
     replica: Option<Contact>,
+    successor: Option<Contact>,
 }
 
 fn host_options(args: &[String]) -> Result<HostOptions, String> {
@@ -38,7 +39,12 @@ fn host_options(args: &[String]) -> Result<HostOptions, String> {
         (Some(file), Some(id)) => Some((read_contact(file)?, id.parse().map_err(|_| "invalid player participant id")?)),
         _ => return Err("choose both --player-contact <file> and --player-participant <id>".into()),
     };
-    Ok(HostOptions { player, replica: value("--replica-contact")?.map(read_contact).transpose()? })
+    let replica = value("--replica-contact")?.map(read_contact).transpose()?;
+    let successor: Option<Contact> = value("--handoff-to")?.map(read_contact).transpose()?;
+    if successor.as_ref().is_some_and(|next| !replica.as_ref().is_some_and(|holder: &Contact| holder.same_party(next))) {
+        return Err("--handoff-to must select the independently granted --replica-contact".into());
+    }
+    Ok(HostOptions { player, replica, successor })
 }
 
 /// Begin hosting or joining, as the command line asked. The status says why not.
@@ -58,14 +64,16 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
         NetIntent::Host => match (app.family_table.as_mut(), arg("--handoff")) {
             (None, _) => "Open a native campaign before inviting players.".into(),
             (_, None) => "Hosting needs --handoff <folder> for the card and invitations.".into(),
-            (Some(table), Some(dir)) => match host_options(&std::env::args().collect::<Vec<_>>()).and_then(|HostOptions { player, replica }| {
+            (Some(table), Some(dir)) => match host_options(&std::env::args().collect::<Vec<_>>()).and_then(|HostOptions { player, replica, successor }| {
                 let identity = Arc::new(custody::identity(true, replica.is_some())?);
                 if let Some((contact, participant)) = player {
                     let now = crate::family_table::invite::now_ms();
                     table.invite_player(&*identity, contact, Some(participant), now,
                         now + crate::family_table::host_net::INVITATION_LIFETIME_MS)?;
                 }
-                table.host_peers(identity, dir.clone().into(), replica, wake)
+                let mut host = table.host_peers(identity, dir.clone().into(), replica, wake)?;
+                if let Some(successor) = successor { host.request_transfer(&successor)?; }
+                Ok(host)
             }) {
                 Ok(host) => {
                     app.family_host_net = Some(host);
@@ -74,14 +82,29 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
                 Err(error) => format!("Hosting failed: {error}"),
             },
         },
-        NetIntent::Join(dir) => match custody::identity(false, false).and_then(|identity|
-            FamilyGuest::start(Arc::new(identity), dir.clone().into(),
-                std::env::args().any(|s| s == "--replicate"), wake)) {
+        NetIntent::Join(dir) => match start_guest(dir, wake) {
             Ok((guest, contact)) => {
                 app.family_guest = Some(guest);
                 format!("Joining: your contact is {}; waiting for the owner's invitation", contact.display())
             },
             Err(error) => format!("Joining failed: {error}"),
+        },
+        NetIntent::ResumeHandoff(path) => {
+            let result = arg("--handoff").ok_or("Successor hosting needs --handoff <folder>".to_owned())
+                .and_then(|dir| {
+                    let signer = Arc::new(custody::identity(true, false)?);
+                    crate::family_table::FamilyTable::resume_successor(std::path::Path::new(&path), signer, dir.into(), wake)
+                });
+            match result {
+                Ok((mut table, network)) => {
+                    ui.net_mode = NetMode::Remote;
+                    if let Ok(views) = table.projections() { ui.set_vtt_projections(views); }
+                    app.family_table = Some(table);
+                    app.family_host_net = Some(network);
+                    "Reopened as the named table sequencer; your seat has not changed".into()
+                },
+                Err(error) => format!("Successor reopen failed: {error}"),
+            }
         },
     };
     // Binding a prepared seat can advance the world during startup, before
@@ -93,6 +116,23 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
         }
     }
     eprintln!("[isocosm-peer] {}", ui.status);
+}
+
+fn start_guest(dir: String, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(FamilyGuest, std::path::PathBuf), String> {
+    let replicate = std::env::args().any(|s| s == "--replicate");
+    let ledger = arg("--accept-handoff").filter(|s| !s.starts_with("--")).map(std::path::PathBuf::from);
+    if std::env::args().any(|s| s == "--accept-handoff") && ledger.is_none() {
+        return Err("--accept-handoff needs a new .family path".into());
+    }
+    if ledger.is_some() && !replicate {
+        return Err("--accept-handoff needs the table's independent replica grant and --replicate".into());
+    }
+    let identity = Arc::new(custody::identity(ledger.is_some(), false)?);
+    if ledger.is_some() {
+        FamilyGuest::start_with_transfer(identity, dir.into(), replicate, ledger, wake)
+    } else {
+        FamilyGuest::start(identity, dir.into(), replicate, wake)
+    }
 }
 
 impl App {
@@ -124,6 +164,23 @@ impl App {
                 if let Some(views) = turn.projections { ui.set_vtt_projections(views); }
                 if let Some(status) = turn.status { ui.status = status; }
             });
+        }
+        if guest.ready_to_host() {
+            let guest = self.family_guest.take().expect("the ready guest still owns its carrier");
+            let wake = self.family_wake.as_ref().expect("peer sessions require wake").callback();
+            match guest.become_host(wake) {
+                Ok((mut table, net)) => {
+                    let views = table.projections();
+                    self.family_table = Some(table);
+                    self.family_host_net = Some(net);
+                    ctx.runner.update(|ui| {
+                        ui.invited_table = false;
+                        if let Ok(views) = views { ui.set_vtt_projections(views); }
+                        ui.status = "Hosting from the accepted handoff; your seat has not changed".into();
+                    });
+                },
+                Err(error) => ctx.runner.update(|ui| ui.status = format!("Handoff could not open: {error}")),
+            }
         }
         true
     }

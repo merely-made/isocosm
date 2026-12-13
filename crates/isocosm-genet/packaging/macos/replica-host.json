@@ -1,0 +1,32 @@
+{
+  "app": "isocosm",
+  "identity": {
+    "macos": {
+      "team": "HWVZ5S7ACJ",
+      "identifier": "com.merely.isocosm"
+    }
+  },
+  "routes": [{ "exact": "custody" }],
+  "custody": {
+    "operations": [
+      "status",
+      "watch_lock",
+      "device_carrier_key",
+      "documents",
+      "publish_device_entries",
+      "sign",
+      "attest"
+    ],
+    "device_labels": [{ "exact": "isocosm-table" }],
+    "acts": [
+      {
+        "source": "persona",
+        "name": { "delegation_scope": "mere.graphshell" }
+      },
+      {
+        "source": "persona",
+        "name": { "exact": "isocosm/table/records/v1" }
+      }
+    ]
+  }
+}

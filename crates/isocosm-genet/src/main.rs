@@ -397,6 +397,7 @@ struct App {
 enum NetIntent {
     Host,
     Join(String),
+    ResumeHandoff(String),
 }
 /// How many tokens a player owns across the *whole* campaign: the active board
 /// plus every stored map. The party cap is a limit on a person's followers, and

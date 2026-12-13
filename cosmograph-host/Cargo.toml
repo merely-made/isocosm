@@ -51,6 +51,12 @@ cambium-rootstock = { git = "https://github.com/merely-made/graphshell.git", bra
 taproot = { git = "https://github.com/merely-made/genet.git", branch = "main", default-features = false, features = ["accesskit"], optional = true }
 netrender = { git = "https://github.com/merely-made/netrender.git", branch = "main", optional = true }
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+
 # A no-argument stdio endpoint for Graphshell's g4_sessions receipt (H2).
 [[example]]
 name = "core_endpoint"

@@ -518,6 +518,14 @@ three design docs that cite it. The record holds the words.
 | 1278 | A campaign can host scoped satellite sessions with independent parties. Results return to the parent, with focused contradictions subject to reconciliation. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 | 1279 | Prescribing satellite scope reserves dependencies by default. Both tables can agree at the split where play is provisional and reconciled on return. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1286 | After an export diverges through play, either version may travel with the habits it learned in its own history. | [one product](2026-11-28_one_product_plan.md) |
+| 1318 | Retraction issues a new active checkpoint baseline and retains the original log under its retention policy. | [session network](2026-10-28_session_network_plan.md), [DOC README](DOC_README.md) |
+| 1321 | Collaborative authors retract their own facts directly; another person's fact requires a recognized moderation proposal. | [session network](2026-10-28_session_network_plan.md) |
+| 1323 | Merge independent drafted cells; preserve alternatives on one cell until resolution against the reviewed revision. | [session network](2026-10-28_session_network_plan.md) |
+| 1324 | Stable option IDs survive reordering; preserve conflicting authored orders for explicit resolution. | [session network](2026-10-28_session_network_plan.md) |
+| 1328 | Merge independent pack records, retain alternatives on one record, and issue a new exact version after resolution. | [session network](2026-10-28_session_network_plan.md) |
+| 1329 | Merge independent item draft fields and retain conflicting locations, slots and values for review. | [session network](2026-10-28_session_network_plan.md) |
+| 1330 | Fold each authorized unbounded counter delta once; keep physical stock and bounds sequenced. | [session network](2026-10-28_session_network_plan.md) |
+| 1331 | Confirm the recognition rule at campaign creation or binding; packs and Moots only suggest. | [session network](2026-10-28_session_network_plan.md) |
 
 ## World generation
 
@@ -853,6 +861,12 @@ three design docs that cite it. The record holds the words.
 | 1081 | A round's minute tick runs on a worker by default and in step as a setting; replay is exact either way; the tick's cost is the performance concern. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1083 | The sim's workbench reads, analyses and edits worlds and their generation outside a game; each game embeds it limited by play; the adaptation phase lives there. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1283 | An ordinary guest downloads only seat-disclosed content under the host's authority. | [content packs](2026-10-28_content_packs_plan.md), [session network](2026-10-28_session_network_plan.md), [DOC README](DOC_README.md) |
+| 1319 | Keep explicit sequencer transfer and existing private saves; retire duplicate peer validation, private transfer and commit-reveal prototypes. | [session network](2026-10-28_session_network_plan.md) |
+| 1320 | Freeze a secret channel's Gemot readers and signed frontier, exclude Pull, and recheck on disclosure. | [session network](2026-10-28_session_network_plan.md) |
+| 1322 | Keep the .family file and confirm publication before advancing; if uncertain, freeze until verified reopen. | [session network](2026-10-28_session_network_plan.md) |
+| 1325 | Sign an explicit successor against the accepted cut and freeze the old host; keep ownership, private saves and replica grants separate. | [session network](2026-10-28_session_network_plan.md) |
+| 1326 | Live guests follow a signed redirect; offline guests get the same successor card from the folder and use their original seat rights. | [session network](2026-10-28_session_network_plan.md) |
+| 1327 | A willing named replica becomes host in its existing window after terminal replay, with its existing address. | [session network](2026-10-28_session_network_plan.md) |
 
 ## Mesocosm
 

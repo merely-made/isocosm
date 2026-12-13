@@ -11,6 +11,8 @@ pub enum CampaignProposalMode {
     Apply { base: [u8; 32] },
     /// Fork one known revision under a new branch name.
     Branch { base: [u8; 32], branch: String },
+    /// Remove one authored fact from the active campaign view.
+    RetractFact { fact: [u8; 32] },
 }
 
 // Keep proposal files' tagged JSON stable while letting binary replication use
@@ -25,6 +27,7 @@ enum CampaignProposalModeJson {
     Create { campaign_id: String },
     Apply { base: [u8; 32] },
     Branch { base: [u8; 32], branch: String },
+    RetractFact { fact: [u8; 32] },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,6 +36,7 @@ enum CampaignProposalModeWire {
     Create { campaign_id: String },
     Apply { base: [u8; 32] },
     Branch { base: [u8; 32], branch: String },
+    RetractFact { fact: [u8; 32] },
 }
 
 impl Serialize for CampaignProposalMode {
@@ -79,6 +83,7 @@ pub enum CampaignProposalError {
     MissingCampaignId,
     MissingBranch,
     EmptyContent,
+    WrongFactTarget,
 }
 
 impl CampaignProposal {
@@ -98,6 +103,9 @@ impl CampaignProposal {
             },
             CampaignProposalMode::Branch { branch, .. } if branch.trim().is_empty() => {
                 Err(CampaignProposalError::MissingBranch)
+            },
+            CampaignProposalMode::RetractFact { fact } if *fact != self.content_hash => {
+                Err(CampaignProposalError::WrongFactTarget)
             },
             _ => Ok(()),
         }
@@ -119,6 +127,7 @@ mod tests {
                 base: [2; 32],
                 branch: "ash-ending".into(),
             },
+            CampaignProposalMode::RetractFact { fact: [3; 32] },
         ];
         for mode in modes {
             let proposal = CampaignProposal {
@@ -147,6 +156,7 @@ mod tests {
                 base: [2; 32],
                 branch: "ash-ending".into(),
             },
+            CampaignProposalMode::RetractFact { fact: [3; 32] },
         ];
         for mode in modes {
             let bytes = postcard::to_allocvec(&mode).expect("encode proposal mode");

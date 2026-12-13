@@ -1,4 +1,7 @@
-use std::{cell::RefCell, collections::VecDeque};
+use std::{
+    cell::{Cell, RefCell},
+    collections::VecDeque,
+};
 
 use cosmograph::Session;
 use cosmograph_host::{
@@ -33,6 +36,7 @@ struct JournalState {
     outbox: VecDeque<(AcceptedRecord, usize)>,
     outbox_bytes: usize,
     durable: Option<DurableState>,
+    frozen: bool,
 }
 
 /// Commit gate installed on the one shared core World.
@@ -40,6 +44,7 @@ pub(super) struct FamilyJournal {
     session: SessionId,
     limits: FamilyLimits,
     state: RefCell<JournalState>,
+    accepting_handoff: Cell<bool>,
 }
 
 impl FamilyJournal {
@@ -59,7 +64,9 @@ impl FamilyJournal {
                 outbox: VecDeque::new(),
                 outbox_bytes: 0,
                 durable,
+                frozen: false,
             }),
+            accepting_handoff: Cell::new(false),
         }
     }
 
@@ -73,6 +80,51 @@ impl FamilyJournal {
 
     pub(super) fn outbox_bytes(&self) -> usize {
         self.state.borrow().outbox_bytes
+    }
+
+    pub(super) fn ensure_confirmed(&self) -> Result<(), String> {
+        if let Some(durable) = self.state.borrow().durable.as_ref() {
+            durable.storage.ensure_confirmed()?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn freeze_for_handoff(&self) {
+        self.state.borrow_mut().frozen = true;
+    }
+
+    #[cfg(feature = "family-net")]
+    pub(super) fn handoff_frozen(&self) -> bool {
+        self.state.borrow().frozen
+    }
+
+    #[cfg(feature = "family-net")]
+    pub(super) fn activate_handoff(&self) -> Result<(), String> {
+        self.ensure_confirmed()?;
+        self.state.borrow_mut().frozen = false;
+        Ok(())
+    }
+
+    #[cfg(feature = "family-net")]
+    pub(super) fn publish_handoff(
+        &self,
+        publish: impl FnOnce() -> Result<(), String>,
+    ) -> Result<(), String> {
+        self.accepting_handoff.set(true);
+        let result = publish();
+        self.accepting_handoff.set(false);
+        result
+    }
+
+    #[cfg(test)]
+    pub(super) fn fail_confirmation_once(&self) {
+        self.state
+            .borrow_mut()
+            .durable
+            .as_mut()
+            .unwrap()
+            .storage
+            .fail_confirmation_once();
     }
 
     pub(super) fn record(&self, sequence: u64) -> Option<AcceptedRecord> {
@@ -100,11 +152,13 @@ impl FamilyJournal {
         let sequence = last.map_or(durable.snapshot.checkpoint.sequence, |record| {
             record.sequence
         });
-        let digest = last.map_or_else(
-            || durable.snapshot.checkpoint.digest.clone(),
-            |record| record.digest.clone(),
-        );
-        if sequence != state.sequence || digest != state.head_digest {
+        let checkpoint = &durable.snapshot.checkpoint;
+        let digest = match last {
+            Some(record) => &record.digest,
+            None if checkpoint.sequence == 0 => &checkpoint.digest,
+            None => &checkpoint.parent_digest,
+        };
+        if sequence != state.sequence || digest != &state.head_digest {
             return Err("family ledger does not match the resumed journal head".into());
         }
         if state.durable.is_some() {
@@ -137,6 +191,15 @@ impl CommitGate for FamilyJournal {
         candidate_sections: &std::collections::BTreeMap<String, Vec<u8>>,
         candidate_revision: u64,
     ) -> Result<(), String> {
+        self.ensure_confirmed()?;
+        if self.state.borrow().frozen {
+            return Err("this sequencer froze at a signed handoff".into());
+        }
+        let section = super::handoff::LEASE_SECTION;
+        let handoff = before_sections.get(section) != candidate_sections.get(section);
+        if handoff && !self.accepting_handoff.get() {
+            return Err("the sequencer lease requires the signed handoff path".into());
+        }
         let expected_revision = before_revision
             .checked_add(1)
             .ok_or("world revision overflow")?;
@@ -211,6 +274,9 @@ impl CommitGate for FamilyJournal {
         state.outbox_bytes = next_outbox_bytes;
         state.sequence = sequence;
         state.head_digest = record.digest;
+        if handoff {
+            state.frozen = true;
+        }
         Ok(())
     }
 }

@@ -23,8 +23,16 @@ fn board(
 
 fn feedback(views: &[VttProjectionView]) -> (String, Option<String>) {
     let (_, card, _) = board(views).expect("the player's encounter board");
-    let field = |label: &str| card.values.iter().find(|v| v.label == label).map(|v| v.value.clone());
-    (field("Actions remaining").expect("visible turn budget"), field("Last Strike"))
+    let field = |label: &str| {
+        card.values
+            .iter()
+            .find(|v| v.label == label)
+            .map(|v| v.value.clone())
+    };
+    (
+        field("Actions remaining").expect("visible turn budget"),
+        field("Last Strike"),
+    )
 }
 
 fn gm_click(table: &mut FamilyTable, intent: &str) {
@@ -135,6 +143,10 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     );
     assert_eq!(feedback(&seen), ("2".to_owned(), None));
     let strike = format!("vtt.pf2e-strike-{target}");
+    let target_token = isocosm_native::ruleset::token(target).unwrap();
+    let full_health = table.edition_state().unwrap().unwrap().sheets[&target_token]
+        .int("hp_current")
+        .unwrap();
     let (view, card, _) = board(&seen).unwrap();
     assert!(
         card.actions.iter().any(|a| a.id == strike),
@@ -144,7 +156,7 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     guest.invoke(VttActionRequest {
         projection: view.id.clone(),
         card: card.id.clone(),
-        action: strike,
+        action: strike.clone(),
         payload: vec![],
         epoch: view.epoch,
         revision: view.revision,
@@ -169,20 +181,65 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
         (u64::from(turn.token), turn.actions, turn.attacks),
         (actor, 1, 1)
     );
+    // A legal first strike can miss. Keep taking ordinary, admitted combat
+    // actions until we have an actual injury to check after reopening.
+    for _ in 0..16 {
+        let state = table.edition_state().unwrap().unwrap();
+        if state.sheets[&target_token].int("hp_current").unwrap() < full_health {
+            break;
+        }
+        let turn = state.encounter.as_ref().unwrap().current().unwrap();
+        let view_revision = board(&seen).unwrap().0.revision;
+        let before_action = table.sequence();
+        if u64::from(turn.token) == actor {
+            let action = if turn.actions > 0 {
+                &strike
+            } else {
+                "vtt.pf2e-end-turn"
+            };
+            guest.invoke(request(&seen, action));
+        } else {
+            gm_click(&mut table, "vtt.pf2e-end-turn");
+        }
+        turns(
+            &mut table,
+            &mut host,
+            &mut guest,
+            &mut pumps,
+            &mut seen,
+            |table, _, views| {
+                table.sequence() > before_action
+                    && board(views).is_some_and(|(view, _, _)| view.revision > view_revision)
+            },
+        );
+    }
+    let state = table.edition_state().unwrap().unwrap();
+    let hurt = state.sheets[&target_token].int("hp_current").unwrap();
+    assert!(
+        hurt < full_health,
+        "the held encounter never produced an injury to verify"
+    );
+    let accepted_sequence = table.sequence();
+    let turn = state.encounter.as_ref().unwrap().current().unwrap();
     let logged = state.log.last().unwrap();
     let (actions, result) = feedback(&seen);
-    assert_eq!(actions, "1");
     let result = result.expect("the player sees the accepted Strike on the board");
-    assert!(result.contains("Arden") && result.contains("Brisa"), "{result}");
-    assert!(result.contains(&format!("roll {}", logged.rolls[0].total)), "{result}");
-    assert!(result.contains("failure") || result.contains("success"), "{result}");
+    assert!(
+        result.contains("Arden") && result.contains("Brisa"),
+        "{result}"
+    );
+    assert!(
+        result.contains(&format!("roll {}", logged.rolls[0].total)),
+        "{result}"
+    );
+    assert!(result.contains("success"), "{result}");
     guest.close();
     drop(pumps);
     host.close();
     drop(table);
 
     let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
-    assert_eq!(table.sequence(), before + 2);
+    assert_eq!(table.sequence(), accepted_sequence);
     assert_eq!(table.edition_state().unwrap().unwrap(), state);
     assert_eq!(table.participant_for_peer(contact.peer()), Some(seat));
     let mut host = table
@@ -205,14 +262,14 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
         },
     );
     assert!(guest.replica().is_none());
-    assert_eq!(feedback(&seen), ("1".to_owned(), Some(result)));
+    assert_eq!(feedback(&seen), (actions, Some(result)));
     assert_eq!(
         table.sequence(),
-        before + 2,
-        "rejoin must not replay either action"
+        accepted_sequence,
+        "rejoin must not replay any encounter action"
     );
     println!(
-        "seat={seat} actor={actor} stride={destination:?} strike_target={target} actions={} attacks={} reopened_sequence={}",
+        "seat={seat} actor={actor} stride={destination:?} strike_target={target} hp={full_health}->{hurt} actions={} attacks={} reopened_sequence={}",
         turn.actions,
         turn.attacks,
         table.sequence()

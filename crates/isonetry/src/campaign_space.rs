@@ -20,7 +20,6 @@ use muniment::{Backend, StoreError};
 use p2panda_core::cbor::{decode_cbor, encode_cbor};
 use p2panda_core::operation::validate_operation;
 use p2panda_core::{Body, Hash, Header, Operation, SigningKey, Topic, VerifyingKey};
-use p2panda_store::logs::LogStore;
 use p2panda_store::topics::TopicStore;
 use personae::Ed25519Keypair;
 use serde::{Deserialize, Serialize};
@@ -28,6 +27,11 @@ use serde::{Deserialize, Serialize};
 mod space;
 mod types;
 mod view;
+mod facts;
+mod drafts;
+mod draft_domains;
+mod counters;
+mod confirmed_rule;
 
 #[cfg(test)]
 mod tests;
@@ -37,3 +41,11 @@ mod tests;
 // surface as before.
 pub use space::*;
 pub use types::*;
+pub use facts::{CAMPAIGN_FACT_SECTION, CampaignFact, CampaignFactCheckpoint};
+pub use drafts::{
+    accepted_drafts, CAMPAIGN_DRAFT_SECTION, CampaignDraftCandidate, CampaignDraftChange, CampaignDraftCut,
+    CampaignDraftResolution, CampaignDraftTarget,
+};
+pub use draft_domains::{InventoryField, InventoryValue, PackDraftVersion};
+pub use counters::{CounterCheckpoint, CAMPAIGN_COUNTER_SECTION};
+pub use confirmed_rule::CAMPAIGN_RULE_SECTION;

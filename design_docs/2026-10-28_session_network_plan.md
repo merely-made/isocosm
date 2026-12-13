@@ -11,10 +11,10 @@ working table's invite and join flow is built (case 1060; `1f1d38f4` and after),
 and that initial headed run stopped at custody. The ordinary table now serves
 seat projections and Graphshell revision notices. A host-selected replica has a
 separate signed grant for the full checkpoint and accepted log. The desktop
-declares its role's custody operations to Djinn. Open are production admission
-and peer setup (H7d), the network gate, retiring the old VTT
-event authority, the Stickleback adoption of `campaign_sync.rs` (K0 to K2) and
-the demand-gated tiers of the shared-authority plan.
+declares its role's custody operations to Djinn. 2026-12-12: multi-writer
+`campaign_sync.rs` now consumes `JoinedSpace` (K0); carrier and authority
+verification, production setup and durability (H7d), the remaining old VTT
+event authority, and the tier dispositions and demand gates remain open.
 
 **For:** one session layer for every product: one host sequences each world and
 replicas take the accepted log (H7); the multi-writer campaign carrier moving
@@ -38,6 +38,62 @@ where the GM store and proposal lifecycle go on retirement
   that seat". The host holds the campaign's pinned edition books and rules.
   An ordinary seat fetches the resources its projection discloses. The
   checkpoint and accepted log remain under a separate replica grant.
+
+- **D2, retraction checkpoint (2026-12-12), refines Record 2; promoted to case 1318.** Mark: "Issue a new checkpoint baseline and retain the original log under its retention policy".
+
+  Links: area Record and history · draws on 1318, record.2 · summary Retraction issues a fresh active baseline and keeps the original log under retention.
+
+- **D3, authority tier dispositions (2026-12-12), refines Host 5; promoted to case 1319.** Mark: "Keep explicit host transfer and existing private saves; retire duplicate peer validation, private transfer and commit-reveal prototypes".
+
+  Links: area Host and network · draws on 1319, host.5, record.1 · summary Keep an explicit sequencer transfer and private saves; retire peer readjudication, private transfer and commit-reveal prototypes.
+
+- **D4, secret audiences (2026-12-12), refines Host 5; promoted to case 1320.** Mark: "Bind the channel to its Gemot group. Freeze the readers and signed revision; exclude Pull and recheck on disclosure".
+
+  Links: area Host and network · draws on 1320, host.5 · summary Use the secret channel's signed Gemot readers and frontier, independent of the voting roster.
+
+- **D5, fact retraction authority (2026-12-12), refines Record 2; promoted to case 1321.** Mark: "Authors can retract their own facts; retracting another person’s requires a recognized proposal".
+
+  Links: area Record and history · draws on 1321, 1318, record.1, record.2 · summary Retract one's own collaborative fact directly; use a recognized proposal to retract another's.
+
+- **D6, uncertain publication (2026-12-12), refines Host 5; promoted to case 1322.** Mark: "Keep .family, confirm publication per platform, and freeze for reopen if the result is uncertain".
+
+  Links: area Host and network · draws on 1322, host.5 · summary Confirm publication of the existing family ledger before acceptance and stop serving a cut with uncertain publication until reopen.
+
+- **D7, draft map cells (2026-12-12), refines Record 1; promoted to case 1323.** Mark: "Merge separate cells. Keep both drafts of the same cell until someone resolves them against a revision".
+
+  Links: area Record and history · draws on 1323, record.1 · summary Merge disjoint draft cells and resolve collisions against the reviewed revision.
+
+- **D8, dialogue ordering (2026-12-12), refines Record 1; promoted to case 1324.** Mark: "Give options stable IDs and order keys. Keep conflicting orders for explicit resolution".
+
+  Links: area Record and history · draws on 1324, record.1 · summary Keep stable option identities and explicit order keys with unresolved concurrent orders.
+
+- **D9, named sequencer successor (2026-12-12), refines Host 5; promoted to case 1325.** Mark: "Allow a named successor, including a different person. Sign the handoff against the last accepted record and freeze the old host. Ownership, private saves and replica rights stay separate".
+
+  Links: area Host and network · draws on 1325, host.5, record.1 · summary One signed handoff names the successor at the last accepted cut and freezes the old writer without granting ownership, private saves or replication.
+
+- **D10, signed reconnect (2026-12-12), refines Host 5; promoted to case 1326.** Mark: "Send a signed redirect for automatic reconnect. Offline players use the same signed successor card from the folder".
+
+  Links: area Host and network · draws on 1326, 1325, host.5 · summary Live and offline guests follow the same signed successor card, delivered over the old connection or by folder.
+
+- **D11, willing successor (2026-12-13), refines Host 5; promoted to case 1327.** Mark: "The named replica opts in and its existing window becomes host after replaying the frozen record. Its address stays valid."
+
+  Links: area Host and network · draws on 1327, 1325, host.5 · summary Reuse the willing replica's existing window and carrier once the terminal record has replayed.
+
+- **D12, pack records (2026-12-13), refines Record 1; promoted to case 1328.** Mark: "Merge different records. Keep both edits to the same record until resolved, then issue a new exact version."
+
+  Links: area Record and history · draws on 1328, record.1 · summary Preserve same-record alternatives and publish a new exact pack version after resolving them.
+
+- **D13, inventory drafts (2026-12-13), refines Record 1; promoted to case 1329.** Mark: "Merge different items and independent fields. Show conflicting locations, slots and values for resolution."
+
+  Links: area Record and history · draws on 1329, record.1 · summary Merge distinct item fields and retain conflicting values, locations and slots.
+
+- **D14, unbounded counters (2026-12-13), refines Record 1; promoted to case 1330.** Mark: "Count each authorized increase or decrease once for unbounded counters."
+
+  Links: area Record and history · draws on 1330, record.1 · summary Count exactly once by authorized operation, separate from bounded or physical stock.
+
+- **D15, campaign recognition policy (2026-12-13), refines Record 1; promoted to case 1331.** Mark: "Confirm a rule at creation or binding. A pack or Moot can suggest it, but the campaign must accept it."
+
+  Links: area Record and history · draws on 1331, record.1 · summary The campaign confirms its own rule; external defaults are suggestions.
 
 ## Constraints
 
@@ -77,15 +133,17 @@ different cast and purpose in the same campaign. See satellite sessions below.
 - **Version negotiation refuses, never degrades**, and no peer derives a
   consequence (the H0 and H1 laws that `vtt-overlay` keeps for the VTT
   protocol).
-- **Signature verification happens once, in `AnyHeader::decode`** in the owned
-  fork `mere-p2panda-net-0.7.2`; `Header::verify` is test-only, and mutating
-  the in-memory `header.extensions` changes neither signed bytes nor
-  `header.hash()`. K0 must not carry that assumption implicitly.
-- **Dependency discipline:** `mere-p2panda-net =0.7.2` exact dep line and
-  feature set repeated by every consumer; the fork tag kept in lockstep with
-  mere's, not a branch.
-- **Authority tier 3 votes do not govern downtime**: ruling 246, downtime needs
-  each player's yes, not a majority.
+- **Use the decoded signed operation at admission.** Mutating the decoded
+  `header.extensions` view does not change the wire bytes or digest. The
+  current `JoinedSpace` arrival path decodes operations before calling the
+  domain callback; `CampaignSpace` checks the operation, campaign, branch
+  and event against its own rules. Transport admission does not imply a
+  member's eligibility to endorse a proposal.
+- **Dependency discipline:** one current Murm/transport and p2mere source in
+  the dependency graph, under the workspace's family resolution rules. The
+  former `mere-p2panda-net` exact tag rule applied to the retired carrier.
+- **Downtime needs consent**: ruling 246, downtime needs each player's yes,
+  not a majority.
 
 ## Phases
 
@@ -97,8 +155,7 @@ stack authenticates peer identities and connections. Each game maps a peer to
 its own participant and seat. The VTT uses this route today. The remaining
 production admission and device setup work is tracked under H7d.
 - Done when: (draft, "to be set by that assessment") "a world hosted on one peer accepts intents from a second over the stack's transport through each product's endpoint, both peers reach the same world revision and state hash, and the VTT's table runs on it with the old DM-authority core retired."
-- Needs: rulings 959, 960 (recommended paths chosen 2026-10-17); K0 to K2 below
-  (`campaign_sync.rs` still assembles `LogSync` and `SyncedSpace` directly); 921
+- Needs: rulings 959, 960 (recommended paths chosen 2026-10-17); K0 to K2 below; 921
   (the GM store and proposal lifecycle stay in `isonetry` until V2, outside the
   new family API); mere transport (murm, `mere-transport`)
 - Rulings: 921, 923, 924, 959, 960
@@ -190,11 +247,11 @@ table claim acceptance.
 - From: `mesocosm/design_docs/archive_docs/2026-10-28/2026-10-14_sim_host_plan.md:311-313`.
 
 ### H7c. The old VTT event authority retires
-Until H7 lands, the Genet app still uses the old VTT event authority and
-`isonetry` keeps its VTT job plus the GM store and proposals. The remake is a
-separate change from the campaign retirement; this phase is where "the old
-DM-authority core retired" is made true. VTT-only parts move to `isocosm-native`
-(924).
+The shipping peer path uses `FamilyTable` over one `FamilyHost`. The retained
+local fallback still uses old `GameSnapshot` event handlers for maps and
+legacy campaigns, and the private GM and proposal data have their separate
+retirement boundary. This phase is where "the old DM-authority core retired"
+is made true. VTT-only parts move to `isocosm-native` (924).
 - Done when: the last clause of H7's condition: the VTT's table runs on H7 "with the old DM-authority core retired."
 - Needs: H7b; `campaign-retirement R2b`; `vtt-overlay V2`
 - Rulings: 921, 923, 924
@@ -227,17 +284,21 @@ physical devices and recovery after power loss remain open here.
   to fetch an undisclosed resource is refused. A separately granted replica
   restores the accepted checkpoint and log. Qualify both paths with the
   [content packs plan, CP6](2026-10-28_content_packs_plan.md#cp6-ars-books-in-a-living-campaign).
-- Durability also requires a separate power-loss recovery check.
+- Keep the `.family` format. Confirm file publication before advancing the
+  ledger or acknowledging the change. If replacement may have happened but
+  confirmation fails, the host stops serving that cut until the existing
+  ledger is reopened and verified (1322). Process termination and true power
+  loss are distinct recovery checks.
 - The archived plan also tracks K0 and H7c. The single-host, two-seat
   encounter already runs while those migrations remain open.
-- Rulings: 1283
+- Rulings: 1283, 1322
 - From: `archive_docs/2026-10-28/2026-08-08_stickleback_migration_plan.md:3-12`.
 
 ### K0. `JoinedSpace` adoption
 `campaign_sync.rs` consumes `JoinedSpace`; direct `LogSync` and `SyncedSpace`
 assembly is deleted. K0 removes the direct assembly, not endpoint binding:
-`JoinedSpace::join` still takes the host's already-created p2panda `Endpoint`
-and `Gossip`. The loaded-machine flake in the host bridge test belongs to the
+`JoinedSpace::join` takes the host and peer source from the already-mounted
+Murm overlay. The loaded-machine flake in the host bridge test belongs to the
 bridge receipt, not to this. `CampaignSpace::to_operation` is already shaped
 like gemot's `to_operation_seed`, so the rebase is a lift; the one
 Isocosm-only shape is the three-field `CampaignExt` with its `parents` DAG.
@@ -267,67 +328,64 @@ This is the same work as dispositioning Tiers 1 to 3 below.
 - From: `archive_docs/2026-10-28/2026-08-08_stickleback_migration_plan.md:46-50`.
 
 ### AU1. Retraction before strangers co-author
-`Retract(fact_id)` tombstone: views stop showing the fact and snapshot
-compaction removes it from the active checkpoint. The promise is active-state
-removal plus a clear local retention policy, not retroactive deletion. No
-`Retract` exists in code.
-- Done when: not stated; owed
-- Needs: the compaction question (Questions)
-- Rulings: -
+`Retract(fact_id)` tombstones the fact and issues a new checkpoint baseline
+without it. The original log remains under its retention policy (1318).
+The author can retract their own fact. Another author must use a typed,
+recognized proposal (1321). The promise is active-state removal from the
+collaborative fact section, not retroactive deletion or a change to native replay.
+- Done when: an admitted tombstone removes the fact from current views; an
+  existing peer and a late joiner reach the same active checkpoint and hash;
+  reopening and retry do not resurrect the fact; a refused retraction leaves
+  the active state unchanged; and the original log is retained separately
+  under its policy.
+- Needs: the campaign authoring endpoint to publish from its working log
+- Rulings: 1318, 1321
 - From: `archive_docs/2026-10-28/2026-07-09_shared_authority_and_collaborative_building_plan.md:285-293`.
 
-### AU2. Migrate collaborative domains one at a time
+### AU2. Collaborative domains
 Drafts and facts, maps, packs, dialogue, inventory and equipment, then world
 simulation records. Each needs an operation grammar, validation, a
 deterministic materializer, conflict-preserving UI, policy hooks, retraction
-semantics and offline and convergence tests. Only the campaign proposal,
-endorsement and recognition shape exists.
-- Done when: not stated; owed
-- Needs: K0 (the carrier first); the CRDT question (Questions)
-- Rulings: -
+semantics and offline and convergence tests. Draft map cells and dialogue
+positions share the signed campaign working log. Merge disjoint cells; when
+drafts touch the same cell, keep the competing changes. Dialogue options have
+stable IDs independent of order keys. Different order keys for one option,
+or a tie between different options, require explicit resolution. A resolution
+names the revision and exact reviewed candidates; its accepted state is kept
+apart from native map editing, live dialogue effects and physical stock.
+- Done when: concurrent disjoint map cells are visible together, alternatives
+  for one cell and competing orders are retained, stale resolutions refuse
+  without mutating the accepted state, and approved choices survive a
+  checkpoint rejoin. Cases 1328 to 1330 require exact post-resolution pack
+  versions, preserved inventory field conflicts, and idempotent authorized
+  unbounded counter changes. The desktop authoring surfaces need their own
+  acceptance and disclosure checks.
+- Needs: K0 and the campaign authoring endpoint
+- Rulings: 1323, 1324, 1328, 1329, 1330, 1331
 - From: `archive_docs/2026-10-28/2026-07-09_shared_authority_and_collaborative_building_plan.md:295-302,331-333`.
 
 ## Deferred and parked
-Demand-gated tiers of the shared-authority plan. K2 must say for each whether
-it is superseded by the Stickleback plan, retained, or deleted. The peer-side
-commit-reveal and regenerated secrets are marked superseded already. Parked
-items here wait on demand, Personae or the V2 world; nothing here is parked
-parked (`wing-organs` D1).
+K2 dispositions follow case 1319. The retired designs remain in the archived
+[shared-authority plan](archive_docs/2026-10-28/2026-07-09_shared_authority_and_collaborative_building_plan.md).
 
-- **T1. Transferable host role (Tier 1)**: late-join in reverse: the outgoing
-  host freezes intents, transfers `GameSnapshot`, sequence, log hash and the
-  private `CampaignStore`, peers reconnect; secret custody moves with the role;
-  sequencer role and edit-mode membership are separable transfers. Host-owned
-  `CampaignStore` persistence through a Muniment checkpoint exists; live
-  transfer and a Personae-backed signed host grant do not (the Personae
-  capability layer is not a dependency). Done when: "a session survives a live
-  host handoff with both peers' convergence hashes intact, the new host can
-  reveal a secret the old host authored, and a rejected mid-handoff intent is
-  retried successfully against the new host." Doctrine Record 1 already says
-  the sequencer can be handed off. Waits on K2's disposition, a Personae signed
-  grant and the host-handoff transport question. From:
-  `archive_docs/2026-10-28/2026-07-09_shared_authority_and_collaborative_building_plan.md:61-98`.
-- **T2. Mechanical authority (Tier 2)**: every peer validates every intent;
-  turn structure as leader schedule; honesty model detectable and attributable.
-  Done when: "a full combat resolves with sequencing rotating per turn, all
-  peers validating locally, and an injected invalid event being rejected by
-  every peer independently (not just by a privileged host)." Gated on demand
-  and Personae; needs K2 and the tactical sequencer recast (T4). From: same
-  file `:100-121`.
-- **T3. The app runs the campaign (Tier 3)**: commit-reveal dice; rulings by
-  table action; secrets committed now, audited later via seed-replay. Done
-  when: "a four-player, no-DM one-shot completes: seed sealed at start,
-  commit-reveal dice throughout, one voted ruling, one storylet whose reveal
-  matches its commitment, and a post-game audit that reproduces the hidden
-  layer from the unsealed seed." Gated on determinism discipline (the W2 /
-  campaign-packs decision 12 discipline); "majority vote" for table actions
-  conflicts with ruling 246 for downtime only. From: same file `:123-153`.
-- **T4. Recast the host session as the tactical sequencer** (sequencing 5): a
-  signed lease transfer and deterministic peer validation, without making the
-  lease holder campaign owner. Waits on T1, T2. From: same file `:334-336`.
-- **T5. Commit-reveal randomness and sealed or auditable secrets** (sequencing
-  6) for tables whose configured policy requires them. Waits on T3. From: same
-  file `:337-338`.
+- **T1/T4. Retained: explicit host transfer.** The old holder signs a named
+  successor at the last accepted record and freezes. The successor may be
+  another Personae root; ownership, private saves and existing replica grants
+  remain separate. The same signed successor card redirects connected players
+  and goes in the handoff folder for offline players. Done when the old writer
+  still refuses after reopening, the named successor continues the accepted
+  sequence, connected guests reconnect automatically, and guests who were
+  offline reconnect from the folder with matching state. Reject a wrong
+  predecessor, wrong holder and ungranted seat. A refused mid-transfer action
+  may be submitted against the fresh cut, never replayed automatically.
+  The named replica opts in, replays the terminal record, and takes over the
+  same bound carrier in its existing window (1327).
+- **T2. Retired: duplicate peer admission.** A replica checks signed record
+  ancestry and recorded outcomes; it does not readjudicate intentions or
+  rotate authority as a consequence of initiative.
+- **T3/T5. Retired: commit-reveal and regenerated-secret prototypes.** Keep
+  existing private saves and normal, host-approved reveals. Any campaign
+  governance decision uses its own policy rather than these prototypes.
 - **CR1. Creative mode as a graph-tending game**: per-channel, per-player modes
   as permission-plus-rulebook presets; mode flips as logged events; attachment
   rule as floor; pack-authored shape constraints per kind; gaps as the prompt
@@ -355,37 +413,74 @@ parked (`wing-organs` D1).
   restricted. Waits on `murm-replication` (mere) and K0. From: same file
   `:313-330`.
 
-## Questions for Mark
-- **What supplies a campaign's secret audience once Murm's cabals are gone**:
-  `CampaignSecretMembership` froze a Murm cabal's signed Join/Leave projection
-  (`murm::CabalMembership`). Murm retires its conversation crate, cabals with it
-  (murm `design_docs/2026-12-09_layer_map_plan.md`, layer_map D2), so `capture`
-  and `verify_current` now take the channel, members and revision from their
-  caller. Which record supplies those values, and what `cabal_id` then names,
-  is open. From: 2026-12-10, `crates/isonetry/src/campaign_secrets.rs`.
-- **CRDT data types**: which operation families need true CRDT types beyond
-  set-valued folds? Map cells, ordered dialogue choices, inventory uniqueness
-  and counters must each name their conflict rule before AU2. From:
-  `archive_docs/2026-10-28/2026-07-09_shared_authority_and_collaborative_building_plan.md:369-371`.
-- **Host handoff transport**: does iroh let peers re-dial a new node cleanly
-  mid-session (a new ticket over the old connection), or does Tier 1 v1 accept
-  "everyone rejoins from the new host's ticket"? From: same file `:361-363`.
-- **Retraction against the convergence hash**: does compaction after a
-  tombstone need a resync checkpoint event so late joiners' hashes converge?
-  The old plan's reading: "(Likely yes: compaction mints a new snapshot
-  baseline, the same shape as a late join.)" From: same file `:372-376`.
-- **Default Moot policy for recognizing a proposal**: the evaluator supports any
-  eligible member, a fixed threshold, a fractional threshold and unanimity;
-  explicit owner or grant policy waits on the Personae capability layer; packs
-  or a signed Moot policy operation must select the default. From: same file
-  `:364-368`.
-- **Tier dispositions (K2)**: for each of Tiers 1 to 3, superseded by
-  Stickleback, retained with a named reason, or deleted. The old plans mark the
-  private-store, peer-revalidation, regenerated-secret and commit-reveal
-  machinery superseded but leave the text until K2. From:
-  `archive_docs/2026-10-28/2026-08-08_stickleback_migration_plan.md:46-50`.
+## Recognition rule
+
+The campaign confirms its rule at creation or binding (1331). The evaluator
+supports any eligible member, a fixed threshold, a fractional threshold and
+unanimity. A pack or Moot may suggest a rule; the campaign must still accept
+it. The signed governance binding retains the selected rule.
 
 ## Findings
+- 2026-12-12: the same `.family` ledger format now confirms the staging and
+  publication operations before reporting acceptance. `cosmograph-host/src/file_save.rs`
+  uses same-directory write-through replacement on Windows, and confirms the
+  parent on Unix; the Apple path also flushes the replacement file. The
+  family journal refuses further work and the desktop stops serving the cut
+  on uncertain publication. These mechanisms do not certify loss of device power.
+- 2026-12-12: `campaign_secrets.rs` takes a verified Gemot group store, not a
+  caller-provided reader set, and checks channel, group, stable reader root
+  and signed frontier again before disclosure. A still-pending membership
+  dependency blocks capture and disclosure even while the prior frontier is
+  visible. A definitively rejected operation does not change the frontier.
+  A private disclosure endpoint does not yet consume this metadata; no new
+  delivery path was opened.
+- 2026-12-12: `campaign_space/facts.rs` publishes a tombstoned collaborative
+  baseline through `FamilyHost`. Only the active section changes; the
+  original working log and native world replay stay intact. `drafts.rs`
+  folds signed map and dialogue authoring changes and admits resolutions
+  through the same host, without making them live world actions. The same
+  draft cut holds exact pack-record alternatives and conflicting inventory
+  fields and slots; a reviewed pack yields the new corpus's content address.
+  Authorized unbounded counter deltas are counted once in a separate accepted
+  section using the campaign's explicitly confirmed rule. The desktop
+  authoring surfaces and pack installation have not been wired to these APIs.
+- 2026-12-12: K0 moved in `6e3022f2`. `campaign_sync.rs` uses
+  `IrohOverlay::space_parts` and `JoinedSpace::join`; it no longer imports or
+  assembles `LogSync` or `SyncedSpace`. `69abdc2c` moved invitations to the
+  device carrier and current `InvitationParty` signature, superseding the
+  stale-signature finding below. `FamilyTable::admitted_endpoint` is called
+  by the live owner-thread host in `family_host_net.rs`; the earlier unused
+  registration helper was not the production entry point.
+- 2026-12-12: a stored seat invitation is mandatory even for a pre-existing
+  participant binding. The desktop bounds accepted and queued peer streams
+  together. The macOS package configuration includes a distinct replica-host
+  grant template for record signing and attestation; an owner must explicitly
+  add their chosen role grant. These changes do not establish signed-install
+  or two-physical-device evidence. Mixed module seat acceptance also depends
+  on `one-product` P2's adapters on the shared campaign host.
+- 2026-12-13: Windows and Linux ran the core `isonetry` all-features suite.
+  Windows passed 52 tests; Linux passed 53 including the pending-membership
+  case. On both hosts the passing termination test spawns its ignored helper.
+  The concurrent-author and outsider-refusal K1 receipt is on real loopback
+  JoinedSpace, not two physical desktop peers in one session.
+- 2026-12-13: the signed handoff is an accepted control record. A retained
+  marker freezes reopened ledgers until verified successor activation. The
+  admitted carrier can present the signed redirect as a resource and the
+  handoff folder carries its signed ancestry. The opted-in native replica can
+  adopt that cut using its already-bound carrier. A new full-world replication
+  lane under the successor is a separate grant and remains open.
+- 2026-12-13: a Windows development build ran the prepared PF2e encounter
+  over two authenticated loopback transports. Participant 17 moved body 18
+  to [28, 1, 28]. At sequence 87 its accepted Strike reduced body 19 from
+  23 to 16 HP. Reopen and rejoin retained that injury and the exact seat.
+  The pack-missing Ars child process independently joined an ordinary seat,
+  fetched disclosed content, and received a refusal for undisclosed content.
+  These were not separately signed installs on two devices.
+- 2026-12-13: the native handoff test reused the signed successor's existing
+  device carrier and replayed the exact terminal record before activating
+  that writer. A connected guest followed the signed resource, an offline
+  guest returned with only the successor card and original invitation, and
+  an admitted seat action advanced only the successor's ledger.
 - 2026-12-10: `campaign-murm` no longer depends on Murm. `murm::CabalMembership`
   was its only import (`crates/isonetry/src/campaign_secrets.rs`), and nothing
   outside that module's tests calls `CampaignSecretMembership::capture` or
