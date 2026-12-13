@@ -75,6 +75,7 @@ impl UiState {
     /// Select one projection that the host has actually supplied.
     pub fn select_vtt_projection(&mut self, id: &str) {
         if self.vtt_projections.iter().any(|view| view.id == id) {
+            self.drafts.open = false;
             if self.vtt_selected_projection != id {
                 self.vtt_action_request = None;
             }

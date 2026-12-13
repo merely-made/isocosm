@@ -3,9 +3,12 @@
 //! from a campaign checkpoint. Native world history is outside this fold.
 
 use cosmograph_host::save::WorldSave;
-use isocosm_campaign::{CampaignProposalMode, WorldFact};
+#[cfg(any(test, feature = "campaign-p2p-net"))]
+use isocosm_campaign::CampaignProposalMode;
+use isocosm_campaign::WorldFact;
 
 use super::*;
+#[cfg(test)]
 use crate::family::FamilyHost;
 
 pub const CAMPAIGN_FACT_SECTION: &str = "isocosm/collaborative-facts";
@@ -34,10 +37,63 @@ pub struct CampaignFactCheckpoint {
 
 impl CampaignFactCheckpoint {
     pub fn from_save(save: &WorldSave) -> Result<Option<Self>, String> {
-        save.sections
+        Self::from_sections(&save.sections)
+    }
+
+    /// Read only the accepted public facts at the caller's sampled table cut.
+    pub fn from_sections(sections: &BTreeMap<String, Vec<u8>>) -> Result<Option<Self>, String> {
+        sections
             .get(CAMPAIGN_FACT_SECTION)
             .map(|bytes| Self::decode(bytes))
             .transpose()
+    }
+
+    // Selected facts and already-public facts only. Never copy a private
+    // draft's existence into the public tombstone set.
+    #[cfg(feature = "campaign-p2p-net")]
+    pub(super) fn select(
+        &mut self,
+        prior: Option<&Self>,
+        selected: &BTreeSet<[u8; 32]>,
+    ) -> Result<(), String> {
+        let mut public = BTreeSet::new();
+        if let Some(prior) = prior {
+            public.extend(prior.facts.iter().map(|f| f.id));
+            public.extend(prior.tombstones.iter().copied());
+        }
+        let available: BTreeSet<_> = self.facts.iter().map(|f| f.id).collect();
+        if !selected.is_disjoint(&public) || !selected.is_subset(&available) {
+            return Err("a selected fact was withdrawn, already published or not admitted".into());
+        }
+        self.facts
+            .retain(|f| public.contains(&f.id) || selected.contains(&f.id));
+        self.tombstones.retain(|id| public.contains(id));
+        Ok(())
+    }
+
+    #[cfg(any(test, feature = "campaign-p2p-net"))]
+    pub(super) fn moderate(
+        &mut self,
+        view: &CampaignSpaceView,
+        binding: &CampaignGovernanceBinding,
+        context: &RecognitionContext,
+    ) -> Result<(), String> {
+        for (proposal, record) in &view.proposals {
+            let CampaignProposalMode::RetractFact { fact } = record.proposal.mode else {
+                continue;
+            };
+            if self.facts.iter().any(|entry| entry.id == fact)
+                && view
+                    .recognition_status(*proposal, binding, context)
+                    .map_err(|error| error.to_string())?
+                    .is_some_and(|status| status.applicable_heads.len() == 1)
+            {
+                self.tombstones.insert(fact);
+            }
+        }
+        self.facts
+            .retain(|fact| !self.tombstones.contains(&fact.id));
+        Ok(())
     }
 
     pub fn facts(&self) -> &[CampaignFact] {
@@ -72,6 +128,7 @@ impl CampaignFactCheckpoint {
     }
 }
 
+#[cfg(test)]
 impl<B: Backend> CampaignSpace<B> {
     /// Publish the new active fact baseline through the existing sole writer.
     /// The trusted campaign owner supplies its recognition context when it
@@ -86,6 +143,17 @@ impl<B: Backend> CampaignSpace<B> {
         let operations = self.operations().await.map_err(|error| error.to_string())?;
         let world = host.world();
         let before = world.cut()?;
+        if let Some((binding, context)) = recognition {
+            let confirmed = self.confirmed_rule(world)?.ok_or(
+                "confirm the campaign's recognition rule before moderating another author's facts",
+            )?;
+            if &confirmed != binding
+                || context.electorate.group_id != confirmed.moot_id
+                || context.policy != confirmed.campaign_policy
+            {
+                return Err("fact moderation does not match the campaign's confirmed rule".into());
+            }
+        }
         world.product_sections(before, |_, sections| {
             let prior = sections
                 .get(CAMPAIGN_FACT_SECTION)
@@ -102,7 +170,8 @@ impl<B: Backend> CampaignSpace<B> {
     }
 }
 
-fn fold<B: Backend>(
+#[cfg(any(test, feature = "campaign-p2p-net"))]
+pub(super) fn fold<B: Backend>(
     campaign: [u8; 32],
     branch: [u8; 32],
     operations: Vec<Operation<CampaignExt>>,
@@ -125,18 +194,18 @@ fn fold<B: Backend>(
         .collect();
     let mut withdrawals = BTreeSet::new();
     for operation in &operations {
-        let author = *operation.header.verifying_key.as_bytes();
+        let author = space::stable_author(operation).map_err(|error| error.to_string())?;
         match space::decode_event(operation).map_err(|error| error.to_string())? {
             CampaignCollaborationEvent::FactAuthored { fact, .. } => {
                 let id = *operation.hash.as_bytes();
                 if !checkpoint.is_retracted(&id) {
                     facts.insert(id, CampaignFact { id, author, fact });
                 }
-            },
+            }
             CampaignCollaborationEvent::FactRetracted { fact, .. } => {
                 withdrawals.insert((fact, author));
-            },
-            _ => {},
+            }
+            _ => {}
         }
     }
     for (fact, author) in withdrawals {
@@ -147,28 +216,15 @@ fn fold<B: Backend>(
             checkpoint.tombstones.insert(fact);
         }
     }
-    if let Some((binding, context)) = recognition {
-        let view =
-            CampaignSpace::<B>::materialize_from(operations).map_err(|error| error.to_string())?;
-        for (proposal, record) in &view.proposals {
-            let CampaignProposalMode::RetractFact { fact } = record.proposal.mode else {
-                continue;
-            };
-            if !facts.contains_key(&fact) {
-                continue;
-            }
-            let status = view
-                .recognition_status(*proposal, binding, context)
-                .map_err(|error| error.to_string())?;
-            if status.is_some_and(|status| status.applicable_heads.len() == 1) {
-                checkpoint.tombstones.insert(fact);
-            }
-        }
-    }
     checkpoint.facts = facts
         .into_values()
         .filter(|fact| !checkpoint.is_retracted(&fact.id))
         .collect();
+    if let Some((binding, context)) = recognition {
+        let view =
+            CampaignSpace::<B>::materialize_from(operations).map_err(|error| error.to_string())?;
+        checkpoint.moderate(&view, binding, context)?;
+    }
     Ok(checkpoint)
 }
 

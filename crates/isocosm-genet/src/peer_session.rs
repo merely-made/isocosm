@@ -7,6 +7,7 @@
 //! the device's custodian (Djinn); no key is made here.
 
 use super::*;
+use crate::campaign_authoring::AuthoringOptions;
 use crate::family_guest::FamilyGuest;
 use std::sync::Arc;
 
@@ -17,6 +18,31 @@ mod custody;
 fn arg(flag: &str) -> Option<String> {
     let args: Vec<String> = std::env::args().collect();
     args.iter().position(|a| a == flag).and_then(|i| args.get(i + 1)).cloned()
+}
+
+fn authoring_options() -> Result<Option<AuthoringOptions>, String> {
+    use std::path::PathBuf;
+    let path = |flag| -> Result<Option<PathBuf>, String> {
+        let value = arg(flag).filter(|value| !value.starts_with("--")).map(PathBuf::from);
+        if value.is_none() && std::env::args().any(|arg| arg == flag) {
+            return Err(format!("{flag} needs a file path"));
+        }
+        Ok(value)
+    };
+    let config = path("--authoring")?;
+    let edit = path("--draft-edit")?;
+    let output = path("--draft-output")?;
+    let cut = path("--stage-author-cut")?;
+    let review = path("--confirm-author-rule")?;
+    let Some(config) = config else {
+        if edit.is_some() || output.is_some() || cut.is_some() || review.is_some() {
+            return Err("draft options need --authoring <scope.toml>".into());
+        }
+        return Ok(None);
+    };
+    let mut options = AuthoringOptions::read(&config, edit.as_deref(), output, cut.as_deref())?;
+    if let Some(review) = review { options.review_rule(&review)?; }
+    Ok(Some(options))
 }
 
 use graphshell_host::invitation::Contact;
@@ -60,18 +86,31 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
         return;
     };
     let before = app.family_table.as_ref().map(crate::family_table::FamilyTable::sequence);
+    let authoring = match authoring_options() {
+        Ok(options) => options,
+        Err(error) => {
+            ui.status = format!("Campaign authoring setup refused: {error}");
+            eprintln!("[isocosm-peer] {}", ui.status);
+            return;
+        },
+    };
     ui.status = match intent {
         NetIntent::Host => match (app.family_table.as_mut(), arg("--handoff")) {
             (None, _) => "Open a native campaign before inviting players.".into(),
             (_, None) => "Hosting needs --handoff <folder> for the card and invitations.".into(),
             (Some(table), Some(dir)) => match host_options(&std::env::args().collect::<Vec<_>>()).and_then(|HostOptions { player, replica, successor }| {
-                let identity = Arc::new(custody::identity(true, replica.is_some())?);
+                let salt = authoring.as_ref().and_then(AuthoringOptions::signing_salt);
+                let identity = Arc::new(custody::identity(true, replica.is_some(), salt)?);
                 if let Some((contact, participant)) = player {
                     let now = crate::family_table::invite::now_ms();
                     table.invite_player(&*identity, contact, Some(participant), now,
                         now + crate::family_table::host_net::INVITATION_LIFETIME_MS)?;
                 }
-                let mut host = table.host_peers(identity, dir.clone().into(), replica, wake)?;
+                let mut host = if authoring.is_some() {
+                    table.host_peers_with_authoring(identity, dir.clone().into(), replica, wake, authoring)?
+                } else {
+                    table.host_peers(identity, dir.clone().into(), replica, wake)?
+                };
                 if let Some(successor) = successor { host.request_transfer(&successor)?; }
                 Ok(host)
             }) {
@@ -82,7 +121,7 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
                 Err(error) => format!("Hosting failed: {error}"),
             },
         },
-        NetIntent::Join(dir) => match start_guest(dir, wake) {
+        NetIntent::Join(dir) => match start_guest(dir, wake, authoring) {
             Ok((guest, contact)) => {
                 app.family_guest = Some(guest);
                 format!("Joining: your contact is {}; waiting for the owner's invitation", contact.display())
@@ -92,8 +131,9 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
         NetIntent::ResumeHandoff(path) => {
             let result = arg("--handoff").ok_or("Successor hosting needs --handoff <folder>".to_owned())
                 .and_then(|dir| {
-                    let signer = Arc::new(custody::identity(true, false)?);
-                    crate::family_table::FamilyTable::resume_successor(std::path::Path::new(&path), signer, dir.into(), wake)
+                    let salt = authoring.as_ref().and_then(AuthoringOptions::signing_salt);
+                    let signer = Arc::new(custody::identity(true, false, salt)?);
+                    crate::family_table::FamilyTable::resume_successor(std::path::Path::new(&path), signer, dir.into(), wake, authoring)
                 });
             match result {
                 Ok((mut table, network)) => {
@@ -118,7 +158,8 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
     eprintln!("[isocosm-peer] {}", ui.status);
 }
 
-fn start_guest(dir: String, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(FamilyGuest, std::path::PathBuf), String> {
+fn start_guest(dir: String, wake: Arc<dyn Fn() + Send + Sync>, authoring: Option<AuthoringOptions>)
+    -> Result<(FamilyGuest, std::path::PathBuf), String> {
     let replicate = std::env::args().any(|s| s == "--replicate");
     let ledger = arg("--accept-handoff").filter(|s| !s.starts_with("--")).map(std::path::PathBuf::from);
     if std::env::args().any(|s| s == "--accept-handoff") && ledger.is_none() {
@@ -127,8 +168,11 @@ fn start_guest(dir: String, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(Family
     if ledger.is_some() && !replicate {
         return Err("--accept-handoff needs the table's independent replica grant and --replicate".into());
     }
-    let identity = Arc::new(custody::identity(ledger.is_some(), false)?);
-    if ledger.is_some() {
+    let salt = authoring.as_ref().and_then(AuthoringOptions::signing_salt);
+    let identity = Arc::new(custody::identity(ledger.is_some(), false, salt)?);
+    if authoring.is_some() {
+        FamilyGuest::start_with_authoring(identity, dir.into(), replicate, ledger, wake, authoring)
+    } else if ledger.is_some() {
         FamilyGuest::start_with_transfer(identity, dir.into(), replicate, ledger, wake)
     } else {
         FamilyGuest::start(identity, dir.into(), replicate, wake)
@@ -140,11 +184,24 @@ impl App {
     pub(crate) fn pump_peer_host(&mut self, ctx: &mut Ctx<'_>) {
         let (Some(host), Some(table), Some(wake)) = (self.family_host_net.as_mut(), self.family_table.as_mut(),
             self.family_wake.as_ref()) else { return };
+        let mut publication = None;
+        if ctx.runner.state().drafts.has_publish_request() {
+            ctx.runner.update(|ui| publication = ui.drafts.take_publish());
+        }
+        let result = publication.map(|request| match host.publish_drafts(table, request) {
+            Ok(()) => "Published the selected campaign records.".to_owned(),
+            Err(error) => format!("Publication refused: {error}"),
+        });
         let (pumps, notes) = host.tick(table, wake.callback());
         self.family_request_pumps.extend(pumps);
         for note in &notes { eprintln!("[isocosm-peer] {note}"); }
-        if let Some(note) = notes.last().cloned() {
-            ctx.runner.update(|ui| ui.status = note);
+        let note = result.or_else(|| notes.last().cloned());
+        let drafts = host.take_drafts();
+        if note.is_some() || drafts.is_some() {
+            ctx.runner.update(|ui| {
+                if let Some(note) = note { ui.status = note; }
+                if let Some(drafts) = drafts { ui.drafts.update(drafts); }
+            });
         }
     }
 
@@ -158,11 +215,13 @@ impl App {
             });
         }
         let turn = guest.tick();
+        let drafts = guest.take_drafts();
         if let Some(status) = &turn.status { eprintln!("[isocosm-peer] {status}"); }
-        if turn.projections.is_some() || turn.status.is_some() {
+        if turn.projections.is_some() || turn.status.is_some() || drafts.is_some() {
             ctx.runner.update(|ui| {
                 if let Some(views) = turn.projections { ui.set_vtt_projections(views); }
                 if let Some(status) = turn.status { ui.status = status; }
+                if let Some(drafts) = drafts { ui.drafts.update(drafts); }
             });
         }
         if guest.ready_to_host() {

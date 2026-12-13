@@ -68,6 +68,7 @@ pub(crate) struct FamilyTable {
     origin: Option<GenerationOrigin>,
     access: TableAccess,
     durable: bool,
+    founded_here: bool,
     snapshots: BTreeMap<String, ProjectionSnapshot>,
     peer_endpoints: BTreeMap<[u8; 32], VttEndpoint>,
     /// Schedule publication and seat revision bells following an owner-thread action.
@@ -227,7 +228,7 @@ impl FamilyTable {
                 (binding.participant, Seat::Player)
             },
         };
-        let endpoint = VttEndpoint::for_table(host.world(), ParticipantHandle(participant), seat)?;
+        let endpoint = table_endpoint(host.world(), ParticipantHandle(participant), seat)?;
         Ok(Self {
             host,
             endpoint,
@@ -236,6 +237,7 @@ impl FamilyTable {
             origin: metadata.origin,
             access,
             durable,
+            founded_here: !resumed,
             snapshots: BTreeMap::new(),
             peer_endpoints: BTreeMap::new(),
             publication_wake: None,
@@ -331,7 +333,7 @@ impl FamilyTable {
 
     #[cfg(test)]
     pub(crate) fn test_player_endpoint(&self, participant: ParticipantHandle) -> Result<VttEndpoint, String> {
-        VttEndpoint::for_table(self.host.world(), participant, Seat::Player)
+        table_endpoint(self.host.world(), participant, Seat::Player)
     }
 
     #[cfg(test)]
@@ -435,7 +437,7 @@ impl FamilyTable {
         use std::collections::btree_map::Entry;
         Ok(match self.peer_endpoints.entry(peer) {
             Entry::Occupied(entry) => entry.into_mut(),
-            Entry::Vacant(entry) => entry.insert(VttEndpoint::for_table(self.host.world(), ParticipantHandle(participant), Seat::Player)?),
+            Entry::Vacant(entry) => entry.insert(table_endpoint(self.host.world(), ParticipantHandle(participant), Seat::Player)?),
         })
     }
 
@@ -490,6 +492,15 @@ impl FamilyTable {
             },
         }
     }
+}
+
+fn table_endpoint(
+    world: &cosmograph_host::world::World,
+    participant: ParticipantHandle,
+    seat: Seat,
+) -> Result<VttEndpoint, String> {
+    VttEndpoint::for_table(world, participant, seat)
+        .map(|endpoint| endpoint.with_published_table(crate::campaign_authoring::published_table_cards))
 }
 
 fn family_session_id(saved: &cosmograph::history::Saved) -> Result<SessionId, String> {

@@ -15244,6 +15244,58 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Record and history · draws on 1318, 1321, record.1 · plans session-network · summary Confirm the recognition rule at campaign creation or binding; packs and Moots only suggest.
 
+1332. **Campaign authoring uses a scoped signed Gemot group.**
+      2026-12-13. Mark: "Bind each campaign, branch or channel to a signed
+      Gemot author group. Write and Manage can edit; Read and Pull cannot.
+      Keep voting separate." The actual author is the verified Personae
+      root. Ordinary seat access and an electorate's recognition policy
+      do not confer editing rights.
+
+      Links: area Record and history · draws on 962, 1283, 1320, 1331, record.1 · plans session-network · summary Bind each authoring scope to a signed Gemot group, admit Write and Manage, and keep voting separate.
+
+1333. **Draft readers see only their scope; removal closes the live sync.**
+      2026-12-13. Mark: "Yes. Read, Write and Manage see their scope’s drafts.
+      Pull cannot, and losing membership closes the live connection." The
+      signed binding scopes the working log and its door; a wider scope
+      never discloses the log of a narrower group.
+
+      Links: area Host and network · draws on 1283, 1320, 1332, host.5 · plans session-network · summary Read, Write and Manage may see their scope's drafts; Pull is excluded and membership loss closes live sync.
+
+1334. **A signed author cutoff preserves exactly the acknowledged drafts.**
+      2026-12-13. Mark: "Keep acknowledged drafts. At revocation, sign the
+      last accepted operation hashes for that author and scope; reject
+      anything beyond them." A signature made under a formerly valid author
+      key is not proof that an edit landed before access was lost.
+
+      Links: area Record and history · draws on 1318, 1332, 1333, record.1 · plans session-network · summary Retain acknowledged work and enforce the signed exact author frontier on rejoin; refuse backdated edits outside it.
+
+1335. **Gemot signs the purpose-tagged cutoff digest with the membership change.**
+      2026-12-13. Mark: "Yes. Add an optional purpose-tagged digest to signed
+      removals and write-losing demotions. Isocosm verifies its exact draft
+      list against it. Preserve existing group records." One group change
+      can commit multiple scoped cuts. Each scope gets its own draft list,
+      plus the opaque hashes needed to verify the common commitment.
+
+      Links: area Host and network · draws on 1320, 1332, 1333, 1334, host.5 · plans session-network · summary Bind the exact author cut to the signed Gemot removal or write-losing demotion, without exposing another scope's draft list.
+
+1336. **Gemot approves and signs an Isocosm author cutoff.**
+      2026-12-13. Mark: "Keep signing in Gemot. Isocosm stages the draft
+      lists, hands Gemot the digest and checks the returned membership
+      change. Keep Isocosm grants unchanged." Staging is a local pending
+      acknowledgement, not a membership change. The returned signed
+      operation must commit that exact group revision and digest.
+
+      Links: area Host and network · draws on 1332, 1334, 1335, host.5 · plans session-network · summary Isocosm stages scoped acknowledgement lists; the authorized Gemot manager approves and signs the exact revision.
+
+1337. **The host publishes a reviewed selection, not the working log.**
+      2026-12-13. Mark: "The host explicitly publishes selected campaign
+      facts and resolved choices after reviewing the revision. Keep
+      private-channel material scoped. Retractions of published facts update
+      the active baseline." Ordinary table seats see the published baseline
+      through admission. Opening it does not grant draft access.
+
+      Links: area Record and history · draws on 1283, 1318, 1321, 1323, 1332, 1333, 1336, record.1 · plans session-network · summary Publish selected facts and exact reviewed resolutions through the host; retain private working scope and update published retractions.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

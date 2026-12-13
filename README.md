@@ -175,6 +175,108 @@ files instead of sharing a handoff folder. Reopen the new host with
 `--resume-handoff <new-ledger.family> --handoff <folder>`. The successor keeps
 its existing player seat; sequencing does not transfer private saves or grants.
 
+#### Campaign drafts
+
+To open one scoped working log alongside `--host` or `--join`, pass
+`--authoring path/to/scope.toml`. This is separate from joining a play seat.
+The file names an exact campaign and branch ID (64 hex digits each), the
+scope to mount, a local draft database, and the existing signed Gemot
+membership stores that govern those scopes:
+
+```toml
+campaign = "<campaign ID>"
+branch = "<branch ID>"
+scope = "facts"
+log = "drafts.redb"
+
+[[group]]
+scope = "facts"
+id = "<Gemot group ID>"
+store = "author-group.redb"
+updates = "membership-update.json"
+```
+
+Use a locally held signed group store. `--draft-output drafts.json` keeps an
+explicit local export of the admitted working records. `--draft-edit edit.json`
+submits one typed campaign collaboration event through Personae custody; an
+editor also needs a custody grant for the exact
+`isocosm/campaign-author/v1/<campaign ID>/<branch ID>` salt. Installing or
+opening Isocosm does not issue that grant. Existing signed group membership
+still decides who may read or write. If arranging authoring connections
+separately from the table, list the peers' carrier tickets in the optional
+`peer_tickets` array at the top of the configuration. A ticket supplies an
+address, not group access. The optional `updates` file carries a JSON array
+of signed Gemot membership drop records. Replacing it imports the records
+through Gemot's validator; the open draft lane then rechecks its readers.
+Copies already retained by a reader are not erased.
+
+#### Reviewing and publishing
+
+Open **Drafts** in the native table window. Its rows belong only to the
+configured scope. A local host with Write or Manage access to a
+`campaign` or `branch` scope can select facts and choose among competing
+map, dialogue, pack and inventory drafts, then click **Publish selected**.
+Review again if the table revision or alternatives change. A channel such
+as `facts` stays private: it has no publish control. A play invitation
+doesn't open a draft scope.
+
+Published facts and choices appear in the ordinary **Table time and party**
+view and survive reopening. Unselected drafts remain in their working
+scope. A chosen authoring value does not run a live action or install a
+pack. When an author retracts a published fact, the host updates the active
+baseline without rewriting the working log. To use recognized retractions
+from other authors, the host needs an already confirmed campaign rule and
+the existing voting and proposal stores, separate from all author groups:
+
+```toml
+[recognition]
+moot_store = "voting-moot.redb"
+proposal_log = "campaign-proposals.redb"
+```
+
+To explicitly adopt a rule when creating the table ledger, add
+`--confirm-author-rule rule.toml` to that host launch:
+
+```toml
+mode = "founding"
+moot = "<Gemot Moot ID, 64 hex digits>"
+[campaign_policy]
+type = "threshold"
+required = 2
+```
+
+On an existing ledger, use `mode = "binding"`, name the recognized proposal
+ID in `proposal`, and include the table `revision` you reviewed. Supply the
+reviewed Moot rule in `[admission_policy]` as well as the selected campaign
+rule in `[campaign_policy]`. The host checks that the separate voting log
+recognized that exact binding. Opening a draft lane alone confirms nothing.
+
+#### Author access changes
+
+A Gemot manager can prepare an exact cutoff for an author. In the existing
+`scope.toml`, set `recovery = "author-cuts"` to a private existing directory.
+List all draft scopes bound to the affected group. If those scopes use
+separate draft databases, set `log = "that-scope.redb"` in each corresponding
+`[[group]]`; otherwise they share the top-level database, with separate logs.
+Add `--stage-author-cut cut.toml` for this run:
+
+```toml
+member = "<stable Personae root, 64 hex digits>"
+loss = "read" # or "pull" or "remove"
+request = "gemot-author-cut.json"
+```
+
+Isocosm stages each local list and writes the unsigned request. Its status
+shows where it wrote the pending request. The existing grant stands until
+Gemot approves and signs exactly that membership action. Later edits are
+not part of the staged acknowledgement. To abandon the request, leave it
+unapproved in Gemot; no revocation follows from staging. Give only the
+request, not the journal files, to Gemot. Bring the signed membership drop
+back through the existing `updates` file. Keep the private recovery directory
+for restart or retry. Isocosm checks the exact signed revision, signer and
+digest, then recovers each scope's retained work without asking for a Gemot
+membership key.
+
 ### Status
 
 Pre-release. Built in Rust on the Merely stack

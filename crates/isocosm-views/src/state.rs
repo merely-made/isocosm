@@ -60,6 +60,7 @@ fn point_selection(state: &mut SelectionState, index: usize) {
 
 pub mod native;
 mod character;
+mod drafts;
 mod interaction;
 mod lanes;
 mod look;
@@ -79,6 +80,7 @@ mod surfaces;
 
 use rows::Step;
 pub use rows::*;
+pub use drafts::{DraftAlternative, DraftFactRow, DraftPane, DraftPublish, DraftReviewGroup, DraftsWindow};
 pub use vtt::{VttActionRequest, VttActionView, VttCardValue, VttCardView, VttProjectionView};
 
 // The 2026-09-04 split sent the row vocabularies to `rows.rs` and the
@@ -450,6 +452,7 @@ pub struct UiState {
     pub invited_table: bool,
     /// Endpoint-provided VTT projections and local projection choice.
     pub vtt_projections: Vec<VttProjectionView>,
+    pub drafts: DraftsWindow,
     pub vtt_selected_projection: String,
     /// Draft JSON for the next advertised endpoint action.
     pub vtt_action_payload: TextInput,

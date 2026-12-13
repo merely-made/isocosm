@@ -24,6 +24,23 @@ struct GuestInstall {
 
 impl GuestInstall {
     fn start(&mut self, handoff: &std::path::Path, host_packs: &std::path::Path) {
+        // The optional remote runner transfers only the ordinary seat's
+        // invitation, table card and probe addresses. The host keeps its
+        // supplement, other contacts and the distinct replica's grant.
+        if let Some(peer) = std::env::var_os("ISOCOSM_TEST_ARS_GUEST_SSH") {
+            let runner =
+                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../scripts/ars-guest.py");
+            self.child = Some(
+                std::process::Command::new("python")
+                    .arg(runner)
+                    .arg(peer)
+                    .arg(handoff)
+                    .arg(CHILD_TEST)
+                    .spawn()
+                    .unwrap(),
+            );
+            return;
+        }
         let install = self.dir.join("guest-install");
         let rules = install.join("packs").join("ars5");
         fs::create_dir_all(&rules).unwrap();
@@ -203,10 +220,14 @@ fn invited_seat_plays_selected_book_content_without_a_pack_download() {
         .unwrap();
     let contact = Contact::create(&reader, &TERMS).unwrap();
     let now = crate::family_table::invite::now_ms();
-    let (_, assigned) = table
+    let (invitation, assigned) = table
         .invite_player(&*owner, contact, Some(player_id), now, now + 3_600_000)
         .unwrap();
     assert_eq!(assigned, player_id);
+    if std::env::var_os("ISOCOSM_TEST_ARS_GUEST_SSH").is_some() {
+        let file = replica_file(&invitation.guest).replace(".replica.json", ".invitation.json");
+        write_json(&handoff.join(file), &invitation).unwrap();
+    }
 
     let host_packs = isocosm_campaign::bundled_root().unwrap();
     let offer: ReplicaOffer = read_json(&handoff.join(replica_file(&replica_contact))).unwrap();
@@ -259,6 +280,27 @@ fn invited_seat_plays_selected_book_content_without_a_pack_download() {
             .values()
             .any(|draft| draft.choices.iter().any(|entry| entry.value == SPELL))
     );
+    // The guest never receives this grant. A separate opted-in peer must
+    // restore the signed checkpoint and catch up through the accepted choice.
+    let (mut replica, _) =
+        FamilyGuest::start(Arc::new(replica_identity), handoff, true, Arc::new(|| {})).unwrap();
+    turns(
+        &mut table,
+        &mut host,
+        &mut replica,
+        &mut pumps,
+        &mut Vec::new(),
+        |table, peer, views| peer.sequence() == Some(table.sequence()) && !views.is_empty(),
+    );
+    assert_eq!(
+        replica.replica().unwrap().snapshot().unwrap().save,
+        table.world_save().unwrap()
+    );
+    eprintln!(
+        "CP6: separate replica restored the accepted world at {}",
+        table.sequence()
+    );
+    replica.close();
     host.close();
 }
 
@@ -278,6 +320,16 @@ fn covenants_guest_process() {
     assert!(!local_root.join("ars5-covenants").exists());
     assert!(isocosm_campaign::bundled_pack("ars5-covenants").is_err());
     let reader = Arc::new(InMemoryProvider::from_seed([92; 32]));
+    let (mut first, _) =
+        FamilyGuest::start(reader.clone(), handoff.clone(), false, Arc::new(|| {})).unwrap();
+    wait_for("the initial disclosed Covenants choice", || {
+        first
+            .tick()
+            .projections
+            .is_some_and(|views| has_action(&views, PICK))
+    });
+    assert!(first.replica().is_none());
+    first.close();
     let (mut guest, _) =
         FamilyGuest::start(reader, handoff.clone(), false, Arc::new(|| {})).unwrap();
     let mut seen = Vec::new();
@@ -307,6 +359,7 @@ fn covenants_guest_process() {
     assert!(option.explanation.contains("Shapes a piece of glass"));
 
     let probes: Vec<ResourceRequest> = read_json(&handoff.join(PROBES)).unwrap();
+    assert_eq!(probes.len(), 5);
     for resource in probes {
         let expected = if resource.session.0 == "isocosm-family-checkpoint" {
             "resource names an unknown VTT session"
@@ -345,6 +398,7 @@ fn covenants_guest_process() {
             .is_some_and(|status| status == "Action accepted")
     });
     assert!(guest.replica().is_none());
+    eprintln!("CP6: base-only seat rejoined, five undisclosed resources refused, spell accepted");
     guest.close();
 }
 

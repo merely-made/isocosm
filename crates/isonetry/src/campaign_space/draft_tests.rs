@@ -83,12 +83,10 @@ fn a_moot_suggestion_only_becomes_a_rule_after_exact_campaign_confirmation() {
             .hash
             .as_bytes();
         let revision = host.revision().unwrap();
-        assert!(
-            space
-                .confirm_moot_binding(&host, revision, id, &policy, &admission)
-                .await
-                .is_err()
-        );
+        assert!(space
+            .confirm_moot_binding(&host, revision, id, &policy, &admission)
+            .await
+            .is_err());
         for event in [
             CampaignCollaborationEvent::Endorsed {
                 subject: id,
@@ -102,18 +100,16 @@ fn a_moot_suggestion_only_becomes_a_rule_after_exact_campaign_confirmation() {
         ] {
             space.author(&holder, &event, vec![id]).await.unwrap();
         }
-        assert!(
-            space
-                .confirm_moot_binding(
-                    &host,
-                    revision,
-                    id,
-                    &RecognitionPolicy::AnyEligible,
-                    &admission
-                )
-                .await
-                .is_err()
-        );
+        assert!(space
+            .confirm_moot_binding(
+                &host,
+                revision,
+                id,
+                &RecognitionPolicy::AnyEligible,
+                &admission
+            )
+            .await
+            .is_err());
         assert_eq!(host.sequence(), 0);
         space
             .confirm_moot_binding(&host, revision, id, &policy, &admission)
@@ -223,54 +219,27 @@ fn pack_records_and_inventory_fields_preserve_collisions_and_issue_exact_version
 }
 
 #[test]
-fn accepted_unbounded_deltas_count_once_and_outsider_or_stale_deltas_do_not_count() {
-    use mooting::ElectorateSnapshot;
+fn admitted_unbounded_deltas_count_once_and_survive_reopen() {
     pollster::block_on(async {
         let mut host = host();
-        let before = host.world().save().unwrap().native;
+        let native = host.world().save().unwrap().native;
         let space = campaign();
         let alice = Ed25519Keypair::from_seed([94; 32]);
         let bob = Ed25519Keypair::from_seed([95; 32]);
-        let outsider = Ed25519Keypair::from_seed([96; 32]);
-        let policy = RecognitionPolicy::Unanimous;
-        let binding = CampaignGovernanceBinding {
-            moot_id: [97; 32],
-            campaign_policy: policy.clone(),
-        };
-        let context = RecognitionContext::new(
-            policy.clone(),
-            ElectorateSnapshot::new(
-                binding.moot_id,
-                [98; 32],
-                [alice.public_key().to_bytes(), bob.public_key().to_bytes()],
-            ),
-        );
-        let fingerprint = context.fingerprint().unwrap();
-        for (author, delta, context) in [
-            (&alice, 7, fingerprint),
-            (&bob, -2, fingerprint),
-            (&alice, 100, [11; 32]),
-            (&outsider, -100, fingerprint),
-        ] {
+        for (author, delta) in [(&alice, 7), (&bob, -2)] {
             let event = CampaignCollaborationEvent::CounterChanged {
                 counter: "stories".into(),
                 delta,
-                context,
                 at_ms: 1,
             };
             let signed = space.author(author, &event, Vec::new()).await.unwrap();
             assert!(!space.insert(&signed).await.unwrap());
         }
-        assert!(
-            space.publish_counters(&host, &context).await.is_err(),
-            "a suggestion is not a confirmed rule"
-        );
-        space
-            .confirm_founding_rule(&host, host.revision().unwrap(), binding.clone())
-            .unwrap();
+        // This fixture populates the already-admitted store. The transport
+        // tests exercise signed group admission before reaching it.
         assert_eq!(
             space
-                .publish_counters(&host, &context)
+                .publish_counters(&host)
                 .await
                 .unwrap()
                 .value("stories"),
@@ -278,17 +247,13 @@ fn accepted_unbounded_deltas_count_once_and_outsider_or_stale_deltas_do_not_coun
         );
         let sequence = host.sequence();
         let saved = host.checkpoint().unwrap();
-        assert_eq!(saved.world.native, before);
+        assert_eq!(saved.world.native, native);
         let reopened =
             FamilyHost::resume(saved, &[], Execution::Individuals, FamilyLimits::default())
                 .unwrap();
-        let changed = RecognitionContext::new(
-            policy,
-            ElectorateSnapshot::new(binding.moot_id, [99; 32], [bob.public_key().to_bytes()]),
-        );
         assert_eq!(
             space
-                .publish_counters(&reopened, &changed)
+                .publish_counters(&reopened)
                 .await
                 .unwrap()
                 .value("stories"),
@@ -326,13 +291,11 @@ fn separate_map_cells_merge_and_competing_cells_require_the_reviewed_cut() {
             chosen: alice_id,
         };
         let alternative = draft(&local, &bob, cell([2, 3, 0], "clay")).await;
-        assert!(
-            local
-                .resolve_drafts(&host, open.world_revision, &[choice.clone()])
-                .await
-                .unwrap_err()
-                .contains("alternatives changed")
-        );
+        assert!(local
+            .resolve_drafts(&host, open.world_revision, &[choice.clone()])
+            .await
+            .unwrap_err()
+            .contains("alternatives changed"));
         assert_eq!(host.sequence(), 0);
         let conflicted = local.draft_cut(&host).await.unwrap();
         assert_eq!(conflicted.map_cells("market")[0].at.0, [5, 7, 0]);
@@ -350,13 +313,11 @@ fn separate_map_cells_merge_and_competing_cells_require_the_reviewed_cut() {
             .resolve_drafts(&host, conflicted.world_revision, &[resolved.clone()])
             .await
             .unwrap();
-        assert!(
-            local
-                .resolve_drafts(&host, conflicted.world_revision, &[resolved])
-                .await
-                .unwrap_err()
-                .contains("stale")
-        );
+        assert!(local
+            .resolve_drafts(&host, conflicted.world_revision, &[resolved])
+            .await
+            .unwrap_err()
+            .contains("stale"));
         let after = host.world().save().unwrap();
         assert_eq!(after.native, native);
         assert_eq!(accepted_drafts(&after).unwrap()[0].id, alice_id);
@@ -384,18 +345,16 @@ fn dialogue_ids_stay_stable_and_order_conflicts_are_explicit() {
         let old = draft(&space, &alice, dialogue("ask", 20)).await;
         let bye = draft(&space, &bob, dialogue("leave", 20)).await;
         let open = space.draft_cut(&host).await.unwrap();
-        assert!(
-            open.dialogue_order("market-day")
-                .unwrap_err()
-                .contains("share an order key")
-        );
+        assert!(open
+            .dialogue_order("market-day")
+            .unwrap_err()
+            .contains("share an order key"));
         let mid = draft(&space, &bob, dialogue("ask", 10)).await;
         let open = space.draft_cut(&host).await.unwrap();
-        assert!(
-            open.dialogue_order("market-day")
-                .unwrap_err()
-                .contains("competing orders")
-        );
+        assert!(open
+            .dialogue_order("market-day")
+            .unwrap_err()
+            .contains("competing orders"));
         let target = dialogue("ask", 0).target();
         let alternatives = [old, mid].into();
         let first = CampaignDraftResolution {
@@ -408,12 +367,10 @@ fn dialogue_ids_stay_stable_and_order_conflicts_are_explicit() {
             reviewed: [bye].into(),
             chosen: bye,
         };
-        assert!(
-            space
-                .resolve_drafts(&host, open.world_revision, &[first.clone(), second.clone()])
-                .await
-                .is_err()
-        );
+        assert!(space
+            .resolve_drafts(&host, open.world_revision, &[first.clone(), second.clone()])
+            .await
+            .is_err());
         assert_eq!(host.sequence(), 0, "a tied order must not partially commit");
         let chosen = CampaignDraftResolution {
             chosen: mid,

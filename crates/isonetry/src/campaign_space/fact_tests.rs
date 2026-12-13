@@ -99,11 +99,9 @@ fn retraction_compacts_the_accepted_baseline_without_rewriting_either_log() {
         assert_eq!(host.world().save().unwrap().native, original_native);
 
         let fresh_baseline = host.checkpoint().unwrap();
-        assert!(
-            !String::from_utf8(fresh_baseline.encode().unwrap())
-                .unwrap()
-                .contains(REMOVED_TEXT)
-        );
+        assert!(!String::from_utf8(fresh_baseline.encode().unwrap())
+            .unwrap()
+            .contains(REMOVED_TEXT));
         let late_peer =
             FamilyReplica::install(fresh_baseline.clone(), &[], Execution::Individuals).unwrap();
         for record in host.drain_records() {
@@ -196,6 +194,13 @@ fn another_authors_fact_requires_the_exact_recognized_proposal() {
             .await
             .unwrap();
         space.author(&bob, &claim, vec![subject]).await.unwrap();
+        assert!(space
+            .publish_fact_checkpoint(&host, governance)
+            .await
+            .is_err());
+        space
+            .confirm_founding_rule(&host, host.revision().unwrap(), binding.clone())
+            .unwrap();
         assert_eq!(
             space
                 .publish_fact_checkpoint(&host, governance)

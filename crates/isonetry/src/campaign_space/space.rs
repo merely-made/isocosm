@@ -57,6 +57,8 @@ pub fn to_operation(
                 campaign_id,
                 branch_id,
                 parents,
+                author_attestation: None,
+                author_revision: None,
             },
         );
     let hash = header.hash();
@@ -67,6 +69,46 @@ pub fn to_operation(
     }
 }
 
+#[cfg(feature = "campaign-p2p-net")]
+pub fn campaign_author_salt(campaign: [u8; 32], branch: [u8; 32]) -> Vec<u8> {
+    author_salt(campaign, branch)
+}
+
+fn author_salt(campaign: [u8; 32], branch: [u8; 32]) -> Vec<u8> {
+    let hex = |id: [u8; 32]| {
+        id.iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>()
+    };
+    format!(
+        "isocosm/campaign-author/v1/{}/{}",
+        hex(campaign),
+        hex(branch)
+    )
+    .into_bytes()
+}
+
+pub(crate) fn stable_author(
+    operation: &Operation<CampaignExt>,
+) -> Result<[u8; 32], CampaignSpaceError> {
+    let ext = &operation.header.extensions;
+    let signer = operation.header.verifying_key.as_bytes();
+    let Some(attestation) = &ext.author_attestation else {
+        return Ok(*signer);
+    };
+    let checked = attestation
+        .check(&author_salt(ext.campaign_id, ext.branch_id))
+        .map_err(|error| {
+            CampaignSpaceError::InvalidOperation(format!("campaign author attestation: {error:?}"))
+        })?;
+    if checked.derived() != signer {
+        return Err(CampaignSpaceError::InvalidOperation(
+            "campaign author attestation names another signer".into(),
+        ));
+    }
+    Ok(*checked.master())
+}
+
 pub(crate) fn decode_event(
     operation: &Operation<CampaignExt>,
 ) -> Result<CampaignCollaborationEvent, CampaignSpaceError> {
@@ -74,7 +116,7 @@ pub(crate) fn decode_event(
         .body
         .as_ref()
         .ok_or(CampaignSpaceError::MissingBody)?;
-    decode_cbor(body.to_bytes().as_slice()).map_err(|_| CampaignSpaceError::MalformedBody)
+    decode_cbor_strict(body.to_bytes().as_slice()).map_err(|_| CampaignSpaceError::MalformedBody)
 }
 
 /// Backend-neutral campaign store suitable for murm space sync.
@@ -83,6 +125,7 @@ pub struct CampaignSpace<B> {
     store: MunimentStore<B, CampaignExt>,
     campaign_id: [u8; 32],
     branch_id: [u8; 32],
+    topic: [u8; 32],
 }
 
 impl<B> CampaignSpace<B>
@@ -94,6 +137,7 @@ where
             store: MunimentStore::new(backend),
             campaign_id,
             branch_id,
+            topic: campaign_id,
         }
     }
 
@@ -103,6 +147,20 @@ where
 
     pub fn branch_id(&self) -> [u8; 32] {
         self.branch_id
+    }
+
+    #[cfg(feature = "campaign-p2p-net")]
+    pub(crate) fn on_topic(mut self, topic: [u8; 32]) -> Self {
+        self.topic = topic;
+        self
+    }
+
+    fn log_id(&self) -> [u8; 32] {
+        if self.topic == self.campaign_id {
+            self.branch_id
+        } else {
+            self.topic
+        }
     }
 
     /// Clone the p2panda-compatible store handle for host-composed space sync.
@@ -124,6 +182,7 @@ where
         {
             return Err(CampaignSpaceError::WrongSpace);
         }
+        stable_author(operation)?;
         match decode_event(operation)? {
             CampaignCollaborationEvent::Proposed { proposal, .. } => proposal
                 .validate()
@@ -135,36 +194,39 @@ where
                 resolution
                     .validate()
                     .map_err(CampaignSpaceError::InvalidGovernanceResolution)?
-            },
+            }
             CampaignCollaborationEvent::FactAuthored { fact, .. }
                 if fact.kind.trim().is_empty() || fact.text.trim().is_empty() =>
             {
                 return Err(CampaignSpaceError::InvalidOperation(
                     "a public fact needs a kind and text".into(),
                 ));
-            },
+            }
             CampaignCollaborationEvent::FactRetracted { fact, .. } if fact == [0; 32] => {
                 return Err(CampaignSpaceError::InvalidOperation(
                     "retraction needs a signed fact id".into(),
                 ));
-            },
+            }
             CampaignCollaborationEvent::DraftProposed { change, .. } => {
                 change
                     .validate()
                     .map_err(CampaignSpaceError::InvalidOperation)?;
-            },
-            CampaignCollaborationEvent::CounterChanged { counter, delta, context, .. }
-                if counter.trim().is_empty() || delta == 0 || context == [0; 32] => {
+            }
+            #[cfg(feature = "campaign-p2p-net")]
+            CampaignCollaborationEvent::AuthorRevoked { frontier, .. } => frontier.validate()?,
+            CampaignCollaborationEvent::CounterChanged { counter, delta, .. }
+                if counter.trim().is_empty() || delta == 0 =>
+            {
                 return Err(CampaignSpaceError::InvalidOperation(
-                    "counter delta needs an id, a nonzero change and an authorization context".into(),
+                    "counter delta needs an id and a nonzero change".into(),
                 ));
-            },
-            _ => {},
+            }
+            _ => {}
         }
 
         let fresh = self
             .store
-            .insert_indexed_operation(&Topic::from(self.campaign_id), operation, &self.branch_id)
+            .insert_indexed_operation(&Topic::from(self.topic), operation, &self.log_id())
             .await?;
         Ok(fresh)
     }
@@ -173,7 +235,7 @@ where
         &self,
         author: &VerifyingKey,
     ) -> Result<Option<Operation<CampaignExt>>, CampaignSpaceError> {
-        Ok(self.store.get_latest_entry(author, &self.branch_id).await?)
+        Ok(self.store.get_latest_entry(author, &self.log_id()).await?)
     }
 
     /// Sign and persist one event. A host publishes the returned operation;
@@ -202,17 +264,68 @@ where
         Ok(operation)
     }
 
+    #[cfg(feature = "campaign-p2p-net")]
+    pub(crate) async fn prepare_as(
+        &self,
+        identity: std::sync::Arc<dyn personae::IdentityProvider>,
+        event: &CampaignCollaborationEvent,
+        parents: Vec<[u8; 32]>,
+        author_revision: Option<CampaignAuthorRevision>,
+    ) -> Result<Operation<CampaignExt>, CampaignSpaceError> {
+        use murm_replication::{header_by, Writer};
+        let invalid = |error: String| CampaignSpaceError::InvalidOperation(error);
+        let salt = author_salt(self.campaign_id, self.branch_id);
+        let attestation = identity
+            .attest_derived_key(&salt)
+            .map_err(|error| invalid(error.to_string()))?;
+        let key = Writer::derived(identity, &salt).map_err(|error| invalid(error.to_string()))?;
+        let writer = VerifyingKey::from_bytes(&key.public_key())
+            .map_err(|error| invalid(error.to_string()))?;
+        let (sequence, previous) = match self.latest(&writer).await? {
+            Some(previous) => (
+                previous
+                    .header
+                    .seq_num
+                    .checked_add(1)
+                    .ok_or_else(|| invalid("author log is full".into()))?,
+                Some(previous.hash),
+            ),
+            None => (0, None),
+        };
+        let bytes = encode_cbor(event).map_err(|error| invalid(error.to_string()))?;
+        let header = header_by(
+            &key,
+            Header::builder()
+                .body(&bytes)
+                .seq_num(sequence)
+                .backlink(previous),
+            CampaignExt {
+                campaign_id: self.campaign_id,
+                branch_id: self.branch_id,
+                parents,
+                author_attestation: Some(attestation),
+                author_revision,
+            },
+        )
+        .map_err(|error| invalid(error.to_string()))?;
+        Ok(Operation {
+            hash: header.hash(),
+            header,
+            body: Some(Body::from_bytes(&bytes)),
+        })
+    }
+
     pub async fn operations(&self) -> Result<Vec<Operation<CampaignExt>>, CampaignSpaceError> {
         let logs: BTreeMap<VerifyingKey, Vec<[u8; 32]>> =
-            self.store.resolve(&Topic::from(self.campaign_id)).await?;
+            self.store.resolve(&Topic::from(self.topic)).await?;
         let mut operations = Vec::new();
         for (author, branches) in logs {
-            if !branches.contains(&self.branch_id) {
+            if !branches.contains(&self.log_id()) {
                 continue;
             }
             if let Some(entries) = self
                 .store
-                .get_log_entries(&author, &self.branch_id, None, None)
+                .get_log_entries(&author, &self.log_id(), None, None)
                 .await?
             {
                 operations.extend(entries.into_iter().map(|(operation, _)| operation));
@@ -231,7 +344,7 @@ where
         let mut view = CampaignSpaceView::default();
         for operation in operations {
             let operation_id = *operation.hash.as_bytes();
-            let author = *operation.header.verifying_key.as_bytes();
+            let author = stable_author(&operation)?;
             match decode_event(&operation)? {
                 CampaignCollaborationEvent::Proposed { proposal, .. } => {
                     view.proposals.insert(
@@ -242,10 +355,10 @@ where
                             parents: operation.header.extensions.parents,
                         },
                     );
-                },
+                }
                 CampaignCollaborationEvent::Endorsed { subject, .. } => {
                     view.endorsements.entry(subject).or_default().insert(author);
-                },
+                }
                 CampaignCollaborationEvent::GovernanceProposed { binding, .. } => {
                     view.governance_proposals.insert(
                         operation_id,
@@ -255,7 +368,7 @@ where
                             parents: operation.header.extensions.parents,
                         },
                     );
-                },
+                }
                 CampaignCollaborationEvent::GovernanceClaimed {
                     proposal,
                     context_hash,
@@ -268,7 +381,7 @@ where
                             author,
                             context_hash,
                         });
-                },
+                }
                 CampaignCollaborationEvent::GovernanceResolutionProposed { resolution, .. } => {
                     view.governance_resolution_proposals.insert(
                         operation_id,
@@ -278,7 +391,7 @@ where
                             parents: operation.header.extensions.parents,
                         },
                     );
-                },
+                }
                 CampaignCollaborationEvent::GovernanceResolutionClaimed {
                     proposal,
                     context_hash,
@@ -291,7 +404,7 @@ where
                             author,
                             context_hash,
                         });
-                },
+                }
                 CampaignCollaborationEvent::RecognitionClaimed {
                     proposal,
                     resulting_head,
@@ -306,13 +419,15 @@ where
                             resulting_head,
                             context_hash,
                         });
-                },
+                }
                 // Active text is served from its checkpoint, not this vote
                 // and governance fold over the retained log.
                 CampaignCollaborationEvent::FactAuthored { .. }
                 | CampaignCollaborationEvent::FactRetracted { .. }
                 | CampaignCollaborationEvent::DraftProposed { .. }
-                | CampaignCollaborationEvent::CounterChanged { .. } => {},
+                | CampaignCollaborationEvent::CounterChanged { .. } => {}
+                #[cfg(feature = "campaign-p2p-net")]
+                CampaignCollaborationEvent::AuthorRevoked { .. } => {}
             }
         }
         Ok(view)

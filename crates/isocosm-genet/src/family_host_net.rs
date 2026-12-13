@@ -10,6 +10,7 @@
 //! contact may also receive the signed full-world checkpoint and record log.
 
 use super::*;
+use crate::campaign_authoring::{AuthoringOptions, AuthoringPort};
 use super::invite::{RECORD_SALT, REPLICA_TERMS, ReplicaOffer, TERMS, now_ms};
 use graphshell_host::invitation::{Card, Contact, Invitation, Signer};
 use isonetry::family_network::{
@@ -44,6 +45,7 @@ pub(crate) struct HostNet {
     published_handoff: Option<chirograph::ContentHash>,
     transfer_to: Option<PathBuf>,
     can_invite: bool,
+    authoring: Option<AuthoringPort>,
 }
 
 pub(crate) fn replica_file(contact: &Contact) -> String {
@@ -79,13 +81,19 @@ impl FamilyTable {
     /// additionally receives its own signed replica offer and authenticated log lane.
     pub(crate) fn host_peers(&mut self, signer: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
         replica_contact: Option<Contact>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<HostNet, String> {
+        self.host_peers_with_authoring(signer, handoff, replica_contact, wake, None)
+    }
+
+    pub(crate) fn host_peers_with_authoring(&mut self, signer: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
+        replica_contact: Option<Contact>, wake: Arc<dyn Fn() + Send + Sync>,
+        authoring: Option<AuthoringOptions>) -> Result<HostNet, String> {
         std::fs::create_dir_all(&handoff).map_err(|e| format!("{}: {e}", handoff.display()))?;
         let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()
             .map_err(|e| e.to_string())?;
         let identity: &dyn personae::IdentityProvider = &*signer;
         let owner = signer.master_public_key().to_bytes();
         if self.owner_root(&*signer)? != owner { return Err("only the table's recorded owner can host it".into()); }
-        let transport = Arc::new(runtime.block_on(invited::bind(&*signer, &TERMS, replica_contact.is_some()))?);
+        let transport = Arc::new(runtime.block_on(invited::bind(&*signer, &TERMS, replica_contact.is_some() || authoring.is_some()))?);
         let session = self.invitation_session();
         let card = Card { version: graphshell_host::invitation::VERSION, session, owner: Contact::create(&*signer, &TERMS)?,
             ticket: runtime.block_on(transport.ticket()).map_err(|e| e.to_string())? };
@@ -139,7 +147,9 @@ impl FamilyTable {
             });
             Some(outbox)
         } else { None };
-        self.open_admission(runtime, signer, transport, handoff, card, outbox, record_topic, true, wake)
+        let mut network = self.open_admission(runtime, signer, transport, handoff, card, outbox, record_topic, true, wake.clone())?;
+        network.attach_authoring(authoring, &self.host, self.founded_here, wake)?;
+        Ok(network)
     }
 
     /// Keep the named replica's already bound carrier when becoming host.
@@ -154,7 +164,7 @@ impl FamilyTable {
     /// Reopen the successor's own ledger with the original seat and the
     /// exact retained lease. The old owner's file remains frozen.
     pub(crate) fn resume_successor(path: &Path, signer: Arc<dyn Signer + Send + Sync>,
-        handoff: PathBuf, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(Self, HostNet), String> {
+        handoff: PathBuf, wake: Arc<dyn Fn() + Send + Sync>, authoring: Option<AuthoringOptions>) -> Result<(Self, HostNet), String> {
         let host = FamilyHost::resume_file(path, Execution::Grouped, FamilyLimits::default(), FamilyLedgerLimits::default())?;
         let party = Contact::create(&*signer, &TERMS)?;
         let mut table = Self::successor(host, party.peer())?;
@@ -168,10 +178,11 @@ impl FamilyTable {
         lease.take_host(&TERMS, &table.host, predecessor, previous, &*signer, now)?;
         let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()
             .map_err(|error| error.to_string())?;
-        let transport = Arc::new(runtime.block_on(invited::bind(&*signer, &TERMS, false))?);
+        let transport = Arc::new(runtime.block_on(invited::bind(&*signer, &TERMS, authoring.is_some()))?);
         let mut card = lease.route.successor.clone();
         card.ticket = runtime.block_on(transport.ticket()).map_err(|error| error.to_string())?;
-        let network = table.successor_peers(runtime, signer, transport, handoff, card, wake)?;
+        let mut network = table.successor_peers(runtime, signer, transport, handoff, card, wake.clone())?;
+        network.attach_authoring(authoring, &table.host, false, wake)?;
         Ok((table, network))
     }
 
@@ -240,7 +251,7 @@ impl FamilyTable {
             }
         });
         Ok(HostNet { runtime, signer, transport, handoff, handoff_dirty, admitted, outbox, record_topic,
-            published_handoff: None, transfer_to: None, can_invite })
+            published_handoff: None, transfer_to: None, can_invite, authoring: None })
     }
 
     /// The signed checkpoint, served to an admitted peer that asks for exactly it.
@@ -258,6 +269,38 @@ impl FamilyTable {
 }
 
 impl HostNet {
+    pub(crate) fn attach_authoring(
+        &mut self, options: Option<AuthoringOptions>, host: &FamilyHost, founded_here: bool,
+        wake: Arc<dyn Fn() + Send + Sync>,
+    ) -> Result<(), String> {
+        if let Some(options) = options {
+            let mut port = self.runtime.block_on(options.attach(&self.transport, self.signer.clone()))?;
+            self.runtime.block_on(port.confirm_pending_rule(host, founded_here))?;
+            self.retain_authoring(port, wake);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn retain_authoring(&mut self, port: AuthoringPort, wake: Arc<dyn Fn() + Send + Sync>) {
+        self.authoring = Some(port);
+        self.runtime.spawn(async move {
+            loop {
+                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+                wake();
+            }
+        });
+    }
+
+    pub(crate) fn take_drafts(&mut self) -> Option<Option<isocosm_views::DraftPane>> {
+        self.authoring.as_mut().and_then(AuthoringPort::take_drafts)
+    }
+
+    pub(crate) fn publish_drafts(
+        &mut self, table: &FamilyTable, request: isocosm_views::DraftPublish,
+    ) -> Result<(), String> {
+        let editor = self.authoring.as_mut().ok_or("This window has no authoring scope.")?;
+        self.runtime.block_on(editor.publish(&table.host, request))
+    }
     /// The owner thread's turn: invite new contacts, serve newly admitted
     /// sessions, and hand accepted records to the publisher. Returns the new
     /// sessions' request pumps and anything worth showing.
@@ -277,7 +320,12 @@ impl HostNet {
                 Ok((mut bridge, pump)) => {
                     if let Some((topic, _)) = self.record_topic.filter(|(_, access)| access.permits(session.principal.subject, now_ms())) {
                         if let Ok(peer) = transport::PeerID::from_bytes(&session.principal.subject) {
-                            let _ = self.runtime.block_on(self.transport.set_topics(peer, &[murm_sync::sync_overlay_topic(topic)]));
+                            let _ = self.runtime.block_on(self.transport.add_topics(peer, &[murm_sync::sync_overlay_topic(topic)]));
+                        }
+                    }
+                    if let Some(port) = &self.authoring {
+                        if let Ok(peer) = transport::PeerID::from_bytes(&session.principal.subject) {
+                            let _ = self.runtime.block_on(self.transport.add_topics(peer, &[port.topic()]));
                         }
                     }
                     pumps.push(pump);
@@ -309,6 +357,14 @@ impl HostNet {
         } else {
             // Projection-only hosting consumes accepted publications locally. Durable history remains on the host.
             table.host.drain_records();
+        }
+        if let Some(port) = &mut self.authoring {
+            match self.runtime.block_on(port.refresh(Some(&table.host))) {
+                Ok(Some(count)) => notes.push(format!("Updated local campaign draft export ({count} records)")),
+                Ok(None) => {},
+                Err(error) => notes.push(format!("Campaign draft export refused: {error}")),
+            }
+            notes.extend(port.take_pending_note());
         }
         (pumps, notes)
     }

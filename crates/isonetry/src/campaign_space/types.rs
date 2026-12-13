@@ -12,6 +12,18 @@ pub struct CampaignExt {
     pub branch_id: [u8; 32],
     #[serde(default)]
     pub parents: Vec<[u8; 32]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub author_attestation: Option<insigne::DerivedKeyAttestation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub author_revision: Option<CampaignAuthorRevision>,
+}
+
+/// The exact draft lane and signed Gemot revision observed during writing.
+/// Older unscoped collaboration records do not carry this field.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CampaignAuthorRevision {
+    pub topic: [u8; 32],
+    pub heads: Vec<[u8; 32]>,
 }
 
 /// A social record in campaign history.
@@ -61,14 +73,34 @@ pub enum CampaignCollaborationEvent {
     },
     /// Public authored text. Its signed operation id distinguishes competing
     /// assertions even if they describe the same world object.
-    FactAuthored { fact: isocosm_campaign::WorldFact, at_ms: u64 },
+    FactAuthored {
+        fact: isocosm_campaign::WorldFact,
+        at_ms: u64,
+    },
     /// An author's withdrawal of their own fact. Another person's fact
     /// requires a typed, recognized campaign proposal instead.
-    FactRetracted { fact: [u8; 32], at_ms: u64 },
+    FactRetracted {
+        fact: [u8; 32],
+        at_ms: u64,
+    },
     /// A working map cell or dialogue order, without live play authority.
-    DraftProposed { change: CampaignDraftChange, at_ms: u64 },
+    DraftProposed {
+        change: CampaignDraftChange,
+        at_ms: u64,
+    },
     /// Frictionless arithmetic only for explicitly unbounded collaborative counters.
-    CounterChanged { counter: String, delta: i64, context: [u8; 32], at_ms: u64 },
+    CounterChanged {
+        counter: String,
+        delta: i64,
+        at_ms: u64,
+    },
+    /// An accepted Gemot membership change commits this exact historical
+    /// cutoff; the working record carries the committed set to late readers.
+    #[cfg(feature = "campaign-p2p-net")]
+    AuthorRevoked {
+        frontier: crate::campaign_sync::AuthorRevocationFrontier,
+        at_ms: u64,
+    },
 }
 
 impl CampaignCollaborationEvent {
@@ -85,6 +117,8 @@ impl CampaignCollaborationEvent {
             | Self::FactRetracted { at_ms, .. }
             | Self::DraftProposed { at_ms, .. }
             | Self::CounterChanged { at_ms, .. } => *at_ms,
+            #[cfg(feature = "campaign-p2p-net")]
+            Self::AuthorRevoked { at_ms, .. } => *at_ms,
         }
     }
 }
@@ -283,4 +317,3 @@ impl CampaignRecognitionStatus {
         self.applicable_heads.len() > 1
     }
 }
-

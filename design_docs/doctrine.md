@@ -1121,10 +1121,9 @@ cases, doctrine (Recommended)".*
 
 Where order matters (the sim's world advance, live tactics, contested cells
 and resources), one sequencer accepts intents, each checked against the
-revision it was made from; a stale one is refused. The sequencer is a role, a
-lease or a turn: it can be handed off, and it is separate from edit authority
-(two GMs may both hold authority while one sequences) and from the network
-role (host, relay, peer).
+revision it was made from; stale intents are refused. A sequencing role,
+lease or turn can be handed off, separate from edit authority (two GMs
+may edit while one sequences) and from network roles (host, relay, peer).
 
 Where order does not matter (campaign authoring: facts, drafts, maps,
 packs), writers sign concurrent operations, and a type-specific materializer
@@ -1134,11 +1133,14 @@ until resolution against a revision. Dialogue option IDs survive changes to
 their order keys; keep conflicting orders for explicit resolution. Merge
 distinct pack records and inventory fields; keep competing values for review.
 Resolve pack edits into an exact next version. Count each authorized unbounded
-delta once. The campaign confirms its rule; a pack or Moot only suggests it.
+delta once. Signed Gemot Write or Manage is scoped separately from voting.
+The campaign confirms its recognition rule; a pack or Moot only suggests it.
+The host publishes selected facts and resolutions against the reviewed revision.
+Private channels stay scoped; retractions update the published baseline.
 
 An offline branch returns as a proposal against the trunk.
 
-Links: draws on 104, 105, 910, 956, 960, 1323, 1324, 1328, 1329, 1330, 1331 · summary Live order uses a sequencer; authored catalog changes merge independent work and retain alternatives. Campaign rules require confirmation, and authorized unbounded counter deltas count once.
+Links: draws on 104, 105, 910, 956, 960, 1323, 1324, 1328, 1329, 1330, 1331, 1332, 1337 · summary Scoped signed authors draft; the host explicitly publishes reviewed selections; the campaign selects its separate voting rule.
 
 *Refined 2026-12-13 from cases 1328–1331. Mark: "Confirm a rule at creation or binding. A pack or Moot can suggest it, but the campaign must accept it."*
 
@@ -2148,25 +2150,27 @@ Links: draws on 443, 815 · summary A window plays one mode and switches in plac
 
 ### Host 5. The family session
 
-`isonetry`, remade, is the family's session layer. One host sequences each
-world (Record 1): peers send requests over admitted stream and Graphshell
-requests, and the host replicates the accepted native log plus opaque section
-changes over Stickleback joined spaces. A replica never reruns a product
-adapter to decide an intent. Replicating the full world is a separate grant
-from seeing a projection or holding a seat. An ordinary invited seat downloads
-the content the host discloses to it. The host holds and resolves the exact
-campaign pack pins. A signed transfer names the next holder at the last
-accepted record and freezes the old host. The same signed card redirects
-live and offline guests. The willing replica replays the frozen record and
-takes over on its existing carrier. Ownership, private saves and replica grants stay
-separate. Peers replay accepted records without redeciding intent.
+`isonetry` is the family session layer. One host sequences each world (Record
+1). Peers send admitted Graphshell requests, then replay the accepted native
+log and opaque section changes over Stickleback without redeciding intent.
+Full replication is a separate grant from seeing a projection or holding a
+seat. The host resolves exact pack pins and discloses only each seat's
+content. An explicit transfer names the new host at the last accepted record
+and freezes the old host. Its signed card redirects live and offline guests.
+The willing replica replays that record and hosts on its original carrier.
+Ownership, private saves and replica grants stay separate.
 Freeze a secret channel's Gemot readers and signed revision, excluding Pull;
 recheck before disclosure. Confirm `.family` publication on each platform;
 uncertain publication freezes the host until verified reopen.
+Drafts disclose only to scoped Read, Write and Manage; losing access closes
+live sync. At removal or loss of Write, sign the exact accepted author cut.
+Isocosm stages each draft list locally. The authorized Gemot manager signs
+the membership change and its digest; Isocosm verifies the returned change.
+Staging leaves the existing grant in force.
 
-Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, record.1 · summary A signed transfer freezes the old sequencer and redirects guests to the willing replica's existing address; ownership, disclosure, and durable publication keep their own checks.
+Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, record.1 · summary A signed transfer preserves ownership; scoped draft reads rejudge live connections, and revocation preserves only the Gemot-signed acknowledged author frontier.
 
-*Refined 2026-12-13 from case 1327 (Mark: "The named replica opts in and its existing window becomes host after replaying the frozen record. Its address stays valid.").*
+*Refined 2026-12-13 from case 1336 (Mark: "Keep signing in Gemot. Isocosm stages the draft lists, hands Gemot the digest and checks the returned membership change. Keep Isocosm grants unchanged.").*
 
 ## Mesocosm
 

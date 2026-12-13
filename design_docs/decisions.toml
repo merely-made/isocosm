@@ -7266,6 +7266,54 @@ summary = "Confirm the recognition rule at campaign creation or binding; packs a
 draws_on = ["1318", "1321", "record.1"]
 plans = ["session-network"]
 
+[cases."1332"]
+title = "Campaign authoring uses a scoped signed Gemot group"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Bind each authoring scope to a signed Gemot group, admit Write and Manage, and keep voting separate."
+draws_on = ["962", "1283", "1320", "1331", "record.1"]
+plans = ["session-network"]
+
+[cases."1333"]
+title = "Draft readers see only their scope; removal closes the live sync"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Read, Write and Manage may see their scope's drafts; Pull is excluded and membership loss closes live sync."
+draws_on = ["1283", "1320", "1332", "host.5"]
+plans = ["session-network"]
+
+[cases."1334"]
+title = "A signed author cutoff preserves exactly the acknowledged drafts"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Retain acknowledged work and enforce the signed exact author frontier on rejoin; refuse backdated edits outside it."
+draws_on = ["1318", "1332", "1333", "record.1"]
+plans = ["session-network"]
+
+[cases."1335"]
+title = "Gemot signs the purpose-tagged cutoff digest with the membership change"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Bind the exact author cut to the signed Gemot removal or write-losing demotion, without exposing another scope's draft list."
+draws_on = ["1320", "1332", "1333", "1334", "host.5"]
+plans = ["session-network"]
+
+[cases."1336"]
+title = "Gemot approves and signs an Isocosm author cutoff"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Isocosm stages scoped acknowledgement lists; the authorized Gemot manager approves and signs the exact revision."
+draws_on = ["1332", "1334", "1335", "host.5"]
+plans = ["session-network"]
+
+[cases."1337"]
+title = "The host publishes a reviewed selection, not the working log"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Publish selected facts and exact reviewed resolutions through the host; retain private working scope and update published retractions."
+draws_on = ["1283", "1318", "1321", "1323", "1332", "1333", "1336", "record.1"]
+plans = ["session-network"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8146,6 +8194,48 @@ source = "design_docs/2026-10-28_session_network_plan.md"
 area = "Record and history"
 summary = "The campaign confirms its own rule; external defaults are suggestions."
 draws_on = ["1331", "record.1"]
+
+[decisions."session-network D16"]
+title = "signed author groups (2026-12-13), refines Record 1; promoted to case 1332"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Apply a signed scoped Gemot writer check at local and remote admission, separately from voting."
+draws_on = ["1331", "1332", "record.1"]
+
+[decisions."session-network D17"]
+title = "scoped draft readers (2026-12-13), refines Host 5; promoted to case 1333"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "Disclose each draft log only to its scoped Read, Write and Manage, and close already-open unauthorized sessions."
+draws_on = ["1332", "1333", "host.5"]
+
+[decisions."session-network D18"]
+title = "acknowledged drafts at revocation (2026-12-13), refines Record 1; promoted to case 1334"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Preserve the exact signed frontier, without treating a historical write grant as permission for a new edit."
+draws_on = ["1332", "1334", "record.1"]
+
+[decisions."session-network D19"]
+title = "membership commitment (2026-12-13), refines Host 5; promoted to case 1335"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "One signed group membership change commits the applicable scope frontiers, with isolation between their draft lists."
+draws_on = ["1334", "1335", "host.5"]
+
+[decisions."session-network D20"]
+title = "signing remains in Gemot (2026-12-13), refines Host 5; promoted to case 1336"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Host and network"
+summary = "Isocosm checkpoints the pending lists locally, then waits for the exact approved Gemot membership action."
+draws_on = ["1334", "1335", "1336", "host.5"]
+
+[decisions."session-network D21"]
+title = "explicit campaign publication (2026-12-13), refines Record 1; promoted to case 1337"
+source = "design_docs/2026-10-28_session_network_plan.md"
+area = "Record and history"
+summary = "Only the native host publishes a reviewed selection; opening a working view or granting a play seat does not publish its material."
+draws_on = ["1283", "1318", "1321", "1323", "1332", "1333", "1337", "record.1"]
 
 [decisions."sim-execution D1"]
 title = "draw keys (2026-10-19), refines Processes 7"
@@ -9206,8 +9296,8 @@ draws_on = ["443", "815"]
 title = "The family session"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "A signed transfer freezes the old sequencer and redirects guests to the willing replica's existing address; ownership, disclosure, and durable publication keep their own checks."
-draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "record.1"]
+summary = "A signed transfer preserves ownership; scoped draft reads rejudge live connections, and revocation preserves only the Gemot-signed acknowledged author frontier."
+draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "record.1"]
 
 [statements."licensing.1"]
 title = "Rulesets"
@@ -9599,8 +9689,8 @@ draws_on = ["5", "84", "86", "record.3"]
 title = "Consistency is chosen per domain"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Live order uses a sequencer; authored catalog changes merge independent work and retain alternatives. Campaign rules require confirmation, and authorized unbounded counter deltas count once."
-draws_on = ["104", "105", "910", "956", "960", "1323", "1324", "1328", "1329", "1330", "1331"]
+summary = "Scoped signed authors draft; the host explicitly publishes reviewed selections; the campaign selects its separate voting rule."
+draws_on = ["104", "105", "910", "956", "960", "1323", "1324", "1328", "1329", "1330", "1331", "1332", "1337"]
 
 [statements."record.2"]
 title = "Three tiers of keeping"

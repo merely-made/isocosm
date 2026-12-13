@@ -7,6 +7,7 @@ use cosmograph_overlay::vtt::CellEdit;
 use isocosm_campaign::{EquipmentSlot, ItemId};
 
 use super::*;
+#[cfg(test)]
 use crate::family::FamilyHost;
 
 pub const CAMPAIGN_DRAFT_SECTION: &str = "isocosm/collaborative-drafts";
@@ -103,12 +104,12 @@ impl CampaignDraftChange {
         match self {
             Self::MapCell { map, cell } if map.trim().is_empty() || cell.kind.trim().is_empty() => {
                 Err("map cell draft needs a map id and cell kind".into())
-            },
+            }
             Self::DialogueOrder {
                 dialogue, option, ..
             } if dialogue.trim().is_empty() || option.trim().is_empty() => {
                 Err("dialogue order draft needs stable dialogue and option ids".into())
-            },
+            }
             Self::PackRecord {
                 pack,
                 base,
@@ -121,16 +122,16 @@ impl CampaignDraftChange {
                 || bytes.as_ref().is_some_and(Vec::is_empty) =>
             {
                 Err("pack edit needs its exact base and an addressed record".into())
-            },
+            }
             Self::InventoryField { item, field, value } if !item.0.trim().is_empty() => {
                 field.validate(value)
-            },
+            }
             Self::InventoryField { .. } => Err("inventory edit needs a stable item id".into()),
             Self::EquipmentSlot { wearer, item, .. }
                 if *wearer == 0 || item.as_ref().is_some_and(|id| id.0.trim().is_empty()) =>
             {
                 Err("equipment slot edit needs a wearer and valid item id".into())
-            },
+            }
             _ => Ok(()),
         }
     }
@@ -251,13 +252,22 @@ impl AcceptedDrafts {
 /// A replica or reopened host reads the accepted authoring choices without the
 /// original draft log. This API does not install geometry or invoke dialogue.
 pub fn accepted_drafts(save: &WorldSave) -> Result<Vec<CampaignDraftCandidate>, String> {
-    let Some(bytes) = save.sections.get(CAMPAIGN_DRAFT_SECTION) else {
+    accepted_drafts_from_sections(&save.sections)
+}
+
+/// Read accepted choices without copying a world or opening its author log.
+pub fn accepted_drafts_from_sections(
+    sections: &BTreeMap<String, Vec<u8>>,
+) -> Result<Vec<CampaignDraftCandidate>, String> {
+    let Some(bytes) = sections.get(CAMPAIGN_DRAFT_SECTION) else {
         return Ok(Vec::new());
     };
     Ok(AcceptedDrafts::decode(bytes)?.choices)
 }
 
+#[cfg(any(test, feature = "campaign-p2p-net"))]
 impl<B: Backend> CampaignSpace<B> {
+    #[cfg(test)]
     pub async fn draft_cut(&self, host: &FamilyHost) -> Result<CampaignDraftCut, String> {
         host.ensure_confirmed()?;
         let operations = self.operations().await.map_err(|error| error.to_string())?;
@@ -270,6 +280,7 @@ impl<B: Backend> CampaignSpace<B> {
 
     /// Record reviewed authoring choices through the ordinary host sequencer.
     /// No part of a batch lands if any target or candidate set went stale.
+    #[cfg(test)]
     pub async fn resolve_drafts(
         &self,
         host: &FamilyHost,
@@ -284,58 +295,80 @@ impl<B: Backend> CampaignSpace<B> {
         }
         let world = host.world();
         world.product_sections(world.cut()?, |_, sections| {
-            let mut saved =
-                self.accepted_drafts(sections.get(CAMPAIGN_DRAFT_SECTION).map(Vec::as_slice))?;
-            let mut view = cut(revision, &operations, &saved)?;
-            let mut changes = false;
-            for choice in choices {
-                let candidates = view
-                    .candidates
-                    .remove(&choice.target)
-                    .ok_or("draft target is no longer open")?;
-                let current: BTreeSet<_> =
-                    candidates.iter().map(|candidate| candidate.id).collect();
-                if current != choice.reviewed {
-                    return Err("draft alternatives changed since review".into());
-                }
-                let winner = candidates
-                    .into_iter()
-                    .find(|candidate| candidate.id == choice.chosen)
-                    .ok_or("the selected draft is not in the reviewed alternatives")?;
-                view.accepted.insert(choice.target.clone(), winner);
-                saved.resolved.extend(current);
-                changes = true;
-            }
             let mut next = sections.clone();
-            if changes {
-                let mut orders = BTreeSet::new();
-                let mut equipped = BTreeSet::new();
-                for candidate in view.accepted.values() {
-                    if let CampaignDraftChange::DialogueOrder {
-                        dialogue, order, ..
-                    } = &candidate.change
-                    {
-                        if !orders.insert((dialogue, order)) {
-                            return Err("resolve dialogue options to distinct order keys".into());
-                        }
-                    }
-                    if let CampaignDraftChange::EquipmentSlot {
-                        item: Some(item), ..
-                    } = &candidate.change
-                    {
-                        if !equipped.insert(item) {
-                            return Err("resolve the item's conflicting equipment slots".into());
-                        }
-                    }
-                }
-                saved.choices = view.accepted.into_values().collect();
-                next.insert(
-                    CAMPAIGN_DRAFT_SECTION.into(),
-                    serde_json::to_vec(&saved).map_err(|error| error.to_string())?,
-                );
-            }
+            self.prepare_choices(&mut next, revision, &operations, choices)?;
             Ok(((), next))
         })
+    }
+
+    #[cfg(feature = "campaign-p2p-net")]
+    pub(super) fn reviewed_drafts(
+        &self,
+        sections: &BTreeMap<String, Vec<u8>>,
+        revision: u64,
+        operations: &[Operation<CampaignExt>],
+    ) -> Result<CampaignDraftCut, String> {
+        let saved =
+            self.accepted_drafts(sections.get(CAMPAIGN_DRAFT_SECTION).map(Vec::as_slice))?;
+        cut(revision, operations, &saved)
+    }
+
+    pub(super) fn prepare_choices(
+        &self,
+        sections: &mut BTreeMap<String, Vec<u8>>,
+        revision: u64,
+        operations: &[Operation<CampaignExt>],
+        choices: &[CampaignDraftResolution],
+    ) -> Result<(), String> {
+        let mut saved =
+            self.accepted_drafts(sections.get(CAMPAIGN_DRAFT_SECTION).map(Vec::as_slice))?;
+        let mut view = cut(revision, operations, &saved)?;
+        let mut changes = false;
+        for choice in choices {
+            let candidates = view
+                .candidates
+                .remove(&choice.target)
+                .ok_or("draft target is no longer open")?;
+            let current: BTreeSet<_> = candidates.iter().map(|candidate| candidate.id).collect();
+            if current != choice.reviewed {
+                return Err("draft alternatives changed since review".into());
+            }
+            let winner = candidates
+                .into_iter()
+                .find(|candidate| candidate.id == choice.chosen)
+                .ok_or("the selected draft is not in the reviewed alternatives")?;
+            view.accepted.insert(choice.target.clone(), winner);
+            saved.resolved.extend(current);
+            changes = true;
+        }
+        if changes {
+            let mut orders = BTreeSet::new();
+            let mut equipped = BTreeSet::new();
+            for candidate in view.accepted.values() {
+                if let CampaignDraftChange::DialogueOrder {
+                    dialogue, order, ..
+                } = &candidate.change
+                {
+                    if !orders.insert((dialogue, order)) {
+                        return Err("resolve dialogue options to distinct order keys".into());
+                    }
+                }
+                if let CampaignDraftChange::EquipmentSlot {
+                    item: Some(item), ..
+                } = &candidate.change
+                {
+                    if !equipped.insert(item) {
+                        return Err("resolve the item's conflicting equipment slots".into());
+                    }
+                }
+            }
+            saved.choices = view.accepted.into_values().collect();
+            sections.insert(
+                CAMPAIGN_DRAFT_SECTION.into(),
+                serde_json::to_vec(&saved).map_err(|error| error.to_string())?,
+            );
+        }
+        Ok(())
     }
 
     fn accepted_drafts(&self, bytes: Option<&[u8]>) -> Result<AcceptedDrafts, String> {
@@ -358,6 +391,7 @@ impl<B: Backend> CampaignSpace<B> {
     }
 }
 
+#[cfg(any(test, feature = "campaign-p2p-net"))]
 fn cut(
     revision: u64,
     operations: &[Operation<CampaignExt>],
@@ -377,7 +411,7 @@ fn cut(
                 .or_default()
                 .push(CampaignDraftCandidate {
                     id,
-                    author: *operation.header.verifying_key.as_bytes(),
+                    author: space::stable_author(operation).map_err(|error| error.to_string())?,
                     change,
                 });
         }

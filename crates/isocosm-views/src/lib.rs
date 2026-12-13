@@ -76,6 +76,7 @@ pub use state::{
     WHEEL_BOARD_TILES, WHEEL_NOTCH_PX,
 };
 pub use state::{VttActionRequest, VttActionView, VttCardValue, VttCardView, VttProjectionView};
+pub use state::{DraftAlternative, DraftFactRow, DraftPane, DraftPublish, DraftReviewGroup};
 pub use state::{OvermapMotionState, OvermapMotionTick};
 pub use state::native::{Acceptance as NativeAcceptance, NativeUi, QuickstartChoice, TableFileAction, PhysicalRequest, PhysicalOutcome,
     ItemsRequest, ItemsOutcome, ItemsFileAction};

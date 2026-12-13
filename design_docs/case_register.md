@@ -526,6 +526,9 @@ three design docs that cite it. The record holds the words.
 | 1329 | Merge independent item draft fields and retain conflicting locations, slots and values for review. | [session network](2026-10-28_session_network_plan.md) |
 | 1330 | Fold each authorized unbounded counter delta once; keep physical stock and bounds sequenced. | [session network](2026-10-28_session_network_plan.md) |
 | 1331 | Confirm the recognition rule at campaign creation or binding; packs and Moots only suggest. | [session network](2026-10-28_session_network_plan.md) |
+| 1332 | Bind each authoring scope to a signed Gemot group, admit Write and Manage, and keep voting separate. | [session network](2026-10-28_session_network_plan.md) |
+| 1334 | Retain acknowledged work and enforce the signed exact author frontier on rejoin; refuse backdated edits outside it. | [session network](2026-10-28_session_network_plan.md) |
+| 1337 | Publish selected facts and exact reviewed resolutions through the host; retain private working scope and update published retractions. | [session network](2026-10-28_session_network_plan.md) |
 
 ## World generation
 
@@ -867,6 +870,9 @@ three design docs that cite it. The record holds the words.
 | 1325 | Sign an explicit successor against the accepted cut and freeze the old host; keep ownership, private saves and replica grants separate. | [session network](2026-10-28_session_network_plan.md) |
 | 1326 | Live guests follow a signed redirect; offline guests get the same successor card from the folder and use their original seat rights. | [session network](2026-10-28_session_network_plan.md) |
 | 1327 | A willing named replica becomes host in its existing window after terminal replay, with its existing address. | [session network](2026-10-28_session_network_plan.md) |
+| 1333 | Read, Write and Manage may see their scope's drafts; Pull is excluded and membership loss closes live sync. | [session network](2026-10-28_session_network_plan.md) |
+| 1335 | Bind the exact author cut to the signed Gemot removal or write-losing demotion, without exposing another scope's draft list. | [session network](2026-10-28_session_network_plan.md) |
+| 1336 | Isocosm stages scoped acknowledgement lists; the authorized Gemot manager approves and signs the exact revision. | [session network](2026-10-28_session_network_plan.md) |
 
 ## Mesocosm
 

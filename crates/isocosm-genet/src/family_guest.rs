@@ -5,6 +5,7 @@
 //! then dials the owner over the admitted stream and presents its seat projections.
 //! Full replicas additionally require an owner-issued replication grant and a local opt-in.
 
+use crate::campaign_authoring::{AuthoringOptions, AuthoringPort};
 use crate::family_table::{
     host_net::{CARD_FILE, HostNet, read_json, replica_file, successor_request_file, write_json},
     invite::{ReplicaOffer, TERMS, now_ms},
@@ -67,6 +68,7 @@ pub(crate) struct FamilyGuest {
     records: Option<Box<Records>>,
     opt_in: Option<OptIn>,
     transfer: Option<Box<PendingTransfer>>,
+    authoring: Option<AuthoringPort>,
 }
 
 #[derive(Clone)]
@@ -100,6 +102,15 @@ impl FamilyGuest {
 
     pub(crate) fn start_with_transfer(identity: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
         replicate: bool, ledger: Option<PathBuf>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(Self, PathBuf), String> {
+        Self::start_with_authoring(identity, handoff, replicate, ledger, wake, None)
+    }
+
+    pub(crate) fn start_with_authoring(identity: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
+        replicate: bool, ledger: Option<PathBuf>, wake: Arc<dyn Fn() + Send + Sync>,
+        options: Option<AuthoringOptions>) -> Result<(Self, PathBuf), String> {
+        if options.as_ref().is_some_and(AuthoringOptions::has_rule_review) {
+            return Err("The local table host confirms the campaign rule.".into());
+        }
         if ledger.as_ref().is_some_and(|path| !replicate || path.exists()) {
             return Err("accepting handoff needs --replicate and a new successor ledger path".into());
         }
@@ -119,7 +130,9 @@ impl FamilyGuest {
         let contact_path = handoff.join(format!("{name}.contact.json"));
         // A fresh join also asks the owner to inspect an existing, possibly expired invitation.
         write_json(&contact_path, &contact)?;
-        let transport = Arc::new(runtime.block_on(invited::bind(&*identity, &TERMS, replicate))?);
+        let transport = Arc::new(runtime.block_on(invited::bind(&*identity, &TERMS, replicate || options.is_some()))?);
+        let authoring = options.map(|options| runtime.block_on(options.attach(&transport, identity.clone()))).transpose()?;
+        let author_topic = authoring.as_ref().map(AuthoringPort::topic);
         let (commands, mut command_rx) = command::unbounded_channel();
         let (event_tx, events) = mpsc::channel();
         let handle = runtime.handle().clone();
@@ -136,7 +149,7 @@ impl FamilyGuest {
                 if command_rx.is_closed() { break; }
                 if invitation_path.exists() && (card_path.exists() || route_path.exists()) {
                     match run(&handle, &*identity, &worker_transport, &invitation_path, &card_path,
-                        replicate.then_some(offer_path.as_path()), request_path.as_deref(), &mut command_rx, &send) {
+                        replicate.then_some(offer_path.as_path()), request_path.as_deref(), author_topic, &mut command_rx, &send) {
                         Ok(()) => break,
                         Err(error) => {
                             send(Event::Status(format!("Reconnecting to the table: {error}")));
@@ -156,7 +169,7 @@ impl FamilyGuest {
             }
         }).map_err(|e| e.to_string())?;
         Ok((Self { runtime, commands, events, transport, worker, replica: None, records: None,
-            opt_in, transfer: None }, contact_path))
+            opt_in, transfer: None, authoring }, contact_path))
     }
 
     /// Ask the owner to apply one page action for this seat.
@@ -211,7 +224,19 @@ impl FamilyGuest {
                 Err(error) => turn.status = Some(format!("Replica stopped: {error}")),
             }
         }
+        if let Some(port) = &mut self.authoring {
+            match self.runtime.block_on(port.refresh(None)) {
+                Ok(Some(count)) => turn.status = Some(format!("Updated local campaign draft export ({count} records)")),
+                Ok(None) => {},
+                Err(error) => turn.status = Some(format!("Campaign draft export refused: {error}")),
+            }
+            if let Some(note) = port.take_pending_note() { turn.status = Some(note); }
+        }
         turn
+    }
+
+    pub(crate) fn take_drafts(&mut self) -> Option<Option<isocosm_views::DraftPane>> {
+        self.authoring.as_mut().and_then(AuthoringPort::take_drafts)
     }
 
     /// The accepted record this guest's replica has reached.
@@ -226,7 +251,7 @@ impl FamilyGuest {
     /// There is no second carrier during handoff. Drop only the old log
     /// subscription and guest traffic; move the bound overlay into the host.
     pub(crate) fn become_host(self, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(FamilyTable, HostNet), String> {
-        let Self { runtime, commands, transport, worker, events, replica, records, opt_in, transfer } = self;
+        let Self { runtime, commands, transport, worker, events, replica, records, opt_in, transfer, authoring } = self;
         let opt_in = opt_in.ok_or("this replica did not opt into handoff")?;
         let transfer = transfer.ok_or("there is no accepted transfer to this replica")?;
         let host = transfer.handoff.save_successor(&TERMS, &opt_in.ledger,
@@ -237,8 +262,9 @@ impl FamilyGuest {
         let _ = worker.join();
         if let Some(records) = records { let _ = runtime.block_on(records.leave_and_wait()); }
         let mut table = FamilyTable::successor(host, transport.local_peer_id().to_bytes())?;
-        let net = table.successor_peers(runtime, opt_in.signer, transport, opt_in.handoff,
-            transfer.handoff.route.successor, wake)?;
+        let mut net = table.successor_peers(runtime, opt_in.signer, transport, opt_in.handoff,
+            transfer.handoff.route.successor, wake.clone())?;
+        if let Some(port) = authoring { net.retain_authoring(port, wake); }
         Ok((table, net))
     }
 
@@ -293,6 +319,7 @@ enum SeatCard { Current(Card), Legacy(FamilyCard) }
 fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
     transport: &murm_sync::IrohOverlay, invitation_path: &std::path::Path,
     card_path: &std::path::Path, offer_path: Option<&std::path::Path>, request_path: Option<&std::path::Path>,
+    author_topic: Option<[u8; 32]>,
     commands: &mut command::UnboundedReceiver<Command>, send: &dyn Fn(Event)) -> Result<(), String> {
     let invitation: Invitation = read_json(invitation_path)?;
     let route_path = card_path.with_file_name(redirect::FILE);
@@ -317,6 +344,9 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
         tokio::time::timeout(TIMEOUT, carrier.pump.open(chirograph::CapabilityProfile::default())).await
             .map_err(|_| "table open timed out")?.map_err(|e| e.to_string())
     })?;
+    if let Some(topic) = author_topic {
+        handle.block_on(transport.add_topics(owner, &[topic])).map_err(|error| error.to_string())?;
+    }
     let descriptor = opened.descriptor;
     follow_redirect(&mut carrier, &descriptor, &invitation, peer, &route_path, &mut successors, false)?;
     let mut snapshots = BTreeMap::new();
@@ -333,7 +363,7 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
             let records = handle.block_on(Records::join(transport, murm_replication::MunimentStore::new(
                 muniment::MemoryBackend::new()), &offer.card.checkpoint, topic, pinned,
                 FamilyRecordAccess::until(owner.to_bytes(), expires), WireLimits::default(), 64))?;
-            handle.block_on(transport.set_topics(owner, &[murm_sync::sync_overlay_topic(topic)]))
+            handle.block_on(transport.add_topics(owner, &[murm_sync::sync_overlay_topic(topic)]))
                 .map_err(|e| e.to_string())?;
             let response = fetch_checkpoint(&mut |body| carrier.request(body), &offer.card.checkpoint)?;
             Ok(Event::Bootstrap { response, descriptor: offer.card.checkpoint, pinned, records: Box::new(records) })
@@ -382,7 +412,7 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
             tokio::select! {
                 action = commands.recv() => Ok::<_, String>(Incoming::Action(action)),
                 item = carrier.pump.recv() => Ok(Incoming::Item(item.map_err(|e| e.to_string())?)),
-                _ = tokio::time::sleep(Duration::from_millis(250)), if following => Ok(Incoming::Tick),
+                _ = tokio::time::sleep(Duration::from_millis(250)), if following || author_topic.is_some() => Ok(Incoming::Tick),
             }
         })?;
         match incoming {

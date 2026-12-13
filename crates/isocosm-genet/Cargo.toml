@@ -27,7 +27,10 @@ cosmograph = { workspace = true }
 cosmograph-host = { path = "../../cosmograph-host" }
 cosmograph-overlay = { workspace = true }
 isocosm-views = { workspace = true }
-isonetry = { workspace = true, features = ["iroh", "family-net"] }
+isonetry = { workspace = true, features = ["iroh", "family-net", "campaign-p2p-net"] }
+gemot = { workspace = true }
+mooting = { workspace = true }
+toml = "1"
 notochord = { workspace = true }
 # Peer admission over the holder's custody identity (stack-lift D4, isocosm
 # case 1060): co-op's invitation, lifted into graphshell-host, and Djinn's

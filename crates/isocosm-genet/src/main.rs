@@ -94,6 +94,7 @@ use seeded_selection as generator_selection;
 mod dispatch;
 mod family_table;
 mod family_guest;
+mod campaign_authoring;
 mod peer_session;
 mod generators;
 mod hooks;

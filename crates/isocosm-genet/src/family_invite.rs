@@ -103,8 +103,9 @@ impl FamilyTable {
             self.access = access;
             return Ok((renewed, participant));
         }
-        if self.access.peers.iter().any(|peer| peer.endpoint == guest.peer()) {
-            return Err("this transport key is already bound to a participant".into());
+        let reserved = self.participant_for_peer(guest.peer());
+        if reserved.is_some() && player != reserved {
+            return Err("name the existing participant to invite a contact with a legacy binding".into());
         }
         let invitation = Invitation::issue(signer, &TERMS, self.invitation_session(), guest, false, now, expires)?;
         let mut access = self.access.clone();
@@ -112,7 +113,9 @@ impl FamilyTable {
         let participant = self.host.world().product_sections(before, |session, sections| {
             let participant = match player {
                 Some(id) => {
-                    if id == access.host_participant || access.peers.iter().any(|peer| peer.participant == id) {
+                    if id == access.host_participant || access.peers.iter().any(|peer| {
+                        peer.participant == id && peer.endpoint != invitation.guest.peer()
+                    }) {
                         return Err("the selected participant already belongs to the host or another peer".into());
                     }
                     if !session.sim.state().population.get(id).is_some_and(cosmograph::directing::is_participant) {
@@ -130,7 +133,9 @@ impl FamilyTable {
                         .ok_or("native join named no participant")?
                 }
             };
-            access.peers.push(PeerParticipant { endpoint: invitation.guest.peer(), participant });
+            if reserved.is_none() {
+                access.peers.push(PeerParticipant { endpoint: invitation.guest.peer(), participant });
+            }
             access.invitations.push(invitation.clone());
             let mut next = sections.clone();
             next.insert(ACCESS_SECTION.to_owned(), serde_json::to_vec(&access).map_err(|e| e.to_string())?);
@@ -192,7 +197,7 @@ mod tests {
         let now = now_ms();
         // A valid issuer signature is not proof that the product accepted
         // and saved this grant when it bound the native participant.
-        let invitation = Invitation::issue(&owner, &TERMS, table.invitation_session(), contact,
+        let invitation = Invitation::issue(&owner, &TERMS, table.invitation_session(), contact.clone(),
             false, now, now + 60_000).unwrap();
         let principal = principal(peer, &table);
         let admitted = AdmittedSession {
@@ -214,6 +219,14 @@ mod tests {
         let refusal = table.admitted_endpoint(&admitted, Arc::new(|| {})).err().unwrap();
         assert!(refusal.contains("holds no invitation"), "{refusal}");
         assert_eq!(table.sequence(), before);
+
+        assert!(table.invite(&owner, contact.clone(), now, now + 60_000).is_err());
+        let (grant, seat) = table.invite_player(&owner, contact, Some(previous), now, now + 60_000).unwrap();
+        assert_eq!(seat, previous);
+        assert_eq!(table.invitation_count(), 1);
+        assert_eq!(table.access.peers.iter().filter(|binding| binding.endpoint == peer).count(), 1);
+        assert_eq!(table.sequence(), before + 1);
+        assert_eq!(table.admits(&admitted.principal, &[grant.grant], now).unwrap(), previous);
 
         let (_, pump) = BridgeEndpoint::for_admitted_session(&admitted, chirograph::EndpointDescriptor {
             label: String::new(), projections: Vec::new(),

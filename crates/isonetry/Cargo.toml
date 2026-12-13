@@ -24,6 +24,7 @@ vtt = [
 iroh = ["vtt", "dep:iroh", "dep:iroh-tickets", "dep:tokio", "dep:tracing"]
 campaign-p2p = [
     "vtt",
+    "dep:insigne",
     "dep:personae",
     "dep:mooting",
     "dep:murm-replication",
@@ -33,6 +34,7 @@ campaign-p2p = [
 ]
 campaign-p2p-net = [
     "dep:murm-sync",
+    "dep:gemot",
     "campaign-p2p",
     "dep:transport",
     "dep:tokio",

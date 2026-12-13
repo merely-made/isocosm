@@ -66,7 +66,7 @@ impl<B: Backend> CampaignSpace<B> {
         self.install_initial_rule(host, revision, selected.proposal.binding, Some(proposal))
     }
 
-    pub(super) fn confirmed_rule(
+    pub fn confirmed_rule(
         &self,
         world: &World,
     ) -> Result<Option<CampaignGovernanceBinding>, String> {
@@ -96,10 +96,11 @@ impl<B: Backend> CampaignSpace<B> {
     ) -> Result<(), String> {
         binding.validate().map_err(|error| error.to_string())?;
         host.ensure_confirmed()?;
+        let world = host.world();
+        let before = world.cut()?;
         if host.revision()? != revision {
             return Err("stale campaign rule confirmation".into());
         }
-        let world = host.world();
         let rule = ConfirmedRule {
             campaign: self.campaign_id(),
             branch: self.branch_id(),
@@ -107,7 +108,7 @@ impl<B: Backend> CampaignSpace<B> {
             proposal,
         };
         let bytes = serde_json::to_vec(&rule).map_err(|error| error.to_string())?;
-        world.product_sections(world.cut()?, |_, sections| {
+        world.product_sections(before, |_, sections| {
             if sections
                 .get(CAMPAIGN_RULE_SECTION)
                 .is_some_and(|prior| prior != &bytes)

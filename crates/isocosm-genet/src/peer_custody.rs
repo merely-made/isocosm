@@ -43,9 +43,14 @@ fn declaration(hosting: bool, records: bool) -> AppDeclaration {
     }
 }
 
-pub(super) fn identity(hosting: bool, records: bool) -> Result<CustodyIdentity, String> {
+pub(super) fn identity(hosting: bool, records: bool, authoring_salt: Option<String>) -> Result<CustodyIdentity, String> {
     let persona = super::arg("--persona").map(personae::vault::ProfileId);
-    CustodyIdentity::connect_declared_as("isocosm", declaration(hosting, records), persona)
+    let mut declared = declaration(hosting, records);
+    if let Some(salt) = authoring_salt {
+        declared.custody.operations.extend([Op::Sign, Op::Attest]);
+        declared.custody.acts.push(SaltUse::persona(SaltPattern::Exact(salt)));
+    }
+    CustodyIdentity::connect_declared_as("isocosm", declared, persona)
         .map_err(|error| format!("the custody identity is unavailable: {error}"))
 }
 

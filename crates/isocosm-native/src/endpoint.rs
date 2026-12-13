@@ -130,6 +130,10 @@ pub(crate) struct Cx<'a> {
     encounter_draft: Option<&'a encounter_roster::Draft>,
 }
 
+/// A host-supplied reader of already published campaign records at the
+/// standard, admitted table cut. Draft and vote stores are not inputs.
+pub type PublishedTableReader = fn(&BTreeMap<String, Vec<u8>>) -> Result<Vec<Item>, String>;
+
 pub struct VttEndpoint {
     encounter_draft: Option<encounter_roster::Draft>,
     rules_draft: Option<ars_rule_editor::Draft>,
@@ -141,6 +145,7 @@ pub struct VttEndpoint {
     quote: Option<String>,
     disclosures: BTreeMap<&'static str, Disclosure>,
     acts: BTreeMap<&'static str, BTreeMap<(String, String), Act>>,
+    published: Option<PublishedTableReader>,
 }
 
 fn game(sections: &BTreeMap<String, Vec<u8>>) -> Vec<u8> { sections.get(MODE).cloned().unwrap_or_default() }
@@ -175,10 +180,15 @@ impl VttEndpoint {
 
     fn with_window(world: &World, window: Window) -> Self {
         Self { world: world.share(), window, party: None, overmap: None, quote: None, book: None, rules_draft: None, encounter_draft: None,
-            disclosures: SESSIONS.iter().map(|(s, _)| (*s, Disclosure::new(s, world))).collect(), acts: BTreeMap::new() }
+            disclosures: SESSIONS.iter().map(|(s, _)| (*s, Disclosure::new(s, world))).collect(), acts: BTreeMap::new(), published: None }
     }
 
     pub fn world(&self) -> &World { &self.world }
+
+    pub fn with_published_table(mut self, reader: PublishedTableReader) -> Self {
+        self.published = Some(reader);
+        self
+    }
 
     /// A seat's projection clocks. A bell does not disclose a scene or its resources.
     pub fn notices(&mut self) -> Result<Vec<CarrierNotice>, String> {
@@ -199,7 +209,13 @@ impl VttEndpoint {
         let cx = Cx { cut, party: self.party.as_deref(),
             overmap: self.overmap.as_ref(), quote: self.quote.as_deref(), encounter_draft: self.encounter_draft.as_ref() };
         match session {
-            TABLE => table::build(self, &cx),
+            TABLE => {
+                let mut built = table::build(self, &cx)?;
+                if let Some(read) = self.published {
+                    built.items.extend(self.world.read_sections(|_, sections| read(sections))??);
+                }
+                Ok(built)
+            }
             JOURNEYS => journeys::build(self, &cx),
             OVERMAP => overmap::build(self, &cx),
             KNOWLEDGE => knowledge::build(self, &cx),

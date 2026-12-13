@@ -41,29 +41,26 @@ impl CounterCheckpoint {
 }
 
 impl<B: Backend> CampaignSpace<B> {
-    /// Count operations carrying the currently admitted governance context,
-    /// authored by a member in that signed cut. The host supplies its accepted
-    /// binding and trusted context, never accepts either from a peer intent.
-    /// Already accepted deltas survive changes to membership or policy.
-    pub async fn publish_counters(
+    /// Fold the scoped authoring lane after its independent writer checks.
+    /// An electorate is not an author group. Previously counted work remains
+    /// accepted even after an author loses permission to submit new deltas.
+    #[cfg(test)]
+    pub(crate) async fn publish_counters(
         &self,
         host: &FamilyHost,
-        context: &RecognitionContext,
     ) -> Result<CounterCheckpoint, String> {
         let operations = self.operations().await.map_err(|error| error.to_string())?;
+        self.publish_counter_operations(host, operations)
+    }
+
+    #[cfg(any(test, feature = "campaign-p2p-net"))]
+    pub(crate) fn publish_counter_operations(
+        &self,
+        host: &FamilyHost,
+        operations: Vec<Operation<CampaignExt>>,
+    ) -> Result<CounterCheckpoint, String> {
         host.ensure_confirmed()?;
         let world = host.world();
-        let binding = self
-            .confirmed_rule(world)?
-            .ok_or("confirm the campaign rule before admitting counter changes")?;
-        if context.electorate.group_id != binding.moot_id
-            || context.policy != binding.campaign_policy
-        {
-            return Err(
-                "counter authorization does not match the campaign's confirmed rule".into(),
-            );
-        }
-        let fingerprint = context.fingerprint().map_err(|error| error.to_string())?;
         world.product_sections(world.cut()?, |_, sections| {
             let mut checkpoint = sections
                 .get(CAMPAIGN_COUNTER_SECTION)
@@ -80,22 +77,12 @@ impl<B: Backend> CampaignSpace<B> {
                 return Err("counter checkpoint belongs to another campaign or branch".into());
             }
             for operation in operations {
-                let CampaignCollaborationEvent::CounterChanged {
-                    counter,
-                    delta,
-                    context: signed_context,
-                    ..
-                } = space::decode_event(&operation).map_err(|error| error.to_string())?
+                let CampaignCollaborationEvent::CounterChanged { counter, delta, .. } =
+                    space::decode_event(&operation).map_err(|error| error.to_string())?
                 else {
                     continue;
                 };
-                if signed_context != fingerprint
-                    || !context
-                        .electorate
-                        .members
-                        .contains(operation.header.verifying_key.as_bytes())
-                    || !checkpoint.counted.insert(*operation.hash.as_bytes())
-                {
+                if !checkpoint.counted.insert(*operation.hash.as_bytes()) {
                     continue;
                 }
                 let total = checkpoint.values.entry(counter).or_default();

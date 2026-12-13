@@ -6,6 +6,7 @@ use crate::board::UiChild;
 use crate::state::{UiState, VttCardView, VttProjectionView};
 
 mod board;
+mod drafts;
 pub(crate) use board::CSS as BOARD_CSS;
 
 pub(crate) const CSS: &str = r#"
@@ -141,22 +142,33 @@ fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
 }
 
 pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
-    if ui.vtt_projections.is_empty() {
+    if ui.vtt_projections.is_empty() && ui.drafts.pane.is_none() {
         return ui.invited_table.then(|| crate::widgets::overlay_panel(
             "vtt-page", "Table connection".to_owned(), Vec::new(),
             vec![Box::new(el("div", text(ui.status.clone())).attr("class", "vtt-status"))],
         ));
+    }
+    let mut tabs: Vec<UiChild> = ui
+        .vtt_projections
+        .iter()
+        .map(|view| tab(ui, view))
+        .collect();
+    if let Some(pane) = &ui.drafts.pane {
+        let selected = ui.drafts.open || ui.vtt_projections.is_empty();
+        tabs.push(drafts::tab(selected));
+        if selected {
+            let mut body = vec![Box::new(el("div", tabs).attr("class", "vtt-tabs")) as UiChild];
+            body.extend(drafts::review(ui, pane));
+            return Some(crate::widgets::overlay_panel(
+                "vtt-page", "Drafts".to_owned(), Vec::new(), body,
+            ));
+        }
     }
     let selected = ui
         .vtt_projections
         .iter()
         .find(|view| view.id == ui.vtt_selected_projection)
         .unwrap_or(&ui.vtt_projections[0]);
-    let tabs: Vec<UiChild> = ui
-        .vtt_projections
-        .iter()
-        .map(|view| tab(ui, view))
-        .collect();
     let mut body = vec![Box::new(el("div", tabs).attr("class", "vtt-tabs")) as UiChild];
     let requires_input = selected
         .cards

@@ -95,6 +95,30 @@ where the GM store and proposal lifecycle go on retirement
 
   Links: area Record and history · draws on 1331, record.1 · summary The campaign confirms its own rule; external defaults are suggestions.
 
+- **D16, signed author groups (2026-12-13), refines Record 1; promoted to case 1332.** Mark: "Bind each campaign, branch or channel to a signed Gemot author group. Write and Manage can edit; Read and Pull cannot. Keep voting separate."
+
+  Links: area Record and history · draws on 1332, 1331, record.1 · summary Apply a signed scoped Gemot writer check at local and remote admission, separately from voting.
+
+- **D17, scoped draft readers (2026-12-13), refines Host 5; promoted to case 1333.** Mark: "Yes. Read, Write and Manage see their scope’s drafts. Pull cannot, and losing membership closes the live connection."
+
+  Links: area Host and network · draws on 1333, 1332, host.5 · summary Disclose each draft log only to its scoped Read, Write and Manage, and close already-open unauthorized sessions.
+
+- **D18, acknowledged drafts at revocation (2026-12-13), refines Record 1; promoted to case 1334.** Mark: "Keep acknowledged drafts. At revocation, sign the last accepted operation hashes for that author and scope; reject anything beyond them."
+
+  Links: area Record and history · draws on 1334, 1332, record.1 · summary Preserve the exact signed frontier, without treating a historical write grant as permission for a new edit.
+
+- **D19, membership commitment (2026-12-13), refines Host 5; promoted to case 1335.** Mark: "Yes. Add an optional purpose-tagged digest to signed removals and write-losing demotions. Isocosm verifies its exact draft list against it. Preserve existing group records."
+
+  Links: area Host and network · draws on 1335, 1334, host.5 · summary One signed group membership change commits the applicable scope frontiers, with isolation between their draft lists.
+
+- **D20, signing remains in Gemot (2026-12-13), refines Host 5; promoted to case 1336.** Mark: "Keep signing in Gemot. Isocosm stages the draft lists, hands Gemot the digest and checks the returned membership change. Keep Isocosm grants unchanged."
+
+  Links: area Host and network · draws on 1336, 1335, 1334, host.5 · summary Isocosm checkpoints the pending lists locally, then waits for the exact approved Gemot membership action.
+
+- **D21, explicit campaign publication (2026-12-13), refines Record 1; promoted to case 1337.** Mark: "The host explicitly publishes selected campaign facts and resolved choices after reviewing the revision. Keep private-channel material scoped. Retractions of published facts update the active baseline."
+
+  Links: area Record and history · draws on 1337, 1283, 1318, 1321, 1323, 1332, 1333, record.1 · summary Only the native host publishes a reviewed selection; opening a working view or granting a play seat does not publish its material.
+
 ## Constraints
 
 One live session has one initiative order across sites (1277). A satellite
@@ -270,7 +294,9 @@ independent Djinn identities. The owner binds a contact to an existing player
 seat. Graphshell serves its projections and announces revisions. Murm's
 `JoinedSpace` carries the single-host World log for an explicitly invited
 replica. K0 covers multi-writer campaigns. Packaged grants, a session on two
-physical devices and recovery after power loss remain open here.
+physical devices from separately signed installations and recovery after
+power loss remain open here. Separate native development runs have exercised
+the physical PF2e and Ars paths below.
 - First VTT release check (2026-11-23). Two people use separately installed
   copies on two physical machines. The host opens a saved world and invites
   the player. The player joins the granted seat and takes a legal encounter
@@ -339,7 +365,7 @@ collaborative fact section, not retroactive deletion or a change to native repla
   the active state unchanged; and the original log is retained separately
   under its policy.
 - Needs: the campaign authoring endpoint to publish from its working log
-- Rulings: 1318, 1321
+- Rulings: 1318, 1321, 1337
 - From: `archive_docs/2026-10-28/2026-07-09_shared_authority_and_collaborative_building_plan.md:285-293`.
 
 ### AU2. Collaborative domains
@@ -361,7 +387,7 @@ apart from native map editing, live dialogue effects and physical stock.
   unbounded counter changes. The desktop authoring surfaces need their own
   acceptance and disclosure checks.
 - Needs: K0 and the campaign authoring endpoint
-- Rulings: 1323, 1324, 1328, 1329, 1330, 1331
+- Rulings: 1323, 1324, 1328, 1329, 1330, 1331, 1337
 - From: `archive_docs/2026-10-28/2026-07-09_shared_authority_and_collaborative_building_plan.md:295-302,331-333`.
 
 ## Deferred and parked
@@ -442,8 +468,8 @@ it. The signed governance binding retains the selected rule.
   draft cut holds exact pack-record alternatives and conflicting inventory
   fields and slots; a reviewed pack yields the new corpus's content address.
   Authorized unbounded counter deltas are counted once in a separate accepted
-  section using the campaign's explicitly confirmed rule. The desktop
-  authoring surfaces and pack installation have not been wired to these APIs.
+  section. The desktop has an opt-in scoped draft log and an authorized
+  local export; conflict-resolution panels and pack installation remain open.
 - 2026-12-12: K0 moved in `6e3022f2`. `campaign_sync.rs` uses
   `IrohOverlay::space_parts` and `JoinedSpace::join`; it no longer imports or
   assembles `LogSync` or `SyncedSpace`. `69abdc2c` moved invitations to the
@@ -476,11 +502,86 @@ it. The signed governance binding retains the selected rule.
   The pack-missing Ars child process independently joined an ordinary seat,
   fetched disclosed content, and received a refusal for undisclosed content.
   These were not separately signed installs on two devices.
+- 2026-12-13: physical T-PC hosted and physical Y-PC joined the prepared
+  PF2e encounter using separate Linux development processes. The player
+  joined seat 17 and moved body 18 to [28, 1, 28]. Its roll of 18 dealt 7
+  damage to body 19 at [26, 1, 26], reducing HP from 23 to 16 at sequence
+  87. The host reopened the saved world and the same guest rejoined in a
+  fresh process. The guest saw the same disclosed tokens and Strike, the
+  host retained the same grant and damage, and rejoining did not append a
+  second Strike or grant replica access. The reverse direction, Y-PC
+  hosting T-PC, passed the same checks. Before installing the local pack,
+  Y-PC correctly refused to start the PF2e host. These were automated
+  two-device runs of development executables, not a signed install or
+  attended release qualification (H7d).
 - 2026-12-13: the native handoff test reused the signed successor's existing
   device carrier and replayed the exact terminal record before activating
   that writer. A connected guest followed the signed resource, an offline
   guest returned with only the successor card and original invitation, and
   an admitted seat action advanced only the successor's ledger.
+- 2026-12-13: T-PC (Fedora) hosted the pinned `ars5-covenants` book for
+  O-PC (Windows), whose guest installation contained only 21,762 bytes of
+  base Ars content. The ordinary player rejoined, read *The Invisible
+  Glass-worker*, was refused two GM addresses, two raw pack files and the
+  replica checkpoint, and successfully cast the disclosed spell. A
+  separately granted replica on the host restored matching world state
+  at accepted sequence 85. The opposite direction timed out on both
+  attempts. These were unsigned development binaries and synthetic
+  identities, not two independently signed installations (H7d/CP6).
+- 2026-12-13: scoped campaign authoring derives a distinct signed-document
+  door and stored topic per bound scope. The local and remote writers check
+  the stable Personae root against settled Gemot Write/Manage permissions
+  before insertion. Read/Write/Manage may fetch drafts only in their scope;
+  Pull is refused. Before importing a changed signed Gemot drop, the desktop
+  closes the selected draft lane's streams and admits readers again against
+  the verified result. Updates observed in that group store also rejudge live
+  sessions. The import uses the existing store, without a new delivery
+  service. This working log is
+  not the voting electorate, a private delivery path, or a native World action.
+- 2026-12-13: a committed Gemot removal or write-losing demotion carries
+  one purpose-tagged digest of all configured affected authoring cutoffs.
+  Each scope retains its own accepted operation ids and only opaque sibling
+  digests. A late authorized reader can recover the acknowledged edits, but
+  a backdated signature, changed list or substituted scope fails admission.
+  The writer signature binds the exact draft lane and verified membership
+  heads. A stale offline device can retain a draft, but it stops appearing
+  in the working view if that draft is outside the signed cutoff. A later
+  restoration of Write access admits new drafts, without reviving the
+  unacknowledged drafts made under the old permission.
+  Ordinary group records without the tagged digest are unchanged; they
+  end an effective Write grant without inventing evidence of past
+  acknowledgement. A later regrant cannot revive work from that old grant
+  without proof of a retained list.
+- 2026-12-13: desktop authoring can stage the manager's acknowledged lists
+  and export a Gemot approval request containing the digest, manager, exact
+  revision and proposed membership change. Local staged lists survive
+  reopening. While pending, the existing writer grant stands and subsequent
+  drafts are not acknowledged by that request. A request may be abandoned
+  without treating the writer as revoked. Only Gemot signs the change:
+  the existing signed membership import validates the returned action and
+  recovers the same scoped acknowledgements on retry. The Isocosm app
+  requests no Gemot membership key.
+- 2026-12-13: a native Genet development test carried a signed fact from
+  the configured host to a configured scoped reader, then imported an
+  approved Gemot membership request through the normal signed drop path.
+  Removing the reader closed the draft view without withdrawing the
+  separate play seat or granting replica access. A durable redb reopen
+  recovered the exact signed cutoff and reissued the same acknowledgement
+  on retry; a backdated edit outside the cutoff still refused. These were
+  synthetic identities on a development build, not signed install
+  qualification. The complete core suite passed 60 tests on Windows with
+  the published Gemot approval API and on Fedora with the tested supplier
+  source. The recovery journal uses the platform-confirmed save path; on
+  Windows the recovery tests also exercise its long journal filenames.
+- 2026-12-13: the Fedora native app test held an unpublished campaign fact
+  away from an admitted seat, refused a stale review, and disclosed the fact
+  only after the host published the selection. The baseline survived ledger
+  reopen; a signed withdrawal removed the fact for the rejoining seat and
+  did not require the optional vote store. The app refused a guest or a
+  reopened table's founding claim. A separate binding test refused an
+  inexact policy and accepted the reviewed, recognized Moot suggestion.
+  Core fixtures check existing and late replica baselines, and
+  reject work backdated across a previous untagged loss of Write.
 - 2026-12-10: `campaign-murm` no longer depends on Murm. `murm::CabalMembership`
   was its only import (`crates/isonetry/src/campaign_secrets.rs`), and nothing
   outside that module's tests calls `CampaignSecretMembership::capture` or

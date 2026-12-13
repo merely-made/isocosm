@@ -1,17 +1,50 @@
 //! Host composition of campaign storage with murm space sync.
 
 use muniment::Backend;
-use murm_replication::{JoinError, lane_id};
-use murm_sync::{IrohOverlay, JoinedSpace, SyncStatus};
-use p2panda_core::Operation;
+use murm_replication::{DropRecord, JoinError, lane_id};
+use murm_sync::{IrohOverlay, JoinedSpace, SyncHooksList, SyncStatus};
+use p2panda_core::{Operation, Topic};
+#[cfg(test)]
 use personae::Ed25519Keypair;
+use std::sync::{
+    Arc,
+    atomic::{AtomicU64, Ordering},
+};
 
 use crate::campaign_space::{
-    CampaignCollaborationEvent, CampaignExt, CampaignSpace, CampaignSpaceError,
+    CampaignAuthorRevision, CampaignCollaborationEvent, CampaignExt, CampaignSpace,
+    CampaignSpaceError,
 };
+
+#[path = "campaign_author_admission.rs"]
+mod author_admission;
+pub use author_admission::{CampaignAuthorAdmission, CampaignAuthorChannel, CampaignAuthorScope};
+#[path = "campaign_author_frontier.rs"]
+mod author_frontier;
+#[path = "campaign_author_gate.rs"]
+mod author_gate;
+pub use author_frontier::AuthorRevocationFrontier;
+#[path = "campaign_author_journal.rs"]
+mod author_journal;
+pub use author_journal::AuthorRevocationJournal;
+#[path = "campaign_author_history.rs"]
+mod author_history;
+#[path = "campaign_publication.rs"]
+mod publication;
+#[path = "campaign_revocation.rs"]
+mod revocation;
 
 /// The campaign lane's kind, scoped to the campaign id by [`lane_id`].
 pub const CAMPAIGN_LANE: &str = "isocosm/campaign/v1";
+
+/// A signed working record for an admitted draft view, not an accepted live
+/// world action.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct ScopedAuthorRecord {
+    pub id: [u8; 32],
+    pub author: [u8; 32],
+    pub event: CampaignCollaborationEvent,
+}
 
 #[derive(Debug, thiserror::Error)]
 pub enum CampaignSyncError {
@@ -33,50 +66,364 @@ pub struct CampaignSyncSession<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
 {
-    pub space: CampaignSpace<B>,
-    joined: JoinedSpace<CampaignExt>,
+    space: CampaignSpace<B>,
+    authors: CampaignAuthorAdmission<B>,
+    joined: Arc<JoinedSpace<CampaignExt>>,
+    rejected_authors: Arc<AtomicU64>,
+    scope: Option<CampaignAuthorScope>,
+    topic: [u8; 32],
+    author_door: Option<Arc<author_gate::AuthorDoor<B>>>,
+    follower: Option<tokio::task::JoinHandle<()>>,
+    append_gate: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl<B> CampaignSyncSession<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
 {
-    pub async fn join(
+    #[cfg(test)]
+    async fn join(
         transport: &IrohOverlay,
         space: CampaignSpace<B>,
+        authors: CampaignAuthorAdmission<B>,
+    ) -> Result<Self, CampaignSyncError> {
+        let campaign = space.campaign_id();
+        Self::join_lane(transport, space, authors, campaign, None).await
+    }
+
+    /// Open one disclosed authoring scope on an existing overlay. The same
+    /// signed author group supplies the live door and per-operation writer
+    /// checks. This lane never exports a broader campaign corpus or votes.
+    pub async fn join_scoped(
+        transport: &IrohOverlay,
+        space: CampaignSpace<B>,
+        authors: CampaignAuthorAdmission<B>,
+        scope: CampaignAuthorScope,
+        present: impl Fn() -> transport::directory::Offered + Send + Sync + 'static,
+    ) -> Result<Self, CampaignSyncError> {
+        let branch = space.branch_id();
+        if authors.campaign() != space.campaign_id()
+            || match scope {
+                CampaignAuthorScope::Campaign => false,
+                CampaignAuthorScope::Branch(id)
+                | CampaignAuthorScope::Channel { branch: id, .. } => id != branch,
+            }
+        {
+            return Err(CampaignSpaceError::WrongSpace.into());
+        }
+        let group = authors
+            .group(scope)
+            .ok_or_else(|| {
+                CampaignSyncError::Sync("this lane has no exact author group binding".into())
+            })?
+            .clone();
+        let gate = author_gate::AuthorDoor::load(group, present).await?;
+        let topic = gate.topic(space.campaign_id(), branch, scope)?;
+        Self::join_lane(
+            transport,
+            space.on_topic(topic),
+            authors,
+            topic,
+            Some((scope, gate)),
+        )
+        .await
+    }
+
+    async fn join_lane(
+        transport: &IrohOverlay,
+        space: CampaignSpace<B>,
+        authors: CampaignAuthorAdmission<B>,
+        topic: [u8; 32],
+        scoped: Option<(CampaignAuthorScope, author_gate::AuthorDoor<B>)>,
     ) -> Result<Self, CampaignSyncError> {
         let (host, peers) = transport
             .space_parts()
             .ok_or_else(|| CampaignSyncError::Sync("transport gossip is disabled".into()))?;
-        let campaign = space.campaign_id();
+        let scope = scoped.as_ref().map(|(scope, _)| *scope);
         let receiving_space = space.clone();
+        let receiving_authors = authors.clone();
+        let rejected_authors = Arc::new(AtomicU64::new(0));
+        let rejections = rejected_authors.clone();
+        let append_gate = Arc::new(tokio::sync::Mutex::new(()));
+        let incoming = append_gate.clone();
+        let accepted_frontier = Arc::new(tokio::sync::Notify::new());
+        let history = accepted_frontier.clone();
         // JoinedSpace delivers operations decoded from their signed wire
         // header. CampaignSpace applies its own branch and event checks;
         // a connected peer is not thereby in the campaign's electorate.
-        let joined = JoinedSpace::join::<_, [u8; 32], _, _>(
-            &host,
-            &peers,
-            lane_id(CAMPAIGN_LANE, campaign),
-            space.sync_store(),
-            campaign,
-            move |operation: Operation<CampaignExt>| {
-                let space = receiving_space.clone();
-                async move { matches!(space.insert(&operation).await, Ok(true)) }
+        let accept = move |operation: Operation<CampaignExt>| {
+            let space = receiving_space.clone();
+            let authors = receiving_authors.clone();
+            let rejections = rejections.clone();
+            let incoming = incoming.clone();
+            let history = history.clone();
+            async move {
+                let _append = incoming.lock().await;
+                let admitted = match scope {
+                    Some(scope) => check_scoped(&space, &authors, scope, topic, &operation).await,
+                    None => authors.check(&operation).await,
+                };
+                if admitted.is_err() {
+                    rejections.fetch_add(1, Ordering::Relaxed);
+                    return false;
+                }
+                let inserted = matches!(space.insert(&operation).await, Ok(true));
+                if inserted
+                    && crate::campaign_space::decode_event(&operation)
+                        .is_ok_and(|event| event.revocation().is_some())
+                {
+                    history.notify_one();
+                }
+                inserted
+            }
+        };
+        let lane = lane_id(CAMPAIGN_LANE, topic);
+        let (joined, author_door, follower) = match scoped {
+            Some((_, gate)) => {
+                let gate = Arc::new(gate);
+                let joined = Arc::new(
+                    JoinedSpace::join_gated::<_, [u8; 32], _, _, _>(
+                        &host,
+                        &peers,
+                        lane,
+                        space.sync_store(),
+                        topic,
+                        accept,
+                        SyncHooksList::<Topic>::new(),
+                        gate.gate(),
+                    )
+                    .await?,
+                );
+                let follower = gate
+                    .clone()
+                    .follow(Arc::downgrade(&joined), accepted_frontier);
+                (joined, Some(gate), Some(follower))
             },
-        )
-        .await?;
-        Ok(Self { space, joined })
+            None => (
+                Arc::new(
+                    JoinedSpace::join::<_, [u8; 32], _, _>(
+                        &host,
+                        &peers,
+                        lane,
+                        space.sync_store(),
+                        topic,
+                        accept,
+                    )
+                    .await?,
+                ),
+                None,
+                None,
+            ),
+        };
+        Ok(Self {
+            space,
+            authors,
+            joined,
+            rejected_authors,
+            scope,
+            topic,
+            author_door,
+            follower,
+            append_gate,
+        })
     }
 
-    pub async fn author(
+    /// Import the selected scope's signed membership drop without leaving
+    /// its previous readers connected to a newly changed store.
+    pub async fn import_author_membership(
+        &self,
+        records: &[DropRecord],
+    ) -> Result<(), CampaignSyncError> {
+        let door = self.author_door.as_ref().ok_or_else(|| {
+            CampaignSyncError::Sync("this lane has no signed author group".into())
+        })?;
+        let _append = self.append_gate.lock().await;
+        door.import(&self.joined, records).await
+    }
+
+    #[cfg(test)]
+    async fn author(
         &self,
         keypair: &Ed25519Keypair,
         event: &CampaignCollaborationEvent,
         parents: Vec<[u8; 32]>,
     ) -> Result<Operation<CampaignExt>, CampaignSyncError> {
+        let _append = self.append_gate.lock().await;
+        self.authors
+            .authorize(
+                self.space.campaign_id(),
+                self.space.branch_id(),
+                keypair.public_key().to_bytes(),
+                event,
+            )
+            .await?;
         let operation = self.space.author(keypair, event, parents).await?;
         self.joined.publish(operation.clone())?;
         Ok(operation)
+    }
+
+    /// Author under the stable Personae identity without exporting its key.
+    pub async fn author_as(
+        &self,
+        identity: std::sync::Arc<dyn personae::IdentityProvider>,
+        event: &CampaignCollaborationEvent,
+        parents: Vec<[u8; 32]>,
+    ) -> Result<Operation<CampaignExt>, CampaignSyncError> {
+        let _append = self.append_gate.lock().await;
+        if event.revocation().is_some() {
+            return Err(CampaignSyncError::Sync(
+                "use a signed Gemot membership change to freeze author history".into(),
+            ));
+        }
+        if self
+            .scope
+            .is_some_and(|scope| !self.authors.serves(scope, self.space.branch_id(), event))
+        {
+            return Err(CampaignSpaceError::WrongSpace.into());
+        }
+        self.authors
+            .authorize(
+                self.space.campaign_id(),
+                self.space.branch_id(),
+                identity.master_public_key().to_bytes(),
+                event,
+            )
+            .await?;
+        let revision = match self.scope {
+            Some(scope) => {
+                let group = self.authors.group(scope).ok_or_else(|| {
+                    CampaignSyncError::Sync("the authoring lane has no exact group binding".into())
+                })?;
+                let snapshot = group
+                    .snapshot()
+                    .await
+                    .map_err(|error| CampaignSyncError::Sync(error.to_string()))?;
+                if snapshot.pending_operations != 0
+                    || snapshot.auth_heads.is_empty()
+                    || !author_history::can_write(
+                        &snapshot.members,
+                        identity.master_public_key().to_bytes(),
+                    )
+                {
+                    return Err(CampaignSyncError::Sync(
+                        "the signed author group is not settled with Write access".into(),
+                    ));
+                }
+                Some(CampaignAuthorRevision {
+                    topic: self.topic,
+                    heads: snapshot.auth_heads,
+                })
+            },
+            None => None,
+        };
+        let operation = self
+            .space
+            .prepare_as(identity, event, parents, revision)
+            .await?;
+        if let Some(scope) = self.scope {
+            check_scoped(&self.space, &self.authors, scope, self.topic, &operation).await?;
+        } else {
+            self.authors.check(&operation).await?;
+        }
+        self.space.insert(&operation).await?;
+        self.joined.publish(operation.clone())?;
+        Ok(operation)
+    }
+
+    /// Project local state only for a reader of this exact working scope.
+    /// Closing a sync connection does not erase copies already retained.
+    pub async fn drafts_as(
+        &self,
+        identity: &dyn personae::IdentityProvider,
+    ) -> Result<Vec<ScopedAuthorRecord>, CampaignSyncError> {
+        let group = self
+            .scope
+            .and_then(|scope| self.authors.group(scope))
+            .ok_or_else(|| {
+                CampaignSyncError::Sync("this draft view has no exact author group binding".into())
+            })?;
+        let snapshot = group
+            .snapshot()
+            .await
+            .map_err(|error| CampaignSyncError::Sync(error.to_string()))?;
+        let revision = snapshot.auth_heads.clone();
+        let reader = identity.master_public_key().to_bytes();
+        if !author_gate::readers_for(snapshot).contains(&reader) {
+            return Err(CampaignSyncError::Sync(
+                "this identity cannot read this authoring scope".into(),
+            ));
+        }
+        let mut records = Vec::new();
+        for operation in self.admitted_operations().await? {
+            let event = crate::campaign_space::decode_event(&operation)?;
+            records.push(ScopedAuthorRecord {
+                id: *operation.hash.as_bytes(),
+                author: crate::campaign_space::stable_author(&operation)?,
+                event,
+            });
+        }
+        let current = group
+            .snapshot()
+            .await
+            .map_err(|error| CampaignSyncError::Sync(error.to_string()))?;
+        if current.auth_heads != revision {
+            return Err(CampaignSyncError::Sync(
+                "author group changed while assembling the draft view".into(),
+            ));
+        }
+        if !author_gate::readers_for(current).contains(&reader) {
+            return Err(CampaignSyncError::Sync(
+                "this identity cannot read this authoring scope".into(),
+            ));
+        }
+        Ok(records)
+    }
+
+    pub fn rejected_authors(&self) -> u64 {
+        self.rejected_authors.load(Ordering::Relaxed)
+    }
+
+    pub fn topic(&self) -> [u8; 32] {
+        self.topic
+    }
+
+    pub async fn publish_counters(
+        &self,
+        host: &crate::family::FamilyHost,
+    ) -> Result<crate::campaign_space::CounterCheckpoint, CampaignSyncError> {
+        let _gate = self.append_gate.lock().await;
+        let (operations, _) = self
+            .publishable(None)
+            .await
+            .map_err(CampaignSyncError::Sync)?;
+        self.space
+            .publish_counter_operations(host, operations)
+            .map_err(CampaignSyncError::Sync)
+    }
+
+    async fn admitted_operations(&self) -> Result<Vec<Operation<CampaignExt>>, CampaignSpaceError> {
+        use crate::campaign_space::{decode_event, stable_author};
+        let Some(scope) = self.scope else {
+            return Err(CampaignSpaceError::WrongSpace);
+        };
+        let group = self
+            .authors
+            .group(scope)
+            .ok_or(CampaignSpaceError::WrongSpace)?;
+        let operations = self.space.operations().await?;
+        let history =
+            author_history::AuthorHistory::load(group, &self.space, scope, &operations).await?;
+        let mut admitted = Vec::new();
+        for operation in operations {
+            let event = decode_event(&operation)?;
+            if event.revocation().is_none()
+                && self.authors.serves(scope, self.space.branch_id(), &event)
+                && history.admits(self.topic, &operation, stable_author(&operation)?)
+            {
+                admitted.push(operation);
+            }
+        }
+        Ok(admitted)
     }
 
     /// Sync activity on the campaign lane.
@@ -86,226 +433,74 @@ where
 
     /// Close the lane and wait until its sessions and store handles are gone.
     pub async fn leave_and_wait(self) -> Result<(), CampaignSyncError> {
-        Ok(self.joined.leave_and_wait().await?)
+        if let Some(follower) = self.follower {
+            follower.abort();
+            let _ = follower.await;
+        }
+        let joined = Arc::try_unwrap(self.joined)
+            .map_err(|_| CampaignSyncError::Sync("authoring lane still has an owner".into()))?;
+        Ok(joined.leave_and_wait().await?)
+    }
+}
+
+async fn check_scoped<B: Backend + Clone>(
+    space: &CampaignSpace<B>,
+    authors: &CampaignAuthorAdmission<B>,
+    scope: CampaignAuthorScope,
+    topic: [u8; 32],
+    operation: &Operation<CampaignExt>,
+) -> Result<(), CampaignSpaceError> {
+    use crate::campaign_space::{decode_event, stable_author};
+    let ext = &operation.header.extensions;
+    if ext.campaign_id != space.campaign_id() || ext.branch_id != space.branch_id() {
+        return Err(CampaignSpaceError::WrongSpace);
+    }
+    let event = decode_event(operation)?;
+    if !authors.serves(scope, space.branch_id(), &event) {
+        return Err(CampaignSpaceError::WrongSpace);
+    }
+    let signer = stable_author(operation)?;
+    let group = authors
+        .group(scope)
+        .ok_or_else(|| CampaignSpaceError::InvalidOperation("scope has no author group".into()))?;
+    if let Some(frontier) = event.revocation() {
+        return frontier
+            .admits_removal(group, signer, space.campaign_id(), space.branch_id())
+            .await;
+    }
+    let snapshot = group
+        .snapshot()
+        .await
+        .map_err(|error| CampaignSpaceError::InvalidOperation(error.to_string()))?;
+    if snapshot.pending_operations != 0 || snapshot.auth_heads.is_empty() {
+        return Err(CampaignSpaceError::InvalidOperation(
+            "the signed author group membership is not settled".into(),
+        ));
+    }
+    let revision = ext
+        .author_revision
+        .as_ref()
+        .filter(|revision| revision.topic == topic)
+        .ok_or_else(|| {
+            CampaignSpaceError::InvalidOperation(
+                "the edit is not signed for this draft lane".into(),
+            )
+        })?;
+    if revision.heads == snapshot.auth_heads && author_history::can_write(&snapshot.members, signer)
+    {
+        return Ok(());
+    }
+    let operations = space.operations().await?;
+    let history = author_history::AuthorHistory::load(group, space, scope, &operations).await?;
+    if history.admits(topic, operation, signer) {
+        Ok(())
+    } else {
+        Err(CampaignSpaceError::InvalidOperation(
+            "authoring revision or exact accepted draft cutoff does not admit this edit".into(),
+        ))
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use std::sync::Arc;
-    use std::time::Duration;
-
-    use isocosm_campaign::{CampaignProposal, CampaignProposalMode};
-    use mooting::{ElectorateSnapshot, RecognitionContext, RecognitionPolicy};
-    use muniment::MemoryBackend;
-    use murm_sync::sync_overlay_topic;
-    use transport::{IrohTransport, Transport};
-
-    use super::*;
-    use crate::campaign_space::{CampaignGovernanceBinding, CampaignSpaceView};
-
-    const CAMPAIGN: [u8; 32] = [0xc1; 32];
-    const BRANCH: [u8; 32] = [0xb1; 32];
-
-    fn proposal(id: &str) -> CampaignCollaborationEvent {
-        CampaignCollaborationEvent::Proposed {
-            proposal: CampaignProposal {
-                id: id.into(),
-                title: format!("Proposal {id}"),
-                mode: CampaignProposalMode::Create {
-                    campaign_id: "river-oath".into(),
-                },
-                content_hash: [7; 32],
-            },
-            at_ms: 1,
-        }
-    }
-
-    async fn overlay(seed: u8) -> IrohOverlay {
-        let carrier = IrohTransport::builder_from_seed_ref(&[seed; 32])
-            .bind()
-            .await
-            .unwrap();
-        IrohOverlay::builder()
-            .gossip()
-            .mount(Arc::new(carrier))
-            .await
-            .unwrap()
-    }
-
-    async fn transports() -> (IrohOverlay, IrohOverlay) {
-        let alice = overlay(61).await;
-        let bob = overlay(62).await;
-        let alice_id = alice.local_peer_id();
-        let bob_id = bob.local_peer_id();
-        let overlay = sync_overlay_topic(CAMPAIGN);
-        alice
-            .add_peer(bob.endpoint_addr().await.unwrap())
-            .await
-            .unwrap();
-        alice.set_topics(bob_id, &[overlay]).await.unwrap();
-        bob.add_peer(alice.endpoint_addr().await.unwrap())
-            .await
-            .unwrap();
-        bob.set_topics(alice_id, &[overlay]).await.unwrap();
-        (alice, bob)
-    }
-
-    async fn wait_for_count(session: &CampaignSyncSession<MemoryBackend>, count: usize) {
-        tokio::time::timeout(Duration::from_secs(30), async {
-            loop {
-                if session.space.materialize().await.unwrap().proposals.len() == count {
-                    return;
-                }
-                tokio::time::sleep(Duration::from_millis(100)).await;
-            }
-        })
-        .await
-        .expect("campaign peers converge");
-    }
-
-    async fn converged_view(
-        alice: &CampaignSyncSession<MemoryBackend>,
-        bob: &CampaignSyncSession<MemoryBackend>,
-        expected: usize,
-    ) -> CampaignSpaceView {
-        tokio::time::timeout(Duration::from_secs(30), async {
-            loop {
-                if alice.space.operations().await.unwrap().len() == expected
-                    && bob.space.operations().await.unwrap().len() == expected
-                {
-                    break;
-                }
-                tokio::time::sleep(Duration::from_millis(50)).await;
-            }
-        })
-        .await
-        .expect("both peers see the same signed operations");
-        let view = alice.space.materialize().await.unwrap();
-        assert_eq!(view, bob.space.materialize().await.unwrap());
-        view
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-    async fn personae_authors_converge_live_and_after_offline_catch_up() {
-        let (alice_transport, bob_transport) = transports().await;
-        let alice = CampaignSyncSession::join(
-            &alice_transport,
-            CampaignSpace::new(MemoryBackend::new(), CAMPAIGN, BRANCH),
-        )
-        .await
-        .unwrap();
-        let alice_key = Ed25519Keypair::from_seed([71; 32]);
-        alice
-            .author(&alice_key, &proposal("offline"), vec![])
-            .await
-            .unwrap();
-
-        let bob = CampaignSyncSession::join(
-            &bob_transport,
-            CampaignSpace::new(MemoryBackend::new(), CAMPAIGN, BRANCH),
-        )
-        .await
-        .unwrap();
-        wait_for_count(&bob, 1).await;
-
-        let bob_key = Ed25519Keypair::from_seed([72; 32]);
-        bob.author(&bob_key, &proposal("live"), vec![])
-            .await
-            .unwrap();
-        wait_for_count(&alice, 2).await;
-        wait_for_count(&bob, 2).await;
-        assert_eq!(
-            alice.space.materialize().await.unwrap(),
-            bob.space.materialize().await.unwrap()
-        );
-        assert!(alice.sync_status().ops_received >= 1);
-        assert!(bob.sync_status().ops_received >= 1);
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-    async fn concurrent_proposals_converge_without_recognizing_ineligible_endorsements() {
-        let (alice_transport, bob_transport) = transports().await;
-        let new_space = || CampaignSpace::new(MemoryBackend::new(), CAMPAIGN, BRANCH);
-        let alice = CampaignSyncSession::join(&alice_transport, new_space())
-            .await
-            .unwrap();
-        let bob = CampaignSyncSession::join(&bob_transport, new_space())
-            .await
-            .unwrap();
-        let alice_key = Ed25519Keypair::from_seed([81; 32]);
-        let bob_key = Ed25519Keypair::from_seed([82; 32]);
-        let alice_id = alice_key.public_key().to_bytes();
-        let bob_id = bob_key.public_key().to_bytes();
-        let outsider = Ed25519Keypair::from_seed([83; 32]);
-        let outsider_id = outsider.public_key().to_bytes();
-        let governance = CampaignGovernanceBinding {
-            moot_id: [84; 32],
-            campaign_policy: RecognitionPolicy::Threshold { required: 2 },
-        };
-        let context = RecognitionContext::new(
-            governance.campaign_policy.clone(),
-            ElectorateSnapshot::new(governance.moot_id, [1; 32], [alice_id, bob_id]),
-        );
-        let context_hash = context.fingerprint().unwrap();
-        let alice_proposal = proposal("alice-alternative");
-        let bob_proposal = proposal("bob-alternative");
-        let common_base = vec![[3; 32]];
-        let (first, second) = tokio::join!(
-            alice.author(&alice_key, &alice_proposal, common_base.clone()),
-            bob.author(&bob_key, &bob_proposal, common_base.clone()),
-        );
-        let subject = *first.unwrap().hash.as_bytes();
-        let competitor = *second.unwrap().hash.as_bytes();
-        wait_for_count(&alice, 2).await;
-        wait_for_count(&bob, 2).await;
-
-        let endorsement = CampaignCollaborationEvent::Endorsed { subject, at_ms: 2 };
-        let head = [85; 32];
-        let claim = CampaignCollaborationEvent::RecognitionClaimed {
-            proposal: subject,
-            resulting_head: head,
-            context_hash,
-            at_ms: 3,
-        };
-        alice
-            .author(&alice_key, &endorsement, vec![subject])
-            .await
-            .unwrap();
-        alice
-            .author(&alice_key, &claim, vec![subject])
-            .await
-            .unwrap();
-        bob.author(&outsider, &endorsement, vec![subject])
-            .await
-            .unwrap();
-
-        let pending = converged_view(&alice, &bob, 5).await;
-        assert_eq!(pending.proposals[&subject].parents, common_base);
-        assert_eq!(pending.proposals[&competitor].parents, common_base);
-        let status = pending
-            .recognition_status(subject, &governance, &context)
-            .unwrap()
-            .unwrap();
-        assert!(!status.decision.accepted);
-        assert!(
-            status
-                .decision
-                .ineligible_endorsements
-                .contains(&outsider_id)
-        );
-        assert!(status.applicable_heads.is_empty());
-
-        bob.author(&bob_key, &endorsement, vec![subject])
-            .await
-            .unwrap();
-        let accepted = converged_view(&alice, &bob, 6).await;
-        let status = accepted
-            .recognition_status(subject, &governance, &context)
-            .unwrap()
-            .unwrap();
-        assert!(status.decision.accepted);
-        assert_eq!(status.applicable_heads, [head].into());
-        assert!(accepted.proposals.contains_key(&competitor));
-    }
-}
+#[path = "campaign_sync_tests.rs"]
+mod tests;
