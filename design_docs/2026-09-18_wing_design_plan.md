@@ -15457,6 +15457,63 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Ecology · draws on 1202, 1338, 1353, 1354, ecology.2 · plans biological-continuity · summary Generations apart can found a branch before traits diverge. Paid specialization remains available.
 
+1358. **Isolation resets on breeding.**
+      2026-12-13. Mark selected: "A migrant must leave offspring in the
+      other population. Visits and reopened routes alone don’t reset the
+      count." Outcome: refines ecology.2.
+
+      Links: area Ecology · draws on 1338, 1357, ecology.2 · plans biological-continuity · summary Only migrant reproduction resets pending separation.
+
+1359. **Branch choices within a lineage turn.**
+      2026-12-13. Mark selected: "Give each branch its own stay-or-change
+      comparison inside the lineage turn. Score shared edits across the
+      whole lineage." Outcome: refines ecology.1.
+
+      Links: area Ecology · draws on 1208, 1292, 1353, 1354, ecology.1 · plans biological-continuity · summary Local outcomes decide branch changes; the whole lineage judges shared edits.
+
+1360. **One ordered capacity per tick.**
+      2026-12-13. Mark selected: "Use existing process order and one
+      remaining capacity per tick. Within a meal, repair before growth."
+      Outcome: refines bodies.5.
+
+      Links: area Bodies and anatomy · draws on 560, 1339, 1356, bodies.5 · plans biological-continuity · summary Ordered bills share the remaining route capacity. Meal repairs precede growth.
+
+1361. **Recover material from lost targets.**
+      2026-12-13. Mark selected: "Reclaim through reachable stores, spilling
+      excess to the ground. With 6 mg held and 2 mg reachable room, recover
+      2 and spill 4." Outcome: refines bodies.5.
+
+      Links: area Bodies and anatomy · draws on 1355, 1356, 1360, bodies.5 · plans biological-continuity · summary Permanent target loss returns material to reachable stores, then ground.
+
+1362. **Home breeding sites define populations.**
+      2026-12-13. Mark selected: "Group by home breeding site within the
+      same descent. A migrant breeding locally connects the populations; a
+      scattered newborn alone doesn’t." Outcome: refines ecology.2.
+
+      Links: area Ecology · draws on 1338, 1357, 1358, ecology.2 · plans biological-continuity · summary Home breeding sites distinguish populations within a descent. Scatter alone is not exchange.
+
+1363. **Generations on both sides.**
+      2026-12-13. Mark selected: "Require a majority of living local
+      descendants on each side to reach the threshold. Default to three
+      generations." Outcome: refines ecology.2.
+
+      Links: area Ecology · draws on 1357, 1358, 1362, ecology.2 · plans biological-continuity · summary Each side needs a strict majority of living local descendants at the world's depth, three by default.
+
+1364. **A job keeps its price.**
+      2026-12-13. Mark selected: "Keep the original quote until completion.
+      Rest can contribute, but still leaves 2 mg and completes at most one
+      cell per tick." Outcome: refines bodies.13.
+
+      Links: area Bodies and anatomy · draws on 227, 712, 1355, 1356, bodies.13 · plans biological-continuity · summary Rest contributes at the existing quote, preserving its floor and completion limit.
+
+1365. **Shared edits to inherited behavior.**
+      2026-12-13. Mark selected: "Share deliberate edits only to
+      unspecialized inherited weights. Drifting weights, learned
+      preferences, credit and remainders stay branch-local." Outcome:
+      refines processes.14.
+
+      Links: area Processes and rules · draws on 1340, 1353, 1354, 1359, processes.14 · plans biological-continuity · summary Only deliberate changes to unspecialized inherited weights cross branch boundaries.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

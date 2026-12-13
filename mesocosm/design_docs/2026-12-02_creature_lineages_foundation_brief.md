@@ -336,7 +336,10 @@ preview repeated cannot earn another contribution. See
 lineage resolve the inherited policy and pool evidence by descent before
 normalizing. The fraction left over and the practice already credited
 belong to that same branch. A group learning by contact is a different
-set from a branch learning by descent. See
+set from a branch learning by descent. Deliberate shared behavior edits
+reach only unspecialized inherited weights. Evaluate a branch's stay and
+change options within that branch, shared edits across the lineage
+(1359, 1365). See
 [B5](../../design_docs/2026-12-13_biological_continuity_plan.md#b5-a-shared-recipe-with-independent-branches).
 
 ### 6.2 Determinism

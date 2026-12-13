@@ -531,18 +531,20 @@ contact, prestige and imposition, and drifts apart out of touch (Schema 7).
 The young imitate nearby kin's learned changes weighted by their success.
 Teaching costs time and matter, fastest from parent to young, among social
 or sapient lineages. Each ecological branch learns its own base policy
-and culture from its members. Across lineages only acts can be imitated,
-slower and lossier. A parent passes a third of its learned
-change at birth, a world rule independent of cultural absorption.
+and culture from its members. Deliberate shared edits reach only inherited
+weights that have not specialized. Drift, learned preferences, credit and
+fractional remainders stay with the branch. Across lineages only acts
+can be imitated, slower and lossier. A parent passes a third of its
+learned change at birth, a world rule independent of cultural absorption.
 At a boundary members' seeded draws count. Only new learning can move
 the branch or unbranched lineage through culture at the world's share,
 zero by default.
 Credit it once without erasing personal history. Further practice may
 earn new credit. A birth or the persistence of a habit is not practice.
 
-Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354 · summary Behavior and culture diverge by branch. A third at birth stays distinct from one-time cultural credit. Teaching requires contact.
+Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365 · summary Only deliberate edits to unspecialized inherited weights propagate. Local practice counts once, independently of a parent's share.
 
-*Refined 2026-12-13 from case 1354. Mark accepted branch-local instincts and culture.*
+*Refined 2026-12-13 from case 1365. Mark: "Drifting weights, learned preferences, credit and remainders stay branch-local."*
 
 ### Processes 15. Matter moves by declared processes
 
@@ -642,22 +644,21 @@ members (tracts and systems) and drifts its parameters by reproductive
 success. A branch inherits shared edits except where it has specialized.
 Flag incompatible edits and preserve the adaptation. With behavioral drift
 enabled, unplayed lines commit the observed policy before scoring revisions
-on a forward copy. Culture is branch-local (Processes 14). A player drafts
-from what their line incorporated (Mesocosm 6). Discovery is the
-lessons learned from eating a part whole; what a meal can teach depends on
-the eater's kingdom, its kinship to the eaten and how familiar the ingredient
-is to its recipe. Lineages take their boundary turns by metabolic
-complexity: distinct functions and systems across all living members.
-Conflicting edits adopt or branch: matching ones merge and conflicting ones
-fork the line, as a player may also fork it, with a plan to compete or
-cooperate with its origin.
+on a forward copy. During a lineage turn each branch compares staying or
+changing by its own outcomes. Judge shared edits across the whole line.
+Culture is branch-local (Processes 14). A player drafts from what the
+line incorporated (Mesocosm 6). What eating a part whole can teach
+depends on kingdom, kinship and familiarity with the ingredient.
+Lineages take turns by metabolic complexity: distinct functions and
+systems across all living members. Matching proposals merge; conflicting
+ones fork the line. A player may also fork it to compete or cooperate.
 
-Drift currently pools the lineage. Branch-specific drift, graded yields
+Current drift and scoring pool the line. Branch scopes, graded yields
 and resolving concurrent edits remain open.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354 · summary Branches keep specialized parameters while sharing compatible edits. Drift precedes forward scoring. Conflicting proposals adopt or branch.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359 · summary Each branch scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or branch.
 
-*Refined 2026-12-13 from cases 1353 and 1354. Mark: "i'll accept the recommendations."*
+*Refined 2026-12-13 from case 1359. Mark: "Score shared edits across the whole lineage."*
 
 ### Ecology 2. Regions follow biomass
 
@@ -665,17 +666,21 @@ Each trophic level fills its slot in a region until it reads over capacity,
 then spills into a new one. Regions are derived each round from site biomass
 and routes and merge as biomass falls. A regional population is not an
 ancestry. A member carries its ecological branch by descent. Local conditions
-shape expression and select among inherited variants. Generations apart
-can found a branch before traits diverge. Paid specialization is another
-route. Moving, grouping or redrawing a region cannot by itself change
+shape expression and select among inherited variants. Within one descent,
+compare home breeding sites. Only a migrant leaving offspring in the other
+population resets their pending separation. Visits, reopened routes and
+newborn scatter alone do not. When a majority of living local descendants
+on each side reach the world's depth (three generations by default),
+isolation can found a branch before traits diverge. Paid specialization
+is another route. Moving, grouping or redrawing a region cannot change
 descent or count as reproduction. Naming a species is a separate act.
 A region has collapsed when a level it once held is gone there. Total
 collapse is the world's own authored predicate; a world that declares
 none has no total collapse (Method 8).
 
-Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357 · summary Ecological branches follow descent and can arise through isolation. Regions follow biomass. Collapse is read regionally and defined globally.
+Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363 · summary Isolation is measured by home breeding site and generations of descent. Only migrant reproduction resets it. Regions still follow biomass.
 
-*Refined 2026-12-13 from case 1357. Mark: "isolation leading to specialization".*
+*Refined 2026-12-13 from cases 1358, 1362 and 1363. Mark: "Default to three generations."*
 
 ### Ecology 3. The web's health
 
@@ -889,15 +894,16 @@ connected tissue at limited rates (Bodies 10). Shortage weakens the part,
 then costs tissue. Rent draws reserve before tissue. Keep existing anatomy:
 a body without stores pays directly from tissue. A body starves when it
 cannot pay. Growth and repair take reachable reserves, then tissue only
-from the work site. They share per-tick route capacity with upkeep.
-Material accumulates there until the full price is paid. Count it once
-even if work stops or the part is severed. Excess spills to the ground.
+from the work site. They share per-tick capacity with upkeep in process
+order. A meal repairs before growing. Count held material once, even if
+work pauses or the part is severed. Finish only at full price. On permanent
+target loss reclaim through reachable stores and spill excess to ground.
 A bite lands on one part drawn by holdings; an incorporated part keeps
 donor matter the eater cannot spend.
 
-Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356 · summary Limited transport, proportional rent and fused reserves. Construction and repair hold delivered material locally; only the work site sacrifices tissue.
+Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361 · summary Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess.
 
-*Refined 2026-12-13 from cases 1355 and 1356. Mark accepted local payment and accumulation across ticks.*
+*Refined 2026-12-13 from cases 1360 and 1361. Mark: "Within a meal, repair before growth."*
 
 ### Bodies 6. Recipes and growth
 
@@ -1032,18 +1038,19 @@ A lineage that can heal regrows lost cells at a cell's mass each, just before
 tissue, restoring each cell's recorded allocation (free-pool after an adapter
 transfer; unknown legacy losses wait for an explicit repair), and regrows a
 severed part by reviving its tombstone. The wounded part funds repair;
-its living attachment parent funds revival (Bodies 5). Any body can rest
-to heal one cell per tick at a reduced price, never resting below the
-starving line. Where a lineage regrows from fragments, a trait of its
-own, a severed subtree lives,
+its living attachment parent funds revival (Bodies 5). Any body can
+start a repair at rest at a reduced price. Rest can also contribute to an
+existing job. Keep its original price through completion, even on a change
+of mode. Rest leaves 2 mg and completes at most one cell a tick. Where a
+lineage regrows from fragments, a trait of its own, a severed subtree lives,
 re-rooted as a seedling and counted a birth without provision, physiology
 deciding which fragments last; otherwise it is a carcass. A severed part lies
 as hunks (Stack 15) until a seedling is placed; a carcass stays hunks and
 can be carved, a living part never.
 
-Links: draws on 227, 470, 485, 486, 712, 713, 714, 715, 719, 810, 811, 812, 1307, 1355, 1356 · summary The wounded part funds cell repair, its living parent funds revival. Fragments survive where the lineage allows. Carcasses can be carved.
+Links: draws on 227, 470, 485, 486, 712, 713, 714, 715, 719, 810, 811, 812, 1307, 1355, 1356, 1364 · summary Rest can advance an existing job without repricing it. Preserve tissue and the one-cell limit. Severed parts retain physical identity.
 
-*Refined 2026-12-13 from cases 1355 and 1356. Mark accepted a local payer and work across ticks.*
+*Refined 2026-12-13 from case 1364. Mark: "Keep the original quote until completion."*
 
 ### Bodies 14. Defence
 

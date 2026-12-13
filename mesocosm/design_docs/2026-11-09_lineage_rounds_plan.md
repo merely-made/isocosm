@@ -349,7 +349,11 @@ specialization. Branches drift the parameters of D57 independently and
 keep their own behavioral and cultural baselines. Construction and repair
 share transport with upkeep and may draw tissue only at the work site.
 The [biological continuity plan](../../design_docs/2026-12-13_biological_continuity_plan.md#b5-a-shared-recipe-with-independent-branches)
-owns the contracts and checks; B5–B6 are design, not current behavior.
+owns the contracts and checks. Cases 1358–1365 specify isolation by
+breeding, scoped reviews inside a lineage turn, ordered transport and the
+life of a partially paid job. See the [implementation briefs](../../design_docs/2026-12-13_biological_continuity_plan.md#implementation-plan-and-agent-briefs).
+B5–B6 are design, not current behavior. LR9's spend authority remains
+distinct from the per-offer price and budget in D11.
 
 ## Constraints
 

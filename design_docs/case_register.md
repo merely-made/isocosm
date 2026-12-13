@@ -239,6 +239,7 @@ three design docs that cite it. The record holds the words.
 | 1340 | Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1352 | Inference offers evidenced alternatives for a person. Only checked effects establish what happened. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1354 | Branch members set their own policy and cultural baseline. A practice change counts once. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1365 | Only deliberate changes to unspecialized inherited weights cross branch boundaries. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 
 ## Ecology
 
@@ -329,6 +330,10 @@ three design docs that cite it. The record holds the words.
 | 1338 | Regional selection acts on inherited branches. Movement and redrawing a region do not change descent. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1353 | Specialized parameters stay local. Unchanged parameters follow the shared recipe. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1357 | Generations apart can found a branch before traits diverge. Paid specialization remains available. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
+| 1358 | Only migrant reproduction resets pending separation. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
+| 1359 | Local outcomes decide branch changes; the whole lineage judges shared edits. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1362 | Home breeding sites distinguish populations within a descent. Scatter alone is not exchange. | [biological continuity](2026-12-13_biological_continuity_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
+| 1363 | Each side needs a strict majority of living local descendants at the world's depth, three by default. | [biological continuity](2026-12-13_biological_continuity_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 
 ## Bodies and anatomy
 
@@ -488,6 +493,9 @@ three design docs that cite it. The record holds the words.
 | 1342 | A body without stores pays directly from tissue. Local routing adds no organs. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1355 | Reachable stores can fund growth and repair. Only the part doing the work can pay in tissue. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1356 | Upkeep and work share route capacity per tick. Unfinished work holds physical material. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1360 | Ordered bills share the remaining route capacity. Meal repairs precede growth. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1361 | Permanent target loss returns material to reachable stores, then ground. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1364 | Rest contributes at the existing quote, preserving its floor and completion limit. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 
 ## Record and history
 

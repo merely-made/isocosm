@@ -623,7 +623,10 @@ is a reading of occupation, never a branch identifier. Separate immigration
 and redrawn boundaries from births. Biomass change gives context, not
 additional reproductive credit. For natural branching (1357), preserve
 evidence of generations apart across folds. A count of births by tick
-cannot distinguish siblings from successive generations. See [B1](../../design_docs/2026-12-13_biological_continuity_plan.md#b1-descent-and-local-selection).
+cannot distinguish siblings from successive generations. Preserve home
+breeding site and the depth distribution within each separation window;
+grouped counts must reproduce the two local majorities and the same
+reset from a migrant breeding, not just arriving (1358, 1362, 1363). See [B1](../../design_docs/2026-12-13_biological_continuity_plan.md#b1-descent-and-local-selection).
 
 **Drift.** `lineage::drift::weights` already counts a band as its count plus
 its offspring since the epoch, so drift needs no field to run. The field gives

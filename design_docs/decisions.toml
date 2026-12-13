@@ -7474,6 +7474,70 @@ summary = "Generations apart can found a branch before traits diverge. Paid spec
 draws_on = ["1202", "1338", "1353", "1354", "ecology.2"]
 plans = ["biological-continuity"]
 
+[cases."1358"]
+title = "Isolation resets on breeding"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Only migrant reproduction resets pending separation."
+draws_on = ["1338", "1357", "ecology.2"]
+plans = ["biological-continuity"]
+
+[cases."1359"]
+title = "Branch choices within a lineage turn"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Local outcomes decide branch changes; the whole lineage judges shared edits."
+draws_on = ["1208", "1292", "1353", "1354", "ecology.1"]
+plans = ["biological-continuity"]
+
+[cases."1360"]
+title = "One ordered capacity per tick"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Ordered bills share the remaining route capacity. Meal repairs precede growth."
+draws_on = ["560", "1339", "1356", "bodies.5"]
+plans = ["biological-continuity"]
+
+[cases."1361"]
+title = "Recover material from lost targets"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Permanent target loss returns material to reachable stores, then ground."
+draws_on = ["1355", "1356", "1360", "bodies.5"]
+plans = ["biological-continuity"]
+
+[cases."1362"]
+title = "Home breeding sites define populations"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Home breeding sites distinguish populations within a descent. Scatter alone is not exchange."
+draws_on = ["1338", "1357", "1358", "ecology.2"]
+plans = ["biological-continuity"]
+
+[cases."1363"]
+title = "Generations on both sides"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Each side needs a strict majority of living local descendants at the world's depth, three by default."
+draws_on = ["1357", "1358", "1362", "ecology.2"]
+plans = ["biological-continuity"]
+
+[cases."1364"]
+title = "A job keeps its price"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Rest contributes at the existing quote, preserving its floor and completion limit."
+draws_on = ["227", "712", "1355", "1356", "bodies.13"]
+plans = ["biological-continuity"]
+
+[cases."1365"]
+title = "Shared edits to inherited behavior"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Only deliberate changes to unspecialized inherited weights cross branch boundaries."
+draws_on = ["1340", "1353", "1354", "1359", "processes.14"]
+plans = ["biological-continuity"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -7543,6 +7607,62 @@ source = "design_docs/2026-12-13_biological_continuity_plan.md"
 area = "Ecology"
 summary = "Generations apart can found a branch before traits diverge. Paid specialization remains available."
 draws_on = ["1357"]
+
+[decisions."biological-continuity D11"]
+title = "isolation resets on breeding (2026-12-13), refines ecology.2; promoted to case 1358"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Only migrant reproduction resets pending separation."
+draws_on = ["1358"]
+
+[decisions."biological-continuity D12"]
+title = "branch choices within a lineage turn (2026-12-13), refines ecology.1; promoted to case 1359"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Local outcomes decide branch changes; the whole lineage judges shared edits."
+draws_on = ["1359"]
+
+[decisions."biological-continuity D13"]
+title = "one ordered capacity per tick (2026-12-13), refines bodies.5; promoted to case 1360"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "Ordered bills share the remaining route capacity. Meal repairs precede growth."
+draws_on = ["1360"]
+
+[decisions."biological-continuity D14"]
+title = "recover material from lost targets (2026-12-13), refines bodies.5; promoted to case 1361"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "Permanent target loss returns material to reachable stores, then ground."
+draws_on = ["1361"]
+
+[decisions."biological-continuity D15"]
+title = "home breeding sites define populations (2026-12-13), refines ecology.2; promoted to case 1362"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Home breeding sites distinguish populations within a descent. Scatter alone is not exchange."
+draws_on = ["1362"]
+
+[decisions."biological-continuity D16"]
+title = "generations on both sides (2026-12-13), refines ecology.2; promoted to case 1363"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Each side needs a strict majority of living local descendants at the world's depth, three by default."
+draws_on = ["1363"]
+
+[decisions."biological-continuity D17"]
+title = "a job keeps its price (2026-12-13), refines bodies.13; promoted to case 1364"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "Rest contributes at the existing quote, preserving its floor and completion limit."
+draws_on = ["1364"]
+
+[decisions."biological-continuity D18"]
+title = "shared edits to inherited behavior (2026-12-13), refines processes.14; promoted to case 1365"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Processes and rules"
+summary = "Only deliberate changes to unspecialized inherited weights cross branch boundaries."
+draws_on = ["1365"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -9351,8 +9471,8 @@ draws_on = ["276", "360", "494", "bodies.3"]
 title = "Matter in the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Limited transport, proportional rent and fused reserves. Construction and repair hold delivered material locally; only the work site sacrifices tissue."
-draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356"]
+summary = "Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess."
+draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361"]
 
 [statements."bodies.6"]
 title = "Recipes and growth"
@@ -9407,8 +9527,8 @@ draws_on = ["123", "469", "496", "704", "705", "707", "708", "709", "710", "711"
 title = "Healing and fragments"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "The wounded part funds cell repair, its living parent funds revival. Fragments survive where the lineage allows. Carcasses can be carved."
-draws_on = ["227", "470", "485", "486", "712", "713", "714", "715", "719", "810", "811", "812", "1307", "1355", "1356"]
+summary = "Rest can advance an existing job without repricing it. Preserve tissue and the one-cell limit. Severed parts retain physical identity."
+draws_on = ["227", "470", "485", "486", "712", "713", "714", "715", "719", "810", "811", "812", "1307", "1355", "1356", "1364"]
 
 [statements."bodies.14"]
 title = "Defence"
@@ -9498,15 +9618,15 @@ draws_on = ["1233", "1243", "1341", "processes.14"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Branches keep specialized parameters while sharing compatible edits. Drift precedes forward scoring. Conflicting proposals adopt or branch."
-draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354"]
+summary = "Each branch scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or branch."
+draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359"]
 
 [statements."ecology.2"]
 title = "Regions follow biomass"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Ecological branches follow descent and can arise through isolation. Regions follow biomass. Collapse is read regionally and defined globally."
-draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357"]
+summary = "Isolation is measured by home breeding site and generations of descent. Only migrant reproduction resets it. Regions still follow biomass."
+draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363"]
 
 [statements."ecology.3"]
 title = "The web's health"
@@ -9954,8 +10074,8 @@ draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012
 title = "How culture moves"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Behavior and culture diverge by branch. A third at birth stays distinct from one-time cultural credit. Teaching requires contact."
-draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "1354", "schema.7"]
+summary = "Only deliberate edits to unspecialized inherited weights propagate. Local practice counts once, independently of a parent's share."
+draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "1354", "1365", "schema.7"]
 
 [statements."processes.15"]
 title = "Matter moves by declared processes"
