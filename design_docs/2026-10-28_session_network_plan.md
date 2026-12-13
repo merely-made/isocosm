@@ -582,6 +582,13 @@ it. The signed governance binding retains the selected rule.
   inexact policy and accepted the reviewed, recognized Moot suggestion.
   Core fixtures check existing and late replica baselines, and
   reject work backdated across a previous untagged loss of Write.
+- 2026-12-13: the live, admitted `CampaignPublicationCut` carries the
+  `world_revision`, `candidates` and `accepted` fields of the
+  `CampaignDraftCut` that backs Drafts. The typed `pack_version` and
+  `inventory_preview` folds use those same fields. The unscoped `draft_cut`
+  entry exists only in tests. Deriving an exact new authored pack version
+  does not build or install a pack; reviewing inventory does not change
+  physical stock.
 - 2026-12-10: `campaign-murm` no longer depends on Murm. `murm::CabalMembership`
   was its only import (`crates/isonetry/src/campaign_secrets.rs`), and nothing
   outside that module's tests calls `CampaignSecretMembership::capture` or
