@@ -15331,6 +15331,90 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Bodies and anatomy · draws on 1339, bodies.5 · plans biological-continuity · summary A body without stores pays directly from tissue. Local routing adds no organs.
 
+1343. **Everyday lives belong to Cosmograph.**
+      2026-12-13. Mark: "i like both recommendations!" Selected
+      (Cleromancy, fortune-teller D57): "Make everyday lives a shared
+      Cosmograph capability. Each game supplies its own local culture,
+      occupations and ways to play." Outcome: refines directing.7.
+
+      Links: area Directing and play · draws on 103, 1045, directing.7 · plans everyday-life · summary Isocosm and Soothsayer use one account of everyday action with different settings and play.
+
+1344. **Guests are copies by choice.**
+      2026-12-13. Mark: "i like both recommendations!" Selected
+      (Cleromancy, fortune-teller D58): "Keep separate worlds by default.
+      Allow a deliberate, one-way guest copy with selected history."
+      Outcome: refines record.4.
+
+      Links: area Record and history · draws on 105, 1343, record.4 · plans everyday-life · summary A guest copy brings selected history into a separate world without a return channel.
+
+1345. **Imagining a future.**
+      2026-12-13. Mark: "1 + 2". "They can combine familiar effects into a
+      new ambition, even if they don’t know how to achieve it yet." And:
+      "They need a model: an example, a story, a request or a practice
+      they’ve encountered." Outcome: refines schema.6.
+
+      Links: area The sim's schema and saves · draws on 50, 68, 94, 160, schema.6 · plans everyday-life · summary Experience supplies the parts of an ambition. Their combination can be unprecedented.
+
+1346. **A commitment changes conduct.**
+      2026-12-13. On when a wish becomes a commitment, Mark selected:
+      "When they do something on its behalf, including a deliberate
+      private resolution that changes what they’ll give up." Outcome:
+      refines directing.7.
+
+      Links: area Directing and play · draws on 103, 866, 1006, 1345, directing.7 · plans everyday-life · summary The holder acts on the wish, even privately, for it to become a commitment.
+
+1347. **Purpose outlasts a route.**
+      2026-12-13. Mark: "? seems rather abstract. is that really all there
+      would possibly be in terms of outcomes? i guess the
+      recommendation..." Direction, qualified by 1349 and 1350: "Keep the
+      underlying purpose, look for another way, and let experience change
+      the purpose too." Outcome: refines directing.7.
+
+      Links: area Directing and play · draws on 1346, directing.7 · plans everyday-life · summary A blocked route calls for reconsideration. It does not dictate a goal ending.
+
+1348. **Familiarity earns a portrait.**
+      2026-12-13. In addition to learning through conduct and disclosure,
+      Mark selected: "Also give a plain-language trait portrait to anyone
+      who knows the person well." Outcome: refines schema.6.
+
+      Links: area The sim's schema and saves · draws on 37, 160, 1295, schema.6 · plans everyday-life · summary Repeated choices and exceptions can support a description for a familiar observer.
+
+1349. **Achievement, cost and judgment can part company.**
+      2026-12-13. On signing a lease at the cost of regulars, Mark
+      selected: "Remember the lease, what it cost, what Nell thinks of it
+      and what she does next separately. She can change her mind later."
+      Outcome: refines directing.7.
+
+      Links: area Directing and play · draws on 1347, directing.7 · plans everyday-life · summary What happened, its costs, the person's changing appraisal and further acts stay distinct.
+
+1350. **A lost opportunity need not end an intention.**
+      2026-12-13. On another tenant getting the shop, Mark selected: "The
+      chance is gone even before Nell hears. Her intention can persist
+      until she finds out, then she might look elsewhere, wait or move
+      on." Outcome: refines directing.7.
+
+      Links: area Directing and play · draws on 117, 1347, 1349, directing.7 · plans everyday-life · summary The world changes the available means. The actor revises intentions on their own evidence.
+
+1351. **Cultures make words from acts.**
+      2026-12-13. Mark: "it'd be cool if we could tokenize an action
+      vocabulary and understand a representative set of interactions
+      from that, or somethin', so language and language roots are covered".
+      Selected: "Yes. Give cultures their own roots, compounds and shifts
+      of meaning, tied to the acts people know. Keep English as a separate
+      gloss." Outcome: refines schema.7.
+
+      Links: area The sim's schema and saves · draws on 165, 167, 1345, schema.7 · plans everyday-life · summary Known acts ground local roots, compounds and semantic drift. English glosses remain separate.
+
+1352. **An interpretation belongs to an observer.**
+      2026-12-13. Mark: "seems like we could infer the meaning of acts
+      from sim-defined (necessarily constrained) circumstances and
+      conditions". Selected: "Let it propose interpretations for a person,
+      with competing readings and evidence. Only checked effects establish
+      what happened." Outcome: refines processes.11. UDC and WordNet were
+      suggestions, not a choice of authoritative vocabulary.
+
+      Links: area Processes and rules · draws on 50, 117, 1295, 1349, processes.11 · plans everyday-life · summary Inference offers evidenced alternatives for a person. Only checked effects establish what happened.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

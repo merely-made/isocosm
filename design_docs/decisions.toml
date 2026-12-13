@@ -7354,6 +7354,86 @@ summary = "A body without stores pays directly from tissue. Local routing adds n
 draws_on = ["1339", "bodies.5"]
 plans = ["biological-continuity"]
 
+[cases."1343"]
+title = "Everyday lives belong to Cosmograph"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Isocosm and Soothsayer use one account of everyday action with different settings and play."
+draws_on = ["103", "1045", "directing.7"]
+plans = ["everyday-life"]
+
+[cases."1344"]
+title = "Guests are copies by choice"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "A guest copy brings selected history into a separate world without a return channel."
+draws_on = ["105", "1343", "record.4"]
+plans = ["everyday-life"]
+
+[cases."1345"]
+title = "Imagining a future"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Experience supplies the parts of an ambition. Their combination can be unprecedented."
+draws_on = ["50", "68", "94", "160", "schema.6"]
+plans = ["everyday-life"]
+
+[cases."1346"]
+title = "A commitment changes conduct"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "The holder acts on the wish, even privately, for it to become a commitment."
+draws_on = ["103", "866", "1006", "1345", "directing.7"]
+plans = ["everyday-life"]
+
+[cases."1347"]
+title = "Purpose outlasts a route"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "A blocked route calls for reconsideration. It does not dictate a goal ending."
+draws_on = ["1346", "directing.7"]
+plans = ["everyday-life"]
+
+[cases."1348"]
+title = "Familiarity earns a portrait"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Repeated choices and exceptions can support a description for a familiar observer."
+draws_on = ["37", "160", "1295", "schema.6"]
+plans = ["everyday-life"]
+
+[cases."1349"]
+title = "Achievement, cost and judgment can part company"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "What happened, its costs, the person's changing appraisal and further acts stay distinct."
+draws_on = ["1347", "directing.7"]
+plans = ["everyday-life"]
+
+[cases."1350"]
+title = "A lost opportunity need not end an intention"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "The world changes the available means. The actor revises intentions on their own evidence."
+draws_on = ["117", "1347", "1349", "directing.7"]
+plans = ["everyday-life"]
+
+[cases."1351"]
+title = "Cultures make words from acts"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Known acts ground local roots, compounds and semantic drift. English glosses remain separate."
+draws_on = ["165", "167", "1345", "schema.7"]
+plans = ["everyday-life"]
+
+[cases."1352"]
+title = "An interpretation belongs to an observer"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Inference offers evidenced alternatives for a person. Only checked effects establish what happened."
+draws_on = ["50", "117", "1295", "1349", "processes.11"]
+plans = ["everyday-life"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -7396,6 +7476,76 @@ area = "Eponym"
 summary = "Manual and automatic combat are one system: directional play generates a limited, expanding vocabulary of techniques the character then uses alone; hits resolve at step grain and the GPU animates."
 draws_on = ["1053", "1056", "record.3"]
 plans = ["eponym-overlay"]
+
+[decisions."everyday-life D1"]
+title = "everyday lives belong to cosmograph (2026-12-13), refines directing.7; promoted to case 1343"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "Isocosm and Soothsayer use one account of everyday action with different settings and play."
+draws_on = ["1343"]
+
+[decisions."everyday-life D2"]
+title = "guests are copies by choice (2026-12-13), refines record.4; promoted to case 1344"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Record and history"
+summary = "A guest copy brings selected history into a separate world without a return channel."
+draws_on = ["1344"]
+
+[decisions."everyday-life D3"]
+title = "imagining a future (2026-12-13), refines schema.6; promoted to case 1345"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "The sim's schema and saves"
+summary = "Experience supplies the parts of an ambition. Their combination can be unprecedented."
+draws_on = ["1345"]
+
+[decisions."everyday-life D4"]
+title = "a commitment changes conduct (2026-12-13), refines directing.7; promoted to case 1346"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "The holder acts on the wish, even privately, for it to become a commitment."
+draws_on = ["1346"]
+
+[decisions."everyday-life D5"]
+title = "purpose outlasts a route (2026-12-13), refines directing.7; promoted to case 1347"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "A blocked route calls for reconsideration. It does not dictate a goal ending."
+draws_on = ["1347"]
+
+[decisions."everyday-life D6"]
+title = "familiarity earns a portrait (2026-12-13), refines schema.6; promoted to case 1348"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "The sim's schema and saves"
+summary = "Repeated choices and exceptions can support a description for a familiar observer."
+draws_on = ["1348"]
+
+[decisions."everyday-life D7"]
+title = "achievement, cost and judgment can part company (2026-12-13), refines directing.7; promoted to case 1349"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "What happened, its costs, the person's changing appraisal and further acts stay distinct."
+draws_on = ["1349"]
+
+[decisions."everyday-life D8"]
+title = "a lost opportunity need not end an intention (2026-12-13), refines directing.7; promoted to case 1350"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "The world changes the available means. The actor revises intentions on their own evidence."
+draws_on = ["1350"]
+
+[decisions."everyday-life D9"]
+title = "cultures make words from acts (2026-12-13), refines schema.7; promoted to case 1351"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "The sim's schema and saves"
+summary = "Known acts ground local roots, compounds and semantic drift. English glosses remain separate."
+draws_on = ["1351"]
+
+[decisions."everyday-life D10"]
+title = "an interpretation belongs to an observer (2026-12-13), refines processes.11; promoted to case 1352"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Processes and rules"
+summary = "Inference offers evidenced alternatives for a person. Only checked effects establish what happened."
+draws_on = ["1352"]
 
 [decisions."functional-generation D1"]
 title = "effect catalogue (2026-10-28), applies Processes 3 and VTT 5"
@@ -9259,8 +9409,8 @@ draws_on = ["61", "406"]
 title = "Arcs and goals"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "The sim knows an arc's parts and lets entities pursue real goals; the game makes the statement; acts record every goal served."
-draws_on = ["103", "866", "1010", "vtt.4"]
+summary = "People act on purposes, learn when a way closes and may change their minds. The sim records acts and goals; each game makes its own statement."
+draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "vtt.4"]
 
 [statements."directing.8"]
 title = "Imitating a rhythm"
@@ -9708,8 +9858,8 @@ draws_on = ["161", "162", "163", "164", "227", "schema.6"]
 title = "Belief"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "An appearance is sensory evidence. Belief weighs checking, teller, wish and manner. Secrets can leak into rumour."
-draws_on = ["87", "117", "118", "119", "241", "1001", "1295", "processes.19"]
+summary = "Observers can read the same act differently. Belief weighs checking, teller, wish and manner. Secrets can leak into rumour."
+draws_on = ["87", "117", "118", "119", "241", "1001", "1295", "1352", "processes.19"]
 
 [statements."processes.12"]
 title = "Collective action"
@@ -9792,8 +9942,8 @@ draws_on = ["5", "55", "127", "129", "130", "131", "1265", "1286"]
 title = "Worlds fork and campaign sessions can branch"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Forks found new worlds; satellites reserve dependencies by default and return provisional outcomes to the parent under the split agreement; lived outcomes are the player's choice at a merge; one save holds module sections and records verified rule changes."
-draws_on = ["7", "104", "105", "126", "274", "444", "1269", "1278", "1279"]
+summary = "Forks found worlds; satellites reserve dependencies and return proposals. Saves record rule changes. A guest copy brings only selected history."
+draws_on = ["7", "104", "105", "126", "274", "444", "1269", "1278", "1279", "1344"]
 
 [statements."record.5"]
 title = "The witness"
@@ -9855,15 +10005,15 @@ draws_on = ["64", "67", "68", "81", "988", "989", "991", "992", "1024"]
 title = "Minds"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Mood is read from memory, needs and life, strain kept; personality traits grow on the five factors; abilities, skills, techniques; the planes after life."
-draws_on = ["62", "96", "158", "159", "160"]
+summary = "Traits grow on temperament and show through familiar conduct. Ambition combines known effects. Mood is read, strain kept."
+draws_on = ["62", "96", "158", "159", "160", "1345", "1348"]
 
 [statements."schema.7"]
 title = "Culture and knowledge"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Culture is read and named when noted; languages divide; art and ritual are crafts; technology is the world's tree and what is known."
-draws_on = ["165", "166", "170", "171", "record.6"]
+summary = "Languages divide and meanings change with usage. Culture is read from people; art and ritual are crafts; technology is the world's tree and what is known."
+draws_on = ["165", "166", "170", "171", "1351", "record.6"]
 
 [statements."schema.8"]
 title = "One rules language; each campaign picks who leads"

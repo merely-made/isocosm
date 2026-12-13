@@ -1,0 +1,341 @@
+# Everyday lives: what an act means, and why do it again?
+
+**Status (2026-12-13):** design, cases 1343–1352. Cosmograph owns the
+common mechanism. Isocosm and Soothsayer supply their own practices,
+occupations and play. The [wing record](2026-09-18_wing_design_plan.md)
+keeps Mark's words. The mechanisms below are proposals. It is not a
+second event log, a new edition, or an installed generator.
+
+## The difference one condition makes
+
+In the current Mill Ford world, Ada Wren asks Fen Ashby to mill. Fen
+accepts grade 1 and refuses grade 2. Change the asker and keep the grade:
+at zero danger the same contrast holds. Fen has grade 1. Nothing in that
+refusal establishes an unwilling disposition. Neither answer has made flour.
+
+A compact, illustrative reading of one native result:
+
+```text
+ask        Ada → Fen     work=milling     requires grade≥2     danger=0
+answer     Fen → Ada     refused          evidence: held=1, margin=−1
+agreement  unchanged     work performance absent from this exchange
+unknown    whether Fen wants to learn, whether Ada read the refusal as a slight
+```
+
+These tokens bind roles and changes. The asker becomes the addressee of
+the answer. The requested milling is **inside** the request; extracting
+every verb as an accomplished fact would invent an act. Try the following
+changes individually. Only the first three rows describe tested native
+behaviour. Additional rows specify proposed readings.
+
+| Change to the evidence | Reading supported | What would be a mistake |
+|---|---|---|
+| Lower the demanded grade to 1 | Fen accepts the request | Mark the work done |
+| Form an agreement instead of asking for an answer | A commitment exists | Credit a delivery |
+| Exercise that agreement successfully | A performance is recorded | Assert a quantity of flour without production evidence |
+| Fen watches Ada demonstrate a technique | A demonstration occurred | Assume Fen learned it |
+| Fen gains a skill after practising | Skill increased | Attribute that gain to Ada from timing alone |
+| A supported learning event links the gain to the demonstration | Ada taught Fen that technique; Fen learned it from Ada | Count both descriptions as two gains |
+| A bystander hears of the refusal but not the grade | The bystander can wonder why | Reveal Fen's skill or certify hostility |
+
+## From a vocabulary to interactions
+
+**Reading, not ruled.** Build the index in both directions. Given an
+outcome, which processes could cause it? Given a particular act, which
+meanings are warranted by what it actually changed?
+
+- At load, index `rules::Process` by the effects it can produce, roles it
+  can bind, required queries, costs, possible branches and rule edition.
+  This is a list of possible means. Keep conditional and risk paths distinct.
+  Give an authored process a vocabulary binding only where its effects do
+  not suffice to pick out a purpose, role or convention.
+- At resolution, read the accepted path and before/after facts at the
+  same revision. Preserve source evidence for consequential changes:
+  event, phase, effect address, bound entities, changed relation or
+  account, quantity, agreement and authority. A declaration, unchosen
+  branch, zero change or rejected attempt cannot supply a positive delta.
+  A refusal can itself be an accepted speech act.
+- Join evidence into a **frame**: a typed pattern of participating roles,
+  changes and context. A single frame can depend on several events; one
+  event can support several frames. Keep the evidence IDs and missing or
+  conflicting requirements. Separate actor, affected person, object,
+  beneficiary and witness. A missing role stays unbound.
+- Query from a particular observer's knowledge *before* proposing meanings.
+  Separate checked change, attributed statement, interpretation and unknown.
+  An observed action need not disclose the intention it serves. A claim
+  can change someone's next action without changing the original event.
+
+### Which tokens belong together?
+
+An index over all current `EffectKind` variants, for investigation rather
+than another evaluator. Families below are descriptions, not Rust types.
+
+| Inspect | Native kinds | Additional evidence to ask for |
+|---|---|---|
+| Resources | Transfer, Transform, Sunlight, Spend, Convert, Eat | What actually moved or changed kind? What funded it? |
+| Relations, knowledge, skill | Relate, Trait, Practice, Note, Tell, Record, Ease | Which direction, whose account, actual gain, who heard? |
+| Space and environment | Condition, Move, MovePaced, Step, Terrain, DirectOverflow | Was it a departure, arrival or field change? |
+| Body and life | Birth, Bear, Bud, Death, Wound, Rot, Grow, Allocate, Carry, Heal, Graft, Regrow, Extend | Which part, which store, which capability changed? |
+| Collective work | FoundPolity, ReserveProject, WorkProject, ProjectDecision, InstitutionDecision, Institution | Whose authority, whose stock, what was decided versus delivered? |
+| Evaluation | When, Keep | Which path ran, which temporary value did it read? These are not social verbs. |
+
+The social, knowing, custody and goal commands also contribute evidence.
+`EffectKind::Carry` routes material within a body, not an item to another
+person. `Keep` saves a calculation, not possession. Inspect the commands
+and their accepted results rather than matching the spelling of a token.
+
+### A representative catalogue
+
+Cover contrasts rather than trying to handwrite all combinations of
+people and objects. For each family maintain a positive case, its closest
+alternative, a missing condition, an observer missing that condition, and
+a reversal or later correction. Add a new distinction when it changes what
+one can do, know, ask for or owe.
+
+| Common observation | Deciding evidence | Supported readings |
+|---|---|---|
+| An object changes hands | Custody, authority, permission, due return, consideration, change of title | Hand over, lend/borrow, entrust, give/receive, sell/buy, return |
+| A person occupies a dwelling | Site, continuing agreement, occupancy right, travel | Visit, reside, become a tenant, relinquish tenancy, depart |
+| A thing works again | Prior loss of function, original identity, replacement, restoring act | Repair, replace, recover |
+| One person acts in another's place | Existing duty, release, requested substitute, consent | Help, cover, delegate, take over |
+| A valuable changes an account | Entitlement, past debt, amount credited, agreed discharge | Pay, repay, donate, refund |
+| An utterance concerns an act | Speaker, addressee, tense, evidence, authority, uptake | Ask, offer, accept, promise, report, correct |
+| A promised occasion passes | Deadline, performance, release, what was possible and known | Keep, miss, renegotiate; betrayal remains an interpretation |
+| Someone gains access to information | Observation, source, confidence, audience, onward disclosure | Find out, confide, repeat, reveal |
+| Work or skill changes | Demonstration, practice, prerequisite, attributable gain | Show, try, teach, learn |
+| A practice persists | Repeat choice, available alternatives, cost willingly borne, beneficiaries | Habit, constraint, vocation or duty as competing explanations |
+
+For the garden key: temporary authorized use with an obligation to give
+it back supports **lend** from one role and **borrow** from another.
+Safekeeping can transfer custody but deny use. A later return must satisfy
+the right earlier obligation. A key can open the gate without entitling
+its holder to enter. A one-off favour need not create a future duty.
+
+### Classification, roots and inference
+
+Use a subject index to *find* related patterns. Borrow the compositional
+idea from [UDC's structure and tables](https://udcc.org/index.php/site/page?view=about_structure):
+a subject with separate facets for participants, setting, material, time
+and relations. A milling lesson belongs under both production and learning.
+Those are search paths, not two events or actual UDC codes.
+[VerbNet](https://verbs.colorado.edu/verbnet/) provides a useful comparison
+for roles and subevents. [WordNet](https://wordnet.princeton.edu/) relates
+senses and word forms. None supplies the world's physical or social laws.
+
+Proposed language records, independent of the English rendering:
+
+- **Root:** tongue, stable local ID, form, known pattern or salient aspect,
+  first supported use and lineage of transmission.
+- **Sense:** root or compound, perspective, role bindings, distinguishing
+  evidence, community and period of use, earlier sense if extended.
+- **Use:** speaker, hearer, occasion, form, intended reference if known,
+  hearer's reading and evidence. A speaker can coin something a hearer
+  misunderstands. A private coinage is not immediately a dialect.
+- **Gloss:** language, source edition, external sense ID and mapping
+  quality. A gloss can be approximate or absent. Preserve native IDs even
+  if a browser pack uses compact row offsets.
+
+Illustrative invented forms: `sel` means use, `va` back, `ren` another's
+care. Ferry workers say `sel-va` of a tool that must be returned. Gardeners
+say `ren-sel` of use granted in trust. After workers start using the first
+compound of shifts they exchange, hearers may apply it to covering a
+shift. The older sense survives. Check use and uptake among actual speakers;
+isolation can preserve one meaning and contact can carry another (Processes
+14). The English gloss for a loan can be OEWN 2025 `oewn-02329178-v`
+(lend) or `oewn-02329022-v` (borrow). Neither ID is an ancestor of a root.
+
+An inference proposal names the observer, candidate pattern, supporting
+and contrary observations, unresolved roles and a possible distinguishing
+question. Compare “Fen lacks the skill” and “Fen refuses to help Ada”.
+Knowing the grade can settle the native refusal test. It cannot resolve
+everything Fen privately feels. Reject citations outside the observer's
+knowledge. Retain disagreement or abstain. If an interpretation affects
+play, record the admitted belief with its source; replay does not rerun
+a model. Only checked acts change custody, rights, skills or recorded work.
+
+## How an ambition becomes an action
+
+**Reading, not ruled.** Run the same patterns forward for understanding
+and backward for planning. The person can use only patterns they know,
+including things heard rather than performed. A story can suggest a way
+to live without conferring the ability to live that way.
+
+| What Fen would count as success | How to distinguish it | A step available now |
+|---|---|---|
+| This grain is milled | A delivery by Ada suffices | Ask Ada to take the work |
+| I can do the work myself | The same delivery leaves the wish intact | Ask for a lesson or seek a way to practise |
+| The community can cope without me | One delivery is insufficient; another willing worker must be available | Find out who else can cover |
+| Someone trusts me with the mill | Mere skill does not settle the relationship | Seek a smaller responsibility and keep it |
+
+These are hypotheses, not biographies assigned to the founders.
+
+1. **Notice.** Reconsider a pursuit on a relevant change: a recurring
+   shortfall, a chance encounter, a new example, a loss, an invitation,
+   success worth repeating, a deadline. Include what the person enjoyed
+   doing when nobody needed it. A craft is a possible means, not a motive.
+2. **Imagine.** Bind the known effect to new participants or change what
+   must last. Replace a one-time outcome with reliable access, doing with
+   teaching, dependence with being able to do it oneself, receiving with
+   reciprocating. Preserve the source of each component. A familiar model
+   of shared work plus an example of instruction can suggest a teaching
+   mill even if nobody has seen one. Do not conjure its recipe or funding.
+3. **Identify the stake.** Represent a wish by holder, desired condition,
+   beneficiary, horizon, protected conditions, known models and evidence
+   of why it matters. Ask whether a substitute would satisfy it. If
+   several wishes fit, leave them live. One observed choice is weak
+   evidence for an enduring trait when every other route was closed.
+4. **Find means.** Work back from the desired change to known processes,
+   then their unmet prerequisites. Bind roles to real possibilities.
+   A missing skill can suggest practice; a missing teacher suggests an
+   inquiry. End a plan at another person's unmade choice. Mark cycles,
+   uncertain assumptions and missing knowledge. Do not equate failure
+   to find a route with proof that the wish is impossible.
+5. **Choose today.** Case 1006 applies to available acts: need × trust
+   that this means can deliver the effect × approval of the means and
+   outcome. Derive need for a prerequisite from an actual blocked purpose.
+   Credit its marginal help once, not once per path that mentions it.
+   Compare with rest, ordinary routines and existing obligations. Trust
+   in a technique differs from trust in a neighbour. A person can believe
+   an act will work and disapprove of doing it. The simulation resolves
+   the act against current facts; expectation cannot manufacture consent.
+6. **Commit.** A wish by itself makes no goal note. A private resolution
+   counts when it changes conduct: Fen protects a morning for study and
+   forgoes paid cover. Bind adoption to an accepted event, with a fresh
+   goal ID. A failed external request can still be an attempt on behalf
+   of a goal if a genuine request event exists. Never backdate adoption
+   through earlier acts or infer a private resolution from a score alone.
+7. **Learn.** Compare predicted and actual effects separately from how
+   the person regards them. Repeated voluntary trade-offs or a formative
+   event can support a trait. A protective habit can affect attention,
+   preferred means, how long to persevere and what counts as a cost.
+   Temperament biases these readings; it cannot bind a profession.
+   A familiar observer might learn “Fen takes small jobs seriously but
+   turns down work they haven't practised.” Show the known exceptions and
+   revise the portrait when better evidence arrives.
+
+### Nell and the lease: four records, two clocks of knowledge
+
+A landlord lets a shop to someone else. At once, signing that lease is
+no longer feasible. Until Nell hears, she may still save for it. A
+rejected application is different from a signed lease. When she learns,
+she can wait, find another site or change the aim. Keep the same goal
+if the success condition still holds as a target. If she changes from
+owning a shop to keeping the neighbourhood served, link a successor goal
+rather than rewriting what she used to want.
+
+If she signs and loses her regulars, retain separately:
+
+- the achieved condition and its witness;
+- consequences, including costs and who bore them, with their own evidence;
+- Nell's dated judgments, which can disagree over time;
+- later conduct, including compensating, revising or handing work on.
+
+A blocked route, a pause, success at a cost, an inherited responsibility,
+a mistaken belief in success and a change of heart are distinguishable
+without making each a terminal enum value. Whether the native ending wire
+type changes is open. Keep old saves honest. A successor must accept a
+responsibility; one person's change of heart cannot adopt another's goal.
+
+## Integration and done-conditions
+
+- **Cosmograph.** Use the same action and evidence rules for backstory,
+  ordinary play and return visits. Read from the decision's snapshot,
+  recheck at resolution, keep goal participation separate from immediate
+  cause, and preserve simulation replay. Index affected roles, resources
+  and due occasions instead of recomputing every life per tick. No second
+  scheduler for the booth. Respect aggregate histories (World 10).
+- **Isocosm.** A known act can become a hook. Filter motive and wording
+  separately: observing someone save must not reveal a secret lease plan.
+  Show different defensible readings to two observers, then let one learn
+  why without informing the other. Test read-only inspection and replay.
+- **Soothsayer.** Show the actual choice, ask for a stance and respond to
+  the performance. Advice may change the listener's belief about a route;
+  they still choose. Each world supplies its own culture and calendar.
+  A guest copy carries selected evidence with local IDs and source
+  provenance. Do not resolve omitted people, rights or live promises
+  against coincident IDs. The original remains independent. The consumer
+  record is `cleromancy/design_docs/2026-11-11_fortune_teller_plan.md`.
+- **Discriminating checks.** Vary only grade, only motive, only observer
+  knowledge, then only the local word. A translated word must not change
+  an outcome. A different stake should sometimes select a different act.
+  A forced act must not by itself teach a preference. Withhold evidence
+  of a lost opportunity and verify that the world blocks the impossible
+  result while permitting an honest mistake. Check a stale reason, a
+  corrected account, duplicate delivery and a disclosure by inference.
+
+## Decisions
+
+- **D1, everyday lives belong to cosmograph (2026-12-13), refines directing.7; promoted to case 1343.**
+
+  Links: area Directing and play · draws on 1343 · summary Isocosm and Soothsayer use one account of everyday action with different settings and play.
+
+- **D2, guests are copies by choice (2026-12-13), refines record.4; promoted to case 1344.**
+
+  Links: area Record and history · draws on 1344 · summary A guest copy brings selected history into a separate world without a return channel.
+
+- **D3, imagining a future (2026-12-13), refines schema.6; promoted to case 1345.**
+
+  Links: area The sim's schema and saves · draws on 1345 · summary Experience supplies the parts of an ambition. Their combination can be unprecedented.
+
+- **D4, a commitment changes conduct (2026-12-13), refines directing.7; promoted to case 1346.**
+
+  Links: area Directing and play · draws on 1346 · summary The holder acts on the wish, even privately, for it to become a commitment.
+
+- **D5, purpose outlasts a route (2026-12-13), refines directing.7; promoted to case 1347.**
+
+  Links: area Directing and play · draws on 1347 · summary A blocked route calls for reconsideration. It does not dictate a goal ending.
+
+- **D6, familiarity earns a portrait (2026-12-13), refines schema.6; promoted to case 1348.**
+
+  Links: area The sim's schema and saves · draws on 1348 · summary Repeated choices and exceptions can support a description for a familiar observer.
+
+- **D7, achievement, cost and judgment can part company (2026-12-13), refines directing.7; promoted to case 1349.**
+
+  Links: area Directing and play · draws on 1349 · summary What happened, its costs, the person's changing appraisal and further acts stay distinct.
+
+- **D8, a lost opportunity need not end an intention (2026-12-13), refines directing.7; promoted to case 1350.**
+
+  Links: area Directing and play · draws on 1350 · summary The world changes the available means. The actor revises intentions on their own evidence.
+
+- **D9, cultures make words from acts (2026-12-13), refines schema.7; promoted to case 1351.**
+
+  Links: area The sim's schema and saves · draws on 1351 · summary Known acts ground local roots, compounds and semantic drift. English glosses remain separate.
+
+- **D10, an interpretation belongs to an observer (2026-12-13), refines processes.11; promoted to case 1352.**
+
+  Links: area Processes and rules · draws on 1352 · summary Inference offers evidenced alternatives for a person. Only checked effects establish what happened.
+
+## Findings
+
+- 2026-12-13. [Mill Ford probes](archive_docs/receipts/2026-12-13_everyday_life_plan_receipts.md).
+  The controlled milling refusals follow competence. Ending a tenancy
+  need not change the resident site. `WorkDone` is an admitted explanation
+  even with zero recorded exercises. The reason is not a production witness.
+  An exact dictionary lookup of a native variant name cannot be the parser.
+- 2026-12-13. Under `shared/cosmograph/src/`, `rules/mod.rs` declares
+  process requirements, commitments, effects and risk. `rules/effect/kind.rs`
+  classifies variants. `meaning/` resolves semantics. `schema::Event`
+  identifies subject, optional object, process, cause, agreement, place
+  and time; it does not by itself contain every resolved effect or motive.
+- 2026-12-13. `quickstart.rs` founds Mill Ford with `Method::Normative`,
+  supplying only caution in the five-slot disposition. `social/terms.rs`
+  labels that axis assignment provisional. `directing/choice.rs::deliberate`
+  selects among choice processes for `Deliberative` actors. The two
+  methods are not interchangeable. `arrival.rs` initializes empty tenets;
+  `schema::Tenet` stores fields, not an ambition generator.
+- 2026-12-13. `goals.rs` admits explicit adoption, participation and
+  ending (Met or Abandoned). Only the holder can end a goal. Another
+  participant must know its adoption. `goals/directives.rs` also binds
+  authored directives to a real accepted event. `crates/isocosm-native/src/native/hooks.rs`
+  filters events and cause links by observer but keeps the adoption text.
+  Do not put a private reason in that visible text.
+- 2026-12-13. `soothsayer/scripts/wordnet.py` reads OEWN 2025 IDs but
+  emits a compact graph using row positions. Add an edition-qualified
+  mapping before referring to those rows from another build.
+
+## Progress
+
+- 2026-12-13. Design and vocabulary analysis recorded. Native goal and
+  telling tests, controlled settlement runs and English lookup checked.
+  Autonomous pursuit, inferred readings, language change and copying
+  guests remain unimplemented.

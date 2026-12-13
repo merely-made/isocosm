@@ -76,6 +76,9 @@ three design docs that cite it. The record holds the words.
 | 1024 | "Any group decision-making" covers faction and polity; a constitution makes a faction a polity. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1259 | Whether the sim or the ruleset leads is chosen at a campaign's founding, among the directions its worldset supports; a worldset does not pick. | [one product](2026-11-28_one_product_brief.md) |
 | 1271 | Personal standing follows the known character and evidence that reached the observer. Lineage regard retains its persona key. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
+| 1345 | Experience supplies the parts of an ambition. Their combination can be unprecedented. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1348 | Repeated choices and exceptions can support a description for a familiar observer. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1351 | Known acts ground local roots, compounds and semantic drift. English glosses remain separate. | [everyday life](2026-12-13_everyday_life_plan.md) |
 
 ## Processes and rules
 
@@ -206,7 +209,7 @@ three design docs that cite it. The record holds the words.
 | 999 | Lifting samples individuals from an aggregate by seed; restriction conserves accounts back; processes are declarative so their aggregate derives, scripts foreground-only. | [DOC README](DOC_README.md) |
 | 1001 | A secret is a taboo on telling (a norm with reputational sanction); its value is what release would do to standing; telling is a choice; it ends by leaking. | [DOC README](DOC_README.md) |
 | 1005 | Value is a reading over supply, capability and need, never stored; money is an asserted claim; acting is by tier; trade trends are flow along routes. | [DOC README](DOC_README.md) |
-| 1006 | An act is chosen by need times trust times approval; what gets made follows the same score; grinding yields aggregate competence, never a legend; a fey mood is a triggered need. | [DOC README](DOC_README.md) |
+| 1006 | An act is chosen by need times trust times approval; what gets made follows the same score; grinding yields aggregate competence, never a legend; a fey mood is a triggered need. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
 | 1009 | The world has a lineage (genotype its catalogue, realignment its boundary); a magic system is a world trait on six axes; bending the rules is declared suspension. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
 | 1012 | An item's quality is what it affords (sort, material, make, condition read as techniques), never a stat; improvement is an act. | [DOC README](DOC_README.md) |
 | 1052 | The crowd's bands run the lineage policy once for their members; a distilled rate for unmet lineages only where measured to save. | [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
@@ -234,6 +237,7 @@ three design docs that cite it. The record holds the words.
 | 1295 | Appearance gives each observer sensory evidence. Belief and reporting follow the observer, except where an effect explicitly changes belief. | [one product](2026-11-28_one_product_plan.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1311 | Stored conditions are a fourth field class: integer, stored, hashed and bit-equal; cell-grain heat and fluid amounts are sim state inside the witness, fluid in ledger units; the class's name is pending. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1340 | Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1352 | Inference offers evidenced alternatives for a person. Only checked effects establish what happened. | [everyday life](2026-12-13_everyday_life_plan.md) |
 
 ## Ecology
 
@@ -533,6 +537,7 @@ three design docs that cite it. The record holds the words.
 | 1332 | Bind each authoring scope to a signed Gemot group, admit Write and Manage, and keep voting separate. | [session network](2026-10-28_session_network_plan.md) |
 | 1334 | Retain acknowledged work and enforce the signed exact author frontier on rejoin; refuse backdated edits outside it. | [session network](2026-10-28_session_network_plan.md) |
 | 1337 | Publish selected facts and exact reviewed resolutions through the host; retain private working scope and update published retractions. | [session network](2026-10-28_session_network_plan.md) |
+| 1344 | A guest copy brings selected history into a separate world without a return channel. | [everyday life](2026-12-13_everyday_life_plan.md) |
 
 ## World generation
 
@@ -694,6 +699,11 @@ three design docs that cite it. The record holds the words.
 | 1265 | Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body. | [one product](2026-11-28_one_product_plan.md) |
 | 1268 | The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1341 | A repeated phrase checks the descendant’s current senses and living functions at each toggle. | [mordial](2026-11-15_mordial_brief.md), [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1343 | Isocosm and Soothsayer use one account of everyday action with different settings and play. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
+| 1346 | The holder acts on the wish, even privately, for it to become a commitment. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1347 | A blocked route calls for reconsideration. It does not dictate a goal ending. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1349 | What happened, its costs, the person's changing appraisal and further acts stay distinct. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1350 | The world changes the available means. The actor revises intentions on their own evidence. | [everyday life](2026-12-13_everyday_life_plan.md) |
 
 ## Presentation
 

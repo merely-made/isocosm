@@ -125,7 +125,11 @@ and polity (Mark: "Keep the split").*
 A mind's mood is read from what it remembers, needs and lives through;
 strain is kept, building while mood stays low and eased by rest or relief.
 Personality traits are discrete traits grown on the five-factor temperament,
-seeded from it, inheritable and developed by what one does. Abilities are
+seeded from it, inheritable and developed by what one does. Someone who
+knows a person well can read a plain-language portrait from the conduct
+and exceptions they know. Models met in life, including stories and
+requests, supply effects a mind can combine into an ambition it has
+never seen achieved, even before it knows a way to achieve it. Abilities are
 what an entity can do; skills are practised pursuits that accumulate
 experience; a technique is an ability with a skill precondition, shared
 between those who hold the skill. The significant dead go to the planes after
@@ -135,14 +139,17 @@ life, and summoning them back is a costly possibility.
 is read live from needs, strain is kept as an account in played worlds, and
 every entity holds its skills and five-factor disposition.
 
-Links: draws on 62, 96, 158, 159, 160 · summary Mood is read from memory, needs and life, strain kept; personality traits grow on the five factors; abilities, skills, techniques; the planes after life.
+Links: draws on 62, 96, 158, 159, 160, 1345, 1348 · summary Traits grow on temperament and show through familiar conduct. Ambition combines known effects. Mood is read, strain kept.
 
-*Reviewed 2026-10-22, new. Mark: "Ages to Record" (split as recommended).*
+*Refined 2026-12-13, cases 1345 and 1348. Mark: "1 + 2"; "Also give a
+plain-language trait portrait to anyone who knows the person well."*
 
 ### Schema 7. Culture and knowledge
 
 A culture is read from its people and named when noted. Languages divide:
-understanding needs a shared tongue, learned like a skill. Art and ritual are
+understanding needs a shared tongue, learned like a skill. Speakers give
+acts they know roots and compounds of their own. Usage can change the
+meaning; English glosses stay separate. Art and ritual are
 crafts, and any craft can be politicized or ritualized. Technology is both the
 world's generated tree and what minds and bearers know; an unheld technique
 is lost and can be found again. Ages, the epochs of cultures, are the
@@ -150,9 +157,9 @@ record's (Record 6).
 
 *Not yet built:* culture, languages, technology.
 
-Links: draws on 165, 166, 170, 171, record.6 · summary Culture is read and named when noted; languages divide; art and ritual are crafts; technology is the world's tree and what is known.
+Links: draws on 165, 166, 170, 171, record.6, 1351 · summary Languages divide and meanings change with usage. Culture is read from people; art and ritual are crafts; technology is the world's tree and what is known.
 
-*Reviewed 2026-10-22, new. Mark: "Ages to Record".*
+*Refined 2026-12-13, case 1351. Mark: "Keep English as a separate gloss."*
 
 ### Schema 8. One rules language; each campaign picks who leads
 
@@ -450,6 +457,8 @@ How knowledge spreads and resolves is Processes 19. Any belief can be wrong (dec
 mistake, a rumour retold), and entities act on what they believe; reach
 carries versions of an event. An appearance supplies sensory evidence to each
 observer. Its judgment, memory and report can differ from the impression.
+Inference may propose competing interpretations supported by that person's
+evidence. Only checked effects establish what happened.
 An effect can explicitly alter belief under its originating rules.
 Whether a belief takes turns on what the
 receiver can check, who is telling, what it wants to hear and how it is told
@@ -460,12 +469,12 @@ rather than a field; its value is what release would do to its subject's
 standing, its telling a choice by relation, opinion and goals, and it ends by
 leaking into rumour.
 
-*Not yet built:* false beliefs, the four-way weighing, secrets and taboos.
-Knowing is notes plus reach, and tellings are built.
+*Status:* claims and reports can be mistaken. Inferring competing readings,
+the four-way weighing, secrets and taboos remain open.
 
-Links: draws on 87, 117, 118, 119, 241, 1001, 1295, processes.19 · summary An appearance is sensory evidence. Belief weighs checking, teller, wish and manner. Secrets can leak into rumour.
+Links: draws on 87, 117, 118, 119, 241, 1001, 1295, 1352, processes.19 · summary Observers can read the same act differently. Belief weighs checking, teller, wish and manner. Secrets can leak into rumour.
 
-*Refined 2026-12-03 from case 1295, Mark's "3a".*
+*Refined 2026-12-13, case 1352. Mark: "Only checked effects establish what happened."*
 
 ### Processes 12. Collective action
 
@@ -1201,11 +1210,13 @@ section per mode, carried unread by builds without that mode. At a verified
 checkpoint the same world may change persistent module rules. Conversion
 accounts for affected state and open obligations, records the effective cut,
 and preserves replay before it. An unsupported conversion leaves the save intact.
+Isocosm and Soothsayer keep separate worlds. A deliberate one-way guest
+copy brings selected history, not a branch to merge or a traveller in transit.
 
-Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279 · summary Forks found new worlds; satellites reserve dependencies by default and return provisional outcomes to the parent under the split agreement; lived outcomes are the player's choice at a merge; one save holds module sections and records verified rule changes.
+Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279, 1344 · summary Forks found worlds; satellites reserve dependencies and return proposals. Saves record rule changes. A guest copy brings only selected history.
 
-*Refined 2026-12-02 from case 1279. Mark: "reserve the things the satellite
-needs to count on".*
+*Refined 2026-12-13, case 1344. Mark: "Keep separate worlds by default.
+Allow a deliberate, one-way guest copy with selected history."*
 
 ### Record 5. The witness
 
@@ -1753,12 +1764,22 @@ goals for real reasons, in its own terms; the game makes a coherent statement
 of them, the world a storyteller of sorts (at the table, running arcs reach the
 DM as hooks: VTT 4). An arc is a thread of cause-links from a goal's adoption
 to its ending, derived and never stored, and a consequential goal leaves a
-note. An act records every goal it actually served.
+note. An act records every goal it actually served. Cosmograph supplies
+everyday lives to Isocosm and Soothsayer; each supplies its setting and play.
+A wish becomes a commitment through conduct, including a private resolution
+that changes what the person will give up. Losing an opportunity changes the
+world immediately. The person can persist until they learn of it, seek
+other means, wait or revise the purpose itself. Keep achievement, costs,
+later action and changing judgment distinct.
 
-Links: draws on 103, 866, vtt.4, 1010 · summary The sim knows an arc's parts and lets entities pursue real goals; the game makes the statement; acts record every goal served.
+*Status:* explicit goal records and derived threads exist. Generating
+intentions and revising them from a person's evidence remain design work.
 
-*Refined 2026-10-22 from case 1010, its storyteller placed in World 4 (Mark:
-"Storyteller to World 4").*
+Links: draws on 103, 866, vtt.4, 1010, 1343, 1346, 1347, 1349, 1350 · summary People act on purposes, learn when a way closes and may change their minds. The sim records acts and goals; each game makes its own statement.
+
+*Refined 2026-12-13, cases 1343, 1346, 1347, 1349 and 1350. Mark: "The
+chance is gone even before Nell hears. Her intention can persist until
+she finds out, then she might look elsewhere, wait or move on."*
 
 ### Directing 8. Imitating a rhythm
 
