@@ -177,7 +177,8 @@ fn a_horizon_of_nought_keeps_no_pending_and_credits_only_acts_that_serve_at_once
 #[test]
 fn fading_and_birth_carry_the_act_weights_and_leave_a_pending_act_behind() {
     let l = Learning { span: 100, ..Learning::default() };
-    let k = Learned { settled: 0, weights: BTreeMap::from([(1, 8)]), acts: acts(&[(MOVE, 32), (FEED, 1)]), pending: pending(MOVE, 5) };
+    let k = Learned { settled: 0, weights: BTreeMap::from([(1, 8)]), acts: acts(&[(MOVE, 32), (FEED, 1)]),
+        pending: pending(MOVE, 5), ..Default::default() };
     let faded = l.faded(&k, 199);
     assert_eq!(faded.settled, 100);
     assert_eq!(faded.acts, acts(&[(MOVE, 24)]), "a quarter lost, and a weight of one gone");

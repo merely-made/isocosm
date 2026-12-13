@@ -129,39 +129,8 @@ pub fn development(sim: &Simulation, lineage: &str, since: Tick) -> Option<Devel
     (moved != *had && sim.revisable(lineage, &moved).is_ok()).then_some(moved)
 }
 
-/// The line's policy with each weight moved to its weighted members'
-/// mean as they express it; none if it has no policy or nothing moved.
-pub fn policy(sim: &Simulation, lineage: &str, since: Tick) -> Option<LineagePolicy> {
-    let had = sim.state().lineages.get(lineage)?.policy.as_ref()?;
-    let size = sim.genesis().rules.directing().policy.expression;
-    let groups = &sim.state().population.groups;
-    let expressed: Vec<(u64, LineagePolicy)> = weights(sim, lineage, since)
-        .into_iter()
-        .map(|(id, w)| match groups[&id].entity.drawn {
-            Some(drawn) => (w, had.varied(drawn, size)),
-            None => (w, had.clone()),
-        })
-        .collect();
-    let at = |current: i128, bound: i128, get: &dyn Fn(&LineagePolicy) -> i128| {
-        let held = expressed.iter().map(|(w, p)| (*w, Some(get(p))));
-        pooled(held, current).map_or(current, |m| m.clamp(-bound, bound))
-    };
-    let (wide, narrow) = (i128::from(i16::MAX), i128::from(i8::MAX));
-    let mut moved = had.clone();
-    for (k, w) in moved.drives.iter_mut().enumerate() {
-        *w = at(i128::from(*w), wide, &|p| i128::from(p.drives[k])) as i16;
-    }
-    moved.priority = at(i128::from(had.priority), wide, &|p| i128::from(p.priority)) as i16;
-    for (u, unit) in moved.hidden.iter_mut().enumerate() {
-        for (j, w) in unit.iter_mut().enumerate() {
-            *w = at(i128::from(*w), narrow, &|p| i128::from(p.hidden[u][j])) as i8;
-        }
-    }
-    for (k, w) in moved.out.iter_mut().enumerate() {
-        *w = at(i128::from(*w), narrow, &|p| i128::from(p.out[k])) as i8;
-    }
-    (moved != *had).then_some(moved)
-}
+mod pool;
+pub use pool::policy;
 
 /// What the drift commits for `lineage`: nothing unless the world's rules
 /// ask for it; then its development, then its policy, where they moved.

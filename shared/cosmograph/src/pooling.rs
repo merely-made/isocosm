@@ -14,6 +14,11 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
+mod rent;
+pub use rent::Nourishment;
+pub(crate) use rent::{backed, spend};
+
+
 /// Redistributes the `reserve` held by each pool's parts over them by what
 /// each can store; returns how much moved between parts.
 pub fn share(rules: &Rules, d: &Development, e: &mut Entity, reserve: &Key) -> u64 {

@@ -17,8 +17,10 @@ impl Doing<'_> {
     pub(super) fn provisioned_birth(&mut self, provision: &Ledger) -> Result<bool> {
         let mut child = self.member.clone();
         child.accounts.clear();
-        for part in child.parts.values_mut().filter(|p| !p.matter.is_empty()) {
-            std::sync::Arc::make_mut(part).matter.clear();
+        for part in child.parts.values_mut().filter(|p| !p.matter.is_empty() || p.nourishment.is_some()) {
+            let part = std::sync::Arc::make_mut(part);
+            part.matter.clear();
+            part.nourishment = None;
         }
         crate::inherit::rebody(self.rules, self.lineages.and_then(|l| l.get(&child.lineage)), &mut child)?;
         child.born = self.tick;
@@ -26,7 +28,7 @@ impl Doing<'_> {
         child.places = None;
         child.visits.clear();
         child.skills.clear();
-        child.provenance = Provenance::Born(child.lineage.clone());
+        child.inherit_birth();
         child.authored = None;
         for (key, value) in provision {
             if self.take(Binding::Actor, key, *value).is_err() { return Ok(false); }

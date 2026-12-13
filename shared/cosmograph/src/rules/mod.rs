@@ -264,6 +264,10 @@ pub struct Rules {
     /// systems.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub carriage: Option<Carriage>,
+    /// A reserve-backed body's rent reaches its parts through tissue (1339).
+    /// Absent, stores still pay as one whole-body balance.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub local_reserve: bool,
     /// What the world rules of directing (rulings 178 and 689); absent
     /// means the defaults, and worlds without it hash as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -567,16 +571,10 @@ impl Process {
                         }
                         | Query::Mood { .. }
                         | Query::MoodBelow { .. } | Query::MigrationMotive { .. }
-                        | Query::Holds {
-                            who: Binding::Actor,
-                            ..
-                        }
+                        | Query::Holds { who: Binding::Actor, .. }
                         | Query::FixingCanopy | Query::FixingShare { .. }
                         | Query::Expresses { .. }
-                        | Query::Routes {
-                            who: Binding::Actor,
-                            ..
-                        }
+                        | Query::Routes { who: Binding::Actor, .. }
                 ) || matches!(q, Query::Computed(x) if Amount::Computed(x.clone()).bulk_safe())
             })
             && self.commitments.iter().chain(&self.effects).all(|e| {

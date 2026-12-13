@@ -378,7 +378,7 @@ impl Staged<'_> {
                 amount,
                 into,
             } => {
-                let paid = meaning::spend(self, from, *to, into.as_deref(), amount.resolved()?)?;
+                let paid = crate::pooling::spend(self, rules, from, *to, into.as_deref(), amount.resolved()?)?;
                 let ends = (self.holder(Binding::Actor), self.holder(*to));
                 if let (true, (Some(start), Some(end))) = (sim.flowing(), ends) {
                     let matter = |k: &Key| meaning::matter(&sim.genesis.rules, k);

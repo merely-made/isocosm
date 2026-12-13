@@ -269,10 +269,19 @@ pub(crate) fn space(h: Half, p: &Part, rules: &Rules, key: &str) -> u64 {
 /// left over to the largest remainders, ties in the order given.
 pub(crate) fn apportion(weights: &[(PartId, u64)], amount: u64) -> Vec<(PartId, u64)> {
     let total: u128 = weights.iter().map(|(_, w)| u128::from(*w)).sum();
+    split_proportional(weights, total, u128::from(amount).min(total))
+}
+
+/// Distribute a bill rather than a bounded stock (1339).
+pub(crate) fn proportions(weights: &[(PartId, u64)], amount: u64) -> Vec<(PartId, u64)> {
+    let total: u128 = weights.iter().map(|(_, w)| u128::from(*w)).sum();
+    split_proportional(weights, total, u128::from(amount))
+}
+
+fn split_proportional(weights: &[(PartId, u64)], total: u128, wanted: u128) -> Vec<(PartId, u64)> {
     if total == 0 {
         return vec![];
     }
-    let wanted = u128::from(amount).min(total);
     let mut split: Vec<(PartId, u64, u128)> = weights
         .iter()
         .map(|(id, w)| {
@@ -377,6 +386,17 @@ pub fn give_within(
         }
     }
     Some(apply(e, key, &split, credit).map(|()| split))
+}
+
+pub(crate) fn take_parts(e: &mut Entity, key: &str, split: &[(PartId, u64)], caps: Option<&mut Caps>) -> Result<()> {
+    apply(e, key, split, debit)?;
+    if let Some(caps) = caps {
+        for &(id, amount) in split {
+            let slot = caps.entry(id).or_default();
+            *slot = slot.saturating_add(amount);
+        }
+    }
+    Ok(())
 }
 
 fn apply(

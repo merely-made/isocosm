@@ -36,6 +36,13 @@ pub(super) fn catalogue(rules: &Rules) -> Result<()> {
 /// Systems name only catalogue functions, and a route carries something
 /// (rulings 489 and 564).
 pub(super) fn systems(rules: &Rules) -> Result<()> {
+    if rules.local_reserve && (rules.carriage.is_none()
+        || !rules.processes.iter().any(|(id, p)| crate::climate::upkeep_of(id).is_some()
+            && p.effects.iter().any(|effect| matches!(effect,
+                Effect::Spend { from, to: Binding::Place, .. } if crate::pooling::backed(rules, from)))))
+    {
+        return Err("local reserve requires a cell capacity and reserve-backed tissue upkeep; generated worlds need bodied WorldTime plants without the experimental food contract".into());
+    }
     for (id, s) in &rules.systems {
         key(id)?;
         if let Some(f) = s
@@ -146,6 +153,9 @@ pub(super) fn process(p: &Process) -> Result<()> {
 /// whatever shape (ruling 492); it holds only matter.
 pub(crate) fn part(rules: &Rules, e: &Entity, id: PartId) -> Result<()> {
     let part = &e.parts[&id];
+    if let Some(last) = part.nourishment && (!rules.local_reserve || last.received >= last.due) {
+        return Err("invalid local reserve shortfall".into());
+    }
     super::harm::losses(rules, part, e.extent(id))?;
     if !e.lives(id) && part.matter.values().any(|n| *n > 0) {
         return Err("a tombstone still holds matter".into());

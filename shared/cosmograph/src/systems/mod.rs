@@ -13,6 +13,7 @@ mod nerves;
 mod vary;
 
 pub use carry::{Carried, capacity, carry};
+pub(crate) use carry::nutrients;
 pub use nerves::joined;
 pub use vary::{Riff, founded, inherit, regrow, riff, take_up, vary};
 

@@ -33,6 +33,16 @@ pub struct Carried {
 /// What a part's cells carry a tick (560, 564, 565), nought where the world
 /// sets no carriage.
 pub fn capacity(h: anatomy::Half, p: &Part, rules: &Rules) -> u64 {
+    let full = tissue_capacity(h, p, rules);
+    if rules.local_reserve && let Some(last) = p.nourishment {
+        return last.scale(full);
+    }
+    full
+}
+
+// Recovery uses the physical tissue, not yesterday's functional output:
+// an unfed part may still be fed through its surviving cells.
+fn tissue_capacity(h: anatomy::Half, p: &Part, rules: &Rules) -> u64 {
     let Some(c) = rules.carriage else { return 0 };
     let cells: u64 = p.cells.values().map(|n| u64::from(*n)).sum();
     let conduct = u64::from(p.cells.get(CONDUCT).copied().unwrap_or(0));
@@ -89,6 +99,39 @@ pub fn carry(
     };
     let sources = filling(e, &system.sources, bitten);
     let effects = filling(e, &system.effects, bitten);
+    let wanted: Vec<(PartId, u64)> = asks
+        .iter()
+        .filter(|(id, n)| **n > 0 && effects.contains(id))
+        .map(|(id, n)| (*id, *n))
+        .collect();
+    let total: u64 = wanted.iter().map(|(_, n)| n).sum();
+    let supply = supplies(e, &sources, function, total);
+    route(e, rules, &wanted, supply, None)
+}
+
+/// Actual stores, rather than synthetic source shares, supply the nutrient
+/// paths. The source receipt names precisely which part ledgers to debit.
+pub(crate) fn nutrients(
+    e: &Entity,
+    rules: &Rules,
+    asks: &BTreeMap<PartId, u64>,
+    stores: &BTreeMap<PartId, u64>,
+    debits: &mut BTreeMap<PartId, u64>,
+) -> Result<Carried> {
+    let wanted: Vec<_> = asks.iter().filter(|(_, n)| **n != 0).map(|(&id, &n)| (id, n)).collect();
+    if wanted.is_empty() || stores.values().all(|n| *n == 0) {
+        return Ok(Carried::default());
+    }
+    route(e, rules, &wanted, stores.iter().map(|(&id, &n)| (id, n)).collect(), Some(debits))
+}
+
+fn route(
+    e: &Entity,
+    rules: &Rules,
+    wanted: &[(PartId, u64)],
+    supply: Vec<(PartId, u64)>,
+    debits: Option<&mut BTreeMap<PartId, u64>>,
+) -> Result<Carried> {
     let living: Vec<PartId> = e.living().map(|(id, _)| id).collect();
     let index: BTreeMap<PartId, u32> = living
         .iter()
@@ -100,7 +143,11 @@ pub fn carry(
     let mut edges = vec![];
     for (id, &i) in &index {
         nodes.extend([node(jin(i), *id), node(jout(i), *id)]);
-        let room = capacity(e.extent(*id), &e.parts[id], rules);
+        let room = if debits.is_some() {
+            tissue_capacity(e.extent(*id), &e.parts[id], rules)
+        } else {
+            capacity(e.extent(*id), &e.parts[id], rules)
+        };
         if room > 0 {
             edges.push(edge(jin(i), jout(i), room));
         }
@@ -108,15 +155,12 @@ pub fn carry(
             edges.extend([edge(jout(j), jin(i), OPEN), edge(jout(i), jin(j), OPEN)]);
         }
     }
-    let wanted: Vec<(PartId, u64)> = asks
-        .iter()
-        .filter(|(id, n)| **n > 0 && effects.contains(id))
-        .map(|(id, n)| (*id, *n))
-        .collect();
-    let total: u64 = wanted.iter().map(|(_, n)| n).sum();
-    let supply = supplies(e, &sources, function, total);
     let mut next = 2 * u32::try_from(living.len()).unwrap_or(u32::MAX);
+    let mut origins = BTreeMap::new();
     for (id, charge) in supply.into_iter().filter(|(_, c)| *c > 0) {
+        if debits.is_some() {
+            origins.insert(NodeId(next), id);
+        }
         nodes.push(Node {
             id: NodeId(next),
             kind: NodeKind::Source {
@@ -138,6 +182,11 @@ pub fn carry(
     let receipt = network
         .carry(&sites, hops, &live)
         .map_err(|e| e.to_string())?;
+    if let Some(debits) = debits {
+        for debit in &receipt.supplied_by {
+            debits.insert(origins[&debit.source], debit.amount);
+        }
+    }
     let parts: BTreeMap<PartId, u64> = wanted
         .iter()
         .zip(&receipt.delivered)

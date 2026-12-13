@@ -15296,6 +15296,41 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Record and history · draws on 1283, 1318, 1321, 1323, 1332, 1333, 1336, record.1 · plans session-network · summary Publish selected facts and exact reviewed resolutions through the host; retain private working scope and update published retractions.
 
+1338. **An ecological branch travels by descent.**
+      2026-12-13. Mark: "1a" in "1a, 2a, 3a, 4a. let's proceed." Selected:
+      "Carry the branch by descent. Local conditions shape expression and
+      select among inherited variants."
+
+      Links: area Ecology · draws on 1202, 1208, ecology.1, ecology.2 · plans biological-continuity · summary Regional selection acts on inherited branches. Movement and redrawing a region do not change descent.
+
+1339. **Nutrients have to reach the part.**
+      2026-12-13. Mark: "2a" in "1a, 2a, 3a, 4a. let's proceed." Selected:
+      "Move nutrients through connected tissue at limited rates. Shortage
+      weakens the part, then costs tissue; fused pools share directly."
+
+      Links: area Bodies and anatomy · draws on 459, 464, 560, bodies.5, bodies.10 · plans biological-continuity · summary Bound nutrient transport by the connected body. Fused reserves are local to the pool.
+
+1340. **Practice earns fresh cultural credit.**
+      2026-12-13. Mark: "3a" in "1a, 2a, 3a, 4a. let's proceed." Selected:
+      "Credit new learning once. Keep the individual’s history; further
+      practice can earn more credit."
+
+      Links: area Processes and rules · draws on 1058, 1262, 1292, 1301, processes.14 · plans biological-continuity · summary Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again.
+
+1341. **Progeny copy when to toggle.**
+      2026-12-13. Mark: "4a" in "1a, 2a, 3a, 4a. let's proceed." Selected:
+      "Copy a rhythm plus the conditions for each toggle. Only use senses
+      and traits the offspring possess."
+
+      Links: area Directing and play · draws on 1233, 1243, processes.14 · plans biological-continuity · summary A repeated phrase checks the descendant’s current senses and living functions at each toggle.
+
+1342. **Keep existing anatomy when routing reserves.**
+      2026-12-13. Mark selected: "Keep existing anatomy. Route reserves
+      where stores exist; bodies without stores keep paying from tissue."
+      An empty store is still a store. A ledger name alone is not.
+
+      Links: area Bodies and anatomy · draws on 1339, bodies.5 · plans biological-continuity · summary A body without stores pays directly from tissue. Local routing adds no organs.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

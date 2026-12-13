@@ -77,8 +77,10 @@ impl Staged<'_> {
         let mut child = self.actor().clone();
         child.accounts.clear();
         if !crate::inherit::rebody_child(self.sim, id, &mut child)? {
-            for part in child.parts.values_mut().filter(|p| !p.matter.is_empty()) {
-                std::sync::Arc::make_mut(part).matter.clear();
+            for part in child.parts.values_mut().filter(|p| !p.matter.is_empty() || p.nourishment.is_some()) {
+                let part = std::sync::Arc::make_mut(part);
+                part.matter.clear();
+                part.nourishment = None;
             }
         }
         child.born = tick;
@@ -86,7 +88,7 @@ impl Staged<'_> {
         child.places = None;
         child.visits.clear();
         child.skills.clear();
-        child.provenance = Provenance::Born(child.lineage.clone());
+        child.inherit_birth();
         child.authored = None;
         child.learned = crate::directing::inherited(&child.learned, rules, tick);
         // A seeding lineage's young lie dormant (1193, 1197).

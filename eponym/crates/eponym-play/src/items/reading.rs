@@ -110,10 +110,11 @@ impl GameState {
                     lineage: SourceLineage::read(&maker.lineage, &state.lineages) },
                 None => MakerProvenance::Missing { entity: *id },
             },
-            Provenance::Born(_) | Provenance::Intrinsic(_) => MakerProvenance::NotDeclared,
+            Provenance::Born(_) | Provenance::Branched { .. } | Provenance::Intrinsic(_) => MakerProvenance::NotDeclared,
         };
         let born_from = match &entity.provenance {
-            Provenance::Born(lineage) => Some(SourceLineage::read(lineage, &state.lineages)),
+            Provenance::Born(lineage) | Provenance::Branched { born: lineage, .. } =>
+                Some(SourceLineage::read(lineage, &state.lineages)),
             Provenance::Made(_) | Provenance::Intrinsic(_) => None,
         };
         Ok(ItemReading {

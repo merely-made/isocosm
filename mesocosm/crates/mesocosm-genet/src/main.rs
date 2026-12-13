@@ -166,6 +166,16 @@ fn main() {
             "--exertion" => config.world_rules.exertion = true,
             "--hosting" => config.world_rules.hosting = true,
             "--learning" => config.world_rules.learning = true,
+            "--culture" => {
+                let share = args.next().and_then(|arg| {
+                    let (n, d) = arg.split_once('/')?;
+                    Some([n.parse::<u32>().ok()?, d.parse::<u32>().ok()?])
+                }).filter(|[n, d]| *d > 0 && n <= d)
+                    .unwrap_or_else(|| fail("--culture wants a share N/D from zero to one"));
+                config.world_rules.learning = true;
+                config.world_rules.drift = true;
+                config.world_rules.absorb = Some(share);
+            }
             "--mass-law" => config.world_rules.mass_law = true,
             "--dormancy" => config.world_rules.dormancy = true,
             "--no-dormancy" => config.world_rules.dormancy = false,
@@ -453,6 +463,7 @@ mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
   --regard        world rule: lineages you come to know, and their regard for you, which starts a bond
   --exertion      world rule: chosen acts past a body's ease in a span spend matter
   --hosting       world rule: a microbe lineage you can hold; it rots dead matter and enters bodies
+  --culture N/D   enable learning and drift; absorb N/D of new practice once per boundary
   --learning      world rule: members learn (it founds each deciding lineage a policy)
   --mass-law      world rule: upkeep, meals, life and breeding scale with a body's adult mass (3/4 and 1/4 powers)
   --dormancy      the default for a new generated A1 world, accepted as a no-op alias: producers' young lie dormant as

@@ -78,7 +78,7 @@ pub(crate) fn newborn(parent: &Entity, body: Body, soma: Vec<u8>, tick: Tick) ->
     child.places = None;
     child.visits.clear();
     child.skills = BTreeMap::new();
-    child.provenance = Provenance::Born(child.lineage.clone());
+    child.inherit_birth();
     child.authored = None;
     child
 }
@@ -176,6 +176,7 @@ pub(crate) fn bud(p: &mut impl Parties, rules: &Rules, mark: &Key) -> Result<Bud
             let part = Part {
                 traits: BTreeSet::from([mark.clone()]),
                 graft_origin: None,
+                nourishment: None,
                 functions: cells.keys().cloned().collect(),
                 cells,
                 ..Default::default()

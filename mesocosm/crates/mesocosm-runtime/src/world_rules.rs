@@ -22,6 +22,9 @@ pub struct WorldRules {
     /// counts as set, and for each lineage that decides, a policy that
     /// scores as the hand-written score does.
     pub learning: bool,
+    /// Fraction of fresh learning credited once at a drifting boundary (1340).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub absorb: Option<[u32; 2]>,
     /// The bound of the climate's turn, in degrees (case 1216); needs the climate.
     pub turn: Option<i32>,
     /// Rates scaled by adult body mass (case 1148): set in the founding, so
@@ -163,15 +166,24 @@ impl WorldRules {
 
     /// The three rules of the rounds; the climate is its own flag.
     pub fn all() -> Self { Self { drift: true, draft: true, sheet: true, climate: false, regard: false, exertion: false,
-        hosting: false, learning: false, turn: None, mass_law: false, dormancy: false, limits: false, rot: false, spoilage: false, repertoire: false, categories: false, guard: false, mutualism: false, detritus: false, nutrients: false, inherit: false, inherited_variation: 0, population_band: None, cohort_births: false, foreground_walks: false, route_refusal_limit: None }
+        hosting: false, learning: false, absorb: None, turn: None, mass_law: false, dormancy: false, limits: false, rot: false, spoilage: false, repertoire: false, categories: false, guard: false, mutualism: false, detritus: false, nutrients: false, inherit: false, inherited_variation: 0, population_band: None, cohort_births: false, foreground_walks: false, route_refusal_limit: None }
     }
 
     /// Sets the chosen rules in a generated genesis; a rule left off stays as found.
     ///
     /// # Errors
+    /// An invalid culture share or missing learning or drift,
     /// `--turn` without the climate, or `--hosting` in a world with no soil
     /// to seed from.
     pub fn apply(&self, genesis: &mut cosmograph::simulation::Genesis) -> Result<(), String> {
+        if let Some([n, d]) = self.absorb {
+            if d == 0 || n > d {
+                return Err("--culture requires a share between zero and one".into());
+            }
+            if !self.drift || !self.learning {
+                return Err("--culture requires learning and drift".into());
+            }
+        }
         if self.mass_law && genesis.founding.as_ref().is_none_or(|f| f.mass_law.is_none()) {
             return Err("--mass-law is a founding rule: it needs the generated A1 world".into());
         }
@@ -242,7 +254,8 @@ impl WorldRules {
             if directing.policy == Default::default() {
                 directing.policy = cosmograph::rules::PolicyVariation { founding: 0, expression: 0, candidates: 1 };
             }
-            directing.learning = Some(cosmograph::rules::Learning::default());
+            let learning = directing.learning.get_or_insert_with(Default::default);
+            if let Some(share) = self.absorb { learning.absorb = share; }
             for lineage in genesis.lineages.values_mut().filter(|l| l.decides.is_some() && l.policy.is_none()) {
                 lineage.policy = Some(cosmograph::directing::policy::LineagePolicy::founding(needs));
             }
@@ -254,5 +267,46 @@ impl WorldRules {
         if self.sheet { directing.sheet = true; }
         if self.regard { directing.regard = Some(cosmograph::rules::Regard::default()); }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn culture_setup_persists_and_only_sets_the_absorption_share() {
+        let mut genesis = crate::Founded::generated(9, 256).unwrap().genesis;
+        let mut rules = WorldRules { learning: true, ..Default::default() };
+        let old = serde_json::to_string(&rules).unwrap();
+        assert!(!old.contains("absorb"));
+        assert_eq!(serde_json::from_str::<WorldRules>(&old).unwrap(), rules);
+        rules.apply(&mut genesis).unwrap();
+        let mut expected = cosmograph::rules::Learning::default();
+        assert_eq!(genesis.rules.directing().learning, Some(expected));
+        expected.pass = [1, 5];
+        genesis.rules.directing.as_mut().unwrap().learning = Some(expected);
+        rules.drift = true;
+        rules.absorb = Some([1, 3]);
+        let saved = serde_json::to_string(&rules).unwrap();
+        serde_json::from_str::<WorldRules>(&saved).unwrap().apply(&mut genesis).unwrap();
+        expected.absorb = [1, 3];
+        assert!(genesis.rules.directing().drift);
+        assert_eq!(genesis.rules.directing().learning, Some(expected));
+        genesis.validate().unwrap();
+    }
+
+    #[test]
+    fn culture_setup_refuses_invalid_or_inert_shares_before_application() {
+        let mut genesis = crate::Founded::generated(9, 256).unwrap().genesis;
+        let before = genesis.rules.clone();
+        for (learning, drift, share) in [
+            (true, true, [1, 0]), (true, true, [2, 1]),
+            (false, true, [1, 3]), (true, false, [1, 3]),
+        ] {
+            let rules = WorldRules { learning, drift, absorb: Some(share), ..Default::default() };
+            assert!(rules.apply(&mut genesis).unwrap_err().contains("--culture"));
+            assert_eq!(genesis.rules, before);
+        }
     }
 }

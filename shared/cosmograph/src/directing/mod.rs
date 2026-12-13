@@ -24,6 +24,7 @@ pub mod found;
 pub mod interim;
 pub mod policy;
 pub mod readings;
+pub mod rhythm;
 pub use crate::lineage::revise;
 pub mod tier;
 

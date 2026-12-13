@@ -118,6 +118,7 @@ fn part(t: &Template, situs: [u8; 3], parent: Option<PartId>, offset: [i32; 3]) 
         cells,
         port: t.port,
         graft_origin: None,
+        nourishment: None,
         ..Default::default()
     };
     (frame, part)

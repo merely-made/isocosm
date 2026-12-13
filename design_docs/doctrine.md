@@ -517,28 +517,21 @@ Links: draws on 94, 95, 132, 141, 142, 143, 173, schema.6, 1005, 1006, 1012 · s
 ### Processes 14. How culture moves
 
 Tongues and cultures descend like lineages, dialects splitting when speakers
-part. Names come from the tongue, from tales and from the namer. Culture
-spreads by contact, prestige and imposition, and drifts apart out of touch
-(Schema 7). Learned behaviour moves the same way, by named mechanisms with
-costs: the young imitate nearby kin's learned deltas, weighted by those kin's
-success, and the epoch boundary adopts into the lineage policy what spread;
-teaching is an act of social or sapient lineages that costs time and matter,
-fastest from parent to young; and each parent passes a third of its delta at
-birth, a world rule. Kin share a base policy, so their deltas transfer
-directly; across lineages only acts can be imitated, slower and lossier.
-At the boundary a lineage's members' seeded draws always count, and their
-learned deltas only at the share the world's culture sets, zero by default.
+part. Names come from the tongue, tales and namer. Culture spreads by
+contact, prestige and imposition, and drifts apart out of touch (Schema 7).
+The young imitate nearby kin's learned changes weighted by their success.
+Teaching costs time and matter, fastest from parent to young, among social
+or sapient lineages. Kin share a base policy. Across lineages only acts
+can be imitated, slower and lossier. A parent passes a third of its learned
+change at birth, a world rule independent of cultural absorption.
+At a boundary members' seeded draws count. Only new learning can move
+the lineage through culture, at the world's share, zero by default.
+Credit it once without erasing personal history. Further practice may
+earn new credit. A birth or the persistence of a habit is not practice.
 
-*Not yet built.*
+Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340 · summary A third at birth is distinct from one-time cultural credit for fresh practice. Kin can share learning; outsiders imitate acts.
 
-Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262 · summary Tongues and cultures descend like lineages; names come from tongue, tales and namer; culture and learned behaviour spread by contact, prestige (imitating the successful), teaching and imposition; learned deltas reach the lineage only at the share a world's culture sets.
-
-*Refined 2026-10-31 from cases 1053 and 1058 (Mark: "Imitating the
-successful (Recommended), Teaching as an act, Parent to young should
-accelerate teaching"; "A third (Recommended)"), drafted without a card round
-at his word: "For the doctrine statements, you can rewrite".*
-
-*Refined 2026-12-02 from case 1262 (Mark: "Only via culture, per world").*
+*Refined 2026-12-13 from case 1340 (Mark: "3a").*
 
 ### Processes 15. Matter moves by declared processes
 
@@ -659,17 +652,18 @@ Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262,
 ### Ecology 2. Regions follow biomass
 
 Each trophic level fills its slot in a region until it reads over capacity,
-then spills into a new one; regions are derived each round from site biomass
-and routes, and merge as biomass falls. A region has collapsed when a level it
-once held is gone there. Total collapse is the world's own authored predicate;
-nothing is hardcoded, and a world that declares none has no total collapse
-(Method 8).
+then spills into a new one. Regions are derived each round from site biomass
+and routes and merge as biomass falls. A regional population is not an
+ancestry. A member carries its ecological branch by descent. Local conditions
+shape expression and select among inherited variants. Moving, grouping or
+redrawing a region cannot change descent or count as reproduction. Naming
+a species is a separate act. A region has collapsed when a level it once
+held is gone there. Total collapse is the world's own authored predicate;
+a world that declares none has no total collapse (Method 8).
 
-Links: draws on 225, 226, 687, 689, 754, 878 · summary Regions are derived from biomass by trophic slot; a region collapses when a level it held is gone; total collapse is authored.
+Links: draws on 225, 226, 687, 689, 754, 878, 1338 · summary Regions follow biomass; ecological branches travel by descent. Collapse is read regionally and defined by the world globally.
 
-*Reviewed 2026-10-22, new. Mark: "Both as drafted, 878 amends 226". 754's
-clause on levels "the world holds within reach" stays unbuilt, to be
-sharpened.*
+*Refined 2026-12-13 from case 1338 (Mark: "1a").*
 
 ### Ecology 3. The web's health
 
@@ -873,22 +867,21 @@ shape names").*
 
 ### Bodies 5. Matter in the body
 
-A body keeps its lineage's matter as tissue in each part and reserve in the
-parts that store; each part keeps its own ledger, the body's totals readings.
-A part's cells and cell mass derive from its extents, and native parts have
-cell identity (tracts as cell sets, intake ports as part data), authored
-cells entering by `Command::Express`. A store holds reserve up to its store
-cells; a body without one keeps none. A meal lands by hunger (full stores
-count as fed); rent draws reserve then tissue; rent, growth and a landing
-meal reach parts in proportion; what a body can't hold spills to the ground.
-A body starves when its tissue and reserve can't pay its rent. A bite lands
-on one part, drawn by holdings; an incorporated part keeps its donor's
-matter, which the eater cannot spend.
+Tissue lives in parts, reserve in stores up to their cell capacity. Each
+part keeps its ledger and body totals are readings. Cells and cell mass
+derive from extents; cells have identity (tracts and intake ports), authored
+cells entering by Command::Express. Meals land by hunger (full stores count
+as fed). Meals, growth and rent reach parts in proportion. With local
+reserves, fused parts share directly. Nutrients reach other parts through
+connected tissue at limited rates (Bodies 10). Shortage weakens the part,
+then costs tissue. Rent draws reserve before tissue. Keep existing anatomy:
+a body without stores pays directly from tissue. A body starves when it
+cannot pay. Excess spills to the ground. A bite lands on one part drawn
+by holdings; an incorporated part keeps donor matter the eater cannot spend.
 
-Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787 · summary Tissue in parts, reserve in stores, a ledger per part; meals land by hunger, rent in proportion; starvation when rent fails; donors' matter kept.
+Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342 · summary Part ledgers, proportional rent, bounded nutrient transport, local weakness, direct sharing in fused pools and conserved donor matter.
 
-*Reviewed 2026-10-22, new; checked built. Mark: "As drafted, archive 453
-and 456".*
+*Refined 2026-12-13 from cases 1339 and 1342 (Mark: "2a", "Keep existing anatomy").*
 
 ### Bodies 6. Recipes and growth
 
@@ -1766,6 +1759,17 @@ Links: draws on 103, 866, vtt.4, 1010 · summary The sim knows an arc's parts an
 
 *Refined 2026-10-22 from case 1010, its storyteller placed in World 4 (Mark:
 "Storyteller to World 4").*
+
+### Directing 8. Imitating a rhythm
+
+Progeny copy a phrase and the observed conditions of each trait toggle.
+At that phase the descendant checks its own senses and living functions.
+An unavailable reading cannot satisfy a condition, even for zero. Copying
+a phrase does not confer the demonstrated anatomy or the player's knowledge.
+
+Links: draws on 1233, 1243, 1341, processes.14 · summary Imitate a rhythm in context, limited by the descendant's own senses and traits.
+
+*New 2026-12-13 from case 1341 (Mark: "4a").*
 
 ## Presentation
 

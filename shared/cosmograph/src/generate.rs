@@ -94,6 +94,10 @@ pub struct Founding {
     /// Percent chance of a bounded heritable change at each variable body region.
     #[serde(default, skip_serializing_if = "crate::schema::is_zero_u8")]
     pub inherited_variation: u8,
+    /// Opt in to local reserve upkeep (1339), in milligrams carried per cell
+    /// per tick. Requires a world with separate reserve and tissue accounts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_reserve: Option<u64>,
     /// Cohort folding policy at founding.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub population_bands: Option<crate::band::Banding>,
@@ -146,43 +150,7 @@ impl Founding {
     }
 
     fn generate_inner(&self, roster: &[(FoundingForm, u32)]) -> Result<Genesis> {
-        if let Some(affinity) = &self.affinity { affinity.validate()?; }
-        if self.sites == 0
-            || self.sites > 256
-            || (self.lineages == 0 && roster.is_empty())
-            || self.lineages > 256
-            || self.population == 0
-            || self.population > 1_000_000
-            || self.cohort_size == 0
-            || self.stock_min == 0
-            || self.stock_max < self.stock_min
-            || self.stock_max > 1_000_000
-            || self.period_max == 0
-            || self.period_max > 1000
-            || self.base_unit_micrometres == 0
-        {
-            return Err("founding parameters outside declared generator domain".into());
-        }
-        if self.population_bands.is_some_and(|bands| bands.age_band == 0) {
-            return Err("population bands require a positive age width".into());
-        }
-        if self.cohort_births
-            && (!self.ecology || self.ecology_rates != crate::ecology::Rates::A1
-                || self.population_bands.is_none())
-        {
-            return Err("cohort births require A1 ecology and population bands".into());
-        }
-        if self.inherited_variation > 100
-            || (self.inherited_variation != 0 && (!self.ecology || !self.inherit || self.bodies.is_none()))
-        {
-            return Err("inherited variation requires ecological body recipes and inheritance, at 0 to 100 percent".into());
-        }
-        if let Some(bodies) = &self.bodies {
-            bodies.check()?;
-        }
-        if self.bodies.is_none() && !self.body_maps.is_empty() {
-            return Err("body maps need a bodied founding".into());
-        }
+        self.check_domain(roster)?;
         let random = |domain: &str, i| crate::draw(self.seed, domain, &[i]);
         let mut lineages = BTreeMap::from([(
             "world:ground".into(),
@@ -304,7 +272,8 @@ impl Founding {
             affinity: self.affinity.clone(),
             compatibility: None,
             systems: Default::default(),
-            carriage: None,
+            carriage: self.local_reserve.map(|per_cell| Carriage { per_cell }),
+            local_reserve: self.local_reserve.is_some(),
             directing: None,
             telling: None,
             banding: self.population_bands,
@@ -517,6 +486,7 @@ impl Founding {
                         Part {
                             traits: lineages[&lineage].traits.clone(),
                             graft_origin: None,
+                            nourishment: None,
                             ..Default::default()
                         }
                         .into(),

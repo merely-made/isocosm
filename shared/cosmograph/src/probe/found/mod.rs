@@ -334,6 +334,7 @@ impl ProbeFounding {
             compatibility: None,
             systems: Default::default(),
             carriage: None,
+            local_reserve: false,
             directing: None,
             telling: None,
             banding: None,

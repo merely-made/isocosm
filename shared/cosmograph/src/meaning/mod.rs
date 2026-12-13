@@ -466,6 +466,10 @@ pub(crate) trait Parties {
     /// What one member's share of a binding's ledger holds of `key`.
     fn held(&mut self, who: Binding, key: &str) -> Result<u64>;
     fn take(&mut self, who: Binding, key: &str, amount: u64) -> Result<()>;
+    /// Only upkeep reassesses the body's last rent shortfall.
+    fn upkeep(&self) -> bool;
+    /// A body payment whose precise part debits a route already decided.
+    fn take_parts(&mut self, key: &str, parts: Vec<(PartId, u64)>) -> Result<()>;
     fn give(&mut self, who: Binding, key: &str, amount: u64) -> Result<()>;
     fn body(&mut self, who: Binding) -> Result<&mut Entity>;
     /// The tick the act is done at.

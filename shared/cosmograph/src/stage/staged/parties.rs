@@ -79,6 +79,19 @@ impl Parties for Staged<'_> {
         }
         self.ledger(who).map(|_| ())
     }
+    fn upkeep(&self) -> bool { crate::climate::upkeep_of(&self.stage.process).is_some() }
+    fn take_parts(&mut self, key: &str, parts: Vec<(crate::schema::PartId, u64)>) -> Result<()> {
+        let amount = parts.iter().map(|(_, n)| *n).sum::<u64>();
+        self.guard_owned_debit(Binding::Actor, key, amount)?;
+        let body = self.stage.actor;
+        let e = self.stage.bodies.get_mut(&body).map(Arc::make_mut).ok_or("body missing")?;
+        crate::anatomy::take_parts(e, key, &parts, self.stage.caps.get_mut(&body))?;
+        self.stage.routed.push(flows::Routed { body, key: key.into(), give: false, parts });
+        if self.stage.scheduled && self.sim.ecology_spec(&self.stage.process).is_some() {
+            *self.stage.ecology_debits.entry((Holder::Entity(body), key.into())).or_default() += u128::from(amount);
+        }
+        Ok(())
+    }
     fn take(&mut self, who: Binding, key: &str, amount: u64) -> Result<()> {
         self.guard_owned_debit(who,key,amount)?;
         match self.routed(who, key, amount, false) {

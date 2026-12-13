@@ -72,7 +72,7 @@ pub(crate) fn effect(p: &mut impl Parties, rules: &Rules, e: &Effect) -> Option<
             into,
         } => amount
             .resolved()
-            .and_then(|amount| spend(p, from, *to, into.as_deref(), amount).map(|_| ())),
+            .and_then(|amount| crate::pooling::spend(p, rules, from, *to, into.as_deref(), amount).map(|_| ())),
         Effect::Convert {
             who,
             from,

@@ -257,7 +257,7 @@ fn routes(s: &Session, site: Id, diet_key: &str, since: Option<Tick>) -> Vec<Rou
         let route = match (&e.provenance, walked) {
             _ if woke.contains(&id) => Route { lineage: e.lineage.clone(), means: "woke from dormancy", from: Some(site) },
             (_, Some(from)) => Route { lineage: e.lineage.clone(), means: "walk", from: Some(from) },
-            (Provenance::Born(event), None) => {
+            (Provenance::Born(event) | Provenance::Branched { born: event, .. }, None) => {
                 let from = state.events.get(event).and_then(|ev| match ev.place {
                     EventPlace::Site(p) => Some(p),
                     _ => None,

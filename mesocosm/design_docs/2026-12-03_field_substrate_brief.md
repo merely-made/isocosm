@@ -515,10 +515,10 @@ which the alibi-generation work found removes pop-in.
 
 1. The host asks `lift(site, lineage, ordinal)`. The sim resolves the ordinal
    to its group and offset, and calls `lift_shared` on that id.
-2. **The body.** The representative, plus its share of the pool. In worlds
-   with inherited variation, identity-bearing traits are drawn by `draw(seed,
-   "lift", [id])`, never keyed on the tick, so a member that stays lifted
-   looks the same throughout. Only transient state (pose, the current act)
+2. **The body.** The representative, plus its share of the pool. Keep inherited
+   variation and branch identity from the member (1338). Only unresolved
+   detail is drawn by `draw(seed, "lift", [id])`, never keyed on the tick,
+   so a member that stays lifted looks the same throughout. Only transient state (pose, the current act)
    keys on the tick.
 3. **Conditioning.** The draw is a sample from the band's spread conditioned
    on every asserted fact that names the member, its band, its herd or its
@@ -615,6 +615,13 @@ Advisory output enters only as accepted commands, each
 `Entry` carrying its integer payload and an outcome string. A plane is a
 cache: dropping every plane and rebuilding it from state gives the same
 planes.
+
+**Continuity (2026-12-13, case 1338).** §9's draw from an ID applies only
+to unresolved detail. Reused ordinals and replacement group IDs may not
+reroll an expressed trait that already affected a transition. A region
+is a reading of occupation, never a branch identifier. Separate immigration
+and redrawn boundaries from births. Biomass change gives context, not
+additional reproductive credit. See [B1](../../design_docs/2026-12-13_biological_continuity_plan.md#b1-descent-and-local-selection).
 
 **Drift.** `lineage::drift::weights` already counts a band as its count plus
 its offspring since the epoch, so drift needs no field to run. The field gives

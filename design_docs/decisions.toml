@@ -7314,6 +7314,81 @@ summary = "Publish selected facts and exact reviewed resolutions through the hos
 draws_on = ["1283", "1318", "1321", "1323", "1332", "1333", "1336", "record.1"]
 plans = ["session-network"]
 
+[cases."1338"]
+title = "An ecological branch travels by descent"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Regional selection acts on inherited branches. Movement and redrawing a region do not change descent."
+draws_on = ["1202", "1208", "ecology.1", "ecology.2"]
+plans = ["biological-continuity"]
+
+[cases."1339"]
+title = "Nutrients have to reach the part"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Bound nutrient transport by the connected body. Fused reserves are local to the pool."
+draws_on = ["459", "464", "560", "bodies.5", "bodies.10"]
+plans = ["biological-continuity"]
+
+[cases."1340"]
+title = "Practice earns fresh cultural credit"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again."
+draws_on = ["1058", "1262", "1292", "1301", "processes.14"]
+plans = ["biological-continuity"]
+
+[cases."1341"]
+title = "Progeny copy when to toggle"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "A repeated phrase checks the descendant’s current senses and living functions at each toggle."
+draws_on = ["1233", "1243", "processes.14"]
+plans = ["biological-continuity"]
+
+[cases."1342"]
+title = "Keep existing anatomy when routing reserves"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "A body without stores pays directly from tissue. Local routing adds no organs."
+draws_on = ["1339", "bodies.5"]
+plans = ["biological-continuity"]
+
+[decisions."biological-continuity D1"]
+title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Regional selection acts on inherited branches. Movement and redrawing a region do not change descent."
+draws_on = ["1338"]
+
+[decisions."biological-continuity D2"]
+title = "nutrients have to reach the part (2026-12-13), refines bodies.5; promoted to case 1339"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "Bound nutrient transport by the connected body. Fused reserves are local to the pool."
+draws_on = ["1339"]
+
+[decisions."biological-continuity D3"]
+title = "practice earns fresh cultural credit (2026-12-13), refines processes.14; promoted to case 1340"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Processes and rules"
+summary = "Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again."
+draws_on = ["1340"]
+
+[decisions."biological-continuity D4"]
+title = "progeny copy when to toggle (2026-12-13), new; promoted to case 1341"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Directing and play"
+summary = "A repeated phrase checks the descendant’s current senses and living functions at each toggle."
+draws_on = ["1341"]
+
+[decisions."biological-continuity D5"]
+title = "existing anatomy sets the payment path (2026-12-13), refines bodies.5; promoted to case 1342"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "A body without stores pays directly from tissue. Local routing adds no organs."
+draws_on = ["1339", "1342"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9051,8 +9126,8 @@ draws_on = ["276", "360", "494", "bodies.3"]
 title = "Matter in the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Tissue in parts, reserve in stores, a ledger per part; meals land by hunger, rent in proportion; starvation when rent fails; donors' matter kept."
-draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787"]
+summary = "Part ledgers, proportional rent, bounded nutrient transport, local weakness, direct sharing in fused pools and conserved donor matter."
+draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342"]
 
 [statements."bodies.6"]
 title = "Recipes and growth"
@@ -9187,6 +9262,13 @@ area = "Directing and play"
 summary = "The sim knows an arc's parts and lets entities pursue real goals; the game makes the statement; acts record every goal served."
 draws_on = ["103", "866", "1010", "vtt.4"]
 
+[statements."directing.8"]
+title = "Imitating a rhythm"
+source = "design_docs/doctrine.md"
+area = "Directing and play"
+summary = "Imitate a rhythm in context, limited by the descendant's own senses and traits."
+draws_on = ["1233", "1243", "1341", "processes.14"]
+
 [statements."ecology.1"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
@@ -9198,8 +9280,8 @@ draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "12
 title = "Regions follow biomass"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Regions are derived from biomass by trophic slot; a region collapses when a level it held is gone; total collapse is authored."
-draws_on = ["225", "226", "687", "689", "754", "878"]
+summary = "Regions follow biomass; ecological branches travel by descent. Collapse is read regionally and defined by the world globally."
+draws_on = ["225", "226", "687", "689", "754", "878", "1338"]
 
 [statements."ecology.3"]
 title = "The web's health"
@@ -9647,8 +9729,8 @@ draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012
 title = "How culture moves"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Tongues and cultures descend like lineages; names come from tongue, tales and namer; culture and learned behaviour spread by contact, prestige (imitating the successful), teaching and imposition; learned deltas reach the lineage only at the share a world's culture sets."
-draws_on = ["167", "168", "169", "1053", "1058", "1262", "schema.7"]
+summary = "A third at birth is distinct from one-time cultural credit for fresh practice. Kin can share learning; outsiders imitate acts."
+draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "schema.7"]
 
 [statements."processes.15"]
 title = "Matter moves by declared processes"

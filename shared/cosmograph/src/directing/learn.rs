@@ -107,12 +107,17 @@ impl Simulation {
     /// need, as a move, can still be learned.
     pub(super) fn act_bonuses(&self, actor: Id) -> std::collections::BTreeMap<Key, i64> {
         let rules = &self.genesis.rules;
-        let Some(learned) = self.body_at_start(actor).and_then(|e| self.learned_of(e)) else {
-            return Default::default();
-        };
+        let Some(e) = self.body_at_start(actor) else { return Default::default() };
+        let mut acts = self.learned_of(e).map(|k| k.acts).unwrap_or_default();
+        if let Some(policy) = self.state.lineages.get(&e.lineage).and_then(|l| l.policy.as_ref()) {
+            for (key, &weight) in &policy.acts {
+                *acts.entry(key.clone()).or_default() += i32::from(weight);
+            }
+        }
+        if acts.is_empty() { return Default::default(); }
         let unit = crate::meaning::needs(rules).iter().map(|n| -n.weight.min(0)).max().unwrap_or(0).max(1) * 100;
         let one = i64::from(super::policy::UNIT);
-        learned.acts.into_iter().map(|(k, w)| (k, i64::from(w) * unit / one)).collect()
+        acts.into_iter().map(|(k, w)| (k, i64::from(w) * unit / one)).collect()
     }
 
     /// Moves `actor`'s delta by an act that `served` it or did not, on the
@@ -155,14 +160,18 @@ impl Simulation {
         };
         let by = l.moved(self.young_at(e, tick));
         for &k in pressed {
-            let w = now.weights.entry(k as u32).or_insert(0);
-            *w = (*w + if served { by } else { -by }).clamp(-l.bound, l.bound);
+            l.practice(&mut now.weights, &mut now.fresh_weights, k as u32, if served { by } else { -by });
         }
-        now.weights.retain(|_, w| *w != 0);
         if let Some((act, bettered)) = act {
             let up = |now: &mut Learned, k: &str| {
-                let w = now.acts.entry(k.into()).or_insert(0);
-                *w = (*w + by).clamp(-l.bound, l.bound);
+                if l.absorb[0] == 0 {
+                    // Original saved histories retain the entry when an
+                    // improvement exactly offsets an earlier penalty.
+                    let w = now.acts.entry(k.into()).or_insert(0);
+                    *w = (*w + by).clamp(-l.bound, l.bound);
+                } else {
+                    l.practice(&mut now.acts, &mut now.fresh_acts, k.into(), by);
+                }
             };
             match (bettered, l.horizon) {
                 (true, _) => {

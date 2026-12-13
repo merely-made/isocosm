@@ -30,6 +30,13 @@ pub struct Learned {
     /// The act that did not serve at once and may yet earn credit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending: Option<Pending>,
+    /// Net change from this member's own practice since the lineage last
+    /// absorbed it (1340). Inherited habits and legacy saves start empty.
+    /// These fields never enter scoring: weights and acts already include them.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub fresh_weights: BTreeMap<u32, i32>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub fresh_acts: BTreeMap<Key, i32>,
 }
 
 /// An act that ended without serving its member, waiting to see whether a
@@ -44,6 +51,10 @@ pub struct Pending {
 impl Learned {
     /// Whether it holds nothing at all, so a member should carry none.
     pub fn is_empty(&self) -> bool {
-        self.weights.is_empty() && self.acts.is_empty() && self.pending.is_none()
+        self.weights.is_empty() && self.acts.is_empty() && self.pending.is_none() && !self.has_fresh()
+    }
+
+    pub(crate) fn has_fresh(&self) -> bool {
+        !self.fresh_weights.is_empty() || !self.fresh_acts.is_empty()
     }
 }

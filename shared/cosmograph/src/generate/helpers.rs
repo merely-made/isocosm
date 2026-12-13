@@ -6,6 +6,49 @@
 use crate::{rules::*, schema::*};
 use std::collections::{BTreeMap, BTreeSet};
 
+impl super::Founding {
+    pub(super) fn check_domain(&self, roster: &[(super::FoundingForm, u32)]) -> crate::Result<()> {
+        if let Some(affinity) = &self.affinity { affinity.validate()?; }
+        if self.sites == 0
+            || self.sites > 256
+            || (self.lineages == 0 && roster.is_empty())
+            || self.lineages > 256
+            || self.population == 0
+            || self.population > 1_000_000
+            || self.cohort_size == 0
+            || self.stock_min == 0
+            || self.stock_max < self.stock_min
+            || self.stock_max > 1_000_000
+            || self.period_max == 0
+            || self.period_max > 1000
+            || self.base_unit_micrometres == 0
+        {
+            return Err("founding parameters outside declared generator domain".into());
+        }
+        if self.population_bands.is_some_and(|bands| bands.age_band == 0) {
+            return Err("population bands require a positive age width".into());
+        }
+        if self.cohort_births
+            && (!self.ecology || self.ecology_rates != crate::ecology::Rates::A1
+                || self.population_bands.is_none())
+        {
+            return Err("cohort births require A1 ecology and population bands".into());
+        }
+        if self.inherited_variation > 100
+            || (self.inherited_variation != 0 && (!self.ecology || !self.inherit || self.bodies.is_none()))
+        {
+            return Err("inherited variation requires ecological body recipes and inheritance, at 0 to 100 percent".into());
+        }
+        if let Some(bodies) = &self.bodies {
+            bodies.check()?;
+        }
+        if self.bodies.is_none() && !self.body_maps.is_empty() {
+            return Err("body maps need a bodied founding".into());
+        }
+        Ok(())
+    }
+}
+
 pub(super) fn set(values: &[&str]) -> BTreeSet<Key> {
     values.iter().map(|s| s.to_string()).collect()
 }

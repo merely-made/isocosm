@@ -237,7 +237,12 @@ adds the lineages you come to know and their regard for you. `--exertion`
 makes chosen acts past a body's ease spend matter. `--hosting` seeds a microbe you can hold
 (it rots dead matter and enters bodies; 1 to 4 switch its rot, feed, leak and enter genes), `--turn N` lets a
 holder of the world turn its temperature up to N degrees (needs `--climate`; 9 and 0 lower and raise the
-shift), `--learning` lets members learn (it founds each deciding lineage a policy that scores as the hand-written score does, so members choose by policy, and weighs each kind of act as well as each need), and `--mass-law`
+shift), `--learning` lets members learn (it founds each deciding lineage a policy that scores as the hand-written score does, so members choose by policy, and weighs each kind of act as well as each need).
+Use `--culture 1/3` to switch on learning and drift together and credit one third of fresh practice
+at a lineage boundary. Choose any whole-number fraction from 0 to 1 with a positive denominator.
+A later boundary needs new practice to earn more credit. Members keep their learned responses,
+and the share passed from parent to child is independent. `--learning` alone leaves culture off.
+`--mass-law`
 scales upkeep, meals, maturity, lifespan and birth spacing with a body's adult mass (the three-quarter and
 one-quarter powers, held to a quarter and four times the flat rate), and
 dormancy makes a producer's young lie dormant as seeds that cost a tenth of the upkeep and wake by season where

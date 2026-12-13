@@ -7,6 +7,9 @@
 
 use crate::{Result, schema::{Learned, Pending, Tick}};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+fn off(share: &[u32; 2]) -> bool { *share == [0, 1] }
 
 /// How a member's learned delta moves, fades and passes on (case 1051).
 /// Weights are in the policy's 64ths, like the drives they are added to.
@@ -30,6 +33,10 @@ pub struct Learning {
     /// Ticks after an act that did not serve at once in which a later act
     /// that serves still credits it; nought keeps no delayed credit.
     pub horizon: Tick,
+    /// Share of fresh practice a drifting lineage absorbs at its boundary.
+    /// Distinct from the direct parent-to-child share (1262, 1340).
+    #[serde(skip_serializing_if = "off")]
+    pub absorb: [u32; 2],
 }
 
 impl Default for Learning {
@@ -37,7 +44,7 @@ impl Default for Learning {
     /// youth, bounded at half a unit, a quarter lost each span, a span a
     /// day of minute ticks, and a dozen ticks to wait on a payoff.
     fn default() -> Self {
-        Self { step: 4, youth: [2, 1], bound: 32, fade: [1, 4], span: 1440, pass: [1, 3], horizon: 12 }
+        Self { step: 4, youth: [2, 1], bound: 32, fade: [1, 4], span: 1440, pass: [1, 3], horizon: 12, absorb: [0, 1] }
     }
 }
 
@@ -52,7 +59,24 @@ impl Learning {
         if self.fade[1] == 0 || self.fade[0] > self.fade[1] || self.pass[1] == 0 || self.pass[0] > self.pass[1] {
             return Err("learning's fade and pass are shares of at most a whole".into());
         }
+        if self.absorb[1] == 0 || self.absorb[0] > self.absorb[1] {
+            return Err("learning's culture share must be between zero and one".into());
+        }
         Ok(())
+    }
+
+    /// Count only the actually earned change. Pressing against a bound
+    /// teaches nothing new, and opposite steps within an epoch cancel.
+    pub(crate) fn practice<K: Ord + Clone>(&self, weights: &mut BTreeMap<K, i32>,
+        fresh: &mut BTreeMap<K, i32>, key: K, step: i32) {
+        let before = weights.get(&key).copied().unwrap_or(0);
+        let after = (before + step).clamp(-self.bound, self.bound);
+        if before == after { return; }
+        if self.absorb[0] != 0 {
+            let net = fresh.get(&key).copied().unwrap_or(0) + (after - before);
+            if net == 0 { fresh.remove(&key); } else { fresh.insert(key.clone(), net); }
+        }
+        if after == 0 { weights.remove(&key); } else { weights.insert(key, after); }
     }
 
     /// `learned` as it stands at `at`: each whole span since it was settled
@@ -63,18 +87,14 @@ impl Learning {
         let spans = at.saturating_sub(learned.settled) / self.span;
         let mut out = Learned {
             settled: learned.settled.saturating_add(spans.saturating_mul(self.span)),
-            weights: learned.weights.clone(),
-            acts: learned.acts.clone(),
-            pending: learned.pending.clone(),
+            ..learned.clone()
         };
         let [lost, whole] = self.fade;
         let mut left = spans;
-        while left > 0 && lost > 0 && !(out.weights.is_empty() && out.acts.is_empty()) {
-            let keep = |w: &mut i32| *w = (i64::from(*w) * i64::from(whole - lost) / i64::from(whole)) as i32;
-            out.weights.values_mut().for_each(keep);
-            out.acts.values_mut().for_each(keep);
-            out.weights.retain(|_, w| *w != 0);
-            out.acts.retain(|_, w| *w != 0);
+        while left > 0 && lost > 0 && (!out.weights.is_empty() || !out.acts.is_empty() || out.has_fresh()) {
+            let keep = |w: i32| (i64::from(w) * i64::from(whole - lost) / i64::from(whole)) as i32;
+            fade(&mut out.weights, &mut out.fresh_weights, keep);
+            fade(&mut out.acts, &mut out.fresh_acts, keep);
             left -= 1;
         }
         out
@@ -94,8 +114,7 @@ impl Learning {
         let mut out = self.faded(learned, at);
         if let Some(p) = out.pending.take_if(|p| self.lapsed(p, at)) {
             let by = self.moved(young(p.since.saturating_add(self.horizon).saturating_add(1)));
-            let w = out.acts.entry(p.act).or_insert(0);
-            *w = (*w - by).clamp(-self.bound, self.bound);
+            self.practice(&mut out.acts, &mut out.fresh_acts, p.act, -by);
             out.acts.retain(|_, w| *w != 0);
         }
         out
@@ -120,6 +139,17 @@ impl Learning {
         let share = |w: i32| (i64::from(w) * i64::from(n) / i64::from(d)) as i32;
         let weights = faded.weights.into_iter().map(|(k, w)| (k, share(w))).filter(|(_, w)| *w != 0).collect();
         let acts = faded.acts.into_iter().map(|(k, w)| (k, share(w))).filter(|(_, w)| *w != 0).collect();
-        Some(Learned { settled: tick, weights, acts, pending: None }).filter(|k| !k.is_empty())
+        Some(Learned { settled: tick, weights, acts, ..Default::default() }).filter(|k| !k.is_empty())
     }
+}
+
+/// Apply identical rounding to the personal weight and its value without
+/// this epoch's practice. Fading alone never earns (or reverses) credit.
+fn fade<K: Ord>(weights: &mut BTreeMap<K, i32>, fresh: &mut BTreeMap<K, i32>, keep: impl Fn(i32) -> i32) {
+    fresh.retain(|k, change| {
+        let now = weights.get(k).copied().unwrap_or(0);
+        *change = keep(now) - keep(now - *change);
+        *change != 0
+    });
+    weights.retain(|_, w| { *w = keep(*w); *w != 0 });
 }

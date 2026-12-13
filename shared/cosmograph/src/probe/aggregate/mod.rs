@@ -348,6 +348,7 @@ pub(super) fn act(
         Run::Plan(_) | Run::Free => Ledger::new(),
     };
     let mut doing = Doing {
+        upkeep: crate::climate::upkeep_of(&p.id).is_some(),
         tick: a.tick,
         rules: a.rules,
         lineages: a.lineages,
@@ -436,6 +437,7 @@ pub(super) fn act_on(
         Err(_) => return Ok(None),
     };
     let mut doing = Doing {
+        upkeep: crate::climate::upkeep_of(&p.id).is_some(),
         tick: a.tick,
         rules: a.rules,
         lineages: a.lineages,
@@ -513,6 +515,7 @@ pub(super) fn mouthful(
     };
     let draws = BTreeMap::new();
     let mut doing = Doing {
+        upkeep: crate::climate::upkeep_of(&p.id).is_some(),
         tick: 0,
         rules,
         lineages,

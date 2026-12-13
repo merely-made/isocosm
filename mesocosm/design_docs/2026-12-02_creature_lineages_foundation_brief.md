@@ -326,6 +326,12 @@ the rest. A weight clamped at its bound clears its residue. Scoring reads
 weights only, `Command::Policy` carries both, and a save without residues
 loads them empty (Schema 9).
 
+**2026-12-13, case 1340.** In the learned term above, count only fresh
+settled practice since the last accepted absorption. Keep personal learning
+after credit. A surviving response, a copy received at birth or the same
+preview repeated cannot earn another contribution. See
+[B3](../../design_docs/2026-12-13_biological_continuity_plan.md#b3-what-an-epoch-can-learn).
+
 ### 6.2 Determinism
 
 - Members iterate in `BTreeMap<Id, _>` order; perturbations come from

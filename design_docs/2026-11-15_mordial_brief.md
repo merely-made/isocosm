@@ -1,10 +1,11 @@
 # A rhythm game of territory, before Mesocosm: research brief (2026-11-15)
 
-**Status, 2026-11-15:** research brief, opened by Mark in conversation. Not a
-plan; nothing is scheduled and no code exists. "Mordial" is Mark's speculative
+**Status, 2026-12-13:** research brief, opened by Mark on November 15.
+Cosmograph now has the phrase recording and conditional playback contract
+(case 1341, `directing::rhythm`). The game itself remains a proposal. "Mordial" is Mark's speculative
 name, not banked in the naming ledger and not checked anywhere; this brief
 uses it only as a working label. The answers below are in Mark's words and
-are not yet numbered cases in the wing's record.
+remain in the brief except where the wing record explicitly adopts them.
 
 ## The idea
 
@@ -194,6 +195,13 @@ maybe a voxel, a microvoxel presentation, kind of like squashed, like
 perspective squashed, but you know, 3D modeled ... What is produced at the
 end of this primordial soup?"
 
+## Copying, answered 2026-12-13
+
+Case 1341 refines 3 and 15. Copy the phrase with the conditions of its
+toggles. Each descendant tests its own senses and living functions anew.
+The shared rule and its checks are in the [biological continuity plan](2026-12-13_biological_continuity_plan.md#b4-a-demonstrated-phrase).
+This settles the representation, not the game's name or the other answers.
+
 ## Proposed, not ruled
 
 **The arc.** Everyone starts as the same one-part cell and individuates
@@ -294,6 +302,5 @@ read from it, which runs the other way and bears on that statement.
   depends on it without owning it.
 - Which traits sit at each of the four opening rates (answer 30).
 - Each trait's carry distance and how much faster play adds (answer 27).
-- What "imitate with variation" records: inputs, or a pattern per measure.
 - Which trait beats which (answer 20's fixed relation).
 - The name, in a naming round (answer 31).

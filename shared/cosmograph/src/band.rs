@@ -41,7 +41,7 @@ struct Band<'a> {
 struct Form<'a>(&'a Entity);
 
 fn part_form(p: &Part) -> impl Ord + '_ {
-    (&p.traits, &p.functions, &p.cells, &p.tracts, &p.lost, &p.losses, &p.port, &p.graft_origin)
+    (&p.traits, &p.functions, &p.cells, &p.tracts, &p.lost, &p.losses, &p.port, &p.graft_origin, &p.nourishment)
 }
 
 impl Eq for Form<'_> {}
@@ -63,6 +63,7 @@ impl Ord for Form<'_> {
         let (a, b) = (self.0, other.0);
         (&a.soma, &a.absent, &a.traits, &a.body, &a.varied, &a.systems, a.drawn, a.disposition)
             .cmp(&(&b.soma, &b.absent, &b.traits, &b.body, &b.varied, &b.systems, b.drawn, b.disposition))
+            .then_with(|| a.learned.cmp(&b.learned))
             .then_with(|| {
                 a.parts.iter().map(|(id, p)| (id, part_form(p)))
                     .cmp(b.parts.iter().map(|(id, p)| (id, part_form(p))))
@@ -124,7 +125,9 @@ impl Simulation {
         let s = &self.state;
         let exact = self.genesis.rules.cohort_births;
         let varied = self.genesis.rules.inherited_variation != 0;
-        let pointed = self.band_identities(varied || exact);
+        let local = self.genesis.rules.local_reserve;
+        let preserve = varied || exact || local || s.population.groups.values().any(|g| g.entity.branch().is_some());
+        let pointed = self.band_identities(preserve);
         let mut bands: BTreeMap<Band<'_>, Vec<Id>> = BTreeMap::new();
         for (&first, g) in &s.population.groups {
             let e = &g.entity;
@@ -142,11 +145,15 @@ impl Simulation {
                 continue;
             };
             let age = s.tick.saturating_sub(e.born) / width;
-            let felt = if exact { vec![] } else { self.felt(e, site) };
-            let form = (varied && !exact).then_some(Form(e));
+            // Branch selection needs the actual inherited variants and
+            // the condition of their bodies, even in a coarse world. A
+            // mixed pool cannot stand in for a part's accessible food.
+            let identical = exact || local || e.branch().is_some();
+            let felt = if identical { vec![] } else { self.felt(e, site) };
+            let form = ((varied || e.learned.is_some()) && !identical).then_some(Form(e));
             bands.entry(Band {
                 site, lineage: &e.lineage, age, born: varied.then_some(e.born), felt, form,
-                exact: exact.then_some(e),
+                exact: identical.then_some(e),
             }).or_default().push(first);
         }
         let batches: Vec<_> = bands.into_values().filter(|f| f.len() > 1).collect();

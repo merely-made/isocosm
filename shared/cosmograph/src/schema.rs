@@ -31,6 +31,9 @@ pub enum Provenance {
     Born(Key),
     Made(Id),
     Intrinsic(Key),
+    /// Birth lineage and inherited ecological branch (1338). Appended
+    /// so the tags and encodings of existing provenance remain unchanged.
+    Branched { born: Key, branch: std::sync::Arc<crate::lineage::branch::Branch> },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -77,6 +80,9 @@ pub struct Part {
     /// Verified carried arrangement provenance survives recipient regrowth.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub graft_origin: Option<crate::graft::Origin>,
+    /// Local nourishment assessed for this part (1339).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nourishment: Option<crate::pooling::Nourishment>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

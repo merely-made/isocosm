@@ -36,6 +36,8 @@ fn the_rule_is_validated_and_needs_the_policy_gate() {
         Learning { span: 0, ..Learning::default() },
         Learning { fade: [3, 2], ..Learning::default() },
         Learning { pass: [1, 0], ..Learning::default() },
+        Learning { absorb: [1, 0], ..Learning::default() },
+        Learning { absorb: [3, 2], ..Learning::default() },
     ] {
         d.learning = Some(bad);
         assert!(d.validate().is_err(), "{bad:?}");

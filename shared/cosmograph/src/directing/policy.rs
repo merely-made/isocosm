@@ -45,6 +45,40 @@ pub struct LineagePolicy {
     pub hidden: Vec<[i8; INPUTS]>,
     /// Each hidden unit's weight on the score.
     pub out: Vec<i8>,
+    /// Process preferences adopted through culture, in the same 64ths
+    /// as a member's act weights. Absent before the first absorption.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub acts: BTreeMap<Key, i16>,
+    /// Fractional steps carried to the next boundary, never scored (1301).
+    #[serde(default, skip_serializing_if = "Residue::is_empty")]
+    pub residue: Residue,
+    /// Last batch of practice taken into this lineage (1340).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub absorption: Option<Absorption>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Residue {
+    pub drives: BTreeMap<usize, i64>,
+    pub priority: i64,
+    /// The flat position in the input matrix, in unit then input order.
+    pub hidden: BTreeMap<usize, i64>,
+    pub out: BTreeMap<usize, i64>,
+    pub acts: BTreeMap<Key, i64>,
+}
+
+impl Residue {
+    fn is_empty(&self) -> bool {
+        self.priority == 0 && self.drives.is_empty() && self.hidden.is_empty()
+            && self.out.is_empty() && self.acts.is_empty()
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Absorption {
+    pub count: u64,
+    pub since: Tick,
+    pub evidence: String,
 }
 
 /// What the policy reads of one offered process: the hand-written score's
@@ -68,6 +102,9 @@ impl LineagePolicy {
             priority: UNIT,
             hidden: vec![[0; INPUTS]; HIDDEN],
             out: vec![0; HIDDEN],
+            acts: BTreeMap::new(),
+            residue: Residue::default(),
+            absorption: None,
         }
     }
 
@@ -90,7 +127,8 @@ impl LineagePolicy {
             .map(|unit| unit.map(|w| step(w.into(), narrow) as i8))
             .collect();
         let out = self.out.iter().map(|&w| step(w.into(), narrow) as i8).collect();
-        Self { drives, priority, hidden, out }
+        Self { drives, priority, hidden, out, acts: self.acts.clone(),
+            residue: self.residue.clone(), absorption: self.absorption.clone() }
     }
 
     /// What `t` scores: the direct path, divided once so a founding policy
@@ -216,6 +254,32 @@ impl Simulation {
         if policy.drives.len() != needs || policy.hidden.len() != policy.out.len() {
             return Err("a policy's shape does not fit the world's needs".into());
         }
+        let previous = self.state.lineages.get(lineage).and_then(|l| l.policy.as_ref());
+        let before = previous.and_then(|p| p.absorption.as_ref());
+        let absorbing = before != policy.absorption.as_ref();
+        if absorbing {
+            let batch = policy.absorption.as_ref().ok_or("a policy cannot erase prior absorption")?;
+            if !self.genesis.rules.directing().drift || batch.since > self.state.tick
+                || crate::lineage::drift::policy(self, lineage, batch.since).as_ref() != Some(policy)
+            {
+                return Err("policy absorption differs from current learning".into());
+            }
+        } else if previous.map_or(!policy.acts.is_empty(), |p| p.acts != policy.acts) {
+            return Err("a policy cannot change cultural habits without practice".into());
+        }
+        let mut consumed = Vec::new();
+        if absorbing {
+            for (&id, cohort) in &self.state.population.groups {
+                let body = &cohort.entity;
+                if body.alive && body.lineage == lineage
+                    && let Some(mut learned) = self.learned_of(body).filter(|k| k.has_fresh())
+                {
+                    learned.fresh_weights.clear();
+                    learned.fresh_acts.clear();
+                    consumed.push((id, (!learned.is_empty()).then_some(learned)));
+                }
+            }
+        }
         let seed = self.genesis.dynamics_seed();
         let l = self
             .state
@@ -223,6 +287,9 @@ impl Simulation {
             .get_mut(lineage)
             .ok_or("unknown lineage")?;
         l.policy = Some(policy.clone());
+        for (id, learned) in consumed {
+            self.state.population.groups.get_mut(&id).unwrap().entity_mut().learned = learned;
+        }
         for (&first, cohort) in &mut self.state.population.groups {
             let e = &cohort.entity;
             if e.alive && e.lineage == lineage && e.drawn.is_none() {

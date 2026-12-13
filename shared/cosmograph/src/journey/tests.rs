@@ -61,6 +61,57 @@ pub(super) fn replay(s: &Session) {
 }
 
 #[test]
+fn a_travelling_founder_and_its_paid_young_keep_their_branch_at_the_new_site() {
+    use crate::lineage::branch::{Branch, selection};
+
+    let (mut g, id) = fixture(2);
+    let branch = Branch { origin: "lineage:0".into(), key: "branch:ridge".into() };
+    let other = Branch { origin: "lineage:0".into(), key: "branch:bank".into() };
+    g.found_branch(id, branch.key.clone()).unwrap();
+    g.found_branch(id + 1, other.key.clone()).unwrap();
+    add(&mut g, "test:birth", Causation::Transition,
+        vec![Effect::Birth { provision:Ledger::from([(OWN.into(),8)]), scatter: None }], None, 40);
+    let mut s = Session::new(g, Execution::Grouped).unwrap();
+    let evidence = |s: &Session, who: &Branch| {
+        let variants = &selection(&s.sim, "lineage:0", 0)[who];
+        assert_eq!(variants.len(), 1);
+        variants.values().next().unwrap().clone()
+    };
+    let before = evidence(&s, &branch);
+    assert_eq!((before.living, before.offspring, before.residents[&0]), (1, 0, 1));
+    assert_eq!(before, evidence(&s, &other));
+    s.advance(1).unwrap();
+    assert!(act(&mut s, id, None, "test:first").accepted());
+    assert!(evidence(&s, &branch).residents.is_empty());
+    assert_eq!(before, evidence(&s, &other));
+    let child = s.sim.state().population.next_id;
+    assert!(act(&mut s, id, None, "test:birth").accepted());
+    let travelling = evidence(&s, &branch);
+    assert_eq!((travelling.living, travelling.offspring), (2, 1));
+    assert!(travelling.residents.is_empty());
+    replay(&s);
+    s.advance(3).unwrap();
+    let arrived = evidence(&s, &branch);
+    assert_eq!((arrived.living, arrived.offspring, arrived.residents[&1]), (2, 1, 2));
+    for member in [id, child] {
+        assert_eq!(s.sim.state().population.get(member).unwrap().branch(), Some(&branch));
+    }
+    assert!(act(&mut s, id + 1, None, "test:first").accepted());
+    s.advance(3).unwrap();
+    let moved = evidence(&s, &other);
+    assert_eq!((moved.living, moved.offspring, moved.residents[&1]), (1, 0, 1));
+    let second_child = s.sim.state().population.next_id;
+    assert!(act(&mut s, id + 1, None, "test:birth").accepted());
+    assert_eq!(evidence(&s, &other), arrived);
+    assert_eq!(evidence(&s, &branch), arrived);
+    replay(&s);
+    let reopened = Session::load(s.save(), Execution::Individuals).unwrap();
+    for (member, expected) in [(id, &branch), (child, &branch), (id + 1, &other), (second_child, &other)] {
+        assert_eq!(reopened.sim.state().population.get(member).unwrap().branch(), Some(expected));
+    }
+}
+
+#[test]
 fn route_duration_and_next_route_use_the_traversed_route() {
     for mode in [Execution::Individuals, Execution::Grouped] {
         let (g, id) = fixture(1);

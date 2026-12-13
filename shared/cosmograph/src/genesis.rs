@@ -115,6 +115,7 @@ impl Genesis {
             if !self.sites.contains_key(&e.place) || !self.lineages.contains_key(&e.lineage) {
                 return Err("entity references an absent place or lineage".into());
             }
+            crate::lineage::branch::validate(e, &self.lineages)?;
             for key in e.accounts.keys() {
                 if !self.rules.accounts.contains_key(key) && !self.spreads.identities.contains(
                     &crate::spread::Identity::Surface(key.clone())) {

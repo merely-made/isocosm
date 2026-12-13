@@ -36,6 +36,7 @@ impl Default for Founding {
             guard: None,
             inherit: false,
             inherited_variation: 0,
+            local_reserve: None,
             population_bands: None,
             cohort_births: false,
             mutualism: None,

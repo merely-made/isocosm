@@ -18,6 +18,7 @@ use crate::{
 
 mod cohorts;
 mod credit;
+mod culture;
 mod mechanics;
 mod tasks;
 

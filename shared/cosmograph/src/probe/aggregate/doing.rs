@@ -14,6 +14,7 @@ mod meal;
 
 /// One state's members as their act leaves them, and what the act reads.
 pub(super) struct Doing<'a> {
+    pub(super) upkeep: bool,
     pub(super) tick: Tick,
     pub(super) rules: &'a Rules,
     pub(super) lineages: Lineages<'a>,
@@ -78,6 +79,10 @@ impl Parties for Doing<'_> {
             Binding::Target if self.prey.is_none() => Err("the crowd has no target".into()),
             _ => Ok(()),
         }
+    }
+    fn upkeep(&self) -> bool { self.upkeep }
+    fn take_parts(&mut self, key: &str, parts: Vec<(PartId, u64)>) -> Result<()> {
+        crate::anatomy::take_parts(&mut self.member, key, &parts, self.caps[0].as_mut())
     }
     fn take(&mut self, who: Binding, key: &str, amount: u64) -> Result<()> {
         match who {

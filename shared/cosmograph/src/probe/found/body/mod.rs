@@ -309,6 +309,7 @@ impl BodyFounding {
             compatibility: None,
             systems: default_systems(),
             carriage: Some(Carriage { per_cell }),
+            local_reserve: false,
             directing: None,
             telling: None,
             banding: None,
