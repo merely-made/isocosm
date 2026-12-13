@@ -7434,6 +7434,46 @@ summary = "Inference offers evidenced alternatives for a person. Only checked ef
 draws_on = ["50", "117", "1295", "1349", "processes.11"]
 plans = ["everyday-life"]
 
+[cases."1353"]
+title = "A branch inherits shared edits except where it specializes"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Specialized parameters stay local. Unchanged parameters follow the shared recipe."
+draws_on = ["1205", "1208", "1338", "ecology.1"]
+plans = ["biological-continuity"]
+
+[cases."1354"]
+title = "Instincts and culture diverge with a branch"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Branch members set their own policy and cultural baseline. A practice change counts once."
+draws_on = ["1058", "1262", "1292", "1301", "1340", "processes.14"]
+plans = ["biological-continuity"]
+
+[cases."1355"]
+title = "Only the work site sacrifices tissue"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Reachable stores can fund growth and repair. Only the part doing the work can pay in tissue."
+draws_on = ["479", "712", "719", "810", "1339", "1342", "bodies.5", "bodies.6", "bodies.13"]
+plans = ["biological-continuity"]
+
+[cases."1356"]
+title = "Material accumulates where the work happens"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Upkeep and work share route capacity per tick. Unfinished work holds physical material."
+draws_on = ["560", "564", "1232", "1339", "1355", "bodies.5", "bodies.10"]
+plans = ["biological-continuity"]
+
+[cases."1357"]
+title = "Isolation can found an ecological branch"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Generations apart can found a branch before traits diverge. Paid specialization remains available."
+draws_on = ["1202", "1338", "1353", "1354", "ecology.2"]
+plans = ["biological-continuity"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -7468,6 +7508,41 @@ source = "design_docs/2026-12-13_biological_continuity_plan.md"
 area = "Bodies and anatomy"
 summary = "A body without stores pays directly from tissue. Local routing adds no organs."
 draws_on = ["1339", "1342"]
+
+[decisions."biological-continuity D6"]
+title = "a branch inherits shared edits except where it specializes (2026-12-13), refines ecology.1; promoted to case 1353"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Specialized parameters stay local. Unchanged parameters follow the shared recipe."
+draws_on = ["1353"]
+
+[decisions."biological-continuity D7"]
+title = "instincts and culture diverge with a branch (2026-12-13), refines processes.14; promoted to case 1354"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Processes and rules"
+summary = "Branch members set their own policy and cultural baseline. A practice change counts once."
+draws_on = ["1354"]
+
+[decisions."biological-continuity D8"]
+title = "only the work site sacrifices tissue (2026-12-13), refines bodies.5; promoted to case 1355"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "Reachable stores can fund growth and repair. Only the part doing the work can pay in tissue."
+draws_on = ["1355"]
+
+[decisions."biological-continuity D9"]
+title = "material accumulates where the work happens (2026-12-13), refines bodies.5; promoted to case 1356"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "Upkeep and work share route capacity per tick. Unfinished work holds physical material."
+draws_on = ["1356"]
+
+[decisions."biological-continuity D10"]
+title = "isolation can found an ecological branch (2026-12-13), refines ecology.2; promoted to case 1357"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Generations apart can found a branch before traits diverge. Paid specialization remains available."
+draws_on = ["1357"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -9276,15 +9351,15 @@ draws_on = ["276", "360", "494", "bodies.3"]
 title = "Matter in the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Part ledgers, proportional rent, bounded nutrient transport, local weakness, direct sharing in fused pools and conserved donor matter."
-draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342"]
+summary = "Limited transport, proportional rent and fused reserves. Construction and repair hold delivered material locally; only the work site sacrifices tissue."
+draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356"]
 
 [statements."bodies.6"]
 title = "Recipes and growth"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "A lineage's recipe is a growth grammar of shared operators weighted per kingdom, the tagmata recipe its segmented preset; each child draws its soma; full bodies grow toward the recipe; whole parts are incorporated by affinity."
-draws_on = ["468", "478", "479", "511", "516", "531", "1202", "1206", "1219", "world.8"]
+summary = "A shared grammar with branch specializations guides growth. Attachments fund missing parts. Whole parts land by affinity."
+draws_on = ["468", "478", "479", "511", "516", "531", "1202", "1206", "1219", "1232", "1353", "1355", "1356", "world.8"]
 
 [statements."bodies.7"]
 title = "Life-history traits"
@@ -9332,8 +9407,8 @@ draws_on = ["123", "469", "496", "704", "705", "707", "708", "709", "710", "711"
 title = "Healing and fragments"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Healing lineages regrow lost cells and severed parts at a price; any body can rest to heal; fragments of fragment-regrowing lineages live on; severed parts lie as hunks, carcasses carvable, living parts never."
-draws_on = ["227", "470", "485", "486", "712", "713", "714", "715", "719", "810", "811", "812", "1307"]
+summary = "The wounded part funds cell repair, its living parent funds revival. Fragments survive where the lineage allows. Carcasses can be carved."
+draws_on = ["227", "470", "485", "486", "712", "713", "714", "715", "719", "810", "811", "812", "1307", "1355", "1356"]
 
 [statements."bodies.14"]
 title = "Defence"
@@ -9423,15 +9498,15 @@ draws_on = ["1233", "1243", "1341", "processes.14"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Reproduction rerolls expression. Success-weighted drift sets the lineage baseline before candidate scoring. Yields follow kingdom, kinship and familiarity. Conflicting edits adopt or branch."
-draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292"]
+summary = "Branches keep specialized parameters while sharing compatible edits. Drift precedes forward scoring. Conflicting proposals adopt or branch."
+draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354"]
 
 [statements."ecology.2"]
 title = "Regions follow biomass"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Regions follow biomass; ecological branches travel by descent. Collapse is read regionally and defined by the world globally."
-draws_on = ["225", "226", "687", "689", "754", "878", "1338"]
+summary = "Ecological branches follow descent and can arise through isolation. Regions follow biomass. Collapse is read regionally and defined globally."
+draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357"]
 
 [statements."ecology.3"]
 title = "The web's health"
@@ -9879,8 +9954,8 @@ draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012
 title = "How culture moves"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "A third at birth is distinct from one-time cultural credit for fresh practice. Kin can share learning; outsiders imitate acts."
-draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "schema.7"]
+summary = "Behavior and culture diverge by branch. A third at birth stays distinct from one-time cultural credit. Teaching requires contact."
+draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "1354", "schema.7"]
 
 [statements."processes.15"]
 title = "Matter moves by declared processes"

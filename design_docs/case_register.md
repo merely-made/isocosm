@@ -238,6 +238,7 @@ three design docs that cite it. The record holds the words.
 | 1311 | Stored conditions are a fourth field class: integer, stored, hashed and bit-equal; cell-grain heat and fluid amounts are sim state inside the witness, fluid in ledger units; the class's name is pending. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1340 | Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1352 | Inference offers evidenced alternatives for a person. Only checked effects establish what happened. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1354 | Branch members set their own policy and cultural baseline. A practice change counts once. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 
 ## Ecology
 
@@ -315,7 +316,7 @@ three design docs that cite it. The record holds the words.
 | 1196 | Dormant upkeep is a fraction of the active rate, read when needed; it follows the active rate to the mass law. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1197 | Propagules are bodies with a dormant-stage trait, visited by no pass until they wake; pooled when 1163 lands. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1203 | A meal's yield is set by the eater's class, its kinship to the eaten and the ingredient's familiarity to its recipe. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
-| 1205 | Each edit proposes a child revision; matching edits merge, conflicting ones fork the lineage; the drift carries an unclaimed branch. | [sim host](2026-11-12_sim_host_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1205 | Each edit proposes a child revision; matching edits merge, conflicting ones fork the lineage; the drift carries an unclaimed branch. | [sim host](2026-11-12_sim_host_brief.md), [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1208 | At the boundary a lineage's template moves to its members' recipes averaged by reproductive success; the forward copy weighs candidates from there. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1240 | Ten routes to an ability: mutation, ingestion, kleptoplasty, symbiosis, horizontal transfer, hybridizing, imitation, guise, tools and farming, riding. | none |
 | 1241 | A route's skill is inherited as traits through the recipe and open to a critter when its grown body carries what the route needs. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
@@ -325,7 +326,9 @@ three design docs that cite it. The record holds the words.
 | 1301 | A lineage carries the remainder its drift rounds away as a residue per weight, added back at the next boundary; scoring is unchanged. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1302 | Hidden units carry a mark from the boundary that added them; at a hybrid cross shared marks are averaged and the rest cross whole. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1304 | A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1338 | Regional selection acts on inherited branches. Movement and redrawing a region do not change descent. | [biological continuity](2026-12-13_biological_continuity_plan.md), [DOC README](DOC_README.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1338 | Regional selection acts on inherited branches. Movement and redrawing a region do not change descent. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
+| 1353 | Specialized parameters stay local. Unchanged parameters follow the shared recipe. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1357 | Generations apart can found a branch before traits diverge. Paid specialization remains available. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 
 ## Bodies and anatomy
 
@@ -483,6 +486,8 @@ three design docs that cite it. The record holds the words.
 | 1307 | Living parts are never carved and wounds show through a presentation mask; a severed part becomes hunks; carcasses are carvable; a regrowing fragment lies as hunks until placed. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 | 1339 | Bound nutrient transport by the connected body. Fused reserves are local to the pool. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1342 | A body without stores pays directly from tissue. Local routing adds no organs. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1355 | Reachable stores can fund growth and repair. Only the part doing the work can pay in tissue. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1356 | Upkeep and work share route capacity per tick. Unfinished work holds physical material. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 
 ## Record and history
 

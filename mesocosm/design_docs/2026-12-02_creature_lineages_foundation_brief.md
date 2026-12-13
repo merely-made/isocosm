@@ -54,9 +54,9 @@ per lineage; each member expresses it with a seeded perturbation plus its
 own learned delta (M3.6), and young inherit a third (1058). The reducer that
 pools members' perturbations back into the lineage net exists as well:
 `lineage::drift::policy` (1208), committed as `Command::Policy` where a
-world's `directing.drift` rule is on. It lacks the learned-delta term, which
-enters only through a world's culture mechanism (1262), a carried remainder,
-rank weighting and band scope (§6).
+world's `directing.drift` rule is on. As of December 13 the reducer carries
+fractional changes and admits fresh learning once through culture (1340).
+Separate branch baselines, rank weighting and band scope remain open (§6).
 
 Four crates change: `cosmograph` (form genome, the reducer's extensions),
 `isometer-core` (gait rows in `legs`), `isometer-mesh` (form grammar v2
@@ -110,7 +110,7 @@ motion and crossover layers.
 | Template drift | `lineage::drift` (1208): integer mean of members' draws weighted by count plus offspring, ties toward the value held; grammar partitions skipped | Built for segments, absence odds and the policy; off unless `directing.drift` |
 | Lineage net | `directing::policy::LineagePolicy` (1051): i16 drives per need in 64ths, priority, 8 hidden units over 8 inputs (i8), i8 out; `varied(seed, size)` | Built |
 | Member learning | `schema::Learned`, `directing::learn` (M3.6; 1053, 1058): deltas on drives and per-act weights, fading by spans, pending-act credit, a third to each child | Built; drives and acts only |
-| Boundary for nets | `policy::candidates`: members' varied policies ranked by matter held, one committed. `lineage::drift::policy`: each weight moved to the weighted mean of members' `varied` nets, committed by `drift::commands` before candidates are gathered | Selection and draw pooling built; learned deltas, a carried remainder and rank weights not built |
+| Boundary for nets | `policy::candidates`: members' varied policies ranked by matter held, one committed. `lineage::drift::policy`: each weight moved to the weighted mean of members' `varied` nets, committed by `drift::commands` before candidates are gathered | Draw pooling, fresh practice and fractional carry built; branch-local pools and rank weights pending |
 | Leg planning | `isometer-core::legs`: fixed-point chains (`UNIT = 1024`), an integer two-bone solve, serial `Stride` stages, support hull and `balance`. `isometer-render::implicit::gait` draws what it admits and states that presentation must not plan another gait | Built; one foot per stage |
 | Live draw | `isometer-render::live_body` (greedy meshes by `VolumeRef`, pose as instance data), `implicit` (rounded box, ellipsoid, capsule), `hybrid` (1161) | Built |
 | Lit bodies | seiche `tenant` over the `mark-ik/kiss3d` fork: `HostDevice`, `PaletteMesh` by UV palette (736), `add_gltf`, `play`, `advance`, `LightBlock`, tracer depth pre-pass, caller's encoder | Built; Mesocosm and Eponym hosts |
@@ -332,6 +332,13 @@ after credit. A surviving response, a copy received at birth or the same
 preview repeated cannot earn another contribution. See
 [B3](../../design_docs/2026-12-13_biological_continuity_plan.md#b3-what-an-epoch-can-learn).
 
+**2026-12-13, cases 1353, 1354 and 1357 (design).** In a branched
+lineage resolve the inherited policy and pool evidence by descent before
+normalizing. The fraction left over and the practice already credited
+belong to that same branch. A group learning by contact is a different
+set from a branch learning by descent. See
+[B5](../../design_docs/2026-12-13_biological_continuity_plan.md#b5-a-shared-recipe-with-independent-branches).
+
 ### 6.2 Determinism
 
 - Members iterate in `BTreeMap<Id, _>` order; perturbations come from
@@ -348,7 +355,7 @@ preview repeated cannot earn another contribution. See
 | --- | --- | --- | --- |
 | Member | Each chosen act settles (`learn_from`) | Served or bettered, pressing needs, the act | `δ_m` |
 | Group | A teaching or imitation act runs (Processes 14, 1053) | Band members' `δ_m`, weighted by trust | `δ_B`, which learners add at the act's cost |
-| Lineage | The epoch boundary | Members' `ε_m`, and `δ_m` where the world's culture admits it | The pooled `θ_L` baseline (1292) |
+| Lineage or ecological branch | The epoch boundary | Its members' `ε_m` and fresh practice where culture admits it | Its own pooled baseline (1292, 1340, 1354) |
 
 `absorb` is zero unless a world turns on a culture mechanism (1262): by
 default learning changes who prospers and only draws pass on. A nonzero

@@ -344,8 +344,12 @@ Cases 1338–1339 refine D34 and D52. Ecological branch follows descent even
 when the region changes. Local reserves reach attached tissue through
 limited routes; a fused pool is shared directly. A body without storage
 keeps paying from tissue, even where neighbours have stores (1342).
-The [biological continuity
-plan](../../design_docs/2026-12-13_biological_continuity_plan.md) owns the checks.
+Cases 1353–1357 add a natural route to branching alongside D34's paid
+specialization. Branches drift the parameters of D57 independently and
+keep their own behavioral and cultural baselines. Construction and repair
+share transport with upkeep and may draw tissue only at the work site.
+The [biological continuity plan](../../design_docs/2026-12-13_biological_continuity_plan.md#b5-a-shared-recipe-with-independent-branches)
+owns the contracts and checks; B5–B6 are design, not current behavior.
 
 ## Constraints
 

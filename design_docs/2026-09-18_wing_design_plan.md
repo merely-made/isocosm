@@ -15415,6 +15415,48 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 50, 117, 1295, 1349, processes.11 · plans everyday-life · summary Inference offers evidenced alternatives for a person. Only checked effects establish what happened.
 
+1353. **A branch inherits shared edits except where it specializes.**
+      2026-12-13. Mark: "hm. i do like the idea of isolation leading to
+      specialization, like we see in the real world. i'll accept the
+      recommendations." Selected: "Inherit shared edits except where the
+      branch has specialized. Each branch drifts its own parameters; flag
+      incompatible edits rather than discarding adaptations." Outcome:
+      refines ecology.1.
+
+      Links: area Ecology · draws on 1205, 1208, 1338, ecology.1 · plans biological-continuity · summary Specialized parameters stay local. Unchanged parameters follow the shared recipe.
+
+1354. **Instincts and culture diverge with a branch.**
+      2026-12-13. Mark accepted the recommendations (1353). Selected:
+      "Branch both inherited behavior and culture. Each branch learns from
+      its own members and credits each change once." Outcome: refines
+      processes.14.
+
+      Links: area Processes and rules · draws on 1058, 1262, 1292, 1301, 1340, processes.14 · plans biological-continuity · summary Branch members set their own policy and cultural baseline. A practice change counts once.
+
+1355. **Only the work site sacrifices tissue.**
+      2026-12-13. Mark accepted the recommendations (1353). Selected: "Only
+      the work site may sacrifice tissue. Remote stores can supply it, but a
+      depleted site can stall despite a well-fed body." Outcome: refines
+      bodies.5.
+
+      Links: area Bodies and anatomy · draws on 479, 712, 719, 810, 1339, 1342, bodies.5, bodies.6, bodies.13 · plans biological-continuity · summary Reachable stores can fund growth and repair. Only the part doing the work can pay in tissue.
+
+1356. **Material accumulates where the work happens.**
+      2026-12-13. Mark accepted the recommendations (1353). Selected:
+      "Accumulate material at the work site across ticks. Finish only when
+      fully funded; keep the material accounted for if interrupted or
+      severed." Outcome: refines bodies.5.
+
+      Links: area Bodies and anatomy · draws on 560, 564, 1232, 1339, 1355, bodies.5, bodies.10 · plans biological-continuity · summary Upkeep and work share route capacity per tick. Unfinished work holds physical material.
+
+1357. **Isolation can found an ecological branch.**
+      2026-12-13. Mark selected: "Let sustained separation across
+      generations create a branch naturally, even before traits diverge.
+      Keep paid specialization as another route." Outcome: refines
+      ecology.2.
+
+      Links: area Ecology · draws on 1202, 1338, 1353, 1354, ecology.2 · plans biological-continuity · summary Generations apart can found a branch before traits diverge. Paid specialization remains available.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
