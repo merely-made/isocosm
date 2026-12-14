@@ -36,6 +36,23 @@ impl FunctionalNetwork {
         max_hops: u32,
         live: &BTreeSet<PartRef>,
     ) -> Result<Carriage, EvaluationError> {
+        self.carry_with_usage(asks, max_hops, live)
+            .map(|(receipt, _)| receipt)
+    }
+
+    /// As [`Self::carry`], with actual use in `self.edges` order. A caller
+    /// sharing a capacity across operations can map these counts back to
+    /// stable junctions before it rebuilds the network. This call does not
+    /// mutate edge capacity; it only debits the supplied charges.
+    ///
+    /// # Errors
+    /// Refuses an invalid network, target or ask sum without debiting.
+    pub fn carry_with_usage(
+        &mut self,
+        asks: &[(NodeId, u64)],
+        max_hops: u32,
+        live: &BTreeSet<PartRef>,
+    ) -> Result<(Carriage, Vec<u64>), EvaluationError> {
         self.validate().map_err(EvaluationError::InvalidNetwork)?;
         let mut want: BTreeMap<NodeId, u64> = BTreeMap::new();
         for &(site, ask) in asks {
@@ -97,9 +114,62 @@ impl FunctionalNetwork {
             .iter()
             .map(|(site, _)| (*site, taken.remove(site).unwrap_or(0)))
             .collect();
-        Ok(Carriage {
-            delivered,
-            supplied_by: debits,
-        })
+        Ok((
+            Carriage {
+                delivered,
+                supplied_by: debits,
+            },
+            used,
+        ))
+    }
+}
+
+#[cfg(test)]
+mod usage_tests {
+    use super::*;
+    use crate::{Edge, Node};
+
+    #[test]
+    fn actual_paths_report_internal_use_and_keep_edge_order() {
+        let ids: Vec<_> = (0..5).map(|part| PartRef { subject: 0, part }).collect();
+        let nodes = ids
+            .iter()
+            .enumerate()
+            .map(|(i, &part)| Node {
+                id: NodeId(i as u32),
+                kind: if i == 0 {
+                    NodeKind::Source {
+                        part,
+                        capacity: 8,
+                        charge: 8,
+                    }
+                } else {
+                    NodeKind::Effect { part }
+                },
+            })
+            .collect();
+        let edge = |a, b, capacity| Edge {
+            from: NodeId(a),
+            to: NodeId(b),
+            capacity,
+        };
+        let mut network = FunctionalNetwork::new(
+            nodes,
+            vec![edge(1, 2, 2), edge(0, 1, 3), edge(1, 3, 8), edge(1, 4, 8)],
+        )
+        .unwrap();
+        let live = ids.into_iter().collect();
+        let (receipt, used) = network
+            .carry_with_usage(&[(NodeId(2), 5), (NodeId(3), 4)], 3, &live)
+            .unwrap();
+        assert_eq!(used, [2, 3, 1, 0]);
+        assert_eq!(receipt.total(), 3);
+        let before = network.clone();
+        assert!(
+            network
+                .carry_with_usage(&[(NodeId(9), 1)], 3, &live)
+                .is_err()
+        );
+        assert_eq!(network, before);
     }
 }

@@ -53,6 +53,7 @@ struct Bill {
     reserve: Amounts,
     tissue: Amounts,
     short: BTreeMap<PartId, Nourishment>,
+    routes: Option<Vec<RouteUse>>,
 }
 
 fn drain(stock: &mut Amounts, used: &mut Amounts, id: PartId, amount: u64) {
@@ -83,6 +84,7 @@ fn bill(
     reserve: &str,
     tissue: &str,
     amount: u64,
+    tick: Tick,
 ) -> Result<Bill> {
     let mut bill = Bill::default();
     let stage = d.map(|dev| switching::staged(dev, e));
@@ -121,9 +123,9 @@ fn bill(
     for parts in pools.values() {
         fused(parts, &mut stocks, &mut due, &mut bill.reserve);
     }
-    let mut debits = Amounts::new();
-    let carried = systems::nutrients(e, rules, &due, &stocks, &mut debits)?;
-    for (id, amount) in debits {
+    let carried = systems::nutrients(e, rules, &due, &stocks, tick)?;
+    bill.routes = carried.routes;
+    for (id, amount) in carried.debits {
         drain(&mut stocks, &mut bill.reserve, id, amount);
     }
     for (id, ask) in asks {
@@ -162,6 +164,7 @@ pub(crate) fn spend(
     {
         return crate::meaning::spend(p, from, to, into, amount);
     }
+    let tick = p.tick();
     let upkeep = p.upkeep();
     let actor = p.body(Binding::Actor)?;
     if !anatomy::anatomical(actor, rules, &from[0]) || !anatomy::anatomical(actor, rules, &from[1])
@@ -184,7 +187,7 @@ pub(crate) fn spend(
     let lineage = actor.lineage.clone();
     let dev = p.development(&lineage).ok();
     let actor = p.body(Binding::Actor)?;
-    let plan = bill(actor, rules, dev.as_ref(), &from[0], &from[1], amount)?;
+    let plan = bill(actor, rules, dev.as_ref(), &from[0], &from[1], amount, tick)?;
     if upkeep {
         for (&id, part) in &mut actor.parts {
             let now = plan.short.get(&id).copied();
@@ -202,6 +205,14 @@ pub(crate) fn spend(
         p.take_parts(key, split.into_iter().collect())?;
         p.give(to, into.unwrap_or(key), n)?;
         paid.push((key.clone(), n));
+    }
+    // Both Parties implementations stage their private actor. Nothing is
+    // charged on a preview or if any leg above is refused.
+    if let Some(routes) = plan.routes {
+        p.body(Binding::Actor)?
+            .work
+            .get_or_insert_with(Default::default)
+            .routes = routes;
     }
     Ok(paid)
 }

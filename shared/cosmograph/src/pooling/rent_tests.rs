@@ -68,7 +68,7 @@ fn fused_and_unfused_have_the_same_mass_but_different_bills() {
     let e = member(&g);
     let mut d = g.lineages[&e.lineage].development.clone().unwrap();
     d.recipe.tagmata[0].pool = None;
-    let a = bill(&e, &g.rules, Some(&d), RESERVE, TISSUE, 20).unwrap();
+    let a = bill(&e, &g.rules, Some(&d), RESERVE, TISSUE, 20, 0).unwrap();
     assert_eq!(a.reserve[&PartId(0)], 12);
     assert_eq!(a.tissue, Amounts::from([(PartId(1), 8)]));
     assert_eq!(
@@ -79,7 +79,7 @@ fn fused_and_unfused_have_the_same_mass_but_different_bills() {
         }
     );
     d.recipe.tagmata[0].pool = Some(1);
-    let b = bill(&e, &g.rules, Some(&d), RESERVE, TISSUE, 20).unwrap();
+    let b = bill(&e, &g.rules, Some(&d), RESERVE, TISSUE, 20, 0).unwrap();
     assert_eq!(b.reserve[&PartId(0)], 20);
     assert!(b.tissue.is_empty() && b.short.is_empty());
 }
@@ -88,14 +88,14 @@ fn fused_and_unfused_have_the_same_mass_but_different_bills() {
 fn a_shortfall_weakens_output_without_locking_out_recovery() {
     let mut g = world();
     let mut e = member(&g);
-    let poor = bill(&e, &g.rules, None, RESERVE, TISSUE, 20).unwrap();
+    let poor = bill(&e, &g.rules, None, RESERVE, TISSUE, 20, 0).unwrap();
     let id = PartId(1);
     let capacity =
         |body: &Entity, rules: &Rules| systems::capacity(body.extent(id), &body.parts[&id], rules);
     assert_eq!(capacity(&e, &g.rules), 2);
     e.part_mut(&id).unwrap().nourishment = Some(poor.short[&id]);
     assert_eq!(capacity(&e, &g.rules), 0);
-    let fed = bill(&e, &g.rules, None, RESERVE, TISSUE, 4).unwrap();
+    let fed = bill(&e, &g.rules, None, RESERVE, TISSUE, 4, 0).unwrap();
     assert!(fed.short.is_empty());
     e.part_mut(&id).unwrap().nourishment = fed.short.get(&id).copied();
     assert_eq!(capacity(&e, &g.rules), 2);
@@ -254,10 +254,8 @@ fn ordinary_cost_does_not_reprice_rent_and_shortage_replays() {
     assert_eq!(loaded.sim.state_hash(), session.sim.state_hash());
 }
 
-#[test]
-fn competing_tips_share_a_single_trunk_and_a_cut_blocks_both() {
-    let g = world();
-    let mut e = member(&g);
+fn fork(g: &Genesis) -> Entity {
+    let mut e = member(g);
     let parts = [None, Some(0), Some(1), Some(1)]
         .into_iter()
         .enumerate()
@@ -278,15 +276,21 @@ fn competing_tips_share_a_single_trunk_and_a_cut_blocks_both() {
             (frame, part)
         });
     e.embody(Body::of(parts).unwrap());
+    e
+}
+
+#[test]
+fn competing_tips_share_a_single_trunk_and_a_cut_blocks_both() {
+    let g = world();
+    let mut e = fork(&g);
     let asks = Amounts::from([(PartId(2), 3), (PartId(3), 3)]);
     let stock = Amounts::from([(PartId(0), 10)]);
     for severed in [false, true] {
         e.body.as_mut().unwrap().parts[1].severed = severed;
-        let mut debits = Amounts::new();
-        let got = systems::nutrients(&e, &g.rules, &asks, &stock, &mut debits).unwrap();
+        let got = systems::nutrients(&e, &g.rules, &asks, &stock, 0).unwrap();
         let total: u64 = got.parts.values().sum();
         assert_eq!(total, if severed { 0 } else { 2 });
-        assert_eq!(debits.get(&PartId(0)).copied().unwrap_or(0), total);
+        assert_eq!(got.debits.get(&PartId(0)).copied().unwrap_or(0), total);
     }
 }
 
@@ -338,6 +342,154 @@ fn an_empty_store_and_no_store_are_different_in_the_same_world() {
         assert_eq!(
             body.living().any(|(_, p)| p.nourishment.is_some()),
             who == id
+        );
+    }
+}
+
+fn activate(g: &mut Genesis) {
+    g.rules.continuity = Some(Continuity {
+        version: 1,
+        development: false,
+        isolation_depth: None,
+        work: true,
+    });
+}
+
+#[test]
+fn two_destinations_on_separate_bills_share_the_trunk_only_in_the_due_tick() {
+    let mut g = world();
+    let mut e = fork(&g);
+    let stock = Amounts::from([(PartId(0), 20)]);
+    let ask = |part, amount| Amounts::from([(PartId(part), amount)]);
+    let legacy = systems::nutrients(&e, &g.rules, &ask(2, 6), &stock, 3).unwrap();
+    assert!(legacy.routes.is_none());
+    activate(&mut g);
+    // The first delivery charges the store, trunk and tip, not the other tip.
+    let preview = systems::nutrients(&e, &g.rules, &ask(2, 1), &stock, 3).unwrap();
+    let first = systems::nutrients(&e, &g.rules, &ask(2, 1), &stock, 3).unwrap();
+    assert_eq!(first.routes, preview.routes);
+    assert!(e.work.is_none());
+    let routes = first.routes.unwrap();
+    assert_eq!(
+        routes,
+        (0..=2)
+            .map(|part| RouteUse {
+                part: PartId(part),
+                tick: 3,
+                amount: 1
+            })
+            .collect::<Vec<_>>()
+    );
+    e.work.get_or_insert_with(Default::default).routes = routes;
+    let second = systems::nutrients(&e, &g.rules, &ask(3, 6), &stock, 3).unwrap();
+    assert_eq!(second.parts[&PartId(3)], 1);
+    assert_eq!(second.debits[&PartId(0)], 1);
+    let routes = second.routes.unwrap();
+    assert_eq!(
+        routes.iter().map(|r| r.amount).collect::<Vec<_>>(),
+        [2, 2, 1, 1]
+    );
+    e.work.as_mut().unwrap().routes = routes;
+    let exhausted = systems::nutrients(&e, &g.rules, &ask(2, 6), &stock, 3).unwrap();
+    assert!(exhausted.routes.is_none() && exhausted.debits.is_empty());
+    // Skipping two ticks grants a fresh 2, never 6.
+    let next = systems::nutrients(&e, &g.rules, &ask(3, 6), &stock, 6).unwrap();
+    assert_eq!(next.parts[&PartId(3)], 2);
+    let routes = next.routes.unwrap();
+    assert_eq!(routes.len(), 3);
+    assert!(
+        routes
+            .iter()
+            .all(|r| r.tick == 6 && r.amount == 2 && r.part != PartId(2))
+    );
+}
+
+#[test]
+fn two_six_unit_jobs_finish_in_order_and_upkeep_spends_the_same_allowance() {
+    let mut g = world();
+    activate(&mut g);
+    for upkeep in [0, 1] {
+        let mut e = fork(&g);
+        let mut stock = Amounts::from([(PartId(0), 20)]);
+        let mut owed = [6, 6];
+        let mut completed = [0, 0];
+        for tick in 1..=7 {
+            let mut deliver = |part, due| {
+                let asks = Amounts::from([(PartId(part), due)]);
+                let plan = systems::nutrients(&e, &g.rules, &asks, &stock, tick).unwrap();
+                let delivered = plan.parts.values().sum::<u64>();
+                if let Some(routes) = plan.routes {
+                    e.work.get_or_insert_with(Default::default).routes = routes;
+                }
+                for (id, amount) in plan.debits {
+                    *stock.get_mut(&id).unwrap() -= amount;
+                }
+                delivered
+            };
+            if tick == 1 {
+                assert_eq!(deliver(1, upkeep), upkeep);
+            }
+            for job in 0..2 {
+                if owed[job] > 0 {
+                    owed[job] -= deliver(2 + job as u32, owed[job]);
+                    if owed[job] == 0 {
+                        completed[job] = tick;
+                    }
+                }
+            }
+        }
+        assert_eq!(completed, [3 + upkeep, 6 + upkeep]);
+        assert_eq!(stock[&PartId(0)], 8 - upkeep);
+    }
+}
+
+#[test]
+fn a_refused_or_planned_bill_does_not_spend_route_capacity() {
+    use crate::rules::{Amount, Effect};
+    let mut g = world();
+    activate(&mut g);
+    let id = grazer(&g);
+    let actor = g.population.lift(id).unwrap();
+    let room = anatomy::room(actor, &g.rules, RESERVE);
+    if room > 0 {
+        anatomy::give(actor, &g.rules, RESERVE, room)
+            .unwrap()
+            .unwrap();
+    }
+    let rent = "body:upkeep-1";
+    let mut refused = g.rules.processes[rent].clone();
+    refused.id = "body:refused-rent".into();
+    refused.period = None;
+    refused.effects.push(Effect::Transfer {
+        from: Binding::Actor,
+        to: Binding::Place,
+        account: TISSUE.into(),
+        amount: Amount::Fixed(1_000_000),
+    });
+    g.rules.processes.insert(refused.id.clone(), refused);
+    for mode in [Execution::Individuals, Execution::Grouped] {
+        let mut sim = Simulation::new(g.clone(), mode).unwrap();
+        let before = sim.state().population.get(id).unwrap().clone();
+        assert!(
+            sim.demands(id, None, rent, 1, sim.state().next_action)
+                .is_some()
+        );
+        assert_eq!(sim.state().population.get(id).unwrap(), &before);
+        let blocked = sim.execute(id, None, "body:refused-rent", None);
+        assert!(!blocked.accepted());
+        assert_eq!(sim.state().population.get(id).unwrap(), &before);
+        assert!(sim.execute(id, None, rent, None).accepted());
+        let after = sim.state().population.get(id).unwrap();
+        let routes = &after
+            .work
+            .as_ref()
+            .expect("a successful remote charge")
+            .routes;
+        assert!(!routes.is_empty());
+        assert!(
+            routes
+                .iter()
+                .all(|r| r.tick == sim.state().tick && r.amount > 0)
         );
     }
 }

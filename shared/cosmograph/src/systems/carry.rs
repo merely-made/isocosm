@@ -34,7 +34,9 @@ pub struct Carried {
 /// sets no carriage.
 pub fn capacity(h: anatomy::Half, p: &Part, rules: &Rules) -> u64 {
     let full = tissue_capacity(h, p, rules);
-    if rules.local_reserve && let Some(last) = p.nourishment {
+    if rules.local_reserve
+        && let Some(last) = p.nourishment
+    {
         return last.scale(full);
     }
     full
@@ -109,20 +111,66 @@ pub fn carry(
     route(e, rules, &wanted, supply, None)
 }
 
-/// Actual stores, rather than synthetic source shares, supply the nutrient
-/// paths. The source receipt names precisely which part ledgers to debit.
+type Amounts = BTreeMap<PartId, u64>;
+
+/// An immutable plan for one member. Only after the debits and deliveries
+/// land may the caller replace that member's routes with `Some(routes)`.
+/// `None` leaves existing usage untouched, even on a blocked request.
+#[derive(Default)]
+pub(crate) struct NutrientPlan {
+    pub parts: Amounts,
+    pub debits: Amounts,
+    pub routes: Option<Vec<RouteUse>>,
+}
+
+/// The map uses stable part IDs. The network indices live for one call only.
+#[derive(Default)]
+struct Budget {
+    debits: Amounts,
+    spent: Amounts,
+}
+
+/// Actual stores, rather than synthetic source shares, supply nutrient paths.
+/// The receipts name precisely which part ledgers to debit and the junctions
+/// used. Direct and fused transfers bypass the network in the caller.
 pub(crate) fn nutrients(
     e: &Entity,
     rules: &Rules,
-    asks: &BTreeMap<PartId, u64>,
-    stores: &BTreeMap<PartId, u64>,
-    debits: &mut BTreeMap<PartId, u64>,
-) -> Result<Carried> {
-    let wanted: Vec<_> = asks.iter().filter(|(_, n)| **n != 0).map(|(&id, &n)| (id, n)).collect();
+    asks: &Amounts,
+    stores: &Amounts,
+    tick: Tick,
+) -> Result<NutrientPlan> {
+    let wanted: Vec<_> = asks
+        .iter()
+        .filter(|(_, n)| **n != 0)
+        .map(|(&id, &n)| (id, n))
+        .collect();
     if wanted.is_empty() || stores.values().all(|n| *n == 0) {
-        return Ok(Carried::default());
+        return Ok(NutrientPlan::default());
     }
-    route(e, rules, &wanted, stores.iter().map(|(&id, &n)| (id, n)).collect(), Some(debits))
+    let shared = rules.continuity.as_ref().is_some_and(|c| c.work);
+    let mut budget = Budget::default();
+    if shared && let Some(work) = &e.work {
+        for row in work.routes.iter().filter(|r| r.tick == tick) {
+            if budget.spent.insert(row.part, row.amount).is_some() {
+                return Err("duplicate nutrient junction use".into());
+            }
+        }
+    }
+    let supply = stores.iter().map(|(&id, &n)| (id, n)).collect();
+    let delivered = route(e, rules, &wanted, supply, Some(&mut budget))?;
+    let routes = (shared && delivered.total > 0).then(|| {
+        budget
+            .spent
+            .into_iter()
+            .map(|(part, amount)| RouteUse { tick, part, amount })
+            .collect()
+    });
+    Ok(NutrientPlan {
+        parts: delivered.parts,
+        debits: budget.debits,
+        routes,
+    })
 }
 
 fn route(
@@ -130,7 +178,7 @@ fn route(
     rules: &Rules,
     wanted: &[(PartId, u64)],
     supply: Vec<(PartId, u64)>,
-    debits: Option<&mut BTreeMap<PartId, u64>>,
+    budget: Option<&mut Budget>,
 ) -> Result<Carried> {
     let living: Vec<PartId> = e.living().map(|(id, _)| id).collect();
     let index: BTreeMap<PartId, u32> = living
@@ -141,24 +189,38 @@ fn route(
     let (jin, jout) = (|i: u32| 2 * i, |i: u32| 2 * i + 1);
     let mut nodes = vec![];
     let mut edges = vec![];
+    let mut junctions = Vec::new();
     for (id, &i) in &index {
         nodes.extend([node(jin(i), *id), node(jout(i), *id)]);
-        let room = if debits.is_some() {
-            tissue_capacity(e.extent(*id), &e.parts[id], rules)
+        let room = if let Some(b) = &budget {
+            // Losing cells mid-tick can lower capacity below earlier use.
+            // Rebuilding this path must not lend back any of that use.
+            let spent = b.spent.get(id).copied().unwrap_or_default();
+            tissue_capacity(e.extent(*id), &e.parts[id], rules).saturating_sub(spent)
         } else {
             capacity(e.extent(*id), &e.parts[id], rules)
         };
         if room > 0 {
+            if budget.is_some() {
+                junctions.push((edges.len(), *id));
+            }
             edges.push(edge(jin(i), jout(i), room));
         }
         if let Some(&j) = e.parent_of(*id).and_then(|q| index.get(&q)) {
             edges.extend([edge(jout(j), jin(i), OPEN), edge(jout(i), jin(j), OPEN)]);
         }
     }
+    if wanted
+        .iter()
+        .chain(supply.iter())
+        .any(|(id, n)| *n > 0 && !index.contains_key(id))
+    {
+        return Err("missing live carriage endpoint".into());
+    }
     let mut next = 2 * u32::try_from(living.len()).unwrap_or(u32::MAX);
     let mut origins = BTreeMap::new();
     for (id, charge) in supply.into_iter().filter(|(_, c)| *c > 0) {
-        if debits.is_some() {
+        if budget.is_some() {
             origins.insert(NodeId(next), id);
         }
         nodes.push(Node {
@@ -179,12 +241,20 @@ fn route(
         .collect();
     let live: BTreeSet<PartRef> = living.iter().map(|id| at(*id)).collect();
     let hops = u32::try_from(network.edges.len()).unwrap_or(u32::MAX);
-    let receipt = network
-        .carry(&sites, hops, &live)
+    let (receipt, used) = network
+        .carry_with_usage(&sites, hops, &live)
         .map_err(|e| e.to_string())?;
-    if let Some(debits) = debits {
+    if let Some(b) = budget {
         for debit in &receipt.supplied_by {
-            debits.insert(origins[&debit.source], debit.amount);
+            b.debits.insert(origins[&debit.source], debit.amount);
+        }
+        for (edge, part) in junctions {
+            if used[edge] > 0 {
+                let spent = b.spent.entry(part).or_default();
+                *spent = spent
+                    .checked_add(used[edge])
+                    .ok_or("nutrient route use overflow")?;
+            }
         }
     }
     let parts: BTreeMap<PartId, u64> = wanted
@@ -193,7 +263,10 @@ fn route(
         .map(|((id, _), (_, n))| (*id, *n))
         .collect();
     Ok(Carried {
-        total: parts.values().sum(),
+        total: parts
+            .values()
+            .try_fold(0u64, |sum, n| sum.checked_add(*n))
+            .ok_or("carriage total overflow")?,
         parts,
     })
 }
