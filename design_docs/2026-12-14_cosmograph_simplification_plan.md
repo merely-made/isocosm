@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-14:** plan. Inheritance and population representation remain open. D1–D9 govern the changed targets. No implementation yet. Paths relative to the Isocosm repository.
+**Status · 2026-12-14:** plan. Configuration boundaries, joint variation and role allocation remain open. D1–D11 govern the changed targets. No implementation yet. Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -46,6 +46,14 @@ The governing distinction is between an established fact, a consequence still du
 
   Links: area Processes and rules · draws on 240, 454 · summary Competition changes the distribution of reserves even when total supply is conserved.
 
+- **D10, inherit configurations with variation (2026-12-14), refines ecology.1.** Mark: "ok!" to 10D and 11D. The configurations that actually reproduce contribute their offspring, with variation within and between configurations. Resolve births in batches where parent identities do not matter. Do not also pull a common template toward the winners and draw the next generation from that mean. Subclade descent and deliberate edits retain their scope.
+
+  Links: area Ecology · amends 1208 · summary Offspring inherit from reproducing configurations rather than a moving subclade average.
+
+- **D11, counts for forms and distributions within them (2026-12-14), refines processes.6.** Mark: "ok!" to 10D and 11D. Within a site, lineage and subclade, count occupied configurations distinguished by consequential discrete traits and developmental recipe. Represent continuous traits and condition statistically within each, retaining consequential associations. Keep material stocks explicit. A configuration needs neither a separate genealogy nor a representative body. Derive roles across configurations as opportunities arise.
+
+  Links: area Processes and rules · draws on 207, 1163 · summary Count inherited configurations and represent continuous differences within them.
+
 ## Ecosystem behavior
 
 **Reading, not ruled.** One set of process definitions. Each active site reads its environment, accessible food, competing demand, routes and the joint distribution of living traits and conditions. Resolve eligible activity, debit finite shared stocks once, transfer actual gains and waste, change condition and survival, and carry births and emigrants into their appropriate population or transit. The changed stocks, descendants and arrivals become inputs to subsequent decisions. Preserve actual process ordering and binding commitments. This describes dependencies, not a new clock.
@@ -56,11 +64,11 @@ For each stock the closing amount equals opening plus actual inflows less actual
 
 **Reading, not ruled: one exchange.** Read site conditions and opening reserves, resolve competing demand against that stock, post gains, costs and waste to the appropriate condition classes and identified individuals, then let the resulting distribution affect the next opportunity. A full meal, two half meals and one failed attempt can leave different numbers above a survival threshold despite equal total withdrawals. A control with a member eligible for two exclusive actions must reject double assignment.
 
-### Open: inheritance and storage
+### Open: configuration boundaries, joint variation and roles
 
-Question 10 concerns where the next generation comes from. Parent configurations can contribute offspring in batches, varying inherited characteristics at birth. A moving subclade template instead accumulates reproductive success by trait, updates its parameters at a boundary and supplies the next draws. The first preserves families and associations; the second bounds the cost of the baseline but needs explicit support for distinct forms. Do not assume both selection effects are wanted.
+Questions 12–15 concern which inherited changes split a configuration, how to keep traits correlated with condition, how a process finds eligible participants, and when filling a role requires a particular member. These are distinct decisions. A difference in reserves can change who feeds without founding a new inherited form.
 
-Question 11 concerns how to represent the differences. An integer histogram retains occupied joint configurations; a parametric distribution retains chosen features such as moments and conditional probabilities; a weighted sample retains a bounded collection of configurations standing for others. None requires a permanent role per member. Actual numbers, scarce resources and established identities cannot be invented by sampling. Which joint distinctions to preserve remains open.
+**Reading, not ruled.** Transfer offspring counts from actual birth outcomes into the appropriate descendant configurations. Retain variation conditional on the parents that reproduced. Recompute the population mix from those counts. A form that contributed zero offspring must not reappear among newborns just because it was common in the previous generation. New variation can independently produce that form. A child's opening stores come from actual transfers, not an inheritance of its parent's condition.
 
 The answers must specify what is lost as well as what is retained. See [the sim plan](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory) and [execution E4–E6](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). The representative-body assumption in E4 and mapping every rendered subject to detailed simulation in E5 are superseded as targets. The bounded comparison remains useful in E6.
 
@@ -114,4 +122,5 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 - **2026-12-14.** Round 1 recorded as D1–D4. Implementation has not begun.
 - **2026-12-14.** D5–D7 record answers 6–8. Pending: question 5, allocation of activity.
-- **2026-12-14.** D8–D9 settle activity and scarcity. Questions 10–11 remain open.
+- **2026-12-14.** D8–D9 settle activity and scarcity. Questions 10–11 remained open.
+- **2026-12-14.** D10–D11 settle inheritance and population representation. Questions 12–15 remain open.

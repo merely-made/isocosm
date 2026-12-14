@@ -345,9 +345,9 @@ distinguishing consequences individually, including dependent young and
 learned differences. Draw identified members by seed subject to all asserted
 facts; return their accounts exactly once. Log what was watched. Replay stays
 deterministic; all-individual execution is a bounded comparison, not a campaign setting.
-The same processes operate on counts by site, lineage, stage and condition,
-joint heritable variation and matter. Mass sets births, deaths and upkeep;
-encounters depend on overlap, activity, detectability and abundance.
+The same processes use counts by site, lineage, subclade, inherited form and stage,
+joint variation in traits and condition, and stocks. Derive roles across forms.
+Mass sets births, deaths and upkeep; overlap, activity, detectability and abundance set encounters.
 Resolve with interacting traits and mass-scaled responses, fitting by web
 shape only where checks fail. Ordinary activity uses trait-modified rates.
 Sample eligible choices where learning or complex decisions matter.
@@ -364,9 +364,9 @@ without creating personal histories. Advancing whole regions over a span by
 certified cohort rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
 
-*Refined 2026-12-14 (Mark: "5 d").*
+*Refined 2026-12-14 (Mark: "5 d", "ok!" to 11D).*
 
 ### Processes 7. Time
 
@@ -639,8 +639,9 @@ Links: draws on 5, 84, 86, record.3 · summary Reach stores arrivals; knowing is
 
 ### Ecology 1. Two doors change a lineage
 
-Cosmograph changes populations by heritable variation, actual survival
-and reproduction. Natural selection does not try out alternative futures.
+Offspring inherit from the forms that reproduced, with variation within and
+between forms. Survival and reproduction change their proportions. Natural
+selection neither averages forms into one template nor tries alternative futures.
 Mesocosm owns the deliberate adaptation round between lives: the player
 can change the lineage in light of its history. Shared edits apply except
 where a subclade specialized. Preserve adaptations and flag conflicts.
@@ -651,11 +652,11 @@ whole part, according to kingdom, kinship and familiarity. Matching proposals
 merge; conflicting ones fork. Players can fork to compete or cooperate.
 
 *Implementation status:* the boundary still scores copies. Older saves
-retain their reducers. How to transmit population variation is under review.
+retain their reducers. Template drift still averages eligible traits.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, cosmograph-simplification D7 · summary Actual descendants carry selection. Mesocosm adds deliberate adaptation between lives.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, cosmograph-simplification D7, cosmograph-simplification D10 · summary Actual descendants carry selection. Mesocosm adds deliberate adaptation between lives.
 
-*Refined 2026-12-14 (Mark: "8a for cosmograph", "so you can have a say in the adaptation of your lineage between lives... like a roguelike").*
+*Refined 2026-12-14 (Mark: "8a for cosmograph", "so you can have a say in the adaptation of your lineage between lives... like a roguelike", "ok!" to 10D).*
 
 ### Ecology 2. Regions follow biomass
 
