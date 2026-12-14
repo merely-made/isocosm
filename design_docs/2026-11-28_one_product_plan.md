@@ -468,6 +468,9 @@ The earlier operational decisions follow.
   `mesocosm-runtime` 12.3k, `mesocosm-phenotype` 2.0k, `mesocosm-views` 2.8k,
   `eponym-play` 16.2k, `eponym-client` 15.2k, `eponym-sortie` 1.5k,
   `eponym-motion` 1.2k.
+- 2026-12-13: `shared/isomere/Cargo.toml` is an independent workspace.
+  When built directly with `host`, it cannot inherit the product's Genet
+  patch for the document session types shared by Webcue and Inker.
 
 ## Progress
 
@@ -480,3 +483,5 @@ The earlier operational decisions follow.
   actions run through the native table. The existing admitted board supplies
   the Stride landings. Continuous exploration movement (P3), the general
   lifted-site battlemap (V2.3) and simultaneous encounters remain open.
+- 2026-12-13: Standalone Isomere now selects the same Genet source for
+  `document-session-api` as the product workspace.
