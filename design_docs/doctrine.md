@@ -349,7 +349,8 @@ The same processes operate on counts by site, lineage, stage and condition,
 joint heritable variation and matter. Mass sets births, deaths and upkeep;
 encounters depend on overlap, activity, detectability and abundance.
 Resolve with interacting traits and mass-scaled responses, fitting by web
-shape only where checks fail. Activity allocation is under review (1052).
+shape only where checks fail. Ordinary activity uses trait-modified rates.
+Sample eligible choices where learning or complex decisions matter.
 Derive each coarse process from its definition; scripted hooks run in foreground.
 Compare every later threshold in distribution against unattended fine runs
 within world bounds (initially 0.2 per reading), with positive and negative
@@ -363,9 +364,9 @@ without creating personal histories. Advancing whole regions over a span by
 certified cohort rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
 
-*Refined 2026-12-14 (Mark: "6 a i guess, but there might be a bit of b in that").*
+*Refined 2026-12-14 (Mark: "5 d").*
 
 ### Processes 7. Time
 
@@ -406,14 +407,18 @@ When two want what there isn't enough of, each side's methodology chooses
 contest, yield, share or trade, and the sim resolves the choices; a lineage's
 leaning is a trait. Competitions are keyed by what is contested; a member
 enters every one it needs in a tick, each against the tick's start, costs
-summed at its end. What cannot decide scrambles for shared ground, each taker
-the same floored fraction from the pass's start, identity order deciding
-nothing; what can decide competes, under shortage in pairwise encounters.
+summed at its end. Shared ground is capped at the pass's opening stock;
+identity order decides nothing. When access is contested, opportunity,
+condition and competitive traits determine full, partial and failed access.
+Carry those outcomes into reserves, preserving their distribution and any
+individual consequences. Equal opportunity need not mean equal intake.
 
-Links: draws on 115, 206, 236, 240, 269, 454 · summary Each side chooses contest, yield, share or trade; competitions run concurrently per tick; what cannot decide scrambles proportionally.
+*Implementation status:* the account allocator still uses proportional
+shares; meal allocation is separate. The population distribution is owed.
 
-*Reviewed 2026-10-22, new: fights split out at Mark's word ("Fights apart").
-Pairwise encounters (206) are not verified against the current core.*
+Links: draws on 115, 206, 236, 240, 269, 454, cosmograph-simplification D9 · summary Choices and competition divide finite resources; actual access changes reserves.
+
+*Refined 2026-12-14 (Mark: "9a; that sounds like site conditions, then cohort dynamics, then individual stores?").*
 
 ### Processes 9. Fights
 

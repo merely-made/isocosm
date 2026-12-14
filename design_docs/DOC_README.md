@@ -38,7 +38,7 @@ play may coexist across campaign seats (1253, 1267, 1268 and 1285).
 
 | Doc | For | Status |
 | --- | --- | --- |
-| [2026-12-14_cosmograph_simplification_plan.md](2026-12-14_cosmograph_simplification_plan.md) | Population behavior, identity, forgetting and removal of unnecessary simulation detail. | 2026-12-14: D1–D7: encounters, movement and natural selection; activity allocation open. |
+| [2026-12-14_cosmograph_simplification_plan.md](2026-12-14_cosmograph_simplification_plan.md) | Population behavior, identity, forgetting and removal of unnecessary simulation detail. | 2026-12-14: D1–D9: rates, sampled choices and competition; inheritance and variation storage open. |
 | [2026-12-13_everyday_life_plan.md](2026-12-13_everyday_life_plan.md) | From acts to ambitions, observer readings and language roots, shared with Soothsayer. | 2026-12-13: design, cases 1343–1352. |
 | [2026-12-13_biological_continuity_plan.md](2026-12-13_biological_continuity_plan.md) | Descent, local nutrition, cultural credit, rhythm, branch specialization and funding growth and repair. | 2026-12-13: 1338–1342 implemented; [B5–B6 dispatch](2026-12-13_biological_continuity_plan.md#implementation-plan-and-agent-briefs) under way for cases 1353–1365 and 1372–1386. I0 publishes the shared interface. |
 | [2026-07-30_games_wing_founding.md](2026-07-30_games_wing_founding.md) | The wing's founding record: the vessels and their care granularities, the pipeline laws, the shared vocabulary, the game tastes. | Founding record, 2026-07-30; wing-level, cited by every product. |

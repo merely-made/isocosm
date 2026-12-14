@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-14:** plan. Activity allocation remains open. D1–D7 govern the changed targets. No implementation yet. Paths relative to the Isocosm repository.
+**Status · 2026-12-14:** plan. Inheritance and population representation remain open. D1–D9 govern the changed targets. No implementation yet. Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -38,15 +38,31 @@ The governing distinction is between an established fact, a consequence still du
 
   Links: area Ecology · amends 684, 1359, 1377 · summary Natural selection runs in Cosmograph; Mesocosm owns deliberate between-life adaptation.
 
+- **D8, rates and sampled decisions (2026-12-14), refines processes.6.** Mark: "5 d (mimicking? Roles that individualize when filled by the availability of population?)". Trait-modified rates govern ordinary activity. Where learned or complex choices matter, sample eligible decision-makers and estimate shares by their represented numbers. A sample alone establishes no lasting identity. Roles and mimicry remain questions.
+
+  Links: area Processes and rules · amends 1052 · summary Ordinary activity uses rates; decision-sensitive activity uses sampled choices.
+
+- **D9, unequal access under scarcity (2026-12-14), refines processes.8.** Mark: "9a; that sounds like site conditions, then cohort dynamics, then individual stores?" Resolve competition by opportunity, condition and competitive traits. Preserve the distribution of full, partial and failed access; apply individual outcomes where needed.
+
+  Links: area Processes and rules · draws on 240, 454 · summary Competition changes the distribution of reserves even when total supply is conserved.
+
 ## Ecosystem behavior
 
 **Reading, not ruled.** One set of process definitions. Each active site reads its environment, accessible food, competing demand, routes and the joint distribution of living traits and conditions. Resolve eligible activity, debit finite shared stocks once, transfer actual gains and waste, change condition and survival, and carry births and emigrants into their appropriate population or transit. The changed stocks, descendants and arrivals become inputs to subsequent decisions. Preserve actual process ordering and binding commitments. This describes dependencies, not a new clock.
 
 For each stock the closing amount equals opening plus actual inflows less actual outflows, including matter in transit, held by singled-out members or transferred to remains. For a population the count changes through births, deaths and transfers; identifying a member changes representation, never the total population. Unique promises, kinship and an outstanding journey can require individual outcomes without a permanently realized anatomy. A site's roster, its occupants and a chosen subject are separate queries over that same world.
 
-**Question 5 remains open.** Mark: "is there anything in the box for a?" The current chooser picks a winner, not shares. Option A sums the weights of occupied classes for which an action wins. Group by the effective inherited policy, eligibility and decision inputs; reuse a result across subclades only where those inputs agree, and credit each source separately. No independent copy of the population distribution. With R occupied rows, K distinct decision keys and A eligible actions, grouping plus scoring costs roughly R + K × A, excluding target discovery. This saves nothing if keys are effectively individual. Splitting equally scored individuals by invented percentages would be a new behavior rule. Option B uses rates directly. Option C draws weighted samples within relevant strata and estimates shares from decisions. Samples do not become persistent lives.
+**Reading, not ruled: roles are queries.** Site opportunities meet eligibility from trait combinations, condition and learned capabilities. Read eligible counts from the same source population. Weight activity by availability and behavior, capping simultaneous commitments at the eligible count and shared resource budget. A member eligible for multiple roles is not multiple members. Keep origin, subclade and condition through the allocation. For decision-sensitive roles use conditional samples from those eligible, run the chooser, and weight its outcomes by represented counts. Sampled actions replace, never add to, the rate for the same opportunity. Identify an actual participant only if the result distinguishes one. A sample estimating what others do is not an organism imitating a witnessed act.
 
- The answers must specify what is lost as well as what is retained. See [the sim plan](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory) and [execution E4–E6](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). The representative-body assumption in E4 and mapping every rendered subject to detailed simulation in E5 are superseded as targets. The bounded comparison remains useful in E6.
+**Reading, not ruled: one exchange.** Read site conditions and opening reserves, resolve competing demand against that stock, post gains, costs and waste to the appropriate condition classes and identified individuals, then let the resulting distribution affect the next opportunity. A full meal, two half meals and one failed attempt can leave different numbers above a survival threshold despite equal total withdrawals. A control with a member eligible for two exclusive actions must reject double assignment.
+
+### Open: inheritance and storage
+
+Question 10 concerns where the next generation comes from. Parent configurations can contribute offspring in batches, varying inherited characteristics at birth. A moving subclade template instead accumulates reproductive success by trait, updates its parameters at a boundary and supplies the next draws. The first preserves families and associations; the second bounds the cost of the baseline but needs explicit support for distinct forms. Do not assume both selection effects are wanted.
+
+Question 11 concerns how to represent the differences. An integer histogram retains occupied joint configurations; a parametric distribution retains chosen features such as moments and conditional probabilities; a weighted sample retains a bounded collection of configurations standing for others. None requires a permanent role per member. Actual numbers, scarce resources and established identities cannot be invented by sampling. Which joint distinctions to preserve remains open.
+
+The answers must specify what is lost as well as what is retained. See [the sim plan](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory) and [execution E4–E6](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). The representative-body assumption in E4 and mapping every rendered subject to detailed simulation in E5 are superseded as targets. The bounded comparison remains useful in E6.
 
 ## Work by target
 
@@ -98,3 +114,4 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 - **2026-12-14.** Round 1 recorded as D1–D4. Implementation has not begun.
 - **2026-12-14.** D5–D7 record answers 6–8. Pending: question 5, allocation of activity.
+- **2026-12-14.** D8–D9 settle activity and scarcity. Questions 10–11 remain open.
