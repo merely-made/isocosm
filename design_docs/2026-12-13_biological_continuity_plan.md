@@ -2,8 +2,8 @@
 
 **Status:** 2026-12-13, B1–B4 implemented (1338–1342). B5–B6 have
 [implementation briefs](#implementation-plan-and-agent-briefs) for
-cases 1353–1365 and 1372–1383. Dispatch repaired after review. B5 and
-B6 remain plans. D57 variation and LR9 spending have separate dependencies.
+cases 1353–1365 and 1372–1383. I0 publishes the opt-in shared contract.
+See Progress for implementation status. D57 and LR9 have separate dependencies.
 The campaign orders time. Cosmograph owns the organism, descent, nutrient
 flows and learning. A played rhythm is a demonstration evaluated against
 that world, not another clock advancing it.
@@ -129,6 +129,18 @@ that world, not another clock advancing it.
 - **D30, Route capacity expires each tick (2026-12-13), promoted to case 1383.** Mark selected: "Only the 2 mg available on the due tick. Unused capacity doesn’t accumulate."
 
   Links: area Bodies and anatomy · draws on 1383 · summary An infrequent bill uses the remaining capacity on its due tick.
+
+- **D31, The parent's rule draw moves one bounded step (2026-12-13), promoted to case 1384.** Mark selected: "Use the existing inherited variation chance and a one-step change from the parent, within authored bounds for each parameter. Leave unbounded fields fixed."
+
+  Links: area Bodies and anatomy · draws on 1384 · summary Only parameters with authored bounds vary at birth, one step from the parent.
+
+- **D32, Deliberate specialization spends lineage credits (2026-12-13), promoted to case 1385.** Mark selected: "Use a persistent shared lineage credit balance, funded explicitly. Charge added weighted mass with a configurable minimum of 1 credit. Natural splits stay free."
+
+  Links: area Mesocosm · draws on 1385 · summary Paid edits debit the shared credit balance once, including a minimum price for unchanged mass.
+
+- **D33, Excess returns travel with the part (2026-12-13), promoted to case 1386.** Mark selected: "Keep it on the part as pending release until the next resident settlement, then spill the excess there."
+
+  Links: area Bodies and anatomy · draws on 1386 · summary A traveller holds excess on the part until settlement supplies a real destination.
 
 ## Phases
 
@@ -293,7 +305,7 @@ Read B5 and B6 with these briefs. Keep B1–B4 working throughout.
 
 Mark asked to "draw implementation plans out of settled decisions to
 orchestrate with subagents". These are dependency gates, not a calendar.
-Only B1–B4 are implemented. A gate is a tested commit, not agreement
+A gate is a tested commit, not agreement
 between lane owners. Do not start a consumer on an uncommitted interface.
 
 | Gate | Jobs allowed concurrently | Release test on the integrated head |
@@ -458,9 +470,10 @@ must not receive it. Keep this in the accepted stage, not a second command.
   derive inserted keys from the accepted edit source and operation index.
   Moving a node preserves its key. Copying or replacing it mints a new one.
   Refuse duplicate keys and orphaned overrides, including nested switches.
-- A separate dependency is still owed: there are no rule-parameter
-  birth draws today. Once variation bounds are ruled, A4 records draws
-  in the birth path. A2 tests supplied draws against stable addresses. Under
+- A4 records newborn rule draws under 1384. At the existing inherited
+  variation chance take one bounded step from the parent's draw, using the
+  stable field address. Fields without authored bounds stay fixed.
+  A2 tests supplied draws against those same addresses. Under
   D57, reduce those values by scope and reproductive weight, **before**
   unfolding. A measured segment count cannot recover an arm count or
   spacing. Audit every `Rule` variant: repeat length; branch interval,
@@ -508,8 +521,10 @@ Keep the editor quote separate from the physical construction bill.
 of holdings. Neither debits a persistent shared balance. Coordinate with
 [lineage rounds LR9](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md#lr9-shared-lineages-and-adopt-or-branch)
 for spending authority. LR9 is an external dependency, not a debit
-implementation assigned to A3. Until its payer, balance and minimum price
-are ruled and built, gate the paid route, including zero added mass. The integrator owns the cross-cutting debit;
+implementation assigned to A3. Case 1385 uses persistent, explicitly
+funded shared credits. Debit max(configured minimum, added weighted mass)
+once; the minimum defaults to one credit. Natural splits are free.
+Gate the paid route until the integrator connects funding and debit;
 A3 supplies the quote and P3 the authorized choice. Bind the payer,
 scope, proposal digest, balance revision and cost to the founding
 transaction. Exercise two simultaneous purchases against the same balance:
@@ -723,9 +738,9 @@ in `switching.rs`; the integrator owns shared stage and birth hooks.
   and keep a 4 mg return claim, rechecking room and routes on subsequent
   ticks. Prevent competing claims from counting the same room twice.
   A storeless body has zero store room. A blocked seat is temporary.
-  Account for every release even where the actor has no resident site;
-  return ambiguous off-site ownership for a ruling rather than guessing
-  a destination.
+  A traveller keeps unrecovered excess in its part ledger as pending
+  release. At the next resident settlement spill that excess there
+  exactly once, including after a save in transit (1386).
 
 **Return:** compare independent crowd totals and native grouped and
 individual runs on the same actions. Stop mid-payment, reopen and complete.
@@ -811,18 +826,12 @@ the relevant suites, verified held pins or ruled changes and, for visible
 changes, the host capture. Keep captures and raw logs under `Code/testing/isocosm/`. Append concise
 run evidence to `archive_docs/receipts/2026-12-13_biological_continuity_plan_receipts.md`.
 
-**Return for a ruling, without blocking independent work:** the shared
-budget contract for paid specialization if LR9 has not supplied it;
-D57 variation sources and bounds; an unresolved physical destination off site.
-Do not turn a world setting into a hardcoded implementation default.
-The isolation depth defaults to three generations.
-
-**External dependencies, not approvals.** D57 is owed by the lineage
-rounds plan: A2 can exercise typed overrides now but cannot invent genetic
-variation ranges. LR9 quotes are not funds. A3 and P3 cannot claim the
-paid path until the shared payer, charge for unchanged mass and debit
-authority have been specified and tested. A destinationless release in
-transit must be ruled before W3 can discard or relocate any matter.
+**Integration dependencies (1384–1386).** Check a bounded parent draw
+at both limits and an unbounded negative control. Require a funded debit,
+a same-mass purchase, and a natural split against a zero balance. A quote
+does not fund a balance. Carry excess on the part through transit to a
+single resident settlement. Preserve the authored isolation depth; its
+default is three generations.
 
 ## Findings
 
@@ -869,6 +878,19 @@ growth in a meal. `tests/bodied/healing.rs` in the Cosmograph workspace
 checks that adding a trait alone does not install a work process.
 
 ## Progress
+
+2026-12-13, B5–B6 / I0. `schema/continuity.rs` defines the optional
+rule, member evidence, scoped registry and claims. In a new world set
+`Genesis.rules.continuity` before opening the session. `Continuity::natural()`
+selects inherited development and a depth of three; work is separate.
+This is the integration interface, not an assertion that either process is
+complete. Old rules still write v6. Only opted-in sessions write v7. Neither
+the envelope nor a genesis can supply earned work or birth histories.
+`lineage/continuity.rs` builds the founder registry and an immutable
+`BoundaryInput` for one scope. Both Parties adapters resolve the acting
+member. Until A2 handles parameters, an unresolved override refuses.
+The registry stores an unassigned local even when everyone is assigned.
+The line keeps the authored policy. Only the local owns its residue.
 
 2026-12-13. Reconciled the review and twelve answers (1372–1383). The
 dispatch, admission, founding, recovery and cost gates are specifications,

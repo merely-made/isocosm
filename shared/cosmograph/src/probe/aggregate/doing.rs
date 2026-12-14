@@ -161,8 +161,15 @@ impl Parties for Doing<'_> {
         meaning::shift(&mut self.site.conditions, key, delta, self.count)?;
         meaning::shift(&mut self.seen.conditions, key, delta, 1)
     }
+    fn effective(&self) -> Result<crate::lineage::continuity::EffectiveDevelopment> {
+        let line = self.lineages.and_then(|l| l.get(&self.member.lineage)).ok_or("unknown lineage")?;
+        crate::lineage::continuity::EffectiveDevelopment::read(line, &self.member)
+    }
     fn development(&mut self, lineage: &str) -> Result<Development> {
         let found = self.lineages.and_then(|l| l.get(lineage));
+        if found.is_some_and(|l| l.registry.is_some()) && self.member.lineage == lineage {
+            return Ok(self.effective()?.development);
+        }
         found
             .and_then(|l| l.development.clone())
             .ok_or_else(|| format!("{lineage}'s bodies cannot grow here"))

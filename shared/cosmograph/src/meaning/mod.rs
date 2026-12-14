@@ -478,6 +478,8 @@ pub(crate) trait Parties {
     fn part(&mut self) -> Result<(&mut Entity, PartId)>;
     /// Moves a condition at the site.
     fn shift(&mut self, key: &str, delta: i64) -> Result<()>;
+    /// Effective development of this actor, including staged switches.
+    fn effective(&self) -> Result<crate::lineage::continuity::EffectiveDevelopment>;
     /// What a lineage's bodies develop from (ruling 478).
     fn development(&mut self, lineage: &str) -> Result<Development> {
         Err(format!("{lineage}'s bodies cannot grow here"))

@@ -154,7 +154,7 @@ impl Founding {
         let random = |domain: &str, i| crate::draw(self.seed, domain, &[i]);
         let mut lineages = BTreeMap::from([(
             "world:ground".into(),
-            Lineage {
+            Lineage { registry: None,
                 form: None,
                 policy: None,
                 parent: None,
@@ -193,7 +193,7 @@ impl Founding {
             traits.insert(ability.clone());
             lineages.insert(
                 lineage.clone(),
-                Lineage {
+                Lineage { registry: None,
                     form: None,
                     policy: None,
                     parent: None,
@@ -273,6 +273,7 @@ impl Founding {
             compatibility: None,
             systems: Default::default(),
             carriage: self.local_reserve.map(|per_cell| Carriage { per_cell }),
+            continuity: None,
             local_reserve: self.local_reserve.is_some(),
             directing: None,
             telling: None,
@@ -429,7 +430,7 @@ impl Founding {
                     learned: None,
                     died: None,
                     places: None,
-                    switched: Vec::new(),
+                    switched: Vec::new(), ancestry: None, work: None,
                 },
                 1,
             )?;
@@ -507,7 +508,7 @@ impl Founding {
                     learned: None,
                     died: None,
                     places: None,
-                    switched: Vec::new(),
+                    switched: Vec::new(), ancestry: None, work: None,
                 },
                 count,
             )?;

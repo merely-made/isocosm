@@ -12,7 +12,7 @@ impl Model {
         let original = self.lineages.get(parent).ok_or("unknown strain parent")?;
         let key = spread::strain_key(seed,parent,at,&traits);
         if rules.accounts.contains_key(&key) { return Err("strain aliases an ordinary account".into()); }
-        let child = Lineage { parent:Some(parent.into()), traits,
+        let child = Lineage { registry: None, parent:Some(parent.into()), traits,
             revision:original.revision.checked_add(1).ok_or("strain revision overflows")?, ..original.clone() };
         if self.lineages.get(&key).is_some_and(|l| l != &child) { return Err("strain identity has different genes".into()); }
         crate::meaning::debit(self.ledger_mut(at)?,&source.key(),amount)?;

@@ -193,7 +193,7 @@ fn a_full_existing_strain_ledger_does_not_publish_a_partial_fork() {
     let traits = BTreeSet::from(["function:fix".into()]);
     let key = strain_key(g.dynamics_seed(),&parent,Substrate::Host(id),&traits);
     let original = g.lineages[&parent].clone();
-    g.lineages.insert(key.clone(),Lineage { parent:Some(parent.clone()), traits:traits.clone(),
+    g.lineages.insert(key.clone(),Lineage { registry: None, parent:Some(parent.clone()), traits:traits.clone(),
         revision:original.revision + 1, ..original });
     g.spreads.identities.insert(Identity::Surface(key.clone()));
     g.population.lift(id).unwrap().accounts.insert(key,u64::MAX);

@@ -179,7 +179,7 @@ impl ProbeFounding {
         ]);
         let mut lineages = BTreeMap::from([(
             "world:ground".into(),
-            Lineage {
+            Lineage { registry: None,
                 form: None,
                 policy: None,
                 parent: None,
@@ -214,7 +214,7 @@ impl ProbeFounding {
             traits.insert(identity.clone());
             lineages.insert(
                 lineage,
-                Lineage {
+                Lineage { registry: None,
                     form: None,
                     policy: None,
                     parent: None,
@@ -254,7 +254,7 @@ impl ProbeFounding {
             traits.insert(identity.clone());
             lineages.insert(
                 lineage,
-                Lineage {
+                Lineage { registry: None,
                     form: None,
                     policy: None,
                     parent: None,
@@ -334,6 +334,7 @@ impl ProbeFounding {
             compatibility: None,
             systems: Default::default(),
             carriage: None,
+            continuity: None,
             local_reserve: false,
             directing: None,
             telling: None,
@@ -540,7 +541,7 @@ pub(super) fn member(
         learned: None,
         died: None,
         places: None,
-        switched: Vec::new(),
+        switched: Vec::new(), ancestry: None, work: None,
     }
 }
 

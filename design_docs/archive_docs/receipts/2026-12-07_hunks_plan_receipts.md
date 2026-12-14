@@ -34,3 +34,15 @@ Local logs and PNGs: `Code/testing/isocosm/2026-12-13-family-board/`.
   run took 9.578 and 3.997 ms, but native submission took 275.650 and
   244.450 ms including raster work. These runs verify publication and
   the final target, not a smooth 200 ms desktop animation.
+
+## 2026-12-13, H20: quiet-host comparison
+
+Apple M4, macOS 26.5.1, development build at `d1569ece`. Same
+`after.family`, all 1,019 package name/version/source tuples matched.
+Before each run 96–97% CPU idle, 81–84% idle during launch and playback;
+no compiler jobs. Accepted start to end was 288.554 ms with capture,
+258.251 ms without. The latter showed three intermediate frames, at
+76.342, 137.970 and 198.367 ms. Warm scene production took 0.764–0.854 ms.
+The idle host was faster, but did not meet 200 ms. The measurements do
+not isolate workload from hardware, OS or build differences. Profiles and
+capture: `Code/testing/isocosm/2026-12-13-family-board-m4/`.

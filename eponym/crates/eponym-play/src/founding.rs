@@ -105,7 +105,7 @@ pub fn genesis(seed: u64, side: u32, extent: u64) -> Result<Genesis> {
         ..Founding::default()
     };
     let mut g = founding.generate()?;
-    let lineage = |kingdom: &str| Lineage {
+    let lineage = |kingdom: &str| Lineage { registry: None,
         form: None,
         parent: None,
         revision: 1,
@@ -187,7 +187,7 @@ pub(crate) fn legacy_genesis_v2(seed: u64, side: u32, extent: u64) -> Result<Gen
         ..Founding::default()
     };
     let mut g = founding.generate()?;
-    let lineage = |kingdom: &str| Lineage {
+    let lineage = |kingdom: &str| Lineage { registry: None,
         form: None,
         parent: None,
         revision: 1,

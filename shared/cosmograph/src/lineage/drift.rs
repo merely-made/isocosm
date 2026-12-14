@@ -129,7 +129,7 @@ pub fn development(sim: &Simulation, lineage: &str, since: Tick) -> Option<Devel
     (moved != *had && sim.revisable(lineage, &moved).is_ok()).then_some(moved)
 }
 
-mod pool;
+pub(crate) mod pool;
 pub use pool::policy;
 
 /// What the drift commits for `lineage`: nothing unless the world's rules

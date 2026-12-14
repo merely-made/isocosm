@@ -268,6 +268,8 @@ pub struct Rules {
     /// Absent, stores still pay as one whole-body balance.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub local_reserve: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub continuity: Option<crate::schema::Continuity>,
     /// What the world rules of directing (rulings 178 and 689); absent
     /// means the defaults, and worlds without it hash as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -482,6 +484,7 @@ impl Rules {
         if self.inherited_variation > 100 || (self.inherited_variation != 0 && !self.inherit) {
             return Err("inherited variation requires inheritance, at 0 to 100 percent".into());
         }
+        if let Some(rule) = &self.continuity { rule.validate()?; }
         crate::validation::rules(self)?;
         if let Some(defence) = &self.defence { defence.validate(self)?; }
         if let Some(telling) = &self.telling { telling.validate(self)?; }

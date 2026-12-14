@@ -197,7 +197,7 @@ impl Simulation {
             learned: None,
             died: None,
             places: None,
-            switched: Vec::new(),
+            switched: Vec::new(), ancestry: None, work: None,
         };
         if self.state.population.count() >= self.genesis.rules.limits.entities {
             return Err("entity limit".into());

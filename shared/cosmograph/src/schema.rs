@@ -16,6 +16,8 @@ pub type Ledger = BTreeMap<Key, u64>;
 
 pub mod spread;
 
+mod continuity;
+pub use continuity::*;
 mod learned;
 pub use learned::{Learned, Pending};
 
@@ -182,6 +184,10 @@ pub struct Entity {
     /// none, which serializes and hashes as before.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub switched: Vec<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ancestry: Option<Ancestry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub work: Option<Box<WorkState>>,
 }
 
 /// A cell varied at birth (576): where it lies in the recipe, and the
@@ -262,6 +268,8 @@ pub struct Visit {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Lineage {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub registry: Option<Box<SubcladeRegistry>>,
     pub parent: Option<Key>,
     pub revision: u64,
     pub traits: BTreeSet<Key>,

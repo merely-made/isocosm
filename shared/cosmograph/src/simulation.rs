@@ -251,7 +251,7 @@ impl Simulation {
         crate::climate::processes(&mut genesis.rules)?;
         genesis.validate()?;
         let revision = genesis.rules.revision();
-        let state = State {
+        let mut state = State {
             tick: genesis.started,
             next_action: 0,
             population: genesis.population.clone(),
@@ -291,6 +291,9 @@ impl Simulation {
                 stepped: genesis.started,
             },
         };
+        if let Some(rule) = &genesis.rules.continuity {
+            crate::lineage::continuity::initialize(&mut state, rule)?;
+        }
         let conserved = matter(&state, &genesis.rules);
         Ok(Self {
             genesis: std::sync::Arc::new(genesis),

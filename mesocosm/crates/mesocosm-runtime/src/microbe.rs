@@ -57,7 +57,7 @@ pub fn declare(genesis: &mut Genesis) -> Result<(), String> {
     rules.hosting = Some(hosting);
     rules.accounts.insert(ACCOUNT.into(), AccountKind::Matter {
         lineage: KEY.into(), reserve: false, provision: false });
-    genesis.lineages.insert(KEY.into(), Lineage {
+    genesis.lineages.insert(KEY.into(), Lineage { registry: None,
         form: None,
         parent: None, revision: 1, traits: GENES.map(String::from).into(), kingdom: "kingdom:micro".into(),
         development: None, decides: None, policy: None, meals: Default::default(), regard: Default::default(),

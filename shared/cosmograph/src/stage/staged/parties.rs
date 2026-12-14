@@ -53,8 +53,16 @@ impl Parties for Staged<'_> {
         let line = self.sim.state.lineages.get(lineage);
         line.map(|l| l.kingdom.clone()).unwrap_or_default()
     }
+    fn effective(&self) -> Result<crate::lineage::continuity::EffectiveDevelopment> {
+        let member = &self.stage.bodies[&self.stage.actor];
+        let line = self.sim.state.lineages.get(&member.lineage).ok_or("unknown lineage")?;
+        crate::lineage::continuity::EffectiveDevelopment::read(line, member)
+    }
     fn development(&mut self, lineage: &str) -> Result<crate::rules::Development> {
         let l = self.sim.state.lineages.get(lineage);
+        if l.is_some_and(|l| l.registry.is_some()) && self.stage.bodies[&self.stage.actor].lineage == lineage {
+            return Ok(self.effective()?.development);
+        }
         l.and_then(|l| l.development.clone())
             .ok_or_else(|| format!("{lineage} develops from no recipe"))
     }

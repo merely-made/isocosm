@@ -29,6 +29,8 @@ pub struct Entry {
 /// witnesses the site stores (case 1312), which an older save's replayed
 /// edits build once at load.
 pub const SAVE_VERSION: u32 = 6;
+/// Only worlds using the new reducers need a new envelope.
+pub const CONTINUITY_SAVE_VERSION: u32 = 7;
 
 /// An epoch boundary's per-field entries (rulings 633 and 651).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -246,7 +248,9 @@ impl Session {
     pub fn save(&self) -> Saved {
         let witness = self.sim.witness();
         Saved {
-            version: SAVE_VERSION,
+            version: if self.sim.genesis().rules.continuity.is_some() {
+                CONTINUITY_SAVE_VERSION
+            } else { SAVE_VERSION },
             movement: Some(self.sim.state.movement),
             life_history: Some(self.life_history),
             genesis: self.sim.genesis.as_ref().clone(),
@@ -276,10 +280,13 @@ impl Session {
         }
     }
     pub fn load(saved: Saved, mode: Execution) -> Result<Self> {
+        if saved.version < CONTINUITY_SAVE_VERSION && saved.genesis.rules.continuity.is_some() {
+            return Err("legacy saves cannot opt into biological continuity".into());
+        }
         let (movement, life_history) = match (saved.version, saved.movement, saved.life_history) {
             (3, None, None) => (Movement::ImmediateV3, LifeHistory::Ticks),
             (4, Some(movement), None) => (movement, LifeHistory::Ticks),
-            (5 | SAVE_VERSION, Some(movement), Some(life)) => (movement, life),
+            (5 | SAVE_VERSION | CONTINUITY_SAVE_VERSION, Some(movement), Some(life)) => (movement, life),
             _ => return Err("save version, movement or life-history semantics mismatch".into()),
         };
         if crate::digest(&saved.genesis) != saved.genesis_digest {

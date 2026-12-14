@@ -123,7 +123,7 @@ impl Simulation {
     pub(crate) fn fold_bands(&mut self, banding: Banding) {
         let width = banding.age_band.max(1);
         let s = &self.state;
-        let exact = self.genesis.rules.cohort_births;
+        let exact = self.genesis.rules.cohort_births || self.genesis.rules.continuity.is_some();
         let varied = self.genesis.rules.inherited_variation != 0;
         let local = self.genesis.rules.local_reserve;
         let preserve = varied || exact || local || s.population.groups.values().any(|g| g.entity.branch().is_some());

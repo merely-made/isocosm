@@ -17,6 +17,7 @@ pub mod body_read;
 pub mod boundary;
 pub mod branch;
 pub mod chronicle;
+pub mod continuity;
 pub mod draft;
 pub mod drift;
 pub mod form;

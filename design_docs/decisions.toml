@@ -7682,6 +7682,30 @@ summary = "An infrequent bill uses the remaining capacity on its due tick."
 draws_on = ["1360", "1375", "bodies.5"]
 plans = ["biological-continuity"]
 
+[cases."1384"]
+title = "The parent's rule draw moves one bounded step"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Only parameters with authored bounds vary at birth, one step from the parent."
+draws_on = ["1353", "1381", "bodies.6"]
+plans = ["biological-continuity"]
+
+[cases."1385"]
+title = "Deliberate specialization spends lineage credits"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Paid edits debit the shared credit balance once, including a minimum price for unchanged mass."
+draws_on = ["1221", "1357", "1372", "mesocosm.6"]
+plans = ["biological-continuity"]
+
+[cases."1386"]
+title = "Excess returns travel with the part"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "A traveller holds excess on the part until settlement supplies a real destination."
+draws_on = ["1375", "1379", "bodies.5"]
+plans = ["biological-continuity"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -7891,6 +7915,27 @@ source = "design_docs/2026-12-13_biological_continuity_plan.md"
 area = "Bodies and anatomy"
 summary = "An infrequent bill uses the remaining capacity on its due tick."
 draws_on = ["1383"]
+
+[decisions."biological-continuity D31"]
+title = "The parent's rule draw moves one bounded step (2026-12-13), promoted to case 1384"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "Only parameters with authored bounds vary at birth, one step from the parent."
+draws_on = ["1384"]
+
+[decisions."biological-continuity D32"]
+title = "Deliberate specialization spends lineage credits (2026-12-13), promoted to case 1385"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Mesocosm"
+summary = "Paid edits debit the shared credit balance once, including a minimum price for unchanged mass."
+draws_on = ["1385"]
+
+[decisions."biological-continuity D33"]
+title = "Excess returns travel with the part (2026-12-13), promoted to case 1386"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "A traveller holds excess on the part until settlement supplies a real destination."
+draws_on = ["1386"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -9700,14 +9745,14 @@ title = "Matter in the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
 summary = "Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess."
-draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361", "1375", "1383"]
+draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361", "1375", "1383", "1386"]
 
 [statements."bodies.6"]
 title = "Recipes and growth"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
 summary = "A shared grammar with branch specializations guides growth. Attachments fund missing parts. Whole parts land by affinity."
-draws_on = ["468", "478", "479", "511", "516", "531", "1202", "1206", "1219", "1232", "1353", "1355", "1356", "world.8"]
+draws_on = ["468", "478", "479", "511", "516", "531", "1202", "1206", "1219", "1232", "1353", "1355", "1356", "1384", "world.8"]
 
 [statements."bodies.7"]
 title = "Life-history traits"
@@ -10015,7 +10060,7 @@ title = "The edit and its sheet"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "A player edits their last-played lineage by a draft from what it ate over every lineage's drift, with a creative mode; players sharing a lineage add to its gene pool and individuate from its budget; the edit reads against a sheet derived from the grown body, previewed per ingredient."
-draws_on = ["1200", "1215", "1219", "1221", "1382", "bodies.6", "ecology.1"]
+draws_on = ["1200", "1215", "1219", "1221", "1382", "1385", "bodies.6", "ecology.1"]
 
 [statements."mesocosm.7"]
 title = "Colonies"

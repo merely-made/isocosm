@@ -507,6 +507,8 @@ three design docs that cite it. The record holds the words.
 | 1375 | A part ledger holds pending material. Transport shortage queues recovery; lack of reachable room spills excess. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1379 | Hold a claim per target without a timeout. Fold only equal histories and claims. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1383 | An infrequent bill uses the remaining capacity on its due tick. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1384 | Only parameters with authored bounds vary at birth, one step from the parent. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1386 | A traveller holds excess on the part until settlement supplies a real destination. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 
 ## Record and history
 
@@ -974,6 +976,7 @@ three design docs that cite it. The record holds the words.
 | 1249 | Time runs at play speed only while something attended needs it and otherwise passes over the coarse step, aiming at a round of an hour or two as a measured bar. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1251 | Mesocosm's v1 is the middle scale's solo loop with members learning, the world map read-only between rounds, at 1249's tempo; the other kingdoms and levers after. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1382 | Offer every local review to the player, with explicit delegation. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1385 | Paid edits debit the shared credit balance once, including a minimum price for unchanged mass. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 
 ## Eponym
 

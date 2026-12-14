@@ -899,13 +899,14 @@ cannot pay. Growth and repair take reachable reserves, then tissue only
 from the work site. Bills share remaining capacity in due-tick process
 order; unused capacity expires. A meal repairs before growing. Hold payments once in the part ledger
 even across severing. Finish only at full price. On permanent loss return
-to reachable stores, queuing transport. Spill only excess over reachable room.
+to reachable stores, queuing transport. Spill only excess over reachable room;
+in transit the part carries it to the next resident settlement.
 A bite lands on one part drawn by holdings; an incorporated part keeps
 donor matter the eater cannot spend.
 
-Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383 · summary Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess.
+Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386 · summary Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess.
 
-*Refined 2026-12-13 from cases 1375 and 1383. Mark: "Unused capacity doesn’t accumulate."*
+*Refined 2026-12-13 from case 1386. Mark: "Keep it on the part as pending release until the next resident settlement".*
 
 ### Bodies 6. Recipes and growth
 
@@ -925,11 +926,12 @@ kingdom-weighted price of expressed cells (Bodies 5). A body not hungry whose
 bite would take a whole part lands it at the first free box, teaching its
 lineage the kind; affinity decides how it lands.
 
-The operators exist. Drift of general grammar parameters remains open.
+A newborn varies a rule one step from its parent at the inherited variation
+chance, only within authored parameter bounds. General rule drift is owed.
 
-Links: draws on 468, 478, 479, 511, 516, 531, 1202, 1206, 1219, world.8, 1232, 1353, 1355, 1356 · summary A shared grammar with branch specializations guides growth. Attachments fund missing parts. Whole parts land by affinity.
+Links: draws on 468, 478, 479, 511, 516, 531, 1202, 1206, 1219, world.8, 1232, 1353, 1355, 1356, 1384 · summary A shared grammar with branch specializations guides growth. Attachments fund missing parts. Whole parts land by affinity.
 
-*Refined 2026-12-13 from cases 1353, 1355 and 1356. Mark accepted branch overrides and local payment.*
+*Refined 2026-12-13 from case 1384. Mark: "Leave unbounded fields fixed."*
 
 ### Bodies 7. Life-history traits
 
@@ -2349,14 +2351,16 @@ senses, fecundity, dispersal) and tolerance curves (temperature, moisture,
 light, salinity). It shows as a diff, upkeep and mass its caps, and each
 ingredient previews its expected contribution before the player commits.
 The player reviews shared and local choices and may explicitly delegate
-local choices to the normal scorer.
+local choices to the normal scorer. Deliberate specialization spends
+explicitly funded, persistent shared lineage credits: added weighted mass
+with a configurable minimum (one by default). Natural splits are free.
 
 *Not yet built:* the draft, the creative mode, shared gene pools and budgets,
 and the sheet.
 
-Links: draws on 1200, 1215, 1219, 1221, 1382, ecology.1, bodies.6 · summary A player edits their last-played lineage by a draft from what it ate over every lineage's drift, with a creative mode; players sharing a lineage add to its gene pool and individuate from its budget; the edit reads against a sheet derived from the grown body, previewed per ingredient.
+Links: draws on 1200, 1215, 1219, 1221, 1382, 1385, ecology.1, bodies.6 · summary A player edits their last-played lineage by a draft from what it ate over every lineage's drift, with a creative mode; players sharing a lineage add to its gene pool and individuate from its budget; the edit reads against a sheet derived from the grown body, previewed per ingredient.
 
-*Refined 2026-12-13 from case 1382. Mark: "The player reviews the shared choice and every subclade".*
+*Refined 2026-12-13 from case 1385. Mark: "Natural splits stay free."*
 
 
 ### Mesocosm 7. Colonies

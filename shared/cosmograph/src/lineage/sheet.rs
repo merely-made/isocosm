@@ -121,7 +121,7 @@ pub fn of(
         learned: None,
         died: None,
         places: None,
-        switched: Vec::new(),
+        switched: Vec::new(), ancestry: None, work: None,
     };
     e.embody(body);
     let carried = match d.systems.is_empty() {

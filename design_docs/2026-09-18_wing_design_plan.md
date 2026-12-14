@@ -15648,6 +15648,24 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Bodies and anatomy · draws on 1360, 1375, bodies.5 · plans biological-continuity · summary An infrequent bill uses the remaining capacity on its due tick.
 
+1384. **The parent's rule draw moves one bounded step.**
+      2026-12-13. What supplies newborn grammar parameters? Mark chose "Use the existing inherited variation chance and a one-step change from the parent, within authored bounds for each parameter. Leave unbounded fields fixed."
+      Outcome: refines Bodies 6. Only parameters with authored bounds vary at birth, one step from the parent.
+
+      Links: area Bodies and anatomy · draws on 1353, 1381, bodies.6 · plans biological-continuity · summary Only parameters with authored bounds vary at birth, one step from the parent.
+
+1385. **Deliberate specialization spends lineage credits.**
+      2026-12-13. Who pays for a specialization with no change in mass? Mark chose "Use a persistent shared lineage credit balance, funded explicitly. Charge added weighted mass with a configurable minimum of 1 credit. Natural splits stay free."
+      Outcome: refines Mesocosm 6. Paid edits debit the shared credit balance once, including a minimum price for unchanged mass.
+
+      Links: area Mesocosm · draws on 1221, 1357, 1372, mesocosm.6 · plans biological-continuity · summary Paid edits debit the shared credit balance once, including a minimum price for unchanged mass.
+
+1386. **Excess returns travel with the part.**
+      2026-12-13. Where does a travelling body's cancelled material go? Mark chose "Keep it on the part as pending release until the next resident settlement, then spill the excess there."
+      Outcome: refines Bodies 5. A traveller holds excess on the part until settlement supplies a real destination.
+
+      Links: area Bodies and anatomy · draws on 1375, 1379, bodies.5 · plans biological-continuity · summary A traveller holds excess on the part until settlement supplies a real destination.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

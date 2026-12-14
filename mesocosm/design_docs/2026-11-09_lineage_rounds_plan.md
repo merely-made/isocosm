@@ -352,8 +352,10 @@ The [biological continuity plan](../../design_docs/2026-12-13_biological_continu
 owns the contracts and checks. Cases 1358–1365 specify isolation by
 breeding, scoped reviews inside a lineage turn, ordered transport and the
 life of a partially paid job. See the [implementation briefs](../../design_docs/2026-12-13_biological_continuity_plan.md#implementation-plan-and-agent-briefs).
-B5–B6 are design, not current behavior. LR9's spend authority remains
-distinct from the per-offer price and budget in D11.
+B5–B6 implementation status lives there. D57 uses the inherited variation
+chance to move a newborn one step from its parent's rule value, only
+where a field has authored bounds (1384). LR9's persistent credit balance
+is distinct from the per-offer price and budget in D11.
 
 ## Constraints
 
@@ -674,6 +676,9 @@ conditions raise (1216).
 - Rulings: 1216, 1223, 1224, 1225, 1226; Bodies 1, Mesocosm 1
 
 ### LR9. Shared lineages and adopt or branch
+For paid specialization (1385) debit explicitly funded, persistent shared
+lineage credits by added weighted adult mass, with a configurable minimum
+of one credit by default. Natural isolation never incurs this charge.
 Players may share a lineage or play their own (1221). Sharing one, they
 plant its critters, add to its budget and add edits to its gene pool, and
 individuating a played critter draws on that budget. Each edit proposes a

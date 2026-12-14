@@ -108,7 +108,7 @@ fn verify<H: PartialEq>(
     mode: Execution,
     hash: fn(&Simulation, &preimage::Family) -> Result<H>,
 ) -> Result<Session> {
-    if !version || crate::digest(&old.genesis) != old.genesis_digest {
+    if !version || old.genesis.rules.continuity.is_some() || crate::digest(&old.genesis) != old.genesis_digest {
         return Err("save version or genesis digest mismatch".into());
     }
     // Only authenticated old facts may supply retired geometry metadata.

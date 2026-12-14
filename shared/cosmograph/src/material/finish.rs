@@ -75,7 +75,7 @@ impl Recipe {
             learned: None,
             died: None,
             places: None,
-            switched: Vec::new(),
+            switched: Vec::new(), ancestry: None, work: None,
         })
     }
 }

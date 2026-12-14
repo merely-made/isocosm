@@ -25,7 +25,7 @@ fn fork_inner(state:&mut State, rules:&Rules, seed:u64, parent:&str, at:Substrat
     let before = state.lineages.get(parent).ok_or("unknown strain parent")?;
     let key = strain_key(seed, parent, at, &traits);
     if rules.accounts.contains_key(&key) { return Err("strain key aliases an ordinary account".into()); }
-    let child = crate::schema::Lineage { parent: Some(parent.into()), traits,
+    let child = crate::schema::Lineage { registry: None, parent: Some(parent.into()), traits,
         revision: before.revision.checked_add(1).ok_or("strain revision overflows")?, ..before.clone() };
     if state.lineages.get(&key).is_some_and(|present| present != &child) {
         return Err("strain identity already has different native genes".into());

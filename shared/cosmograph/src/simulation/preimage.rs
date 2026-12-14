@@ -98,6 +98,10 @@ pub(super) struct Entity<'a> {
     died: Option<Tick>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     switched: &'a Vec<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ancestry: Option<&'a Ancestry>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    work: Option<&'a WorkState>,
 }
 
 impl<'a> From<&'a crate::schema::Entity> for Entity<'a> {
@@ -135,6 +139,8 @@ impl<'a> From<&'a crate::schema::Entity> for Entity<'a> {
             places,
             died,
             switched,
+            ancestry,
+            work,
         } = value;
         Self {
             lineage,
@@ -169,6 +175,8 @@ impl<'a> From<&'a crate::schema::Entity> for Entity<'a> {
             places: places.as_deref(),
             died: *died,
             switched,
+            ancestry: ancestry.as_ref(),
+            work: work.as_deref(),
         }
     }
 }
