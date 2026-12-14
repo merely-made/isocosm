@@ -109,7 +109,7 @@ impl Simulation {
         let rules = &self.genesis.rules;
         let Some(e) = self.body_at_start(actor) else { return Default::default() };
         let mut acts = self.learned_of(e).map(|k| k.acts).unwrap_or_default();
-        if let Some(policy) = self.state.lineages.get(&e.lineage).and_then(|l| l.policy.as_ref()) {
+        if let Some(policy) = self.member_policy(e) {
             for (key, &weight) in &policy.acts {
                 *acts.entry(key.clone()).or_default() += i32::from(weight);
             }

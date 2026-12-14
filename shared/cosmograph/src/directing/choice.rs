@@ -28,6 +28,8 @@ pub(crate) struct Chosen {
     /// What lineage policies chose, kept across advances until a reader
     /// takes it (M3.5).
     pub(crate) tally: BTreeMap<Key, super::policy::Tally>,
+    /// Independent reading, so a legacy total cannot eat a subclade's count.
+    pub(crate) scoped_tally: BTreeMap<DescentScope, super::policy::Tally>,
 }
 
 impl Chosen {

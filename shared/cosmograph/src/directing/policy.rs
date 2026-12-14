@@ -22,6 +22,10 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod scoped;
+pub use scoped::{PolicyReceipt, ScopedReading, preview, scoped_candidates, scoped_readout};
+pub(crate) use scoped::{admit, local_edit, shared_edit};
+
 /// The direct path's weights are in 64ths: 64 carries a term unchanged.
 pub const UNIT: i16 = 64;
 /// The hidden layer's units.
@@ -226,11 +230,20 @@ pub struct Reading {
 }
 
 impl Simulation {
-    /// The policy `actor` chooses by: its lineage's, varied by its own draw
+    /// A missing local policy must not fall through to the authored baseline.
+    pub(super) fn member_policy(&self, e: &Entity) -> Option<&LineagePolicy> {
+        let line = self.state.lineages.get(&e.lineage)?;
+        match line.registry.as_deref() {
+            Some(registry) => registry.local(e.branch())?.behavior.policy.as_ref(),
+            None => line.policy.as_ref(),
+        }
+    }
+
+    /// The policy `actor` chooses by: its scope's, varied by its own draw
     /// as far as the world's rules say, or none.
     pub(crate) fn expressed(&self, actor: Id, size: i16) -> Option<LineagePolicy> {
         let e = self.body_at_start(actor)?;
-        let policy = self.state.lineages.get(&e.lineage)?.policy.as_ref()?;
+        let policy = self.member_policy(e)?;
         let mut policy = match e.drawn {
             Some(drawn) => policy.varied(drawn, size),
             None => policy.clone(),
@@ -254,7 +267,11 @@ impl Simulation {
         if policy.drives.len() != needs || policy.hidden.len() != policy.out.len() {
             return Err("a policy's shape does not fit the world's needs".into());
         }
-        let previous = self.state.lineages.get(lineage).and_then(|l| l.policy.as_ref());
+        let line = self.state.lineages.get(lineage).ok_or("unknown lineage")?;
+        if line.registry.is_some() {
+            return Err("a scoped policy requires a lineage turn".into());
+        }
+        let previous = line.policy.as_ref();
         let before = previous.and_then(|p| p.absorption.as_ref());
         let absorbing = before != policy.absorption.as_ref();
         if absorbing {
@@ -301,13 +318,18 @@ impl Simulation {
 
     /// Counts a choice a policy made for `actor`'s lineage.
     pub(super) fn tally_choice(&mut self, actor: Id, otherwise: bool, led: bool) {
-        let Some(lineage) = self.body_at_start(actor).map(|e| e.lineage.clone()) else {
-            return;
+        let Some(e) = self.body_at_start(actor) else { return; };
+        let lineage = e.lineage.clone();
+        let count = |t: &mut Tally| {
+            t.decisions += 1;
+            t.otherwise += u64::from(otherwise);
+            t.led += u64::from(led);
         };
-        let t = self.chosen.tally.entry(lineage).or_default();
-        t.decisions += 1;
-        t.otherwise += u64::from(otherwise);
-        t.led += u64::from(led);
+        if self.state.lineages.get(&lineage).is_some_and(|l| l.registry.is_some()) {
+            let scope = e.scope();
+            count(self.chosen.scoped_tally.entry(scope).or_default());
+        }
+        count(self.chosen.tally.entry(lineage).or_default());
     }
 }
 
@@ -330,11 +352,22 @@ pub fn founding(session: &Session, lineage: &str) -> Command {
 /// draw once, at most the world's count (M3.5).
 pub fn candidates(session: &Session, lineage: &str) -> Vec<Candidate> {
     let sim = &session.sim;
+    let Some(line) = sim.state().lineages.get(lineage) else { return vec![] };
+    if line.registry.is_some() { return vec![]; }
+    let Some(policy) = line.policy.as_ref() else { return vec![] };
+    candidates_for(session, lineage, None, policy).into_iter()
+        .map(|(id, policy)| Candidate {
+            name: format!("policy:member-{id}"),
+            commands: vec![Command::Policy { lineage: lineage.into(), policy }],
+        }).collect()
+}
+
+fn candidates_for(session: &Session, lineage: &str, local: Option<&DescentScope>, policy: &LineagePolicy)
+    -> Vec<(Id, LineagePolicy)>
+{
+    let sim = &session.sim;
     let rules = &sim.genesis().rules;
     let v = rules.directing().policy;
-    let Some(policy) = sim.state().lineages.get(lineage).and_then(|l| l.policy.as_ref()) else {
-        return vec![];
-    };
     if v.candidates == 0 || v.expression == 0 {
         return vec![];
     }
@@ -343,7 +376,8 @@ pub fn candidates(session: &Session, lineage: &str) -> Vec<Candidate> {
         .population
         .groups
         .iter()
-        .filter(|(_, g)| g.entity.alive && g.entity.lineage == lineage)
+        .filter(|(_, g)| g.entity.alive && g.entity.lineage == lineage
+            && local.is_none_or(|scope| g.entity.branch() == scope.subclade.as_ref()))
         .filter_map(|(&id, g)| {
             let held = crate::meaning::mass(&crate::anatomy::books(&g.entity), rules);
             Some((held, id, g.entity.drawn?))
@@ -355,13 +389,7 @@ pub fn candidates(session: &Session, lineage: &str) -> Vec<Candidate> {
         .into_iter()
         .filter(|m| seen.insert(m.2))
         .take(v.candidates as usize)
-        .map(|(_, id, drawn)| Candidate {
-            name: format!("policy:member-{id}"),
-            commands: vec![Command::Policy {
-                lineage: lineage.into(),
-                policy: policy.varied(drawn, v.expression),
-            }],
-        })
+        .map(|(_, id, drawn)| (id, policy.varied(drawn, v.expression)))
         .collect()
 }
 

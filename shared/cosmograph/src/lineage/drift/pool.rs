@@ -6,7 +6,7 @@
 //! The command carries the weights, remainders and exact batch identity.
 
 use super::{BTreeMap, Key, LineagePolicy, Simulation, Tick, mean, weights};
-use crate::directing::policy::Absorption;
+use crate::{directing::policy::Absorption, lineage::continuity::BoundaryInput, schema::Id};
 
 const SCALE: i128 = 1 << 32;
 
@@ -53,12 +53,34 @@ impl Pool {
 /// The line's weighted policy, including fractional movement. A fresh
 /// batch is logged even when its positive and negative changes cancel.
 pub fn policy(sim: &Simulation, lineage: &str, since: Tick) -> Option<LineagePolicy> {
-    let had = sim.state().lineages.get(lineage)?.policy.as_ref()?;
+    let line = sim.state().lineages.get(lineage)?;
+    if line.registry.is_some() { return None; }
+    let had = line.policy.as_ref()?;
+    let (moved, _) = reduce(sim, lineage, since, had, weights(sim, lineage, since), None)?;
+    (moved != *had).then_some(moved)
+}
+
+/// The caller has checked that this input describes the current population.
+/// The same fixed-point arithmetic applies to inherited and practiced shifts.
+pub(crate) fn scoped(sim: &Simulation, input: &BoundaryInput, had: &LineagePolicy)
+    -> crate::Result<(LineagePolicy, Vec<Id>)>
+{
+    reduce(sim, &input.scope.lineage, input.since, had, input.weights().collect(), Some(input))
+        .ok_or_else(|| "subclade absorption count overflow".into())
+}
+
+fn reduce(
+    sim: &Simulation,
+    lineage: &str,
+    since: Tick,
+    had: &LineagePolicy,
+    weighed: BTreeMap<Id, u64>,
+    input: Option<&BoundaryInput>,
+) -> Option<(LineagePolicy, Vec<Id>)> {
     let directing = sim.genesis().rules.directing();
     let size = directing.policy.expression;
     let absorb = directing.learning.map_or([0, 1], |l| l.absorb);
     let groups = &sim.state().population.groups;
-    let weighed = weights(sim, lineage, since);
     let mut pool = Pool {
         total: 0, absorb, drives: BTreeMap::new(), acts: BTreeMap::new(),
     };
@@ -82,7 +104,7 @@ pub fn policy(sim: &Simulation, lineage: &str, since: Tick) -> Option<LineagePol
             evidence.push((id, k.fresh_weights, k.fresh_acts));
         }
     }
-    if pool.total == 0 { return None; }
+    if pool.total == 0 { return Some((had.clone(), Vec::new())); }
     let draws = |get: &dyn Fn(&LineagePolicy) -> i128| {
         expressed.iter().map(|(w, p)| w * get(p)).sum::<i128>()
     };
@@ -122,10 +144,16 @@ pub fn policy(sim: &Simulation, lineage: &str, since: Tick) -> Option<LineagePol
         moved.absorption = Some(Absorption {
             count: had.absorption.as_ref().map_or(0, |b| b.count).checked_add(1)?,
             since,
-            evidence: crate::digest(&(lineage, sim.state().tick, absorb, weighed, evidence)),
+            evidence: match input {
+                // This exact preimage is replay authority for older Policy commands.
+                None => crate::digest(&(lineage, sim.state().tick, absorb, &weighed, &evidence)),
+                Some(input) => crate::digest(&(
+                    &input.scope, &input.source, had, since, input.tick, absorb, &weighed, &evidence,
+                )),
+            },
         });
     }
-    (moved != *had).then_some(moved)
+    Some((moved, evidence.into_iter().map(|(id, _, _)| id).collect()))
 }
 
 #[cfg(test)]
