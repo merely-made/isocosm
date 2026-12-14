@@ -29,7 +29,7 @@ viewer = ["endpoint", "society", "dep:graphshell-client", "dep:graphshell-host",
 chirograph = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
 graphshell-endpoint = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true, features = ["stdio", "local"] }
 sceno = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
-scenomise = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
+scenomise = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
 cosmograph = { path = "../shared/cosmograph", default-features = false }
 cosmograph-overlay = { path = "../shared/cosmograph-overlay" }
 # A tick boundary's hunks: the record's hunk types, the site's store as
@@ -44,10 +44,10 @@ tempfile = "3.27.0"
 graphshell-client = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
 graphshell-host = { git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["board"], optional = true }
 cartography = { package = "mere-cartography", git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["canvas", "physics-engine"], optional = true }
-cambium = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
-cambium-desktop = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
-mandrake = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
-cambium-rootstock = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
+cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
+cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
+mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
+cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
 taproot = { git = "https://github.com/merely-made/genet.git", branch = "main", default-features = false, features = ["accesskit"], optional = true }
 netrender = { git = "https://github.com/merely-made/netrender.git", branch = "main", optional = true }
 
@@ -112,3 +112,29 @@ too_many_lines = "warn"
 [lints]
 workspace = true
 
+# During the repository split, transitive Graphshell imports must resolve
+# to the same toolkit as the direct Cambium dependencies above.
+[patch."https://github.com/merely-made/graphshell.git"]
+backstep = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-web = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-winit = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-a11y = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+control-tokens = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+meristem = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+scenograph = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+scenomise = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+sprigging = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+workbench = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+uxtree = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+mere-surface-api = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+surface-api = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+tabard = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+pelt-core = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+pelt-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+tabard-workshop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-dialog = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-embed = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
