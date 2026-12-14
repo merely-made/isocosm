@@ -21,6 +21,8 @@
 #[path = "knowledge.rs"] mod knowledge;
 #[path = "overmap.rs"] mod overmap;
 #[path = "table.rs"] mod table;
+#[path = "edition_controls.rs"] pub(crate) mod edition_controls;
+#[path = "board_hunks.rs"] pub(crate) mod board_hunks;
 #[path = "encounter_board.rs"] mod encounter_board;
 #[path = "encounter_roster.rs"] mod encounter_roster;
 #[path = "table_seats.rs"] mod table_seats;
@@ -93,6 +95,7 @@ pub(crate) enum Act {
     /// The DM's table contract assertions; the payload is their JSON array.
     Assert,
     Ruleset(crate::ruleset::Action),
+    Edition(edition_controls::Edit),
     /// A seat grant change at the table's current grant revision.
     Seat(crate::native::SeatAction),
     /// View this window as another body its participant plays (1065).
@@ -253,6 +256,7 @@ impl VttEndpoint {
     fn act(&mut self, act: Act, payload: &[u8]) -> Result<(), String> {
         match act {
             Act::EncounterRoster(edit) => encounter_roster::edit(self, edit),
+            Act::Edition(edit) => self.act(Act::Ruleset(edit.resolve(payload)?), &[]),
             Act::Ruleset(action) => {
                 let access = self.window.projection()?.access;
                 let before = self.window.cut()?;
@@ -411,8 +415,22 @@ impl IntentSink for VttEndpoint {
             Ok(source) => source,
             Err(refused) => return Ok(refused),
         };
-        let Some(act) = self.acts.get(session).and_then(|acts| acts.get(&(source, intent.intent.clone()))).cloned()
+        let Some(act) = self.acts.get(session).and_then(|acts| acts.get(&(source.clone(), intent.intent.clone()))).cloned()
         else { return Ok(rejected("unknown VTT endpoint intent")) };
+        // A different window may have acted since this one last drew. A cast
+        // must still be offered by the current eye as well as by the old cut.
+        if matches!(act, Act::Edition(edition_controls::Edit::Cast { .. })
+            | Act::Ruleset(crate::ruleset::Action::CastNative { .. })) {
+            let current = self.build(session)?;
+            let Some(fresh) = current.acts.get(&(source, intent.intent.clone())) else {
+                return Ok(rejected("the cast is no longer offered on this board"));
+            };
+            if let (Act::Edition(old), Act::Edition(new)) = (&act, fresh)
+                && (old.clone().resolve(&intent.payload).is_err() || new.clone().resolve(&intent.payload).is_err())
+            {
+                return Ok(rejected("choose a disclosed, settled target on the current board"));
+            }
+        }
         // One table seat: a change any projection makes stales them all.
         Ok(match self.act(act, &intent.payload) {
             Ok(()) => {

@@ -1,6 +1,7 @@
 # Hunks and the destructible board: implementation plan
 
-**Status:** 2026-12-11: built. H1 to H19 are built and D1 to D11 are
+**Status:** 2026-12-13: H20 connects the 5e procedures and the Family
+board under cases 1367–1371. H1 to H19 are built and D1 to D11 are
 answered (Decisions); Seiche's S1 to S5 have landed (Progress). H19 is the
 table's own wiring that Mark asked for on 2026-12-10, built on the option
 D10 then chose. No question is open. The design is
@@ -370,6 +371,21 @@ editing matter lands through a ruled use in a world that holds what it
 names; a strike breaks the sections it sees and not the wall in their
 shadow; and a ruled use is refused to a player seat, for an unclassified
 record, and for a strike with no dice.
+
+### H20. Resolve the two 5e spells and show accepted motion (2026-12-13)
+
+The Family table supplies one disclosed site picture to the portable board
+and the shared 3D pass. Only the GM authors edition grants, composition
+and exceptions. Offers bind the actor, grant, slot and creature identity;
+a point or object must belong to the offered site picture. Recheck on
+admission. Keep all D10 rulings available with their pack option and dice.
+
+Done when Fire Bolt hits one object or one creature, Shatter uses the same
+damage roll for saves and sections, and a support lost through the edition
+action leaves inspectable, targetable rubble at its admitted coordinates.
+Show the travel without a second simulation or a clock advance. Check
+hidden objects, misses, stale cuts, slots, replay and the other editions.
+Measure the display against the motion interval on the actual host.
 
 ## Questions
 
@@ -1207,7 +1223,33 @@ over the stand-in; D9 confirms what H8 built.
   edition actions (`Action::RuleUse`, `Action::MapMaterial`) with no card
   in `sheets` or `encounter_board`, as H16's table edits have none.
 
+- 2026-12-13, H20. The new casts select the bundled records directly
+  (`ruleset/spells.rs`). A creature hit bypasses the object path. The
+  generic GM use still resolves only world effects. An authored position
+  includes the whole terrain revision. Recheck the same admitted patch,
+  eye and root after an edit; changing the stamp alone is insufficient.
+  Settlement records do not contain the start of a newly detached piece.
+  A severed pillar can settle in the same cells. Compare positions before
+  drawing a fall; a true overhang loses height when its support goes.
+  The native host requires staged frames. Publish the picking camera only
+  when the host accepts the corresponding texture. A cold first draw
+  can outlast the entire ease, so start it on accepted publication,
+  not card decode. The Windows development host still presents too
+  slowly to show the fall smoothly under load. The warm scene pass
+  alone does not predict native presentation time. See the
+  [H20 measurements](archive_docs/receipts/2026-12-07_hunks_plan_receipts.md).
+
 ## Progress
+
+- 2026-12-13: H20 connects Character sheets, Native operation authoring
+  and the Family encounter card. See [the table guide](../README.md#cast-on-the-family-board).
+  `HunkLayer` is the seat's occupancy reading. `vtt:board-motion:v1`
+  holds a bounded last-action hint, not another authority. Bind it to
+  the accepted suffix and current piece. Ignore missing or stale hints.
+  The portable card carries at most 4,096 cells in a 16-cell radius,
+  prioritizing objects. A marked player needs an admitted eye. Match
+  both endpoints and the path to the visible cut before showing motion.
+  Fire Bolt and Shatter use the settled target even during the ease.
 
 - 2026-12-07: plan written from the brief at `b90a2dd` and cases 1305 to
   1317.

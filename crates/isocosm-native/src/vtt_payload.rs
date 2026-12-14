@@ -46,6 +46,11 @@ pub fn vtt_payload(intent: &str, json: &[u8]) -> Result<Vec<u8>, String> {
         "vtt.preview-5" => typed::<LocationInput>(json),
         "vtt.apply" => typed::<Input>(json),
         "vtt.assert" => typed::<Vec<Assertion>>(json),
+        id if id.starts_with("vtt.world-use-") => typed::<crate::edition_controls::Use>(json),
+        id if id.starts_with("vtt.world-map-") => typed::<crate::edition_controls::Mapping>(json),
+        "vtt.grant-fire-bolt" | "vtt.grant-shatter" => typed::<crate::ruleset::spells::Grant>(json),
+        id if id.starts_with("vtt.fire-bolt-object-") || id.starts_with("vtt.shatter-") =>
+            typed::<crate::edition_controls::Aim>(json),
         "vtt.ruleset-scale" => typed::<crate::ruleset::Scale>(json),
         "vtt.ars-bind-summa" => typed::<crate::ruleset::ars::SummaBinding>(json),
         "vtt.ars-add-summa" => typed::<crate::ruleset::ars::NewSumma>(json),

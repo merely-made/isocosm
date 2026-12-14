@@ -27,6 +27,13 @@ use std::collections::BTreeMap;
 
 #[path = "support/table.rs"]
 mod table;
+#[path = "support/admitted.rs"]
+mod admitted;
+#[path = "native_founding/fixture.rs"]
+#[allow(dead_code)]
+mod content_fixture;
+#[path = "ruleset_world/board.rs"]
+mod board;
 
 fn access(session: &Session, participant: ParticipantHandle, seat: Seat) -> OrdinaryAccess {
     OrdinaryAccess {

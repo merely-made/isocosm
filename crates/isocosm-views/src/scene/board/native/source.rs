@@ -78,7 +78,7 @@ impl BoardSource {
         Ok(scene.encoded_view().clone())
     }
 
-    fn withdraw_native(&mut self,r:&FrameRequest<'_>)->wgpu::TextureView {
+    pub(in crate::scene::board) fn withdraw_native(&mut self,r:&FrameRequest<'_>)->wgpu::TextureView {
         let size=[r.size[0].max(1),r.size[1].max(1)];
         if self.native.blank.as_ref().is_none_or(|blank|blank.2!=size) {
             let texture=r.device.create_texture(&wgpu::TextureDescriptor {label:Some("withdrawn native VTT picture"),

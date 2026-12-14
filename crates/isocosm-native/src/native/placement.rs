@@ -86,13 +86,16 @@ impl CharacterPlacement {
     pub(crate) fn geometry(&self, session: &Session) -> Result<std::rc::Rc<PlacementGeometry>, String> {
         let key = GeometryKey { site: self.site, window: self.window.clone(), places: self.places,
             terrain: session.sim.terrain_revision() };
-        if let Some(hit) = GEOMETRY.with(|g| g.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
+        // Hunk settlement can change line of sight without another terrain
+        // edit. Never reuse a cached volume across dynamic occupancy.
+        let cacheable = session.sim.state().hunks.is_empty() && session.sim.state().stores.is_empty();
+        if cacheable && let Some(hit) = GEOMETRY.with(|g| g.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
             return Ok(hit);
         }
         let volume = session.sim.volume(self.site, self.window.min, self.window.max, self.window.depth)?;
         let places = Places::derive(&volume, self.places)?;
         let ground = std::rc::Rc::new(PlacementGeometry { volume, places });
-        GEOMETRY.with(|g| *g.borrow_mut() = Some((key, ground.clone())));
+        if cacheable { GEOMETRY.with(|g| *g.borrow_mut() = Some((key, ground.clone()))); }
         Ok(ground)
     }
     pub(crate) fn check(&self, session: &Session, entity: Id, placed: bool) -> Result<(), String> {
@@ -117,6 +120,33 @@ impl CharacterPlacement {
                 material == volume.materials.air || material == volume.materials.water)
         { return Err("character position is outside the realized clear patch".into()); }
         Ok(())
+    }
+}
+
+impl super::GameBindings {
+    /// Only an already current pose may survive an edition edit. Recheck
+    /// the same visit, root, patch, body and authored eye against the new
+    /// occupancy; a blocked or changed patch still requires placement.
+    #[cfg(feature = "endpoint")]
+    pub(crate) fn current_positions(&self, session: &Session) -> Vec<Key> {
+        self.positions().iter().filter(|(_, p)| p.current(session).is_ok())
+            .map(|(key, _)| key.clone()).collect()
+    }
+
+    #[cfg(feature = "endpoint")]
+    pub(crate) fn recheck_positions(&mut self, session: &Session, keys: Vec<Key>) -> bool {
+        let revision = session.sim.terrain_revision();
+        let mut changed = false;
+        for key in keys {
+            let Some(mut p) = self.positions().get(&key).cloned() else {continue};
+            if p.placement.terrain_revision == revision { continue; }
+            p.placement.terrain_revision.clone_from(&revision);
+            if p.current(session).is_ok() {
+                self.record_position(key, p);
+                changed = true;
+            }
+        }
+        changed
     }
 }
 

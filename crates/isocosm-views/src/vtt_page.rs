@@ -88,7 +88,7 @@ fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
     children.extend(
         item.values
             .iter()
-            .filter(|value| !(is_board && value.label == board::VALUE))
+            .filter(|value| !(is_board && matches!(value.label.as_str(), board::VALUE | isocosm_core::encounter_board::HUNK_VALUE)))
             .filter_map(|value| {
                 if value.label == ITEM_APPEARANCE {
                     return item_appearance(ui, &value.value);
@@ -107,7 +107,8 @@ fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
     );
     let mut strides = std::collections::BTreeSet::new();
     if is_board {
-        let (board, drawn) = board::render(view, item);
+        let (board, drawn) = crate::encounter::render(ui, view, item)
+            .unwrap_or_else(|| board::render(view, item));
         children.push(board);
         strides = drawn;
     }

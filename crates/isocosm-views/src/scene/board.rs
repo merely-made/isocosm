@@ -38,6 +38,9 @@ use super::view::BoardHandle;
 use super::world::BoardWorld;
 use crate::theme::{PANE_GROUND, hex_rgb};
 mod hybrid;
+mod family;
+mod tokens;
+use tokens::{pose_of, token_class, token_subject};
 pub use hybrid::BoardBodyQuality;
 use hybrid::BoardHost;
 pub(super) mod native;
@@ -108,6 +111,8 @@ pub enum BoardPick {
 
 /// One board snapshot as an [`isometer::SceneSource`].
 pub struct BoardSource {
+    pub(crate) family: Option<crate::encounter::Pass>,
+    publication: Option<family::Publication>,
     native: native::Cache,
     view: BoardHandle,
     tokens: TokenBodies,
@@ -140,6 +145,8 @@ impl BoardSource {
     pub fn new(view: BoardHandle) -> Self {
         Self {
             native: Default::default(),
+            family: None,
+            publication: None,
             view,
             tokens: TokenBodies::new(),
             scene: None,
@@ -355,39 +362,46 @@ impl BoardSource {
     }
 }
 
-/// One token's body placement: its recipe's scale, the tile's world stand, and
-/// the yaw its facing turns it to.
-///
-/// Free rather than a method so a caller can hold the token table and the
-/// scene at once; every field it reads is borrowed, none is owned.
-fn pose_of(
-    tokens: &TokenBodies,
-    map: &MapDocument,
-    world: &BoardWorld,
-    token: &Token,
-) -> (Pose, f32) {
-    let scale = tokens.scale(token.id);
-    let elevation = *map
-        .elevation
-        .get(token.at.0.max(0) as u32, token.at.1.max(0) as u32)
-        .unwrap_or(&0) as i32;
-    let feet = world.stand(token.at, elevation);
-    let aabb = tokens.body(token.id).0.document.aabb();
-    // `grounded` stands the document's floor on `position[1]`; the horizontal
-    // half has no shared spelling, so the volume's own centre comes off the
-    // position, as Eponym's source does it.
-    let centred = |axis: usize| feet[axis] - (aabb.min[axis] + aabb.max[axis]) as f32 * 0.5 * scale;
-    (
-        Pose {
-            position: [centred(0), feet[1], centred(2)],
-            yaw_radians: yaw_of(token.facing),
-        },
-        scale,
-    )
-}
-
 impl SceneSource for BoardSource {
+    fn supports_native_staging(&self) -> bool {
+        self.publication.is_some()
+    }
+
+    fn stage_frame(&mut self, request: &FrameRequest<'_>) -> Result<Option<wgpu::TextureView>, String> {
+        self.stage_retained(request)?;
+        Ok(Some(self.family_frame(request)))
+    }
+
+    fn stage_retained(&mut self, request: &FrameRequest<'_>) -> Result<(), String> {
+        let pass = self.family.as_ref().ok_or("retired encounter")?;
+        self.publication.as_mut().ok_or("not a Family source")?.pending = Some(pass.inputs(request));
+        Ok(())
+    }
+
+    fn publish_staged(&mut self) {
+        if let (Some(state), Some(pass)) = (&mut self.publication, &self.family) {
+            if let Some(sig) = state.pending.take().filter(|p| pass.matches(p)) {
+                state.camera = sig.camera;
+                pass.accepted(Some(&sig));
+            }
+        }
+    }
+
+    fn discard_staged(&mut self) {
+        if let Some(state) = &mut self.publication {
+            state.pending = None;
+        }
+    }
+
+    fn staged_is_live(&self) -> bool {
+        self.publication.as_ref().is_none_or(|state| {
+            state.pending.as_ref().is_some_and(|p| self.family.as_ref().is_some_and(|f| f.matches(p)))
+        })
+    }
+
     fn inputs(&mut self, request: &FrameRequest<'_>) -> Result<SceneSignature, String> {
+        if let Some(family) = &self.family { return Ok(family.inputs(request)); }
+        if self.publication.is_some() { return Err("retired encounter".into()); }
         if self.view.borrow().native.is_some() {return self.native_inputs(request);}
         self.sync_looks();
         let (camera, world) = self
@@ -436,6 +450,12 @@ impl SceneSource for BoardSource {
     }
 
     fn frame(&mut self, request: &FrameRequest<'_>) -> Result<Option<wgpu::TextureView>, String> {
+        if self.family.is_some() {
+            let view = self.family_frame(request);
+            self.publication.as_mut().unwrap().camera = self.scene.as_ref().and_then(Scene::presented_camera);
+            self.family.as_ref().unwrap().accepted(None);
+            return Ok(Some(view));
+        }
         if self.view.borrow().native.is_some() {return self.native_frame(request);}
         self.native.terrain=None;self.native.presented=None;self.native.error=None;
         let (camera, world) = self
@@ -546,6 +566,7 @@ impl SceneSource for BoardSource {
     }
 
     fn presented_camera(&self) -> Option<SlabCamera> {
+        if let Some(state) = &self.publication { return state.camera; }
         if self.view.borrow().native.is_some() {return self.native_camera();}
         self.scene.as_ref()?.presented_camera()
     }
@@ -560,32 +581,13 @@ impl SceneSource for BoardSource {
 
     /// Retirement is this source's whole GPU release.
     fn retire(&mut self) {
+        self.family = None;
+        if let Some(state) = &mut self.publication { *state = Default::default(); }
         self.native=Default::default();
         self.scene = None;
         self.scene_size = [0; 2];
         self.ground = None;
         self.palette_revision = None;
         self.palettes.clear();
-    }
-}
-
-fn token_subject(token: Option<TokenId>) -> Option<SubjectKey> {
-    token.map(|id| SubjectKey(u64::from(id.0)))
-}
-
-/// A token's subject and the class its style resolves from (1190).
-fn token_class(token: &Token) -> (SubjectKey, &str) {
-    (SubjectKey(u64::from(token.id.0)), token.sprite.as_str())
-}
-
-impl BoardSource {
-    /// Brings every token's body up to its look in the snapshot.
-    fn sync_looks(&mut self) {
-        let handle = self.view.clone();
-        let view = handle.borrow();
-        self.tokens.set_library(&view.library);
-        for token in &view.map.tokens {
-            self.tokens.sync(token.id, &view.look(token));
-        }
     }
 }

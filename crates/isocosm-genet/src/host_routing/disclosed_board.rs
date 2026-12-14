@@ -169,3 +169,70 @@ fn a_disconnected_invited_table_shows_its_status_and_clears_the_board() {
         }
     });
 }
+
+#[test]
+fn seat_target_inspects_before_invoking_the_displayed_cast_at_its_settled_cell() {
+    use isocosm_core::encounter_board::{HUNK_VALUE, HunkCell, HunkLayer, TerrainCell};
+    let mut projection = table(true);
+    let item = &mut projection.cards[0];
+    let layer = HunkLayer {
+        site: 17,
+        revision: 40,
+        terrain: vec![TerrainCell {
+            at: [-4, 99, 8],
+            material: 3,
+        }],
+        hunks: vec![HunkCell {
+            id: 9,
+            at: [-2, 100, 8],
+            from: Some([-4, 100, 10]),
+            material: 2,
+        }],
+    };
+    item.values.push(VttCardValue {
+        label: HUNK_VALUE.into(),
+        value: serde_json::to_string(&layer).unwrap(),
+    });
+    item.actions.push(VttActionView {
+        id: "vtt.fire-bolt-object-63".into(),
+        label: "Fire Bolt".into(),
+        explanation: String::new(),
+        payload_schema: r#"{"type":"object"}"#.into(),
+    });
+    let mut ui = UiState::new(isocosm_core::MapDocument::new("unused", 2, 2));
+    ui.invited_table = true;
+    ui.set_vtt_projections(vec![projection]);
+    let mut harness = Harness::new(board_css(), ui, Box::new(board_root) as Logic);
+    harness.layout_at(WINDOW.0, WINDOW.1);
+    let (marker, action) = harness.with_dom(|dom| {
+        let nodes = |class| taproot::matching_classes(dom, &Selector::class(class));
+        assert_eq!(nodes("vtt-board-stride").len(), 1);
+        assert_eq!(nodes("vtt-scene").len(), 1);
+        assert_eq!(nodes("vtt-object").len(), 1);
+        assert_eq!(nodes("vtt-action").len(), 1);
+        (nodes("vtt-object")[0], nodes("vtt-action")[0])
+    });
+    let (x, y, w, h) = harness.painted_rect(marker).expect("settled object");
+    harness.click_at(x + w / 2., y + h / 2.);
+    harness.update(|ui| {
+        assert!(ui.take_vtt_action_request().is_none());
+        assert_eq!(ui.vtt_action_payload.text(), r#"{"to":[-2,100,8]}"#);
+    });
+    harness.relayout();
+    let (x, y, w, h) = harness.painted_rect(action).expect("advertised cast");
+    harness.click_at(x + w / 2., y + h / 2.);
+    harness.update(|ui| {
+        let request = ui.take_vtt_action_request().expect("cast after aiming");
+        assert_eq!(request.action, "vtt.fire-bolt-object-63");
+        assert_eq!(request.payload, br#"{"to":[-2,100,8]}"#);
+        assert_eq!((request.epoch, request.revision), (41, 8));
+        ui.set_vtt_projections(vec![table(false)]);
+        assert!(ui.vtt_action_payload.text().is_empty());
+    });
+    harness.relayout();
+    harness.with_dom(|dom| {
+        for class in ["vtt-scene", "vtt-object", "vtt-action"] {
+            assert!(taproot::matching_classes(dom, &Selector::class(class)).is_empty());
+        }
+    });
+}

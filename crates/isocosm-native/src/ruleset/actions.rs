@@ -16,6 +16,27 @@ pub(super) fn apply(
     use frame::{authorize, dm, edit};
     let mut rolls = Vec::new();
     let note = match action {
+        Action::GrantSpell { actor, spell, grant } => {
+            let id = edit(session, access, *actor)?;
+            let sheet = map.sheets.get_mut(&id).ok_or("no edition sheet")?;
+            spells::set_grant(sheet, *spell, grant.as_ref())?;
+            format!("GM {} {} for {actor}", if grant.is_some() { "granted" } else { "revoked" }, spell.name())
+        }
+        Action::Inorganic { actor, inorganic } => {
+            let id = edit(session, access, *actor)?;
+            let sheet = map.sheets.get_mut(&id).ok_or("no edition sheet")?;
+            spells::set_inorganic(sheet, *inorganic);
+            format!("GM set {actor} inorganic: {inorganic}")
+        }
+        Action::SpellFocus { actor, available } => {
+            let id = edit(session, access, *actor)?;
+            let sheet = map.sheets.get_mut(&id).ok_or("no edition sheet")?;
+            sheet.fields.insert("material_or_focus".into(), FieldValue::Bool(*available));
+            format!("GM set {actor} material or focus available: {available}")
+        }
+        Action::CastNative { actor, spell, target, rank } => {
+            return spells::cast(state, map, session, sections, access, (*actor, *spell, *target, *rank));
+        }
         Action::Create(id) => {
             edit(session, access, *id)?;
             let token = token(*id)?;

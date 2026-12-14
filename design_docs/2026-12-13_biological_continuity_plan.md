@@ -2,7 +2,8 @@
 
 **Status:** 2026-12-13, B1–B4 implemented (1338–1342). B5–B6 have
 [implementation briefs](#implementation-plan-and-agent-briefs) for
-cases 1353–1365. The runtime changes in those briefs are pending.
+cases 1353–1365 and 1372–1383. Dispatch repaired after review. B5 and
+B6 remain plans. D57 variation and LR9 spending have separate dependencies.
 The campaign orders time. Cosmograph owns the organism, descent, nutrient
 flows and learning. A played rhythm is a demonstration evaluated against
 that world, not another clock advancing it.
@@ -81,19 +82,67 @@ that world, not another clock advancing it.
 
   Links: area Processes and rules · draws on 1365 · summary Only deliberate changes to unspecialized inherited weights cross branch boundaries.
 
+- **D19, A lineage turn publishes once (2026-12-13), promoted to case 1372.** Mark selected: "One atomic lineage-turn command including shared and local results. Keep the old reducer for old saves."
+
+  Links: area Ecology · draws on 1372 · summary The entire lineage turn is one admission, preserving the historical reducer.
+
+- **D20, Connected home populations found together (2026-12-13), promoted to case 1373.** Mark selected: "One subclade per connected group once the graph splits. Include living members by home, preserve prior ancestry and keep lineages separate after contact."
+
+  Links: area Ecology · draws on 1373 · summary A connecting population prevents a split. Each disconnected group inherits its own subclade.
+
+- **D21, Birth assigns a stable home (2026-12-13), promoted to case 1374.** Mark selected: "Founder’s starting site, then parent’s breeding site for each newborn. A parent keeps its own home and connects it to each site where it breeds."
+
+  Links: area Ecology · draws on 1374 · summary A birth assigns its parent's breeding site without moving the parent's home.
+
+- **D22, The work part holds material during recovery (2026-12-13), promoted to case 1375.** Mark selected: "Held matter lives in the part ledger. Route 2 now, hold 4 for later return. Spill only what lacks reachable room."
+
+  Links: area Bodies and anatomy · draws on 1375 · summary A part ledger holds pending material. Transport shortage queues recovery; lack of reachable room spills excess.
+
+- **D23, The inherited group is a subclade (2026-12-13), promoted to case 1376.** Mark selected: "Use subclade in new code, docs and UI. Keep old wire names and existing public readers compatible."
+
+  Links: area Naming · draws on 1376 · summary Use subclade for ecological descent without breaking historical names.
+
+- **D24, Shared choice precedes local comparisons (2026-12-13), promoted to case 1377.** Mark selected: "Resolve the shared comparison first in a private copy. All subclades score independently from that result, sharing one stay trial. Publish together."
+
+  Links: area Ecology · draws on 1377 · summary Local choices use one post-shared baseline and publish with the shared result.
+
+- **D25, Isolation history and scoring costs are bounded (2026-12-13), promoted to case 1378.** Mark selected: "Bound stored history by depth, keep only actual exchanges, one stay per baseline. Check rows, forks, bytes and timings at 16/64/256 sites, with timing compared on the same machine."
+
+  Links: area Ecology · draws on 1378 · summary Store bounded ancestry and sparse exchanges. Measure grouping, storage and trial cost.
+
+- **D26, Stalled claims persist by target (2026-12-13), promoted to case 1379.** Mark selected: "Keep each valid target’s claim until completed or permanently lost. Merge only exactly equal histories and claims."
+
+  Links: area Bodies and anatomy · draws on 1379 · summary Hold a claim per target without a timeout. Fold only equal histories and claims.
+
+- **D27, An acquisition follows the eater (2026-12-13), promoted to case 1380.** Mark selected: "Teach the eater’s subclade only, including its meal counts, lexicon and Partner recipe rule. Keep deliberate shared edits separate."
+
+  Links: area Ecology · draws on 1380 · summary Localize whole-part acquisition to the eater's subclade.
+
+- **D28, Biological inheritance includes form and traits (2026-12-13), promoted to case 1381.** Mark selected: "Include form and biological traits in inherited development. Keep political regard, player ownership and turn timing on the lineage."
+
+  Links: area Ecology · draws on 1381 · summary Resolve form and traits locally, keeping ownership and turn timing shared.
+
+- **D29, The player can delegate local review (2026-12-13), promoted to case 1382.** Mark selected: "The player reviews the shared choice and every subclade, with an explicit option to delegate local choices to the normal scorer."
+
+  Links: area Mesocosm · draws on 1382 · summary Offer every local review to the player, with explicit delegation.
+
+- **D30, Route capacity expires each tick (2026-12-13), promoted to case 1383.** Mark selected: "Only the 2 mg available on the due tick. Unused capacity doesn’t accumulate."
+
+  Links: area Bodies and anatomy · draws on 1383 · summary An infrequent bill uses the remaining capacity on its due tick.
+
 ## Phases
 
 ### B1. Descent and local selection
 
-Maintain heritable branch identity separately from location, the regional
+Maintain heritable subclade identity separately from location, the regional
 biomass reading and a named species. A change to where a member lives can
 change what it encounters and which variants thrive. It cannot be a birth.
-The lineage rounds plan D34 owns paid branches; the field brief §§9–10
-owns population aggregation. A fold must retain every difference that can
+Lineage rounds D34 asks for paid sub-lines but does not set a price.
+The field brief’s site/lineage reading is not a safe grouping key. A fold must retain every difference that can
 affect subsequent outcomes. An ordinal used for placement cannot confer
 parentage. A mode that samples detail may only sample unresolved detail.
 
-Done when two branches can occupy one site, migrate, reproduce and pass
+Done when two subclades can occupy one site, migrate, reproduce and pass
 through grouping and replay without ancestry changing at a region boundary.
 Region changes alone must earn zero offspring credit. A named split remains
 a separate choice. Check the same member before and after reopening.
@@ -145,37 +194,37 @@ and handles multiple simultaneous meters without floating point drift.
 This is the copying rule. The brief retains the separate game, world
 settings, territory conversion, audio and founder export questions.
 
-### B5. A shared recipe with independent branches
+### B5. A shared recipe with independent subclades
 
 Isolation can precede specialization. Two groups with the same traits
-can remain apart across generations, acquire separate branches and only
+can remain apart across generations, acquire separate subclades and only
 then come under different selection. A paid specialization can also start
-a branch (lineage rounds D34). Neither event is a named species split.
+a subclade (1357; D34 describes the editor, not payment). Neither event is a named species split.
 Region boundaries are readings of biomass and routes, not family trees.
 
-Keep the source branch, founding event and descent of each new branch.
-Scope its current changes by lineage and inherited branch identity.
-Resolve a member's development from the shared revision and the branch's
+Keep the source subclade, founding event and descent of each new subclade.
+Scope its current changes by lineage and inherited subclade identity.
+Resolve a member's development from the shared revision and the subclade's
 specialized parameters before drawing a newborn, checking a growth target,
 reading a switch or scoring a candidate. Address the grammar rule and its
 parameter (lineage rounds D57), not the position of the resulting part
-after unfolding. An edit to a shared parameter reaches branches that
-haven't specialized it. If an edit removes a rule a branch depends on,
+after unfolding. An edit to a shared parameter reaches subclades that
+haven't specialized it. If an edit removes a rule a subclade depends on,
 show the conflict and preserve its last valid development. This is distinct
 from conflicting proposals for the same lineage revision (1205).
 
 Partition members **before** weighting by living count plus offspring.
-Use the same population for a branch's inherited policy, fresh practice,
+Use the same population for a subclade's inherited policy, fresh practice,
 denominator, fractional carry and absorption history. Unassigned members
-use the shared template. A branch's gains cannot enter a sibling by way
+use the shared template. A subclade's gains cannot enter a sibling by way
 of an all-lineage average. A parent still hands on its personal share;
 actual teaching and imitation remain separate acts (Processes 14).
 
-Done when equal starting populations can branch through sustained separation
+Done when equal starting populations can found subclades through sustained separation
 without a pre-existing trait difference. A region redraw, a journey and a
 long pause without generations cannot by themselves cause a split. Check
 that opposite changes survive instead of averaging away and that a shared
-edit reaches both branches except at a specialized parameter. Refuse a
+edit reaches both subclades except at a specialized parameter. Refuse a
 broken override without erasing it. With equal populations, +12 of fresh
 practice per member on one side and zero on the other at one-third
 absorption produces +4 and 0, never +2 on both. Check a second review,
@@ -185,7 +234,7 @@ Within one descent, compare home breeding sites. Only a migrant leaving
 offspring in the other population resets pending isolation (1358, 1362).
 A majority of living local descendants on **each** side must reach the
 world's generation threshold, three by default (1363). Within the existing
-lineage turn, branches each compare changing against staying; shared edits
+lineage turn, subclades each compare changing against staying; shared edits
 are scored for the whole lineage (1359). A deliberate shared behavior edit
 reaches only unspecialized inherited weights (1365).
 
@@ -219,7 +268,8 @@ severing must leave the material somewhere in the world's accounts.
 
 Done when a 6 mg job supplied only across a 2 mg/tick route holds 2 then
 4 mg and completes on the third tick. If upkeep used 1 mg of that route
-on tick one, it takes at least four ticks. Check two competing jobs, a
+on tick one, it finishes on tick four with 2 mg available each later tick.
+Check two competing jobs, a
 remote full store behind a cut, a depleted site beside healthy tissue,
 a body without stores, rest at its floor and revival with a blocked seat.
 Replay mid-payment in both execution modes. Count held material in total
@@ -241,93 +291,119 @@ Read B5 and B6 with these briefs. Keep B1–B4 working throughout.
 
 ### Dispatch and ownership
 
-The integrating agent owns shared edits. Dispatch at most three jobs at
-once, including background builds; a returned lane frees its slot. The three
-agent columns identify file ownership within one simulation.
+Mark asked to "draw implementation plans out of settled decisions to
+orchestrate with subagents". These are dependency gates, not a calendar.
+Only B1–B4 are implemented. A gate is a tested commit, not agreement
+between lane owners. Do not start a consumer on an uncommitted interface.
 
-| Checkpoint | Descent and anatomy | Behavior and review | Body payments |
-| --- | --- | --- | --- |
-| Independent now | A1: provenance and separation evidence | P1: scoped policy reducer on existing branches | W1: measure actual transport and carry unused room across calls |
-| Once the shared types compile | A2: inherited development, A3: founding | P2: scoped decisions and admission | W2: work ledger and payment |
-| Once the owners agree on effective development and target identity | A4: birth and specialization lifecycle | P3: boundary, editor and continuation | W3: completion, interruption and transfer |
-| Joint verification | Same descendants and effective recipes | Same adopted policies and offers | Same matter, work and route use |
+| Gate | Jobs allowed concurrently | Release test on the integrated head |
+| --- | --- | --- |
+| I0, integrator alone | Split schema extensions into a child module, publish the contracts below, legacy fixtures and reader, both adapter signatures and the scoped weights iterator. | Compile both runners; a two-scope fixture reads different members from one source. Empty extension preserves legacy bytes. |
+| 1, after I0 | A1 evidence; P1 reduction; W1 pure transport. | Integrator wires birth facts, policy reads and usage staging. Replay an accepted birth and a refused bill; match grouped and individual witnesses. |
+| 2, after 1 | A2 effective development; P2 scoped scoring against fixtures; W2 work claims. | Integrator wires the real resolver, scoped admission and ledger. A changed switch under the same revision changes the target. Compare cached and uncached resolution. |
+| 3, after 2 | A3 founding; A4 lifecycle; W3 transfer. | A3 consumes A1, A2 and P1; A4 consumes the I0 contract and A2, not A3 internals. Integrator connects both adapters, resorption and all three review callers. Check a split, a born child and a severed target against reload. |
+| 4, after 3 | P3 host and editor; integrator's independent verification on the last integrated head. | Integrate P3, rerun the joint matrix including live host and peer replay. |
 
-Hand off a contract as soon as its checks pass. W1 needs no lineage
-code. P1 can use founders from `Genesis::found_branch` before A3 exists.
-W2 needs A2's target descriptor, not a completed split. Finish all three
-through the joint checks below.
+**Checkout protocol.** An agent counts its own direct lanes and background
+jobs together (maximum three); a lane counts its own builds by the same
+rule. At three lanes the integrator queues builds. Between rows wait for
+all producers, then integrate and run gates. For an actual simultaneous
+crate/build collision give each lane a separate linked Git worktree at
+`Code/worktrees/<lane>/isocosm`, a local Git branch from the same verified
+gate and one stable `C:/t/cargo-targets/isocosm-<lane>`. Otherwise run
+serially on main. Never compile across another lane's unfinished changes.
+A lane commits only its owned changes after its tests pass, reports the
+commit and stops; only the integrator brings verified commits onto main
+in table order, by ordinary merge or cherry-pick, and pushes after the
+gate. Reconcile overlaps in the integrator step. Remove a landed lane's
+worktree and target only after verifying inclusion. Compare resolved
+dependency versions, sources and git revisions to the gate's resolved
+note. A changed selection returns for a ruling. Leave Cargo.lock untracked.
 
-- **Dispatch A1, P1 and W1** on the existing interfaces. Return pure
-  evidence transitions, scoped reductions and junction usage respectively.
-  The integrator can prepare shared types in parallel, queuing the build
-  when a slot frees up.
-- **Publish the adapters.** A2 and P2 use the same scoped membership
-  iterator. W2 can implement the ledger against the target type while A2
-  supplies its resolver. Land A3 after A1, A2 and P1 can produce one
-  validated starting state. Connect A4 and P3 to that state.
-- **Integrate W3** with W2 and A4 for target changes, fragment transfer
-  and resorption. P3 consumes W3's accounting in the final score check.
-  Test all three together before claiming B5 or B6 complete.
-
-**Common brief for each agent.** Read the cited cases and the source at
-the checkout head. Own only the named files and adjacent focused tests.
-Use the parent for shared-file changes. Return the callable interface,
-what changed, checks and a failing or rejected control, and the next
-consumer. Preserve dependency selections. Pause the affected operation
-at an unanswered design fork and report its alternatives together. Keep
-a maximum of three tasks including builds; coordinate Cargo with the
-integrator. Visible changes include a capture of the actual screen.
+**Common brief.** Supply the actual gate commit, quote each cited ruling
+and the lane's Return, and list its files and adjacent focused tests.
+Return the callable interface, passing checks and a broken or refused
+control, pin comparison and next consumer. Visible work includes a live
+capture. Return unanswered forks before implementing them. A lane that
+needs a shared edit supplies a fixture and API request to the integrator.
+A gated subtask does not block independent work or count as landed.
 
 ### Shared integration contract
 
-The integrator publishes these types and adapters before the second row.
-Let lane owners implement their algorithms in separate modules behind
-these contracts. The integrator alone edits `schema.rs`, `simulation.rs`,
-`simulation/{preimage,witness}.rs`, `history.rs`, `history/{command,dispatch}.rs`,
-`journal.rs`, `band.rs`, `population.rs`, `execute.rs`, `stage/mod.rs`,
-`stage/staged/{births,parties}.rs`, `meaning/mod.rs`, `probe/aggregate/doing.rs`
-and shared module declarations. Keep the independent implementations
-out of these files. Split at the existing responsibilities before a file
-would exceed 600 lines. At the planning cut `schema.rs` already has 578.
+The integrator owns the definitions, serde and adapters throughout:
+`schema.rs` and its extensions, `simulation.rs`, `simulation/{preimage,witness}.rs`,
+`history.rs`, `history/{command,dispatch,read}.rs`, `journal.rs`, `band.rs`,
+`population.rs`, `execute.rs`, `stage/mod.rs`, `stage/staged/{births,parties}.rs`,
+`meaning/mod.rs`, `probe/aggregate/doing.rs`, `lineage/drift.rs`,
+`schedule/mod.rs`, generator and rule declarations and module roots.
+The integrator audits and wires `stage/ecology.rs`, fragment births and
+`probe/aggregate/doing/journey.rs`. W3 owns the fragment remap itself.
+Split before 600 lines, including `schema.rs` (578 at the audit), choice,
+schedule and generation. A4 supplies resolver functions to the integrator,
+never patches the two shared `Parties` implementations itself.
 
-| Contract | Producer → consumer | Invariant |
+Proposed interfaces, not new rulings. `Id` and `Tick` are u64, `Key` is
+String. Keep entity identity and multiplicity distinct. Use `Subclade` in new APIs; preserve `Branch { origin, key }`, `Entity::branch`,
+`Genesis::found_branch` and historical wire names through compatible readers
+(1376). The integrator publishes these shapes in I0 with executable fixtures:
+
+| Contract | Implementation → readers | Storage and invariants |
 | --- | --- | --- |
-| `Scope { lineage, branch: Option<Branch> }` | A1 → all lineage readers | Branch uses the inherited origin and key. Absent means unassigned members **only**. A separate whole-lineage query serves shared edits and scheduling. |
-| `EffectiveDevelopment { scope, source, overrides, stage, digest }` | A2 → birth, switching, growth, W2 | The digest identifies the resolved grammar, active switches and recipe; it cannot be just the lineage revision. |
-| `BoundaryInput { tick, since, scope, source, members }` | Integrator → A2, P1, P2 | Immutable grouped counts, parent credit and evidence from one source. Never rebuild the denominator from residents. |
-| `WorkState { jobs, routes, last_rest }` | W1–W2 → both runners | Per member. Transfer across group lift and save; never copied into a new child. Debits and route use publish together or neither does. |
+| `DescentScope { lineage: Key, subclade: Option<Subclade> }` | A1 → lineage readers | Existing inherited origin and key. None selects unassigned members only. Whole-lineage query is a separate selector. |
+| `BoundaryInput { tick: Tick, since: Tick, source: Key, scope: DescentScope, members: Vec<MemberRow> }` | Integrator → A1, A2, P1, P2 | Immutable projection. Source hashes the accepted predecessor, relevant revisions, interval and canonical member evidence. Rows bind member ranges, count, reproductive credit and birth facts. One weights iterator; never reconstruct parentage from biomass. |
+| `EffectiveDevelopment { scope, source: Key, overrides: Vec<Override>, stage: Key, digest: Key }` | A2 → A4, W2 | Derived from a lineage registry entry with parent scope, founding event, source revision, typed overrides and local policy. Digest covers resolved recipe, grammar, active switches and stable addresses. |
+| `WorkTarget` | A2 and A4 resolve → W2, W3 | Tagged construction (site part, development digest and intended situs) or repair (part, mosaic cell ID and loss identity). A changed target with unchanged body revision must compare unequal. |
+| `WorkState { jobs: Vec<JobClaim>, routes: Vec<RouteUse>, last_rest: Option<Tick> }` | W1 computes usage, W2 computes claims → integrator | Optional per entity. Usage keys tick and stable junction; claims bind target, locked integer quote, contribution records by source and settlement account. Transfer with a member, never copy to a newborn. |
 
-Encode sorted records, not composite object keys in JSON. Use canonical
-order for reductions, hashes and replay. Include all consequential fields
-in exact grouping, member traces, state witnesses, rollback and both
-execution modes. Preserve historical bytes and behavior when the rules
-are absent. `history.rs` currently replays save versions 3–6 from genesis
-and commands. An omitted empty field alone cannot protect an old replay
-whose **rules** would change. Give changed semantics a versioned admission
-path, retain the recorded old path and refuse ambiguous data. Exercise
-old saves with branches, learning and local reserves already enabled.
+Encode records in stable key order, not composite JSON object keys.
+Include every consequential value in exact grouping, traces, witnesses,
+rollback, persistence and both runners. Overflow refuses the transition.
+Absent world rules preserve historical bytes **and behavior**. Current
+save version 6 also reads 3–5, and 1–2 via `history/read.rs`. Retain all
+six readers and freeze the old policy reducer used at absorption admission;
+a serde default cannot protect replay. Test old subclades, learned credit
+and local reserves. Gate any new command and semantics on an explicitly
+versioned world rule, including separate opt-ins for natural isolation and
+local work. Three is the authored default when isolation is selected;
+omission in an old world cannot switch it on.
 
-For each lineage, validate all affected scopes against one accepted
-pre-boundary state. Publish changes with source identity and a deterministic
-result, then allow scoring. Use explicit scoped commands or an atomic
-boundary entry with equivalent checks. Preflight command capacity and
-all revisions before consuming any practice or payment. A failed last
-operation must roll back the first. Keep a session fork, an ecological
-branch and `Command::Speciate` distinct in history.
+**Replay contract (1372).** Proposed wire: save v7, optional
+`Rules.continuity` v1 with separately selected development, isolation depth
+and work rules. Preserve versions 1–6 and their exact `Revise` and `Policy`
+decoders, including absorption recomputation. Reject a new-rule command on
+a legacy source. A v7 envelope alone cannot enable new behavior.
+
+One `Command::LineageTurn { lineage, since, source, shared, locals, foundings }`
+per changed lineage, in existing lineage order. The accepted tick is the
+entry tick. Carry the complete typed results, prior revisions, credited
+batches, founding memberships and any authorized debit, not labels or
+arbitrary nested commands. Require canonical scope order and uniqueness.
+Recompute the proposal from the bound predecessor on a private candidate.
+Check log capacity, scope coverage, revisions, conflicts, claims and totals
+before publishing once. Corrupt the last local receipt: unchanged state,
+witness, credits, balance and suffix length, zero peer events. On success
+one peer event reproduces the entire result. Previews never call the live
+`Session::command` loop in `lineage/drift.rs`.
 
 ### Plan A. Descent and effective development
 
 **A1 · Evidence.** Cases 1338 and 1357: "Carry the branch by descent."
 "Let sustained separation across generations create a branch naturally,
-even before traits diverge." Own `lineage/branch.rs`, its submodules
+even before traits diverge." Own `lineage/branch.rs`, `lineage/branch/isolation.rs`
 and `lineage/offspring.rs`. Key a population by current descent scope and home
 breeding site (1362). Keep home separate from current residence, journey and
-newborn scatter. Track a separation window per pair, the source of a
-migrant that breeds, and depth from verified parentage within that window.
+newborn scatter. Derive each pair's separation window from actual exchange
+records, without storing a matrix. Read depth from verified parentage within
+that window.
 Reset the affected pair only on the migrant's accepted local offspring
 (1358). A visit, settlement alone, an unused route or a scattered newborn
 is insufficient. Preserve histories for other pairs. Pending evidence
-is distinct from inherited branch identity.
+is distinct from inherited subclade identity. A founder keeps its starting
+site. Record an accepted child's home at the parent's breeding site before
+scatter. A migrant breeding connects its unchanged home and this site,
+not the newborn destination (1374). Use ordered birth events within a tick:
+a depth-three history needs the member's birth and two prior ancestral
+births. Do not count the resetting exchange itself toward renewed isolation.
 A moved member retains ancestry. Keep dormant and travelling members
 identifiable without counting them as new recruits.
 
@@ -342,8 +418,8 @@ At the boundary count living local descendants, weighted by actual
 member count, not drift weights. For each side of the same window require
 a nonempty denominator and `qualified > descendants / 2` with integer
 division. Qualified means at least the world's generation depth, three
-by default (1363). Grouping must preserve the depth distribution; a mean
-or a maximum is insufficient. Track window identity so resetting one
+by default (1363). Keep distinct histories in distinct rows; derive distributions from
+row multiplicity. A mean or maximum cannot replace them. Track window identity so resetting one
 pair cannot reuse pre-exchange generations. Process only observed home
 groups and preserve evidence in transit.
 
@@ -362,11 +438,29 @@ Own `lineage/{grammar,revise,program}.rs`, `rules/grammar.rs`,
 `validation/recipe.rs` and a new development reducer below `lineage/drift/`.
 P1 owns the policy reducer; the integrator owns their common `lineage/drift.rs`.
 
+A2 resolves form genome and biological traits with development (1381).
+Include them in the digest and route the severed-form and healing readers
+through it (integrator and W2 respectively). Keep ownership, regard and
+decision intervals on the lineage. Check a form change alters a later
+fragment's voxels, a healing change affects a **new** quote, and neither
+reprices existing work. A3 supplies scoped `draft::learn`; the integrator
+passes the eater through staged lesson commit. Meal counts, acquisitions,
+lexicon, recipe slots and Partner rules enter only the eater's scope
+(1380). Exercise the last qualifying meal before/after a split: a sibling
+must not receive it. Keep this in the accepted stage, not a second command.
+
 - Preserve rule identity through insertion, nesting and editing. Give each
   override a source revision, stable rule or recipe address, typed field
   and bounded value. An ordinal in an unfolded body cannot serve as that
   address. Preserve direct recipes as well as grammar-backed ones.
-- Record heritable parameter draws at their source. Under lineage rounds
+  Proposed address: stable node key plus typed field path. Assign legacy
+  nodes once from founding revision, parent key and original ordinal;
+  derive inserted keys from the accepted edit source and operation index.
+  Moving a node preserves its key. Copying or replacing it mints a new one.
+  Refuse duplicate keys and orphaned overrides, including nested switches.
+- A separate dependency is still owed: there are no rule-parameter
+  birth draws today. Once variation bounds are ruled, A4 records draws
+  in the birth path. A2 tests supplied draws against stable addresses. Under
   D57, reduce those values by scope and reproductive weight, **before**
   unfolding. A measured segment count cannot recover an arm count or
   spacing. Audit every `Rule` variant: repeat length; branch interval,
@@ -379,43 +473,57 @@ P1 owns the policy reducer; the integrator owns their common `lineage/drift.rs`.
 - Reapply specializations to each proposed shared revision. Reuse
   `regrown`, lexicon and recipe validation. Preserve a specialized value
   even when a shared edit happens to equal it. On a deleted or incompatible
-  address, report the affected branch and field; keep its valid revision.
+  address, report the affected subclade and field; keep its valid revision.
   Record accepted source and overrides in the program history.
 
 **Return:** inserted and reordered rules keep their intended targets;
 opposite shifts survive, unaffected fields follow shared edits, and an
-invalid socket, partition or removed rule cannot silently reset a branch.
-Check that the source birth draw, the unfolded recipe and the program
-readback agree after replay.
+invalid socket, partition or removed rule cannot silently reset a subclade.
+Check supplied draws against unfolding and replay. The real birth-draw
+control belongs to A4, after the D57 bounds and source are implemented.
 
-**A3 · Founding.** Case 1357 and lineage rounds D34: "Keep paid specialization as
+**A3 · Founding.** Case 1357: "Keep paid specialization as
 another route." Own the founding reducer under `lineage/branch/` and
 `lineage/draft.rs`. Make eligible natural groups and paid founder selections
 produce a common proposal: parent scope, source revision, member selection,
 cause, evidence or authorized cost, effective starting development and
-policy. Derive unique branch keys from accepted events. Validate membership
+policy. Derive unique subclade keys from accepted events. Validate membership
 and scope before one atomic publication. Simultaneous children must see
 the same parent, even if one has already been enumerated.
+
+For each descent, use active home populations as vertices. Union a pair
+unless both sides qualify as separated. A–C–B remains one group despite
+A/B separation. Remove both bridges by sufficient isolation and found
+one child per connected component, including the largest (1373). Order
+components by sorted homes. In one admission assign all living members
+by home, including absent travellers, retaining born lineage and the prior
+descent through the parent registry. Do not repurpose genesis-only
+`found_branch`. Derive IDs from the predecessor digest, turn, parent scope
+and sorted membership, not from the resulting entry's self-referential
+hash. Refuse duplicate keys. Extinct groups take no turns; retain parent
+history. Recontact does not merge or reset a founding.
 
 Keep the editor quote separate from the physical construction bill.
 `draft::cost` prices extra weighted adult mass and `budget` quotes a share
 of holdings. Neither debits a persistent shared balance. Coordinate with
 [lineage rounds LR9](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md#lr9-shared-lineages-and-adopt-or-branch)
-for spending authority. The integrator owns the cross-cutting debit;
+for spending authority. LR9 is an external dependency, not a debit
+implementation assigned to A3. Until its payer, balance and minimum price
+are ruled and built, gate the paid route, including zero added mass. The integrator owns the cross-cutting debit;
 A3 supplies the quote and P3 the authorized choice. Bind the payer,
 scope, proposal digest, balance revision and cost to the founding
 transaction. Exercise two simultaneous purchases against the same balance:
 the second cannot spend funds already used by the first. Never present
 a preview, a free rename or a budget check as payment.
 
-**Return:** existing branches can specialize without waiting for a natural
+**Return:** existing subclades can specialize without waiting for a natural
 split. A qualifying separation can split identical forms. A paid change
 charges once; duplicate, stale and over-budget choices leave all
 balances and members intact. Reconnection does not rewrite descent.
 
 **A4 · Readers and lifecycle.** Own `inherit.rs`, `inherit/cache.rs`,
 `meaning/births.rs`, `switching.rs` and `lineage/speciate.rs`. Resolve
-development for the actual member through both `Parties` adapters, the
+development for the actual member behind the integrator’s adapters, the
 cached and uncached birth paths, growth and staged switches. The birth
 cache already checks full development equality: test alternating siblings
 against the uncached path before changing its key. Explicit speciation
@@ -432,19 +540,18 @@ growth target even with an unchanged body revision.
 
 **P1 · Reduction.** Case 1354: "Each branch learns from its own members
 and credits each change once." Own `lineage/drift/pool.rs` and
-`directing/{policy,learn,choice}.rs`. Feed a common scoped weights iterator
-to the policy and development reducers. Start founder branches from the
+`directing/{policy,learn,choice}.rs`. Consume I0’s scoped weights iterator, as does A2. Start founder subclades from the
 resolved policy after founding settings are applied. Resolve policy for
 the actor when expressing drives, adding act bonuses, choosing, counting
 and showing decisions. Keep own practice, seeded expression and the share
 handed down at birth distinct. Never read a later unassigned drift as if
-it were a branch's own result.
+it were a subclade's own result.
 
 Distinguish deliberate shared policy edits from local adoption (1365).
 Keep an authored source and an explicit set of specialized inherited
 weights. Propagate an authored change only to untouched weights. Drift,
 acquired act preferences, earned shifts, residue and absorption history
-remain local. Test two branches with equal numeric weights but different
+remain local. Test two subclades with equal numeric weights but different
 specialization histories; equality is not permission to overwrite.
 
 Bind fresh credit to scope, prior baseline, boundary interval, share, member
@@ -452,39 +559,49 @@ identities, weights and signed changes. Keep fractional residue, batch
 identity and count per scope, including a net-zero batch. Validate both
 new and unchanged receipts against their source. Consume only admitted
 members' practice; never charge a trial. A previously accepted batch
-must not become fresh after splitting, even when two branches start with
+must not become fresh after splitting, even when two subclades start with
 identical policies.
 
 **Return:** +4/0 in B5, including act preferences as well as drives.
 Test opposite signs, zero share, fading, inherited weights, repeated review,
-saturation, equal branch names with different origins, an extinct group,
+saturation, equal subclade names with different origins, an extinct group,
 a tampered residue and a valid sibling receipt submitted to the wrong scope.
 
 **P2 · Selection.** Own `lineage/{boundary,review}.rs`,
-`lineage/boundary/source.rs` and `directing/interim/borrowed.rs`. Preserve
+`lineage/boundary/source.rs` and `directing/interim/{borrowed,deep/adaptation}.rs`.
+The integrator wires `mesocosm-runtime/src/continuation/round.rs`. Preserve
 lineage complexity order. Route autonomous and played adaptation through
 the same post-drift state (1292). Keep today's distinction between
 autonomous candidate suppression under drift and player policy offers.
 Filter members by scope **before** ranking, deduplication or a candidate
-limit. Within one lineage turn, compare each branch against its own stay
+limit. Within one lineage turn, compare each subclade against its own stay
 option. Evaluate shared edits against the whole lineage (1359). Carry
 scope through the baseline, proposed edit, score and accepted choice.
-A branch cannot lose its choice merely because a sibling has more mass.
+A subclade cannot lose its choice merely because a sibling has more mass.
 Validate overlapping proposals against their common source before
 publication; surface incompatible edits rather than relying on loop order.
 
 Keep unassigned and all-member measurements distinct. An empty scope
-cannot stand in for the shared baseline. Verify the all-unbranched
+cannot stand in for the shared baseline. Verify the all-unassigned
 case still has one ordinary lineage turn.
+
+On a private post-drift source, score shared options across the lineage.
+Apply the selected shared result privately. Evaluate all subclades from
+that same post-shared baseline, never feeding one local winner into a
+sibling's trial. One stay advance yields every local stay score, including
+unassigned members. Reuse the shared stay if the source and scoring span
+are identical. Check all winners together and publish once (1372, 1377).
+Test a shared winner that reverses a local choice and a losing last
+operation that would otherwise consume an earlier receipt.
 
 A `ScoringSource` is reusable only for the same history. Score independent
 copies, include the scope in trial identity and refuse a stale offer after
 a birth, split, revision or competing acceptance changes the source.
 Keep the existing matter-then-member comparison and count pooled member
-matter once. W2 must expose a physical total separately from spendable
-balances so moving matter into a job cannot manufacture a scoring loss.
+matter once. Read held accounts through the part ledger. Verify an internal
+transfer cannot manufacture a scoring loss or confer spendable funds.
 
-**Return:** a branch-local rescue and a conflicting whole-lineage outcome
+**Return:** a subclade-local rescue and a conflicting whole-lineage outcome
 are distinguishable. Reverse candidate enumeration and compare like-for-like
 scores. Previews leave the live witness unchanged. A stale final command
 cannot partially commit a boundary. Verify both the played and unplayed
@@ -492,13 +609,17 @@ entry points, including rounds where the player lacks a body.
 
 **P3 · Host and editor.** Own `mesocosm/crates/mesocosm-runtime/src/`
 review and `continuation/{admission,read,restore,scoring}.rs`, plus
-`mesocosm/crates/mesocosm-genet/src/review.rs` and affected host consumers.
-Use A3's admission, not a host-side state edit. Show the affected branch
+`mesocosm/crates/mesocosm-genet/src/review.rs` only. Bring any further caller to the integrator.
+A played lineage offers the shared comparison and every local choice
+to its player, with explicit delegation to the normal scorer (1382).
+Persist delegation with the pending review, not as a loss of control.
+Test a bodyless player, one delegated subclade and a stale shared choice.
+Use A3's admission, not a host-side state edit. Show the affected subclade
 or shared lineage, inherited versus specialized values, conflicts,
 comparison baseline, price and resulting balance. Restoring a pending
 choice must verify scope, authority, revision and commands; matching a
 display name or list position alone is insufficient. Keep the world rule
-`--culture N/D` independent of branch assignment.
+`--culture N/D` independent of subclade assignment.
 
 **Return:** two identical labels with different scopes cannot be exchanged.
 Reopen before and after a paid choice. Confirm that a refused choice
@@ -512,22 +633,25 @@ site across ticks." Own `shared/wing-functions/src/carriage.rs`,
 `systems/carry.rs` and `pooling/rent.rs`. Extend the existing traversal
 to report actual constrained junction use alongside supplied and delivered
 amounts. Endpoints alone cannot identify a shared trunk. Map internal edges
-back to body part IDs. Track consumed capacity by member, tick and stable
-part; rebuilding a network or lifting a member must not reset it. Pass only
+back to body part IDs. Return usage from a pure call taking prior consumption by member,
+tick and stable part. The integrator owns persistence and staging; rebuilding a network or lifting a member must not reset it. Pass only
 the remaining capacity to subsequent nutrient requests. Preserve physical
 refeeding when functional output is zero.
 
 The integrator wires the staged and aggregate operations. Read-only
 queries compute plans. Only successful publication consumes route room.
 Carry the same usage through multiple actions on the same tick and
-across a save; start a fresh allowance on the next tick. Preserve local
+across a save; start a fresh allowance on the next tick. A 3-tick
+upkeep period on a 2 mg/tick route can only spend the unused share of
+2 mg when due. Never accumulate 6 mg (1383). Preserve local
 and fused direct reserve use. Follow the existing due tick, priority,
-turn and identity order in `schedule/mod.rs` (1360), including repair
-before growth in a meal. Do not give every process a new budget or
+turn and identity order in `schedule/mod.rs` (1360). Meal repair before
+growth is a within-meal rule, currently expressed by the generated list
+in `probe/found/body/physiology.rs`. Test an authored reversed list too. Do not give every process a new budget or
 globally reorder direct commands. If two queued 6 mg jobs remain eligible
 on a shared 2 mg/tick path with no other source, the first finishes on
-tick 3 and the second on tick 6. Reject stale staged writes or recalculate
-against the live remaining budget before they can overdraw it.
+tick 3 and the second on tick 6. Recalculate stale plans at commit against live remaining capacity
+in both runners; refuse the stage atomically if no longer admissible.
 
 **Return:** two destinations using one trunk cannot each obtain its full
 capacity, even across separate bills. A refused stage and a preview leave
@@ -536,11 +660,23 @@ and refeeding all retain the B2 controls.
 
 **W2 · Payment and completion.** Case 1355: "Only the work site may
 sacrifice tissue." Own `meaning/{grow,heal,carriage}.rs`, `growth.rs`,
-`harm/{healing,rest}.rs`, `validation/body.rs` and a work ledger module.
+`harm/{healing,rest}.rs`, `validation/body.rs` and `pooling/work.rs`.
 Key a job by living site and target: effective development plus intended
 situs for construction, or part, cell and recorded loss for repair.
-Record price, payment mode, settlement account and amounts held by source.
-Reject duplicate targets, invalid losses, negative room and overpayment.
+Use a declared matter account in the work part's `Part.matter` ledger,
+distinct from tissue, provision and spendable reserves (1375). The job
+records only a claim against this account: immutable quote, mode,
+settlement destination and contribution amounts by source. Sum of open
+and returning claims must equal the ledger balance per part and account.
+Never add the claim total to mass, standing, Conserved fields or hunk books.
+Open a claim on the first positive delivery. Key by target, not process.
+A different missing target can open its own claim; resume the old one
+when eligible. No inactivity timeout. Reject duplicate targets, invalid
+losses, negative room and overpayment. Merge only exact histories, route
+usage and claims (1379), including far members; journal a lift before
+divergent payment. A severed live root remaps the site part and rebases
+its target situs to the new root, preserving the quote, or reconciles
+permanent loss once. A dead hunk keeps the ledger, not a live work queue.
 
 On an eligible work act locate the existing job before checking initial
 fullness: a tissue payment itself opens room. Validate the host, switches,
@@ -581,10 +717,12 @@ in `switching.rs`; the integrator owns shared stage and birth hooks.
   fragment's ID remap. Empty tombstones hold none. Distinguish interrupted
   work from an impossible target. Reconcile live fragments, dead hunks,
   resorption, grafts, eaten parts, death in transit and subsequent decay.
-  On permanent target loss reclaim through reachable stores within
-  remaining capacity and spill excess to ground (1361): 6 mg held with
-  2 mg reachable room yields 2 recovered and 4 spilled. Resolve the
-  physical owner before cancellation. A blocked seat is temporary.
+  Resolve physical ownership first. For permanent loss, spill only the
+  excess over reachable room. With 6 mg and 2 mg room recover 2 and spill
+  4 if capacity permits. With 6 mg room but 2 mg capacity, deliver 2
+  and keep a 4 mg return claim, rechecking room and routes on subsequent
+  ticks. Prevent competing claims from counting the same room twice.
+  A storeless body has zero store room. A blocked seat is temporary.
   Account for every release even where the actor has no resident site;
   return ambiguous off-site ownership for a ruling rather than guessing
   a destination.
@@ -595,9 +733,35 @@ Break the ID remap, duplicate a child ledger and submit two staged writes
 against one remaining allowance; each must be caught by a test that
 compares source, work, destination and total matter, not just the final sum.
 
+### Cost gate (1378)
+
+Use the same release build, host, seed, member count per home and trial
+span at 16, 64 and 256 occupied sites. Compare grouped and individual,
+legacy versus selected, including a far band, a busy work site and idle
+controls. Report input members, distinct rows before/after folding,
+serialized bytes by evidence and work, retained exchange pairs, actual
+world forks and median advance/review times over repeated warm runs.
+Report same-machine deltas rather than claiming a cross-machine time cap.
+
+- Bound a member by home plus the last D ordered birth events, saturated
+  at the configured depth D. The eligible count is the suffix strictly
+  after the later home establishment or last exchange in that window.
+  Use tick plus within-tick accepted order. Never infer parentage from
+  siblings. Compare with full parent chains on small fixtures.
+- Store home establishment and only the latest reset for an actual
+  exchange pair. Stream pairs through component union; a dense scan can
+  still visit 120, 2,016 or 32,640 pairs. With zero exchange retain zero
+  reset rows. Reject persistent per-member pair arrays. Test the dense
+  exchange case too, not just sparse worlds.
+- Require one stay advance per distinct scoring baseline and at most
+  one trial per distinct scored candidate on that baseline. Duplicate
+  identical members in a foldable band: multiplicity must grow rather
+  than row count. Change one claim or one ancestral event: the changed
+  member must split. A faster result with a different witness fails.
+
 ### Integration checks and dispatch stops
 
-The integrator owns command/history changes, branch-specific founding
+The integrator owns command/history changes, subclade-specific founding
 settings, the shared tick and accounting fields, and final integration.
 For the world setting, wire the generator and validation in `generate.rs`
 and `rules/` to Mesocosm's `world_rules.rs`, host config and saved setup.
@@ -607,12 +771,12 @@ Do not manufacture a store or require the routing flag to represent a
 local tissue payment.
 Use the same authoritative session for the following checks.
 
-1. **Branch × work.** Start a job, save, migrate, then change a shared
-   rule while one branch overrides it. An unaffected target retains its
+1. **Subclade × work.** Start a job, save, migrate, then change a shared
+   rule while one subclade overrides it. An unaffected target retains its
    quote. An impossible target recovers exactly once. A newly occupied
    seat waits. Reopen before and after the edit: source balances, held
-   material, identity, booking time, next target and branch policy agree.
-2. **Branch × review.** With identical starting forms and equal scores,
+   material, identity, booking time, next target and subclade policy agree.
+2. **Subclade × review.** With identical starting forms and equal scores,
    break isolation by an accepted migrant birth on only one pair.
    Simulate the same birth on a trial copy: the live window must not
    reset. A rejected or repeated proposal changes neither ancestry nor
@@ -625,7 +789,7 @@ Use the same authoritative session for the following checks.
 4. **Compatibility.** Retain unselected-world hash controls and explicitly
    test old selected-world saves. Exercise the Mesocosm resume path and
    Eponym provenance reader against both old and new state. Verify that
-   the host cannot submit a different branch under the same label.
+   the host cannot submit a different subclade under the same label.
 
 Run from the repo root with the checkout's stable Cargo target. These
 are commands for the implementing agents, not claims of new passing tests:
@@ -636,7 +800,7 @@ cargo test --manifest-path shared/cosmograph/Cargo.toml --test growth --test har
 cargo test --manifest-path shared/wing-functions/Cargo.toml
 cargo test --manifest-path mesocosm/Cargo.toml -p mesocosm-runtime --lib
 cargo check --manifest-path mesocosm/Cargo.toml -p mesocosm-genet --all-targets
-cargo check --manifest-path eponym/Cargo.toml -p eponym-play --all-targets
+cargo check --manifest-path eponym/Cargo.toml --workspace --all-targets
 cargo check --workspace --all-features --all-targets
 prek run --all-files
 ```
@@ -644,16 +808,33 @@ prek run --all-files
 Check the names actually selected, including each new negative control.
 Report unrelated baseline failures separately. At integration require
 the relevant suites, verified held pins or ruled changes and, for visible
-changes, the host capture. Keep evidence outside the public tree.
+changes, the host capture. Keep captures and raw logs under `Code/testing/isocosm/`. Append concise
+run evidence to `archive_docs/receipts/2026-12-13_biological_continuity_plan_receipts.md`.
 
 **Return for a ruling, without blocking independent work:** the shared
 budget contract for paid specialization if LR9 has not supplied it;
-a conflict between simultaneously qualifying groups whose histories are
-not mutually separable; an unresolved physical destination off site.
+D57 variation sources and bounds; an unresolved physical destination off site.
 Do not turn a world setting into a hardcoded implementation default.
 The isolation depth defaults to three generations.
 
+**External dependencies, not approvals.** D57 is owed by the lineage
+rounds plan: A2 can exercise typed overrides now but cannot invent genetic
+variation ranges. LR9 quotes are not funds. A3 and P3 cannot claim the
+paid path until the shared payer, charge for unchanged mass and debit
+authority have been specified and tested. A destinationless release in
+transit must be ruled before W3 can discard or relocate any matter.
+
 ## Findings
+
+2026-12-13, review of `3835d539`. The original dispatch consumed types
+before publication, scheduled four jobs in row two and assigned both
+`Parties` adapters twice. I0 and the release tests replace that table.
+`history.rs::command` appends per call; `lineage/drift.rs::commit` loops
+over commands. `band.rs` requires whole-entity equality for these worlds,
+not a blanket ban on grouping. `harm/fragments.rs` transfers part matter;
+a second physical balance in job state would bypass that transfer.
+`draft::cost` can be zero at unchanged adult mass. `inherit.rs` varies
+segment counts today; it cannot supply the missing D57 parameter draws.
 
 2026-12-13. A region is recomputed from sites. The drift reducer weighs
 living cohorts plus offspring. A positive change in local biomass is not
@@ -689,7 +870,12 @@ checks that adding a trait alone does not install a work process.
 
 ## Progress
 
-2026-12-13. Recorded the four answers against the existing plans.
+2026-12-13. Reconciled the review and twelve answers (1372–1383). The
+dispatch, admission, founding, recovery and cost gates are specifications,
+not evidence that B5 or B6 has run.
+
+2026-12-13. B1–B4 landed in `45a881c6`. The original B5–B6 briefs
+landed in `3835d539`.
 
 - **B1.** Assign a born founder with `Genesis::found_branch`. Inspect
   `Entity::branch` or `lineage::branch::selection` for the distribution of
@@ -703,7 +889,7 @@ checks that adding a trait alone does not install a work process.
   spend draws local stock, then fused stock, then shared routes. Upkeep
   records the unmet share on each part. Transport for refeeding remains
   possible when the part's functional output has fallen to zero.
-  A1, tissue-only bodies, construction and repair retain their existing
+  The A1 ecology model, tissue-only bodies, construction and repair retain their existing
   accounting. B6 specifies the change to growth and repair.
 - **B3.** In Mesocosm, `--culture N/D` enables learning and drift and
   selects `Learning::absorb`. The ordinary learning flag leaves the new

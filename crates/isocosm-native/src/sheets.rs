@@ -134,6 +134,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                 for amount in [1,5,10] {choices.push((format!("vtt.sheet-damage-{amount}"),format!("Apply {amount} external damage"),Action::Damage{target:id,amount}));}
             }
             push(&mut built,format!("sheet:{id}"),&title,values,choices);
+            super::edition_controls::sheet(&mut built,id,&title,sheet,can_edit);
             for rank in 2..=9u8 {
                 let left=sheet.int(&format!("slot:{rank}")).unwrap_or(0);
                 if left==0 && (!dm || rank!=2) {continue;}

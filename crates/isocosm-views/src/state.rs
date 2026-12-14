@@ -452,6 +452,7 @@ pub struct UiState {
     pub invited_table: bool,
     /// Endpoint-provided VTT projections and local projection choice.
     pub vtt_projections: Vec<VttProjectionView>,
+    pub(crate) encounters: crate::encounter::Encounters,
     pub drafts: DraftsWindow,
     pub vtt_selected_projection: String,
     /// Draft JSON for the next advertised endpoint action.

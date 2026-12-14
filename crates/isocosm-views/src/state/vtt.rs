@@ -60,6 +60,7 @@ impl UiState {
     /// Replace the endpoint's current projection views while retaining a valid
     /// local tab choice. Any action queued against the old snapshot is dropped.
     pub fn set_vtt_projections(&mut self, projections: Vec<VttProjectionView>) {
+        self.refresh_encounters(&projections);
         if !projections
             .iter()
             .any(|view| view.id == self.vtt_selected_projection)
@@ -122,6 +123,10 @@ impl UiState {
             return;
         }
         if let (Some(view), Some(action_view)) = (view, action_view) {
+            if action_view.requires_payload() && self.mismatched_aim(card, action) {
+                self.status = "Choose a target on this board. Fire Bolt needs a solid cell.".into();
+                return;
+            }
             self.vtt_action_request = Some(VttActionRequest {
                 projection: projection.to_owned(),
                 card: card.to_owned(),

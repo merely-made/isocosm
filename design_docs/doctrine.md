@@ -530,14 +530,14 @@ part. Names come from the tongue, tales and namer. Culture spreads by
 contact, prestige and imposition, and drifts apart out of touch (Schema 7).
 The young imitate nearby kin's learned changes weighted by their success.
 Teaching costs time and matter, fastest from parent to young, among social
-or sapient lineages. Each ecological branch learns its own base policy
+or sapient lineages. Each subclade learns its own base policy
 and culture from its members. Deliberate shared edits reach only inherited
 weights that have not specialized. Drift, learned preferences, credit and
-fractional remainders stay with the branch. Across lineages only acts
+fractional remainders stay with the subclade. Across lineages only acts
 can be imitated, slower and lossier. A parent passes a third of its
 learned change at birth, a world rule independent of cultural absorption.
 At a boundary members' seeded draws count. Only new learning can move
-the branch or unbranched lineage through culture at the world's share,
+the subclade or unbranched lineage through culture at the world's share,
 zero by default.
 Credit it once without erasing personal history. Further practice may
 earn new credit. A birth or the persistence of a habit is not practice.
@@ -639,48 +639,50 @@ Links: draws on 5, 84, 86, record.3 · summary Reach stores arrivals; knowing is
 ### Ecology 1. Two doors change a lineage
 
 Reproduction rerolls expression according to genetic variation. At the
-epoch boundary each ecological branch folds in what prospered among its
+epoch boundary each subclade folds in what prospered among its
 members (tracts and systems) and drifts its parameters by reproductive
-success. A branch inherits shared edits except where it has specialized.
+success. A subclade inherits shared edits except where it has specialized.
 Flag incompatible edits and preserve the adaptation. With behavioral drift
 enabled, unplayed lines commit the observed policy before scoring revisions
-on a forward copy. During a lineage turn each branch compares staying or
+on a forward copy. During a lineage turn each subclade compares staying or
 changing by its own outcomes. Judge shared edits across the whole line.
-Culture is branch-local (Processes 14). A player drafts from what the
-line incorporated (Mesocosm 6). What eating a part whole can teach
-depends on kingdom, kinship and familiarity with the ingredient.
+Form, biological traits and culture follow the subclade; political regard,
+ownership and turn timing stay shared. Eating a part whole teaches only
+the eater's subclade, according to kingdom, kinship and familiarity.
 Lineages take turns by metabolic complexity: distinct functions and
 systems across all living members. Matching proposals merge; conflicting
 ones fork the line. A player may also fork it to compete or cooperate.
 
-Current drift and scoring pool the line. Branch scopes, graded yields
-and resolving concurrent edits remain open.
+Resolve shared edits privately. Compare all subclades from that result,
+sharing a stay trial. Publish one command. Keep legacy reducers for old saves.
+Current drift and scoring still pool the line.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359 · summary Each branch scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or branch.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381 · summary Each subclade scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or split.
 
-*Refined 2026-12-13 from case 1359. Mark: "Score shared edits across the whole lineage."*
+*Refined 2026-12-13 from cases 1380–1381. Mark: "Teach the eater’s subclade only".*
 
 ### Ecology 2. Regions follow biomass
 
 Each trophic level fills its slot in a region until it reads over capacity,
 then spills into a new one. Regions are derived each round from site biomass
 and routes and merge as biomass falls. A regional population is not an
-ancestry. A member carries its ecological branch by descent. Local conditions
+ancestry. A member carries its subclade by descent. Local conditions
 shape expression and select among inherited variants. Within one descent,
-compare home breeding sites. Only a migrant leaving offspring in the other
-population resets their pending separation. Visits, reopened routes and
-newborn scatter alone do not. When a majority of living local descendants
-on each side reach the world's depth (three generations by default),
-isolation can found a branch before traits diverge. Paid specialization
-is another route. Moving, grouping or redrawing a region cannot change
-descent or count as reproduction. Naming a species is a separate act.
-A region has collapsed when a level it once held is gone there. Total
+founders keep their starting site as home, newborns the parent’s breeding
+site before scatter. Only a migrant breeding elsewhere resets separation
+between its home and that site. A pair separates after a living local
+majority on each side reaches the world’s depth (default three generations).
+Join unseparated pairs. When this graph splits, found one subclade per
+component by home, preserving ancestry even after contact. Paid specialization
+is another route. Visits, grouping and redrawn regions cannot change descent.
+Bound history by depth and store only actual exchanges. Naming a species
+is a separate act. A region has collapsed when a level it once held is gone there. Total
 collapse is the world's own authored predicate; a world that declares
 none has no total collapse (Method 8).
 
-Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363 · summary Isolation is measured by home breeding site and generations of descent. Only migrant reproduction resets it. Regions still follow biomass.
+Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378 · summary Isolation is measured by home breeding site and generations of descent. Only migrant reproduction resets it. Regions still follow biomass.
 
-*Refined 2026-12-13 from cases 1358, 1362 and 1363. Mark: "Default to three generations."*
+*Refined 2026-12-13 from cases 1373, 1374 and 1378. Mark: "One subclade per connected group once the graph splits."*
 
 ### Ecology 3. The web's health
 
@@ -894,16 +896,16 @@ connected tissue at limited rates (Bodies 10). Shortage weakens the part,
 then costs tissue. Rent draws reserve before tissue. Keep existing anatomy:
 a body without stores pays directly from tissue. A body starves when it
 cannot pay. Growth and repair take reachable reserves, then tissue only
-from the work site. They share per-tick capacity with upkeep in process
-order. A meal repairs before growing. Count held material once, even if
-work pauses or the part is severed. Finish only at full price. On permanent
-target loss reclaim through reachable stores and spill excess to ground.
+from the work site. Bills share remaining capacity in due-tick process
+order; unused capacity expires. A meal repairs before growing. Hold payments once in the part ledger
+even across severing. Finish only at full price. On permanent loss return
+to reachable stores, queuing transport. Spill only excess over reachable room.
 A bite lands on one part drawn by holdings; an incorporated part keeps
 donor matter the eater cannot spend.
 
-Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361 · summary Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess.
+Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383 · summary Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess.
 
-*Refined 2026-12-13 from cases 1360 and 1361. Mark: "Within a meal, repair before growth."*
+*Refined 2026-12-13 from cases 1375 and 1383. Mark: "Unused capacity doesn’t accumulate."*
 
 ### Bodies 6. Recipes and growth
 
@@ -1041,16 +1043,17 @@ severed part by reviving its tombstone. The wounded part funds repair;
 its living attachment parent funds revival (Bodies 5). Any body can
 start a repair at rest at a reduced price. Rest can also contribute to an
 existing job. Keep its original price through completion, even on a change
-of mode. Rest leaves 2 mg and completes at most one cell a tick. Where a
+of mode. Keep claims per valid target without expiry. Fold only identical
+histories and claims. Rest leaves 2 mg and completes at most one cell a tick. Where a
 lineage regrows from fragments, a trait of its own, a severed subtree lives,
 re-rooted as a seedling and counted a birth without provision, physiology
 deciding which fragments last; otherwise it is a carcass. A severed part lies
 as hunks (Stack 15) until a seedling is placed; a carcass stays hunks and
 can be carved, a living part never.
 
-Links: draws on 227, 470, 485, 486, 712, 713, 714, 715, 719, 810, 811, 812, 1307, 1355, 1356, 1364 · summary Rest can advance an existing job without repricing it. Preserve tissue and the one-cell limit. Severed parts retain physical identity.
+Links: draws on 227, 470, 485, 486, 712, 713, 714, 715, 719, 810, 811, 812, 1307, 1355, 1356, 1364, 1379 · summary Rest can advance an existing job without repricing it. Preserve tissue and the one-cell limit. Severed parts retain physical identity.
 
-*Refined 2026-12-13 from case 1364. Mark: "Keep the original quote until completion."*
+*Refined 2026-12-13 from cases 1364 and 1379. Mark: "Merge only exactly equal histories and claims."*
 
 ### Bodies 14. Defence
 
@@ -2124,12 +2127,13 @@ fluid cells in one occupancy view that places, sight and the board read. A
 carve splits a hunk by face connectivity in a fixed order, and ground left
 without support lifts out as hunks; matter is conserved throughout. Conatus
 proposes motion, the sim admits the quantized end state, peers replay it.
+The Family board and 3D renderer use the same seat-disclosed geometry.
+A bounded hint can show motion between visible endpoints for the current
+admission; inspection and aim use marked settled locations throughout.
 
-*Not yet built.*
+Links: draws on 414, 670, 696, 1306, 1310, 1370, 1371, stack.5, stack.7, world.7 · stack · summary A hunk is immutable voxel content with an integer placement, a free quat while moving and a cube rotation on whole cells at rest, always; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
 
-Links: draws on 414, 670, 696, 1306, 1310, stack.5, stack.7, world.7 · stack · summary A hunk is immutable voxel content with an integer placement, a free quat while moving and a cube rotation on whole cells at rest, always; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
-
-*Refined 2026-12-06 from case 1310. Mark: "On the grid at rest, always".*
+*Refined 2026-12-13 from cases 1370–1371. Mark: "Inspect and aim at admitted objects".*
 
 ## Host and network
 
@@ -2344,17 +2348,15 @@ needs (upkeep by body size, nutrients), abilities (speed, reach, force,
 senses, fecundity, dispersal) and tolerance curves (temperature, moisture,
 light, salinity). It shows as a diff, upkeep and mass its caps, and each
 ingredient previews its expected contribution before the player commits.
+The player reviews shared and local choices and may explicitly delegate
+local choices to the normal scorer.
 
 *Not yet built:* the draft, the creative mode, shared gene pools and budgets,
 and the sheet.
 
-Links: draws on 1200, 1215, 1219, 1221, ecology.1, bodies.6 · summary A player edits their last-played lineage by a draft from what it ate over every lineage's drift, with a creative mode; players sharing a lineage add to its gene pool and individuate from its budget; the edit reads against a sheet derived from the grown body, previewed per ingredient.
+Links: draws on 1200, 1215, 1219, 1221, 1382, ecology.1, bodies.6 · summary A player edits their last-played lineage by a draft from what it ate over every lineage's drift, with a creative mode; players sharing a lineage add to its gene pool and individuate from its budget; the edit reads against a sheet derived from the grown body, previewed per ingredient.
 
-*New 2026-11-09 from cases 1200 and 1215, refined from 1219 and 1221 (Mark:
-"like armored core, but you're generating from a recipe not hand assembling";
-"You can both add to the gene pool, but you might not have many resources to
-individuate the critter you're gonna play"), drafted without a card round at
-his word: "Brief, cases, doctrine (Recommended)".*
+*Refined 2026-12-13 from case 1382. Mark: "The player reviews the shared choice and every subclade".*
 
 
 ### Mesocosm 7. Colonies
@@ -2544,21 +2546,22 @@ GM's decision points kept and their rulings recorded; an edition's own state
 native state or derived display, the ruleset declaring how they relate;
 unattended, a ruleset-led world (538) runs the edition's procedures under
 declared decision policies. Content and subsystems mix freely; a cross-system
-encounter runs under a named hybrid profile documenting each crossing. An
-uncalibrated edition plays experimentally: warned at open, every receipt
-marked.
+encounter names a hybrid profile documenting each crossing. An uncalibrated
+edition warns at open and marks every experimental receipt.
 
-The GM enables individual source-qualified options, and the campaign saves
-their identities. Where enabled amendments disagree on a field, the GM saves
-a choice or selects a pinned reconciliation for the full contender set. The
+The campaign saves each source-qualified option the GM enables. On conflict,
+the GM saves a choice or a pinned reconciliation covering all contenders. The
 adapter distinguishes manual options from rules it executes. Ongoing effects
 have a shared instance identity. An observer's capabilities govern discovery.
 A module may request a change to a discovered effect under the originating
-rules, which resolve the request.
+rules, which resolve the request. The GM can rule all world uses. A 5e
+grant derives spell numbers from the sheet unless overridden; possession
+of components is independent. Fire Bolt selects a creature or an object.
+Shatter saves use sheets, ordinary unless the GM marks a body inorganic.
 
-Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282, 1290 · summary The table plays editions faithfully and saves enabled options and their reconciliation. Other modules can address ongoing effects and request operations under the originating rules.
+Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282, 1290, 1367, 1368, 1369 · summary The table plays editions faithfully and saves enabled options and their reconciliation. Other modules can address ongoing effects and request operations under the originating rules.
 
-*Refined 2026-12-03 from case 1290, Mark's "1a".*
+*Refined 2026-12-13 from cases 1367–1369. Mark: "Keep creature and object targeting distinct."*
 
 ### VTT 6. Each edition declares its campaign's shape
 
@@ -2673,15 +2676,15 @@ sense, the newer sense takes a new word rather than a qualifier:
 - *shape* is only a part's form; a process's causal kind is its *causation*;
 - *lens* is only a projection; a player's narrowing choice is a *filter*;
 - *kingdom* is only a lineage's playstyle; what a body makes its living by is
-  its *trophic* reading.
+  its *trophic* reading;
+- *subclade* is the inherited ecological group. Keep legacy `Branch` wire
+  names and public readers compatible.
 
 *Built:* the trophic reading's rename (`trophic::of`, `trophic_colour`).
 
-Links: draws on 157, 251, 252, 340, 434, 1219, 1222 · summary A word carries one sense; a second sense takes a new word, not a qualifier.
+Links: draws on 157, 251, 252, 340, 434, 1219, 1222, 1376 · summary A word carries one sense; a second sense takes a new word, not a qualifier.
 
-*Refined 2026-11-09 from cases 1219 and 1222 (Mark: "Kingdom, retire the
-enum"; "Trophic"), drafted without a card round at his word: "Brief, cases,
-doctrine (Recommended)".*
+*Refined 2026-12-13 from case 1376. Mark: "Use subclade in new code, docs and UI."*
 
 ### Naming 4. The rule catalogue's names
 

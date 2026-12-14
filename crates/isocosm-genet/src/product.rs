@@ -17,13 +17,8 @@
 //! `png` left this crate's manifest because `mandrake::write_png` does the
 //! encoding now.
 //!
-//! **The scene board is the one producer.** B2 registered it inside
-//! `SceneBoard::sync`; the assembly does it instead, from
-//! [`Product::viewport_keys`] and [`Product::producer`]. With
-//! `ISOCOSM_SCENE_BOARD` unset there is no scene board, so the key is never
-//! named and nothing is registered — which is what [`NoProducer`] would have
-//! been for had B2 not landed first. The snapshot push and the pixel grid stay
-//! in `SceneBoard`, because they are about the board and not about hosting it.
+//! Each visible Family site with disclosed geometry uses its own scene leaf.
+//! The separate legacy board and its look preview remain behind their flag.
 //!
 //! **No error line.** Isocosm's DOM has nowhere to put one: the scene board
 //! reports a producer refusal as a stderr line and the side panel has no error
@@ -70,18 +65,19 @@ impl Product for Isocosm {
     /// See the module header: this DOM has no error element to publish into.
     const PUBLISHES_ERROR: bool = false;
 
-    /// B2's scene leaf, and only while the flag built one.
-    fn viewport_keys(&self, _ctx: &Ctx<'_>, keys: &mut Vec<u64>) {
+    fn viewport_keys(&self, ctx: &Ctx<'_>, keys: &mut Vec<u64>) {
+        ctx.runner.state().encounter_keys(keys);
         if self.0.borrow().scene_board.is_some() {
             keys.push(BOARD_SCENE_LEAF_KEY);
             keys.push(LOOK_PREVIEW_LEAF_KEY);
         }
     }
 
-    /// The board's producer, or the look editor preview's for its key: two
-    /// sources of one kind, so the preview draws as the board does.
-    fn producer(&self, _ctx: &Ctx<'_>, key: u64) -> Option<Self::Producer> {
-        let app = self.0.borrow();
+    fn producer(&self, ctx: &Ctx<'_>, key: u64) -> Option<Self::Producer> {
+        let mut app = self.0.borrow_mut();
+        if key != BOARD_SCENE_LEAF_KEY && key != LOOK_PREVIEW_LEAF_KEY {
+            return app.family_scenes.producer(key, ctx.runner.state());
+        }
         let board = app.scene_board.as_ref()?;
         Some(if key == LOOK_PREVIEW_LEAF_KEY {
             board.preview_producer()
@@ -91,13 +87,18 @@ impl Product for Isocosm {
     }
 
     fn frame(&mut self, ctx: &mut Ctx<'_>) -> bool {
-        self.0.borrow_mut().frame_tick(ctx)
+        let mut app = self.0.borrow_mut();
+        let profile = app.profile;
+        app.family_scenes.set_profile(profile);
+        let moving = app.family_scenes.sync(ctx.runner.state());
+        app.frame_tick(ctx) || moving
     }
 
     /// A still board parks on `Wait`, so an armed self-test would never reach
     /// its own deadline if the capture landed first. Unchanged policy.
     fn capture_ready(&self, _ctx: &Ctx<'_>) -> bool {
-        !self.0.borrow().selftests_pending()
+        let app=self.0.borrow();
+        !app.selftests_pending() && !app.family_scenes.moving()
     }
 
     fn after_dispatch(&mut self, ctx: &mut Ctx<'_>) {

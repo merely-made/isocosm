@@ -7546,6 +7546,142 @@ summary = "Spatial settlement and far-food competition follow native ticks, inde
 draws_on = ["284", "609", "610", "sim-execution D25", "sim-execution D26", "sim-execution D35", "sim-execution D38", "sim-execution D40", "sim-execution D41", "processes.7"]
 governs = ["cosmograph::schedule", "cosmograph::spatial"]
 
+[cases."1367"]
+title = "The table resolves Fire Bolt and Shatter"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Resolve Fire Bolt and Shatter as edition casts and offer GM rulings for the full catalog."
+draws_on = ["1305", "hunks D10", "vtt.5"]
+governs = ["isocosm-native::ruleset"]
+
+[cases."1368"]
+title = "Casting ability and exceptional spell numbers"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Derive spell numbers per grant and track the component independently."
+draws_on = ["1059", "1367", "vtt.5"]
+governs = ["isocosm-native::ruleset::spells"]
+
+[cases."1369"]
+title = "Which bodies roll a Shatter save"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Resolve ordinary saves unless the GM marks a sheet inorganic."
+draws_on = ["1367", "vtt.5"]
+governs = ["isocosm-native::ruleset::spells"]
+
+[cases."1370"]
+title = "The Family board draws and aims at disclosed matter"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "The Family board shows motion but targets admitted placements."
+draws_on = ["1310", "1317", "1367", "stack.15"]
+governs = ["isocosm-core::encounter_board"]
+
+[cases."1371"]
+title = "A bounded start for motion within one action"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Bind the last motion hint to the admitted result and clip it to the seat."
+draws_on = ["1370", "stack.15"]
+governs = ["isocosm-native::board_hunks"]
+
+[cases."1372"]
+title = "A lineage turn publishes once"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "The entire lineage turn is one admission, preserving the historical reducer."
+draws_on = ["1359", "ecology.1"]
+plans = ["biological-continuity"]
+
+[cases."1373"]
+title = "Connected home populations found together"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "A connecting population prevents a split. Each disconnected group inherits its own subclade."
+draws_on = ["1357", "1358", "1362", "1363", "ecology.2"]
+plans = ["biological-continuity"]
+
+[cases."1374"]
+title = "Birth assigns a stable home"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "A birth assigns its parent's breeding site without moving the parent's home."
+draws_on = ["1362", "1373", "ecology.2"]
+plans = ["biological-continuity"]
+
+[cases."1375"]
+title = "The work part holds material during recovery"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "A part ledger holds pending material. Transport shortage queues recovery; lack of reachable room spills excess."
+draws_on = ["1356", "1360", "1361", "bodies.5"]
+plans = ["biological-continuity"]
+
+[cases."1376"]
+title = "The inherited group is a subclade"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "Use subclade for ecological descent without breaking historical names."
+draws_on = ["1338", "1373", "naming.3"]
+plans = ["biological-continuity"]
+
+[cases."1377"]
+title = "Shared choice precedes local comparisons"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Local choices use one post-shared baseline and publish with the shared result."
+draws_on = ["1359", "1372", "ecology.1"]
+plans = ["biological-continuity"]
+
+[cases."1378"]
+title = "Isolation history and scoring costs are bounded"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Store bounded ancestry and sparse exchanges. Measure grouping, storage and trial cost."
+draws_on = ["1363", "1374", "1377", "ecology.2"]
+plans = ["biological-continuity"]
+
+[cases."1379"]
+title = "Stalled claims persist by target"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Hold a claim per target without a timeout. Fold only equal histories and claims."
+draws_on = ["1356", "1364", "1375", "bodies.13"]
+plans = ["biological-continuity"]
+
+[cases."1380"]
+title = "An acquisition follows the eater"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Localize whole-part acquisition to the eater's subclade."
+draws_on = ["1203", "1353", "1376", "ecology.1"]
+plans = ["biological-continuity"]
+
+[cases."1381"]
+title = "Biological inheritance includes form and traits"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Resolve form and traits locally, keeping ownership and turn timing shared."
+draws_on = ["1353", "1376", "ecology.1"]
+plans = ["biological-continuity"]
+
+[cases."1382"]
+title = "The player can delegate local review"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Offer every local review to the player, with explicit delegation."
+draws_on = ["1359", "1377", "mesocosm.6"]
+plans = ["biological-continuity"]
+
+[cases."1383"]
+title = "Route capacity expires each tick"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "An infrequent bill uses the remaining capacity on its due tick."
+draws_on = ["1360", "1375", "bodies.5"]
+plans = ["biological-continuity"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -7671,6 +7807,90 @@ source = "design_docs/2026-12-13_biological_continuity_plan.md"
 area = "Processes and rules"
 summary = "Only deliberate changes to unspecialized inherited weights cross branch boundaries."
 draws_on = ["1365"]
+
+[decisions."biological-continuity D19"]
+title = "A lineage turn publishes once (2026-12-13), promoted to case 1372"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "The entire lineage turn is one admission, preserving the historical reducer."
+draws_on = ["1372"]
+
+[decisions."biological-continuity D20"]
+title = "Connected home populations found together (2026-12-13), promoted to case 1373"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "A connecting population prevents a split. Each disconnected group inherits its own subclade."
+draws_on = ["1373"]
+
+[decisions."biological-continuity D21"]
+title = "Birth assigns a stable home (2026-12-13), promoted to case 1374"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "A birth assigns its parent's breeding site without moving the parent's home."
+draws_on = ["1374"]
+
+[decisions."biological-continuity D22"]
+title = "The work part holds material during recovery (2026-12-13), promoted to case 1375"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "A part ledger holds pending material. Transport shortage queues recovery; lack of reachable room spills excess."
+draws_on = ["1375"]
+
+[decisions."biological-continuity D23"]
+title = "The inherited group is a subclade (2026-12-13), promoted to case 1376"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Naming"
+summary = "Use subclade for ecological descent without breaking historical names."
+draws_on = ["1376"]
+
+[decisions."biological-continuity D24"]
+title = "Shared choice precedes local comparisons (2026-12-13), promoted to case 1377"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Local choices use one post-shared baseline and publish with the shared result."
+draws_on = ["1377"]
+
+[decisions."biological-continuity D25"]
+title = "Isolation history and scoring costs are bounded (2026-12-13), promoted to case 1378"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Store bounded ancestry and sparse exchanges. Measure grouping, storage and trial cost."
+draws_on = ["1378"]
+
+[decisions."biological-continuity D26"]
+title = "Stalled claims persist by target (2026-12-13), promoted to case 1379"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "Hold a claim per target without a timeout. Fold only equal histories and claims."
+draws_on = ["1379"]
+
+[decisions."biological-continuity D27"]
+title = "An acquisition follows the eater (2026-12-13), promoted to case 1380"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Localize whole-part acquisition to the eater's subclade."
+draws_on = ["1380"]
+
+[decisions."biological-continuity D28"]
+title = "Biological inheritance includes form and traits (2026-12-13), promoted to case 1381"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "Resolve form and traits locally, keeping ownership and turn timing shared."
+draws_on = ["1381"]
+
+[decisions."biological-continuity D29"]
+title = "The player can delegate local review (2026-12-13), promoted to case 1382"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Mesocosm"
+summary = "Offer every local review to the player, with explicit delegation."
+draws_on = ["1382"]
+
+[decisions."biological-continuity D30"]
+title = "Route capacity expires each tick (2026-12-13), promoted to case 1383"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Bodies and anatomy"
+summary = "An infrequent bill uses the remaining capacity on its due tick."
+draws_on = ["1383"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -9480,7 +9700,7 @@ title = "Matter in the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
 summary = "Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess."
-draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361"]
+draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361", "1375", "1383"]
 
 [statements."bodies.6"]
 title = "Recipes and growth"
@@ -9536,7 +9756,7 @@ title = "Healing and fragments"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
 summary = "Rest can advance an existing job without repricing it. Preserve tissue and the one-cell limit. Severed parts retain physical identity."
-draws_on = ["227", "470", "485", "486", "712", "713", "714", "715", "719", "810", "811", "812", "1307", "1355", "1356", "1364"]
+draws_on = ["227", "470", "485", "486", "712", "713", "714", "715", "719", "810", "811", "812", "1307", "1355", "1356", "1364", "1379"]
 
 [statements."bodies.14"]
 title = "Defence"
@@ -9626,15 +9846,15 @@ draws_on = ["1233", "1243", "1341", "processes.14"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Each branch scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or branch."
-draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359"]
+summary = "Each subclade scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or split."
+draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381"]
 
 [statements."ecology.2"]
 title = "Regions follow biomass"
 source = "design_docs/doctrine.md"
 area = "Ecology"
 summary = "Isolation is measured by home breeding site and generations of descent. Only migrant reproduction resets it. Regions still follow biomass."
-draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363"]
+draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363", "1373", "1374", "1378"]
 
 [statements."ecology.3"]
 title = "The web's health"
@@ -9795,7 +10015,7 @@ title = "The edit and its sheet"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "A player edits their last-played lineage by a draft from what it ate over every lineage's drift, with a creative mode; players sharing a lineage add to its gene pool and individuate from its budget; the edit reads against a sheet derived from the grown body, previewed per ingredient."
-draws_on = ["1200", "1215", "1219", "1221", "bodies.6", "ecology.1"]
+draws_on = ["1200", "1215", "1219", "1221", "1382", "bodies.6", "ecology.1"]
 
 [statements."mesocosm.7"]
 title = "Colonies"
@@ -9893,7 +10113,7 @@ title = "One word, one sense"
 source = "design_docs/doctrine.md"
 area = "Naming"
 summary = "A word carries one sense; a second sense takes a new word, not a qualifier."
-draws_on = ["157", "251", "252", "340", "434", "1219", "1222"]
+draws_on = ["157", "251", "252", "340", "434", "1219", "1222", "1376"]
 
 [statements."naming.4"]
 title = "The rule catalogue's names"
@@ -10342,7 +10562,7 @@ title = "Hunks over the world grid"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
 summary = "A hunk is immutable voxel content with an integer placement, a free quat while moving and a cube rotation on whole cells at rest, always; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter."
-draws_on = ["414", "670", "696", "1306", "1310", "stack.5", "stack.7", "world.7"]
+draws_on = ["414", "670", "696", "1306", "1310", "1370", "1371", "stack.5", "stack.7", "world.7"]
 stack = true
 
 [statements."vtt.1"]
@@ -10378,7 +10598,7 @@ title = "The table plays editions faithfully"
 source = "design_docs/doctrine.md"
 area = "The VTT"
 summary = "The table plays editions faithfully and saves enabled options and their reconciliation. Other modules can address ongoing effects and request operations under the originating rules."
-draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282", "1290"]
+draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282", "1290", "1367", "1368", "1369"]
 
 [statements."vtt.6"]
 title = "Each edition declares its campaign's shape"

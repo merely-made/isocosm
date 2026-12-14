@@ -51,7 +51,9 @@ impl Board {
         );
     }
 
-    fn push(self, built: &mut Built, state: &State, access: OrdinaryAccess) -> Result<(), String> {
+    #[allow(clippy::too_many_arguments)]
+    fn push(mut self, built: &mut Built, state: &State, access: OrdinaryAccess, session: &Session,
+        sections: &BTreeMap<String, Vec<u8>>, game: &GameBindings, pathfinder: bool) -> Result<(), String> {
         let mut values = Vec::new();
         if let Some(turn) = state.encounter.as_ref().and_then(|e| e.current())
             && self.tokens.iter().any(|t| t.body == u64::from(turn.token))
@@ -75,9 +77,19 @@ impl Board {
             VALUE,
             serde_json::to_string(&board).map_err(|e| e.to_string())?,
         ));
+        let layer = super::board_hunks::layer(&board, session, sections, game, access);
+        if let Some(layer) = &layer {
+            values.push(value(isocosm_core::encounter_board::HUNK_VALUE,
+                serde_json::to_string(layer).map_err(|e| e.to_string())?));
+        }
+        if !pathfinder {
+            super::edition_controls::casts(&board, layer.as_ref(), state, session, access,
+                &mut self.actions, &mut self.acts, &mut values)?;
+        }
+        let edition = if pathfinder { "pf2e" } else { "5e" };
         built.push(
             Item {
-                id: format!("pf2e-board:{}", self.site),
+                id: format!("{edition}-board:{}", self.site),
                 card: card("Encounter board", values, &[BADGE]),
                 actions: self.actions,
             },
@@ -126,9 +138,10 @@ pub(super) fn append(
     sections: &BTreeMap<String, Vec<u8>>,
     game: &GameBindings,
 ) -> Result<(), String> {
-    if !sheets_pf2e::plays(sections)? {
+    let Some(edition) = isocosm_system::lattice::Edition::from_pack(&ruleset::edition(sections)?) else {
         return Ok(());
-    }
+    };
+    let pathfinder = edition == isocosm_system::lattice::Edition::Pf2e;
     let state = State::read(sections)?.unwrap_or_else(|| State::new(session.sim.genesis().seed));
     let access = cx.cut.access;
     let observer = access.subject.map(|body| body.0);
@@ -146,8 +159,25 @@ pub(super) fn append(
             sites.entry(site).or_default().push(position);
         }
     }
+    // A native founding can supply a resident pose without an authored
+    // character binding. Never let such a pose bypass a player's eye.
+    let mut residents = BTreeMap::<u64, Vec<BoardToken>>::new();
+    if !pathfinder && access.seat == Seat::Dm {
+        for id in state.sheets.keys().map(|id| u64::from(id.0)) {
+            let Some(p) = session.sim.state().spatial_poses.get(&id) else {continue};
+            let Some(body) = session.sim.state().population.get(id) else {continue};
+            if body.resident_site() != Some(p.site) || body.arrived != p.arrived
+                || body.patch.is_none() || !cx.cut.visible.sites.contains(&p.site)
+                || !cx.cut.visible.shows(id) {continue}
+            sites.entry(p.site).or_default();
+            residents.entry(p.site).or_default().push(BoardToken {
+                body: id, at: p.pose.at, active: false,
+                name: body.authored.as_ref().map_or_else(||format!("Character {id}"),|a|a.name.clone()),
+            });
+        }
+    }
     let active = state.encounter.as_ref().and_then(|e| e.current());
-    let encounter_sites = if access.seat == Seat::Dm && state.encounter.is_none() {
+    let encounter_sites = if pathfinder && access.seat == Seat::Dm && state.encounter.is_none() {
         play::encounter_sites(&state.current_map(session)?, session)
     } else {
         BTreeMap::new()
@@ -167,7 +197,8 @@ pub(super) fn append(
         };
         let mut board = Board {
             site,
-            spacing: state.cells_per_square.unwrap_or(1),
+            spacing: if pathfinder { state.cells_per_square.unwrap_or(1) }
+                else { ruleset::world::lattice(&state,session,site,edition).cells_per_square },
             cells: BTreeMap::new(),
             tokens: Vec::new(),
             actions: Vec::new(),
@@ -191,6 +222,12 @@ pub(super) fn append(
                 active: active.is_some_and(|t| u64::from(t.token) == p.entity),
             });
             board.cells.insert(at, None);
+        }
+        for token in residents.remove(&site).unwrap_or_default() {
+            if !board.tokens.iter().any(|t| t.body == token.body) {
+                board.cells.insert(token.at, None);
+                board.tokens.push(token);
+            }
         }
         if board.tokens.is_empty() {
             continue;
@@ -341,9 +378,9 @@ pub(super) fn append(
                 }
             }
         }
-        board.push(built, &state, access)?;
+        board.push(built, &state, access, session, sections, game, pathfinder)?;
     }
-    if access.seat == Seat::Dm && state.encounter.is_none() {
+    if pathfinder && access.seat == Seat::Dm && state.encounter.is_none() {
         super::encounter_roster::append(built, cx, session, &encounter_sites);
     }
     Ok(())

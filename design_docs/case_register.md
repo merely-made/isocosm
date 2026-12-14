@@ -329,12 +329,19 @@ three design docs that cite it. The record holds the words.
 | 1302 | Hidden units carry a mark from the boundary that added them; at a hybrid cross shared marks are averaged and the rest cross whole. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1304 | A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1338 | Regional selection acts on inherited branches. Movement and redrawing a region do not change descent. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
-| 1353 | Specialized parameters stay local. Unchanged parameters follow the shared recipe. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1353 | Specialized parameters stay local. Unchanged parameters follow the shared recipe. | [biological continuity](2026-12-13_biological_continuity_plan.md), [DOC README](DOC_README.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1357 | Generations apart can found a branch before traits diverge. Paid specialization remains available. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1358 | Only migrant reproduction resets pending separation. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1359 | Local outcomes decide branch changes; the whole lineage judges shared edits. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1362 | Home breeding sites distinguish populations within a descent. Scatter alone is not exchange. | [biological continuity](2026-12-13_biological_continuity_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1363 | Each side needs a strict majority of living local descendants at the world's depth, three by default. | [biological continuity](2026-12-13_biological_continuity_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
+| 1372 | The entire lineage turn is one admission, preserving the historical reducer. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1373 | A connecting population prevents a split. Each disconnected group inherits its own subclade. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1374 | A birth assigns its parent's breeding site without moving the parent's home. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1377 | Local choices use one post-shared baseline and publish with the shared result. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1378 | Store bounded ancestry and sparse exchanges. Measure grouping, storage and trial cost. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1380 | Localize whole-part acquisition to the eater's subclade. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1381 | Resolve form and traits locally, keeping ownership and turn timing shared. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 
 ## Bodies and anatomy
 
@@ -497,6 +504,9 @@ three design docs that cite it. The record holds the words.
 | 1360 | Ordered bills share the remaining route capacity. Meal repairs precede growth. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1361 | Permanent target loss returns material to reachable stores, then ground. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1364 | Rest contributes at the existing quote, preserving its floor and completion limit. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1375 | A part ledger holds pending material. Transport shortage queues recovery; lack of reachable room spills excess. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1379 | Hold a claim per target without a timeout. Fold only equal histories and claims. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1383 | An infrequent bill uses the remaining capacity on its due tick. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 
 ## Record and history
 
@@ -963,6 +973,7 @@ three design docs that cite it. The record holds the words.
 | 1248 | The world itself is the top world-class lineage, held by regard read from the web's health, its levers the bounded offsets, time's flow and cycles. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1249 | Time runs at play speed only while something attended needs it and otherwise passes over the coarse step, aiming at a round of an hour or two as a measured bar. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1251 | Mesocosm's v1 is the middle scale's solo loop with members learning, the world map read-only between rounds, at 1249's tempo; the other kingdoms and levers after. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1382 | Offer every local review to the player, with explicit delegation. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 
 ## Eponym
 
@@ -1096,6 +1107,11 @@ three design docs that cite it. The record holds the words.
 | 1290 | Ongoing effects have shared identities. Discovery follows the observer's capabilities and the originating rules resolve operations on an instance. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 | 1293 | Downtime may run up to an agreed duration and stop the shared clock on the first declared event its seat can notice. Continuing requires fresh consent. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
 | 1308 | A battlemap's squares are a fixed lattice over the volume; spells, acts and DM tools edit the volume through one path; destroying owned matter is a deed against its owners. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
+| 1367 | Resolve Fire Bolt and Shatter as edition casts and offer GM rulings for the full catalog. | [hunks](2026-12-07_hunks_plan.md) |
+| 1368 | Derive spell numbers per grant and track the component independently. | none |
+| 1369 | Resolve ordinary saves unless the GM marks a sheet inorganic. | none |
+| 1370 | The Family board shows motion but targets admitted placements. | none |
+| 1371 | Bind the last motion hint to the admitted result and clip it to the seat. | none |
 
 ## Naming
 
@@ -1128,6 +1144,7 @@ three design docs that cite it. The record holds the words.
 | 1309 | A loose voxel volume is a hunk; orientation, cube rotation, quat, placement, footprint, occupancy view, rubble and weld are names; turn is not used. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1314 | March is the box pass for bodies and hunks and the lens's older pass is the heightfield pass; tenant stays as the plain-data crate's name; MOTION_SCALE, SiteStore, EditBy, MatterTo, EditRight and SectionKey are names. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1315 | The fourth field class, for stored conditions, is named Stored. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
+| 1376 | Use subclade for ecological descent without breaking historical names. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 
 ## Licensing and sources
 

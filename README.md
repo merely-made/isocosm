@@ -78,6 +78,41 @@ campaign directory with a `campaigns` subdirectory. Launch
 `ars_table` example belongs to `isocosm-native` with the `endpoint`
 feature. Repeat `--book` to include additional supplements.
 
+### Cast on the Family board
+
+On a 5e Family table, use **Character sheets** as GM to create a sheet
+for each placed combatant. In **Spellcasting**, enter `{"ability":"int"}`
+under **Action details** and choose **Set Fire Bolt** or **Set Shatter**.
+The sheet calculates the attack bonus from the chosen ability and
+proficiency, and the save DC by adding 8. The fields `attack_override` and
+`dc_override` replace their respective results for that grant only.
+Resubmit the ability alone to return to calculated values.
+
+- Give Shatter a slot of level 2 or higher and **Supply component or focus**.
+  Losing the component leaves the grant intact. **Mark inorganic** gives
+  that creature disadvantage on its Shatter save.
+- If a five-foot square spans the site, set the physical scale first in
+  **Native operation authoring**. Enter e.g. `{"cells_per_square":1}`
+  for a world where each native cell represents five feet. Once a strike
+  fixes a site's section grid, that site's measure takes precedence.
+- On **Table time and party**, use the window for the body you control.
+  In a marked world select its admitted eye. Choose a named creature for
+  Fire Bolt, or select a solid cell and use the object action. A creature
+  hit does not ignite terrain. Select a point and a slot for Shatter:
+  the 10-foot burst includes allies and the caster. One damage roll feeds
+  saves and section damage. Bodies without 5e sheets skip edition damage.
+- Inspect a piece by its settled marker, even during the 200 ms motion.
+  To aim by hand enter `{"to":[12,4,9]}` in native x, height, z cells.
+  Choose a disclosed location on that actor’s board. Check the last cast
+  and the GM’s **Table result** for rolls. Rejected casts spend nothing.
+- In **Native operation authoring** the GM can rule any of the 70 5e or
+  two PF2e world records. Use the actor’s body ID and a native aim, e.g.
+  `{"actor":1,"aim":{"to":[12,4,9]},"damage":"3d8"}`. Include damage for
+  rolled strikes; put a listed `option`, extra `points` or a `drawn` shape
+  inside `aim` as needed. **World materials** maps a pack name to a world
+  key; `{"key":null}` clears the override. A GM world use does not charge
+  a slot or change creature HP. Use the normal cast for those effects.
+
 ### Play the Pathfinder encounter
 
 The installed macOS app includes the table tool and its rules packs. From the

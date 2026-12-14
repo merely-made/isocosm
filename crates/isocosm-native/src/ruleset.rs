@@ -21,6 +21,7 @@ pub mod ars;
 mod elapsed;
 mod frame;
 pub(crate) mod pathfinder;
+pub mod spells;
 pub mod world;
 
 pub use elapsed::{ElapsedClock, elapsed_clock};
@@ -197,6 +198,19 @@ pub enum Action {
     MapMaterial {
         name: String,
         key: Option<String>,
+    },
+    GrantSpell {
+        actor: u64,
+        spell: spells::Spell,
+        grant: Option<spells::Grant>,
+    },
+    Inorganic { actor: u64, inorganic: bool },
+    SpellFocus { actor: u64, available: bool },
+    CastNative {
+        actor: u64,
+        spell: spells::Spell,
+        target: spells::SpellTarget,
+        rank: u8,
     },
 }
 
@@ -434,6 +448,11 @@ pub fn apply(
         return Err("edition history limit reached".into());
     }
     let mut map = state.current_map(session)?;
+    let poses = if matches!(action, Action::RuleUse { .. } | Action::CastNative { .. }) {
+        let game = crate::native::GameBindings::decode(sections.get(crate::MODE).map_or(&[],Vec::as_slice))?;
+        let current = game.current_positions(session);
+        Some((game, current))
+    } else { None };
     let (note, rolls) = if let Some(ruled) = world::rule(&set, &mut state, session, sections, access, action)? {
         ruled
     } else if edition == pf2e::SYSTEM {
@@ -445,7 +464,10 @@ pub fn apply(
     };
     // An action's edits land within its resolution, and what they set
     // moving settles before the next turn reads the board (brief §11.7).
-    crate::native::hunks::settle(session)?;
+    crate::endpoint::board_hunks::settle(session, sections)?;
+    if let Some((mut game, current)) = poses && game.recheck_positions(session, current) {
+        sections.insert(crate::MODE.into(), game.encode()?);
+    }
     state.take_map(map);
     state.log.push(Log {
         by: access.participant.0,

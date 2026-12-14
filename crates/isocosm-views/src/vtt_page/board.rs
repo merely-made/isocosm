@@ -16,6 +16,12 @@ pub(crate) const CSS: &str = r#"
 .vtt-family .vtt-page.vtt-with-board { width: 85%; max-width: 720px; }
 .vtt-board-viewport { overflow: auto; max-height: 360px; background-color: #101820; border: 1px solid #384750; margin: 4px 0 8px; }
 .vtt-board-canvas { position: relative; margin: 0 auto; }
+.vtt-scene { position: absolute; top: 0; left: 0; cursor: crosshair; }
+.vtt-object { position: absolute; width: 12px; height: 12px; border-radius: 6px; border: 2px solid #ffda8b; background-color: #513621; padding: 0; cursor: pointer; }
+.vtt-object:hover, .vtt-object:focus, .vtt-object.vtt-aimed { border-color: #fff; background-color: #da562e; }
+.vtt-target { color: #ffda8b; font-size: 12px; margin: 4px 0; }
+.tile.vtt-point { background-color: #81b8d5; border: 0; padding: 0; cursor: crosshair; }
+.tile.vtt-point:hover, .tile.vtt-point:focus { background-color: #cbeaf9; }
 .tile.vtt-board-cell, .tile.vtt-board-cell:hover { background-color: #4b5b64; }
 .vtt-board-cell.vtt-board-stride { background-color: #418984; border: 0; padding: 0; cursor: pointer; }
 .vtt-board-cell.vtt-board-stride:hover, .vtt-board-cell.vtt-board-stride:focus { background-color: #8ce4cf; }
@@ -162,6 +168,8 @@ pub(super) fn render(view: &VttProjectionView, item: &VttCardView) -> (UiChild, 
                 .attr("style", style),
                 move |ui: &mut UiState, _| ui.request_vtt_action(&projection, &card, &id, cut),
             )));
+        } else if crate::encounter::shatter(item) {
+            nodes.push(crate::encounter::landing(view,item,cell.at,style));
         } else {
             nodes.push(Box::new(
                 el("div", ())

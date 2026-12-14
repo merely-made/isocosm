@@ -50,11 +50,66 @@ pub struct UseAim {
     pub option: Option<String>,
 }
 
+/// A section is read in its entirety, even if only a single cell was
+/// selected. Guard its dimensions separately from the effect's bounds.
+pub(super) fn check_grid(grid: SectionGrid, side: u64) -> Result<(), String> {
+    if u64::from(grid.cells_per_square) >= side {
+        return Err("object section spans a whole site side; calibrate the table".into());
+    }
+    Ok(())
+}
+
+/// The GM can name any point in this site. Reject malformed input before
+/// template arithmetic (including the drawn shape's own extent). Unit
+/// sections use i32 columns and levels, even for a coarser edition grid.
+fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
+    let atlas = session.sim.atlas()?;
+    let side = atlas.footprint().side;
+    let cell = |p: &[i64; 3]| p.iter().all(|&v| i32::try_from(v).is_ok());
+    for p in std::iter::once(&aim.to).chain(&aim.points) {
+        if !cell(p) || [p[0], p[2]].iter().any(|&v| v < 0 || v as u64 >= side) {
+            return Err("aim outside the caster's site or native section range".into());
+        }
+    }
+    let Some(shape) = &aim.drawn else {
+        return Ok(());
+    };
+    let size = |n: &u64| u32::try_from(*n).is_ok();
+    let bounded = match shape {
+        Shape::Box { min, max } => cell(min) && cell(max),
+        Shape::Sphere { centre, radius } => cell(centre) && size(radius),
+        Shape::Route { points, radius } => points.iter().all(cell) && size(radius),
+        Shape::Wall {
+            points,
+            thickness,
+            height,
+        } => points.iter().all(cell) && size(thickness) && size(height),
+        Shape::OrientedBox { centre, half, .. } => cell(centre) && half.iter().all(size),
+        Shape::Content { .. } => false,
+    };
+    if !bounded {
+        return Err("invalid drawn shape or native section range".into());
+    }
+    Edit {
+        op: Op::Carve,
+        shape: shape.clone(),
+    }
+    .check(&atlas)?;
+    let [lo, hi] = shape.extent(&atlas)?;
+    if [0, 2]
+        .iter()
+        .any(|&k| hi[k] <= 0 || (lo[k] >= 0 && lo[k] as u64 >= side))
+    {
+        return Err("drawn shape outside the caster's site".into());
+    }
+    Ok(())
+}
+
 /// Micrometres in a foot.
 const FOOT: u64 = 304_800;
 
 /// The world's records for the table's edition.
-pub(super) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> {
+pub(crate) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> {
     let edition = Edition::from_pack(&set.edition)
         .ok_or_else(|| format!("{} measures no board for world effects", set.edition))?;
     let primary = *set.resolve()?.first().ok_or("an edition with no pack")?;
@@ -62,7 +117,7 @@ pub(super) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> 
 }
 
 /// The lattice `site` is measured on.
-fn lattice(state: &State, session: &Session, site: Id, edition: Edition) -> Lattice {
+pub(crate) fn lattice(state: &State, session: &Session, site: Id, edition: Edition) -> Lattice {
     if let Some(fixed) = session.sim.state().sections.get(&site) {
         return Lattice {
             origin: fixed.grid.origin,
@@ -100,7 +155,7 @@ fn middle(lattice: &Lattice, spot: Spot) -> [i64; 3] {
 /// the first open cell over the solid under that pivot (ground or a
 /// resting hunk), searched a site's side down; the pivot's own height
 /// where nothing is under it.
-fn standing(session: &Session, site: Id, at: [i64; 3]) -> Result<[i64; 3], String> {
+pub(super) fn standing(session: &Session, site: Id, at: [i64; 3]) -> Result<[i64; 3], String> {
     let atlas = session.sim.atlas()?;
     let side = i64::try_from(Atlas::footprint(&atlas).side).unwrap_or(i64::MAX);
     let column = Shape::Box {
@@ -150,7 +205,7 @@ fn material(
 }
 
 /// The cells of the straight walk from `from` to `to`, both ends left out.
-fn walk(from: [i64; 3], to: [i64; 3]) -> impl Iterator<Item = [i64; 3]> {
+pub(super) fn walk(from: [i64; 3], to: [i64; 3]) -> impl Iterator<Item = [i64; 3]> {
     let d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     let n = d.iter().map(|c| c.abs()).max().unwrap_or(0);
     (1..n).map(move |i| {
@@ -204,7 +259,7 @@ impl Admitted {
 }
 
 /// `aim` from the cell `from`, in the lattice's spots.
-fn aimed(lattice: &Lattice, from: [i64; 3], aim: &UseAim) -> Result<Aim, String> {
+pub(super) fn aimed(lattice: &Lattice, from: [i64; 3], aim: &UseAim) -> Result<Aim, String> {
     Ok(Aim {
         from: spot(lattice, from)?,
         to: spot(lattice, aim.to)?,
@@ -253,6 +308,7 @@ pub(super) fn admit(
         .resident_site()
         .ok_or("a use needs a body standing in a site")?;
     let lattice = lattice(state, session, site, edition);
+    check_aim(session, aim)?;
     let from = standing(session, site, frame::point(session, sections, actor)?)?;
     let aimed = aimed(&lattice, from, aim)?;
     let grid = SectionGrid {
@@ -286,50 +342,92 @@ pub(super) fn admit(
             units_per_cell,
         };
         for (effect, from) in records.emit_from(emission, &aimed, &ctx)? {
-            let WorldEffect::Strike {
-                shape,
-                damage,
-                kind,
-            } = &effect
-            else {
-                session.command(Command::Effect { site, effect, by })?;
-                out.effects += 1;
-                continue;
-            };
-            // A strike reaches what an edit may: less than a site's side.
-            let probe = Edit {
-                op: Op::Carve,
-                shape: shape.clone(),
-            };
-            probe.check(&session.sim.atlas()?)?;
-            let struck = session.sim.sections_in(site, grid, shape)?;
-            let sees = seen(middle(&lattice, from), &struck);
-            let key = |m: u8| {
-                let materials = &session.sim.genesis().world.materials;
-                materials
-                    .get(usize::from(m))
-                    .map_or_else(String::new, |m| m.key.clone())
-            };
-            let at = |s: &Section| struck.iter().position(|t| t.key == s.key);
-            let hits = read_strike(&records.sections, &struck, *damage, kind, scale, key, |s| {
-                at(s).is_some_and(|i| sees[i])
-            });
-            if hits.is_empty() {
-                continue;
-            }
-            let outcome = session.command(Command::Strike {
+            land(
+                session,
+                &records,
                 site,
                 grid,
-                hits: hits.clone(),
+                scale,
+                effect,
+                middle(&lattice, from),
                 by,
-            })?;
-            let emptied: Vec<serde_json::Value> =
-                serde_json::from_str(&outcome).map_err(|e| e.to_string())?;
-            out.struck += hits.len();
-            out.emptied += emptied.len();
+                &mut out,
+            )?;
         }
     }
     Ok(out)
+}
+
+/// One instantiated record effect. Procedures and rulings share section
+/// resistance, line of effect and the same authoritative native commands.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn land(
+    session: &mut Session,
+    records: &WorldRecords,
+    site: Id,
+    grid: SectionGrid,
+    scale: Scale,
+    effect: WorldEffect,
+    origin: [i64; 3],
+    by: EditBy,
+    out: &mut Admitted,
+) -> Result<(), String> {
+    let WorldEffect::Strike {
+        shape,
+        damage,
+        kind,
+    } = &effect
+    else {
+        // A shift enumerates both volumes before editing individual cells.
+        // Its source is pack-derived; the user draws the destination.
+        if let WorldEffect::Shift { from, to } = &effect {
+            let atlas = session.sim.atlas()?;
+            for shape in [from, to] {
+                Edit {
+                    op: Op::Carve,
+                    shape: shape.clone(),
+                }
+                .check(&atlas)?;
+            }
+        }
+        session.command(Command::Effect { site, effect, by })?;
+        out.effects += 1;
+        return Ok(());
+    };
+    // A strike reaches what an edit may: less than a site's side.
+    let probe = Edit {
+        op: Op::Carve,
+        shape: shape.clone(),
+    };
+    let atlas = session.sim.atlas()?;
+    check_grid(grid, atlas.footprint().side)?;
+    probe.check(&atlas)?;
+    let struck = session.sim.sections_in(site, grid, shape)?;
+    let sees = seen(origin, &struck);
+    let key = |m: u8| {
+        let materials = &session.sim.genesis().world.materials;
+        materials
+            .get(usize::from(m))
+            .map_or_else(String::new, |m| m.key.clone())
+    };
+    let at = |s: &Section| struck.iter().position(|t| t.key == s.key);
+    let hits = read_strike(&records.sections, &struck, *damage, kind, scale, key, |s| {
+        at(s).is_some_and(|i| sees[i])
+    });
+    if hits.is_empty() {
+        return Ok(());
+    }
+    let outcome = session.command(Command::Strike {
+        site,
+        grid,
+        hits: hits.clone(),
+        by,
+    })?;
+    let emptied: Vec<serde_json::Value> =
+        serde_json::from_str(&outcome).map_err(|e| e.to_string())?;
+    out.struck += hits.len();
+    out.emptied += emptied.len();
+    Ok(())
 }
 
 /// Admits what a built procedure emitted, aimed at `target`'s point (the

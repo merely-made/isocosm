@@ -15525,6 +15525,129 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 284, 609, 610, processes.7, sim-execution D25, sim-execution D26, sim-execution D35, sim-execution D38, sim-execution D40, sim-execution D41 · governs cosmograph::schedule, cosmograph::spatial · summary Spatial settlement and far-food competition follow native ticks, independent of advance cuts.
 
+1367. **The table resolves Fire Bolt and Shatter.**
+      2026-12-13. Which world uses get edition procedures rather than
+      just a ruling? Mark chose "Both spells, plus GM controls for the
+      full catalog. Keep creature and object targeting distinct."
+      Outcome: refines hunks D10. Fire Bolt aims at one creature or one
+      object. Shatter rolls damage once for the burst, applying the
+      edition saves and world section rules to their respective targets.
+
+      Links: area The VTT · draws on 1305, vtt.5, hunks D10 · governs isocosm-native::ruleset · summary Resolve Fire Bolt and Shatter as edition casts and offer GM rulings for the full catalog.
+
+1368. **Casting ability and exceptional spell numbers.**
+      2026-12-13. Mark asked of entering spell numbers, "but what if they
+      can't? this sounds like the sort of thing that we'd standardize".
+      He chose "GM grants each spell with a casting ability. Derive attack
+      and DC from the live sheet, with optional explicit overrides for
+      exceptions." On components he chose "Separate sheet control for
+      material or focus available. Keep the grant if it’s lost. Fire Bolt
+      doesn’t need it." Outcome: applies VTT 5. A number overridden on
+      one grant does not change the other number or the base sheet.
+
+      Links: area The VTT · draws on 1059, 1367, vtt.5 · governs isocosm-native::ruleset::spells · summary Derive spell numbers per grant and track the component independently.
+
+1369. **Which bodies roll a Shatter save.**
+      2026-12-13. Is an undeclared composition a reason to block the
+      whole burst? Mark chose "Ordinary save by default on a 5e sheet.
+      GM marks inorganic exceptions. Bodies without an edition sheet
+      stay outside edition damage." Outcome: applies VTT 5. A flagged
+      inorganic creature saves with disadvantage.
+
+      Links: area The VTT · draws on 1367, vtt.5 · governs isocosm-native::ruleset::spells · summary Resolve ordinary saves unless the GM marks a sheet inorganic.
+
+1370. **The Family board draws and aims at disclosed matter.**
+      2026-12-13. Which table and which placement? Mark chose "Put the
+      fight on the shipping Family board with seat-disclosed motion, and
+      feed its geometry into the shared 3D renderer." And "Inspect and
+      aim at admitted objects; during motion, mark their settled locations
+      for targeting." Outcome: refines Stack 15. A peer cannot target
+      the interpolation or gain sight by changing renderers.
+
+      Links: area The VTT · draws on 1310, 1317, 1367, stack.15 · governs isocosm-core::encounter_board · summary The Family board shows motion but targets admitted placements.
+
+1371. **A bounded start for motion within one action.**
+      2026-12-13. A detached piece can settle before a peer sees it.
+      Rather than keep starts only in host memory, Mark chose "Keep the
+      latest bounded motion hint beside the host’s accepted result.
+      Match it to current placements and disclose only visible endpoints."
+      Outcome: applies Stack 15. Missing or stale presentation data cannot
+      invalidate an accepted placement or replay a simulation step.
+
+      Links: area The VTT · draws on 1370, stack.15 · governs isocosm-native::board_hunks · summary Bind the last motion hint to the admitted result and clip it to the seat.
+
+1372. **A lineage turn publishes once.**
+      2026-12-13. How should a turn with multiple changes replay? Mark chose "One atomic lineage-turn command including shared and local results. Keep the old reducer for old saves."
+      Outcome: refines Ecology 1. A rejected turn leaves neither a committed prefix nor a consumed practice batch.
+
+      Links: area Ecology · draws on 1359, ecology.1 · plans biological-continuity · summary The entire lineage turn is one admission, preserving the historical reducer.
+
+1373. **Connected home populations found together.**
+      2026-12-13. Does a pair split while both still exchange with a third population? Mark chose "One subclade per connected group once the graph splits. Include living members by home, preserve prior ancestry and keep lineages separate after contact."
+      Outcome: refines Ecology 2. Connectivity is within a descent. Founding is distinct from naming a new species.
+
+      Links: area Ecology · draws on 1357, 1358, 1362, 1363, ecology.2 · plans biological-continuity · summary A connecting population prevents a split. Each disconnected group inherits its own subclade.
+
+1374. **Birth assigns a stable home.**
+      2026-12-13. Can a migrant reset its own home? Mark chose "Founder’s starting site, then parent’s breeding site for each newborn. A parent keeps its own home and connects it to each site where it breeds."
+      Outcome: refines Ecology 2. Use the accepted birth before newborn scattering.
+
+      Links: area Ecology · draws on 1362, 1373, ecology.2 · plans biological-continuity · summary A birth assigns its parent's breeding site without moving the parent's home.
+
+1375. **The work part holds material during recovery.**
+      2026-12-13. What happens when reachable room exceeds this tick’s transport? Mark chose "Held matter lives in the part ledger. Route 2 now, hold 4 for later return. Spill only what lacks reachable room."
+      Outcome: refines Bodies 5. Of 6 mg with 6 mg reachable room but only 2 mg route capacity, 4 mg remains held. With only 2 mg room, 4 mg spills.
+
+      Links: area Bodies and anatomy · draws on 1356, 1360, 1361, bodies.5 · plans biological-continuity · summary A part ledger holds pending material. Transport shortage queues recovery; lack of reachable room spills excess.
+
+1376. **The inherited group is a subclade.**
+      2026-12-13. What distinguishes this group from a session fork, body grammar and graft? Mark chose "Use subclade in new code, docs and UI. Keep old wire names and existing public readers compatible."
+      Outcome: refines Naming 3. The historical Branch representation remains readable.
+
+      Links: area Naming · draws on 1338, 1373, naming.3 · plans biological-continuity · summary Use subclade for ecological descent without breaking historical names.
+
+1377. **Shared choice precedes local comparisons.**
+      2026-12-13. What state should each subclade score against? Mark chose "Resolve the shared comparison first in a private copy. All subclades score independently from that result, sharing one stay trial. Publish together."
+      Outcome: refines Ecology 1. A local result cannot become the next sibling's baseline.
+
+      Links: area Ecology · draws on 1359, 1372, ecology.1 · plans biological-continuity · summary Local choices use one post-shared baseline and publish with the shared result.
+
+1378. **Isolation history and scoring costs are bounded.**
+      2026-12-13. At 256 sites there are 32,640 pairs. What should the implementation gate measure? Mark chose "Bound stored history by depth, keep only actual exchanges, one stay per baseline. Check rows, forks, bytes and timings at 16/64/256 sites, with timing compared on the same machine."
+      Outcome: applies Ecology 2. Compare on the same host without substituting an arbitrary time limit.
+
+      Links: area Ecology · draws on 1363, 1374, 1377, ecology.2 · plans biological-continuity · summary Store bounded ancestry and sparse exchanges. Measure grouping, storage and trial cost.
+
+1379. **Stalled claims persist by target.**
+      2026-12-13. Does an unfinished job expire or block another target? Mark chose "Keep each valid target’s claim until completed or permanently lost. Merge only exactly equal histories and claims."
+      Outcome: refines Bodies 13. A new request cannot appropriate another job's payment.
+
+      Links: area Bodies and anatomy · draws on 1356, 1364, 1375, bodies.13 · plans biological-continuity · summary Hold a claim per target without a timeout. Fold only equal histories and claims.
+
+1380. **An acquisition follows the eater.**
+      2026-12-13. Does a meal edit shared development? Mark chose "Teach the eater’s subclade only, including its meal counts, lexicon and Partner recipe rule. Keep deliberate shared edits separate."
+      Outcome: refines Ecology 1. A sibling cannot acquire a rule by another group's meal.
+
+      Links: area Ecology · draws on 1203, 1353, 1376, ecology.1 · plans biological-continuity · summary Localize whole-part acquisition to the eater's subclade.
+
+1381. **Biological inheritance includes form and traits.**
+      2026-12-13. Does specialization reach form and healing? Mark chose "Include form and biological traits in inherited development. Keep political regard, player ownership and turn timing on the lineage."
+      Outcome: refines Ecology 1. An acquired form is not a new political identity.
+
+      Links: area Ecology · draws on 1353, 1376, ecology.1 · plans biological-continuity · summary Resolve form and traits locally, keeping ownership and turn timing shared.
+
+1382. **The player can delegate local review.**
+      2026-12-13. Who chooses for a played lineage? Mark chose "The player reviews the shared choice and every subclade, with an explicit option to delegate local choices to the normal scorer."
+      Outcome: refines Mesocosm 6. Delegation is explicit, not inferred from a missing body.
+
+      Links: area Mesocosm · draws on 1359, 1377, mesocosm.6 · plans biological-continuity · summary Offer every local review to the player, with explicit delegation.
+
+1383. **Route capacity expires each tick.**
+      2026-12-13. Can three ticks supply a single periodic bill on a 2 mg route? Mark chose "Only the 2 mg available on the due tick. Unused capacity doesn’t accumulate."
+      Outcome: refines Bodies 5. A period does not multiply transport capacity.
+
+      Links: area Bodies and anatomy · draws on 1360, 1375, bodies.5 · plans biological-continuity · summary An infrequent bill uses the remaining capacity on its due tick.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -265,6 +265,7 @@ struct App {
     /// B2's scene board, built by `init` when the flag is set and `None` —
     /// costing the board nothing at all — when it is not.
     scene_board: Option<scene_board::SceneBoard>,
+    family_scenes: isocosm_views::FamilyScenes,
     profile: bool,
     /// What session, if any, this process runs (from `--host`/`--join`),
     /// consumed once by `init`.

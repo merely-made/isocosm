@@ -164,6 +164,7 @@ impl App {
             native_choreography: Vec::new(),
             last_viewport: (0.0, 0.0),
             scene_board: None,
+            family_scenes: Default::default(),
             profile: std::env::var_os("ISOCOSM_PROFILE").is_some(),
             net_intent: parse_net_intent(),
             net_is_host: false,

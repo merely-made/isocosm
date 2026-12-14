@@ -46,6 +46,8 @@ mod state;
 mod storylet;
 mod theme;
 mod vtt_page;
+mod encounter;
+pub use encounter::FamilyScenes;
 mod widgets;
 
 pub use board::{UiChild, board_root};
