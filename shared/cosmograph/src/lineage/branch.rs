@@ -14,6 +14,8 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::Arc};
 
+pub mod isolation;
+
 /// The original lineage scopes a branch name, even after speciation.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,6 +36,8 @@ impl Entity {
     /// Every birth path starts from the parent. Biological variation is
     /// developed by the ordinary birth rules; only ancestry is copied here.
     pub(crate) fn inherit_birth(&mut self) {
+        // A clone of a parent never brings along its bills or spent routes.
+        self.work = None;
         let born = self.lineage.clone();
         self.provenance = match &self.provenance {
             Provenance::Branched { branch, .. } => Provenance::Branched {
