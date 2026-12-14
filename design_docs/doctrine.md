@@ -340,24 +340,21 @@ Links: draws on 2, 10, 14, 28, 32, 93, 265 · summary Ecology, society and arcs 
 
 ### Processes 6. Similitude and the crowd
 
-Background and foreground agree; the background is cheaper by aggregation.
-Anything of note runs as an individual; the fungible agree in distribution
-over every threshold later processes read, within a bound in the world's rules
-(0.2 per reading at first), certified beside a positive and a negative
-control, an arm failing past 1% refused draws, over planted odd states and
-the fold-lift seam, against the fine sim with nobody watching. What was
-watched is logged; exact agreement is a world setting, statistical the
-default. The aggregate is the one sim's cohort form per site and lineage
-(counts by stage and condition, the heritable trait spread, its matter):
-births, deaths and upkeep from the mass law, encounters from mass-scaled
-functional responses after the field's models, a term fitted per web shape
-only where the checks fail. An attended group runs its noted members
-exactly; a parent with its unweaned young, and a member with a live learned
-delta, run as individuals. The crowd's own chooser covers un-nudged
-territories only, running a band's lineage policy once for all its members.
-Lifting samples by seed, conditioned on every asserted fact; restriction
-conserves the accounts back. A process's coarse form derives from its one
-definition, so scripted hooks run only in the foreground.
+Populations act without a representative body or per-member IDs. Resolve
+distinguishing consequences individually, including dependent young and
+learned differences. Draw identified members by seed subject to all asserted
+facts; return their accounts exactly once. Log what was watched. Replay stays
+deterministic; all-individual execution is a bounded comparison, not a campaign setting.
+The same processes operate on counts by site, lineage, stage and condition,
+joint heritable variation and matter. Mass sets births, deaths and upkeep;
+encounters use mass-scaled functional responses, fitted by web shape only
+where checks fail. Unnudged territories run lineage policy per band.
+Derive each coarse process from its definition; scripted hooks run in foreground.
+Compare every later threshold in distribution against unattended fine runs
+within world bounds (initially 0.2 per reading), with positive and negative
+controls, planted odd states and fold-lift crossings. Fail an arm above 1%
+refused draws. Certify each reading at uncorrected alpha and Holm-correct
+the difference family.
 
 *Implementation status.* A1 ecology can band populations and
 [count eligible reactive births](../shared/cosmograph/src/schedule/births.rs)
@@ -365,11 +362,9 @@ without creating personal histories. Advancing whole regions over a span by
 certified cohort rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24 · summary The noted run as individuals; the fungible agree in distribution; outside the rendered area the one sim's cohort form, mass-law demography and mass-derived encounters, fitted only where checks fail.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
 
-*Applied 2026-12-03, case 1266 (Mark: "yeah, fix"): each reading's
-equivalence is certified at alpha uncorrected; the difference family stays
-Holm-corrected.*
+*Refined 2026-12-14 (Mark: "you have only described state not behavior in ecosystem", "4a").*
 
 ### Processes 7. Time
 
@@ -1176,17 +1171,19 @@ reachability: a thing of note is kept while something reaches it from a root
 (what players attend, asserted facts a live thing relies on, pending due
 events, legend), and collected only when nothing reachable could tell it from
 its regenerated self, counts and masses conserved. It sheds in steps: the full
-individual, a stub an event names it by, then the event alone. Examining
-counts as play. Authors retract their collaborative facts; retracting another's
+individual, a stub an event names it by, then the event alone. Picking a
+subject counts at its own scale. Minor interactions fade. An enduring bond
+can keep the parties identifiable without keeping their bodies instantiated.
+Authors retract their collaborative facts; retracting another's
 needs a recognized proposal. Issue a fresh active checkpoint without the fact;
 the original log stays under its retention policy.
 
 *Not yet built (sim plan, S4):* graded collection. Today collection folds
 only exactly equivalent state.
 
-Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321 · summary Collection preserves significant history; own-fact or recognized retraction replaces the active checkpoint while retaining the original log under its policy.
+Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3 · summary Bonds can outlast the interactions that formed them; preserve significant history and retraction rights.
 
-*Refined 2026-12-12 from case 1321 (Mark: "Authors can retract their own facts; retracting another person’s requires a recognized proposal").*
+*Refined 2026-12-14 (Mark: "stuff should forget minor, transient interactions and be absorbed back into the general population").*
 
 ### Record 3. Memory is local and fades
 
@@ -1740,16 +1737,17 @@ word: "For the doctrine statements, you can rewrite".*
 
 ### Directing 5. Attention
 
-Attention is who the player plays, what they pin (any pointable thing), what
-they examine and the game's own care. Examining is what the view shows at full
-detail up close: watched, run in detail and logged; far views stay crowd. A
+Cosmograph takes a pick at its own scale. Picking a kind can show several
+sites; entering one need not identify its occupants. Picking an individual
+or an act that distinguishes one establishes that identity. Modules own
+gestures and how players influence the environment. Attention includes
+played subjects, pins, picks and the game's own care. A
 player's event stream carries what is attended. Survival filters through what
 the played critter knows and the reach. A location's identity is learned by
 observation or telling, its members and extent disclosed separately. The tier
-line is directing's: near is the rendered area plus the attention roots and
-those they care for, run as individuals; far within the rendered area is
-presentation; the aggregate outside it never depends on the view (Processes
-6). The rendered area's size is measured: the largest window that renders
+line is directing's: a near view can draw detail without asserting a history
+for everyone it shows. Individual resolution follows consequential
+differences (Processes 6). The rendered area's size is measured: the largest window that renders
 and simulates inside 16.7 ms on the matched fixture. A member keeps its tier
 until it has been out of that tier's area for a band of ticks, a world rule,
 so the view's sweeps and the edge do not churn. Travel crosses site borders
@@ -1759,10 +1757,9 @@ setting.
 *Not yet built:* the tier line (the execution plan's E5); the window is
 unmeasured.
 
-Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26 · summary Attention is play, pins, examining and the game's care; near is the rendered area plus the roots, its size measured inside 16.7 ms; a band of ticks holds a member's tier; travel map by map.
+Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2 · summary A pick identifies its subject at the chosen scale; drawing a site does not identify every occupant.
 
-*Refined 2026-11-08 from cases 1167 and 1168 ("Map by map first
-(Recommended)", "Measure it, make it the bound (Recommended)").*
+*Refined 2026-12-14 (Mark: "you just pick, for cosmograph").*
 
 ### Directing 6. Death and new lives
 

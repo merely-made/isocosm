@@ -7937,6 +7937,34 @@ area = "Bodies and anatomy"
 summary = "A traveller holds excess on the part until settlement supplies a real destination."
 draws_on = ["1386"]
 
+[decisions."cosmograph-simplification D1"]
+title = "populations exist before individual bodies (2026-12-14), refines processes.6"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "A population has behavior and can exist without representative bodies."
+draws_on = ["113", "207", "1163"]
+
+[decisions."cosmograph-simplification D2"]
+title = "pick a subject at its own scale (2026-12-14), refines directing.5"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Directing and play"
+summary = "Picking a subject establishes it at the chosen scale, independently of the module's controls."
+draws_on = ["71", "742"]
+
+[decisions."cosmograph-simplification D3"]
+title = "let minor interactions fade (2026-12-14), refines record.2"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Record and history"
+summary = "An enduring bond can survive forgetting and population return."
+draws_on = ["69", "70", "71", "688", "1214"]
+
+[decisions."cosmograph-simplification D4"]
+title = "retire the all-individual campaign setting (2026-12-14), refines processes.6"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Fine comparison is a test instrument rather than a campaign setting."
+amends = ["113"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9863,8 +9891,8 @@ draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "sim
 title = "Attention"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Attention is play, pins, examining and the game's care; near is the rendered area plus the roots, its size measured inside 16.7 ms; a band of ticks holds a member's tier; travel map by map."
-draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
+summary = "A pick identifies its subject at the chosen scale; drawing a site does not identify every occupant."
+draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "cosmograph-simplification D2", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
 
 [statements."directing.6"]
 title = "Death and new lives"
@@ -10291,8 +10319,8 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "The noted run as individuals; the fungible agree in distribution; outside the rendered area the one sim's cohort form, mass-law demography and mass-derived encounters, fitted only where checks fail."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "sim-execution D2", "sim-execution D24"]
+summary = "Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "cosmograph-simplification D1", "cosmograph-simplification D4", "sim-execution D2", "sim-execution D24"]
 
 [statements."processes.7"]
 title = "Time"
@@ -10396,8 +10424,8 @@ draws_on = ["104", "105", "910", "956", "960", "1323", "1324", "1328", "1329", "
 title = "Three tiers of keeping"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Collection preserves significant history; own-fact or recognized retraction replaces the active checkpoint while retaining the original log under its policy."
-draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321"]
+summary = "Bonds can outlast the interactions that formed them; preserve significant history and retraction rights."
+draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321", "cosmograph-simplification D3"]
 
 [statements."record.3"]
 title = "Memory is local and fades"
