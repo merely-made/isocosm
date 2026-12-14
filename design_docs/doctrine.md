@@ -347,8 +347,9 @@ facts; return their accounts exactly once. Log what was watched. Replay stays
 deterministic; all-individual execution is a bounded comparison, not a campaign setting.
 The same processes operate on counts by site, lineage, stage and condition,
 joint heritable variation and matter. Mass sets births, deaths and upkeep;
-encounters use mass-scaled functional responses, fitted by web shape only
-where checks fail. Unnudged territories run lineage policy per band.
+encounters depend on overlap, activity, detectability and abundance.
+Resolve with interacting traits and mass-scaled responses, fitting by web
+shape only where checks fail. Activity allocation is under review (1052).
 Derive each coarse process from its definition; scripted hooks run in foreground.
 Compare every later threshold in distribution against unattended fine runs
 within world bounds (initially 0.2 per reading), with positive and negative
@@ -362,9 +363,9 @@ without creating personal histories. Advancing whole regions over a span by
 certified cohort rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
 
-*Refined 2026-12-14 (Mark: "you have only described state not behavior in ecosystem", "4a").*
+*Refined 2026-12-14 (Mark: "6 a i guess, but there might be a bit of b in that").*
 
 ### Processes 7. Time
 
@@ -633,28 +634,23 @@ Links: draws on 5, 84, 86, record.3 · summary Reach stores arrivals; knowing is
 
 ### Ecology 1. Two doors change a lineage
 
-Reproduction rerolls expression according to genetic variation. At the
-epoch boundary each subclade folds in what prospered among its
-members (tracts and systems) and drifts its parameters by reproductive
-success. A subclade inherits shared edits except where it has specialized.
-Flag incompatible edits and preserve the adaptation. With behavioral drift
-enabled, unplayed lines commit the observed policy before scoring revisions
-on a forward copy. During a lineage turn each subclade compares staying or
-changing by its own outcomes. Judge shared edits across the whole line.
-Form, biological traits and culture follow the subclade; political regard,
-ownership and turn timing stay shared. Eating a part whole teaches only
-the eater's subclade, according to kingdom, kinship and familiarity.
-Lineages take turns by metabolic complexity: distinct functions and
-systems across all living members. Matching proposals merge; conflicting
-ones fork the line. A player may also fork it to compete or cooperate.
+Cosmograph changes populations by heritable variation, actual survival
+and reproduction. Natural selection does not try out alternative futures.
+Mesocosm owns the deliberate adaptation round between lives: the player
+can change the lineage in light of its history. Shared edits apply except
+where a subclade specialized. Preserve adaptations and flag conflicts.
+Shared edits precede local decisions; publish the result atomically.
+Form, biological traits and culture follow the subclade. Political regard,
+ownership and turn timing stay shared. Only the eater's subclade learns a
+whole part, according to kingdom, kinship and familiarity. Matching proposals
+merge; conflicting ones fork. Players can fork to compete or cooperate.
 
-Resolve shared edits privately. Compare all subclades from that result,
-sharing a stay trial. Publish one command. Keep legacy reducers for old saves.
-Current drift and scoring still pool the line.
+*Implementation status:* the boundary still scores copies. Older saves
+retain their reducers. How to transmit population variation is under review.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381 · summary Each subclade scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or split.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, cosmograph-simplification D7 · summary Actual descendants carry selection. Mesocosm adds deliberate adaptation between lives.
 
-*Refined 2026-12-13 from cases 1380–1381. Mark: "Teach the eater’s subclade only".*
+*Refined 2026-12-14 (Mark: "8a for cosmograph", "so you can have a say in the adaptation of your lineage between lives... like a roguelike").*
 
 ### Ecology 2. Regions follow biomass
 
@@ -692,16 +688,17 @@ Links: draws on 267, 283, 383, 879 · summary Four measures keep a level alive; 
 
 *Reviewed 2026-10-22, new. Mark: "Both as drafted".*
 
-### Ecology 4. Spread is overflow along routes
+### Ecology 4. Spread and migration along routes
 
+Mobile populations move in fractions along reachable routes according to
+mobility, behavior, resource pressure, suitability and perceived opportunity.
+Departures enter transit until arrival; do not count them at both ends.
 Growth beyond what its substrate holds (soil, a host's tissue) moves to
 neighbours: the excess splits equally among routes with positive
 transmission, each route transmits its share after its travel, and what is
 not transmitted stays. Capacity is a lineage-trait mechanic, with authored
 values modifying it at the substrate. A chooser (a player's mold) directs its
-overflow. A body that takes in grazes any living body of another lineage at
-its site, weighted by what each holds; a dead body rots back to its site;
-carrion comes later.
+overflow. Feeding follows local encounters (Processes 6).
 
 Births spread too: some land at a neighbouring site, seeds and spores
 carried by a site's air and water, a walker's young at its walking speed over
@@ -713,18 +710,9 @@ lineage from extinction but is no resident. A lineage's range is read from
 where it persists. The dead's leftovers wait as detritus until decomposers make soil
 of them.
 
-Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1193, 1194, 1195, 1196 · summary Overflow splits equally across transmitting routes; births scatter by air, water or walking, and seeds may lie dormant; capacity is a lineage mechanic; bodies graze other lineages; the dead rot.
+Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1193, 1194, 1195, 1196, cosmograph-simplification D6 · summary Active migration, substrate overflow and newborn dispersal have distinct causes and take time.
 
-*Reviewed 2026-10-22, new. Mark: "Structure in doctrine, numbers into world
-rules".*
-
-*Refined 2026-11-02 from cases 1089, 1091 and 1092 (Mark: "Births scatter
-along routes (Recommended)", "world:detritus", "Media + own speed
-(Recommended)").*
-
-*Refined 2026-11-08 from cases 1193 to 1196 (Mark: "maybe seeds can have a
-differing amount of mass, and the ones with more need less sun"); dormancy is
-not yet built (S10.2).*
+*Refined 2026-12-14 (Mark: "7a").*
 
 ### Ecology 5. Light and life
 

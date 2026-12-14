@@ -7965,6 +7965,27 @@ area = "Processes and rules"
 summary = "Fine comparison is a test instrument rather than a campaign setting."
 amends = ["113"]
 
+[decisions."cosmograph-simplification D5"]
+title = "encounters resolve actual exchanges (2026-12-14), refines processes.6"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Resolve encounters from local opportunities and interacting traits."
+draws_on = ["1163"]
+
+[decisions."cosmograph-simplification D6"]
+title = "mobile populations flow through habitats (2026-12-14), refines ecology.4"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Ecology"
+summary = "Movement transfers population through reachable habitats over time."
+draws_on = ["498", "1089"]
+
+[decisions."cosmograph-simplification D7"]
+title = "selection and the round belong to different owners (2026-12-14), refines ecology.1"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Ecology"
+summary = "Natural selection runs in Cosmograph; Mesocosm owns deliberate between-life adaptation."
+amends = ["684", "1359", "1377"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9919,8 +9940,8 @@ draws_on = ["1233", "1243", "1341", "processes.14"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Each subclade scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or split."
-draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381"]
+summary = "Actual descendants carry selection. Mesocosm adds deliberate adaptation between lives."
+draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381", "cosmograph-simplification D7"]
 
 [statements."ecology.2"]
 title = "Regions follow biomass"
@@ -9937,11 +9958,11 @@ summary = "Four measures keep a level alive; disease, overperformer and keystone
 draws_on = ["267", "283", "383", "879"]
 
 [statements."ecology.4"]
-title = "Spread is overflow along routes"
+title = "Spread and migration along routes"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Overflow splits equally across transmitting routes; births scatter by air, water or walking, and seeds may lie dormant; capacity is a lineage mechanic; bodies graze other lineages; the dead rot."
-draws_on = ["498", "590", "718", "827", "828", "831", "1089", "1091", "1092", "1093", "1193", "1194", "1195", "1196"]
+summary = "Active migration, substrate overflow and newborn dispersal have distinct causes and take time."
+draws_on = ["498", "590", "718", "827", "828", "831", "1089", "1091", "1092", "1093", "1193", "1194", "1195", "1196", "cosmograph-simplification D6"]
 
 [statements."ecology.5"]
 title = "Light and life"
@@ -10320,7 +10341,7 @@ title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
 summary = "Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "cosmograph-simplification D1", "cosmograph-simplification D4", "sim-execution D2", "sim-execution D24"]
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "sim-execution D2", "sim-execution D24"]
 
 [statements."processes.7"]
 title = "Time"

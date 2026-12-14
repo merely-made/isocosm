@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-14:** plan. Round 1 settled; ecosystem behavior open. Supersedes earlier targets only as specified in D1–D4. No implementation yet. Paths relative to the Isocosm repository.
+**Status · 2026-12-14:** plan. Activity allocation remains open. D1–D7 govern the changed targets. No implementation yet. Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -26,13 +26,27 @@ The governing distinction is between an established fact, a consequence still du
 
   Links: area Processes and rules · amends 113 · summary Fine comparison is a test instrument rather than a campaign setting.
 
+- **D5, encounters resolve actual exchanges (2026-12-14), refines processes.6.** Mark: "6 a i guess, but there might be a bit of b in that". Use habitat overlap, activity, detectability and abundance for encounters, then interacting traits for outcomes. Reading, not ruled: cache trait compatibility by relevant characteristics, not by pairs of named species. Availability, actual transfers and harm depend on the current site and its competing demands.
+
+  Links: area Processes and rules · draws on 1163 · summary Resolve encounters from local opportunities and interacting traits.
+
+- **D6, mobile populations flow through habitats (2026-12-14), refines ecology.4.** Mark: "7a". Fractions leave according to mobility, behavior, pressure, suitability and perceived opportunities. Account for travel time. Substrate overflow and passive dispersal remain distinct.
+
+  Links: area Ecology · draws on 498, 1089 · summary Movement transfers population through reachable habitats over time.
+
+- **D7, selection and the round belong to different owners (2026-12-14), refines ecology.1.** Mark: "8c applies to mesocosm in particular as a game convention to split play into rounds (so you can have a say in the adaptation of your lineage between lives... like a roguelike), 8a for cosmograph." Cosmograph carries actual survival, reproduction and variation. Mesocosm offers deliberate adaptation from observed history between lives. End automatic future comparisons in natural selection. Shared and subclade edit scope, inheritance, culture and isolation remain meaningful without scoring hypothetical futures. Explicit forecasts and par are separate questions.
+
+  Links: area Ecology · amends 684, 1359, 1377 · summary Natural selection runs in Cosmograph; Mesocosm owns deliberate between-life adaptation.
+
 ## Ecosystem behavior
 
 **Reading, not ruled.** One set of process definitions. Each active site reads its environment, accessible food, competing demand, routes and the joint distribution of living traits and conditions. Resolve eligible activity, debit finite shared stocks once, transfer actual gains and waste, change condition and survival, and carry births and emigrants into their appropriate population or transit. The changed stocks, descendants and arrivals become inputs to subsequent decisions. Preserve actual process ordering and binding commitments. This describes dependencies, not a new clock.
 
 For each stock the closing amount equals opening plus actual inflows less actual outflows, including matter in transit, held by singled-out members or transferred to remains. For a population the count changes through births, deaths and transfers; identifying a member changes representation, never the total population. Unique promises, kinship and an outstanding journey can require individual outcomes without a permanently realized anatomy. A site's roster, its occupants and a chosen subject are separate queries over that same world.
 
-Round 2 concerns allocation of activity, shortages, movement and change across generations. The answers must specify what is lost as well as what is retained. See [the sim plan](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory) and [execution E4–E6](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). The representative-body assumption in E4 and mapping every rendered subject to detailed simulation in E5 are superseded as targets. The bounded comparison remains useful in E6.
+**Question 5 remains open.** Mark: "is there anything in the box for a?" The current chooser picks a winner, not shares. Option A sums the weights of occupied classes for which an action wins. Group by the effective inherited policy, eligibility and decision inputs; reuse a result across subclades only where those inputs agree, and credit each source separately. No independent copy of the population distribution. With R occupied rows, K distinct decision keys and A eligible actions, grouping plus scoring costs roughly R + K × A, excluding target discovery. This saves nothing if keys are effectively individual. Splitting equally scored individuals by invented percentages would be a new behavior rule. Option B uses rates directly. Option C draws weighted samples within relevant strata and estimates shares from decisions. Samples do not become persistent lives.
+
+ The answers must specify what is lost as well as what is retained. See [the sim plan](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory) and [execution E4–E6](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). The representative-body assumption in E4 and mapping every rendered subject to detailed simulation in E5 are superseded as targets. The bounded comparison remains useful in E6.
 
 ## Work by target
 
@@ -83,3 +97,4 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 ## Progress
 
 - **2026-12-14.** Round 1 recorded as D1–D4. Implementation has not begun.
+- **2026-12-14.** D5–D7 record answers 6–8. Pending: question 5, allocation of activity.
