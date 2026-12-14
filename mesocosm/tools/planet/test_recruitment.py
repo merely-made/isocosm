@@ -1,5 +1,6 @@
 # Copyright 2026 Mark Alan Boykin
 # SPDX-License-Identifier: MPL-2.0
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -44,7 +45,7 @@ class RecruitmentTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp).resolve()
             (directory / "founding.json").write_text(json.dumps({"native": {"genesis": g}}))
-            with sqlite3.connect(directory / "field.sqlite3") as db:
+            with closing(sqlite3.connect(directory / "field.sqlite3")) as db, db:
                 db.executescript("CREATE TABLE frames(tick,data); CREATE TABLE head(id,tick,save);")
                 db.execute("INSERT INTO head VALUES(1,9,'replayed')")
                 for t in range(10):

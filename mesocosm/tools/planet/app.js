@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import { PlanetView, locationText } from './globe.js'
+import { valleyDepths, inhabitedValleys } from './valleys.js'
 
 const $ = (id) => document.getElementById(id)
 const quantity = (n, singular, plural = singular + 's') => n + ' ' + (n === 1 ? singular : plural)
@@ -29,29 +30,14 @@ async function openPlanet() {
     busy = false,
     timer = null,
     pending = false
-  const valleyDepth = terrain.sites.map(({ elevation, neighbors }) => {
-    const [n, e, s, w] = neighbors.map(([id]) => terrain.sites[id].elevation - elevation)
-    return Math.max(Math.min(n, s), Math.min(e, w))
-  })
+  const valleyDepth = valleyDepths(terrain.sites)
   const name = (id) => (valleyDepth[id] > 0 ? 'Valley ' : 'Site ') + id
   const critter = (id) => 'Grazer #' + id
   const frame = () => frames[tick]
   const find = (f, id) => f.animals.find((a) => a.id === id)
   const anchored = (a) => a?.site ?? a?.journey?.from
   const residents = (id) => frame().animals.filter((a) => a.site === id)
-  function valleys() {
-    return terrain.sites
-      .map((s, i) => i)
-      .filter((i) => valleyDepth[i] > 0 && frame().counts[i][1] > 0)
-      .sort((a, b) => {
-        const rank = (i) =>
-          valleyDepth[i] +
-          (terrain.sites[i].elevation >= terrain.water ? 90 : 0) +
-          (frame().counts[i][0] > 0 ? 35 : 0)
-        return rank(b) - rank(a) || a - b
-      })
-      .slice(0, 4)
-  }
+  const valleys = () => inhabitedValleys(terrain, valleyDepth, frame().counts)
   site = valleys()[0] ?? frame().animals.find((a) => a.site != null)?.site ?? 0
   if (ground) {
     watched = frames[0].observer

@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: MPL-2.0
 """Keep the field trip's observations and its resumable native head in one transaction."""
 
+from contextlib import contextmanager
 import json
+from pathlib import Path
 import sqlite3
 import subprocess
 import tempfile
@@ -11,6 +13,15 @@ from threading import Lock
 
 def encode(value):
     return json.dumps(value, separators=(",", ":")).encode()
+
+
+@contextmanager
+def saved_checkpoint(data):
+    # Close the writer before the native child opens the checkpoint on Windows.
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "checkpoint.json"
+        path.write_bytes(data)
+        yield path
 
 
 class FieldTrip:
@@ -75,11 +86,9 @@ class FieldTrip:
                     self.disconnect()
                     saved, = self.db.execute("SELECT save FROM head").fetchone()
                     published, = self.db.execute("SELECT data FROM frames WHERE tick=?", (head,)).fetchone()
-                    with tempfile.NamedTemporaryFile() as checkpoint:
-                        checkpoint.write(saved)
-                        checkpoint.flush()
-                        self.child = subprocess.Popen([self.binary, "watch", checkpoint.name],
-                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                    with saved_checkpoint(saved) as checkpoint:
+                        self.child = subprocess.Popen([self.binary, "watch", checkpoint],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
                         if self.read("now")["hash"] != json.loads(published)["hash"]:
                             raise RuntimeError("The reopened field differs from its recorded head")
                 result = self.read("visit " + str(site))

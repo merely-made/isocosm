@@ -50,7 +50,7 @@ def verify(directory, binary, ticks, near):
     # The uninterrupted run must reproduce geometry, transfers and the native
     # state hash at every tick, including the first tick after the reopen.
     replay = subprocess.run([binary, "watch", directory / "founding.json"],
-                            input="now\n" + "next\n" * ticks, text=True,
+                            input="now\n" + "next\n" * ticks, encoding="utf-8",
                             capture_output=True, check=True)
     assert [json.loads(line) for line in replay.stdout.splitlines()] == frames
     initial = frames[0]["sites"][1]["soil"]

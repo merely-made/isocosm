@@ -4,21 +4,19 @@
 import argparse
 from bisect import bisect_left
 from collections import Counter
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
 import subprocess
-import tempfile
 
-from field_server import FieldTrip
+from field_server import FieldTrip, saved_checkpoint
 
 
 def reopened(binary, save, ancestor):
-    with tempfile.NamedTemporaryFile() as checkpoint:
-        checkpoint.write(save)
-        checkpoint.flush()
-        run = subprocess.run([binary, "watch", checkpoint.name],
-                             input=f"now\nfamily {ancestor}\n", text=True,
+    with saved_checkpoint(save) as checkpoint:
+        run = subprocess.run([binary, "watch", checkpoint],
+                             input=f"now\nfamily {ancestor}\n", encoding="utf-8",
                              capture_output=True, check=True)
     now, family = map(json.loads, run.stdout.splitlines())
     return now, family
@@ -41,7 +39,8 @@ def plant_lineage(founding, db, ancestor, end):
 def inspect(directory, binary, ancestor=174, site=1):
     # Frames are append-only. Read the committed head once and bound every
     # query to it so a slow native replay never holds the viewer's write lock.
-    with sqlite3.connect((directory / "field.sqlite3").as_uri() + "?mode=ro", uri=True) as db:
+    database = (directory / "field.sqlite3").as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(database, uri=True)) as db:
         end, save = db.execute("SELECT tick,save FROM head WHERE id=1").fetchone()
         founding = json.loads((directory / "founding.json").read_bytes())["native"]["genesis"]
         if str(site) not in founding["sites"]:
