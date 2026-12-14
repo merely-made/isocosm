@@ -14,6 +14,9 @@ use crate::camera::Camera;
 use isometer_core::{VolumeRef, Yaw};
 use isometer_mesh::{BodyMesh, Volume};
 
+#[path = "march_pixels.rs"]
+mod pixels;
+
 pub(in crate::live_body) const SIDE: u32 = 96;
 
 fn draw(seed: u64, k: u64, n: u64) -> u64 {
@@ -246,7 +249,8 @@ fn the_march_covers_and_depths_drawn_bodies_as_the_greedy_mesh_did_under_either_
     let Some(gpu) = device(wgpu::Limits::default()) else {
         return;
     };
-    let (mut covered, mut edges, mut off_edge, mut deep) = (0usize, 0usize, 0usize, 0f32);
+    let (mut covered, mut edges, mut ties, mut off_edge, mut deep) =
+        (0usize, 0usize, 0usize, 0usize, 0f32);
     for (seed, camera) in (0..6).flat_map(|seed| [(seed, clip()), (seed, perspective())]) {
         let inverse = Mat4::from_cols_array_2d(&camera).inverse();
         let (meshes, poses) = scene(seed, 4);
@@ -280,18 +284,22 @@ fn the_march_covers_and_depths_drawn_bodies_as_the_greedy_mesh_did_under_either_
             ];
             let hit =
                 |d: f32| (d < 1.0).then(|| inverse.project_point3(Vec3::new(ndc[0], ndc[1], d)));
-            match [hit(a.depth[i]), hit(b.depth[i])]
+            if [hit(a.depth[i]), hit(b.depth[i])]
                 .into_iter()
                 .flatten()
                 .any(|w| on_edge(&drawn, w, 0.01))
             {
-                true => edges += 1,
-                false => off_edge += 1,
+                edges += 1;
+            } else if pixels::coplanar_tie(&gpu, &mut mesh, &mut march, camera, &drawn, [&a, &b], i)
+            {
+                ties += 1;
+            } else {
+                off_edge += 1;
             }
         }
     }
     eprintln!(
-        "H9 coverage: {covered} covered, {edges} differ on a voxel edge, {off_edge} elsewhere, worst depth {deep:e}"
+        "H9 coverage: {covered} covered, {edges} differ on a voxel edge, {ties} coplanar, {off_edge} elsewhere, worst depth {deep:e}"
     );
     assert!(covered > 2000, "too little drawn: {covered}");
     assert_eq!(off_edge, 0, "pixels differ away from any voxel edge");
@@ -479,8 +487,10 @@ fn a_pick_lands_on_the_voxel_the_pixel_shows() {
     let mut live = LiveBodyRenderer::new(&gpu.0, wgpu::TextureFormat::Rgba8Unorm, 8);
     let matrix = clip();
     let shot = shoot(&gpu, &mut live, matrix, &drawn);
-    let inverse = Mat4::from_cols_array_2d(&matrix).inverse();
-    let (mut checked, mut same) = (0, 0);
+    let projection = Mat4::from_cols_array_2d(&matrix);
+    let inverse = projection.inverse();
+    let marked = pixels::voxel_passes(&gpu, matrix, &drawn);
+    let mut checked = 0;
     for py in (0..SIDE).step_by(2) {
         for px in (0..SIDE).step_by(2) {
             let i = (py * SIDE + px) as usize;
@@ -494,25 +504,28 @@ fn a_pick_lands_on_the_voxel_the_pixel_shows() {
             let near = inverse.project_point3(Vec3::new(ndc[0], ndc[1], 0.0));
             let far = inverse.project_point3(Vec3::new(ndc[0], ndc[1], 1.0));
             let direction = (far - near).normalize();
-            let Some(hit) = live.pick_marched(
-                &drawn,
-                near.to_array(),
-                direction.to_array(),
-                (far - near).length(),
-            ) else {
-                continue;
-            };
+            let hit = live
+                .pick_marched(
+                    &drawn,
+                    near.to_array(),
+                    direction.to_array(),
+                    (far - near).length(),
+                )
+                .expect("a visible voxel must be pickable");
+            let point = near + direction * hit.distance;
+            let depth = projection.project_point3(point).z;
+            assert!(
+                (depth - shot.depth[i]).abs() < 1e-5,
+                "pick depth at ({px}, {py})"
+            );
+            assert_eq!(
+                pixels::read(&marked, i),
+                pixels::address(hit.body, hit.voxel),
+                "picked {hit:?} at ({px}, {py})"
+            );
             checked += 1;
-            let shown = inverse.project_point3(Vec3::new(ndc[0], ndc[1], shot.depth[i]));
-            let body = drawn[hit.body];
-            let placement = &body.mesh.placements[0];
-            let model = model_matrix(body, placement.yaw, placement.pivot, placement.pivot_at);
-            let local = model.inverse().transform_point3(shown + direction * 1e-3);
-            let voxel = local.floor().to_array().map(|v| v as i32);
-            same += usize::from(voxel == hit.voxel);
         }
     }
-    eprintln!("H9 pick: {same} of {checked} on the shown voxel");
+    eprintln!("H9 pick: {checked} pixels matched body, voxel and depth");
     assert!(checked > 50, "too few picks: {checked}");
-    assert_eq!(same, checked);
 }
