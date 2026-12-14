@@ -235,6 +235,24 @@ fn solid(session: &Session, site: Id, min: [i64; 3], max: [i64; 3]) -> usize {
 }
 
 #[test]
+fn only_the_selected_storm_effect_can_require_a_roll() {
+    let b = base("5e-srd", 1, furnished);
+    let id = "spells/storm-of-vengeance";
+    let (mut session, mut sections) = (b.session.clone(), b.sections.clone());
+    for option in ["acid", "lightning"] {
+        assert_eq!(
+            rule(&b, &mut session, &mut sections, id, aim(&b, Some(option.into())), None)
+                .unwrap_err(),
+            "this use rolls damage: name its dice"
+        );
+    }
+    rule(&b, &mut session, &mut sections, id, aim(&b, Some("storm".into())), None).unwrap();
+    let state = ruleset::State::read(&sections).unwrap().unwrap();
+    assert!(state.log.last().unwrap().rolls.is_empty());
+    assert!(session.entries.len() > b.session.entries.len());
+}
+
+#[test]
 fn every_record_a_pack_classifies_lands_through_a_ruled_use() {
     for edition in ["5e-srd", isocosm_system::pf2e::SYSTEM] {
         let b = base(edition, 1, furnished);

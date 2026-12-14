@@ -15514,6 +15514,17 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 1340, 1353, 1354, 1359, processes.14 · plans biological-continuity · summary Only deliberate changes to unspecialized inherited weights cross branch boundaries.
 
+1366. **Spatial changes follow native ticks.**
+      2026-12-13. An Ars season diverged when the DM window shed five
+      poses at a cut after tick 1. Should a long advance match single
+      ticks, or switch tiers as soon as a window changes, before tick 1?
+      Mark chose "Match single ticks. Apply spatial changes after each
+      relevant tick and refresh food competition for the next tick,
+      skipping idle spans." Outcome: refines Processes 7. A window
+      opening does not itself move a body.
+
+      Links: area Processes and rules · draws on 284, 609, 610, processes.7, sim-execution D25, sim-execution D26, sim-execution D35, sim-execution D38, sim-execution D40, sim-execution D41 · governs cosmograph::schedule, cosmograph::spatial · summary Spatial settlement and far-food competition follow native ticks, independent of advance cuts.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

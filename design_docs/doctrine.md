@@ -373,24 +373,22 @@ Holm-corrected.*
 
 ### Processes 7. Time
 
-The clock counts a fine unit, a world setting, a minute by default; each
-process runs on its own period in world time, a lineage's choices and moves on
-its decision period, and anything finer is the foreground's. Bodily rates are
-worked out when read, not acted each tick. The scheduler indexes processes by
-the traits they need and keeps due events per member, a rate's crossings among
-them, so idle time is skipped, and reconsiders a member only when what its
-process reads has changed or a time gate ripens; an advance's limit and its
-budget guard work, counting the members an evaluation stands for. Per-group
-phases run in the foreground; the background keeps a shared grid. Epochs and
-deep time are the record's (Record 7). Neighbouring worlds keep their own
-clocks, synced at crossings. A pass's evaluations read its start and may run at
-once, its commits serial in order; every draw is keyed by who acts, the tick
-and the process, never by commit order, so equal best moves and every other
-draw come out alike at any thread count. The sim is sharded by the place graph:
-each shard an armillary actor with its own due-event queue, field passes
-data-parallel inside a shard, and an ordered merge of cross-shard effects
-designed before the shards, so one shard and N give the same state hash. On the
-web the sim runs in one Worker, scaling down by shard count.
+A world sets its tick (default one minute). Each process has a period,
+each lineage a decision period for choices and moves. Finer time belongs
+to the foreground. Read bodily rates on demand. Index by required traits
+and keep due events per member, including rate crossings. Skip idle time;
+reconsider a member only when inputs change or a time gate ripens. The
+advance budget counts members represented across all evaluations. Match
+single ticks: settle spatial changes after each relevant tick and recount
+competing foragers for the next. Foreground phases run per group, the
+background on a shared grid. Epochs and deep time belong to Record 7.
+Worlds keep their own clocks and sync at crossings. A pass reads its start,
+evaluates in parallel and commits in order. Draws, including ties, depend
+on actor, tick and process, never commit order or thread count. Shard by
+the place graph: each shard an armillary actor with a due-event queue and
+data-parallel field passes. Design the ordered merge of cross-shard effects
+before sharding so one shard and N yield the same state hash. On the web
+the sim runs in one Worker, scaling down by shard count.
 
 *Implementation status.* The scheduler reuses its index and rechecks changed gates as described in
 [execution E1](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e1-waking).
@@ -398,7 +396,9 @@ Parallel evaluation and order-free draws (E2 and E3), rates worked out when
 read and decision periods (E7 and E8), shards and clocks synced at crossings
 remain open.
 
-Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16 · summary A fine world-set unit, periods per process and decision periods per lineage; bodily rates worked out when read; the scheduler skips idle time and unchanged members; draws keyed order-free; worlds sync at crossings.
+Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16 · summary A fine world-set unit, periods per process and decision periods per lineage; bodily rates worked out when read; the scheduler skips idle time and unchanged members; draws keyed order-free; worlds sync at crossings.
+
+*Refined 2026-12-13 from case 1366: "Match single ticks."*
 
 *Refined 2026-10-28 from the execution plan's D15 and D16: a lineage's
 decision period, bodily rates worked out when read ("On the lineage
@@ -1962,10 +1962,10 @@ lift derives plus the bricks that differ from it, stored under one revision
 whose log carries each change to its consumers. Edits stay in the history
 as provenance and are not replayed (the place-graph plan's SP6).
 
-*Not yet built:* the nisus store. Isometer still applies edits to `Ground`
-and each lift replays the sim's edit list. Places, the lift, isometer's
-fixtures and the opaque tag are built; SP6's done-condition covers stamped
-queries too.
+*Built (hunks H1 to H4):* isometer writes deviations into a nisus
+`SiteStore`. Cosmograph lifts the stored terrain and overlays resting hunks
+and fluid at the world's depth threshold for occupancy. The edit list is
+provenance. Stamping queries is a separate SP6 condition (Stack 6).
 
 Links: draws on 330, 331, 670, 675, 696, 697, 698, 701, 703, 720, 721, 756, 1312 · summary In-site space is isometer's: the sim records edits, isometer applies them and derives places; a site's volume is its baseline plus deviation bricks in nisus (SP6), edits kept as provenance.
 
@@ -2023,10 +2023,12 @@ Isometer calls modulus's exact CPU walk, its start clamped into the box,
 rather than copying it. Other engines (scenevm) are donors of techniques,
 taken by name with a license row.
 
-*Not yet built:* the march, the skinned pass, point lights in the shared
-block and the occlusion volume. Voxel bodies draw today as greedy meshes in
-the shared body pass (case 1179); Eponym's room still draws through the
-kiss3d fork inside `tenant`.
+*Built (hunks H9 to H12):* isometer's live body renderer supports the
+march, greedy meshes and skins. Eponym's room uses that renderer. Seiche's
+`tenant::LightBlock` carries point lights. The occlusion volume has a CPU
+implementation and a CubeCL cache; feeding it from a host and reading it
+for shadows and ambient occlusion remain separate work. A host drawing
+resting footprints as terrain does not yet show moving hunks.
 
 Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313, 1314 · stack · summary Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d is retired and tenant holds plain types only; WGSL raster, CubeCL compute.
 
@@ -2034,9 +2036,11 @@ Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 130
 
 ### Stack 9. The atlas and residency
 
-Seiche's atlas is sized by plain-data limits the host fills from the device, so
-modulus stays GPU-free. Residency mechanics are a product-neutral isometer
-helper, each product's rule its own. The CPU side pages too, computing bricks
+Seiche's modulus stays GPU-free. The host supplies device limits as data.
+The tracer pages terrain through a BrickMap; the march keeps a separate
+ContentMap for parts and hunks, with its own atlas and pointer pool. The
+march's byte budget is configurable within the device limit. Residency
+mechanics are a product-neutral isometer helper, each product's rule its own. The CPU side pages too, computing bricks
 from the map on demand, and the pointer volume keeps spare layers above the
 tallest point, so only an edit past them rebuilds.
 

@@ -158,7 +158,8 @@ fn a_level_section_still_lands_on_every_rung_of_the_per_channel_ladder() {
     // floor(c * 5) / 4 over 0..=1, written out: the only values a per-channel
     // frame can hold. The last rung overflows the range and the texture
     // clamps it.
-    let rungs = [0u8, 64, 127, 191, 255];
+    // The middle rung lands exactly halfway between two UNORM bytes.
+    let rungs = [0u8, 64, 127, 128, 191, 255];
     let stray = pixels
         .iter()
         .filter(|texel| texel.iter().any(|c| !rungs.contains(c)))

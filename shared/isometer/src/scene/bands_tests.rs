@@ -55,10 +55,14 @@ impl Atlas for Valley {
 fn chart_camera_promotes_the_same_site_cells_across_the_seam_and_back() {
     let volume = Volume::charted(&Valley, 0, 8, &[]).unwrap();
     let datum = volume.datum;
+    // The deepest cliff sets the root datum. Aim at the actual seam
+    // surface, in that same coordinate system, as the camera crosses it.
+    let side = volume.max[0];
+    let seam = volume.surface(side - 1, side / 2 + 1).unwrap() - datum;
     let mut world = TerrainBands::new(volume);
     let mut original = None;
     for focus in [26, 68, 26] {
-        let camera = SlabCamera::dimetric_2_1([focus as f32, 13., 0.], 30., 1.5, 128.).unwrap();
+        let camera = SlabCamera::dimetric_2_1([focus as f32, seam as f32, 0.], 30., 1.5, 128.).unwrap();
         let (bands, frames, stats) = world.frame(camera, 1, [4096, 4096]).unwrap();
         assert_eq!(stats.centre_site, Some(if focus < 32 { 0 } else { 1 }));
         assert!(stats.sites >= 2);

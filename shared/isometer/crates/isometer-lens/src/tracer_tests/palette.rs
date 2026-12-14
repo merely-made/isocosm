@@ -110,9 +110,26 @@ fn top_face_light() -> f32 {
 }
 
 fn expect_colour(pixels: &[u8], at: usize, colour: [f32; 3], what: &str) {
-    let light = top_face_light();
+    expect_lit(pixels, at, colour.map(|c| c * top_face_light()), what);
+}
+
+// Habitat encodes the lit linear colour once, before the unfogged grade.
+// Classic and the plain material table keep their original byte contract.
+fn expect_habitat(pixels: &[u8], at: usize, colour: [f32; 3], what: &str) {
+    let encoded = colour.map(|c| {
+        let lit = c * top_face_light();
+        if lit <= 0.0031308 {
+            12.92 * lit
+        } else {
+            1.055 * lit.powf(1.0 / 2.4) - 0.055
+        }
+    });
+    expect_lit(pixels, at, encoded, what);
+}
+
+fn expect_lit(pixels: &[u8], at: usize, colour: [f32; 3], what: &str) {
     for channel in 0..3 {
-        let expected = (colour[channel] * light * 255.0).round() as i32;
+        let expected = (colour[channel] * 255.0).round() as i32;
         let actual = pixels[at + channel] as i32;
         assert!(
             (expected - actual).abs() <= 2,
@@ -200,7 +217,7 @@ fn an_unbound_palette_keeps_the_classic_and_habitat_colours_exact() {
     let habitat = tracer
         .capture(input.with_terrain_appearance(appearance))
         .expect("habitat frame");
-    expect_colour(&habitat.pixels, at, appearance.soil, "habitat soil");
+    expect_habitat(&habitat.pixels, at, appearance.soil, "habitat soil");
 
     // An empty table is not a bound palette: it leaves both branches alone,
     // to the byte, rather than drawing everything as entry 0.
@@ -228,7 +245,7 @@ fn an_unbound_palette_keeps_the_classic_and_habitat_colours_exact() {
                 .with_terrain_palette(&palette),
         )
         .expect("habitat palette frame");
-    expect_colour(
+    expect_habitat(
         &repainted.pixels,
         at,
         [0.0, 0.8, 0.4],

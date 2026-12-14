@@ -231,7 +231,10 @@ impl DepthApp {
             let body = body_box(self.probe.at());
             if probes
                 .iter()
-                .all(|probe| probe.frames_well(clip, camera.eye.to_array(), &live.pillars, body))
+                .all(|probe| {
+                    probe.frames_well(clip, camera.eye.to_array(), &live.pillars, body,
+                        &self.probe.room().ground)
+                })
             {
                 self.judged = Some(JudgedFrame {
                     tick: self.probe.tick_count(),

@@ -89,7 +89,25 @@ fn a_magus_is_drafted_studies_a_season_casts_and_is_wounded() {
     assert_ne!(click(&mut gm, SHEETS, on, "vtt.ars-complete", &[]), ok, "the season has not passed");
     assert_eq!(click(&mut gm, TABLE, |c| c == "roster", "vtt.roster-empty", &[]), ok);
     assert_eq!(click(&mut gm, SHEETS, on, "vtt.ars-propose-season", &[]), ok);
+    // Preserve the real pre-advance window, including VTT care. Without
+    // the open seat there is no near/far transition to exercise (1366).
+    let mut split = host.read(|session, _| session.clone()).unwrap();
+    let season = isocosm_native::ruleset::ars::season_ticks(&split);
     assert_eq!(click(&mut gm, TABLE, |c| c.starts_with("proposal:"), "vtt.advance", &[]), ok);
+    let (commands, whole) = host.read(|session, _| {
+        assert_eq!(session.sim.state().tick, season);
+        (session.entries[split.entries.len()..].to_vec(), session.sim.witness())
+    }).unwrap();
+    // The GM records consented completion before advancing. Both clocks
+    // must see that same command, including its authored history line.
+    assert!(!commands.is_empty());
+    for entry in commands {
+        assert_eq!(entry.tick, split.sim.state().tick);
+        split.command(entry.command).unwrap();
+    }
+    split.advance(1).unwrap();
+    split.advance(season - 1).unwrap();
+    assert_eq!(whole, split.sim.witness(), "one season vs 1 + remainder");
     assert_eq!(click(&mut gm, SHEETS, on, "vtt.ars-complete", &[]), ok);
     let studied = state(&host);
     assert_eq!(studied.sheets[&id].int("ars:xp:corpus"), Some(corpus_xp + 10));
@@ -201,4 +219,33 @@ fn payload_cbor(json: &[u8]) -> Vec<u8> {
     }
     let value: serde_json::Value = serde_json::from_slice(json).expect("test payloads are JSON");
     chirograph::wire::encode(&value).expect("a JSON value encodes")
+}
+
+/// A cut used to take five foragers off the physical path before their
+/// tick-three choice. Compare each cut against actual single ticks, with
+/// the full season and family replay covered by the study test above.
+#[test]
+fn ars_window_keeps_the_same_foragers_across_clock_cuts() {
+    let admitted::Admitted { world, dm, .. } = admitted::admitted_table();
+    founded(&world, PackSet::bundled("ars5").unwrap());
+    let host = FamilyHost::new(SessionId([87; 16]), world).unwrap();
+    let _gm = VttEndpoint::open(host.world(), dm, Seat::Dm).unwrap();
+    let start = host.read(|session, _| session.clone()).unwrap();
+    let mut ticks = start.clone();
+    assert_eq!(ticks.sim.state().spatial_poses.len(), 6);
+    ticks.advance(1).unwrap();
+    assert_eq!(ticks.sim.state().spatial_poses.len(), 1);
+    for _ in 1..10 {
+        ticks.advance(1).unwrap();
+    }
+    for cut in [0, 1, 2, 3, 5, 9] {
+        let mut span = start.clone();
+        if cut > 0 {
+            span.advance(cut).unwrap();
+        }
+        span.advance(10 - cut).unwrap();
+        assert_eq!(span.sim.witness(), ticks.sim.witness(), "cut at {cut}");
+    }
+    let replay = cosmograph::Session::load(ticks.save(), Execution::Individuals).unwrap();
+    assert_eq!(replay.sim.witness(), ticks.sim.witness());
 }

@@ -244,6 +244,12 @@ pub struct WorldRecords {
     pub records: BTreeMap<String, Record>,
 }
 
+impl Effect {
+    fn applies(&self, option: Option<&str>) -> bool {
+        self.option.is_none() || self.option.as_deref() == option
+    }
+}
+
 impl WorldRecords {
     /// Parses one pack's world files.
     ///
@@ -344,7 +350,7 @@ impl WorldRecords {
             .ok_or_else(|| format!("{} is not classified", emission.record))?;
         let mut out = Vec::new();
         for effect in &record.effects {
-            if effect.option.is_some() && effect.option != aim.option {
+            if !effect.applies(aim.option.as_deref()) {
                 continue;
             }
             out.extend(instantiate::effect(effect, emission.damage, aim, ctx)?);
@@ -358,12 +364,12 @@ impl WorldRecords {
         Ok(out)
     }
 
-    /// Whether a use of `id` must supply its damage: a strike of its that
-    /// states none.
-    pub fn rolls(&self, id: &str) -> bool {
+    /// Only a strike emitted under the chosen option can require dice.
+    pub fn rolls(&self, id: &str, option: Option<&str>) -> bool {
         self.records.get(id).is_some_and(|r| {
             r.effects
                 .iter()
+                .filter(|e| e.applies(option))
                 .any(|e| matches!(e.template, Template::Strike { fixed: None, .. }))
         })
     }

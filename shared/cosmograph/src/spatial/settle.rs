@@ -4,7 +4,7 @@
 //! Resting bodies re-settle (the execution plan's D38). A stance is admitted
 //! against the body's matter as it was posed; matter a body gains or loses
 //! while it stands moves its centre, and a stance near the edge of its feet
-//! stops balancing. At the end of an advance each posed member whose stance
+//! stops balancing. At the end of a tick each posed member whose stance
 //! no longer balances takes the nearest balanced one around it, by the search
 //! arrivals use, published as a draw the game applies. Where foragers travel
 //! the sim settles no one (case 1084): out of view no stance is seen, and in

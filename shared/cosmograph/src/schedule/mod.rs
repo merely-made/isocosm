@@ -106,34 +106,29 @@ fn framed(p: &Process) -> bool {
 
 impl Simulation {
     pub(crate) fn advance_to(&mut self, end: Tick) -> Result<Work> {
-        // A paced cohort chooses by its first identity (E8) and cohorts
-        // regroup at an advance's end, so a Grouped span with a paced lineage
-        // runs a tick at a time: the same ticks group and choose alike
-        // however an advance cuts them (D41). Counted births also compact at
-        // a tick boundary, where newly born members may change the due queue.
-        let counted = self.genesis.rules.cohort_births;
-        if end > self.state.tick.saturating_add(1)
-            && (counted || (self.mode == Execution::Grouped && self.paced()))
-        {
-            let mut work = Work::default();
-            while self.state.tick < end {
-                let next = self.advance_to(self.state.tick + 1)?;
-                work.evaluations += next.evaluations;
-                work.represented += next.represented;
-                work.accepted += next.accepted;
-                work.blocked += next.blocked;
-                work.arrivals += next.arrivals;
-                if counted && work.represented > self.genesis.rules.limits.events_per_advance as u64 {
-                    return Err("advance exceeds configured operation budget; use shorter advances".into());
-                }
+        // D41: paced cohorts choose by their first identity; counted births
+        // can change the due queue. Both regroup on every native tick.
+        let every_tick = self.genesis.rules.cohort_births
+            || (self.mode == Execution::Grouped && self.paced());
+        let mut work = Work::default();
+        let turns = Turns::of(self.genesis.rules.processes.values());
+        let mut settle_next = true;
+        loop {
+            let now = self.state.tick;
+            let stop = if every_tick { end.min(now.saturating_add(1)) } else { end };
+            settle_next = self.advance_span(stop, settle_next, &turns, &mut work)?;
+            if self.state.tick == end {
+                return Ok(work);
             }
-            return Ok(work);
         }
+    }
+
+    /// Settle one span, returning whether a frame needs another tick.
+    fn advance_span(&mut self, end: Tick, settle_next: bool, turns: &Turns, work: &mut Work) -> Result<bool> {
         let _span = crate::profile::Span::new("schedule.total");
         self.refresh_attention();
         self.protect_attention();
         let prepare = crate::profile::Span::new("schedule.prepare");
-        let turns = Turns::of(self.genesis.rules.processes.values());
         let mut queue = BTreeSet::new();
         let mut body_clocks = BTreeMap::new();
         let now = self.state.tick;
@@ -179,10 +174,10 @@ impl Simulation {
         }
         self.journeys = (!self.state.movement.immediate())
             .then(|| crate::journey::Journeys::new(&self.state.population));
-        let mut work = Work::default();
+        let end = self.spatial_boundary(end, settle_next, queue.first().map(|q| q.0));
         self.chosen.clear();
         drop(prepare);
-        let done = self.scheduled(queue, &turns, end, &mut work);
+        let done = self.scheduled(queue, turns, end, work);
         let settle = crate::profile::Span::new("schedule.settle");
         self.targets = None;
         self.far_food = None;
@@ -213,10 +208,10 @@ impl Simulation {
         // balance re-settle (D38).
         { let _s = crate::profile::Span::new("spatial.arrive"); self.arrive_travellers(); }
         self.unplace_far();
-        { let _s = crate::profile::Span::new("spatial.draw"); self.draw_into_frames(); }
+        let retry = { let _s = crate::profile::Span::new("spatial.draw"); self.draw_into_frames() };
         { let _s = crate::profile::Span::new("spatial.settle"); self.settle_drifted(); }
         self.fold_far(counted_births);
-        Ok(work)
+        Ok(retry)
     }
 
     /// Runs every due process in order of due tick, priority, turn and identity.
@@ -232,7 +227,10 @@ impl Simulation {
             let next = queue.first().map_or(end, |(tick, ..)| *tick);
             {
                 let _s = crate::profile::Span::new("pass.arrivals");
-                self.arrive_all_until(next, work)?;
+                self.arrive_all_until(next.min(end), work)?;
+            }
+            if next > end {
+                break;
             }
             let Some((due, priority, _, id)) = queue.pop_first() else { break; };
             // The cell grain stands at every tick between events, after

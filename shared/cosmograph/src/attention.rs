@@ -126,6 +126,10 @@ impl Windows {
         Ok(())
     }
 
+    pub(crate) fn next_release(&self) -> Option<Tick> {
+        self.released.values().copied().min()
+    }
+
     pub fn buffered(&self, tick: Tick) -> BTreeSet<Id> {
         self.released.iter().filter(|(_, until)| **until > tick).map(|(id, _)| *id).collect()
     }

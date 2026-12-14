@@ -240,6 +240,7 @@ three design docs that cite it. The record holds the words.
 | 1352 | Inference offers evidenced alternatives for a person. Only checked effects establish what happened. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1354 | Branch members set their own policy and cultural baseline. A practice change counts once. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1365 | Only deliberate changes to unspecialized inherited weights cross branch boundaries. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1366 | Spatial settlement and far-food competition follow native ticks, independent of advance cuts. | [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## Ecology
 

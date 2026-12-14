@@ -679,7 +679,15 @@ over the stand-in; D9 confirms what H8 built.
   do here, before any of this work: the unbound palette's habitat soil
   (the habitat path encodes sRGB and the draw expects linear), the level
   section's per-channel ladder, and the unlit floor's gate; so does
-  `isometer`'s `scene::bands` chart camera draw. They are left as found.
+  `isometer`'s `scene::bands` chart camera draw. They were left as found.
+- 2026-12-13, H10 follow-up. The habitat draw now expects the lit
+  material encoded once as sRGB (red 142, formerly expecting 69);
+  classic and empty-palette controls stay. The per-channel and unlit
+  draws admit either adjacent byte only for the exact 127.5 tie. Both
+  had passed here even before that change; lavapipe was not retested.
+  The chart camera now aims at the seam surface relative to the root
+  datum, which a deep cliff can lower well below the seam. All 61
+  active lens tests and the chart round trip pass on Windows.
 - 2026-12-09, H10: three files left over the line ceiling were split
   along seams they had: `SceneHost` to `isometer/src/scene/host.rs`,
   Mesocosm's section output (`withdraw`, `capture`, `draw`) to
@@ -744,6 +752,11 @@ over the stand-in; D9 confirms what H8 built.
   `3f26671`, as are `ROOM_RADIUS` and the sphere's cells. The bin runs and
   draws on the shared pass; the receipt needs witnesses placed from the
   carved ground.
+- 2026-12-13, H12 follow-up. D1 places its pillars at measured column
+  floors, checks their west neighbours and tests rock on each sightline.
+  The 64-frame run on the RTX 4060 Laptop GPU judged tick 1: the two
+  exposed probes saw 9/9 cyan each, both covered probes 0/9. This checks
+  depth and replay, not a host's moving-hunk frame cost.
 - 2026-12-09, H12: both `duplicates.toml` files lose exactly the rows
   that only kiss3d's subtree brought in (49 each), read from each lock
   before the change.
@@ -1117,6 +1130,33 @@ over the stand-in; D9 confirms what H8 built.
   no hunk, store, conjuration or cell state there, so the difference is in
   the sim's own advance, not in this plan's code. Measured once, not kept
   as a draw; not traced to a cause. The span above does not depend on it.
+- 2026-12-13, H19 follow-up (case 1366). The admitted table alone
+  agreed for the full season. Open the DM's VTT window: its care keeps
+  one of six poses. Ending tick 1 unplaced five bodies and rebuilt
+  site competition, while an uncut advance kept their physical feeding
+  path and its initial counts. The first unequal witness was at tick 3,
+  with 23 accepted acts either way. By tick 60 the totals were 450
+  versus 440; by 131 490 they were 176 605 versus 176 595, with 46
+  versus 11 arrivals. D41's paced Grouped rule did not cover this
+  Individuals world. The repair belongs in Cosmograph, independent of
+  how the journal chooses its entries. The regression must keep the
+  DM window open.
+- 2026-12-13, case 1366 verified. The scheduler settles the first
+  spatial tick and subsequent due ticks, including arrivals, buffer
+  expiry and frame retries. It shares one work budget and skips the
+  intervening idle spans. With the identical downtime command on both
+  sides, the uncut season and cuts at 1, 60, 1 440, 65 745 and 131 489
+  all reached the same witness (176 595 actions). The retained Ars tests
+  compare a season against 1 plus the remainder and a ten-tick span
+  against individual ticks. The latter failed against the old binary.
+  The sim tests also cover a billion idle ticks with a buffer expiry
+  and rollback when the shared budget runs out.
+- 2026-12-13, H19 world use. Dice now follow the option actually emitted:
+  the storm mode of `spells/storm-of-vengeance` needs none while acid
+  and lightning still need them. The pack draw covers 88 5e and 2 PF2e
+  uses by GM ruling. Of those, 83 and 2 respectively issued commands.
+  This does not exercise automatic emission by a bundled action or
+  effect. The 70 and 2 world records are distinct from those bindings.
 - 2026-12-10, H19: a use's lattice is the site's own once a strike has
   fixed its section grid (the sim refuses a second grid). Before that it
   stands at the site's origin on the table's calibrated cells a square,

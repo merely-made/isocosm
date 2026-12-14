@@ -84,16 +84,15 @@ impl ProbeDef {
     /// Whether this frame's camera can judge the probe: the point projects
     /// well inside the picture, the sightline from the eye crosses neither
     /// other pillar nor the body, and a visible face projects large enough
-    /// to hold the sample window. Room rock needs no test here: the carved
-    /// chamber is convex, so a segment between in-room points stays in
-    /// air, and one to a sub-floor point crosses only the floor meant to
-    /// cover it.
+    /// to hold the sample window. The voxel steps of the chamber can
+    /// hide even a face in air. Check the actual rock along each ray.
     pub(super) fn frames_well(
         &self,
         clip: Mat4,
         eye: [f32; 3],
         pillars: &[Pillar; 3],
         body: ([f32; 3], [f32; 3]),
+        ground: &isometer::core::ground::Ground,
     ) -> bool {
         let Some(pixel) = project(clip, self.world) else {
             return false;
@@ -116,6 +115,22 @@ impl ProbeDef {
             .iter()
             .any(|obstacle| segment_hits_box(eye, self.world, *obstacle))
         {
+            return false;
+        }
+        let span = |k: usize| {
+            let (a, b) = (eye[k], self.world[k]);
+            a.min(b).floor() as i32..=a.max(b).floor() as i32
+        };
+        let covered = span(0).any(|x| {
+            span(1).any(|y| {
+                span(2).any(|z| {
+                    let cell = [x, y, z];
+                    let bounds = (cell.map(|c| c as f32), cell.map(|c| c as f32 + 1.0));
+                    ground.solid(cell) && segment_hits_box(eye, self.world, bounds)
+                })
+            })
+        });
+        if covered == self.expect_cyan {
             return false;
         }
         if let Some(face) = self.face {

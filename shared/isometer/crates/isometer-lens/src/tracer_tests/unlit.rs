@@ -511,7 +511,9 @@ fn the_floor_changes_only_pixels_the_dither_could_black_out() {
                 continue;
             }
             let before = before_floor_byte(hit, camera, &grade, pixel, 0.0);
-            if before == *texel {
+            // The 0.5 rung alone is a UNORM tie (127.5). Compare the
+            // same rung on either backend, keeping every other byte exact.
+            if before.iter().zip(texel).all(|(&a, &b)| a == b || (a == 127 && b == 128)) {
                 continue;
             }
             changed += 1;

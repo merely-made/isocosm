@@ -178,31 +178,39 @@ pub struct Pillar {
     pub extent: [i32; 3],
 }
 
-/// The three witnesses, placed off the room's centre so a relief change
-/// upstream moves them with the chamber. All sit against the final
-/// camera's corner-facing frustum: one standing before the wall (raster
-/// occludes raymarch), one with its base a voxel under the floor
-/// (raymarch occludes raster, with its open span as the positive control),
-/// and one entirely under the floor, inside rock the carve's solid
-/// footprint guarantees, which must therefore be invisible.
+/// Read the actual floor at each column. A spherical carve has steps:
+/// the centre's floor height only describes the centre. Keep the two
+/// exposed west faces on opposite sides of the walker's path.
 #[cfg(feature = "d1-proof")]
 pub fn d1_pillars(room: &crate::Room) -> [Pillar; 3] {
-    let c = room.centre;
-    let r = room.radius;
+    let [cx, cy, cz] = room.centre;
+    let column = |dz, buried, height| {
+        let (x, z) = (cx + 2, cz + dz);
+        let floor = (cy - room.radius..=cy)
+            .find(|&y| room.ground.stands([x, y, z], 3))
+            .expect("D1 needs three clear cells above this column");
+        let base = floor - buried;
+        for y in base..base + height {
+            assert_eq!(room.ground.solid([x, y, z]), y < floor);
+            // A buried face flush with a step is visible from the west.
+            assert_eq!(room.ground.solid([x - 1, y, z]), y < floor);
+        }
+        [x, base, z]
+    };
     [
         Pillar {
             role: "standing before the wall",
-            min: [c[0] + 3, c[1] - r, c[2] - 2],
+            min: column(-2, 0, 3),
             extent: [1, 3, 1],
         },
         Pillar {
             role: "base buried a voxel under the floor",
-            min: [c[0] + 2, c[1] - r - 1, c[2] - r],
+            min: column(1, 1, 3),
             extent: [1, 3, 1],
         },
         Pillar {
             role: "entirely under the floor",
-            min: [c[0] + 4, c[1] - r - 3, c[2] - r],
+            min: column(2, 3, 2),
             extent: [1, 2, 1],
         },
     ]

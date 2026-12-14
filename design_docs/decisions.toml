@@ -7538,6 +7538,14 @@ summary = "Only deliberate changes to unspecialized inherited weights cross bran
 draws_on = ["1340", "1353", "1354", "1359", "processes.14"]
 plans = ["biological-continuity"]
 
+[cases."1366"]
+title = "Spatial changes follow native ticks"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Spatial settlement and far-food competition follow native ticks, independent of advance cuts."
+draws_on = ["284", "609", "610", "sim-execution D25", "sim-execution D26", "sim-execution D35", "sim-execution D38", "sim-execution D40", "sim-execution D41", "processes.7"]
+governs = ["cosmograph::schedule", "cosmograph::spatial"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -10026,7 +10034,7 @@ title = "Time"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
 summary = "A fine world-set unit, periods per process and decision periods per lineage; bodily rates worked out when read; the scheduler skips idle time and unchanged members; draws keyed order-free; worlds sync at crossings."
-draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
+draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
 
 [statements."processes.8"]
 title = "Competition"

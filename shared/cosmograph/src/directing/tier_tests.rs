@@ -3,7 +3,7 @@
 
 //! The tier line's physical side (E5, D32): a camera's frame roots the
 //! members posed in it; posed members outside it and every root lose their
-//! pose at the end of an advance. Far foragers eat by an encounter rate on
+//! pose at the end of a tick. Far foragers eat by an encounter rate on
 //! the prey their intake admits at their site (D35, D37), and wait there for
 //! their feed while it holds food (D36).
 
@@ -16,6 +16,51 @@ use crate::{
     operations::Window,
     spatial::{FarFood, Pose, Templates, encounter, foraging::{Foraging, Resident}},
 };
+
+#[test]
+fn an_idle_window_skips_to_buffer_expiry_then_to_the_horizon() {
+    use crate::attention::Target;
+
+    let mut s = world(3, Execution::Individuals);
+    let (player, played) = played(&mut s);
+    let (&id, g) = s.sim.state.population.groups.iter()
+        .find(|(id, g)| **id != played && g.entity.method == Method::Deliberative).unwrap();
+    let site = g.entity.resident_site().unwrap();
+    let pose = Pose { at: [0; 3], yaw: Default::default(), feet: Default::default() };
+    let resident = Resident { site, arrived: g.entity.arrived, pose, travel: None };
+    s.sim.state.spatial_poses.insert(id, resident);
+    let attention = WindowAttention { pinned: [Target::Entity(id)].into(), examined: None };
+    let window = s.attach_window(player, "vtt".into(), attention).unwrap();
+    s.replace_attention(player, window, "vtt".into(), WindowAttention::default()).unwrap();
+    // Isolate the clock from periodic ecology. No event is due in the gap.
+    let rules = &mut std::sync::Arc::make_mut(&mut s.sim.genesis).rules;
+    rules.processes.clear();
+    let buffer = rules.collection_buffer;
+    assert!(buffer > 1);
+    let mut split = s.sim.clone();
+    split.advance(buffer - 1).unwrap();
+    assert!(split.state.spatial_poses.contains_key(&id));
+    split.advance(1).unwrap();
+    assert!(!split.state.spatial_poses.contains_key(&id));
+    let end = 1_000_000_000;
+    split.advance(end - buffer).unwrap();
+    assert_eq!(s.sim.advance(end).unwrap().evaluations, 0);
+    assert_eq!(s.sim.witness(), split.witness());
+}
+
+#[test]
+fn spatial_boundaries_share_the_work_limit_and_rollback() {
+    let mut s = world(3, Execution::Individuals);
+    let (player, _) = played(&mut s);
+    s.attach_window(player, "vtt".into(), WindowAttention::default()).unwrap();
+    let first = s.sim.clone().advance(1).unwrap().represented;
+    assert!(first > 0);
+    std::sync::Arc::make_mut(&mut s.sim.genesis).rules.limits.events_per_advance = first as usize;
+    let before = s.sim.witness();
+    assert!(s.sim.advance(3).unwrap_err().contains("operation budget"));
+    assert_eq!(s.sim.witness(), before);
+    assert_eq!(s.sim.advance(1).unwrap().represented, first);
+}
 
 #[test]
 fn a_frame_keeps_its_members_posed_and_the_rest_leave_the_physical_path() {

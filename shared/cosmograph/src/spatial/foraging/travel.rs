@@ -114,7 +114,7 @@ impl Simulation {
         }
     }
 
-    /// Lands every traveller due by now, at the end of an advance.
+    /// Lands every traveller due by now, at the end of a tick.
     pub(crate) fn arrive_travellers(&mut self) {
         let Some(t) = self.genesis.rules.spatial_templates.clone() else { return };
         if !self.travels() || !self.tiering() {

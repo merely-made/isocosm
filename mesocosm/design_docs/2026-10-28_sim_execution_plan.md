@@ -374,6 +374,13 @@ each title names its outcome against the doctrine.
 
   Links: area Directing and play · draws on sim-execution D32, sim-execution D39 · governs cosmograph::spatial · summary A frame's draw stops for the advance at its first member with no stance in the frame.
 
+Case 1366 (2026-12-13) refines the timing in D32 and D35 to D40:
+"end of the advance" for settling a pose, retrying a frame or recounting
+competition means the end of the relevant native tick, even inside a
+longer call. A failed draw ends that tick's search. Caller cuts must
+agree with single ticks in Individuals as well as Grouped. See the
+[H19 finding](../../design_docs/2026-12-07_hunks_plan.md).
+
 - **D41, a paced Grouped span runs a tick at a time (2026-10-30), applies
   Processes 7:** "Regroup every tick (Recommended)". A paced cohort
   chooses by its first identity (E8) and Grouped cohorts regroup at an

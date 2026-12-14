@@ -415,7 +415,7 @@ pub(super) fn rule(
             }
             let mut rolls = Vec::new();
             let mut rolled = 0;
-            if records.rolls(record) {
+            if records.rolls(record, aim.option.as_deref()) {
                 let expr = damage
                     .as_deref()
                     .ok_or("this use rolls damage: name its dice")?;

@@ -5,16 +5,46 @@
 //! Where a world has attention windows, near is attention's roots (the
 //! played, pinned and cared-for, and every member posed in a camera's
 //! frame) and those still inside the collection buffer; a member that is
-//! neither gives up its pose and patch at the end of an advance, and from
+//! neither gives up its pose and patch at the end of a tick, and from
 //! then forages at site grain. A world without windows keeps every pose.
 
 use crate::{Simulation, attention::Region, operations::Window, schema::*, spatial::{Pose, embodiment}};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Foragers per site and feed process (D35), read once an advance.
+/// Foragers per site and feed process (D35), read at the start of a tick.
 pub(crate) type FarFood = BTreeMap<(Id, Key), u64>;
 
 impl Simulation {
+    /// Case 1366: the next pass must see the same poses and food
+    /// competition as if the previous tick had ended a call. Reuse the
+    /// scheduler's due queue; between events only a timed release, arrival
+    /// or a frame retry can change the tier. A new call may follow a
+    /// command (for example, opening a window), so settle its first tick.
+    pub(crate) fn spatial_boundary(&self, end: Tick, settle_next: bool, due: Option<Tick>) -> Tick {
+        let now = self.state.tick;
+        if end <= now.saturating_add(1) {
+            return end;
+        }
+        let attention = &self.state.attention;
+        let poses = &self.state.spatial_poses;
+        if attention.is_empty() && (self.genesis.rules.spatial_templates.is_none()
+            || !(self.travels() || embodiment::walking_rules(self).is_some_and(|w| w.balance)))
+        {
+            return end;
+        }
+        if settle_next || due == Some(now + 1) {
+            return now + 1;
+        }
+        due.into_iter()
+            .chain(attention.next_release())
+            .chain(poses.values().filter_map(|r| r.travel.as_ref().map(|t| t.arrives)))
+            .chain(self.journeys.as_ref().and_then(crate::journey::Journeys::next))
+            .chain(self.state.spreads.transit.iter().map(|t| t.arrives))
+            .chain(self.next_turn())
+            .filter(|&tick| tick > now)
+            .min().unwrap_or(end).min(end)
+    }
+
     /// Whether a member is near: every member is, in a world without
     /// attention windows; otherwise a root or one still buffered.
     pub fn near(&self, id: Id) -> bool {
@@ -99,14 +129,17 @@ impl Simulation {
     /// its share of the site's members by area, each placed by the arrival
     /// policy inside the frame (D32), or where no stance near its food is
     /// free, by the search of a member with no food placed (D39); the draw
-    /// stops for the advance at its first member with no stance (D40).
-    pub(crate) fn draw_into_frames(&mut self) {
+    /// stops for the tick at its first member with no stance (D40).
+    /// A draw changes the next tick's roots. A failed draw may pick a
+    /// different member then. A full, unchanged frame can skip idle time.
+    pub(crate) fn draw_into_frames(&mut self) -> bool {
         let Some(t) = self.genesis.rules.spatial_templates.clone() else {
-            return;
+            return false;
         };
         if !self.tiering() {
-            return;
+            return false;
         }
+        let mut retry = false;
         for frame in self.state.attention.frames() {
             let Region::Frame { site, min, max } = frame else { continue };
             let area = |a: [i64; 2], b: [i64; 2]| ((b[0] - a[0]).max(0) * (b[1] - a[1]).max(0)) as u128;
@@ -134,6 +167,7 @@ impl Simulation {
             }
             let (seed, tick) = (self.genesis.seed, s.tick);
             let mut far: Vec<Id> = members.into_iter().filter(|id| !s.spatial_poses.contains_key(id)).collect();
+            retry |= !far.is_empty();
             far.sort_by_key(|id| (crate::draw(seed, "frame-draw", &[*id, tick]), *id));
             let mut placed: BTreeMap<Id, Pose> = s.spatial_poses.iter()
                 .filter(|(_, r)| r.site == site).map(|(id, r)| (*id, r.pose.clone())).collect();
@@ -141,7 +175,7 @@ impl Simulation {
             let mut drawn = Vec::new();
             let mut crowded = BTreeSet::new();
             // The draw stops at its first member with no stance in the frame
-            // (D40): a frame on full ground fills over several advances, not
+            // (D40): a frame on full ground fills over several ticks, not
             // by searching for every far member each tick.
             for id in far {
                 if drawn.len() == want {
@@ -176,6 +210,7 @@ impl Simulation {
                 }
             }
         }
+        retry
     }
 
     /// The far-food table, where a world has attention windows and
