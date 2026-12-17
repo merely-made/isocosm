@@ -46,6 +46,14 @@ pub fn scaled(block: &LightBlock, scale: f32) -> LightBlock {
     }
 }
 
+/// `block` with its sun stopped by whatever stands in its way, or not.
+pub fn shadowed(mut block: LightBlock, on: bool) -> LightBlock {
+    if let Some(sun) = &mut block.sun {
+        sun.casts_shadows = on;
+    }
+    block
+}
+
 /// How bright the sky reads, 0 at night to 1 by mid-morning: the sun's
 /// strongest channel times its height, over half the tracer's full sun.
 pub fn daylight(block: &LightBlock) -> f32 {

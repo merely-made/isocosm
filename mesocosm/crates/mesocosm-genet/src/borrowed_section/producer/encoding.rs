@@ -76,6 +76,7 @@ impl Source {
                     section.configure_bodies(view.bodies, view.budget);
                     section.set_half_height(view.half_height);
                     section.set_body_light(view.light);
+                    section.set_ambient_occlusion(view.ambient_occlusion);
                     section.set_sky(view.sky.clone())?;
                     section.configure_terrain(view.terrain, view.centre, view.terrain_y);
                     section.set_body_focus(view.focus, view.selection);

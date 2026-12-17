@@ -70,6 +70,10 @@ pub struct HostConfig {
     pub body_budget: usize,
     /// Presentation-only scale of the body tenant's sun and ambient (1 matches the terrain).
     pub body_light: f32,
+    /// The sky's light is stopped by what stands in it.
+    pub shadows: bool,
+    /// How much enclosed ground darkens, 0 for none to 1.
+    pub ambient_occlusion: f32,
     /// The hybrid rung's sun quantum (`section::DEFAULT_LIGHT_STEP`).
     pub light_step: f32,
     /// The shared body pass's display encoding (case 1176).
@@ -102,10 +106,8 @@ pub struct HostConfig {
     pub rounds: Rounds,
     /// Each epoch's par is what the played line left alone would hold (D8).
     pub condition: bool,
-    /// The world rules for a new generated world: all off but the crowding
-    /// brake, the consumers' limits, rot and young growing from the recipe, which are
-    /// on unless `--no-dormancy`, `--no-limits`, `--no-rot` or `--no-inherit`
-    /// (D2, D9, D12, D27, D40; 2026-11-11, 2026-11-12, 2026-11-13).
+    /// The world rules for a new generated world, [`WorldRules::generated`]
+    /// unless flags say otherwise; each default has a `--no-` flag.
     pub world_rules: WorldRules,
 }
 
@@ -118,7 +120,7 @@ impl HostConfig {
         let set = self.rounds != Rounds::Capped || self.condition || self.world_rules != WorldRules::generated();
         (set && (self.watch.is_some() || self.spread.is_some() || self.ecology_candidate.is_some()
             || self.ecology_witness.is_some() || replay || bench)).then_some(
-            "--rounds, --condition, --drift, --draft, --sheet, --climate, --regard, --exertion, --hosting, --learning, --mass-law, --dormancy, --no-dormancy, --limits, --no-limits, --rot, --no-rot, --inherit, --no-inherit, --inherited-variation, --cohort-births, --foreground-walks, --route-refusal-limit, --population-band, --spoilage, --repertoire, --categories, --guard, --mutualism, --detritus, --nutrients and --turn require an ordinary new generated world; \
+            "--rounds, --condition, --drift, --no-drift, --draft, --no-draft, --sheet, --no-sheet, --climate, --regard, --no-regard, --exertion, --hosting, --learning, --no-learning, --mass-law, --dormancy, --no-dormancy, --limits, --no-limits, --rot, --no-rot, --inherit, --no-inherit, --inherited-variation, --cohort-births, --foreground-walks, --route-refusal-limit, --population-band, --spoilage, --repertoire, --categories, --guard, --mutualism, --detritus, --nutrients and --turn require an ordinary new generated world; \
 a resumed save, authored spread, candidate, witness, replay or bench declares its own")
     }
 
@@ -192,6 +194,8 @@ impl Default for HostConfig {
             body_mode: section::BodyMode::default(),
             body_budget: section::DEFAULT_BODY_BUDGET,
             body_light: 1.0,
+            shadows: true,
+            ambient_occlusion: section::DEFAULT_AMBIENT_OCCLUSION,
             light_step: section::DEFAULT_LIGHT_STEP,
             body_display: isometer::BodyDisplay::Srgb,
             sun: section::SunSource::Sim,

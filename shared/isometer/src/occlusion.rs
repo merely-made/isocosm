@@ -202,18 +202,33 @@ pub struct Packed {
 impl Packed {
     /// The definition: [`WORDS`] composed words a brick, in brick order.
     pub fn compose(&self) -> Vec<u32> {
-        (0..self.bricks.len() * WORDS)
-            .map(|i| word(self, i / WORDS, i % WORDS))
-            .collect()
+        let mut out = Vec::with_capacity(self.bricks.len() * WORDS);
+        for (b, brick) in self.bricks.iter().enumerate() {
+            // Only a mover that may reach the brick can set a bit of it.
+            let near: Vec<i32> = self
+                .movers
+                .chunks_exact(RECORD)
+                .filter(|m| {
+                    (0..3).all(|k| {
+                        let low = brick[k] * BRICK as i32;
+                        m[15 + k] < low + BRICK as i32 && m[18 + k] >= low
+                    })
+                })
+                .flatten()
+                .copied()
+                .collect();
+            out.extend((0..WORDS).map(|w| word(self, &near, b, w)));
+        }
+        out
     }
 }
 
 /// Word `w` of brick `b`: the ground's bits or-ed with each mover's, one
 /// cell at a time, in the steps the kernel takes.
-pub(crate) fn word(packed: &Packed, b: usize, w: usize) -> u32 {
+fn word(packed: &Packed, movers: &[i32], b: usize, w: usize) -> u32 {
     let brick = packed.bricks[b];
     let mut bits = packed.ground[b * WORDS + w];
-    for m in packed.movers.chunks_exact(RECORD) {
+    for m in movers.chunks_exact(RECORD) {
         for bit in 0..32 {
             let index = (w * 32 + bit) as i32;
             let local = [index & 7, (index >> 3) & 7, index >> 6];
@@ -433,6 +448,21 @@ impl Occlusion {
         self.touched = self.reached(movers);
         self.laid.clear();
         Ok((dirty, packed))
+    }
+
+    /// Whether ground has been laid since the last compose.
+    pub fn unsettled(&self) -> bool {
+        !self.laid.is_empty()
+    }
+
+    /// Every brick with anything in it, in order.
+    pub fn held(&self) -> Vec<[i64; 3]> {
+        self.bricks.keys().copied().collect()
+    }
+
+    /// A brick's ground bits alone; clear where [`Self::brick`] is.
+    pub fn ground(&self, brick: [i64; 3]) -> Bits {
+        self.ground.get(&brick).copied().unwrap_or([0; WORDS])
     }
 
     /// A brick's composed bits; clear outside the ring or where nothing is.

@@ -12,14 +12,9 @@ struct Frame {
 };
 
 // The block's light on a body surface at `world` facing `normal` (unit,
-// world): ambient, the sun and each point.
+// world): ambient, and the sun and each point where nothing shadows them.
 fn body_light(world: vec3<f32>, normal: vec3<f32>) -> vec3<f32> {
-    var light = light_ambient(frame.light) + light_sun(frame.light, normal);
-    let points = min(u32(frame.light.header.x), LIGHT_POINTS);
-    for (var i = 0u; i < points; i = i + 1u) {
-        light = light + light_point(frame.light, i, world, normal);
-    }
-    return light;
+    return light_ambient(frame.light) + light_direct(frame.light, world, normal, SHADOW_BODY);
 }
 
 // One body's colour table. Entry i is material i, and its w marks an entry the

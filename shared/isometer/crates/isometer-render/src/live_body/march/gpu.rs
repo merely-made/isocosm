@@ -148,6 +148,7 @@ impl MarchGpu {
                 [
                     modulus::BRICK_DDA_WGSL,
                     &crate::light::light_wgsl(),
+                    &crate::shadow::shadow_wgsl(crate::live_body::SHADOW_GROUP),
                     include_str!("../../ordered_dither.wgsl"),
                     include_str!("../../body_shade.wgsl"),
                     include_str!("../../march.wgsl"),
@@ -212,7 +213,7 @@ impl MarchGpu {
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("isometer march pipeline layout"),
-            bind_group_layouts: &[Some(&layout), Some(palettes)],
+            bind_group_layouts: &[Some(&layout), Some(palettes), None, Some(&crate::shadow::shadow_layout(device))],
             immediate_size: 0,
         });
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {

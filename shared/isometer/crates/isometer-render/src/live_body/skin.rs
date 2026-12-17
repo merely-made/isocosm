@@ -100,6 +100,7 @@ impl SkinGpu {
             source: wgpu::ShaderSource::Wgsl(
                 [
                     &crate::light::light_wgsl(),
+                    &crate::shadow::shadow_wgsl(super::SHADOW_GROUP),
                     &format!("const SKIN_JOINTS: u32 = {MAX_JOINTS}u;\n"),
                     include_str!("../ordered_dither.wgsl"),
                     include_str!("../body_shade.wgsl"),
@@ -149,7 +150,7 @@ impl SkinGpu {
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("live body skinned layout"),
-            bind_group_layouts: &[Some(&frame_layout), Some(palette_layout), Some(&layout)],
+            bind_group_layouts: &[Some(&frame_layout), Some(palette_layout), Some(&layout), Some(&crate::shadow::shadow_layout(device))],
             immediate_size: 0,
         });
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {

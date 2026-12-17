@@ -158,11 +158,14 @@ impl WorldRules {
     /// The rules a new generated A1 world founds with unless the player asks
     /// otherwise: the crowding brake (2026-11-11), the consumers' limits
     /// (D27), rot (2026-11-12) and young growing from the recipe (D40,
-    /// 2026-11-13) are on, and nothing else.
+    /// 2026-11-13), and the game's own loop (2026-12-16): members learn, lines
+    /// hold regard for the player, and a round ends in the drift, the draft and
+    /// the sheet. Culture stays each world's choice (case 1262).
     /// `default()` and `all()` stay "nothing chosen" because that is what an
     /// absent field in a saved `Setup` meant when it was saved; the product
     /// default lives only here, in the host's starting configuration.
-    pub fn generated() -> Self { Self { dormancy: true, limits: true, rot: true, inherit: true, ..Self::default() } }
+    pub fn generated() -> Self { Self { dormancy: true, limits: true, rot: true, inherit: true,
+        learning: true, regard: true, drift: true, draft: true, sheet: true, ..Self::default() } }
 
     /// The three rules of the rounds; the climate is its own flag.
     pub fn all() -> Self { Self { drift: true, draft: true, sheet: true, climate: false, regard: false, exertion: false,

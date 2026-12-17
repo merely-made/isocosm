@@ -164,6 +164,8 @@ pub struct BodyLayer {
     styles: BTreeMap<SubjectKey, BodyDisplay>,
     /// Subjects the last live draw had a content of with no level resident.
     starved: std::collections::BTreeSet<SubjectKey>,
+    /// The frame's shadow volume in world units.
+    shadows: Option<wgpu::BindGroup>,
 }
 
 impl BodyLayer {
@@ -201,6 +203,7 @@ impl BodyLayer {
             depth_view,
             styles: BTreeMap::new(),
             starved: Default::default(),
+            shadows: None,
         }
     }
 

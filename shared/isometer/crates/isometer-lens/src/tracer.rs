@@ -23,6 +23,7 @@ mod params;
 mod residency;
 mod types;
 
+use isometer_render::shadow::{ShadowMap, shadow_layout, shadow_wgsl};
 use modulus::{AtlasLimits, BRICK_DDA_WGSL};
 
 use crate::{FRAME_FORMAT, MAX_ROSTER, MAX_ROSTER_CAPSULES};
@@ -80,6 +81,9 @@ pub struct BrickTracer {
     last_diagnostics: Option<BrickDiagnostics>,
     last_params: Option<TraceParams>,
     last_roster: Vec<RosterPose>,
+    /// What later frames are shadowed by; `unshadowed` when none.
+    shadows: wgpu::BindGroup,
+    unshadowed: wgpu::BindGroup,
 }
 
 impl BrickTracer {
@@ -151,9 +155,10 @@ impl BrickTracer {
         // layouts is a silent misread of the uniform.
         let shader_source = format!(
             "{BRICK_DDA_WGSL}\nconst ROSTER_MEMBERS = {MAX_ROSTER};\nconst ROSTER_PAIRS = {};\n\
-             const TERRAIN_BASE = {TERRAIN_BASE}u;\nconst TERRAIN_ENTRIES = {TERRAIN_ENTRIES}u;\n{}{}",
+             const TERRAIN_BASE = {TERRAIN_BASE}u;\nconst TERRAIN_ENTRIES = {TERRAIN_ENTRIES}u;\n{}{}{}",
             MAX_ROSTER_CAPSULES * 2,
             light::light_wgsl(),
+            shadow_wgsl(1),
             include_str!("tracer.wgsl")
         );
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
@@ -162,7 +167,7 @@ impl BrickTracer {
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("brick tracer"),
-            bind_group_layouts: &[Some(&layout)],
+            bind_group_layouts: &[Some(&layout), Some(&shadow_layout(&device))],
             immediate_size: 0,
         });
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -201,7 +206,10 @@ impl BrickTracer {
         let params = uniform_buffer("brick tracer parameters", size_of::<TraceParams>() as u64);
         // Zero-initialized, so an unwritten roster reads as no members.
         let roster = uniform_buffer("brick tracer roster", ROSTER_BUFFER_BYTES);
+        let unshadowed = ShadowMap::off(&device).in_cells().clone();
         Self {
+            shadows: unshadowed.clone(),
+            unshadowed,
             device,
             queue,
             format,
@@ -222,6 +230,12 @@ impl BrickTracer {
             last_params: None,
             last_roster: Vec::new(),
         }
+    }
+
+    /// Shadows later frames by a volume in this tracer's cells; `None` leaves
+    /// every face lit.
+    pub fn set_shadows(&mut self, shadows: Option<&wgpu::BindGroup>) {
+        self.shadows = shadows.unwrap_or(&self.unshadowed).clone();
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -260,6 +274,7 @@ impl BrickTracer {
         });
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, bind, &[]);
+        pass.set_bind_group(1, &self.shadows, &[]);
         pass.draw(0..3, 0..1);
         drop(pass);
         diagnostics.trace_passes = 1;
@@ -319,6 +334,7 @@ impl BrickTracer {
         });
         pass.set_pipeline(self.depth_pipeline.as_ref().expect("depth pipeline built"));
         pass.set_bind_group(0, bind, &[]);
+        pass.set_bind_group(1, &self.shadows, &[]);
         pass.draw(0..3, 0..1);
         drop(pass);
         diagnostics.trace_passes = 1;

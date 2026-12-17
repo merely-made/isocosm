@@ -37,6 +37,7 @@ pub use march::{BodyGeometry, MarchHit, MarchSettings, PartDamage};
 use march::{MarchContents, MarchGpu};
 use frame::FrameUniform;
 use crate::light::{LIGHT_LEN, LightBlock, LightError};
+use crate::shadow::{ShadowMap, shadow_layout, shadow_wgsl};
 pub use materials::{PartMaterial, TISSUE_CHANNELS, tissue_average, tissue_colour};
 pub use palette::{MaterialPalette, PALETTE_ENTRIES, PaletteColour, linear_from_display};
 pub use query::{BodyHit, BodyQueryError, body_bounds, part_transform, pick_bodies, posed_quad};
@@ -50,6 +51,9 @@ use materials::valid_materials;
 use palette::{PaletteBlock, PaletteTable, palette_slot};
 use pose::{model_matrix, validate_body, validate_clip};
 use vertex::{BodyVertex, Instance};
+
+/// The shadow volume's bind group in every body pipeline, past the skin's.
+pub(crate) const SHADOW_GROUP: u32 = 3;
 
 /// A body owned by the caller's projection. Identity remains alongside this
 /// lightweight draw item in the host's attributed projection.
@@ -222,6 +226,9 @@ pub struct LiveBodyRenderer {
     geometry: BodyGeometry,
     march: Option<(MarchContents, MarchGpu)>,
     skin: SkinGpu,
+    /// What live draws are shadowed by; bakes always take `unshadowed`.
+    shadows: wgpu::BindGroup,
+    unshadowed: wgpu::BindGroup,
     unresident: Vec<VolumeRef>,
     colour_format: wgpu::TextureFormat,
 }
@@ -239,6 +246,7 @@ impl LiveBodyRenderer {
             source: wgpu::ShaderSource::Wgsl(
                 [
                     &crate::light::light_wgsl(),
+                    &shadow_wgsl(SHADOW_GROUP),
                     include_str!("ordered_dither.wgsl"),
                     include_str!("body_shade.wgsl"),
                     include_str!("live_body.wgsl"),
@@ -276,7 +284,7 @@ impl LiveBodyRenderer {
         let palettes = PaletteTable::new(device);
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("mesocosm live body layout"),
-            bind_group_layouts: &[Some(&frame_layout), Some(&palettes.layout)],
+            bind_group_layouts: &[Some(&frame_layout), Some(&palettes.layout), None, Some(&shadow_layout(device))],
             immediate_size: 0,
         });
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -321,7 +329,10 @@ impl LiveBodyRenderer {
                 (contents, gpu)
             });
         let skin = SkinGpu::new(device, colour_format, &frame_buffer, &palettes.layout);
+        let unshadowed = ShadowMap::off(device).in_world().clone();
         Self {
+            shadows: unshadowed.clone(),
+            unshadowed,
             pipeline,
             frame_buffer,
             frame_bind_group,
@@ -376,6 +387,12 @@ impl LiveBodyRenderer {
     pub fn set_light(&mut self, light: Option<&LightBlock>) -> Result<(), LightError> {
         self.light = light.map(crate::light::packed).transpose()?;
         Ok(())
+    }
+
+    /// Shadows later live draws by a volume in world units; `None` leaves
+    /// every surface lit. A bake has no place in the world and takes none.
+    pub fn set_shadows(&mut self, shadows: Option<&wgpu::BindGroup>) {
+        self.shadows = shadows.unwrap_or(&self.unshadowed).clone();
     }
 
     /// The style for later bakes and for bodies drawn without a style.
@@ -532,6 +549,8 @@ impl LiveBodyRenderer {
         });
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, &self.frame_bind_group, &[]);
+        let shadows = if queue.is_some() { &self.shadows } else { &self.unshadowed };
+        pass.set_bind_group(SHADOW_GROUP, shadows, &[]);
         for (key, batch) in &instances {
             let cached = self.meshes.get(&key.0).expect("cached before batching");
             if cached.vertex_count == 0 {

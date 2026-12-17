@@ -68,6 +68,7 @@ fn viewport_pixels_match_the_original_section_and_refuse_an_unpresented_revision
         bodies: BodyMode::Voxels,
         budget: section::DEFAULT_BODY_BUDGET,
         light: 1.0,
+        ambient_occlusion: 0.0,
         sky: section::light::fixed(),
         terrain: section::TerrainStyle::default(),
         terrain_y: native

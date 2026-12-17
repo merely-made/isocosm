@@ -290,6 +290,7 @@ pub fn torch(eye: Vec3, ambient: f32) -> tenant::LightBlock {
             color: [1.0; 3],
             intensity: TORCH_INTENSITY,
             radius: TORCH_REACH,
+            // At the eye, all it would shadow is already hidden from it.
             casts_shadows: false,
         }],
     }

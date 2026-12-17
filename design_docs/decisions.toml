@@ -8694,6 +8694,20 @@ summary = "A switch's resorption records each part taken back and where its matt
 draws_on = ["lineage-rounds D43"]
 plans = ["lineage-rounds"]
 
+[decisions."mesocosm-game D1"]
+title = "One document per game (Mark, 2026-12-16)"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "A game document says what you do and what must be on, and outranks the task plans"
+draws_on = ["1251"]
+
+[decisions."mesocosm-game D2"]
+title = "Connect what is built (Mark, 2026-12-16)"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "A built part nothing uses is unfinished, and being unused is no reason to drop it"
+draws_on = ["method.11"]
+
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
 source = "mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md"
@@ -10242,7 +10256,7 @@ draws_on = ["23", "296", "368", "369", "372", "374", "425"]
 title = "Lighting"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "The sun is the sim's light field; the fixed sun is the bench fallback; shadows wait on testing."
+summary = "The sun is the sim's light field; the fixed sun is the bench fallback; ground and bodies cast shadows from any light that asks."
 draws_on = ["22", "749", "970", "ecology.5"]
 
 [statements."presentation.7"]

@@ -33,6 +33,7 @@ mod outer;
 mod body_pass;
 mod query_terrain;
 mod residency;
+mod shadows;
 mod terrain;
 pub use bands::{BandStats, TerrainBands};
 mod coordinates;
@@ -107,6 +108,7 @@ pub struct Scene {
     /// Default: the tracer's literal sun, so hosts that never set it are
     /// unchanged.
     light: LightBlock,
+    shadows: shadows::Shadows,
     /// A CPU map change that has not reached a successful terrain encode.
     /// Isolated previews and failed frames must not consume its upload.
     terrain_upload_pending: bool,
@@ -157,6 +159,7 @@ impl Scene {
             query_terrain: Default::default(),
             terrain_palette: None,
             light: isometer_lens::fixed_light(),
+            shadows: Default::default(),
             terrain_upload_pending: true,
             terrain_diagnostics: None,
             terrain_cell: 1.0,
@@ -283,6 +286,13 @@ impl Scene {
         Ok(())
     }
 
+    /// Darkens terrain where ground and bodies close it in, by `weight` from
+    /// 0, none and the default, to 1. Shadows are each light's own
+    /// `casts_shadows`.
+    pub fn set_ambient_occlusion(&mut self, weight: f32) {
+        self.shadows.ambient = if weight.is_finite() { weight.clamp(0.0, 1.0) } else { 0.0 };
+    }
+
     /// Binds a map the host built itself, pending a full upload.
     pub fn set_terrain_map(&mut self, map: BrickMap) {
         self.invalidate_query();
@@ -400,7 +410,7 @@ impl Scene {
         let trace_camera = scaled.trace().ok_or("invalid scene camera")?;
 
         if frame.capsules.is_none() {
-            let mut matrix = self.draw_bodies(encoder, &frame, host)?;
+            let mut matrix = self.draw_bodies(encoder, &frame, host, if full { None } else { Some(&slots) })?;
             for column in matrix.iter_mut().take(3) { for v in column { *v *= cell; } }
             if frame.terrain.is_none()
                 || (self.bodies.isolated && self.bodies.stats.fallback_bodies == 0)
@@ -446,6 +456,7 @@ impl Scene {
             );
         } else {
             self.hybrid.inactive(&self.queue);
+            self.prepare_shadows(None, if full { None } else { Some(&slots) }, Some(cell));
             let capsules = frame.capsules.expect("capsule frame");
             let roster:Vec<_> = capsules.roster.iter().map(|p| coordinates::pose(p,cell)).collect();
             let played = capsules.played.map(|p| coordinates::pose(p,cell));

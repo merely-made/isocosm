@@ -230,18 +230,33 @@ the trace and quits.
 
 Rounds (the [lineage-rounds plan](design_docs/2026-11-09_lineage_rounds_plan.md)):
 `--rounds waiting|continuous` changes how a round runs past its span,
-`--condition` sets a mark to beat, and `--rounds-rules` turns on the drift,
-the draft and the sheet (`--drift`, `--draft`, `--sheet` singly). `--climate` adds
-temperature, drought and dim light as upkeep outside a body's comfort. `--regard`
-adds the lineages you come to know and their regard for you. `--exertion`
+and `--condition` sets a mark to beat.
+
+The sun casts shadows from ground and creatures, and enclosed ground darkens.
+`--no-shadows` and `--ambient-occlusion 0` turn these off.
+
+Five rules make the game's own loop and are on in every newly founded world
+(since 2026-12-16; [the game document](design_docs/2026-12-16_mesocosm_game_plan.md)
+says why). Members learn, and choose by a policy that starts out scoring as the
+hand-written score does. Lines come to regard you. At a round's end every line
+drifts, you draft from what yours ate, and the sheet shows what the body would
+be. The readout and the right-click menu show what a creature has learned and
+who regards you. Leave any out with `--no-learning`, `--no-regard`,
+`--no-drift`, `--no-draft` or `--no-sheet`. The plain forms, and
+`--rounds-rules` for the last three, are accepted and change nothing. Like the
+other world rules, they are refused on a resumed save, spread, candidate or
+witness, and a saved world keeps the rules it was made with.
+
+The rest are off unless asked. `--climate` adds
+temperature, drought and dim light as upkeep outside a body's comfort. `--exertion`
 makes chosen acts past a body's ease spend matter. `--hosting` seeds a microbe you can hold
 (it rots dead matter and enters bodies; 1 to 4 switch its rot, feed, leak and enter genes), `--turn N` lets a
 holder of the world turn its temperature up to N degrees (needs `--climate`; 9 and 0 lower and raise the
-shift), `--learning` lets members learn (it founds each deciding lineage a policy that scores as the hand-written score does, so members choose by policy, and weighs each kind of act as well as each need).
-Use `--culture 1/3` to switch on learning and drift together and credit one third of fresh practice
+shift).
+Use `--culture 1/3` to credit one third of fresh practice
 at a lineage boundary. Choose any whole-number fraction from 0 to 1 with a positive denominator.
 A later boundary needs new practice to earn more credit. Members keep their learned responses,
-and the share passed from parent to child is independent. `--learning` alone leaves culture off.
+and the share passed from parent to child is independent. Culture is off unless asked.
 `--mass-law`
 scales upkeep, meals, maturity, lifespan and birth spacing with a body's adult mass (the three-quarter and
 one-quarter powers, held to a quarter and four times the flat rate), and

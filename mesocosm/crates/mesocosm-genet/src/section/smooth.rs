@@ -131,6 +131,7 @@ impl Bodies {
         let renderer = self
             .renderer
             .get_or_insert_with(|| implicit::Renderer::new(&self.device, self.format, self.size));
+        renderer.set_shadows(layer.shadows());
         let bytes = renderer.encode(
             &self.device,
             &self.queue,

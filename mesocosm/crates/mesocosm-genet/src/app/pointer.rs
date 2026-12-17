@@ -185,12 +185,20 @@ impl Host {
                 let sim = self.runtime.sim();
                 let seed = sim.player_seed(participant).ok()?;
                 let bond = sim.bond(participant, menu.actor)?;
-                let facts = vec![
+                let line = sim.state().population.get(menu.actor).map(|e| e.lineage.clone())?;
+                let regard = sim.state().lineages.get(&line).and_then(|l| l.regard.get(&participant)).copied().unwrap_or(0);
+                let mut facts = vec![
                     ("Creature".into(), format!("body {}", menu.actor)),
                     ("Target".into(), topic(menu.clicked)),
                     ("Player".into(), format!("{seed:016x} · bond {bond}/{}", sim.genesis().rules.directing_ref().most)),
                     ("Request".into(), REQUESTS[*index].0.into()),
                 ];
+                if sim.genesis().rules.directing_ref().regard.is_some() {
+                    facts.insert(3, ("Regard".into(), format!("its line {} holds {regard:+} for you", mesocosm_views::short_key(&line))));
+                }
+                if let Some(learned) = mesocosm_views::learned_words(&sim, menu.actor) {
+                    facts.insert(1, ("Learned".into(), learned));
+                }
                 ("Direct creature", facts, if REQUESTS[*index].1.is_none() { "see available acts" } else { "send request" })
             }
             Page::Acts { hints, selected } => {

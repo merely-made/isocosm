@@ -49,6 +49,8 @@ pub(crate) struct Presentation {
     pub bodies: section::BodyMode,
     pub budget: usize,
     pub light: f32,
+    /// How much enclosed ground darkens, 0 for none to 1.
+    pub ambient_occlusion: f32,
     /// The sky at the presented tick, from the sim (971).
     pub sky: isometer::LightBlock,
     pub terrain: section::TerrainStyle,

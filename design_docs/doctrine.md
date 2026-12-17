@@ -1887,13 +1887,16 @@ Links: draws on 23, 296, 425, 368, 369, 372, 374 · summary Terrain residency is
 ### Presentation 6. Lighting
 
 The sun comes from the sim's light field (Ecology 5). Case 970's fixed sun,
-matching the tracer, stays as the bench's default and a host option. Shadows,
-the torch's included, wait on their testing pass. Case 22 records the
-lighting the wing aims for.
+matching the tracer, stays as the bench's default and a host option. Ground
+and bodies cast shadows on each other from any light that asks to, and
+enclosed ground darkens; both are player options. A light carried at the eye
+casts none, since everything it would shadow is already hidden from it. Case
+22 records the lighting the wing aims for.
 
-Links: draws on 970, 22, 749, ecology.5 · summary The sun is the sim's light field; the fixed sun is the bench fallback; shadows wait on testing.
+Links: draws on 970, 22, 749, ecology.5 · summary The sun is the sim's light field; the fixed sun is the bench fallback; ground and bodies cast shadows from any light that asks.
 
 *Reviewed 2026-10-22, new. Mark: "971 amends 970: fixed sun is the bench fallback"; and the draft's wish list dropped, 22 kept as the aim.*
+*Refined 2026-12-16: shadows are built and tested. Mark: "close the dang loops".*
 
 ### Presentation 7. Maps and remains
 

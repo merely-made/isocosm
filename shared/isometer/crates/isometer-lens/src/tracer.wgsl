@@ -465,11 +465,6 @@ fn trace_sample(in: VsOut) -> TraceSample {
         return TraceSample(vec4(colour, 1.0), ray.origin + ray.direction * params.camera.far, false);
     }
     let surface = ray.origin + ray.direction * hit.t;
-    var light = light_ambient(params.light) + light_sun(params.light, hit.normal);
-    let points = min(u32(params.light.header.x), LIGHT_POINTS);
-    for (var i = 0u; i < points; i = i + 1u) {
-        light = light + light_point(params.light, i, surface, hit.normal);
-    }
     // Where the section's own wall stands inside solid ground.
     //
     // The DDA seeds its normal to `+y` and returns that seed unchanged for a
@@ -481,6 +476,10 @@ fn trace_sample(in: VsOut) -> TraceSample {
     // which is right: it entered through a face.
     let seeded = ray.origin + ray.direction * 0.0001;
     let in_wall = brick_material_at(params.space, vec3<i32>(floor(seeded))) != 0u;
+    // The wall is a cut through solid ground, not a face anything shades.
+    let face = select(SHADOW_GROUND, SHADOW_OFF, in_wall);
+    let light = light_ambient(params.light) * ambient_open(surface, hit.normal, face)
+        + light_direct(params.light, surface, hit.normal, face);
     // The ground seen from above, and only that.
     //
     // **All three halves are load-bearing.** The face normal alone is not the

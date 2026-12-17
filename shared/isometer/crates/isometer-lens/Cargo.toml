@@ -30,6 +30,8 @@ tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main", d
 # Body documents and brick ground, from the family floor. The lens names no
 # product type in production code.
 isometer-core = { path = "../isometer-core" }
+# The shadow volume terrain and bodies both walk.
+isometer-render = { path = "../isometer-render" }
 wgpu = { version = "30.0.2", default-features = false, features = [
     "std",
     "wgsl",
@@ -58,7 +60,6 @@ png = "0.17"
 # Isometer's own fixtures, not the sim it serves (wing ruling 720).
 isometer-core = { path = "../isometer-core", features = ["fixtures"] }
 isometer-mesh = { path = "../isometer-mesh" }
-isometer-render = { path = "../isometer-render" }
 netrender = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
 serde_json = "1"
 winit = "0.30"

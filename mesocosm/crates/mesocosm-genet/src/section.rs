@@ -27,7 +27,7 @@ pub mod light;
 mod smooth;
 mod tenant;
 pub use capsules::{pose_of, roster_of};
-pub use light::SunSource;
+pub use light::{SunSource, shadowed};
 mod terrain;
 pub use terrain::{TerrainStyle, terrain_cell};
 mod inspection;
@@ -138,6 +138,8 @@ pub struct SectionFrame<'a> {
     /// Everything else alive in the slab.
     pub roster: &'a [CritterPose],
 }
+/// Enclosed ground's darkening unless `--ambient-occlusion` says otherwise.
+pub const DEFAULT_AMBIENT_OCCLUSION: f32 = 0.5;
 
 pub struct Section {
     device: wgpu::Device,
@@ -309,6 +311,11 @@ impl Section {
 
     pub fn set_body_light(&mut self, intensity: f32) {
         self.body_tenant.set_light(intensity);
+    }
+
+    /// How much enclosed ground darkens, 0 for none to 1.
+    pub fn set_ambient_occlusion(&mut self, weight: f32) {
+        self.scene.set_ambient_occlusion(weight);
     }
 
     /// One light block for terrain and bodies (472), from the sim's sun at

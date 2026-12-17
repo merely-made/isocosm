@@ -4,6 +4,7 @@
 use super::{Primitive, Surface};
 use crate::ClipSlab;
 use crate::light::{LIGHT_LEN, LightBlock};
+use crate::shadow::{ShadowMap, shadow_layout, shadow_wgsl};
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Vec3, Vec4};
 
@@ -45,6 +46,9 @@ pub struct Renderer {
     parts: wgpu::Buffer,
     draws: wgpu::Buffer,
     depth: wgpu::Texture,
+    /// What the next frames are shadowed by; `unshadowed` when none.
+    shadows: wgpu::BindGroup,
+    unshadowed: wgpu::BindGroup,
 }
 impl Renderer {
     /// Retained body depth for downstream composition or a posed-image cache.
@@ -86,14 +90,14 @@ impl Renderer {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("implicit anatomy"),
             source: wgpu::ShaderSource::Wgsl(
-                [&crate::light::light_wgsl(), include_str!("surface.wgsl")]
+                [&crate::light::light_wgsl(), &shadow_wgsl(1), include_str!("surface.wgsl")]
                     .concat()
                     .into(),
             ),
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("implicit anatomy"),
-            bind_group_layouts: &[Some(&layout)],
+            bind_group_layouts: &[Some(&layout), Some(&shadow_layout(device))],
             immediate_size: 0,
         });
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -135,7 +139,10 @@ impl Renderer {
                 mapped_at_creation: false,
             })
         };
+        let unshadowed = ShadowMap::off(device).in_world().clone();
         Self {
+            shadows: unshadowed.clone(),
+            unshadowed,
             pipeline,
             layout,
             frame: make(
@@ -155,6 +162,11 @@ impl Renderer {
             ),
             depth: depth(device, size),
         }
+    }
+    /// Shadows later frames by a volume in world units; `None` leaves every
+    /// surface lit.
+    pub fn set_shadows(&mut self, shadows: Option<&wgpu::BindGroup>) {
+        self.shadows = shadows.unwrap_or(&self.unshadowed).clone();
     }
     pub fn resize(&mut self, device: &wgpu::Device, size: [u32; 2]) {
         self.depth = depth(device, size);
@@ -288,6 +300,7 @@ impl Renderer {
         });
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, &group, &[]);
+        pass.set_bind_group(1, &self.shadows, &[]);
         pass.draw(0..6, 0..draws.len() as u32);
         Ok((std::mem::size_of::<Uniform>()
             + parts.len() * std::mem::size_of::<Primitive>()

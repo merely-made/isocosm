@@ -76,6 +76,18 @@ impl BodyLayer {
         self.renderer.set_light(light)
     }
 
+    /// The volume later live draws are shadowed by, in world units.
+    pub(crate) fn set_shadows(&mut self, shadows: Option<&wgpu::BindGroup>) {
+        self.shadows = shadows.cloned();
+        self.renderer.set_shadows(shadows);
+    }
+
+    /// The volume a host's own body pass shadows by, when the frame has one:
+    /// group [`shadow_wgsl`](isometer_render::shadow::shadow_wgsl) declares.
+    pub fn shadows(&self) -> Option<&wgpu::BindGroup> {
+        self.shadows.as_ref()
+    }
+
     /// Each subject's presentation style for the next draw (case 1178).
     pub(crate) fn set_styles(&mut self, styles: BTreeMap<SubjectKey, BodyDisplay>) {
         self.styles = styles;

@@ -41,6 +41,10 @@ pub struct Vitals {
     pub trophic: Option<String>,
     pub feeding: Option<String>,
     pub graft: Option<String>,
+    /// What it has learned itself, when the world's members learn (M3.6).
+    pub learned: Option<String>,
+    /// How the lines regard the player, when the world keeps regard (1214).
+    pub regard: Option<String>,
     /// How the round runs, when it is not capped and plain (lineage-rounds D7).
     pub round: Option<String>,
     /// The condition's par, in mg to beat (D8).
@@ -105,6 +109,8 @@ pub fn vitals_of_with_terms(
             .map(|k| terms.form(trophic_word(k), "indefinite").to_owned()),
         feeding: e.map(|e| terms.form(crate::dev::part::feeding_word(feeding(e)), "verb").to_owned()),
         graft: critter.filter(|_| e.is_some()).and_then(|id| allowance_words(sim, id)),
+        learned: critter.filter(|_| e.is_some()).and_then(|id| crate::learned_words(sim, id)),
+        regard: None,
         round: None,
         par: None,
         banked: crate::held_map::banked_words(sim, e.map(|e| e.lineage.as_str())),
@@ -188,6 +194,8 @@ pub fn vital_rows(vitals: &Vitals) -> Vec<(&'static str, String)> {
         ("body", &vitals.trophic),
         ("feeds", &vitals.feeding),
         ("graft", &vitals.graft),
+        ("learned", &vitals.learned),
+        ("regard", &vitals.regard),
         ("round", &vitals.round),
         ("par", &vitals.par),
         ("seeds", &vitals.banked),

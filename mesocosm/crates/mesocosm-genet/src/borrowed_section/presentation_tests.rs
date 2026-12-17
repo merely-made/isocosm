@@ -20,6 +20,7 @@ fn presented() -> (SceneHandle, Rc<SiteScene>, Presentation) {
         bodies: section::BodyMode::Voxels,
         budget: section::DEFAULT_BODY_BUDGET,
         light: 1.0,
+        ambient_occlusion: 0.0,
         sky: section::light::fixed(),
         terrain: section::TerrainStyle::default(),
         terrain_y: camera.centre[1],

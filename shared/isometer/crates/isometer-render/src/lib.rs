@@ -29,6 +29,7 @@ pub mod hybrid;
 pub mod implicit;
 pub mod light;
 pub mod live_body;
+pub mod shadow;
 pub mod skinned;
 pub mod sprites;
 

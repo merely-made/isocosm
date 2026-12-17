@@ -166,6 +166,7 @@ impl State {
             r.terms(),
         );
         (self.vitals.round, self.vitals.par) = host.round_state(sim);
+        self.vitals.regard = mesocosm_views::regard_words(sim, r.interim().participant);
         self.vitals.map_key = mesocosm_views::hold_legend_words(&surfaces,
             &|key| sim.state().lineages.get(key).map(|line| line.kingdom.clone()).unwrap_or_default());
         self.board = r
@@ -211,10 +212,11 @@ impl State {
                 bodies: host.config.body_mode,
                 budget: host.config.body_budget,
                 light: host.config.body_light,
-                sky: host
-                    .config
-                    .sun
-                    .block(&sim.genesis().rules, self.tick_reading),
+                sky: crate::section::shadowed(
+                    host.config.sun.block(&sim.genesis().rules, self.tick_reading),
+                    host.config.shadows,
+                ),
+                ambient_occlusion: host.config.ambient_occlusion,
                 terrain: host.config.terrain_style,
                 terrain_y: at[1] as f32,
                 focus: host.config.dev.then(|| host.followed()).flatten(),

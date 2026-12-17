@@ -123,9 +123,6 @@ struct Fragment { @location(0) colour:vec4<f32>, @builtin(frag_depth) depth:f32 
         field(p+vec3(0.,0.,e),body).d-field(p-vec3(0.,0.,e),body).d));
     // Diffuse skylight reveals curvature even when direct sunlight is zero.
     let sky=0.82+0.48*normal.y;
-    var lighting=light_ambient(frame.light)*sky+light_sun(frame.light,normal);
-    for(var i=0u;i<min(u32(frame.light.header.x),LIGHT_POINTS);i++) {
-        lighting+=light_point(frame.light,i,p,normal);
-    }
+    let lighting=light_ambient(frame.light)*sky+light_direct(frame.light,p,normal,SHADOW_BODY);
     return Fragment(vec4(sample.colour*lighting,1.),depth);
 }
