@@ -76,7 +76,7 @@ An ordinary New World, with no options given:
 |---|---|
 | Starting a world from a seed you name | Seeds 1 to 8 all refuse, so a seed passed between people will usually not start |
 | Shadows on far terrain and on sprite images | The coarse outer ground and the images `--bodies hybrid` draws far away take no shadow |
-| Time that runs at play speed only when something needs you (case 1249) | `foreground_walks` is off, and there is no coarse step for the rest |
+| Time that runs at play speed only when something needs you (case 1249) | `foreground_walks` is off, and there is no coarse step for the rest (it waits on case 1166). Reviews no longer stall: scoring an offer replayed the world's whole history first, 11 s at tick 120 and 23 s near tick 240 on one seed; it now grows a copy of the world in hand, with the same world at tick 241 (35 s for the run, from 94 s). What is left on that seed: a pass takes 37 ms at the median, 115 ms at the 90th percentile and 1.2 s at worst, about 8 ticks a second overall |
 | Climate, hosting, exertion, the mass law, and the food and defence rules | Each works alone. Whether the web holds with them together on ordinary seeds is not known |
 | The sim's regard for world-scale lines | Holding one needs climate on to change anything |
 

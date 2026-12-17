@@ -130,7 +130,37 @@ pub fn par(session: &Session, lineage: &str, span: Tick) -> Result<u128> {
 pub fn par_using(session: &Session, lineage: &str, span: Tick,
     advance: &mut dyn FnMut(&mut Session, Tick) -> Result<()>) -> Result<u128> {
     let now = session.sim.state().tick;
-    let mut copy = session.fork_at(now, "branch:par".into())?;
+    grow_par(session.fork_at(now, "branch:par".into())?, lineage, span, advance)
+}
+
+/// `score_using` over a copy of a session this process computed itself, so
+/// its log is not replayed to prove it. A forecast grants nothing; anything
+/// read from outside still goes through `score_using` or `ScoringSource`.
+///
+/// # Errors
+/// Fails if a command is refused or the copy cannot be advanced.
+pub fn score_held(session: &Session, lineage: &str, candidate: &Candidate, ticks: Tick,
+    advance: &mut dyn FnMut(&mut Session, Tick) -> Result<()>) -> Result<Score> {
+    grow_score(held(session, format!("branch:score:{}", candidate.name)), lineage, candidate, ticks, advance)
+}
+
+/// `par_using` over a copy of a session this process computed itself.
+///
+/// # Errors
+/// Fails if the copy cannot be advanced.
+pub fn par_held(session: &Session, lineage: &str, span: Tick,
+    advance: &mut dyn FnMut(&mut Session, Tick) -> Result<()>) -> Result<u128> {
+    grow_par(held(session, "branch:par".into()), lineage, span, advance)
+}
+
+fn held(session: &Session, branch: Key) -> Session {
+    let mut copy = session.clone();
+    copy.branch = branch;
+    copy
+}
+
+fn grow_par(mut copy: Session, lineage: &str, span: Tick,
+    advance: &mut dyn FnMut(&mut Session, Tick) -> Result<()>) -> Result<u128> {
     let mut most = standing(&copy, lineage).0;
     for _ in 0..span {
         advance(&mut copy, 1)?;

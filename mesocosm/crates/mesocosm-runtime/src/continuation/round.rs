@@ -69,9 +69,8 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
         crate::profile::measure("round.hunks", || cosmograph_host::drive::hunk_minute(session, &[participant]))?;
         Ok(flows)
     };
-    let mut scorer = scoring::Scorer::default();
     let mut score = |session: &Session, lineage: &str, choice: &boundary::Candidate, ticks|
-        scorer.score(session, &driver.borrow(), lineage, choice, ticks);
+        scoring::score(session, &driver.borrow(), lineage, choice, ticks);
     // A watcher's round, or a holder's with no living body to play: the sim's
     // body-less round runs no epoch boundary and keeps no ending, so both run
     // the clock and the ending here, and a holder's lineages report after.

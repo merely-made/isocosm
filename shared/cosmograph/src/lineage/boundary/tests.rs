@@ -62,6 +62,22 @@ fn scoring_source_matches_replayed_trials_and_keeps_them_independent() {
         assert_eq!(actual, reference, "branch, entries, outcomes, witness and checkpoints");
     }
     assert_eq!(s.save(), before);
+    for commands in [vec![], vec![crate::Command::Join], vec![crate::Command::Collect]] {
+        let c = Candidate { name: format!("candidate:{}", commands.len()), commands };
+        let mut grown = vec![];
+        let mut grow = |copy: &mut Session, ticks| {
+            copy.advance(ticks)?;
+            grown.push(copy.save());
+            Ok(())
+        };
+        let replayed = score_using(&s, "lineage:0", &c, 2, &mut grow).unwrap();
+        assert_eq!(score_held(&s, "lineage:0", &c, 2, &mut grow).unwrap(), replayed);
+        assert_eq!(par_held(&s, "lineage:0", 2, &mut grow).unwrap(),
+            par_using(&s, "lineage:0", 2, &mut grow).unwrap());
+        assert_eq!(grown[0], grown[1], "a held copy grows as a replayed one");
+        assert_eq!(grown[2..4], grown[4..6], "and for the par");
+    }
+    assert_eq!(s.save(), before);
     assert!(source.matches(&s));
     s.command(crate::Command::Join).unwrap();
     assert!(!source.matches(&s));
