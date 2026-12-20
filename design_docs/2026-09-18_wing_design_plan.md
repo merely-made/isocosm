@@ -15774,6 +15774,24 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on 1341, 1391, 1393 · plans mordial · summary One tap plays all enabled traits due together for the controlled life.
 
+1406. **Check reach after everyone moves on the pulse.**
+      2026-12-20. Can a step bring a sting into range on the same tap? Mark chose "After everyone moves. I can lunge into range and an opponent can dodge out on the same beat."
+      Outcome: refines Directing 8. Use both participants' resulting positions. Passing through range during the move does not suffice.
+
+      Links: area Directing and play · draws on 1393, 1405 · plans mordial · summary On a Mordial pulse resolve movement for everyone before checking trait reach.
+
+1407. **A blocked journey ends its leg at the last reachable place.**
+      2026-12-20. Can stranded travellers be found and rescued? Mark: "You are making a rimworld comparison. 1. But the sparse ticks there are emblematic of the wrong world bookkeeping regime, no?" Option 1: "Stop them at the last reachable spot. They can forage, meet others or be rescued there while deciding whether to wait, detour or turn back."
+      Outcome: refines Processes 16. A blocked leg can end short of its intended destination. Keep progress and local presence even when the scheduler skips uneventful time. The next decision remains the travellers' own.
+
+      Links: area Processes and rules · amends 817 · draws on 820, 821, 822, 823, 860, 1057, 1084, 1085, 1291, 1347, processes.7 · plans cosmograph-simplification · summary A blocked group stops where it can actually be reached and can interact there while reconsidering its route.
+
+1408. **Open a sightline to the followed creature.**
+      2026-12-20. What should the 2:1 overview do when scenery obscures the creature being followed? Mark chose "Cut a small opening along the sightline to the creature. Keep the surrounding landscape intact, even though the opening moves as you follow it."
+      Outcome: refines Presentation 1. The automatic cut is local to the view. Preserve manual controls, physical cover and the seat's knowledge limits.
+
+      Links: area Presentation · draws on 382, 1131, directing.1, isometer-landscape D4 · plans isometer-landscape · summary A small moving cut keeps the followed creature visible in the overview without removing cover or revealing hidden information.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

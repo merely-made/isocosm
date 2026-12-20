@@ -1,8 +1,9 @@
 # Isometer: voxel landscapes from hand to horizon
 
 **Status · 2026-12-20:** plan for the Isocosm table, Mesocosm and Eponym.
-Playable scale, memory priority, terrain inhabitants, a shared 3D look and
-sea height are ruled. The replacements below are engineering recommendations.
+Playable scale, memory priority, terrain inhabitants, a shared 3D look,
+sea height and a local follow cut are ruled. The replacements below are
+engineering recommendations.
 
 ## Decisions
 
@@ -25,6 +26,10 @@ sea height are ruled. The replacements below are engineering recommendations.
 - **D5, sea height at founding (2026-12-20), refines world.6; promoted to case 1403.** Mark: "Let me set sea height instead. Show the resulting area, but let the seed and terrain decide how much floods."
 
   Links: area World generation · draws on 1403 · summary Set height and report wet area rather than fitting the terrain to a percentage.
+
+- **D6, a local opening in the overview (2026-12-20), refines presentation.1; promoted to case 1408.** Mark: "Cut a small opening along the sightline to the creature. Keep the surrounding landscape intact, even though the opening moves as you follow it."
+
+  Links: area Presentation · draws on 1408 · summary Clear the followed creature's sightline locally. Preserve manual cuts, cover and knowledge limits.
 
 ## Which architecture to build
 
@@ -109,6 +114,11 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+**2026-12-20 · Following a creature.** The [board control](../crates/isocosm-views/src/state/play.rs)
+cycles a single elevation. The [board test](../crates/isocosm-views/src/scene/world_tests.rs)
+compares the whole camera ceiling between steps. The [camera](../shared/isometer/src/camera.rs)
+accepts a box or plane. Neither specifies a small moving aperture.
 
 **2026-12-20 · Failures to remove.** A CPU check through `Founding`,
 `terrain::View`, `Volume::charted` and `TerrainBands::frame` reproduced
@@ -595,6 +605,28 @@ selection from the same world and camera, allowing only declared hysteresis.
 
 ### D. Make visibility, depth and interaction agree
 
+**D6: keep the followed creature in view.** In the 2:1 overview, open
+only the foreground along the camera's sightline to the followed creature.
+Leave manual elevation and section controls in place. A presentation cut
+does not change physical cover, light reaching a plant, what a character
+can see, or where an attack can land.
+
+**Reading, not ruled.** Apply the seat's disclosure and manual section
+before computing the opening. Project the authorized subject's bounds,
+clip intervening scenery only within a small margin of that silhouette
+and stop at its depth. Use the same mask in terrain, moving pieces, foliage
+and picking. A cut through a wall must not expose a second, undisclosed
+resident. Drop the cut when the subject ceases to be disclosed; even a
+moving hole would give away its position. Keep the mask local to the
+camera, outside the terrain cache and world save.
+
+**Done when** a followed creature passes under a crown and a roof and
+behind a cliff in all four facings. Check a simultaneous untracked view,
+a manual cut, loss of sight, a change of seat and a saved return. Away
+from the opening the foreground remains intact. The creature can be
+picked through the opening where permitted, but a shot through solid
+cover remains blocked. A hidden companion must not be revealed or picked.
+
 **Recommendation: replace the far tracer with a surface pass.** This
 would refine [Stack 8](doctrine.md#stack-8-marched-bodies-and-hunks-over-traced-terrain)
 for distant terrain; that change is proposed, not ruled. Both Bonsai and
@@ -869,3 +901,5 @@ retiring pages including the mesh alternative's worst-case geometry.
   Linked H21–H22, independent lives and Seiche's page costs.
 - 2026-12-20: D5 fixes the founding control and the area readout. The
   height-based generator, preview and save checks remain to implement.
+- 2026-12-20: D6 settles the follow cut in the overview. Local clipping
+  and its picking and disclosure checks remain open.

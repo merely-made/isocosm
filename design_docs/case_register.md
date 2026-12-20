@@ -181,10 +181,10 @@ three design docs that cite it. The record holds the words.
 | 541 | The VTT hosts faithful editions; Eponym and Mesocosm keep native mechanics, sharing the toolkit's effects, with a ruleset as selectable mode. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 554 | A parent and its unweaned young run as individuals in the crowd until the young is weaned; nursing reads only unweaned young. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 605 | When shards land, one shard and N shards give the same state hash at more than one thread count, as a standing test. | [balaur wing](../mesocosm/design_docs/2026-10-06_balaur_wing_brief.md) |
-| 817 | Migration departs and arrives after the traversed route's authored travel time; no next route before arrival. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
+| 817 | Migration departs and arrives after the traversed route's authored travel time; no next route before arrival. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 820 | Age and upkeep continue during travel; soil produced by upkeep is carried until a later native site deposit. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 821 | A birth during travel is allowed under ordinary conditions and the child shares the parent's remaining journey. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
-| 822 | An event during travel names the journey as its native location and gains no site reach until a later native telling. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
+| 822 | An event during travel names the journey as its native location and gains no site reach until a later native telling. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 823 | A member dying during a journey leaves a corpse that completes the journey and becomes available at the destination. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 829 | Port feeding applies to processes that declare it, migrated with their founding ports; unmarked saved grammars are preserved. | none |
 | 830 | Native declares a terrain operation, the game resolves its geometry, and the same native Session admits and records the edit. | none |
@@ -243,6 +243,7 @@ three design docs that cite it. The record holds the words.
 | 1366 | Spatial settlement and far-food competition follow native ticks, independent of advance cuts. | [hunks](2026-12-07_hunks_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1397 | A played lineage reflects the actual round. Unplayed lineages keep consequential variation and distinguished individuals. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1398 | Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system. | [one product](2026-11-28_one_product_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
+| 1407 | A blocked group stops where it can actually be reached and can interact there while reconsidering its route. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 
 ## Ecology
 
@@ -744,6 +745,7 @@ three design docs that cite it. The record holds the words.
 | 1393 | An active trait announces itself. Reach, hearing, subdivisions and biological cost are distinct. | none |
 | 1401 | Generalize choices into instinct for automatic play rather than replaying instructions. | [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1405 | One tap plays all enabled traits due together for the controlled life. | [mordial](2026-12-20_mordial_plan.md) |
+| 1406 | On a Mordial pulse resolve movement for everyone before checking trait reach. | [mordial](2026-12-20_mordial_plan.md) |
 
 ## Presentation
 
@@ -796,6 +798,7 @@ three design docs that cite it. The record holds the words.
 | 1187 | 2D comes first from sprite-pinned types under the orthographic camera, no new renderer. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1188 | An optional [presentation] table in pack data sets scene defaults; player flags override. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1300 | Presentation may run idle channels that never move a planted sole or the root and that the sim never reads; a setting turns them off. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1408 | A small moving cut keeps the followed creature visible in the overview without removing cover or revealing hidden information. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 
 ## Stack and engine
 
@@ -879,7 +882,7 @@ three design docs that cite it. The record holds the words.
 | 1084 | The sim chooses at place grain; in view a game's foreground walks and hands back the arrival; out of view a body arrives after its route's travel time. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1162 | Ground keeps uniform bricks now; the move to nisus must keep the form and brick-wise fill. | [DOC README](DOC_README.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 1179 | Voxel mode's bodies move onto the shared body pass now, retiring the tenant for them; smooth mode keeps its path. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
-| 1291 | Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
+| 1291 | Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1305 | Bodies and hunks are boxes rasterised under tenant whose fragment shader marches their voxels and writes depth, joining traced terrain; the kiss3d fork's remaining role is open. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1306 | Hunks are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 | 1310 | A resting hunk is a cube rotation on whole cells, one exact footprint, always weldable; free quats and sub-cell positions exist only on moving and held hunks; nothing rests leaning. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
@@ -1079,7 +1082,7 @@ three design docs that cite it. The record holds the words.
 | 857 | Players may withdraw their own earlier party memberships after changing bodies; new joins and disclosures name the current body. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 858 | Disclosed map facts remain in the party's recorded map after the contributing member leaves. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 859 | Each player approves their currently played body's departure and the DM applies approved departures together through native admission. | none |
-| 860 | Requested pace resolves to an explicitly authored native pace profile giving duration and stock costs; no default from the legacy percentage. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
+| 860 | Requested pace resolves to an explicitly authored native pace profile giving duration and stock costs; no default from the legacy percentage. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 865 | A compatible dormant adventure pack activates only when the DM previews and explicitly accepts it. | none |
 | 871 | Party map disclosures name explicit terrain windows and condition or claim snapshots the body knows, with source revisions; changes need a new disclosure. | none |
 | 913 | isometry-campaign retires, its contents becoming components; where each part lands comes back as questions. | [campaign retirement](2026-10-28_campaign_retirement_plan.md) |

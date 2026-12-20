@@ -569,17 +569,20 @@ a carver cannot hold (416) is not verified. Mark: "Processes statement".*
 
 ### Processes 16. Journeys
 
-A migration departs and arrives after the route's travel time, its next route
-only after arrival. On the way, age and upkeep continue, the soil they make
-carried to the next site; a child born en route shares the rest of the
-journey; an event en route is located on the journey, with no site reach
-until a later telling; a corpse finishes the journey and becomes available at
-its end.
+A journey takes the route's travel time unless interrupted. Retain progress
+between scheduled events. A blocked leg ends at the last reachable place,
+where travellers can forage, meet others or be rescued while choosing
+whether to wait, detour or turn back. A new leg starts where the last
+one ended. Age and upkeep continue; carry the soil made to the next site.
+A child born en route shares the remaining journey. Events in transit
+stay on that journey without site reach until a later telling. A corpse
+finishes the journey and becomes available at its end.
 
-Links: draws on 817, 820, 821, 822, 823 · summary Migrations take the route's travel time; upkeep, births, events and corpses follow the journey to its end.
+*Still due:* interruption and local presence. The journey index schedules arrival.
 
-*Reviewed 2026-10-22, new; checked built in the journey module. Mark:
-"Processes statement".*
+Links: draws on 817, 820, 821, 822, 823, 1407 · summary Track progress. Blocked travellers stop at a reachable place with local interactions. Upkeep, births, events and corpses follow the journey.
+
+*Refined 2026-12-20 from case 1407. Mark chose "Stop them at the last reachable spot."*
 
 ### Processes 17. Magic
 
@@ -1801,13 +1804,15 @@ a phrase does not confer the demonstrated anatomy or the player's knowledge.
 In the rhythm game the player steers one life and continues in a descendant.
 The opening four bars determine a pace family, silence included. Traits have
 cycles and subdivisions. One timely tap plays every enabled trait due
-on that pulse for the played life. A counter must fire on its beat. Upkeep remains.
+on that pulse for the played life. Resolve everyone's movement before
+checking reach from the resulting positions. A counter must fire on its
+beat. Upkeep remains.
 Sound travels past sight; Sense sharpens what a listener can learn. The
 meter becomes the trait's pace when the founder enters Mesocosm.
 
-Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, processes.14 · summary One tap plays the enabled traits due together. Descendants imitate in context using their own senses and traits.
+Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, processes.14 · summary One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits.
 
-*Refined 2026-12-20 from case 1405. Mark: "One well-timed tap plays every enabled trait due on that pulse."*
+*Refined 2026-12-20 from case 1406. Mark: "After everyone moves. I can lunge into range and an opponent can dodge out on the same beat."*
 
 ## Presentation
 
@@ -1821,12 +1826,15 @@ renderer, switchable live against the overview. One principal 3D look spans
 the cameras; alternative styles are selectable. Bonsai is a reference, not
 a required aesthetic. A game's grid is a projection: the sim's volume is
 cubic, and a tile of any shape is a region of voxels an overlay lays over it.
+In the 2:1 overview a small cut along the sightline follows the tracked
+creature. It changes only the picture. Manual cuts, physical cover and
+the viewer's knowledge limits still apply.
 
-*Still due:* a unified scene look across cameras and products.
+*Still due:* a unified scene look across cameras and products and the local follow cut.
 
-Links: draws on 18, 382, 387, 1131, isometer-landscape D4 · summary One principal shared 3D look independent of camera, with selectable alternative styles. The default camera is 2:1 dimetric in quarter turns.
+Links: draws on 18, 382, 387, 1131, 1408, isometer-landscape D4 · summary One shared 3D look and selectable styles. The default 2:1 view turns in quarter steps and cuts a local sightline when following a creature.
 
-*Refined 2026-12-20, isometer-landscape D4. Mark: "i'm ok with a different aesthetic, just that I would like a principal shared 3d look across cameras regardless of bonsai or not".*
+*Refined 2026-12-20 from case 1408. Mark: "Cut a small opening along the sightline to the creature."*
 
 ### Presentation 2. The detail ladder
 

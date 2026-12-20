@@ -7849,6 +7849,31 @@ summary = "One tap plays all enabled traits due together for the controlled life
 draws_on = ["1341", "1391", "1393"]
 plans = ["mordial"]
 
+[cases."1406"]
+title = "Check reach after everyone moves on the pulse"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "On a Mordial pulse resolve movement for everyone before checking trait reach."
+draws_on = ["1393", "1405"]
+plans = ["mordial"]
+
+[cases."1407"]
+title = "A blocked journey ends its leg at the last reachable place"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "A blocked group stops where it can actually be reached and can interact there while reconsidering its route."
+draws_on = ["820", "821", "822", "823", "860", "1057", "1084", "1085", "1291", "1347", "processes.7"]
+amends = ["817"]
+plans = ["cosmograph-simplification"]
+
+[cases."1408"]
+title = "Open a sightline to the followed creature"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "A small moving cut keeps the followed creature visible in the overview without removing cover or revealing hidden information."
+draws_on = ["382", "1131", "isometer-landscape D4", "directing.1"]
+plans = ["isometer-landscape"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8178,6 +8203,13 @@ area = "Processes and rules"
 summary = "Keep managed assignments personal and priorities configurable. Do not prescribe a jobs system for aggregate life."
 draws_on = ["1398"]
 
+[decisions."cosmograph-simplification D15"]
+title = "stranded travellers (2026-12-20), refines processes.16; promoted to case 1407"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Preserve where a journey was interrupted, end transit there and enable local life and rescue."
+draws_on = ["1407"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8485,6 +8517,13 @@ source = "design_docs/2026-12-20_isometer_landscape_plan.md"
 area = "World generation"
 summary = "Set height and report wet area rather than fitting the terrain to a percentage."
 draws_on = ["1403"]
+
+[decisions."isometer-landscape D6"]
+title = "a local opening in the overview (2026-12-20), refines presentation.1; promoted to case 1408"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Presentation"
+summary = "Clear the followed creature's sightline locally. Preserve manual cuts, cover and knowledge limits."
+draws_on = ["1408"]
 
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
@@ -9074,6 +9113,13 @@ source = "design_docs/2026-12-20_mordial_plan.md"
 area = "Directing and play"
 summary = "The played life uses one timing input for all enabled traits coinciding on a pulse."
 draws_on = ["1405"]
+
+[decisions."mordial D4"]
+title = "reach after movement (2026-12-20), refines directing.8; promoted to case 1406"
+source = "design_docs/2026-12-20_mordial_plan.md"
+area = "Directing and play"
+summary = "Check reach at the positions actually reached by all participants on the pulse."
+draws_on = ["1406"]
 
 [decisions."orthographic-voxel-presentation D1"]
 title = "surface camera (2026-10-21), applies 382"
@@ -10251,8 +10297,8 @@ draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "vtt.4
 title = "Imitating a rhythm"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "One tap plays the enabled traits due together. Descendants imitate in context using their own senses and traits."
-draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "processes.14"]
+summary = "One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits."
+draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "processes.14"]
 
 [statements."ecology.1"]
 title = "Two doors change a lineage"
@@ -10574,8 +10620,8 @@ draws_on = ["201", "673", "995"]
 title = "One default view"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "One principal shared 3D look independent of camera, with selectable alternative styles. The default camera is 2:1 dimetric in quarter turns."
-draws_on = ["18", "382", "387", "1131", "isometer-landscape D4"]
+summary = "One shared 3D look and selectable styles. The default 2:1 view turns in quarter steps and cuts a local sightline when following a creature."
+draws_on = ["18", "382", "387", "1131", "1408", "isometer-landscape D4"]
 
 [statements."presentation.2"]
 title = "The detail ladder"
@@ -10728,8 +10774,8 @@ draws_on = ["271", "287", "294", "342", "344", "357", "358", "416", "829", "830"
 title = "Journeys"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Migrations take the route's travel time; upkeep, births, events and corpses follow the journey to its end."
-draws_on = ["817", "820", "821", "822", "823"]
+summary = "Track progress. Blocked travellers stop at a reachable place with local interactions. Upkeep, births, events and corpses follow the journey."
+draws_on = ["817", "820", "821", "822", "823", "1407"]
 
 [statements."processes.17"]
 title = "Magic"

@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-20:** plan. D12–D14 distinguish lives, the preservation of played and unplayed lineages, and actual assignments. Execution belongs in [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). This replaces the December 14 alternatives for questions 12–15. Paths relative to the Isocosm repository.
+**Status · 2026-12-20:** plan. D12–D14 distinguish lives, the preservation of played and unplayed lineages, and actual assignments. D15 requires a reachable stop for stranded travellers. Execution belongs in [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). This replaces the December 14 alternatives for questions 12–15. Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -69,6 +69,10 @@ The governing distinction is between an established fact, a consequence still du
   Option 2 identified a particular member for the assignment. Apply it in the managed round. The population itself has opportunities, capacities and actual exchanges, not a predetermined roster of jobs.
 
   Links: area Processes and rules · draws on 1398 · summary Keep managed assignments personal and priorities configurable. Do not prescribe a jobs system for aggregate life.
+
+- **D15, stranded travellers (2026-12-20), refines processes.16; promoted to case 1407.** Mark: “You are making a rimworld comparison. 1. But the sparse ticks there are emblematic of the wrong world bookkeeping regime, no?” Option 1: “Stop them at the last reachable spot. They can forage, meet others or be rescued there while deciding whether to wait, detour or turn back.”
+
+  Links: area Processes and rules · draws on 1407 · summary Preserve where a journey was interrupted, end transit there and enable local life and rescue.
 
 ## Ecosystem behavior
 
@@ -266,6 +270,54 @@ Owners: `spatial/`, `journey.rs`, `cells/`, `hunks/`, host drive. Separate reach
 
 **Done when:** a blocked route or changed boundary affects passage, a distant unrelated edit does not force local geometry reconstruction, and a foreground obstruction cannot be bypassed by switching resolution. Terrain, resting objects, fluids and edits retain their actual consequences.
 
+**D15: a journey has a position between events.** Skipping an idle stretch
+is useful. Losing the ability to find a traveller during it is a defect.
+The scheduled arrival is a prediction. It cannot by itself establish
+where a group is, which passage it has crossed or who can reach it.
+
+**Reading, not ruled: representation and scheduling.**
+
+- Keep the intended destination separate from the current leg. Save the
+  leg's identity and revision, ordered directed passages, last confirmed
+  place and time, progress along the current stretch, pace and outstanding
+  costs. Derive position at a world time from that progress and rate.
+  Retain fractional progress across seams. A change of rate settles the
+  old interval first. Map refinement must preserve distance already covered.
+- For generated travel derive elapsed time from traversable distance,
+  terrain and the body's speed (1084–1085). Preserve explicit authored
+  travel and pace contracts (817, 860). Do not assign a walker’s speed
+  to propagation or news merely because they also read `Route.travel`.
+  Local foraging and inter-site travel need the same interruption rule,
+  even when their routes are represented differently.
+- Index travelling groups by passage and time interval as well as next
+  event. A changed bridge invalidates affected future crossings, not
+  everyone on the map. Recheck fit before crossing (1291). Resolve an
+  encounter, crossing, change of pace or hazard at its effective time,
+  alongside ordinary upkeep and births. If interactions inside a tick
+  can change the outcome, resolve their order at the finer movement
+  clock. Avoid a scheduled update for every walker in every cell.
+- Distinguish what the world knows from what the group knows. A collapse
+  ahead need not stop or inform the group instantly. It can hear a warning
+  or discover the break on approach. An obstruction behind a group cannot
+  pull it back. Resolve actual contact under the physical hazard rules.
+- At a forced stop, replace transit with one local presence at the last
+  reachable patch and cancel the stale arrival in the same change. Bind
+  rescue, supplies, forage and encounters to actual reach there. Retain
+  spent time, stocks, dependants and the outstanding intention. Past
+  travel events stay on the journey (822); the stop does not tell either
+  endpoint what happened. A later leg starts here, after reconsideration.
+
+**Done when** a group delayed by a broken bridge can meet a rescuer on
+its bank but cannot take food across the gap. A child born before the stop
+arrives with it. Reopen at the stop, advance past the old arrival and check
+that neither the group nor its cargo appears twice. Repair the bridge or
+take a detour. Compare uninterrupted advance with small steps, a different
+page layout and a reversal of the camera. Contrast a break behind the
+group and a second, intact crossing to the same destination. On a fixed
+physical route, repartitioning sites cannot change travel time; changing
+distance or mobility must affect it. Instrument the unrelated groups
+woken by a local edit and reject a whole-world scan.
+
 ### Memory, direction, society and history
 
 Owners: `knowing/`, `reach.rs`, `directing/`, `social/`, `projects/`, `institutions/` and `goals.rs`. Replace unbounded itinerary and command scans only when surviving facts answer each reader. Separate remembered places, short return paths, exposure, claims, physical notes, live requests, historical answers and current authority. Decide when a personal record can shrink to an event.
@@ -280,6 +332,22 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 ## Findings
 
+- 2026-12-20. [Grid::lay](../shared/cosmograph/src/map/grid.rs) draws
+  `map:travel` from site ID and direction, 1–4 ticks regardless of width.
+  In an isolated check of that generator on flat 16×16 grids, widening
+  sites from 256 to 65,536 base cells left every directed route duration
+  unchanged. This measures the generated route field, not a played walk.
+  The 3/5/7 ticks in the [journey tests](../shared/cosmograph/src/journey/tests.rs)
+  are authored test inputs. Neither is a measured travel distance.
+  [Local foraging](../shared/cosmograph/src/spatial/foraging/travel.rs)
+  already considers route cost and body speed. [Journeys](../shared/cosmograph/src/journey.rs)
+  indexes group arrivals, clears the patch on departure and assigns the
+  destination before placement. An active journey has
+  [no resident site](../shared/cosmograph/src/schema.rs); deferring its
+  date cannot by itself allow local rescue. The wider
+  [scheduler](../shared/cosmograph/src/spread/native.rs) already interleaves
+  arrivals, spread and turns.
+
 - **2026-12-20.** `directing/choice.rs::consider` reads the actor, needs,
   current nudges and authored process priority. `rules/mod.rs` defines
   that priority on the process. It is not a player-editable per-person
@@ -293,6 +361,9 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- 2026-12-20. D15 distinguishes sparse scheduling from lost position.
+  Interruptible travel, generated durations and rescue remain to build.
 
 - 2026-12-20: Cases 1399–1402 settle how a played history informs review
   without changing descent and how priorities reach autonomous choices.

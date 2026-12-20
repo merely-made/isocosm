@@ -24,6 +24,10 @@ Its rhythm and progression distinguish it, not a separate product or engine.
 
   Links: area Directing and play · draws on 1405 · summary The played life uses one timing input for all enabled traits coinciding on a pulse.
 
+- **D4, reach after movement (2026-12-20), refines directing.8; promoted to case 1406.** Mark chose "After everyone moves. I can lunge into range and an opponent can dodge out on the same beat."
+
+  Links: area Directing and play · draws on 1406 · summary Check reach at the positions actually reached by all participants on the pulse.
+
 Cases 1391–1394 promote the founding answers: one played body with succession, a common
 one-part start, total population with a cap, three adjustable epochs by
 default, meter attached to traits, real costs and audible cues, conditional
@@ -149,13 +153,36 @@ Reload across the coincidence and reverse trait storage order.
 
 Use the [B4 phrase](2026-12-13_biological_continuity_plan.md#b4-a-demonstrated-phrase).
 Record what was toggled and under what perceived condition. On the due
-phase inspect the descendant's own senses, functioning anatomy, reachable
-target, reserves and competing demands. Record the actual choice or
+phase inspect the descendant's own senses, functioning anatomy,
+reserves and competing demands. Record the actual choice or
 interruption. Counterplay is the fixed trait relation at admitted beats,
 not another combat mode. Pay ongoing upkeep even on a miss; charge each
 attempt once under the trait's cost rule. Keep missed opportunity and
 audible exposure distinct. Losing the played life hands control to a viable
 descendant under the succession rule, without granting new senses.
+
+For each pulse, collect the admitted actions before resolving movement.
+Resolve movement for all participants, including descendants, then check
+each due trait's reach against the same resulting positions (D4). A
+blocked step uses the place the mover actually reached. Keep an enabled
+sting due even if the target starts out of range. Check both bodies
+before applying the trait matchup. This rule decides reach, not who wins
+a contested move or whether a counter beats an in-range attack.
+
+With reach one, check a sting and a step on a single tap:
+
+| Starting separation | Movement on this pulse | Final separation | Within reach? |
+| --- | --- | --- | --- |
+| 2 | Attacker closes one square | 1 | Yes |
+| 1 | Target retreats one square | 2 | No |
+| 2 | Attacker closes one and target retreats one | 2 | No |
+| 2 | Attacker's step is blocked | 2 | No |
+| 2 | Target passes within one square but finishes two away | 2 | No |
+
+Reverse participant and packet order for the same admitted actions.
+Replay from just before the pulse. Compare final occupancy, reach, costs
+and audible consequences. Reject a result that depends on processing the
+attacker before the target or on an interpolated animation frame.
 
 Compute emission at the source and reception per listener. Trait-specific
 carry grows with playing rate. Basic hearing can cross sight fog. Sense
@@ -221,8 +248,8 @@ different host clock and missing sense are required controls.
 Module placement is settled by D2. Answer 31 reserves the shipping name.
 
 Keep the authored trait table explicit: opening rate and reach,
-carry distance versus frequency, interaction precedence including
-simultaneous counters, viability and operator costs per trait. Check
+carry distance versus frequency, contested movement, precedence among
+simultaneous counters after D4, viability and operator costs per trait. Check
 ties, uncovered combinations and totals across the whole catalogue.
 The brief supplies the families, not invented balance values. Keep the
 shipping name for the naming round. The game depends on the shared growth
@@ -246,3 +273,5 @@ it does not acquire a second simulator or renderer.
 - 2026-12-20: D2 places the rhythm game in Isocosm and preserves its own play and founder record.
 - 2026-12-20: D3 settles player input for coinciding traits. The phrase
   tests exercise simultaneous requests, not live timing or payment.
+- 2026-12-20: D4 fixes when to measure reach. The pulse resolver and
+  movement checks remain to implement.
