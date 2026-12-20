@@ -285,15 +285,21 @@ incapable, forbidden, temporarily blocked, disabled by preference, already
 busy and unwilling. Never imply that turning a preference up overcomes a
 missing hand or a refusal. Hide undisclosed reasons without inventing one.
 
-A saved preference refers to the managed subject or authorized group,
-the scope, the task predicate and its relative priority. Keep any personal
-override distinguishable from the common setting. A player should be able
-to compare, reorder and reset preferences, see what changed, and revisit
-one decision after it took effect. Keep authored process ordering separate
-from these choices. A priority edit must not rewrite another person's history
-or interrupt an irreversible act retroactively. The exact authority of a
-preference versus an instruction is separate from eligibility and does not
-follow from the mere existence of this interface.
+**Authority (1400–1401).** A player may suggest a priority for a member or
+a subclade. It describes what to pursue when possible, not an instruction
+to execute a task. A subclade preference does not give every member the
+same ability or knowledge. Rank alternatives in each member's perceived
+situation. A hungry, injured or occupied member can depart from the
+preference. The player can inspect why within what their seat can know.
+An accepted commitment is a separate event with its own terms.
+
+**Reading, not ruled.** Save the subject or subclade, permitted scope,
+kind of opportunity, relative preference and revision. Show the source of
+the applicable preference and any personal exception. Let the player
+compare, reorder and clear it. Do not mutate the process definition or
+create a task per member. Clearing advice removes its current influence;
+it cannot unteach a habit, undo a deed or unmake a commitment. See
+[the automatic chooser](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
 
 **Done when** two people sharing a skill can have opposite priorities.
 Change only one person, then only the shared preference. Check both the
@@ -427,6 +433,9 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
   mapping before referring to those rows from another build.
 
 ## Progress
+
+- 2026-12-20: Applied the distinction between standing advice, a choice
+  learned from play and an undertaking accepted by a particular member.
 
 - 2026-12-20: Applied case 1398 to personal commitments and configurable
   work preferences. The proposed controls are separate from ordinary life.

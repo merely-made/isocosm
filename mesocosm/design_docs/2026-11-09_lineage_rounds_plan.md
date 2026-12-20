@@ -1,11 +1,10 @@
 # Lineage rounds: the loop, kingdoms and their play
 
-**Status:** 2026-11-09: plan, cut from the
-[lineage-rounds brief](2026-11-09_lineage_rounds_brief.md) (cases 1198 to
-1243). Nothing here is built except the trophic rename (1222, logged in the
-sim plan). The first slice is LR1 to LR4 and its headed check LR4h (D1). It
-stands on the overlay plan's interim loop (M4i.1, M4i.2), which is built and
-awaits certification.
+**Status · 2026-12-20:** in progress. The original [brief](2026-11-09_lineage_rounds_brief.md)
+and November decisions are historical where superseded. LR2, LR3 and LR9
+now follow [what a lineage keeps](2026-12-16_mesocosm_game_plan.md#what-a-lineage-keeps)
+and [population decisions D7, D10 and D13](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#decisions).
+The existing round, drift and draft are not evidence of these new semantics.
 
 **For:** building what the brief ruled, in ten phases: the round's own rules,
 the boundary's drift, the player's draft, the systems sheet, discovery and
@@ -413,51 +412,45 @@ It is built in four steps:
   every lineage is known.
 - Rulings: 1199, 1204, 1211, 1212, 1213, 1217, D4 to D8; Mesocosm 1, Mesocosm 3
 
-### LR2. Drift: the success-weighted average
-Before the forward copy weighs candidates, a lineage's template moves to the
-average of its members' variation, each weighted by reproductive success
-(1208), one plus its offspring born in the round (D9). Members share one
-recipe today, so the variation averaged is what a member already carries:
-its drawn segment count per tagma (`Entity.soma`, Bodies 6) and the policy
-weights its draw expresses (`Entity.drawn`, M3.5). A child draws afresh
-around the template rather than inheriting its parent's draw, so this is an
-evolution strategy's update of its mean. The move is committed as logged
-`Revise` and `Policy` commands for every lineage, the played one included,
-before candidates are scored, behind a world rule that is off by default
-(Schema 10). Averages are integer, ties rounding toward the current value.
-Drawn absences are not recorded on a member, so the recipe's odds do not
-move in this cut. Extends `lineage/boundary.rs` and the overlay plan's EB7.
-- Done when: with no variation among members a boundary adopts exactly what
-  it adopts today (hashes equal, the negative control); a planted variant
-  whose bearers leave more offspring moves the template toward it in
-  proportion, and one whose bearers leave no more does not; the forward copy
-  then scores candidates from the moved template; the played critter's
-  weight is its own reproductive success, no more; cost is measured per
-  boundary at a few hundred members.
-- Needs: `mesocosm-overlay` M3.5 (built), EB7
-- Rulings: 684, 1208, D9; Ecology 1
+### LR2. Inheritance by actual reproduction
+
+Replace the success-weighted template average as the mechanism of descent.
+D9 and case 1208 describe the older reducer, not a second step after birth.
+Respect the legacy save reader. At each birth the actual parentage and
+applicable template supply inherited form and traits, with variation.
+Preserve the combinations that reproduced and account for survival, movement
+and mortality separately. A template describes development, not the mean
+of the current inhabitants. Keep actual inherited frequencies distinct
+from the template the player can edit. At review read what happened. Do
+not recompute the generation from whichever parents remain alive.
+
+**Done when** a parent that died after breeding still contributed; one
+that helped without breeding leaves a different record; two specialists
+on opposite shores need never produce an imaginary average form. Keep
+the actual contribution of a played parent, with neither a player bonus
+nor another draw for having been watched. Check a mixed population after
+a natural split, a paid split, exchange and reload. Measure boundary work
+by active groups, exceptions and affected subclades.
 
 ### LR3. The player's draft
-At the played line's review (`lineage/review.rs`), the offers are remaps
-drawn from what the line incorporated that round, beside the status quo
-(1200). What a meal yields follows the eater's kingdom, its kinship to the
-eaten and the ingredient's familiarity to its recipe (1203): a kind
-joins the lexicon after enough whole meals of it (D10). The player takes one
-pick a round (D12), bounded by a budget in adult mass (D11). The picks are candidates in the forward copy
-beside the averaged template, and the player chooses with their scores in
-view (D2). Creative mode offers any remap the kingdom's
-bounds allow; until LR6 that bound is today's lexicon. `lineage/revise.rs`
-already makes variants bearing a learned kind.
-- Done when: after a round the review offers only kinds the line
-  incorporated in it, an unplayed line gets no draft, and a line that ate
-  nothing new is offered the status quo alone; each offer carries the forward
-  copy's score, and a planted bad pick scores below the status quo; three planted controls show
-  yield moving with kingdom, with kinship and with familiarity, each alone;
-  picks past the upkeep budget are refused with the shortfall named; creative
-  mode's wider offers appear only in creative mode; a committed draft
-  replays.
-- Needs: LR2
-- Rulings: 1200, 1203, D2, D10, D11, D12; Ecology 1, Mesocosm 6
+
+At review present the outcomes of LR2 separately from options earned
+through playing the round (1399). For each offer show the deed or
+acquisition, the reachable scope, requirements, preview and cost. Keep
+the option to stay. Meals remain one route. Kingdom, kinship, familiarity
+and enough whole meals still govern their yield (1203, D10). A tactic
+may earn a relevant choice without being a meal. It cannot fabricate a
+missing organ. Keep budget rules, creative mode and the ordinary pick
+limit within the shared and local review process (1359, 1372, 1382).
+A forecast or delegated comparison cannot rewrite the played history.
+
+**Done when** a round with no new food can still offer an adaptation
+earned by conduct. Withhold the deed while preserving the diet and show
+why that option is absent. Reverse the control for food-specific choices.
+Check an unplayed line receiving no player draft, a forbidden acquisition,
+an over-budget pick with a named shortfall, creative-only options, and
+an unchosen offer leaving every inherited count unchanged. Resolve shared
+choices, preview local differences, commit atomically and reopen.
 
 ### LR4. The systems sheet, with previews
 
@@ -676,6 +669,17 @@ conditions raise (1216).
 - Rulings: 1216, 1223, 1224, 1225, 1226; Bodies 1, Mesocosm 1
 
 ### LR9. Shared lineages and adopt or branch
+
+Case 1402 makes branching a choice even with one player, in the absence of
+a disagreement or geographical split. Start from one template. Let the player
+maintain several kinds, each with its own subclade template. Show what is
+shared, what a branch specializes and which existing descent it affects.
+Repeated mutation is not a request for a new template. Shared advice,
+individual advice and editing a heritable template are different actions.
+Check one player maintaining three forms on the same ground, two players
+reviewing the same line, and a natural split before any trait difference.
+A branch is not a duplicate population or a grant of extra material.
+
 For paid specialization (1385) debit explicitly funded, persistent shared
 lineage credits by added weighted adult mass, with a configurable minimum
 of one credit by default. Natural isolation never incurs this charge.
@@ -959,6 +963,12 @@ and the next conditions (D31) are answered. Left:
 
 ## Findings
 
+- **2026-12-20.** `shared/cosmograph/src/lineage/branch.rs::inherit_birth`
+  carries descent. `lineage/continuity.rs::EffectiveDevelopment` already
+  distinguishes a source and local overrides. In contrast,
+  `lineage/drift.rs::weights` starts with living groups and counts plus
+  offspring. This is not the proposed record of who reproduced.
+
 - 2026-11-15, read from the code for the operators still unbuilt: (1) a
   living part's upkeep is the body's, not the part's: `upkeep_of`
   (`probe/found/body/physiology.rs`) prices the body's held tissue to the
@@ -1050,6 +1060,8 @@ and the next conditions (D31) are answered. Left:
   the line is left". No dormant or propagule state exists in code.
 
 ## Progress
+
+- 2026-12-20: Replaced LR2 and LR3 acceptance and widened LR9 to deliberate single-player branching. Implementation remains open.
 
 - Generated A1 worlds can set `--inherited-variation PERCENT`. The body
   map is generated from the lineage's growth grammar and checked together

@@ -7795,6 +7795,39 @@ summary = "Personal commitments and priorities belong to managed individuals. Po
 draws_on = ["1397", "cosmograph-simplification D8", "directing.3", "mesocosm.2"]
 plans = ["cosmograph-simplification"]
 
+[cases."1399"]
+title = "Reproduction determines inheritance; the round determines review"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Reproduction transmits biological variation. What the player did determines available deliberate choices."
+draws_on = ["1380", "1381", "1397", "cosmograph-simplification D7", "cosmograph-simplification D10"]
+amends = ["1200", "1208"]
+plans = ["mesocosm-game"]
+
+[cases."1400"]
+title = "A priority is survival advice for an individual or subclade"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "An optional priority can address one member or a subclade. They try to follow it, subject to circumstances."
+draws_on = ["685", "1051", "1214", "1398", "directing.3"]
+plans = ["mesocosm-game"]
+
+[cases."1401"]
+title = "Automatic choices generalize what the player demonstrated"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Generalize choices into instinct for automatic play rather than replaying instructions."
+draws_on = ["1051", "1056", "1340", "1354", "1365", "1400"]
+plans = ["mesocosm-game"]
+
+[cases."1402"]
+title = "One template by default; several by choice or natural divergence"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Each subclade can specialize its template. Mutation within a template need not create a branch."
+draws_on = ["1353", "1357", "1372", "1373", "1376", "1385", "1399"]
+plans = ["mesocosm-game"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8936,6 +8969,34 @@ source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
 area = "Mesocosm"
 summary = "A built part nothing uses is unfinished, and being unused is no reason to drop it"
 draws_on = ["method.11"]
+
+[decisions."mesocosm-game D3"]
+title = "inheritance and review (2026-12-20), refines ecology.1 and mesocosm.6; promoted to case 1399"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Ecology"
+summary = "Biological inheritance follows reproduction. The played round earns options at lineage review."
+draws_on = ["1399"]
+
+[decisions."mesocosm-game D4"]
+title = "optional priorities (2026-12-20), refines mesocosm.2 and directing.4; promoted to case 1400"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "Set survival priorities for an individual or subclade. Members try to follow them."
+draws_on = ["1400"]
+
+[decisions."mesocosm-game D5"]
+title = "generalization (2026-12-20), refines directing.4; promoted to case 1401"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "Automatic behaviour generalizes choices demonstrated in play."
+draws_on = ["1401"]
+
+[decisions."mesocosm-game D6"]
+title = "maintaining different kinds within a lineage (2026-12-20), refines ecology.1 and mesocosm.6; promoted to case 1402"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Ecology"
+summary = "A lineage starts with one template. Players or world processes may establish subclades with their own templates."
+draws_on = ["1402"]
 
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
@@ -10120,8 +10181,8 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "One choice a tick weighing needs, mood, nudges and bond, scored by a lineage's policy and each member's delta; bonds are weighted relations; suggestions and standing orders are derived."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "sim-execution D6"]
+summary = "One choice a tick weighing needs, mood, nudges and bond, scored by a lineage's policy and each member's delta; bonds are weighted relations; standing advice is separate from learned instinct."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
@@ -10155,8 +10216,8 @@ draws_on = ["1233", "1243", "1341", "1391", "1393", "processes.14"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Actual descendants carry selection. Mesocosm adds deliberate adaptation between lives."
-draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381", "cosmograph-simplification D7", "cosmograph-simplification D10"]
+summary = "Reproduction governs inheritance. Play earns review choices. A lineage can maintain several subclade templates."
+draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381", "1399", "1402", "cosmograph-simplification D7", "cosmograph-simplification D10"]
 
 [statements."ecology.2"]
 title = "Regions follow biomass"
@@ -10292,11 +10353,11 @@ summary = "The player is the lineage's continuity, one critter at a time and oth
 draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248", "1268"]
 
 [statements."mesocosm.2"]
-title = "The only directive is a nudge"
+title = "Nudges and standing priorities"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "The only directive is a nudge by click; a critter's bond starts from its lineage's regard, earned by synergy, and grows from served nudges; trust is kept per kind of direction; bond and trust carry by world setting."
-draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214"]
+summary = "Nudges and optional individual or subclade priorities are advice; a critter's bond starts from its lineage's regard, earned by synergy, and grows from served nudges; trust is kept per kind of direction; bond and trust carry by world setting."
+draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400"]
 
 [statements."mesocosm.3"]
 title = "Starting, losing and going on"
@@ -10323,8 +10384,8 @@ draws_on = ["961", "978", "1249", "sim-execution D2", "sim-execution D21"]
 title = "The edit and its sheet"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "A player edits their last-played lineage by a draft from what it ate over every lineage's drift, with a creative mode; players sharing a lineage add to its gene pool and individuate from its budget; the edit reads against a sheet derived from the grown body, previewed per ingredient."
-draws_on = ["1200", "1215", "1219", "1221", "1382", "1385", "bodies.6", "ecology.1"]
+summary = "At review the player maintains a lineage's templates from the options earned in play. Preview the grown body's differences and costs."
+draws_on = ["1200", "1215", "1219", "1221", "1382", "1385", "1399", "1402", "bodies.6", "ecology.1"]
 
 [statements."mesocosm.7"]
 title = "Colonies"

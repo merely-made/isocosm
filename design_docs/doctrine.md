@@ -643,8 +643,11 @@ Links: draws on 5, 84, 86, record.3 · summary Reach stores arrivals; knowing is
 Offspring inherit from the forms that reproduced, with variation within and
 between forms. Survival and reproduction change their proportions. Natural
 selection neither averages forms into one template nor tries alternative futures.
-Mesocosm owns the deliberate adaptation round between lives: the player
-can change the lineage in light of its history. Shared edits apply except
+What the player did in a round determines the options at Mesocosm's review.
+A nonbreeder can earn an option without contributing genes. The lineage
+starts with one maintained template. Individuals vary and mutate within it.
+Players can branch deliberately; the world can also form subclades. Each
+subclade maintains its own effective template. Shared edits apply except
 where a subclade specialized. Preserve adaptations and flag conflicts.
 Shared edits precede local decisions; publish the result atomically.
 Form, biological traits and culture follow the subclade. Political regard,
@@ -655,9 +658,9 @@ merge; conflicting ones fork. Players can fork to compete or cooperate.
 *Implementation status:* the boundary still scores copies. Older saves
 retain their reducers. Template drift still averages eligible traits.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, cosmograph-simplification D7, cosmograph-simplification D10 · summary Actual descendants carry selection. Mesocosm adds deliberate adaptation between lives.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, 1399, 1402, cosmograph-simplification D7, cosmograph-simplification D10 · summary Reproduction governs inheritance. Play earns review choices. A lineage can maintain several subclade templates.
 
-*Refined 2026-12-14 (Mark: "8a for cosmograph", "so you can have a say in the adaptation of your lineage between lives... like a roguelike", "ok!" to 10D).*
+*Refined 2026-12-20 from cases 1399 and 1402. Mark: "i'd say reproduction determines what's inherited, but what you did in the round determines what you can choose at review for the lineage."*
 
 ### Ecology 2. Regions follow biomass
 
@@ -1709,20 +1712,19 @@ by a developmental grammar, and a world without policies keeps the
 hand-written score. The policy proposes among the acts the body and the world
 admit; the resolvers dispose. A nudge enters the sim as a logged native
 command the runtime translates. Each player's bond is its own weighted
-relation from a placeless participant entity to the critter. Standing orders
-are derived from logged nudges and their outcomes (desire paths). A suggestion
-is derived from the chooser's own record of what it weighed and what the
-critter knows; nothing new is kept. An approved journey gives a directed
-critter a travel goal it follows when its own choice allows; the bond
-suffices.
+relation from a placeless participant entity to the critter. Distinguish
+explicit standing advice for a member or subclade from habits inferred from
+demonstrations and their outcomes. Automatic play generalizes the player's
+choices to similar circumstances. A suggestion reads what the chooser
+weighed and knew. An approved journey supplies a travel goal under the
+bond, followed when the chooser allows.
 
-*Not yet built:* lineage policies and members' learned deltas.
+*Status:* an integer policy and personal act bonuses exist. Recurrent
+context and generalization from demonstrations remain distinct targets.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, sim-execution D6 · summary One choice a tick weighing needs, mood, nudges and bond, scored by a lineage's policy and each member's delta; bonds are weighted relations; suggestions and standing orders are derived.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, sim-execution D6 · summary One choice a tick weighing needs, mood, nudges and bond, scored by a lineage's policy and each member's delta; bonds are weighted relations; standing advice is separate from learned instinct.
 
-*Refined 2026-10-31 from case 1051 (Mark: "Terms as inputs (Recommended)",
-"Deliberative fauna (Recommended)"), drafted without a card round at his
-word: "For the doctrine statements, you can rewrite".*
+*Refined 2026-12-20 from cases 1400–1401. Mark: "in the automatic tier, what they're doing is they generalize the choices that you're making into like instinct".*
 
 ### Directing 5. Attention
 
@@ -2248,13 +2250,14 @@ Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221
 
 *Refined 2026-12-02 from case 1268. Mark chose "3a".*
 
-### Mesocosm 2. The only directive is a nudge
+### Mesocosm 2. Nudges and standing priorities
 
 A click draws the critter's attention to a place (a place-graph handle) or a
 thing, which it answers by its own lights, weighed by its bond; a right click
 shows a ring of its possible acts toward the target. No gesture warns:
-avoidance comes from experience and stance. Priorities, ranges, homes and
-stances grow from where attention keeps leading. A critter's bond starts
+avoidance comes from experience and stance. Set optional survival priorities
+for a member or subclade. The animals try, not necessarily obey. Ranges,
+homes and stances can develop from repeated choices. A critter's bond starts
 from its lineage's regard for the player, which rises when the player's
 lineages benefit it (pollinating, dispersing, cleaning, feeding), is keyed to
 the player's persona and is heritable within a bound; it grows from how well
@@ -2266,14 +2269,12 @@ hesitated over and then refused, and trust fades as memory does. Whether bond
 and trust carry to the next generation is a world setting (fresh, seeded,
 whole), seeded by default.
 
-*Not yet built:* trust per kind of direction, and regard.
+*Status:* the game exposes regard. Subclade priorities and the full
+direction-specific trust path remain to connect.
 
-Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214 · summary The only directive is a nudge by click; a critter's bond starts from its lineage's regard, earned by synergy, and grows from served nudges; trust is kept per kind of direction; bond and trust carry by world setting.
+Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400 · summary Nudges and optional individual or subclade priorities are advice; a critter's bond starts from its lineage's regard, earned by synergy, and grows from served nudges; trust is kept per kind of direction; bond and trust carry by world setting.
 
-*Refined 2026-11-09 from case 1214 (Mark: "establishing a synergistic
-relationship would improve the lineage's opinion of your input (keyed identity
-by persona seed?)"), drafted without a card round at his word: "Brief, cases,
-doctrine (Recommended)".*
+*Refined 2026-12-20 from case 1400. Mark: "I think a player, if they want, can assign priorities to individuals or subclades of the lineage."*
 
 ### Mesocosm 3. Starting, losing and going on
 
@@ -2338,12 +2339,12 @@ second; rewritten at his word: "Yes, rewrite them".*
 
 ### Mesocosm 6. The edit and its sheet
 
-Between rounds a player edits the lineage they played last, over the drift
-every lineage takes (Ecology 1): a draft of remaps drawn from what the line
-incorporated, picked within an upkeep budget, and, as a creative mode for
-development, free editing within the kingdom's bounds. Players sharing a
-lineage each add their edits to its gene pool, to be played or folded in,
-and individuating the critter one plays draws on the lineage's budget.
+Between rounds edit the last-played lineage. What the player did supplies
+the choices, including remaps from actual acquisitions. Start from one
+template with variation. Maintain distinct templates by branching into
+subclades (Ecology 1). Creative mode allows free edits within kingdom
+bounds. Players sharing a line contribute edits to its gene pool; personal
+specialization draws on the lineage's budget.
 Critters are generated from the recipe (Bodies 6), never assembled by hand. The edit reads against
 a systems sheet derived from the grown body, never summed from the recipe:
 needs (upkeep by body size, nutrients), abilities (speed, reach, force,
@@ -2355,12 +2356,12 @@ local choices to the normal scorer. Deliberate specialization spends
 explicitly funded, persistent shared lineage credits: added weighted mass
 with a configurable minimum (one by default). Natural splits are free.
 
-*Not yet built:* the draft, the creative mode, shared gene pools and budgets,
-and the sheet.
+*Status:* the game exposes draft and sheet. Deed-based options across
+multiple maintained templates remain to connect.
 
-Links: draws on 1200, 1215, 1219, 1221, 1382, 1385, ecology.1, bodies.6 · summary A player edits their last-played lineage by a draft from what it ate over every lineage's drift, with a creative mode; players sharing a lineage add to its gene pool and individuate from its budget; the edit reads against a sheet derived from the grown body, previewed per ingredient.
+Links: draws on 1200, 1215, 1219, 1221, 1382, 1385, 1399, 1402, ecology.1, bodies.6 · summary At review the player maintains a lineage's templates from the options earned in play. Preview the grown body's differences and costs.
 
-*Refined 2026-12-13 from case 1385. Mark: "Natural splits stay free."*
+*Refined 2026-12-20 from cases 1399 and 1402. Mark: "But if you want, you can branch the lineage, right? Maintain two templates, three templates, four templates."*
 
 
 ### Mesocosm 7. Colonies

@@ -118,13 +118,20 @@ the draw on everything already established. When players share a lineage,
 union their distinct contributions by admitted act, not by number of seats.
 A camera, audience or reload cannot create another contribution.
 
-**Where the distinction still needs a ruling.** A sterile helper saves a
-colony. Its history, changed survival of other members and any actual teaching
-survive the round. Does that experience also change the probability of its
-traits among future births without reproduction? D13 governs preservation,
-not a new route of inheritance. Until resolved, keep [D7 and D10](#decisions)
-as the existing boundary. An offer in player review and an automatic genetic
-change are different results.
+**What a played life contributes (1399–1402).** Reproduction determines
+biological inheritance. Preserve a nonbreeder's actual effects, including
+the survival of others, and its contribution to the choices available at
+review. Never turn performance, frequency of play or selection for a
+statistical sample into extra offspring. A demonstrated strategy can guide
+automatic play through the learned policy without rewriting the inherited
+distribution. Sampling an eligible decision estimates choices under those
+conditions; the estimate itself is neither a demonstration nor new practice.
+
+A lineage starts from one template with individual variation and mutation.
+An explicit or natural branch is a subclade with a maintained effective
+template. Do not turn every observed variation, task, preference or sample
+bucket into a subclade. Conversely, do not merge maintained subclades just
+because their current phenotypes coincide. See [what the lineage keeps](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md#what-a-lineage-keeps).
 
 **Unmanaged activity.** Aggregate eligible opportunities, with their real
 costs and exclusions. One swimmer able to feed and carry is still one
@@ -134,7 +141,10 @@ choices for significant decisions. Preserve competition, mistakes and
 conflicts. A distinct encounter can establish an individual, without
 presuming an occupation for the rest of its kind.
 
-**Managed activity.** Retain the person, undertaking, accepted terms, priority
+**Managed activity.** Offer priorities to individuals or subclades, not
+binding orders. Use the shared preference in eligible decisions without a
+write to each member. It is not evidence that anyone acted. Once a member
+takes on an undertaking, retain the person, undertaking, accepted terms, priority
 source, constraints, acquired skill, progress, costs already paid and
 reason for interruption until the assignment is resolved. A substitute
 must actually be eligible and take over. Do not silently swap the worker
@@ -283,6 +293,9 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- 2026-12-20: Cases 1399–1402 settle how a played history informs review
+  without changing descent and how priorities reach autonomous choices.
 
 - 2026-12-20: D13–D14 replace the single variation and job-allocation policies. The played, general population and managed paths share accounts, not retention costs.
 

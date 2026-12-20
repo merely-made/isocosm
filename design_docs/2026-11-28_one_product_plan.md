@@ -513,13 +513,16 @@ alternatives. Keep implementation readings separate from rulings.
 | Played and unplayed lineages (1397) | Preserve played contributions when sampling the rest. Unplayed life keeps rare consequential combinations and individuals who distinguish themselves. | [Population D13](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts) |
 | Managed individuals (1398) | Assign to a particular member and support configurable priorities. Remove the jobs roster from aggregate ecology. | [Population D14](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts) |
 
-**Two details remain open.** When the player distinguishes a life that
-never reproduced, what changes automatically about inheritance beyond
-its actual contributions? When a player ranks work, which commitments,
-if any, can that ranking compel? Cases 1397 and 1398 settle the difference
-between preserving a life and representing a population, not permission to
-override descent or agency. See [retained outcomes](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts)
-and [managed work](2026-12-13_everyday_life_plan.md#when-someone-is-actually-being-managed).
+**Inheritance and authority (1399–1402).** Reproduction determines
+inheritance. What the player did earns choices at lineage review. A player
+can maintain several templates by branching a lineage, and set optional
+priorities for an individual or subclade. Creatures try to follow them.
+Automatic play generalizes the demonstrated choices into behaviour rather
+than executing a script. The [game rules](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md#what-a-lineage-keeps)
+distinguish the template from the individual and the [chooser](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
+distinguishes explicit guidance from acquired instinct. A nonbreeding
+helper can save real offspring or earn a review option without becoming
+a genetic parent.
 
 **Engineering comparison still due.** Changing Stack 8 to rasterize the far
 surface rather than trace it needs the equal-quality native comparison in

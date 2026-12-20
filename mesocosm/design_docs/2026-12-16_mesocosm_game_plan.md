@@ -30,6 +30,22 @@ reasoning.
 
   Links: area Mesocosm · draws on method.11 · summary A built part nothing uses is unfinished, and being unused is no reason to drop it
 
+- **D3, inheritance and review (2026-12-20), refines ecology.1 and mesocosm.6; promoted to case 1399.** Mark: "i'd say reproduction determines what's inherited, but what you did in the round determines what you can choose at review for the lineage."
+
+  Links: area Ecology · draws on 1399 · summary Biological inheritance follows reproduction. The played round earns options at lineage review.
+
+- **D4, optional priorities (2026-12-20), refines mesocosm.2 and directing.4; promoted to case 1400.** Mark: "I think a player, if they want, can assign priorities to individuals or subclades of the lineage." And: "And they'll just try to do those priorities, you know? It's like you're telling them like this is the way that you could survive. This is the logic by which you could survive."
+
+  Links: area Mesocosm · draws on 1400 · summary Set survival priorities for an individual or subclade. Members try to follow them.
+
+- **D5, generalization (2026-12-20), refines directing.4; promoted to case 1401.** Mark: "And in the automatic tier, what they're doing is they generalize the choices that you're making into like instinct, right? Like that's the thing from the neural net work of this."
+
+  Links: area Directing and play · draws on 1401 · summary Automatic behaviour generalizes choices demonstrated in play.
+
+- **D6, maintaining different kinds within a lineage (2026-12-20), refines ecology.1 and mesocosm.6; promoted to case 1402.** Mark: "By default, a lineage is one type of creature, you know. And you're setting a template and there might be some variation and mutation around that. But that's the one thing. But if you want, you can branch the lineage, right? Maintain two templates, three templates, four templates." And: "And the game can do it too for different reasons, right? For the game reasons, but the players can choose these things, choose these distinctions between types of creatures within a lineage."
+
+  Links: area Ecology · draws on 1402 · summary A lineage starts with one template. Players or world processes may establish subclades with their own templates.
+
 ## What you do
 
 You carry a family line through a living world. You never drive an animal. You
@@ -39,17 +55,67 @@ learned, and how far it trusts you.
 1. **Live as one creature.** Click something to point it out. Right-click to ask
    it toward, away from or near a thing, or to suggest an act. It eats, moves,
    fights and breeds by its own choice.
-2. **It learns.** Meals and injuries change what it wants. Some of that passes
-   to its young.
+2. **It learns.** Offer a standing priority to one member or its subclade
+   if you like. Members weigh it against their own circumstances. Through
+   play they can learn when a strategy works and use it without prompting.
 3. **Others come to know you.** A line your creatures feed or help regards you
    better, one they harm regards you worse, and its young start out trusting you
    to that degree.
 4. **It dies and you go on** as its offspring, its nearest kin, or the nearest
    living member of the line.
-5. **The round ends.** Every line drifts toward what bred. You see what your
-   line has become, choose one change from what it ate this round, and see what
-   the grown body would need and be able to do before you commit.
+5. **The round ends.** See what actually reproduced, what you did and what
+   those deeds let you choose. Review the shared template and any subclades.
+   Keep a form, change it or branch it. Preview the resulting animal, what it
+   can do and what it costs before committing.
 6. **The next round starts in the world you changed.**
+
+## What a lineage keeps
+
+**One template is a starting point, not a population average.** One lineage
+can express many individuals through variation, mutation, development and
+experience. Most differences need no permanent subdivision. Branch when
+the player wants to maintain a distinct kind, or when the world's own
+rules produce a split. A subclade names a continuing line of descent with
+its own editable template. Two, three and four are examples, not a limit.
+The shared recipe plus local differences can implement this; do not make
+players synchronize several full copies by hand.
+
+Use the same scope control for the template and its priorities. Show
+**shared**, **specialized here** and **individual advice** distinctly.
+An individual priority is not a new hereditary template. A subclade can
+share anatomy with its siblings and pursue a different way of surviving.
+Show what would change for which descendants before applying an edit.
+Changing inherited development must not reconstruct an adult, heal a wound
+or rewrite who parented an earlier birth.
+
+| What happened | What it may change | What it cannot do by itself |
+|---|---|---|
+| A creature reproduces | Actual offspring and their inherited variation | Make every other member match the parent |
+| The player helps the colony through a bad season | Review options earned through those acts, and the survival of real members | Supply genes from a helper who had no offspring |
+| A player sets a priority | How the addressed members weigh their next feasible choices | Create an ability, force obedience or establish a genetic trait |
+| The animal learns a useful response | Behaviour in a different situation after guidance is withdrawn | Automatically teach every sibling or write a new biological template |
+| A template change is accepted | How subsequent development and reproduction use that template | Relabel previous outcomes as inherited success |
+
+**Reading, not ruled: the review.** Show the surviving mix and actual
+descent alongside the played history. For each offered change, identify
+the relevant deed or acquisition, why it offers this option, whom it
+affects and what it costs. Eating something is one source of evidence,
+not the definition of a round. Do not equate demonstrating an action
+with acquiring the material, ability or right to reproduce it. Keeping
+the current template is valid. An unchosen offer has no biological effect.
+Retain shared and local review, delegation, credit and atomic publication
+under [biological continuity B5](../../design_docs/2026-12-13_biological_continuity_plan.md#b5-a-shared-recipe-with-independent-subclades).
+
+**Done when** hold births fixed and change only the demonstrated strategy:
+the justified offers can change while inherited frequencies stay fixed.
+Hold the played deeds fixed and change which animals reproduced: descendants
+must change without fabricating a new deed. Test a sterile helper, two
+players sharing a line, and three maintained subclades, one formed naturally.
+A shared edit leaves a local specialization intact; a local priority changes
+neither its sibling nor the ancestral recipe. Clear the instruction, change
+the available food and the danger, and test whether the creature applies
+the strategy appropriately. Repeat through ordinary review, unattended
+advance, a save and a return to play.
 
 ## What must be on
 
@@ -166,6 +232,10 @@ the accounts. Confirm that an autonomous body can still decline a request.
   found one at its first try.
 
 ## Progress
+
+- 2026-12-20: D3–D6 replace the food-only review and individual-only direction
+  descriptions. Contextual generalization and the subclade controls remain
+  implementation targets.
 
 - 2026-12-20: Added played retention and managed-member checks for cases 1397–1398.
 

@@ -15732,6 +15732,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 1397, directing.3, mesocosm.2, cosmograph-simplification D8 · plans cosmograph-simplification · summary Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system.
 
+1399. **Reproduction determines inheritance; the round determines review.**
+      2026-12-20. Mark: "i'd say reproduction determines what's inherited, but what you did in the round determines what you can choose at review for the lineage."
+      Outcome: refines Ecology 1 and Mesocosm 6. A nonbreeder can earn an option through play without being counted as a parent.
+
+      Links: area Ecology · draws on 1397, 1380, 1381, cosmograph-simplification D7, cosmograph-simplification D10 · amends 1200, 1208 · plans mesocosm-game · summary Reproduction transmits biological variation. What the player did determines available deliberate choices.
+
+1400. **A priority is survival advice for an individual or subclade.**
+      2026-12-20. Mark: "I think a player, if they want, can assign priorities to individuals or subclades of the lineage." And: "And they'll just try to do those priorities, you know? It's like you're telling them like this is the way that you could survive. This is the logic by which you could survive."
+      Outcome: refines Mesocosm 2 and Directing 4. A standing preference influences choices. It cannot compel a particular act.
+
+      Links: area Mesocosm · draws on 1398, 685, 1051, 1214, directing.3 · plans mesocosm-game · summary An optional priority can address one member or a subclade. They try to follow it, subject to circumstances.
+
+1401. **Automatic choices generalize what the player demonstrated.**
+      2026-12-20. Mark: "And in the automatic tier, what they're doing is they generalize the choices that you're making into like instinct, right? Like that's the thing from the neural net work of this."
+      Outcome: refines Directing 4. Learn a situational policy from play, distinct from the current advice, personal memory and what offspring inherit.
+
+      Links: area Directing and play · draws on 1051, 1056, 1340, 1354, 1365, 1400 · plans mesocosm-game · summary Generalize choices into instinct for automatic play rather than replaying instructions.
+
+1402. **One template by default; several by choice or natural divergence.**
+      2026-12-20. Mark: "By default, a lineage is one type of creature, you know. And you're setting a template and there might be some variation and mutation around that. But that's the one thing. But if you want, you can branch the lineage, right? Maintain two templates, three templates, four templates." And: "And the game can do it too for different reasons, right? For the game reasons, but the players can choose these things, choose these distinctions between types of creatures within a lineage."
+      Outcome: refines Ecology 1 and Mesocosm 6. Player and world can both form subclades. They maintain distinct templates inside the same lineage.
+
+      Links: area Ecology · draws on 1353, 1357, 1372, 1373, 1376, 1385, 1399 · plans mesocosm-game · summary Each subclade can specialize its template. Mutation within a template need not create a branch.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

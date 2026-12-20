@@ -208,6 +208,22 @@ settings, territory conversion, audio and founder export questions.
 
 ### B5. A shared recipe with independent subclades
 
+**2026-12-20, cases 1399–1402.** Give the player one template by default
+and one effective template per maintained subclade after branching.
+Expressing several variants of one template is not branching. A player
+can choose which differences to maintain; natural separation can also
+produce subclades. Use the same inherited scope and specialization rules
+for both. Keep a personal priority out of the developmental recipe.
+A subclade priority addresses that group's chooser, not a second inventory
+of bodies. Show the shared source, local differences and resulting template
+rather than requiring the player to edit override records.
+
+**Done when** three maintained subclades can coexist under one lineage;
+a shared change reaches exactly the unspecialized parameters, mutation
+occurs within a template without requiring a new branch, and a natural
+split preserves ancestry. A changed priority cannot debit a biological
+specialization or generate a new template merely by being set.
+
 Isolation can precede specialization. Two groups with the same traits
 can remain apart across generations, acquire separate subclades and only
 then come under different selection. A paid specialization can also start
@@ -582,7 +598,15 @@ Test opposite signs, zero share, fading, inherited weights, repeated review,
 saturation, equal subclade names with different origins, an extinct group,
 a tampered residue and a valid sibling receipt submitted to the wrong scope.
 
-**P2 · Selection.** Own `lineage/{boundary,review}.rs`,
+**P2 · Selection.** Apply case 1399: births carry actual inheritance.
+The player's conduct in the round determines which changes are offered.
+Keep the source act, eligible scope, required acquisitions and change
+together. A nonbreeder can contribute an opportunity without supplying
+genes. Preserve the distinction between proposing an adaptation and
+accepting it. The comparisons below serve review or explicit delegation,
+never a substitute for offspring counts in unplayed evolution.
+
+Own `lineage/{boundary,review}.rs`,
 `lineage/boundary/source.rs` and `directing/interim/{borrowed,deep/adaptation}.rs`.
 The integrator wires `mesocosm-runtime/src/continuation/round.rs`. Preserve
 lineage complexity order. Route autonomous and played adaptation through
@@ -878,6 +902,9 @@ growth in a meal. `tests/bodied/healing.rs` in the Cosmograph workspace
 checks that adding a trait alone does not install a work process.
 
 ## Progress
+
+- 2026-12-20: Applied cases 1399–1402 to B5 and P2. The template is
+  what the player maintains; review is distinct from natural selection.
 
 2026-12-13, B5–B6 / I0. `schema/continuity.rs` defines the optional
 rule, member evidence, scoped registry and claims. In a new world set

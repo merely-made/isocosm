@@ -170,10 +170,12 @@ lineage's drive; priority) plus a small hidden layer over those terms and the pr
 (moves, hunts, acts on the ground, has a target), integer throughout; a nudge's sway is added
 outside it (D3). Founding follows D2. Each member expresses the policy varied by one drawn
 number it carries (Ecology 1's reroll: drawn anew at a birth, kept by a bud; cohort-mates
-share it as they share all else); at the epoch boundary the variants of the members holding
-the most matter are offered as candidates and scored by growing a copy forward, the status
-quo among them. Every decision keeps a trace: its inputs, each option's score, the choice.
-Recurrent state waits for M3.6, which first stores per-member state.
+share it as they share all else). The implementation below historically
+offered high-matter variants and compared simulated futures. That does
+not determine inheritance. Use [cases 1399–1402](2026-12-16_mesocosm_game_plan.md#what-a-lineage-keeps)
+for the target: actual reproduction, options earned during play and
+automatic choices informed by experience. Keep trial futures for explicit
+comparisons, not as a second reproductive process.
 - Built 2026-10-31 (`shared/cosmograph/src/directing/policy.rs`, its controls in
   `policy_tests.rs`). Met: a founding policy without noise makes every choice the
   hand-written score makes, and the world ends the same once the policy and draws are taken
@@ -184,8 +186,9 @@ Recurrent state waits for M3.6, which first stores per-member state.
   (Findings). The trace keeps each option's score and the choice; its inputs are not kept,
   since `consider` re-derives them as readings already do.
 - Done when: "with no noise, seeded runs hash as the hand-written chooser's do over draws;
-  with noise, a seeded run replays to the same hash; a planted variant that serves its
-  lineage better is adopted at the boundary and a worse one is not; evaluation cost is
+  with noise, a seeded run replays to the same hash; a policy variant reaches
+  offspring by actual reproduction, and an unchosen hypothetical winner
+  cannot replace it at a boundary; evaluation cost is
   measured per decision and per tick at a few hundred members; and a per-lineage readout
   shows, across epochs, how often its policy chose otherwise than the hand-written score
   would have and how its standing moved."
@@ -199,11 +202,53 @@ learned within its life from how its acts served it (the served-ness `answered` 
 measures), faster in youth (EB2) and fading as memory does (Record 3). Culture's mechanisms
 (1053, 1058) follow it.
 - Implementation reading, 2026-11-03: give the chooser sensed target features and a persistent intention before increasing network size. Keep inherited weights, individual memory/recurrent state, learned preferences and cultural transmission distinct. Shared weights do not make different remembered histories foldable. Body-derived food value and costs come from the sim's S10; significance is a separate judgment over the same observed outcomes. The completed sim S10.1 measurements additionally find actual producer-only feeding ports beside role-derived prey counts and part-sized meal constraints; chooser features must describe native admitted food. These refinements remain proposed until their concrete learning rule and observation contract are settled.
-- Continuation, 2026-11-04: sim S10.3 now implements shared exposed-food admission for native targeting, breeding and meals, with explicit producer-eating, animal-eating and mixed founding ports and conserved undigested intake. Its unchanged-rule diagnostic is exactly neutral; the aligned three-month trajectory has its own identity. M3.6 must consume the resulting native affordances and observed outcomes. Recurrent state, per-member deltas and a learning rule remain separate unimplemented work; a short ecology diagnostic does not qualify them.
+- Continuation, 2026-11-04: sim S10.3 now implements shared exposed-food admission for native targeting, breeding and meals, with explicit producer-eating, animal-eating and mixed founding ports and conserved undigested intake. Its unchanged-rule diagnostic is exactly neutral; the aligned three-month trajectory has its own identity. M3.6 must consume the resulting native affordances and observed outcomes. The subsequent personal act bonuses do not yet establish contextual transfer; a short ecology diagnostic does not qualify it.
 - Done when: a stated delayed-reward task and a player-demonstration task distinguish lifetime learning from the fixed utility and inherited-policy controls; learned state survives save/replay, never bypasses feasibility, and changes autonomous behavior after the direction ends. Broader memory, culture and sapience gates remain their owners'.
 - Needs: M3.5
 - Rulings: 1051, 1053, D1
 - From: the creature minds brief §3.2, §3.6.
+
+### Learning a strategy from play
+
+Cases 1400–1401 extend M3.5–M3.6. A nudge concerns this occasion. A
+priority guides many occasions. A learned response can remain after both
+are gone. The player may set a priority for one member or its subclade.
+The creature tries to apply it where appropriate, rather than obeying
+a work order. Keep the family's existing rule for immediate nudges.
+
+**Reading, not ruled.** Give the same chooser usable evidence at both
+levels of play:
+
+- Filter to acts this body can perform with its available information.
+  Read needs, remembered outcomes, relevant target properties, danger,
+  scope of guidance and current commitments. Keep the authored process
+  priority distinct from the player's preference. A recommendation that
+  cannot be followed is not a demonstration of successful execution.
+- Associate the player's choice with what could be perceived then, the
+  feasible alternatives, what the member actually did and its later
+  consequences. Distinguish following, refusing and being unable.
+  Never train on a hidden target or the player's privileged world view.
+- Learn which conditions favor a choice. An action bonus that rises for
+  every target cannot, by itself, learn to eat one food and avoid another.
+  Keep explicit guidance as a separate influence so a policy can be
+  evaluated with it removed. Do not train the same example again just
+  because several observers, samples or replay passes read it.
+- Use the resulting policy in autonomous choices. For population execution
+  use conditional choices over eligible members, not one inference per
+  hidden animal. Keep personal changes, the subclade's learned behaviour
+  and its inherited baseline distinguishable. Transfer practice through
+  the existing teaching and cultural mechanisms (1340, 1354, 1365).
+  A player's priority does not directly write hereditary weights.
+
+**Done when** the player can teach a conditional strategy, clear the
+advice, and see the animal use it in an unfamiliar place. Hold action
+names fixed, swap positions and targets, and change only whether food is
+worth its danger. Require transfer to a new suitable target and restraint
+at a dangerous one. Compare an unexposed sibling, a learner with learning
+off, an unconditional act bonus and guidance that was never acted upon.
+Compare individual and unattended play, then save and replay. A sibling
+subclade cannot learn solely from a shared name or the player's camera.
+Do not certify generalization by reusing the exact rewarded situation.
 
 ### M3.7. Culture's mechanisms: imitation, teaching and notes that travel
 An accepted priority (`functional-generation` D11, Mark 2026-11-12). Today a member learns only from its own acts and a third of its delta passes to each child (M3.6, 1058); nothing passes between creatures otherwise. This adds imitation of the successful (1053), teaching as a chosen act between two creatures, and a note as something one mind can pass to another, which a magical tradition is made of (`functional-generation` F13).
@@ -566,6 +611,13 @@ Epoch boundary (record: open, the record does not decide).
   452. From: `archive_docs/2026-10-28/2026-08-01_epoch_boundary_plan.md:45-48`.
 
 ## Findings
+
+- **2026-12-20.** Under `shared/cosmograph/src/directing/`, `policy.rs`
+  supplies an integer scorer with eight inputs and eight hidden units.
+  `choice.rs::consider` adds nudge sway and a learned bonus by act.
+  `learning_tests/tasks.rs` checks unprompted feeding after rewarded
+  nudges against unnudged and nonlearning controls. This tests retention
+  of a rewarded act, not transfer across changed targets and danger.
 - 2026-11-08 (cases 1178, 1179, run 6): voxel mode now draws through Isometer's shared body pass, and the kiss3d voxel tenant is retired. The baseline is exact sRGB with no tonemap, for bodies and terrain alike. In the near view, hybrid and voxels differ in 0 px by more than 8 codes, against 39,546 in run 5, so the switch seam is gone.
   - Voxel mode itself differs from its old tenant picture by 39,546 px >8 / 720 >24 / mean 4.8 codes, as ruled.
   - The old look survives as a per-body style, `--body-display neutral`, which comes within 196 px of the old picture.
@@ -652,6 +704,9 @@ Epoch boundary (record: open, the record does not decide).
   namespaces that reuse these labels; this plan's M labels are the overlay plan's only.
 
 ## Progress
+
+- 2026-12-20: Cases 1400–1401 distinguish suggestions, standing priorities
+  and learned responses. The transfer test is planned, not a passing result.
 - 2026-11-08: M4.7 wired and measured: Mesocosm examination hook, cumulative hybrid and anatomy counters on the probe, and a headed hybrid scenario. The default preset, held detail and lighting are still open.
 - 2026-10-28: cut from the Mesocosm overlay plan, the directing and interim M4 plan and the
   epoch boundary plan.
