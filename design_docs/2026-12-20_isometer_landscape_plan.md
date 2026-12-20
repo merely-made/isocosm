@@ -1,8 +1,58 @@
 # Isometer: voxel landscapes from hand to horizon
 
-**Status · 2026-12-20:** plan. Shared by the Isocosm table, Mesocosm and
-Eponym. The implementation described below is proposed. Findings distinguish
-the code in use from work still due.
+**Status · 2026-12-20:** plan for the Isocosm table, Mesocosm and Eponym.
+Playable scale and memory priority are ruled. The replacements below are
+engineering recommendations, not landed code.
+
+## Decisions
+
+- **D1, the world is playable at scale (2026-12-20), refines world.1.** Mark: "Require actual 2³⁰-cell playable worlds too. Include generator, topology, editing and save changes wherever needed." The span is per axis in base cells. Test a founded campaign, not just a renderer with large addresses.
+
+  Links: area World generation · draws on 11, 12, 13, 73, 124, 998, 1258 · summary Playable worlds must span 2³⁰ base cells per axis through generation, navigation, edits and save/restore.
+
+- **D2, protect both ends of the view (2026-12-20), refines presentation.5.** Mark: "Protect examined ground and reserve a coarse horizon, sacrificing middle-distance detail first. Report when both cannot fit."
+
+  Links: area Presentation · draws on 296, 425, 368, 369, 372, 374 · summary Reserve examined ground and a coarse horizon together, reduce intermediate detail first and report the deficit.
+
+## Which architecture to build
+
+**Replace the two-band terrain engine.** Its unit of work is everything the
+camera might frame at two chosen resolutions. The right unit is a region
+that needs to change. A camera should change requests for detail, a shovel
+should change pages of matter and a fire should schedule work on its
+front. None should require visiting the rest of the world.
+
+Use **one sparse hierarchy of regions**, addressed in the world's native
+coordinates. At any instant three different subsets matter:
+
+- **What has changed:** durable deviations from a versioned generator, plus
+  actual state and history. Its size depends on what has happened.
+- **What is active:** places and processes due to act, including those out
+  of sight. Its cost depends on causal work, not camera distance.
+- **What can be seen:** a set of non-overlapping regions covering the view,
+  coarse to the horizon and exact on examined ground. Its cost depends on
+  output resolution, visible complexity and the device budget.
+
+These sets share addresses, not lifetimes. A burnt forest can be asleep,
+unloaded and still burnt. A river can be moving outside every camera.
+Looking at the far shore does not wake its soil or create its inhabitants.
+
+| Where to spend engineering effort | Replace | Why this wins |
+| --- | --- | --- |
+| Essential for scale | Enumerated map, whole-world chart and copied site stores → coordinate-addressable regions with indexed changes and shared immutable roots | A remote edit or a larger map must not increase the work of looking at an unchanged room. |
+| Essential for scale | Repeated framing, equal band allocation and global coarsening → Bonsai's independently refinable terrain with a joint foreground and horizon reservation | Spend detail where it removes visible error. An expensive valley should not reduce the detail in a doorway. |
+| Essential for sustained motion | Discovering changes by rescanning, rebuilding pointer boxes and copying maps → Svet's change cursors, moving frontier and bounded queues | A one-page step mostly reuses the previous view. Workers must produce the pages the GPU will actually show. |
+| Essential for play | Whole-space copies for rollback and replay from genesis for routine opening → touched-page transactions, sleep/wake scheduling and resumable snapshots | Simulation and history can make a sparse renderer irrelevant if each tick or load still pays for the past. |
+| Recommended rendering change | Two terrain traces → rasterize merged faces for distant terrain into depth and trace exact nearby bricks up to that depth | Long, grazing rays stop costing steps across many levels. Close edits remain cheap. Far geometry costs memory, vertices and remeshing, so budget those explicitly (§D). |
+| Worth taking for density and appearance | Dense mixed brick transfers, single-column distant samples and uncorrelated decoration → classed brick payloads, feature-preserving summaries and stable seeded detail | Spend bytes on material variation and silhouettes. Compression and foliage cannot fix an unbounded search. |
+
+**What to retire.** Remove `TerrainBands` as the policy and address space,
+`framed_bricks` as the world-scale planner, the second world tracer and
+two-map query captures. Retire eager site walks, whole-store copies and
+replay from the start as requirements for routine play. Local array walks
+remain appropriate **inside** a bounded page. Keep one world, one mutation
+path and one visibility result across the products. A permanent wrapper
+that runs the old pipeline beside the new one fails this design.
 
 ## What the picture must do
 
@@ -28,18 +78,11 @@ worlds. The links identify qualities, not assets to bring into a pack.
 | [Cover](https://github.com/scallyw4g/bonsai/blob/master/screenshots/grass.png) | Broad quiet surfaces interrupted by tufts, small colour breaks and long shadows | Distinguish soil, vegetation, exposed stone and wet margins by shape and value at play distance. Avoid uniform noise and a repeated grass stamp. |
 | [Relief](https://github.com/scallyw4g/bonsai/blob/master/screenshots/ridgeline.png) | Stepped near edges, broad slope colour and a skyline several ridges deep | Keep recognizable peaks, saddles, shorelines and settlements in place through approach, turn and retreat. Haze separates distances; it must not conceal a streaming cutoff. |
 
-## Scope of the proposal
-
-**Reading, not ruled.** The [doctrine](doctrine.md) remains in force.
-These are the four choices put to Mark. The middle column is the design
-evaluated below, not a change to policy.
-
-| Question | Proposed target | Alternatives and consequences |
-| --- | --- | --- |
-| Range (World 1, Presentation 5) | Continuous visible terrain on each supported world, plus a 2³⁰-cell-per-axis address and streaming test. | Requiring playable worlds of that span also changes founding, topology, persistence and edit qualification. A horizon-only requirement drops the absolute stress target. |
-| Look (Presentation 1–2) | Principal shared voxel treatment across 3D cameras, retaining the 2:1 dimetric default and selectable alternative styles. | Give table and section their own defaults, or keep the new treatment opt-in. Neither requires changing cameras. |
-| Detail (Directing 1, Stack 5) | Permit seeded enrichment inside known material or population envelopes. Anything that reads as real cover, harvest or a target needs world backing. | Restrict invented detail to texture, or allow explicit distant scenery with a defined transition at examination. |
-| Pressure (Presentation 5) | Reserve examined ground and a coarse horizon together, reducing intermediate detail first. | The standing nearest-first rule can omit the horizon. Coverage-first would sacrifice near grain and require a separate exact interaction view. |
+**Art recommendation.** Use this as the principal shared 3D look. Keep
+camera projection, including the 2:1 default, independent of style. Permit
+seeded detail within known surface or population bounds; apparent cover,
+resources and targets require real world backing. These are recommendations,
+not additional rulings.
 
 **What “continuous” means.** Cover every permitted, potentially visible
 terrain interval out to the real world boundary or occluding horizon.
@@ -49,65 +92,86 @@ opaque fog wall and an unrelated backdrop do not count as coverage. A
 walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
-For the proposed large-span test, address a sparse 2³⁰-cell cube from
-opposite corners. Place a near edit one cell from the observer and a
-distant edited ridge in the same frustum. Pan across a local origin, turn
-back, jump to the ridge and inspect its base cells. Test both signs and
-a negative boundary. Compare to a translated small-coordinate reference.
-At 8 cells per brick, 27 halvings span that cube. Its root must come from
-a bounded recipe, not 27 levels of eager child construction. Distinguish
-this address test from a founded campaign: repeat the travel, edit and
-return on real generated worlds. Never infer metres from cell counts.
-
 ## Findings
 
-**2026-12-20 · Where the work belongs.** Paths below are relative to
-[shared/isometer/](../shared/isometer/) unless rooted at a product or
-repository. These are the interfaces to extend, not a proposal for another
-world engine.
+**2026-12-20 · Failures to remove.** A CPU check through `Founding`,
+`terrain::View`, `Volume::charted` and `TerrainBands::frame` reproduced
+the first three defects below on a generated rectangular map. They arise
+before any GPU work. Keep them as regression cases in the feature checks.
 
-- [Cosmograph's terrain view](../shared/cosmograph/src/terrain/mod.rs)
-  supplies the site skeleton and material IDs to Isometer. The
-  [volume](../shared/isometer/crates/isometer-space/src/volume.rs) reads a
-  derived baseline and Nisus deviations; [occupancy](../shared/isometer/crates/isometer-space/src/hunks/occupancy.rs)
-  adds resting hunks and fluid. Moving and held hunks have separate poses.
-  Save, conservation, history and admission stay there. Seiche's Conatus
-  proposes motion. Its Modulus supplies the shared CPU/shader walk, dense
-  8³ R8 atlas slots and pointer volume; Tenant carries lighting and device
-  data. See `seiche/crates/conatus/{nisus,modulus,conatus,tenant}/`.
-- [Chart](../shared/isometer/crates/isometer-space/src/volume/chart.rs)
-  unfolds square sites with edge transforms and cuts. [TerrainBands](../shared/isometer/src/scene/bands.rs)
-  frames a fine square and an outer band at twice its cell size. If either
-  overflows, **both** coarsen. Coordinates narrow to signed 16-bit brick
-  keys. [Column sampling](../shared/isometer/crates/isometer-space/src/volume/paged.rs)
-  keeps the top material in each vertical interval but the band samples just
-  one horizontal column per coarse cell. A narrow crest between samples can
-  vanish. The [existing seam test](../shared/isometer/src/scene/bands_tests.rs)
-  checks actual emitted cells across two sites; extend it, including edits.
-- [Scene](../shared/isometer/src/scene.rs) already joins bodies and traced
-  ground by depth. [Shadows](../shared/isometer/src/scene/shadows.rs),
-  [ambient occlusion](../shared/isometer/src/occlusion.rs), perspective
-  [views](../shared/isometer/src/camera/views.rs), [hybrid images](../shared/isometer/src/hybrid.rs)
-  and [frame queries](../shared/isometer/src/query.rs) exist. Today an
-  [outer map](../shared/isometer/src/scene/outer.rs) has a second tracer;
-  [query capture](../shared/isometer/src/scene/query_terrain.rs) knows those
-  two maps. Multiplying that arrangement by every distance level would
-  multiply passes, pointers and query copies.
-- [Pack styles](../shared/isometer/crates/isometer-core/src/style.rs)
-  currently change body display. [TerrainPalette, TerrainAppearance and
-  Grade](../shared/isometer/crates/isometer-lens/src/lib.rs) and the
-  [terrain shader](../shared/isometer/crates/isometer-lens/src/tracer.wgsl)
-  separately handle materials, fog and colour steps. A camera is independent
-  of both. A style switch alone cannot create the missing scenery or range.
-- [Bonsai's world](https://github.com/scallyw4g/bonsai/blob/master/src/engine/world.h)
-  can address 2²⁴ chunks across at 64 cells per chunk. It [chooses detail by
-  distance to a region and draws its parent until children are ready](https://github.com/scallyw4g/bonsai/blob/master/src/engine/world.cpp#L1047-L1078).
-  Its [GPU terrain dispatch](https://github.com/scallyw4g/bonsai/blob/master/src/engine/world_gen.cpp)
-  knows each chunk's resolution. This is a scale mechanism, not a measured
-  frame rate or a requirement to store a dense cube. Our [rectangular grid
-  generator](../shared/cosmograph/src/map/grid.rs) accepts up to 16 sites
-  across and up to 2²⁰ base cells per site edge. This is one generator's
-  domain, not a limit on every Cosmograph topology.
+1. **A supported map can fail to open.** [Grid::lay](../shared/cosmograph/src/map/grid.rs)
+   accepts rectangular grids up to 16 sites across with sides up to 2²⁰.
+   [Founding](../shared/cosmograph/src/generate/helpers.rs) caps the total
+   at 256 sites. The [surface lattice](../shared/isometer/crates/isometer-space/src/lift/lattice.rs)
+   requires a multiple of [16](../shared/isometer/crates/isometer-space/src/lift/profile.rs)
+   **at most 2¹⁶**. The rectangular path through both therefore tops out at
+   2²⁰ cells across, a factor of 1,024 short of D1. Increasing the grid
+   constant alone would not produce a playable world.
+2. **Position changes detail.** [TerrainBands::frame](../shared/isometer/src/scene/bands.rs)
+   tests the entire prepared tiles' bounds against signed 16-bit keys
+   before clipping to the inner view. With 8 cells per brick the positive
+   limit is reached near 2¹⁸ cells from the chart origin. Changing only
+   the chart root for a view of the same site changes its foreground grain
+   with almost the whole atlas free. The address representation, not the
+   camera or available memory, is deciding what can be seen.
+3. **The wrong work is bounded.** [Framing](../shared/isometer/src/scene/residency/framing.rs)
+   visits columns and layers, collects candidates and, on overflow, sorts
+   and truncates. The caller can discard that work, double **both** grains
+   and repeat. An outer shortfall reduces foreground detail irrespective
+   of spare inner slots. The slot cap bounds the result, not the search.
+   Each coarse cell also samples only one horizontal column. A crest
+   between samples can vanish regardless of budget.
+4. **Views inherit the cost of past edits.** [Chart::over](../shared/isometer/crates/isometer-space/src/volume/chart.rs)
+   builds every site's skeleton, walks adjacency and clones the supplied
+   stores. [Paged reads](../shared/isometer/crates/isometer-space/src/volume/paged.rs)
+   call [deviating](../shared/isometer/crates/isometer-space/src/store.rs),
+   which walks site deviations before filtering a window. Seiche's
+   `crates/conatus/nisus/src/store.rs` owns boxed payloads in those maps.
+   A chart rebuild is not a cheap reference to that data.
+5. **An active brick can carry the costs of sleeping ones.** In a journaled
+   [cell step](../shared/cosmograph/src/cells/step.rs), [Space::of](../shared/cosmograph/src/journal.rs)
+   can clone the entire spatial state before the awake-site filter.
+   [Worked::empty](../shared/cosmograph/src/hunks/work.rs) also starts a
+   carve with copies, and [island detection](../shared/isometer/crates/isometer-space/src/hunks/islands.rs)
+   builds its low-water index over all site deviations. The
+   [history load](../shared/cosmograph/src/history.rs) replays from genesis;
+   its checkpoints are witnesses, not restart states.
+6. **A small move can be a big transfer.** [Retargeting](../shared/isometer/crates/isometer-lens/src/tracer/residency.rs)
+   can reuse brick slots but still uploads the full pointer volume on a
+   projection change. [Query capture](../shared/isometer/src/scene/query_terrain.rs)
+   clones a changed map. [Outer terrain](../shared/isometer/src/scene/outer.rs)
+   runs another tracer. Extending this layout to many levels multiplies
+   passes, pointer traffic and snapshot work.
+
+**2026-12-20 · The structural difference between the donors.**
+
+[Bonsai](https://github.com/scallyw4g/bonsai/blob/master/src/engine/world.h)
+gives a node a fixed sample domain and a variable extent in the world.
+Its largest declared region spans 2²⁴ chunks of 64 cells per axis.
+[Splitting and collapsing](https://github.com/scallyw4g/bonsai/blob/master/src/engine/world.cpp#L540-L598)
+change the resolution locally. [A branch with a mesh can stand in until
+its eight children initialize](https://github.com/scallyw4g/bonsai/blob/master/src/engine/world.cpp#L990-L1086).
+Its [generation path](https://github.com/scallyw4g/bonsai/blob/master/src/engine/world_gen.cpp)
+passes resolution into a batch, reads back GPU results and builds exposed
+faces. Take the independent subdivision, direct generation at the requested
+scale and parent handoff. Reject distance alone for orthographic views,
+a global Cartesian topology for folded worlds and the GPU round trip as
+a dependency of world generation. A region constant proves neither playable
+saves nor frame throughput.
+
+[Svet](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/stream/mod.rs)
+bounds a moving working set around points of interest. Its [three far levels](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/clip.rs)
+use fixed-size windows rather than arbitrarily deep subdivision. It solves
+a different problem: how to change only the boundary on a short move,
+control work in flight and propagate real edits to coarse representations.
+Use its scheduling inside the adaptive view. Do not stack a second set of
+fixed-radius volumes on top of the tree.
+
+The important correction in [Svet's fill-order review](https://github.com/IgorKonovalov/Svet/blob/main/docs/adrs/0116-the-far-field-fills-coarsest-level-first-and-in-view-first-and-draws-no-face-beside-an-absent-clip-chunk.md)
+was that prioritizing uploads could not fix workers generating the wrong
+pages first. Treating absent neighbours as empty also produced bogus
+vertical faces. Apply one priority policy from demand to display and
+distinguish missing, hidden and empty at every edge.
 
 **2026-12-20 · Donor findings.** The existing offline comparison exercised
 Svet 0.98.0 against generated Cosmograph site windows, the Watchtower tree
@@ -121,6 +185,10 @@ The consumer and its controls live under `Code/testing/isocosm/`.
 
 ## What to take from Svet
 
+The highest-value imports are **algorithms and invariants**, in particular
+how work gets admitted and how changes reach independent readers. The
+callable asset tools are much less consequential for world size.
+
 [Upstream](https://github.com/IgorKonovalov/Svet) paths below refer to the
 inspected source. “Callable” means a CPU interface worked independently in
 the comparison. “Adapt” describes the operation to bring across our own
@@ -128,10 +196,12 @@ boundary. Nothing here adds a dependency.
 
 | Source | Disposition and destination | What must differ |
 | --- | --- | --- |
-| [Brick classes](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/packed/format.rs) | Adapt for cold, mixed CPU pages and transfers; compare to [Ground](../shared/isometer/crates/isometer-core/src/ground/brick.rs). | Keep uniform and air shortcuts. Try mask plus sorted non-air palette and bit planes; fall back to 512 raw bytes when cheaper. Svet's wide case holds 16-bit IDs. Keep native 8-bit IDs, y/z/x memory order, content addresses and save bytes. Decode before Modulus upload. |
+| [Change cursors](https://github.com/IgorKonovalov/Svet/blob/main/docs/adrs/0106-the-world-is-written-through-a-writer-it-was-moved-into-and-each-reader-follows-its-changes-by-its-own-cursor.md) and [stream workers](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/stream/workers.rs) | Adopt independent revisions per reader and a common priority order through build, transfer and retirement. | Read from the committed branch and permitted changes. A slow minimap cannot drain a main view's feed or retain unlimited history. |
+| [Coarse generation](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/source.rs) and [moving shells](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/stream/clip.rs) | Require a direct coarse answer, a cheap empty or uniform answer and sparse overlays. Update the entering and leaving regions. | Derive frontier changes across arbitrary chart transforms. A source with unsupported coarse queries cannot qualify for D1. |
+| [Brick classes](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/packed/format.rs) | Adopt uniform tags, occupancy masks and palette bit planes where cheaper than [dense bytes](../shared/isometer/crates/isometer-core/src/ground/brick.rs). | Compare total allocated size, including headers and alignment. Keep a 512-byte native fallback instead of Svet's 16-bit wide case. Pack derived data independently of the save encoding, retain y/z/x order and native IDs. |
 | [Reduction rules](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/mips.rs) | Callable reference for [content fallback mips](../shared/isometer/crates/isometer-render/src/live_body/march/mip.rs) and terrain summaries. | Distinguish load-bearing silhouettes from porous cover. Compare occupied-any, half with exposed-face voting and seeded coverage. Preserve thin features explicitly. A coarse opening cannot certify physical fit. |
 | [Scatter](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/scatter.rs) and [growth](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/grow.rs) | Callable spacings and attraction-point branch construction. Use as references for plant and surface appearance. | Map site axes and scale; anchor to stable world data, honour boundaries and actual damage. [Canopy capture](../shared/cosmograph/src/trophic/canopy_light.rs) still reads living tissue. Never derive growth, harvest, food or cover from drawn leaves. |
-| [Streaming](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/stream/mod.rs), [GPU mirror](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-render/src/gpu_world/mod.rs), [far faces](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-render/src/far_mesh.rs) | Adapt incremental window shifts, dirty feeds, prioritized uploads and material-preserving face merging. | The mirror reads a Svet World. Replace that input with disclosed chart pages. Its three coarse levels and roughly kilometre-scale demonstration are neither the depth nor the geometry of our worlds. Treat rasterized far faces as a candidate against the traced reference, not a change to Stack 8 by implication. |
+| [GPU mirror](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-render/src/gpu_world/mod.rs) and [far faces](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-render/src/far_mesh.rs) | Take stable reusable slots, size classes, dirty ranges and merged coplanar faces of a single material. | Drive them from disclosed regions. Stage oversize uploads across frames rather than exceeding a hard byte cap by one chunk. Include seam, cut and visibility ownership in face merging. |
 | [Light baking](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-render/src/bake/mod.rs) and [sky](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-render/src/sky.rs) | Adapt surface-only work, coarse light while finer data is pending and directional sky response. | Key caches by the permitted scene and environment. Take sun and weather from the game, not an independent Earth clock. Bound work separately from geometry. |
 | [VOX import](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-assets/src/scene.rs) | Callable parser; adapt scene flattening for multi-model props in [isometer-mesh](../shared/isometer/crates/isometer-mesh/src/bake/vox.rs). | Test parent transforms, pivots, mirrors, hidden layers and palette indexing. Transform z-up to y-up once. Round-trip the existing single-model assets. Refuse unsupported remaps explicitly. |
 | [Failure reduction](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-dst/src/shrink.rs) | Borrow the method: minimize a failing pan, edit, disclosure or eviction trace. | Keep the same failing invariant and triggering action; compare the incremental scene to a fresh rebuild, not two repetitions of the same cache. |
@@ -163,7 +233,7 @@ statistics. The producer publishes or discards them together.
 | Proposed value | Contents and invariant | Owner |
 | --- | --- | --- |
 | View input | World/branch, authorized site and body data, observation time, view and section mask, disclosure generation, allowed detail per subject, source revisions. Unknown, remembered, known-empty and live are distinct. | The game's host over [overlay](../shared/cosmograph-overlay/src/lib.rs). Never pass an unfiltered atlas to a client to hide with a shader. |
-| Region address | Stable site ID, integer local origin, level and extent in base cells. A placement adds chart transform and view-relative origin. Wrapped copies share content, never placement. | `isometer-space` for native addressing and seams; Isometer scene for placement. |
+| Region address | World, topology chart or face, level and signed integer region coordinates. A region may span sites. A fine page also resolves to native site and local cell. A placement adds chart transform and view-relative origin. Wrapped copies share content, never placement. | Cosmograph for topology, `isometer-space` for native addressing and seams, Isometer scene for placement. |
 | Page summary | Solid/empty/mixed bounds, surface and water ranges, exposed material weights, coverage, retained features and error bound. References to finer pages or a lazy recipe. No population IDs manufactured by sampling. | Derived from the permitted volume. Keep the recipe and conservative bounds independent of display colour. |
 | Page generation | Address, world branch, permitted input identity, relevant site/store, resting hunk, fluid, neighbour and population revisions, reducer version. Separate placement, look, light and GPU-device generations. | Scene cache, derived and disposable. A missed revision range triggers a fresh read, never a partial patch. |
 | Draw set | Non-overlapping page ranges, local transforms, level, valid slot generation, seam ownership, permitted body poses and cut geometry, frame and view identity. | Immutable until the last GPU reader and query release it. Destruction or withdrawal invalidates stale picks immediately. |
@@ -178,9 +248,10 @@ draw domain; drawing a frame consumes no simulation randomness.
 
 ## Implementation by feature
 
-The letters identify work and tests, not a release order. A and B define
-what C and D can draw. E and F use the same addresses and draw set. G checks
-the actual products against all six. These refine the work described by
+The letters identify work and tests, not a release order. B defines the
+world, C manages work, D resolves visibility. A, E and F define appearance
+over the same addresses and draw set. G checks the actual products against
+all six. These refine the work described by
 [the style brief](../mesocosm/design_docs/2026-11-08_per_type_styles_brief.md),
 [L10, PR3 and PR4](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md),
 [passage fit and PG5](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md)
@@ -208,7 +279,7 @@ depth and shadow strength. Store presentation choices outside the world.
   scaling the physical cell. Keep non-solid relief within its declared
   visual envelope. Changes to navigable shape, line of fire or inventory
   belong to an admitted world edit.
-- Bind the same linear-light material response to traced ground, moving
+- Bind the same linear-light material response to far faces, traced ground, moving
   hunks, posed parts and the sprite bake. Grade once into the chosen output
   transfer. Keep the exact-sRGB path, alternative grades, skinned/implicit
   looks, and flat board and map readings. A look is not a camera mode.
@@ -220,12 +291,137 @@ interaction. Compare live and baked views at all four facings under the
 same light. Catch a stale sprite after a palette edit, a double transfer
 curve and a surface pattern that swims during a one-pixel pan.
 
-### B. Address the horizon without materializing it
+### B. Generate, play in and reopen a 2³⁰-cell world
+
+#### Native addresses and founding
+
+For D1, require a founded world with legal base coordinates from −2²⁹
+through 2²⁹ − 1 on each axis. That is 2⁹⁰ addressable cells, **not**
+2⁹⁰ cells allocated, updated or loaded. Use signed 64-bit components,
+checked arithmetic and wider intermediates for products, moments and
+squared distances. Do not flatten the space into a 64-bit voxel index.
+Keep physical units independent of the count. A volume, edit, ray or
+allocation that exceeds its arithmetic domain fails before mutation.
+
+Use a plane of 2¹⁴ by 2¹⁴ addressable sites of side 2¹⁶ as the full-span
+rectangular case. That is 268,435,456 possible sites. Allocating even
+64 bytes per site would take 16 GiB before any terrain. Neither a giant
+site stretched over 16 lattice spans nor hundreds of millions of generated
+site objects is a solution. Vertical coverage is a sparse stack within
+the same world, not another grid of simulated sites. Exercise ordinary
+worlds and real interactions near both vertical limits, including material,
+collision and traversal deep underground and high above the datum.
+
+- **Cosmograph founding and topology.** Replace mandatory `Grid::lay`
+  enumeration, the complete `Atlas::sites` list and chart-wide traversal
+  in the runtime path with a versioned world descriptor: seed, generator
+  and rules versions, unit, extent, shape, adjacency recipe, authored
+  exceptions and regional facts. Answer site, neighbour, coordinate,
+  region bounds and scoped iteration by key. A site ID is independent of
+  discovery order. Validate the intersection of founding, lift, address,
+  edge and save domains at founding. Make a wrapping neighbour an integer
+  transform, not a copy. For a sphere use face-local addresses and the
+  actual folded-edge transform; for authored connections index explicit
+  exceptions. Bound chart expansion by demand. Preserve each world's
+  native topology instead of forcing every shape into one global cube.
+- **Large-scale coherence.** The current [grid](../shared/cosmograph/src/map/grid.rs)
+  smooths neighbours and selects water from the elevation distribution.
+  A lazy generator cannot sort all sites on first touch. Generate
+  regional elevation, drainage, climates, settlement and population
+  distributions at founding scale, then refine them deterministically.
+  Allocate exact regional totals as child quotas where required; reconcile
+  boundary flows and edge heights by canonical shared keys. Never change
+  a committed fact on opening the next region. Use a versioned generator
+  for changed semantics, including the sea-level rule. Keep old saves'
+  recipes reproducible.
+- **Isometer space.** A coarse request returns an empty, uniform or mixed
+  region with bounded error directly, even when none of its children has
+  been visited. Carry regional bounds and locally evaluable residual detail
+  down to the exact lift. At a site side of 2¹⁶ the old 16 spans are 4,096
+  cells apart. Add finer anchored relief that respects the declared mean,
+  edge heights, cliffs and water. Generate caves and structures through
+  spatially indexed features with conservative bounds. A display summary
+  cannot replace an exact column for a body, an edit or a fluid.
+
+#### Editing and active work
+
+- **Nisus and Isometer space.** Keep exact deviations but replace wholesale
+  owned maps in views and transactions with a persistent spatial index.
+  A branch root names immutable subtrees and changed brick payloads.
+  Index touched columns, support bounds and cross-page connectivity.
+  Compute a carve against a root, copy only changed paths, update matter,
+  hunks, water, bounds and affected summaries, then publish atomically.
+  An abort drops the pending root and reverses the same transaction's other
+  effects. A repeated or straddling placement cannot debit matter twice.
+  Proportional work for a real landslide is legitimate; walking unrelated
+  old edits to find whether anything moves is not.
+- **Cosmograph simulation.** Use a due-time queue for regions and a set of
+  awake bricks per process. A local step consumes changed faces, flux,
+  contacts, emitters and timed events. Wake neighbours only for causal
+  changes. Sleep settled pages with their state and next event; carry
+  boundary transfers exactly once across sleeping or remote regions.
+  At larger scales advance populations, stocks, hazards, routes and
+  environmental processes on their own schedules. Refinement partitions
+  existing totals and preserves named individuals, obligations and history.
+  Keep deterministic ties and backpressure: if an exact cascade exceeds the
+  work allowance, continue the same uncommitted step before advancing its
+  clock. Camera eviction must not suppress physical work.
+- **Hot data layout.** Keep due-brick IDs in contiguous batches by process,
+  with per-brick bit sets for activity and changing faces. For a sparse
+  front visit set bits; for a dense fire or flood sweep the active brick's
+  contiguous material, amount, heat and velocity arrays. Read a stable
+  neighbour halo, accumulate transfers per canonical boundary face, then
+  commit in a deterministic order. Do not allocate entities per voxel or
+  perform a tree lookup per cell in the inner loop. Repack on sleep.
+  Compare sparse and dense kernels on identical state, including a face
+  where both sides wake in the same tick. A device kernel must reproduce
+  the same accounting and ordering as the CPU reference.
+- **Change propagation.** Commit a branch revision and affected region
+  ranges with before/after identities. Each display, physics reader and save
+  writer follows its own cursor. Incrementally update coarse ancestors from
+  touched children and cached sibling summaries or bounded recipes. A lagging
+  reader outside the retained range compares subtree identities from its
+  last root or reacquires its working set. Recompute from current facts,
+  never from the order jobs happened to finish.
+
+#### Durable state
+
+Give [history](../shared/cosmograph/src/history.rs) a versioned resumable
+snapshot alongside the ordered record. Store the generator descriptor,
+branch and tick, spatial and simulation roots, RNG or draw state, pending
+events, conservation accounts, knowledge, history position and witness.
+Persist immutable changed pages and index paths before atomically publishing
+their manifest. Bound the replay tail by checkpoint policy. Open by reading
+the verified roots and tail and fault pages in as needed. Keep full replay
+as an independent check, including the [labelled witnesses](../shared/cosmograph/src/simulation/witness.rs)
+of old save versions. Use content addresses for identity and integrity,
+not the equality witness. Bound in-memory dirty state, write it back before
+eviction and retain data referenced by undo, another branch or a reader.
+An unavailable edited page is an error, not permission to regenerate it.
+[Svet's spill files](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-world/src/persist.rs)
+are a cache design, unsuitable as the campaign record.
+
+**Done when** a normal campaign can found, inhabit, travel across seams,
+inspect, build, dig, move matter and run agents at remote coordinates in
+the same 2³⁰ span. Travel continuously across origin and site boundaries
+and use legal distant relocation to test opposite extremes. Save, end the
+process, cold-open the other end, return, undo and fork. Compare state,
+site identities, crossings, witnesses and matter to independent replay.
+Fault an incomplete write and a missing edited page; recover the prior
+commit or report the exact error. Test signed extremes, corners, folds,
+deep cuts, remote fires, a river crossing a sleeping boundary and the same
+inputs under reversed region request orders. A locally elevated region
+that fails to open after successful founding fails D1.
+
+#### Geometry and the horizon
 
 Use the site's lifted volume as the finest source. Retain square-site edge
 profiles and the existing integer transforms. A region covers a half-open
 box: at level `L` a sample spans `2^L` base cells per axis; an 8³ brick
-spans `8 × 2^L`. Split along native boundaries; adjacent drawn levels
+spans `8 × 2^L`. There are 27 halvings from a 2³⁰ root to an 8-cell
+brick. Descend only branches that need splitting. A surface region can
+split four ways horizontally with vertical intervals, while a mixed volume
+can split eight ways. Split along native boundaries; adjacent drawn levels
 differ by at most one at a shared edge. Horizontal patches can carry a
 sparse vertical stack. Subdivide mixed vertical space around cliffs, cuts,
 caves and constructed interiors; a height field alone cannot answer these.
@@ -292,23 +488,48 @@ or device loss cancels obsolete work. An old completion must not repopulate
 a reused slot. A stationary camera must still request a frame when a
 better page becomes ready.
 
-For the proposed pressure rule, cost the visible root cover and the exact
+For D2, cost the visible root cover and the exact
 examined footprint before issuing discretionary splits. Reserve both the
 parent and its replacements during the swap. Spend remaining capacity on
 the largest visible error removed per byte, with age to prevent starvation.
 Reclaim optional transitions before either guarantee. If the minimum
-cannot fit, report the deficit and use the standing nearest-first overflow
-rule. Never let an approximate view silently become precise enough to aim at.
+cannot fit, report required and available bytes, the affected view,
+regions and missing precision. Never present an underfilled frame as
+complete or silently aim at an approximate hit.
+
+Drive the workers and GPU with the **same** classes. Reserve both mandatory
+sets before admitting refinements. Service examined ground and the visible
+coarsest cover ahead of optional middle detail, then relevant shadow
+casters, useful refinements and speculative work. Prioritize the last
+missing child of a visible group over work that cannot yet improve the
+view. Keep queues bounded by bytes and job count, including completions.
+Apply backpressure at request time. Cancel obsolete requests before work
+and recheck after completion. A burst of teleports cannot form a backlog
+of abandoned landscapes.
+
+Keep a persistent frontier per view. On a small translation visit entering
+and leaving strips and nodes whose visibility or error threshold changed.
+A turn can reprioritize jobs without changing content. On a jump rebuild
+from coarse roots, retaining reusable pages. Coalesce repeated dirty
+addresses, patch changed directory ranges and hold references to immutable
+pages for picks. Evict unreferenced speculative and low-benefit pages
+first, with a retention margin against back-and-forth movement. Time-limit
+retirement work as well as creation. Once settled, a stationary unchanged
+view issues zero terrain generation, meshing or upload jobs.
 
 Track separate ceilings for terrain atlas, pointer tables, CPU summaries
 and decoded pages, pending jobs, upload bytes per frame, lighting,
 body/content atlases, sprite colour/depth and transition scratch. Include
 the overlap of old and new generations and all live cameras. A slot is
 charged until retirement. Split a large upload across frames without
-publishing partial pages. Packing CPU pages changes neither the 512-byte
-GPU slot nor the number of slots the device accepts. Compare a cold packed
-cache to today's [uniform/dense representation](../shared/isometer/crates/isometer-core/src/ground/brick.rs)
-including directories, decode time, edits and peak memory, not just payload.
+publishing partial pages. Use empty and uniform tags inline. For mixed
+near bricks use a size-class pool with a dense escape, plus occupancy
+masks for skipping. Change the Modulus reader and CPU reference together
+to understand tagged addresses. Packing bytes only to expand them into
+the old fixed atlas saves **zero** GPU slots. Count directories, padding,
+fragmentation, decode cost, edits and temporary copies. Keep the dense
+layout as the cost control; select it when unpacking costs more than the
+bandwidth saved. The mesh pool and seam data count against residency too.
 
 **Done when** the selected cover has one owner per visible sample and
 converges to the same result after a cold open, incremental pan, fast turn,
@@ -317,16 +538,53 @@ teleport or reversed worker completion order. Exercise L10's 8 MiB and
 insufficient space for a handoff. Count reserved slots per atlas, including
 zero; two half-atlases do not have a single atlas's usable capacity. Reject
 overcommit, stale results and holes from early eviction. Report exactly
-which detail or coverage could not be supplied and why.
+which detail or coverage could not be supplied and why. Repeat the
+8-by-2 flat-grid check with 65,536-cell sites and identical local views
+at site 3 and site 4 relative to root 0. Re-root at site 4 without moving
+the observer. All three must retain base grain with capacity to spare.
+Make the middle budget insufficient without touching
+the two reservations. Compare every incremental selection with a fresh
+selection from the same world and camera, allowing only declared hysteresis.
 
 ### D. Make visibility, depth and interaction agree
 
-Have `Scene` consume the committed draw set instead of a primary and
-optional outer map. Traverse visible page bounds front to back, skip empty
-space, then enter Modulus's shared local walk. Keep a bounded page directory
-and a CPU equivalent for queries; avoid walking base cells to the horizon,
-a world-sized pointer texture or a full-screen trace per level. A hierarchical
-skip must distinguish unknown from empty and exhausted traversal from sky.
+**Recommendation: replace the far tracer with a surface pass.** This
+would refine [Stack 8](doctrine.md#stack-8-marched-bodies-and-hunks-over-traced-terrain)
+for distant terrain; that change is proposed, not ruled. Both Bonsai and
+[Svet's far renderer](https://github.com/IgorKonovalov/Svet/blob/main/docs/adrs/0095-the-far-fields-clip-levels-are-rasterised-as-meshes-into-a-depth-prepass-that-bounds-the-compute-march.md)
+extract surfaces. The compelling reason is the grazing ray: the cost of
+drawing a distant rock face need not grow with the number of chunks of
+air or uneven ground between it and the eye. Nearby, remeshing every
+dig and fluid change is the wrong trade.
+
+1. Compile stable coarse pages to exposed faces. Merge rectangles only
+   across identical material, normal, ownership and compatible lighting
+   and cut boundaries. Cache by page and neighbour revisions, batch visible
+   faces by direction and reject back faces. Rasterize once to depth and
+   a compact hit record (page, primitive, material and normal). Shade later.
+2. Trace only exact near regions and moving volumes, bounded by the far
+   hit. Skip empty ranges with the page directory and occupancy masks, then
+   enter Modulus's local cell walk. Resolve the closest permitted surface
+   into one hit record. Keep transparent water separate from opaque depth.
+   Secondary lighting reads bounded blockers from permitted summaries,
+   rather than duplicating the entire far world in a second GPU atlas.
+3. Reconstruct a coarse pick from the winning primitive and its original
+   page range. Match the actual displayed face in the CPU query snapshot.
+   Produce the same depth, cut, selection and shadow ownership as the
+   visible scene. A page becoming resident is not permission to show it.
+
+**Cost to watch:** a solid isolated cube needs six rectangles but a
+64³ checkerboard can expose 786,432 separate faces, 6 MiB at eight bytes
+per face before metadata. Count the output before allocation. Reject a
+discretionary refinement that would blow the mesh or vertex budget and
+hold its valid coarser parent. Reserve a bounded coarsest representation
+for adversarial content too. Svet reports a substantial subpixel vertex
+cost and missed its predicted hit-pass ratio. Its result is evidence for
+measuring this cost, not an Isometer speed claim. Compare the design with
+hierarchical tracing at equal imagery, edits, memory and visibility, on
+integrated and discrete GPUs. Include grazing hills, sparse forest, caves,
+city roofs, an orthographic cut and checkerboard extremes. Keep performance
+controls in the bench, not as permanent competing production engines.
 
 At seams, give half-open ranges one owner. Evaluate both sides against a
 shared edge profile and constrain finer boundary samples to meet the coarse
@@ -334,8 +592,8 @@ edge until neighbours refine. Keep the native terrain untouched. Disjoint
 coverage prevents double hits but alone cannot bridge mismatched heights.
 Test silhouettes from below and above, including diagonals, cliff faces,
 hollows and the underside of overhangs. Do not seal a real opening with a
-blanket skirt. Compare a far-face mesh only if it preserves these conditions,
-depth and the same query result; a change to terrain tracing needs a ruling.
+blanket skirt. A missing neighbour must not expose a temporary stone wall.
+Keep the last valid parent over an incomplete seam.
 
 Use one depth convention for terrain, body parts, live hunks, cached sprites,
 section faces, water and marks. Use level-local ray math with a common
@@ -474,9 +732,30 @@ light bake finishing after withdrawal is a required failure control.
    across preferences, camera paths and rendering disabled. Verify the
    draw schedule does not advance game time. Keep captures and heavy
    measurements under `Code/testing/isocosm/`, outside the repository.
+5. **Prove that ordinary work stays local.** Vary the world span by powers
+   of two up to 2³⁰ at fixed camera, local content and active processes.
+   Independently vary remote dormant edits, history length, awake cells,
+   visible pages and churn. Count sites and index nodes visited, pages
+   copied, cells stepped, jobs queued, quads emitted, stale jobs retired,
+   durable bytes read/written and peak memory. Check these scaling laws:
+
+   | Operation | Permitted work | Failing control |
+   | --- | --- | --- |
+   | Found or jump to a remote valley | Root recipes, requested regions, bounded local population and ancestor paths | Enumerate the map or generate all fine descendants |
+   | Pan one page | Changed frontier, dirty strips, seam and visibility changes | Refill the viewport or upload a whole pointer box |
+   | Cut one isolated block and abort | Touched pages, neighbours, actual support changes and ancestor paths | Clone every store or scan unrelated deviations |
+   | Tick one isolated active volume | Due events, awake cells, actual transfers and required aggregate work | Walk sleeping bricks or step every offscreen base cell |
+   | Save again, reopen and fork | Changed paths on save; bounded manifest, current working set and limited tail on open | Rewrite unchanged world data or replay the entire campaign |
+
+   A larger coordinate range may add index depth. It must not multiply
+   work by the area's or volume's growth. Separately saturate the active
+   frontier: record sustained active cell updates per second by process,
+   latency to commit a tick, queue age, time debt, peak working set and
+   mass balance. A billion-cell span says nothing about how many cells
+   can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
 
-- 2026-12-20: Compared the current host paths, terrain, style and query
-  contracts with Bonsai and Svet. Recorded the implementation and checks;
-  renderer work is outstanding.
+- 2026-12-20: Recorded D1 and D2. Reproduced the lift, addressing and
+  coupled-budget defects. Specified replacements across founding, active
+  matter, edits, saves, residency and rendering. Implementation is open.

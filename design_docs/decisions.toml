@@ -8273,6 +8273,20 @@ area = "Naming"
 summary = "The hunks build's provisional names stand as built."
 draws_on = ["1314", "naming.3"]
 
+[decisions."isometer-landscape D1"]
+title = "the world is playable at scale (2026-12-20), refines world.1"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Playable worlds must span 2³⁰ base cells per axis through generation, navigation, edits and save/restore."
+draws_on = ["11", "12", "13", "73", "124", "998", "1258"]
+
+[decisions."isometer-landscape D2"]
+title = "protect both ends of the view (2026-12-20), refines presentation.5"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Presentation"
+summary = "Reserve examined ground and a coarse horizon together, reduce intermediate detail first and report the deficit."
+draws_on = ["296", "368", "369", "372", "374", "425"]
+
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
 source = "design_docs/archive_docs/2026-11-06/2026-11-06_isometer_tests_plan.md"
@@ -10326,8 +10340,8 @@ draws_on = ["432", "434", "438"]
 title = "Terrain fits the view"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "Terrain residency is nested rings inside a device-bounded atlas budget; overflow keeps the nearest and reports the rest; grain is residency, never representation."
-draws_on = ["23", "296", "368", "369", "372", "374", "425"]
+summary = "Reserve examined ground and the coarse horizon together; reduce intermediate terrain detail first and report shortfalls."
+draws_on = ["23", "296", "368", "369", "372", "374", "425", "isometer-landscape D2"]
 
 [statements."presentation.6"]
 title = "Lighting"
@@ -10761,8 +10775,8 @@ draws_on = ["1253", "1254", "1265", "1267", "1270", "1272", "1277", "1280", "dir
 title = "Shape and scale"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Terrain runs from region to planetary system with an interior; one shape per world, any shape, the worldset's; a region first."
-draws_on = ["11", "12", "13", "73", "124", "998", "1258"]
+summary = "Each worldset defines its shape and extent; playable destructible worlds must scale to 2³⁰ base cells per axis through founding, travel, edits and saves."
+draws_on = ["11", "12", "13", "73", "124", "998", "1258", "isometer-landscape D1"]
 
 [statements."world.2"]
 title = "Worlds in company"

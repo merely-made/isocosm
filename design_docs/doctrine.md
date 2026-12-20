@@ -1275,24 +1275,23 @@ lengthen (Recommended)"), rewritten at his word: "Yes, rewrite them".*
 
 ### World 1. Shape and scale
 
-Terrain runs from a region to a planetary system and always has a
-destructible, constructible interior; the height and kind a board holds per
-cell is a far view of that volume. A world map is a grid of sites in one
-shape, any shape (a sphere, a ring, a world resting on a critter), with a free
-base unit and power-of-two cells within a chunk. For a world resting on a
-critter, what the critter does (walking, turning, sleeping, dying) reaches the
-world as its environment, one reason the map is held as adjacency. The first
-scale target is a region, larger scales not precluded. A world's shape is its
-worldset's: fixed, or chosen by the seed among the shapes the worldset allows.
+Terrain runs from a region to a planetary system and has a destructible,
+constructible interior. A board's height and kind per cell are a far view of
+that volume. A world map is a grid of sites with a free base unit and
+power-of-two cells within a chunk. Its one shape is fixed by its worldset or
+drawn by seed from the shapes it allows: a sphere, a ring, a world on a
+critter or any other shape. The critter's actions, sleep and death reach
+the world as its environment, one reason to hold the map as adjacency.
+The engine must support playable worlds spanning 2³⁰ base cells per
+axis, including founding, traversal, editing and save/restore. Smaller
+worldsets retain their own extent.
 
-*Not yet built:* shape as a declared setting; the starter's seed picks a
-sphere one time in four (`generate/starter.rs`).
+*Not yet built:* playable worlds at this span; shape as a declared setting.
+The starter's seed picks a sphere one time in four (`generate/starter.rs`).
 
-Links: draws on 11, 12, 13, 73, 124, 998, 1258 · summary Terrain runs from region to planetary system with an interior; one shape per world, any shape, the worldset's; a region first.
+Links: draws on 11, 12, 13, 73, 124, 998, 1258, isometer-landscape D1 · summary Each worldset defines its shape and extent; playable destructible worlds must scale to 2³⁰ base cells per axis through founding, travel, edits and saves.
 
-*Refined 2026-10-22 from case 998 (Mark: "Both as drafted").*
-
-*Refined 2026-11-29 from case 1258 (Mark: "agreed.").*
+*Refined 2026-12-20, isometer-landscape D1. Mark: "Require actual 2³⁰-cell playable worlds too. Include generator, topology, editing and save changes wherever needed."*
 
 ### World 2. Worlds in company
 
@@ -1334,11 +1333,10 @@ Links: draws on 72, 88, 74, 996, 997, 1004 · summary Site, region, location, wi
 
 ### World 4. The world is a generative entity
 
-What kind of entity a world is stays open: inert, sentient, a god, a turtle,
-dead. It has traits, its timeline is a lineage, and it generates activities,
-processes and effects; its magic and its materials are suggested from the
-seed, configurable, static or fluid over time under conditions, and its
-materials run from a normal base matching a ruleset to fully generated. Its
+Worlds can be inert, sentient, gods, turtles or dead. Each has traits and a
+lineage timeline and generates activities, processes and effects. Its seeded,
+configurable magic and materials can be static or change under conditions;
+materials range from a ruleset's normal base to fully generated. Its
 disposition seeds its founders only; after them dispositions are inherited and
 lived, the world shaping its people through their conditions, and a fluid
 temperament moves by what happens to the world, its cycles and its epoch
@@ -1370,26 +1368,23 @@ Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010, 1273, 1274 · summ
 
 ### World 5. Founding and authoring
 
-Founding is a short flow of crucial details and a seed; authoring goes as
-deep as anyone likes, filling or displacing generated content. How much
-history is the founder's choice. Going back is replay to a checkpoint, and
-editing the past asserts a fact there, which forks; the timeline shows legend
-first. A world is realigned to another ruleset by a generative round that
-advances time: the epoch boundary at a world's scale, which may add nesting
-steps as well as change the rules. Presets (pressures, bodies, named rate
-sets) are founding choices, never the generator's defaults. Making a
-worldset and drawing an instance of one are two acts: a new worldset is a
-new world to set campaigns in, and a new seed draws another instance that
-conforms to it. A campaign's founding picks the world's configuration, the
+Founding takes crucial details and a seed. Authors may fill or displace
+generated content to any depth. The founder sets history depth. The timeline
+shows legend first; replay returns to a checkpoint and asserting a fact in
+the past forks it. Realignment to another ruleset takes a generative round
+that advances time at a world-scale epoch boundary and may add nesting steps.
+Presets (pressures, bodies, named rate sets) are founding choices, never
+generator defaults. Making a worldset and drawing an instance are two acts:
+a worldset defines a world for campaigns; another seed draws another
+instance conforming to it. A campaign's founding picks the configuration, the
 rules, and a generated instance that works for both. Each of a worldset's
 settings is fixed or given as bounds the seed draws within, and the edition
 paired with it may fix a setting or narrow its bounds; a worldset that
 cannot meet an edition's needs is not paired with it. A worldset may itself
 be generated within bounds over its settings, as well as configured, so
-worldsets are kept as plain data. A hook that changes the world moves a
-fluid setting; the worldset marks, per setting, whether it stays within
-bounds or may be pushed past them, which realigns the world as a fork into
-another worldset.
+worldsets are plain data. A hook moves a fluid setting. Each setting specifies
+whether it must stay in bounds or may go beyond them, in which case the
+world realigns as a fork into another worldset.
 
 *Not yet built:* a worldset kept apart from a seed (`Founding` holds both in
 one value), any way to make one but writing it in code, and a generator of
@@ -1863,17 +1858,20 @@ Links: draws on 432, 434, 438 · summary Far marks show the glyphs of what modif
 
 ### Presentation 5. Terrain fits the view
 
-Terrain has a per-axis scale. Its residency follows the view in nested rings:
-base grain where the view examines, each ring outward a power of two coarser,
-all inside the host's atlas budget: 8 MiB by default, a setting bounded by
-the device, saved per device and allocated upfront. Past it, the nearest
-terrain stays and the view reports how much it omits. A ring's grain is
-residency, never the sim's representation.
+Terrain has a per-axis scale. Its residency follows the view in nested rings
+of power-of-two grain inside the host's atlas budget: 8 MiB by default, a
+setting bounded by the device, saved per device and allocated upfront.
+Reserve base grain on examined ground and coarse coverage to the visible
+horizon together. Reduce intermediate detail first. If even the two
+reservations cannot fit, report the shortfall and what is omitted. A ring's
+grain is residency, never the sim's representation.
 
-Links: draws on 23, 296, 425, 368, 369, 372, 374 · summary Terrain residency is nested rings inside a device-bounded atlas budget; overflow keeps the nearest and reports the rest; grain is residency, never representation.
+*Still due:* joint reservation. The two-band path can coarsen both grains
+when either fills.
 
-*Refined 2026-10-22 in the VTT review: the budget's cases cited (Mark:
-"Budget to Pres. 5, paging to Stack").*
+Links: draws on 23, 296, 425, 368, 369, 372, 374, isometer-landscape D2 · summary Reserve examined ground and the coarse horizon together; reduce intermediate terrain detail first and report shortfalls.
+
+*Refined 2026-12-20, isometer-landscape D2. Mark: "Protect examined ground and reserve a coarse horizon, sacrificing middle-distance detail first. Report when both cannot fit."*
 
 ### Presentation 6. Lighting
 
