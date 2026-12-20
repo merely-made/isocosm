@@ -340,24 +340,23 @@ Links: draws on 2, 10, 14, 28, 32, 93, 265 · summary Ecology, society and arcs 
 
 ### Processes 6. Similitude and the crowd
 
-Background and foreground agree; the background is cheaper by aggregation.
-Anything of note runs as an individual; the fungible agree in distribution
-over every threshold later processes read, within a bound in the world's rules
-(0.2 per reading at first), certified beside a positive and a negative
-control, an arm failing past 1% refused draws, over planted odd states and
-the fold-lift seam, against the fine sim with nobody watching. What was
-watched is logged; exact agreement is a world setting, statistical the
-default. The aggregate is the one sim's cohort form per site and lineage
-(counts by stage and condition, the heritable trait spread, its matter):
-births, deaths and upkeep from the mass law, encounters from mass-scaled
-functional responses after the field's models, a term fitted per web shape
-only where the checks fail. An attended group runs its noted members
-exactly; a parent with its unweaned young, and a member with a live learned
-delta, run as individuals. The crowd's own chooser covers un-nudged
-territories only, running a band's lineage policy once for all its members.
-Lifting samples by seed, conditioned on every asserted fact; restriction
-conserves the accounts back. A process's coarse form derives from its one
-definition, so scripted hooks run only in the foreground.
+Populations act without a representative body or per-member IDs. Resolve
+distinguishing consequences individually, including dependent young and
+learned differences. Draw identified members by seed subject to all asserted
+facts; return their accounts exactly once. Log what was watched. Replay stays
+deterministic; all-individual execution is a bounded comparison, not a campaign setting.
+The same processes use counts by site, lineage, subclade, inherited form and stage,
+joint variation in traits and condition, and stocks. Derive roles across forms.
+Mass sets births, deaths and upkeep; overlap, activity, detectability and abundance set encounters.
+Resolve with interacting traits and mass-scaled responses, fitting by web
+shape only where checks fail. Ordinary activity uses trait-modified rates.
+Sample eligible choices where learning or complex decisions matter.
+Derive each coarse process from its definition; scripted hooks run in foreground.
+Compare every later threshold in distribution against unattended fine runs
+within world bounds (initially 0.2 per reading), with positive and negative
+controls, planted odd states and fold-lift crossings. Fail an arm above 1%
+refused draws. Certify each reading at uncorrected alpha and Holm-correct
+the difference family.
 
 *Implementation status.* A1 ecology can band populations and
 [count eligible reactive births](../shared/cosmograph/src/schedule/births.rs)
@@ -365,11 +364,9 @@ without creating personal histories. Advancing whole regions over a span by
 certified cohort rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24 · summary The noted run as individuals; the fungible agree in distribution; outside the rendered area the one sim's cohort form, mass-law demography and mass-derived encounters, fitted only where checks fail.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
 
-*Applied 2026-12-03, case 1266 (Mark: "yeah, fix"): each reading's
-equivalence is certified at alpha uncorrected; the difference family stays
-Holm-corrected.*
+*Refined 2026-12-14 (Mark: "5 d", "ok!" to 11D).*
 
 ### Processes 7. Time
 
@@ -410,14 +407,18 @@ When two want what there isn't enough of, each side's methodology chooses
 contest, yield, share or trade, and the sim resolves the choices; a lineage's
 leaning is a trait. Competitions are keyed by what is contested; a member
 enters every one it needs in a tick, each against the tick's start, costs
-summed at its end. What cannot decide scrambles for shared ground, each taker
-the same floored fraction from the pass's start, identity order deciding
-nothing; what can decide competes, under shortage in pairwise encounters.
+summed at its end. Shared ground is capped at the pass's opening stock;
+identity order decides nothing. When access is contested, opportunity,
+condition and competitive traits determine full, partial and failed access.
+Carry those outcomes into reserves, preserving their distribution and any
+individual consequences. Equal opportunity need not mean equal intake.
 
-Links: draws on 115, 206, 236, 240, 269, 454 · summary Each side chooses contest, yield, share or trade; competitions run concurrently per tick; what cannot decide scrambles proportionally.
+*Implementation status:* the account allocator still uses proportional
+shares; meal allocation is separate. The population distribution is owed.
 
-*Reviewed 2026-10-22, new: fights split out at Mark's word ("Fights apart").
-Pairwise encounters (206) are not verified against the current core.*
+Links: draws on 115, 206, 236, 240, 269, 454, cosmograph-simplification D9 · summary Choices and competition divide finite resources; actual access changes reserves.
+
+*Refined 2026-12-14 (Mark: "9a; that sounds like site conditions, then cohort dynamics, then individual stores?").*
 
 ### Processes 9. Fights
 
@@ -638,28 +639,24 @@ Links: draws on 5, 84, 86, record.3 · summary Reach stores arrivals; knowing is
 
 ### Ecology 1. Two doors change a lineage
 
-Reproduction rerolls expression according to genetic variation. At the
-epoch boundary each subclade folds in what prospered among its
-members (tracts and systems) and drifts its parameters by reproductive
-success. A subclade inherits shared edits except where it has specialized.
-Flag incompatible edits and preserve the adaptation. With behavioral drift
-enabled, unplayed lines commit the observed policy before scoring revisions
-on a forward copy. During a lineage turn each subclade compares staying or
-changing by its own outcomes. Judge shared edits across the whole line.
-Form, biological traits and culture follow the subclade; political regard,
-ownership and turn timing stay shared. Eating a part whole teaches only
-the eater's subclade, according to kingdom, kinship and familiarity.
-Lineages take turns by metabolic complexity: distinct functions and
-systems across all living members. Matching proposals merge; conflicting
-ones fork the line. A player may also fork it to compete or cooperate.
+Offspring inherit from the forms that reproduced, with variation within and
+between forms. Survival and reproduction change their proportions. Natural
+selection neither averages forms into one template nor tries alternative futures.
+Mesocosm owns the deliberate adaptation round between lives: the player
+can change the lineage in light of its history. Shared edits apply except
+where a subclade specialized. Preserve adaptations and flag conflicts.
+Shared edits precede local decisions; publish the result atomically.
+Form, biological traits and culture follow the subclade. Political regard,
+ownership and turn timing stay shared. Only the eater's subclade learns a
+whole part, according to kingdom, kinship and familiarity. Matching proposals
+merge; conflicting ones fork. Players can fork to compete or cooperate.
 
-Resolve shared edits privately. Compare all subclades from that result,
-sharing a stay trial. Publish one command. Keep legacy reducers for old saves.
-Current drift and scoring still pool the line.
+*Implementation status:* the boundary still scores copies. Older saves
+retain their reducers. Template drift still averages eligible traits.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381 · summary Each subclade scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or split.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, cosmograph-simplification D7, cosmograph-simplification D10 · summary Actual descendants carry selection. Mesocosm adds deliberate adaptation between lives.
 
-*Refined 2026-12-13 from cases 1380–1381. Mark: "Teach the eater’s subclade only".*
+*Refined 2026-12-14 (Mark: "8a for cosmograph", "so you can have a say in the adaptation of your lineage between lives... like a roguelike", "ok!" to 10D).*
 
 ### Ecology 2. Regions follow biomass
 
@@ -697,16 +694,17 @@ Links: draws on 267, 283, 383, 879 · summary Four measures keep a level alive; 
 
 *Reviewed 2026-10-22, new. Mark: "Both as drafted".*
 
-### Ecology 4. Spread is overflow along routes
+### Ecology 4. Spread and migration along routes
 
+Mobile populations move in fractions along reachable routes according to
+mobility, behavior, resource pressure, suitability and perceived opportunity.
+Departures enter transit until arrival; do not count them at both ends.
 Growth beyond what its substrate holds (soil, a host's tissue) moves to
 neighbours: the excess splits equally among routes with positive
 transmission, each route transmits its share after its travel, and what is
 not transmitted stays. Capacity is a lineage-trait mechanic, with authored
 values modifying it at the substrate. A chooser (a player's mold) directs its
-overflow. A body that takes in grazes any living body of another lineage at
-its site, weighted by what each holds; a dead body rots back to its site;
-carrion comes later.
+overflow. Feeding follows local encounters (Processes 6).
 
 Births spread too: some land at a neighbouring site, seeds and spores
 carried by a site's air and water, a walker's young at its walking speed over
@@ -718,18 +716,9 @@ lineage from extinction but is no resident. A lineage's range is read from
 where it persists. The dead's leftovers wait as detritus until decomposers make soil
 of them.
 
-Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1193, 1194, 1195, 1196 · summary Overflow splits equally across transmitting routes; births scatter by air, water or walking, and seeds may lie dormant; capacity is a lineage mechanic; bodies graze other lineages; the dead rot.
+Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1193, 1194, 1195, 1196, cosmograph-simplification D6 · summary Active migration, substrate overflow and newborn dispersal have distinct causes and take time.
 
-*Reviewed 2026-10-22, new. Mark: "Structure in doctrine, numbers into world
-rules".*
-
-*Refined 2026-11-02 from cases 1089, 1091 and 1092 (Mark: "Births scatter
-along routes (Recommended)", "world:detritus", "Media + own speed
-(Recommended)").*
-
-*Refined 2026-11-08 from cases 1193 to 1196 (Mark: "maybe seeds can have a
-differing amount of mass, and the ones with more need less sun"); dormancy is
-not yet built (S10.2).*
+*Refined 2026-12-14 (Mark: "7a").*
 
 ### Ecology 5. Light and life
 
@@ -1176,17 +1165,19 @@ reachability: a thing of note is kept while something reaches it from a root
 (what players attend, asserted facts a live thing relies on, pending due
 events, legend), and collected only when nothing reachable could tell it from
 its regenerated self, counts and masses conserved. It sheds in steps: the full
-individual, a stub an event names it by, then the event alone. Examining
-counts as play. Authors retract their collaborative facts; retracting another's
+individual, a stub an event names it by, then the event alone. Picking a
+subject counts at its own scale. Minor interactions fade. An enduring bond
+can keep the parties identifiable without keeping their bodies instantiated.
+Authors retract their collaborative facts; retracting another's
 needs a recognized proposal. Issue a fresh active checkpoint without the fact;
 the original log stays under its retention policy.
 
 *Not yet built (sim plan, S4):* graded collection. Today collection folds
 only exactly equivalent state.
 
-Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321 · summary Collection preserves significant history; own-fact or recognized retraction replaces the active checkpoint while retaining the original log under its policy.
+Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3 · summary Bonds can outlast the interactions that formed them; preserve significant history and retraction rights.
 
-*Refined 2026-12-12 from case 1321 (Mark: "Authors can retract their own facts; retracting another person’s requires a recognized proposal").*
+*Refined 2026-12-14 (Mark: "stuff should forget minor, transient interactions and be absorbed back into the general population").*
 
 ### Record 3. Memory is local and fades
 
@@ -1740,16 +1731,17 @@ word: "For the doctrine statements, you can rewrite".*
 
 ### Directing 5. Attention
 
-Attention is who the player plays, what they pin (any pointable thing), what
-they examine and the game's own care. Examining is what the view shows at full
-detail up close: watched, run in detail and logged; far views stay crowd. A
+Cosmograph takes a pick at its own scale. Picking a kind can show several
+sites; entering one need not identify its occupants. Picking an individual
+or an act that distinguishes one establishes that identity. Modules own
+gestures and how players influence the environment. Attention includes
+played subjects, pins, picks and the game's own care. A
 player's event stream carries what is attended. Survival filters through what
 the played critter knows and the reach. A location's identity is learned by
 observation or telling, its members and extent disclosed separately. The tier
-line is directing's: near is the rendered area plus the attention roots and
-those they care for, run as individuals; far within the rendered area is
-presentation; the aggregate outside it never depends on the view (Processes
-6). The rendered area's size is measured: the largest window that renders
+line is directing's: a near view can draw detail without asserting a history
+for everyone it shows. Individual resolution follows consequential
+differences (Processes 6). The rendered area's size is measured: the largest window that renders
 and simulates inside 16.7 ms on the matched fixture. A member keeps its tier
 until it has been out of that tier's area for a band of ticks, a world rule,
 so the view's sweeps and the edge do not churn. Travel crosses site borders
@@ -1759,10 +1751,9 @@ setting.
 *Not yet built:* the tier line (the execution plan's E5); the window is
 unmeasured.
 
-Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26 · summary Attention is play, pins, examining and the game's care; near is the rendered area plus the roots, its size measured inside 16.7 ms; a band of ticks holds a member's tier; travel map by map.
+Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2 · summary A pick identifies its subject at the chosen scale; drawing a site does not identify every occupant.
 
-*Refined 2026-11-08 from cases 1167 and 1168 ("Map by map first
-(Recommended)", "Measure it, make it the bound (Recommended)").*
+*Refined 2026-12-14 (Mark: "you just pick, for cosmograph").*
 
 ### Directing 6. Death and new lives
 

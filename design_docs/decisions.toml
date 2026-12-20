@@ -7937,6 +7937,83 @@ area = "Bodies and anatomy"
 summary = "A traveller holds excess on the part until settlement supplies a real destination."
 draws_on = ["1386"]
 
+[decisions."cosmograph-simplification D1"]
+title = "populations exist before individual bodies (2026-12-14), refines processes.6"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "A population has behavior and can exist without representative bodies."
+draws_on = ["113", "207", "1163"]
+
+[decisions."cosmograph-simplification D2"]
+title = "pick a subject at its own scale (2026-12-14), refines directing.5"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Directing and play"
+summary = "Picking a subject establishes it at the chosen scale, independently of the module's controls."
+draws_on = ["71", "742"]
+
+[decisions."cosmograph-simplification D3"]
+title = "let minor interactions fade (2026-12-14), refines record.2"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Record and history"
+summary = "An enduring bond can survive forgetting and population return."
+draws_on = ["69", "70", "71", "688", "1214"]
+
+[decisions."cosmograph-simplification D4"]
+title = "retire the all-individual campaign setting (2026-12-14), refines processes.6"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Fine comparison is a test instrument rather than a campaign setting."
+amends = ["113"]
+
+[decisions."cosmograph-simplification D5"]
+title = "encounters resolve actual exchanges (2026-12-14), refines processes.6"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Resolve encounters from local opportunities and interacting traits."
+draws_on = ["1163"]
+
+[decisions."cosmograph-simplification D6"]
+title = "mobile populations flow through habitats (2026-12-14), refines ecology.4"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Ecology"
+summary = "Movement transfers population through reachable habitats over time."
+draws_on = ["498", "1089"]
+
+[decisions."cosmograph-simplification D7"]
+title = "selection and the round belong to different owners (2026-12-14), refines ecology.1"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Ecology"
+summary = "Natural selection runs in Cosmograph; Mesocosm owns deliberate between-life adaptation."
+amends = ["684", "1359", "1377"]
+
+[decisions."cosmograph-simplification D8"]
+title = "rates and sampled decisions (2026-12-14), refines processes.6"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Ordinary activity uses rates; decision-sensitive activity uses sampled choices."
+amends = ["1052"]
+
+[decisions."cosmograph-simplification D9"]
+title = "unequal access under scarcity (2026-12-14), refines processes.8"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Competition changes the distribution of reserves even when total supply is conserved."
+draws_on = ["240", "454"]
+
+[decisions."cosmograph-simplification D10"]
+title = "inherit configurations with variation (2026-12-14), refines ecology.1"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Ecology"
+summary = "Offspring inherit from reproducing configurations rather than a moving subclade average."
+amends = ["1208"]
+
+[decisions."cosmograph-simplification D11"]
+title = "counts for forms and distributions within them (2026-12-14), refines processes.6"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Count inherited configurations and represent continuous differences within them."
+draws_on = ["207", "1163"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9877,8 +9954,8 @@ draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "sim
 title = "Attention"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Attention is play, pins, examining and the game's care; near is the rendered area plus the roots, its size measured inside 16.7 ms; a band of ticks holds a member's tier; travel map by map."
-draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
+summary = "A pick identifies its subject at the chosen scale; drawing a site does not identify every occupant."
+draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "cosmograph-simplification D2", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
 
 [statements."directing.6"]
 title = "Death and new lives"
@@ -9905,8 +9982,8 @@ draws_on = ["1233", "1243", "1341", "processes.14"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Each subclade scores its own options after drift. Shared edits are scored across the lineage. Conflicting proposals adopt or split."
-draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381"]
+summary = "Actual descendants carry selection. Mesocosm adds deliberate adaptation between lives."
+draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381", "cosmograph-simplification D7", "cosmograph-simplification D10"]
 
 [statements."ecology.2"]
 title = "Regions follow biomass"
@@ -9923,11 +10000,11 @@ summary = "Four measures keep a level alive; disease, overperformer and keystone
 draws_on = ["267", "283", "383", "879"]
 
 [statements."ecology.4"]
-title = "Spread is overflow along routes"
+title = "Spread and migration along routes"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Overflow splits equally across transmitting routes; births scatter by air, water or walking, and seeds may lie dormant; capacity is a lineage mechanic; bodies graze other lineages; the dead rot."
-draws_on = ["498", "590", "718", "827", "828", "831", "1089", "1091", "1092", "1093", "1193", "1194", "1195", "1196"]
+summary = "Active migration, substrate overflow and newborn dispersal have distinct causes and take time."
+draws_on = ["498", "590", "718", "827", "828", "831", "1089", "1091", "1092", "1093", "1193", "1194", "1195", "1196", "cosmograph-simplification D6"]
 
 [statements."ecology.5"]
 title = "Light and life"
@@ -10305,8 +10382,8 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "The noted run as individuals; the fungible agree in distribution; outside the rendered area the one sim's cohort form, mass-law demography and mass-derived encounters, fitted only where checks fail."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "sim-execution D2", "sim-execution D24"]
+summary = "Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "sim-execution D2", "sim-execution D24"]
 
 [statements."processes.7"]
 title = "Time"
@@ -10319,8 +10396,8 @@ draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605"
 title = "Competition"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Each side chooses contest, yield, share or trade; competitions run concurrently per tick; what cannot decide scrambles proportionally."
-draws_on = ["115", "206", "236", "240", "269", "454"]
+summary = "Choices and competition divide finite resources; actual access changes reserves."
+draws_on = ["115", "206", "236", "240", "269", "454", "cosmograph-simplification D9"]
 
 [statements."processes.9"]
 title = "Fights"
@@ -10410,8 +10487,8 @@ draws_on = ["104", "105", "910", "956", "960", "1323", "1324", "1328", "1329", "
 title = "Three tiers of keeping"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Collection preserves significant history; own-fact or recognized retraction replaces the active checkpoint while retaining the original log under its policy."
-draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321"]
+summary = "Bonds can outlast the interactions that formed them; preserve significant history and retraction rights."
+draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321", "cosmograph-simplification D3"]
 
 [statements."record.3"]
 title = "Memory is local and fades"
