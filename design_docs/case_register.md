@@ -331,7 +331,7 @@ three design docs that cite it. The record holds the words.
 | 1302 | Hidden units carry a mark from the boundary that added them; at a hybrid cross shared marks are averaged and the rest cross whole. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1304 | A member draws one level per linkage group of its lineage's form genome at birth; a world setting caps the product of levels per part kind, and how a line spends that cap is heritable. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1338 | Regional selection acts on inherited branches. Movement and redrawing a region do not change descent. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
-| 1353 | Specialized parameters stay local. Unchanged parameters follow the shared recipe. | [biological continuity](2026-12-13_biological_continuity_plan.md), [DOC README](DOC_README.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1353 | Specialized parameters stay local. Unchanged parameters follow the shared recipe. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1357 | Generations apart can found a branch before traits diverge. Paid specialization remains available. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1358 | Only migrant reproduction resets pending separation. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1359 | Local outcomes decide branch changes; the whole lineage judges shared edits. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
@@ -346,6 +346,7 @@ three design docs that cite it. The record holds the words.
 | 1381 | Resolve form and traits locally, keeping ownership and turn timing shared. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1399 | Reproduction transmits biological variation. What the player did determines available deliberate choices. | [biological continuity](2026-12-13_biological_continuity_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [DOC README](DOC_README.md) |
 | 1402 | Each subclade can specialize its template. Mutation within a template need not create a branch. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1404 | A mixed child keeps both parents' ancestry but follows shared template edits and priorities until branching. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 
 ## Bodies and anatomy
 
@@ -665,7 +666,8 @@ three design docs that cite it. The record holds the words.
 | 1288 | An unresolved cause stays open for play to supply. The first action or clue that needs an answer settles it; the GM can prepare, regenerate and queue suggestions ahead of time. | none |
 | 1289 | A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play. | none |
 | 1294 | A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
-| 1316 | Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
+| 1316 | Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1403 | The founder controls sea height. The world reports the flooded area. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -741,6 +743,7 @@ three design docs that cite it. The record holds the words.
 | 1391 | Common start, four opening bars, a pace family and succession. | [mordial](2026-12-20_mordial_plan.md) |
 | 1393 | An active trait announces itself. Reach, hearing, subdivisions and biological cost are distinct. | none |
 | 1401 | Generalize choices into instinct for automatic play rather than replaying instructions. | [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1405 | One tap plays all enabled traits due together for the controlled life. | [mordial](2026-12-20_mordial_plan.md) |
 
 ## Presentation
 

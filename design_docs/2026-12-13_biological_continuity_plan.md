@@ -154,6 +154,22 @@ The field brief’s site/lineage reading is not a safe grouping key. A fold must
 affect subsequent outcomes. An ordinal used for placement cannot confer
 parentage. A mode that samples detail may only sample unresolved detail.
 
+**Mixed parentage within one lineage (1404).** Separate who reproduced
+from the scope that supplies defaults. Keep both parents and their actual
+contributions in the birth record. For different subclades use the lineage's
+shared defaults, without either local override. Count one birth. A later
+split changes the applicable scope without rewriting either parent's
+contribution. A cross neither merges the parents' subclades nor creates a
+third one. The existing single-parent path in
+[inherit_birth](../shared/cosmograph/src/lineage/branch.rs) cannot choose
+the child's scope by copying whichever parent was visited first.
+
+Test opposed parental priorities, a shared change and two local changes.
+Swap parent enumeration while preserving reproductive roles. Compare both
+ancestries, effective defaults and population totals through folding and
+reload. Contrast a same-subclade birth, and establish a new branch for
+the mixed offspring without changing their family history.
+
 Done when two subclades can occupy one site, migrate, reproduce and pass
 through grouping and replay without ancestry changing at a region boundary.
 Region changes alone must earn zero offspring credit. A named split remains
@@ -203,8 +219,9 @@ an organ, issue an order to another seat or earn cultural credit on its own.
 Done when the recorded pattern follows the same phase after save/load,
 adapts to changed circumstances, skips unavailable senses and functions,
 and handles multiple simultaneous meters without floating point drift.
-This is the copying rule. The brief retains the separate game, world
-settings, territory conversion, audio and founder export questions.
+This is the copying rule. [Mordial D3](2026-12-20_mordial_plan.md#b-time-players-can-hear)
+interprets one tap for the played life. It does not broadcast the tap to
+descendants. The module owns timing, territory, audio and founder export.
 
 ### B5. A shared recipe with independent subclades
 
@@ -902,6 +919,9 @@ growth in a meal. `tests/bodied/healing.rs` in the Cosmograph workspace
 checks that adding a trait alone does not install a work process.
 
 ## Progress
+
+- 2026-12-20: B1 and B4 carry mixed parentage and the scope of a played
+  tap (1404–1405). These are design requirements.
 
 - 2026-12-20: Applied cases 1399–1402 to B5 and P2. The template is
   what the player maintains; review is distinct from natural selection.

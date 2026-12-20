@@ -649,6 +649,9 @@ starts with one maintained template. Individuals vary and mutate within it.
 Players can branch deliberately; the world can also form subclades. Each
 subclade maintains its own effective template. Shared edits apply except
 where a subclade specialized. Preserve adaptations and flag conflicts.
+Offspring of different subclades within a lineage retain both parents'
+ancestry but follow the shared template and priorities until a player or
+natural separation establishes a branch.
 Shared edits precede local decisions; publish the result atomically.
 Form, biological traits and culture follow the subclade. Political regard,
 ownership and turn timing stay shared. Only the eater's subclade learns a
@@ -658,9 +661,9 @@ merge; conflicting ones fork. Players can fork to compete or cooperate.
 *Implementation status:* the boundary still scores copies. Older saves
 retain their reducers. Template drift still averages eligible traits.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, 1399, 1402, cosmograph-simplification D7, cosmograph-simplification D10 · summary Reproduction governs inheritance. Play earns review choices. A lineage can maintain several subclade templates.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, 1399, 1402, 1404, cosmograph-simplification D7, cosmograph-simplification D10 · summary Reproduction governs inheritance. Play earns review choices. Crosses between subclades use shared defaults.
 
-*Refined 2026-12-20 from cases 1399 and 1402. Mark: "i'd say reproduction determines what's inherited, but what you did in the round determines what you can choose at review for the lineage."*
+*Refined 2026-12-20 from case 1404. Mark: "Neither parent’s special instructions automatically win."*
 
 ### Ecology 2. Regions follow biomass
 
@@ -1415,19 +1418,21 @@ might be necessitated by the ruleset, right?").*
 
 A site (the unit for generating and playing) and a chunk (the unit for
 paging) are independent. A top-down skeleton of keyed conditions (elevation,
-relief, water) gives each site its facts; neighbours meet through edge
-profiles computed alike from both sides, with drawn cliffs; the interior is a
+relief, water) gives each site its facts. The founder sets sea height;
+the seed and terrain determine the flooded area shown to the founder.
+Neighbours meet through edge profiles computed alike from both sides,
+with drawn cliffs; the interior is a
 Coons patch giving the skeleton back exactly where it can. A lift returns
 columns per power-of-two chunk with world-local material ids, caves as
 exceptions. The lift lives in isometer's in-site space, and the sim depends
 on no render crate. When a location's ground moves, its kind decides what it
 follows.
 
-Links: draws on 147, 148, 391, 392, 393, 394, 396, 399, 400, 401, 402, 403, 670, 744 · summary Skeleton, edge profiles and Coons interiors lift sites to chunked columns; the lift is isometer's; the sim has no render crate.
+*Still due:* replacing the grid's site percentile with a height and coverage readout.
 
-*Reviewed 2026-10-22, new. 392 and 393 put the lift in the sim; 670 had
-moved in-site space to isometer, where the lift's code lives, without the
-link. Mark: "As drafted, 670 amends 392 and 393".*
+Links: draws on 147, 148, 391, 392, 393, 394, 396, 399, 400, 401, 402, 403, 670, 744, 1403 · summary The founder sets sea height and sees the resulting flooded area. Isometer lifts sites to columns independently of the renderer.
+
+*Refined 2026-12-20 from case 1403. Mark: "Let me set sea height instead. Show the resulting area, but let the seed and terrain decide how much floods."*
 
 ### World 7. The volume is the world's body
 
@@ -1795,13 +1800,14 @@ An unavailable reading cannot satisfy a condition, even for zero. Copying
 a phrase does not confer the demonstrated anatomy or the player's knowledge.
 In the rhythm game the player steers one life and continues in a descendant.
 The opening four bars determine a pace family, silence included. Traits have
-cycles and subdivisions. A counter must fire on its beat. Upkeep remains.
+cycles and subdivisions. One timely tap plays every enabled trait due
+on that pulse for the played life. A counter must fire on its beat. Upkeep remains.
 Sound travels past sight; Sense sharpens what a listener can learn. The
 meter becomes the trait's pace when the founder enters Mesocosm.
 
-Links: draws on 1233, 1243, 1341, 1391, 1393, processes.14 · summary Imitate a rhythm in context, limited by the descendant's own senses and traits.
+Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, processes.14 · summary One tap plays the enabled traits due together. Descendants imitate in context using their own senses and traits.
 
-*Refined 2026-12-20 from cases 1391 and 1393. Mark: "Traits decide, the beat delivers".*
+*Refined 2026-12-20 from case 1405. Mark: "One well-timed tap plays every enabled trait due on that pulse."*
 
 ## Presentation
 

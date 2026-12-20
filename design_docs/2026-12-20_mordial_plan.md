@@ -20,6 +20,10 @@ Its rhythm and progression distinguish it, not a separate product or engine.
 
   Links: area Naming · draws on 1396 · summary The rhythm game is an Isocosm module alongside Mesocosm and Eponym.
 
+- **D3, one tap plays the pulse (2026-12-20), refines directing.8; promoted to case 1405.** Mark chose "One well-timed tap plays every enabled trait due on that pulse. The challenge is arranging the rhythm and choosing when to silence a trait."
+
+  Links: area Directing and play · draws on 1405 · summary The played life uses one timing input for all enabled traits coinciding on a pulse.
+
 Cases 1391–1394 promote the founding answers: one played body with succession, a common
 one-part start, total population with a cap, three adjustable epochs by
 default, meter attached to traits, real costs and audible cues, conditional
@@ -100,6 +104,16 @@ may schedule sounds, but it may not admit actions. A world can change
 tempo without changing the number of sounds that are permitted to reach
 one listener.
 
+**One tap, several voices (D3).** Resolve the player's timing once for
+that life and pulse. Read the enabled traits due then, under the accepted
+toggles, and give all of them that timing result. A player silences a
+voice by toggling it off. Each due trait still checks its own reach,
+target, anatomy and costs. A sting can fail while a step succeeds. A
+common tap cannot spend a shared reserve twice or make a descendant act.
+Keep simultaneous counter and resource conflicts in the trait rules,
+independent of input order. One played beat is one timing observation
+even when several traits sound.
+
 Start everyone from the same cell. A tutorial and separate movement board
 precede ready-up. Classify the opening four bars as the ruled one-or-fewer,
 two, four or eight-plus pace families. Silence still receives the slow
@@ -124,6 +138,12 @@ births and losses together, and crossing the cap mid-bar. Split one
 101-member colony across many pages and compare with 101 individually
 expressed lives. The tempo agrees. Remove one life and check the underlying
 count even if the displayed tempo rounds to the same number.
+
+For two voices due every three and four pulses, hit pulse 12 once and
+check both attempts. On pulse 9 only the first is due. Repeat 12 with one
+voice silenced, an unreachable target, a missed tap and duplicate input.
+Check each voice's upkeep, costs and audible consequences separately.
+Reload across the coincidence and reverse trait storage order.
 
 ### C. Imitation, fighting and fog
 
@@ -224,3 +244,5 @@ it does not acquire a second simulator or renderer.
 - **2026-12-20.** Promoted the brief to feature targets with failure controls.
   D1 settles the tempo unit. Runtime and game qualification remain open.
 - 2026-12-20: D2 places the rhythm game in Isocosm and preserves its own play and founder record.
+- 2026-12-20: D3 settles player input for coinciding traits. The phrase
+  tests exercise simultaneous requests, not live timing or payment.

@@ -7828,6 +7828,30 @@ summary = "Each subclade can specialize its template. Mutation within a template
 draws_on = ["1353", "1357", "1372", "1373", "1376", "1385", "1399"]
 plans = ["mesocosm-game"]
 
+[cases."1403"]
+title = "Set sea height and read the area it floods"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "The founder controls sea height. The world reports the flooded area."
+draws_on = ["399", "1257", "1316", "isometer-landscape D1"]
+plans = ["isometer-landscape"]
+
+[cases."1404"]
+title = "A cross between subclades takes shared defaults"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "A mixed child keeps both parents' ancestry but follows shared template edits and priorities until branching."
+draws_on = ["450", "1338", "1353", "1357", "1373", "1399", "1400", "1402"]
+plans = ["biological-continuity", "lineage-rounds", "mesocosm-game"]
+
+[cases."1405"]
+title = "One tap plays the pulse"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "One tap plays all enabled traits due together for the controlled life."
+draws_on = ["1341", "1391", "1393"]
+plans = ["mordial"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8458,6 +8482,13 @@ area = "Presentation"
 summary = "A principal shared 3D look across cameras, with a 2:1 default view and selectable alternatives. Bonsai is a reference, not a required aesthetic."
 draws_on = ["18", "382", "387", "1131", "presentation.2"]
 
+[decisions."isometer-landscape D5"]
+title = "sea height at founding (2026-12-20), refines world.6; promoted to case 1403"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Set height and report wet area rather than fitting the terrain to a percentage."
+draws_on = ["1403"]
+
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
 source = "design_docs/archive_docs/2026-11-06/2026-11-06_isometer_tests_plan.md"
@@ -8998,6 +9029,13 @@ area = "Ecology"
 summary = "A lineage starts with one template. Players or world processes may establish subclades with their own templates."
 draws_on = ["1402"]
 
+[decisions."mesocosm-game D7"]
+title = "offspring of different subclades (2026-12-20), refines ecology.1; promoted to case 1404"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Ecology"
+summary = "The child inherits from both parents but starts with shared template and priority defaults."
+draws_on = ["1404"]
+
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
 source = "mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md"
@@ -9032,6 +9070,13 @@ source = "design_docs/2026-12-20_mordial_plan.md"
 area = "Naming"
 summary = "The rhythm game is an Isocosm module alongside Mesocosm and Eponym."
 draws_on = ["1396"]
+
+[decisions."mordial D3"]
+title = "one tap plays the pulse (2026-12-20), refines directing.8; promoted to case 1405"
+source = "design_docs/2026-12-20_mordial_plan.md"
+area = "Directing and play"
+summary = "The played life uses one timing input for all enabled traits coinciding on a pulse."
+draws_on = ["1405"]
 
 [decisions."orthographic-voxel-presentation D1"]
 title = "surface camera (2026-10-21), applies 382"
@@ -10209,15 +10254,15 @@ draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "vtt.4
 title = "Imitating a rhythm"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Imitate a rhythm in context, limited by the descendant's own senses and traits."
-draws_on = ["1233", "1243", "1341", "1391", "1393", "processes.14"]
+summary = "One tap plays the enabled traits due together. Descendants imitate in context using their own senses and traits."
+draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "processes.14"]
 
 [statements."ecology.1"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Reproduction governs inheritance. Play earns review choices. A lineage can maintain several subclade templates."
-draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381", "1399", "1402", "cosmograph-simplification D7", "cosmograph-simplification D10"]
+summary = "Reproduction governs inheritance. Play earns review choices. Crosses between subclades use shared defaults."
+draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "1208", "1219", "1262", "1292", "1353", "1354", "1359", "1372", "1377", "1380", "1381", "1399", "1402", "1404", "cosmograph-simplification D7", "cosmograph-simplification D10"]
 
 [statements."ecology.2"]
 title = "Regions follow biomass"
@@ -11023,8 +11068,8 @@ draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257
 title = "Sites are lifted to volume"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Skeleton, edge profiles and Coons interiors lift sites to chunked columns; the lift is isometer's; the sim has no render crate."
-draws_on = ["147", "148", "391", "392", "393", "394", "396", "399", "400", "401", "402", "403", "670", "744"]
+summary = "The founder sets sea height and sees the resulting flooded area. Isometer lifts sites to columns independently of the renderer."
+draws_on = ["147", "148", "391", "392", "393", "394", "396", "399", "400", "401", "402", "403", "670", "744", "1403"]
 
 [statements."world.7"]
 title = "The volume is the world's body"

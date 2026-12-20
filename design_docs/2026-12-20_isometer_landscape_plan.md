@@ -1,8 +1,8 @@
 # Isometer: voxel landscapes from hand to horizon
 
 **Status · 2026-12-20:** plan for the Isocosm table, Mesocosm and Eponym.
-Playable scale, memory priority, terrain inhabitants and a shared 3D look
-are ruled. The replacements below are engineering recommendations.
+Playable scale, memory priority, terrain inhabitants, a shared 3D look and
+sea height are ruled. The replacements below are engineering recommendations.
 
 ## Decisions
 
@@ -21,6 +21,10 @@ are ruled. The replacements below are engineering recommendations.
 - **D4, one principal look across cameras (2026-12-20), refines presentation.1.** Mark: "Make the Bonsai-like treatment the principal shared 3D look across cameras. Keep the 2:1 default and selectable alternative styles." Clarified: "i'm ok with a different aesthetic, just that I would like a principal shared 3d look across cameras regardless of bonsai or not". The shared look is required; the aesthetic is open.
 
   Links: area Presentation · draws on 18, 382, 387, 1131, presentation.2 · summary A principal shared 3D look across cameras, with a 2:1 default view and selectable alternatives. Bonsai is a reference, not a required aesthetic.
+
+- **D5, sea height at founding (2026-12-20), refines world.6; promoted to case 1403.** Mark: "Let me set sea height instead. Show the resulting area, but let the seed and terrain decide how much floods."
+
+  Links: area World generation · draws on 1403 · summary Set height and report wet area rather than fitting the terrain to a percentage.
 
 ## Which architecture to build
 
@@ -154,6 +158,13 @@ before any GPU work. Keep them as regression cases in the feature checks.
    clones a changed map. [Outer terrain](../shared/isometer/src/scene/outer.rs)
    runs another tracer. Extending this layout to many levels multiplies
    passes, pointer traffic and snapshot work.
+
+**2026-12-20 · Sea share does not measure flooding.** The [founding control](../mesocosm/crates/mesocosm-genet/src/app/bench/founding/view.rs)
+changes a share in steps of 250‰. [Grid::lay](../shared/cosmograph/src/map/grid.rs)
+sorts site elevations and takes one as the water level. The [column rule](../shared/isometer/crates/isometer-space/src/lift/chunk.rs)
+only fills above solid ground. With four equal heights even 100% leaves
+all four dry; with four distinct heights the highest stays dry. Counting
+sites also loses partial coastlines within a site.
 
 **2026-12-20 · The structural difference between the donors.**
 
@@ -336,16 +347,32 @@ collision and traversal deep underground and high above the datum.
   actual folded-edge transform; for authored connections index explicit
   exceptions. Bound chart expansion by demand. Preserve each world's
   native topology instead of forcing every shape into one global cube.
-- **Large-scale coherence.** The current [grid](../shared/cosmograph/src/map/grid.rs)
-  smooths neighbours and selects water from the elevation distribution.
-  A lazy generator cannot sort all sites on first touch. Generate
-  regional elevation, drainage, climates, settlement and population
+- **Large-scale coherence.** Generate regional elevation, drainage,
+  climates, settlement and population
   distributions at founding scale, then refine them deterministically.
   Allocate exact regional totals as child quotas where required; reconcile
   boundary flows and edge heights by canonical shared keys. Never change
-  a committed fact on opening the next region. Use a versioned generator
-  for changed semantics, including the sea-level rule. Keep old saves'
-  recipes reproducible.
+  a committed fact on opening the next region. Water coverage is never
+  such a quota (D5).
+- **Sea height (D5).** Let the founder set a signed height relative to
+  the world's datum, shown in world units. Store the resolved height in
+  base units with the generator version. Use it to initialize site water
+  conditions. Changing height on a fixed seed must not reroll the relief,
+  reshape a coast to fit a target or silently select a different seed.
+  On reopen respect subsequent site changes and finite water (1316).
+  Old recipes retain their percentile calculation. In particular the
+  zero in [Eponym's generator 2](../eponym/crates/eponym-play/src/founding.rs)
+  means that seed's minimum site elevation, not the world's datum.
+- **The resulting area.** Show wet area and share beside the height in
+  the founding preview. Compare the top of solid ground before adding
+  water with the level: strictly below is wet, equal is dry. The
+  [display surface](../shared/isometer/crates/isometer-space/src/volume.rs)
+  already includes water. Using it as ground would hide every wet column.
+  Count each horizontal footprint once, including partial sites and wrapped
+  edges, not water volume or underground cavities. At large spans use
+  regional height bounds to count wholly wet or dry areas and refine mixed
+  ones. Label an estimate and show its bounds when unresolved area remains.
+  A camera, page visit or preview request cannot set the height.
 - **Isometer space.** A coarse request returns an empty, uniform or mixed
   region with bounded error directly, even when none of its children has
   been visited. Carry regional bounds and locally evaluable residual detail
@@ -354,6 +381,14 @@ collision and traversal deep underground and high above the datum.
   edge heights, cliffs and water. Generate caves and structures through
   spatially indexed features with conservative bounds. A display summary
   cannot replace an exact column for a body, an edit or a fluid.
+
+**Founding checks.** A flat map at height zero is dry at zero and fully
+covered one base unit higher. Compare a broken coastline against an exact
+column count on a small map. Raising the level on fixed relief cannot
+reduce coverage. At full span bound preview work without a global sort or
+walk. Check the same seed on both sides of a wrap and after reopening.
+Replay the existing [420‰ planet](../mesocosm/tools/planet/founding.toml)
+and Eponym's authenticated legacy founding without changing their levels.
 
 #### Editing and active work
 
@@ -832,3 +867,5 @@ retiring pages including the mesh alternative's worst-case geometry.
   decision-making and the shared scene look from any particular aesthetic.
 - 2026-12-20: Limited the common hierarchy to spatial discovery and detail.
   Linked H21–H22, independent lives and Seiche's page costs.
+- 2026-12-20: D5 fixes the founding control and the area readout. The
+  height-based generator, preview and save checks remain to implement.

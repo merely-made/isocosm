@@ -496,10 +496,10 @@ following checks traverse real campaign, module and reload boundaries:
 
 **Settled.** Uncertain contacts require detailed motion (1388). A viable
 independent fragment gets a life, not necessarily a mind (1389). All
-living members count for the rhythm game's tempo (1390). The four
+living members count for the rhythm game's tempo (1390). The
 [landscape decisions](2026-12-20_isometer_landscape_plan.md#decisions)
 remain binding. In particular a shared 3D look does not require imitating
-Bonsai.
+Bonsai. The founder chooses sea height and reads the flooded area (1403).
 
 **Answers to the replacement questions.** These supersede the menus of
 alternatives. Keep implementation readings separate from rulings.

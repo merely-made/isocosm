@@ -424,6 +424,12 @@ of the current inhabitants. Keep actual inherited frequencies distinct
 from the template the player can edit. At review read what happened. Do
 not recompute the generation from whichever parents remain alive.
 
+For a cross between two subclades in one lineage, apply
+[Mesocosm D7](2026-12-16_mesocosm_game_plan.md#what-a-lineage-keeps).
+Resolve the shared template independently of the two parents' genetic
+contributions. An edit to either parent's specialization after the birth
+must not redirect the child's development or its priorities.
+
 **Done when** a parent that died after breeding still contributed; one
 that helped without breeding leaves a different record; two specialists
 on opposite shores need never produce an imaginary average form. Keep

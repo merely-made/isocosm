@@ -46,6 +46,10 @@ reasoning.
 
   Links: area Ecology · draws on 1402 · summary A lineage starts with one template. Players or world processes may establish subclades with their own templates.
 
+- **D7, offspring of different subclades (2026-12-20), refines ecology.1; promoted to case 1404.** Mark: "Use shared lineage defaults until the player or natural separation establishes a branch. Neither parent’s special instructions automatically win."
+
+  Links: area Ecology · draws on 1404 · summary The child inherits from both parents but starts with shared template and priority defaults.
+
 ## What you do
 
 You carry a family line through a living world. You never drive an animal. You
@@ -87,6 +91,14 @@ share anatomy with its siblings and pursue a different way of surviving.
 Show what would change for which descendants before applying an edit.
 Changing inherited development must not reconstruct an adult, heal a wound
 or rewrite who parented an earlier birth.
+
+**When two subclades of the same lineage interbreed (D7),** show both
+parents in the family history and **shared** in the editor. The child's
+inherited variation is real. It follows shared template changes and
+standing priorities, not either parent's local edits or instructions.
+The player can still advise that individual. A deliberate or natural
+branch can establish a new specialization later. Neither parent changes
+branch, and a mixed birth alone requires no new template to maintain.
 
 | What happened | What it may change | What it cannot do by itself |
 |---|---|---|
@@ -220,6 +232,10 @@ the accounts. Confirm that an autonomous body can still decline a request.
 
 ## Findings
 
+- **2026-12-20.** [newborn](../../shared/cosmograph/src/meaning/births.rs)
+  clones one parent before [inherit_birth](../../shared/cosmograph/src/lineage/branch.rs)
+  carries its branch forward. That path does not settle mixed parentage.
+
 - **2026-12-20.** `shared/cosmograph/src/lineage/drift.rs::weights` starts from living groups and their offspring. That statistic cannot by itself recover every parent who died before review. `lineage/continuity.rs` and `directing/choice.rs` are distinct sources for descent and choice. A visible learning panel alone cannot show the effect of a particular transmission.
 
 - 2026-12-16: the sim had readings for what a member has learned and for regard,
@@ -232,6 +248,9 @@ the accounts. Confirm that an autonomous body can still decline a request.
   found one at its first try.
 
 ## Progress
+
+- 2026-12-20: D7 distinguishes the editor's scope from biological parents.
+  Two-parent births and the shared-scope controls remain open.
 
 - 2026-12-20: D3–D6 replace the food-only review and individual-only direction
   descriptions. Contextual generalization and the subclade controls remain

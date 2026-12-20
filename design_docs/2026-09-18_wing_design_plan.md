@@ -15756,6 +15756,24 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Ecology · draws on 1353, 1357, 1372, 1373, 1376, 1385, 1399 · plans mesocosm-game · summary Each subclade can specialize its template. Mutation within a template need not create a branch.
 
+1403. **Set sea height and read the area it floods.**
+      2026-12-20. What should the world creator's sea setting promise? Mark: "Let me set sea height instead. Show the resulting area, but let the seed and terrain decide how much floods."
+      Outcome: refines World 6. Founding takes a height. Wet area describes the generated terrain; it is not a quota.
+
+      Links: area World generation · draws on 399, 1257, 1316, isometer-landscape D1 · plans isometer-landscape · summary The founder controls sea height. The world reports the flooded area.
+
+1404. **A cross between subclades takes shared defaults.**
+      2026-12-20. Which template edits and priorities apply when two subclades of one lineage interbreed? Mark: "Use shared lineage defaults until the player or natural separation establishes a branch. Neither parent’s special instructions automatically win."
+      Outcome: refines Ecology 1. Preserve both parents' contributions. The child starts outside either specialization; crossing alone does not create another subclade.
+
+      Links: area Ecology · draws on 450, 1338, 1353, 1357, 1373, 1399, 1400, 1402 · plans mesocosm-game, biological-continuity, lineage-rounds · summary A mixed child keeps both parents' ancestry but follows shared template edits and priorities until branching.
+
+1405. **One tap plays the pulse.**
+      2026-12-20. What does the player play when several traits coincide? Mark chose "One well-timed tap plays every enabled trait due on that pulse. The challenge is arranging the rhythm and choosing when to silence a trait."
+      Outcome: refines Directing 8. Timing is common to the pulse for the played life. Each trait retains its own feasibility, costs and consequences.
+
+      Links: area Directing and play · draws on 1341, 1391, 1393 · plans mordial · summary One tap plays all enabled traits due together for the controlled life.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
