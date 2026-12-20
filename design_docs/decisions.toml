@@ -8287,6 +8287,20 @@ area = "Presentation"
 summary = "Reserve examined ground and a coarse horizon together, reduce intermediate detail first and report the deficit."
 draws_on = ["296", "368", "369", "372", "374", "425"]
 
+[decisions."isometer-landscape D3"]
+title = "inhabiting terrain and acting in it (2026-12-20), refines bodies.1"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Bodies and anatomy"
+summary = "Terrain inhabitants can use cheap local trait rules and remain reactive at rest. Individuals, groups and collective selves can decide."
+draws_on = ["1216", "1218", "1219", "1228", "bodies.2", "directing.1", "processes.6", "stack.5"]
+
+[decisions."isometer-landscape D4"]
+title = "one principal look across cameras (2026-12-20), refines presentation.1"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Presentation"
+summary = "A principal shared 3D look across cameras, with a 2:1 default view and selectable alternatives. Bonsai is a reference, not a required aesthetic."
+draws_on = ["18", "382", "387", "1131", "presentation.2"]
+
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
 source = "design_docs/archive_docs/2026-11-06/2026-11-06_isometer_tests_plan.md"
@@ -9821,8 +9835,8 @@ amends = ["279", "673"]
 title = "Forms"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Kingdoms are playstyles, microbe and world-class scales among them; a body's living is its trophic reading; a kingdom bounds a recipe, a role is read, scales cross by major transitions; bodies are part trees; molds are territories and micro life surfaces."
-draws_on = ["39", "58", "467", "480", "488", "497", "499", "500", "1201", "1207", "1209", "1216", "1218", "1219", "1222"]
+summary = "Kingdoms are playstyles. Bodies, territories and living surfaces can use local trait rules; individual, group and collective decisions are distinct from spatial extent."
+draws_on = ["39", "58", "467", "480", "488", "497", "499", "500", "1201", "1207", "1209", "1216", "1218", "1219", "1222", "isometer-landscape D3"]
 
 [statements."bodies.2"]
 title = "Geometry is isometer's, physiology the sim's"
@@ -10312,8 +10326,8 @@ draws_on = ["201", "673", "995"]
 title = "One default view"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "The default view is the 2:1 dimetric at 30 degrees in quarter turns, in every product; it precludes no other view."
-draws_on = ["18", "382", "387", "1131"]
+summary = "One principal shared 3D look independent of camera, with selectable alternative styles. The default camera is 2:1 dimetric in quarter turns."
+draws_on = ["18", "382", "387", "1131", "isometer-landscape D4"]
 
 [statements."presentation.2"]
 title = "The detail ladder"

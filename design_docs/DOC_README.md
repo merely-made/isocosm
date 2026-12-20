@@ -38,7 +38,7 @@ play may coexist across campaign seats (1253, 1267, 1268 and 1285).
 
 | Doc | For | Status |
 | --- | --- | --- |
-| [2026-12-20_isometer_landscape_plan.md](2026-12-20_isometer_landscape_plan.md) | Playable voxel worlds, sparse generation, active matter, persistence and the shared landscape renderer. Compares Bonsai and Svet by what to replace. | 2026-12-20: plan; 2³⁰ cells per axis and joint examined-ground and horizon reservations ruled (D1–D2). |
+| [2026-12-20_isometer_landscape_plan.md](2026-12-20_isometer_landscape_plan.md) | Playable voxel worlds, sparse generation, active matter, persistence and the shared landscape renderer. Compares Bonsai and Svet by what to replace. | 2026-12-20: plan; 2³⁰ span, joint reservations, living terrain and a principal 3D look across cameras ruled; aesthetic open (D1–D4). |
 | [2026-12-14_cosmograph_simplification_plan.md](2026-12-14_cosmograph_simplification_plan.md) | Population behavior, identity, forgetting and removal of unnecessary simulation detail. | 2026-12-14: D1–D11: inherited configurations with continuous variation; boundaries and role allocation open. |
 | [2026-12-13_everyday_life_plan.md](2026-12-13_everyday_life_plan.md) | From acts to ambitions, observer readings and language roots, shared with Soothsayer. | 2026-12-13: design, cases 1343–1352. |
 | [2026-12-13_biological_continuity_plan.md](2026-12-13_biological_continuity_plan.md) | Descent, local nutrition, cultural credit, rhythm, branch specialization and funding growth and repair. | 2026-12-13: 1338–1342 implemented; [B5–B6 dispatch](2026-12-13_biological_continuity_plan.md#implementation-plan-and-agent-briefs) under way for cases 1353–1365 and 1372–1386. I0 publishes the shared interface. |

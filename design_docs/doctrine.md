@@ -784,34 +784,29 @@ round at his word: "Brief, cases, doctrine (Recommended)".*
 
 ### Bodies 1. Forms
 
-Kingdoms are playstyles, not taxa: plant, animal and fungus at the middle
-scale, and microbe and world-class, scales whose physics plays the same verbs
-differently; a lineage keeps its lifestyle in its recipe at any scale, and a
-microbe lives in a medium, a host or a substrate. What a body makes its
-living by (producer, consumer, decomposer) is its trophic reading, never its
-kingdom. A kingdom bounds which growth operators and parts a recipe may use
-(Bodies 6); a role is read from what members did, never chosen. A lineage
-crosses scales by a major transition at a boundary: multicellularity or
-aggregation up from microbe, accreting its own ecology up to world-class,
-parasitism or symbiosis down. A body is a part tree, each part attaching to its parent; a terrain-body is a
-tree whose parts are big enough to carry places. A mold or fungus is one
-entity whose body is a territory: its matter in each covered place's ledger
-under its key, acting and spreading there. Micro life is a surface: its
-matter on places and in hosts under its lineage's key, its lineage its only
-identity, revising its genes by forking strains where a host or place
-selects. A territory or surface expresses its lineage's functions at each
-place, scaled by the matter it holds there.
+Kingdoms are playstyles, not taxa. Plant, animal and fungus occupy the middle
+scale; microbe and world-class play the same verbs with different physics.
+A lineage keeps its lifestyle in its recipe. Kingdom bounds operators and
+parts (Bodies 6); trophic role follows actual living. Major transitions cross
+scales: multicellularity or aggregation up from microbe, accreting an ecology
+up to world-class, parasitism or symbiosis down. Body parts form a tree;
+a terrain-body has parts big enough to carry places. A mold or fungus is one
+territorial entity, its matter keyed by place. Micro life in a medium, host
+or substrate has lineage identity, forking strains under local selection.
+Territories and surfaces express functions scaled by local matter.
+Plants and other inhabitants may paint terrain, growing and changing its
+character by local trait rules. They can be dormant and reactive, retaining
+real cover and resources. Lineage can determine foliage over living roots.
+Individuals and groups can decide; a collective can share a self. Occupying
+space does not by itself require a decision-maker per cell or per member.
 
-*Not yet built:* kingdom bounds on operators, roles as readings, and crossings
-between scales; territories, surfaces, strains and the trophic reading are
-built at site grain.
+*Still due:* kingdom bounds on operators, roles as readings, crossings
+between scales and coupled root and canopy dynamics. Stock ledgers already
+address sites, finer places and hosts. A ledger is not spatial competition.
 
-Links: draws on 39, 58, 467, 480, 488, 497, 499, 500, 1201, 1207, 1209, 1216, 1218, 1219, 1222 · summary Kingdoms are playstyles, microbe and world-class scales among them; a body's living is its trophic reading; a kingdom bounds a recipe, a role is read, scales cross by major transitions; bodies are part trees; molds are territories and micro life surfaces.
+Links: draws on 39, 58, 467, 480, 488, 497, 499, 500, 1201, 1207, 1209, 1216, 1218, 1219, 1222, isometer-landscape D3 · summary Kingdoms are playstyles. Bodies, territories and living surfaces can use local trait rules; individual, group and collective decisions are distinct from spatial extent.
 
-*Refined 2026-11-09 from cases 1201, 1207, 1209, 1216, 1218, 1219 and 1222
-(Mark: "I was just using class for the rpg metaphor"; "Kingdom, retire the
-enum"; "Micro needs media, either host or environmental substrate"), drafted
-without a card round at his word: "Brief, cases, doctrine (Recommended)".*
+*Refined 2026-12-20, isometer-landscape D3. Mark: "some entities maybe inhabit/paint terrain, and behave more cheaply like cellular automata, following simple trait-based rules. Others make decisions as individuals or groups, or share a collective self."*
 
 
 ### Bodies 2. Geometry is isometer's, physiology the sim's
@@ -1803,17 +1798,17 @@ Links: draws on 1233, 1243, 1341, processes.14 · summary Imitate a rhythm in co
 The wing's default view is the 2:1 dimetric at 30°, turned in quarter steps,
 in every product, Mesocosm included. It precludes no other view (true and
 free-yaw isometric, first person, over the shoulder, Mesocosm's terrarium
-section); first person and over the shoulder come from a perspective camera
-in the shared renderer, switchable live against the overview, not yet built. A game's grid is a projection: the sim's volume is
+section). First person and over the shoulder use perspective in the shared
+renderer, switchable live against the overview. One principal 3D look spans
+the cameras; alternative styles are selectable. Bonsai is a reference, not
+a required aesthetic. A game's grid is a projection: the sim's volume is
 cubic, and a tile of any shape is a region of voxels an overlay lays over it.
 
-Links: draws on 18, 382, 387, 1131 · summary The default view is the 2:1 dimetric at 30 degrees in quarter turns, in every product; it precludes no other view.
+*Still due:* a unified scene look across cameras and products.
 
-*Reviewed 2026-10-22, new. 382 left open whether Mesocosm opens in the
-default; its camera then defaulted to true isometric (35.26°). Mark: "Follow
-the wing: 2:1 dimetric, quarter turns", and "Ask the playable-loop lane to do
-it": that lane made the change (`c33e69d0`), and it landed on main at
-`ace76d61` on 2026-10-22.*
+Links: draws on 18, 382, 387, 1131, isometer-landscape D4 · summary One principal shared 3D look independent of camera, with selectable alternative styles. The default camera is 2:1 dimetric in quarter turns.
+
+*Refined 2026-12-20, isometer-landscape D4. Mark: "i'm ok with a different aesthetic, just that I would like a principal shared 3d look across cameras regardless of bonsai or not".*
 
 ### Presentation 2. The detail ladder
 

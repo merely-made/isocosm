@@ -1,8 +1,8 @@
 # Isometer: voxel landscapes from hand to horizon
 
 **Status · 2026-12-20:** plan for the Isocosm table, Mesocosm and Eponym.
-Playable scale and memory priority are ruled. The replacements below are
-engineering recommendations, not landed code.
+Playable scale, memory priority, terrain inhabitants and a shared 3D look
+are ruled. The replacements below are engineering recommendations.
 
 ## Decisions
 
@@ -13,6 +13,14 @@ engineering recommendations, not landed code.
 - **D2, protect both ends of the view (2026-12-20), refines presentation.5.** Mark: "Protect examined ground and reserve a coarse horizon, sacrificing middle-distance detail first. Report when both cannot fit."
 
   Links: area Presentation · draws on 296, 425, 368, 369, 372, 374 · summary Reserve examined ground and a coarse horizon together, reduce intermediate detail first and report the deficit.
+
+- **D3, inhabiting terrain and acting in it (2026-12-20), refines bodies.1.** Mark: "So: some entities maybe inhabit/paint terrain, and behave more cheaply like cellular automata, following simple trait-based rules. Others make decisions as individuals or groups, or share a collective self." Also: "I would like overgrowth" and "waiting retained and able to be acted upon in a reactive manner". A terrain inhabitant can change its environment, supply cover and be harvested. Its visible foliage can be a lineage-driven reading of an extent that also includes roots. Being present does not imply a decision every tick.
+
+  Links: area Bodies and anatomy · draws on 1216, 1218, 1219, 1228, bodies.2, processes.6, stack.5, directing.1 · summary Terrain inhabitants can use cheap local trait rules and remain reactive at rest. Individuals, groups and collective selves can decide.
+
+- **D4, one principal look across cameras (2026-12-20), refines presentation.1.** Mark: "Make the Bonsai-like treatment the principal shared 3D look across cameras. Keep the 2:1 default and selectable alternative styles." Clarified: "i'm ok with a different aesthetic, just that I would like a principal shared 3d look across cameras regardless of bonsai or not". The shared look is required; the aesthetic is open.
+
+  Links: area Presentation · draws on 18, 382, 387, 1131, presentation.2 · summary A principal shared 3D look across cameras, with a 2:1 default view and selectable alternatives. Bonsai is a reference, not a required aesthetic.
 
 ## Which architecture to build
 
@@ -68,8 +76,10 @@ originally. i like the idea of different aesthetic, stylistic projections
 from the data, but if i was gonna pick one, that seems like a ringer."
 
 Use the [Bonsai gallery](https://github.com/scallyw4g/bonsai#gallery)
-as art direction. These are visual tests of **our** generated and authored
-worlds. The links identify qualities, not assets to bring into a pack.
+to study legibility at different scales. The examples below are a candidate
+treatment, not a style mandate. Judge the principal look on our generated
+and authored worlds. Keep the same material, light and silhouette language
+when changing cameras. The links identify qualities, not assets to import.
 
 | View | Read in the reference | Require in Isometer |
 | --- | --- | --- |
@@ -78,11 +88,9 @@ worlds. The links identify qualities, not assets to bring into a pack.
 | [Cover](https://github.com/scallyw4g/bonsai/blob/master/screenshots/grass.png) | Broad quiet surfaces interrupted by tufts, small colour breaks and long shadows | Distinguish soil, vegetation, exposed stone and wet margins by shape and value at play distance. Avoid uniform noise and a repeated grass stamp. |
 | [Relief](https://github.com/scallyw4g/bonsai/blob/master/screenshots/ridgeline.png) | Stepped near edges, broad slope colour and a skyline several ridges deep | Keep recognizable peaks, saddles, shorelines and settlements in place through approach, turn and retreat. Haze separates distances; it must not conceal a streaming cutoff. |
 
-**Art recommendation.** Use this as the principal shared 3D look. Keep
-camera projection, including the 2:1 default, independent of style. Permit
-seeded detail within known surface or population bounds; apparent cover,
-resources and targets require real world backing. These are recommendations,
-not additional rulings.
+**Art recommendation.** Seed fine detail within known surface or population
+bounds. Cover, resources and targets require real world backing. The renderer
+can vary the leaves; it cannot invent the tree's ability to stop a shot.
 
 **What “continuous” means.** Cover every permitted, potentially visible
 terrain interval out to the real world boundary or occluding horizon.
@@ -615,6 +623,44 @@ page-generation check or treating a coarse hit as an exact target fails.
 
 ### E. Give the world detail without creating another ecology
 
+**D3 changes the world model, not just the scatter algorithm.** Treat
+painting as a way of occupying matter and space, not a colour map. A
+lichen mat, grass, roots and canopy may overlap at one ground address.
+The surface's condition, physical occupancy and the agent making a
+decision are different facts.
+
+**Proposed contract.** A patch names a lineage, substrate or host,
+occupied runs or fractional cover by layer, stores of matter, traits,
+last settled time, incoming changes and next due transition. An optional
+identity links distinct patches to a single tree, group or colony. A
+colony's shared decision state is not implied by the number of cells
+it covers. Keep an aligned movement, cover and harvesting description
+for meaningful structures even if all fine foliage is evicted.
+
+Apply local exchanges of moisture, light, nutrients and occupied space to
+growth fronts and changed neighbours. An unchanging patch waits for an
+event or its next threshold. Catch up predictable rates to that time
+without skipping an intervening fire, cut or season. Cap expansion by
+resources, competition and lineage traits, not a decorative radius.
+Budget deliberation independently; an animal or colony may own decisions
+while most of its body changes by cheap local rules.
+
+Build on [territory and surface stocks](../shared/cosmograph/src/spread/stock.rs)
+at site, place and host grain and [rooted beds](../shared/cosmograph/src/ecology/soil.rs).
+Do not create a second biomass account in the terrain. A spatial index
+locates a share of those stocks. Check that shares sum to the balance,
+including mass in transit and any mass transferred to a distinct body.
+The [canopy sampler](../shared/cosmograph/src/trophic/canopy_light.rs)
+samples plates within one body. It cannot by itself tell whether the
+neighbouring crown shaded the patch. Derive shared canopy and root effects
+from actual occupied layers, not pixels in a shadow map. When a tree falls,
+update the gap, exposed understory, available wood, cover and subsequent
+growth from the same event. Split or join pages, change camera and replay:
+the same light, biomass, viable regrowth, paths and claims must result.
+Include an underground cut with a surviving crown, a visible cut with
+living roots and an untouched dormant stand that schedules no per-cell
+polls. Test the same population playing as a collective and as a member.
+
 Read the site's disclosed cover, stems, ages, damage, rock, wetness and
 built features through the host. Distinguish a named body's actual part
 tree from the appearance of aggregate cover. Never place one decorative
@@ -759,3 +805,5 @@ light bake finishing after withdrawal is a required failure control.
 - 2026-12-20: Recorded D1 and D2. Reproduced the lift, addressing and
   coupled-budget defects. Specified replacements across founding, active
   matter, edits, saves, residency and rendering. Implementation is open.
+- 2026-12-20: Recorded D3 and D4. Separated reactive terrain life from
+  decision-making and the shared scene look from any particular aesthetic.
