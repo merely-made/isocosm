@@ -118,6 +118,30 @@ give a lineage food or descendants. Test an offer refused after the underlying
 facts change. The old lineage, credits and common campaign must remain intact.
 Keep the seeded founding, review and ordinary settings obligations below.
 
+### Who the player keeps
+
+Apply [the population rules](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts)
+to an ordinary round. Carry the actual played animal into the record, not
+an interchangeable specimen drawn to look the same afterwards. At review
+show what those lives did, what the lineage retained, who learned it, and
+what the player can now deliberately change. An actual memory may survive
+even without a genetic contribution. A displayed animation is not evidence
+of either. The player should recognize a rival or helper who stood out in
+another lineage without forcing a biography on every member of that line.
+
+Distinguish a colony's shared strategy from the individuals the player is
+actively managing. A named member remains responsible for its current task
+even while the player looks elsewhere. A change of focus must not quietly
+transfer progress, injury, learning or obligations to someone more convenient.
+The colony's own calls, caste differences and relationships still matter.
+Never populate a jobs panel with every organism in the world.
+
+**Done when** a managed individual remains recognizable across an interrupted
+task and the end of a round. Contrast a dead parent, a sterile helper,
+an unplayed specialist and a distinguished rival. Show their different
+effects on later play, with the same material and population totals as
+the accounts. Confirm that an autonomous body can still decline a request.
+
 ## Done when
 
 - A New World founded with no options has every rule in the table, on seeds
@@ -142,6 +166,8 @@ Keep the seeded founding, review and ordinary settings obligations below.
   found one at its first try.
 
 ## Progress
+
+- 2026-12-20: Added played retention and managed-member checks for cases 1397–1398.
 
 - 2026-12-16: the five rules are on in new worlds, with `--no-` options. The
   readout and the creature menu show learning and regard.

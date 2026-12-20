@@ -36,6 +36,10 @@ promotion test (`wing-organs`); the VTT (`vtt-overlay`).
 
   Links: area Eponym · draws on 1053, 1056, record.3 · plans eponym-overlay · summary Manual and automatic combat are one system: directional play generates a limited, expanding vocabulary of techniques the character then uses alone; hits resolve at step grain and the GPU animates.
 
+- **D2, simplify the wound handoff (2026-12-20), applies eponym.2.** Asked to choose a second damage scale, Mark: "this all feels overly complex." This is feedback on complexity, not a choice of formula. B4's simplification is a reading.
+
+  Links: area Eponym · draws on 123, 232, 469, 767, eponym.2 · summary Keep the hit location without introducing an additional wound model.
+
 ## Constraints
 
 - **E3 is built only on Cosmograph, with no prototype over `Session`** (ruling 239). E3 opened
@@ -142,29 +146,19 @@ Case 716 draws a part for a hazard. A resolved intersection is not that
 hazard. Remove the path from a located strike through a total and a partless
 wound. Do not keep it as an alternative for the borrowed mode.
 
-**Contact.** Under `eponym-play/src/combat/precision.rs` retain the attack
-identity and step, attacker's contributing part or item, target and its
-part identity, pose revisions, swept direction, contact time, obstruction,
-protection, quality and resolved force. A contact on worn armour is not
-direct contact with the organ beneath. Order by physical time and the
-established tie rule, not by array or packet order. Record a miss, block or
-interrupt as such. B3 still owns how uncertain success is decided. B4 owns
-where an established consequence goes. Keep the geometric evidence local
-to the foreground resolver. D1 still sends the choice and quality, not
-the swing geometry. Include the admitted location and consequences in
-the authorized result; peers must not redetermine the part from animation.
+**Reading, not ruled: pass the hit through.** The strike resolver already
+returns the part, quality and harm. The wound command already accepts a
+part. Connect those two facts. Keep the existing conversion to native
+injury and the vigour rule. Remove the partless draw for an aimed hit.
+B3 still owns uncertainty about success. B4 adds neither a second physics
+calculation nor another damage setting.
 
-**Admission.** In `contract/mode/actions/combat.rs` replace the total plus
-severed list with ordered contact results. Distinguish vigour spent, localized
-tissue damage and structural separation. Compute the debit in authority;
-payment selections cannot set damage. Use the target part in Cosmograph's
-native wound. Debit tissue actually available; excess cannot silently land
-on an unrelated part. Resolve a subsequent impact against the post-contact
-attachment tree. Reject stale or contradictory input atomically rather
-than rerolling a location. A glancing hit must not disappear because another
-hit in the volley severed a different part. Never also wound the cells
-already transferred to the fragment. Preserve the identity and accounts of
-equipment, the dropped item and any wound that was not severed.
+In `contract/mode/actions/combat.rs`, admit actual hits in order, once.
+A miss contributes nothing. Charge the named part only for cells it can
+lose. A sever is not a second payment for the same loss, and must not
+cancel a different wound in the volley. Reject stale targets rather than
+moving the wound elsewhere. Preserve equipment and fragment transfers.
+Peers replay the result, not a reconstruction of the swing.
 
 **Play.** In both the standalone client and borrowed seat, the actual
 remaining support, grasp, usable technique, reach and burden determine
@@ -388,13 +382,8 @@ Acceptance of the session host with a real keyboard and mouse.
 
 ## Questions for Mark
 
-- **Wound scale (B4, open).** A hit worth 5% of a 1,000-cell body asks for
-  50 cells even if its target has ten. Use force after protection against
-  local tissue resistance, with a further contact only on a real follow-through
-  (recommended). Relative injury per struck part instead normalizes force
-  across sizes. Keeping a whole-body budget with excess charged to vigour
-  favors wearing down a large target via small parts. These are different
-  fight economies, not choices about whether to remember the hit.
+- **Location resolved, calibration unchanged.** D2 withdraws the proposed
+  three-way scale choice. B4 carries the struck part into native injury.
 - **Native vigour.** Until it exists the handoff's `vigour_drained` is calibrated to lost cells by
   the foreground, preserving 767's whole-body harm conversion; severing lowers to a wound through
   the whole part; minor, serious and crippling part wounds "refuse explicitly; their native
@@ -477,6 +466,8 @@ Acceptance of the session host with a real keyboard and mouse.
   movement were carried from this plan to `sim` and `bodies`.
 
 ## Progress
+
+- 2026-12-20: D2 simplifies B4 to the existing hit and wound contracts. No new numeric law was chosen.
 
 - 2026-10-28: cut from the Eponym overlay plan, the Paredros founding plan and DOC_README's
   open items.

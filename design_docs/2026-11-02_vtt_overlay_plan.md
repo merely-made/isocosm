@@ -1,6 +1,6 @@
 # The VTT over the sim
 
-**Status · 2026-12-20:** RS2 proposes a common outcome requirement across edition procedures without replacing their separate rules. The existing GM, hybrid and edition policies govern.
+**Status · 2026-12-20:** RS2 proposes a common outcome requirement across edition procedures without replacing their separate rules. D1 replaces sheet-dependent coverage. GM authority and declared hybrid policies remain.
 
 **Status:** 2026-11-02: cut from `2026-10-28_vtt_overlay_plan.md`, which is archived whole in `archive_docs/2026-11-02/` (DOC_POLICY §8: its Findings and Progress had grown past its open work; the run evidence they held is appended to `archive_docs/receipts/2026-10-28_vtt_overlay_plan_receipts.md`). V0 (the profile ruled) and V1 (the contract's VTT side, `shared/cosmograph-overlay/src/vtt/`) are done. V2 is partly placed in code: native founding, journeys, items, disclosure and the session protocol exist, and since 2026-11-01 telling (case 1066), several bodies per participant (cases 1062, 1065) and the wait ladder (cases 1072, 1073, 1075). The sim-off `CampaignWorld` reading with `party_known`, the inline `TravelResolved` event and the sim-on lifted-site battlemap remain. V2 as a whole, V3 and V4 are open. RS has built Pathfinder 2e creation, GM review of the site roster (1272), shared six-second rounds (1267), Stride and ordinary combat, and Ars Magica's first slice (the `ars5` pack). F10 to F12 are built except F10c and F11c.
 
@@ -9,7 +9,11 @@ Not here: the sim itself, which is `sim` (S1, S3, S5 are the phases V2 lands und
 
 ## Decisions
 
-None of its own: no `vtt-overlay D<n>` exists. The old plan's eight decisions (its section 6) were all taken, the eighth by ruling 231 (2026-09-25) and the first to seventh by rulings 243 to 250 (2026-09-26); they stay in the archived copy (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:12-69`), their rulings are cases in the design record, and the Constraints below carry what still binds.
+- **D1, an edition covers its world (2026-12-20), refines vtt.5; promoted to case 1395.** Mark: “2, but to be applying edition effects, you need to have loaded the world with that ruleset, no? so in that case, then the world is being understood in terms of that ruleset, so the "edition profile" is inherent to the played game world; how could a resident be unsheeted if you load them into a game with the rules? presumably you would apply those rules to the world and entities when you load it, no?”
+
+  Links: area The VTT · draws on 1395 · summary Bind the edition at load for every eligible subject, independently of a materialized sheet.
+
+The old plan's eight decisions (its section 6) were all taken, the eighth by ruling 231 (2026-09-25) and the first to seventh by rulings 243 to 250 (2026-09-26); they stay in the archived copy (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:12-69`), their rulings are cases in the design record, and the Constraints below carry what still binds.
 
 **2026-12-02.** Founding supplies persistent module rules to the campaign.
 Choosing an eligible seat's foreground keeps those rules in force (1285).
@@ -175,22 +179,56 @@ independently advancing edition clock or a generic combat formula.
 | Ars Magica: seasons and copies | Index access by the actual copy or other scarce resource and overlapping interval, alongside the student. Let the procedure say whether simultaneous use is compatible. Account for loans, rights, interruption, replacement and loss; revalidate before granting learning. Keep jointly authorized study different from a second unauthorized use. |
 | D&D 5e: area effects | Establish actual exposure from the appropriate placement and line of effect, then classify eligible edition targets, affected native matter and unresolved crossings. Preserve one damage roll where required, a distinct correctly keyed save per eligible sheet and the GM's creature/object and inorganic decisions. One subject cannot be debited through both routes. |
 
-**Crossings.** A hybrid profile names which owner resolves each effect, the
-conversion inputs, source of discretion and handling of unresolved cases.
-Discovering a resident must not mint a sheet or save by accident. Use the
-current ruling for an unsheeted resident; do not infer a general immunity
-or a universal conversion from the current sheet-only test. An explicit
-GM decision is an action, not a rewrite of previous exposure. A hidden
-target cannot leak through dice, narration, pending counts or a player
-prompt naming a private obstruction. Keep plain-board sessions valid
-without an invented native world.
+**Bind the world once (D1).** On founding and load, bind the chosen edition,
+versioned options, catalogues and any explicit hybrid scope. Apply them to
+the world and all eligible residents, including those outside the current
+scene. The edition is part of what a resident *is in this campaign*.
+It is not applied by opening a sheet, joining initiative or becoming a target.
+Keep three questions distinct:
+
+- **Coverage:** which rules govern this subject? Resolve from the campaign,
+  creature or object classification and any declared crossing. Case 538's
+  choice of which system leads does not decide whether a sheet was printed.
+  A plain board without a sim or an unloaded edition acquires no invented
+  subjects or effects.
+- **Profile:** what would those rules say about the subject at this revision?
+  Bind a reproducible derivation for the entire eligible population, including
+  future arrivals, births and generated regions. Materialize locally on
+  demand. Founding at the published date uses catalogue blocks; changed
+  descendants derive from expressed capabilities (1276). Preserve rolls and
+  GM choices. Never consume an extra draw because a sheet was viewed.
+- **State:** what already happened to this resident? Save the edition's own
+  HP, spent slots, conditions, modifications and other exceptions beside the
+  native identity (542). Merge them with the correct baseline before use.
+  A lost cache cannot heal anyone. A ruleset change requires the existing
+  campaign conversion decision. Do not silently rebind an old save to a newer
+  catalogue.
+
+**Replace roster-driven discovery.** Query actual exposure, not the keys of
+`map.sheets`. Use the same profile resolver for target previews within a
+seat's knowledge, area effects, encounter rosters, automated acts, defence
+and manual sheets. Stable native identity and order govern; a temporary
+32-bit token is not a world identity. Keep GM confirmation of initiative
+separate from exposure. Use aggregate representation only where the edition
+permits it; distinguish each resident whose save or outcome matters.
+
+Case 1395 refines the sheet exclusion in 1369. Shatter uses the ordinary
+creature save unless the GM marks an inorganic exception. A missing cached
+sheet is never immunity. A genuinely out-of-scope subject has no invented
+save. A missing required rule is an explicit unresolved adjudication under
+the authority's policy, not a silent skip, free native fallback or half-paid
+cast. Keep hidden subjects out of unauthorized dice, prompts and narration.
 
 **Done when** the catalogue of active procedures classifies every enduring
 change and its next reader. Include all three editions and a declared mixed
 encounter. Restore and rejoin as GM and player, pick up or fail to recover
 the thrown object, contest one copy with two students and interrupt between
 starts and settlement, repeat the same area with a target behind cover,
-a changed sheet binding and a private resident. Replay an ambiguous ruling
+a private resident and a cold, opened, then evicted profile. Reverse the
+old Shatter test: opening the sheet cannot change targets, saving throws,
+draw order or damage. Change actual eligibility or composition as a positive
+control. Include a new arrival and a native ID above the old token range.
+Opening the world must not enumerate all potential residents. Replay an ambiguous ruling
 and retry a lost acknowledgement. Check state, balances, permissions and
 the next legal choice. Delete the location while retaining the narration,
 or award credit despite missing access: the tests must reject both.
@@ -215,13 +253,8 @@ F10a, F10b, F11a, F11b and F12 are built, with their receipts in `archive_docs/r
 
 ## Questions for Mark
 
-- **RS2, unsheeted residents (VTT 5, open).** Resolve through an agreed
-  native crossing, otherwise require a GM or declared unattended policy
-  (recommended). Or require an edition profile per exposed eligible resident,
-  paying to derive and retain it. Or restrict direct effects to that
-  edition's roster and let changed terrain and explicit GM acts cross.
-  Test a living resident before and after binding a sheet. Distinguish
-  eligibility for an edition save from the physical reach of an effect.
+- **RS2 resolved by D1.** Coverage is inherent at load. Explicitly declared
+  crossings and missing source material are not cache misses.
 
 - **Overmap choices (still Mark's)**: faction tint against biome tint where both exist; whether a known cell's undiscovered edges clip hard or fade; whether baked map thumbnails are worth a backdrop. Bears on V2.5. From: `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:322-325`.
 - **Readings awaiting a ruling or confirmation**: (a) `ActionResolved`'s fields (request id, rolls, sheet deltas, beats, defeated, displaced, conditions) are the handoff's outcome, with dice and beats left at the table; (b) stances and emotes stay the table's; (c) the 23-variant `GameEvent` split: map token moves are per-tick batches; turn order, `Rolled`, `SheetSet`, `Emoted`, `StanceSet`, `MapStored`, `MapActivated` and `Generation` stay the table's; `Fact`, `CharacterCreated`, `ItemModifierRevealed` and `World` are assertions; `PartyMoved`, `PartyPaceSet`, `TransitionResolved` and `TravelResolved` travel; `NodeRevealed` is knowledge; `InventorySet` and `ItemTransfer` are exchange; `TimeAdvanced` is downtime (confirmed variant by variant in V1); (d) a sim-off campaign's downtime is the table's own. Rulings 154, 244, 247, 188. From: `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:156,167-190,371-373`.
@@ -231,7 +264,13 @@ F10a, F10b, F11a, F11b and F12 are built, with their receipts in `archive_docs/r
 
 ## Findings
 
-- **2026-12-20.** `crates/isocosm-native/src/ruleset/pathfinder/play/strike.rs` spends the throw without recording the landing described by its text. `ruleset/ars.rs` tracks study by actor. `ruleset/spells/aim.rs` and `tests/ruleset_spells.rs` intentionally distinguish a resident before and after a sheet is attached. The issue is the missing disposition or crossing, not the existence of a sheet eligibility check.
+- **2026-12-20, D1.** In `crates/isocosm-native/src`, `ruleset.rs` resolves
+  the edition but initializes an empty sheet map and narrows IDs in `token`.
+  `ruleset/actions.rs` creates sheets separately. The Shatter difference in
+  `tests/ruleset_spells.rs` is therefore an intentional old rule to replace,
+  not a property of the geometry or the spell.
+
+- **2026-12-20.** `crates/isocosm-native/src/ruleset/pathfinder/play/strike.rs` spends the throw without recording the landing described by its text. `ruleset/ars.rs` tracks study by actor. `ruleset/spells/aim.rs` and `tests/ruleset_spells.rs` intentionally distinguish a resident before and after a sheet is attached. D1 replaces the sheet-based membership test; checking actual eligibility still matters.
 
 Findings of landed work stay in the archived plan (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:245-276`) and their numbers in the receipts file; these bear on what is open.
 
@@ -245,6 +284,8 @@ Findings of landed work stay in the archived plan (`archive_docs/2026-11-02/2026
 - 2026-11-02: re-checked against the tree for V2.2 and V2.4: `GameEvent::TravelResolved` is still an inline-struct variant (`crates/isonetry/src/protocol.rs:416`), emitted at `crates/isocosm-genet/src/overmap.rs:133`, and `PROTOCOL_VERSION` is 25 (`protocol.rs:27`); `party_known` still lives in `crates/isocosm-native/src/founding/content.rs:18` and `crates/isocosm-campaign/src/content/world/{types,ops}.rs`; no `FactionVerb` remains. This replaces the 2026-10-28 lines of the old plan (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:269-270`), which read protocol 22 at `protocol.rs:26`.
 
 ## Progress
+
+- 2026-12-20: D1 binds the edition at load and replaces the materialized-sheet criterion. Runtime pending.
 
 - 2026-11-02: cut from `2026-10-28_vtt_overlay_plan.md`, archived whole as `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md`. Its landings to date, one line each, are in that file's Progress (lines 277-295); their run evidence is in `archive_docs/receipts/2026-10-28_vtt_overlay_plan_receipts.md`.
 

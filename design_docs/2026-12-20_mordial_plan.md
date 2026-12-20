@@ -5,8 +5,8 @@ shipping name. The conditional phrase has a shared implementation. The
 played board, epoch, timing and founder contracts below are not implemented
 by that fact. This plan activates the decisions in the
 [November brief](2026-11-15_mordial_brief.md), including answer 12.
-The source answers and examples remain there. The product boundary is
-addressed separately below.
+The source answers and examples remain there. This is an Isocosm module alongside Mesocosm and Eponym (D2).
+Its rhythm and progression distinguish it, not a separate product or engine.
 
 ## Decisions
 
@@ -16,6 +16,10 @@ addressed separately below.
 
   Links: area Record and history · draws on 1390 · summary Count independent living members for tempo, including dormant ones and members sharing a self.
 
+- **D2, product home (2026-12-20), refines naming.1; promoted to case 1396.** Mark: "it ought to be as distinct as mesocosm or eponym are." This supersedes the standalone placement in the November brief, answer 1. The working label and naming round stand.
+
+  Links: area Naming · draws on 1396 · summary The rhythm game is an Isocosm module alongside Mesocosm and Eponym.
+
 Cases 1391–1394 promote the founding answers: one played body with succession, a common
 one-part start, total population with a cap, three adjustable epochs by
 default, meter attached to traits, real costs and audible cues, conditional
@@ -24,6 +28,26 @@ wording are linked in the [wing record](2026-09-18_wing_design_plan.md).
 Technical details below are proposed implementations unless attributed.
 
 ## Feature targets
+
+### Module boundary
+
+Use the same Isocosm host, campaign permissions, Cosmograph authority,
+board, time and save boundaries as the other modules. The module owns the
+opening, beat timing, trait performance, succession and epoch choices.
+Choose a rhythm run explicitly. Its performance rules are not a tax on
+ordinary ecology or the table. Input and playback neither acquire a second
+world clock nor take time from unrelated campaign seats.
+
+**Reading, not ruled.** Keep the portable founder as the explicit exchange
+already specified in E. An in-product handoff can use the same validated
+record without exporting a file. Common packaging does not silently replace
+an existing campaign's terrain or make its prehistory a compulsory game.
+
+**Done when** enter, resume, finish and inspect a run through the ordinary
+host. A seat without the grant cannot spend its resources. Resume preserves
+the pulse and pending epoch choices. Receiving a founder twice cannot duplicate
+a grant within the same request. Play of Mesocosm without this module remains
+unchanged.
 
 ### A. A board where life overlaps
 
@@ -174,15 +198,7 @@ different host clock and missing sense are required controls.
 
 ## Open design work
 
-**Product boundary, open.** The November brief chose a separate game.
-Case 1253 later consolidated Mesocosm and Eponym under Isocosm.
-Keeping the original distinct game and exchanging a validated founder
-is the recommendation. A separate Isocosm module could share the host and
-admit a founder into an existing campaign. Making this an optional era
-of a continuous world instead would have to preserve geography, dates,
-lineages and history through each scale transition; a founder alone would
-be insufficient. The feature contracts above do not authorize a new repo
-or decide this placement.
+Module placement is settled by D2. Answer 31 reserves the shipping name.
 
 Keep the authored trait table explicit: opening rate and reach,
 carry distance versus frequency, interaction precedence including
@@ -207,3 +223,4 @@ it does not acquire a second simulator or renderer.
 
 - **2026-12-20.** Promoted the brief to feature targets with failure controls.
   D1 settles the tempo unit. Runtime and game qualification remain open.
+- 2026-12-20: D2 places the rhythm game in Isocosm and preserves its own play and founder record.

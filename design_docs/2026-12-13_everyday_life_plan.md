@@ -265,6 +265,44 @@ responsibility; one person's change of heart cannot adopt another's goal.
   result while permitting an honest mistake. Check a stale reason, a
   corrected account, duplicate delivery and a disclosure by inference.
 
+### When someone is actually being managed
+
+[Population D14](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts)
+rules out using an occupation list as an engine for all life. Keep distinct
+the ability to perform an act, an opportunity to perform it now, a player's
+preference, a commitment someone actually made and the work they completed.
+For example, holding the mill lease permits access; it does not teach milling.
+An experienced miller may still have neither permission nor power for the wheel.
+A stopped wheel does not cost them their skill.
+
+**Reading, not ruled: the management control.** Where a player has management
+rights, derive the available kinds of work from actual processes in this
+world. Let the player compare multiple people doing one kind of work and
+multiple kinds of work available to one person. Keep the person's identity
+on each commitment. Show skill, availability, current commitment, effective
+priority and the first blocking reason the seat can know. Distinguish
+incapable, forbidden, temporarily blocked, disabled by preference, already
+busy and unwilling. Never imply that turning a preference up overcomes a
+missing hand or a refusal. Hide undisclosed reasons without inventing one.
+
+A saved preference refers to the managed subject or authorized group,
+the scope, the task predicate and its relative priority. Keep any personal
+override distinguishable from the common setting. A player should be able
+to compare, reorder and reset preferences, see what changed, and revisit
+one decision after it took effect. Keep authored process ordering separate
+from these choices. A priority edit must not rewrite another person's history
+or interrupt an irreversible act retroactively. The exact authority of a
+preference versus an instruction is separate from eligibility and does not
+follow from the mere existence of this interface.
+
+**Done when** two people sharing a skill can have opposite priorities.
+Change only one person, then only the shared preference. Check both the
+effective order and what actually happened. Interrupt by loss of access,
+refusal, injury and withdrawal of management rights. Reopen, resume or
+reassign with a real transfer; check who was paid, who learned and who can
+explain the choice. Repeat with an unplayed settlement and check that this
+UI is not a prerequisite for its residents to act.
+
 ### Consequences, testimony and local work
 
 **Retire the completion label as evidence of the work.** A proposal can
@@ -389,6 +427,9 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
   mapping before referring to those rows from another build.
 
 ## Progress
+
+- 2026-12-20: Applied case 1398 to personal commitments and configurable
+  work preferences. The proposed controls are separate from ordinary life.
 
 - 2026-12-13. Design and vocabulary analysis recorded. Native goal and
   telling tests, controlled settlement runs and English lookup checked.

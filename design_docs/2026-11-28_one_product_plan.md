@@ -1,6 +1,9 @@
-# One product: folding Mesocosm and Eponym into Isocosm
+# One product: Isocosm and its game modules
 
-**Status · 2026-12-20:** P9 is the cross-game replacement plan. The product scopes and clocks below still govern. This is a design change, not evidence of integration.
+**Status · 2026-12-20:** Mesocosm, Eponym and the rhythm game (working title
+Mordial) are Isocosm modules. Cases 1395–1398 refine the P9 replacements.
+The existing three Cargo workspaces describe today's tree, not a mandate
+for a workspace per module. These are plans, not evidence of integration.
 
 **Status:** 2026-12-02. Cases 1267, 1268 and 1285 settle campaign module selection,
 the encounter clock, and creature and lineage seats. Cases 1269–1271 settle
@@ -177,7 +180,10 @@ host is `isocosm-genet`.
 The denizen plan's P1 already places shared perspective-camera policy in
 Isometer. Keep Eponym's controls, motion and agreements in its adapter.
 Mesocosm supplies the creature controls, lineage review and worldset authoring
-views. The campaign host binds each window to its seat and grants. Its
+views. The [rhythm module](2026-12-20_mordial_plan.md#module-boundary)
+owns its pulse controls, territorial play, shift and founder. Give it the
+same host and an explicit entry and return, not a separate application.
+The campaign host binds each window to its seat and grants. Its
 module adapters share a `World`. Existing module clients and benches exercise
 these paths until the corresponding campaign paths are verified.
 
@@ -185,7 +191,9 @@ Done when a GM, an Eponym player and a Mesocosm lineage player use the same
 founded campaign. Closing or switching a window withdraws its attention,
 preserves the other seats and keeps the selected ecology running. Reopen the
 campaign and check the selected rules, grants and subjects. A seat lacking
-a lineage grant must be refused that operation (1285, 1268).
+a lineage grant must be refused that operation (1285, 1268). Open and
+resume a rhythm run through the same host. Its tempo cannot silently
+advance another seat's play; its founder is a choice, not a prerequisite.
 
 ### P3. Exploration in real time at the table
 
@@ -392,9 +400,9 @@ scene's detail setting must leave the accepted world history unchanged.
 The old acceptance test was too weak. Passing byte-identical body data between
 products establishes that we can draw the same thing. It does not establish
 that the part a player struck is the one missing next season. Require continuity
-of the fact across the last reader that can act on it. The table, Mesocosm
-and Eponym share that obligation. Mordial's founder crosses by explicit export;
-Soothsayer's reading stays in its practice. These are not extra campaign seats.
+of the fact across the last reader that can act on it. The table and all three modules share that obligation. A rhythm run can
+offer its founder through the product or as a portable record. Soothsayer
+is a separate game; its reading stays in its practice.
 
 **Replacement map.** Each row names the plan responsible for removing a
 failure mode. The rows describe dependencies and acceptance, not a build order.
@@ -493,16 +501,25 @@ living members count for the rhythm game's tempo (1390). The four
 remain binding. In particular a shared 3D look does not require imitating
 Bonsai.
 
-**Choices requiring a ruling.** The linked plans give the alternatives
-and costs. Recommendations are not defaults.
+**Answers to the replacement questions.** These supersede the menus of
+alternatives. Keep implementation readings separate from rulings.
 
-| Decision | Why the answer matters | Owner |
+| Decision | What changes | Owner |
 |---|---|---|
-| Does an available double meaning, one recognized now or one understood later count? Can I mark delivery or perform it live? | Determines what a player edits, how the customer can change their mind and whether the score can change. Spoken disclosure is separate. | `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` |
-| How does an edition effect cross to unsheeted life? | Determines what has to exist before a spell can resolve and who can resolve uncertainty. | [RS2](2026-11-02_vtt_overlay_plan.md#rs2-account-for-the-outcome) |
-| Does a located wound scale with impact, target part or whole body? | Preserving the hit is mandatory. The size law changes viable combat tactics. | [Eponym](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md#questions-for-mark) |
-| What crosses the boundary of a rhythm run? | A portable lineage, a module handoff and one continuous world have different save and continuity costs. | [Mordial](2026-12-20_mordial_plan.md#open-design-work) |
-| How much rare inherited variation survives grouping? When does labour need a specific person? | A hard bound on population work can erase the very minority that would survive. Per-job identities can cost most of the grouping gain. | [Population questions](2026-12-14_cosmograph_simplification_plan.md#open-configuration-boundaries-joint-variation-and-roles) |
+| Soothsayer D63–D64 | Judge at delivery. Skill multiplies customer interest. Mark stress, phrasing and pauses on the page. Later changes cannot rescore the reading. | `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` |
+| Edition coverage (1395) | Bind the edition to the world, not the character-sheet window. Every eligible resident has a profile even before it is materialized. | [RS2](2026-11-02_vtt_overlay_plan.md#rs2-account-for-the-outcome) |
+| Wound complexity (Eponym D2) | Retire the scale menu. The proposed simplification passes the struck part to the existing wound command. No new formula was selected. | [B4](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md#b4-keep-the-struck-part) |
+| Mordial (1396) | Same module standing as Mesocosm and Eponym. The rhythm run and optional founder remain distinct. | [Module boundary](2026-12-20_mordial_plan.md#module-boundary) |
+| Played and unplayed lineages (1397) | Preserve played contributions when sampling the rest. Unplayed life keeps rare consequential combinations and individuals who distinguish themselves. | [Population D13](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts) |
+| Managed individuals (1398) | Assign to a particular member and support configurable priorities. Remove the jobs roster from aggregate ecology. | [Population D14](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts) |
+
+**Two details remain open.** When the player distinguishes a life that
+never reproduced, what changes automatically about inheritance beyond
+its actual contributions? When a player ranks work, which commitments,
+if any, can that ranking compel? Cases 1397 and 1398 settle the difference
+between preserving a life and representing a population, not permission to
+override descent or agency. See [retained outcomes](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts)
+and [managed work](2026-12-13_everyday_life_plan.md#when-someone-is-actually-being-managed).
 
 **Engineering comparison still due.** Changing Stack 8 to rasterize the far
 surface rather than trace it needs the equal-quality native comparison in
@@ -582,6 +599,9 @@ The earlier operational decisions follow.
   patch for the document session types shared by Webcue and Inker.
 
 ## Progress
+
+- 2026-12-20: Incorporated questions 4–10 in P2 and P9, the linked module
+  plans and the decision records. The renderer comparison remains due.
 
 - 2026-11-28: plan drafted from the brief, cases 1253 to 1256 and the tree at
   `860994e9`.

@@ -340,23 +340,24 @@ Links: draws on 2, 10, 14, 28, 32, 93, 265 · summary Ecology, society and arcs 
 
 ### Processes 6. Similitude and the crowd
 
-Populations act without a representative body or per-member IDs. Resolve
-distinguishing consequences individually, including dependent young and
-learned differences. Draw identified members by seed subject to all asserted
-facts; return their accounts exactly once. Log what was watched. Replay stays
-deterministic; all-individual execution is a bounded comparison, not a campaign setting.
-The same processes use counts by site, lineage, subclade, inherited form and stage,
-joint variation in traits and condition, and stocks. Derive roles across forms.
-Mass sets births, deaths and upkeep; overlap, activity, detectability and abundance set encounters.
-Resolve with interacting traits and mass-scaled responses, fitting by web
-shape only where checks fail. Ordinary activity uses trait-modified rates.
-Sample eligible choices where learning or complex decisions matter.
-Derive each coarse process from its definition; scripted hooks run in foreground.
-Compare every later threshold in distribution against unattended fine runs
-within world bounds (initially 0.2 per reading), with positive and negative
-controls, planted odd states and fold-lift crossings. Fail an arm above 1%
-refused draws. Certify each reading at uncorrected alpha and Holm-correct
-the difference family.
+Populations act without representative bodies or IDs for every member.
+Track habitat, lineage, subclade, form, stage, stocks and joint variation.
+In played lines preserve the actual participants and outcomes that shape
+the distribution, sampling the remainder. Unplayed lines keep consequential
+differences, rare viable combinations and distinguished encounters.
+Respect established facts, kin, dependent young, learning and commitments.
+Draw by seed, record attention, restore accounts once. Replay deterministically.
+Managed assignments keep their individual; allow configurable priorities.
+Aggregate opportunities follow actual eligibility, not prescribed jobs.
+Mass sets births, deaths and upkeep. Overlap, activity, detectability and
+abundance set encounters. Use interacting traits and mass-scaled responses.
+Derive rates from processes. Sample eligible learned or complex choices;
+run scripted hooks in foreground. Fit by web shape only after failed checks.
+Fine individual execution is a bounded comparison. Compare every later
+threshold against unattended fine runs within world bounds (initially 0.2
+per reading). Include controls, odd states and fold-lift crossings. Fail
+arms above 1% refused draws. Certify each reading at uncorrected alpha;
+Holm-correct the difference family.
 
 *Implementation status.* A1 ecology can band populations and
 [count eligible reactive births](../shared/cosmograph/src/schedule/births.rs)
@@ -364,9 +365,9 @@ without creating personal histories. Advancing whole regions over a span by
 certified cohort rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11 · summary Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, 1397, 1398, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11 · summary Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual.
 
-*Refined 2026-12-14 (Mark: "5 d", "ok!" to 11D).*
+*Refined 2026-12-20 from cases 1397–1398. Mark: "players probably should drive what's kept and preserved with the lineages they play."*
 
 ### Processes 7. Time
 
@@ -2410,7 +2411,7 @@ Links: draws on 185, 186, 234, 235, 238, 877, 1130 · summary Each player lives 
 ### Eponym 2. Fighting and motion
 
 Eponym's strike system resolves each blow in the foreground and hands it
-back in the sim's terms (Processes 1). Motion and contact run game-side
+back in the sim's terms (Processes 1), preserving the struck part. Motion and contact run game-side
 (`eponym-motion` over conatus); the sim keeps motion's data and admission and
 never depends on Rapier. Eponym's bodies hold native poses, and a round hands
 them back once a minute through the shared contract, the sim admitting each
@@ -2422,15 +2423,9 @@ carries no participant.
 *Not yet built:* native poses, the client's rewiring and the round path;
 borrowed mode still records a patch per step.
 
-Links: draws on 233, 597, 943, 1095, 1096, 1097, processes.1 · summary Blows resolve in the foreground and hand back; motion and contact are game-side; bodies hold native poses and hand back once a minute.
+Links: draws on 233, 597, 943, 1095, 1096, 1097, processes.1, eponym-overlay D2 · summary Blows resolve in the foreground and hand back; motion and contact are game-side; bodies hold native poses and hand back once a minute.
 
-*Reviewed 2026-10-22, new. Mark moved the handback principle up to
-Processes 1 ("Move the handback principle up"); this statement cites it.*
-
-*Refined 2026-11-02 from cases 1095 to 1097 (Mark: "Give Eponym native
-poses", "Rewire the client", "Substeps (Recommended)"); "no host supplies a
-final position" left with it, a handed-back pose being admitted, not
-supplied.*
+*Applied 2026-12-20, eponym-overlay D2. Mark: "this all feels overly complex." No additional wound scale was selected.*
 
 ### Eponym 3. Eponym's world is native Cosmograph
 
@@ -2529,28 +2524,26 @@ this half drew no change. Case 323 joined it in the second VTT round (Mark:
 
 ### VTT 5. The table plays editions faithfully
 
-Recognized TTRPG editions are built faithfully as versioned rulesets: the
-GM's decision points kept and their rulings recorded; an edition's own state
-(hit points, slots) persists beside the body, each fact marked world fact,
-native state or derived display, the ruleset declaring how they relate;
-unattended, a ruleset-led world (538) runs the edition's procedures under
-declared decision policies. Content and subsystems mix freely; a cross-system
-encounter names a hybrid profile documenting each crossing. An uncalibrated
-edition warns at open and marks every experimental receipt.
+An edition applies on loading its world. Every eligible resident has a
+profile, even where no sheet is stored or shown. The edition defines the
+relation of world facts, native state and display. HP, slots and other
+independent edition facts persist beside the body. Preserve GM decisions
+and rulings. Unattended ruleset-led worlds use declared decision policies.
+Mix content and subsystems through named hybrid profiles documenting each
+crossing. Uncalibrated editions warn at open and mark experimental receipts.
+Save the enabled source-qualified options and the GM's choice or pinned
+reconciliation of all conflicting contenders. Distinguish manual options
+from executable procedures. Ongoing effects share instance identity;
+observers discover by capability and modules request changes under the
+originating rules. The GM can rule all uses. In 5e derive spell numbers
+from the profile unless overridden; possession of components is separate.
+Fire Bolt targets a creature or object. Eligible creatures make ordinary
+Shatter saves unless the GM marks them inorganic. Opening a sheet cannot
+add a saving throw or change the affected set.
 
-The campaign saves each source-qualified option the GM enables. On conflict,
-the GM saves a choice or a pinned reconciliation covering all contenders. The
-adapter distinguishes manual options from rules it executes. Ongoing effects
-have a shared instance identity. An observer's capabilities govern discovery.
-A module may request a change to a discovered effect under the originating
-rules, which resolve the request. The GM can rule all world uses. A 5e
-grant derives spell numbers from the sheet unless overridden; possession
-of components is independent. Fire Bolt selects a creature or an object.
-Shatter saves use sheets, ordinary unless the GM marks a body inorganic.
+Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282, 1290, 1367, 1368, 1369, 1395 · summary Edition coverage follows the loaded ruleset, not stored sheets. Save enabled options and reconciliations. Other modules can address ongoing effects and request operations under the originating rules.
 
-Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282, 1290, 1367, 1368, 1369 · summary The table plays editions faithfully and saves enabled options and their reconciliation. Other modules can address ongoing effects and request operations under the originating rules.
-
-*Refined 2026-12-13 from cases 1367–1369. Mark: "Keep creature and object targeting distinct."*
+*Refined 2026-12-20 from case 1395. Mark: “the "edition profile" is inherent to the played game world”.*
 
 ### VTT 6. Each edition declares its campaign's shape
 
@@ -2611,11 +2604,12 @@ Links: draws on 1253, 1254, 1265, 1267, 1270, 1272, 1277, 1280, mesocosm.2, vtt.
 
 ### Naming 1. The family
 
-There is one product, Isocosm, the VTT; Mesocosm and Eponym are its modules,
-with no family prefix. Mesocosm is its ecology (generated ecologies, creature
+Isocosm, the VTT, includes Mesocosm, Eponym and the rhythm game (working
+title Mordial) as peer modules, with no family prefix. Mesocosm is its ecology (generated ecologies, creature
 minds, drift, worldsets) and Eponym its real-time directing (the driven body,
 its motion and cameras, orders as asks); neither is pursued as a game of its
-own. The sim under it is Cosmograph. The repository stays `isocosm`, the VTT
+own. The rhythm module brings territory, imitation and epoch changes,
+not a standalone product. The sim under them is Cosmograph. The repository stays `isocosm`, the VTT
 being the original project. Crates follow: the sim's are
 `cosmograph*`, the VTT's `isocosm-*` (its adapter over the sim
 `isocosm-native`); `isonetry` and `isomere` keep their own names.
@@ -2623,13 +2617,9 @@ being the original project. Crates follow: the sim's are
 *Owed:* carrying the rename through the tree (case 1037); folding the three
 workspaces and their hosts into the one product (case 1253).
 
-Links: draws on 1036, 1037, 1253 · summary One product, Isocosm (the VTT), with Mesocosm and Eponym as its modules; the sim is Cosmograph; the repository stays isocosm.
+Links: draws on 1036, 1037, 1253, 1396 · summary Isocosm includes Mesocosm, Eponym and the rhythm game as peer modules; the sim is Cosmograph; the repository stays isocosm.
 
-*Refined 2026-10-30 from case 1036 (Mark: "Cosmograph").*
-
-*Refined 2026-11-28 from case 1253 (Mark: "demote them to modules of
-isocosm"; then, shown the shape, "i have quibbles, but sure. i think the
-boundaries are right"). It was: the products are peers.*
+*Refined 2026-12-20 from case 1396. Mark: "it ought to be as distinct as mesocosm or eponym are."*
 
 ### Naming 2. The of-note ladder
 

@@ -741,7 +741,7 @@ from evaluations and protect the world's advance limit.
 `bulk_safe` only for its proven linear domain. Do not enlarge that predicate
 to multiply one successful hunt, one child's birth or one rumour. Harvest
 the counted encounter and payout logic in `probe/crowd/`, not its requirement
-that complete bodies match. Implement D1–D11 of
+that complete bodies match. Implement D1–D14 of
 [the population plan](../../design_docs/2026-12-14_cosmograph_simplification_plan.md)
 in ordinary `schedule/`, not a bench-only runner.
 
@@ -777,6 +777,36 @@ draws, extinction, shortage tails, dispersal, unusual survivors and repeated
 folds. Test opposed traits with equal margins, duplicated scarce prey and
 a deliberately biased comparison. Fewer groups or matching final biomass
 alone cannot satisfy E4. Keep the two-year and foreground latency bars.
+
+### E6b. Different costs for a played life and an unplayed population
+
+Use [D13 and D14](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts)
+in the same executor. Keep actual managed commitments and the player’s
+distinguished lives outside the anonymous work budget. Keep real abilities,
+costs and availability inside the same accounting. A sampled member is
+evidence for its share, not a new actor, additional meal or future worker.
+Apply the same effect once if a managed subject is also part of a collective.
+
+**Reading, not ruled.** Partition by consequential distinctions, not a
+fixed task vocabulary. Retain exact mass and count totals, identified
+exceptions and references to actual round outcomes. Store bounded weighted
+examples for residual variation in played lines. Preserve rare viable
+combinations in unplayed lines, with distributions within those groups.
+Sample choices only after capability, access, time and concurrent uses
+are checked. Measure how much work belongs to named commitments, rare
+forms and active interactions separately. Never mask a rare-form overflow
+by silently changing the model. Widening an observer's view changes none
+of these categories. A change of active lineage reclassifies at an admitted
+boundary, preserving what has already happened.
+
+**Done when** a rare surviving capability in another line remains available
+at the next encounter; an actual played strategy remains traceable after
+compression; a managed individual finishes or abandons their own undertaking.
+Change one capability and check the eligible set. Repeat one act under two
+seats and verify one payment. Switch active lines and back without net loss
+or duplication. Vary simultaneous active assignments independently from
+population size. A million unrelated dormant members must not each queue
+a job, a sample, a decision or a wake.
 
 ### E7. Rates worked out when read
 E7a: `mind:strain` and `mind:relief` (`rules/mind.rs`, both every tick for every member) become one rated account: a value, the tick it was settled and a rate, building while mood is low and bleeding while not, never below nought; reads settle it, a commit that changes what mood reads re-derives the rate, the state preimage settles first, and a crossing of the bearing is a due event. Mood must change only at a commit: where a world's needs read anything but the actor's body, strain stays on its processes (Mesocosm's played needs read only the body, `directing/found.rs`). E7b: `ecology:hazard-{i}`'s risk draw each tick from maturity becomes one draw of the tick of death at maturity, at the same per-tick odds and keyed by actor, tick and process (D1), kept as a due event; age and starvation wake at their ticks (`ecology.rs`). Upkeep stays a process: its matter reaches a site's soil, which producers read. Removing strain's acts moves the act counter, so bite and amount draws move until E2.
@@ -1026,6 +1056,9 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- 2026-12-20: E6b distinguishes exceptional lives, residual variation,
+  active commitments and eligibility. No new benchmark claim.
 
 - 2026-11-20: D77 built: a route search ends with no route once its refused edges reach `rules.route_refusal_limit`, an optional count on Cosmograph's `Rules` (absent unless set, not written when absent, so genesis bytes and hashes do not move; the search takes it from the rule, no number is in Cosmograph). Mesocosm's `WorldRules.route_refusal_limit` and `--route-refusal-limit COUNT` follow `foreground_walks`: no default, `all()` or fixture sets it. The search's result type is unchanged (no route, the refusal census in its counts). The route cache holds the limit in what it matches on, so a limited failure is never read by an unlimited world; within one world the rule is fixed. Tests: `search/limit_tests.rs` (limit 2 stops at 2 refusals, the unlimited search finds its route after 5; the cache keeps both; the rule is absent from serialised rules) and `foreground_tests.rs` (the flag sets the rule, no default does). Nothing turns it on: D78's 32 is the flag's value, measured in the Findings.
 - 2026-11-19: D70 built on `e10-foreground`: `Runtime::attach_foreground` (`mesocosm-runtime/src/runtime.rs`) commits the participant's frame attention exactly as the first round would (same command, same state; the round then finds it held), and the window calls it when founding a rule world, before minute 0 is drawn. Rule-off worlds never call it. A windowed round and a headless one still end at one hash and replay to it; `the_walks_the_window_draws_are_the_handbacks_the_clock_takes` and the windowed test now compare every minute from 0 with the recorded handbacks. No saved state or Cosmograph surface changed.

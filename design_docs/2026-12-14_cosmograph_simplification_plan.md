@@ -1,8 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-20:** D12 fixes the unit of independent life. Population questions 12–15 below are earlier question numbers, not decision keys. The execution target is [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model).
-
-**Status · 2026-12-14:** plan. Configuration boundaries, joint variation and role allocation remain open. D1–D11 govern the changed targets. No implementation yet. Paths relative to the Isocosm repository.
+**Status · 2026-12-20:** plan. D12–D14 distinguish lives, the preservation of played and unplayed lineages, and actual assignments. Execution belongs in [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). This replaces the December 14 alternatives for questions 12–15. Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -60,38 +58,109 @@ The governing distinction is between an established fact, a consequence still du
 
   Links: area Bodies and anatomy · draws on 1389 · summary Viable separated growth has distinct lives, common descent and only biologically supported collective agency.
 
+- **D13, played histories and statistical variation (2026-12-20), refines processes.6; promoted to case 1397.** Mark: “i would be ok with 3 if there was a relation between the established (really just the ones the players play, basically) and the statistical distribution, governed by how they did in the played round. 1 sounds like what the game should have to do in managing lineages the players aren't playing: keeping the ones the players interact with when they distinguish themselves in some regard. but players probably should drive what's kept and preserved with the lineages they play.”
+
+  Option 3 was bounded sampling per form; 1 kept consequential differences and rare viable combinations. The answer qualifies each by the player's relationship to the lineage. It does not say a camera chooses the simulation.
+
+  Links: area Processes and rules · draws on 1397 · summary Played histories shape what their lineage retains; unplayed lines conserve rare consequential variation and keep distinguished encounters.
+
+- **D14, assignments belong to managed individuals (2026-12-20), refines processes.6; promoted to case 1398.** Mark: “2 is more reasonable for a played round with individuals the players are managing, not the aggregate! 1, what is the point of these roles, if they can all do whatever anyway? it sounds like you're trying to prefigure a jobs system like in rimworld, and to that I say that's not the right thing to do; at least meet the rimworld bar for configurable prioritization of colonist tasks”
+
+  Option 2 identified a particular member for the assignment. Apply it in the managed round. The population itself has opportunities, capacities and actual exchanges, not a predetermined roster of jobs.
+
+  Links: area Processes and rules · draws on 1398 · summary Keep managed assignments personal and priorities configurable. Do not prescribe a jobs system for aggregate life.
+
 ## Ecosystem behavior
 
 **Reading, not ruled.** One set of process definitions. Each active site reads its environment, accessible food, competing demand, routes and the joint distribution of living traits and conditions. Resolve eligible activity, debit finite shared stocks once, transfer actual gains and waste, change condition and survival, and carry births and emigrants into their appropriate population or transit. The changed stocks, descendants and arrivals become inputs to subsequent decisions. Preserve actual process ordering and binding commitments. This describes dependencies, not a new clock.
 
 For each stock the closing amount equals opening plus actual inflows less actual outflows, including matter in transit, held by singled-out members or transferred to remains. For a population the count changes through births, deaths and transfers; identifying a member changes representation, never the total population. Unique promises, kinship and an outstanding journey can require individual outcomes without a permanently realized anatomy. A site's roster, its occupants and a chosen subject are separate queries over that same world.
 
-**Reading, not ruled: roles are queries.** Site opportunities meet eligibility from trait combinations, condition and learned capabilities. Read eligible counts from the same source population. Weight activity by availability and behavior, capping simultaneous commitments at the eligible count and shared resource budget. A member eligible for multiple roles is not multiple members. Keep origin, subclade and condition through the allocation. For decision-sensitive roles use conditional samples from those eligible, run the chooser, and weight its outcomes by represented counts. Sampled actions replace, never add to, the rate for the same opportunity. Identify an actual participant only if the result distinguishes one. A sample estimating what others do is not an organism imitating a witnessed act.
+**Eligibility precedes choice.** Test what a process actually needs:
+living functions, knowledge, tools, permission, accessible inputs, position,
+time and competing commitments. A role on an act names how something
+participates, such as recipient or carrier. It does not give anything a job
+or confer ability. A population has no queue of unfilled roles to cast.
 
 **Reading, not ruled: one exchange.** Read site conditions and opening reserves, resolve competing demand against that stock, post gains, costs and waste to the appropriate condition classes and identified individuals, then let the resulting distribution affect the next opportunity. A full meal, two half meals and one failed attempt can leave different numbers above a survival threshold despite equal total withdrawals. A control with a member eligible for two exclusive actions must reject double assignment.
 
-### Open: configuration boundaries, joint variation and roles
+### What to preserve and who acts
 
-Questions 12–15 concern which inherited changes split a configuration, how to keep traits correlated with condition, how a process finds eligible participants, and when filling a role requires a particular member. These are distinct decisions. A difference in reserves can change who feeds without founding a new inherited form.
+D13 and D14 answer the distinction missing from questions 12–15. The
+implementation below is a **reading, not ruled**. Do not create different
+laws of life for controlled and uncontrolled members.
 
-**Reading, not ruled.** Transfer offspring counts from actual birth outcomes into the appropriate descendant configurations. Retain variation conditional on the parents that reproduced. Recompute the population mix from those counts. A form that contributed zero offspring must not reappear among newborns just because it was common in the previous generation. New variation can independently produce that form. A child's opening stores come from actual transfers, not an inheritance of its parent's condition.
+| Scope | Preserve | Can be compacted |
+|---|---|---|
+| A played member or a person under management | Identity, actual abilities and conduct, outcomes, continuing relationships, costs, assigned work and interruption | Rendering and reconstructible physical detail only while a consequence still distinguishes them |
+| Rest of the played lineage | Distributions conditioned on its actual rounds, joint variation within each form, explicit subclade and history the player shaped | A bounded, weighted sample of undistinguished variation. It may lose a rare unestablished combination. It may not erase a demonstrated strategy or reroll a person. |
+| Unplayed lineage | Consequential forms, counts of rare viable combinations, condition correlated with traits, real descent, and the individuals who distinguished themselves in contact | Approximate within those bounds; allow work to grow with the number of consequential niches. Do not invent an individual for every feeding. |
 
-**Alternatives for 12–13 (not ruled).** Split on inherited differences
-that change feasible outcomes, keep exact counts for rare viable combinations
-and approximate continuous variation within them (recommended). Exact latent
-combinations preserve more future options but can approach one state per
-member. A bounded sample per form limits work but can erase an unobserved
-minority. Test a rare immunity before and after a new toxin arrives, not only
-the marginal resistance histogram. Keep established members exact either way.
+**Close the round from what happened.** For each form and habitat, start
+from the prior joint distribution. Keep a reference to actual participants
+and a ledger of outcomes: survival, births by contributing form, deaths,
+migration, exchange, changed condition and demonstrated learning. Reconcile
+the count and stocks before reducing detail. A selected life is taken out
+of the anonymous residual once, and contributes its outcomes once. A player
+choosing a rare member is not a random survey of the population. Do not
+multiply that member's dinner, genes or success by the size of its sample.
+Use the experience of play to determine which trait combinations, behaviours
+and histories must remain available to the player. Distinguish an inherited
+configuration from a learned practice and a candidate for deliberate review.
 
-**Alternatives for 14–15 (not ruled).** Allocate from current eligibility and
-identify a member for a distinguishing consequence (recommended). Assigning
-each job to a named member retains every interruption but costs one active
-identity per assignment. Stable specialist pools preserve collective practice
-but slow the shift between duties. Test five eligible members across two
-overlapping tasks, a sudden injury and a time-limited commitment.
+Preserve the distinction between **sampling for storage** and **sampling
+choices** under D8. Sampling may compress the residual distribution, never
+the number of living members, a stock balance, a named obligation or a
+settled event. If mandatory distinctions exceed the sample allowance, keep
+them separately and report that cost. Fold a departing player back only
+where the facts permit. When another player takes up the lineage, condition
+the draw on everything already established. When players share a lineage,
+union their distinct contributions by admitted act, not by number of seats.
+A camera, audience or reload cannot create another contribution.
 
-The answers must specify what is lost as well as what is retained. See [the sim plan](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory) and [execution E4–E6](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). The representative-body assumption in E4 and mapping every rendered subject to detailed simulation in E5 are superseded as targets. The bounded comparison remains useful in E6.
+**Where the distinction still needs a ruling.** A sterile helper saves a
+colony. Its history, changed survival of other members and any actual teaching
+survive the round. Does that experience also change the probability of its
+traits among future births without reproduction? D13 governs preservation,
+not a new route of inheritance. Until resolved, keep [D7 and D10](#decisions)
+as the existing boundary. An offer in player review and an automatic genetic
+change are different results.
+
+**Unmanaged activity.** Aggregate eligible opportunities, with their real
+costs and exclusions. One swimmer able to feed and carry is still one
+swimmer. Distinguish genuinely simultaneous processes from mutually exclusive
+uses of its time or body. Use rates for ordinary activity and conditional
+choices for significant decisions. Preserve competition, mistakes and
+conflicts. A distinct encounter can establish an individual, without
+presuming an occupation for the rest of its kind.
+
+**Managed activity.** Retain the person, undertaking, accepted terms, priority
+source, constraints, acquired skill, progress, costs already paid and
+reason for interruption until the assignment is resolved. A substitute
+must actually be eligible and take over. Do not silently swap the worker
+at every sample. Rejoining or returning to aggregate display must not
+erase the commitment. A priority cannot create expertise, a tool or an
+authority the assigning player lacks. In an actual management interface the
+player must be able to configure priorities rather than inherit a single
+author's ordering. Preserve the distinction between a player's request
+and a creature's decision (Directing 3). The [everyday life plan](2026-12-13_everyday_life_plan.md#when-someone-is-actually-being-managed)
+owns the proposed controls and their checks.
+
+**Done when** two otherwise comparable played rounds with different
+participants and outcomes leave inspectably different evidence and
+appropriate distributions. A changed spectator count does not. An unplayed
+rare resistance survives compression and matters when poison arrives.
+A distinguished rival returns with the same injury. Repeated promotion and
+folding conserve counts and matter. Establish a worker, interrupt a task,
+then save and resume while an equally capable substitute is present.
+Verify who resumes and who learned. Remove a necessary capability: the
+work must cease to be eligible even at maximum priority. Compare the same
+population without management: there is no assignment record per member.
+
+See [collection](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory)
+and [execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model).
+Representative bodies and automatic promotion of every rendered subject
+remain superseded.
 
 ## Work by target
 
@@ -201,6 +270,12 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 ## Findings
 
+- **2026-12-20.** `directing/choice.rs::consider` reads the actor, needs,
+  current nudges and authored process priority. `rules/mod.rs` defines
+  that priority on the process. It is not a player-editable per-person
+  ordering. `lineage/drift.rs::weights` uses living groups plus offspring;
+  that total is not a record of the round or evidence of who was taught.
+
 - **2026-12-20.** `schema/spread.rs::Identity` distinguishes territory from lineage surface, and `spread/stock.rs` reads site, host and place ledgers. `trophic/canopy_light.rs::capture` takes one entity. Neither the account key nor the within-body light query answers the separate-life or neighbouring-canopy questions.
 
 - **2026-12-14.** At `31742cb0`, `population.rs::Cohort` requires a complete entity. `band.rs::fold_bands` can require complete equality. `Simulation::collect` merges compatible intervals rather than retiring a biography. These are separate from the population form already described in case 1163.
@@ -208,6 +283,8 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- 2026-12-20: D13–D14 replace the single variation and job-allocation policies. The played, general population and managed paths share accounts, not retention costs.
 
 - **2026-12-14.** Round 1 recorded as D1–D4. Implementation has not begun.
 - **2026-12-14.** D5–D7 record answers 6–8. Pending: question 5, allocation of activity.

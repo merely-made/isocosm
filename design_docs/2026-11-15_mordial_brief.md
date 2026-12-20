@@ -4,7 +4,9 @@
 Its answers are carried into the wing record under answer 12. Case 1341
 governs copying; case 1394 refines Bodies 6. The paragraphs below describe
 what was proposed and open at the time. Use the plan for current obligations.
-Mordial remains a working label, not a shipping name.
+Mordial remains a working label, not a shipping name. Case 1396 replaces
+answer 1's separate product with a module of Isocosm alongside Mesocosm
+and Eponym. The November wording below is historical.
 
 ## The idea
 

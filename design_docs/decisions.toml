@@ -7762,6 +7762,39 @@ summary = "Import the record with its provenance and read its playstyle from the
 draws_on = ["1219", "1232", "1392", "1393"]
 plans = ["mordial"]
 
+[cases."1395"]
+title = "Edition coverage belongs to the loaded world"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "A world binds its ruleset for every eligible subject; instantiating a sheet cannot change exposure."
+draws_on = ["538", "542", "1276", "1368"]
+amends = ["1369"]
+plans = ["vtt-overlay"]
+
+[cases."1396"]
+title = "The rhythm game is an Isocosm module"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "The rhythm game has the same module standing as Mesocosm and Eponym. The shipping name remains open."
+draws_on = ["1253", "1391", "1394"]
+plans = ["mordial"]
+
+[cases."1397"]
+title = "The player helps determine what the lineage keeps"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "A played lineage reflects the actual round. Unplayed lineages keep consequential variation and distinguished individuals."
+draws_on = ["1163", "1389", "cosmograph-simplification D7", "cosmograph-simplification D11"]
+plans = ["cosmograph-simplification"]
+
+[cases."1398"]
+title = "Manage particular members, not an aggregate jobs roster"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system."
+draws_on = ["1397", "cosmograph-simplification D8", "directing.3", "mesocosm.2"]
+plans = ["cosmograph-simplification"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8077,6 +8110,20 @@ area = "Bodies and anatomy"
 summary = "Viable separated growth has distinct lives, common descent and only biologically supported collective agency."
 draws_on = ["1389"]
 
+[decisions."cosmograph-simplification D13"]
+title = "played histories and statistical variation (2026-12-20), refines processes.6; promoted to case 1397"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Played histories shape what their lineage retains; unplayed lines conserve rare consequential variation and keep distinguished encounters."
+draws_on = ["1397"]
+
+[decisions."cosmograph-simplification D14"]
+title = "assignments belong to managed individuals (2026-12-20), refines processes.6; promoted to case 1398"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Keep managed assignments personal and priorities configurable. Do not prescribe a jobs system for aggregate life."
+draws_on = ["1398"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8084,6 +8131,13 @@ area = "Eponym"
 summary = "Manual and automatic combat are one system: directional play generates a limited, expanding vocabulary of techniques the character then uses alone; hits resolve at step grain and the GPU animates."
 draws_on = ["1053", "1056", "record.3"]
 plans = ["eponym-overlay"]
+
+[decisions."eponym-overlay D2"]
+title = "simplify the wound handoff (2026-12-20), applies eponym.2"
+source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
+area = "Eponym"
+summary = "Keep the hit location without introducing an additional wound model."
+draws_on = ["123", "232", "469", "767", "eponym.2"]
 
 [decisions."everyday-life D1"]
 title = "everyday lives belong to cosmograph (2026-12-13), refines directing.7; promoted to case 1343"
@@ -8910,6 +8964,13 @@ source = "design_docs/2026-12-20_mordial_plan.md"
 area = "Record and history"
 summary = "Count independent living members for tempo, including dormant ones and members sharing a self."
 draws_on = ["1390"]
+
+[decisions."mordial D2"]
+title = "product home (2026-12-20), refines naming.1; promoted to case 1396"
+source = "design_docs/2026-12-20_mordial_plan.md"
+area = "Naming"
+summary = "The rhythm game is an Isocosm module alongside Mesocosm and Eponym."
+draws_on = ["1396"]
 
 [decisions."orthographic-voxel-presentation D1"]
 title = "surface camera (2026-10-21), applies 382"
@@ -9900,6 +9961,13 @@ area = "Stack and engine"
 summary = "Build uniform bricks in Ground now; the move to nisus must keep them."
 draws_on = ["stack.5"]
 
+[decisions."vtt-overlay D1"]
+title = "an edition covers its world (2026-12-20), refines vtt.5; promoted to case 1395"
+source = "design_docs/2026-11-02_vtt_overlay_plan.md"
+area = "The VTT"
+summary = "Bind the edition at load for every eligible subject, independently of a materialized sheet."
+draws_on = ["1395"]
+
 [decisions."wing-organs D1"]
 title = "parked (2026-10-28), amends 279 and 673"
 source = "mesocosm/design_docs/2026-10-28_wing_organs_plan.md"
@@ -10144,7 +10212,7 @@ title = "Fighting and motion"
 source = "design_docs/doctrine.md"
 area = "Eponym"
 summary = "Blows resolve in the foreground and hand back; motion and contact are game-side; bodies hold native poses and hand back once a minute."
-draws_on = ["233", "597", "943", "1095", "1096", "1097", "processes.1"]
+draws_on = ["233", "597", "943", "1095", "1096", "1097", "eponym-overlay D2", "processes.1"]
 
 [statements."eponym.3"]
 title = "Eponym's world is native Cosmograph"
@@ -10339,8 +10407,8 @@ draws_on = ["1021", "1063", "1261"]
 title = "The family"
 source = "design_docs/doctrine.md"
 area = "Naming"
-summary = "One product, Isocosm (the VTT), with Mesocosm and Eponym as its modules; the sim is Cosmograph; the repository stays isocosm."
-draws_on = ["1036", "1037", "1253"]
+summary = "Isocosm includes Mesocosm, Eponym and the rhythm game as peer modules; the sim is Cosmograph; the repository stays isocosm."
+draws_on = ["1036", "1037", "1253", "1396"]
 
 [statements."naming.2"]
 title = "The of-note ladder"
@@ -10487,8 +10555,8 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Populations act without individual bodies; exact distinctions survive; the fine comparison is a test tool."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "sim-execution D2", "sim-execution D24"]
+summary = "Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "1397", "1398", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "sim-execution D2", "sim-execution D24"]
 
 [statements."processes.7"]
 title = "Time"
@@ -10831,8 +10899,8 @@ draws_on = ["190", "191", "323", "865"]
 title = "The table plays editions faithfully"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "The table plays editions faithfully and saves enabled options and their reconciliation. Other modules can address ongoing effects and request operations under the originating rules."
-draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282", "1290", "1367", "1368", "1369"]
+summary = "Edition coverage follows the loaded ruleset, not stored sheets. Save enabled options and reconciliations. Other modules can address ongoing effects and request operations under the originating rules."
+draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282", "1290", "1367", "1368", "1369", "1395"]
 
 [statements."vtt.6"]
 title = "Each edition declares its campaign's shape"

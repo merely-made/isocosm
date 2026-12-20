@@ -15708,6 +15708,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Bodies and anatomy · draws on 1219, 1232, 1392, 1393 · plans mordial · summary Import the record with its provenance and read its playstyle from the grammar.
 
+1395. **Edition coverage belongs to the loaded world.**
+      2026-12-20. Mark: “2, but to be applying edition effects, you need to have loaded the world with that ruleset, no? so in that case, then the world is being understood in terms of that ruleset, so the "edition profile" is inherent to the played game world; how could a resident be unsheeted if you load them into a game with the rules? presumably you would apply those rules to the world and entities when you load it, no?”
+      Outcome: refines VTT 5. The profile belongs to each eligible resident, whether or not an explicit sheet exists. Preserve ordinary and inorganic saves.
+
+      Links: area The VTT · draws on 538, 542, 1276, 1368 · amends 1369 · plans vtt-overlay · summary A world binds its ruleset for every eligible subject; instantiating a sheet cannot change exposure.
+
+1396. **The rhythm game is an Isocosm module.**
+      2026-12-20. Mark: "it ought to be as distinct as mesocosm or eponym are."
+      Outcome: refines Naming 1. Replaces the November rhythm brief’s separate product placement. Its distinct play and founder record stand.
+
+      Links: area Naming · draws on 1253, 1391, 1394 · plans mordial · summary The rhythm game has the same module standing as Mesocosm and Eponym. The shipping name remains open.
+
+1397. **The player helps determine what the lineage keeps.**
+      2026-12-20. Mark: “i would be ok with 3 if there was a relation between the established (really just the ones the players play, basically) and the statistical distribution, governed by how they did in the played round. 1 sounds like what the game should have to do in managing lineages the players aren't playing: keeping the ones the players interact with when they distinguish themselves in some regard. but players probably should drive what's kept and preserved with the lineages they play.”
+      Outcome: refines Processes 6. Bounded samples in played lines are conditional on preserving the relationship to actual rounds. In unplayed lines retain rare consequential forms and distinguish particular encounters.
+
+      Links: area Processes and rules · draws on 1163, 1389, cosmograph-simplification D7, cosmograph-simplification D11 · plans cosmograph-simplification · summary A played lineage reflects the actual round. Unplayed lineages keep consequential variation and distinguished individuals.
+
+1398. **Manage particular members, not an aggregate jobs roster.**
+      2026-12-20. Mark: “2 is more reasonable for a played round with individuals the players are managing, not the aggregate! 1, what is the point of these roles, if they can all do whatever anyway? it sounds like you're trying to prefigure a jobs system like in rimworld, and to that I say that's not the right thing to do; at least meet the rimworld bar for configurable prioritization of colonist tasks”
+      Outcome: refines Processes 6. Keep personal assignments for managed individuals. A management surface needs configurable task priorities. Eligibility alone is not employment.
+
+      Links: area Processes and rules · draws on 1397, directing.3, mesocosm.2, cosmograph-simplification D8 · plans cosmograph-simplification · summary Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

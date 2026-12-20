@@ -241,6 +241,8 @@ three design docs that cite it. The record holds the words.
 | 1354 | Branch members set their own policy and cultural baseline. A practice change counts once. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1365 | Only deliberate changes to unspecialized inherited weights cross branch boundaries. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1366 | Spatial settlement and far-food competition follow native ticks, independent of advance cuts. | [hunks](2026-12-07_hunks_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1397 | A played lineage reflects the actual round. Unplayed lineages keep consequential variation and distinguished individuals. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1398 | Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system. | [one product](2026-11-28_one_product_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 
 ## Ecology
 
@@ -656,7 +658,7 @@ three design docs that cite it. The record holds the words.
 | 1273 | A worldset may hold a true cosmology, or none; tenets are beliefs about it from observation, true, false or partial; some truths are hard or impossible to observe. | none |
 | 1274 | A culture's understanding of its world's true cosmology is measured; each worldset chooses shown, read only or off, read only by default. | none |
 | 1275 | A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset. | none |
-| 1276 | The selected catalog supplies faithful creatures at the chosen starting time. An evolved descendant gets a block derived by its edition from its expressed capabilities. | [content packs](2026-10-28_content_packs_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md), [one product](2026-11-28_one_product_plan.md) |
+| 1276 | The selected catalog supplies faithful creatures at the chosen starting time. An evolved descendant gets a block derived by its edition from its expressed capabilities. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md) |
 | 1287 | Surface a chosen resident's editable connections and use edition and background choices to generate compatible circumstances that play can develop or displace. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1288 | An unresolved cause stays open for play to supply. The first action or clue that needs an answer settles it; the GM can prepare, regenerate and queue suggestions ahead of time. | none |
 | 1289 | A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play. | none |
@@ -1122,6 +1124,7 @@ three design docs that cite it. The record holds the words.
 | 1369 | Resolve ordinary saves unless the GM marks a sheet inorganic. | none |
 | 1370 | The Family board shows motion but targets admitted placements. | none |
 | 1371 | Bind the last motion hint to the admitted result and clip it to the seat. | none |
+| 1395 | A world binds its ruleset for every eligible subject; instantiating a sheet cannot change exposure. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 
 ## Naming
 
@@ -1148,13 +1151,14 @@ three design docs that cite it. The record holds the words.
 | 1218 | The five kingdoms are named plant, animal, fungus, microbe and world-class; the sim's keys are unchanged. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1219 | Kingdom is the word for a lineage's playstyle; the producer, consumer or decomposer reading gives the word up. | [mordial](2026-11-15_mordial_brief.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1222 | A body's producer, consumer or decomposer reading is its trophic reading; the kingdom type and colour are renamed trophic. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
-| 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
+| 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 | 1264 | Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1303 | Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice. | [hunks](2026-12-07_hunks_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1309 | A loose voxel volume is a hunk; orientation, cube rotation, quat, placement, footprint, occupancy view, rubble and weld are names; turn is not used. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1314 | March is the box pass for bodies and hunks and the lens's older pass is the heightfield pass; tenant stays as the plain-data crate's name; MOTION_SCALE, SiteStore, EditBy, MatterTo, EditRight and SectionKey are names. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1315 | The fourth field class, for stored conditions, is named Stored. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1376 | Use subclade for ecological descent without breaking historical names. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1396 | The rhythm game has the same module standing as Mesocosm and Eponym. The shipping name remains open. | [mordial](2026-11-15_mordial_brief.md), [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
 
 ## Licensing and sources
 
