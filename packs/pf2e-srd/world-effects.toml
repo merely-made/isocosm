@@ -1,13 +1,5 @@
-# What the Pathfinder 2e pack's records do to matter (hunks plan H14; the
-# destructible volumes brief, §11.2 to §11.4). Every ancestry, heritage,
-# background, class, feat, item and effect procedure is listed once: in
-# `none`, or as a record with its effect templates in feet. Original fields
-# over Player Core and GM Core (ORC); the manifest carries the credit.
 version = 1
 
-# Every record of the pack that edits no matter: it acts on creatures,
-# senses, minds, items carried, or the table, never on a cell, a hunk, a
-# fluid or a field the world carries.
 none = [
     "effects/pf2:darkvision",
     "effects/pf2:enlarge",
@@ -250,11 +242,6 @@ none = [
     "item/healers-toolkit",
 ]
 
-# Section statistics (GM Core, Material Statistics): hardness and hit
-# points by material, thin, whole or structure; hardness comes off every
-# hit. Thin stone, soil, the precious metals, web and the tier ladder are
-# provisional (not in the table). Objects take no bleed, mental, poison,
-# spirit, vitality or void damage. Force (a wall of force) takes none.
 [sections]
 immune = ["bleed", "mental", "poison", "spirit", "vitality", "void"]
 object_in = 1

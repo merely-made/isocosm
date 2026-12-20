@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Disposable effect/material experiment. This does not modify a World, assign
-//! capabilities to organs, or implement a tabletop ruleset. Coordinates are a
-//! normalized integer demonstration plane; they are not collision results.
-//! Handed back from Cosmograph's legacy tree to the game (wing ruling 669).
-
 pub use cosmograph::effects::Glyph;
 use cosmograph::rng::Rng;
 use serde::{Deserialize, Serialize};
@@ -116,8 +108,6 @@ impl Request {
         if !(10..=3600).contains(&self.duration_ticks) {
             return Err("duration must be 10..3600 ticks".into());
         }
-        // Domain-separated lookup, independent of appearance, mark count and
-        // sampling order. These are authored demonstration laws, not 5e/PF2e.
         let (response, origin) = match self.profile {
             Profile::Guaranteed => (
                 match self.receiver {
@@ -169,8 +159,6 @@ impl Request {
 }
 
 impl Experiment {
-    /// Stateless sample at an absolute age. At or after the duration, no marks
-    /// remain. Hosts choose playback clocks; sampling never advances an RNG.
     pub fn sample(&self, tick: u16) -> Vec<Mark> {
         let r = &self.request;
         if tick >= r.duration_ticks {
@@ -179,8 +167,6 @@ impl Experiment {
         let age = i32::from(tick) * 1000 / i32::from(r.duration_ticks);
         let mut marks = Vec::with_capacity(usize::from(r.count) * 2);
         for id in 0..r.count {
-            // A stream emits a sequence over the first 18% of its lifetime.
-            // Each mark reaches and reacts to the receiver at its own age.
             let mark_age = if r.behavior == Behavior::Stream {
                 let delay = i32::from(id) * 180 / i32::from(r.count);
                 if age < delay {
@@ -267,7 +253,6 @@ impl Experiment {
                 let mut other = mark.clone();
                 other.id += r.count;
                 other.y += after * 2 / 3;
-                // Split copies no longer claim the original connection.
                 other.group = None;
                 marks.push(other);
             }

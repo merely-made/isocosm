@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 6's body family (ruling 262): the five natives as
-//! definitions, checked act by act against Mesocosm's own formulas, copied
-//! here from `mesocosm-core`'s `organism/ecology/rates.rs`, `ledger.rs` and
-//! `flows.rs` as the reference, and run alike grouped and individually.
-//! Since checkpoint 7 the matter sits in parts (rulings 459, 463, 464 and
-//! 504): the reserve only in what stores, income and the mouthful read
-//! fixing's area and intake's volume at ruling 505's calibrated rates.
-//! Since checkpoint 8 the bodies grow from recipes (rulings 513 and 518):
-//! each root reproduces in a cell whose provision fills after the tissue,
-//! and the formula tests found worlds without absences, so that no body
-//! lacks a part and growth builds nothing.
-
 use cosmograph::{
     Execution, Simulation, anatomy,
     probe::BodyFounding,
@@ -22,15 +7,11 @@ use cosmograph::{
 };
 use std::collections::BTreeMap;
 
-/// Mesocosm's integer square root and three-quarter power.
 fn three_quarter(m: u64) -> u64 {
     let m = u128::from(m.max(1));
     (m * m.isqrt()).isqrt() as u64
 }
 
-/// What a body reads off its living parts: its ceiling, its actuators'
-/// span, its glands' and its stores' mass, fixing's area and intake's
-/// volume.
 struct Build {
     ceiling: u64,
     span: u64,
@@ -76,21 +57,14 @@ fn upkeep(m: u64, b: &Build) -> u64 {
     1 + three_quarter(m) * (c + b.span * 100 + b.gland) / (62 * c)
 }
 
-/// TD5's hunger: fewer than a hundred ticks of upkeep in reserve, the
-/// horizon capped by what the stores may hold (ruling 551).
 fn hungry(b: &Build, (tissue, reserve): (u64, u64)) -> bool {
     reserve < (upkeep(tissue, b) * 100).min(b.store)
 }
 
-/// What the body has room for: below its ceiling in tissue, below its
-/// stores' mass in reserve (ruling 463) and below its reproduce cells' mass
-/// in provision (518), its provision empty.
 fn room(b: &Build, tissue: u64, reserve: u64) -> u64 {
     b.ceiling.saturating_sub(tissue) + b.store.saturating_sub(reserve) + b.provision
 }
 
-/// TD5's `earn_stock`, the provision filled once the parts are (520, 535):
-/// what lands as tissue, reserve and provision, and what spills.
 fn land(stock: u64, (tissue, reserve): (u64, u64), b: &Build, hungry: bool) -> [u64; 4] {
     let (t_room, r_room) = (
         b.ceiling.saturating_sub(tissue),
@@ -124,7 +98,6 @@ fn world(seed: u64) -> Genesis {
     .genesis
 }
 
-/// A world whose bodies lack nothing their recipes name.
 fn whole(seed: u64) -> Genesis {
     BodyFounding {
         seed,
@@ -136,9 +109,6 @@ fn whole(seed: u64) -> Genesis {
     .genesis
 }
 
-/// A whole world at ruling 505's rates, with carriage that never binds: the
-/// feeding formulas as calibrated, before 571 drew rates per world and the
-/// systems bounded what reaches each part (both certified in `systems.rs`).
 fn at_505(seed: u64) -> Genesis {
     BodyFounding {
         seed,
@@ -168,7 +138,6 @@ fn first(g: &Genesis, lineage: &str) -> Id {
         .unwrap()
 }
 
-/// A body's tissue and reserve, read over its parts.
 fn totals(g: &Genesis, e: &Entity) -> (u64, u64) {
     let i = e.lineage.trim_start_matches("lineage:");
     let held = |k: String| anatomy::held(e, &g.rules, &k);
@@ -183,8 +152,6 @@ fn soil(sim: &Simulation) -> u64 {
     sim.state().sites[&0].accounts["world:soil"]
 }
 
-/// Every member of `lineage` emptied and given `ledger` through its parts,
-/// as far as they hold it; returns what its first member holds.
 fn set(g: &mut Genesis, lineage: &str, (tissue, reserve): (u64, u64)) -> (u64, u64) {
     let i = lineage.trim_start_matches("lineage:");
     let rules = g.rules.clone();
@@ -237,17 +204,13 @@ fn rent_is_mesocosms_and_drains_the_reserve_first() {
                 drained += u64::from(from_reserve > 0);
                 let want = (held.0 - from_tissue, held.1 - from_reserve);
                 assert_eq!(ledger(&sim, id), want, "seed {seed} {lineage} {held:?}");
-                // Returned to the ground as soil at once.
                 assert_eq!(soil(&sim), ground + from_reserve + from_tissue);
             }
         }
     }
-    // The control: some rent was drawn from a store's reserve.
     assert!(drained > 0);
 }
 
-/// A body starves when its tissue and reserve cannot pay its rent (523),
-/// and not before: rent it can just pay keeps it alive.
 #[test]
 fn a_body_starves_only_when_it_cannot_pay_its_rent() {
     let (mut starved, mut kept) = (0, 0);
@@ -270,8 +233,6 @@ fn a_body_starves_only_when_it_cannot_pay_its_rent() {
             }
         }
     }
-    // The controls: some bodies starved, and some that could just pay
-    // their rent were kept.
     assert!(starved > 0 && kept > 0, "{starved} starved, {kept} kept");
 }
 
@@ -284,7 +245,6 @@ fn a_producer_keeps_no_reserve_and_a_grazer_keeps_it_in_its_lump() {
         let b = build(e);
         assert_eq!(b.store > 0, stores, "{lineage}");
         assert!(held <= b.store, "{lineage}: {held} above {}", b.store);
-        // Every milligram of the body's own matter sits in a part.
         assert!(
             e.accounts
                 .keys()
@@ -302,8 +262,6 @@ fn fixing_draws_its_income_by_area_and_lands_it_by_td5() {
             assert_eq!(held.1, 0, "a frond stores nothing");
             let id = first(&g, "lineage:0");
             let b = build(g.population.get(id).unwrap());
-            // Ruling 505's rate, calibrated again for 513: eleven
-            // milligrams for each 144 faces fixing.
             let rate = (b.area * 11 / 144).max(1);
             let income = rate.min(room(&b, held.0, held.1));
             let hungry = hungry(&b, held);
@@ -332,7 +290,6 @@ fn a_grazers_meal_is_its_mouthful_by_volume_landed_and_dosed() {
             let meal = set(&mut g, "lineage:1", meal);
             let prey = set(&mut g, "lineage:0", prey);
             let (id, target) = (first(&g, "lineage:1"), first(&g, "lineage:0"));
-            // Half the draws graze a frond that has grown its gland.
             let grown = seed % 2 == 0;
             if grown {
                 let rules = g.rules.clone();
@@ -345,14 +302,10 @@ fn a_grazers_meal_is_its_mouthful_by_volume_landed_and_dosed() {
                 part.cells.insert("function:secrete".into(), cells);
                 part.functions.insert("function:secrete".into());
                 frond.lay_out();
-                // The gland's cells bring the system they realize (587).
                 cosmograph::systems::take_up(frond, &rules, &before);
             }
             let b = build(g.population.get(id).unwrap());
             let c = b.ceiling.max(1);
-            // Ruling 505's rate, calibrated again for 513: twelve
-            // milligrams for each 269 voxels of intake, scaled by TD9's build
-            // multiple.
             let rate = (12 * b.volume * (c + b.span * 100) / (269 * c)).max(1);
             let mouthful = rate.min(room(&b, meal.0, meal.1));
             let hungry = hungry(&b, meal);
@@ -363,7 +316,6 @@ fn a_grazers_meal_is_its_mouthful_by_volume_landed_and_dosed() {
                 e.parts.values().map(|p| held(p)).collect()
             };
             let before = parts(g.population.get(target).unwrap());
-            // A quarter of the draws graze over ground too lean to charge it.
             let lean = grown && seed % 4 == 0;
             if lean {
                 let site = g.sites.get_mut(&0).unwrap();
@@ -386,8 +338,6 @@ fn a_grazers_meal_is_its_mouthful_by_volume_landed_and_dosed() {
                 Outcome::Accepted,
                 "seed {seed} {meal:?} {prey:?}"
             );
-            // A fed grazer whose bite would take all of a part takes it
-            // whole, where affinity lets it land (516).
             let after = parts(sim.state().population.get(target).unwrap());
             if after.len() < before.len() {
                 assert!(
@@ -403,8 +353,6 @@ fn a_grazers_meal_is_its_mouthful_by_volume_landed_and_dosed() {
                 taken_whole += 1;
                 continue;
             }
-            // A bite lands on one part (459): the mouthful, or all that part
-            // holds, the others untouched.
             let bitten: Vec<usize> = (0..before.len())
                 .filter(|k| after[*k] != before[*k])
                 .collect();
@@ -427,10 +375,6 @@ fn a_grazers_meal_is_its_mouthful_by_volume_landed_and_dosed() {
             assert_eq!(site.get("tissue:0").copied().unwrap_or(0), spill);
         }
     }
-    // The controls: some bites were dosed, so the gland was read at all;
-    // some fell on ground too lean to charge it; some meals stored; and
-    // some grazers ate with their stores full, fed, and some of those took
-    // a part whole.
     assert!(
         glanded > 0 && uncharged > 0 && stored > 0 && fed > 0 && taken_whole > 0,
         "{glanded} {uncharged} {stored} {fed} {taken_whole}"
@@ -454,8 +398,6 @@ fn bodies_run_alike_grouped_and_individually() {
             assert_eq!(a, b, "seed {seed}, tick {tick}");
         }
         assert_eq!(grouped.matter(), before, "seed {seed}");
-        // The control: matter moved, producers fixing and paying rent, so
-        // the world whose matter held was one that changed.
         let acted: std::collections::BTreeSet<String> = individuals
             .take_watched()
             .into_iter()
@@ -476,8 +418,6 @@ fn every_native_acts_somewhere_in_the_domain() {
         }
         sim.advance(24).unwrap();
         for act in sim.take_watched() {
-            // A graze is accepted only on a prey holding tissue, which its
-            // parts keep, so the watch weighs them (ruling 504).
             if act.process == "body:graze-1" {
                 assert!(act.target_matter > 0, "seed {seed}: {act:?}");
             }
@@ -508,7 +448,6 @@ fn the_crowd_runs_bodies_without_refusing_any() {
         }
         .generate()
         .unwrap();
-        // The crowd checks every tick that it keeps the world's matter.
         let crowd = Crowd::new(&w, 7, Variant::Histogram)
             .unwrap()
             .run()
@@ -523,20 +462,12 @@ fn the_crowd_runs_bodies_without_refusing_any() {
             alive > 0 && states > 0 && states as u64 <= alive,
             "seed {seed}"
         );
-        // Births make members, so the runners' counts agree only in
-        // distribution, the certification's to judge (checkpoint 8).
         let born = |m: &[(&cosmograph::schema::Entity, u64)]| m.iter().any(|(e, _)| e.born > 0);
         births += usize::from(born(&a) && born(&b));
     }
     assert!(births > 0, "no world bore in both runners");
 }
 
-/// The averaged crowd flattens every account a lineage owns at each site,
-/// tissue and reserve alike (ruling 507), so a producer, which keeps no
-/// reserve, is averaged too. Since checkpoint 8 a lineage's bodies vary, so
-/// the class is filled to one level as far as each body may hold: every
-/// member not at its bound holds the level or one above, and none at its
-/// bound could hold more than that. Kin are members like any other.
 #[test]
 fn averaging_flattens_every_own_account_at_each_site() {
     use cosmograph::probe::{Crowd, Variant};
@@ -573,6 +504,5 @@ fn averaging_flattens_every_own_account_at_each_site() {
             spread += u64::from(key.starts_with("tissue:0") && held.len() > 1);
         }
     }
-    // The control: some site held producers in more than one state.
     assert!(spread > 0, "no class to flatten");
 }

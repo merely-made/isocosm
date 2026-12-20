@@ -1,11 +1,3 @@
-# Pathfinder 2e Player Core (Remaster): every background (case 1031). ORC-
-# licensed mechanics checked against the foundryvtt/pf2e records whose
-# publication is a Remaster book under the ORC license (case 1016); summaries
-# are original. Where the book lets you name a terrain Lore, the options are
-# Player Core's terrain types; a Lore the book leaves to you to name (a city,
-# a cult) is recorded as that description.
-# Pathfinder Player Core, Copyright 2023 Paizo Inc.; Open RPG Creative
-# License: https://paizo.com/orclicense
 version = 1
 
 [[background]]

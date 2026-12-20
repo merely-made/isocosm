@@ -1,10 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::rules::{AccountKind, Rules};
 
-/// Disposable observer state, never native state, hashes, or saved authority.
 #[derive(Clone, Debug)]
 pub(crate) struct JointCapture {
     pub spec: JointSpec,

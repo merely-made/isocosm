@@ -1,14 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What leaves a section's frame: a withdrawn view, a readback, and the
-//! chromeless draw into a surface.
-
 use super::*;
 
 impl Section {
-    /// Replace departed/refused native input in display, capture and queries.
-    /// No substitute terrain or body is created for an off-site critter.
     pub fn withdraw(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,
@@ -47,9 +39,6 @@ impl Section {
         }
     }
 
-    /// Reads the most recently traced frame back as RGBA8, with `overlay`
-    /// given the chance to composite chrome over it first. The staging buffer
-    /// and the row padding are the scene's.
     pub fn capture(
         &self,
         overlay: impl FnOnce(&mut wgpu::CommandEncoder, &wgpu::TextureView, wgpu::TextureFormat),
@@ -70,9 +59,6 @@ impl Section {
         })
     }
 
-    /// Reads a completed frame master back as RGBA8. RG3 uses this route so
-    /// its evidence crosses the same imported-tenant master as the live
-    /// window.
     pub fn capture_from(
         &self,
         master: &wgpu::Texture,
@@ -81,7 +67,6 @@ impl Section {
         self.scene.capture_from(master, overlay)
     }
 
-    /// Chromeless fallback: trace and composite directly into the surface.
     pub fn draw(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,

@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Kinds and what lineages develop from (rulings 478, 511, 516, 518, 530
-//! and 531). A kind is a box whose cells its functions share within its
-//! capacity; a recipe names only kinds the world holds and its lineage has
-//! learned; and a lineage's domain is one the world's affinity holds.
-
 use super::key;
 use crate::{Result, anatomy, rules::*, schema::*};
 use std::collections::BTreeMap;
 
-/// The names a box reads, which a policy may prefer a facing for.
 const BOXES: [&str; 4] = [
     "part-shape:lump",
     "part-shape:rod",
@@ -56,8 +47,6 @@ pub(super) fn kinds(rules: &Rules) -> Result<()> {
     Ok(())
 }
 
-/// Why `tagmata` cannot develop, if they cannot (the checks of a recipe's
-/// tagmata, which a grammar's seed and unfolding meet too).
 pub(crate) fn tagmata(tagmata: &[Tagma]) -> Option<&'static str> {
     for (i, t) in tagmata.iter().enumerate() {
         if t.segments == 0 {
@@ -81,8 +70,6 @@ pub(crate) fn tagmata(tagmata: &[Tagma]) -> Option<&'static str> {
     None
 }
 
-/// Why a kind laid down as dead matter (D42) is none: it gives cells to a
-/// function, so it would do something.
 fn inert(rules: &Rules, kind: &str) -> Option<String> {
     let k = rules.kinds.get(kind)?;
     k.cells.values().any(|n| *n > 0).then(|| format!("accretes {kind}, which gives cells to a function"))
@@ -111,7 +98,6 @@ pub(crate) fn development(rules: &Rules, lineages: &BTreeMap<Key, Lineage>) -> R
                 return refuse(&why);
             }
         }
-        // A declared tract names a catalogued function on some part (765).
         if d.tracts.iter().any(|t| t.cells == 0 || !rules.functions.contains_key(&t.function)) {
             return refuse("declares a tract of no cells or of no catalogued function");
         }
@@ -153,8 +139,6 @@ pub(crate) fn development(rules: &Rules, lineages: &BTreeMap<Key, Lineage>) -> R
             if let Some(why) = tagmata(&unfolded) {
                 return Err(format!("{id}'s grammar unfolds to tagmata that {why}"));
             }
-            // Each stage a switch can bring about develops and names only
-            // what the line holds, as the stored one does.
             let all: Vec<usize> = switches(grammar).into_iter().map(|(i, _)| i).collect();
             let mut stages = vec![unfolded];
             for on in all.iter().map(|i| vec![*i]).chain([all.clone()]).filter(|on| !on.is_empty()) {

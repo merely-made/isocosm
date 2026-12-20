@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Independent C11 territory direction (498; 881): a territory chooses the
-//! routes its overflow takes. Un-nudged choice reads priority alone, ties to
-//! the first process; nudges, owned stock and titles are refused (881, 882).
-
 use super::*;
 use crate::rules::{Binding, Causation, Effect, Process, Query};
 use crate::schema::Method;
 
-/// A scheduled choice that directs a territory's overflow and does nothing
-/// else, with requirements read from the actor alone.
 pub(crate) fn directing(p: &Process) -> Option<(Id, &BTreeSet<Id>)> {
     if p.period.is_none() || p.causation != Causation::Choice || !p.commitments.is_empty()
         || p.risk.is_some() || p.target.is_some() || !p.goal_directives.is_empty()
@@ -30,14 +21,12 @@ fn admits(p: &Process, body: &Entity) -> bool {
 }
 
 impl Model {
-    /// The first tick after `done`, up to `until`, at which a direction is due.
     pub(super) fn next_direction(&self, rules: &Rules, done: Tick, until: Tick) -> Option<Tick> {
         rules.processes.values().filter(|p| directing(p).is_some())
             .filter_map(|p| p.period.and_then(|n| done.checked_add(n - done % n)))
             .filter(|t| *t <= until).min()
     }
 
-    /// Each selected destination by exactly one transmitting authored route.
     fn ready(&self, rules: &Rules, actor: Id, from: Id, destinations: &BTreeSet<Id>)
         -> Result<Option<Vec<(Id, u64, Tick)>>> {
         let Some(site) = self.sites.get(&from) else { return Ok(None) };
@@ -56,8 +45,6 @@ impl Model {
         Ok(excess.then_some(routes))
     }
 
-    /// Equal shares of the local excess over the selected routes, each
-    /// transmitted in whole milligrams; remainders stay at the source.
     fn direct(&mut self, rules: &Rules, actor: Id, from: Id, routes: &[(Id, u64, Tick)]) -> Result<u64> {
         let identity = Identity::Territory(actor);
         let at = Substrate::Site(from);
@@ -80,8 +67,6 @@ impl Model {
         Ok(sent)
     }
 
-    /// An un-nudged deliberative territory's choice among the due options:
-    /// the feasible one of highest priority, the first on a tie.
     fn choose(&self, rules: &Rules, tick: Tick, actor: Id, body: &Entity) -> Result<Option<Key>> {
         let mut best = None;
         let mut top = i64::MIN;
@@ -99,8 +84,6 @@ impl Model {
         Ok(best)
     }
 
-    /// The directions due at `tick`, pass by pass in priority and identity
-    /// order. A chosen process lasts the tick; an empty choice one pass (813).
     pub(super) fn directions(&mut self, rules: &Rules, tick: Tick) -> Result<()> {
         let mut due: Vec<&Process> = rules.processes.values()
             .filter(|p| directing(p).is_some() && p.period.is_some_and(|n| tick % n == 0)).collect();

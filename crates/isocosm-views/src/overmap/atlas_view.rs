@@ -1,5 +1,3 @@
-//! Isocosm's consumer adapter for Cambium's fixed-world graph atlas.
-
 use std::sync::Arc;
 
 use cambium::{
@@ -18,13 +16,7 @@ pub(crate) struct AtlasTerrainCache {
     paint: Arc<[GraphCanvasAtlasPaint]>,
 }
 
-/// Build the atlas for the region containing the party's current world place.
-/// Source-time maps and world are read as a pair, so historical terrain cannot
-/// be combined with live labels. A missing/ambiguous source leaves the graph
-/// fallback in charge.
 pub fn overmap_atlas(ui: &UiState) -> Option<GraphCanvasAtlas<String>> {
-    // The native shared map has disclosed site/route records, not a legacy
-    // region's terrain or a collectively selected current location.
     if ui.native.world.is_some() {
         return crate::native_overmap_atlas(ui.native_party_reading()?.overmap.as_ref()?,None);
     }

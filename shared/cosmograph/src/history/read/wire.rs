@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Lossless native v1/v2 wire facts, before geometry moved out of Part.
-//! Hashes always use these typed fields, never the input JSON's spelling/order.
-
 use super::*;
 use crate::{population, rules::Rules};
 use serde::{de::DeserializeOwned, Deserializer};
@@ -97,8 +91,6 @@ pub struct LegacyPopulation {
     pub next_id: Id,
 }
 
-/// Shared leaves keep their historical codec. Refuse discarded input members;
-/// this check supplies no digest or authority and cannot substitute raw hashing.
 pub(super) fn retained<'de, D, T>(d: D) -> std::result::Result<T, D::Error>
 where D: Deserializer<'de>, T: DeserializeOwned + Serialize {
     let input = serde_json::Value::deserialize(d)?;

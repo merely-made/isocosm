@@ -1,13 +1,3 @@
-//! A two-process session smoke over real QUIC. Run the host, copy its
-//! ticket, join from another terminal (same machine or another), and
-//! watch the client converge on the host's log hash.
-//!
-//!   cargo run -p isonetry --features iroh --example session_smoke -- host
-//!   cargo run -p isonetry --features iroh --example session_smoke -- join <TICKET>
-//!
-//! The host advances the turn order every two seconds; the client prints
-//! its applied count and log hash, which must track the host's.
-
 use std::time::Duration;
 
 use isocosm_core::{Facing, MapDocument, Token, TokenId, TurnList};

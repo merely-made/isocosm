@@ -1,25 +1,16 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Read native spatial facts through one owned window and native awareness.
-//! These values are derived presentations, never another world or event log.
-
 use super::{Region, WindowAttention};
 use crate::{Result, schema::{Id, Key, Part, PartId, BodyDocument}, simulation::Simulation,
     directing::readings::{self, Mode, View}};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Far/overmap/minimap content deliberately has no individual body identity.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Crowd { pub site: Id, pub lineage: Key, pub count: u64 }
 
-/// Geometry from an explicitly watched native site, at native identity grain.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VisibleBody {
     pub id: Id, pub lineage: Key, pub kingdom: Key, pub revision: u64,
     pub alive: bool,
-    /// Functional tissue summaries admitted by the same local close-up as geometry.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub allocations: BTreeMap<PartId, PartAllocation>,
     pub document: BodyDocument, pub patch: Option<isometer_space::places::PlaceId>,
@@ -31,9 +22,6 @@ pub struct PartAllocation {
     pub cells: BTreeMap<Key, u32>,
 }
 
-/// What the creature skin reads from an entity (case 1049): each part's
-/// matter ledger and its cells per function out of its capacity. A derived
-/// presentation input, like the allocations it is read beside.
 pub fn skin_parts(entity: &crate::schema::Entity) -> Vec<isometer_core::PartSkin> {
     let allocations = allocations(entity);
     entity
@@ -83,12 +71,10 @@ impl Simulation {
         Ok((held, readings::view(self, subject, mode)))
     }
 
-    /// Camera distance never causes a native watch or materializes members.
     pub fn far_crowds(&self, participant: Id, window: u64, mode: Mode) -> Result<Vec<Crowd>> {
         self.far_crowds_as(participant, window, mode, None)
     }
 
-    /// [`Self::far_crowds`] viewed as one of the participant's bodies (1065).
     pub fn far_crowds_as(&self, participant: Id, window: u64, mode: Mode, observer: Option<Id>)
         -> Result<Vec<Crowd>> {
         let (_, visible) = self.spatial_window(participant, window, mode, observer)?;
@@ -103,14 +89,11 @@ impl Simulation {
         Ok(crowds.into_iter().map(|((site, lineage), count)| Crowd { site, lineage, count }).collect())
     }
 
-    /// A close-up reads only its own admitted region, even when another active
-    /// window keeps a different region in the player's effective attention.
     pub fn region_reading(&self, participant: Id, window: u64, mode: Mode, site: Id)
         -> Result<RegionReading> {
         self.region_reading_as(participant, window, mode, site, None)
     }
 
-    /// [`Self::region_reading`] viewed as one of the participant's bodies (1065).
     pub fn region_reading_as(&self, participant: Id, window: u64, mode: Mode, site: Id, observer: Option<Id>)
         -> Result<RegionReading> {
         let observer = self.observer(participant, observer)?;
@@ -151,14 +134,11 @@ impl Simulation {
             self.state.population.get(*id).is_some_and(|e| e.resident_site() == Some(site))), bodies })
     }
 
-    /// An examiner may inspect only a body supplied by that same local
-    /// close-up and native awareness. A raw pointable ID grants no access.
     pub fn inspected_body(&self, participant: Id, window: u64, mode: Mode, site: Id, id: Id)
         -> Result<InspectedBody> {
         self.inspected_body_as(participant, window, mode, site, id, None)
     }
 
-    /// [`Self::inspected_body`] viewed as one of the participant's bodies (1065).
     pub fn inspected_body_as(&self, participant: Id, window: u64, mode: Mode, site: Id, id: Id,
         observer: Option<Id>) -> Result<InspectedBody> {
         let region = self.region_reading_as(participant, window, mode, site, observer)?;

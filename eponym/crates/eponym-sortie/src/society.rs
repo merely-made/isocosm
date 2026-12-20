@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The society the sortie reads, held in Eponym's world on Cosmograph (wing
-//! rulings 60, 63, 67 and 755): its peers are sim entities this receipt
-//! names, and every deed, ask, agreement, wound and dig is a native command
-//! at the tick it happens, the sim's clock brought up to it first.
-
 use eponym_play::identity::{SubjectId, Tick};
 use eponym_play::{World, WorldError, WorldIntent, founding};
 use cosmograph::history::Command;
@@ -19,7 +11,6 @@ use cosmograph_overlay::eponym::{
 };
 use cosmograph_overlay::{EntityHandle, Harm, PlaceHandle};
 
-/// What the society refuses with.
 pub type SocialError = WorldError;
 
 #[derive(Clone, Debug)]
@@ -38,7 +29,6 @@ impl Society {
         self.world.sim()
     }
 
-    /// Brings the sim's clock up to `at`.
     fn at(&mut self, at: Tick) -> Result<(), SocialError> {
         while self.world.sim().state().tick < at.0 {
             self.world.tick()?;
@@ -46,8 +36,6 @@ impl Society {
         Ok(())
     }
 
-    /// A peer, asserted as an authored character (769), arrives in the
-    /// played site and takes a one-part body.
     pub fn admit(
         &mut self,
         subject: SubjectId,
@@ -260,7 +248,6 @@ impl Society {
         )
     }
 
-    /// A dwelling, asserted as an authored place (769).
     pub fn found_dwelling(&mut self, key: &str, name: &str) -> Result<Id, SocialError> {
         let place = cosmograph::asserted::Place {
             key: key.into(),
@@ -295,7 +282,6 @@ impl Society {
         self.sim().home_of(self.id(subject))
     }
 
-    /// A wound of `cells` to `subject`, at a part drawn by its cells.
     pub fn wound(&mut self, subject: SubjectId, cells: u32, at: Tick) -> Result<(), SocialError> {
         self.at(at)?;
         let entity = self.id(subject);
@@ -308,7 +294,6 @@ impl Society {
         )?;
         Ok(())
     }
-    /// The body's revision in the sim (717: a severing moves it).
     pub fn body_revision(&self, subject: SubjectId) -> u64 {
         self.sim()
             .state()
@@ -317,7 +302,6 @@ impl Society {
             .map_or(0, |e| e.body_revision)
     }
 
-    /// `by` carves a sphere where it stands; returns the cells removed.
     pub fn carve(
         &mut self,
         by: SubjectId,
@@ -337,7 +321,6 @@ impl Society {
         }
     }
 
-    /// The world's hash, which every social fact is in.
     pub fn hash(&self) -> u64 {
         self.world.state_hash().unwrap_or(0)
     }

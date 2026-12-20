@@ -1,5 +1,3 @@
-//! Test-only requested-heap meter. Counts are per thread, so parallel tests do
-//! not disturb a measurement that allocates and frees on its own thread.
 use std::{
     alloc::{GlobalAlloc, Layout, System},
     cell::Cell,
@@ -11,10 +9,8 @@ struct Meter;
 #[global_allocator]
 static METER: Meter = Meter;
 fn add(bytes: isize) {
-    // Ignored during thread-local teardown, after any measurement has ended.
     let _ = LIVE.try_with(|live| live.set(live.get() + bytes));
 }
-// SAFETY: every call forwards to the system allocator with the caller's layout.
 unsafe impl GlobalAlloc for Meter {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         let p = unsafe { System.alloc(layout) };
@@ -42,7 +38,6 @@ unsafe impl GlobalAlloc for Meter {
         q
     }
 }
-/// Bytes requested and not yet freed by this thread.
 pub(super) fn live() -> isize {
     LIVE.with(Cell::get)
 }

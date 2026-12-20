@@ -1,32 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Where a body stands, what it costs, and whether the camera can see it.
-//!
-//! Split out of `bodies.rs` under the 600-line ceiling: everything here is
-//! arithmetic over a pose and a window, with no device and no projector.
-
 use super::{SceneBody, SlabWindow};
 
-/// What one prepared frame of bodies cost and contained.
-///
-/// Some counters are still Mesocosm's meanings (`carcasses`, `secretory_parts`
-/// and the two capsule `fallback_*` fields) and are written by a host after
-/// [`BodyLayer::prepare`] rather than by the layer. They stay on one struct
-/// while `Section` is still the thing that publishes the receipt.
-///
-/// [`BodyLayer::prepare`]: super::BodyLayer::prepare
 #[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct BodyFrameStats {
     pub material_parts: usize,
-    /// Host-written, over [`BodyLayer::drawn_materials`]: which material
-    /// channel is the noteworthy one is the host's vocabulary, not the
-    /// scene's.
-    ///
-    /// [`BodyLayer::drawn_materials`]: super::BodyLayer::drawn_materials
     pub secretory_parts: usize,
     pub candidates: usize,
     pub body_scale: f32,
@@ -42,10 +18,8 @@ pub struct BodyFrameStats {
     pub controlled_drawn: bool,
     pub mesh_builds: usize,
     pub mesh_upload_bytes: u64,
-    /// Content atlas bytes and levels the march loaded.
     pub march_upload_bytes: u64,
     pub march_loads: usize,
-    /// Placements the march drew, and contents it had no level of resident.
     pub marched: usize,
     pub unresident: usize,
     pub instance_upload_bytes: u64,
@@ -56,21 +30,14 @@ pub struct BodyFrameStats {
     pub foot_contacts: usize,
     pub planted_contacts: usize,
     pub swinging_contacts: usize,
-    /// Host-written count of bodies following an admitted root weight transfer.
     pub weight_shifting_bodies: usize,
-    /// Host-written: moving the body with every world-space sole retained.
     pub planted_body_transfers: usize,
-    /// Host-written: an admitted orientation change over planted support.
     pub pivoting_bodies: usize,
     pub support_contacts: usize,
-    /// A host-owned body's encode report, zero for caller-owned submission.
     pub body_tenant_internal_submissions: u64,
-    /// Qualifies estimates when a host tenant does not expose upload counters.
     pub body_upload_measurement: Option<&'static str>,
 }
 
-/// World origin of a body's mesh: its pose, with the document's own floor
-/// stood on `pose.position[1]` when the body is grounded.
 pub fn body_origin(body: &SceneBody<'_>) -> [f32; 3] {
     let mut origin = body.pose.position;
     if body.grounded {
@@ -79,12 +46,10 @@ pub fn body_origin(body: &SceneBody<'_>) -> [f32; 3] {
     origin
 }
 
-/// Squared distance from a pose to the window centre; the draw order's key.
 pub fn distance(at: [f32; 3], centre: [f32; 3]) -> f32 {
     (0..3).map(|i| (at[i] - centre[i]).powi(2)).sum()
 }
 
-/// Whether an axis-aligned world box meets the camera's oriented slab.
 pub fn intersects((min, max): ([f32; 3], [f32; 3]), window: SlabWindow) -> bool {
     if let Some(frustum) = &window.frustum {
         return frustum.touches(&window.axes, (min, max));
@@ -101,7 +66,6 @@ pub fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
     a.into_iter().zip(b).map(|(a, b)| a * b).sum()
 }
 
-/// The one depth attachment bodies, terrain and glyphs share.
 pub fn depth_target(
     device: &wgpu::Device,
     width: u32,

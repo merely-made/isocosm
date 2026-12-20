@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A quick-start world founded as a campaign in one step (case 1023; Mark: "Picker + packs from disk"):
-//! the pack laid over its drawn world, its founders entered by the founding
-//! door at the first tick, and the smallest table content beside it.
-
 use super::*;
 use isocosm_campaign::{CampaignWorld, DraftMap, LocalMapProposal, MapScale, StoryletProposal,
     StoryletRequirements};
 
-/// One map and one storylet named for the pack, and no world facts: the
-/// world's facts are the pack's, entered natively.
 pub fn quickstart_draft(pack: &cosmograph::quickstart::Pack) -> CampaignDraft {
     let mut world = CampaignWorld::default();
     world.storylets.insert("final".into(), StoryletProposal { key: "final".into(),
@@ -27,7 +18,6 @@ pub fn quickstart_draft(pack: &cosmograph::quickstart::Pack) -> CampaignDraft {
 }
 
 impl Campaign {
-    /// Found the quick-start pack `text` over a world drawn under `seed`.
     pub fn from_quickstart_for(text: &str, seed: u64, mode: Execution, purpose: Purpose,
         offered: Option<Offered<'_>>) -> Result<Prepared, FoundingError> {
         let native = |reason| FoundingError::Native(ReplayError { phase: crate::native::Phase::Founding, reason });

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native witness preimages, separate from the current table wire (809).
-//! Absent Character metadata preserves the former five-field preimage;
-//! present metadata remains witnessed. No hash algorithm or version changes.
-
 use crate::{asserted, population, schema::*};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -47,8 +40,6 @@ impl<'a> From<&'a asserted::Character> for Character<'a> {
     }
 }
 
-/// Same order and omissions as Entity; only authored Character is projected.
-/// Exhaustive destructuring makes added native fields require a review here.
 #[derive(Serialize)]
 pub(super) struct Entity<'a> {
     lineage: &'a Key,

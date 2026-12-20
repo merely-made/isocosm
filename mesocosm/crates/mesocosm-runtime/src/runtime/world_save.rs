@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's import adapter; the core carries the game as opaque bytes.
-
 use super::{Founded, GameSave, Loop, MODE, Runtime};
 use cosmograph::{
     Execution,
@@ -29,7 +24,6 @@ impl ImportSave for GameSave {
 }
 
 impl GameSave {
-    /// Read only Mesocosm's section, leaving every other section opaque.
     pub fn from_world(saved: &WorldSave) -> Result<Self, String> {
         if saved.format != FORMAT_VERSION {
             return Err("unknown mode-host save format".into());
@@ -51,9 +45,6 @@ impl GameSave {
 }
 
 impl Runtime {
-    /// Adopt the accepted product section before capturing a presentation.
-    /// This does not advance or publish the world. A missing, malformed or
-    /// invalid product section cannot be retagged as a current picture.
     pub fn synchronize_view(&mut self) -> Result<(), String> {
         self.refresh();
         if self.seen != Some(self.world().revision()?) {
@@ -65,11 +56,8 @@ impl Runtime {
         Ok(())
     }
 
-    /// The core envelope, including sections owned by absent products.
     pub fn save_world(&self) -> Result<WorldSave, String> {
         let mut saved = self.world().save()?;
-        // An endpoint may have published since this driver last acted. Its
-        // section is then newer than the local product mirror.
         if self.seen == Some(self.world().revision()?) {
             let game = self
                 .product()
@@ -79,8 +67,6 @@ impl Runtime {
                 serde_json::to_vec(&game).map_err(|why| why.to_string())?,
             );
         } else if self.driver.queued_len() > 0 {
-            // Another section's publication must not lose this driver's pending
-            // input. Keep the latest game, replacing only the owned queue.
             let mut game = GameSave::from_world(&saved)?.spatial;
             game.continuation
                 .as_mut()
@@ -94,8 +80,6 @@ impl Runtime {
         Ok(saved)
     }
 
-    /// Select a grammar by its discriminator, so a broken world envelope
-    /// cannot fall back to a legacy save and silently lose its sections.
     pub fn decode_world_save(bytes: &[u8]) -> Result<WorldSave, String> {
         let value: serde_json::Value =
             serde_json::from_slice(bytes).map_err(|why| why.to_string())?;
@@ -113,7 +97,6 @@ impl Runtime {
         }
     }
 
-    /// Load native authority in the core, then restore Mesocosm's saved loop.
     pub fn resume_world(
         saved: WorldSave,
         ticks_per_second: u32,
@@ -129,8 +112,6 @@ impl Runtime {
         let world = World::resume(saved, execution)?;
         let (lp, founded, verified) = world.read(|session| {
             let verified = crate::continuation::validate_replayed_question(session, &game.spatial)?;
-            // Interim restores the controller metadata without issuing native
-            // commands. Its temporary session is discarded; the core owns play.
             let continuation = game.spatial.continuation.as_ref();
             let settings = continuation.map(|c| c.settings);
             let saved_mode = settings

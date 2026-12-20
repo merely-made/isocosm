@@ -1,34 +1,20 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! CPU queries over the actual double-sided faces submitted by the renderer.
-
 use glam::{DMat4, DVec3, Vec3};
 use isometer_core::PartId;
 
 use super::pose::{clip_contains, model_matrix, validate_body, validate_clip};
 use super::{ClipSlab, LiveBody, LiveBodyError};
 
-/// One addressed surface in the caller's submitted body slice.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BodyHit {
     pub body_index: usize,
     pub part: PartId,
-    /// Distance in world units, independent of the input direction's length.
     pub distance: f32,
     pub point: [f32; 3],
-    /// Distinct part identities hit at the same reported f32 distance.
-    /// The lowest (body_index, PartId) wins. This stable CPU policy does not
-    /// promise the GPU's colour owner where surfaces coincide.
     pub tied: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BodyQueryError {
-    /// Ray values must be finite, direction nonzero, and far nonnegative.
     InvalidRay,
     Scene(LiveBodyError),
 }
@@ -39,8 +25,6 @@ impl From<LiveBodyError> for BodyQueryError {
     }
 }
 
-/// World bounds of posed geometry, before clipping; empty geometry has none.
-/// These use the same part matrices as drawing, including parent rotation.
 pub fn body_bounds(body: LiveBody<'_>) -> Result<Option<([f32; 3], [f32; 3])>, LiveBodyError> {
     validate_body(body)?;
     let mut min = Vec3::splat(f32::INFINITY);
@@ -67,7 +51,6 @@ pub fn body_bounds(body: LiveBody<'_>) -> Result<Option<([f32; 3], [f32; 3])>, L
     Ok(seen.then_some((min.to_array(), max.to_array())))
 }
 
-/// A part's local voxel frame, identical to drawing and posed face queries.
 pub fn part_transform(body: LiveBody<'_>, part: PartId) -> Result<[[f32; 4]; 4], LiveBodyError> {
     validate_body(body)?;
     let p = body
@@ -79,8 +62,6 @@ pub fn part_transform(body: LiveBody<'_>, part: PartId) -> Result<[[f32; 4]; 4],
     Ok(model_matrix(body, p.yaw, p.pivot, p.pivot_at).to_cols_array_2d())
 }
 
-/// One actual meshed face, transformed by the same part matrix used to draw.
-/// This is before clipping or occlusion, and is not a whole-body exterior test.
 pub fn posed_quad(
     body: LiveBody<'_>,
     part: PartId,
@@ -110,14 +91,6 @@ pub fn posed_quad(
     Ok(points)
 }
 
-/// Nearest submitted surface along a ray, including distance zero and far.
-///
-/// Query only the successfully drawn projection snapshot. This function does
-/// not know omitted bodies, terrain rendered elsewhere, or document clipping.
-/// Slabs and bounds reject actual faces; they do not create cut caps. Quad
-/// edges are inclusive, and rays parallel to a face do not hit that face.
-/// Distances are compared at returned f32 precision, with ties documented on
-/// `BodyHit`. No framebuffer coverage equivalence is claimed at raster edges.
 pub fn pick_bodies(
     bodies: &[LiveBody<'_>],
     origin: [f32; 3],
@@ -136,8 +109,6 @@ pub fn pick_bodies(
     for body in bodies {
         validate_body(*body)?;
     }
-    // Use double precision for the inverse and intersection, but invert the
-    // exact f32 matrix sent to the GPU. Tiny positive body scales remain valid.
     let origin = DVec3::from_array(origin.map(f64::from));
     let direction = DVec3::from_array(direction.map(f64::from)).normalize();
     let mut best: Option<BodyHit> = None;
@@ -149,7 +120,6 @@ pub fn pick_bodies(
                 return Err(LiveBodyError::InvalidBody.into());
             }
             let local_origin = inverse.transform_point3(origin);
-            // Do not normalize again: the parameter must remain world distance.
             let local_direction = inverse.transform_vector3(direction);
             let mesh = body
                 .mesh
@@ -160,7 +130,6 @@ pub fn pick_bodies(
                 if local_direction[axis] == 0.0 {
                     continue;
                 }
-                // Match the f32 local vertex coordinates uploaded by drawing.
                 let plane = f64::from(quad.origin[axis] as f32);
                 let distance = (plane - local_origin[axis]) / local_direction[axis];
                 if distance < 0.0 || distance > f64::from(far) || !distance.is_finite() {

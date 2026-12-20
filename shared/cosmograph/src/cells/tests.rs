@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H15 in the sim, over drawn worlds: the cells hold each
-//! site's fluid account after every tick; a space dug below the water level
-//! floods to it and stops, and its settled water wakes when a cell opens
-//! beside it; fire burns to smoke and ash under the act that lit it, the
-//! total held; water on lava makes glass with the masses balanced; and the
-//! grain reaches the same state however an advance is cut and whoever
-//! watches the site.
-
 use super::*;
 use crate::hunks::WorldEffect;
 use crate::{rules::AccountKind, schema::fields::Conversion, simulation::matter};
@@ -21,8 +10,6 @@ const FULL: u64 = 1_000;
 const WATER: &str = "test:water";
 const SMOKE: &str = "test:smoke";
 
-/// A drawn world whose water flows, wood burns to ash and smoke, and water
-/// on lava makes glass; every site dry, its water level `dry` under ground.
 struct World {
     sim: Simulation,
     site: Id,
@@ -213,7 +200,6 @@ impl World {
             .unwrap();
     }
 
-    /// The water level, `dy` over the ground at the drawn spot.
     fn flood_level(&mut self, dy: i64) -> i64 {
         let level = self.top + dy;
         for s in self.sim.state.sites.values_mut() {
@@ -222,7 +208,6 @@ impl World {
         level
     }
 
-    /// G1 and the conserved total, as they must stand after every tick.
     fn holds(&self) {
         assert_eq!(
             matter(&self.sim.state, &self.sim.genesis.rules),
@@ -251,7 +236,6 @@ impl World {
         rules_id(&self.sim.genesis, "test:smoke").unwrap()
     }
 
-    /// A cell as the store holds it.
     fn stored(&self, cell: [i64; 3]) -> u8 {
         let view = self.sim.atlas().unwrap();
         let empty = store::empty(0);
@@ -269,14 +253,11 @@ impl World {
             .map_or(0, |(_, a)| a)
     }
 
-    /// Whether every brick sleeps and no heat emitter stands.
     fn idle(&self) -> bool {
         let p = Physics::of(&self.sim.genesis).unwrap().unwrap();
         !self.sim.cells_due(&p)
     }
 
-    /// Advances a tick at a time while the grain works, up to `n`, holding
-    /// G1 and the total after each; returns the ticks it took.
     fn run(&mut self, n: u64) -> u64 {
         for k in 0..n {
             self.sim.advance(1).unwrap();
@@ -334,30 +315,24 @@ fn a_world_refuses_physics_it_cannot_run() {
     let at = |g: &crate::simulation::Genesis, k: &str| {
         g.world.materials.iter().position(|m| m.key == k).unwrap()
     };
-    // A flowing account shared with a solid.
     assert!(refused(&|g| {
         let i = at(g, "test:ash");
         g.world.materials[i].account = Some(WATER.into());
     }));
-    // A conversion whose masses do not balance.
     assert!(refused(&|g| {
         let i = at(g, "test:glass");
         g.world.materials[i].density = Some(4_999);
     }));
-    // Wood with no smoke for what it spends past its ash.
     assert!(refused(&|g| {
         let i = at(g, "test:wood");
         g.world.materials[i].burn.as_mut().unwrap().smoke = None;
     }));
-    // A Stored channel naming a condition the rules do not declare.
     assert!(refused(&|g| {
         g.rules.conditions.remove(HEAT);
     }));
-    // A channel at a grain not built.
     assert!(refused(
         &|g| g.world.fields.channels[0].grain = Grain::Columns
     ));
-    // Conserved meaning a condition.
     assert!(refused(
         &|g| g.world.fields.channels[2].class = Class::Conserved
     ));
@@ -393,7 +368,6 @@ fn water_on_lava_makes_glass_and_the_masses_balance() {
             w.sim.conserved, total,
             "seed {seed}: the water left with the glass"
         );
-        // Control: water poured on rock beside it stays water.
         let pour = WorldEffect::Pour {
             material: "world:water".into(),
             at: [x + 1, w.top + 1, z],

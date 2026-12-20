@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::Reading;
 use cosmograph::schema::Id;
 
 impl Reading<'_> {
-    /// The native admitted site and edit history supply the lifted space.
     pub fn lift(&self, site: Id, level: u8, at: [u32; 2]) -> Result<isometer_space::Chunk, String> {
         self.session.sim.lift(site, level, at)
     }

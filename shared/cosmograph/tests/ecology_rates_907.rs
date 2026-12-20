@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Rulings 906 and 907. The generator's rates stay the stock rates, and the
-//! A1 preset is named, never a default. Individual lifespans (906): from age
-//! 60 each member of a lineage can die at 2.5 percent a tick, never past the
-//! lineage's drawn lifespan, which is the ceiling; the hazard is declared only
-//! where the ceiling is above maturity, so stock worlds do not carry it.
-
 use cosmograph::{
     Founding,
     ecology::Rates,

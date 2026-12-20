@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Standing and asks (rulings 51, 56, 60, 63 and 67; Eponym's social family
-//! re-expressed in native nouns with its world move, 755): a peer is an
-//! entity, its crafts the skills its world's vocabulary declares (778) and
-//! its caution a disposition; a deed is
-//! an act leaving a world event; standing is folded from deeds; a standing
-//! agreement lives in the world's state; a home is a site held under one.
-//! **Nothing here commands anyone**: offers are put, answers come back, and
-//! a holder whose premises changed declines under its agreement.
-
 use crate::schema::*;
 use serde::{Deserialize, Serialize};
 
@@ -35,7 +23,6 @@ pub use terms::{
     Offer, Terms, Work, caution_of, craft_name, grade_of,
 };
 
-/// A social act, as the log carries it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Social {
     Deed { doer: Id, toward: Option<Id>, kind: DeedKind },
@@ -47,7 +34,6 @@ pub enum Social {
     OfferHome { offer: Offer, dwelling: Id },
 }
 
-/// What a social act came to.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Answer {
     Deed(Key),

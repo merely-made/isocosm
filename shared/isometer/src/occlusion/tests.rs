@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H10's occlusion draws (the hunks plan): over drawn edits and drawn
-//! movers, the volume rebuilt brick by dirty brick equals one rebuilt whole;
-//! a hunk moving at a grid placement covers its footprint exactly; the
-//! kernel's words equal the definition's bit for bit; and no crate of the
-//! sim can reach this crate to name the type. Each beside a control.
-
 use super::*;
 use isometer_core::hunk::{CubeRotation, HunkId, Orientation, Placement, Quat};
 use isometer_space::fixture::Grid;
@@ -20,7 +11,6 @@ fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     draw(seed, domain, values) % n
 }
 
-/// The occupancy view's solid bit, as the volume reads it.
 fn solid(volume: &Volume) -> impl Fn([i64; 3]) -> bool + '_ {
     let m = volume.materials;
     move |at| {
@@ -45,7 +35,6 @@ fn ring(volume: &Volume) -> ([i64; 3], [i64; 3]) {
     )
 }
 
-/// A drawn edit near the surface: a carve or a fill, sphere or box.
 fn edit(seed: u64, i: u64, volume: &Volume) -> Edit {
     let [x, z] = [0, 1].map(|k| 5 + r(seed, "column", &[i, k], SIDE - 10) as i64);
     let top = (volume.datum..volume.ceiling())
@@ -105,8 +94,6 @@ fn hunk(content: &HunkContent, at: [i64; 3], orientation: Orientation, rest: Res
     }
 }
 
-/// Drawn movers about the ground's top, below `ceiling`: moving hunks under
-/// free turns and posed part boxes, some reaching past the ring.
 fn movers(seed: u64, round: u64, ceiling: i64) -> Vec<Mover> {
     (0..1 + r(seed, "movers", &[round], 5))
         .filter_map(|i| {
@@ -141,7 +128,6 @@ fn movers(seed: u64, round: u64, ceiling: i64) -> Vec<Mover> {
         .collect()
 }
 
-/// A volume laid whole from `volume` and composed once under `movers`.
 fn rebuilt(volume: &Volume, movers: &[Mover]) -> Occlusion {
     let (min, max) = ring(volume);
     let mut fresh = Occlusion::new(min, max).unwrap();
@@ -157,10 +143,6 @@ fn same(a: &Occlusion, b: &Occlusion) -> bool {
     })
 }
 
-/// Each round edits the ground and moves the movers: the volume rebuilt by
-/// its dirty bricks equals one laid and composed whole. Controls: movers
-/// set bits the ground lacks, those bits clear once they leave, and a
-/// volume that skips a round's dirty boxes differs.
 #[test]
 fn rebuilding_dirty_bricks_equals_rebuilding_the_whole_over_drawn_edits() {
     for seed in [5_u64, 17, 23] {
@@ -208,9 +190,6 @@ fn rebuilding_dirty_bricks_equals_rebuilding_the_whole_over_drawn_edits() {
     }
 }
 
-/// A hunk moving at a cube turn on whole cells covers exactly the cells
-/// its footprint would rest on, under every turn. Control: moved three
-/// quarters of a cell, the cover moves a cell.
 #[test]
 fn a_hunk_at_a_grid_placement_covers_its_footprint() {
     for (i, turn) in CubeRotation::all().enumerate() {
@@ -249,8 +228,6 @@ fn a_hunk_at_a_grid_placement_covers_its_footprint() {
         covered.sort();
         footprint.sort();
         assert_eq!(covered, footprint, "turn {i}");
-        // Three quarters of a cell along world x: every cell centre falls
-        // in the voxel one back, so the cover is the footprint a cell on.
         let off = Hunk {
             placement: Placement {
                 at: [at[0] + MOTION_SCALE * 3 / 4, at[1], at[2]],
@@ -273,10 +250,6 @@ fn a_hunk_at_a_grid_placement_covers_its_footprint() {
     }
 }
 
-/// Neither the sim nor the edition rules can name the volume: no crate
-/// under `cosmograph` or `isocosm-system`, through any path dependency of
-/// any kind, reaches this crate. Control: this crate's own manifest is
-/// reached from the Isocosm root, which may name it.
 #[test]
 fn no_crate_of_the_sim_reaches_this_crate() {
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -295,8 +268,6 @@ fn no_crate_of_the_sim_reaches_this_crate() {
     );
 }
 
-/// Every crate directory `start` reaches by path dependencies, normal, dev
-/// or build, workspace-inherited ones resolved from the repository root.
 fn path_closure(start: &std::path::Path, repo: &std::path::Path) -> Vec<std::path::PathBuf> {
     let read = |dir: &std::path::Path| -> toml::Table {
         toml::from_str(&std::fs::read_to_string(dir.join("Cargo.toml")).unwrap()).unwrap()
@@ -349,9 +320,6 @@ fn path_closure(start: &std::path::Path, repo: &std::path::Path) -> Vec<std::pat
     seen
 }
 
-/// The kernel's words equal the definition's bit for bit over drawn edits
-/// and movers. Control: a packed input with one mover a cell off gives
-/// other words, on both sides alike.
 #[cfg(feature = "cubecl")]
 #[test]
 fn the_kernel_equals_the_definition_bit_for_bit() {

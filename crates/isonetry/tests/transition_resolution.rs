@@ -1,14 +1,3 @@
-//! Doorway crossings as resolved payloads (H1).
-//!
-//! The receipts for H1's done-conditions: one crossing produces one verdict
-//! naming every consequence; peers apply it without deriving anything; a peer
-//! that arrives after the crossing rebuilds the same state from the log alone;
-//! and taking the same crossing twice takes it once.
-//!
-//! They live apart from `replication.rs` because they prove properties of the
-//! travel *payload* rather than of replication: what the authority says, and
-//! what a peer is thereby spared from working out.
-
 use cosmograph::asserted::{Assertion, Authored};
 use isocosm_campaign::{
     EquipmentSlot, Inventory, ItemId, ItemInstance, MapPoint, MapScale, MapTransition,
@@ -22,9 +11,6 @@ use isonetry::{
     TransitionResolved, apply_game, resolve_transition,
 };
 
-/// Two prepared maps joined by a door. `field` holds A's knight and a goblin
-/// that is DM furniture, so the knight is the last player out and the board
-/// follows it through; `hut`'s entry door faces back.
 #[test]
 fn uncontrolled_faction_residents_do_not_hold_the_party_board() {
     let mut state = origin();
@@ -170,7 +156,6 @@ fn walk_to_the_gate(sim: &mut Sim) {
     }));
 }
 
-/// Rule the crossing the knight is standing in, without committing it.
 fn rule(sim: &Sim, nonce: u64) -> TransitionResolved {
     resolve_transition(sim.host.state(), TokenId(1), RequestId::host(nonce))
         .expect("the knight is standing on the gate")
@@ -210,13 +195,9 @@ fn a_doorway_crossing_names_every_consequence() {
         value: 1,
         mobility: Some((2, 6)),
     });
-    // Five ticks pass in the field while the hut sits at zero.
     sim.host_event(GameEvent::TimeAdvanced { ticks: 5 });
     walk_to_the_gate(&mut sim);
 
-    // Every field below is one thing a peer used to work out for itself from
-    // `Traveled { token }`: which door, which map, which tile, which id, which
-    // inventories, what the clocks became, and whether the board followed.
     let ruled = rule(&sim, 1);
     assert_eq!(
         ruled,
@@ -225,21 +206,15 @@ fn a_doorway_crossing_names_every_consequence() {
             token: TokenId(1),
             from_map: "field".to_owned(),
             to_map: "hut".to_owned(),
-            // The hut's named entry door, free, so the outward scan stops there.
             landing: (1, 1),
-            // Nobody in the hut holds id 1, so the knight keeps its own.
             arrival: TokenId(1),
-            // Nothing carried, nothing to re-key.
             inventory_remaps: Vec::new(),
-            // Nobody arrives before they left: the hut is pulled up to 5.
             destination_clock: 5,
-            // The goblin is DM furniture, so the knight is the last player out.
             activated: Some("hut".to_owned()),
         },
         "the crossing names every consequence the old derivation computed"
     );
 
-    // And applying it lands exactly what the derivation used to land.
     sim.host_event(GameEvent::TransitionResolved(ruled));
     let host = sim.host.state();
     assert_eq!(host.active_map.as_deref(), Some("hut"));
@@ -265,7 +240,6 @@ fn a_doorway_crossing_names_every_consequence() {
 #[test]
 fn an_identity_collision_is_named_with_the_inventory_that_follows_it() {
     let mut base = origin();
-    // The hut already has a resident holding the knight's id.
     base.maps
         .get_mut("hut")
         .unwrap()
@@ -287,8 +261,6 @@ fn an_identity_collision_is_named_with_the_inventory_that_follows_it() {
     walk_to_the_gate(&mut sim);
 
     let ruled = rule(&sim, 1);
-    // Ids are per-map but inventories key on them globally, so the replacement
-    // and the re-key are two named consequences of one crossing.
     assert_eq!(ruled.arrival, TokenId(3), "minted above every id in play");
     assert_eq!(ruled.inventory_remaps, vec![(TokenId(1), TokenId(3))]);
     assert_eq!(ruled.landing, (1, 1), "the entry door is still free");
@@ -314,11 +286,6 @@ fn an_identity_collision_is_named_with_the_inventory_that_follows_it() {
 
 #[test]
 fn a_late_joiner_reconstructs_the_crossing_from_the_log_alone() {
-    // H1's headline receipt, and the one the adjudication plan never landed. A
-    // crossing is now a fact in the log rather than an instruction to re-derive
-    // one, so a peer that was not in the room when it happened reaches the same
-    // state two independent ways: seeded from a snapshot and fed the tail, and
-    // replayed from the origin over nothing but the ordered log.
     let mut sim = Sim::new(HostSession::new(origin()));
     sim.connect(PeerId(10));
     sim.client_hello(PeerId(10), "A");
@@ -331,7 +298,6 @@ fn a_late_joiner_reconstructs_the_crossing_from_the_log_alone() {
     sim.host_event(GameEvent::TransitionResolved(rule(&sim, 1)));
     assert_eq!(sim.host.state().active_map.as_deref(), Some("hut"));
 
-    // One: a peer that arrives *after* the crossing.
     let hash_at_join = sim.host.log_hash();
     let seq_at_join = sim.host.seq();
     sim.connect(PeerId(20));
@@ -344,8 +310,6 @@ fn a_late_joiner_reconstructs_the_crossing_from_the_log_alone() {
     assert_eq!(joiner.log_hash(), hash_at_join);
     assert_eq!(joiner.applied(), seq_at_join);
 
-    // Two: the log alone. Origin plus entries, replayed by a machine that saw
-    // none of it happen, with no snapshot to copy from.
     let history = sim.host.history().clone();
     let source = GameSourceHistory::new(origin(), history.clone());
     let replayed = source
@@ -364,8 +328,6 @@ fn a_late_joiner_reconstructs_the_crossing_from_the_log_alone() {
     );
     assert_eq!(rebuilt.seq(), sim.host.seq());
 
-    // And play carries on, with the late joiner converged on the peer that saw
-    // the whole thing.
     sim.host_event(GameEvent::TurnAdd(TokenId(1)));
     sim.host_event(GameEvent::TurnAdvance);
     assert_converged(&sim);
@@ -373,11 +335,6 @@ fn a_late_joiner_reconstructs_the_crossing_from_the_log_alone() {
 
 #[test]
 fn applying_a_crossing_reads_no_door_table() {
-    // The sharp edge of apply-only. Re-author the doors out of the world and
-    // replay: the derivation would have refused (nobody is standing on a door
-    // any more, and there is no target to look up), while a payload that names
-    // its own ends lands identically. Which is the proof that applying one
-    // consults no transition table at all.
     let mut sim = Sim::new(HostSession::new(origin()));
     sim.connect(PeerId(10));
     sim.host_event(GameEvent::TimeAdvanced { ticks: 5 });
@@ -404,10 +361,6 @@ fn applying_a_crossing_reads_no_door_table() {
 
 #[test]
 fn a_repeated_crossing_is_a_no_op() {
-    // The H0 ledger, over the H1 payload: a crossing is taken once, by the
-    // identity the authority stamped on it. Without this a retransmit would
-    // walk the knight through the same door twice, and the second walk would
-    // find it standing somewhere else entirely.
     let mut sim = Sim::new(HostSession::new(origin()));
     sim.connect(PeerId(10));
     walk_to_the_gate(&mut sim);
@@ -420,10 +373,6 @@ fn a_repeated_crossing_is_a_no_op() {
         .expect("a repeat is accepted and ignored, not rejected");
     assert_eq!(again, after_first, "the second application moved something");
 
-    // And by identity, not by content: the same crossing renumbered is a second
-    // verdict, so it is judged on its merits rather than swallowed. Here it is
-    // refused because the knight now stands in the hut and no longer departs
-    // the field -- a refusal, which a duplicate would never have produced.
     let mut renumbered = ruled;
     renumbered.request = RequestId::host(2);
     let mut third = after_first.clone();

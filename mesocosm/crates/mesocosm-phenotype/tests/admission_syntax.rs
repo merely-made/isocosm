@@ -1,19 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Admission reads TOML as authored and JSON as still accepted (wing design
-//! record, ruling 624), and the syntax never reaches the ruleset digest.
-
 use std::path::{Path, PathBuf};
 
 use cosmograph::process::Registry;
 
 use mesocosm_phenotype::*;
 
-/// A scratch pack root, unique to one test and cleaned up by it.
 struct Scratch(PathBuf);
 
 impl Scratch {

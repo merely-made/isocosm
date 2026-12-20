@@ -1,16 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 8, steps 8e and 8i: care (rulings 526 to 528 and 554). A
-//! parent finds its own young by the child relation; a fed parent nurses
-//! a hungry, unweaned young with milk from its provision; and a young is
-//! weaned the first time it is fed, nursed no more.
-
 use super::*;
 
-/// Care finds its own young (526): an act requiring the child relation
-/// is refused another grazer and accepted on the child, and a scheduled
-/// pass of it finds the child for itself.
 #[test]
 fn a_parent_finds_its_own_young() {
     let (g, id) = world(1, 12);
@@ -49,9 +38,6 @@ fn a_parent_finds_its_own_young() {
     assert_eq!(held(&s, &child, "provision:1"), 6);
 }
 
-/// A scheduled pass of the act chooses its target by the selector and the
-/// requirements together, so it finds the child; without the relation it
-/// takes the first grazer at the site.
 #[test]
 fn a_scheduled_pass_finds_the_young_by_the_relation() {
     for young in [true, false] {
@@ -77,9 +63,6 @@ fn a_scheduled_pass_finds_the_young_by_the_relation() {
     }
 }
 
-/// Milk (527, 528, 551): a parent whose stores are full nurses its hungry
-/// young from its provision, digested into the young's tissue as far as it
-/// has room; a parent still filling its stores does not.
 #[test]
 fn a_fed_parent_nurses_its_hungry_young_and_a_hungry_one_does_not() {
     for fed in [true, false] {
@@ -118,9 +101,6 @@ fn a_fed_parent_nurses_its_hungry_young_and_a_hungry_one_does_not() {
     }
 }
 
-/// Weaning (554): a brood's young are born unweaned; one is not weaned
-/// while hungry, is weaned once its stores fill, and is nursed no more,
-/// hungry again or not.
 #[test]
 fn a_young_is_weaned_the_first_time_it_is_fed() {
     let (mut g, id) = world(1, 12);
@@ -152,7 +132,6 @@ fn a_young_is_weaned_the_first_time_it_is_fed() {
     let (outcome, _) = run_on(&mut s, kid, None, "body:wean-1");
     assert_eq!(outcome, "\"Accepted\"");
     assert!(!unweaned(&s));
-    // Hungry again after its rent, and the parent fed and provisioned.
     run(&mut s, kid, "body:upkeep-1");
     run(&mut s, id, "test:feed");
     let (outcome, _) = run_on(&mut s, id, Some(kid), "body:nurse-1");

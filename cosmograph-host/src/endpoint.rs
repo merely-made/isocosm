@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The core's Graphshell inspection endpoint (rulings 896, 899 and 901).
-//! One projection of the world: a world card, a card per site with its
-//! routes, and the stored groups of an examined site. Examining a site or
-//! inspecting a group is curation, stepping is domain truth, and saving is an
-//! external effect. It reads native state as a creative observer, so it is
-//! an inspection surface, never a player's view. `disclosure` is what the
-//! product endpoints share with it.
-
 mod cards;
 pub mod disclosure;
 pub mod graph;
@@ -36,7 +25,6 @@ pub const SAVE: &str = "cosmograph.save";
 const ADAPTER: &str = "cosmograph.world";
 pub use graph_world::{BIRTH, BRANCH, DEATH, FILTER, GRAPH, LINE, SCRUB};
 
-/// What the inspector has examined, kept between snapshots.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Curation {
     pub site: Option<u64>,
@@ -48,7 +36,6 @@ pub struct SimEndpoint {
     save_to: Option<PathBuf>,
     curation: Curation,
     disclosure: Disclosure,
-    /// The world-graph projection's own disclosure, view and timeline (H9).
     graph: graph_world::GraphSession,
 }
 
@@ -64,7 +51,6 @@ impl SimEndpoint {
     pub fn graph(&self) -> &graph_world::GraphSession { &self.graph }
 }
 
-/// The ticks a step asks for: an empty payload is one, else `{"ticks": n}`.
 fn ticks(payload: &[u8]) -> Result<u64, String> {
     if payload.is_empty() { return Ok(1); }
     let value: serde_json::Value = chirograph::wire::decode(payload).map_err(|e| e.to_string())?;

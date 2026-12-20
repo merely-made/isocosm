@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bench world with one authored party and its membership relation.
 use super::*;
 use cosmograph::party::{Change, Outcome};
 
@@ -33,7 +29,6 @@ pub fn disclose(participant: Id, member: Id, sites: &[Id]) -> Command {
 
 pub fn outcome(result: cosmograph::Result<String>) -> Outcome { serde_json::from_str(&result.unwrap()).unwrap() }
 
-/// Three played bodies; the first two participants are the party's players.
 pub fn table(w: &World) -> (Session, [Id; 3]) {
     let mut s = Session::new(w.genesis.clone(), Execution::Individuals).unwrap();
     let players = w.bodies.map(|body| join_take(&mut s, body));

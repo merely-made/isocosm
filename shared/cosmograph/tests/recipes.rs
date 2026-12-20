@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 8, step 8a: what bodies develop from as world data (rulings
-//! 478, 510, 511, 516, 518, 530 and 531). Kinds are part templates in the
-//! rules, a lineage keeps its recipe, policy, domain, lexicon and clutch,
-//! a part keeps its offset, and all of it round-trips; a world without any
-//! of it serializes as before.
-
 use cosmograph::{
     digest,
     probe::BodyFounding,
@@ -31,7 +22,6 @@ fn template(half_extent: [i32; 3], cells: &[(&str, u32)]) -> Template {
     }
 }
 
-/// The grazer's body as a recipe: a lump bearing a pair of limbs.
 fn developed() -> Genesis {
     let mut g = world();
     g.rules.kinds.extend([
@@ -88,8 +78,6 @@ fn development_round_trips_and_a_world_without_it_serializes_as_before() {
     let back: Genesis = serde_json::from_str(&text).unwrap();
     assert_eq!(back, g);
     assert_eq!(digest(&back), digest(&g));
-    // The control: a world that asks for no bodies, the ecology family's
-    // (525), names none of the new fields.
     let plain = serde_json::to_string(&cosmograph::Founding::default().generate().unwrap()).unwrap();
     let named = |text: &str, field: &str| text.contains(&format!("\"{field}\""));
     for field in ["kinds", "affinity", "development"] {
@@ -98,8 +86,6 @@ fn development_round_trips_and_a_world_without_it_serializes_as_before() {
     for field in ["kinds", "affinity", "development", "offset"] {
         assert!(!named(&plain, field), "{field}");
     }
-    // Its rates name a provision of their own; no account is one, as the
-    // probe's are.
     let account = "\"provision\":true";
     assert!(text.contains(account) && !plain.contains(account));
 }
@@ -152,41 +138,35 @@ fn what_a_development_cannot_be_is_refused() {
     let set = |g: &mut Genesis, d: Development| {
         g.lineages.get_mut("lineage:1").unwrap().development = Some(d);
     };
-    // A kind with more cells than its box holds (a [2,2,2] lump holds 8).
     let over = refused(&|g| {
         let lump = g.rules.kinds.get_mut("kind:lump").unwrap();
         lump.cells.insert("function:store".into(), 3);
     });
     assert!(over.contains("more cells"), "{over}");
-    // A recipe naming a kind its lexicon lacks.
     let unlearned = refused(&|g| {
         let mut d = dev(g);
         d.lexicon = BTreeSet::from(["kind:lump".to_string()]);
         set(g, d);
     });
     assert!(unlearned.contains("lexicon lacks"), "{unlearned}");
-    // A domain the world's three lack.
     let foreign = refused(&|g| {
         let mut d = dev(g);
         d.domain = 3;
         set(g, d);
     });
     assert!(foreign.contains("domain"), "{foreign}");
-    // Absence odds over one.
     let odds = refused(&|g| {
         let mut d = dev(g);
         d.recipe.absence = [13, 12];
         set(g, d);
     });
     assert!(odds.contains("absence"), "{odds}");
-    // A clutch of none.
     let clutch = refused(&|g| {
         let mut d = dev(g);
         d.clutch = 0;
         set(g, d);
     });
     assert!(clutch.contains("clutches"), "{clutch}");
-    // An account both a reserve and a provision.
     let both = refused(&|g| {
         g.rules.accounts.insert(
             "reserve:1".into(),

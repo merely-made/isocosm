@@ -1,4 +1,3 @@
-# Seeded structural combinations through actual native controls.
 wait 1200
 assert snap ready == yes
 click role:button Generation controls

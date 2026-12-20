@@ -1,21 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a body's colour table does to its pixels, pinned pixel by pixel.
-//!
-//! The fallback path is asserted against arithmetic computed here on the CPU —
-//! `srgb(material_colour(material) * face_shade(..) * tint)`, which is what
-//! the pass has always drawn — so any change to it, a palette leaking into a
-//! body that carries none included, fails these rather than passing silently.
-//!
-//! **Tolerance.** One code value per channel. The comparison crosses a GPU's
-//! `pow` against this machine's, and `Rgba8Unorm` quantises the result; a
-//! wrong colour misses by far more than one code value, and the crate's own
-//! header already refuses byte equality across drivers.
-
 use super::*;
 use isometer_core::VolumeRef;
 use isometer_mesh::Volume;
@@ -23,8 +5,6 @@ use isometer_mesh::Volume;
 const SIZE: u32 = 16;
 const TOLERANCE: i32 = 1;
 
-/// Straight down: every probe pixel lands on a `+Y` face, whose shade is
-/// exactly 1.0, so a palette entry survives to the frame as its own byte.
 const ABOVE: [[f32; 4]; 4] = [
     [0.9, 0.0, 0.0, 0.0],
     [0.0, 0.0, -0.2, 0.0],
@@ -32,8 +12,6 @@ const ABOVE: [[f32; 4]; 4] = [
     [-0.9, -0.9, 0.7, 1.0],
 ];
 
-/// Along `+X`: the probe lands on a `+X` face, shade 0.78, which is where the
-/// face shading is checked to still multiply a table entry.
 const ASIDE: [[f32; 4]; 4] = [
     [0.0, 0.0, -0.2, 0.0],
     [0.0, 0.9, 0.0, 0.0],
@@ -94,7 +72,6 @@ impl Probe {
         }
     }
 
-    /// One cleared frame of bodies, read back as RGBA8 rows.
     fn shoot(
         &mut self,
         host: &crate::Renderer,
@@ -189,7 +166,6 @@ fn pixel(frame: &[u8], x: u32, y: u32) -> [u8; 3] {
     [frame[at], frame[at + 1], frame[at + 2]]
 }
 
-/// The shader's own encode, as bytes.
 fn encoded(linear: [f32; 3]) -> [u8; 3] {
     linear.map(|channel| {
         let display = if channel <= 0.003_130_8 {
@@ -201,7 +177,6 @@ fn encoded(linear: [f32; 3]) -> [u8; 3] {
     })
 }
 
-/// What the pass has always drawn for one material on one face.
 fn hashed(material: u8, shade: f32) -> [u8; 3] {
     encoded(crate::material_colour(material).map(|channel| channel * shade))
 }
@@ -223,8 +198,6 @@ fn cube(material: u8) -> (VolumeRef, Volume) {
     (VolumeRef::from_tag(material), Volume::solid([2, 2, 2], material))
 }
 
-/// I6's third clause: a body with no table draws exactly as it did, and the
-/// pinned value is the fallback arithmetic itself rather than a magic byte.
 #[test]
 fn a_body_without_a_table_draws_the_hashed_material_colour() {
     let Some(host) = gpu() else { return };
@@ -249,15 +222,12 @@ fn a_body_without_a_table_draws_the_hashed_material_colour() {
     );
 }
 
-/// I6's first two clauses: the table colours the material, and the body tint
-/// and the face shading still multiply it.
 #[test]
 fn a_table_recolours_the_material_and_keeps_shading_and_tint() {
     let Some(host) = gpu() else { return };
     let mut probe = Probe::new(host.device());
     let (reference, volume) = cube(7);
     let mesh = BodyMesh::single(reference, &volume);
-    // Entry 0 is the empty material; entry 7 is the one this cube is made of.
     let mut colours = vec![[0, 0, 0]; 8];
     colours[7] = [200, 40, 90];
     let palette = MaterialPalette::new(&colours);
@@ -297,13 +267,10 @@ fn a_table_recolours_the_material_and_keeps_shading_and_tint() {
     );
 }
 
-/// I6's fallback clause at material granularity: a table shorter than the
-/// highest id in the frame colours what it names and leaves the rest hashed.
 #[test]
 fn a_short_table_falls_back_per_material() {
     let Some(host) = gpu() else { return };
     let mut probe = Probe::new(host.device());
-    // Left column material 2, right column material 30; one table names 2 only.
     let mut volume = Volume::solid([2, 2, 2], 2);
     for y in 0..2 {
         for z in 0..2 {
@@ -330,8 +297,6 @@ fn a_short_table_falls_back_per_material() {
     );
 }
 
-/// Two bodies under one table share its slot, so a palette costs batches only
-/// when the palettes actually differ.
 #[test]
 fn bodies_sharing_a_table_share_its_slot() {
     let Some(host) = gpu() else { return };

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The willingness rule's three gates (directing weighed by opinion, ruling
-//! 60): whether the work is within the peer's craft, whether it trusts the
-//! asker enough for the danger, and whether the danger is within what it
-//! would bear for them. Nothing here commands anyone.
-
 use super::{Confidence, Deed, Premise, Standing, Terms, Verdict, Work, terms::caution_of};
 use crate::{rules::Rules, schema::{Entity, Id}};
 
@@ -22,7 +14,6 @@ pub struct Weighed {
     pub premises: Vec<Premise>,
 }
 
-/// The deeds behind a standing, then the standing itself.
 pub fn evidence(rules: &Rules, deeds: &[Deed], standing: &Standing, toward: Id) -> Vec<Premise> {
     let v = super::deed::vocabulary(rules);
     let mut premises: Vec<Premise> = standing
@@ -76,7 +67,6 @@ fn trust(standing: &Standing, work: &Work) -> (bool, Premise) {
 pub fn weigh(rules: &Rules, peer: &Entity, toward: Id, standing: &Standing, deeds: &[Deed], work: &Work, terms: &Terms) -> Weighed {
     let (able, conf) = confidence(peer, work);
     if !able {
-        // Nothing about the asker is in play, so nothing about it is cited.
         let premises = vec![conf];
         return Weighed { verdict: Verdict::Refuse, premises };
     }
@@ -107,8 +97,6 @@ pub fn weigh(rules: &Rules, peer: &Entity, toward: Id, standing: &Standing, deed
     Weighed { verdict, premises }
 }
 
-/// Whether a holder does routine work under an agreement: craft and trust,
-/// no danger weighed, since the agreement already bounds it.
 pub fn weigh_routine(rules: &Rules, peer: &Entity, toward: Id, standing: &Standing, deeds: &[Deed], work: &Work) -> (bool, Vec<Premise>) {
     let (able, conf) = confidence(peer, work);
     let mut premises = evidence(rules, deeds, standing, toward);

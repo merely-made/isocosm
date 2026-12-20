@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A derived clock for equal bins and identified kin (817, 820–823).
-//! No identity expansion, draw or process evaluation is an arrival.
-
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -40,8 +34,6 @@ impl Journeys {
 }
 
 impl Crowd<'_> {
-    /// Rebuild only when an averaging control replaces its bins wholesale.
-    /// Ordinary accepted moves, splits, births and kin writes update entries.
     pub(super) fn index_journeys(&mut self) {
         self.journeys = Journeys::default();
         for e in self.bins.keys() {
@@ -75,8 +67,6 @@ impl Crowd<'_> {
         self.journeys.remove(e, &Landing::Bin(e.clone()));
     }
 
-    /// Land before installing any process pass, including a corpse or a
-    /// newborn which inherited the remainder of its parent's journey.
     pub(super) fn arrive_until(&mut self, until: Tick) -> Result<()> {
         while let Some((tick, who)) = self.journeys.next(until) {
             let (e, n) = match &who {
@@ -88,14 +78,12 @@ impl Crowd<'_> {
                 return Err("journey clock differs from saved authority".into());
             }
             let arrivals = self.work.arrivals.checked_add(n).ok_or("arrival work overflow")?;
-            // All refusals above leave both saved authority and derived index intact.
             self.journeys.remove(&e, &who);
             let mut landed = e.clone();
             landed.place = j.to;
             landed.arrived = tick;
             landed.journey = None;
             landed.patch = None;
-            // Arrival invents neither a site deposit nor an evaluation.
             match who {
                 Landing::Bin(_) => self.moved(&e, landed, n),
                 Landing::Kin(id) => self.insert_kin(id, landed),
@@ -106,8 +94,6 @@ impl Crowd<'_> {
     }
 }
 
-/// Only direct route effects can be filed without interpreting a branch.
-/// Keep native due/filter policy: no speculative Choice or future-only gate.
 pub(super) fn route_ready(p: &Process, e: &Entity, site_id: Id, site: &Site) -> bool {
     let moves = p.commitments.iter().chain(&p.effects).filter_map(|effect| match effect {
         crate::rules::Effect::Move { destination, .. } => Some(*destination),

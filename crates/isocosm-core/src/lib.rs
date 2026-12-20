@@ -1,11 +1,3 @@
-//! Isocosm's pure substrate model.
-//!
-//! Everything here is geometry, documents, and events: tile grids, the
-//! 2:1 diamond projection, map documents, and the session event log.
-//! Game rules never live in this crate; they arrive as system plugins
-//! (schema plus scripts) in a later phase. Keep this crate free of UI,
-//! I/O, networking, and genet dependencies.
-
 mod appearance;
 mod beat;
 mod dice;

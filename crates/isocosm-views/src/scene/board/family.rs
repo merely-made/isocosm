@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use super::{BoardHandle, BoardSource, FrameRequest, SceneSignature, SlabCamera};
 
 #[derive(Default)]
@@ -14,7 +13,6 @@ impl BoardSource {
         source
     }
 
-    /// A failed encode must never leave the previous seat's image visible.
     pub(super) fn family_frame(&mut self, request: &FrameRequest<'_>) -> wgpu::TextureView {
         let draw = self.ensure_scene(request).and_then(|()| {
             let scene = self.scene.as_mut().ok_or("missing encounter scene")?;

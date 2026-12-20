@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bench's scenario lane: mandrake's ticking, capture and receipt
-//! machinery, with the bench's own snapshot.
-
 use std::{cell::Cell, path::PathBuf, rc::Rc};
 
 use cambium_genet_winit_host::AppCtx;

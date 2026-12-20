@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Pass-start target weights for unplaced actors sharing a site and intake.
-//! Store cumulative weights in identity order to preserve the native draw.
-
 use super::*;
 use crate::process::IntakePort;
 use std::sync::{Arc, Mutex};
@@ -91,9 +85,6 @@ impl Index {
 }
 
 impl Simulation {
-    /// The caller has checked the actor's own requirements. Sharing is
-    /// valid only where prey eligibility is independent of actor identity,
-    /// apart from self-exclusion, and reads this site's pass-start state.
     pub(super) fn weighted_targets(&self, actor: Id, p: &Process, place: Id) -> Option<Arc<Index>> {
         let frame = self.frame.as_ref()?;
         self.pass.as_ref()?;

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Geography disclosed by explicit native viewers, without table discovery state.
-
 use super::Reading;
 use cosmograph::{asserted::Place, schema::{Id, Route}};
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,13 +6,10 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct Geography<'a> {
     pub places: BTreeMap<Id, Option<&'a Place>>,
     pub routes: Vec<(Id, &'a Route)>,
-    /// Travel has no current resident site; it never borrows its departure.
     pub residents: BTreeMap<Id, Option<Id>>,
 }
 
 impl<'a> Reading<'a> {
-    /// A viewer's residence and the site locations of events it natively knows.
-    /// Journey events grant no site reach, and no table alias selects a viewer.
     pub fn geography(&self, viewers: &BTreeSet<Id>) -> cosmograph::Result<Geography<'a>> {
         let state = self.state();
         let mut known = BTreeSet::new();

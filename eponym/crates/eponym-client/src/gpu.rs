@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The picture: isometer's shared body pass on netrender's device.
-//!
-//! One `wgpu::Device` serves both. The tenant draws the room into a texture
-//! it owns; netrender renders the chrome into its master and composites that
-//! texture in at scene-op boundary zero, so the chrome lands over the room
-//! rather than under it. Nothing here creates a second device, which is the
-//! whole point of the cohesion contract this gate is proving.
-
 #[cfg(feature = "r1-proof")]
 use isometer::core::ground::Ground;
 #[cfg(feature = "r1-proof")]
@@ -30,14 +16,9 @@ use tenant::DeviceNeeds;
 mod body;
 pub use body::{PRODUCER_PATH, ROOM_BACKGROUND, TARGET_FORMAT, Tenant};
 
-/// The composed frame's size. Fixed, so the receipt is the same picture on
-/// every machine.
 pub const SIZE: [u32; 2] = [1280, 720];
-/// The master texture's format. Non-srgb so a readback is already the bytes
-/// a PNG wants.
 pub const MASTER_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
 
-/// The brick layout receipt shared by the Mesocosm and Eponym profiles.
 #[cfg(feature = "r1-proof")]
 #[derive(Clone, Copy, Debug, serde::Serialize)]
 pub struct BrickAbi {
@@ -48,10 +29,6 @@ pub struct BrickAbi {
     pub atlas_bytes: usize,
 }
 
-/// What the body pass wants from the shared device, in netrender's terms:
-/// nothing beyond wgpu's defaults, since it runs within WebGL2-class limits.
-/// Netrender's own requirement and limit minimum are not stated here: they
-/// belong to netrender and it applies them.
 fn tenant_needs() -> netrender::TenantNeeds {
     let needs = DeviceNeeds::default();
     netrender::TenantNeeds {
@@ -63,18 +40,11 @@ fn tenant_needs() -> netrender::TenantNeeds {
     }
 }
 
-/// Boots one device for both tenants (netrender owns the boot, R4).
 pub fn boot(instance: &wgpu::Instance, compatible: Option<&wgpu::Surface<'_>>) -> WgpuHandles {
     netrender::boot_on(instance.clone(), compatible, &tenant_needs())
         .expect("no wgpu device able to host both netrender and the body tenant")
 }
 
-/// The R1 terrain tenant: Eponym camera policy over Mesocosm's existing
-/// brick ABI and DDA implementation.
-///
-/// This is deliberately adjacent to the retained S0 body tenant. R1
-/// proves shared traversal; it does not silently replace the room receipt or
-/// pretend the later hybrid depth join has landed.
 #[cfg(feature = "r1-proof")]
 pub struct DdaTenant {
     pub view: wgpu::TextureView,
@@ -99,10 +69,6 @@ impl DdaTenant {
         ))
     }
 
-    /// Starts the tracer over a caller-selected exact brick working set.
-    ///
-    /// Mesocosm still owns the allocation and traversal. The caller owns the
-    /// camera-driven selection policy and may replace the projection below.
     pub fn from_map(
         handles: &WgpuHandles,
         map: BrickMap,
@@ -151,11 +117,6 @@ impl DdaTenant {
         }
     }
 
-    /// Publishes a newer source revision, selected projection, or both.
-    ///
-    /// The source revision may advance while the selected keys remain stable.
-    /// The product-owned projection revision must advance when selection or
-    /// slot assignment changes. Regressing either identity is refused.
     pub fn replace_map(
         &mut self,
         map: BrickMap,
@@ -211,10 +172,6 @@ impl DdaTenant {
     }
 }
 
-/// The D1 join, tracer first: the shared brick traversal draws the room's
-/// rock into its own colour and depth, and that depth is the body tenant's
-/// pre-pass, so bodies draw only where nearer and netrender layers them
-/// over the traced colour (L3 interleave, wing ruling 733).
 #[cfg(feature = "d1-proof")]
 pub struct JoinTenant {
     pub view: wgpu::TextureView,
@@ -288,14 +245,10 @@ impl JoinTenant {
         })
     }
 
-    /// The traced depth, the body tenant's pre-pass.
     pub fn depth(&self) -> &wgpu::Texture {
         &self.depth
     }
 
-    /// Traces one frame into cleared colour and depth. `clip_from_world`
-    /// must be the matrix the body tenant projects with, or the two
-    /// pictures disagree about where surfaces sit.
     pub fn draw(
         &mut self,
         camera: TraceCamera,
@@ -355,8 +308,6 @@ impl JoinTenant {
     }
 }
 
-/// The netrender half: chrome into the master, tenant texture composited in
-/// under it, and the master handed back.
 pub struct Composer {
     pub net: Renderer,
     size: [u32; 2],
@@ -376,18 +327,13 @@ impl Composer {
         Self { net, size }
     }
 
-    /// One composed master: chrome over room.
     pub fn compose(&self, chrome: &Scene, tenant: &wgpu::TextureView) -> wgpu::Texture {
         self.compose_layers(chrome, &[tenant])
     }
 
-    /// Chrome over `layers`, each over the one before it (D1: traced rock,
-    /// then bodies whose background is transparent).
     pub fn compose_layers(&self, chrome: &Scene, layers: &[&wgpu::TextureView]) -> wgpu::Texture {
         let place =
             ExternalTexturePlacement::new([0.0, 0.0, self.size[0] as f32, self.size[1] as f32]);
-        // Boundary zero: the room goes under every chrome op, so the bar
-        // paints over the picture instead of being hidden by it.
         let external: Vec<_> = layers
             .iter()
             .map(|view| ExternalTextureComposite::new(view, place).with_scene_op_boundary(0))
@@ -403,10 +349,6 @@ impl Composer {
         grab.master.expect("netrender presented no master")
     }
 
-    /// Compose the normal body-tenant room through Netrender's RG3a opaque
-    /// tenant graph task. The room is placed at scene-op boundary zero, so
-    /// the chrome paints over it; the tenant's internal render remains closed
-    /// behind this borrowed target descriptor.
     pub fn compose_opaque_tenant(
         &self,
         chrome: &Scene,
@@ -435,8 +377,6 @@ impl Composer {
         (grab.master.expect("netrender presented no master"), receipt)
     }
 
-    /// Blits the composed master onto a surface texture, filling it. The
-    /// window may be any size; the receipt is always [`SIZE`].
     pub fn present(
         &self,
         master: &wgpu::Texture,
@@ -477,8 +417,6 @@ impl Compositor for MasterGrab {
     }
 }
 
-/// A read-back frame, with the one property that separates a receipt from a
-/// blank: how many distinct colours are actually in it.
 pub struct Capture {
     pub pixels: Vec<u8>,
     pub size: [u32; 2],
@@ -498,9 +436,6 @@ impl Capture {
         }
     }
 
-    /// A frame of one flat colour is a failure that a written file hides.
-    /// The threshold is deliberately low: this catches "nothing rendered",
-    /// not "the picture is ugly".
     pub fn is_trivial(&self) -> bool {
         self.distinct < 16
     }

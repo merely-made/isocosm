@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native party membership and disclosed maps (stock/title plan T3; rulings 853, 854, 857, 858).
-//! Values are explicit test-world inputs, not production defaults.
 #![cfg(feature = "society")]
 
 #[path = "owned_stock/fixture.rs"]

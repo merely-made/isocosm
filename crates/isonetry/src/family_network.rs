@@ -1,6 +1,3 @@
-//! Signed host-only family records over JoinedSpace. The `!Send` family world
-//! stays on its owner thread; accepted records cross by Tokio channel.
-
 use muniment::Backend;
 use murm_replication::{JoinError, MunimentStore, WriterKey, header_by, lane_id};
 use murm_sync::{IrohOverlay, JoinedSpace};
@@ -20,7 +17,6 @@ pub use bootstrap::{
     FamilyCheckpointDescriptor, FamilyCheckpointResource, verify_checkpoint_resource,
 };
 
-/// Signed extension used by the single-host accepted-record log.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FamilyRecordExt {
     pub session: SessionId,
@@ -36,14 +32,10 @@ impl Default for FamilyRecordExt {
     }
 }
 
-/// The verifying key of a record writer.
 pub fn writer_key(key: &dyn WriterKey) -> Result<VerifyingKey, String> {
     VerifyingKey::from_bytes(&key.public_key()).map_err(|error| error.to_string())
 }
 
-/// Sign one bounded record at its host log position (record sequence is log + 1).
-/// The key signs wherever it is kept: the owner's, in custody (dramatis
-/// persona document D92).
 pub fn sign_record(
     record: &AcceptedRecord,
     key: &dyn WriterKey,
@@ -73,17 +65,12 @@ pub fn sign_record(
     })
 }
 
-/// Verify p2panda authorship and the family envelope before insert.
 pub fn verify_host_record(
     operation: &Operation<FamilyRecordExt>,
     host: &VerifyingKey,
     session: SessionId,
     limits: WireLimits,
 ) -> Result<AcceptedRecord, String> {
-    // Header's cached in-memory verifier is intentionally permissive in
-    // production builds. Decode its signed bytes at this trust boundary: the
-    // p2panda decoder performs strict signature verification and recomputes
-    // the header hash from those bytes.
     let header = Header::<FamilyRecordExt>::decode(&operation.header.encode())
         .map_err(|error| format!("accepted record header is invalid: {error}"))?;
     if operation.hash != header.hash() {
@@ -122,7 +109,6 @@ pub fn verify_host_record(
     Ok(record)
 }
 
-/// The authenticated transport peer explicitly trusted to receive this full record log.
 #[derive(Clone, Copy, Debug)]
 pub struct FamilyRecordAccess {
     peer: [u8; 32],
@@ -176,7 +162,6 @@ impl murm_sync::SyncHooks for RecordSyncGate {
     }
 }
 
-/// One continuously reconciling host-author log and its local store.
 pub struct FamilyRecordLane<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
@@ -193,8 +178,6 @@ impl<B> FamilyRecordLane<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
 {
-    /// Start the host-only record lane. Authenticated records are persisted in
-    /// Stickleback before they are sent to the owner's local world thread.
     pub async fn join(
         transport: &IrohOverlay,
         store: MunimentStore<B, FamilyRecordExt>,
@@ -251,8 +234,6 @@ where
         })
     }
 
-    /// Persist a host-signed record, then publish it to connected replicas.
-    /// A publish failure leaves the operation in the log for later resync.
     pub async fn publish(
         &self,
         record: &AcceptedRecord,
@@ -335,16 +316,11 @@ mod record_outbox;
 pub use record_outbox::{
     FamilyRecordBatch, FamilyRecordOutbox, MAX_FAMILY_RECORD_BATCH_BYTES, MAX_FAMILY_RECORD_BATCHES,
 };
-/// Invited peers: the owner's card and the guest's dial (isocosm case 1060).
 pub mod invited;
 pub mod handoff;
 mod lifecycle;
 pub use lifecycle::{FamilyHostNetwork, FamilyReplicaNetwork, MAX_REPLICA_RECORD_QUEUE};
 
-/// Graphshell's admitted stream path, re-exported at the wing seam.
-///
-/// Admission and request semantics remain owned by Graphshell. Cosmograph owns
-/// the family host, signed accepted-record log, and replica application.
 pub mod stream {
     pub use graphshell_native::{admission, carrier, lifecycle, network_carrier, session_loop};
 }

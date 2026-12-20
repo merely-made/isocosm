@@ -270,8 +270,6 @@ async fn vtt_host_restart_reconnects_with_signed_checkpoint_and_republished_ledg
             assert_eq!(original_records[1].sequence, 2);
             family.shutdown().await;
 
-            // The product host and its transports are recreated from the
-            // bounded family ledger. The caller retains the original host key.
             let recovered_host = FamilyHost::resume_file(
                 &path,
                 cosmograph::Execution::Individuals,
@@ -377,7 +375,6 @@ fn table_projection(endpoint: &VttEndpoint, session: &str) -> ProjectionRequest 
         .request
 }
 
-/// Item ids of a local window's projection, and an accepted local action.
 fn local_ids(endpoint: &mut VttEndpoint, session: &str) -> (ProjectionSnapshot, Vec<String>) {
     let snapshot = endpoint
         .snapshot(table_projection(endpoint, session))
@@ -421,10 +418,6 @@ fn local_act(endpoint: &mut VttEndpoint, id: &str, intent: &str) {
     assert_eq!(result, IntentResult::Accepted, "{intent} on {id}");
 }
 
-/// A peer at the player seat over the real transport (case 1059): it joins the
-/// party with its own body, gives its yes to the GM's downtime and claims the
-/// GM seat; its projection shows no GM roster controls; the GM's yes seats it
-/// and the replica converges on every step.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_player_peer_joins_consents_and_is_seated_as_gm_over_the_transport() {
     tokio::task::LocalSet::new()
@@ -490,7 +483,6 @@ async fn a_player_peer_joins_consents_and_is_seated_as_gm_over_the_transport() {
                 .expect("the seated GM opens its GM window");
             let (_, ids) = local_ids(&mut seated, TABLE);
             assert!(ids.contains(&format!("player:{}", player.0)), "{ids:?}");
-            // Opening a window is journaled; the replica takes it too.
             assert!(!family.sync_pending().await.is_empty());
             family.shutdown().await;
         })

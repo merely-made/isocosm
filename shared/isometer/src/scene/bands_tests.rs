@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 use isometer_space::{Atlas, Border, Footprint, Materials, Result};
 
@@ -55,8 +53,6 @@ impl Atlas for Valley {
 fn chart_camera_promotes_the_same_site_cells_across_the_seam_and_back() {
     let volume = Volume::charted(&Valley, 0, 8, &[]).unwrap();
     let datum = volume.datum;
-    // The deepest cliff sets the root datum. Aim at the actual seam
-    // surface, in that same coordinate system, as the camera crosses it.
     let side = volume.max[0];
     let seam = volume.surface(side - 1, side / 2 + 1).unwrap() - datum;
     let mut world = TerrainBands::new(volume);
@@ -69,8 +65,6 @@ fn chart_camera_promotes_the_same_site_cells_across_the_seam_and_back() {
         assert_eq!(stats.cell, [1, 2]);
         assert!(stats.bricks.iter().all(|n| *n > 0));
         assert!(frames.iter().all(|f| f.overflow == 0));
-        // Read actual emitted payloads, in native world coordinates. At the
-        // seam each occupied surface belongs to exactly one level.
         for x in 20..52 {
             let z = 1;
             let (vol, [sx, sz]) = bands[0].world.locate(x, z).unwrap();

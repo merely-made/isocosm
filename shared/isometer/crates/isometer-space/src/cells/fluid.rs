@@ -1,17 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The fluid passes (brief §11.5): a fall (liquids down, or gases up) into
-//! open cells or the same fluid, then a level across the four sideways
-//! neighbours, each flow a fifth of the difference, so four outflows never
-//! empty a cell and four inflows never overfill one. A held cell (baseline
-//! water) reads full, gives without emptying and takes nothing: what it
-//! gives the ground credits. An empty cell takes only the fluid of the
-//! first neighbour holding one, in an order that turns with the tick.
-
 use super::{BRICK, CellRules, HELD, Moved, OPEN, Window, step};
 
-/// A cell's fluid and amount, held cells full of the held fluid.
 fn held_or(w: &Window, r: &CellRules, c: usize) -> (u8, u32) {
     if w.ground[c] == HELD {
         (r.held, r.full(r.held))
@@ -20,7 +8,6 @@ fn held_or(w: &Window, r: &CellRules, c: usize) -> (u8, u32) {
     }
 }
 
-/// What open cell `c` can take of fluid `f`.
 fn room(w: &Window, r: &CellRules, c: Option<usize>, f: u8) -> u32 {
     let Some(c) = c else { return 0 };
     if w.ground[c] != OPEN {
@@ -34,7 +21,6 @@ fn room(w: &Window, r: &CellRules, c: Option<usize>, f: u8) -> u32 {
     }
 }
 
-/// What `c` sends across direction `d` in a fall.
 fn falls(w: &Window, r: &CellRules, c: usize, d: usize, rises: bool) -> u32 {
     let (f, a) = held_or(w, r, c);
     if a == 0 || r.full(f) == 0 || r.rises(f) != rises {
@@ -43,7 +29,6 @@ fn falls(w: &Window, r: &CellRules, c: usize, d: usize, rises: bool) -> u32 {
     a.min(room(w, r, step(w, c, d), f))
 }
 
-/// Liquids fall a cell, or with `rises` gases rise one.
 pub fn fall(w: &mut Window, r: &CellRules, rises: bool) -> Moved {
     let d = if rises { 3 } else { 2 };
     let mut moved = Moved::new(w.bricks.len());
@@ -74,7 +59,6 @@ pub fn fall(w: &mut Window, r: &CellRules, rises: bool) -> Moved {
     moved
 }
 
-/// The sideways directions in the order tick `t` turns them to.
 pub fn order(t: u64) -> [usize; 4] {
     let base = [0, 4, 1, 5];
     let k = (t % 4) as usize;
@@ -86,7 +70,6 @@ pub fn order(t: u64) -> [usize; 4] {
     ]
 }
 
-/// The fluid an empty open cell takes: its first neighbour's in `order`.
 fn owner(w: &Window, r: &CellRules, c: usize, order: [usize; 4]) -> Option<u8> {
     order.into_iter().find_map(|d| {
         let m = step(w, c, d)?;
@@ -95,7 +78,6 @@ fn owner(w: &Window, r: &CellRules, c: usize, order: [usize; 4]) -> Option<u8> {
     })
 }
 
-/// What `c` sends sideways across `d`.
 fn spreads(w: &Window, r: &CellRules, c: usize, d: usize, order: [usize; 4]) -> u32 {
     let (f, a) = held_or(w, r, c);
     if a == 0 || r.full(f) == 0 {
@@ -114,7 +96,6 @@ fn spreads(w: &Window, r: &CellRules, c: usize, d: usize, order: [usize; 4]) -> 
     if !same || a <= an { 0 } else { (a - an) / 5 }
 }
 
-/// Fluids level a step sideways.
 pub fn level(w: &mut Window, r: &CellRules, tick: u64) -> Moved {
     let order = order(tick);
     let mut moved = Moved::new(w.bricks.len());

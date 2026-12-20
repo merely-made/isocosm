@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm presentation and control state, driven by the shared Assembly.
-
 use std::time::Instant;
 
 use cosmograph::schema::Id;
@@ -34,10 +26,8 @@ mod startup;
 
 pub use config::{HostConfig, WorldRules};
 
-/// Steps the dev "step N" key runs at once (DT1).
 pub const DEV_STEP_N: u64 = 10;
 
-/// Matter the dev `G` key places, in mg: a dev tool's dose, not a rule.
 pub const DEV_PLACE_MG: u64 = mesocosm_runtime::runtime::keymap::DEV_PLACE_MG;
 
 use scene_source::{SceneBranch, SceneSourceKey};
@@ -45,50 +35,33 @@ use scene_source::{SceneBranch, SceneSourceKey};
 pub struct Host {
     config: HostConfig,
     runtime: Runtime,
-    /// The startup pack's presentation styles (1182); never saved.
     styles: mesocosm_runtime::StyleSheet,
-    /// The played site, lifted, with its placed bodies. Presentation only.
     scene: Option<std::rc::Rc<SiteScene>>,
-    /// Current native source of the site's derived picture.
     scene_key: Option<(Id, String)>,
-    /// Exact successful world cut from which the current scene was built.
     scene_source_key: Option<SceneSourceKey>,
     scene_observed_revision: Option<u64>,
     scene_components: Option<crate::played::components::ComponentScene>,
     scene_extractions: u64,
-    /// Where the section sits relative to the body it follows. Presentation.
     pan: Pan,
-    /// Which camera the played body is seen through. Presentation.
     view: isometer::View,
     last: Option<Instant>,
-    /// Bounded host callback intervals, before pause/speed scaling. Not GPU timings.
     frame_intervals_us: Vec<u64>,
     frames: u32,
     steps: u64,
-    /// Which offer of the trait board the cursor is on. Host state only.
     board_row: usize,
-    /// Host-only time control (DT1); see `app::devtime`.
     dev_paused: bool,
     dev_speed_idx: usize,
     dev_manual_steps: u64,
-    /// The body the camera follows when it is not the played one (DT2).
     follow: Option<Id>,
-    /// A followed critter that stopped being one.
     follow_lost: Option<mesocosm_views::Lost>,
     inspection: inspection::Inspection,
     pointer: pointer::Pointer,
     continuation: continuation::Pane,
-    /// The newest refused round key and the tick it stops showing at.
     round_notice: Option<(String, u64)>,
-    /// The scenario driving this run, when `--scenario` gave it one (DT4).
     scenario: Option<taproot::Scenario>,
-    /// Semantic events since the driver last drained them.
     events: Vec<String>,
-    /// Scripted steps still to take, off the clock (DT4).
     pump: Option<actions::Pump>,
-    /// Trace entries already turned into events.
     noted: usize,
-    /// The pacer and the minute's walks, under the foreground rule (E10).
     foreground: Option<foreground::Foreground>,
 }
 
@@ -147,7 +120,6 @@ impl Host {
             eprintln!("pack/native founding conflict: {why}");
             std::process::exit(1);
         });
-        // Parsed once, so a typo stops the run before a window opens (DT4).
         let scenario = match config.scenario.as_deref().map(taproot::Scenario::parse) {
             Some(Ok(scenario)) => Some(scenario),
             Some(Err(why)) => {
@@ -193,13 +165,10 @@ impl Host {
         host
     }
 
-    /// Runs the host to completion. The `i32` is the process exit code.
     pub fn run(config: HostConfig) -> Result<i32, winit::error::EventLoopError> {
         Ok(assembly::run(config))
     }
 
-    /// Re-lifts the played site when its successful source cut changes.
-    /// Camera and pan are presentation inputs. Returns whether the ground was rebound.
     fn refresh_scene(&mut self) -> bool {
         if let Err(why) = self.runtime.synchronize_view() {
             eprintln!("scene source: {why}");
@@ -223,8 +192,6 @@ impl Host {
             self.scene_components = None;
             return self.scene.take().is_some();
         };
-        // A marked physical world never fills a missing native pose with a
-        // presentation grid spot, including after birth or a refused arrival.
         let physical = self.config.spatial.is_some()
             || self.runtime.spatial().driver.is_some()
             || anchor.is_some_and(|id| self.runtime.spatial().members.contains_key(&id));
@@ -393,8 +360,6 @@ impl Host {
         }
     }
 
-    /// Steps the world: a scripted pump off the clock, else elapsed wall time
-    /// into whole fixed steps.
     fn advance(&mut self) {
         if self.pump.is_some() {
             self.pump_frame();
@@ -413,15 +378,12 @@ impl Host {
         self.advance_by(elapsed_us);
     }
 
-    /// Takes `elapsed_us` of real time: the foreground's pacer under its
-    /// rule, the core's clock otherwise.
     fn advance_by(&mut self, elapsed_us: u64) {
         self.steps += if self.foreground.is_some() {
             self.pace_foreground(elapsed_us)
         } else {
             self.runtime.advance(elapsed_us)
         };
-        // An answered question leaves no stale cursor for the next one.
         if self.runtime.review().is_none() && self.runtime.checkpoint().is_none() { self.board_row = 0; }
     }
 }
@@ -446,7 +408,6 @@ mod climate_survival_tests;
 mod curve_run;
 pub use curve_run::run as curve;
 
-/// The shipped pack's root, from this crate's own location.
 fn pack_root() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
@@ -455,7 +416,6 @@ fn pack_root() -> std::path::PathBuf {
         .unwrap_or_else(|| std::path::PathBuf::from("packs/mesocosm"))
 }
 
-/// The pack's styles on a freshly projected scene (1182).
 fn styled(
     scene: &mut SiteScene,
     sim: &cosmograph::simulation::Simulation,
@@ -464,7 +424,6 @@ fn styled(
 ) {
     let played = scene.played;
     crate::played::scene::style(&mut scene.bodies, sim, played, styles);
-    // Bodies carrying what the holder holds are tinted (the minimap's diamond).
     let surfaces = mesocosm_views::held_surfaces(sim, holder);
     crate::played::scene::badge_carriers(&mut scene.bodies, sim, &surfaces);
 }

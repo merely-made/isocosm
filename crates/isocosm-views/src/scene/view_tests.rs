@@ -1,12 +1,8 @@
-//! The snapshot's cached tallest tile, against a scan of the grid after every
-//! kind of edit: the camera must come out the same either way.
-
 use super::view::BoardView;
 use super::world::{BoardWorld, tallest};
 use crate::demo::{demo_map, synth_map};
 use crate::state::UiState;
 
-/// The cache is the scan, and the world built on it is the scanned world.
 fn assert_current(view: &BoardView, what: &str) {
     assert_eq!(
         view.tallest(),
@@ -82,7 +78,6 @@ fn the_cached_tallest_tile_follows_every_edit() {
         .collect();
     assert_eq!(step(&mut ui, &mut view, &every, "flattened"), 0);
 
-    // A paint moves no height: the cache is not rescanned and stays right.
     let stone = ui.map.intern_tile_kind("stone");
     ui.map.ground.set(4, 4, stone);
     view.sync(&ui);

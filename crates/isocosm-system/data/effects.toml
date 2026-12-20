@@ -1,5 +1,3 @@
-# Original coverage metadata and references, not reproduced rules text.
-# Native lists name candidate primitives, never complete spell implementations.
 version = 1
 scope = "Initial Wing effect vocabulary with nine executable VTT procedures for sight, resizing and lasting weapon spells. Other edition mappings remain explicit research gaps. Not a complete inventory of any source corpus."
 families = ["resources", "defence", "anatomy", "movement", "perception", "agency", "environment", "spatial_access", "life_identity", "persistence"]
@@ -81,8 +79,6 @@ references = ["Definitive core: Edge of the Razor; formulaic casting and Sun dur
 procedures = ["ars5:edge-of-the-razor"]
 differences = ["Investing a device and casting a sustained spell are separate procedures. Laboratory work, resources, triggers and effect frequency are retained as edition-specific requirements."]
 
-# The remaining vocabulary is deliberately unmapped until its references and
-# procedure differences have been reviewed. Every gap is explicit per edition.
 [[entries]]
 id = "wing:wound"
 family = "resources"

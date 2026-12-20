@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One tick of the cell grain over each site with an awake brick: the
-//! passes (or, past the active-cell cap, the basin solve), held water's
-//! credit, conversions, heat and burning, then the window written back:
-//! bricks that changed wake their sleeping neighbours, amounts and heat at
-//! a face open the brick beyond, a brick still for the settle count
-//! sleeps with its full water in the store, and a bare sleeping brick is
-//! dropped. G1 closes the tick: per site and fluid account, the cells'
-//! amounts are the site's account.
-
 use super::window::{FACES, Laid, bricks_of};
 use super::{CellBrick, Physics};
 use crate::{
@@ -23,7 +11,6 @@ use isometer_space::{Atlas, store};
 use std::collections::{BTreeMap, BTreeSet};
 
 impl Simulation {
-    /// Runs tick `t` of the cell grain.
     pub(super) fn step_cells(&mut self, p: &Physics, t: Tick) -> Result<()> {
         if let Some(j) = self.journal.as_mut() {
             j.space(&self.state);
@@ -43,7 +30,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Wakes, or opens, every brick a heat emitter standing at `t` covers.
     fn emitters_wake(&mut self, p: &Physics, t: Tick) -> Result<()> {
         let Some(heat) = &p.heat else { return Ok(()) };
         let view = self.atlas()?;
@@ -71,8 +57,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Credits (`amount > 0`) or debits a site's account by a fluid's
-    /// amount, the ground giving or taking it when `ground` is set.
     pub(super) fn site_fluid(
         &mut self,
         p: &Physics,
@@ -155,7 +139,6 @@ impl Simulation {
         self.held_g1(p, site)
     }
 
-    /// Settles each fluid body of an over-cap window at once (brief §11.5).
     fn basins(&mut self, p: &Physics, site: Id, laid: &mut Laid) -> Result<BTreeMap<u8, u64>> {
         let level = self.atlas()?.water(site)? + 1;
         let mut done = vec![false; laid.w.amount.len()];
@@ -174,7 +157,6 @@ impl Simulation {
         Ok(out)
     }
 
-    /// Writes the window back into the site's bricks.
     fn write_back(
         &mut self,
         p: &Physics,
@@ -187,8 +169,6 @@ impl Simulation {
         let view = self.atlas()?;
         let side = view.footprint().side as i64;
         let baseline = store::Baseline::of(&view, site)?;
-        // The highest cell a brick column's fluid reaches: the ceiling over
-        // its highest ground.
         let lid = |b: [i64; 3]| -> i64 {
             let base = b.map(|c| c * cells::SIDE);
             let mut top = i64::MIN;
@@ -265,8 +245,6 @@ impl Simulation {
                 }
             }
         }
-        // A brick beyond a wet or hot face opens if the grain holds none
-        // there; one it holds sleeps on until a change beside it.
         for n in opened {
             s.bricks.entry(n).or_insert_with(CellBrick::default);
         }
@@ -274,7 +252,6 @@ impl Simulation {
         self.sleep(p, site)
     }
 
-    /// Writes the store voxels woken into cells back as air.
     fn wake_store(&mut self, site: Id, laid: &Laid) -> Result<()> {
         if laid.woken.is_empty() {
             return Ok(());
@@ -285,8 +262,6 @@ impl Simulation {
         self.put_cells(site, cells)
     }
 
-    /// Writes `cells` into `site`'s store as they are, outside any edit:
-    /// fluid voxels settling or waking, which no hunk reads as solid.
     pub(super) fn put_cells(&mut self, site: Id, cells: BTreeMap<[i64; 3], u8>) -> Result<()> {
         let view = crate::terrain::View {
             hunks: Some(&self.state.hunks),
@@ -302,9 +277,6 @@ impl Simulation {
         .map(|_| ())
     }
 
-    /// Puts to sleep the bricks still for the settle count: their full
-    /// water goes to the store and leaves the cells and the total. Drops a
-    /// bare sleeping brick.
     fn sleep(&mut self, p: &Physics, site: Id) -> Result<()> {
         let water = p.cells.held;
         let full = p.full(water);
@@ -344,8 +316,6 @@ impl Simulation {
         self.put_cells(site, settled)
     }
 
-    /// G1 at the cell grain: per fluid account, the site's cells hold what
-    /// its account does.
     pub(super) fn held_g1(&self, p: &Physics, site: Id) -> Result<()> {
         let totals = self
             .state
@@ -373,7 +343,6 @@ impl Simulation {
     }
 }
 
-/// The cell indices of a brick's face `d`.
 fn face(d: usize) -> impl Iterator<Item = usize> {
     let k = d / 2;
     let v = if d % 2 == 1 { 7 } else { 0 };

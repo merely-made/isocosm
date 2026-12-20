@@ -1,36 +1,19 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, schema::*};
 use serde::{Deserialize, Serialize};
 use std::{collections::{BTreeMap, BTreeSet}, sync::Arc};
 
-/// A contiguous identity interval sharing the complete causal state. No means,
-/// rounded bins or lost tails: different reserves/traits remain different rows,
-/// except a band of the population model (the execution plan's E4, D28), whose
-/// members' bodies differ and whose `pool` holds what they hold beyond
-/// `count` times its representative `entity`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cohort {
     pub count: u64,
-    /// Shared between Session copies; a write copies the one entity
-    /// (`Arc::make_mut`), so a clone of the population copies only the map.
     pub entity: Arc<Entity>,
-    /// A band's ledger beyond its representative's, per account, signed;
-    /// empty for any other cohort, which serializes and hashes as before.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub pool: Pool,
-    /// Counted births to members of this row, by tick of birth. Exact
-    /// family relationships are recorded separately.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) offspring: Option<crate::lineage::offspring::Counts>,
 }
 
-/// A band's signed ledger (D28).
 pub type Pool = BTreeMap<Key, i128>;
 
-/// `pool` split for a piece of `count` members out of `of`: its share of
-/// each account, truncated toward nought, the remainder left behind.
 fn share(pool: &Pool, count: u64, of: u64) -> Pool {
     pool.iter()
         .map(|(k, v)| (k.clone(), v * i128::from(count) / i128::from(of)))
@@ -38,7 +21,6 @@ fn share(pool: &Pool, count: u64, of: u64) -> Pool {
         .collect()
 }
 
-/// What remains of `pool` once `taken` is drawn from it.
 fn less(pool: &Pool, taken: &[&Pool]) -> Pool {
     let mut left = pool.clone();
     for t in taken {
@@ -51,7 +33,6 @@ fn less(pool: &Pool, taken: &[&Pool]) -> Pool {
 }
 
 impl Cohort {
-    /// The cohort's entity for writing: copied first if a Session copy shares it.
     pub fn entity_mut(&mut self) -> &mut Entity {
         Arc::make_mut(&mut self.entity)
     }
@@ -87,8 +68,6 @@ impl Population {
     pub fn lift(&mut self, id: Id) -> Result<&mut Entity> {
         Ok(self.lift_shared(id)?.entity_mut())
     }
-    /// Lifts `id` into a group of its own still sharing its entity, so a
-    /// caller that replaces the entity copies nothing (ruling 975).
     pub fn lift_shared(&mut self, id: Id) -> Result<&mut Cohort> {
         let (&first, group) = self
             .groups
@@ -104,8 +83,6 @@ impl Population {
         let group = group.clone();
         let end = first + group.count;
         self.groups.remove(&first);
-        // A band's pool goes with its pieces by their counts, the remainder
-        // to the member lifted.
         let (before, after) = (id - first, end - id - 1);
         let pools = [share(&group.pool, before, group.count), share(&group.pool, after, group.count)];
         let own = less(&group.pool, &[&pools[0], &pools[1]]);
@@ -148,8 +125,6 @@ impl Population {
     pub fn restrict(&mut self, protected: &BTreeSet<Id>) {
         self.restrict_logged(protected, &mut |_, _| {});
     }
-    /// Restricts, first showing `log` every group it is about to change, by
-    /// first identity, as it stands; a group not yet there shows as `None`.
     pub(crate) fn restrict_logged(
         &mut self,
         protected: &BTreeSet<Id>,

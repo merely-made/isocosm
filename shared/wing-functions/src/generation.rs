@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Seeded functional blueprints. The caller supplies the body's part tracts.
 use crate::{
     Edge, Evaluation, EvaluationRequest, FunctionalNetwork, Node, NodeId, NodeKind, Operator,
     PartRef, WorldRules,
@@ -111,8 +107,6 @@ impl Default for PreviewSettings {
     }
 }
 
-/// Generate one deterministic candidate for each admitted form. Part identities
-/// are opaque and remain owned by the body/document adapter.
 pub fn generate(seed: u64, settings: &GeneratorSettings, tracts: &[BodyTract]) -> GenerationBatch {
     let mut batch = GenerationBatch {
         settings: settings.clone(),
@@ -279,7 +273,6 @@ fn build(
     })
 }
 
-/// Evaluate every supported operator against every node, retaining refusals.
 pub fn preview_techniques(
     blueprint: &GeneratedBlueprint,
     live: &BTreeSet<PartRef>,

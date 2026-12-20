@@ -1,7 +1,3 @@
-//! The signed draft lane is a working log. A partition may retain an edit
-//! that never made the acknowledged group cutoff; the checked view must not
-//! project it or count it as an accepted delta.
-
 use std::collections::BTreeMap;
 
 use gemot::moot::{group::wire, MootAccessLevel, MootGroup, MootGroupStore, MootMember};
@@ -35,8 +31,6 @@ impl AuthorHistory {
         let mut cuts = BTreeMap::<_, Vec<_>>::new();
         for operation in store.operations().await.map_err(unsettled)? {
             let hash = *operation.hash.as_bytes();
-            // A legacy or differently tagged write loss ends the grant too.
-            // Only a matching signed frontier below can preserve old drafts.
             if !group.accepts_change(&hash) {
                 continue;
             }
@@ -45,8 +39,6 @@ impl AuthorHistory {
                 let prior = group
                     .members_at_heads(&record.dependencies)
                     .ok_or_else(|| refused("missing membership before author change"))?;
-                // Removing an already read-only member is not a second write
-                // loss and must not invalidate a previously signed cutoff.
                 if can_write(&prior, author) {
                     cuts.entry(author).or_default().push(hash);
                 }

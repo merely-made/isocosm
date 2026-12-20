@@ -1,5 +1,3 @@
-//! Write a fresh, opt-in Bench family ledger for the desktop casting receipt.
-//! Setup itself uses the same advertised sheet actions as a DM.
 #[path = "../tests/native_founding/fixture.rs"]
 mod content_fixture;
 #[path = "../tests/support/table.rs"]
@@ -129,8 +127,6 @@ fn main() -> Result<(), String> {
     Ok(())
 }
 
-/// Reopen the real saved ledger after the headed writer has closed. Opening
-/// verifies the checkpoint and accepted suffix through the normal family host.
 fn inspect(path: &str) -> Result<(), String> {
     let host = FamilyHost::resume_file(
         path,

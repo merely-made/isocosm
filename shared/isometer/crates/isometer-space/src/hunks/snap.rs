@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The snap at rest, support, the integer settle and the speed bound
-//! (destructible volumes brief §5, §9). A proposed resting placement goes
-//! on the grid before admission: the nearest cube rotation, the local
-//! origin rounded per axis, then candidates by increasing whole-cell
-//! distance inside the snap radius, ties by (y, z, x), the first clear and
-//! supported one admitted. Out of view a moving hunk snaps, then drops in
-//! whole cells along −y until it has support, in integers.
-
 use super::occupancy::{admit, cells_in, resting_cells};
 use super::{HunkTable, around, footprint};
 use crate::store::{self, Baseline, SiteStore};
@@ -20,9 +9,6 @@ use isometer_core::hunk::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The grid placement nearest `p` for a hunk turning about `pivot`: the
-/// cube rotation nearest its quat, and its local origin's image
-/// `at − r · pivot` rounded per axis to whole cells, half away from zero.
 pub fn nearest_grid(p: &Placement, pivot: [i64; 3]) -> (CubeRotation, [i64; 3]) {
     let r = CubeRotation::nearest(p.orientation.quat());
     let turned = r.apply(pivot);
@@ -33,7 +19,6 @@ pub fn nearest_grid(p: &Placement, pivot: [i64; 3]) -> (CubeRotation, [i64; 3]) 
     (r, origin)
 }
 
-/// The placement at cube rotation `r` with local origin `origin`.
 pub fn on_cells(r: CubeRotation, origin: [i64; 3], pivot: [i64; 3]) -> Placement {
     let turned = r.apply(pivot);
     Placement {
@@ -42,14 +27,6 @@ pub fn on_cells(r: CubeRotation, origin: [i64; 3], pivot: [i64; 3]) -> Placement
     }
 }
 
-/// What resting `hunk` of `site` stands on: store solid or another resting
-/// footprint under a cell of its own with nothing of its own beneath, in
-/// its site or across a border; else a joint to the ground or to a resting
-/// hunk. `None` when nothing holds it.
-///
-/// # Errors
-///
-/// A footprint overlaps another, or a content is not held.
 pub fn support<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -112,14 +89,6 @@ pub fn support<A: Atlas + ?Sized>(
     Ok(None)
 }
 
-/// Snaps `hunk`, of `site`, from its proposed placement onto the grid
-/// (brief §5): the candidates in order, the first whose footprint is clear
-/// and, with `supported`, that has support, returned resting. `None` when
-/// no candidate inside the snap radius passes.
-///
-/// # Errors
-///
-/// A content is not held, or footprints already overlap.
 #[allow(clippy::too_many_arguments)]
 pub fn snap<A: Atlas + ?Sized>(
     a: &A,
@@ -170,14 +139,6 @@ pub fn snap<A: Atlas + ?Sized>(
     Ok(None)
 }
 
-/// The integer settle (brief §9): `hunk` snaps with clearance alone, then
-/// drops a whole cell at a time along −y until it has support. `None` when
-/// no clear placement is inside the snap radius, or the drop is blocked
-/// short of support, or it leaves the site's columns with none.
-///
-/// # Errors
-///
-/// As [`snap`].
 pub fn settle<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -190,8 +151,6 @@ pub fn settle<A: Atlas + ?Sized>(
     let Some(mut h) = snap(a, site, stores, tables, hunk, content, settings, false)? else {
         return Ok(None);
     };
-    // A drop is bounded by the deepest column a site holds: past it nothing
-    // under the hunk is any site's.
     for _ in 0..=1 << 16 {
         if let Some(on) = support(a, site, stores, tables, &h, content)? {
             h.rest = Rest::Resting { on };
@@ -207,8 +166,6 @@ pub fn settle<A: Atlas + ?Sized>(
     Ok(None)
 }
 
-/// Whether `next` lies within `bound` whole cells of `last`, measured
-/// between pivots.
 pub fn within(last: &Placement, next: &Placement, bound: u64) -> bool {
     let d2: i128 = (0..3)
         .map(|k| (i128::from(next.at[k]) - i128::from(last.at[k])).pow(2))
@@ -217,16 +174,6 @@ pub fn within(last: &Placement, next: &Placement, bound: u64) -> bool {
     d2 <= b * b
 }
 
-/// Releases the resting hunks of `sites` that no longer have support: a
-/// cell under them was cut, or the hunk under them moved (brief §5: a
-/// resting hunk has the support it names). Each released hunk is moving,
-/// its `cause` the act; releasing one can release those it held, so the
-/// pass runs until nothing changes. A hunk resting on a body is the host's
-/// to release. Returns the released hunks in release order.
-///
-/// # Errors
-///
-/// As [`support`].
 pub fn unsupported<A: Atlas + ?Sized>(
     a: &A,
     sites: &BTreeSet<SiteId>,

@@ -1,9 +1,3 @@
-//! Isocosm's Graphshell endpoint.
-//!
-//! Campaign selection, player visibility, cards, and intent policy stay here.
-//! Graphshell receives only disclosed Scenograph scenes and presentation
-//! resources.
-
 use cosmograph::asserted::{Assertion, Place, Route};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -34,7 +28,6 @@ enum ProjectionKind {
     TileBoard,
 }
 
-/// A read-only player projection over live Isocosm campaign and map state.
 pub struct IsocosmEndpoint {
     world: CampaignWorld,
     map: MapDocument,

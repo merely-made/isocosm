@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! D42's first sparse store is a derived index, never a second native record.
-
 use cosmograph::{
     Command, Execution, Founding, Session,
     schema::Id,
@@ -103,9 +98,6 @@ fn ordered_joins_follow_a_canonical_reference_through_membership_changes() {
     assert_eq!(intersection(&left, &left).count(), left.len());
 }
 
-/// A different read layout in the test proves that joins use the read contract,
-/// not sparse-store internals. This is a canonical ordered reference, not a
-/// second production backend.
 struct OrderedRows(Vec<(Id, i64)>);
 impl ReadStore<i64> for OrderedRows {
     type Iter<'a> = Box<dyn Iterator<Item = (Id, &'a i64)> + 'a>;
@@ -167,8 +159,6 @@ fn native_cohort_spans_do_not_turn_sparse_membership_into_an_interval() {
     assert!(population.get(first + 1).is_some());
     assert!(rows.get(first + 1).is_none());
 
-    // Native splitting retains each identity. A derived index explicitly adopts
-    // the new stored spans; the store never infers or allocates their members.
     population
         .lift(first + 1)
         .unwrap()

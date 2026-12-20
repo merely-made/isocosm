@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A new founding migrates a recipe's port and its meal together. Saved
-//! unmarked definitions and bare ecology never pass through this migration.
-
 use crate::{
     Result,
     mosaic::ports::admission::{Eaten, Source},
@@ -50,14 +44,11 @@ pub(super) fn declare(
             (true, _) => IntakePort::live(NisKind::Consumer),
         })
         .supported_by(Registry::native().of_native(native).reference());
-    // An explicit kind declaration precedes geometry's founding fallback.
     let port = *kind.port.get_or_insert(port);
     let function = match port.support() {
         Some(_) => crate::mosaic::ports::supporting(port).ok_or("unknown port support")?,
         None => format!("function:{}", Registry::native().of_native(native).id.name),
     };
-    // Distinct mouth kinds do not turn every limb or mass segment into an
-    // intake organ. Geometry and the exact cell allocation are unchanged.
     let key = format!("{original}-port-{}", lineage.trim_start_matches("lineage:"));
     kinds.insert(key.clone(), kind);
     if mouth {
@@ -68,9 +59,6 @@ pub(super) fn declare(
     Ok(FoundingPort { function, port })
 }
 
-/// Pair a newly founded ordinary meal with its organ's declared foods (832).
-/// The selector names matter provenance; the body's lineage is no substitute
-/// for the sources of mixed holdings or incorporated parts.
 pub(super) fn configure(
     p: &mut Process,
     intake: FoundingPort,
@@ -105,8 +93,6 @@ pub(super) fn configure(
     target.alive = alive;
     target.lineage = None;
     target.among.clear();
-    // Even an empty admitted set means none. Existing prospective/runtime
-    // port checks enforce this gate before drawing or accepting a meal.
     p.port_feeding = Some(PortFeeding {
         function: intake.function,
         sources: FeedingSources::Only(sources),
@@ -146,7 +132,6 @@ pub(super) fn configure(
             of: vec![],
             whole: false,
         }];
-        // Packet size no longer rejects a smaller, real admitted offering.
         p.requires.retain(|q| {
             !matches!(
                 q,

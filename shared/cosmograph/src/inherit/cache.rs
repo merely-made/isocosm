@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     Result,
     development::{self, Soma},
@@ -32,14 +29,11 @@ struct Anatomy {
     parts: BTreeMap<PartId, Arc<Part>>,
 }
 
-/// Young with the same development and soma share their empty parts. Giving
-/// a child its provision copies only the parts written by that birth.
 #[derive(Debug, Default)]
 pub(crate) struct Cache(Mutex<BTreeMap<String, Line>>);
 
 impl Clone for Cache {
     fn clone(&self) -> Self {
-        // Forecasts and restored sessions can use different rules.
         Self::default()
     }
 }

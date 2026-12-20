@@ -1,33 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! DC4's three-camera contact sheet: one tick, three cameras, one picture.
-//!
-//! **A composition, not a render.** The three panes are the captures the
-//! three `camera_*.scenario` runs already wrote — the same golden trace, the
-//! same tick, the same state hash, and nothing between them but which way the
-//! section looked. Re-tracing them here would put three different ticks on
-//! one sheet, which is exactly the comparison Mark's 2026-09-02 ruling asks
-//! this slice *not* to make.
-//!
-//! The captions are rasterized through the real cambium/netrender chrome over
-//! a headless device, the way `p3_receipt` rasterizes its panel: no text
-//! rendering lives in this repo, so the words are Livery's and the sentences
-//! are [`mesocosm_views::caption`]'s. The panes are blitted with the same
-//! `blit` this crate's other sheet examples use.
-//!
-//! ```text
-//! # after the three scenario runs have written their captures:
-//! cargo run -p mesocosm-genet --release --example camera_compare
-//! ```
-//!
-//! Writes `Code/testing/mesocosm/camera_compare.png`, full resolution and
-//! undownscaled — legibility is the question being judged, so a sheet that
-//! shrank the evidence would answer it by construction.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -46,12 +16,8 @@ use paint_list_api::{DeviceIntSize, PaintList as _};
 
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
-/// The caption band under each pane. Tall enough for the two lines the sheet
-/// gives every arm.
 const BAND: u32 = 62;
 
-/// A hairline between the panes, in the caption band's own ground, so three
-/// screenshots do not read as one very wide one.
 const GUTTER: u32 = 4;
 
 fn main() {
@@ -87,8 +53,6 @@ fn main() {
     let sheet_height = height + BAND;
     let mut sheet = vec![0u8; (sheet_width * sheet_height * 4) as usize];
     for pixel in sheet.chunks_exact_mut(4) {
-        // The caption band's own ground, carried across the gutters, so the
-        // sheet reads as one thing rather than three photographs on a mat.
         pixel.copy_from_slice(&[0x11, 0x16, 0x1a, 0xff]);
     }
 
@@ -119,8 +83,6 @@ fn main() {
     );
 }
 
-/// What each arm did to the frame, in the line under its name. Descriptive
-/// and not a verdict: the ruling is Mark's and this sheet is the instrument.
 fn note_for(mode: CameraMode) -> &'static str {
     match mode {
         CameraMode::Dimetric => "the wing's default: the 2:1 dimetric at 30 degrees, along -x -z",
@@ -141,14 +103,11 @@ fn note_for(mode: CameraMode) -> &'static str {
     }
 }
 
-/// One decoded capture.
 struct Image {
     size: (u32, u32),
     pixels: Vec<u8>,
 }
 
-/// Reads a capture back as RGBA8. The captures are written by
-/// [`played::write_png`], so this is that encoder's own inverse.
 fn read_png(path: &std::path::Path) -> Result<Image, String> {
     let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
     let decoder = png::Decoder::new(std::io::BufReader::new(file));
@@ -170,7 +129,6 @@ fn read_png(path: &std::path::Path) -> Result<Image, String> {
     })
 }
 
-/// Copies one RGBA image into the sheet at `(x, y)`.
 fn blit(sheet: &mut [u8], sheet_width: u32, src: &[u8], size: (u32, u32), at: (u32, u32)) {
     let (width, height) = size;
     for row in 0..height {
@@ -181,12 +139,6 @@ fn blit(sheet: &mut [u8], sheet_width: u32, src: &[u8], size: (u32, u32), at: (u
     }
 }
 
-/// The caption band, laid out and rasterized by the real cambium path.
-///
-/// The same five steps every chrome lane in this crate takes — style, lay
-/// out, paint, lower, rasterize — over a headless device instead of the
-/// game's. One runner reused across the three columns, because building a
-/// font context per caption is what makes a panel expensive.
 struct CaptionStrip {
     runner: GenetAppRunner<Caption, fn(&Caption) -> CaptionChild, CaptionChild>,
     raster: Raster,
@@ -215,7 +167,6 @@ impl CaptionStrip {
         }
     }
 
-    /// One caption, rasterized and read back as RGBA over the band's ground.
     fn raster(&mut self, chrome: &Chrome, caption: &Caption) -> Vec<u8> {
         self.runner.update(|state| *state = caption.clone());
         self.generation += 1;
@@ -260,7 +211,6 @@ impl CaptionStrip {
     }
 }
 
-/// The rasterized band, off the sRGB twin the composite would have sampled.
 fn read_back(chrome: &Chrome, raster: &Raster, width: u32, height: u32) -> Vec<u8> {
     let device = chrome.device();
     let queue = chrome.queue();
@@ -288,8 +238,6 @@ fn read_back(chrome: &Chrome, raster: &Raster, width: u32, height: u32) -> Vec<u
         label: Some("caption band"),
     });
     {
-        // The band's own ground under the words, so a caption that is mostly
-        // transparent still lands on the sheet's colour and not on nothing.
         let _clear = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("caption ground"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {

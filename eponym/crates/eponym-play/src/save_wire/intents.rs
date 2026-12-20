@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The stable intent discriminants, with only anatomy's wire parameterized.
-
 use crate::identity::{BodyRevisionId, SubjectId, Tick};
 use crate::*;
 use cosmograph::lineage::LineageBody;
@@ -49,8 +44,6 @@ macro_rules! intents {
     }
 }
 
-// Order is the original postcard discriminant order. New vocabulary stays
-// decoded for the existing version guards to reject, never silently lowered.
 intents! {
     Generate { tick:Tick, subject:SubjectId, body_seed:u64, at:[i32;3] },
     Name { tick:Tick, subject:SubjectId, name:Name },

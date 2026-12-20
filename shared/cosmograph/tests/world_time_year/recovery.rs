@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1173's recovery criterion, read beside the original year bar from
-//! the same run. A run passes when each of the five diets has a living
-//! resident in the footprint at every monthly sample. A patch (one site)
-//! losing a diet is allowed where a native return arrives within six months
-//! or the diet is held elsewhere in the footprint meanwhile. A founding
-//! lineage's loss is reported, never failed. On the 2x2 laid map the
-//! footprint is the whole world, so losses are read at the patch and the
-//! world only.
-
 use cosmograph::{
     Session,
     directing::readings::scopes::{Scope, reading},
@@ -18,16 +6,11 @@ use cosmograph::{
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The diets of a web of diets, by founding lineage index modulo five
-/// (`ecology::web::Role::of`).
 pub const DIETS: [&str; 5] = ["producer", "grazer", "decomposer", "predator", "omnivore"];
-/// The months a lost patch has for a native return.
 pub const RETURN_MONTHS: u64 = 6;
 
-/// Living residents by site and diet at one monthly sample.
 pub type Residents = BTreeMap<Id, BTreeMap<&'static str, u64>>;
 
-/// How a returning resident came: it walked in, was born, or woke at the site.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Route {
     pub lineage: Key,
@@ -38,15 +21,9 @@ pub struct Route {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Resolution {
-    /// A native return within six months.
     Returned,
-    /// No return in time, the diet held elsewhere in the footprint when
-    /// the patch lost it. A later global loss overtaking it is reported on
-    /// its own (1191).
     HeldElsewhere,
-    /// The run ended inside the six months, the diet held elsewhere.
     Open,
-    /// Lost with the whole footprint at the same sample: that global loss.
     Global,
 }
 
@@ -56,7 +33,6 @@ pub struct PatchLoss {
     pub site: Id,
     pub lost_month: u64,
     pub returned_month: Option<u64>,
-    /// The month a global loss overtook a patch held elsewhere (1191).
     pub overtaken_month: Option<u64>,
     pub routes: Vec<Route>,
     pub resolution: Resolution,
@@ -80,7 +56,6 @@ pub struct Recovery {
     pub months: u64,
     pub patch_losses: Vec<PatchLoss>,
     pub global_losses: Vec<GlobalLoss>,
-    /// Reported, never failed (1173).
     pub lineage_losses: Vec<LineageLoss>,
     pub outcome: Option<super::Outcome>,
     #[serde(skip)]
@@ -91,7 +66,6 @@ pub struct Recovery {
     living: Vec<BTreeMap<Key, u64>>,
 }
 
-/// The founding lineage index `lineage` descends from.
 fn founder(s: &Session, lineage: &str) -> Option<u32> {
     let lineages = &s.sim.state().lineages;
     let mut at = lineage;
@@ -109,7 +83,6 @@ pub fn diet(s: &Session, lineage: &str) -> Option<&'static str> {
 }
 
 impl Recovery {
-    /// Reads the run at a monthly sample, then judges the months so far.
     pub fn observe(
         &mut self,
         s: &Session,
@@ -169,7 +142,6 @@ impl Recovery {
     }
 }
 
-/// The patch and global losses over monthly residents (month 0 first).
 pub fn judge(months: &[Residents]) -> (Vec<PatchLoss>, Vec<GlobalLoss>) {
     let held = |m: usize, d: &str| months[m].values().any(|by| by.get(d).is_some_and(|&n| n > 0));
     let at = |m: usize, site: Id, d: &str| months[m].get(&site).and_then(|by| by.get(d)).is_some_and(|&n| n > 0);
@@ -213,7 +185,6 @@ pub fn judge(months: &[Residents]) -> (Vec<PatchLoss>, Vec<GlobalLoss>) {
     (patch, global)
 }
 
-/// The first month each founding lineage had no living member, reported.
 pub fn lineage_losses(living: &[BTreeMap<Key, u64>]) -> Vec<LineageLoss> {
     let names: BTreeSet<&Key> = living.iter().flat_map(|m| m.keys()).collect();
     names
@@ -225,9 +196,6 @@ pub fn lineage_losses(living: &[BTreeMap<Key, u64>]) -> Vec<LineageLoss> {
         .collect()
 }
 
-/// Passed over a full two years with no global loss; failed on any global
-/// loss however short the run. A patch loss fails only as part of one: it
-/// was returned, held elsewhere or lost with the footprint (1191).
 pub fn outcome(_patch: &[PatchLoss], global: &[GlobalLoss], months: u64) -> super::Outcome {
     if !global.is_empty() {
         super::Outcome::Failed
@@ -238,7 +206,6 @@ pub fn outcome(_patch: &[PatchLoss], global: &[GlobalLoss], months: u64) -> supe
     }
 }
 
-/// How the residents of `diet` now at `site` came there.
 fn routes(s: &Session, site: Id, diet_key: &str, since: Option<Tick>) -> Vec<Route> {
     let state = s.sim.state();
     let woke: BTreeSet<_> = state.events.values()

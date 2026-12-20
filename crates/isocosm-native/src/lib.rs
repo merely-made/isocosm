@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Isocosm game layer over the Cosmograph simulator.
-
 pub mod contract;
 pub mod founding;
 pub mod native;

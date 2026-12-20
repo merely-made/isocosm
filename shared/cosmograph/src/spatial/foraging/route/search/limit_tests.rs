@@ -1,14 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! The refusal limit (E10, D77-D79): a search stops at the limit with no
-//! route; the same world without the rule keeps going.
 use super::*;
 use crate::spatial::embodiment::tests::terrain;
 use turn_tests::control_input;
 
-/// The turn control with its food moved west and three one-cell obstacles
-/// whose strides the node check admits and the step check refuses: an
-/// unlimited search finds a route after 5 refusals.
 fn refusing(limit: Option<u32>) -> Input {
     let sim = terrain();
     let mut input = control_input(&sim);

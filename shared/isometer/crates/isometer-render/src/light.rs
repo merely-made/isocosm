@@ -1,25 +1,14 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The body passes' light: the stack's one block (case 472, destructible
-//! volumes brief §10), sun, ambient and point lights, as the tracer reads it.
-//! A body pass given none keeps its fixed per-axis face shade.
-
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use isometer_core::LIGHT_POINTS;
 pub use tenant::{Ambient, LIGHT_BLOCK_WGSL, LightBlock, LightError, PointLight, Sun};
 
-/// Vec4s of the packed block in a pass's uniform.
 pub(crate) const LIGHT_LEN: usize = LightBlock::packed_len(LIGHT_POINTS);
 
-/// The WGSL every body pass prepends: the point count, then the block's
-/// struct and its shading.
 pub(crate) fn light_wgsl() -> String {
     format!("const LIGHT_POINTS: u32 = {LIGHT_POINTS}u;\n{LIGHT_BLOCK_WGSL}\n")
 }
 
-/// `block` in a pass's uniform form.
 pub(crate) fn packed(block: &LightBlock) -> Result<[[f32; 4]; LIGHT_LEN], LightError> {
     Ok(block
         .packed(LIGHT_POINTS)?
@@ -27,10 +16,6 @@ pub(crate) fn packed(block: &LightBlock) -> Result<[[f32; 4]; LIGHT_LEN], LightE
         .expect("packed_len vec4s"))
 }
 
-/// Every term rounded to a multiple of `step` (case 1170): the sun's
-/// direction (renormalized), each colour times its intensity, each point's
-/// position and radius. A step of zero or less, or a non-finite one, leaves
-/// the block exact. Colours carry their intensities after rounding.
 pub fn quantized(block: &LightBlock, step: f32) -> LightBlock {
     if !(step.is_finite() && step > 0.0) {
         return block.clone();
@@ -70,8 +55,6 @@ pub fn quantized(block: &LightBlock, step: f32) -> LightBlock {
     }
 }
 
-/// A revision for baked images: equal blocks give equal stamps, never 0
-/// (0 is "unlit").
 pub fn stamp(block: &LightBlock) -> u64 {
     let mut hasher = DefaultHasher::new();
     let bits = |v: &[f32], h: &mut DefaultHasher| v.iter().for_each(|x| x.to_bits().hash(h));
@@ -93,13 +76,6 @@ pub fn stamp(block: &LightBlock) -> u64 {
     hasher.finish().max(1)
 }
 
-/// `block` as a body at `origin`, drawn at `scale`, sees it in its own
-/// frame, as a sprite bake draws it at the origin at unit scale: each point
-/// moved and divided by the scale, its radius with it and its intensity by
-/// the scale squared, so every surface takes the light it takes in the
-/// world. Only points whose radius reaches `bounds` (world) are kept, at
-/// most [`LIGHT_POINTS`] of them, nearest the bounds first, so a light no
-/// surface can see changes no image. Sun and ambient are as given.
 pub fn local(
     block: &LightBlock,
     origin: [f32; 3],
@@ -134,8 +110,6 @@ pub fn local(
     }
 }
 
-/// `block` with at most [`LIGHT_POINTS`] points, those nearest `at`, in
-/// the block's order among equals: what one pass over a whole frame holds.
 pub fn nearest(block: &LightBlock, at: [f32; 3]) -> LightBlock {
     let distance =
         |point: &PointLight| -> f32 { (0..3).map(|k| (point.position[k] - at[k]).powi(2)).sum() };
@@ -148,8 +122,6 @@ pub fn nearest(block: &LightBlock, at: [f32; 3]) -> LightBlock {
     }
 }
 
-/// The first [`LIGHT_POINTS`] of `points` by `key`, stably, in their own
-/// order.
 fn keep_nearest<'a>(
     points: impl Iterator<Item = &'a PointLight>,
     key: impl Fn(&PointLight) -> f32,
@@ -186,8 +158,6 @@ mod tests {
         let (origin, scale) = ([1.0, 1.0, 1.0], 2.0);
         let local = local(&block, origin, scale, ([0.0; 3], [3.0; 3]));
         assert_eq!(local.points.len(), 1, "the far torch reaches nothing");
-        // A surface at world w sits at (w - origin) / scale in the bake: the
-        // inverse square and the window agree there.
         let light = |p: &PointLight, at: [f32; 3]| {
             let d2: f32 = (0..3).map(|k| (p.position[k] - at[k]).powi(2)).sum();
             let r = d2.sqrt() / p.radius;
@@ -219,7 +189,6 @@ mod tests {
             kept,
             "a block that fits is kept whole"
         );
-        // Every point reaches a box around them all: local caps it too.
         let wide = local(&block, [0.0; 3], 1.0, ([0.0; 3], [30.0; 3]));
         assert_eq!(wide.points.len(), LIGHT_POINTS);
     }

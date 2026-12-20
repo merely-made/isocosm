@@ -1,30 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Producers' dormant young (cases 1192 to 1197), as both rate families
-//! make them. With the world's dormancy rule set, a producer's birth makes a
-//! propagule holding its lineage's seed share; three processes per lineage
-//! then run only for propagules: upkeep at a fraction of the active rate,
-//! death when the matter is spent, and waking on the season's draw once the
-//! family's gate holds. World time gates on the site's light share
-//! (`world_time::dormant`); the flat rate sets, stock and A1, on the
-//! site's crowding of plants, in `flat` here.
-
 use super::{Role, world_time::DETRITUS};
 use crate::{Founding, Result, generate::process, rules::*, schema::{Key, Tick}, simulation::Genesis};
 use std::collections::BTreeSet;
 
-/// Lineage `i`'s dormant processes, made from its active ones as they stand:
-/// `season` is the season in ticks and `gate` what must hold for a seed to
-/// wake, besides its being a seed of the lineage.
 pub(super) fn seeds(g: &mut Genesis, i: u32, rule: &Dormancy, season: Tick, gate: Vec<Query>) {
     let dormant = || Query::Trait { who: Binding::Actor, key: rule.key.clone() };
     let soil = |key: &mut Key| if key == DETRITUS { *key = "world:soil".into() };
     let processes = &mut g.rules.processes;
     if let Some(active) = processes.get(&format!("ecology:upkeep-{i}")) {
-        // The same payment, to the soil, as often as the share of the rate.
-        // It is a clone of the active upkeep, so a transition on the body's
-        // own clock as that is (D16, case 1076).
         let mut upkeep = active.clone();
         upkeep.id = format!("ecology:dormant-upkeep-{i}");
         upkeep.requires.push(dormant());
@@ -41,13 +23,11 @@ pub(super) fn seeds(g: &mut Genesis, i: u32, rule: &Dormancy, season: Tick, gate
         processes.insert(upkeep.id.clone(), upkeep);
     }
     if let Some(active) = processes.get(&format!("ecology:death-{i}")) {
-        // A propagule with no matter left dies; nothing remains to go to the site.
         let mut death = active.clone();
         death.id = format!("ecology:dormant-death-{i}");
         death.requires.push(dormant());
         processes.insert(death.id.clone(), death);
     }
-    // It wakes by a keyed draw each season, once the gate holds.
     let mut wake = process(&format!("ecology:wake-{i}"), Causation::Transition, vec![]);
     wake.requires.extend([Query::Trait { who: Binding::Actor, key: format!("ability:cycle-{i}") }, dormant()]);
     wake.requires.extend(gate);
@@ -59,23 +39,10 @@ pub(super) fn seeds(g: &mut Genesis, i: u32, rule: &Dormancy, season: Tick, gate
     processes.insert(wake.id.clone(), wake);
 }
 
-/// The birth processes' ledger entry: seed share by process.
 pub(super) fn record(rule: &mut Dormancy, i: u32, share: u64) {
     rule.seeds.insert(format!("ecology:birth-{i}"), share);
 }
 
-/// The flat rate sets' dormancy, laid after the ecology, its bodies and the
-/// mass law are (so the dormant rates are those of the scaled active ones).
-/// The producers are the lineages whose role is `Role::Producer`, the ones
-/// `configure` gives a `produce` process. A producer's birth gives its seed
-/// share where it gave the founding's child mass, so the parent's gate
-/// rises or falls with it and the matter it keeps after a birth is as it
-/// was. A propagule's matter is in its parts like any young body's, where
-/// the dormant upkeep takes it as the active upkeep does. A seed wakes by
-/// its season's draw where its site is habitable, as growth requires, and
-/// holds fewer plants than `Dormancy::crowding` of its share allows: the
-/// flat sets have no sensed light share to read, and a sensing body's is
-/// one a growth act already needs at least one of.
 pub(super) fn flat(founding: &Founding, g: &mut Genesis) -> Result<()> {
     let Some(mut rule) = founding.dormancy.clone() else { return Ok(()) };
     if !founding.ecology {

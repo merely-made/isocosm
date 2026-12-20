@@ -1,21 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A round's foreground hands back each minute (cases 1080, 1084; doctrine
-//! Processes 1). In view, a product steps bodies sixty times a real second,
-//! finding paths, posing bodies and placing feet; at the tick boundary it
-//! hands back where each body stands and what it touches. The sim checks
-//! each against its own invariants before the minute's passes run: the body
-//! and terrain it was resolved against, a supported stance inside its tile,
-//! clear of every other resident, and contacts within feeding reach. An
-//! accepted pose is published as a draw the game applies; a refused one
-//! leaves the body where the sim had it, and the refusal is recorded. A
-//! handback moves no matter: meals and wounds stay ordinary acts and
-//! commands on the minute.
-
 use super::*;
 
-/// One body's end of a foreground minute.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Handback {
@@ -24,7 +8,6 @@ pub struct Handback {
     pub body_revision: u64,
     pub terrain_revision: Key,
     pub geometry: ArrivalGeometry,
-    /// Residents the body touches, each within feeding reach of the pose.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub contacts: Vec<Id>,
 }
@@ -36,7 +19,6 @@ pub struct HandbackReport {
 }
 
 impl Simulation {
-    /// Checks and applies a minute's handbacks, in actor order.
     pub(crate) fn hand_back(&mut self, inputs: &[Handback]) -> Result<()> {
         let mut seen = BTreeSet::new();
         if !inputs.iter().all(|h| seen.insert(h.actor)) {
@@ -60,8 +42,6 @@ impl Simulation {
 
     fn check_handback(&self, h: &Handback) -> Result<PlaceId> {
         let e = self.state.population.get(h.actor).ok_or("handback actor absent")?;
-        // A body's first handback poses it if it already holds a patch at
-        // that site (case 1098).
         let posed = match self.state.spatial_poses.get(&h.actor) {
             Some(held) => held.site == h.site,
             None => e.patch.is_some_and(|p| p.site == h.site),
@@ -79,9 +59,6 @@ impl Simulation {
         let t = self.genesis.rules.spatial_templates.as_ref().ok_or("handback needs templates")?;
         let reach = t.foraging.values().map(|f| f.reach).max().unwrap_or(0);
         if !embodiment::enabled(self) {
-            // Cell grain (case 1099): a clear root and eye inside one patch,
-            // which check_pose holds; the game keeps its own collision, and a
-            // contact is within reach of the root.
             for &c in &h.contacts {
                 let r = self.state.spatial_poses.get(&c).filter(|r| r.site == h.site)
                     .ok_or("handback contact is not posed at its site")?;
@@ -115,17 +92,11 @@ impl Simulation {
         Ok(patch)
     }
 
-    /// A body hands back no farther from the pose the sim held than it walks
-    /// in one tick at its speed (cases 1112, 1113): the straight line across
-    /// the ground, a cell of grain allowed. Falls are not walking, so height
-    /// is not counted. A world without speeds keeps no such bound, and a
-    /// body's first pose has no start to measure from.
     fn within_reach(&self, e: &crate::schema::Entity, h: &Handback) -> Result<()> {
         let (Some(speed), Some(held)) = (self.genesis.rules.speed, self.state.spatial_poses.get(&h.actor)) else {
             return Ok(());
         };
         let doc = e.body.as_ref().ok_or("handback body absent")?;
-        // Milli-cells a second times the tick's microseconds, in cells.
         let reach = (u128::from(speed.of(doc)) * u128::from(self.genesis.rules.tick_microseconds()))
             .div_ceil(1_000_000_000).saturating_add(1);
         let (to, from) = (h.geometry.pose.at, held.pose.at);
@@ -154,7 +125,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// The handbacks the last advance checked, accepted or refused.
     pub fn spatial_handbacks(&self) -> &[HandbackReport] {
         &self.spatial_resolutions.handbacks
     }

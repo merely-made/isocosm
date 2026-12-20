@@ -1,15 +1,9 @@
-//! The overlay channel's receipts: the palette's shape, the stylesheet's own
-//! precedence, and the colours read back out of the sheet they came from.
-
 use super::super::terrain::material_of;
 use super::*;
 use crate::demo::demo_map;
 use crate::theme::{PANE_GROUND, board_css};
 use isocosm_core::TileKindId;
 
-/// The value a `.<class> { background-color: ... }` rule carries, read out of
-/// the generated sheet. The first match wins, so a `.alt` or a
-/// higher-specificity twin never stands in for the base rule.
 fn rule_colour(css: &str, class: &str) -> [f32; 3] {
     let needle = format!("{class} {{ background-color: ");
     let at = css
@@ -19,9 +13,6 @@ fn rule_colour(css: &str, class: &str) -> [f32; 3] {
     hex_rgb(&css[start..start + 7])
 }
 
-/// Every tint the scene paints is the colour the DOM board's own rule carries.
-/// Hand-edit either and this fails, which is the whole point of naming them
-/// once.
 #[test]
 fn every_tint_is_the_colour_its_stylesheet_rule_carries() {
     let css = board_css();
@@ -35,9 +26,6 @@ fn every_tint_is_the_colour_its_stylesheet_rule_carries() {
     }
 }
 
-/// The two colours that are not tile rules: the pane's ground, which the scene
-/// paints where the DOM board simply shows the pane, and the shroud's
-/// translucent black.
 #[test]
 fn the_pane_ground_and_the_shroud_are_the_sheets_own() {
     let css = board_css();
@@ -64,9 +52,6 @@ fn the_pane_ground_and_the_shroud_are_the_sheets_own() {
     );
 }
 
-/// The stylesheet's cascade decides which tint a tile wearing several shows,
-/// and this is that order: a door outright, then an encounter site, then the
-/// four single-class rules in source order.
 #[test]
 fn a_tile_wearing_several_tints_shows_the_one_the_cascade_would() {
     let at = (3, 4);
@@ -96,9 +81,6 @@ fn a_tile_wearing_several_tints_shows_the_one_the_cascade_would() {
     assert_eq!(overlays.tint((9, 9)), None, "a plain tile wears its kind");
 }
 
-/// The table's blocks land where the layout says, the shrouded twin of a
-/// colour is that colour under the sheet's own shroud, and nothing runs past
-/// the tracer's bound.
 #[test]
 fn the_palette_lays_the_kinds_the_tints_and_their_shrouded_twins_in_order() {
     let map = demo_map();
@@ -138,8 +120,6 @@ fn the_palette_lays_the_kinds_the_tints_and_their_shrouded_twins_in_order() {
     }
 }
 
-/// A board with too many kinds to hold the doubled half shrouds everything
-/// with one flat entry rather than overrunning the tracer's 64.
 #[test]
 fn a_board_past_the_bound_keeps_one_flat_shroud() {
     let mut map = demo_map();

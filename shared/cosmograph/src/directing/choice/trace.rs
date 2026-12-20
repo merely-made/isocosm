@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Opt-in test observation before the scheduled advance clears its cache.
-
 use super::*;
 use std::cell::RefCell;
 

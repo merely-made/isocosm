@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Derived local event stream, separate from deliberate party disclosures.
-
 use crate::{UiState,UiChild};
 use cambium::{el,text};
 use isocosm_native::founding::NativeCursor;
@@ -15,7 +10,6 @@ pub struct NativeEventStream {
     pub events:Vec<cosmograph::schema::Event>,
 }
 
-/// Unsaved UI projection. A changed actor/prefix withdraws the old read.
 #[derive(Clone,Debug,Default)]
 pub struct NativeEventUi {
     pub signature:Option<String>,pub reading:Option<NativeEventStream>,pub refusal:Option<String>,

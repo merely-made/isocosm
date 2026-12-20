@@ -1,16 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The typed reading a Eponym scenario asserts against, and the event stream
-//! it matches. Projections only: nothing here applies an intent.
-
 use eponym_play::{GameEvent, ItemKind, MOTION_SCALE};
 use taproot::ProbeSnapshot;
 
 use super::Context;
 
-/// Every field the acceptance scenario may name. `error` is also read by the
-/// shared lane's own final check, so it is "none" or a real producer message.
 pub(super) fn snapshot(ctx: &Context<'_>, captures: usize, opacity: f32) -> ProbeSnapshot {
     let app = ctx.runner.state();
     let scene = app.scene.borrow();
@@ -185,10 +177,6 @@ pub(super) fn snapshot(ctx: &Context<'_>, captures: usize, opacity: f32) -> Prob
         .with_field("opacity", format!("{opacity}"))
 }
 
-/// Accepted `GameEvent`s since `drained`, as text, plus the new cursor.
-///
-/// A load replaces the session wholesale, so the cursor is clamped to the
-/// restored log rather than trusted across the round trip.
 pub(super) fn events_since(ctx: &Context<'_>, drained: usize) -> (Vec<String>, usize) {
     let model = ctx.runner.state().model.borrow();
     let events = model.game().events();
@@ -196,8 +184,6 @@ pub(super) fn events_since(ctx: &Context<'_>, drained: usize) -> (Vec<String>, u
     (events[from..].iter().map(describe).collect(), events.len())
 }
 
-/// One accepted event as a matchable line: the kebab-cased variant name — the
-/// same words the timed-action view uses for them — plus its bounded fields.
 fn describe(event: &GameEvent) -> String {
     let debug = format!("{event:?}");
     let variant: String = debug

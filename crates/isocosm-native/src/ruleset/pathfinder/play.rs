@@ -1,9 +1,3 @@
-//! Ordinary Pathfinder 2e play: equipment, encounter mode's three actions,
-//! Strikes with the multiple attack penalty, skill checks, Raise a Shield and
-//! the dying track. Hit Points stay edition state, read as vigour; a
-//! critical hit and dropping to dying each wound the native body, and death
-//! kills it, in the same accepted transaction (case 1020).
-
 use super::*;
 use cosmograph::Command;
 use isocosm_campaign::EquipmentSlot;
@@ -21,15 +15,12 @@ mod strike;
 pub(crate) use stride::{ground, position, speed};
 pub(crate) use strike::strike_reach;
 
-/// Player Core's simple DC for a 1st-level task.
 const DEFAULT_DC: i64 = 15;
 
 fn build(state: &State, id: TokenId) -> Result<Build, String> {
     state.drafts.get(&id).ok_or("no Pathfinder 2e character")?.finished(records::builtin())
 }
 
-/// Living Pathfinder sheets at their actual native residence. A body may be
-/// eligible even if a table has no admitted board position for that site yet.
 pub(crate) fn encounter_sites(map: &MapDocument, session: &Session) -> BTreeMap<u64, Vec<u64>> {
     let mut sites = BTreeMap::<u64, Vec<u64>>::new();
     for (id, sheet) in &map.sheets {
@@ -61,7 +52,6 @@ fn confirmed_roster(state: &State, map: &MapDocument, session: &Session, site: u
     }).collect()
 }
 
-/// The record behind an inventory item, if it is a Pathfinder one.
 pub(crate) fn item_of(state: &State, id: TokenId, item: &ItemId) -> Option<&'static Item> {
     let instance = state.inventories.get(&id)?.items.get(item)?;
     records::builtin().items.get(instance.template.strip_prefix(ITEM)?)
@@ -81,7 +71,6 @@ fn int(map: &MapDocument, id: TokenId, key: &str) -> i64 {
     map.sheet(id).and_then(|s| s.int(key)).unwrap_or(0)
 }
 
-/// Out of the fight: unconscious, dying or dead.
 pub(crate) fn down(map: &MapDocument, id: TokenId) -> bool {
     int(map, id, "unconscious") > 0 || int(map, id, "dying") > 0 || int(map, id, "dead") > 0
 }
@@ -95,8 +84,6 @@ pub(crate) fn participating(state: &State, id: TokenId) -> bool {
     state.encounter.as_ref().and_then(|encounter| encounter.turn(id.0)).is_some()
 }
 
-/// The acting creature's turn, which must be the current one, spending
-/// `cost` actions.
 fn spend(state: &mut State, id: TokenId, cost: u8) -> Result<(), String> {
     let encounter = state.encounter.as_mut().ok_or("this needs encounter mode")?;
     let current = encounter.current;
@@ -115,8 +102,6 @@ fn native(session: &mut Session, command: Command) -> Result<String, String> {
     session.command(command).map_err(|e| format!("native body refused: {e}"))
 }
 
-/// Damage to a Pathfinder character, with the dying track and its native
-/// relations. Returns a note for the result log.
 fn hurt(state: &mut State, map: &mut MapDocument, session: &mut Session, id: TokenId, amount: i64,
     critical: bool) -> Result<String, String> {
     if int(map, id, "dead") > 0 {
@@ -173,8 +158,6 @@ fn die(map: &mut MapDocument, session: &mut Session, id: TokenId) -> Result<(), 
     Ok(())
 }
 
-/// Start of a turn: actions refresh unless down; a dying character attempts
-/// its recovery check.
 fn begin_turn(state: &mut State, map: &mut MapDocument, session: &mut Session, rolls: &mut Vec<RollRecord>)
     -> Result<String, String> {
     let encounter = state.encounter.as_ref().ok_or("no encounter")?;

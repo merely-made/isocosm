@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What an intent names: its tick, its subject, and who may author it.
-
 use super::*;
 
 impl GameIntent {
@@ -44,8 +39,6 @@ impl GameIntent {
         }
     }
 
-    /// The subject this intent is for, or `None` for a world-level intent
-    /// that belongs to no body.
     pub const fn subject(&self) -> Option<SubjectId> {
         match self {
             Self::Generate { subject, .. }

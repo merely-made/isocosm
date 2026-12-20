@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use std::time::{Duration, Instant};
 
@@ -10,14 +7,11 @@ fn each_speed_steps_sixty_a_second_and_ticks_every_sixty_over_speed_seconds() {
         let mut pacer = Pacer::new(Pace::Round { speed });
         let mut steps = 0;
         let mut ticked_at = Vec::new();
-        // Two real minutes, a second at a time.
         for second in 1..=120u64 {
             let due = pacer.advance(SECOND_US);
             steps += due.steps;
             ticked_at.extend(std::iter::repeat_n(second, due.ticks as usize));
         }
-        // The k-th minute falls due at k * 60 / speed real seconds, so in the
-        // first whole second at or after it (7.5 s at eight times).
         let f = speed.factor();
         let expected: Vec<u64> = (1..=2 * f).map(|k| (k * 60).div_ceil(f)).collect();
         assert_eq!(steps, 120 * 60, "{speed:?}: sixty steps a real second");
@@ -53,9 +47,6 @@ fn simming_keeps_the_dial_and_a_change_of_pace_keeps_time_counted() {
     assert_eq!(pacer.ticks(), 11);
 }
 
-/// A frame loop: real time arrives each frame, due steps run, each tick's
-/// job carries the steps since the last boundary as its handback, and
-/// answers are taken as they arrive.
 fn play(mode: TickMode, frames: u32, frame_us: u64, sleep: Duration) -> (u64, Duration, usize) {
     let mut ticker = Ticker::new(mode, move |(index, handback): (u64, u64)| {
         std::thread::sleep(sleep);
@@ -86,8 +77,6 @@ fn play(mode: TickMode, frames: u32, frame_us: u64, sleep: Duration) -> (u64, Du
 
 #[test]
 fn a_worker_tick_never_blocks_the_frame_thread() {
-    // Eight times real time, a second a frame: a minute every 7.5 frames,
-    // each tick sleeping 200 ms. The frames carry on while ticks run.
     let (_, slowest, pending) = play(TickMode::Worker, 60, SECOND_US, Duration::from_millis(200));
     assert!(slowest < Duration::from_millis(50), "the slowest frame took {slowest:?}");
     assert!(pending > 0, "ticks were in flight while frames ran");
@@ -107,7 +96,6 @@ fn the_minute_step_walks_sixty_steps_and_wraps_at_the_tick() {
         let mut pacer = Pacer::new(Pace::Round { speed });
         let real_us = MINUTE_US / speed.factor();
         let (mut seen, mut ticks) = (Vec::new(), 0);
-        // Frames of about 16 ms, uneven, so steps are met as a window meets them.
         let mut elapsed = 0;
         while ticks == 0 {
             let dt = 16_000 + (elapsed % 3) * 700;

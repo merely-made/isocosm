@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::SceneHandle;
 use crate::section::{self, BodyMode, Framing, Section, SectionFrame};
 use cambium_rootstock::{ProducedTexture, ProducerContext, TextureProducer};
@@ -18,8 +15,6 @@ use staging::{Accepted, Staged, Target};
 mod tests;
 pub(crate) use costs::ProducerCosts;
 
-/// Camera, part accents and body-only changes do not evict terrain residency.
-/// Paged columns, materials and the actual ground/frame remain dependencies.
 fn same_terrain(a: &Rc<section::SiteScene>, b: &Rc<section::SiteScene>) -> bool {
     Rc::ptr_eq(a, b)
         || (a.ground == b.ground
@@ -77,8 +72,6 @@ impl SectionProducer {
 
 impl SectionProducer {
     fn ensure_inner(&mut self, cx: &ProducerContext<'_>) -> Result<bool, String> {
-        // None from TextureProducer retains its prior image. Once a source
-        // exists it must publish an empty frame to withdraw that image.
         if self.inner.is_none() && self.handle.snapshot().is_none() {
             return Ok(false);
         }
@@ -164,7 +157,6 @@ pub(crate) struct Source {
     animation_frame: u64,
     recording: recording::Recording,
     costs: costs::Costs,
-    /// The hybrid lighting revision of the last encoded frame, to count changes.
     light_stamp: u64,
 }
 

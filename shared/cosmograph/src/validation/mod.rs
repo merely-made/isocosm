@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, meaning::mass, rules::*, schema::Key};
 use std::collections::BTreeMap;
 
@@ -115,14 +112,6 @@ fn matter(rules: &Rules, value: &str) -> Result<()> {
     }
 }
 
-/// Ruling 218: a competition refers only to what the rules declare, and a
-/// bound never exceeds certainty. It is keyed by the matter it contests
-/// (ruling 236). Its fights strain minds (ruling 221), so it needs the
-/// world's mind, and every lost exchange costs reserve, so every fight
-/// ends. A lineage fights with one reserve and one way of spending it in
-/// every competition it enters, so what a tick's fights cost together
-/// settles the same whatever order the competitions are read in (ruling
-/// 240).
 fn competitions(rules: &Rules) -> Result<()> {
     let mut fighting: BTreeMap<&Key, (&Key, &Key)> = BTreeMap::new();
     for (id, c) in &rules.competitions {
@@ -229,7 +218,6 @@ pub(crate) fn rules(rules: &Rules) -> Result<()> {
             return Err("process key does not match identity".into());
         }
         process::contracts(p,rules)?;
-        // A part's ledger holds only matter (ruling 504).
         for q in &p.requires {
             if let Query::Account {
                 who: Binding::Part,
@@ -296,8 +284,6 @@ pub(crate) fn rules(rules: &Rules) -> Result<()> {
     competitions(rules)
 }
 
-/// A kept value is read only after its act keeps it, and kept only at the
-/// top of the act, never within a guard's branch.
 fn kept_first(p: &Process, id: &str) -> Result<()> {
     let risky = p.risk.iter().flat_map(|r| &r.effects);
     for outcomes in [p.effects.iter().collect::<Vec<_>>(), risky.collect()] {
@@ -330,8 +316,6 @@ fn kept_first(p: &Process, id: &str) -> Result<()> {
     Ok(())
 }
 
-/// One effect's checks; a guarded effect's guard and inner effect are
-/// checked in turn (X5).
 fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
     conversion::declared(rules, id, e)?;
     crate::projects::validate_effect(rules, p, e)?;
@@ -359,7 +343,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
             for a in take.keys().chain(give.keys()) {
                 account(rules, a)?;
             }
-            // Matter remains matter even for transforms between provenance kinds.
             if mass(take, rules) != mass(give, rules) {
                 return Err(format!("unbalanced matter transform: {id}"));
             }
@@ -387,7 +370,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
                 if !rules.conditions.contains(medium) {
                     return Err(format!("unknown condition {medium}"));
                 }
-                // A scattered child has no pose beside its parent (848).
                 if rules.birth_profiles.values().any(|b| b.process == p.id) {
                     return Err("a scattered birth has no physical placement".into());
                 }
@@ -401,17 +383,12 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
                 return Err("recorded feats require a causal event".into());
             }
         }
-        // Easing a level destroys what it takes, so it never takes
-        // matter, and only bodies keep levels.
         Effect::Ease { who, key, .. } => {
             account(rules, key)?;
             if matter(rules, key).is_ok() || *who == Binding::Place {
                 return Err(format!("{id} eases what cannot be eased"));
             }
         }
-        // The target is eaten into the eater's own matter; a site or
-        // the eater itself is not eaten, a meal of nothing is no meal, and
-        // a meal naming accounts names matter (ruling 456).
         Effect::Eat {
             from,
             amount,
@@ -444,8 +421,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
                 effect(rules, p, id, inner)?;
             }
         }
-        // An ordered take drains the actor's own accounts into another
-        // ledger (ruling 446).
         Effect::Spend { from, to, into, .. } => {
             if let Some(into) = into {
                 matter(rules, into)?;
@@ -462,7 +437,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
                 return Err(format!("{id} spends to {to:?}, which it cannot"));
             }
         }
-        // A bud is marked by a key the world names (ruling 524).
         Effect::Bud { mark, .. } => key(mark)?,
         Effect::Wound { who, .. } | Effect::Rot { who, .. } => {
             if matches!(who, Binding::Place | Binding::Part)
@@ -471,8 +445,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
                 return Err(format!("{id} harms a body it does not bind"));
             }
         }
-        // Growth turns matter in hand into the actor's new parts, their
-        // price returned to the place (rulings 479 and 510).
         Effect::Heal { into, .. } => matter(rules, into)?,
         Effect::Grow {
             from,
@@ -485,8 +457,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
                 return Err(format!("{id} grows a body by mineralizing"));
             }
         }
-        // A conversion takes matter of one ledger into another account of
-        // it, as a declared conversion (rulings 342 and 357).
         Effect::Convert { who, from, to, .. } => {
             for a in from.iter().chain([to]) {
                 matter(rules, a)?;
@@ -498,8 +468,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
                 return Err(format!("{id} converts a target it does not bind"));
             }
         }
-        // Allocation moves the bound part's cells between catalogue
-        // functions (X6).
         Effect::Allocate { from, to, .. } => {
             if p.expresses().is_none() {
                 return Err(format!("{id} allocates without binding a part"));
@@ -513,8 +481,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
                 return Err(format!("{id} allocates a function to itself"));
             }
         }
-        // A carriage routes a catalogue function through a body it binds,
-        // landing only matter (581).
         Effect::Carry {
             who,
             function,
@@ -540,8 +506,6 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
     Ok(())
 }
 
-/// A computed amount keeps its bounds and reads only what its act binds,
-/// a part's own ledger included (rulings 338 and 504).
 fn amount(rules: &Rules, p: &Process, id: &str, a: &Amount) -> Result<()> {
     a.validate().map_err(|why| format!("{id}: {why}"))?;
     match a {
@@ -550,12 +514,9 @@ fn amount(rules: &Rules, p: &Process, id: &str, a: &Amount) -> Result<()> {
     }
 }
 
-/// What an expression reads, each binding one its act binds.
 fn reads(rules: &Rules, p: &Process, id: &str, e: &Expr) -> Result<()> {
     for u in e.reads() {
         let (r, who) = (u.reading, u.reading.who());
-        // A part is read only where the act binds one or a sum over a
-        // body's parts reads each in turn (ruling 455).
         let unbound = match who {
             Binding::Part => u.folded.is_none() && p.expresses().is_none(),
             Binding::Target => p.target.is_none(),

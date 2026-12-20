@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Breeding populations within one descent (1357, 1358, 1362, 1363, 1373,
-//! 1374). A route or an administrative region is not a parent. Record the
-//! last exchange only for homes that actually exchanged offspring; derive
-//! the other pairs' windows at review time.
-
 use crate::{
     Result, Simulation,
     lineage::continuity::{BoundaryInput, MemberRow},
@@ -20,9 +12,6 @@ fn key(a: Id, b: Id) -> [Id; 2] {
     [a.min(b), a.max(b)]
 }
 
-/// Called only at accepted biological birth. The parent retains its home.
-/// The site is the parent's breeding site *before* any newborn scatter;
-/// a mid-journey birth inherits the parent's home without an exchange.
 pub(crate) fn record(
     isolation: &mut Isolation,
     parent: &Ancestry,
@@ -48,15 +37,12 @@ pub(crate) fn record(
     Ancestry { home, births }
 }
 
-/// The reader must choose a denominator; it is not a new world rule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Denominator {
     Living,
     BornSince,
 }
 
-/// Multiplicity, never reproductive weight: a child contributes one
-/// member to its home even when its parent has many other children.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Count {
     pub living: u64,
@@ -76,10 +62,8 @@ impl Count {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Pair {
-    /// Homes and their counts, both in ascending home order.
     pub homes: [Id; 2],
     pub counts: [Count; 2],
-    /// Neither the establishing birth nor the last exchange qualifies.
     pub after: BirthEvent,
 }
 
@@ -89,8 +73,6 @@ impl Pair {
     }
 }
 
-/// Sort birth cutoffs once and sum from the newest end. Each pair then
-/// needs only binary searches, not rescans of every local family.
 #[derive(Default)]
 struct Suffix(Vec<(BirthEvent, u64)>);
 
@@ -99,7 +81,6 @@ impl Suffix {
         self.0.sort_unstable_by_key(|entry| entry.0);
         let mut sum = 0;
         for (_, count) in self.0.iter_mut().rev() {
-            // The population total bounds each distribution independently.
             sum += *count;
             *count = sum;
         }
@@ -127,8 +108,6 @@ impl Population {
         if let Some(&birth) = history.births.last() {
             self.births.0.push((birth, count));
         }
-        // A member meets D iff its Dth most recent ancestral event falls
-        // strictly after the pair cutoff. Individuals retain at most D events.
         if let Some(i) = history.births.len().checked_sub(depth) {
             self.thresholds.0.push((history.births[i], count));
         }
@@ -149,19 +128,12 @@ impl Population {
     }
 }
 
-/// An immutable, source-bound reading. Never publish these scratch indices.
 pub struct Evidence<'a> {
     source: String,
     history: &'a Isolation,
     active: BTreeMap<Id, Population>,
 }
 
-/// Read one scope on the current predecessor. The review interval binds
-/// the source, but does not truncate an isolation spanning several reviews.
-///
-/// # Errors
-/// Refuses worlds without natural isolation, unknown scopes, invalid
-/// intervals and inconsistent local evidence.
 pub fn read(sim: &Simulation, scope: DescentScope, since: Tick) -> Result<Evidence<'_>> {
     let depth = sim
         .genesis()
@@ -188,9 +160,6 @@ impl<'a> Evidence<'a> {
     ) -> Result<Self> {
         let mut active = BTreeMap::<Id, Population>::new();
         for row in members {
-            // Inert project outputs carry no biological history. The
-            // scope projection already excluded the dead. No residency
-            // filter: living travellers remain members of their home.
             let Some(a) = &row.ancestry else { continue };
             if !history.established.contains_key(&a.home) {
                 return Err("missing breeding site establishment".into());
@@ -210,13 +179,10 @@ impl<'a> Evidence<'a> {
         })
     }
 
-    /// Identifies the accepted predecessor and its scope projection.
     pub fn source(&self) -> &str {
         &self.source
     }
 
-    /// Compare distinct living homes. Neither extinct homes nor missing
-    /// homes create an edge; neither has a vertex to connect.
     pub fn pair(&self, a: Id, b: Id) -> Option<Pair> {
         if a == b {
             return None;
@@ -238,9 +204,6 @@ impl<'a> Evidence<'a> {
         })
     }
 
-    /// Each unseparated pair connects its homes. Stream the comparisons
-    /// through a disjoint set; never materialize a square matrix. Results
-    /// are sorted both within and across components. A3 decides founding.
     pub fn components(&self, denominator: Denominator) -> Vec<Vec<Id>> {
         fn root(parent: &mut [usize], mut i: usize) -> usize {
             while parent[i] != i {

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::process::{IntakePort, NisKind, Registry};
 use cosmograph::rules::{Binding, Causation, Effect, FeedingSources, Query};
@@ -20,8 +17,6 @@ fn act(s: &mut Session, actor: Id, target: Option<Id>, process: &str) -> Receipt
     .unwrap()
 }
 
-/// Retain the old compound-meal grammar as an authored compatibility control.
-/// Fresh bodied Diets founding now uses one partitioned meal instead.
 pub(super) fn authored_compound_meal(
     g: &mut Genesis,
     eater: Id,
@@ -168,9 +163,6 @@ fn native_meal(lineage: u8, expected: Meal) {
         let mut setup = Session::new(g, mode).unwrap();
         assert_eq!(held(&setup, prey, "world:soil"), 4);
         assert_eq!(held(&setup, prey, PREY), 60);
-        // Body geometry and nominal meal sizes remain exact. Idempotent admitted
-        // setup acts move only the native action number until its ordinary
-        // bite draw permits the complete authored meal.
         let mut admitted = None;
         for _ in 0..512 {
             let before = balances(&setup, eater, prey, &body);

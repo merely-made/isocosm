@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::mosaic::CellId;
 
@@ -183,7 +180,6 @@ fn tombstones_revive_in_place_without_reclaiming_fragment_matter() {
             assert_eq!(healed.parts[&id].tracts, original.parts[&id].tracts);
             assert!(healed.parts[&id].matter.is_empty());
         }
-        // The fragment's root also heals, paid by its own retained tissue.
         let child = s.sim.state().population.get(2).unwrap();
         assert!(child.alive);
         assert_eq!(

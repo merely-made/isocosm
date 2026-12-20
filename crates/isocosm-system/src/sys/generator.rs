@@ -1,11 +1,3 @@
-//! The generator lane: packs, catalog, and the sandboxed runtime.
-//!
-//! A pack is authored Lua plus its manifest; the catalog is what the host
-//! loaded. Execution is bounded (fuel and instruction limits) because packs are
-//! third-party content, not first-party code.
-//!
-//! Split out of `lib.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl GeneratorCatalog {
@@ -54,8 +46,6 @@ impl GeneratorCatalog {
         Self { packs, diagnostics }
     }
 
-    /// Every quick-start datasheet the discovered packs offer, as (pack id,
-    /// path); reading and parsing them is the caller's.
     pub fn quickstarts(&self) -> Vec<(String, PathBuf)> {
         self.packs.iter().flat_map(|pack| pack.manifest().quickstarts.iter()
             .map(|entry| (pack.manifest().id.clone(), pack.root.join(&entry.file)))).collect()
@@ -68,17 +58,6 @@ impl GeneratorCatalog {
             .collect()
     }
 
-    /// The table's whole beat vocabulary, gathered from every discovered pack:
-    /// `(name, emote label, stylesheet)`.
-    ///
-    /// A later pack declaring a beat name an earlier one already used wins, so a
-    /// campaign restyles the swing simply by shipping its own `strike` -- no app
-    /// change, no recompile, which is the point of putting it here.
-    ///
-    /// A pack whose stylesheet will not open is *skipped with a diagnostic*
-    /// rather than failing the table: a missing beat costs an animation, and no
-    /// rule may read a beat, so a board with no choreography still plays a
-    /// correct game. That is only safe because beats are representation.
     pub fn choreography(&self) -> (Vec<LoadedBeat>, Vec<String>) {
         let mut beats: Vec<LoadedBeat> = Vec::new();
         let mut diagnostics = Vec::new();
@@ -115,8 +94,6 @@ impl GeneratorCatalog {
         &self.diagnostics
     }
 
-    /// The selected generator's existing validated pack, with its own loaded
-    /// choreography. This never reads rule state or invents a beat.
     pub fn pack_choreography(&self, generator: &str) -> Result<Vec<LoadedBeat>, String> {
         let pack = self.packs.iter().find(|pack| pack.manifest().generator(generator).is_some())
             .ok_or_else(|| format!("no loaded pack declares generator {generator}"))?;
@@ -142,12 +119,8 @@ impl GeneratorCatalog {
 }
 
 impl GeneratorPack {
-    /// The manifest as authored (wing design record, ruling 624).
     pub const MANIFEST_FILE: &'static str = "isocosm-pack.toml";
-    /// The manifest's JSON name, still read when no TOML manifest is present.
     pub const MANIFEST_FILE_JSON: &'static str = "isocosm-pack.json";
-    /// The names before case 1040, read when no current one is present and
-    /// renamed by pack-author's next save.
     pub const OLD_MANIFEST_FILES: [&'static str; 2] = ["isometry-pack.toml", "isometry-pack.json"];
 
     fn manifest_names() -> [&'static str; 4] {
@@ -155,7 +128,6 @@ impl GeneratorPack {
         [Self::MANIFEST_FILE, Self::MANIFEST_FILE_JSON, old_toml, old_json]
     }
 
-    /// The manifest at `root`: TOML before JSON, current names before old.
     pub fn manifest_path(root: &Path) -> Option<PathBuf> {
         Self::manifest_names()
             .into_iter()
@@ -163,7 +135,6 @@ impl GeneratorPack {
             .find(|path| path.is_file())
     }
 
-    /// How many manifests `root` holds under any name; a pack has one.
     pub fn manifest_count(root: &Path) -> usize {
         Self::manifest_names()
             .into_iter()
@@ -171,7 +142,6 @@ impl GeneratorPack {
             .count()
     }
 
-    /// Where a manifest at `path` is written: an old name maps to its current one.
     pub fn current_manifest_path(path: &Path) -> PathBuf {
         let name = path.file_name().and_then(|name| name.to_str());
         match name {
@@ -181,9 +151,6 @@ impl GeneratorPack {
         }
     }
 
-    /// Load a pack directory and validate its manifest before any generator
-    /// assets are read. The canonical root also prevents a declared symlink
-    /// from escaping the pack when the asset is opened.
     pub fn load(dir: impl AsRef<Path>) -> Result<Self, String> {
         let root = dir
             .as_ref()
@@ -213,8 +180,6 @@ impl GeneratorPack {
         &self.manifest
     }
 
-    /// Load a bounded runtime for the generator named by a fully-qualified
-    /// request id such as `demo:forge_item`.
     pub fn runtime_for(
         &self,
         request: &GeneratorRequest,
@@ -230,10 +195,6 @@ impl GeneratorPack {
         GeneratorRuntime::load(&script, limits)
     }
 
-    /// Evaluate one declared generator into a public commit-result record.
-    /// The desktop host owns the tape and then passes this record to
-    /// `HostSession::commit_generation`; the net crate deliberately does not
-    /// depend on this Lua runtime.
     pub fn generate(
         &self,
         record_id: impl Into<String>,
@@ -255,9 +216,6 @@ impl GeneratorPack {
         Ok(record)
     }
 
-    /// Load and run a fixture declared for one pack generator. The fixture's
-    /// request must name that same fully-qualified generator, keeping fixtures
-    /// from silently testing a script they do not describe.
     pub fn run_fixture(
         &self,
         generator: &str,
@@ -315,9 +273,6 @@ impl GeneratorRuntime {
         Ok(Self { lua, limits })
     }
 
-    /// Execute a generator once with one host-owned entropy draw. Lua receives
-    /// the draw as an `i64`, hence the high bit is cleared without changing the
-    /// deterministic tape record.
     pub fn call(
         &mut self,
         request: &GeneratorRequest,
@@ -365,9 +320,6 @@ impl GeneratorRuntime {
         Ok(GeneratorResult { value, entropy })
     }
 
-    /// Run one authored fixture without any campaign state. Both the proposal
-    /// and entropy trace must match, so a changed number/order of random draws
-    /// is visible even when it happens to produce the same proposal text.
     pub fn run_fixture(&mut self, fixture: &GeneratorFixture) -> Result<(), String> {
         let mut tape = EntropyTape::from_seed(fixture.seed);
         let result = self.call(&fixture.request, &mut tape)?;
@@ -387,8 +339,6 @@ impl GeneratorRuntime {
     }
 }
 
-/// Decodes a pack data file by its extension: TOML as authored, JSON as still
-/// accepted (wing design record, ruling 624).
 fn parse_data<T: serde::de::DeserializeOwned>(path: &Path, text: &str) -> Result<T, String> {
     match path.extension().and_then(|ext| ext.to_str()) {
         Some("toml") => toml::from_str(text).map_err(|error| error.to_string()),

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit Location vocabulary admitted by the native author/history door.
-//! Creation grants no body knowing, party disclosure, control or geometry.
-
 use crate::{Result,schema::Location,simulation::Simulation};
 
 impl Simulation {
@@ -22,8 +16,6 @@ impl Simulation {
             id=id.checked_add(1).ok_or("Location identity exhausted")?;
         }
         let next=id.checked_add(1).ok_or("Location identity exhausted")?;
-        // The supplied ratio and claim set retain their native meaning;
-        // no relative scale, region boundaries or undisclosed sites are inferred.
         self.state.locations.insert(id,location.clone());
         self.state.population.next_id=next;
         Ok(format!("location:{id}"))

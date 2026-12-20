@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A single bounded draw pool. Arms within each draw remain sequential.
-//! Delivery, errors, refusal rows and progress retain the original k order.
-
 use super::{Options, probe_draw_execution::{self, Completed}, report::Domain};
 use std::{collections::BTreeMap, sync::{Arc, Mutex, mpsc}, thread};
 
@@ -24,7 +18,6 @@ pub(super) struct Execution {
 
 impl Execution {
     pub(super) fn new(requested_workers: usize, draws: u64) -> Self {
-        // Draw zero, including its trace and sanity runs, precedes the pool.
         let remaining = usize::try_from(draws.saturating_sub(1)).unwrap_or(usize::MAX);
         Self { requested_workers, workers: requested_workers.min(remaining.max(1)) }
     }
@@ -47,8 +40,6 @@ pub(super) fn run(
         return Ok(());
     }
     thread::scope(|scope| {
-        // At most `workers` draws are submitted but not delivered, even when
-        // the earliest one is slower. No complete world leaves its worker.
         let (jobs, queue) = mpsc::sync_channel::<u64>(workers);
         let queue = Arc::new(Mutex::new(queue));
         let (send, results) = mpsc::sync_channel(workers);
@@ -89,8 +80,6 @@ pub(super) fn run(
                 submitted += 1;
             }
         }
-        // Drop both channels before joining; every early return does the
-        // same through scope-local destruction, waking blocked workers.
         drop(jobs);
         drop(results);
         for handle in handles {

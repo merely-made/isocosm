@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Existing-life selection over the authenticated native participant, including
-//! after death. This is not a body act and supplies no geometry or new identity.
-
 use super::*;
 use std::collections::BTreeSet;
 use cosmograph::{Command, schema::Method};
@@ -12,7 +6,6 @@ use cosmograph_overlay::eponym::{LifeCheckpoint, LifeChoice, StartTime, Successo
 
 pub const KIND: &str = "eponym:life";
 
-/// A first life or successor must be free of another participant's native control.
 pub(crate) fn played_by_another(sim: &cosmograph::Simulation, body: Id, participant: Option<Id>) -> bool {
     sim.state().relations.iter().any(|r| r.kind == cosmograph::directing::PLAYS
         && r.object == body && Some(r.subject) != participant)
@@ -22,9 +15,7 @@ pub(crate) fn played_by_another(sim: &cosmograph::Simulation, body: Id, particip
 #[serde(deny_unknown_fields)]
 pub struct Input {
     pub kind: String, pub version: u32, pub expected_native: Key, pub expected_game: Key,
-    /// An existing admitted product subject, not a number inferred from EntityId.
     pub subject: SubjectId, pub checkpoint: LifeCheckpoint,
-    /// The exact latest accepted Take for this participant at a death cut.
     pub previous_take: Option<Key>,
 }
 
@@ -35,7 +26,6 @@ pub struct Record {
     pub taken: Key, pub target: Id, pub outcome: String,
 }
 
-/// Actual native control evidence, independent of current PLAYS or product labels.
 pub fn previous_take(session: &Session, participant: Id) -> Option<&cosmograph::history::Entry> {
     session.entries.iter().rev().find(|entry|
         matches!(&entry.command, Command::Take { participant: p, .. } if *p == participant)
@@ -75,8 +65,6 @@ fn shape(input: &Input) -> Result<Id, String> {
     target(input.checkpoint)
 }
 
-/// Only the host's unpublished candidate is changed. Native Take remains the
-/// admission door, seeding/preserving its bond without changing method or motives.
 pub fn submit(session: &mut Session, bytes: Vec<u8>, input: &Input, access: OrdinaryAccess)
     -> Result<(String, Vec<u8>), String> {
     shape(input)?;
@@ -97,15 +85,11 @@ pub fn submit(session: &mut Session, bytes: Vec<u8>, input: &Input, access: Ordi
     if mode.life.len() > session.sim.genesis().rules.limits.history {
         return Err("Eponym life receipts exceed the native history limit".into());
     }
-    // Historical poses, policies, paid work and deceased bodies remain intact.
-    // Current physical availability is a separate native visit/revision reading.
     mode.version = mode.required_version(); mode.validate()?;
     mode.validate_native(session)?;
     Ok((outcome, serde_json::to_vec(&mode).map_err(|e| e.to_string())?))
 }
 
-/// A UI supplies both existing subject and checkpoint; only actual source keys
-/// and the caller's accepted predecessor command are filled by this read.
 pub fn prepare(session: &Session, bytes: &[u8], subject: SubjectId, checkpoint: LifeCheckpoint,
     access: OrdinaryAccess) -> Result<Input, String> {
     let previous_take = match checkpoint {
@@ -120,8 +104,6 @@ pub fn prepare(session: &Session, bytes: &[u8], subject: SubjectId, checkpoint: 
     Ok(input)
 }
 
-/// Current admitted, visible subjects only. Complete native eligibility decides
-/// fallback; a hidden or unbound companion never becomes an invented subject.
 pub fn death_choices(session: &Session, bytes: &[u8], access: OrdinaryAccess,
     visible: &cosmograph::directing::readings::View) -> Result<Vec<Input>, String> {
     let prior = previous_take(session, access.participant.0).ok_or("no native life to succeed")?;
@@ -153,8 +135,6 @@ fn admit(session: &Session, mode: &ModeState, input: &Input, access: OrdinaryAcc
         || access.subject.map(|s| s.0) != session.sim.plays(participant) {
         return Err("Eponym life selection needs the actual current native participant".into());
     }
-    // Eponym plays one life at a time (its limit, case 1065): body switching
-    // is never a menu operation, so a participant playing several is refused.
     if session.sim.played(participant).len() > 1
         || session.entries.iter().any(|e| matches!(&e.command, Command::TakeAlso { participant: p, .. }
             | Command::Leave { participant: p, .. } if *p == participant)) {
@@ -216,9 +196,6 @@ pub fn validate(records: &[Record]) -> Result<(), String> {
     Ok(())
 }
 
-/// Links product observations to exact accepted native control commands. Death
-/// was checked from the actual source at submission; this is not a new native
-/// death command, a reconstructed world, or a claim of historical death replay.
 pub fn validate_native(session: &Session, records: &[Record]) -> Result<(), String> {
     validate(records)?;
     if records.iter().any(|record| session.entries.iter().any(|e|
@@ -275,9 +252,6 @@ pub fn validate_native(session: &Session, records: &[Record]) -> Result<(), Stri
     Ok(())
 }
 
-/// The complete native population establishes absence, including companions
-/// that have no current product binding or are outside a player's awareness.
-/// Missing authored policy refuses; it cannot unlock another-life fallback.
 fn eligible_companions(session: &Session, predecessor: Id) -> Result<BTreeSet<Id>, String> {
     let policy = session.sim.genesis().rules.companions.as_ref()
         .ok_or("succession needs an authored native social companion predicate")?;

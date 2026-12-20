@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 113's check of ruling 115's competing instance (feeding when food
-//! is short): seeded draws of probe worlds, each run four ways, compared
-//! reading by reading. Clocks live here, in the host; the sim reads none.
-//! Worlds and dynamics seeds follow from one master seed, chosen from the
-//! system clock before the run unless `--seed` is given. `--density` runs
-//! only the exact and crowd arms, to measure savings without a verdict;
-//! `--water` has every world contest water as well as food; `--predators`
-//! adds a lineage hunting the others by ruling 287's weighted draw;
-//! `--approximate` adds a fifth arm, the crowd with ruling 220's approximate
-//! pairing draw, checked against the exact runner and against the exact
-//! crowd. `--bodies` draws checkpoint 6's worlds of bodies instead (ruling
-//! 262), where the draw control runs as it does with hunters.
-
 mod conservation;
 mod probe_draw_execution;
 mod probe_parallel;
@@ -171,26 +155,19 @@ fn options() -> Result<Options, String> {
             "--draws" => o.draws = number()?,
             "--permutations" => o.permutations = number()?,
             "--workers" => o.workers = probe_parallel::requested(number()?)?,
-            // Print the time this run's pace projects for that many draws.
             "--project" => o.project = Some(number()?),
             "--members" => o.members = Some([number()?, number()?]),
             "--density" => o.density = true,
-            // The crowd arms alone, exact and approximate, for their times
-            // at densities the exact runner is too slow to reach often.
             "--crowds" => o.crowds = true,
-            // Contest water as well as food: two competitions a tick.
             "--water" => o.water = true,
-            // A lineage that hunts the others: ruling 287's weighted draw.
             "--predators" => o.predators = true,
             "--approximate" => o.approximate = true,
-            // Checkpoint 6's worlds of bodies (ruling 262).
             "--bodies" => o.bodies = true,
             "--harm" => {
                 o.bodies = true;
                 o.harm = true;
             },
             "--output" => o.output = Some(args.next().ok_or("--output needs a path")?),
-            // Draw 0's exact run, `<tick> <witness>` per tick (ruling 642).
             "--trace" => o.trace = Some(args.next().ok_or("--trace needs a path")?),
             "--trace-entries" => {
                 o.trace_entries = Some(args.next().ok_or("--trace-entries needs a path")?)
@@ -214,8 +191,6 @@ fn run() -> Result<(), String> {
     if let Some(members) = o.members {
         probe.members = members;
     }
-    // With bodies, `--members` sets the producers per site and a quarter
-    // as many grazers.
     let mut bodies = BodyFounding::default();
     bodies.harm = o.harm.then(HarmFounding::default);
     if let Some([low, high]) = o.members {
@@ -236,7 +211,6 @@ fn run() -> Result<(), String> {
     if o.approximate || o.crowds {
         arms.push(4);
     }
-    // The draw's control runs beside a verdict, wherever there are hunters.
     let draw_control = (o.predators || o.bodies) && !o.density && !o.crowds;
     if draw_control {
         arms.push(5);
@@ -252,7 +226,6 @@ fn run() -> Result<(), String> {
         seed: cosmograph::draw(o.master, "probe-check", &[]),
     };
     let began = Instant::now();
-    // A draw an arm refused has no row there.
     let mut rows: [Vec<Option<Vec<u64>>>; 6] = Default::default();
     let mut infos: Option<Vec<ReadingInfo>> = None;
     let mut read_set = None;
@@ -300,9 +273,6 @@ fn run() -> Result<(), String> {
         .map(|r| r.key.clone())
         .collect();
     let [exact, rerun, crowd, averaged, approximate, unweighted] = rows;
-    // Each comparison reads the draws both its arms ran to the end. A crowd
-    // under certification may refuse at most one draw in a hundred; the
-    // controls' refusals are only recorded.
     let compare = |name: &str, a: &[Option<Vec<u64>>], b: &[Option<Vec<u64>>], bounded| {
         check::compare_runs(name, &bounds, a, b, settings, bounded)
     };
@@ -351,7 +321,6 @@ fn run() -> Result<(), String> {
             certified,
         ));
     }
-    // Savings and density come from the draws no arm refused.
     let whole: Vec<&Draw> = out
         .iter()
         .filter(|d| d.arms.iter().all(|a| a.refused.is_none()))
@@ -407,7 +376,6 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
-/// Scheduling metadata is separate from the unchanged experiment fields.
 #[derive(serde::Serialize)]
 struct ExecutedReceipt {
     #[serde(flatten)]

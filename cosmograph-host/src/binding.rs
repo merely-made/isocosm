@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph_overlay::{AttentionChange, AttentionSet, Intent, IntentEnvelope, ParticipantHandle, Tick};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,8 +34,6 @@ pub fn plan(
             None => AttentionChange::StopExamining,
         });
     }
-    // Played and care are native/profile-derived, not AttentionChange operations.
-    // This is a requested cut; no accepted native watch or window switch is claimed.
     BindingPlan { requested, changes }
 }
 

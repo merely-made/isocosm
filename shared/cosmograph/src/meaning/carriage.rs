@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a process's systems carry (rulings 562, 566, 575, 581, 582, 588 and
-//! 589), written once for both runners: what each effect part asks, the
-//! total a reading reads, and the bounds a carriage sets on what the act
-//! then gives a body's parts. A landing's parts ask by their room for what
-//! it lands, the parts a body still grows asking with the part they grow
-//! on, and never more in all than that room; a carriage that lands nothing
-//! asks by cells. Where every living part is an effect and every ask is
-//! carried, nothing is bounded and the act lands as it did before systems.
-
 use super::Parties;
 use crate::{
     Result,
@@ -21,8 +9,6 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// What each effect part of the systems `e` carries naming `function` in
-/// `role` asks of `ask`, and those effect parts.
 pub(crate) fn asks(
     e: &Entity,
     rules: &Rules,
@@ -47,8 +33,6 @@ pub(crate) fn asks(
         .iter()
         .map(|id| {
             let p = &e.parts[id];
-            // Cells weigh a share, not a cap: scaled by the ask, they always
-            // cover it, where room caps what a landing asks.
             let by_cells = cells(p).saturating_mul(ask.max(1));
             (*id, if lands.is_empty() { by_cells } else { room(id) })
         })
@@ -77,9 +61,6 @@ pub(crate) fn asks(
     (asked, effects)
 }
 
-/// What the systems `e` carries naming `function` in `role` carry of
-/// `ask`: the total an amount reads (`Reading::Carried`). Where it `joined`
-/// another route, the ask is what the senses join of it (659 to 664).
 pub(crate) fn carried(
     e: &Entity,
     rules: &Rules,
@@ -102,9 +83,6 @@ pub(crate) fn carried(
     Ok(systems::carry(e, rules, route, &asked, bitten)?.total)
 }
 
-/// `Effect::Carry`: carries `ask` to `who`'s effect parts and, where a part
-/// is not an effect or was carried less than it asked, bounds what the act
-/// gives each living part by what reached it.
 pub(crate) fn carry(
     p: &mut impl Parties,
     rules: &Rules,

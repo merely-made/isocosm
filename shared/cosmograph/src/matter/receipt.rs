@@ -1,22 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Typed, host-independent stock receipts (TG2a).
-//!
-//! This ledger is deliberately separate from `World`. It checks a supplied
-//! before/after book and a typed receipt stream, so scalar account tests cannot
-//! accidentally certify a channel substitution.
-//!
-//! These are candidate accounting rules, not the live world's metabolism:
-//! synthesis moves pure untyped soil to producer tissue; digestion declares
-//! a tissue conversion or an untyped metabolized reserve; mineralization
-//! completes a return to soil. Recipes and admission remain the caller's
-//! responsibility. In particular, a meal need not convert its entire stock:
-//! retained incoming nis travels by Transfer, preserving the future scruple.
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -25,17 +6,14 @@ use super::{Stock, StockError};
 use crate::schema::Id;
 use isometer_core::PartId;
 
-/// A bounded account address for typed stock.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Address {
     Soil([i32; 3]),
-    /// A member's reserve, by its id.
     Reserve(Id),
     Part(Id, PartId),
     Dev,
 }
 
-/// A named, admitted channel conversion. There is no generic relabel route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Conversion {
     Synthesis,
@@ -43,7 +21,6 @@ pub enum Conversion {
     Mineralization,
 }
 
-/// One typed matter movement.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Receipt {
     Transfer {
@@ -60,7 +37,6 @@ pub enum Receipt {
     },
 }
 
-/// A typed account book.
 pub type Book = BTreeMap<Address, Stock>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,7 +49,6 @@ pub enum ReceiptError {
     TypedReserve(Address),
 }
 
-/// Reconciles independent typed before/after balances against every receipt.
 pub fn reconcile(before: &Book, after: &Book, receipts: &[Receipt]) -> Result<(), ReceiptError> {
     let expected = replay(before, receipts)?;
     validate_book(after)?;
@@ -93,8 +68,6 @@ pub fn reconcile(before: &Book, after: &Book, receipts: &[Receipt]) -> Result<()
     Ok(())
 }
 
-/// Applies a receipt stream to a cloned book. A failed stream never mutates
-/// the caller's book, and every intermediate book is checked as well.
 pub fn replay(before: &Book, receipts: &[Receipt]) -> Result<Book, ReceiptError> {
     validate_book(before)?;
     let mut book = before.clone();

@@ -1,6 +1,4 @@
 #![cfg(feature = "endpoint")]
-//! A timeskip is a span of the wait ladder proposed as consented downtime and
-//! stepped on the one clock (case 1075).
 use chirograph::{IntentInvocation, IntentResult};
 use cosmograph_overlay::Seat;
 use graphshell_endpoint::{IntentSink, ProjectionCatalog, ProjectionSource};

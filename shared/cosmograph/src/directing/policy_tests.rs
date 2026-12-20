@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The lineage policy's controls (mesocosm-overlay M3.5).
-
 use super::policy::{self, LineagePolicy, UNIT};
 use super::tests::{founding, played};
 use super::*;
@@ -13,15 +8,12 @@ use crate::{
     rules::{Causation, PolicyVariation},
 };
 
-/// `world`'s ecology with lineage policies varying as `v` says.
 fn varying(seed: u64, v: PolicyVariation) -> Session {
     let mut g = founding(seed);
     g.rules.directing.as_mut().unwrap().policy = v;
     Session::new(g, Execution::Individuals).unwrap()
 }
 
-/// `world`'s ecology with every Choice process due each tick, so each
-/// decision weighs them all against one another.
 fn contested(seed: u64) -> Session {
     let mut g = founding(seed);
     for p in g.rules.processes.values_mut() {
@@ -32,7 +24,6 @@ fn contested(seed: u64) -> Session {
     Session::new(g, Execution::Individuals).unwrap()
 }
 
-/// A larger ecology at the played pace and A1's rates, for the readout.
 fn lasting(seed: u64, v: PolicyVariation) -> Session {
     let mut g = crate::Founding {
         seed,
@@ -54,14 +45,11 @@ fn lasting(seed: u64, v: PolicyVariation) -> Session {
     Session::new(g, Execution::Individuals).unwrap()
 }
 
-/// The played critter's lineage.
 fn line(s: &mut Session) -> Key {
     let (_, c) = played(s);
     s.sim.state().population.get(c).unwrap().lineage.clone()
 }
 
-/// The state with every policy and draw taken out, to compare with a run
-/// that never had one.
 fn without_policies(mut s: Session) -> u64 {
     for l in s.sim.state.lineages.values_mut() {
         l.policy = None;
@@ -154,7 +142,6 @@ fn the_boundary_adopts_a_better_variant_and_not_a_worse_one() {
     let lineage = line(&mut s);
     let needs = crate::meaning::needs(&s.sim.genesis().rules).len();
     let good = LineagePolicy::founding(needs);
-    // Planted: drives turned against every need, so nothing is served.
     let bad = LineagePolicy {
         drives: vec![-UNIT; needs],
         ..good.clone()
@@ -208,9 +195,6 @@ fn the_boundary_offers_prospering_members_variants() {
     }
 }
 
-/// Epochs of a varied policy beside its hand-written twin: what the policy
-/// chose otherwise, what the boundary committed, and how the line stood.
-/// `cargo test policy_drift -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn policy_drift() {
@@ -255,8 +239,6 @@ fn policy_drift() {
     }
 }
 
-/// What a policy costs: one evaluation in isolation, and a world's ticks
-/// beside its hand-written twin's. `cargo test policy_cost -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
 fn policy_cost() {

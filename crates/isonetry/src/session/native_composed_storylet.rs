@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Whole physical storylet publication; private eligibility stays on the host.
-
 use super::*;
 use crate::native_table::{NativeTable, table_digest};
 use cosmograph::Execution;
@@ -48,8 +43,6 @@ fn readmit(state: &GameSnapshot, input: &ComposedStoryletInput, public: &Compose
     let campaign = world.load(Execution::Grouped)?;
     let offers = offers(&campaign, table)?;
     let source = offers.get(&input.storylet.key).ok_or("physical storylet offer is absent")?;
-    // Source/effects are public campaign data. Private eligibility is not a
-    // replica inference, and no private cast or requirement list is carried.
     if input.storylet.participant != table.host_participant || input.storylet.expected_content != cosmograph::digest(&offers)
         || public.key != source.key || public.source_digest != cosmograph::digest(source)
         || public.effects != source.effects || !public.cast.is_empty() {
@@ -115,7 +108,7 @@ impl HostSession {
         let resolved = campaign.reading().resolve_storylet(source, self.campaign.secret_ids())
             .map_err(|error| format!("storylet does not match host-private/native conditions: {error:?}"))?;
         let mut public = public_outputs(source, resolved);
-        public.cast.clear(); // Omitted private cast is not an assertion that no cast exists.
+        public.cast.clear();
         readmit(&self.state, input, &public, item_owner)
     }
 

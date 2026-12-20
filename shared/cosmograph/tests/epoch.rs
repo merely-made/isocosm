@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 6's step 4: the epoch rule, deep time and the founding
-//! presets as rules data (rulings 272, 451 and 452).
-
 use cosmograph::{Execution, Founding, Session, preset::*, rules::*, simulation::Genesis};
 
 fn founding(seed: u64) -> Founding {
@@ -35,8 +29,6 @@ fn a_year_counts_the_worlds_own_unit() {
 
 #[test]
 fn life_history_minutes_read_at_the_worlds_unit() {
-    // Case 1072: life history is stated in minutes; at a minute the ticks are
-    // the same numbers, at a second sixty times as many.
     assert_eq!(minutes_ticks(140, DEFAULT_TICK_MICROSECONDS), 140);
     assert_eq!(minutes_ticks(140, 1_000_000), 8_400);
     assert_eq!(minutes_ticks(2, 3_600_000_000), 1, "never fewer than one tick");
@@ -134,10 +126,7 @@ fn only_a_timed_epoch_checkpoints_on_ticks() {
         let mut b = Session::new(untimed.clone(), mode).unwrap();
         b.advance(18).unwrap();
         assert!(b.checkpoints.is_empty(), "{mode:?}");
-        // The epoch rule decides boundaries, never what the world does. The
-        // state hash folds in the rules' revision, so states are compared.
         assert!(normalized(&a) == normalized(&b), "{mode:?}");
-        // The comparison can fail: the same rule over another seed's world.
         let mut other = genesis(6);
         other.rules.epoch_ticks = 4;
         other.rules.epoch = EpochRule::PlayerTriggered;
@@ -205,7 +194,6 @@ fn a_founding_without_a_preset_carries_no_pressure() {
 
 #[test]
 fn a_span_waits_its_world_time_on_the_one_clock() {
-    // Case 1075: spans of any length, the named rungs fixed in world time.
     let day = Span::new(1, Rung::Day);
     assert_eq!(day.ticks(DEFAULT_TICK_MICROSECONDS).unwrap(), 1_440);
     assert_eq!(Span::new(1, Rung::Week).ticks(DEFAULT_TICK_MICROSECONDS).unwrap(), 10_080);
@@ -221,7 +209,6 @@ fn a_span_waits_its_world_time_on_the_one_clock() {
 
 #[test]
 fn the_rules_identity_is_their_content_not_their_version() {
-    // Case 1073: a format-only bump moves no hash; a content change does.
     let rules = genesis(1).rules;
     let mut bumped = rules.clone();
     bumped.version += 1;

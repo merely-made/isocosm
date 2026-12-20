@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fmt;
@@ -65,7 +62,6 @@ pub struct FunctionalNetwork {
     pub edges: Vec<Edge>,
 }
 
-/// Versioned durable envelope. Consumers choose their own storage and migration policy.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct NetworkSnapshot {
     pub schema_version: u16,
@@ -135,7 +131,6 @@ impl FunctionalNetwork {
         Ok(network)
     }
 
-    /// Rechecks persisted or externally deserialized state before use.
     pub fn validate(&self) -> Result<(), NetworkError> {
         if self.nodes.len() > MAX_NODES {
             return Err(NetworkError::TooManyNodes {

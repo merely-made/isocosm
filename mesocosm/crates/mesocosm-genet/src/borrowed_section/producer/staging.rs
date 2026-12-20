@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 
 pub(super) type Target = (
@@ -68,7 +66,6 @@ impl Source {
         let target = self.target.take();
         let camera = self.presented.take();
         let fingerprint = self.presented_input.take();
-        // Fresh candidate target: no writes to the image still displayed.
         let was_animating = self.section.as_ref().is_some_and(Section::animating);
         let result = self.encode_frame(request, true);
         let candidate = Staged {

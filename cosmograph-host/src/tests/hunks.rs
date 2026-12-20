@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A tick boundary's hunks over drawn worlds (the hunks plan's H7): rubble
-//! heaped in a viewed site is stepped, handed back and admitted resting on
-//! the grid, the same on every run; the same rubble out of view settles in
-//! integers; peers fed the log hold its admitted hunks, draw their own
-//! flight after a logged push, and draw the admitted placements once eased.
-//! Each beside a control.
-
 use super::*;
 use cosmograph::{
     Founding,
@@ -17,13 +7,10 @@ use cosmograph::{
 use isometer_core::hunk::Rest;
 use isometer_space::{Atlas, Edit, Op, Shape, hunks::MatterTo};
 
-/// A drawn plane with one participant playing a member, and rubble heaped
-/// out of the ground beside where that member stands.
 fn heaped(seed: u64) -> (Session, Id, Id) {
     heaped_with(seed, |_| {})
 }
 
-/// [`heaped`] in a world `edit` changed.
 pub(super) fn heaped_with(seed: u64, edit: impl FnOnce(&mut cosmograph::simulation::Genesis)) -> (Session, Id, Id) {
     let (mut session, participant, site, top) = played(seed, edit);
     let r = |domain: &str, n: u64| (cosmograph::draw(seed, domain, &[]) % n) as i64;
@@ -47,9 +34,6 @@ pub(super) fn heaped_with(seed: u64, edit: impl FnOnce(&mut cosmograph::simulati
     (session, participant, site)
 }
 
-/// A drawn plane in a world `edit` changed, with one participant playing a
-/// member: the session, the participant, the member's site and the
-/// plane's top cell there.
 pub(super) fn played(
     seed: u64,
     edit: impl FnOnce(&mut cosmograph::simulation::Genesis),
@@ -167,14 +151,12 @@ fn rubble_in_view_is_stepped_handed_back_and_admitted_on_the_grid() {
         ));
         rested(&session, site);
         assert!(session.sim.moving_sites().unwrap().is_empty());
-        // The same on every run.
         crate::drive::hunk_minute(&mut again, &[participant]).unwrap();
         assert_eq!(
             again.sim.state_hash(),
             session.sim.state_hash(),
             "seed {seed}"
         );
-        // Nothing moves now: the next boundary issues nothing.
         assert!(
             crate::drive::hunk_minute(&mut session, &[participant])
                 .unwrap()
@@ -187,7 +169,6 @@ fn rubble_in_view_is_stepped_handed_back_and_admitted_on_the_grid() {
 fn rubble_out_of_view_settles_in_integers() {
     for seed in 10..13 {
         let (mut session, _, site) = heaped(seed);
-        // A participant who views nothing.
         let joined = session.command(Command::Join).unwrap();
         let watcher: Id = joined
             .strip_prefix("participant:")
@@ -219,7 +200,6 @@ fn peers_fed_the_log_hold_its_admitted_hunks_and_draw_them_once_eased() {
         let (mut session, participant, site) = heaped(seed);
         crate::drive::hunk_minute(&mut session, &[participant]).unwrap();
         rested(&session, site);
-        // Two peers joining with the heap at rest.
         let mut on = crate::drive::peer_view(&session.sim, site, PeerSettings::default()).unwrap();
         let mut still = crate::drive::peer_view(&session.sim, site, off).unwrap();
         let feed = |sim: &cosmograph::Simulation, peer: &mut isometer_tactile::Shown| {
@@ -232,7 +212,6 @@ fn peers_fed_the_log_hold_its_admitted_hunks_and_draw_them_once_eased() {
         };
         feed(&session.sim, &mut on);
         feed(&session.sim, &mut still);
-        // A logged push upward, waiting for the host's step.
         let side = 64;
         let push = cosmograph::hunks::WorldEffect::Push {
             shape: Shape::Box { min: [0, -64, 0], max: [side, 256, side] },
@@ -243,8 +222,6 @@ fn peers_fed_the_log_hold_its_admitted_hunks_and_draw_them_once_eased() {
         feed(&session.sim, &mut on);
         feed(&session.sim, &mut still);
         let (heap, _) = session.sim.site_hunks(site).unwrap();
-        // Between admissions the simulating peer draws its own flight; the
-        // other shows the admitted placements.
         let mut rose = 0.0f32;
         for _ in 0..20 {
             on.advance(frame).unwrap();

@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The trade at work: both goods move, each side pays only while the other
-//! does, a taker that does not give stops receiving, a body with no partner
-//! pays nothing, the budget stays closed and both executions agree. The
-//! founded world gives no body an exchange organ, so lineage 0 (producers)
-//! and lineage 2 (decomposers) are given one, and meet at one site.
-
 use super::mutualism_tests::founding;
 use super::*;
 use crate::{
@@ -17,15 +8,12 @@ use crate::{
     simulation::Genesis,
 };
 
-/// `line`'s every body, its first part with a living function given a port
-/// that does `trades` (keeping any port it has).
 pub(super) fn equip(mut g: Genesis, line: &str, trades: &[Trade]) -> Genesis {
     for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == line) {
         let e: &mut Entity = group.entity_mut();
         let id = *e.parts.iter().find(|(_, p)| p.cells.is_empty() || p.cells.values().any(|n| *n > 1)).map(|(id, _)| id).unwrap();
         let held = Registry::native().get(&ProcessId::new("mesocosm", "adhesion")).unwrap().reference();
         let part = e.part_mut(&id).unwrap();
-        // One cell of its largest function becomes the organ's.
         if let Some(biggest) = part.cells.iter().max_by_key(|(_, n)| **n).map(|(k, _)| k.clone()) {
             *part.cells.get_mut(&biggest).unwrap() -= 1;
         }
@@ -54,9 +42,7 @@ fn world(rule: Option<Mutualism>, plants: &[Trade], fungi: &[Trade]) -> Genesis 
 
 #[derive(Default)]
 struct Seen {
-    /// The sugar the plants paid.
     sugar: u64,
-    /// Turns of each, by tick.
     nutrient_ticks: Vec<u64>,
     sugar_ticks: Vec<u64>,
     fee: u64,
@@ -101,8 +87,6 @@ fn a_partner_that_takes_and_does_not_give_stops_receiving() {
     let cheat = run(world(Some(Mutualism::default()), &[Trade::Takes], &BOTH), 120);
     assert!(cheat.closed);
     assert!(cheat.sugar_ticks.is_empty(), "a cheater gives nothing");
-    // A gift of credit a site: the decomposers carry once at each site the plants reach, then wait for
-    // the answer that never comes. The honest partner is served again and again.
     assert!(cheat.nutrient_ticks.len() <= 6 && cheat.nutrient_ticks.iter().all(|t| *t < 60), "{:?}", cheat.nutrient_ticks);
     assert!(honest.nutrient_ticks.len() > 2 * cheat.nutrient_ticks.len(), "{} against {}", honest.nutrient_ticks.len(), cheat.nutrient_ticks.len());
 }
@@ -116,7 +100,6 @@ fn a_decomposer_that_does_not_give_leaves_the_plants_unpaid_and_unserved() {
 
 #[test]
 fn no_partner_means_no_flow() {
-    // Organs on the plants alone, then on both but the lines apart: nothing is paid or received.
     let alone = run(world(Some(Mutualism::default()), &BOTH, &[]), 120);
     assert!(alone.nutrient_ticks.is_empty() && alone.sugar_ticks.is_empty() && alone.fee == 0);
     let sites = founding(Some(Mutualism::default())).generate().unwrap();
@@ -130,7 +113,6 @@ fn no_partner_means_no_flow() {
             _ => {},
         }
     }
-    // Soon enough that no body has wandered to the other's site.
     let seen = run(apart, 12);
     assert!(seen.nutrient_ticks.is_empty() && seen.sugar_ticks.is_empty() && seen.fee == 0, "out of contact, no trade");
     assert!(seen.closed);
@@ -157,7 +139,6 @@ fn the_rule_is_the_same_in_both_executions() {
     assert_eq!(hash(Execution::Individuals), hash(Execution::Grouped));
 }
 
-/// `equip`, for the goods at `gives` and `takes` of the world's table.
 fn equip_goods(g: Genesis, line: &str, gives: &[&str], takes: &[&str]) -> Genesis {
     let table = g.rules.repertoire.as_ref().unwrap().goods.clone();
     let at = |key: &str| table.iter().position(|good| good.key == key).unwrap();
@@ -186,14 +167,10 @@ fn bodies_trade_wherever_what_one_gives_the_other_takes() {
     for group in g.population.groups.values_mut() {
         group.entity_mut().place = site;
     }
-    // One act per lineage, open to every other, and no pair is founded.
     assert!(g.rules.processes["mutualism:exchange-0"].target.as_ref().unwrap().among.is_empty());
     assert!(!g.rules.processes.contains_key("mutualism:nutrient-2-0"));
-    // The plant pays in nectar and takes what the ground's scarce nutrient
-    // brings: neither is a good the old pair knew.
     g = equip_goods(g, "lineage:0", &["nectar"], &["soil:scarce"]);
 
-    // The ordinary grazer, line 1, can supply it if its organs fit.
     let sees_payment = |gives: &[&str], takes: &[&str]| {
         let mut s = Session::new(equip_goods(g.clone(), "lineage:1", gives, takes), Execution::Grouped).unwrap();
         let total = s.sim.budget().total();
@@ -213,7 +190,6 @@ fn bodies_trade_wherever_what_one_gives_the_other_takes() {
         assert_eq!(s.sim.budget().total(), total);
         (payment, drawn, kept)
     };
-    // It takes the nectar but gives nothing wanted; it gives but takes sugar, not nectar; it fits.
     assert_eq!(sees_payment(&[], &["nectar"]), (false, false, false));
     assert_eq!(sees_payment(&["soil:scarce"], &["sugar"]), (false, false, false));
     assert_eq!(sees_payment(&["soil:scarce"], &["nectar"]), (true, true, true));

@@ -1,5 +1,3 @@
-//! Atlas budget is a local machine preference, outside campaign/network data.
-
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
@@ -18,8 +16,6 @@ pub(crate) struct Preferences {
     attempted: u32,
 }
 
-/// The preference file under the app's config directory, named `title` on
-/// Windows and macOS and `lower` elsewhere.
 fn config_path(title: &str, lower: &str) -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     let root = std::env::var_os("LOCALAPPDATA")
@@ -41,7 +37,6 @@ fn config_path(title: &str, lower: &str) -> Option<PathBuf> {
     root.is_absolute().then(|| root.join("terrain.json"))
 }
 
-// Pure resolver also tested on Windows; invalid XDG values use HOME.
 #[cfg(any(test, not(any(target_os = "windows", target_os = "macos"))))]
 fn xdg_root(xdg: Option<PathBuf>, home: Option<PathBuf>) -> Option<PathBuf> {
     xdg.filter(|path| path.is_absolute()).or_else(|| {
@@ -51,8 +46,6 @@ fn xdg_root(xdg: Option<PathBuf>, home: Option<PathBuf>) -> Option<PathBuf> {
 }
 
 impl Preferences {
-    /// The `Isometry` directory is read when `Isocosm` holds no file yet; its
-    /// value is written to the new place and the old file removed (case 1040).
     pub(crate) fn local(ui: &mut isocosm_views::UiState) -> Self {
         let path = config_path("Isocosm", "isocosm");
         if let (Some(new), Some(old)) = (&path, config_path("Isometry", "isometry")) {
@@ -86,8 +79,6 @@ impl Preferences {
         }
     }
 
-    /// Once per changed request, including a failed attempt. No per-frame I/O
-    /// retry loop; changing the setting again retries and reports any failure.
     pub(crate) fn save_changed(&mut self, ui: &isocosm_views::UiState) -> io::Result<()> {
         let value = ui.terrain_settings.budget_mib;
         if self.attempted == value {
@@ -102,8 +93,6 @@ impl Preferences {
     }
 }
 
-/// Moves a readable preference at `old` to an absent `new`; the old file goes
-/// only after the new one is written. A bad old file is left for inspection.
 fn move_old(new: &PathBuf, old: &PathBuf) -> io::Result<()> {
     if new.exists() {
         return Ok(());
@@ -144,8 +133,6 @@ fn write_value(path: &PathBuf, value: u32) -> io::Result<()> {
         .parent()
         .ok_or_else(|| io::Error::other("no preference parent directory"))?;
     fs::create_dir_all(parent)?;
-    // Each writer owns its temporary file. Rename replaces the old value
-    // only after the complete new JSON has reached the file.
     static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let serial = SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let temporary = path.with_extension(format!("json.{}.{}.tmp", std::process::id(), serial));

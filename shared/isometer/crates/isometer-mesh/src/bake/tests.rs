@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bake lane's own suite, carried over from `isometry-voxel` with its
-//! literal pins intact, plus the sheet-byte pins that gate the merge.
-
 use super::*;
 use crate::voxel::Voxels;
 
@@ -15,7 +6,6 @@ fn bakes_a_nonempty_facing() {
     let (hero, pal) = demo::hero();
     let sheet = bake_facing(&hero, &pal, 0, &BakeParams::default());
     assert!(sheet.w > 0 && sheet.h > 0);
-    // A 10x24x8 figure at half_w 5 should cover a healthy pixel count.
     assert!(sheet.opaque_pixels() > 500, "got {}", sheet.opaque_pixels());
 }
 
@@ -25,7 +15,6 @@ fn facings_differ() {
     let p = BakeParams::default();
     let f0 = bake_facing(&hero, &pal, 0, &p);
     let f1 = bake_facing(&hero, &pal, 1, &p);
-    // Same figure, different view: pixel data must differ.
     assert!(
         f0.rgba != f1.rgba || f0.w != f1.w,
         "facings 0 and 1 look identical"
@@ -35,7 +24,6 @@ fn facings_differ() {
 #[test]
 fn palette_swap_keeps_silhouette_changes_color() {
     let (hero, base) = demo::hero();
-    // A recolour: shift every entry toward blue.
     let recolor = Palette::new(base.0.iter().map(|c| [c[0] / 3, c[1] / 3, 255]).collect());
     let p = BakeParams::default();
     let a = bake_facing(&hero, &base, 0, &p);
@@ -53,12 +41,9 @@ fn png_data_uri_is_wellformed() {
     let (hero, pal) = demo::hero();
     let sheet = bake_facing(&hero, &pal, 0, &BakeParams::default());
     let png = sheet.to_png();
-    // PNG signature.
     assert_eq!(&png[..8], &[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
-    // IHDR width (offset 16 = 8 sig + 4 len + 4 type) matches the sheet.
     let w = u32::from_be_bytes([png[16], png[17], png[18], png[19]]);
     assert_eq!(w as i32, sheet.w);
-    // Ends with IEND.
     assert_eq!(&png[png.len() - 8..png.len() - 4], b"IEND");
     let uri = sheet.to_png_data_uri();
     assert!(uri.starts_with("data:image/png;base64,"));
@@ -66,7 +51,6 @@ fn png_data_uri_is_wellformed() {
 }
 
 #[cfg(feature = "vox")]
-// Build a spec-valid `.vox` in memory: MAIN { SIZE, XYZI, RGBA }.
 fn synth_vox() -> Vec<u8> {
     fn chunk(id: &[u8; 4], content: &[u8], children: &[u8]) -> Vec<u8> {
         let mut c = Vec::new();
@@ -79,7 +63,7 @@ fn synth_vox() -> Vec<u8> {
     }
     let mut size = Vec::new();
     for d in [2u32, 2, 3] {
-        size.extend_from_slice(&d.to_le_bytes()); // mv x=2, y=2, z=3 (up)
+        size.extend_from_slice(&d.to_le_bytes());
     }
     let voxels = [(0u8, 0u8, 0u8, 1u8), (1, 1, 2, 2)];
     let mut xyzi = (voxels.len() as u32).to_le_bytes().to_vec();
@@ -87,8 +71,8 @@ fn synth_vox() -> Vec<u8> {
         xyzi.extend_from_slice(&[x, y, z, i]);
     }
     let mut rgba = vec![0u8; 256 * 4];
-    rgba[0..4].copy_from_slice(&[220, 60, 60, 255]); // palette slot for index 1
-    rgba[4..8].copy_from_slice(&[60, 200, 90, 255]); // palette slot for index 2
+    rgba[0..4].copy_from_slice(&[220, 60, 60, 255]);
+    rgba[4..8].copy_from_slice(&[60, 200, 90, 255]);
     let mut children = chunk(b"SIZE", &size, &[]);
     children.extend(chunk(b"XYZI", &xyzi, &[]));
     children.extend(chunk(b"RGBA", &rgba, &[]));
@@ -102,11 +86,8 @@ fn synth_vox() -> Vec<u8> {
 #[test]
 fn loads_and_bakes_a_vox_model() {
     let (vox, pal) = load_vox(&synth_vox()).expect("parse .vox");
-    // mv 2x2x3 (Z up) remaps to ours dx=2, dy=3 (height), dz=2 (depth).
     assert_eq!((vox.dx, vox.dy, vox.dz), (2, 3, 2));
     assert_eq!(vox.filled(), 2);
-    // Index 1 resolves to the red we placed at file slot 0 (MagicaVoxel's
-    // i -> palette[i-1], handled by the rotate in load_vox).
     assert_eq!(pal.color(1), [220, 60, 60]);
     assert_eq!(pal.color(2), [60, 200, 90]);
     let sheet = bake_facing(&vox, &pal, 0, &BakeParams::default());
@@ -115,7 +96,6 @@ fn loads_and_bakes_a_vox_model() {
 
 #[test]
 fn compose_stacks_layers() {
-    // Two disjoint single-voxel layers compose into a two-voxel volume.
     let mut a = Voxels::new(2, 1, 1);
     a.set(0, 0, 0, 0);
     let mut b = Voxels::new(2, 1, 1);
@@ -143,17 +123,6 @@ fn appearance_round_trips_json() {
     assert_eq!(back.clips[0].name, "idle");
 }
 
-// --- L2 identity pins -------------------------------------------------------
-//
-// The merge's done condition is pixel-identical sheets. These hash the bake's
-// own output, at the parameters the real consumers use, against values
-// captured from `isometry-voxel` at eb8b764 before the move. A change here is
-// a change to every tileset sprite Isocosm ships, and must be deliberate.
-//
-// `tower-beast.png`'s pin is the blake3 of the byte stream the
-// `watchtower_sprites` example wrote before the move, so the encoder is
-// covered as well as the projection.
-
 fn sheet_digest(sheet: &Sheet) -> String {
     let mut hasher = blake3::Hasher::new();
     hasher.update(&sheet.w.to_le_bytes());
@@ -162,7 +131,6 @@ fn sheet_digest(sheet: &Sheet) -> String {
     hasher.finalize().to_hex().to_string()
 }
 
-/// The board's parameters: `isocosm-views` bakes every token and prop here.
 const BOARD: BakeParams = BakeParams {
     half_w: 2,
     cube_h: 2,

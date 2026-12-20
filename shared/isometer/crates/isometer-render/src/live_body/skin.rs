@@ -1,18 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The skinned rung inside the live body pass (hunks plan H11): one cached
-//! mesh per [`SkinnedMesh`] key, and per body one uniform slot holding its
-//! world matrix, lanes and bones, bound by dynamic offset. It shares the
-//! pass's frame (light block and slab), colour tables, depth and fragment
-//! stage.
-
 use super::*;
 use crate::skinned::{Bone, MAX_JOINTS, SkinnedMesh, SkinnedVertex};
 use isometer_core::Yaw;
 
-/// A skinned body's mesh and its bones this frame, from
-/// [`crate::skinned::Pose::bones`] over the skeleton the mesh was built on.
 #[derive(Clone, Copy, Debug)]
 pub struct SkinnedPose<'a> {
     pub mesh: &'a SkinnedMesh,
@@ -57,7 +46,6 @@ struct CachedSkin {
     last_used: u64,
 }
 
-/// One recorded skinned draw.
 pub(super) struct SkinDraw {
     key: [u8; 32],
     slot: u32,
@@ -234,8 +222,6 @@ impl SkinGpu {
         (slots, group)
     }
 
-    /// Caches each skinned body's mesh and writes its slot; returns the
-    /// draws in body order.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn prepare(
         &mut self,
@@ -317,7 +303,6 @@ impl SkinGpu {
             self.meshes.remove(&oldest);
             stats.evictions += 1;
         }
-        // An empty mesh still holds a buffer; it records no draw.
         let init = |label, contents: &[u8], usage| {
             device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some(label),
@@ -385,8 +370,6 @@ impl SkinGpu {
     }
 }
 
-/// A skinned body's bones must be one per joint of its mesh, finite. A
-/// vertex naming a joint past them reads a zeroed bone.
 pub(super) fn valid_skin(skin: Option<SkinnedPose<'_>>) -> bool {
     skin.is_none_or(|s| {
         s.bones.len() == s.mesh.parts.len()

@@ -8,11 +8,6 @@ description = "S3, the joint receipt: one sortie and return, where willingness a
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-# The one crate allowed to read both owners. The execution plan's two-owners
-# rule keeps social willingness and combat execution apart; S3 is where they
-# meet, so this crate depends on both and neither depends back. The world and
-# kinematics come through eponym-client exactly as S0 consumes them (which
-# brings the render stack along in the build; the sim here never touches it).
 [dependencies]
 eponym-client = { version = "0.0.1", path = "../eponym-client" }
 eponym-play = { path = "../eponym-play" }

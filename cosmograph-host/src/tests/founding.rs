@@ -1,12 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::founding::{Purpose, found};
 use crate::save::WorldSave;
 use cosmograph::Founding;
 
-/// The dev bench's own founding inputs (`mesocosm-genet` `app/bench/sim.rs`).
 fn bench_genesis() -> cosmograph::simulation::Genesis {
     Founding { seed: 10975940, population: 256, sites: 6, lineages: 4, ecology: false, ..Default::default() }
         .generate().unwrap()

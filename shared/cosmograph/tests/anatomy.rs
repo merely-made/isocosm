@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 7, matter in parts: a body's own matter in its parts' ledgers
-//! (rulings 459 and 504), takes by what each part holds and gives by the
-//! room each has (464), the reserve only in what stores (463), a bite drawn
-//! by what each part holds (459), and a part's name read from its box and
-//! the tree (494).
-
 use cosmograph::{
     anatomy,
     geometry::{Body, Sketch},
@@ -21,8 +12,6 @@ fn world() -> Genesis {
     BodyFounding::default().generate().unwrap().genesis
 }
 
-/// The first grazer: a lump that takes in and stores, a limb or two and an
-/// eye, its matter in them.
 fn grazer(g: &Genesis) -> Entity {
     let groups = g.population.groups.values();
     groups
@@ -51,12 +40,10 @@ fn a_take_spreads_over_the_parts_by_what_each_holds() {
     let after = matter(&e, "tissue:1");
     assert_eq!(taken.iter().map(|t| t.1).sum::<u64>(), total / 3);
     for (id, amount) in &taken {
-        // Each part's exact share, floored, or one more for a remainder.
         let exact = u128::from(before[id]) * u128::from(total / 3) / u128::from(total);
         assert!(u128::from(*amount) - exact <= 1, "part {id:?}");
         assert_eq!(after[id], before[id] - amount);
     }
-    // A take beyond what the parts hold is refused whole.
     let held = anatomy::held(&e, &g.rules, "tissue:1");
     let mut copy = e.clone();
     assert!(
@@ -82,7 +69,6 @@ fn a_give_fills_the_parts_by_their_room_and_none_overfills() {
         assert!(p.matter.get("tissue:1").copied().unwrap_or(0) <= ceiling);
     }
     assert_eq!(anatomy::room(&e, &g.rules, "tissue:1"), 1);
-    // The control: more than the room is refused.
     assert!(
         anatomy::give(&mut e, &g.rules, "tissue:1", 2)
             .unwrap()
@@ -102,7 +88,6 @@ fn the_reserve_lives_only_in_what_stores() {
         assert_eq!(anatomy::bound(h, p, &g.rules, "reserve:1"), bound);
         assert!(p.matter.get("reserve:1").copied().unwrap_or(0) <= bound);
     }
-    // A producer stores nothing, so it can be given no reserve at all.
     let mut bodies = g.population.groups.values().map(|c| c.entity.as_ref());
     let mut producer = bodies.find(|e| e.lineage == "lineage:0").unwrap().clone();
     assert_eq!(anatomy::room(&producer, &g.rules, "reserve:0"), 0);
@@ -128,11 +113,8 @@ fn a_bite_lands_on_a_part_drawn_by_what_each_holds() {
             .entry(anatomy::bitten(&e, &of, draw).unwrap())
             .or_default() += 1;
     }
-    // Every draw over one round of the total lands on each part as often as
-    // it holds.
     let want: BTreeMap<PartId, u64> = (0..).map(PartId).zip(held).collect();
     assert_eq!(landed, want);
-    // A body holding none of what the meal names is not bitten.
     assert_eq!(anatomy::bitten(&e, &["tissue:9".into()], 3), None);
 }
 
@@ -160,14 +142,12 @@ fn a_part_is_named_by_its_box_and_the_tree() {
         [
             "part-shape:lump",
             "part-shape:rod",
-            // A point between a parent and children is a joint.
             "part-shape:joint",
             "part-shape:rod",
             "part-shape:rod",
             "part-shape:sheet",
         ]
     );
-    // A rod carrying two is a branch; a declared hollow stands.
     parts.get_mut(&4).unwrap().parent = Some(3);
     parts.insert(6, part([1, 1, 1], Some(3)));
     e.embody(Body::sketch(parts.clone()));
@@ -189,12 +169,10 @@ fn a_declared_name_that_lies_and_matter_outside_the_parts_are_refused() {
         change(g.population.lift(first).unwrap(), &rules);
         g.validate().err().unwrap_or_default()
     };
-    // A lump's box declared a sheet.
     let lie = refused(&|e, _| {
         e.body.as_mut().unwrap().parts[0].shape = "part-shape:sheet".into();
     });
     assert!(lie.contains("reads as"), "{lie}");
-    // Its own tissue moved out of its parts onto its ledger.
     let outside = refused(&|e, _| {
         let i = e.lineage.trim_start_matches("lineage:").to_string();
         let key = format!("tissue:{i}");
@@ -208,9 +186,6 @@ fn a_declared_name_that_lies_and_matter_outside_the_parts_are_refused() {
     assert!(outside.contains("outside them"), "{outside}");
 }
 
-/// First person's eye sits on the part with the most sense cells (case
-/// 1143): the grazer's eye, not its lump; a body that loses every sensing
-/// part names none, and the camera falls back to its root.
 #[test]
 fn the_sensing_part_is_the_one_with_the_most_sense_cells() {
     let g = world();

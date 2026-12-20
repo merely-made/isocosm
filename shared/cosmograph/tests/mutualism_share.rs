@@ -1,35 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: what the mutualism rule (`Founding.mutualism`:
-//! a producer line and a decomposer line trade soil for tissue, each paying
-//! while the other does; lineage-rounds D39 model 5) changes in the played
-//! four-line world (producers 0 and 3, the played grazer 1, the decomposer 2)
-//! with the stacked rules `tests/defence_share.rs` uses (rot, 12 decomposer
-//! bites, spoilage, the repertoire, categories, inherit, flat dormancy, default
-//! limits; every `SHARE_SPAN` ticks the unplayed lines weigh candidates and
-//! drift moves their templates, for `SHARE_BOUNDARIES` boundaries and one more
-//! span after). Per arm it prints each line's median count and median matter
-//! held at the last tick, the lines alive, and the soil and tissue the trade
-//! moved (summed over the seeds), then the D39 table: with both partners
-//! present, do both lines do better than either without the other, and does
-//! removing or cheating one side take the advantage away.
-//!
-//! Nothing founds a line with an exchange organ, so an arm plants them: a word
-//! `rev:<line>:<part>` revises that line at tick 0 to the lowered catalog part
-//! `<part>` (as defence_share does); a decomposer line has no recipe to revise,
-//! so the word `organ:<line>` gives that line's bodies the organ at tick 0; the word `cheat` strips the giving from
-//! the planted plant organ, leaving a part that takes and does not give.
-//! Default arms: `base` (no rule), `rule` (set, nothing planted), `plant`
-//! (the producer's organ only), `fungus` (the decomposer's only, `organ:2`), `both`, and
-//! `cheat` (both, the plant's organ taking only). The guard rule is not set.
-//!
-//! `cargo test --release --test mutualism_share -- --ignored --nocapture`
-//!
-//! Knobs: `SHARE_SEEDS` ("0-19" or "3,5,9"), `SHARE_SPAN` (100),
-//! `SHARE_BOUNDARIES` (4), `SHARE_SCORE` (15), `SHARE_ARMS` (split by ";";
-//! an arm is a name, or `name=word+word`, words `rule`, `rev:..`, `cheat`).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -97,7 +65,6 @@ fn founding(seed: u64, rule: bool) -> Founding {
 struct Run {
     last: Vec<u64>,
     matter: Vec<u64>,
-    /// Soil carried to plants (the decomposers' turns) and tissue paid (the plants').
     carried: u64,
     paid: u64,
     refused: Vec<String>,
@@ -109,14 +76,10 @@ fn run(seed: u64, words: &[String], span: Tick, boundaries: u64, scoring: Tick) 
     let mut g = f.generate().unwrap();
     g.rules.directing.get_or_insert_with(Directing::default).drift = true;
     if words.iter().any(|w| w == "cheat") {
-        // The plant's organ takes and does not give.
         let kind = g.rules.kinds.get_mut("kind:catalog-flora-mycorrhizal-sheath-nutrient-for-sugar-swap").unwrap();
         let old = kind.port.unwrap();
         kind.port = old.support().map(|s| IntakePort::none().trading(Trade::Takes).supported_by(s));
     }
-    // A decomposer line carries no recipe in the played world (its lineage has no
-    // development), so it cannot be revised to a catalog part; its bodies are given
-    // the exchange organ at tick 0 instead, as the unit tests do, and its young copy them.
     for line in words.iter().filter_map(|w| w.strip_prefix("organ:")) {
         for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == format!("lineage:{line}")) {
             let e = group.entity_mut();

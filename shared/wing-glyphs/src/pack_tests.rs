@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 use crate::{CanonSpec, GlyphDefinition};
 
@@ -61,7 +59,6 @@ fn a_declaration_round_trips_json_and_keeps_every_authored_field() {
     assert_eq!(found.cost.unit(), Some(&unit()));
     assert_eq!(CostShape::Free.unit(), None);
     assert!(reopened.declaration("effect:absent").is_none());
-    // Every behaviour and receiver pole survives the round trip by name.
     let mut spec = spec();
     for (n, behaviour) in [
         BehaviourKind::Inscribe,
@@ -98,7 +95,6 @@ fn covers_accepts_a_fully_declared_canon_and_names_the_first_undeclared_base() {
         missing.contains("glyph:5") && missing.contains("effect:reference-5"),
         "{missing}"
     );
-    // Variants carry no effect of their own, so they add no coverage duty.
     let mut with_variant = canon(5).spec().clone();
     with_variant.variants.push(crate::VariantDefinition {
         id: "glyph:variant".into(),
@@ -184,7 +180,6 @@ fn admission_and_json_bounds_are_explicit_and_configurable() {
     let clone = pack.clone();
     assert!(Arc::ptr_eq(&pack.spec, &clone.spec));
     assert!(Arc::ptr_eq(&pack.indices, &clone.indices));
-    // Omitted limits restore the default, as CanonLimits does.
     let mut without = serde_json::to_value(spec()).unwrap();
     without.as_object_mut().unwrap().remove("limits");
     assert_eq!(

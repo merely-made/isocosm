@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! On-demand bricks sampled from the space crate's exact column/edit rules.
 use super::{BrickSource,BRICK_BYTES};
 use isometer_space::volume::Volume;
 use std::{cell::RefCell,collections::BTreeMap};
@@ -9,21 +5,16 @@ use std::{cell::RefCell,collections::BTreeMap};
 pub struct ColumnTerrain { pub volume:Volume, pub cell:i64, layers:RefCell<BTreeMap<[i16;2],i16>> }
 impl ColumnTerrain {
     pub fn new(volume:Volume,cell:i64) -> Self {
-        // Atlas keys and the exclusive end of a column's layer range are i16.
-        // Choose a representable starting grain before casting any brick key.
         let width = (volume.max[0] - volume.min[0]).max(volume.max[1] - volume.min[1]);
         let reach = ((width + 1) / 2).max(volume.ceiling() - volume.datum);
         let mut cell = cell.max(1);
         while reach / cell / 8 >= i64::from(i16::MAX) { cell *= 2; }
         Self { volume, cell, layers: RefCell::default() }
     }
-    /// Frame native camera coordinates, coarsening only when its atlas would
-    /// otherwise drop visible bricks. The retained source keeps that grain.
     pub fn frame(&mut self,camera:crate::SlabCamera,margin:f32,capacity:usize)
         -> super::FramedBricks {
         loop {
             let cell=self.cell as f32;
-            // The cutaway is not framing's to read; its scale is harmless.
             let scaled=super::coordinates::camera(camera,cell);
             let framed=super::framed_bricks(scaled,margin,self,capacity);
             let width=(self.volume.max[0]-self.volume.min[0]).max(self.volume.max[1]-self.volume.min[1]);
@@ -67,8 +58,6 @@ impl BrickSource for ColumnTerrain {
             let top=(self.cell>1).then(||self.volume.surface(base[0],base[2])).flatten();
             for y in 0..8 {
                 let mut p=[base[0],self.volume.datum+(i64::from(key[1])*8+y)*self.cell,base[2]];
-                // A coarse cell containing the actual surface keeps its material;
-                // sampling its bottom alone loses thin soil to the rock beneath.
                 if let Some(top)=top.filter(|top|p[1]<=*top && *top<p[1]+self.cell) {p[1]=top;}
                 out[(y*64+z*8+x) as usize]=self.volume.material(p).unwrap_or(self.volume.materials.air);
             }
@@ -86,7 +75,6 @@ mod tests {
         let a=isometer_space::volume::Volume::lift(&g,0,[0,0],[64,64],8,&[]).unwrap();
         let b=isometer_space::volume::Volume::paged(&g,0,[0,0],[64,64],8,&[]).unwrap();
         let source=ColumnTerrain::new(b,1);
-        // The datums can differ conservatively, so compare in native coordinates.
         for key in framed_bricks(SlabCamera::dimetric_2_1([0.,20.,0.],40.,1.0,128.).unwrap(),
             8.,&source,16383).keys {
             let mut raw=vec![0;BRICK_BYTES]; source.fill(key,&mut raw);

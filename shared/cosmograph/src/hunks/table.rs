@@ -1,22 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The table's hand in the sim (destructible volumes brief §12.1, §12.3):
-//! a seat's or the dev source's brushes, lifts and welds, arrangements,
-//! prefabs and removals, and their undo. The geometry is isometer-space's,
-//! the same a sim-off board runs; here each act's hunks are booked. A
-//! table hand writes no deed: what it makes or takes passes through the GM
-//! source outside the conserved total, the seat named on the record.
-
 use super::work::Worked;
 use crate::{Result, schema::*, simulation::Simulation, terrain::View};
 use isometer_core::hunk::{ActId, HunkId};
 use isometer_space::table::{self, Receipt, Seen, TableAct};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// What a table act does, for a seat's grant to cover (brief §12.2): its
-/// ops, the materials it fills or stamps with, the hunks it names, and the
-/// cells it reaches in `site`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TableNeeds {
     pub site: Id,
@@ -30,7 +17,6 @@ pub struct TableNeeds {
     pub cells: BTreeSet<[i64; 3]>,
 }
 
-/// Each cell `receipt` wrote, by site, with what it holds now.
 fn written(receipt: &Receipt) -> BTreeMap<Id, BTreeMap<[i64; 3], u8>> {
     let edge = isometer_space::store::EDGE;
     receipt
@@ -54,17 +40,6 @@ fn written(receipt: &Receipt) -> BTreeMap<Id, BTreeMap<[i64; 3], u8>> {
 }
 
 impl Simulation {
-    /// Does table act `act` on `site` by table hand `by`, admitted against
-    /// `seen` when it was previewed. Returns its receipt, which `undo`
-    /// inverts. A brush runs as an edit by that hand; the other acts book
-    /// what they make out of the ground or the GM source, and send a welded
-    /// or removed hunk's books out of the total.
-    ///
-    /// # Errors
-    ///
-    /// A hand in the fiction (its acts go through edits and custody); a
-    /// severed part welded or removed; stale; or the geometry refuses. The
-    /// world is unchanged then.
     pub fn table(
         &mut self,
         site: Id,
@@ -138,13 +113,6 @@ impl Simulation {
         Ok(receipt)
     }
 
-    /// What a preview of `act` by `by` on `site` reads: its dry run on a
-    /// copy of the world, and what it saw, for the commit to be admitted
-    /// against (brief §12.3). The preview's ghost is its seat's alone.
-    ///
-    /// # Errors
-    ///
-    /// As [`Simulation::table`].
     pub fn preview_table(&self, site: Id, act: &TableAct, by: EditBy) -> Result<Seen> {
         let base = View::over(&self.genesis, &self.state.sites)?;
         let reach = table::reach(&base, site, act, &self.state.hunks)?;
@@ -158,13 +126,6 @@ impl Simulation {
         )
     }
 
-    /// Undoes the act whose receipt is `receipt` by table hand `by` (brief
-    /// §12.3), appending its inverse. Returns the undo's own receipt.
-    ///
-    /// # Errors
-    ///
-    /// A hand in the fiction, a severed part it would take or remake,
-    /// stale, or the geometry refuses.
     pub fn undo(&mut self, receipt: &Receipt, by: EditBy) -> Result<Receipt> {
         if !matches!(by, EditBy::Seat(_) | EditBy::Dev) {
             return Err("an undo is a table hand's".into());
@@ -198,15 +159,6 @@ impl Simulation {
         Ok(after)
     }
 
-    /// What `act` on `site` needs a grant to cover: a carve carves, a fill
-    /// fills with its material, a stamp (a paint) carves and fills with its
-    /// content's materials; a lift carves; a weld fills with its hunk's;
-    /// arranging, prefabs and removal are their own ops, a prefab's
-    /// materials named.
-    ///
-    /// # Errors
-    ///
-    /// The act names a hunk the site does not hold.
     pub fn table_needs(&self, site: Id, act: &TableAct) -> Result<TableNeeds> {
         let base = View::over(&self.genesis, &self.state.sites)?;
         let reach = table::reach(&base, site, act, &self.state.hunks)?;
@@ -271,9 +223,6 @@ impl Simulation {
         Ok(n)
     }
 
-    /// What undoing the act `receipt` kept needs a grant to cover: the
-    /// cells it would write back, carving what the act filled and filling
-    /// what it opened; the hunks it would take, put back or move back.
     pub fn undo_needs(&self, receipt: &Receipt) -> TableNeeds {
         let air = self
             .genesis
@@ -328,7 +277,6 @@ impl Simulation {
         n
     }
 
-    /// The keys of material ids.
     fn keys(&self, ids: impl IntoIterator<Item = u8>) -> Vec<Key> {
         ids.into_iter()
             .filter_map(|m| {
@@ -341,7 +289,6 @@ impl Simulation {
             .collect()
     }
 
-    /// Whether hunk `id` of `site` is a severed part lying as a hunk.
     fn part(&self, site: Id, id: HunkId) -> bool {
         self.state
             .parts
@@ -349,11 +296,6 @@ impl Simulation {
             .is_some_and(|p| p.contains_key(&id))
     }
 
-    /// Books what a table act changed: a hunk it made, or whose content it
-    /// changed, holds its cells' books, entering the total from the ground
-    /// or the GM source; one it took sends its books out of the total, as
-    /// `welded` does into the ground (D5); one it only moved keeps its
-    /// books.
     fn rebook_table(
         &self,
         w: &mut Worked,
@@ -410,7 +352,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// A material's mass for pivots and pieces: its density, 1 without one.
     fn density_or_one(&self, m: u8) -> u64 {
         self.genesis
             .world

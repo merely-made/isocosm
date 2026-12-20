@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Shared-device draw adapter for rigid, greedy-meshed body volumes.
-//!
-//! The cache is deliberately keyed only by immutable `VolumeRef` bytes. A
-//! placement, an organism's movement, scale, and its presentation tint are
-//! per-frame instance data, so they do not cause static geometry uploads.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use bytemuck::{Pod, Zeroable};
@@ -52,40 +40,20 @@ use palette::{PaletteBlock, PaletteTable, palette_slot};
 use pose::{model_matrix, validate_body, validate_clip};
 use vertex::{BodyVertex, Instance};
 
-/// The shadow volume's bind group in every body pipeline, past the skin's.
 pub(crate) const SHADOW_GROUP: u32 = 3;
 
-/// A body owned by the caller's projection. Identity remains alongside this
-/// lightweight draw item in the host's attributed projection.
 #[derive(Clone, Copy, Debug)]
 pub struct LiveBody<'a> {
     pub mesh: &'a BodyMesh,
-    /// World-space location of the body's local origin, in voxel units.
     pub origin: [f32; 3],
-    /// Uniform world scale for this body.
     pub scale: f32,
-    /// Continuous presentation yaw around the body's local origin.
-    /// Positive radians follow `Yaw`; attachments turn with their parent body.
     pub yaw_radians: f32,
-    /// Linear multiplier applied after the volume material colour.
     pub tint: [f32; 3],
-    /// Gives this body a restrained inspection emphasis.
     pub focused: bool,
-    /// The one addressed part that receives the inspection colour.
     pub selected_part: Option<PartId>,
-    /// Per-part expression summaries from the host's phenotype projection.
-    /// They are per-instance data and never alter the immutable volume cache.
     pub materials: &'a [PartMaterial],
-    /// Optional colour table for this body's material ids. `None`, an empty
-    /// table, or an id the table is too short to name all keep the hashed
-    /// [`material_colour`](crate::material_colour) this pass has always used.
-    ///
-    /// Per-instance data like the tint: the immutable volume cache is keyed by
-    /// volume bytes alone, and a palette never enters it.
     pub palette: Option<MaterialPalette<'a>>,
-    /// Each part's damage mask for the march; empty hides nothing.
     pub damage: &'a [PartDamage],
-    /// Draw as one skinned mesh by these bones in place of rigid parts.
     pub skin: Option<SkinnedPose<'a>>,
 }
 
@@ -107,14 +75,11 @@ impl<'a> LiveBody<'a> {
     }
 }
 
-/// Inclusive cut interval in world coordinates. This is the tracer's
-/// world-vertical slab, not a camera-forward near/far substitute.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ClipSlab {
     pub normal: [f32; 3],
     pub min: f32,
     pub max: f32,
-    /// Optional fixed world volume, independent of camera orientation.
     pub bounds: Option<([f32; 3], [f32; 3])>,
 }
 
@@ -129,12 +94,9 @@ impl ClipSlab {
     }
 }
 
-/// Receipts for the last draw. Upload counters stay at zero for an unchanged
-/// frame, even though it still submits its draw calls.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct BodyDrawStats {
     pub cached_meshes: usize,
-    /// Distinct immutable volume buffers created for this call.
     pub mesh_builds: usize,
     pub mesh_uploads: usize,
     pub mesh_upload_bytes: usize,
@@ -142,39 +104,25 @@ pub struct BodyDrawStats {
     pub frame_upload_bytes: usize,
     pub instances: usize,
     pub instance_upload_bytes: usize,
-    /// Colour-table bytes written this call. Zero for every frame whose
-    /// bodies carry no palette, including the first.
     pub palette_upload_bytes: usize,
-    /// Rigid part placements submitted, before batching shared volumes.
     pub draw_parts: usize,
     pub draws: usize,
     pub evictions: usize,
-    /// Content atlas bytes the march loaded this call.
     pub march_upload_bytes: usize,
-    /// Content levels the march loaded this call, mips counted apart.
     pub march_loads: usize,
-    /// Placements the march drew.
     pub marched: usize,
-    /// Contents with voxels and no level resident: drawn by their mesh, for
-    /// the host to draw as sprites.
     pub unresident: usize,
-    /// Bodies drawn by the skinned rung.
     pub skinned: usize,
 }
 
 impl BodyDrawStats {
-    /// Content bytes this call uploaded, by either geometry.
     pub fn content_upload_bytes(&self) -> usize {
         self.mesh_upload_bytes + self.march_upload_bytes
     }
 }
 
-/// The adapter declines a frame before recording a partial body draw when its
-/// bounded immutable-volume cache cannot represent every required volume.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LiveBodyError {
-    /// A public `BodyMesh` placement did not resolve to its promised geometry.
-    /// Refuse the entire call so a host can use its counted fallback.
     MissingMesh {
         volume: VolumeRef,
     },
@@ -183,13 +131,9 @@ pub enum LiveBodyError {
         capacity: usize,
     },
     InvalidBody,
-    /// The caller supplied a non-finite, negative, or over-capacity process
-    /// summary. Refuse rather than making a decorative claim about tissue.
     InvalidMaterials,
     InvalidClip,
     InvalidSpriteCoverage,
-    /// A skinned body's bones are not one finite matrix per joint of its
-    /// mesh.
     InvalidSkin,
 }
 
@@ -205,28 +149,22 @@ struct CachedInstances {
     bytes: Vec<u8>,
 }
 
-/// Draws cached volume meshes into a pass that the caller owns.
 pub struct LiveBodyRenderer {
     pipeline: wgpu::RenderPipeline,
     frame_buffer: wgpu::Buffer,
     frame_bind_group: wgpu::BindGroup,
     meshes: BTreeMap<[u8; 32], CachedMesh>,
-    /// Keyed by volume *and* palette slot: two bodies of one volume under
-    /// different colour tables are two batches over one cached geometry.
     instances: BTreeMap<([u8; 32], u32), CachedInstances>,
     palettes: PaletteTable,
     max_cached_meshes: usize,
     clock: u64,
     last_frame: Option<FrameUniform>,
     last_stats: BodyDrawStats,
-    /// The packed light block, or `None` for the fixed face shade.
     light: Option<[[f32; 4]; LIGHT_LEN]>,
-    /// The style of bodies drawn without one of their own, and of bakes.
     display: BodyDisplay,
     geometry: BodyGeometry,
     march: Option<(MarchContents, MarchGpu)>,
     skin: SkinGpu,
-    /// What live draws are shadowed by; bakes always take `unshadowed`.
     shadows: wgpu::BindGroup,
     unshadowed: wgpu::BindGroup,
     unresident: Vec<VolumeRef>,
@@ -234,8 +172,6 @@ pub struct LiveBodyRenderer {
 }
 
 impl LiveBodyRenderer {
-    /// Builds against the application's existing device. The adapter never
-    /// requests a device or owns a target, depth texture, or command encoder.
     pub fn new(
         device: &wgpu::Device,
         colour_format: wgpu::TextureFormat,
@@ -353,13 +289,10 @@ impl LiveBodyRenderer {
         }
     }
 
-    /// How later draws take each volume: the march, or the greedy mesh.
     pub fn set_geometry(&mut self, geometry: BodyGeometry) {
         self.geometry = geometry;
     }
 
-    /// Rebuilds the march's atlas and pool to `settings`, dropping what was
-    /// resident. Refused, the march keeps its old budgets.
     pub fn set_march_settings(&mut self, device: &wgpu::Device, settings: MarchSettings) -> Result<(), String> {
         let contents = MarchContents::new(settings, device.limits().max_texture_dimension_3d).map_err(|e| format!("{e:?}"))?;
         let gpu = MarchGpu::new(device, self.colour_format, &self.frame_buffer, &self.palettes.layout, &contents);
@@ -367,35 +300,25 @@ impl LiveBodyRenderer {
         Ok(())
     }
 
-    /// Weighs each material in a mip's reduction (its density), so the most
-    /// massive child wins; `None` counts voxels.
     pub fn set_mip_weights(&mut self, weights: Option<[u64; 256]>) {
         if let Some((contents, _)) = &mut self.march {
             contents.weights = weights.map(Box::new);
         }
     }
 
-    /// The contents the last draw had no level of resident, which drew by
-    /// their mesh: a host draws them as sprites.
     pub fn last_unresident(&self) -> &[VolumeRef] {
         &self.unresident
     }
 
-    /// Light later draws and bakes by `light`, or restore the fixed face
-    /// shade with `None`. A block with more points than the pass holds is
-    /// refused and the light is unchanged.
     pub fn set_light(&mut self, light: Option<&LightBlock>) -> Result<(), LightError> {
         self.light = light.map(crate::light::packed).transpose()?;
         Ok(())
     }
 
-    /// Shadows later live draws by a volume in world units; `None` leaves
-    /// every surface lit. A bake has no place in the world and takes none.
     pub fn set_shadows(&mut self, shadows: Option<&wgpu::BindGroup>) {
         self.shadows = shadows.unwrap_or(&self.unshadowed).clone();
     }
 
-    /// The style for later bakes and for bodies drawn without a style.
     pub fn set_display(&mut self, display: BodyDisplay) {
         self.display = display;
     }
@@ -447,8 +370,6 @@ impl LiveBodyRenderer {
                 volumes.insert(placement.volume.0);
                 let model = model_matrix(*body, placement.yaw, placement.pivot, placement.pivot_at);
                 let mut appearance = part_appearance(*body, placement.part);
-                // The expression tail has one fraction and a spare lane for
-                // the per-body ordered transition weight.
                 appearance.expression_tail[1] =
                     sprite_coverage.get(index).copied().unwrap_or(0) as f32;
                 appearance.expression_tail[2] =
@@ -464,8 +385,6 @@ impl LiveBodyRenderer {
         let marched = self.march_frame(device, queue, encoder, clip_from_world, bodies, &slots, &lanes, &mut stats);
         instances.retain(|(volume, _), _| !marched.volumes.contains(volume));
         volumes.retain(|volume| !marched.volumes.contains(volume));
-        // The cache holds geometry, so its capacity is counted in distinct
-        // volumes rather than in batches a palette may have split.
         if volumes.len() > self.max_cached_meshes {
             self.last_stats = BodyDrawStats {
                 cached_meshes: self.meshes.len(),

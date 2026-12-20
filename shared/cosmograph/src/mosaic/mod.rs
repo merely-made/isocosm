@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A part's cells by identity (wing ruling 766, re-expressing Mesocosm's
-//! mosaic): beside the count each function holds, which cells it holds.
-//! The cells are a lattice read from the part's box (460), one cell per two
-//! voxels of half-extent plus one, at most four an axis, addressed
-//! `x + dx * (y + dy * z)`, adjacent along each axis; nothing stores a
-//! coordinate. A tract is the cells one function holds: sorted, disjoint
-//! from the part's other tracts, never a lost cell. Counts stay what the
-//! readings read; [`sync`] keeps the tracts to them, and [`propose`] places
-//! cells exactly, the counts following.
-
 use crate::schema::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -21,18 +8,15 @@ pub mod ports;
 
 pub use declare::declare;
 
-/// A cell's address in its part's lattice. Stable while the box is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct CellId(pub u16);
 
-/// The cells one function holds on a part.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Tract {
     pub function: Key,
     pub cells: Vec<CellId>,
 }
 
-/// The lattice a box of `half` reads as, cells along each axis.
 pub fn dims(half: [i32; 3]) -> [u16; 3] {
     half.map(|h| (h.unsigned_abs().max(1) / 2 + 1).clamp(1, 4) as u16)
 }
@@ -46,8 +30,6 @@ fn id(d: [u16; 3], p: [u16; 3]) -> CellId {
     CellId(p[0] + d[0] * (p[1] + d[1] * p[2]))
 }
 
-/// Every cell, along a path whose each step is to a neighbour (a
-/// serpentine through the lattice), so a run along it is connected.
 pub fn path(d: [u16; 3]) -> Vec<CellId> {
     let mut out = vec![];
     for z in 0..d[2] {
@@ -63,7 +45,6 @@ pub fn path(d: [u16; 3]) -> Vec<CellId> {
     out
 }
 
-/// The cells adjacent to `c`.
 pub fn neighbours(d: [u16; 3], c: CellId) -> Vec<CellId> {
     let p = at(d, c);
     let mut out = vec![];
@@ -82,7 +63,6 @@ pub fn neighbours(d: [u16; 3], c: CellId) -> Vec<CellId> {
     out
 }
 
-/// Whether `cells` form one connected region of the lattice.
 pub fn connected(d: [u16; 3], cells: &[CellId]) -> bool {
     let all: BTreeSet<CellId> = cells.iter().copied().collect();
     let Some(&first) = all.iter().next() else {
@@ -100,13 +80,6 @@ pub fn connected(d: [u16; 3], cells: &[CellId]) -> bool {
     seen.len() == all.len()
 }
 
-/// Keeps `p`'s tracts to its counts, in a box of `half`: a function with no
-/// cells loses its tract; one holding too many gives up the cells latest
-/// along the lattice's path; one holding too few takes free cells, first
-/// those next to what it holds, along the path. Cells outside the lattice
-/// or lost leave their tracts. *Reading:* this keeps identity where counts
-/// move by a cell or two, and is not required to keep a tract connected;
-/// only a proposal is.
 pub fn sync(p: &mut Part, half: [i32; 3]) {
     let d = dims(half);
     let order = path(d);
@@ -164,12 +137,6 @@ pub fn sync(p: &mut Part, half: [i32; 3]) {
     p.tracts.sort();
 }
 
-/// Places `p`'s cells exactly, in a box of `half` (Mesocosm's allocation
-/// proposal): each named function the cells listed, every tract non-empty,
-/// connected, disjoint from the others, inside the lattice and never on a
-/// lost cell. The counts and expressed functions follow. Returns how many
-/// cells changed what they do, free cells included, which is what a
-/// development costs.
 pub fn propose(p: &mut Part, half: [i32; 3], tracts: &[(Key, Vec<CellId>)]) -> Result<u32, String> {
     let d = dims(half);
     let total = path(d).len();
@@ -222,8 +189,6 @@ pub fn propose(p: &mut Part, half: [i32; 3], tracts: &[(Key, Vec<CellId>)]) -> R
     Ok(changed)
 }
 
-/// Whether `p`'s tracts agree with its counts in a box of `half`: what the
-/// world's check asks of every part with cells.
 pub fn agrees(p: &Part, half: [i32; 3]) -> Result<(), String> {
     let total = path(dims(half)).len();
     let mut seen = BTreeSet::new();

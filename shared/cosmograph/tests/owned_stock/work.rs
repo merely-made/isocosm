@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Work spends from the reservation; output retains the input claims (837).
 use super::*;
 
 #[test]

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     Result,
     arrival::Arrival,
@@ -10,9 +7,6 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// A named rules-catalogue recipe. Quantities are milligrams of their
-/// declared source stocks, retained unchanged in the completed output.
-/// No nominal item weight, conversion, yield or work duration is implied.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Recipe {
@@ -37,8 +31,6 @@ impl Recipe {
         Ok(())
     }
 
-    /// The catalogue may only name declared native matter accounts. Their
-    /// source lineage stays the account's, independently of output kind.
     pub fn validate(&self, rules: &Rules) -> Result<()> {
         self.shape()?;
         for key in self.stocks.keys() {
@@ -49,9 +41,6 @@ impl Recipe {
         Ok(())
     }
 
-    /// The output's native kind is its actual lineage, whose declaration
-    /// supplies its kingdom. Account source lineages are also checked by
-    /// the world's ordinary matter-account validation.
     pub fn validate_lineages(&self, lineages: &BTreeMap<Key, Lineage>) -> Result<()> {
         if !lineages.contains_key(&self.lineage) {
             return Err(format!("material recipe has no output lineage {}", self.lineage));
@@ -59,9 +48,6 @@ impl Recipe {
         Ok(())
     }
 
-    /// Explicit fresh-founding issuance through the existing native door.
-    /// Playing construction instead uses `output` and a project transfer.
-    /// Arrival has one fixed scale; a different selected scale is refused.
     pub fn arrival(&self, site: Id) -> Result<Arrival> {
         self.shape()?;
         if self.scale != "scale:meso" {

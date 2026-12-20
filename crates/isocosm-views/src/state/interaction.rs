@@ -1,29 +1,8 @@
-//! Direct board manipulation: what a gesture does, the context menu, undo.
-//!
-//! The editor's own verbs. A tile arrives already resolved — [`gestures`] owns
-//! the pane-local point and the pick that turns it into a `TileCoord` — so
-//! nothing below knows where a pointer is, which is why B3 could change how a
-//! click finds its tile without touching one rule about what a click means.
-//!
-//! Pane-local coordinates still reach two things here: the context menu, which
-//! is anchored where the press landed and drawn inside that same container,
-//! and the camera pan.
-//!
-//! Split out of `state.rs` on 2026-07-24; the gestures moved in from the
-//! desktop host on 2026-09-02 when it became the shared one. B3 sent the
-//! pointer-facing half to [`gestures`] on 2026-09-15, when resolving a point
-//! stopped being one call to the inverse projection: what is left here is what
-//! a gesture *ends in* — the editor verbs, the turn order, the undo stack —
-//! and none of it knows where a pointer is.
-
 use super::*;
 
 mod gestures;
 
 impl UiState {
-    /// Free-move token `id` to `to` (the Select-mode drag release): emits a
-    /// `TokenMoved` (replicated in Remote, applied and undoable locally). A
-    /// no-op if `to` is out of bounds, unchanged, or already occupied.
     pub fn drag_move_token(&mut self, id: TokenId, to: TileCoord) {
         if self.request_native_move(id, to) { return; }
         if !self.map.ground.in_bounds(to.0, to.1) {
@@ -35,7 +14,7 @@ impl UiState {
             _ => {},
         }
         if self.map.tokens.iter().any(|t| t.id != id && t.at == to) {
-            return; // tile occupied
+            return;
         }
         let ev = SessionEvent::TokenMoved { id, to };
         if self.net_emit(GameEvent::Map(ev.clone())) {
@@ -45,26 +24,18 @@ impl UiState {
         self.recompute_reach();
     }
 
-    /// Open the right-click context menu on token `id`, anchored at pane
-    /// position `at` (logical px). Right-click also selects the token so the
-    /// menu's actions operate on it.
     pub fn open_context_menu(&mut self, id: TokenId, at: (f32, f32)) {
         self.select_token(id);
         self.context_menu = Some((id, at));
-        // A fresh menu starts at the top rather than wherever the last one was
-        // left, and with no submenu hanging open.
         self.context_menu_state.selected = 0;
         self.context_menu_state.submenu = None;
         self.context_menu_state.submenu_selected = 0;
     }
 
-    /// Close the context menu (a click elsewhere, or after an action).
     pub fn close_context_menu(&mut self) {
         self.context_menu = None;
     }
 
-    /// Remove a token (a context-menu action): drops it from the map, the
-    /// turn order, and selection. Replicated in Remote, undoable locally.
     pub fn remove_token(&mut self, id: TokenId) {
         if !self.net_emit(GameEvent::Map(SessionEvent::TokenRemoved { id })) {
             self.apply_step(vec![SessionEvent::TokenRemoved { id }]);
@@ -77,15 +48,11 @@ impl UiState {
         self.context_menu = None;
     }
 
-    /// Pan by whole tiles: one step is half a tile footprint on each
-    /// axis, the diamond lattice spacing.
     pub fn pan_tiles(&mut self, dc: f32, dr: f32) {
         self.camera.0 -= dc * self.geo.tile_w / 2.0;
         self.camera.1 -= dr * self.geo.tile_h / 2.0;
     }
 
-    /// Apply a batch of events as one undoable step. Events that fail
-    /// validation are skipped; the step records only what applied.
     pub(crate) fn apply_step(&mut self, events: Vec<SessionEvent>) {
         let mut inverses: Step = Vec::new();
         for event in &events {
@@ -139,11 +106,6 @@ impl UiState {
         self.recompute_reach();
     }
 
-    /// The next free token id across the *whole campaign*, not just the active
-    /// map: a spawn (or a Token-mode placement) must not reuse an id already
-    /// resident on a stored map or held by an inventory, because inventories key
-    /// on `TokenId` globally. Same discipline as travel's id minting and the
-    /// generator commit's `next_snapshot_id`.
     pub(crate) fn next_token_id(&self) -> TokenId {
         let max = self
             .campaign_maps
@@ -161,8 +123,6 @@ impl UiState {
         self.map.tokens.iter().find(|t| t.at == at).map(|t| t.id)
     }
 
-    /// Whether `id` may move right now: free tokens (outside the turn
-    /// list) always may; listed tokens only on their turn.
     pub fn may_move(&self, id: TokenId) -> bool {
         !self.turns.contains(id) || self.turns.active() == Some(id)
     }
@@ -189,7 +149,6 @@ impl UiState {
         self.reach = reachable(&self.map, token.at, &rules, id);
     }
 
-    /// Select a token (Play mode): highlights its reach if it may move.
     pub fn select_token(&mut self, id: TokenId) {
         self.selected_token = Some(id);
         self.recompute_reach();
@@ -199,8 +158,6 @@ impl UiState {
         }
     }
 
-    /// Add or drop `id` from the turn order (the drag-in/drag-out
-    /// trichotomy's click form; out of the list = free movement).
     pub fn toggle_turn(&mut self, id: TokenId) {
         let listed = self.turns.contains(id);
         let event = if listed {
@@ -219,7 +176,6 @@ impl UiState {
         self.recompute_reach();
     }
 
-    /// Advance the turn and select whoever is up.
     pub fn end_turn(&mut self) {
         if self.net_emit(GameEvent::TurnAdvance) {
             return;
@@ -234,9 +190,6 @@ impl UiState {
             }
         }
         if let Some(active) = self.turns.active() {
-            // A turn beginning refreshes its per-turn counters: actions refill,
-            // the multiple-attack penalty resets. Solo path; the session mirrors
-            // this through apply_game on the authority.
             self.map.clear_turn_counters(active);
             self.select_token(active);
             if let Some(t) = self.map.token(active) {
@@ -246,8 +199,6 @@ impl UiState {
         }
     }
 
-    /// Rotate the selected token's facing clockwise (undoable locally,
-    /// replicated in a session).
     pub fn rotate_selected(&mut self) {
         let Some(id) = self.selected_token else {
             return;
@@ -268,11 +219,9 @@ impl UiState {
         self.apply_step(vec![SessionEvent::TokenFaced { id, facing: next }]);
     }
 
-    /// A click on token `id` (dispatched by the token element).
     pub fn click_token(&mut self, id: TokenId) {
         match self.mode {
             EditMode::Play => self.select_token(id),
-            // Token placement is a Local-mode editor action.
             EditMode::Token if self.net_mode == NetMode::Local => {
                 self.apply_step(vec![SessionEvent::TokenRemoved { id }]);
                 self.turns.remove(id);
@@ -282,10 +231,7 @@ impl UiState {
         }
     }
 
-    /// The editor entry point: a click (or paint-drag) on tile `at`.
     pub fn click_tile(&mut self, at: TileCoord) {
-        // Editing is offline (Local) work; in a session only Play,
-        // Select, and Measure act on a click (Measure is purely local).
         if self.net_mode == NetMode::Remote
             && !matches!(
                 self.mode,
@@ -330,8 +276,6 @@ impl UiState {
                             .unwrap_or(from);
                         let facing = facing_between(last_from, at);
                         if self.net_mode == NetMode::Remote {
-                            // Send intent; the authoritative echo moves
-                            // the token, so don't touch the local map.
                             self.net_outbox
                                 .push(GameEvent::Map(SessionEvent::TokenMoved { id, to: at }));
                             self.net_outbox
@@ -342,9 +286,6 @@ impl UiState {
                                 SessionEvent::TokenFaced { id, facing },
                             ]);
                             self.recompute_reach();
-                            // Landing on a door is walking through it. In a
-                            // session the host's sweep does this; solo does it
-                            // here, through the same shared logic.
                             if self.transition_at(at) {
                                 self.travel(id);
                             }
@@ -398,8 +339,6 @@ impl UiState {
         }
     }
 
-    /// Swap in a freshly loaded document; editor history and play state
-    /// die with the old one.
     pub fn replace_map(&mut self, map: MapDocument) {
         self.map = map;
         self.undo.clear();

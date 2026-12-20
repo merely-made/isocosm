@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Text projection for the native timed-action surface.
-
 use super::App;
 
 pub(crate) trait AppView {

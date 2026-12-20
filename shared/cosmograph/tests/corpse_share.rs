@@ -1,24 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: who takes the dead, and what happens to the
-//! matter after. The played A1 founding of `rot_budget` (flat dormancy, the
-//! default limits), over seeds and arms, a tick at a time with the flow
-//! record handed over (which changes no outcome). Per arm it prints the dead
-//! matter that left corpses, by decomposer meal and by rot, in units per site
-//! per tick and as a share; the matter the decomposers' bodies passed on to
-//! predators and omnivores; the same by span of 100 ticks; each lineage's
-//! median count at the last tick; and the lines lost. Ignored:
-//!
-//! `cargo test --release --test corpse_share -- --ignored --nocapture`
-//!
-//! Knobs: `CORPSE_SEEDS` ("0-19" or "3,5,9"), `CORPSE_TICKS` (600),
-//! `CORPSE_ARMS` (split by ";"; each arm is words joined by "+": `none` for
-//! no rot, `rot` or `rot=n,d` for rot at that rate, `bites=k` for
-//! `k` decomposer feedings where there was one, `diets` for a web of diets, whose
-//! predator and omnivore eat decomposers, `dc=n,d` for the
-//! decomposers' ceiling, `spare` for decomposers without limits). Default "none;rot".
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -45,7 +24,6 @@ fn seeds() -> Vec<u64> {
         .collect()
 }
 
-/// An arm's words, read once.
 #[derive(Clone, Default)]
 struct Arm {
     rot: Option<Rot>,
@@ -110,18 +88,12 @@ fn counts(s: &Session, lineages: usize) -> Vec<u64> {
     n
 }
 
-/// Matter moved, by span and by what moved it.
 #[derive(Default)]
 struct Moves {
-    /// Dead matter a decomposer's meal took.
     meals: u64,
-    /// Dead matter rot gave to the soil.
     rot: u64,
-    /// A decomposer's matter eaten by another lineage.
     eaten: u64,
-    /// Every meal of the living by who ate and whose body, `feed-3 of lineage:1`.
     eats: BTreeMap<String, u64>,
-    /// Matter lying in corpses when the span ended.
     dead: u128,
 }
 

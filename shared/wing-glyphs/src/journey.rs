@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     Canon, DEFAULT_MAX_GRANTS, DEFAULT_MAX_JSON_BYTES, DEFAULT_MAX_TRANSITIONS, GlyphId,
     SCHEMA_VERSION, bounded_text,
@@ -51,12 +48,8 @@ pub enum VariantPolicy {
 pub struct Acquisition {
     pub glyph: GlyphId,
     pub provenance: Provenance,
-    /// Caller evidence time. Acquisition order is accepted grant order; this
-    /// kernel does not assume all callers share a monotonic simulation clock.
     pub tick: u64,
     pub life: u64,
-    /// The canon revision this acquisition was accepted under. Absent in
-    /// archives written before revisions existed; those restore founding.
     #[serde(default)]
     pub canon_revision: u64,
 }
@@ -75,7 +68,6 @@ pub struct GrantRecord {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GrantOutcome {
-    /// Zero-based acquisition ordinal.
     Acquired {
         base: GlyphId,
         ordinal: usize,
@@ -123,7 +115,6 @@ impl Default for JourneyLimits {
 pub struct JourneySnapshot {
     pub version: u32,
     pub individual: String,
-    /// Embed the exact immutable correspondence, not only an unchecked name.
     pub canon: Canon,
     pub unlock_thresholds: Vec<u64>,
     pub life: u64,
@@ -144,8 +135,6 @@ pub struct Journey {
     evidence: BTreeMap<(GlyphId, String), usize>,
 }
 
-/// Groups actual grants in first-seen kind order; no inferred character,
-/// obligation, moral judgment, or additional gameplay rule.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct MotifGroup<'a> {
     pub kind: &'a ProvenanceKind,
@@ -225,15 +214,10 @@ impl Journey {
         self.snapshot.clone()
     }
 
-    /// The canon revision this journey was founded on. Completion and the
-    /// ascension basis are judged against it, whatever the world publishes
-    /// later.
     pub fn founding_revision(&self) -> u64 {
         self.snapshot.canon.spec().revision
     }
 
-    /// Accepts evidence under the founding revision. Callers with no canon
-    /// revision of their own keep this signature.
     pub fn grant(
         &mut self,
         glyph: &str,
@@ -244,8 +228,6 @@ impl Journey {
         self.grant_at_revision(glyph, provenance, tick, policy, self.founding_revision())
     }
 
-    /// Accepts evidence under a published canon revision, which the record
-    /// keeps. A revision older than the founding one is not this canon.
     pub fn grant_at_revision(
         &mut self,
         glyph: &str,
@@ -269,7 +251,6 @@ impl Journey {
             if prior.provenance != provenance {
                 return Err("same glyph evidence has conflicting provenance".into());
             }
-            // Retried evidence remains idempotent across later ticks/lives.
             return Ok(GrantOutcome::Duplicate { base });
         }
         if self.snapshot.grants.len() >= self.snapshot.limits.grants {
@@ -319,7 +300,6 @@ impl Journey {
             can_wish: complete,
         }
     }
-    /// Caller-authorized model transition. Products own admission and effects.
     pub fn ascend(&mut self) -> Result<(), String> {
         if !self.eligibility().can_ascend {
             return Err("journey is not eligible to ascend".into());
@@ -358,8 +338,6 @@ impl Journey {
             .push(JourneyTransition::Reincarnate);
         Ok(())
     }
-    /// The acquired prefix admitted by this life's experience thresholds.
-    /// This does not itself grant inherent powers or perform product actions.
     pub fn unlocked(&self) -> &[Acquisition] {
         let count = self
             .snapshot
@@ -370,7 +348,6 @@ impl Journey {
             .count();
         &self.acquisitions()[..count]
     }
-    /// Reincarnated divine access, separately named from ordinary acquisition.
     pub fn inherent_unlocked(&self) -> &[Acquisition] {
         if self.is_divine() && self.life() > 1 {
             self.unlocked()
@@ -392,8 +369,6 @@ impl Journey {
         }
         groups
     }
-    /// The founding evidence prefix at first ascension. Later grants remain
-    /// part of the ongoing journey without rewriting this basis.
     pub fn ascension_basis(&self) -> Option<&[GrantRecord]> {
         let mut count = 0;
         for transition in &self.snapshot.transitions {
@@ -425,8 +400,6 @@ impl Journey {
         serde_json::from_str(json).map_err(|e| e.to_string())
     }
     pub fn from_snapshot(mut snapshot: JourneySnapshot) -> Result<Self, String> {
-        // An archive written before revisions existed carries no stamp at all;
-        // every record in it was accepted under the founding correspondence.
         let founding = snapshot.canon.spec().revision;
         for record in &mut snapshot.grants {
             if record.canon_revision == 0 {

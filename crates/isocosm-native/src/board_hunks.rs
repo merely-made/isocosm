@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Truth-side cut of an encounter's solid cells. The card contains neither
-//! the full hunk content nor the unfiltered origins of a settling action.
-
 use crate::native::{GameBindings, eye};
 use cosmograph::Session;
 use cosmograph_overlay::{OrdinaryAccess, Seat};
@@ -23,8 +17,6 @@ mod tests;
 type Cell = [i64; 3];
 type Sections = BTreeMap<String, Vec<u8>>;
 
-// Presentation bounds in base cells, independent of a pack's square size.
-// A sparse or enormous board never requests a site-wide terrain scan.
 const RADIUS: i64 = 16;
 const MAX_CELLS: usize = 4096;
 
@@ -62,8 +54,6 @@ impl Frame {
         let center = token.at;
         let (volume, eye) =
             if !player && let Some(pose) = session.sim.state().spatial_poses.get(&token.body) {
-                // Native encounters can have a resident pose without an authored
-                // table placement. It is not a substitute for a player's eye.
                 if pose.site != site
                     || pose.arrived != body.arrived
                     || pose.pose.at != center
@@ -79,8 +69,6 @@ impl Frame {
                 if position.placement.site != site || position.current(session).ok()? != center {
                     return None;
                 }
-                // Recompose occupancy: a hunk can settle without changing the
-                // terrain edit revision used to cache placement geometry.
                 let w = &position.placement.window;
                 let volume = session.sim.volume(site, w.min, w.max, w.depth).ok()?;
                 let observer = if player {
@@ -121,8 +109,6 @@ impl Frame {
         {
             return false;
         }
-        // Eye::sees requires a clear destination in a realized place. These
-        // are solid endpoints, so use the same open ray and range directly.
         self.eye.is_none_or(|(eye, range)| {
             let d = span(eye, at);
             d <= range
@@ -143,8 +129,6 @@ impl Frame {
         })
     }
 
-    // Only a clear, disclosed path earns an animation. A path behind a
-    // corner must not reveal its hidden start or draw through a wall.
     fn track(&self, from: Cell, at: Cell) -> bool {
         if from == at || !self.visible(from) {
             return false;
@@ -180,8 +164,6 @@ impl Frame {
                     }
                     let at = [x, y, z];
                     let material = self.volume.material(at)?;
-                    // The store, not the occupancy overlay, owns terrain.
-                    // A resting piece (including a neighbour's) is never ground.
                     if material != m.air
                         && material != m.water
                         && self.surface(at)

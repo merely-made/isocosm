@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Saved product holds over the host's actual native Session.
-
 mod types;
 mod read;
 pub(crate) mod admission;
@@ -77,9 +72,6 @@ impl Continuation {
 }
 
 impl Game {
-    /// Exact digest of the existing physical Game encoding. The final ecology
-    /// field is unchanged admission evidence, so serialize it once per value.
-    /// Every mutable Seal access invalidates that derivative byte cache.
     pub fn physical_digest(&self) -> String {
         use sha2::{Digest,Sha256};
         let mut physical = physical(self);

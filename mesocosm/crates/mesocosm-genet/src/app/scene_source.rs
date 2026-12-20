@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Derived scene dependencies and the optional component-store comparison.
-
 use std::rc::Rc;
 
 use cosmograph::directing::readings::Mode;
@@ -40,8 +35,6 @@ impl SceneSourceKey {
     ) -> Self {
         let spatial = (branch == SceneBranch::Physical).then(|| {
             let game = runtime.spatial();
-            // Poses, native walk records and sight configuration reach the
-            // picture. The full ecology witness and continuation do not.
             cosmograph::digest(&(
                 game.version,
                 &game.members,
@@ -80,9 +73,6 @@ impl SceneSourceKey {
     }
 }
 
-/// Both backends share native admission and terrain extraction. The optional
-/// backend retains typed component columns and materializes the renderer's
-/// existing body vector; it is not an authoritative Population migration.
 pub(super) fn store(
     mut scene: SiteScene,
     components: bool,

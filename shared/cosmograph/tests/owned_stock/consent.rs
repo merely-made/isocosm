@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Input owners grant together; any eligible authorized subject resumes (838, 839).
 use super::*;
 use cosmograph::projects::Consented;
 
@@ -22,14 +18,12 @@ fn owners_of_the_reserved_inputs_grant_access_together() {
     let second = decided(r.s.command(consent(r.players[1], b, r.id, a, true)));
     assert_eq!((second.authorized, second.round), (true, 1));
     exact(&r.s, r.mass);
-    // A revocation is a new proposal, and the standing grant holds until both decide.
     let first = decided(r.s.command(consent(r.players[0], a, r.id, a, false)));
     assert_eq!((first.authorized, first.round), (true, 2));
     acted(r.s.command(act(r.players[0], a, WORK, Some(r.id), &[])));
     let second = decided(r.s.command(consent(r.players[1], b, r.id, a, false)));
     assert_eq!((second.authorized, second.round), (false, 2));
     refused(&mut r.s, act(r.players[0], a, WORK, Some(r.id), &[]));
-    // Disagreeing owners reopen the proposal; nothing is granted.
     r.s.command(consent(r.players[0], a, r.id, a, true)).unwrap();
     let split = decided(r.s.command(consent(r.players[1], b, r.id, a, false)));
     assert!(!split.authorized);

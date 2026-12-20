@@ -1,12 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Tests of the start paths in `startup.rs`.
-
 use super::*;
 
-/// An A1 candidate founded without producers, which setup refuses:
-/// under case 1106's floor every generated candidate is otherwise viable.
 fn barren(seed: u64) -> Result<mesocosm_runtime::runtime::ecology::Setup, mesocosm_runtime::runtime::ecology::GeneratedSetupError> {
     let mut founded = mesocosm_runtime::Founded::generated(seed, 256).unwrap();
     let mut founding = founded.genesis.founding.clone().unwrap();
@@ -60,9 +53,6 @@ fn hosting_seeds_a_microbe_before_play_and_leaves_the_world_matter_alone() {
 
 #[test]
 fn a_learning_world_founds_its_policies_runs_and_a_member_learns() {
-    // The A1 world, as the window founds it, run as a session for sixty
-    // ticks: the round's questions are the runtime's, and a member's
-    // learning is the sim's.
     let run = |learning| {
         let rules = super::super::config::WorldRules { learning, ..Default::default() };
         let setup = a1_setup_with(mesocosm_runtime::Founded::generated(9, 256).unwrap(), None, rules).unwrap();
@@ -82,10 +72,6 @@ fn a_learning_world_founds_its_policies_runs_and_a_member_learns() {
 
 #[test]
 fn founding_a_policy_alone_changes_how_nobody_chooses() {
-    // The founding policy scores as the hand-written score does, so
-    // with the learning rule taken off again the world runs as it did
-    // (measured the same over 200 ticks of seeds 9 and 3); learning is
-    // what makes the run differ.
     let run = |learning: bool, keep: bool| {
         let rules = super::super::config::WorldRules { learning, ..Default::default() };
         let setup = a1_setup_with(mesocosm_runtime::Founded::generated(9, 256).unwrap(), None, rules).unwrap();
@@ -168,7 +154,6 @@ fn explicit_bad_seed_stops_after_one_candidate_even_with_search_cap() {
 fn unchosen_search_selects_first_viable_derived_candidate_and_cap_one_exhausts() {
     let base = 1_792_230_697_480_612_000;
     let mut tried = Vec::new();
-    // The first two candidates are barren, so the search must go on.
     let selected = select_a1_candidate(base, 12, true, 256, |seed| {
         tried.push(seed);
         if tried.len() <= 2 { barren(seed) }
@@ -222,8 +207,6 @@ fn only_unchosen_search_can_skip_a_missing_physical_stand() {
 
 #[test]
 fn structurally_edible_food_in_another_site_is_not_a_playable_meal() {
-    // Second headed regression: the old preflight admitted this world,
-    // then its controlled consumer migrated immediately without walking.
     let mut founded = mesocosm_runtime::Founded::generated(15_553_628_298_003_140_480, 60).unwrap();
     let b = founded.genesis.founding.as_mut().unwrap().bodies.as_mut().unwrap();
     b.roster = true;
@@ -245,8 +228,6 @@ fn default_search_recovers_the_observed_eight_candidate_exhaustion() {
             }
             Ok(runtime)
         }).unwrap();
-    // It took more than eight attempts before case 1106's founding floor; with
-    // every lineage founded, the second candidate places the critter.
     assert_eq!(selected.attempts, 2);
     assert!(selected.attempts <= HostConfig::default().candidate_attempts);
 }

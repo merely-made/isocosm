@@ -1,5 +1,3 @@
-# Seed the colony with its collar. The extension process develops one more
-# attached part of this map from living fungal tissue.
 [grammar]
 rules = []
 [[grammar.seed]]

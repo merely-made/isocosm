@@ -1,17 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Original starter-campaign creature. Geometry is appearance only; its
-//! abilities and disposition live in the watchtower content pack.
-
 use crate::bake::Palette;
 use crate::voxel::Voxels;
 
-/// A broad forest crown over a visible trunk. The board binds this to a
-/// three-height-unit canopy; the model supplies appearance, not sight rules.
 pub fn forest_tree() -> (Voxels, Palette) {
     let palette = Palette::new(vec![
         [92, 66, 43],
@@ -33,15 +22,13 @@ pub fn forest_tree() -> (Voxels, Palette) {
     (model, palette)
 }
 
-/// A low, moss-backed quadruped with a pale muzzle, ears and a long tail.
-/// Facing zero looks toward -Z, matching the existing bake convention.
 pub fn tower_beast() -> (Voxels, Palette) {
     let palette = Palette::new(vec![
-        [76, 91, 73],    // hide
-        [126, 146, 88],  // moss
-        [216, 197, 153], // muzzle and claws
-        [37, 43, 39],    // feet and nose
-        [241, 176, 67],  // eyes
+        [76, 91, 73],
+        [126, 146, 88],
+        [216, 197, 153],
+        [37, 43, 39],
+        [241, 176, 67],
     ]);
     let mut body = Voxels::new(12, 14, 22);
     body.fill(2, 10, 4, 10, 6, 17, 0);
@@ -65,7 +52,6 @@ pub fn tower_beast() -> (Voxels, Palette) {
     (body, palette)
 }
 
-/// Fallen masonry, still authored independently of the height-field walls.
 pub fn rubble() -> (Voxels, Palette) {
     let palette = Palette::new(vec![[133, 129, 111], [92, 102, 76]]);
     let mut model = Voxels::new(12, 8, 10);
@@ -76,7 +62,6 @@ pub fn rubble() -> (Voxels, Palette) {
     (model, palette)
 }
 
-/// A bronze bell suspended from the surviving wooden support.
 pub fn bell() -> (Voxels, Palette) {
     let palette = Palette::new(vec![[113, 79, 49], [191, 139, 65], [71, 85, 66]]);
     let mut model = Voxels::new(14, 20, 8);
@@ -91,7 +76,6 @@ pub fn bell() -> (Voxels, Palette) {
     (model, palette)
 }
 
-/// A shallow moss-and-twig nest with pale stones at its centre.
 pub fn nest() -> (Voxels, Palette) {
     let palette = Palette::new(vec![[115, 87, 57], [91, 116, 63], [216, 197, 153]]);
     let mut model = Voxels::new(14, 4, 12);

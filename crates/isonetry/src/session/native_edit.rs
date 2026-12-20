@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A seat's table edit (hunks plan H16), admitted by the host against the
-//! seat's edit rights and re-admitted by every peer from the same input.
-
 use super::*;
 use crate::native_table::{NativeTable,TableSender,table_digest};
 use cosmograph::Execution;
@@ -16,8 +10,6 @@ use serde::{Deserialize,Serialize};
 pub struct NativeEditResolved {
     pub expected_table:Option<String>,pub publication:NativePublication,pub table:NativeTable,
     pub input:EditInput,pub participant:u64,
-    /// Whether an initiative ran when the host admitted it: a player's own
-    /// hand holds only out of one. Every peer reads the same turn list.
     pub initiative:bool,
 }
 
@@ -61,12 +53,6 @@ pub(crate) fn apply_native_edit(state:&mut GameSnapshot,result:&NativeEditResolv
 }
 
 impl HostSession {
-    /// Admits a seat's table edit on the host and commits its resolution.
-    ///
-    /// # Errors
-    ///
-    /// No native world or admitted table, an unbound sender, no covering
-    /// edit right, or the sim's refusal.
     pub fn native_edit(&mut self,sender:TableSender,input:&EditInput)->Result<Vec<Outbound>,String> {
         let world=self.state.native.as_ref().ok_or("table edit needs a native world")?;
         let table=self.state.native_table.as_ref().ok_or("table edit needs an admitted native table")?;

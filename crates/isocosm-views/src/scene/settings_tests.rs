@@ -1,5 +1,3 @@
-//! Changing local settings must reach a parked scene exactly once.
-
 use super::harness::{PANE, device};
 use super::{BoardProducer, BoardSource, BoardView};
 use crate::{demo::demo_map, state::UiState};
@@ -10,8 +8,6 @@ use isometer::{FrameRequest, Rebuild, ResidencySettings};
 fn changing_terrain_settings_rebuilds_a_parked_scene_once() {
     let (device, queue) = device().expect("this receipt requires a GPU");
     let mut ui = UiState::new(demo_map());
-    // A dimmed increment at the device cap must not silently replace a
-    // larger persisted request with that machine's cap.
     ui.terrain_settings.budget_mib = 64;
     ui.terrain_settings.step(1);
     assert_eq!(ui.terrain_settings.budget_mib, 64, "limits not known yet");
@@ -77,7 +73,6 @@ fn changing_terrain_settings_rebuilds_a_parked_scene_once() {
         Some(Rebuild::Requested)
     );
     assert!(producer.render_scene(&request).unwrap().is_none());
-    // Chosen capacity stands through ordinary view and content changes.
     for edit in [false, true] {
         if edit {
             ui.map.elevation.set(0, 0, 1);

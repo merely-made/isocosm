@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::succession::{self, Occasion};
 use cosmograph::{Session, Command, lineage::{Review, boundary}};
@@ -84,8 +81,6 @@ pub(crate) fn validate_question(saved: &Continuation, session: &Session) -> Resu
             let member = session.sim.state().population.get(played).ok_or("held member absent")?;
             if member.lineage != boundary.lineage { return Err("held review names another lineage".into()); }
             let review = saved.review.as_ref().ok_or("saved epoch hold has no review")?;
-            // Forecast numbers grant nothing. The exact current offer repertoire,
-            // commands, refusal reasons and native reading must still match.
             let epoch = session.sim.genesis().rules.epoch_ticks;
             let draft = saved.round.as_ref().and_then(|source|
                 super::scoring::draft(saved.settings.mode, source.ending, source.from, epoch));
@@ -149,8 +144,6 @@ fn interval(saved: &Continuation, session: &Session) -> Result<(), String> {
     Ok(())
 }
 
-/// Historical source verification occurs on resume or an actual answer,
-/// never by re-running a native world for each frame's borrowed read.
 pub(crate) fn validate_round(saved: &Continuation, session: &Session) -> Result<(), String> {
     if let Some(stamp) = &saved.world_end {
         let entry = session.entries.iter().find(|entry| entry.id == stamp.entry)

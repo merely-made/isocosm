@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::flows::Holder;
 use crate::process::IntakePort;
@@ -77,8 +74,6 @@ fn inherited_storage_refills_grazed_tissue_with_its_own_matter() {
     assert!(inherited);
 }
 
-/// Make one bite on the ordinary grazer's feeding path. The fixing tissue and
-/// storage geometry match in every case. Only the working cells or stock vary.
 #[test]
 fn one_bite_charges_the_store_and_an_empty_or_inactive_store_cannot_pay() {
     let initial = tuber_founding();

@@ -1,24 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The negative control (rulings 209 and 507): the averaged crowd, every
-//! class of living members at a site holding its class's average of each
-//! account its lineage owns, filled to one level as far as each body may
-//! hold it. Kin are averaged as members of one.
-
 use super::{Crowd, Who, normalize};
 use crate::{rules::AccountKind, schema::*};
 use std::collections::BTreeMap;
 
-/// A class's members: each state, how many it holds, and whom it is.
 type Class = Vec<(Entity, u64, Who)>;
 
 impl Crowd<'_> {
-    /// The negative control (ruling 209): every class of living members at
-    /// a site has what it holds of an account replaced by the class's
-    /// average. The account is the body a competition sizes a kind up by,
-    /// or, in a world without competitions, each of a lineage's own matter
-    /// accounts in turn, tissue and reserve alike (ruling 507).
     pub(super) fn average(&mut self) {
         let kinds = self.world.kinds();
         let rules = &self.world.genesis.rules;
@@ -52,12 +38,6 @@ impl Crowd<'_> {
     }
 }
 
-/// One class's average of `key` set into its bins and kin. Each member keeps
-/// everything else. A body keeping matter in parts holds only what its
-/// parts may hold, so the class is filled to one level as far as each
-/// member's bound allows, the remainder a unit each to members with room
-/// above it, and nothing is lost; bodies alike in their parts all hold the
-/// average.
 fn average_class(
     (bins, kin): (&mut BTreeMap<Entity, u64>, &mut BTreeMap<Id, Entity>),
     rules: &crate::rules::Rules,
@@ -77,15 +57,12 @@ fn average_class(
             }
         }
     }
-    // Kin are written back to their own identity, a bin's members to bins.
     let mut place = |e: Entity, count: u64, who: Who| match who {
         Who::Bin => *bins.entry(normalize(e)).or_default() += count,
         Who::Kin(id) => {
             kin.insert(id, normalize(e));
         },
     };
-    // What each member may hold of the key: its parts' bound, or without
-    // parts, anything.
     let cap = |e: &Entity| match crate::anatomy::anatomical(e, rules, key) {
         true => crate::anatomy::held(e, rules, key) + crate::anatomy::room(e, rules, key),
         false => u64::MAX,
@@ -96,7 +73,6 @@ fn average_class(
             .map(|(e, m, _)| u128::from(cap(e).min(level)) * u128::from(*m));
         each.sum()
     };
-    // The highest level the class's total fills (507).
     let (mut lo, mut hi) = (0u64, total);
     while lo < hi {
         let mid = lo + (hi - lo).div_ceil(2);
@@ -126,9 +102,6 @@ fn average_class(
     debug_assert_eq!(extra, 0, "an average fits its class");
 }
 
-/// `e` holding `amount` of `key`: in its ledger, or for a body keeping
-/// matter in parts emptied from them and given back up to their room.
-/// Returns it and what did not fit.
 fn averaged_into(e: &Entity, rules: &crate::rules::Rules, key: &Key, amount: u64) -> (Entity, u64) {
     let mut e = e.clone();
     if !crate::anatomy::anatomical(&e, rules, key) {

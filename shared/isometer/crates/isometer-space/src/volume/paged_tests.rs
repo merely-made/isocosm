@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{
     edit::{Op, Shape},
@@ -52,8 +49,6 @@ fn procedural_subwindows_match_the_realized_frame_across_cliff_spans() {
         !a.lattice(0).unwrap().cliffs.is_empty(),
         "fixture has actual cliff spans"
     );
-    // Large enough to take the procedural path. The off-centre rectangle
-    // cuts the lattice and cliff ramps both along and across their spans.
     for (min, max) in [([210, 1], [501, 267]), ([1, 239], [297, 504])] {
         let rule = SiteRule::of(&a, 0).unwrap();
         let brute = (min[1]..max[1])

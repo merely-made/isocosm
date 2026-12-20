@@ -1,20 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Per-column brick queries, answered by ordered lookups rather than a pass
-//! over the whole ground.
-
 use std::ops::Range;
 
 use super::Ground;
 
 impl Ground {
-    /// The brick layers one column holds, lowest to highest stored key, as a
-    /// half-open range; empty when the column holds none. Bricks are ordered
-    /// x, y, z, so the x slab's ends bound y and each layer is one lookup.
     pub fn column_layers(&self, column: [i16; 2]) -> Range<i16> {
         let [x, z] = column;
         let slab = || {
@@ -72,7 +60,6 @@ mod tests {
     #[test]
     fn column_layers_agree_with_a_full_scan() {
         let mut ground = Ground::grow(&Hills, 24);
-        // A lone voxel well above one column leaves a gap the range spans.
         ground.write([([3, 70, -5], 2)]).unwrap();
         for z in -5..=5 {
             for x in -5..=5 {

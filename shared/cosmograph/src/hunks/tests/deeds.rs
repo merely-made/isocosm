@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A carve of an owned lot in a hunk yields exactly one deed per owner
-//! against the carver, none when the owners authorized the work, and none
-//! by a table hand (destructible volumes brief §11.6, §12.1); the lot
-//! divides over the pieces by their shares of the books, only the cut
-//! debited (the hunks plan's D6); and a polity's deed goes toward each
-//! member of its electorate (D7). Each beside a control.
-
 use super::*;
 use crate::hunks::LOT_DEBITED;
 use crate::projects::{
@@ -40,12 +30,10 @@ fn social(g: &mut crate::simulation::Genesis) {
     g.rules.social = Some(v);
 }
 
-/// A living body other than the carver.
 fn owner(f: &Fixture) -> Id {
     others(f, 1)[0]
 }
 
-/// `n` living bodies other than the carver.
 fn others(f: &Fixture, n: usize) -> Vec<Id> {
     let p = &f.sim.state.population;
     let found: Vec<Id> = (0..p.next_id)
@@ -60,7 +48,6 @@ fn others(f: &Fixture, n: usize) -> Vec<Id> {
     found
 }
 
-/// A resting block of rock `size` at a drawn place, and where it lies.
 fn block(f: &mut Fixture, seed: u64, size: [u32; 3]) -> (HunkId, [i64; 3]) {
     let content = HunkContent::from_fn(size, |_| f.rock);
     let at = [
@@ -79,7 +66,6 @@ fn block(f: &mut Fixture, seed: u64, size: [u32; 3]) -> (HunkId, [i64; 3]) {
     (id, at)
 }
 
-/// Lot `key` of `amount` stone in hunk `id`, owned by `owners`.
 fn own(f: &mut Fixture, key: &str, id: HunkId, amount: u64, owners: &[Owner]) {
     let lot = StockLot {
         key: key.into(),
@@ -107,7 +93,6 @@ fn deeds_toward(f: &Fixture, toward: Id) -> usize {
         .count()
 }
 
-/// A project of `owner`'s whose owner has authorized `worker`.
 fn consent(f: &mut Fixture, owner: Id, worker: Id) {
     let electorate = Electorate::Individuals {
         actors: BTreeSet::from([owner]),
@@ -196,7 +181,6 @@ fn a_carved_lot_yields_one_deed_per_owner_none_with_consent_none_by_a_table_hand
                 "seat" => EditBy::Seat(9),
                 _ => EditBy::Actor(f.actor),
             };
-            // Cut three of the four columns: the kept piece holds a quarter.
             let cut = Edit {
                 op: Op::Carve,
                 shape: Shape::Box {
@@ -208,7 +192,6 @@ fn a_carved_lot_yields_one_deed_per_owner_none_with_consent_none_by_a_table_hand
             f.holds();
             let left = f.books(id).get(STONE).copied().unwrap_or(0);
             assert_eq!(left, whole / 4, "seed {seed}");
-            // Each lot keeps the kept piece's share of it: a quarter.
             let lots = &f.sim.state.projects.ownership;
             assert_eq!(
                 (lots["lot:a"].lot.amount, lots["lot:b"].lot.amount),
@@ -238,7 +221,6 @@ fn a_lot_divides_over_the_pieces_by_their_book_shares_and_only_the_cut_is_debite
                 "seat" => EditBy::Seat(9),
                 _ => EditBy::Actor(f.actor),
             };
-            // Cut the middle third: two pieces of a third each stay.
             let cut = Edit {
                 op: Op::Carve,
                 shape: Shape::Box {
@@ -268,7 +250,6 @@ fn a_lot_divides_over_the_pieces_by_their_book_shares_and_only_the_cut_is_debite
                     "seed {seed}, {key}: a third each, the cut's third debited"
                 );
             }
-            // No piece's lots claim more than its books hold.
             for piece in pieces {
                 let claimed: u64 = lots
                     .values()
@@ -296,7 +277,6 @@ fn a_carve_of_a_politys_lot_yields_a_deed_toward_each_electorate_member() {
             let (id, at) = block(&mut f, seed, [4, 2, 2]);
             let whole = f.books(id)[STONE];
             own(&mut f, "lot:hall", id, whole, &[Owner::Polity(POLITY)]);
-            // The carver is a member too, and gains no deed toward itself.
             let members: BTreeSet<Id> = bodies[..2].iter().copied().chain([f.actor]).collect();
             f.sim.state.polities.insert(
                 POLITY,

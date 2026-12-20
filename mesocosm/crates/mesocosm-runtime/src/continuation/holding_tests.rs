@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A holder whose lineage has ended (cases 1216, 1217, 1224, 1226): it holds
-//! the microbe, watches, and is admitted with a dead body or none. A lineage
-//! can end here only by a dev kill, so the held question is answered on the
-//! receipt for it, as the forfeit's test does.
-
 use super::*;
 use super::ending_tests::{lost_in, take};
 use crate::{Refusal, microbe, spatial::Input};
@@ -14,7 +6,6 @@ use cosmograph_overlay::{EntityHandle, OrdinaryAccess, ParticipantHandle, Seat, 
 
 type World = (Session, u64, Game, VerifiedQuestion);
 
-/// A lost world with the microbe declared and seeded.
 fn lost_micro() -> World {
     (1..60).find_map(|seed| lost_in(seed, |g| microbe::declare(g).unwrap(), |s| {
         let site = *s.sim.state().sites.iter().find(|(_, site)| site.accounts.contains_key(microbe::ACCOUNT)).unwrap().0;
@@ -34,7 +25,6 @@ fn send(session: &mut Session, p: u64, game: &mut Game, action: LoopAction) -> R
 
 fn micro() -> String { microbe::KEY.into() }
 
-/// Holds the microbe on the lost question's receipt and takes up watching.
 fn watching() -> (Session, u64, Game) {
     let (mut session, p, mut game, proof) = lost_micro();
     take(&mut session, p, &mut game, &proof, LoopAnswer::Hold { lineage: micro() }).unwrap();
@@ -46,7 +36,6 @@ fn watching() -> (Session, u64, Game) {
     (session, p, game)
 }
 
-/// Puts the dead body down and reseals the loop to that cut.
 fn leave(session: &mut Session, p: u64, game: &mut Game) {
     let body = session.sim.plays(p).unwrap();
     session.command(Command::Leave { participant: p, critter: body }).unwrap();
@@ -73,7 +62,6 @@ fn a_holder_with_a_dead_body_watches_and_hears_what_befalls_its_microbe() {
     let view = cosmograph::directing::readings::View::default();
     let read = read_loop(&session, &game, access, &view).unwrap();
     assert!(matches!(read.held.as_slice(), [HeldLine::Surface(line)] if line.lineage == microbe::KEY));
-    // A forfeit ends the round as a watcher's does: the boundary fires at once.
     send(&mut session, p, &mut game, LoopAction::Answer(LoopAnswer::Forfeit)).unwrap();
     send(&mut session, p, &mut game, LoopAction::Step).unwrap();
     assert!(game.continuation.as_ref().unwrap().happenings.iter().any(|h| matches!(h, Happening::Boundary { .. })));
@@ -85,12 +73,10 @@ fn a_holder_with_no_body_is_admitted_and_one_that_holds_nothing_is_not() {
     leave(&mut session, p, &mut game);
     assert_eq!(session.sim.plays(p), None);
     send(&mut session, p, &mut game, LoopAction::Step).unwrap();
-    // A holder is still refused what needs a body.
     for answer in [LoopAnswer::OtherLineage(EntityHandle(1)), LoopAnswer::Start { lineage: "lineage:2".into(), site: 0 }] {
         assert!(matches!(send(&mut session, p, &mut game, LoopAction::Answer(answer)), Err(Refusal::NotPlayed)));
     }
     send(&mut session, p, &mut game, LoopAction::Answer(LoopAnswer::Unhold { lineage: micro() })).unwrap();
-    // Nothing held and nobody played: refused, even for the step.
     assert!(matches!(send(&mut session, p, &mut game, LoopAction::Step), Err(Refusal::NotPlayed)));
     assert!(matches!(send(&mut session, p, &mut game, LoopAction::Answer(LoopAnswer::Call)), Err(Refusal::NotPlayed)));
 }

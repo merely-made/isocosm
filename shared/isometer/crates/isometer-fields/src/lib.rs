@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The cell grain on the device (destructible volumes brief §11.5; field
-//! substrate brief §7 and §11): the fall, level and spread passes of
-//! `isometer_space::cells` as CubeCL kernels, a thread a cell, over planes
-//! kept resident between ticks.
-//!
-//! **Definition.** The CPU reference is the definition and the sim's state
-//! is the record; these planes are a cache of that state. Every pass is
-//! the reference's own integer steps as a gather, so its planes equal the
-//! reference's bit for bit, and a plane dropped is rebuilt from state by
-//! [`Kernels::upload`] with nothing lost. A host registers its wgpu device
-//! with CubeCL once and hands the registered device here, as the
-//! occlusion cache does.
-
 use cubecl::client::Client;
 use cubecl::prelude::*;
 use cubecl::server::Handle;
@@ -25,10 +9,8 @@ mod sha;
 #[cfg(test)]
 mod tests;
 
-/// Threads a cube.
 const CUBE: u32 = 64;
 
-/// A window's planes on the device, a `u32` a cell each.
 pub struct Planes {
     bricks: Vec<[i64; 3]>,
     neighbours: Vec<[i32; 6]>,
@@ -44,7 +26,6 @@ pub struct Planes {
     emit: Handle,
 }
 
-/// The rules' tables on the device.
 pub struct RulePlanes {
     full: Handle,
     gas: Handle,
@@ -54,7 +35,6 @@ pub struct RulePlanes {
     cooling: u32,
 }
 
-/// The kernels and their client.
 #[derive(Clone)]
 pub struct Kernels {
     client: Client,
@@ -71,18 +51,15 @@ fn narrow(v: &[u32]) -> Vec<u8> {
         .collect()
 }
 
-/// Cubes for `n` threads.
 fn cubes(n: usize) -> CubeCount {
     CubeCount::Static(u32::try_from(n).unwrap_or(u32::MAX).div_ceil(CUBE), 1, 1)
 }
 
-/// Cells as a kernel scalar.
 fn count(n: usize) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
 
 impl Kernels {
-    /// Kernels on a device the host registered with CubeCL.
     pub fn new(device: WgpuDevice) -> Self {
         let client = cubecl::Device::from(device).client();
         let k = client.create_from_slice(bytemuck::cast_slice(&sha::K));
@@ -105,7 +82,6 @@ impl Kernels {
         bytemuck::cast_slice(&bytes).to_vec()
     }
 
-    /// The rules' tables, uploaded once a rules change.
     pub fn rules(&self, r: &CellRules) -> RulePlanes {
         let pad = |v: Vec<u32>| {
             let mut v = v;
@@ -130,7 +106,6 @@ impl Kernels {
         }
     }
 
-    /// The window's planes, built from state.
     pub fn upload(&self, w: &Window) -> Planes {
         let coords: Vec<i32> = w
             .bricks
@@ -158,7 +133,6 @@ impl Kernels {
         }
     }
 
-    /// The planes read back as a window.
     pub fn download(&self, p: &Planes) -> Window {
         Window {
             bricks: p.bricks.clone(),
@@ -177,7 +151,6 @@ impl Kernels {
         }
     }
 
-    /// Sets this tick's emitter heat, offset by `EMIT_ZERO`.
     pub fn set_emit(&self, p: &mut Planes, emit: &[u16]) {
         p.emit = self.put_u32(&emit.iter().map(|e| u32::from(*e)).collect::<Vec<_>>());
     }
@@ -199,7 +172,6 @@ impl Kernels {
         out
     }
 
-    /// The reference's [`isometer_space::cells::fall`].
     pub fn fall(&self, p: &mut Planes, r: &RulePlanes, rises: bool) -> Moved {
         let n = p.cells;
         let (fluid, amount, moved, credit) = (
@@ -208,9 +180,6 @@ impl Kernels {
             self.client.empty(n * 4),
             self.client.empty(n * 4),
         );
-        // SAFETY: every buffer is sized to its declared length (cells,
-        // bricks × 6, 256 a table) and the kernel guards its thread index by
-        // `cells`, so no access is out of bounds.
         unsafe {
             passes::fall_kernel::launch_unchecked(
                 &self.client,
@@ -236,7 +205,6 @@ impl Kernels {
         self.moved(p, r.held, &moved, &credit)
     }
 
-    /// The reference's [`isometer_space::cells::level`].
     pub fn level(&self, p: &mut Planes, r: &RulePlanes, tick: u64) -> Moved {
         let n = p.cells;
         let order = isometer_space::cells::order(tick);
@@ -249,8 +217,6 @@ impl Kernels {
             self.client.empty(n * 4),
             self.client.empty(n * 4),
         );
-        // SAFETY: as `fall`: buffers sized to their lengths, threads guarded
-        // by `cells`.
         unsafe {
             passes::level_kernel::launch_unchecked(
                 &self.client,
@@ -275,8 +241,6 @@ impl Kernels {
         self.moved(p, r.held, &moved, &credit)
     }
 
-    /// The reference's [`isometer_space::cells::spread`]: the cells that
-    /// caught.
     pub fn spread(&self, p: &mut Planes, r: &RulePlanes, seed: u64, tick: u64) -> Vec<usize> {
         let n = p.cells;
         let (heat, burning, caught) = (
@@ -286,7 +250,6 @@ impl Kernels {
         );
         let lo = |v: u64| (v & 0xffff_ffff) as u32;
         let hi = |v: u64| (v >> 32) as u32;
-        // SAFETY: as `fall`; the round constants are 64 words.
         unsafe {
             passes::spread_kernel::launch_unchecked(
                 &self.client,

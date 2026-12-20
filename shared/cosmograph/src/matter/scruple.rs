@@ -1,13 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A part's retained tissue, read by source lineage from its native ledger.
-//! Reserve and birth provision remain separate from the scruple (TG3).
-
 use crate::{Result, rules::{AccountKind, Rules}, schema::{Ledger, Part}};
 
-/// The exact milligrams of each source line in this part's tissue.
-/// This reading stores nothing and does not rewrite donor provenance.
 pub fn of(part: &Part, rules: &Rules) -> Result<Ledger> {
     let mut mix = Ledger::new();
     for (account, &mg) in &part.matter {

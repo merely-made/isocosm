@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 use crate::spatial::embodiment::tests::terrain;
 use crate::{Command, Execution, Session};
@@ -55,8 +53,6 @@ fn distant_movement_reuses_the_route_but_a_local_blocker_invalidates_it() {
     assert!(blocked.route.is_none());
     assert_eq!(cache.0.lock().unwrap().len(), 2);
 
-    // A box crossing the window border must remain a blocker, not just boxes
-    // with their origins inside. Keep the full box for the native checks.
     let expected = initial.blocked.len() + 1;
     let mut crossing = initial;
     crossing.blocked.push([[349, 0, 350], [419, 64, 418]]);

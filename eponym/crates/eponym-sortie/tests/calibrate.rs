@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The calibration probe behind `scene::SITE_OFFSET`, kept ignored.
-//!
-//! `cargo test -p eponym-sortie --test calibrate -- --ignored --nocapture`
-//! walks a spread of candidate site offsets over the real terrain and
-//! prints, for each: whether the sortie completed, whether the played body
-//! fell past comfort on the way, and how long it all took. The shipped
-//! offset is chosen from this table, so the hazard is a fact about the
-//! grown world rather than an authored set-piece.
-
 use eponym_sortie::scene;
 use eponym_sortie::sortie::SortieEvent;
 use eponym_sortie::settled::AUD;

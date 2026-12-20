@@ -116,8 +116,6 @@ fn host_bridge_delivers_actor_state_to_the_kernel() {
             campaign: CampaignStore::new(),
             history: Journal::new(),
         },
-        // The windowless test drives `poll` itself, so the wake has nowhere
-        // to go: the event loop it would schedule a turn on does not exist.
         std::sync::Arc::new(|| {}),
     );
 
@@ -145,8 +143,6 @@ fn rejected_campaign_is_correlated_without_failing_the_actor() {
             campaign: CampaignStore::new(),
             history: Journal::new(),
         },
-        // The windowless test drives `poll` itself, so the wake has nowhere
-        // to go: the event loop it would schedule a turn on does not exist.
         std::sync::Arc::new(|| {}),
     );
     for _ in 0..100 {

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Edition world effects at the table (destructible volumes brief §11.2 to
-//! §11.4): a GM seat's ruled use of a world record aims it on the user's
-//! site and lands it as native commands, for every record a bundled pack
-//! classifies as editing matter.
-
 #![cfg(feature = "endpoint")]
 
 use cosmograph::{
@@ -43,7 +35,6 @@ fn access(session: &Session, participant: ParticipantHandle, seat: Seat) -> Ordi
     }
 }
 
-/// A seated, calibrated table: `at` is the cell `body` stands in.
 struct Base {
     session: Session,
     sections: BTreeMap<String, Vec<u8>>,
@@ -53,7 +44,6 @@ struct Base {
     at: [i64; 3],
 }
 
-/// A seated table under `edition`, in a world `configure` changed.
 fn base(
     edition: &str,
     cells: u32,
@@ -75,7 +65,6 @@ fn base(
         serde_json::to_vec(&campaign).unwrap(),
     );
     let body = t.bodies[0];
-    // The body's pose is its root pivot: stand the aims on the ground under it.
     let mut at = session.sim.state().spatial_poses[&body].pose.at;
     let site = session
         .sim
@@ -107,7 +96,6 @@ fn base(
     }
 }
 
-/// The pack material names the bundled records fill, pour and drain.
 const NAMED: [&str; 8] = [
     "ice",
     "wood",
@@ -119,8 +107,6 @@ const NAMED: [&str; 8] = [
     "web",
 ];
 
-/// A world that holds what the records name: flowing water, ground with
-/// mass, a material for each pack name, heat, and a round to a tick.
 fn furnished(g: &mut cosmograph::simulation::Genesis) {
     let matter = || AccountKind::Matter {
         lineage: "world:ground".into(),
@@ -178,7 +164,6 @@ fn furnished(g: &mut cosmograph::simulation::Genesis) {
     ];
 }
 
-/// Toward the site's middle from the body, a cell a step.
 fn inward(b: &Base) -> [i64; 2] {
     [
         if b.at[0] < 32 { 1 } else { -1 },
@@ -224,7 +209,6 @@ fn rule(
         .clone())
 }
 
-/// The ground's solid cells of `site` inside `[min, max)`.
 fn solid(session: &Session, site: Id, min: [i64; 3], max: [i64; 3]) -> usize {
     let grid = SectionGrid {
         origin: [0, 0, 0],
@@ -282,7 +266,6 @@ fn every_record_a_pack_classifies_lands_through_a_ruled_use() {
                     Some("8d6"),
                 );
                 uses += 1;
-                // The one refusal is a storm wider than this site's side.
                 if id == "spells/storm-of-vengeance" && option.as_deref() == Some("acid") {
                     assert_eq!(
                         out.unwrap_err(),
@@ -327,9 +310,6 @@ fn every_record_a_pack_classifies_lands_through_a_ruled_use() {
     }
 }
 
-/// Shatter set off before a wall with a second wall in its shadow: the
-/// sections the burst sees are broken, the wall behind stands, and what
-/// fell is at rest when the action returns.
 #[test]
 fn a_ruled_strike_breaks_the_sections_it_sees_and_no_others() {
     let b = base("5e-srd", 1, furnished);
@@ -352,8 +332,6 @@ fn a_ruled_strike_breaks_the_sections_it_sees_and_no_others() {
         .iter()
         .position(|m| m.key == "world:rock")
         .unwrap() as u8;
-    // Walls across the way in, one cell thick: the front three cells out
-    // from the burst's corner, the back right behind its middle.
     let wall = |out: i64, half: i64, tall: i64| {
         let wx = x + out * dx;
         [[wx, y, z - half], [wx + 1, y + tall, z + half + 1]]
@@ -408,7 +386,6 @@ fn a_ruled_strike_breaks_the_sections_it_sees_and_no_others() {
 
 #[test]
 fn a_use_is_a_gm_ruling_over_classified_records_and_mapped_materials() {
-    // A world with no ice: the pack's name reads as what the GM maps it to.
     let b = base("5e-srd", 1, |g| {
         furnished(g);
         g.world.materials.retain(|m| m.key != "world:ice");
@@ -437,14 +414,12 @@ fn a_use_is_a_gm_ruling_over_classified_records_and_mapped_materials() {
         try_use(&b.sections, b.dm, "spells/shatter", Some("eight")).unwrap_err(),
         "the damage dice do not parse"
     );
-    // A record whose strikes state their damage, or that strikes nothing, needs no dice.
     assert!(try_use(&b.sections, b.dm, "spells/fireball", None).unwrap() > b.session.entries.len());
     assert!(
         try_use(&b.sections, b.dm, "spells/no-such-spell", None)
             .unwrap_err()
             .contains("not a record")
     );
-    // A record that edits no matter is ruled and lands nothing.
     assert_eq!(
         try_use(&b.sections, b.dm, "spells/bless", None).unwrap(),
         b.session.entries.len()

@@ -1,11 +1,3 @@
-//! The look editor: class, slots and palette, with a live preview.
-//!
-//! The preview follows whichever board is active (ruling 1028): on the scene
-//! board it is a second scene leaf drawn by the same source the board uses,
-//! and on the DOM board it is the same bake the DOM board's sprites are, at a
-//! larger stamp. Either way it resolves the draft through the packs' looks,
-//! exactly as the board will once the draft is accepted.
-
 use cambium::{clickable, custom_leaf, el, text};
 use isometer_mesh::bake::BakeParams;
 
@@ -14,13 +6,10 @@ use crate::board::UiChild;
 use crate::state::UiState;
 use crate::theme::SPRITE_FIT;
 
-/// The preview leaf the host serves from a second board source.
 pub const LOOK_PREVIEW_LEAF_KEY: u64 = 0x150_100C;
 
-/// The preview's box, logical px.
 pub const LOOK_PREVIEW_SIZE: (u32, u32) = (120, 150);
 
-/// The DOM preview's stamp: the board's, three times as large.
 const PREVIEW_BAKE: BakeParams = BakeParams {
     half_w: 6,
     cube_h: 6,
@@ -68,7 +57,6 @@ fn preview(ui: &UiState) -> UiChild {
     )
 }
 
-/// The editor's rows, shared by the creation panel and the token's own.
 pub fn look_rows(ui: &UiState) -> Vec<UiChild> {
     let library = ui.appearance.clone();
     let look = &ui.look;
@@ -135,8 +123,6 @@ pub fn look_rows(ui: &UiState) -> Vec<UiChild> {
             .collect();
         rows.extend(row(&swatch.label, colours));
     }
-    // One strip, for what is held in the main hand (else the first item), so
-    // the panel stays within the design height.
     let shown = look
         .items
         .iter()
@@ -155,7 +141,6 @@ pub fn look_rows(ui: &UiState) -> Vec<UiChild> {
     rows
 }
 
-/// The item stamp for the variant strip: the board's, doubled.
 const ITEM_BAKE: BakeParams = BakeParams {
     half_w: 4,
     cube_h: 4,
@@ -163,9 +148,6 @@ const ITEM_BAKE: BakeParams = BakeParams {
     margin: 1,
 };
 
-/// An equipped item beside variants of it: the same sort under other
-/// material, make and condition keys from the pack, each labelled with its
-/// keys. Read-only: it shows what the keys do.
 fn variant_strip(ui: &UiState, item: &crate::appearance::ItemLook) -> Vec<UiChild> {
     let library = &ui.appearance;
     let Some(sort) = library.item_sort(item) else {
@@ -200,7 +182,6 @@ fn variant_strip(ui: &UiState, item: &crate::appearance::ItemLook) -> Vec<UiChil
     row(sort, chips)
 }
 
-/// A token's own look editor, omitted until opened from its menu.
 pub fn look_overlay(ui: &UiState) -> Option<UiChild> {
     if !ui.look_open {
         return None;
@@ -224,7 +205,6 @@ pub fn look_overlay(ui: &UiState) -> Option<UiChild> {
     ))
 }
 
-/// The editor's own rules, appended to the board sheet.
 pub(crate) const LOOK_CSS: &str = "
 .look-stage { display: flex; align-items: flex-end; margin-bottom: 6px; }
 .look-preview {

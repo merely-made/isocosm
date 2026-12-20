@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The state witness (rulings 607 to 610, 633 to 636, 641, 649 to 653): the
-//! labelled entries and their digest, v3 saves, the kept v1 and v2 readers,
-//! and the per-tick traces.
-
 use cosmograph::{
     Execution, Founding, Session,
     history::{Command, SAVE_VERSION},
@@ -14,11 +7,7 @@ use cosmograph::{
 use serde_json::Value;
 use state_witness::{Trace, Witness, first_trace_divergence, label};
 
-/// Written by the core at Isocosm `81fb4162`: seed 641, three sites, 24
-/// members, a four-tick epoch, six ticks, one inspection, six more ticks;
-/// checkpoints at ticks 4, 8 and 12.
 const V1: &str = include_str!("data/v1-checkpointed-world.json");
-/// The same run at seed 651, written by the pre-H2 core at `14d8d9af`.
 const V2: &str = include_str!("data/v2-checkpointed-world.json");
 const MODES: [Execution; 2] = [Execution::Individuals, Execution::Grouped];
 
@@ -43,7 +32,6 @@ fn edited(json: &str, edit: impl FnOnce(&mut Value)) -> Vec<u8> {
     serde_json::to_vec(&save).unwrap()
 }
 
-/// A session advanced five ticks, then one unit placed at a site, if asked.
 fn planted(seed: u64, plant: bool) -> (Session, u64) {
     let genesis = genesis(seed);
     let account = genesis
@@ -86,7 +74,6 @@ fn old_saves_load_and_save_again_as_current_version() {
 
 #[test]
 fn old_saves_are_checked_at_every_checkpoint() {
-    // A v1 hash is a hex string, a v2 hash a number; either is flipped.
     let flip = |hash: &mut Value| {
         let flipped = match &*hash {
             Value::String(s) => {
@@ -142,7 +129,6 @@ fn a_v3_save_names_the_entry_that_was_changed() {
     let middle = edited(&json, |s| flip_sites(&mut s["checkpoints"][1]["witness"]));
     let why = Session::load_json(&middle, Execution::Grouped).unwrap_err();
     assert_eq!(why, "checkpoint at tick 8 diverges first at sites");
-    // The final entries changed with a consistent digest: named, not hashed.
     let last = edited(&json, |s| {
         flip_sites(&mut s["witness"]);
         let witness: Witness = serde_json::from_value(s["witness"].clone()).unwrap();
@@ -160,7 +146,6 @@ fn a_planted_site_change_is_named_on_load() {
     let (mut session, _) = planted(7, true);
     session.advance(7).unwrap();
     let mut saved = session.save();
-    // Drop the placement from the history: the replay no longer makes it.
     assert_eq!(saved.entries.len(), 1);
     saved.entries.clear();
     let why = Session::load(saved, Execution::Grouped).unwrap_err();

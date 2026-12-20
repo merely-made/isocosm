@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The viewer's window: a panel of the world card's timeline and filters and
-//! the disclosed clusters' actions beside the drawn graph. Every control
-//! invokes an action the snapshot advertised; nothing here reads the world.
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -28,7 +21,6 @@ pub struct Viewer {
     pub board: Rc<RefCell<Board>>,
     pub events: Vec<String>,
     pub graph_size: (u32, u32),
-    /// Where a drag on the graph last was, in the leaf's coordinates.
     pub drag: Option<(f32, f32)>,
 }
 
@@ -41,7 +33,6 @@ impl Viewer {
             .split(", ").filter_map(Domain::parse).collect()
     }
 
-    /// Invoke on `id` and redraw the board from the new snapshot.
     pub fn invoke(&mut self, id: &str, intent: &str, payload: &[u8]) {
         self.client.invoke(id, intent, payload);
         self.board.borrow_mut().sync(&self.client);
@@ -58,7 +49,6 @@ impl Viewer {
         self.invoke("world", FILTER, format!(r#"{{"domains":[{}]}}"#, words.join(",")).as_bytes());
     }
 
-    /// Runs another force law over the graph.
     pub fn set_law(&mut self, law: PhysicsLaw) {
         let outcome = self.board.borrow_mut().set_law(law);
         self.events.push(match outcome {
@@ -67,13 +57,11 @@ impl Viewer {
         });
     }
 
-    /// The shown site holding the most stored groups.
     pub fn busiest_site(&self) -> Option<String> {
         self.client.shown.iter().filter(|s| s.id.starts_with("site:") && !s.hidden)
             .max_by_key(|s| s.value("Stored groups").and_then(|v| v.parse::<u64>().ok()).unwrap_or(0))
             .map(|s| s.id.clone())
     }
-    /// The first shown, living group offering `intent`.
     pub fn group_offering(&self, intent: &str) -> Option<String> {
         self.client.shown.iter().find(|s| !s.hidden && s.value("Alive") == Some("true")
             && s.actions.iter().any(|a| a.intent.0 == intent)).map(|s| s.id.clone())
@@ -146,7 +134,6 @@ pub fn root(v: &Viewer) -> Child {
     let (w, h) = v.graph_size;
     let leaf = custom_leaf::<Viewer, ()>(LEAF, w, h).attr("class", "graph").attr("role", "img")
         .attr("aria-label", "World graph");
-    // The camera: the wheel zooms, a drag pans; the cards keep their size.
     let graph = on_pointer(on_wheel(leaf, |s: &mut Viewer, e: WheelEvent| {
         s.board.borrow_mut().zoom_by(if e.delta.1 < 0.0 { 1.15 } else { 1.0 / 1.15 });
         e.prevent_default();

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Chosen native steps and clocked arrival placement, resolved by a game (841–842).
-
 use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use crate::{Result, rules::{Amount, Causation, Rules}, schema::*, Simulation};
@@ -44,10 +39,7 @@ pub(crate) use birth::BirthMark;
 pub enum Publication {
     Step(Key),
     Birth(Id),
-    /// A member that left the physical path (the execution plan's E5).
     Unplaced(Id),
-    /// A member drawn into a camera's frame (E5), or a resting member
-    /// re-settled (D38), with what its placement needs.
     Drawn { actor: Id, site: Id, pose: Pose, patch: PlaceId, arrived: Tick },
 }
 pub use advance::{Preparation, Prepared, SpatialAdvance};
@@ -60,7 +52,6 @@ pub struct StepProfile {
     pub cells: Amount,
     pub places: isometer_space::places::Rules,
     pub body: Body,
-    /// Root pivot to walking stance, in this site's base-cell axes.
     pub stance_offset: [i64; 3],
 }
 
@@ -68,8 +59,6 @@ pub struct StepProfile {
 #[serde(deny_unknown_fields)]
 pub struct Pose {
     pub at: [i64; 3], pub yaw: Yaw,
-    /// Admitted sole centres in body-local fixed-point voxel units (1024).
-    /// Empty preserves the rigid contract of existing saved worlds.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub feet: BTreeMap<isometer_core::PartId, [i64; 3]>,
 }
@@ -85,7 +74,6 @@ pub struct Request {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Geometry {
     pub window: Window, pub path: Vec<Pose>, pub eye: [i64; 3],
-    /// One explicit gait per adjacent edge; empty preserves recorded legacy steps.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub strides: Vec<Option<isometer_core::legs::Stride>>,
 }
@@ -106,7 +94,6 @@ pub struct Pending { pub request: Request, pub sim: Box<Simulation> }
 pub struct ArrivalRequest {
     pub actor: Id, pub from: Id, pub to: Id, pub departed: Tick, pub arrives: Tick,
     pub body_revision: u64, pub terrain_revision: Key,
-    /// The border the journey crossed, under routed movement (1057).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub border: Option<Border>,
 }

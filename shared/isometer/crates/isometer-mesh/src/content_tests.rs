@@ -1,24 +1,13 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
 use serde::{Deserialize, Serialize};
 
 use super::*;
 
-/// One palette slot as the fixture stores it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Slot {
     volume: VolumeRef,
     half_extent: [i32; 3],
 }
 
-/// A product's palette as the mesh sees one: four role banks of a default
-/// and three spare slots. Isometer's own fixture (wing ruling 720), holding
-/// the shapes of Mesocosm's base founding palette, so the published content
-/// addresses below stay literal.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct FixturePalette {
     banks: [[Option<Slot>; 4]; 4],
@@ -34,7 +23,6 @@ fn bank(role: Role) -> usize {
 }
 
 impl FixturePalette {
-    /// Mass, limb, plate and sensor banks, by volume tag and half-extent.
     pub(crate) fn base() -> Self {
         let slot = |tag: u8, half_extent: [i32; 3]| {
             Some(Slot {
@@ -62,7 +50,6 @@ impl FixturePalette {
         }
     }
 
-    /// The shape a role's slot holds.
     pub(crate) fn template_at(&self, role: Role, slot: u8) -> Shape {
         let found = self.banks[bank(role)][usize::from(slot)].expect("an admitted slot");
         Shape {
@@ -93,8 +80,6 @@ impl Palette for FixturePalette {
 
 #[test]
 fn v1_sensor_fixture_keeps_its_published_content_address() {
-    // Independently hashed canonical bytes: domain, LE version 1, Sensor/1,
-    // zero half-extents, LE size [1,1,1], one MATERIAL_EDGE byte (245).
     let pack = ContentPack::generate(FixturePalette::base()).unwrap();
     let sensor = pack
         .entries

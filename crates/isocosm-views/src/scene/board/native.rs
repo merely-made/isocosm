@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A derived physical snapshot. It owns no Session, clocks or admission door.
-
 use crate::{UiState,NativeSceneInput};
 use cosmograph::schema::{BodyDocument,Id};
 use cosmograph_overlay::Seat;
@@ -19,7 +14,6 @@ pub(super) struct Cache {
 }
 
 pub(in crate::scene) struct Body {pub entity:Id,pub document:BodyDocument,pub revision:u64,pub pose:Pose,pub played:bool,
-    /// What its skin is derived from (case 1049): each part's matter and function cells.
     pub parts:Vec<isometer::PartSkin>}
 pub(in crate::scene) struct Cell {pub at:[i64;3],pub tile:TileCoord,pub elevation:i32}
 pub(in crate::scene) struct Picture {

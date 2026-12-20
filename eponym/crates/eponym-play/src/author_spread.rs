@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Author-only references resolve accepted native actors, never future IDs.
-
 use crate::identity::SubjectId;
 use cosmograph::{schema::{Id, Key}, projects::{DebitSelection, DecisionPolicy, Owner},
     spread::{TransitId, Identity, Placement, Supply, Substrate}};

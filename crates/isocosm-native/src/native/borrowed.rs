@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A seat-cut campaign projection and trusted assertion door over borrowed history.
-
 use cosmograph::{Session, Command, directing::readings::View, schema::Id};
 use cosmograph_overlay::vtt::Assertion;
 use super::ContractError;
@@ -26,7 +21,6 @@ impl<'a> WindowReading<'a> {
     pub fn events(&self) -> Vec<String> { self.visible.events.iter().cloned().collect() }
 }
 
-/// Trusted table-author admission; the host checks DM access before this door.
 pub fn submit_contract_assertions(session: &mut Session,
     assertions: &[Assertion]) -> Result<(), ContractError> {
     let mut candidate = session.clone();

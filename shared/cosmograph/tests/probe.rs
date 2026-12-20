@@ -64,7 +64,6 @@ fn drawn_probe_worlds_run_both_ways_and_conserve_matter() {
         let run = run_exact(&w, seed, true).unwrap();
         assert_eq!(run.sim.matter(), before);
         assert_eq!(run.sim.state().tick, w.ticks);
-        // The crowd checks its own total every tick and fails if it moves.
         for variant in [Variant::Histogram, Variant::Averaged, Variant::Approximate] {
             let crowd = Crowd::new(&w, seed, variant).unwrap().run().unwrap();
             assert_eq!(crowd.tick, w.ticks);
@@ -87,8 +86,6 @@ fn collecting_and_rerunning_change_nothing_while_dynamics_do() {
 
 #[test]
 fn without_shortage_the_crowd_is_the_exact_runner() {
-    // Food that always covers every hungry member leaves nothing random, so
-    // every reading but the inspection must agree exactly.
     let mut founding = ProbeFounding {
         seed: 17,
         ticks: 2,
@@ -127,7 +124,6 @@ fn readings_come_from_the_definitions() {
         .map(|r| r.source.as_str())
         .collect();
     assert_eq!(starvation, ["probe:starve-0", "probe:starve-1"]);
-    // A new threshold in the rules is a new reading, with no other change.
     let mut more = w.clone();
     let p = more.genesis.rules.processes.get_mut("probe:eat-0").unwrap();
     p.requires.push(cosmograph::rules::Query::Below {
@@ -154,7 +150,6 @@ fn the_competition_and_its_bounds_are_rules_the_world_admits() {
         refused(&|r| r.competitions.get_mut(food).unwrap().kinds[0].eat = "probe:none".into())
             .contains("unknown process")
     );
-    // A competition is keyed by the matter it contests (ruling 236).
     assert!(
         refused(&|r| {
             let c = r.competitions.remove(food).unwrap();
@@ -166,7 +161,6 @@ fn the_competition_and_its_bounds_are_rules_the_world_admits() {
         refused(&|r| r.similitude.as_mut().unwrap().default_bound = 1001)
             .contains("exceeds certainty")
     );
-    // A lineage fights with one reserve, spent one way, everywhere.
     assert!(
         refused(&|r| {
             let mut c = r.competitions[food].clone();
@@ -221,10 +215,6 @@ fn the_statistics_detect_what_they_should() {
     assert!(apart.different && !apart.equivalent && !apart.pass);
 }
 
-/// Certification is an intersection-union test (case 1266): a comparison is
-/// equivalent only if every reading is, so each is certified at alpha with no
-/// correction. Three alike readings whose equivalence p is about 0.029 each
-/// are certified; Holm over three would have put the smallest at 0.088.
 #[test]
 fn every_reading_is_certified_at_alpha_with_no_correction() {
     let settings = Settings {
@@ -252,25 +242,20 @@ fn a_crowd_under_certification_may_refuse_one_draw_in_a_hundred() {
     };
     let readings = [("r".to_string(), 200)];
     let exact: Vec<Option<Vec<u64>>> = (0..1000).map(|k| Some(vec![k % 9])).collect();
-    // The crowd reads as the exact runner does, but for the draws it refused.
     let run = |refused: usize, bounded: bool| {
         let crowd: Vec<_> = (exact.iter().enumerate())
             .map(|(k, row)| row.clone().filter(|_| k >= refused))
             .collect();
         check::compare_runs("r", &readings, &exact, &crowd, settings, bounded)
     };
-    // Ten of a thousand is within the bound, and the draws refused are left
-    // out of the readings.
     let within = run(10, true);
     assert!(within.pass && within.equivalent && !within.different);
     assert_eq!(within.draws, 990);
     let r = within.refusals.unwrap();
     assert_eq!((r.refused, r.of, r.within), (10, 1000, true));
-    // Eleven is past it, and fails a comparison that otherwise passes.
     let past = run(11, true);
     assert!(past.equivalent && !past.different && !past.pass);
     assert!(!past.refusals.unwrap().within);
-    // A control's refusals are recorded with no bound.
     let control = run(11, false);
     assert!(control.pass);
     let r = control.refusals.unwrap();
@@ -298,7 +283,6 @@ fn hunters_live_by_eating_the_others_both_ways_and_keep_matter() {
             .matter();
         let run = run_exact(&w, seed, true).unwrap();
         assert_eq!(run.sim.matter(), before);
-        // The hunters ate, and the core's scheduler reported each meal.
         let hunt = "probe:hunt-2";
         assert!(run.meals[hunt].count > 0, "world {seed}");
         let variants = [
@@ -323,13 +307,9 @@ fn hunters_read_as_any_lineage_does() {
     let w = hunted(2, false);
     let derived = readings::derive(&w);
     let keys: Vec<&str> = derived.iter().map(|r| r.key.as_str()).collect();
-    // Hunting while below the appetite is a threshold of its own; what the
-    // prey holds is read of the prey, which a count of members cannot show.
     assert!(keys.contains(&"probe:hunt-2#2"));
     assert!(!keys.contains(&"probe:hunt-2#3"));
     assert!(keys.contains(&"inspect:account:matter:2-0"));
-    // Where the draw took its meals is read directly, and so is the prey's
-    // fat, which only a hunt takes.
     assert!(keys.contains(&"probe:hunt-2#meal-holdings"));
     assert!(keys.contains(&"inspect:account:matter:0-2"));
     let starvation: Vec<&str> = derived
@@ -341,7 +321,6 @@ fn hunters_read_as_any_lineage_does() {
         starvation,
         ["probe:starve-0", "probe:starve-1", "probe:starve-2"]
     );
-    // Every reading of the world without hunters is still read.
     let plain = readings::derive(&world(2));
     for r in &plain {
         assert!(keys.contains(&r.key.as_str()), "{}", r.key);

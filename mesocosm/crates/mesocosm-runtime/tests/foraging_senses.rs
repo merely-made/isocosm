@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use cosmograph::{Command, Execution, Session, simulation::Genesis, spatial as native};
 use mesocosm_runtime::{
     Founded,
@@ -30,8 +28,6 @@ fn blind(g: &mut Genesis, actor: u64) {
     }
 }
 
-/// The organ alone: a world without the baseline sense of case 1071, so
-/// an animal's eyes are all that reach past contact.
 fn organs_only(f: Fixture) -> Fixture {
     rebuild(f, |g| g.rules.senses = None)
 }
@@ -311,8 +307,6 @@ fn the_sight_witness_moves_with_rotated_sensory_anatomy() {
     let sensor = e
         .living()
         .filter(|(id, p)| *id != e.body.as_ref().unwrap().root && p.cells.values().any(|n| *n > 1))
-        // The front-most part off the root's column: it sees the food, and
-        // it moves when the body turns.
         .filter(|(id, _)| bounds.get(id).is_some_and(|[lo, hi]|
             lo[0] + hi[0] != 2 * pose.at[0] || lo[2] + hi[2] != 2 * pose.at[2]))
         .max_by_key(|(id, _)| bounds.get(id).map(|[lo, hi]| lo[0] + hi[0]))
@@ -408,8 +402,6 @@ fn old_rule_grammar_omits_sight_and_keeps_its_original_sensorless_search() {
     f.game.validate_replay(&f.session).unwrap();
 }
 
-/// Case 1071: an animal without eyes still smells its food within its
-/// lineage's radius, through air and water, and no farther.
 #[test]
 fn an_eyeless_animal_smells_food_within_its_radius() {
     let f = control(true, 256, true);

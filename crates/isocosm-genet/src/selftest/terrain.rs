@@ -1,7 +1,3 @@
-//! Bounded headed receipt: real panel pointer dispatch and host persistence.
-//! The driver seeds a 1 MiB preference externally, then starts a second host
-//! with `verify` to prove its saved 2 MiB value survives restart.
-
 use super::*;
 
 pub(crate) struct TerrainReceipt {
@@ -39,8 +35,6 @@ impl TerrainReceipt {
             } else {
                 settings.omitted == 0
             };
-        // Ground reporting and DOM reconciliation can take separate frames.
-        // Wait for their actual observations, with a hard failure deadline.
         if !settled {
             assert!(
                 started.unwrap().elapsed() < Duration::from_secs(20),
@@ -87,8 +81,6 @@ impl TerrainReceipt {
             return;
         }
         assert_eq!(buttons.len(), 2);
-        // First the disabled minimum: an actual click must leave 1 MiB alone.
-        // Then the enabled increment must change it, persist, and rebuild.
         let (x, y, width, height) = ctx
             .painted_rect(buttons[self.stage as usize])
             .expect("terrain memory control must have a painted box");

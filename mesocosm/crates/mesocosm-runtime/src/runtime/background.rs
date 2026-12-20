@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A round worked on another thread, so the window keeps drawing the last
-//! world while the next tick computes. The result commits against the cut it
-//! started from; if the world moved meanwhile, it is dropped and run again.
-
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use cosmograph::Session;
@@ -25,7 +18,6 @@ impl Pending {
 struct Done { session: Session, game: Game, geometry: GeometryCache, out: Out }
 
 impl Mesocosm {
-    /// Starts the round on a worker from the world as it stands.
     pub(super) fn begin_round(&mut self, world: &World) -> Result<(), String> {
         if self.pending.is_some() { return Ok(()); }
         self.sync_loop(world);
@@ -61,15 +53,11 @@ impl Mesocosm {
 }
 
 impl Runtime {
-    /// Runs rounds on a worker thread from the clock's `advance`; `step`
-    /// stays synchronous for scripts.
     pub fn with_background(mut self) -> Self {
         self.driver.product_mut().background = true;
         self
     }
 
-    /// The clock's advance while a worker round is out: commit it if it is
-    /// done, and bank the time that passed.
     pub(super) fn advance_pending(&mut self, elapsed_us: u64) -> Option<u64> {
         let pending = self.driver.product().pending.as_ref()?;
         self.banked_us = self.banked_us.saturating_add(elapsed_us);
@@ -88,11 +76,6 @@ impl Runtime {
             },
         };
         if native != pending.native {
-            // A branch or saved native policy can change at an equal Cut.
-            // Retry the authorised round through normal envelope admission.
-            // A frame reading the old section after a native fork may have
-            // recorded a transient validation fault. The saved loop carries
-            // the accepted fault, which is the one the retry must respect.
             let fault = self.product().spatial.continuation.as_ref().and_then(|s| s.fault.clone());
             self.driver.product_mut().fault = fault.clone();
             self.driver.restore_fault(fault);

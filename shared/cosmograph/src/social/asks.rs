@@ -1,17 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Asks and agreements over the world (rulings 60, 63 and 67): an offer is
-//! weighed by the peer asked, and each step of an agreement's life is a
-//! deed, so where a peer lives and what it does daily follow from deeds and
-//! agreements, never from an order.
-
 use super::*;
 use crate::{Result, simulation::Simulation};
 
 impl Simulation {
-    /// Where `holder` stands with `toward`, folded from the deeds `toward`
-    /// did to it.
     pub fn standing(&self, holder: Id, toward: Id) -> Standing {
         standing_in(&self.genesis.rules, &self.deeds(), holder, toward)
     }
@@ -29,7 +19,6 @@ impl Simulation {
         }
     }
 
-    /// The peer asked weighs an offer; its answer is a deed.
     pub(crate) fn weigh_offer(&mut self, offer: &Offer) -> Result<Response> {
         self.peer(offer.asked_by)?;
         let peer = self.peer(offer.asked_of)?;
@@ -60,7 +49,6 @@ impl Simulation {
         })
     }
 
-    /// An offer taken as a standing agreement, if the peer accepts it.
     pub(crate) fn form(&mut self, offer: &Offer) -> Result<Ruling> {
         self.peer(offer.asked_by)?;
         let peer = self.peer(offer.asked_of)?;
@@ -127,7 +115,6 @@ impl Simulation {
         })
     }
 
-    /// The holder asked for work under an agreement.
     pub(crate) fn exercise(&mut self, id: Id, work: &Work) -> Result<Ruling> {
         let a = self.live(id)?;
         let (asker, holder, terms, covers) = (a.asker, a.holder, a.terms, a.covers(work));
@@ -182,7 +169,6 @@ impl Simulation {
         })
     }
 
-    /// A party proposes new terms; the holder weighs a change the asker puts.
     pub(crate) fn propose_change(&mut self, id: Id, by: Id, terms: Terms) -> Result<Ruling> {
         let a = self.live(id)?;
         if !a.party(by) {
@@ -246,7 +232,6 @@ impl Simulation {
         })
     }
 
-    /// A party ends an agreement.
     pub(crate) fn end(&mut self, id: Id, by: Id, why: EndReason) -> Result<Ruling> {
         let a = self.live(id)?;
         if !a.party(by) {
@@ -282,7 +267,6 @@ impl Simulation {
         }
     }
 
-    /// A premise in words, naming peers by the names they were given.
     pub fn say(&self, premise: &Premise) -> String {
         let name = |id: &Id| self.name_of(*id).unwrap_or("someone").to_string();
         let v = super::deed::vocabulary(&self.genesis.rules);
@@ -366,7 +350,6 @@ impl Simulation {
     }
 }
 
-/// Standing folded from `deeds`: what `toward` did to `holder`.
 pub fn standing_in(
     rules: &crate::rules::Rules,
     deeds: &[Deed],

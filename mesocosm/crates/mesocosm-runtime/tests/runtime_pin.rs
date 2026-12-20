@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Today's `Runtime`, pinned before the sim-host core takes over its driving
-//! (sim-host plan H3, ruling 928): queue order and trace outcomes, the step
-//! ceiling, holds and answer draining, save and resume, and two recorded
-//! envelope traces. These pass unchanged before and after H3.
-
 #[path = "runtime_pin/worlds.rs"]
 mod worlds;
 #[path = "runtime_pin/trace.rs"]
@@ -117,7 +109,6 @@ fn save_and_resume_keep_the_question_the_queue_and_the_world() {
         runtime.step(4);
     }
     assert_eq!((again.tick(), again.state_hash()), (asked.tick(), asked.state_hash()));
-    // A queue survives too.
     let mut running = offered();
     let critter = running.critter().unwrap();
     running.queue(envelope(&running, nudge(critter)));

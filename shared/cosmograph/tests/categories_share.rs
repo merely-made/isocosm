@@ -1,29 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: what food categories (`Founding.categories`,
-//! tough plant matter and dead matter in classes, lineage-rounds D37) change
-//! in the five-lineage diets web and the played four-line world, with rot,
-//! 12 decomposer bites, spoilage and the repertoire, as `tests/
-//! repertoire_share.rs` runs them (flat dormancy, default limits, a tick at a
-//! time with the flow record handed over; every `SHARE_SPAN` ticks the
-//! unplayed lines weigh their candidates and drift moves their templates, for
-//! `SHARE_BOUNDARIES` boundaries and one more span after). Per arm it prints
-//! the lines alive and each lineage's median count at the last tick, how many
-//! lines carry a catalog part at the end and which, the harm events by
-//! category (per site per tick), the matter eaten by class (per site per
-//! tick), and how much tough matter, living or dead, each lineage's mouths
-//! ate. Ignored:
-//!
-//! `cargo test --release --test categories_share -- --ignored --nocapture`
-//!
-//! Knobs: `SHARE_SEEDS` ("0-19" or "3,5,9"), `SHARE_SPAN` (100),
-//! `SHARE_BOUNDARIES` (4), `SHARE_SCORE` (15), `SHARE_ARMS` (split by ";";
-//! words joined by "+": `base` for rot, bites, spoilage and the repertoire,
-//! `cats` for the categories rule as well, `diets` for the five-lineage web,
-//! otherwise the played four-line world; default "base;cats;base+diets;
-//! cats+diets"), `SHARE_WOOD` (the rule's `wood_rot_every`, default 1).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -85,13 +59,9 @@ fn founding(seed: u64, categories: bool, diets: bool) -> Founding {
 #[derive(Default)]
 struct Run {
     last: Vec<u64>,
-    /// Harm events by category.
     harms: BTreeMap<&'static str, u64>,
-    /// Matter eaten, by class of what it was.
     classes: BTreeMap<&'static str, u64>,
-    /// Tough matter (living or dead) eaten, by eating lineage.
     grinders: BTreeMap<String, u64>,
-    /// Lines carrying a catalog part at the end, by part.
     parts: BTreeMap<String, u64>,
     carrying: u64,
     turns: u64,

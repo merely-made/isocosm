@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Arrangement provenance is native saved data. Opaque geometry origins
-//! are never parsed into lineage identities. Old unknown imported parts
-//! remain readable, but cannot authorize a new marked carry.
-
 use super::*;
 use crate::rules::{AccountKind, Affinity, Rules};
 use std::collections::BTreeMap;
@@ -56,8 +49,6 @@ pub(super) fn tissue(rules: &Rules, holdings: &Ledger) -> Result<u64> {
 pub(super) fn refused(part: &Part, origin: &Origin, rules: &Rules,
     lineages: &BTreeMap<Key, Lineage>, affinity: &Affinity, into: u16) -> Result<u64> {
     if affinity.verdict(origin.domain, into) == Verdict::Refused {
-        // Count the arrangement's living tissue even when it was regrown
-        // from recipient stocks, and never count the same stock twice.
         return tissue(rules, &part.matter);
     }
     crate::matter::scruple::of(part, rules)?.into_iter().try_fold(0u64, |sum, (line, mg)| {

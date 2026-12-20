@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Exertion: acts past a body's ease spend (case 1234).
-
 use crate::{
     Execution, Simulation,
     climate_tests::{held, soil},
@@ -11,8 +6,6 @@ use crate::{
     simulation::{Genesis, Outcome},
 };
 
-/// A body-priced world with an act that does nothing, so that every cost is
-/// exertion's own.
 fn world() -> Genesis {
     let mut g = crate::probe::BodyFounding { seed: 3, ..Default::default() }.generate().unwrap().genesis;
     let mut pace = crate::generate::process("test:pace", Causation::Choice, vec![]);
@@ -31,7 +24,6 @@ fn paying(g: &Genesis, exertion: Exertion) -> Genesis {
     g
 }
 
-/// The first member of the first living cohort of `lineage`.
 fn first(g: &Genesis, lineage: &str) -> Id {
     *g.population.groups.iter().find(|(_, c)| c.entity.lineage == lineage && c.entity.alive).unwrap().0
 }
@@ -64,7 +56,6 @@ fn unset_nothing_is_counted_charged_or_hashed() {
     let json = serde_json::to_string(sim.state()).unwrap();
     assert!(!json.contains("spent"), "no count reaches the wire");
     assert_eq!(sim.matter(), total);
-    // The same act, with no exertion, moves nothing into the soil by itself.
     let mut again = Simulation::new(g, Execution::Individuals).unwrap();
     acts(&mut again, actor, 30);
     assert_eq!(soil(&again), ground);
@@ -92,8 +83,6 @@ fn a_span_of_no_ticks_is_refused() {
     assert!(Simulation::new(g, Execution::Individuals).is_err());
 }
 
-/// Matter an act past ease puts in the soil, against a control that costs
-/// nothing, for `n` acts by `actor`.
 fn extra(g: &Genesis, x: Exertion, actor: Id, n: u32) -> u128 {
     let control = Exertion { cost: 0, ..x.clone() };
     let mut paid = Simulation::new(paying(g, x), Execution::Individuals).unwrap();
@@ -171,11 +160,9 @@ fn a_nudged_act_counts_but_upkeep_and_other_processes_do_not() {
     let g = paying(&world(), rule(0, 0, 1));
     let actor = first(&g, "lineage:0");
     let mut sim = Simulation::new(g, Execution::Individuals).unwrap();
-    // The lineage's own upkeep is Choice, but ordinary activity is paid inside it.
     let upkeep = sim.genesis().rules.processes.keys().find(|k| k.starts_with("body:upkeep-0")).unwrap().clone();
     assert_eq!(sim.execute(actor, None, &upkeep, None).outcome, Outcome::Accepted);
     assert_eq!(spent(&sim, actor), None);
-    // An agentless or transition process never counts either.
     let transition = sim.genesis().rules.processes.values()
         .find(|p| p.causation == Causation::Transition && p.id.starts_with("body:")).map(|p| p.id.clone());
     if let Some(id) = transition {
@@ -210,7 +197,6 @@ fn a_body_that_cannot_pay_gives_what_it_has_and_still_acts() {
     assert_eq!(soil(&sim) - ground, had, "it gives all it holds");
     assert_eq!(held(&rules, sim.state().population.get(actor).unwrap()), 0);
     assert_eq!(sim.matter(), total);
-    // Empty-handed, it still acts and pays nothing more.
     acts(&mut sim, actor, 2);
     assert_eq!(spent(&sim, actor), Some((0, 3)));
     assert_eq!(soil(&sim) - ground, had);
@@ -244,6 +230,5 @@ fn a_run_with_the_rule_set_replays_to_the_same_hash() {
     let again: Genesis = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
     assert_eq!(run(&again, Execution::Individuals).0, hash);
     run(&g, Execution::Grouped);
-    // The rule moves the world from one without it.
     assert_ne!(run(&world(), Execution::Individuals).0, hash);
 }

@@ -1,23 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Host-only time control (DT1): pause, speed, and the manual step keys.
-//!
-//! Everything here is pacing over [`mesocosm_runtime::Runtime::advance`] and
-//! `::step`: nothing reaches `Runtime::queue`, so nothing here enters the
-//! session's log (the dev tools plan's second principle). DT3's four keys are
-//! the exception, and queue ordinary dev intents.
-
 use super::Host;
 use crate::input;
 
-/// The speed ladder the `[`/`]` dev keys move through, paired with the word
-/// the dev lane shows for each rung. A multiplier over the elapsed
-/// microseconds the host was already going to pass to `Runtime::advance` —
-/// it never reaches the runtime itself, so it cannot move a replay's hash.
 const DEV_SPEED_LADDER: [(f64, &str); 5] = [
     (0.25, "1/4"),
     (0.5, "1/2"),
@@ -26,12 +9,9 @@ const DEV_SPEED_LADDER: [(f64, &str); 5] = [
     (4.0, "4"),
 ];
 
-/// Where the ladder starts: ordinary speed.
 pub(super) const DEV_SPEED_DEFAULT_IDX: usize = 2;
 
 impl Host {
-    /// Presentation-only terrarium quarter turns. They are handled before
-    /// inspection and dev/world keys so Z/V always remain camera controls.
     pub(super) fn try_camera_key(&mut self, key: &winit::keyboard::Key) -> bool {
         if let winit::keyboard::Key::Character(c) = key {
             if c.eq_ignore_ascii_case(crate::input::VIEW_KEY) {
@@ -100,15 +80,6 @@ impl Host {
         true
     }
 
-    /// Applies pause and speed to a played frame's elapsed time. `advance`
-    /// calls this every frame, dev build or not: outside `--dev` it is the
-    /// identity, so an ordinary build pays one branch and nothing else.
-    ///
-    /// **Pause drops the elapsed time rather than banking it** — the same
-    /// "do not bank it" rule a checkpoint hold already uses inside
-    /// `Runtime::advance` — and speed scales it before the clock ever sees
-    /// it. `Runtime::advance` takes a `u64` of microseconds and does not know
-    /// or care why this frame's was zero, or four times the wall clock's.
     pub(super) fn dev_paced_elapsed(&self, elapsed_us: u64) -> u64 {
         if !self.config.dev {
             elapsed_us
@@ -120,13 +91,6 @@ impl Host {
         }
     }
 
-    /// The whole of the key handler's dev interception: off outside
-    /// `--dev`, and `true` (having already applied the action) for one of
-    /// the twelve keys `--dev` makes live. Kept off unless the flag is set, so
-    /// an ordinary build's keyboard is exactly what it was before DT1.
-    ///
-    /// The three follow keys are handed to [`super::follow`]; DT3's four queue
-    /// dev intents and nothing else does.
     pub(super) fn try_dev_key(&mut self, key: &winit::keyboard::Key) -> bool {
         if !self.config.dev {
             return false;
@@ -142,28 +106,21 @@ impl Host {
             input::DevKey::SpeedUp => {
                 self.dev_speed_idx = (self.dev_speed_idx + 1).min(DEV_SPEED_LADDER.len() - 1);
             },
-            // DT2: the camera's centre, and nothing else.
             input::DevKey::FollowNext | input::DevKey::FollowBack | input::DevKey::FollowSelf => {
                 self.follow_key(action)
             },
-            // DT3: an ordinary intent through the core's keymap. The only arm
-            // here that can reach the world at all.
             action if action.changes_the_world() => self.press_world(key),
             _ => {},
         }
         true
     }
 
-    /// The step and step-N dev keys both land here: off the clock entirely,
-    /// exactly [`mesocosm_runtime::Runtime::step`]'s own contract — `n`
-    /// unless a checkpoint holds it, then fewer.
     fn dev_step(&mut self, n: u64) {
         let taken = self.runtime.step(n);
         self.steps += taken;
         self.dev_manual_steps += taken;
     }
 
-    /// The dev lane's reading, taken fresh each frame; `None` outside `--dev`.
     pub(super) fn dev_reading(
         &self,
         sim: &cosmograph::simulation::Simulation,

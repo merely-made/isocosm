@@ -1,6 +1,3 @@
-//! Ruling 373: pack patch boxes, then encode the retained copy and patches
-//! in one submission. The original experiment remains unchanged.
-
 use super::*;
 use wgpu::util::DeviceExt;
 
@@ -11,8 +8,6 @@ struct PatchBox {
     pitch: u32,
 }
 
-/// Same consecutive-slot boxes as write_atlas_slot_boxes, explicitly packed
-/// for buffer copies. D3 rows are 256-byte aligned, including their padding.
 fn pack(map: &BrickMap, slots: &[u32]) -> (Vec<u8>, Vec<PatchBox>) {
     let [sx, _, sz] = map.slots();
     let [width, height, _] = map.atlas_extent();
@@ -164,8 +159,6 @@ fn batched(
     }
 }
 
-/// Distinct per-voxel/per-key data catches wrong boxes or slot permutations
-/// that uniform soil could hide. Map construction stays outside all timers.
 fn patterned_fixture(
     old_count: usize,
     new_count: usize,

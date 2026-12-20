@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::{Campaign, CampaignSaved};
 use cosmograph::{Execution, history::Saved};
 use serde::{Deserialize, Deserializer, Serialize, de::Error};
 
-/// Native identity at an accepted prefix, independent of table aliases.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NativeCursor {
     pub genesis: String,
@@ -27,7 +23,6 @@ impl NativeCursor {
     }
 }
 
-/// Native replay data in a wire-safe envelope; never a legacy world fold.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(transparent)]
 pub struct NativeWorld(Vec<u8>);
@@ -42,7 +37,6 @@ impl<'de> Deserialize<'de> for NativeWorld {
 }
 
 impl NativeWorld {
-    /// Snapshot publication borrows the common host; it keeps no second Session.
     pub fn from_session(
         session: &cosmograph::Session, content: super::Content,
         origin: Option<super::GenerationOrigin>,
@@ -69,12 +63,10 @@ impl NativeWorld {
         Ok(NativeCursor::of(&self.saved()?.native))
     }
 
-    /// Read-only cache identity for the validated saved campaign content.
     pub fn content_digest(&self) -> Result<String, String> {
         Ok(cosmograph::digest(&self.saved()?.content))
     }
 
-    /// A publication may append or advance, never replace an accepted prefix.
     pub fn validate_successor(&self, previous: &Self) -> Result<(), String> {
         let old = previous.saved()?;
         let next = self.saved()?;

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Deterministic horizontal frames for sampled turns; authored yaw stays exact.
 use super::{Bounds, Point, UNIT};
 use crate::Yaw;
 use crate::guarded::div_round;

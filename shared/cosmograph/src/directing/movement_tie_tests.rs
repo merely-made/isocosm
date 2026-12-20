@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Seeded movement ties remain a world rule and are exercised through the
-//! ordinary deliberation and scheduled-session paths.
-
 use super::*;
 use crate::{
     Execution, Founding, Session,
@@ -46,8 +40,6 @@ fn movement_fixture(seed: u64) -> (crate::simulation::Genesis, Id, Vec<Key>) {
         .take(2)
         .collect();
     assert_eq!(destinations.len(), 2, "fixture needs two other sites");
-    // Make the tiny route graph deterministic for every founding seed. The
-    // reciprocal edges also let a cohort complete native journeys.
     for &from in &sites {
         for &to in &sites {
             if from == to

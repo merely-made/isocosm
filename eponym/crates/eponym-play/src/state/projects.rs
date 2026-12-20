@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Controlled material work through the native project/process admission.
-
 use super::GameState;
 use crate::identity::{SubjectId, Tick};
 use crate::{GameError, GameEvent, WorldError};
@@ -62,8 +57,6 @@ impl GameState {
                     site, created_site:site, created_at:at, at,
                 });
             } else if project != Some(id) && previous.contains(&id) {
-                // A process cannot silently select work whose physical location
-                // the caller never checked.
                 return Err(WorldError::Refused.into());
             }
             if let Some(output) = acted.output {

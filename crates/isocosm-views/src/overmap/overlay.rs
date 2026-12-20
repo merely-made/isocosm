@@ -1,11 +1,3 @@
-//! The surface itself: the drawn overlay and the controls around it.
-//!
-//! Native hit targets over the painted leaf, plus the pace, stance, and
-//! source-time chrome. Every control here only *asks*: the host rolls the
-//! navigation, spends the time, and moves the party.
-//!
-//! Split out of `overmap.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
 pub fn overmap_overlay(ui: &UiState) -> Option<UiChild> {
@@ -56,12 +48,8 @@ pub fn overmap_overlay(ui: &UiState) -> Option<UiChild> {
         }
     }
 
-    // The painted graph, when there is one; else the "find your way" hint.
     match overmap_swatch(ui) {
         Some(swatch) => {
-            // The swatch draws its own named nodes (`with_node_labels`), so the
-            // place names ride the same projection as the painted dots by
-            // construction rather than by a second layer agreeing with the first.
             let canvas: UiChild = if swatch.atlas.is_some() {
                 Box::new(graph_atlas_swatch(
                     &swatch,
@@ -86,28 +74,17 @@ pub fn overmap_overlay(ui: &UiState) -> Option<UiChild> {
             } else {
                 Box::new(graph_canvas_swatch_with_drag_and_relations(
                     &swatch,
-                    // A click asks the host to travel there; the drag path
-                    // consumes its own release-click so a pull stays local
-                    // curation rather than becoming a trip request.
                     |ui: &mut UiState, id: String| {
                         if !ui.overmap_is_historical() {
                             ui.activate_overmap_node(id);
                         }
                     },
-                    // Enter/leave lifts the hovered node on the painted leaf.
                     |ui: &mut UiState, id: Option<String>| ui.hover_overmap(id),
-                    // Pulling a site changes only this view's local
-                    // placement override. Campaign geography remains the
-                    // source of truth until a separate authoring command.
                     |ui: &mut UiState, event| {
                         ui.drag_overmap_node(event);
                     },
-                    // Relation cells keep their own stable local identity,
-                    // even where two routes share the same endpoints.
                     |ui: &mut UiState, id: String| ui.select_overmap_relation(id),
                     |ui: &mut UiState, id: Option<String>| ui.hover_overmap_relation(id),
-                    // Never called: the swatch renders no Expand chip
-                    // (`with_expand(false)`).
                     |_ui: &mut UiState| {},
                 ))
             };
@@ -190,8 +167,6 @@ pub fn overmap_overlay(ui: &UiState) -> Option<UiChild> {
         ));
     }
 
-    // The routes, listed with weights: painted edges show connectivity, but the
-    // costs that drive travel time (weight x pace) still need to be legible.
     let name_of = |id: &str| {
         overmap
             .node(id)
@@ -267,13 +242,6 @@ pub fn overmap_overlay(ui: &UiState) -> Option<UiChild> {
         ));
     }
 
-    // Pace (E1) and stance (E3): the party's marching orders. The chosen pace is
-    // marked; a stance is set on the lead token by the host.
-    // Pace and stance are catalog `segmented_control` rows: one-of-N choice, which
-    // is exactly the component's shape. The row writes only its own
-    // `SelectionState`; `pump_selection_rows` notices the divergence from the
-    // world and dispatches the real request, so a click still travels the
-    // ordinary host-adjudicated path.
     if !historical {
         let pace_items = crate::state::pace_items();
         body.push(Box::new(

@@ -1,17 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Turn groups: processes that share ground and name one group take first
-//! place in rotation, so no identity decides who takes first. Unnamed, the
-//! order is as it always was; the rotation is a function of the tick, so
-//! cutting an advance, or grouping the members, changes nothing.
-
 use cosmograph::{Execution, Founding, Simulation, population::Population, rules::*, simulation::Genesis};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// A site holding `soil`, and two lineages of one body each, each with its
-/// own pass taking one soil at the site every second tick: `turn` names the
-/// group of both, or neither.
 fn contest(soil: u64, turn: Option<&str>) -> Genesis {
     let mut g = Founding { seed: 4, sites: 1, population: 3, lineages: 2, cohort_size: 1, ..Default::default() }
         .generate()
@@ -57,7 +46,6 @@ fn contest(soil: u64, turn: Option<&str>) -> Genesis {
     g
 }
 
-/// What each lineage's body holds of soil after `ticks`, advanced in `cuts`.
 fn held(turn: Option<&str>, mode: Execution, cuts: &[u64]) -> [u64; 2] {
     let mut sim = Simulation::new(contest(5, turn), mode).unwrap();
     for &cut in cuts { sim.advance(cut).unwrap(); }
@@ -72,9 +60,6 @@ fn without_a_group_the_first_identity_always_eats_first() {
 
 #[test]
 fn processes_in_a_group_alternate_first_place_across_occasions() {
-    // Five soil, two takers: the first two occasions give each one apiece
-    // and the last unit goes to whoever has first place at the third, which
-    // is the second lineage where identity alone gives it to the first.
     assert_eq!(held(Some("turn:test"), Execution::Individuals, &[12]), [2, 3]);
 }
 

@@ -1,12 +1,3 @@
-# SPDX-License-Identifier: CC-BY-SA-4.0
-# Ars Magica Fifth Edition creation records for the first slice (case 1063):
-# magus and grog, Houses Flambeau and Bonisagus, the fifteen Arts, eight
-# Characteristics, the Quick and Easy Virtues and Flaws, and the Abilities
-# they reach. Summaries are original; numbers and names follow the reviewed
-# Definitive core, blob f2e07311e5d5db317a79b3abdea50dd81e010998 in
-# OriginalMadman/Ars-Magica-Open-License, read as a check.
-# Based on the material for Ars Magica, copyright 1993-2024, licensed by
-# Trident, Inc. d/b/a Atlas Games, under CC BY-SA 4.0.
 version = 1
 
 [rules]
@@ -22,7 +13,6 @@ apprenticeship_spell_levels = 120
 virtue_points_max = 10
 grog_minor_max = 3
 magus_minimums = { parma-magica = 1, magic-theory = 1, dead-language = 1 }
-# The highest Ability score at creation by age: (under this age, cap).
 ability_caps = [[30, 5], [36, 6], [41, 7], [46, 8], [999, 9]]
 magus_ages = [25, 30, 35]
 grog_ages = [20, 25, 30, 35]
@@ -114,7 +104,6 @@ id = "vim"
 name = "Vim"
 kind = "form"
 
-# A House's benefit is a free Virtue on one of the listed targets.
 [[house]]
 id = "flambeau"
 name = "Flambeau"
@@ -128,9 +117,6 @@ summary = "A true lineage split between researchers and politicians."
 benefit = "puissant-ability"
 targets = ["magic-theory", "intrigue"]
 
-# weight: free, minor (1 point) or major (3). kind follows the book's types.
-# `target` names what the Virtue or Flaw is taken for; `opens` lets creation
-# buy an Ability type; `pool` adds bonus experience restricted to Abilities.
 [[virtue]]
 id = "the-gift"
 name = "The Gift"
@@ -316,8 +302,6 @@ kind = "story"
 summary = "Hides something that would ruin the character if known."
 for = ["magus"]
 
-# kind: general, academic, arcane or martial. `childhood` Abilities take the
-# early-childhood experience. `gift` needs The Gift to learn.
 [[ability]]
 id = "area-lore"
 name = "Area Lore"

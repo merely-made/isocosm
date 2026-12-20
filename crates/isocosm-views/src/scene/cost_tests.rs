@@ -1,20 +1,3 @@
-//! B5's cost model, measured: what the scene board costs when nothing moves,
-//! when the camera moves, when a piece moves, and on the biggest board this
-//! repository can produce.
-//!
-//! B4 measured the two *edits* — an elevation change at a handful of slots, a
-//! focus change at one filtered rebuild — and [`super::edit_tests`] still owns
-//! those. What was missing is everything that is **not** an edit, which is most
-//! of what a session does: a still board, a pan, a token step. All three go
-//! through the same seam, so all three are asked the same two questions here —
-//! what the ground cost this crate, and what the tracer uploaded — rather than
-//! being argued from the code.
-//!
-//! The ceiling is asked in the same place. B5 walked it as a wall: 70 by 70 fit
-//! `modulus::MAX_BRICKS` of 2,047 and 72 by 72 refused its map. Paging turned
-//! it from the board's limit into the atlas's: the walk now shows every board,
-//! the generator's 256 included, holding only what its frame shows.
-
 use std::time::{Duration, Instant};
 
 use isometer::{BrickSource, TerrainSource};
@@ -72,9 +55,6 @@ fn current_omissions_reach_the_host_without_a_residency_change() {
     }
 }
 
-/// A pan moves the camera and nothing else: no column is read and no brick is
-/// remade except the ones it brings into view. What it uploads is the pointer
-/// volume plus those bricks, to the byte.
 #[test]
 fn a_pan_reads_nothing_and_uploads_only_what_it_frames() {
     let mut board = board_or_skip!("the pan receipt");
@@ -113,8 +93,6 @@ fn a_pan_reads_nothing_and_uploads_only_what_it_frames() {
     );
 }
 
-/// A token step moves a body's pose. The terrain is untouched, so the step
-/// costs the ground nothing — the price is one re-traced frame.
 #[test]
 fn a_token_move_costs_the_ground_nothing() {
     let mut board = board_or_skip!("the token-move receipt");
@@ -151,7 +129,6 @@ fn a_token_move_costs_the_ground_nothing() {
     assert_eq!(board.cost(), before, "and nothing about the ground moved");
 }
 
-/// Every brick the columns say a board holds, counted.
 fn board_bricks(bricks: &BoardBricks<'_>) -> usize {
     let Some([low, high]) = bricks.bounds() else {
         return 0;
@@ -162,9 +139,6 @@ fn board_bricks(bricks: &BoardBricks<'_>) -> usize {
         .sum()
 }
 
-/// Reading a board is the one cost every change pays before its frame. It
-/// replaced raising the whole ground, which every change paid before paging;
-/// the two are measured side by side, and they agree on the bricks.
 #[test]
 fn what_reading_the_ground_costs_beside_raising_it() {
     for (name, map) in [
@@ -191,8 +165,6 @@ fn what_reading_the_ground_costs_beside_raising_it() {
     }
 }
 
-/// The board's first map, built the way the scene builds it: framed from the
-/// harness's pane on the map's centre tile.
 fn first_map(map: &MapDocument) -> (BoardGround, usize, usize) {
     let ui = UiState::new(map.clone());
     let ground = BoardGround::new(&ui.map, &Overlays::of(&ui), 1, Default::default(), CARD);
@@ -217,11 +189,6 @@ fn first_map(map: &MapDocument) -> (BoardGround, usize, usize) {
     (ground, held, total)
 }
 
-/// The cap, walked again: B5 found 70 by 70 fit at 1,936 bricks and 72 by 72
-/// refused at 2,116. Paged, the atlas bounds what one frame holds rather
-/// than what a board may be, so every board builds its map, the generator's
-/// own 256 by 256 included, holding the same frame's worth of bricks however
-/// wide it grows.
 #[test]
 fn the_brick_cap_bounds_residency_not_the_board() {
     let mut held_at = Vec::new();

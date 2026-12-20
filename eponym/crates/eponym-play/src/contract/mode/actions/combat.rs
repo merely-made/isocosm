@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::combat::{precision,resolve};
 
@@ -54,8 +51,6 @@ pub(super) fn action(session:&mut Session, mode:&ModeState, actions:&mut ActionS
     }
 }
 
-/// The existing game harm law lowered through actual native Wound/Owned
-/// commands. Selections may describe these exact debits, never set the harm.
 pub(super) fn injury(session:&mut Session, entity:Id, harm:u16, severed:&[PartId],
     payments:&[Vec<DebitSelection>]) -> Result<Vec<String>,String> {
     let body = session.sim.state().population.get(entity).ok_or("Eponym wound target is absent")?;

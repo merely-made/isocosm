@@ -1,5 +1,3 @@
-//! Campaign opt-ins and field-level amendments from pinned edition packs.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use isocosm_campaign::EditionPack;
@@ -12,9 +10,7 @@ mod published;
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum RuleKind {
-    /// A source rule the GM applies at the table.
     Manual,
-    /// A replacement for a named field already read by the engine.
     Amendment,
 }
 
@@ -26,9 +22,7 @@ pub struct Rule {
     pub source: String,
     pub target: String,
     pub kind: RuleKind,
-    /// Require the source book pin in addition to the declaring pack pin.
     pub source_pack: Option<String>,
-    /// The replacement value for an executable amendment.
     pub value: Option<i64>,
 }
 
@@ -45,9 +39,7 @@ pub struct Reconciliation {
 
 #[derive(Clone, Debug, Default)]
 pub struct Options {
-    /// IDs are qualified by the source book, or the declaring pack for its own content.
     pub rules: BTreeMap<String, Rule>,
-    /// IDs are qualified by the declaring reconciliation pack.
     pub reconciliations: BTreeMap<String, Reconciliation>,
 }
 
@@ -68,7 +60,6 @@ enum Amendment {
     WoundFirstBand(u32),
 }
 
-/// Table labels for the numeric fields the adapter can amend.
 pub fn target_label(target: &str) -> &str {
     match target {
         "creation.rules.apprenticeship_spell_levels" => "Apprenticeship spell levels",
@@ -245,7 +236,6 @@ impl Options {
         Ok(active)
     }
 
-    /// Reconciliations declared by selected packs for this full active disagreement.
     pub fn matching_reconciliations<'a>(
         &'a self,
         target: &'a str,

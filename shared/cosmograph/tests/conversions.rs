@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What an act may do to matter (Part B, step 2): declared conversions
-//! (rulings 342 and 357), the dev source (rulings 344 and 358), and the parts
-//! of `mesocosm-core`'s stock and receipt tests about them. The receipt tests
-//! about reconciling a record are in `tests/flows.rs`.
-
 use cosmograph::{
     Execution, Founding, Session, Simulation,
     history::Command,
@@ -17,17 +9,12 @@ use cosmograph::{
 use std::collections::BTreeSet;
 
 const SOIL: &str = "world:soil";
-/// The matter of lineages 0, 1 and 2, the generated ecology's producer,
-/// consumer and decomposer.
 const OWN: [&str; 3] = ["matter:0-0", "matter:1-0", "matter:2-0"];
 
 fn ledger(entries: &[(&str, u64)]) -> Ledger {
     entries.iter().map(|(k, v)| (k.to_string(), *v)).collect()
 }
 
-/// One site, its world body (0), and a member of each of lineages 0, 1 and
-/// 2 (members 1, 2 and 3) holding `ledgers`. `processes` are the world's
-/// only processes, and none comes due.
 fn world(ledgers: [&[(&str, u64)]; 3], processes: Vec<Process>) -> Genesis {
     let mut g = Founding {
         seed: 342,
@@ -100,9 +87,6 @@ fn held(sim: &Simulation, id: Id) -> Ledger {
     sim.state().population.get(id).unwrap().accounts.clone()
 }
 
-/// `mesocosm-core`'s stock refusing a partial removal: here a transform
-/// taking more of one account than a body holds is refused whole, as its
-/// stage is, and the body keeps every account as it was.
 #[test]
 fn a_take_beyond_one_account_is_refused_whole() {
     let accounts = ["test:a", "test:b", "test:c", "test:d", "test:e"];
@@ -151,7 +135,6 @@ fn mesocosms_three_conversions_are_admitted() {
             &[(SOIL, 2)],
             Some(Conversion::Mineralization),
         ),
-        // What is mineralized may carry the world's matter along.
         convert(
             Binding::Place,
             &[(OWN[2], 1), (SOIL, 1)],
@@ -171,7 +154,6 @@ fn a_declared_conversion_of_the_wrong_matter_is_refused() {
     use Conversion::*;
     let wrong = "moves the wrong kinds of matter";
     let cases = [
-        // The world's matter relabelled as a body's is no digestion.
         (
             wrong,
             convert(
@@ -181,7 +163,6 @@ fn a_declared_conversion_of_the_wrong_matter_is_refused() {
                 Some(Digestion),
             ),
         ),
-        // Nor is losing matter a synthesis.
         (
             "unbalanced",
             convert(
@@ -191,7 +172,6 @@ fn a_declared_conversion_of_the_wrong_matter_is_refused() {
                 Some(Synthesis),
             ),
         ),
-        // A synthesis takes only the world's matter.
         (
             wrong,
             convert(
@@ -201,7 +181,6 @@ fn a_declared_conversion_of_the_wrong_matter_is_refused() {
                 Some(Synthesis),
             ),
         ),
-        // And yields one lineage's.
         (
             wrong,
             convert(
@@ -257,7 +236,6 @@ fn a_declared_conversion_of_the_wrong_matter_is_refused() {
         let refusal = g.validate().unwrap_err();
         assert!(refusal.contains(why), "{why}: {refusal}");
     }
-    // Undeclared, the same relabel passes as it did before (ruling 342).
     let undeclared = convert(Binding::Actor, &[(SOIL, 10)], &[(OWN[1], 10)], None);
     world(
         [&[], &[], &[]],
@@ -289,8 +267,6 @@ fn synthesis_and_digestion_yield_only_the_bodys_own_matter() {
                 Some(Synthesis),
             )],
         ),
-        // Whatever synthesizes is a producer (ruling 357): a consumer that
-        // keeps what it ate working, fixing into its own matter.
         process(
             "test:kleptoplasty",
             vec![convert(
@@ -340,8 +316,6 @@ fn synthesis_and_digestion_yield_only_the_bodys_own_matter() {
     );
 }
 
-/// `mesocosm-core`'s receipt refusing a stock overflow: a transfer that
-/// would overflow its destination is refused and changes nothing.
 #[test]
 fn an_overflowing_transfer_is_refused_and_changes_nothing() {
     let mut give = process(
@@ -440,7 +414,6 @@ fn a_placement_is_of_declared_matter_at_a_site_that_exists() {
     assert!(refused(&mut session, elsewhere).contains("unknown site"));
     assert!(refused(&mut session, place(0)).contains("nothing to place"));
     assert!(refused(&mut session, place(u64::MAX)).contains("overflow"));
-    // Any declared matter account will do (ruling 358), not only the world's.
     let living = Command::PlaceMatter {
         site: 0,
         account: OWN[2].into(),

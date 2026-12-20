@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Player-authored native membership and explicit disclosed map contributions.
-
 use crate::{EntityHandle, EventHandle, PlaceHandle};
 use serde::{Deserialize, Serialize};
 

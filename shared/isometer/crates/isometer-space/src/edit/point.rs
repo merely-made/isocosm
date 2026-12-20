@@ -1,20 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Whether a point lies in a shape, at any scale: the cell test generalized
-//! from cell centres to points, so a moving hunk's voxel centres at
-//! 1/`MOTION_SCALE` meet the rule a resting hunk's cells meet (destructible
-//! volumes brief §7.1). A point is doubled in units of `1/s`: a cell's
-//! centre is `2x + 1` at `s = 1` and `(2x + 1) · s` at any `s`, and there
-//! the answer is the column runs' own. Arithmetic that would overflow
-//! answers outside: a shape that far from the point does not hold it.
-
 use super::Shape;
 use super::content::source;
 use isometer_core::hunk::{HunkContent, ONE};
 
-/// Whether doubled point `p`, in units of `1/s`, lies in `shape`. A content
-/// shape needs its content; without it nothing is inside.
 pub(crate) fn inside(shape: &Shape, content: Option<&HunkContent>, p: [i128; 3], s: i128) -> bool {
     held(shape, content, p, s).unwrap_or(false)
 }
@@ -102,8 +89,6 @@ fn sphere(c: [i64; 3], r: u64, p: [i128; 3], s: i128) -> Option<bool> {
     Some(sum <= r.checked_mul(r)?)
 }
 
-/// Within `r` of the segment `a`–`b`: the offset from the nearest point,
-/// times the segment's squared length, against `r` times it.
 fn capsule(a: [i64; 3], b: [i64; 3], r: u64, p: [i128; 3], s: i128) -> Option<bool> {
     let d = [0, 1, 2].map(|k| 2 * i128::from(b[k] - a[k]));
     let den: i128 = d.iter().map(|v| v * v).sum();
@@ -125,8 +110,6 @@ fn capsule(a: [i64; 3], b: [i64; 3], r: u64, p: [i128; 3], s: i128) -> Option<bo
     Some(off <= r.checked_mul(r)?.checked_mul(den)?.checked_mul(den)?)
 }
 
-/// Within `thickness / 2` of the segment across the ground, and from its
-/// height at the nearest point up by `height`.
 fn wall(
     a: [i64; 3],
     b: [i64; 3],
@@ -167,8 +150,6 @@ fn wall(
 }
 
 impl Shape {
-    /// Whether `cell`'s centre lies in the shape. A content shape needs
-    /// `held`, its content; without it nothing is inside.
     pub fn holds(&self, held: Option<&HunkContent>, cell: [i64; 3]) -> bool {
         inside(self, held, cell.map(|c| 2 * i128::from(c) + 1), 1)
     }

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A local planar development of the world's square-site topology. A sphere
-//! needs cuts when unfolded. Never place two unrelated edges against one
-//! another. Only the lightweight site index is planet-wide; a renderer asks
-//! for column recipes for the tiles its camera reaches.
 use super::*;
 use crate::{Border, Footprint, border::across_cell};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -25,7 +18,6 @@ pub struct Tile {
     axes: [[i64; 2]; 2],
 }
 impl Tile {
-    /// Tile-local chart coordinates to native site cells.
     pub fn local(self, [x, z]: [i64; 2]) -> [i64; 2] {
         [0, 1].map(|i| self.origin[i] + x * self.axes[0][i] + z * self.axes[1][i])
     }
@@ -61,7 +53,6 @@ pub struct Chart {
     skeleton: BTreeMap<SiteId, Skeleton>,
     tiles: BTreeMap<[i64; 2], Tile>,
     edits: Vec<(SiteId, Edit)>,
-    /// Each site's store (case 1312), read in place of `edits` when held.
     stores: Option<BTreeMap<SiteId, SiteStore<u8>>>,
     depth: i64,
 }
@@ -138,7 +129,6 @@ impl Chart {
     pub fn side(&self) -> i64 {
         self.footprint.side as i64
     }
-    /// The site under a chart cell measured from the root site's centre.
     pub fn ground_site(&self, cell: [i64; 2]) -> Option<SiteId> {
         let side = self.side();
         self.tile(cell.map(|v| (v + side / 2).div_euclid(side)))
@@ -218,8 +208,6 @@ impl Volume {
         Ok(volume)
     }
 
-    /// The whole site paged over its store, charted with its neighbours
-    /// over theirs (case 1312).
     pub fn charted_stored(
         a: &impl Atlas,
         site: SiteId,

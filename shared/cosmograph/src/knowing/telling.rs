@@ -1,37 +1,22 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Telling (case 1066): one act in which a teller passes a hearer everything
-//! it knows about a place or an event, its notes and what it knows by reach.
-//! The hearer is at the teller's site (letters and messengers are later).
-//! Whether the hearer takes it is a seeded baseline draw over what Processes
-//! 11 names that exists today: whether the two are related, and the hearer's
-//! caution; the fuller weighing is still to come. Its numbers are the world's
-//! (`Rules::telling`), tuned in play. Every copy names the teller.
-
 use super::{CLAIM, REPORT, holder, told};
 use crate::{Result, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 
-/// What a telling is about.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Topic {
     Place(Id),
     Event(Key),
 }
 
-/// What one telling did.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Telling {
     pub id: Key,
     pub chance: i64,
     pub taken: bool,
-    /// The hearer's new notes, by id or event.
     pub copied: Vec<Key>,
 }
 
 impl Simulation {
-    /// The baseline chance that `hearer` takes what `teller` tells it.
     pub fn telling_chance(&self, teller: Id, hearer: Id) -> Result<i64> {
         let h = self.state.population.get(hearer).ok_or("hearer is absent")?;
         let related = self.state.relations.iter().any(|r|
@@ -66,7 +51,6 @@ impl Simulation {
 
     fn copy_known(&mut self, teller: Id, hearer: Id, topic: &Topic, id: &str, copied: &mut Vec<Key>) -> Result<()> {
         let about_site = |site: Option<Id>| match topic { Topic::Place(place) => site == Some(*place), Topic::Event(_) => false };
-        // Events: what the teller knows, by note or by reach, becomes the hearer's.
         let events: Vec<Key> = self.state.events.iter().filter(|(key, event)| match topic {
             Topic::Event(wanted) => *key == wanted,
             Topic::Place(_) => about_site(event.place.site()),
@@ -77,7 +61,6 @@ impl Simulation {
             self.add_note(hearer, object.clone(), "sim:discover", String::new(), None, id.into())?;
             copied.push(object);
         }
-        // Claims and reports about those events pass as reports naming the teller.
         if self.genesis.rules.note_kinds.contains(REPORT) {
             let claims: Vec<(Key, super::Proposition)> = self.state.notes.iter()
                 .filter(|n| holder(n) == Some(teller) && (n.core.kind == CLAIM || n.core.kind == REPORT))
@@ -94,14 +77,11 @@ impl Simulation {
             }
         }
         if let Topic::Place(place) = topic {
-            // Where the world keeps place notes, the place itself: the teller
-            // knows it by living or having been there, or by being told.
             let rules = &self.genesis.rules;
             if rules.telling().place_notes && self.knows_place(teller, *place) && !self.has_place_note(hearer, *place) {
                 self.add_note(hearer, format!("site:{place}"), crate::rules::PLACE_NOTE, String::new(), None, id.into())?;
                 copied.push(format!("site:{place}"));
             }
-            // Held statements naming the place, and terrain seen there.
             let statements: Vec<Key> = self.held_statements(teller)?.into_iter()
                 .filter(|held| super::statements::names_site(&held.statement, *place)).map(|held| held.id).collect();
             for held in statements { copied.push(self.tell_statement(teller, hearer, &held)?); }
@@ -112,13 +92,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// The events `teller` could tell `hearer` that matter to it (1066):
-    /// known to the teller, not to the hearer, and within the world's
-    /// `event_hops` of what the hearer knows. One hop is an event at a place
-    /// the hearer knows, with the hearer or a body it holds a relation with as
-    /// a party, or causing or caused by an event it knows; each further hop
-    /// reaches events sharing a party or cause with one offered at the hop
-    /// before. Each comes with its hop, nearest first.
     pub fn tellable_events(&self, teller: Id, hearer: Id, hops: u32) -> Vec<(Key, u32)> {
         use crate::directing::readings::{Mode, view};
         use std::collections::BTreeSet;
@@ -153,8 +126,6 @@ impl Simulation {
         offered
     }
 
-    /// Whether `entity` knows site `place`: it lives or has been there, or
-    /// holds a place note of it.
     pub fn knows_place(&self, entity: Id, place: Id) -> bool {
         self.state.population.get(entity).is_some_and(|e| e.resident_site() == Some(place)
             || e.visits.iter().any(|v| v.place == place)) || self.has_place_note(entity, place)

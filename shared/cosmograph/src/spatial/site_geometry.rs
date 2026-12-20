@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Immutable terrain and places shared by providers and native validators.
 use crate::{Result, Simulation, operations::Window, schema::Id};
 use isometer_space::{volume::Volume, places::{Places, Rules}};
 use std::sync::{Arc, Mutex};
@@ -12,9 +8,6 @@ const CAPACITY: usize = 64;
 struct Key { site: Id, window: Window, terrain: String }
 impl Key {
     fn of(sim: &Simulation, site: Id, window: &Window) -> Self {
-        // View::over reads only the skeleton's three conditions. Weather and
-        // other biological conditions still change the full admission revision,
-        // but cannot change this derived volume or its places.
         let g = sim.genesis();
         let sites: Vec<_> = sim.state().sites.iter().map(|(id, site)|
             (id, site.terrain_seed, g.rules.skeleton.as_ref().map(|s| [
@@ -40,8 +33,6 @@ impl SiteGeometry {
 #[derive(Debug)]
 struct Entry { key: Key, volume: Arc<Volume>, places: Vec<Arc<SiteGeometry>> }
 
-/// Clones share sixty-four terrain windows, each with at most four place rule sets.
-/// Volume-only arrival searches and native validators use the same terrain.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Cache(Arc<Mutex<Vec<Entry>>>);
 impl Simulation {
@@ -75,8 +66,6 @@ impl Simulation {
         Ok(volume)
     }
 
-    /// Only the exact terrain/window/place rules are reused. Actor, visit,
-    /// body, eye and collision admission remain the caller's current checks.
     pub fn site_geometry(&self, site: Id, window: &Window, rules: Rules) -> Result<Arc<SiteGeometry>> {
         let key = Key::of(self, site, window);
         {

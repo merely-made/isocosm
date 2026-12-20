@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! M0's done-condition, as tests.
-//!
-//! The two seed sets below are **pinned fixtures**, not the products' own
-//! definitions: they are the hex the Mesocosm bench sheet and the Eponym
-//! session sheet carried on 2026-09-15, the day the sheet was promoted. Their
-//! job is to fail if derivation ever stops reproducing that day's colours,
-//! which is the condition the capture sets rest on. The products keep their
-//! own copies beside their views.
-
 use crate::{
     Palette, Picked, Seeds, Sizes, Srgb, color_from_hex, css_vars, derive, shared, sheet,
     sheet_with,
@@ -19,11 +7,6 @@ fn hex(s: &str) -> Srgb {
     color_from_hex(s).expect("fixture hex")
 }
 
-// =============================================================================
-// The two seed sets, as of 2026-09-15
-// =============================================================================
-
-/// Mesocosm's specimen bench: a light terrarium palette.
 fn bench_seeds() -> Seeds {
     Seeds {
         background: hex("#eeeae1"),
@@ -45,17 +28,13 @@ fn bench_seeds() -> Seeds {
             focus: Some(hex("#367f56")),
             accent_ink: Some(hex("#ffffff")),
             selected_ink: Some(hex("#ffffff")),
-            // The bench never restyled a selected chip's outline, so it keeps
-            // the button's own.
             selected_border: Some(hex("#a6b3a5")),
-            // `#notice` inherits the body ink today.
             error: Some(hex("#27332e")),
             ..Picked::NONE
         },
     }
 }
 
-/// Eponym's session: a dark instrument palette.
 fn session_seeds() -> Seeds {
     Seeds {
         background: hex("#1b1d21"),
@@ -71,8 +50,6 @@ fn session_seeds() -> Seeds {
             border: Some(hex("#39424a")),
             card_border: Some(hex("#39424a")),
             button_border: Some(hex("#4a555e")),
-            // The session draws no frame on the viewport; the width is zero,
-            // so this colour never reaches a pixel.
             viewport_border: Some(hex("#39424a")),
             button_bg: Some(hex("#2e343a")),
             button_ink: Some(hex("#e4e9ec")),
@@ -87,7 +64,6 @@ fn session_seeds() -> Seeds {
     }
 }
 
-/// Every colour the bench sheet printed on 2026-09-15, slot by slot.
 fn bench_today() -> Palette {
     Palette {
         background: hex("#eeeae1"),
@@ -116,7 +92,6 @@ fn bench_today() -> Palette {
     }
 }
 
-/// Every colour the session sheet printed on 2026-09-15, slot by slot.
 fn session_today() -> Palette {
     Palette {
         background: hex("#1b1d21"),
@@ -155,10 +130,6 @@ fn session_seeds_reproduce_todays_session_hex() {
     assert_eq!(derive(&session_seeds()), session_today());
 }
 
-/// The point of the ruling: every hex literal that appeared in either sheet's
-/// shared half must appear, spelled out, in that product's emitted palette
-/// block. If tinct ever rounds a slot differently this fails with the colour
-/// named, rather than quietly rebasing a capture set.
 #[test]
 fn every_hex_the_two_sheets_used_is_emitted() {
     let bench = css_vars(&derive(&bench_seeds()));
@@ -180,13 +151,6 @@ fn every_hex_the_two_sheets_used_is_emitted() {
     }
 }
 
-// =============================================================================
-// Class vocabulary
-// =============================================================================
-
-/// The classes and ids the bench view and the session view both emit and the
-/// shared sheet is answerable for. Read off the two `view.rs` files on
-/// 2026-09-15.
 const SHARED_VOCABULARY: &[&str] = &[
     ".scene-card",
     ".viewport",
@@ -229,8 +193,6 @@ fn both_products_sheets_carry_the_shared_vocabulary() {
     }
 }
 
-/// A product's own rules land after the shared ones, which is the only reason
-/// a product override works at all.
 #[test]
 fn product_rules_follow_the_shared_rules() {
     let css = sheet(
@@ -241,10 +203,6 @@ fn product_rules_follow_the_shared_rules() {
     let product_at = css.find(".scene-card.decorated").expect("product rule");
     assert!(shared_at < product_at, "product rules came first");
 }
-
-// =============================================================================
-// Stability
-// =============================================================================
 
 #[test]
 fn css_vars_is_stable() {
@@ -298,9 +256,6 @@ fn sizes_reach_the_sheet() {
     assert!(css.contains("height:var(--isomere-viewport-height);"));
 }
 
-/// Nothing in the emitted sheet may still be a bare hex: every colour the
-/// shared half prints has to come through a property, or a product could not
-/// reseed it.
 #[test]
 fn shared_rules_carry_no_literal_colours() {
     let rules = shared();
@@ -313,8 +268,6 @@ fn shared_rules_carry_no_literal_colours() {
     }
 }
 
-/// Seeding nothing but the four anchors still yields a legible palette — the
-/// path a product takes when it has no hand-picked states to preserve.
 #[test]
 fn bare_anchors_derive_a_legible_palette() {
     for seeds in [

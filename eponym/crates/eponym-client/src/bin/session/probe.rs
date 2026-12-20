@@ -1,22 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! P3b: the session host's scenario acceptance, as a thin adapter over
-//! `mandrake`.
-//!
-//! The lane lifecycle — scenario ticking per presented frame, the frame limit,
-//! the deferred close, capture arming, PNG writing, the receipt JSON, pixel
-//! checks and cost accounting — is the shared crate's, extracted from
-//! Mesocosm's bench in P3a. What lives here is what is about *this* host: the
-//! snapshot fields a Eponym scenario asserts, its event stream, which leaf is
-//! the viewport, the keyboard-only `act` vocabulary, and the default artifact
-//! directory. P5 promoted this host's `mark`/`differs`/`dropped` into the
-//! shared grammar as `remember` plus `differs`/`dropped`, so nothing here adds
-//! a verb any more.
-//!
-//! The smoke lane in `smoke.rs` is untouched and still answers
-//! `PAREDROS_SESSION_SMOKE=1`; this is the driven lane.
-
 use std::{cell::Cell, path::PathBuf, rc::Rc};
 
 use cambium_genet_winit_host::AppCtx;
@@ -35,10 +16,7 @@ mod state;
 
 pub(super) type Context<'a> = AppCtx<'a, SessionApp, Logic, Child>;
 
-/// The session host's answers to the shared lane's questions.
 pub(super) struct SessionProduct {
-    /// How many accepted `GameEvent`s have already been reported. A load
-    /// replaces the session, so the cursor is clamped rather than trusted.
     drained: usize,
 }
 
@@ -75,8 +53,6 @@ impl mandrake::Product for SessionProduct {
         done
     }
 
-    /// Quiet once the producer has presented a frame and no readback is owed.
-    /// World changes here are synchronous, so nothing else is outstanding.
     fn busy(&self, ctx: &Context<'_>, capture_pending: bool) -> Option<bool> {
         let rendered = ctx.runner.state().scene.borrow().renders() > 0;
         Some(capture_pending || !rendered)
@@ -96,14 +72,11 @@ impl mandrake::Product for SessionProduct {
                 instance_bytes: stats.instance_upload_bytes,
             },
             valid: scene.last_error().is_none(),
-            // Rigid part placements submitted: the shared stats' nearest
-            // reading of the retired `instances` counter.
             populated: stats.draw_parts > 0,
         }
     }
 }
 
-/// `eponym/testing/session/`, the headed-verify home for this host.
 pub(super) fn default_out_dir() -> PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
@@ -112,14 +85,6 @@ pub(super) fn default_out_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("testing/session"))
 }
 
-/// The session's scenario lane.
-///
-/// M4 removed the newtype that used to stand here. It existed only to hide
-/// `SessionProduct` behind two forwarding methods, and
-/// `isomere::host::ScenarioLane` is implemented for every `mandrake::Lane`
-/// whose product matches the host's — deferring the native close until the
-/// last frame and the receipt are saved included. So the lane is handed to the
-/// assembly as itself.
 pub(super) fn lane(
     scenario: Option<Scenario>,
     receipt: Option<PathBuf>,
@@ -137,7 +102,6 @@ pub(super) fn lane(
     .with_frame_limit(frames)
 }
 
-/// The scenario lane's command line, mirroring Mesocosm's bench flags.
 pub(super) struct Options {
     pub scenario: Option<Scenario>,
     pub receipt: Option<PathBuf>,
@@ -145,7 +109,6 @@ pub(super) struct Options {
     pub frames: Option<u32>,
     pub size: (f64, f64),
     pub render_scale: u32,
-    /// Whether any of the flags above asked for a driven run at all.
     pub driven: bool,
 }
 
@@ -165,7 +128,6 @@ runs the scripted in-window smoke instead. Artifacts default to scratch names
 under eponym/testing/session/; acceptance receipts are kept in
 eponym/testing/session/receipts/<date>/.";
 
-/// Parses the flags. A bad value exits rather than running a misleading lane.
 pub(super) fn options() -> Option<Options> {
     let (mut scenario, mut receipt, mut capture, mut frames) = (None, None, None, None);
     let mut size = (1240.0, 820.0);
@@ -231,8 +193,6 @@ pub(super) fn options() -> Option<Options> {
     let driven = scenario.is_some() || receipt.is_some() || capture.is_some() || frames.is_some();
     Some(Options {
         scenario,
-        // Scratch names, so an unqualified driven run never overwrites a kept
-        // acceptance artifact.
         receipt: receipt.or_else(|| driven.then(|| default_out_dir().join("scratch_session.json"))),
         capture: capture.or_else(|| driven.then(|| default_out_dir().join("scratch_session.png"))),
         frames,

@@ -1,20 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A partner (lineage-rounds D44, D51): a grammar reserves a slot on a run,
-//! a whole part taken in while it is free lands there keeping all its
-//! functions and its own kind whatever its crossing, and the lineage's
-//! recipe records it so young grow it. Matter is conserved throughout.
-
 use super::*;
 
 const FROND: &str = "kind:frond";
 
-/// The grazer's grammar keeps a slot on its one run.
 fn partnered(domain: u16) -> (Genesis, Id, Id, Development) {
     let (mut g, eater, prey) = world(domain, 1000, true);
     let mut d = g.lineages["lineage:1"].development.clone().unwrap();
-    // The lump's run bears limbs; the slot sits on the same run.
     d.grammar = Some(Grammar {
         seed: d.recipe.tagmata.clone(),
         rules: vec![Rule::Partner { tagma: 0, kept: None }],
@@ -31,7 +21,6 @@ fn total(s: &Session) -> i128 {
 
 #[test]
 fn a_whole_part_lands_in_a_free_slot_keeping_its_functions_and_the_recipe_records_it() {
-    // Domain 2 is an adapter's: elsewhere it lands expressing nothing.
     let (g, eater, prey, d) = partnered(2);
     assert_eq!(d.recipe.tagmata[0].slot, Some(Slot { kept: None }));
     let mut s = Session::new(g, Execution::Individuals).unwrap();
@@ -44,14 +33,11 @@ fn a_whole_part_lands_in_a_free_slot_keeping_its_functions_and_the_recipe_record
     let (_, part) = landed.expect("the frond landed in the slot");
     assert_eq!(part.cells["function:fix"], 3, "an adapter's crossing, and it keeps working");
     assert!(part.functions.contains("function:fix"));
-    // The recipe, its grammar and the lexicon hold the kind.
     let line = s.sim.state().lineages["lineage:1"].development.clone().unwrap();
     assert_eq!(line.recipe.tagmata[0].slot, Some(Slot { kept: Some(FROND.into()) }));
     assert_eq!(line.grammar.as_ref().unwrap().rules, [Rule::Partner { tagma: 0, kept: Some(FROND.into()) }]);
     assert!(line.lexicon.contains(FROND));
     assert_eq!(regrown(&line).unwrap(), line, "the grammar says the same");
-    // Young grow it: a body developed from the recipe holds the part, and
-    // the slot is no longer free for a second.
     let soma = Soma { segments: vec![1], absent: vec![], seed: 0 };
     let young = develop(&s.sim.genesis().rules, &line, &soma).unwrap();
     let held = young.doc.parts.iter().filter(|p| p.situs == Some([0, 0, PARTNER_SLOT])).count();

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Host-owned frame validation and presentation policy.
-
-/// Whether a validation result suppresses the frame whose scope produced it
-/// or is latched for the first still-unpresented frame observed afterward.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PresentationPolicy {
     AwaitedDiagnostic,
@@ -15,8 +5,6 @@ pub enum PresentationPolicy {
 }
 
 impl PresentationPolicy {
-    /// Read `PAREDROS_FRAME_POLICY=awaited` or `optimistic`. Interactive room
-    /// rendering defaults to optimistic presentation.
     pub fn from_env() -> Self {
         let value = std::env::var("PAREDROS_FRAME_POLICY").unwrap_or_default();
         match value.to_ascii_lowercase().as_str() {
@@ -28,7 +16,6 @@ impl PresentationPolicy {
     }
 }
 
-/// Result of the host's frame-health gate.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FrameDecision {
     Proceed,
@@ -36,7 +23,6 @@ pub enum FrameDecision {
     RebuildAll(SharedFault),
 }
 
-/// A validation error attributed to one tenant operation and frame.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ValidationRecord {
     pub tenant_name: String,
@@ -45,7 +31,6 @@ pub struct ValidationRecord {
     pub error: String,
 }
 
-/// A fault which affects the shared device and requires rebuild-all handling.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SharedFault {
     UncapturedError { error: String },
@@ -53,9 +38,6 @@ pub enum SharedFault {
     PollFailure { error: String },
 }
 
-/// Host-owned state machine. It deliberately does not attempt tenant-local
-/// recovery; shared faults are named as rebuild-all dispositions for the
-/// caller's outer lifecycle.
 #[derive(Debug)]
 pub struct FrameHealth {
     policy: PresentationPolicy,
@@ -78,8 +60,6 @@ impl FrameHealth {
         self.policy
     }
 
-    /// Resolve an earlier optimistic validation before trace advance or
-    /// surface acquisition. Shared faults remain latched until outer rebuild.
     pub fn begin_frame(&mut self, _frame: u64) -> FrameDecision {
         if let Some(fault) = self.shared_fault.clone() {
             FrameDecision::RebuildAll(fault)
@@ -90,7 +70,6 @@ impl FrameHealth {
         }
     }
 
-    /// Resolve the validation scope while still on the room event-loop thread.
     pub fn finish_validation(
         &mut self,
         tenant_name: impl Into<String>,
@@ -117,16 +96,12 @@ impl FrameHealth {
         }
     }
 
-    /// Latch an uncaptured host/shared error. Tenant attribution belongs to a
-    /// scoped validation record, so callbacks never infer it here.
     pub fn latch_uncaptured_error(&mut self, error: impl Into<String>) {
         self.shared_fault = Some(SharedFault::UncapturedError {
             error: error.into(),
         });
     }
 
-    /// Latch device loss as a rebuild-all fault. Recreating the shared device,
-    /// tenant, and renderer is intentionally outside this slice.
     pub fn latch_device_lost(&mut self, reason: impl Into<String>, message: impl Into<String>) {
         self.shared_fault = Some(SharedFault::DeviceLost {
             reason: reason.into(),
@@ -134,7 +109,6 @@ impl FrameHealth {
         });
     }
 
-    /// Latch a failed nonblocking device poll as a shared rebuild-all fault.
     pub fn latch_poll_failure(&mut self, error: impl Into<String>) {
         self.shared_fault = Some(SharedFault::PollFailure {
             error: error.into(),
@@ -210,7 +184,6 @@ mod tests {
     fn optimistic_validation_presents_current_then_suppresses_next_unpresented() {
         let mut health = FrameHealth::new(PresentationPolicy::Optimistic);
         let mut loop_ = FakeFrameLoop::default();
-        // F1 presents while its validation scope remains unresolved.
         loop_.run(&mut health, 1, None, None);
         assert_eq!((loop_.acquired, loop_.presented), (1, 1));
         loop_.run(&mut health, 2, Some("bad tenant copy"), None);

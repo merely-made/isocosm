@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native matter provenance for interpreting actual source-account takes.
-//! A selected host's lineage cannot identify foreign or grafted food matter.
-
 use cosmograph::{Session, rules::AccountKind, schema::Key};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};

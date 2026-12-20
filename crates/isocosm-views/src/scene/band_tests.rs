@@ -1,24 +1,3 @@
-//! Where one spare layer of headroom moves pixels: a probe of the headed 256
-//! by 256 frame (2026-09-26), run by hand with `--ignored --nocapture`, its
-//! raw output kept out of tree. What it found was
-//! `testing/scene-board-paging/bands.md`, removed on 2026-11-13 with that
-//! lane's headed runner; git keeps both (isocosm `d955c11c`).
-//!
-//! It rebuilds the headed session's exact frame (the host's pixel grid, pane,
-//! pan and 890 by 752 scene texture), builds the brick map at headroom 0 and
-//! at 1, and asks four things of the texels the two disagree on: which texels
-//! (on the CPU through the maps' own `trace_ray`, the shader's mirror, and on
-//! the GPU); how far each column's rays sit from running along voxel edges;
-//! which part of the pointer box moves them, through a replica of the
-//! traversal whose box can be moved alone; and what an f64 traversal of the
-//! same ray, started from no box at all, says the pixel shows.
-//!
-//! The gate requires headroom to move zero CPU and GPU texels. The retained
-//! old walker must reproduce its 330 moved texels in the same run, proving
-//! that this fixture still detects the accumulation fault. GPU absence fails
-//! this manually requested receipt rather than certifying an empty check.
-//! Both terrain captures must differ from an empty-terrain GPU control.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -38,9 +17,6 @@ use super::world::{BoardWorld, tallest};
 use crate::demo::synth_map;
 use crate::state::UiState;
 
-/// The headed session: a 2200 by 1504 window at device scale 2 and zoom
-/// 0.9170732, the 228 px panel beside the board, the host's opening pan, and
-/// the scene texture the producer drew at render scale 2.
 const DEVICE: f32 = 2.0;
 const ZOOM: f32 = 0.917_073_2;
 const PAN: (f32, f32) = (420.0, 140.0);
@@ -58,7 +34,6 @@ fn line(value: serde_json::Value) {
     println!("[band-probe] {value}");
 }
 
-/// The headed board's state, at the host's pixel grid, pane and pan.
 fn headed() -> UiState {
     let mut ui = UiState::new(synth_map(256, 256));
     ui.set_pixel_grid((DEVICE, ZOOM));
@@ -73,7 +48,6 @@ fn camera(ui: &UiState) -> SlabCamera {
         .expect("the headed pane frames the board")
 }
 
-/// The board's brick map at `headroom`, and its pointer box in world units.
 fn built(
     ui: &UiState,
     camera: SlabCamera,
@@ -100,7 +74,6 @@ fn ndc(px: u32, py: u32) -> [f32; 2] {
     ]
 }
 
-/// The ground's own materials, made from the tile columns on demand.
 struct Ground<'a> {
     bricks: BoardBricks<'a>,
     cache: RefCell<HashMap<[i16; 3], Option<Vec<u8>>>>,
@@ -161,7 +134,6 @@ fn headroom_bands() {
             .map(|hit| (hit.voxel, hit.material))
     };
 
-    // 1. Which texels the two maps disagree on, through `trace_ray`.
     let mut moved = Vec::new();
     for (px, py, o, d) in &rays {
         let (a, b) = (through(&map0, *o, *d), through(&map1, *o, *d));
@@ -186,8 +158,6 @@ fn headroom_bands() {
         "material_changed": material, "face_changed": face}),
     );
 
-    // 2. How far each column's rays run from voxel edges: x - z of the f64
-    // ray, the same for every row, against the nearest integer.
     let mut alignment: Vec<(f64, u32, f64)> = (0..TEXTURE[0])
         .map(|px| {
             let (o, _) = ray64(&fields, px, 0);
@@ -201,8 +171,6 @@ fn headroom_bands() {
             "off_integer": distance, "moved": by_column.get(px).copied().unwrap_or(0)}));
     }
 
-    // 3. The replica, first against the maps it mirrors, then with the box
-    // moved one part at a time.
     let box0 = [low0, high0];
     let variants: Vec<(&str, [[f32; 3]; 2])> = vec![
         ("headroom 0", box0),
@@ -277,7 +245,6 @@ fn headroom_bands() {
         );
     }
 
-    // 4. The f64 truth for every moved texel.
     let top = f64::from(high1[1]) + 8.0;
     let (mut with0, mut with1, mut edge) = (0, 0, 0);
     for (px, py, o, _, a, b) in &moved {
@@ -317,7 +284,6 @@ fn headroom_bands() {
         }
     }
 
-    // 5. The GPU's own two pictures.
     let gpu_moved = match (
         render(&ui, camera, 0),
         render(&ui, camera, 1),

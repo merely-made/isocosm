@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::asserted::{Assertion, HistoryLine, Applied};
 use cosmograph_overlay::{key_handle, key_for_handle};

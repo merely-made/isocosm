@@ -1,19 +1,8 @@
-//! Read-only source-time selection for the overmap Swatch.
-//!
-//! The view retains a separate replayed snapshot while a historical prefix is
-//! selected. `UiState::world` remains the live authority projection throughout,
-//! so returning to live is a pointer change rather than a lossy restore.
-
 use super::*;
 
 const SOURCE_TIME_TICKS: usize = 64;
 
 impl UiState {
-    /// Install the host-provided authority origin and immutable event log.
-    ///
-    /// A selected prefix survives appended events when it remains valid. Live
-    /// stays live as the log advances. An absent source means the host did not
-    /// retain a truthful origin, so the view exposes no historical control.
     pub fn set_overmap_source_history(&mut self, source: Option<isonetry::GameSourceHistory>) {
         let selected = self.overmap_source_cursor;
         self.overmap_source = source;
@@ -25,20 +14,16 @@ impl UiState {
         self.refresh_overmap_source_snapshot();
     }
 
-    /// Whether the overmap has more than its live source point to scrub.
     pub fn overmap_source_time_available(&self) -> bool {
         self.overmap_source
             .as_ref()
             .is_some_and(|source| source.live_cursor() > source.earliest_cursor())
     }
 
-    /// Whether the present overmap is a read-only historical projection.
     pub fn overmap_is_historical(&self) -> bool {
         self.overmap_source_snapshot.is_some()
     }
 
-    /// The campaign world selected for the Swatch. Historical source data is
-    /// explicitly separate from `self.world`, which is always the live truth.
     pub fn overmap_source_world(&self) -> &CampaignWorld {
         self.overmap_source_snapshot
             .as_ref()
@@ -46,7 +31,6 @@ impl UiState {
             .unwrap_or(&self.world)
     }
 
-    /// Terrain follows the same source-time cursor as places and routes.
     pub fn overmap_source_maps(&self) -> &BTreeMap<String, CampaignMap> {
         self.overmap_source_snapshot
             .as_ref()
@@ -54,7 +38,6 @@ impl UiState {
             .unwrap_or(&self.campaign_maps)
     }
 
-    /// A compact source-time label for the Swatch control.
     pub fn overmap_source_time_label(&self) -> Option<String> {
         let source = self.overmap_source.as_ref()?;
         let live = source.live_cursor();
@@ -64,16 +47,11 @@ impl UiState {
         })
     }
 
-    /// Return the Swatch to the live authority projection without changing any
-    /// graph curation, camera, selection, or event-source truth.
     pub fn return_overmap_to_live(&mut self) {
         self.overmap_source_cursor = None;
         self.refresh_overmap_source_snapshot();
     }
 
-    /// Convert Cambium's normalized slider state into the nearest stable
-    /// prefix cursor. Called after each UI dispatch, rather than from a widget
-    /// callback, so keyboard and pointer input share exactly one transition.
     pub fn sync_overmap_source_time(&mut self) {
         let Some(source) = self.overmap_source.as_ref() else {
             return;
@@ -87,8 +65,6 @@ impl UiState {
         let cursor = ticks[index.min(last)];
         let selected = (cursor < source.live_cursor()).then_some(cursor);
         if selected == self.overmap_source_cursor {
-            // Preserve the slider's snapped position without replaying an
-            // unchanged historical snapshot on hover and drag dispatches.
             self.overmap_source_slider.value = if last == 0 {
                 1.0
             } else {

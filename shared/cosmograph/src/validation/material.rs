@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, rules::{AccountKind, Query, Rules}};
 
 pub(super) fn catalogue(rules: &Rules) -> Result<()> {

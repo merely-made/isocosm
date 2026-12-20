@@ -1,15 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Quick-start worlds (case 1023; Mark: "Picker + packs from disk"): the picker lists the packs the sim
-//! carries and those the content-pack folders offer, and founds the chosen
-//! one in a single host commit.
-
 use super::*;
 use isocosm_views::QuickstartChoice;
 
-/// Every quick-start world on offer: carried first, then each content pack's.
-/// A datasheet that will not read or parse is left out with a diagnostic.
 pub(crate) fn choices(catalog: &GeneratorCatalog) -> Vec<QuickstartChoice> {
     let mut out: Vec<QuickstartChoice> = cosmograph::quickstart::PACKS.iter()
         .filter_map(|(_, text)| cosmograph::quickstart::parse(text).ok()
@@ -32,7 +23,6 @@ impl App {
         ctx.runner.update(|ui| chosen = ui.native.quickstart_request.take()
             .and_then(|(index, packs)| ui.native.quickstarts.get(index).cloned().map(|choice| (choice, packs))));
         let Some((choice, packs)) = chosen else { return };
-        // A seed nobody chose: the table's generator tape (Method 1).
         let seed = self.generation_tape.draw();
         let mode = cosmograph::Execution::Individuals;
         if let Some(net) = self.net.as_mut() {

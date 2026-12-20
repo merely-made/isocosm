@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit saved local table players for the shared host (851). A window,
-//! attention set, connected peer or played body is not a roster declaration.
-
 use super::GameBindings;
 use cosmograph::{Session, schema::Id};
 use cosmograph_overlay::{OrdinaryAccess, Seat};
@@ -18,9 +12,6 @@ pub struct SharedRosterInput {
     pub players: BTreeSet<Id>,
 }
 
-/// Game metadata only: preserve every native body, accepted time record,
-/// opaque payload and hold. The host publishes these bytes with the same
-/// borrowed Session; this creates no participant or second native owner.
 pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess,
     input: &SharedRosterInput) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;

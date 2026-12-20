@@ -1,5 +1,3 @@
-//! Two independent transports play a prepared Pathfinder encounter and reopen its ledger.
-
 use super::*;
 use crate::family_table::invite::now_ms;
 use isocosm_core::encounter_board::{BADGE, EncounterBoard, VALUE};
@@ -181,8 +179,6 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
         (u64::from(turn.token), turn.actions, turn.attacks),
         (actor, 1, 1)
     );
-    // A legal first strike can miss. Keep taking ordinary, admitted combat
-    // actions until we have an actual injury to check after reopening.
     for _ in 0..16 {
         let state = table.edition_state().unwrap().unwrap();
         if state.sheets[&target_token].int("hp_current").unwrap() < full_health {
@@ -279,9 +275,6 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     host.close();
 }
 
-// A pair of real test executables driven by scripts/pf2e-guest.py. Only the
-// card and the seat invitation travel out of band. Each process checks its
-// own state, including the guest's disclosed board on a fresh connection.
 mod fleet {
     use super::*;
     use std::io::Write;

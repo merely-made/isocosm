@@ -1,10 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-/// A dense rectangular grid of tiles, row-major.
-///
-/// Coordinates are `(col, row)` with `(0, 0)` at the north corner of the
-/// diamond; `col` runs toward the screen's lower-right, `row` toward the
-/// lower-left (see [`crate::IsoGeometry`]).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TileGrid<T> {
     width: u32,
@@ -13,7 +8,6 @@ pub struct TileGrid<T> {
 }
 
 impl<T: Clone> TileGrid<T> {
-    /// Build a grid filled with `fill`. Panics if either dimension is 0.
     pub fn new(width: u32, height: u32, fill: T) -> Self {
         assert!(width > 0 && height > 0, "grid dimensions must be nonzero");
         Self {
@@ -45,8 +39,6 @@ impl<T> TileGrid<T> {
         }
     }
 
-    /// Replace the cell at `(col, row)`, returning the previous value.
-    /// Returns `None` (and changes nothing) when out of bounds.
     pub fn set(&mut self, col: u32, row: u32, value: T) -> Option<T> {
         if col < self.width && row < self.height {
             let idx = (row * self.width + col) as usize;
@@ -56,7 +48,6 @@ impl<T> TileGrid<T> {
         }
     }
 
-    /// Iterate cells with their coordinates, row-major.
     pub fn iter(&self) -> impl Iterator<Item = (u32, u32, &T)> {
         self.cells.iter().enumerate().map(move |(i, cell)| {
             let i = i as u32;
@@ -66,8 +57,6 @@ impl<T> TileGrid<T> {
 }
 
 impl<T: PartialEq> TileGrid<T> {
-    /// The 4-connected region of cells sharing `start`'s value (flood
-    /// fill's footprint). Empty when `start` is out of bounds.
     pub fn flood_region(&self, start: (u32, u32)) -> Vec<(u32, u32)> {
         let Some(target) = self.get(start.0, start.1) else {
             return Vec::new();
@@ -122,7 +111,6 @@ mod tests {
 
     #[test]
     fn flood_region_stops_at_value_boundaries() {
-        // 4x3 of 0 with a wall of 1 down column 2.
         let mut g = TileGrid::new(4, 3, 0u16);
         for r in 0..3 {
             g.set(2, r, 1);

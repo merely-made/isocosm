@@ -1,14 +1,9 @@
-//! Filling a square's reading from the view, and keeping a board's readings
-//! current by re-reading only the squares an edit reached.
-
 use super::{BoardView, Cell, ReadingRule};
 use isocosm_core::lattice::{
     CoverMemo, Lattice, OccupancyRevision, SpotReading, Square, SquareReading, Terrain,
 };
 use std::collections::BTreeMap;
 
-/// One column of a square, read once over the view's span and one cell
-/// above it.
 struct Column {
     x: i64,
     z: i64,
@@ -31,20 +26,12 @@ impl Column {
         self.at(y) == Cell::Solid
     }
 
-    /// Heights whose cell is open with solid under it, lowest first.
     fn surfaces(&self) -> impl Iterator<Item = i64> + '_ {
         let top = self.low + self.cells.len() as i64;
         (self.low..=top).filter(|y| self.solid(y - 1) && !self.solid(*y))
     }
 }
 
-/// What `square` reads under `rule`: each standable surface in its columns
-/// (lowest first), with headroom and terrain, at the view's revision.
-///
-/// Surfaces across the square's columns closer than the band to the one
-/// below them are one floor, uneven: its height is the one most columns
-/// stand at (the lower on a tie), columns solid at that height cover it, and
-/// columns open there are holes in it.
 pub fn read_square(
     view: &impl BoardView,
     lattice: &Lattice,
@@ -145,21 +132,16 @@ fn spot(view: &impl BoardView, columns: &[Column], floor: i64, rule: &ReadingRul
     }
 }
 
-/// A board's readings: every square of an area under one rule, kept at the
-/// view's revision.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Readings {
     pub lattice: Lattice,
     pub rule: ReadingRule,
-    /// The board's squares, both corners inclusive.
     pub area: [Square; 2],
     pub squares: BTreeMap<Square, SquareReading>,
-    /// Squares the last read or update read.
     pub reread: usize,
 }
 
 impl Readings {
-    /// Every square of `area` read whole.
     pub fn read(
         view: &impl BoardView,
         lattice: Lattice,
@@ -183,11 +165,6 @@ impl Readings {
         }
     }
 
-    /// Brings the readings to the view's revision after edits whose changed
-    /// cells lie in `dirty`, boxes `[lo, hi)` (as the view's dirty bricks
-    /// come). Only squares whose columns meet a box are read again; every
-    /// reading takes the new revision, and every cover memo is dropped,
-    /// since a line may cross a changed cell between two unchanged squares.
     pub fn update(&mut self, view: &impl BoardView, dirty: &[[[i64; 3]; 2]]) {
         let revision = view.revision();
         let mut again = std::collections::BTreeSet::new();
@@ -228,7 +205,6 @@ impl Readings {
             .unwrap_or_default()
     }
 
-    /// Drops every cover memo: bodies moved.
     pub fn clear_cover(&mut self) {
         for reading in self.squares.values_mut() {
             for spot in &mut reading.spots {

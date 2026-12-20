@@ -1,18 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The native deep-time runner (ruling 452, legacy D7a): a world lives its
-//! span with no hand, epoch by epoch through hagiograph, and is handed over
-//! on the boundary its last epoch closed.
-
 use crate::{Result, Session, rules::DeepTimeSpan, schema::Tick};
 pub use hagiograph::Handover;
 
 mod adaptation;
 pub use adaptation::{run_deep_time_adapting, run_deep_time_adapting_using};
 
-/// A session as hagiograph advances it: one call runs to the next epoch
-/// boundary, in steps the operation budget allows.
 struct Unheld<'a> {
     session: &'a mut Session,
     epoch: Tick,
@@ -50,8 +41,6 @@ impl hagiograph::Epochal for Unheld<'_> {
     }
 }
 
-/// Runs `span` epochs of the session's world with nobody in it. Refused
-/// before any tick under a rule that never closes an epoch on its own.
 pub fn run_deep_time(session: &mut Session, span: DeepTimeSpan) -> Result<Handover> {
     let rules = &session.sim.genesis().rules;
     if span.is_bare() {
@@ -70,7 +59,6 @@ pub fn run_deep_time(session: &mut Session, span: DeepTimeSpan) -> Result<Handov
         .is_timed()
         .then_some(())
         .ok_or("deep time needs a timed epoch")?;
-    // Checks the span against the rule; each call closes an epoch.
     crate::rules::deep_time_ceiling(rules.epoch, rules.epoch_ticks, span)?;
     let mut unheld = Unheld {
         epoch: rules.epoch_ticks,
@@ -91,8 +79,6 @@ pub fn run_deep_time(session: &mut Session, span: DeepTimeSpan) -> Result<Handov
     done.map_err(|e| e.to_string())
 }
 
-/// Continue this actual session through authored deep time with its supplied
-/// one-tick provider. Configured physical clocks are never replaced by site time.
 pub fn run_deep_time_using(session: &mut Session, span: DeepTimeSpan,
     advance: &mut dyn FnMut(&mut Session) -> Result<()>) -> Result<Handover> {
     let rules = &session.sim.genesis().rules;

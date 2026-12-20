@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 import {drawBody, drawChart, graphEditor, matchesRule, nodes, ruleForPart, svg} from "./drawing.js";
 
 import {drawAttachments, partName} from "./anatomy.js";
@@ -141,8 +139,6 @@ function chooseCohort(id) {
     drawSpecimen();
 }
 
-// IDs are local to a developed body. A change in length or organ presence can
-// give the same ID to different tissue. Follow the growth address if it exists.
 function selectedSitus() {
     return data && founder()?.parts.find(p=>p.id===selectedPart)?.situs;
 }

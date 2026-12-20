@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     Result,
     meaning::{Named, Scene},
@@ -10,10 +7,6 @@ use crate::{
 };
 
 impl Simulation {
-    /// Why `actor` cannot now do `process` on its own account: each of the
-    /// requirements that read only the actor, its part, its place or the
-    /// tick, and does not hold. Empty where all hold, though a target may
-    /// still be wanting. A reading for whoever tunes a world; no rule uses it.
     #[must_use]
     pub fn unmet(&self, actor: Id, process: &str) -> Vec<String> {
         let Some(p) = self.genesis.rules.processes.get(process) else {
@@ -35,8 +28,6 @@ impl Simulation {
             Binding::Part => Err("a part is not a body".into()),
         }
     }
-    /// The part `p` binds in `actor`: its lowest-numbered live part
-    /// expressing the function `p` requires (ruling 338).
     pub(crate) fn bind_part(&self, actor: Id, p: &Process) -> Option<PartId> {
         let function = p.expresses()?;
         expressing(self.body_at_start(actor)?, function)
@@ -44,8 +35,6 @@ impl Simulation {
     pub(crate) fn bind_intake(&self, actor: Id, p: &Process) -> Result<Option<PartId>> {
         p.feeding_part(self.body_at_start(actor).ok_or("actor is absent")?)
     }
-    /// Reads `query` for an act by `actor`, with `part` the part its process
-    /// binds, against the world as the pass under way began (ruling 454).
     pub(crate) fn query(
         &self,
         actor: Id,
@@ -187,7 +176,6 @@ impl Simulation {
     pub(crate) fn target_bodies_match(
         &self, a: &Entity, b: &Entity, target: Id, selector: &crate::rules::Target, p: &Process,
     ) -> bool {
-        // A participant is no body to act on (ruling 688).
         if crate::directing::is_participant(b) {
             return false;
         }

@@ -1,5 +1,3 @@
-//! Pathfinder 2e character cards: a creation draft shown one explained
-//! decision at a time, then the finished sheet with its derived numbers.
 use super::{Act, Built};
 use crate::ruleset::{self, Action, State};
 use chirograph::IntentEffect;
@@ -24,27 +22,18 @@ fn push(built: &mut Built, id: u64, title: &str, values: Vec<chirograph::CardVal
         choices.into_iter().map(|(_, _, _, act)| Act::Ruleset(act)).collect());
 }
 
-/// What the viewing seat may do with one body.
 pub(crate) struct Seat {
     pub control: bool,
     pub gm: bool,
-    /// The native body lives.
     pub alive: bool,
-    /// Reach is measured on native positions rather than ruled.
     pub measured: bool,
-    /// Bodies with living Pathfinder sheets this one could Strike.
     pub targets: Vec<u64>,
-    /// Stride destinations: label, native cell, and whether a GM rules it.
     pub strides: Vec<(String, [i64; 3], bool)>,
 }
 
-/// Stride destinations for an admitted, placed character: the four
-/// compass directions, one square and full Speed, measured at the table's
-/// scale; with no scale, steps a GM seat may rule.
 pub(crate) fn strides(state: &State, session: &cosmograph::Session, sections: &std::collections::BTreeMap<String, Vec<u8>>,
     id: u64, token: TokenId, gm: bool) -> Vec<(String, [i64; 3], bool)> {
     let Ok(from) = play::position(sections, id) else { return Vec::new() };
-    // The recorded cell; the Stride transaction rechecks it against native history.
     let start = from.placement.at;
     let Some(build) = state.drafts.get(&token).and_then(|d| d.finished(records::builtin()).ok()) else { return Vec::new() };
     let feet = play::speed(&build, &play::gear(state, token));
@@ -69,7 +58,6 @@ pub(crate) fn strides(state: &State, session: &cosmograph::Session, sections: &s
     out
 }
 
-/// The card for one native body: start, draft or finished sheet.
 pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::MapDocument, id: u64,
     token: TokenId, title: &str, seat: &Seat) -> Result<(), String> {
     let control = seat.control;
@@ -169,7 +157,6 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::MapDocu
                 "Undo the most recent choice; later steps follow from what remains.".into(), Action::Undo(id)));
         }
     }
-    // Discarding is the controller's and also a GM edit (case 1059).
     if control || seat.gm {
         choices.push(("vtt.draft-discard".into(), "Discard draft".into(),
             "Abandon this unfinished character.".into(), Action::Discard(id)));
@@ -180,11 +167,9 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::MapDocu
 
 type Choices = Vec<(String, String, String, Action)>;
 
-/// The controlling seat's actions for a finished character.
 fn actions(choices: &mut Choices, state: &State, id: u64, token: TokenId, build: &pf2e::draft::Build, seat: &Seat) {
     let r = records::builtin();
     let outside = !play::participating(state, token);
-    // A hit on this character waiting for the Shield Block decision.
     if state.pending.as_ref().is_some_and(|p| p.target == token.0) {
         choices.push(("vtt.pf2e-shield-block".into(), "Shield Block".into(),
             "Reaction: the shield stops damage up to its Hardness; you and it each take the rest.".into(),
@@ -278,7 +263,6 @@ fn actions(choices: &mut Choices, state: &State, id: u64, token: TokenId, build:
     }
 }
 
-/// The table's encounter and DC card.
 pub(crate) fn table(built: &mut Built, state: &State, gm: bool, clock: ruleset::ElapsedClock, propose: bool,
     visible: &std::collections::BTreeSet<u64>) {
     let shows = |token: u32| gm || visible.contains(&u64::from(token));
@@ -332,7 +316,6 @@ pub(crate) fn table(built: &mut Built, state: &State, gm: bool, clock: ruleset::
         choices.into_iter().map(|(_, _, _, act)| Act::Ruleset(act)).collect());
 }
 
-/// Whether this table plays Pathfinder 2e.
 pub(crate) fn plays(sections: &std::collections::BTreeMap<String, Vec<u8>>) -> Result<bool, String> {
     Ok(ruleset::edition(sections)? == pf2e::SYSTEM)
 }

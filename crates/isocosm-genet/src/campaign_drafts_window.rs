@@ -1,6 +1,3 @@
-//! Turning admitted scoped records into the local review model, and accepted
-//! campaign records into read-only cards on an admitted ordinary table.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use chirograph::ContentHash;

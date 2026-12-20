@@ -1,15 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The sheets' own shapes, as serde reads them. Everything is
-//! `deny_unknown_fields`, so a misspelt key is refused rather than read as its
-//! default.
-
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-/// Livery's header, which every sheet carries.
 macro_rules! header_fields {
     ($sheet:ident { $($(#[$attr:meta])* $field:ident: $ty:ty),* $(,)? }) => {
         #[derive(Deserialize)]
@@ -136,7 +128,6 @@ pub struct LayoutEntry {
     pub variance: Option<u8>,
 }
 
-/// A lower-case word in a sheet for each variant of a code enum.
 macro_rules! words {
     ($word:ident { $($variant:ident),* $(,)? }) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -177,7 +168,6 @@ pub enum MouthWord {
     Jaw,
 }
 
-/// Whether a plate is held out from the body or worn against it.
 #[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WornWord {

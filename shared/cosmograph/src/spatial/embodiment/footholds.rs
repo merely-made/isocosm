@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Nearby dry sole targets, using the same height cache and paid chain checks.
 use super::*;
 use isometer_core::legs::{Leg, Rotation, UNIT};
 
@@ -128,8 +125,6 @@ pub(super) fn poses(
     Ok(None)
 }
 
-/// Supported arrivals can keep useful world-space contacts. A canonical stand
-/// is one option, not an obligation to move every sole at once.
 #[cfg(test)]
 pub(super) fn arrivals(
     volume: &Volume,

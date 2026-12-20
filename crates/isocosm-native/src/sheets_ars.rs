@@ -1,6 +1,3 @@
-//! Ars Magica character cards (case 1063): the creation draft one explained
-//! decision at a time, then the sheet with its casting, study and Wounds,
-//! and the covenant's library.
 use super::{Act, Built};
 use crate::ruleset::{Action, State, ars::season_ticks_for};
 use chirograph::IntentEffect;
@@ -26,12 +23,10 @@ fn rule(intent: impl Into<String>, label: impl Into<String>, why: impl Into<Stri
     (intent.into(), label.into(), why.into(), Act::Ruleset(action))
 }
 
-/// What the viewing seat may do with one body.
 pub(crate) struct Seat {
     pub control: bool,
     pub gm: bool,
     pub alive: bool,
-    /// The table has a saved roster, so downtime can be proposed.
     pub propose: bool,
     pub tick: u64,
 }
@@ -96,7 +91,6 @@ pub(crate) fn body(built: &mut Built, catalog: &records::Catalog, state: &State,
         }
         let defs = &catalog.effects;
         for spell in build.spells.iter().filter_map(|s| r.spell(s)) {
-            // A weapon procedure needs Ars equipment, which this slice lacks.
             let weapon = spell.procedure.as_deref().and_then(|p| defs.get(p).ok()).map(|d| d.kind == Kind::Weapon);
             let castable = weapon == Some(false);
             let status = match weapon {
@@ -177,7 +171,6 @@ pub(crate) fn body(built: &mut Built, catalog: &records::Catalog, state: &State,
     Ok(())
 }
 
-/// The covenant's library and the season's length.
 pub(crate) fn covenant(built: &mut Built, r: &records::Records, state: &State, session: &cosmograph::Session,
     game: &crate::native::GameBindings, set: &crate::founding::PackSet, gm: bool) {
     let mut values = vec![value("Ruleset", RULESET), value("A season", format!("{} native ticks", season_ticks_for(session, r)))];

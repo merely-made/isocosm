@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Death drawn once (the execution plan's E7b, case 1181). In distribution,
-//! a death tick drawn once at maturity matches the per-tick draw it
-//! replaces, by the probe's paired difference and equivalence tests, while
-//! a draw at doubled odds fails them. In a world, each hazard death falls on
-//! the tick its draw names, matter is conserved, both execution modes agree
-//! and a save replays exactly.
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -17,8 +7,6 @@ use cosmograph::{
     schema::{Id, Tick},
 };
 
-/// The world-time roles' hazards (`ecology::world_time::role_time`):
-/// maturity in days, the first year's odds in millionths, doubling years.
 const ROLES: [(&str, Tick, u32, u32); 5] = [
     ("producer", 30, 100_000, 3),
     ("grazer", 120, 200_000, 2),
@@ -27,15 +15,12 @@ const ROLES: [(&str, Tick, u32, u32); 5] = [
     ("decomposer", 21, 500_000, 1),
 ];
 
-/// A year of a tick a day, so the per-tick arm stays affordable; the draw
-/// is the same arithmetic at any year.
 const YEAR: Tick = 365;
 
 fn aging(&(_, days, per_million, doubling): &(&str, Tick, u32, u32)) -> Aging {
     Aging { maturity: days, year: YEAR, per_million_per_year: per_million, doubling_years: doubling }
 }
 
-/// Age at death by a draw each tick at `factor` times the odds.
 fn per_tick(a: &Aging, k: u64, arm: &str, factor: u64) -> u64 {
     let mut age = a.maturity;
     loop {
@@ -47,7 +32,6 @@ fn per_tick(a: &Aging, k: u64, arm: &str, factor: u64) -> u64 {
     }
 }
 
-/// Age at death drawn once at maturity.
 fn once(a: &Aging, k: u64) -> u64 {
     a.maturity + a.falls_after(a.maturity, cosmograph::draw(7, "once", &[k])).expect("the hazard falls")
 }
@@ -59,10 +43,6 @@ fn arms(n: u64, b: impl Fn(&Aging, u64) -> u64) -> (Vec<Vec<u64>>, Vec<Vec<u64>>
     (a, b)
 }
 
-/// The distribution check, run in release: `DEATH_DRAWS` replicates per
-/// role (20,000 by default), each reading's distance bounded at 50 per
-/// mille, at 5%: the difference family Holm-corrected, each reading's
-/// equivalence uncorrected (case 1266).
 #[test]
 #[ignore = "tens of millions of per-tick draws; run in release"]
 fn a_death_drawn_once_matches_the_per_tick_draw_in_distribution() {
@@ -92,8 +72,6 @@ fn a_death_drawn_once_matches_the_per_tick_draw_in_distribution() {
     assert!(!broken.pass && broken.different, "doubled odds must be told apart");
 }
 
-/// The drawn tick is the per-tick survival's inverse: never before
-/// maturity, monotone in the draw, and certain when the odds are.
 #[test]
 fn the_drawn_tick_follows_the_survival_curve() {
     for role in &ROLES {
@@ -109,8 +87,6 @@ fn the_drawn_tick_follows_the_survival_curve() {
 
 const DAY: Tick = 1440;
 
-/// A small world-time web whose hazards run a year to the day, so deaths
-/// come within days.
 fn world(mode: Execution) -> Session {
     let seed = 9;
     let grid = cosmograph::map::Grid { width: 2, height: 2, ..cosmograph::map::Grid::drawn(seed) };
@@ -136,8 +112,6 @@ fn world(mode: Execution) -> Session {
     Session::new(genesis, mode).unwrap()
 }
 
-/// The tick a hazard's draw names for `actor`, worked out here from the
-/// rules as `death::Drawn` does.
 fn drawn(s: &Session, process: &str, actor: Id, born: Tick) -> Option<Tick> {
     let g = s.sim.genesis();
     let p = &g.rules.processes[process];
@@ -168,7 +142,6 @@ fn each_hazard_death_falls_on_its_drawn_tick() {
     }
     eprintln!("{} hazard deaths, {checked} with their bodies still held", deaths.len());
     assert!(checked * 2 >= deaths.len(), "most deaths are read against their draws");
-    // No living member under a hazard is past its drawn tick.
     let hazards: Vec<String> = s.sim.genesis().rules.processes.keys().filter(|k| k.starts_with("ecology:hazard-")).cloned().collect();
     for (&first, g) in &state.population.groups {
         let e = &g.entity;

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit supplied Carry geometry over the existing native Session.
-//! This drives only an already played normative body. A deliberative
-//! critter keeps native process choice and has no forced graft fallback.
-
 use super::Runtime;
 use crate::spatial::{Game, graft::Reading};
 use cosmograph::{Command, Session, graft::{Carry, Prepared}, projects::DebitSelection};
@@ -64,8 +57,6 @@ fn admit(session: &mut Session, access: OrdinaryAccess, game: &mut Game,
         process: input.process.0.clone(), cause: input.cause.clone(), carry: input.carry.clone(),
         selections: input.selections.clone(),
     })?;
-    // Rebind only existing exact cells. Obstructed/departed history stays
-    // unavailable, without rolling back the native conserved operation.
     physical.refresh(&mut native)?;
     crate::continuation::rebind(&native, &mut physical);
     physical.validate(&native)?;
@@ -74,7 +65,6 @@ fn admit(session: &mut Session, access: OrdinaryAccess, game: &mut Game,
     Ok(accepted)
 }
 
-/// The borrowed host publishes the same native and saved-game candidates.
 pub fn submit(session: &mut Session, access: OrdinaryAccess, game: &mut Game,
     input: &GraftInput) -> Result<String, String> {
     admit(session, access, game, input).map(|accepted| accepted.result)

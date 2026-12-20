@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! WebGL2-class G2 tracer receipt. This deliberately probes the brick pass,
-//! not netrender's Vello tenant: D0 owns rasterizer replacement separately.
-
 use std::collections::BTreeSet;
 
 use isometer_core::{fixtures, ground::Ground};

@@ -1,6 +1,3 @@
-//! An in-process record key for tests: p2panda's key for building and
-//! verifying by hand, and the same seed's keypair as a [`WriterKey`].
-
 use murm_replication::{SigningRefusal, Writer, WriterKey};
 use p2panda_core::SigningKey;
 use personae::Ed25519Keypair;
@@ -15,7 +12,6 @@ impl TestKey {
         Self { key: SigningKey::from_bytes(&seed), pair: Ed25519Keypair::from_seed(seed) }
     }
 
-    /// The key as a lane writer.
     pub(crate) fn writer(&self) -> Writer {
         Writer::in_process(&self.pair)
     }

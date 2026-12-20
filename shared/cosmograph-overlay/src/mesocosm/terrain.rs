@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Game-resolved actual geometry for a native-declared chosen operation.
-
 use serde::{Deserialize, Serialize};
 use crate::{ActKey, EntityHandle, PlaceHandle, Tick};
 
@@ -13,7 +8,6 @@ pub enum TerrainShape {
     Route { points: Vec<[i64; 3]>, radius: u64 },
 }
 
-/// Cells in the site's base frame. Identity anchors and render spots are absent.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TerrainGeometry {
     pub action: String,

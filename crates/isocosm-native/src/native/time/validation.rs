@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use std::collections::BTreeMap;
 
@@ -95,7 +92,6 @@ fn allowances(session: &Session, proposal: &Proposal, holds: &[Hold], before: u6
     Ok(Some(allowed))
 }
 
-/// Readiness never selects a proposal or advances native time.
 pub fn ready(session: &Session, proposal: &Proposal, roster: &Roster, holds: &[Hold])
     -> Result<Option<Vec<Allowance>>, String> {
     proposal.require_current(session.sim.state().tick, roster)?;
@@ -104,8 +100,6 @@ pub fn ready(session: &Session, proposal: &Proposal, roster: &Roster, holds: &[H
     allowances(session, proposal, holds, u64::MAX)
 }
 
-/// Validate recorded history, including old stale consents. Staleness prevents
-/// future activation; it never deletes those authentic historical records.
 pub fn validate_bindings(session: &Session, proposals: &BTreeMap<Key, Proposal>, holds: &[Hold])
     -> Result<(), String> {
     let mut prior = None;

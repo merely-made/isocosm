@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Session, directing::readings::Mode};
 use cosmograph_overlay::{EventRecord, EventTopic, Seat, Tick};
 use crate::window::Projection;
 
-/// The access cut selects visibility; a product Mode never selects it.
 pub fn records(session: &Session, cut: &Projection) -> Result<Vec<EventRecord>, String> {
     let subject = cut.access.subject.map(|s| s.0);
     if session.sim.observer(cut.access.participant.0, subject).ok() != Some(subject) {

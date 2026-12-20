@@ -1,15 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 #[path = "attention/fixture.rs"]
 mod fixture;
 use cosmograph::{Command, Execution, Session, attention::{Region, WindowAttention},
     directing::readings::{self, Mode}, rules::{Causation, Process}, schema::Id};
 use std::collections::BTreeSet;
 
-/// Existing seed-11 body fixture, with one explicitly declared inert noted
-/// process and isolated reach routes. All bodies/participants are founded,
-/// Joined, and Taken through the existing native doors, never patched state.
 fn world() -> (Session, [Id; 2], [Id; 2]) {
     let (base, participants, subjects) = fixture::fixture();
     let mut genesis = base.sim.genesis().clone();

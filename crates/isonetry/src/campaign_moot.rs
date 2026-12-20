@@ -1,5 +1,3 @@
-//! Host composition between a live Moot roster and campaign materialization.
-
 use gemot::moot::{MootRoster, MootStore, MootStoreError};
 use mooting::{RecognitionContext, RecognitionPolicy};
 
@@ -16,7 +14,6 @@ pub enum CampaignMootError {
     Recognition(#[from] CampaignRecognitionError),
 }
 
-/// One live Moot roster projected into a recognition context.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CampaignMootContext {
     pub moot_id: [u8; 32],
@@ -25,8 +22,6 @@ pub struct CampaignMootContext {
 }
 
 impl CampaignMootContext {
-    /// Load current membership from the Moot store and bind the supplied policy
-    /// to the roster's deterministic signed-membership commitment.
     pub async fn load(
         store: &MootStore,
         moot_id: [u8; 32],
@@ -162,7 +157,6 @@ mod tests {
         assert!(status.decision.accepted);
         assert_eq!(status.applicable_heads.len(), 1);
 
-        // Fauna does not alter the electorate or invalidate a policy context.
         moot.author_seed(
             alice.to_seed(),
             MOOT,
@@ -184,8 +178,6 @@ mod tests {
             after_fauna.recognition.fingerprint().unwrap()
         );
 
-        // A real membership change creates a new context; the old claim stays
-        // visible but cannot apply under the new electorate revision.
         let charlie = Ed25519Keypair::from_seed([53; 32]);
         moot.author_seed(
             charlie.to_seed(),

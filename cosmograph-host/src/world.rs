@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -31,8 +28,6 @@ struct OpenWorld {
 
 pub struct World(Rc<RefCell<OpenWorld>>);
 
-/// Identity of one accepted native authority in this live world. A fresh
-/// World has a fresh owner even when its saved bytes and sequence agree.
 #[derive(Clone, Debug)]
 pub struct NativeRevision {
     owner: Rc<()>,
@@ -40,12 +35,8 @@ pub struct NativeRevision {
 }
 
 impl NativeRevision {
-    /// Native publications since this live owner opened, for diagnostics.
-    /// Compare complete tokens to identify the accepted authority.
     pub fn sequence(&self) -> u64 { self.sequence }
 
-    /// Whether both tokens belong to the same live World, independently of
-    /// which accepted native generation they identify.
     pub fn same_source(&self, other: &Self) -> bool { Rc::ptr_eq(&self.owner, &other.owner) }
 
     fn next(&self) -> Result<Self, String> {
@@ -77,8 +68,6 @@ impl OpenWorld {
     }
 }
 
-// Compare durable authority directly, avoiding two full witness encodings
-// and genesis clones just to detect an unchanged product transaction.
 fn same_authority(a: &Session, b: &Session) -> bool {
     a.sim.state() == b.sim.state()
         && a.branch == b.branch && a.entries == b.entries && a.checkpoints == b.checkpoints
@@ -90,8 +79,6 @@ impl World {
     pub fn new(session: Session) -> Self {
         Self::with_sections(session, BTreeMap::new())
     }
-    /// A world whose session and per-mode sections arrive together, as a
-    /// product handoff carries them.
     pub fn with_sections(session: Session, sections: BTreeMap<String, Vec<u8>>) -> Self {
         Self(Rc::new(RefCell::new(OpenWorld {
             session: Arc::new(session),
@@ -103,14 +90,10 @@ impl World {
         })))
     }
     pub fn share(&self) -> Self { Self(self.0.clone()) }
-    /// Give a session host sole ownership of this live world. Otherwise an
-    /// external handle could publish outside its accepted-record sequence.
     pub fn into_exclusive(self) -> Result<Self, String> {
         if Rc::strong_count(&self.0) != 1 { return Err("world has shared owners".into()); }
         Ok(self)
     }
-    /// Install the single publication gate for this shared world. The gate is
-    /// called with the old and candidate authority before each durable publish.
     pub fn install_commit_gate(&self, gate: Rc<dyn CommitGate>) -> Result<(), String> {
         let mut world = self.0.try_borrow_mut().map_err(|_| "world is being read")?;
         if world.commit_gate.is_some() {
@@ -119,8 +102,6 @@ impl World {
         world.commit_gate = Some(gate);
         Ok(())
     }
-    /// Transfer an unshared world's session and opaque sections to a product's
-    /// founding step. Shared live worlds cannot be taken apart.
     pub fn into_parts(self) -> Result<(Session, BTreeMap<String, Vec<u8>>), String> {
         let world = Rc::try_unwrap(self.0).map_err(|_|"world has shared owners")?.into_inner();
         Ok((Arc::unwrap_or_clone(world.session), world.sections))
@@ -144,15 +125,11 @@ impl World {
         let world = self.0.try_borrow().map_err(|_| "world is being advanced")?;
         Ok(read(&world.session))
     }
-    /// The session and every mode's opaque section bytes, borrowed at one
-    /// cut. Reading creates no Session or authority.
     pub fn read_sections<T>(&self, read: impl FnOnce(&Session, &BTreeMap<String, Vec<u8>>) -> T)
         -> Result<T, String> {
         let world = self.0.try_borrow().map_err(|_| "world is being advanced")?;
         Ok(read(&world.session, &world.sections))
     }
-    // Only the admitted world driver calls these. A candidate also protects
-    // compound native operations whose individual implementation can refuse.
     pub fn command(&self, command: Command) -> Result<String, String> {
         self.transaction(None, |session| session.command(command))
     }
@@ -162,24 +139,17 @@ impl World {
     pub fn cut(&self) -> Result<Cut, String> {
         Ok(self.0.try_borrow().map_err(|_| "world is being advanced")?.cut())
     }
-    /// The session borrowed for reading, as a driver's accessors lend it.
-    /// Hold it no longer than a read: a transaction refuses while it lives.
     pub fn session(&self) -> Result<std::cell::Ref<'_, Session>, String> {
         let world = self.0.try_borrow().map_err(|_| "world is being advanced")?;
         Ok(std::cell::Ref::map(world, |open| open.session.as_ref()))
     }
-    /// A read-only handle to the accepted session. A worker can read this
-    /// generation after a later transaction publishes a replacement.
     pub fn session_snapshot(&self) -> Result<Arc<Session>, String> {
         let world = self.0.try_borrow().map_err(|_| "world is being advanced")?;
         Ok(Arc::clone(&world.session))
     }
-    /// One mode's section bytes, if it has any.
     pub fn section(&self, mode: &str) -> Result<Option<Vec<u8>>, String> {
         Ok(self.0.try_borrow().map_err(|_| "world is being advanced")?.sections.get(mode).cloned())
     }
-    /// Replaces one mode's section alone, for a product whose native admission
-    /// has already published. Identical bytes leave the revision alone.
     pub fn put_section(&self, mode: &str, bytes: Vec<u8>) -> Result<(), String> {
         let mut world = self.0.try_borrow_mut().map_err(|_| "world is being read")?;
         if world.sections.get(mode) != Some(&bytes) {
@@ -201,13 +171,9 @@ impl World {
         }
         Ok(())
     }
-    /// Changes accepted since this world opened, mode sections included,
-    /// which a cut alone misses. Endpoints sharing the world stale on it.
     pub fn revision(&self) -> Result<u64, String> {
         Ok(self.0.try_borrow().map_err(|_| "world is being advanced")?.revision)
     }
-    /// Opaque, in-memory native authority identity. Section-only publication
-    /// preserves it; reads do not compute a native cut or allocate native IDs.
     pub fn native_revision(&self) -> Result<NativeRevision, String> {
         Ok(self.0.try_borrow().map_err(|_| "world is being advanced")?.native_revision.clone())
     }
@@ -246,9 +212,6 @@ impl World {
         self.transaction(Some(before), admit)
     }
 
-    /// Performs synchronous owner work against the current accepted world.
-    /// Use this only when the owner holds the world exclusively for the
-    /// operation; deferred work must keep using `product` with its saved cut.
     pub fn product_current<T>(
         &self,
         admit: impl FnOnce(&mut Session) -> Result<T, String>,
@@ -256,7 +219,6 @@ impl World {
         self.transaction(None, admit)
     }
 
-    /// Native admission and the mode sections it rewrites publish together.
     pub fn product_sections<T>(
         &self, before: Cut,
         admit: impl FnOnce(&mut Session, &BTreeMap<String, Vec<u8>>)

@@ -1,9 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 import {matchesRule, ruleForPart, svg} from "./drawing.js";
 
-// Oblique anatomical coordinates. The main stem runs across the page, height
-// runs up it and the sideways component separates left and right branches.
 function project([x,y,z]) { return [(z+0.36*x)*16,(-y+0.88*x)*11]; }
 
 function outline(part) {
@@ -46,8 +42,6 @@ function sockets(part,founder,map) {
     }
     if (run!==1 || slot!==0) return [];
     const choices=[];
-    // Short stems can express the same position with multiple anchors. Retain
-    // the authored anchor where possible so a drop in place round-trips it.
     const anchors={Base:0,Middle:Math.floor(stems.length/2),Tip:stems.length-1};
     for (const anchor of new Set([map.grammar.seed[1].anchor,...Object.keys(anchors)])) {
         const parent=stems[anchors[anchor]];

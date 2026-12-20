@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored lineage mechanics and capacity modifiers (427, 429, 827).
-//! Named trait inputs are native presence readings, not invented gene weights.
-
 use super::*;
 use crate::{Result, rules::{Expr, Reading, Rules}, schema::{Key, WorldTraits}, simulation::State};
 use serde::{Deserialize, Serialize};
@@ -14,25 +8,18 @@ pub enum Stacking { Sum, Highest, Lowest, Product, Replace }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CapacityLayer {
-    /// This layer's output name, available only to later layers.
     pub key: Key,
-    /// The world's effect vocabulary, independent of any glyph correspondence.
     pub effect: Key,
     pub stacking: Stacking,
-    /// Name of this layer's aggregate explicit values inside `reading`.
     pub input: Key,
-    /// Declares how the aggregate and earlier readings yield capacity.
     pub reading: Expr,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CapacityRules {
-    /// Name of the trait mechanic's result, available to all later layers.
     pub key: Key,
-    /// Expression input name -> native lineage trait key. Presence is 1 or 0.
     pub trait_inputs: BTreeMap<Key, Key>,
     pub mechanic: Expr,
-    /// World order, never modifier insertion order or a fixed stacking default.
     pub layers: Vec<CapacityLayer>,
 }
 
@@ -88,7 +75,6 @@ impl CapacityRules {
         Ok(())
     }
 
-    /// Fundamental effects retain the world's existing glyph vocabulary.
     pub fn validate_world(&self, world: &WorldTraits) -> Result<()> {
         if self.layers.iter().any(|layer| !world.canon.glyphs.iter().any(|glyph| glyph.effect == layer.effect)) {
             return Err("capacity modifier names an effect outside the world's vocabulary".into());
@@ -122,9 +108,6 @@ pub fn capacity(state: &State, rules: &Rules, at: Substrate, identity: &Identity
 }
 
 impl CapacityRules {
-    /// Pure authored arithmetic shared by the independent stock interpreter.
-    /// An unnamed host has no substrate selector; explicitly selected hosts
-    /// remain named singletons in that interpreter.
     pub(crate) fn resolve(&self, traits: &BTreeSet<Key>, at: Option<Substrate>,
         identity: &Identity, modifiers: &[CapacityModifier]) -> Result<u64> {
     let mut values: BTreeMap<Key, i64> = self.trait_inputs.iter()

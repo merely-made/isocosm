@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A read-only observer for the optional-gland founding editor. The registered
-//! native ecology and development rules do all the work in a grouped session.
-
 use cosmograph::{
     Execution, Founding, Session,
     ecology::Ward,
@@ -126,7 +120,6 @@ impl Totals {
 
     fn frame(&self, session: &Session, gland_run: Forms) -> Result<Value, String> {
         let living = living_forms(session, gland_run);
-        // Preview entering at this tick. The continuing timeline stays unobserved.
         let mut entry = session.clone();
         cosmograph::bench::inspect_first_actor(&mut entry)?;
         Ok(
@@ -146,8 +139,6 @@ fn living_forms(session: &Session, gland_run: Forms) -> [u64; 2] {
     living
 }
 
-/// Sample the same edited template in three independently founded habitats.
-/// These sessions never join or advance the player's chosen world.
 fn reference_habitats(founding: &Founding, gland_run: Forms) -> Result<Vec<Value>, String> {
     (1..=3).map(|offset| {
         let mut reference = founding.clone();
@@ -199,8 +190,6 @@ struct Choice {
     cells: u32,
 }
 
-/// Only native, optional defensive tissues this plant can grow under the
-/// current world rules fit this slot. Show the strengths the sim will read.
 fn trait_bank(founding: &Founding) -> Vec<Choice> {
     cosmograph::catalog::parts()
         .iter()

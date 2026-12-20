@@ -1,11 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{Border, Id, Journey};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-/// Human-readable site records remain numeric; binary wire has explicit tags.
-/// Native legacy witnesses use their separate preimage, never these wire tags.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EventPlace { Site(Id), Journey(Journey) }
 
@@ -14,8 +9,6 @@ pub enum EventPlace { Site(Id), Journey(Journey) }
 enum JsonPlace { Site(Id), Journey(Journey) }
 #[derive(Serialize, Deserialize)]
 enum BinaryPlace { Site(Id), Journey(Plain), Routed(Plain, (u8, u8, bool)) }
-/// A journey's binary form without its border, as before 1057; a border
-/// rides beside it whole, its `flipped` never skipped.
 #[derive(Serialize, Deserialize)]
 struct Plain { from: Id, to: Id, departed: super::Tick, arrives: super::Tick }
 impl From<Journey> for Plain {

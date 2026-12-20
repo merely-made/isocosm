@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A small native world with two joined participants, each playing one
-//! embodied subject, for this crate's tests and the shell's.
-
 use std::collections::BTreeSet;
 
 use cosmograph::{Command, Execution, Founding, Session};

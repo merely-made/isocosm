@@ -1,23 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Identity-ordered component access (sim-execution D42), initially for
-//! derived views. Callers supply native identities; stores allocate none.
-//!
-//! [`ReadStore`] separates queries from physical layout. Only [`SparseStore`]
-//! is implemented here: interval, paged-column and singleton storage remain
-//! E9 work. A derived store is rebuilt from accepted native state, not saved
-//! as another authority. Source/history stamps belong to its caller.
-
 use crate::schema::Id;
 use std::{cmp::Ordering, collections::BTreeMap, sync::Arc};
 
-/// A component read by native identity, independently of its storage layout.
-///
-/// `iter` must yield each present identity exactly once, in strictly ascending
-/// order, with the same value `get` reads. Membership is explicit: storing a
-/// cohort's first identity does not insert its other members. A future
-/// interval backend must declare how it presents its spans under this contract.
 pub trait ReadStore<T> {
     type Iter<'a>: Iterator<Item = (Id, &'a T)>
     where
@@ -28,13 +11,6 @@ pub trait ReadStore<T> {
     fn iter(&self) -> Self::Iter<'_>;
 }
 
-/// Sparse, typed components keyed by caller-provided native identities.
-///
-/// Cloning shares the ordered map. The first subsequent write copies its keys
-/// and payload handles; unchanged payloads stay shared and need not implement
-/// `Clone`. `set` and `remove` never change another snapshot. As with `Arc`,
-/// interior mutability inside a payload remains the payload's own contract.
-/// There is deliberately no mutable payload reference or serialization here.
 #[derive(Debug)]
 pub struct SparseStore<T> {
     rows: Arc<BTreeMap<Id, Arc<T>>>,
@@ -73,13 +49,10 @@ impl<T> SparseStore<T> {
         self.rows.get(&id).map(Arc::as_ref)
     }
 
-    /// Inserts or replaces one component. No other identity is affected.
     pub fn set(&mut self, id: Id, value: T) {
         Arc::make_mut(&mut self.rows).insert(id, Arc::new(value));
     }
 
-    /// Removes one component, reporting whether it was present. A missing
-    /// identity does not copy a shared map.
     pub fn remove(&mut self, id: Id) -> bool {
         if !self.rows.contains_key(&id) {
             return false;
@@ -110,7 +83,6 @@ impl<T> ReadStore<T> for SparseStore<T> {
     }
 }
 
-/// Borrowed sparse rows in ascending native identity order.
 pub struct Iter<'a, T> {
     rows: std::collections::btree_map::Iter<'a, Id, Arc<T>>,
 }
@@ -130,11 +102,6 @@ impl<'a, T> Iterator for Iter<'a, T> {
 impl<T> ExactSizeIterator for Iter<'_, T> {}
 impl<T> std::iter::FusedIterator for Iter<'_, T> {}
 
-/// Intersects two component memberships by merging their ordered reads.
-///
-/// Yields `(identity, left, right)` once per common identity in ascending
-/// order, independent of insertion/removal history. It borrows both stores,
-/// allocates nothing and reads at most the sum of their row counts.
 pub fn intersection<'a, A: 'a, B: 'a, L, R>(
     left: &'a L,
     right: &'a R,

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What each line amounts to at a boundary (legacy `score::readings`),
-//! read from the world and never accumulated. A reading of nothing is no
-//! reading, so a line that holds nothing has no growth mark.
-
 use crate::{schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -12,12 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const GROWTH: &str = "feat:growth";
 pub const SPREAD: &str = "feat:spread";
 pub const ENDURANCE: &str = "feat:endurance";
-/// The readings of who a line could trade with: this, then a good's key.
 pub const PARTNERS: &str = "feat:partners:";
 
-/// For each good a member of `lineage` could be given in a settled exchange
-/// where it now lives, how many other lineages there could give it: what a
-/// body's organs make possible, before price and stock.
 pub(super) fn neighbours(sim: &Simulation, lineage: &str) -> Vec<Reading> {
     let rules = &sim.genesis().rules;
     let residents: Vec<_> = sim.state().population.groups.values().map(|g| &g.entity).filter(|e| e.alive).collect();
@@ -42,7 +31,6 @@ pub(super) fn neighbours(sim: &Simulation, lineage: &str) -> Vec<Reading> {
     givers.into_iter().map(reading).collect()
 }
 
-/// One measurement of one line.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Reading {
     pub lineage: Key,
@@ -57,8 +45,6 @@ struct Tally {
     oldest: Tick,
 }
 
-/// Every reading worth noting now, by line then feat: living matter held,
-/// sites lived at, and the oldest living member's age.
 pub fn readings(sim: &Simulation) -> Vec<Reading> {
     let s = sim.state();
     let rules = &sim.genesis().rules;

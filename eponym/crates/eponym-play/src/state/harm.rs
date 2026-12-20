@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Harm handed to the sim as wounds (wing rulings 669, 707 to 711 and 767):
-//! a whole-body harm out of a hundred becomes that share of the body's
-//! living cells lost from a part drawn by its cells, and a part the game's
-//! strike cut is wounded through every cell, which severs it (711). A
-//! severing moves the body's revision and reconciles its admitted anatomy;
-//! a wound alone does not (717).
-
 use cosmograph_overlay::eponym::{Blow, EponymHandoff};
 use cosmograph_overlay::{ActKey, EntityHandle, Harm, PartHandle, Wound, WoundSeverity};
 use isometer_core::PartId;
@@ -21,8 +11,6 @@ use super::GameState;
 mod native_source_tests;
 
 impl GameState {
-    /// Wounds `subject` by `harm` and through `severed`; returns its
-    /// revision after, whether it died, and the events of any severing.
     pub(super) fn harm(
         &mut self,
         tick: Tick,
@@ -54,7 +42,6 @@ impl GameState {
     fn injury(&self, subject: SubjectId, harm: u16, severed: &[PartId]) -> Result<Harm, GameError> {
         let entity = self.entity_of(subject)?;
         Ok(Harm {
-            // The current native calibration is cells, preserving 767's lowering.
             vigour_drained: if severed.is_empty() {
                 u64::from(self.cells_for(entity, harm))
             } else {
@@ -100,7 +87,6 @@ impl GameState {
         Ok((revision, died, events))
     }
 
-    /// The cells a whole-body harm out of a hundred takes, at least one.
     fn cells_for(&self, entity: cosmograph::schema::Id, harm: u16) -> u32 {
         if harm == 0 {
             return 0;
@@ -115,8 +101,6 @@ impl GameState {
         (living * u64::from(harm)).div_ceil(100).max(1) as u32
     }
 
-    /// Reconciles `subject`'s admitted anatomy to `revision`, the parts in
-    /// `cut` severed, and lets fall what was worn on them.
     pub(super) fn reconcile(
         &mut self,
         tick: Tick,

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 240: a world's competitions run at once in a tick, each against
-//! its members' state at the tick's start, and settle at the tick's end.
-//! What a member takes from each is gathered, and the acts that settle it
-//! run in one order for both runners: every round's strain, then the reserve
-//! it spent, summed and capped at what it holds, then what it won,
-//! competition by competition in the order of what they contest.
-
 use super::{
     Competition, Competitor,
     fight::{Act, Fight},
@@ -18,7 +8,6 @@ use std::collections::BTreeMap;
 #[cfg(test)]
 mod tests;
 
-/// What one member takes from one competition in a tick.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Take {
     pub rounds: u64,
@@ -33,8 +22,6 @@ impl Take {
             ..Self::default()
         }
     }
-    /// One side's take from a fight: the rounds it fought, the reserve it
-    /// spent, and the ration if it won.
     pub fn fought(f: &Fight, side: usize, ration: u64) -> Self {
         let rounds = f.acts[side].iter().filter(|a| **a == Act::Round).count() as u64;
         Self {
@@ -48,9 +35,6 @@ impl Take {
     }
 }
 
-/// The acts, by process, that settle what `member` took, in the order they
-/// run. A lineage spends its reserve one way in every competition it enters
-/// (checked at admission), so the cap falls the same whatever the order.
 pub fn settlement(
     competitions: &BTreeMap<Key, Competition>,
     member: &Entity,

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{Bench, Child, Page, Panel, Version};
 use crate::app::bench::sim::{button, founding_input as input};
 use cambium::{clickable, el, focusable, text};
@@ -322,7 +319,6 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
             let cosmograph::flows::MadeBy::Process(key) = &flow.made_by else {
                 continue;
             };
-            // The tissue in passage is the one leg that names both partners.
             if flow.from.1 == cosmograph::ecology::IN_PASSAGE && flow.to.1 == flow.from.1
                 && !flow.internal()
                 && let (Some(payer), Some(drawer)) = (flow.from.0.body(), flow.to.0.body())
@@ -354,8 +350,6 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
         for ((key, direction), amount) in processes {
             out.push(words(format!("#{id} · {key} · {amount} mg {direction}")));
         }
-        // Who this body could trade with where it stands, read from the
-        // organs each has now; one line for each other lineage.
         let mut partners = std::collections::BTreeMap::new();
         for group in state.population.groups.values() {
             let other = &group.entity;

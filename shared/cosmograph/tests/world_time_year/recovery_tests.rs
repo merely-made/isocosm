@@ -1,15 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1173's predicate over hand-made monthly residents.
-
 use super::{
     Outcome,
     recovery::{DIETS, Resolution, Residents, judge, outcome},
 };
 use std::collections::BTreeMap;
 
-/// Every diet resident at both sites for `months` + 1 samples.
 fn whole(months: usize) -> Vec<Residents> {
     let by: BTreeMap<&'static str, u64> = DIETS.iter().map(|&d| (d, 3)).collect();
     vec![BTreeMap::from([(0, by.clone()), (1, by)]); months + 1]
@@ -48,7 +42,6 @@ fn a_diet_gone_everywhere_fails() {
     set(&mut months, 10..12, 1, "omnivore", 0);
     let (patch, global) = judge(&months);
     assert_eq!(global.iter().map(|g| (g.diet, g.month)).collect::<Vec<_>>(), [("omnivore", 10), ("omnivore", 11)]);
-    // A return within six months does not excuse the footprint's loss.
     assert!(patch.iter().all(|l| l.resolution == Resolution::Returned));
     assert_eq!(outcome(&patch, &global, 24), Outcome::Failed);
     assert_eq!(outcome(&patch, &global, 11), Outcome::Failed, "a failure shows before two years");
@@ -56,7 +49,6 @@ fn a_diet_gone_everywhere_fails() {
 
 #[test]
 fn a_patch_loss_a_global_loss_overtakes_reads_held_elsewhere_then_global() {
-    // Site 1 loses its predators at month 5; site 0 holds them until month 20.
     let mut months = whole(24);
     set(&mut months, 5..25, 1, "predator", 0);
     set(&mut months, 20..25, 0, "predator", 0);
@@ -71,8 +63,6 @@ fn a_patch_loss_a_global_loss_overtakes_reads_held_elsewhere_then_global() {
 
 #[test]
 fn a_lineage_loss_is_reported_only() {
-    // Two lineages share each diet in a web of ten; one of a pair dying out
-    // leaves the diet held, so residents by diet never fall to nothing.
     let months = whole(24);
     let (patch, global) = judge(&months);
     assert!(patch.is_empty() && global.is_empty());

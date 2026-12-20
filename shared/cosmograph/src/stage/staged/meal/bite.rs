@@ -1,30 +1,17 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eaten, and it harms (spoilage, lineage-rounds D37): a meal of matter the
-//! eater's mouth admits but does not tolerate still happens, and its eater
-//! takes the rule's wound after it. Without the rule nothing here acts and
-//! a mouth refuses what it does not admit.
-
 use super::*;
 use crate::{
     ecology::Flesh,
     mosaic::ports::admission::{Cause, Eaten, Source},
 };
 
-/// What a harming bite was of: the age of its flesh, its lineage, and why.
 pub(super) type Harmed = (Flesh, Key, Cause);
 
-/// What a bite cost its eater: the wound of matter it does not tolerate, and
-/// what the guard rule's wards did (`super::guard`).
 #[derive(Default)]
 pub(super) struct Harms {
     pub eater: Option<Harmed>,
     pub wards: Vec<super::guard::Warded>,
 }
 
-/// The draw slot of the wound a bite deals its eater, apart from the slots
-/// an authored `Wound` names.
 const WOUND_SLOT: u8 = 250;
 
 impl Staged<'_> {
@@ -40,7 +27,6 @@ impl Staged<'_> {
         Ok(())
     }
 
-    /// Eats, then pays for what the mouth does not tolerate.
     pub(in crate::stage::staged) fn meal(
         &mut self,
         from: Binding,
@@ -59,9 +45,6 @@ impl Staged<'_> {
         Ok(())
     }
 
-    /// The class, lineage and cause of the first of `keys` (matter the meal
-    /// took) that harms the eater's mouth; none where no rule is set, the
-    /// meal has no declared mouth, or the mouth tolerates all of it.
     pub(super) fn untolerated<'k>(
         &mut self,
         from: Binding,
@@ -78,8 +61,6 @@ impl Staged<'_> {
         };
         let intake = feeding.intake(&self.stage.bodies[&self.stage.actor], id)?;
         let Some(port) = crate::mosaic::ports::active(intake) else { return Ok(None) };
-        // What the body's other organs tolerate counts too (a repertoire's
-        // tolerance organ, D37); in a founded body only the mouth has any.
         let port = port.with_tolerance_bits(crate::mosaic::ports::ports(&self.stage.bodies[&self.stage.actor]).tolerance_bits());
         let bitten = self.stage.bitten;
         let prey = self.body(from)?;
@@ -101,7 +82,6 @@ impl Staged<'_> {
             Cause::Flesh => rules.spoilage.map(|rule| rule.harm),
             Cause::Tough => rules.categories.map(|rule| rule.harm),
         };
-        // A planning pass only counts what a meal would take.
         let Some(cells) = cells.filter(|_| self.stage.demands.is_none()) else {
             return Ok(());
         };
@@ -126,8 +106,6 @@ impl Staged<'_> {
         Ok(())
     }
 
-    /// Records a ward's work on a bite and wounds the eater for the wounds
-    /// among them. A planning pass only counts what a meal would take.
     fn hurt_by_ward(&mut self, from: Binding, warded: super::guard::Warded) -> Result<()> {
         if self.stage.demands.is_some() {
             return Ok(());

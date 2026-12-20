@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The producer's two contracts, over the same hand-made documents the query
-//! receipts use: no product world is in scope here either.
-
 use cambium_rootstock::{ProducerFrameInfo, ProducerFramePurpose, ResolvedAppearance};
 use isometer_core::{BodyDocument, VolumeRef};
 
@@ -27,19 +18,14 @@ fn device() -> Option<(wgpu::Device, wgpu::Queue)> {
     crate::test_gpu::device()
 }
 
-/// The shape a product's source takes: it owns the scene, builds the frame,
-/// and declares its inputs without drawing them.
 struct Specimen {
     scene: Scene,
     documents: Vec<BodyDocument>,
     volumes: DeclaredExtentVolumes,
     poses: Vec<Pose>,
-    /// Bumped by a host that changed an anatomy; the pose is separate.
     revision: u64,
     half_height: f32,
-    /// A host's own refusal, as the bench's non-opaque tint is.
     refuse: Option<String>,
-    /// Encodes this source actually ran, against the producer's own count.
     draws: u64,
     animate: bool,
 }
@@ -120,8 +106,6 @@ impl SceneSource for Specimen {
         let revision = self.revision;
         Ok(SceneSignature {
             size: request.size,
-            // The producer writes this from the request either way; a source
-            // that declares it names the same number.
             render_scale: request.render_scale,
             camera: Some(self.camera(request.aspect)),
             terrain_revision: None,
@@ -136,8 +120,6 @@ impl SceneSource for Specimen {
 
     fn frame(&mut self, request: &FrameRequest<'_>) -> Result<Option<wgpu::TextureView>, String> {
         let camera = self.camera(request.aspect);
-        // A source sizes its scene from the request it is handed, which at a
-        // render scale is already the scaled size.
         if [self.scene.width, self.scene.height] != request.size {
             self.scene.resize(request.size[0], request.size[1]);
         }
@@ -212,8 +194,6 @@ fn a_presentation_only_transition_defeats_the_unchanged_input_skip() {
     assert_eq!(producer.renders(), 2);
 }
 
-/// One request at a leaf size and a pixel grid: `size` is the leaf's, and the
-/// scene inside it draws at `size / scale`.
 fn scaled<'a>(
     device: &'a wgpu::Device,
     queue: &'a wgpu::Queue,
@@ -231,9 +211,6 @@ fn scaled<'a>(
     }
 }
 
-/// A texture's RGBA8 bytes, straight off the texture rather than through
-/// [`Scene::capture`], so nothing but the pass under test is between the two
-/// images a scale receipt compares.
 fn read_back(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -288,9 +265,6 @@ fn pixel(bytes: &[u8], width: u32, x: u32, y: u32) -> [u8; 4] {
     bytes[at..at + 4].try_into().expect("four channels")
 }
 
-/// Plan §7 condition 5: the skip signature covers the camera, the size and
-/// every body's identity, revision and pose, and a frame that repeats them
-/// costs no encode.
 #[test]
 fn an_unchanged_frame_neither_encodes_nor_advances_the_generation() {
     let Some((device, queue)) = device() else {
@@ -333,7 +307,6 @@ fn an_unchanged_frame_neither_encodes_nor_advances_the_generation() {
     assert_eq!(producer.renders(), 2);
     assert_eq!(producer.signature(), &banked, "the same inputs, redrawn");
 
-    // A changed pose is a changed picture with needs_frame false.
     producer.source_mut().poses[1].position[1] = 1.5;
     assert!(
         producer
@@ -347,8 +320,6 @@ fn an_unchanged_frame_neither_encodes_nor_advances_the_generation() {
     assert_ne!(producer.signature(), &banked);
     assert_eq!(producer.signature().bodies[1].pose.position[1], 1.5);
 
-    // And so is a changed anatomy revision at an unchanged pose, and a camera
-    // the host reframed.
     for change in [
         (|s: &mut Specimen| s.revision += 1) as fn(&mut Specimen),
         |s: &mut Specimen| s.half_height = 6.0,
@@ -374,7 +345,6 @@ fn an_unchanged_frame_neither_encodes_nor_advances_the_generation() {
         None::<Cutaway>
     );
 
-    // A suspension keeps the retained geometry and spends the banked frame.
     let cached = producer.cached_bodies();
     assert!(cached > 0, "geometry was cached");
     producer.suspend();
@@ -395,8 +365,6 @@ fn an_unchanged_frame_neither_encodes_nor_advances_the_generation() {
     assert_eq!(producer.renders(), renders + 1);
 }
 
-/// Plan §7 condition 5: the output contract is fixed, and a skip leaves the
-/// document's last image in place rather than an empty slot.
 #[test]
 fn the_produced_texture_is_straight_alpha_encoded_srgb() {
     let Ok(core) = genet_render_host::RenderCore::boot(netrender::NetrenderOptions::default())
@@ -439,8 +407,6 @@ fn the_produced_texture_is_straight_alpha_encoded_srgb() {
     assert_eq!(producer.renders(), 1);
 }
 
-/// A source that refuses the request leaves the banked frame alone, so the
-/// inputs it already drew still skip once the refusal clears.
 #[test]
 fn a_refused_request_neither_banks_nor_spends_the_last_frame() {
     let Some((device, queue)) = device() else {
@@ -465,7 +431,6 @@ fn a_refused_request_neither_banks_nor_spends_the_last_frame() {
     assert_eq!(producer.draws, 1);
     assert_eq!(producer.signature(), &banked, "and forgets nothing");
 
-    // Cleared, with nothing else moved, the banked frame still skips.
     producer.source_mut().refuse = None;
     assert!(
         producer

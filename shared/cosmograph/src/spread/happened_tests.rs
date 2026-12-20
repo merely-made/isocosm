@@ -1,12 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::tests::fixture;
 use super::*;
 use crate::{Execution, Session, rules::{Expr, Reading}, schema::*, simulation::State};
 use std::collections::BTreeMap;
 
-/// The fixture's states, its rules and what it names.
 struct Pair { rules: crate::rules::Rules, before: State, host: Id, surface: Identity }
 
 fn pair() -> Pair {

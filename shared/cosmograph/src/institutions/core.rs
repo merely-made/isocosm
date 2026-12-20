@@ -1,9 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
-/// Constitutional inputs shared by participant and scheduled-body proposals.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProposalCore {
@@ -20,7 +16,6 @@ impl From<&Proposal> for ProposalCore {
     }
 }
 
-/// Every request is supplied by the author; this catalogue generates no agenda.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BodyProducer { pub actor: Id, pub process: Key, pub polity: PolityId, pub step: BodyStep }
@@ -43,7 +38,6 @@ impl BodyStep {
 #[serde(deny_unknown_fields)]
 pub struct BodyProposal {
     pub core: ProposalCore, pub act: ActWitness,
-    /// Genuine participant approvals may join a body's native proposal.
     #[serde(default, skip_serializing_if="BTreeMap::is_empty")]
     pub votes: BTreeMap<Id, Approval>,
     #[serde(default, skip_serializing_if="Option::is_none")]

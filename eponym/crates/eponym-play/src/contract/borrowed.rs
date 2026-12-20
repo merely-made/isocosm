@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's existing contract receiver, borrowing the host's native session.
-
 use cosmograph::{Session, Command, Simulation, schema::Id, directing::readings::View};
 use isometer_space::volume::Volume;
 use crate::WorldError;
@@ -14,13 +9,11 @@ pub struct Borrowed<'a> {
 }
 
 impl<'a> Borrowed<'a> {
-    /// The named native region is re-lifted from this exact session.
     pub fn new(session: &'a mut Session, site: Id, min: [i64; 2],
         max: [i64; 2], depth: i64) -> Result<Self, WorldError> {
         let volume = session.sim.volume(site, min, max, depth).map_err(|_| WorldError::Refused)?;
         Ok(Self { session, site, volume })
     }
-    /// Preserve the standalone owner's existing coordinate window.
     pub(crate) fn over_volume(session: &'a mut Session, site: Id, volume: &Volume) -> Self {
         Self { session, site, volume: volume.clone() }
     }

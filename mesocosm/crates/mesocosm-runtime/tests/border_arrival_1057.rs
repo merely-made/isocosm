@@ -1,23 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1057: on a torus two sites high, each of a pair's two routes lands
-//! its traveller at the edge of the destination that route enters by. With
-//! `MESOCOSM_1057_PICTURE` set, the landings are written there as data for
-//! a top-down picture.
-
 use cosmograph::{Command, Execution, Session, rules::{Effect, Query}, spatial::embodiment};
 use mesocosm_runtime::{Founded, spatial::Game};
 use std::collections::BTreeMap;
 
-/// Seed 14 draws a torus whose sites 0 and 3 both have ground; earlier torus
-/// seeds (1, 1793482854536437400 among them) seat no one on one of a pair.
 const SEED: u64 = 14;
 
 struct Trip { founded: Founded, from: u64, to: u64, travellers: Vec<u64>, acts: Vec<(String, u8)>, side: i64 }
 
-/// New play's founding (A1 rates, a spaced roster of varied bodies), each
-/// of a seated site's two parallel routes given an act with no mood gate.
 fn trip() -> Trip {
     let mut founded = Founded::generated(SEED, 60).unwrap();
     let mut domain = founded.genesis.founding.clone().unwrap();
@@ -37,7 +25,6 @@ fn trip() -> Trip {
     let g = &mut founded.genesis;
     let partner = |from: u64| g.sites[&from].routes.iter().map(|r| r.to)
         .find(|to| g.sites[&from].routes.iter().filter(|r| r.to == *to).count() == 2);
-    // A destination with no ground seats no one and lands no one.
     let (&from, ids) = seated.iter().find(|(from, ids)| ids.len() >= 2
         && partner(**from).is_some_and(|to| seated.contains_key(&to))).expect("a seated torus pair");
     let to = partner(from).unwrap();
@@ -85,7 +72,6 @@ fn each_torus_route_arrives_at_the_edge_it_enters_by() {
         let j = session.sim.state().population.get(actor).unwrap().journey.unwrap();
         assert!(j.border.is_some(), "routed movement records the border crossed");
     }
-    // Each landing is read as it happens: a native mover may set out again.
     let mut landed = BTreeMap::new();
     for _ in 0..12 {
         let _ = game.advance_clock(&mut session).unwrap();
@@ -104,9 +90,6 @@ fn each_torus_route_arrives_at_the_edge_it_enters_by() {
     assert_eq!(restored.sim.state_hash(), session.sim.state_hash());
 }
 
-/// The landings as data for a top-down picture: each traveller's terrain
-/// window (ground tops, water marked), its body's boxes and the edge it
-/// entered by.
 fn picture(trip: &Trip, session: &Session, game: &Game, path: &str) {
     let t = session.sim.genesis().rules.spatial_templates.as_ref().unwrap();
     let mut panels = Vec::new();

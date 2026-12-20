@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A bounded seed-9 window: capture choices where made, before cache clearing.
-
 use super::*;
 use crate::directing::choice::trace;
 use std::collections::BTreeMap;

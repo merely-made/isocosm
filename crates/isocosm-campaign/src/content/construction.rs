@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Versioned construction values inside the existing pack generator carrier.
-//! This is a proposal, never a campaign/body mutation. Admission uses current
-//! product-supplied parts and rules; successful inspection does not reserve charge.
-
 use crate::GenValue;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,11 +14,9 @@ const MAX_PAYLOAD_BYTES: usize = 256 * 1024;
 pub struct ConstructionProposal {
     pub schema: u32,
     pub network_schema: u16,
-    /// Pack/generator identity chosen by the host, preserved with the result.
     pub generator: String,
     pub seed: u64,
     pub network: FunctionalNetwork,
-    /// A coordinated batch. Each operation competes for the same finite supply.
     pub operations: Vec<EvaluationRequest>,
 }
 
@@ -41,8 +32,6 @@ pub enum ConstructionError {
 }
 
 impl ConstructionProposal {
-    /// Carry an accepted sampled blueprint forward, without reconstructing it
-    /// from its seed on a peer or after a generator update.
     pub fn from_blueprint(
         generator: String,
         blueprint: &wing_functions::generation::GeneratedBlueprint,
@@ -57,7 +46,6 @@ impl ConstructionProposal {
             operations,
         }
     }
-    /// Keep the public generator enum and its existing postcard variant ordering.
     pub fn to_gen_value(&self) -> Result<GenValue, ConstructionError> {
         self.check_header()?;
         let value =
@@ -115,8 +103,6 @@ impl ConstructionProposal {
         Ok(())
     }
 
-    /// Inspect against today's body and world rules, including cumulative costs.
-    /// Deserialization alone is never admission or authorization to execute.
     pub fn inspect(
         &self,
         live: &BTreeSet<PartRef>,

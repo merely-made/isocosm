@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What the world's materials, fields and settings make of the cell grain:
-//! the reference passes' rules, and what the sim reads beside them (each
-//! material's burn and account, the conversions, the settings).
-
 use crate::{Result, schema::*, simulation::Genesis};
 use isometer_space::cells::CellRules;
 use std::collections::BTreeMap;
 
-/// How a material burns, by ids: the mass a tick, the mass it spends as
-/// smoke before it is ash, and what it leaves and gives off.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Burns {
     pub rate: u64,
@@ -19,19 +10,14 @@ pub(crate) struct Burns {
     pub smoke: Option<u8>,
 }
 
-/// The cell grain's rules for one world.
 #[derive(Clone, Debug)]
 pub(crate) struct Physics {
     pub cells: CellRules,
-    /// The emitter channel that adds heat: the field naming `HEAT`.
     pub heat: Option<Key>,
     pub burns: Vec<Option<Burns>>,
-    /// A material's account, where it has a density.
     pub accounts: Vec<Option<Key>>,
-    /// What a full fluid cell meeting a material makes: (fluid, meets).
     pub meets: BTreeMap<(u8, u8), u8>,
     pub air: u8,
-    /// Baseline water flows: held cells are the site's level (case 1316).
     pub held: bool,
     pub settle: u32,
     pub cap: u32,
@@ -47,7 +33,6 @@ fn id(materials: &[Material], key: &str) -> Result<u8> {
 }
 
 impl Physics {
-    /// The world's cell grain, or none when nothing flows or burns.
     pub(crate) fn of(g: &Genesis) -> Result<Option<Self>> {
         let materials = &g.world.materials;
         if !materials
@@ -105,12 +90,10 @@ impl Physics {
         }))
     }
 
-    /// A flowing material's full amount, zero for any other.
     pub(crate) fn full(&self, m: u8) -> u32 {
         self.cells.full[usize::from(m)]
     }
 
-    /// A material's account, if it has one.
     pub(crate) fn account(&self, m: u8) -> Option<&Key> {
         self.accounts.get(usize::from(m)).and_then(Option::as_ref)
     }

@@ -1,18 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The blocks a box's own reading names: the four roles' (lump, rod,
-//! sheet, point), the tree's refinements (branch, joint) and the declared
-//! hollows (tube, shell). Coordinates are `(long, mid, thin)` at
-//! 1/`GENE_UNIT` of each half-extent; the genes each reads are listed on
-//! it, with the default and the range it clamps to.
-
 use super::*;
 
-/// The cosine of 0 to 4 sixteenths of a turn, at 1/`GENE_UNIT`.
 const QUARTER: [i64; 5] = [4096, 3784, 2896, 1567, 0];
 
-/// `(cos, sin)` of `k` sixteenths of a turn, at 1/`GENE_UNIT`.
 pub(super) fn turn16(k: usize) -> (i64, i64) {
     let cos = |k: usize| match k % 16 {
         k @ 0..=4 => QUARTER[k],
@@ -23,21 +12,11 @@ pub(super) fn turn16(k: usize) -> (i64, i64) {
     (cos(k), cos(k + 12))
 }
 
-/// A wall's thickness from `form:wall` (1024; 512 to 4096), a share of the
-/// thin half-extent, never under two thin radii.
 fn wall(f: &Frame<'_>) -> i64 {
     let share = f.gene("form:wall", 1024, 512, GENE_UNIT);
     frac(f.half(2), share).max(2 * THIN)
 }
 
-/// A mass: one ellipsoid filling the envelope.
-///
-/// - `form:girth` (4096; 1024 to 4096): its radii, as a share of the box.
-/// - `form:belly` (0; 0 to 2048): how far it sags, its top drawn down while
-///   its underside stays.
-/// - `form:lobes` (0; 0 to 6) and `form:lobe` (2048; 1024 to 3072): swells
-///   along its flanks, alternate sides, and their size against the thin
-///   half-extent.
 pub(super) fn lump(f: &mut Frame<'_>) {
     let girth = f.gene("form:girth", GENE_UNIT, 1024, GENE_UNIT);
     let belly = f.gene("form:belly", 0, 0, 2048);
@@ -62,15 +41,6 @@ pub(super) fn lump(f: &mut Frame<'_>) {
     }
 }
 
-/// A limb: a rounded cone along the long axis.
-///
-/// - `form:girth` (4096; 1024 to 4096): its radius against the slimmer
-///   cross half-extent.
-/// - `form:taper` (1024; −3584 to 3584): how much the far end narrows;
-///   negative narrows the near end.
-/// - `form:bend` (0; −4096 to 4096): its middle pushed along the mid axis.
-/// - `form:knob` (0; 0 to 4096): a ball on the far end, toward the full
-///   cross-section.
 pub(super) fn rod(f: &mut Frame<'_>) {
     let r0 = f.slim();
     let taper = f.gene("form:taper", 1024, -3584, 3584);
@@ -97,13 +67,6 @@ pub(super) fn rod(f: &mut Frame<'_>) {
     }
 }
 
-/// A plate: a flattened ellipsoid across the long and mid axes.
-///
-/// - `form:width` (4096; 1024 to 4096): its reach along the mid axis.
-/// - `form:thickness` (4096; 1024 to 4096): its share of the thin
-///   half-extent.
-/// - `form:rib` (0; 0 to 4096): a spar down the long axis, from a thin
-///   radius toward the thin half-extent.
 pub(super) fn sheet(f: &mut Frame<'_>) {
     let width = f.gene("form:width", GENE_UNIT, 1024, GENE_UNIT);
     let thickness = f.gene("form:thickness", GENE_UNIT, 1024, GENE_UNIT);
@@ -122,10 +85,6 @@ pub(super) fn sheet(f: &mut Frame<'_>) {
     }
 }
 
-/// A sensor: a bead.
-///
-/// - `form:bead` (4096; 1024 to 4096): its radii, as a share of the box.
-/// - `form:lens` (0; 0 to 4096): a second bead on the thin axis's far face.
 pub(super) fn point(f: &mut Frame<'_>) {
     let bead = f.gene("form:bead", GENE_UNIT, 1024, GENE_UNIT);
     let r = [0, 1, 2].map(|rank| frac(f.half(rank), bead));
@@ -138,13 +97,6 @@ pub(super) fn point(f: &mut Frame<'_>) {
     }
 }
 
-/// A rod with two or more children: a trunk to the centre and forks from
-/// it to the far face.
-///
-/// - `form:girth`: the trunk's radius, as a rod's.
-/// - `form:forks` (2; 2 to 4): how many.
-/// - `form:spread` (2048; 0 to 4096): how far their tips part across the
-///   mid and thin axes.
 pub(super) fn branch(f: &mut Frame<'_>) {
     let r0 = f.slim();
     let forks = f.gene("form:forks", 2, 2, 4) as usize;
@@ -167,19 +119,12 @@ pub(super) fn branch(f: &mut Frame<'_>) {
     }
 }
 
-/// A point between a parent and a child: the ball the two turn about.
 pub(super) fn joint(f: &mut Frame<'_>) {
     let r = [0, 1, 2].map(|rank| f.half(rank));
     f.ellipsoid([0; 3], r, MATERIAL_JOINT, DOMAIN_CORE);
     f.joint(MATERIAL_JOINT);
 }
 
-/// A tube: a wall of facets about the long axis, open at both ends, eight
-/// sides under four voxels of mid half-extent and sixteen from there. A
-/// tube too slim for a bore fills.
-///
-/// - `form:wall` (1024; 512 to 4096): the wall against the thin
-///   half-extent.
 pub(super) fn tube(f: &mut Frame<'_>) {
     let thick = wall(f);
     let w = thick / 2;
@@ -206,13 +151,7 @@ pub(super) fn tube(f: &mut Frame<'_>) {
     }
 }
 
-/// A shell: a hollow wall about the centre, each octant three facets from
-/// its axis tips to the point of the ellipsoid between them.
-///
-/// - `form:wall`: as a tube's.
-/// - `form:open` (flag): the far half along the long axis left off, a cup.
 pub(super) fn shell(f: &mut Frame<'_>) {
-    // 1/√3 at 1/GENE_UNIT: the ellipsoid's point on an octant's diagonal.
     const DIAGONAL: i64 = 2365;
     let thick = wall(f);
     let w = thick / 2;

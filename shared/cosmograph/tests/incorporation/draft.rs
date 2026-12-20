@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The player's draft (cases 1200, 1203; lineage-rounds D10): a whole meal
-//! in a real stage is counted against the donor's line, and teaches its
-//! kind only at the count its kinship asks.
 use super::*;
 use cosmograph::lineage::draft;
 
@@ -41,7 +35,6 @@ fn a_whole_meal_is_counted_and_teaches_only_at_the_needed_count() {
     assert_eq!(meal.last, s.sim.state().tick);
     assert!(!lexicon(&s).contains("kind:frond"), "one meal does not teach it");
     assert!(s.sim.state().lineages["lineage:0"].meals.is_empty(), "the donor learned nothing");
-    // With one meal short already eaten, this one teaches it.
     let mut g = g;
     let owed = Eaten { count: u32::from(needed) - 1, needed, last: 0 };
     g.lineages.get_mut("lineage:1").unwrap().meals.insert("kind:frond".into(), owed);

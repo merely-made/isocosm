@@ -94,8 +94,6 @@ impl Catalogue {
         Ok(())
     }
 
-    /// Resolve executable references separately from structural admission, so
-    /// externally authored catalogues can supply their own procedure registry.
     pub fn validate_procedures(
         &self,
         definitions: &crate::active_effects::Definitions,

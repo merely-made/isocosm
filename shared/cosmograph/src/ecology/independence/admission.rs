@@ -1,14 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Result, ecology::JointWitness, schema::Key, simulation::Genesis};
 use crate::ecology::{AdmittedJointRun, ValidatedJointRun};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-/// Produced only after native role proof, catalogue coverage and consumed mechanics.
-/// Decoded records must validate against their exact joint native witness.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Admission {
@@ -39,7 +34,6 @@ fn evidence(witness: &JointWitness, spec: &IndependenceSpec, basis: &Genesis)
     }
     let mut rows = vec![];
     for extra in &spec.extras {
-        // Indirect changed definitions cannot borrow an old, unrelated difference.
         if !matches!(&extra.noun, NativeReference::Account(_))
             && !required.contains(&NativeReference::Process(extra.effect.process.clone())) {
             return Err("extra noun requires a changed consumed process; indirect definition-only axes are unsupported".into());
@@ -86,13 +80,10 @@ fn build(witness: &JointWitness, spec: &IndependenceSpec, basis: &GeneratedBasis
 }
 
 pub fn admit(witness: &JointWitness, spec: &IndependenceSpec, basis: &GeneratedBasis) -> Result<Admission> {
-    // Four actual roles in one source trajectory precede every criterion check.
     witness.require_roles()?;
     build(witness, spec, basis)
 }
 
-/// Admit the exact run already replayed by `run_joint_validated`. The proof
-/// object is unforgeable outside this crate and cannot survive serialization.
 pub fn admit_validated(run: ValidatedJointRun, spec: &IndependenceSpec,
     basis: &GeneratedBasis) -> Result<AdmittedJointRun> {
     let (witness, session) = run.into_parts();
@@ -110,7 +101,6 @@ impl Admission {
     pub fn evidence(&self) -> &[MechanicalEvidence] { &self.evidence }
     pub fn scalars(&self) -> &[ConsumedScalar] { &self.scalars }
 
-    /// Uses the captured native basis, never the current generator on saved restore.
     pub fn validate(&self, witness: &JointWitness) -> Result<()> {
         witness.require_roles()?;
         let spec = witness.spec.independence.as_ref().ok_or("saved ecology seal lacks its independence declaration")?;

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Command, Execution, Session, spatial as native};
 use mesocosm_runtime::{
     Founded, Runtime,

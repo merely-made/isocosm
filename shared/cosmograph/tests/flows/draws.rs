@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Seeded draws over Part B's steps 2 and 3: ecology worlds whose own
-//! transforms declare their conversions, with a consumer grazing a producer
-//! and digesting what it took, and cohorts respiring into the ground at once;
-//! advances, dev placements and host acts in a drawn order, run individually
-//! and grouped. Every step reconciles every ledger with the record, the
-//! world holds what it was founded with plus what the dev source issued,
-//! and both modes claim the same moves and reach the same world.
-
 use super::*;
 
 const STEPS: u64 = 60;
@@ -49,9 +38,6 @@ fn own(i: u32, at_least: u64) -> Vec<Query> {
     ]
 }
 
-/// The generated ecology, its producing a synthesis and its upkeep a
-/// mineralization; lineage 1 grazes lineage 0 and digests it; every lineage
-/// respires, cohorts together.
 pub(super) fn declared(seed: u64) -> Genesis {
     let mut g = ecology(seed);
     for p in g.rules.processes.values_mut() {
@@ -61,8 +47,6 @@ pub(super) fn declared(seed: u64) -> Genesis {
             _ => None,
         };
         for e in &mut p.effects {
-            // A declared conversion moves matter only; the producer's light
-            // (890) is energy and stays undeclared.
             if let Effect::Transform { conversion, take, .. } = e {
                 if !take.contains_key("sim:energy") {
                     *conversion = kind;
@@ -116,7 +100,6 @@ pub(super) fn declared(seed: u64) -> Genesis {
     g
 }
 
-/// One drawn step: an advance, a placement or a host act.
 fn command(seed: u64, step: u64, session: &Session) -> Option<Command> {
     let pick = |domain: &str, n: u64| cosmograph::draw(seed, domain, &[step]) % n.max(1);
     let roll = pick("roll", 100);
@@ -139,8 +122,6 @@ fn command(seed: u64, step: u64, session: &Session) -> Option<Command> {
     Some(act(actor, target, process))
 }
 
-/// A draw run in one mode: each step's state hash and the moves its record
-/// claims, and every flow it recorded.
 fn run(seed: u64, mode: Execution) -> (Vec<(u64, Books)>, Vec<Flow>) {
     let mut session = new_session(declared(seed), mode);
     let founded = session.sim.matter();
@@ -203,7 +184,6 @@ fn draws_reconcile_every_ledger_in_both_modes() {
 
 #[test]
 fn a_draw_missing_one_move_does_not_reconcile() {
-    // The draws' positive control: the same step with one move dropped.
     let mut session = new_session(declared(345_000), Execution::Grouped);
     let (before, flows) = loop {
         let before = books(&session);

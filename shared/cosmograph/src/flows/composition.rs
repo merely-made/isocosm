@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a move carried, by material, and the conversion it made, if any.
-//! Absence means the maker reports scalar amounts, not untyped matter.
-
 use crate::matter::{Material, Stock};
 use serde::{Deserialize, Serialize};
 
@@ -17,12 +11,10 @@ pub struct Composition {
 }
 
 impl Composition {
-    /// Untyped matter in and out, unconverted.
     pub fn untyped(amount: u64) -> Self {
         Self::carried(Stock::single(Material::Untyped, amount))
     }
 
-    /// A stock carried unchanged.
     pub fn carried(stock: Stock) -> Self {
         Self {
             input: stock,

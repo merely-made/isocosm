@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Welding hunks back into the ground and the rubble past a site's cap
-//! (destructible volumes brief §7, case 1310).
-
 use super::HunkTable;
 use crate::edit::Edit;
 use crate::store::{self, SiteStore};
@@ -11,13 +5,6 @@ use crate::{Atlas, Result, SiteId};
 use isometer_core::hunk::{HunkContent, HunkId, Settings};
 use std::collections::BTreeMap;
 
-/// Welds resting hunk `id` back into the ground (case 1310): a `Stamp` of
-/// its content at its placement, written into the stores, and the hunk
-/// removed. Returns the stamp, made in `site`, and the content it wrote.
-///
-/// # Errors
-///
-/// No such hunk, one not resting on the grid, or its content not held.
 pub fn weld<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -42,17 +29,10 @@ pub fn weld<A: Atlas + ?Sized>(
     Ok((stamp, content))
 }
 
-/// Whether a hunk of `content` is rubble: fewer voxels than the threshold.
 pub fn is_rubble(content: &HunkContent, settings: &Settings) -> bool {
     content.solid().count() < settings.rubble_under as usize
 }
 
-/// The rubble hunks of a site past its cap, smallest first (ties by id):
-/// those to weld where they lie, or to pool with welding off.
-///
-/// # Errors
-///
-/// The atlas cannot answer the site's derived hunks.
 pub fn over_cap<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,

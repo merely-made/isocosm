@@ -1,7 +1,3 @@
-//! Ars Magica's records, read from the bundled `ars5` edition pack (cases
-//! 1063, 1064): creation records, learnable spells and the play numbers the
-//! compiled rules read.
-
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -38,7 +34,6 @@ impl Catalog {
         Ok(Self { records, effects, books })
     }
 
-    /// Compose this campaign's selected books and explicitly enabled options.
     pub fn configured(
         packs: &[&EditionPack],
         enabled: &BTreeSet<String>,
@@ -51,7 +46,6 @@ impl Catalog {
     }
 }
 
-/// The pack these records come from.
 pub const PACK: &str = "ars5";
 
 #[derive(Clone, Debug, Deserialize)]
@@ -110,13 +104,11 @@ pub struct Pool {
     pub abilities: Vec<String>,
 }
 
-/// A Virtue or a Flaw.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Trait {
     pub id: String,
     pub name: String,
-    /// `free`, `minor`, `major`, or `either` for a Flaw taken at either weight.
     pub weight: String,
     pub kind: String,
     pub summary: String,
@@ -128,14 +120,12 @@ pub struct Trait {
     pub opens: Option<String>,
     #[serde(default)]
     pub pool: Option<Pool>,
-    /// `ability`, `art` or `form`.
     #[serde(default)]
     pub target: Option<String>,
     #[serde(default)]
     pub repeatable: bool,
     #[serde(default)]
     pub max: Option<usize>,
-    /// Offered but refused, with this reason.
     #[serde(default)]
     pub refused: Option<String>,
 }
@@ -168,10 +158,8 @@ pub struct Spell {
     #[serde(default)]
     pub ritual: bool,
     pub summary: String,
-    /// Edition source for the record, when the pack supplies a section locator.
     #[serde(default)]
     pub source: Option<String>,
-    /// The effect record this spell casts through, when one is built.
     #[serde(default)]
     pub procedure: Option<String>,
 }
@@ -326,7 +314,6 @@ impl Records {
     pub fn house(&self, id: &str) -> Option<&House> {
         self.houses.iter().find(|h| h.id == id)
     }
-    /// A target's display name: an Ability or an Art.
     pub fn name(&self, id: &str) -> String {
         self.ability(id).map(|a| a.name.clone())
             .or_else(|| self.art(id).map(|a| a.name.clone()))
@@ -338,7 +325,6 @@ impl Records {
     }
 }
 
-/// The bundled records, parsed and checked once.
 pub fn builtin() -> &'static Records {
     static RECORDS: OnceLock<Records> = OnceLock::new();
     RECORDS.get_or_init(|| {

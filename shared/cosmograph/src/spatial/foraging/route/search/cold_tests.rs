@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Opt-in matched cold benchmark from the retained, unchosen shore draw.
 use super::*;
 use crate::{Command, Execution, Session, spatial::Preparation};
 use std::time::Instant;

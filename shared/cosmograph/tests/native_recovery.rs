@@ -1,21 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Recovery of a lost patch by the generated world-time ecology's own
-//! processes (sim plan S10.3 step 3), with feeding, births, upkeep and death
-//! running. Two native routes back: crowded grazers leaving along a route
-//! (case 1111) and producer births scattered by a medium (1089, 1093). Each
-//! runs connected, disconnected (routes cut) and absent-source (no living
-//! source population), in both execution modes.
-//!
-//! The walking arm's loss arises in the running web: the patch's three
-//! grazers are founded hungry (one unit of body) beside no producers and
-//! starve by native upkeep and death within hours; the hunger is an
-//! initial condition. The scattering arm's loss is imposed (`Command::Kill`), because
-//! nothing in this ecology kills a producer within a short span. The
-//! fixture qualifies return, conservation and replay over days, not
-//! long-term regional persistence.
-
 use cosmograph::{
     Command, Execution, Founding, Session, anatomy,
     directing::readings::{Absence, Scope, absence, reading, sources},
@@ -32,8 +14,6 @@ const SOURCE: Id = 1;
 const PRODUCER: &str = "lineage:0";
 const GRAZER: &str = "lineage:1";
 const HOUR: Tick = 60;
-/// The processes whose accepted acts are kept and reported: every birth,
-/// the animals' meals, the deaths in question and the walkers' return.
 const WATCHED: [&str; 9] = [
     "ecology:birth-0",
     "ecology:birth-1",
@@ -62,8 +42,6 @@ impl Route {
     }
 }
 
-/// The world-time levels founding (producer, grazer, decomposer) on two
-/// routed sites, its population replaced by the arm's.
 fn world(route: Route, connected: bool, source: bool) -> (Genesis, Vec<Id>) {
     let mut g = Founding {
         seed: 9,
@@ -98,7 +76,6 @@ fn world(route: Route, connected: bool, source: bool) -> (Genesis, Vec<Id>) {
         }
     }
     let mut pop = Population::default();
-    // The world's inert ground bodies stay as founded.
     for c in g.population.groups.values().filter(|c| c.entity.lineage == "world:ground") {
         pop.insert(c.entity.clone(), c.count).unwrap();
     }
@@ -119,7 +96,6 @@ fn world(route: Route, connected: bool, source: bool) -> (Genesis, Vec<Id>) {
     put(&decomposer, SOURCE, None, 3);
     let locals = match route {
         Route::Walk => {
-            // Hungry grazers beside no food, below the crowd that leaves.
             put(&producer, SOURCE, None, 16);
             if source {
                 put(&grazer, SOURCE, None, 24);
@@ -128,7 +104,6 @@ fn world(route: Route, connected: bool, source: bool) -> (Genesis, Vec<Id>) {
         }
         Route::Scatter => {
             if source {
-                // Mature, stocked for a birth, and due an hour in.
                 let mut ready = producer.clone();
                 ready.born = started + HOUR - 2 * breed;
                 put(&ready, SOURCE, Some(70), 48);
@@ -170,7 +145,6 @@ fn members(s: &Session, lineage: &str, site: Id) -> BTreeSet<Id> {
         .collect()
 }
 
-/// Living members at the source or travelling from it.
 fn donors(s: &Session, lineage: &str) -> BTreeSet<Id> {
     s.sim
         .state()
@@ -185,20 +159,15 @@ fn donors(s: &Session, lineage: &str) -> BTreeSet<Id> {
         .collect()
 }
 
-/// What an arm saw: when the patch lost the lineage and when, and by whom,
-/// it came back.
 #[derive(Debug, Default)]
 struct Outcome {
     lost: Option<Tick>,
     returned: Option<Tick>,
     returners: BTreeSet<Id>,
-    /// Source members alive and resident when the loss was observed.
     donors: BTreeSet<Id>,
     acts: BTreeMap<String, u64>,
-    /// Born members added by watched birth acts, and ids issued.
     births: u64,
     issued: u64,
-    /// The first identity issued after founding.
     first_id: Id,
 }
 
@@ -293,14 +262,12 @@ fn check(route: Route, mode: Execution, horizon: Tick) {
         }
         assert!(out.returned.is_some(), "{route:?} {mode:?}: connected return within the horizon");
         match route {
-            // The very members that stood at the source, arrived by route.
             Route::Walk => {
                 assert!(out.returners.is_subset(&out.donors), "{out:?}");
                 assert!(out.acts["move:1-0/lineage:1"] >= out.returners.len() as u64);
                 assert!(out.acts["ecology:death-1"] >= 3, "the patch's grazers starved");
                 assert!(out.acts["ecology:feed-1"] > 0, "source grazers fed on producers");
             }
-            // New members, born of the source by scattered births.
             Route::Scatter => {
                 assert!(out.returners.iter().all(|&id| id >= out.first_id), "born after founding: {out:?}");
                 assert!(out.returners.is_disjoint(&out.donors), "{out:?}");

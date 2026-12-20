@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use chirograph::{IntentInvocation, IntentResult, ProjectionSnapshot};
 use graphshell_endpoint::{IntentSink, ProjectionCatalog, ProjectionSource};
 use cosmograph::Execution;
@@ -155,8 +152,6 @@ fn vtt_local_selection_is_record_free_then_native_party_join_replays() {
     );
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

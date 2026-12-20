@@ -1,6 +1,3 @@
-//! The Player Core order of creation: ancestry, heritage, background, class,
-//! attributes, skills, then feats.
-
 use super::*;
 
 fn record_options<'r, T: 'r>(
@@ -41,7 +38,6 @@ impl Walk<'_> {
 
 pub(super) fn run(w: &mut Walk<'_>) -> Result<(), Stop> {
     let r = w.r;
-    // Ancestry and its boosts.
     let options = record_options(r.ancestries.values(), |a| (&a.id, &a.name, &a.summary));
     let ancestry = &r.ancestries[&w.take(slot("ancestry", "ancestry", "Ancestry", options))?];
     w.build.ancestry = Some(ancestry.id.clone());
@@ -73,19 +69,16 @@ pub(super) fn run(w: &mut Walk<'_>) -> Result<(), Stop> {
             w.boost(format!("ancestry-boost:{n}"), format!("Ancestry boost {}", n + 1), "ancestry-boost", "ancestry", allowed)?;
         }
     }
-    // Heritage.
     let options = record_options(r.heritages.values().filter(|h| h.ancestry == ancestry.id), |h| (&h.id, &h.name, &h.summary));
     let heritage = &r.heritages[&w.take(slot("heritage", "heritage", "Heritage", options))?];
     w.build.heritage = Some(heritage.id.clone());
     let mut heritage_feat = None;
     for (n, grant) in heritage.grants.iter().enumerate() {
         match grant {
-            // Chosen with the other feats, once the attributes are known.
             records::Grant::FeatChoice(category) => heritage_feat = Some(category.clone()),
             other => w.grant(other, &format!("heritage/{n}"), &heritage.name)?,
         }
     }
-    // Background.
     let options = r.backgrounds.values().map(|b| Opt {
         value: b.id.clone(), label: b.name.clone(), summary: b.summary.clone(), refused: b.unavailable.clone(),
     }).collect();
@@ -111,7 +104,6 @@ pub(super) fn run(w: &mut Walk<'_>) -> Result<(), Stop> {
     if let Some(feat) = &background.feat {
         w.feat(feat, "background/feat")?;
     }
-    // Class.
     let options = record_options(r.classes.values(), |c| (&c.id, &c.name, &c.summary));
     let class = &r.classes[&w.take(slot("class", "class", "Class", options))?];
     w.build.class = Some(class.id.clone());
@@ -139,7 +131,6 @@ pub(super) fn run(w: &mut Walk<'_>) -> Result<(), Stop> {
     if !class.skill_choice.is_empty() {
         w.pick_skill("class-skill", &format!("{} skill", class.name), &class.skill_choice)?;
     }
-    // Key attribute and the four free boosts.
     let options = attribute_options(&w.build, "class", &keys);
     let key = w.take(slot("key-attribute", "key-attribute", "Key attribute", options))?;
     w.build.boosts.push(("class".into(), key.clone()));
@@ -147,19 +138,16 @@ pub(super) fn run(w: &mut Walk<'_>) -> Result<(), Stop> {
     for n in 0..4 {
         w.boost(format!("free-boost:{n}"), format!("Free boost {}", n + 1), "free-boost", "free", &[])?;
     }
-    // Skills: the class's count plus Intelligence.
     let picks = (class.additional_skills + w.build.modifier("int")).max(0);
     for n in 0..picks {
         w.pick_skill(&format!("skill:{n}"), &format!("Trained skill {} of {picks}", n + 1), &[])?;
     }
-    // Languages: the ancestry's extra picks plus Intelligence.
     let from = if ancestry.additional_languages.is_empty() { r.common_languages.clone() }
         else { ancestry.additional_languages.clone() };
     let picks = ancestry.extra_languages + w.build.modifier("int").max(0);
     for n in 0..picks {
         w.language(&format!("language:{n}"), &format!("Language {} of {picks}", n + 1), &from)?;
     }
-    // Feats.
     w.feat_slot("ancestry-feat", "ancestry-feat", "Ancestry feat", "ancestry")?;
     if let Some(category) = heritage_feat {
         w.feat_slot("heritage-feat", "heritage-feat", &format!("{} feat", heritage.name), &category)?;
@@ -168,7 +156,6 @@ pub(super) fn run(w: &mut Walk<'_>) -> Result<(), Stop> {
         w.feat_slot("skill-feat", "skill-feat", "Skill feat", "skill")?;
     }
     w.feat_slot("class-feat", "class-feat", "Class feat", "class")?;
-    // Starting gear, one purchase at a time.
     for n in 0.. {
         let mut options = vec![Opt { value: "done".into(), label: "Stop buying".into(), refused: None,
             summary: format!("Keep {} as coins.", money(w.build.coins)) },
@@ -198,7 +185,6 @@ pub(super) fn run(w: &mut Walk<'_>) -> Result<(), Stop> {
     Ok(())
 }
 
-/// Access to an uncommon item: Dwarven Weapon Familiarity opens dwarf weapons.
 fn access(build: &Build, item: &records::Item) -> bool {
     item.has("dwarf") && build.feats.iter().any(|f| f == "dwarven-weapon-familiarity")
 }

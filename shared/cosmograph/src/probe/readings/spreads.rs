@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! C11 comparison columns. The existing C4–C10 derived columns are unchanged.
-//! These read both actual ledgers and the conserved stock still travelling.
-
 use super::*;
 use crate::{rules::Rules, simulation::State, spread::{self, CapacityModifier, Identity, Substrate, Transfer}};
 
@@ -54,8 +48,6 @@ fn travelling<'a>(queue:impl Iterator<Item=(&'a Transfer,u64)>) -> Vec<Travellin
         Travelling {identity,from,to,departed,arrives,amount}).collect()
 }
 
-/// Project the actual native state for comparison only; never reconstruct
-/// an individual runtime or turn a statistical bin into a guessed ID.
 pub fn native(state:&State, rules:&Rules, selected:&BTreeSet<Id>) -> Result<Reading> {
     if !state.spreads.places.is_empty() || !state.spreads.transit_marks.is_empty()
         || state.spreads.next_transit != 0 {

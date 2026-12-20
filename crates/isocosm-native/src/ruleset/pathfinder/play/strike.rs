@@ -1,11 +1,5 @@
-//! A Strike (cases 1047, 1050): melee within reach or ranged within six
-//! increments, counted with Player Core's alternating diagonals; off-guard
-//! from a GM ruling, unconsciousness or a party ally's flank; Sneak Attack;
-//! ammunition spent; and a hit on a raised shield paused for Shield Block.
-
 use super::*;
 
-/// The same native line, reach and range check for advertising and resolving a Strike.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn strike_reach(state: &State, session: &Session, sections: &BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess, actor: u64, target: u64, weapon: &Item, ruled: bool, payload: &[u8])
@@ -119,8 +113,6 @@ pub(super) fn strike(state: &mut State, map: &mut MapDocument, session: &mut Ses
     Ok(format!("{note}; {spent}{reach}"))
 }
 
-/// Spend one piece of ammunition, or the thrown weapon itself, for a ranged
-/// Strike. Returns a note for the log.
 fn spend_ammunition(state: &mut State, id: TokenId, weapon: &Item) -> Result<String, String> {
     let thrown = weapon.range.is_some() && weapon.traits.iter().any(|t| t.starts_with("thrown"));
     let wanted = match (combat::ammunition(weapon), thrown) {
@@ -144,8 +136,6 @@ fn spend_ammunition(state: &mut State, id: TokenId, weapon: &Item) -> Result<Str
     Ok(if thrown { format!("the {name} lands near the target; ") } else { format!("{name}: {left} left; ") })
 }
 
-/// A party ally flanking `target` with `actor`: both able to act, both with
-/// the target in melee reach, on opposite sides of its square (case 1050).
 fn flanking(state: &State, map: &MapDocument, session: &Session, sections: &BTreeMap<String, Vec<u8>>,
     actor: TokenId, target: TokenId) -> Result<Option<u32>, String> {
     let Some(scale) = state.cells_per_square else { return Ok(None) };

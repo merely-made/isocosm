@@ -1,4 +1,3 @@
-//! Campaign rule choices are window-local until the GM saves them together.
 use super::{Act, Built, VttEndpoint, game};
 use crate::founding::{PackSet, RuleSelection};
 use crate::{native, ruleset};

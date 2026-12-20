@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The sun (971 to 973): periodic, locked when told, dark at night, and a
-//! pure function of its inputs.
-
 use cosmograph::light::{self, CreditRule, DAY_AMBIENT, NIGHT_AMBIENT, SunRules};
 use cosmograph::{Execution, Founding, Session, preset::Preset};
 use cosmograph::rules::{DEFAULT_TICK_MICROSECONDS, Rules, year_ticks};
@@ -27,12 +21,10 @@ fn up(rules: &Rules, tick: u64) -> f32 {
 #[test]
 fn a_day_repeats_and_a_year_repeats() {
     let r = rules(None);
-    // 365.25 days: the pattern repeats exactly every four years, 1,461 days.
     let year = 4 * year_ticks(DEFAULT_TICK_MICROSECONDS);
     for tick in [0, 100, 500, 720, 1000, 1439] {
         assert_eq!(light::at(&r, tick, None), light::at(&r, tick + year, None), "year, tick {tick}");
     }
-    // Over a day the seasons barely move, so same hour a day later is close.
     let (a, b) = (light::at(&r, 720, None), light::at(&r, 720 + DAY, None));
     let (a, b) = (a.sun.unwrap(), b.sun.unwrap());
     assert!((a.direction[1] - b.direction[1]).abs() < 0.01);
@@ -49,7 +41,6 @@ fn noon_is_the_maximum_and_night_has_no_sun() {
     let noon = light::at(&r, 720, None);
     assert!(noon.sun.unwrap().intensity > 0.99);
     assert!((noon.ambient - DAY_AMBIENT).abs() < 1e-6);
-    // Dawn comes east of noon's south, dusk west.
     assert!(light::at(&r, 6 * 60, None).sun.is_some_and(|s| s.direction[0] > 0.0));
     assert!(light::at(&r, 18 * 60, None).sun.is_some_and(|s| s.direction[0] < 0.0));
 }

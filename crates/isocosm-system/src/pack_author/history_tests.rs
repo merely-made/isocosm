@@ -1,4 +1,3 @@
-//! History modes: text-only retention, the document node cache and the byte budget.
 use super::*;
 use history::{Mode, Policy, Retained};
 use std::{collections::HashSet, time::Instant};
@@ -27,7 +26,6 @@ fn rename(s: &mut Session, i: usize) {
         &format!("name = \"Revision {i}\""),
     );
 }
-/// Pointer identities of every green node and token in a snapshot's tree.
 fn green(snapshot: &Snapshot) -> (Vec<usize>, Vec<usize>) {
     let root = snapshot.syntax.as_ref().unwrap().clone().into_syntax();
     let (mut nodes, mut tokens) = (vec![], vec![]);
@@ -61,7 +59,6 @@ fn text_history_keeps_trees_only_for_current_and_pinned_revisions() {
         .values()
         .map(|r| matches!(r, Retained::Tree(_)));
     assert_eq!(kinds.collect::<Vec<_>>(), [false, false, false, true]);
-    // A reader's snapshot is returned as is; an unpinned one is reparsed exactly.
     assert!(Arc::ptr_eq(&s.snapshot(2).unwrap(), &pinned));
     let rebuilt = s.snapshot(1).unwrap();
     assert_eq!(&*rebuilt.text, ANNOTATED);
@@ -90,14 +87,11 @@ fn cached_history_shares_unchanged_elements_and_resets_its_cache() {
     let (nodes, tokens) = green(&s.current);
     let (old_nodes, old_tokens) = green(&original);
     assert!(shared(&nodes, &old_nodes) > 0 && shared(&tokens, &old_tokens) > 0);
-    // Cached trees equal a fresh parse of the same text.
     let fresh = taplo::parser::parse(&s.current.text);
     assert_eq!(
         s.current.syntax.as_ref().unwrap().green_node,
         fresh.green_node
     );
-    // After `limit` parses a fresh cache starts; its first tree shares nothing.
-    // Parses so far: open and one rename. The fifth parse starts a new cache.
     for i in 1..3 {
         rename(&mut s, i);
     }
@@ -133,8 +127,6 @@ fn the_byte_budget_evicts_before_the_count_cap_but_keeps_current() {
     }
 }
 
-/// Requested-heap measurement in the method of `Code/testing/retained-document-20261016`:
-/// the annotated pack, 1/16/64 renames, history release, then document drop.
 #[test]
 #[ignore = "measurement; run in release with --ignored and PACK_AUTHOR_HISTORY_REPORT"]
 fn measure_history_modes() {
@@ -146,7 +138,6 @@ fn measure_history_modes() {
     let modes = [Mode::Full, Mode::Text, Mode::Cached];
     let mut memory = vec![];
     for mode in modes {
-        // Warm lazy library state (first open and first edit) outside the measurement.
         let mut warm = open(&f, mode, 4, usize::MAX);
         rename(&mut warm, 0);
         drop(warm);

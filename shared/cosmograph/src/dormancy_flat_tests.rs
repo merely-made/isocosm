@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Dormancy in the flat rate sets (cases 1192 to 1197, A1 and stock bodied
-//! worlds): the rule unset changes nothing; a seed bank returns a lineage a
-//! lean interval ended; a propagule is skipped, uncounted and never offered;
-//! its upkeep and death follow their stated rates; waking is a keyed draw
-//! gated on crowding, heavier seeds waking at a greater count; a run replays.
-
 use crate::{
     Execution, Founding, Session, Simulation,
     bodied::Bodies,
@@ -18,7 +9,6 @@ use crate::{
 };
 use std::collections::BTreeSet;
 
-/// Mesocosm's seed-9 world under A1, bodied and played, with the rule `rule`.
 fn founding(rates: Rates, rule: Option<Dormancy>) -> Founding {
     let grid = crate::map::Grid { width: 3, height: 2, ..crate::map::Grid::drawn(9) };
     Founding {
@@ -38,12 +28,10 @@ fn rule(share: u64, season: u64) -> Dormancy {
     Dormancy { seed: [share, share], season_ticks: Some(season), ..Dormancy::flat() }
 }
 
-/// Only the processes `keep` names act (and the sun).
 fn only(g: &mut Genesis, keep: &[&str]) {
     g.rules.processes.retain(|id, _| id == "ecology:sunlight" || keep.iter().any(|k| id.starts_with(k)));
 }
 
-/// Every awake member of `lineage`, by identity.
 fn awake(sim: &Simulation, lineage: &str) -> Vec<Id> {
     sim.state().population.groups.iter()
         .filter(|(_, g)| g.entity.alive && g.entity.lineage == lineage && !sim.genesis().rules.dormant(&g.entity))
@@ -56,14 +44,11 @@ fn living(sim: &Simulation, lineage: &str) -> u64 {
         .map(|g| g.count).sum()
 }
 
-/// A propagule of `lineage:0`'s first adult: `count` of them holding `matter`
-/// each, taken from the site's soil so no matter is made.
 fn lay(sim: &mut Simulation, matter: u64, count: u64) -> Id {
     let parent = awake(sim, "lineage:0")[0];
     lay_of(sim, parent, None, matter, count)
 }
 
-/// The same, of `parent`, at the place of `beside` where it is named.
 fn lay_of(sim: &mut Simulation, parent: Id, beside: Option<Id>, matter: u64, count: u64) -> Id {
     let key = format!("matter:{}-0", sim.state().population.get(parent).unwrap().lineage.trim_start_matches("lineage:"));
     let rules = sim.genesis().rules.clone();
@@ -102,7 +87,6 @@ fn site_of(sim: &Simulation, id: Id) -> Id {
     sim.state().population.get(id).unwrap().resident_site().unwrap()
 }
 
-/// Ids of lineage `i`'s awake adults.
 fn adults(sim: &Simulation, lineages: &[&str]) -> Vec<Id> {
     lineages.iter().flat_map(|l| awake(sim, l)).collect()
 }
@@ -140,7 +124,6 @@ fn the_rule_changes_only_the_producers_births_and_adds_the_dormant_processes() {
         let birth = &on.rules.processes[&format!("ecology:birth-{i}")];
         assert!(matches!(&birth.effects[0], crate::rules::Effect::Birth { provision, .. }
             if provision[&format!("matter:{i}-0")] == share), "the share replaces the flat child mass of 8");
-        // The matter a parent keeps after a birth is what it kept: 12 held, 8 given, 4 left.
         assert!(birth.requires.iter().any(|q| matches!(q, Query::Account { at_least, .. } if *at_least == 4 + share)));
         for kind in ["dormant-upkeep", "dormant-death", "wake"] {
             assert!(on.rules.processes.contains_key(&format!("ecology:{kind}-{i}")));
@@ -203,7 +186,6 @@ fn a_seed_bank_returns_producers_a_lean_interval_ended_and_none_return_without_o
         sim.advance(100).unwrap();
         let seeded = readings::propagules(&sim).values().map(|p| p.count).sum::<u64>();
         assert_eq!(seeded > 0, on, "only the world with dormancy holds a seed bank");
-        // The lean interval: every adult producer is lost, and the world runs on.
         let held = sim.matter();
         let lost = adults(&sim, &PLANTS);
         assert!(!lost.is_empty());
@@ -222,14 +204,11 @@ fn a_seed_bank_returns_producers_a_lean_interval_ended_and_none_return_without_o
 }
 
 
-/// A world where only `keep` acts, with `count` seeds of `matter` laid beside
-/// a grazer and every other plant gone; whether they are `dormant` or awake.
 fn fed_on(keep: &[&str], dormant: bool, matter: u64, count: u64) -> (Simulation, Id, Id) {
     let mut g = world(Some(rule(10, 1_000_000)));
     only(&mut g, keep);
     let mut sim = Simulation::new(g, Execution::Individuals).unwrap();
     let (parent, grazer) = (awake(&sim, "lineage:0")[0], awake(&sim, "lineage:1")[0]);
-    // The played grazer is directed by its player; here it feeds as an ordinary one does.
     let method = sim.state().population.get(awake(&sim, "lineage:2")[0]).unwrap().method;
     sim.state.population.lift(grazer).unwrap().method = method;
     let (seed, site) = (lay_of(&mut sim, parent, Some(grazer), matter, count), site_of(&sim, grazer));
@@ -244,7 +223,6 @@ fn fed_on(keep: &[&str], dormant: bool, matter: u64, count: u64) -> (Simulation,
 
 #[test]
 fn a_propagule_is_never_fed_on_and_is_not_grown_or_bred_but_an_awake_one_is() {
-    // Offered to a grazer beside the only plants left: a seed is no target, an awake plant is.
     let (seeds, seed, _) = fed_on(&["ecology:feed-1"], true, 10, 5);
     let (plants, plant, _) = fed_on(&["ecology:feed-1"], false, 10, 5);
     let offered = |sim: &Simulation| {
@@ -255,7 +233,6 @@ fn a_propagule_is_never_fed_on_and_is_not_grown_or_bred_but_an_awake_one_is() {
     assert_eq!(offered(&seeds), (None, 0), "{seed} is no prey");
     let (target, matter) = offered(&plants);
     assert!(target.is_some_and(|t| (plant..plant + 5).contains(&t)) && matter > 0, "the awake plant is");
-    // Grown and bred: the producer's own growth and birth.
     let (mut seeds, seed, _) = fed_on(&["ecology:produce-0", "ecology:birth-0", "ecology:sunlight"], true, 10, 1);
     let (mut plants, plant, _) = fed_on(&["ecology:produce-0", "ecology:birth-0", "ecology:sunlight"], false, 10, 1);
     for sim in [&mut seeds, &mut plants] { sim.advance(300).unwrap(); }
@@ -276,7 +253,6 @@ fn a_propagule_is_no_count_no_heir_no_start_no_extinction_and_reports_apart() {
         let seed = lay_seed.then(|| lay(&mut sim, 10, 3));
         assert_eq!((sim.sensed(adult[0], "sense:crowding"), sim.members_at(site, &plants)), (crowd, members), "not counted");
         if let Some(seed) = seed {
-            // Playable in every way but being dormant.
             sim.state.population.lift(seed).unwrap().method = Method::Deliberative;
         }
         (sim, adult, seed, site)
@@ -292,12 +268,10 @@ fn a_propagule_is_no_count_no_heir_no_start_no_extinction_and_reports_apart() {
     assert!(readings::heirs(&after, adults[0]).is_empty());
     assert!(readings::starts(&after, "lineage:0").is_empty());
     assert!(readings::start_at(&after, "lineage:0", site).is_err());
-    // Awake, it would be offered: the dormant trait alone withholds it.
     let key = after.genesis().rules.dormancy.clone().unwrap().key;
     after.state.population.lift(seed).unwrap().traits.remove(&key);
     assert_eq!(readings::heirs(&after, adults[0]), vec![seed]);
     assert!(readings::starts(&after, "lineage:0").iter().any(|s| s.critter == seed && s.site == site));
-    // A control with no seed bank does read as extinct.
     let (before, ..) = build(false);
     let (mut after, adults, ..) = build(false);
     kill(&mut after, &adults);
@@ -325,8 +299,6 @@ fn dormant_upkeep_is_its_fraction_of_the_active_rate_and_a_drained_seed_dies_to_
     assert_eq!(sim.matter(), total);
 }
 
-/// A world where only waking acts, with `n` seeds of `share` laid at one site
-/// whose plants number `held`, the rule's crowding count `crowd`.
 fn waking(share: u64, n: u64, crowd: Option<u64>, mode: Execution) -> (Simulation, Vec<Id>) {
     let mut r = rule(share, 100);
     r.crowd = crowd.unwrap_or(r.crowd);
@@ -353,7 +325,6 @@ fn about_the_wake_share_wakes_a_season_the_same_ones_under_both_executions_and_a
         assert!(woken(&sim, &ids).is_empty(), "nothing wakes before the season");
         sim.advance(2).unwrap();
         let up = woken(&sim, &ids);
-        // A waking seed's life is counted from waking.
         assert!(up.iter().all(|id| sim.state().population.get(*id).unwrap().born >= 99));
         runs.push(up);
     }
@@ -365,7 +336,6 @@ fn about_the_wake_share_wakes_a_season_the_same_ones_under_both_executions_and_a
 
 #[test]
 fn a_crowded_site_holds_its_seeds_asleep_and_a_heavier_seed_wakes_where_a_lighter_does_not() {
-    // The count of plants at the site where the seeds lie.
     let (probe, _) = waking(10, 1, None, Execution::Individuals);
     let site = site_of(&probe, probe.state().population.groups.keys().copied().last().unwrap());
     let plants: BTreeSet<_> = PLANTS.iter().map(|s| s.to_string()).collect();
@@ -373,14 +343,12 @@ fn a_crowded_site_holds_its_seeds_asleep_and_a_heavier_seed_wakes_where_a_lighte
     assert!(held >= 1);
     let d = Dormancy::flat();
     assert_eq!((d.crowding(5), d.crowding(10), d.crowding(20)), (6, 12, 24));
-    // A count of twice the plants held: a light seed's is exactly what is held, which is not fewer.
     let crowd = Some(2 * held * 10 / 10);
     for (share, wakes) in [(5, false), (10, true), (20, true)] {
         let (mut sim, ids) = waking(share, 100, crowd, Execution::Individuals);
         sim.advance(101).unwrap();
         assert_eq!(!woken(&sim, &ids).is_empty(), wakes, "seed of {share}");
     }
-    // Where the site is not habitable no seed wakes, as no plant grows.
     let (mut sim, ids) = waking(20, 100, crowd, Execution::Individuals);
     let site = site_of(&sim, ids[0]);
     sim.state.sites.get_mut(&site).unwrap().conditions.insert("world:habitable".into(), 0);

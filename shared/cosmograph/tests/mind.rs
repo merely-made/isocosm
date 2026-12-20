@@ -7,8 +7,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const STRAIN: &str = "mind:strain";
 
-/// A reservoir world whose members are strained while they hold less than
-/// `low` soil, and relieved otherwise.
 fn world(low: u64) -> Genesis {
     let mut g = Founding {
         seed: 5,
@@ -76,7 +74,6 @@ fn strain(sim: &Simulation, id: u64) -> u64 {
 
 #[test]
 fn strain_builds_while_mood_is_low_and_bleeds_off_with_relief() {
-    // Every member starts with 4 soil: below 5 they are low, below 4 not.
     for mode in [Execution::Individuals, Execution::Grouped] {
         let mut low = Simulation::new(world(5), mode).unwrap();
         low.advance(3).unwrap();
@@ -85,7 +82,6 @@ fn strain_builds_while_mood_is_low_and_bleeds_off_with_relief() {
         content.advance(3).unwrap();
         assert_eq!(strain(&content, 2), 0, "{mode:?}");
     }
-    // Relief bleeds strain off, never below nothing.
     let mut sim = Simulation::new(world(5), Execution::Individuals).unwrap();
     sim.advance(2).unwrap();
     assert_eq!(strain(&sim, 2), 6);
@@ -93,7 +89,6 @@ fn strain_builds_while_mood_is_low_and_bleeds_off_with_relief() {
         let r = sim.execute(2, Some(3), "sim:give", None);
         assert_eq!(r.outcome, Outcome::Accepted);
     }
-    // Member 3 now holds 6 soil and is content; member 2 holds 2.
     sim.advance(3).unwrap();
     assert_eq!(strain(&sim, 3), 0);
     assert_eq!(strain(&sim, 2), 15);

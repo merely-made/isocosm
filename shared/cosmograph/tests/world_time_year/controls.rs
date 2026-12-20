@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Fast controls for the observer and its acceptance predicate. These remove
-//! automatic processes deliberately; their stationary years qualify the
-//! instrument, never the ecology. All samples read actual native bodies.
-
 use super::*;
 use cosmograph::{
     history::Command,
@@ -123,7 +116,6 @@ fn a_bank_keeps_a_lineage_alive_without_counting_as_residents() {
         dormancy: Some(cosmograph::rules::Dormancy::default()),
         ..Default::default()
     }.generate().unwrap();
-    // Model a world with only banked plants at the first observation.
     let line = "lineage:0";
     let dormant = g.rules.dormancy.as_ref().unwrap().key.clone();
     for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == line) {

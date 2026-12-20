@@ -1,5 +1,4 @@
 #Requires -Version 7.0
-# Run with pwsh -File scripts/tests/audit-source-identity.ps1. No Cargo fetches.
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $audit = Join-Path $repo 'scripts/audit-source-identity.ps1'
@@ -11,7 +10,6 @@ $valid = @{
     packages = @(@{ id = 'root'; name = 'fixture'; version = '0.1.0'; source = $null })
     resolve = @{ nodes = @(@{ id = 'root'; deps = @() }) }
 }
-# Real all-features Cargo metadata can carry both names in one feature map.
 $features = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
 $features.Add('USB', @())
 $features.Add('usb', @())

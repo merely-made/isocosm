@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! What admission refuses, and what it cannot be made to move.
-//!
-//! One test per named done-condition. The shipped pack's parity with the
-//! native ruleset lives next door in `packed_gland.rs`, because that one is a
-//! claim about the game rather than about this crate.
-//!
-//! Each fixture writes a scratch pack under the target directory and removes
-//! it, so nothing here depends on a temp-file crate or on what another test
-//! left behind: the directory is named after the test.
-
 use std::path::{Path, PathBuf};
 
 use isometer_core::Role;
@@ -21,7 +5,6 @@ use cosmograph::process::{ProcessId, Registry, Seeding};
 
 use mesocosm_phenotype::*;
 
-/// A scratch pack root, unique to one test and cleaned up by it.
 struct Scratch(PathBuf);
 
 impl Scratch {
@@ -44,8 +27,6 @@ impl Scratch {
         std::fs::write(path, body).expect("a scratch file");
     }
 
-    /// The shipped pack's five definitions, copied in, with `edit` applied to
-    /// the manifest before it is written.
     fn shipped(name: &str, edit: impl FnOnce(&mut Manifest)) -> Self {
         let scratch = Scratch::new(name);
         let source = shipped_root();
@@ -71,8 +52,6 @@ impl Drop for Scratch {
     }
 }
 
-/// `packs/mesocosm`, found from this crate rather than from a working
-/// directory, so a test runs the same from anywhere.
 fn shipped_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
@@ -106,15 +85,8 @@ fn manifest(files: &[&str]) -> String {
     )
 }
 
-// ---------------------------------------------------------------------------
-// The shipped pack, and what it lowers to
-// ---------------------------------------------------------------------------
-
 #[test]
 fn the_shipped_pack_admits_to_the_native_ruleset() {
-    // **PD3's parity receipt, at the crate boundary.** Not merely digest-equal:
-    // the admitted registry is `==` to the one the core holds, definition for
-    // definition, because both are in canonical order.
     let admitted = admit_dir(&shipped_root()).expect("the shipped pack admits");
     assert_eq!(&admitted, Registry::native());
     assert_eq!(admitted.digest(), Registry::native().digest());
@@ -122,8 +94,6 @@ fn the_shipped_pack_admits_to_the_native_ruleset() {
 
 #[test]
 fn the_manifests_file_order_is_not_rule_bearing() {
-    // The shipped manifest deliberately lists its files in build order rather
-    // than alphabetically; reversing it must change nothing.
     let scratch = Scratch::shipped("order", |manifest| manifest.processes.reverse());
     let reordered = admit_dir(scratch.path()).expect("it still admits");
     assert_eq!(&reordered, Registry::native());
@@ -132,8 +102,6 @@ fn the_manifests_file_order_is_not_rule_bearing() {
 
 #[test]
 fn author_facing_text_is_not_rule_bearing() {
-    // `label` and `note` are what plan §3 keeps outside rule authority, and
-    // this is where that is enforced rather than asserted.
     let scratch = Scratch::new("prose");
     scratch.write("processes/secrete.json", GLAND);
     scratch.write(MANIFEST_JSON, &manifest(&["processes/secrete.json"]));
@@ -159,7 +127,6 @@ fn author_facing_text_is_not_rule_bearing() {
 
 #[test]
 fn one_rule_bearing_byte_moves_the_ruleset_digest() {
-    // Four fields are rule-bearing, and each of them alone must move it.
     let scratch = Scratch::new("rule_bearing");
     scratch.write("processes/secrete.json", GLAND);
     scratch.write(MANIFEST_JSON, &manifest(&["processes/secrete.json"]));
@@ -188,13 +155,8 @@ fn one_rule_bearing_byte_moves_the_ruleset_digest() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Refusals
-// ---------------------------------------------------------------------------
-
 #[test]
 fn a_colliding_namespaced_id_is_refused() {
-    // Two files, one qualified id. Neither wins.
     let scratch = Scratch::new("collision");
     scratch.write("processes/secrete.json", GLAND);
     scratch.write("processes/again.json", GLAND);
@@ -212,9 +174,6 @@ fn a_colliding_namespaced_id_is_refused() {
 
 #[test]
 fn a_namespace_is_what_stops_two_definitions_colliding() {
-    // The other half of the same claim: the *same* friendly name under two
-    // namespaces is not a collision, which is the whole reason ids are
-    // qualified.
     let scratch = Scratch::new("namespaced");
     scratch.write("processes/mine.json", GLAND);
     scratch.write(
@@ -254,13 +213,9 @@ fn a_malformed_schema_is_refused() {
     let scratch = Scratch::new("malformed");
     scratch.write(MANIFEST_JSON, &manifest(&["processes/secrete.json"]));
     for body in [
-        // Not JSON at all.
         "{",
-        // A missing rule-bearing field.
         r#"{"namespace": "mesocosm", "name": "secrete", "seeding": "acquired"}"#,
-        // A key nobody declared: a typo is not a comment.
         r#"{"namespace": "mesocosm", "name": "secrete", "expresed_by": ["plate"], "seeding": "acquired"}"#,
-        // The right key, the wrong type.
         r#"{"namespace": "mesocosm", "name": "secrete", "expressed_by": "plate", "seeding": "acquired"}"#,
     ] {
         scratch.write("processes/secrete.json", body);
@@ -276,9 +231,6 @@ fn a_malformed_schema_is_refused() {
 
 #[test]
 fn a_word_this_world_does_not_hold_is_refused_not_approximated() {
-    // The same discipline `Registry::resolve` keeps one scale down: a shape or
-    // a seeding rule this build does not hold is an answer, never the nearest
-    // thing it does hold.
     let scratch = Scratch::new("unknown_words");
     scratch.write(MANIFEST_JSON, &manifest(&["processes/secrete.json"]));
 
@@ -442,8 +394,6 @@ fn an_unknown_definition_with_no_box_role_is_refused() {
 
 #[test]
 fn a_pack_admits_completely_or_not_at_all() {
-    // Four good files and one bad one admit nothing: half a biology is a
-    // different biology, not a smaller one.
     let scratch = Scratch::shipped("partial", |_| {});
     scratch.write("processes/secrete.toml", "this is not = [toml");
     assert!(matches!(
@@ -452,15 +402,8 @@ fn a_pack_admits_completely_or_not_at_all() {
     ));
 }
 
-// ---------------------------------------------------------------------------
-// Lowering
-// ---------------------------------------------------------------------------
-
 #[test]
 fn a_definition_the_engine_has_no_binding_for_still_lowers() {
-    // A pack minting something new is the point of the door, and the native
-    // binding is the core's index rather than an author's claim: a foreign
-    // definition lowers with `None` and is otherwise an ordinary rule.
     let scratch = Scratch::new("foreign");
     scratch.write(
         "processes/filter.json",
@@ -487,7 +430,6 @@ fn a_definition_the_engine_has_no_binding_for_still_lowers() {
 
 #[test]
 fn styles_admit_outside_the_digest_and_an_undeclared_tag_is_refused() {
-    // Case 1182: style tags are display data, like terms.
     let styled = |name: &str, tag: &str| {
         let scratch = Scratch::new(name);
         scratch.write("processes/secrete.json", GLAND);

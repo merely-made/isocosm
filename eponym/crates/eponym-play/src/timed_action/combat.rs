@@ -1,12 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl TimedActionSession {
-    /// Release paid limb contributions against one world-owned target, atomically.
-    /// Invalid contact input preserves both preparation and world state. An
-    /// uncharged release clears preparation without recording a world intent.
     pub fn release_against(
         &mut self,
         target: SubjectId,

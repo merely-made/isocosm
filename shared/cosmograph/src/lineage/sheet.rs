@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The systems sheet (case 1215; lineage-rounds LR4): what a fully grown
-//! body of a recipe is and can do, read off that grown body and never
-//! summed from the recipe. A pure reading: it develops a body and measures
-//! it, running no sim and drawing nothing, so a candidate recipe's sheet is
-//! what its body would be.
-
 use super::draft::grown_body;
 use crate::{
     Result,
@@ -20,60 +11,34 @@ use isometer_core::BodyDocument;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// What a fully grown body of a recipe is and can do (case 1215).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Sheet {
-    /// Adult mass, in mg.
     pub mass: u128,
-    /// Milli-cells a world second, where the world has speed rules.
     pub speed: Option<u64>,
-    /// How far the body reaches.
     pub reach: i32,
-    /// Eggs a birth lays.
     pub clutch: u32,
-    /// How it makes its living, read off its feeding parts.
     pub trophic: Option<Trophic>,
-    /// What it does with matter, read from its ports.
     pub feeding: FeedingMode,
-    /// The goods the adult's living organs give off, by key.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub emits: BTreeSet<Key>,
-    /// The goods they take up.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub admits: BTreeSet<Key>,
-    /// Cells by function over the whole body.
     pub functions: BTreeMap<Key, u32>,
-    /// The systems the body realises.
     pub systems: BTreeSet<Key>,
-    /// Matter a tick its upkeep takes, where the world prices upkeep by the body.
     pub upkeep: Option<u64>,
-    /// The comfort band in degrees, where the world has a climate (case 1215;
-    /// lineage-rounds D14), shifted by the development's offset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub comfort: Option<[i64; 2]>,
-    /// The least `world:water` the body is comfortable with, where the world
-    /// has a climate (lineage-rounds D14): store cells buffer drought.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub water: Option<i64>,
-    /// The light the body needs, on the ecology's sunlight scale, where the
-    /// world has a climate: fixing cells set it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub light: Option<i64>,
 }
 
-/// The goods `bits` name in the world's table, by key.
 fn named(rules: &Rules, bits: u16) -> BTreeSet<Key> {
     let table = rules.repertoire.iter().flat_map(|r| r.goods.iter().enumerate());
     table.filter(|(i, _)| bits & (1 << i) != 0).map(|(_, good)| good.key.clone()).collect()
 }
 
-/// The sheet of a fully grown body of `lineage` under `d`. The adult is
-/// built as a birth builds a child, minus its random variation: its body
-/// embodied, the development's systems (else the world's defaults) laid on
-/// it, and its own tissue filled to what it may hold where upkeep reads it.
-///
-/// # Errors
-/// Fails if `d` cannot develop a body.
 pub fn of(
     rules: &Rules,
     lineages: &BTreeMap<Key, Lineage>,
@@ -171,10 +136,6 @@ fn reach(doc: &BodyDocument) -> i32 {
     doc.reach()
 }
 
-/// What the world's body-priced upkeep process for `e`'s lineage charges a
-/// fully grown member a tick: its amount evaluated on the adult, filled
-/// with its own tissue as a grown member holds it. None where the world has
-/// no such process.
 fn upkeep(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &mut Entity) -> Option<u64> {
     let process = rules.processes.values().find(|p| {
         p.id.starts_with("body:upkeep-")

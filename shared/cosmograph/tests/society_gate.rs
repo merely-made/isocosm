@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The society feature gates operations, never state (rulings 886 and 893).
-//! Runs in both builds: `cargo test` has the feature, and
-//! `cargo test --no-default-features` is the featureless build, which must
-//! refuse every society operation and still read the one save format.
-
 #[path = "owned_stock/fixture.rs"]
 mod fixture;
 use fixture::*;
@@ -64,7 +56,6 @@ fn society_effects_and_queries_are_refused_without_the_feature() {
     let _ = hash;
 }
 
-/// State fields stay in every build, so a save written with the layer in use reads in either.
 #[test]
 fn society_state_is_kept_and_reads_in_every_build() {
     let w = world(93);
@@ -81,7 +72,6 @@ fn society_state_is_kept_and_reads_in_every_build() {
         "unused society fields stay empty and out of the save");
 }
 
-/// Goal directives are processing: an act carrying one is refused, whole, without the feature.
 #[test]
 fn goal_directives_are_refused_without_the_feature() {
     let mut w = world(94);

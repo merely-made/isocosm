@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::rules::{Binding, Effect, Query};
 
@@ -45,8 +42,6 @@ fn healthy_plants_are_not_death_evaluated_and_last_part_loss_files_death() {
                 }];
             }
             let process = drain.id.clone();
-            // Only the ordinary death definition runs on the clock. The
-            // nonperiodic native act removes the last held unit on demand.
             g.rules.processes.retain(|id, _| id == "ecology:death-0");
             g.rules.processes.insert(process.clone(), drain);
             let mut s = Session::new(g, mode).unwrap();

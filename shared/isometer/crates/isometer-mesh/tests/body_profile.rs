@@ -1,17 +1,7 @@
-//! The interchange receipt: real Mesocosm bytes become an Isocosm sprite.
-//!
-//! The unit tests in `bake/body.rs` build their own wire bytes, while this file
-//! keeps a literal v0 artifact readable. It protects persisted data but cannot
-//! by itself detect a later producer change. `shared/wing-integration` feeds
-//! current Mesocosm output to this reader; update this fixture only through a
-//! deliberate schema compatibility decision.
-
 use isometer_mesh::BodyProfile;
 use isometer_mesh::bake::{BakeParams, bake_facing};
 use isometer_mesh::profile::ProfileError;
 
-/// One critter, grown by incorporation: a founding trunk plus a limb and a
-/// plate taken from two other species.
 const CRITTER: &[u8] = include_bytes!("../fixtures/critter.body");
 
 #[test]
@@ -31,9 +21,6 @@ fn real_mesocosm_bytes_are_readable() {
 
 #[test]
 fn the_critters_history_crossed_with_it() {
-    // Wave 1.4's done-condition, and the part that is easy to lose: a
-    // flattened grid records materials, so without the attribution half this
-    // body would arrive as anonymous geometry.
     let body = BodyProfile::from_bytes(CRITTER).unwrap();
 
     assert_eq!(body.parts.len(), 3, "trunk, limb, plate");
@@ -67,7 +54,6 @@ fn every_solid_cell_names_the_part_that_wrote_it() {
 
 #[test]
 fn a_real_body_bakes_to_a_sprite_from_every_facing() {
-    // The done-condition's other half: body document -> Isocosm sprite.
     let body = BodyProfile::from_bytes(CRITTER).unwrap();
     let voxels = body.voxels_by_part();
     let palette = body.origin_palette([90, 140, 60], [200, 120, 70]);
@@ -87,15 +73,6 @@ fn a_real_body_bakes_to_a_sprite_from_every_facing() {
 
 #[test]
 fn the_sprite_shows_which_parts_were_taken() {
-    // The legibility rule the wing settled: the world is colour-coded by role,
-    // a creature by history. If a grown body baked to one flat colour, a
-    // player could not read what it had eaten, and the seam would be carrying
-    // provenance nobody could see.
-    // Compared against the same body baked with one colour for both origins,
-    // because the baker shades each cube face: no palette entry survives to a
-    // pixel verbatim, so counting exact RGB matches would test the shader
-    // rather than the claim. Distinct-colour count is what actually says
-    // "a viewer can tell these apart".
     let body = BodyProfile::from_bytes(CRITTER).unwrap();
     let voxels = body.voxels_by_part();
     let own = [90, 140, 60];
@@ -126,8 +103,6 @@ fn the_sprite_shows_which_parts_were_taken() {
 
 #[test]
 fn a_truncated_fixture_is_refused_rather_than_half_read() {
-    // The refusal path, exercised against real bytes rather than synthetic
-    // ones: a partial transfer must not produce a partial critter.
     let cut = &CRITTER[..CRITTER.len() / 2];
     assert!(
         matches!(

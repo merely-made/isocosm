@@ -1,42 +1,20 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Per-scope population readings and source availability (sim plan S10.3
-//! step 3, S10.4): a patch (one site, the sim's well-mixed compartment), a
-//! fixed geographic footprint declared by its sites, and the whole world,
-//! each naming its member sites. Pure functions of the state, never kept.
-//! A loss at a smaller scope stays a loss even where a wider one holds the
-//! lineage. A source is a living resident population with a route path and
-//! a native means in the rules; a catalogue entry or a remote, unconnected
-//! population is never one.
-
 use crate::{rules::*, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-/// What a reading covers.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Scope {
-    /// One site.
     Patch(Id),
-    /// A fixed set of sites, declared before the run.
     Footprint(BTreeSet<Id>),
     World,
 }
 
-/// Living residents of a scope's sites. Travellers belong to no site until
-/// they arrive, so they are counted apart, by their destination.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScopeReading {
     pub sites: BTreeSet<Id>,
-    /// Living resident members by lineage, cohort multiplicity included.
     pub living: BTreeMap<Key, u64>,
-    /// Living resident members by trophic level, the founding's three and
-    /// any slotted.
     pub levels: BTreeMap<Key, u64>,
-    /// Each level's living matter, as regions read it.
     pub biomass: BTreeMap<Key, u128>,
-    /// Living members travelling to a member site, by lineage.
     pub arriving: BTreeMap<Key, u64>,
 }
 
@@ -46,21 +24,14 @@ impl ScopeReading {
     }
 }
 
-/// The smallest scope at which a lineage is absent, read over nested scopes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Absence {
     Present,
-    /// Gone from the patch, held in the footprint.
     Patch,
-    /// Gone from the footprint, held elsewhere in the world.
     Regional,
     Global,
 }
 
-/// The sites `scope` names.
-///
-/// # Errors
-/// An empty scope, or one naming a site the world lacks.
 pub fn sites(sim: &Simulation, scope: &Scope) -> crate::Result<BTreeSet<Id>> {
     let all = &sim.state().sites;
     let named: BTreeSet<Id> = match scope {
@@ -77,16 +48,11 @@ pub fn sites(sim: &Simulation, scope: &Scope) -> crate::Result<BTreeSet<Id>> {
     }
 }
 
-/// The trophic levels read: the founding's three and any slotted level.
 fn levels(sim: &Simulation) -> BTreeSet<Key> {
     let slots = sim.genesis().rules.directing().slots;
     crate::directing::found::LEVELS.iter().map(|l| l.to_string()).chain(slots.into_keys()).collect()
 }
 
-/// The reading of `scope` now.
-///
-/// # Errors
-/// As [`sites`].
 pub fn reading(sim: &Simulation, scope: &Scope) -> crate::Result<ScopeReading> {
     let sites = sites(sim, scope)?;
     let levels = levels(sim);
@@ -125,11 +91,6 @@ pub fn reading(sim: &Simulation, scope: &Scope) -> crate::Result<ScopeReading> {
     Ok(r)
 }
 
-/// Where `lineage` is absent among a patch, a footprint holding it, and the
-/// world.
-///
-/// # Errors
-/// A footprint without its patch, or a site the world lacks.
 pub fn absence(sim: &Simulation, lineage: &str, patch: Id, footprint: &BTreeSet<Id>) -> crate::Result<Absence> {
     if !footprint.contains(&patch) {
         return Err("a footprint holds its patch".into());
@@ -146,36 +107,26 @@ pub fn absence(sim: &Simulation, lineage: &str, patch: Id, footprint: &BTreeSet<
     })
 }
 
-/// A native way a member reaches the next site on its path.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Means {
-    /// A process whose effect or risk moves the actor to `to`.
     Walk { process: Key, to: Id, travel: Tick },
-    /// A birth scattered by `medium`, carried with the source site's
-    /// strength out of a hundred to one of its routes, drawn.
     Scatter { process: Key, medium: Key, strength: i64 },
 }
 
-/// A surviving population that could replenish a target site.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Source {
     pub site: Id,
-    /// Its living resident members of the lineage.
     pub members: u64,
-    /// Route hops to the target; None where no route path reaches it.
     pub hops: Option<u32>,
-    /// The means its members hold for the first hop toward the target.
     pub means: Vec<Means>,
 }
 
 impl Source {
-    /// Connected and able to go: a path and at least one native means.
     pub fn available(&self) -> bool {
         self.hops.is_some() && !self.means.is_empty()
     }
 }
 
-/// Route hops from every site to `target`, over routes as they stand.
 pub(in crate::directing) fn hops_to(sim: &Simulation, target: Id) -> BTreeMap<Id, u32> {
     let mut back: BTreeMap<Id, Vec<Id>> = BTreeMap::new();
     for (&id, site) in &sim.state().sites {
@@ -196,8 +147,6 @@ pub(in crate::directing) fn hops_to(sim: &Simulation, target: Id) -> BTreeMap<Id
     hops
 }
 
-/// Route steps from `site` to every site it connects with, counting each
-/// route as running both ways (cases 1204, 1217).
 pub fn route_steps(sim: &Simulation, site: Id) -> BTreeMap<Id, u32> {
     let mut near: BTreeMap<Id, Vec<Id>> = BTreeMap::new();
     for (&id, s) in &sim.state().sites {
@@ -219,9 +168,6 @@ pub fn route_steps(sim: &Simulation, site: Id) -> BTreeMap<Id, u32> {
     steps
 }
 
-/// Whether `p`'s static preconditions admit a member with `traits` at
-/// `site`: its actor traits and site conditions. Counts, ages and stores
-/// are read when the process runs, not here.
 fn admits(p: &Process, traits: &BTreeSet<Key>, site: &Site) -> bool {
     p.requires.iter().all(|q| match q {
         Query::Trait { who: Binding::Actor, key } => traits.contains(key),
@@ -235,11 +181,6 @@ fn effects(p: &Process) -> impl Iterator<Item = &Effect> {
     p.effects.iter().chain(risk).flat_map(|e| std::iter::once(e).chain(e.branches()))
 }
 
-/// The surviving populations of `lineage` outside `target`, with their
-/// route distance and native means toward it, in site order.
-///
-/// # Errors
-/// A target the world lacks.
 fn state_rules(sim: &Simulation) -> &crate::rules::Rules {
     &sim.genesis().rules
 }

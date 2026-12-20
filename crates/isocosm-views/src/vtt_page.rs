@@ -1,5 +1,3 @@
-//! Generic renderer for the VTT endpoint's disclosed projection cards.
-
 use cambium::{TextInput, caret_text_field, clickable, el, lens, text};
 
 use crate::board::UiChild;
@@ -196,7 +194,6 @@ pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
             .attr("class", "vtt-payload"),
         ));
     }
-    // Put the encounter surface above the table management cards.
     for boards in [true, false] {
         body.extend(
             selected

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A campaign reading of a native session, with native assertion admission.
-
 use cosmograph::{
     Command, Execution, Session, asserted::Assertion, history::Saved, simulation::Genesis,
 };
@@ -60,11 +55,9 @@ pub mod graft;
 mod reading;
 pub use reading::{Geography, Reading, place_readings, places, polity_readings};
 
-/// Where the native operation refused an input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Phase {
     Founding,
-    /// Zero-based index in the caller's assertion batch.
     Assertion {
         index: usize,
     },
@@ -73,7 +66,6 @@ pub enum Phase {
     Advance,
 }
 
-/// Native refusal text, retained verbatim beside its calling context.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReplayError {
     pub phase: Phase,
@@ -88,14 +80,12 @@ impl fmt::Display for ReplayError {
 
 impl std::error::Error for ReplayError {}
 
-/// An immutable campaign reading whose history and state belong to Cosmograph.
 #[derive(Clone, Debug)]
 pub struct Replay {
     session: Session,
 }
 
 impl Replay {
-    /// Replay the supplied assertions in order, publishing only a complete session.
     pub fn from_assertions(
         genesis: Genesis,
         assertions: &[Assertion],
@@ -104,8 +94,6 @@ impl Replay {
         Self::from_assertions_for(genesis, assertions, mode, Purpose::Head, None)
     }
 
-    /// Explicit dev/bench path for fixtures that found a generated candidate
-    /// without a product-head admission.
     pub fn from_bench_assertions(
         genesis: Genesis, assertions: &[Assertion], mode: Execution,
     ) -> Result<Self, ReplayError> {
@@ -135,7 +123,6 @@ impl Replay {
         Ok(Self { session })
     }
 
-    /// Load through native replay, digest and witness validation.
     pub fn load(saved: Saved, mode: Execution) -> Result<Self, ReplayError> {
         Session::load(saved, mode)
             .map(|session| Self { session })
@@ -145,7 +132,6 @@ impl Replay {
             })
     }
 
-    /// Return a new reading with the whole batch accepted; retain this reading on refusal.
     pub fn with_assertions(&self, assertions: &[Assertion]) -> Result<Self, ReplayError> {
         Self::apply(self.session.clone(), assertions)
     }

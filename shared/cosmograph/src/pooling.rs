@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Fused runs share one reserve (D44, D50). The grammar's `Fuse` and
-//! `Radiate { fused }` give runs a pool; the parts of a pooled run, with what
-//! they bear, hold the pool's reserve as one: each part's share of it is its
-//! share of what the pool's parts can store, so the total is untouched and a
-//! part lost takes only its own share with it.
-
 use crate::{
     anatomy,
     rules::{Development, Rules},
@@ -19,8 +10,6 @@ pub use rent::Nourishment;
 pub(crate) use rent::{backed, spend};
 
 
-/// Redistributes the `reserve` held by each pool's parts over them by what
-/// each can store; returns how much moved between parts.
 pub fn share(rules: &Rules, d: &Development, e: &mut Entity, reserve: &Key) -> u64 {
     let mut pools: BTreeMap<u8, Vec<PartId>> = BTreeMap::new();
     for (id, _) in e.living() {

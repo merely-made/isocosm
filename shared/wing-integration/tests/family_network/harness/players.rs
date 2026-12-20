@@ -1,9 +1,6 @@
-//! Ordinary player transports are independent of the family record verifier.
 use super::*;
 
 impl Harness {
-    /// Run projection requests from a separate admitted peer. Only the original
-    /// guest belongs to the signed record lane used for replay verification.
     pub async fn use_ordinary_player(&mut self, identity: u8) {
         self.player = Some(identity);
         if self.players.contains_key(&identity) {

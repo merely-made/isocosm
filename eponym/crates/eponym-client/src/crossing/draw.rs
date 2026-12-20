@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Presentation helpers for the authored contact fixture.
-
 use glam::Vec3;
 use isometer::render::geometry::Vertex;
 use netrender::Scene;

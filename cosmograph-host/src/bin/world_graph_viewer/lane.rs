@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The viewer's half of the scenario lane: what a scenario can assert, and
-//! the commands whose target depends on the world drawn (a seed nobody chose
-//! has no site a script could name in advance).
-
 use cambium_genet_winit_host::AppCtx;
 use cosmograph_host::endpoint::{BIRTH, DEATH};
 use cosmograph_host::endpoint::graph::OPEN;
@@ -44,8 +37,6 @@ impl mandrake::Product for Lane {
             .with_field("edges", board.edges().to_string())
             .with_field("law", board.law().label().to_string())
             .with_field("zoom_pct", ((board.zoom() * 100.0).round() as i64).to_string())
-            // Linked cards' mean gap against all cards', in percent: under 100
-            // when linked cards cluster.
             .with_field("cluster_pct", board.cluster_ratio()
                 .map_or("none".into(), |r| ((r * 100.0).round() as i64).to_string()))
             .with_field("notice", v.client.notice.clone())
@@ -57,7 +48,6 @@ impl mandrake::Product for Lane {
         drained
     }
 
-    /// `act open-busiest-site`, `act death`, `act birth`: the world-dependent picks.
     fn act(&mut self, ctx: &mut Ctx<'_>, label: &str) -> bool {
         let mut done = false;
         ctx.runner.update(|v| {

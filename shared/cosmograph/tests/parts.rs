@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The part a process binds (ruling 338): its actor's lowest-numbered live
-//! part expressing the function the process requires, read and marked
-//! through `Binding::Part`, its address in the act's receipt. Seeded draws
-//! over the whole catalogue must agree run individually and grouped.
-
 use cosmograph::{
     Execution, Founding, Session, Simulation,
     geometry::{Body, Sketch},
@@ -32,7 +24,6 @@ fn part(shape: &str, functions: impl IntoIterator<Item = impl Into<Key>>, severe
     }
 }
 
-/// `e`'s parts as sketches, keyed by id.
 fn sketched(e: &Entity) -> BTreeMap<u32, Sketch> {
     e.parts
         .iter()
@@ -79,7 +70,6 @@ fn expresses(function: &str) -> Query {
     }
 }
 
-/// The bound part carries `key`.
 fn marked(key: &str) -> Query {
     Query::Trait {
         who: Binding::Part,
@@ -95,7 +85,6 @@ fn mark(key: &str, present: bool) -> Effect {
     }
 }
 
-/// Energy spent, or with a negative `amount` regained; it is not matter.
 fn energy(amount: i64) -> Effect {
     let entry = BTreeMap::from([(ENERGY.to_string(), amount.unsigned_abs())]);
     let (take, give) = if amount > 0 {
@@ -179,7 +168,6 @@ fn an_act_binds_its_actors_lowest_numbered_live_part_expressing_the_function() {
     let address = |f: &str, part: u32, revision: u64| {
         format!("{:?} = part {part} at revision {revision}", expresses(f))
     };
-    // Part 2 is bound: part 0 is severed and part 1 does not fix.
     let rest = sim.execute(1, None, "test:rest", None);
     let unmarked = format!("missing requirement: {:?} = false", marked(USED));
     assert_eq!(rest.outcome, Outcome::Blocked(unmarked));
@@ -188,16 +176,13 @@ fn an_act_binds_its_actors_lowest_numbered_live_part_expressing_the_function() {
     assert_eq!(fix.facts_read, [address("function:fix", 2, 1)]);
     assert_eq!(used(&sim), [2]);
     assert_eq!(body(&sim).body_revision, 2);
-    // Reading and clearing the mark binds the same part, now revised.
     let rest = sim.execute(1, None, "test:rest", None);
     assert_eq!(rest.outcome, Outcome::Accepted);
     assert_eq!(rest.facts_read[0], address("function:fix", 2, 2));
     assert!(used(&sim).is_empty());
-    // Only part 3 has acquired secreting.
     let secrete = sim.execute(1, None, "test:secrete", None);
     assert_eq!(secrete.facts_read, [address("function:secrete", 3, 3)]);
     assert_eq!(used(&sim), [3]);
-    // Nothing senses, so the act is blocked and changes nothing.
     let hash = sim.state_hash();
     let sense = sim.execute(1, None, "test:sense", None);
     let why = format!(
@@ -208,7 +193,6 @@ fn an_act_binds_its_actors_lowest_numbered_live_part_expressing_the_function() {
     assert_eq!(sim.state_hash(), hash);
 }
 
-/// Every non-empty set of the eight shapes, grown and acquired, in order.
 fn every_function() -> Vec<(Key, Function)> {
     let mut all = vec![];
     for mask in 1u32..256 {
@@ -234,13 +218,6 @@ fn live(e: &Entity, function: &str) -> bool {
     e.living().any(|(_, p)| p.functions.contains(function))
 }
 
-/// A seeded draw: a generated world whose catalogue holds every function
-/// whose index is `slice` modulo `SLICES`, and sixteen more drawn. Each is
-/// used by one process, spending energy and marking the part, and rested by
-/// another, which reads the mark and clears it. Members take drawn parts,
-/// each growing what its shape grows, acquiring drawn functions, and some
-/// severed; every function is expressed by some live part. One function's
-/// part is worn on each member's own draw, which splits cohorts.
 fn drawn(seed: u64, slice: usize) -> (Genesis, BTreeSet<usize>) {
     let random = |domain: &str, i: u64| cosmograph::draw(seed, domain, &[i]);
     let mut g = Founding {
@@ -347,9 +324,6 @@ fn drawn(seed: u64, slice: usize) -> (Genesis, BTreeSet<usize>) {
     (g, chosen)
 }
 
-/// What a run leaves: its state, its matter, the members its evaluations
-/// stood for, accepted and blocked, and each watched process's acts, by the
-/// members they stood for.
 type Run = (u64, u128, [u64; 3], BTreeMap<Key, u64>);
 
 fn run(g: &Genesis, mode: Execution, reload: bool) -> (Run, u64) {
@@ -362,8 +336,6 @@ fn run(g: &Genesis, mode: Execution, reload: bool) -> (Run, u64) {
     for w in session.sim.take_watched() {
         *acts.entry(w.process).or_default() += w.count;
     }
-    // The world, parts and marks included, saves and loads in the other
-    // mode.
     let other = match mode {
         Execution::Individuals => Execution::Grouped,
         Execution::Grouped => Execution::Individuals,
@@ -403,8 +375,6 @@ fn draws_over_the_whole_catalogue_agree_individually_and_grouped() {
     }
     let missing: Vec<usize> = (0..510).filter(|i| !used.contains(i)).collect();
     assert!(missing.is_empty(), "never bound: {missing:?}");
-    // The marks were read back through the binding, worn parts mended, and
-    // the grouped runs acted for cohorts at once.
     assert!(rested > 0 && mended > 0, "{rested} rested, {mended} mended");
     assert!(
         grouped < individual,

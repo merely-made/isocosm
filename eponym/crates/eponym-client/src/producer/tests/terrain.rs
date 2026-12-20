@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 #[test]
@@ -11,12 +8,6 @@ fn terrain_hides_a_body_standing_behind_it() {
     let fixture = timed_action_world();
     let handle = fixture.scene();
     let mut producer = SceneProducer::new(SceneModelSource::new(handle.clone()));
-    // Either body may be the buried one; whichever stands in the open is the
-    // control, in the same frame. Seed 7 puts the keeper on open ground and no
-    // searched camera buries it whole, so in practice this receipt hides the
-    // target — the claim is still about terrain, not about a chosen subject.
-    // Native combat spacing is larger than the old authored bodies. Frame
-    // their midpoint so both the occluded subject and its control fit.
     let (pan, half_height) = {
         let model = handle.borrow();
         let target = model.game().pose(fixture.target).unwrap().position;
@@ -28,9 +19,6 @@ fn terrain_hides_a_body_standing_behind_it() {
     let mut hidden_target = None;
     let mut max_keeper_burial = (0usize, [0.0; 3], 0.0f32);
     let mut max_target_burial = (0usize, [0.0; 3], 0.0f32);
-    // A camera below a hillside looks slightly upward toward the bodies. The
-    // shared candidates cover level and downward views; mirror their mild
-    // pitch upward as well so the ray walk tests actual foreground ground.
     let aims = harness::candidates()
         .into_iter()
         .chain((0..24).map(|step| {
@@ -39,8 +27,6 @@ fn terrain_hides_a_body_standing_behind_it() {
             let level = pitch.cos();
             [yaw.cos() * level, pitch.sin(), yaw.sin() * level]
         }))
-        // How deep the slab cuts decides how much rock a ray crosses before it
-        // reaches a body, so it is part of the search, not a constant.
         .flat_map(|forward| [48.0f32, 16.0].map(|depth| (forward, depth)));
     for (forward, depth) in aims {
         if hidden_keeper.is_some() && hidden_target.is_some() {
@@ -60,9 +46,6 @@ fn terrain_hides_a_body_standing_behind_it() {
         ) else {
             continue;
         };
-        // Every corner of the hidden body must be behind rock; a body the
-        // ground only half covers proves nothing. The control body's standing
-        // is not asserted from the CPU walk but read out of the frame below.
         let keeper_corners = corners_behind_rock(&handle, view, keeper_bounds);
         let target_corners = corners_behind_rock(&handle, view, target_bounds);
         let keeper_buried = keeper_corners == 8;
@@ -83,8 +66,6 @@ fn terrain_hides_a_body_standing_behind_it() {
         }
         handle.borrow_mut().terrain = true;
         let grounded = harness::frame(&gpu, &mut producer, true);
-        // The control has to actually survive the trace, or this camera says
-        // nothing about terrain and everything about framing.
         if grounded.count(open_ink) < 60 {
             continue;
         }
@@ -109,9 +90,6 @@ fn terrain_hides_a_body_standing_behind_it() {
         grounded.write_png(&format!("terrain-occludes-{which}"));
         let hidden = grounded.count(hidden_ink);
         let visible = grounded.count(open_ink);
-        // Bounded above as well as below: a terrain grade that happened to
-        // share the control's colour would inflate this, and that is exactly
-        // the fault this receipt was caught by once already.
         assert!(
             (60..=bare.count(open_ink) * 2).contains(&visible),
             "{forward:?}: the unblocked body must survive the terrain trace, saw {visible} against {}",

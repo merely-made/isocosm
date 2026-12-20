@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The critter probe receipt: a capsule-chain body loping over the marched
-//! terrain, in both souls, three gait phases each. The gate it answers:
-//! does it read as an animal, not a blob.
-//!
-//! ```text
-//! cargo run -p mesocosm-genet --example lope -- <out_dir>
-//! ```
-
 use isometer::lens::{CritterPose, Flight, Grade, Lens, critter};
 use mesocosm_genet::maps;
 
@@ -47,8 +33,6 @@ fn main() {
         world.height[i as usize] as f32
     };
 
-    // Find a gentle patch to walk: the flattest 48x48 window on a coarse
-    // scan. A chase camera and a cliff face do not mix.
     let mut origin = [430.0, 350.0];
     let mut best = f32::MAX;
     for row in (64..(world.side - 112)).step_by(32) {
@@ -62,31 +46,23 @@ fn main() {
                     hi = hi.max(h);
                 }
             }
-            // A clamped plateau is flat the way a wall is quiet; walk real
-            // ground, not the height cap.
             if hi >= 250 || lo <= 5 {
                 continue;
             }
             let spread = (hi - lo) as f32;
             if spread < best {
                 best = spread;
-                // The corner, not the centre: the walk crosses the patch
-                // diagonally, so starting at its edge keeps the whole
-                // wander on gentle ground.
                 origin = [col as f32 + 8.0, row as f32 + 8.0];
             }
         }
     }
 
-    // Walk the critter in along a wander so each captured frame is a real
-    // gait phase, not a posed chain.
     let mut body = critter::Body::caterpillar(9, 1.4);
     for step in 0..12 {
         let [x, z] = critter::wander(4_242, origin, step);
         body.step([x, ground(x, z) + 2.2, z], ground);
     }
 
-    // A moss-lineage tint, the golden-angle rule's first entry.
     let tint = [0.36, 0.62, 0.42];
 
     for (name, look) in [
@@ -94,16 +70,12 @@ fn main() {
         ("clay", Grade::clay()),
     ] {
         for frame in 0..3 {
-            // Advance the walk between frames so consecutive captures are
-            // consecutive gait phases: the motion-legibility evidence.
             for step in 0..2 {
                 let [x, z] = critter::wander(4_242, origin, 12 + frame * 2 + step);
                 body.step([x, ground(x, z) + 2.2, z], ground);
             }
             let pose = CritterPose::from_body(&body, ground, tint);
 
-            // Side-on, slightly above: the pose that shows a gait. The
-            // camera stands off the body's flank and looks at its middle.
             let head = body.chain.segments[0].at;
             let tail = body.chain.segments.last().unwrap().at;
             let mid = [
@@ -125,8 +97,6 @@ fn main() {
             let flight = Flight {
                 eye,
                 yaw: to_mid,
-                // Aim below the body's midline so the ground it stands on is
-                // in frame; a creature without visible footing floats.
                 pitch: f32::atan2(mid[1] - 2.0 - eye[1], dist),
                 fov: 0.9,
                 far: 700.0,

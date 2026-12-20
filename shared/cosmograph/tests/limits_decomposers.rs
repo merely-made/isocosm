@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate (ruling D27): the played A1 founding of
-//! `limits_measure` with flat dormancy and the default limits, the
-//! decomposers spared, limited alike, or limited by a ceiling of their own.
-//! Prints per seed the four lineages' counts at ticks 100, 200, 300, 450 and
-//! 600, and each lineage's peak and minimum after tick 100. Ignored:
-//!
-//! `cargo test --release --test limits_decomposers -- --ignored --nocapture`
-//!
-//! Knobs: `LIMITS_SEEDS` ("3,5,9,11,17"), `LIMITS_TICKS` (600),
-//! `LIMITS_DECOMPOSERS` ("none", "spare", "same" or "n,d", split by ";"; spare and same by default).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,

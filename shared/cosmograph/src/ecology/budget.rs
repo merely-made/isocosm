@@ -1,48 +1,20 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The matter budget: a read-only count of the world's matter by where it
-//! sits, at one tick. It reads the state and writes nothing, is never
-//! stored, serialized or hashed, and adds no rule. Its parts sum to
-//! [`Simulation::matter`], which counts the same matter in one number.
-//!
-//! The reservoirs: living bodies and dormant seeds, each by lineage; dead
-//! bodies by lineage (matter a body still holds after it dies, for the
-//! decomposers and the rot to take); the bands' pools; each site's accounts
-//! by account (the soil, and any lineage's matter spilled on the ground);
-//! and the rest: polities, finer places, spreads in transit, and projects.
-
 use crate::{anatomy::books, schema::Key, simulation::Simulation, spread::ledger_mass};
 use std::collections::BTreeMap;
 
-/// Matter by reservoir, in the milligram-like units the accounts count.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Budget {
-    /// Awake, living bodies' matter, by lineage; a band's count times its
-    /// representative's.
     pub living: BTreeMap<Key, u128>,
-    /// Living bodies that carry the world's dormancy trait, by lineage.
     pub seeds: BTreeMap<Key, u128>,
-    /// Dead bodies' matter, by lineage.
     pub dead: BTreeMap<Key, u128>,
-    /// What the bands' pools hold beyond their representatives, signed.
     pub pools: i128,
-    /// Each site's matter, summed over sites, by account.
     pub sites: BTreeMap<Key, u128>,
-    /// Polities' accounts.
     pub polities: u128,
-    /// Finer places' accounts.
     pub places: u128,
-    /// Spread matter in transit between sites.
     pub transit: u128,
-    /// Projects' reserved and constructed matter.
     pub projects: u128,
 }
 
 impl Budget {
-    /// Every reservoir by name, signed, in a fixed order. The names are
-    /// `living <lineage>`, `seeds <lineage>`, `dead <lineage>`, `pools`,
-    /// `site <account>`, `polities`, `places`, `transit` and `projects`.
     pub fn reservoirs(&self) -> Vec<(String, i128)> {
         let held = |kind: &str, map: &BTreeMap<Key, u128>| -> Vec<(String, i128)> {
             map.iter().map(|(k, v)| (format!("{kind} {k}"), *v as i128)).collect()
@@ -61,9 +33,6 @@ impl Budget {
         all
     }
 
-    /// The world's matter: the reservoirs summed. A pool below nought is
-    /// matter its band's representative holds beyond the mean, so the sum
-    /// of the signed reservoirs is never below nought.
     pub fn total(&self) -> u128 {
         let sum = |map: &BTreeMap<Key, u128>| map.values().sum::<u128>();
         let bodies = sum(&self.living) + sum(&self.seeds) + sum(&self.dead);
@@ -73,8 +42,6 @@ impl Budget {
 }
 
 impl Simulation {
-    /// The matter budget at this tick, read-only. Costs one pass over the
-    /// bodies and sites, and only when asked.
     pub fn budget(&self) -> Budget {
         let (state, rules) = (&self.state, &self.genesis.rules);
         let mass = |ledger: &crate::schema::Ledger| ledger_mass(ledger, rules, &state.spreads);

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 fn selects_sprite(screen: vec2<f32>, coverage: u32) -> bool {
     if coverage == 0u { return false; }
     if coverage == 16u { return true; }

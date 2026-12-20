@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The pass-scoped plant readings and the per-tick sun intensity are an exact
-//! CPU optimisation: no state hash moves. Each run folds the state hash after
-//! every tick into one history hash, in both executions. The pins were taken
-//! from the code before the memo existed (the memo was switched off to take them).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -64,7 +56,6 @@ fn world_time(seed: u64) -> cosmograph::simulation::Genesis {
     .unwrap()
 }
 
-/// FNV-1a over the state hash after every tick, then the final state hash.
 fn run(genesis: cosmograph::simulation::Genesis, mode: Execution, ticks: u64) -> (u64, u64) {
     let mut s = Session::new(genesis, mode).unwrap();
     let mut history = 0xcbf2_9ce4_8422_2325u64;
@@ -82,9 +73,6 @@ fn check(name: &str, got: (u64, u64), pinned: (u64, u64)) {
     assert_eq!(got, pinned, "{name}");
 }
 
-// 2026-11-11, taken with the memo disabled (before the change).
-// Rerecorded 2026-11-15 under the execution plan's D48: new generated
-// worlds credit sunlight by the fixed-point rule.
 const A1_INDIVIDUALS: (u64, u64) = (0xd093d4325499110e, 0xdcebdd534a85f488);
 const A1_GROUPED: (u64, u64) = (0xd093d4325499110e, 0xdcebdd534a85f488);
 const WT_INDIVIDUALS: (u64, u64) = (0x0d682e9c07dc10e0, 0xb4b26e52815d984a);

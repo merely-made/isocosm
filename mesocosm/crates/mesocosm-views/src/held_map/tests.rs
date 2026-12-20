@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::{Execution, Session, Founding, directing::Played, spread::{Identity, Substrate}};
 use mesocosm_runtime::microbe;
 
-/// A small hosting world, its microbe seeded at the site that holds the seed.
 fn seeded() -> (Session, Id) {
     let mut genesis = Founding { seed: 5, sites: 4, population: 48, cohort_size: 4, lineages: 3, ecology: true,
         played: Some(Played { lineage: 1, region_sites: 2 }), ..Default::default() }.generate().unwrap();
@@ -16,14 +12,11 @@ fn seeded() -> (Session, Id) {
     (session, site)
 }
 
-/// The same world with a few of the seed also placed on a body of the first cohort, and that
-/// body's site.
 fn seeded_with_a_host() -> (Session, Id, Id) {
     let mut genesis = Founding { seed: 5, sites: 4, population: 48, cohort_size: 4, lineages: 3, ecology: true,
         played: Some(Played { lineage: 1, region_sites: 2 }), ..Default::default() }.generate().unwrap();
     microbe::declare(&mut genesis).unwrap();
     let site = *genesis.sites.iter().find(|(_, s)| s.accounts.contains_key(microbe::ACCOUNT)).unwrap().0;
-    // Three more matter for the host, from the same soil.
     let ledger = &mut genesis.sites.get_mut(&site).unwrap().accounts;
     *ledger.get_mut("world:soil").unwrap() -= 3;
     *ledger.get_mut(microbe::ACCOUNT).unwrap() += 3;
@@ -57,7 +50,6 @@ fn the_marks_add_up_to_what_the_held_reading_counts_as_it_spreads() {
     let holds = site_holds(&session.sim, &key());
     let held = readings::held(&session.sim, microbe::KEY).unwrap();
     assert_eq!(holds.values().map(|h| h.land).sum::<u64>(), held.sites.total);
-    // Each body of a cohort is a host, the sum the reading counts.
     assert_eq!(holds.values().map(|h| h.hosts).sum::<u64>(), held.hosts.count);
     let identity = Identity::Surface(microbe::KEY.into());
     for (site, hold) in &holds {
@@ -122,7 +114,6 @@ fn the_minimap_marks_the_held_site_with_no_body_and_no_player_mark() {
     assert_eq!(marks.len(), 1);
     let at = crate::minimap::site_points(sim)[&site];
     assert_eq!((marks[0].at, marks[0].land, marks[0].hosts), ((at.x, at.y), 1.0, 0.0));
-    // A holder with no body: no played critter, and the map is still built, with the mark.
     let leaf = crate::minimap::minimap_leaf_holding(sim, None, &key());
     assert_eq!(leaf.holds(), marks.as_slice());
     assert!(crate::minimap::minimap_leaf(sim, None).holds().is_empty(), "nothing held, nothing marked");

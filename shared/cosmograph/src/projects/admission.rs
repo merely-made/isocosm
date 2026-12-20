@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use serde::{Deserialize, Serialize};
 use crate::{Result, schema::*, simulation::{Outcome, Receipt, Simulation}};
 use super::{Owner, ProjectId};
@@ -37,7 +34,6 @@ pub struct OwnedProjectActed { pub acted: Acted, pub debits: Vec<super::DebitReq
 pub struct Custody { pub project:ProjectId, pub carrier:Option<Id>, pub site:Id, pub matter:u128 }
 
 impl Simulation {
-    /// Ordinary input selects work; only an accepted native act publishes it.
     pub(crate) fn project_change(&mut self, change: &Change) -> Result<String> {
         match change {
             Change::Act { participant,actor,target,process,project,cause,lots } =>
@@ -110,7 +106,6 @@ impl Simulation {
         *self = candidate;
         Ok(encoded)
     }
-    /// The game pairs its actual position and burden check with this native cut.
     fn carry_project(&mut self, participant:Id, actor:Id, id:ProjectId, carried:bool) -> Result<String> {
         self.project_control(participant, actor)?;
         let mut project = self.state.projects.get(id).ok_or("project is absent")?.clone();

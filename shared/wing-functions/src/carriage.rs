@@ -1,35 +1,20 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Carriage: one operation carrying what several effect sites ask, as far as
-//! the routes carry it. Edge capacity is shared among the sites within the
-//! operation, as if each fed one sink by its ask, and nothing fails for want
-//! of charge or room: the receipt says what reached each site.
-
 use crate::{EvaluationError, FunctionalNetwork, NodeId, NodeKind, Operator, PartRef, SupplyDebit};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// What one carriage delivered.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct Carriage {
-    /// Each site asked, in the order asked, with what reached it.
     pub delivered: Vec<(NodeId, u64)>,
-    /// The supplies debited, in the order first drawn.
     pub supplied_by: Vec<SupplyDebit>,
 }
 
 impl Carriage {
-    /// Everything that reached the sites.
     pub fn total(&self) -> u64 {
         self.delivered.iter().map(|(_, n)| n).sum()
     }
 }
 
 impl FunctionalNetwork {
-    /// Carries `asks` to their effect sites in one first-fit, breadth-first
-    /// operation, debiting the supplies drawn. A site whose part is not live
-    /// takes nothing; a site asked twice takes both, reported at its first.
     pub fn carry(
         &mut self,
         asks: &[(NodeId, u64)],
@@ -40,13 +25,6 @@ impl FunctionalNetwork {
             .map(|(receipt, _)| receipt)
     }
 
-    /// As [`Self::carry`], with actual use in `self.edges` order. A caller
-    /// sharing a capacity across operations can map these counts back to
-    /// stable junctions before it rebuilds the network. This call does not
-    /// mutate edge capacity; it only debits the supplied charges.
-    ///
-    /// # Errors
-    /// Refuses an invalid network, target or ask sum without debiting.
     pub fn carry_with_usage(
         &mut self,
         asks: &[(NodeId, u64)],

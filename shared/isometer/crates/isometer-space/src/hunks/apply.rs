@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An edit's geometry whole (destructible volumes brief §6.1, §7, §12.3):
-//! the hunks it carves, the store cells it writes, the rubble a heap
-//! releases, the islands the cut leaves, what rested on a changed cell
-//! losing its support, and the rubble cap. The sim prices and books what
-//! these report; a sim-off board keeps them as they are. Both run these
-//! steps, so the same edits make the same volume.
-
 use super::{
     Carved, HunkTable, MatterTo, carve, heap, lift_islands, opened, over_cap, resting_cells,
     unsupported, weld,
@@ -18,24 +8,16 @@ use crate::{Atlas, Result, SiteId};
 use isometer_core::hunk::{ActId, HunkContent, HunkId, Rest, Settings};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// What an edit's geometry did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Applied {
-    /// The hunks the edit carved, when it is a carve.
     pub carved: Carved,
-    /// The cells the store write was given, by site, with what it wrote.
     pub written: BTreeMap<SiteId, BTreeMap<[i64; 3], u8>>,
-    /// What that write changed.
     pub patches: BTreeMap<SiteId, Patches>,
-    /// The rubble a heap released.
     pub heaped: Carved,
-    /// The islands the cut left.
     pub islands: Carved,
 }
 
 impl Applied {
-    /// The sites whose hunks the edit carved, heaped or lifted: those the
-    /// rubble cap is held on.
     pub fn touched(&self) -> BTreeSet<SiteId> {
         self.carved
             .cut
@@ -47,19 +29,6 @@ impl Applied {
     }
 }
 
-/// Does `edit`, made in `site`, its carved matter going to `to`, on the
-/// stores and tables: a carve cuts the hunks it meets (none for a
-/// conjuration's expiry, `MatterTo::Source`, which cuts only store cells),
-/// the store takes every cell no resting hunk holds, a heap releases what
-/// the write opened, the islands the cut left are lifted, and what rested
-/// on a changed cell or a moved hunk is released. `held` is an edit by
-/// content's content; `weight` a material's mass for centroids.
-///
-/// # Errors
-///
-/// As the steps: content not held, a footprint overlap, a store refusal,
-/// or a site counter run out. The stores and tables may be part-written
-/// then, so callers work on copies.
 #[allow(clippy::too_many_arguments)]
 pub fn apply<A: Atlas + ?Sized>(
     a: &A,
@@ -108,15 +77,6 @@ pub fn apply<A: Atlas + ?Sized>(
     Ok(out)
 }
 
-/// Holds `site` to its rubble cap (case 1310): the smallest rubble past it
-/// welds where it lies, or, with welding off, leaves the table; moving
-/// rubble waits until it rests. Hunks in `keep` (severed parts, which are a
-/// body's matter) are left as they are. Returns each hunk taken, with its
-/// weld's stamp when it welded.
-///
-/// # Errors
-///
-/// A hunk's content is not held, or the store refuses a weld.
 pub fn cap<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,

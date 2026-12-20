@@ -1,13 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The deliberative methodology's controls (D2) and the bond's (D1).
-
 use super::tests::{played, world, world_chosen};
 use super::*;
 use crate::{Execution, Session, history::Command};
 
-/// A living producer sharing the critter's site, holding matter.
 fn prey(s: &Session, c: Id) -> Option<Id> {
     let pop = &s.sim.state().population;
     let place = pop.get(c)?.place;
@@ -64,7 +58,6 @@ fn a_bodied_choice_reads_the_native_need_ceiling() {
 fn an_unnudged_critter_acts_on_its_own_needs() {
     let mut s = world_chosen(3, Execution::Individuals);
     let (_, c) = played(&mut s);
-    // Tick 15 has both upkeep (every 5) and feeding (every 3) due.
     s.sim.state.tick = 15;
     let fed = s.sim.choose(c);
     assert_eq!(
@@ -145,7 +138,6 @@ fn outcomes_that_serve_raise_the_bond_and_those_that_harm_lower_it() {
             continue;
         };
         ran += 1;
-        // Tick 3 has only feeding due: eating what it was pointed at serves it.
         nudge(&mut s, p, c, Aim::Act, Toward::Thing(thing));
         s.advance(3).unwrap();
         assert_eq!(
@@ -153,7 +145,6 @@ fn outcomes_that_serve_raise_the_bond_and_those_that_harm_lower_it() {
             Some(300),
             "seed {seed}: a meal raised the bond"
         );
-        // Tick 5 has only upkeep due: staying put to pay it harms it.
         let home = s.sim.state().population.get(c).unwrap().place;
         nudge(&mut s, p, c, Aim::Attend, Toward::Site(home));
         s.advance(2).unwrap();
@@ -190,8 +181,6 @@ fn a_reactive_critter_is_not_deliberated() {
     assert!(matches!(s.sim.deliberate(r, &feed), Deliberated::Free));
 }
 
-/// Upkeep is a rate, not a choice (D16, case 1076): a played member does not
-/// deliberate it, and taking a choice for the tick never forgoes it.
 #[test]
 fn a_played_members_upkeep_is_no_choice_and_is_never_foregone() {
     let mut s = world(3, Execution::Individuals);
@@ -203,8 +192,6 @@ fn a_played_members_upkeep_is_no_choice_and_is_never_foregone() {
     assert!(s.sim.choose(c).options.keys().all(|id| id != "ecology:upkeep-1"), "not scored as an act");
 }
 
-/// The played line's choices and moves, every tick of `ticks`, when its
-/// lineage decides every `decides` ticks (D15, D16).
 fn paced_acts(decides: Option<Tick>, ticks: Tick) -> Vec<crate::watch::Watched> {
     let g = crate::Founding {
         seed: 3,
@@ -240,8 +227,6 @@ fn a_lineage_decides_only_every_its_period_of_ticks() {
     assert!(paced.len() < every.len());
 }
 
-/// Cohorts regroup at an advance's end, so a span must come out as its
-/// ticks taken singly (D41).
 #[test]
 fn a_paced_grouped_span_matches_its_ticks_one_at_a_time() {
     for (seed, population, lineages) in [(19, 2, 1), (3, 6, 2), (5, 8, 3), (7, 12, 3)] {
@@ -269,9 +254,6 @@ fn a_paced_grouped_span_matches_its_ticks_one_at_a_time() {
     }
 }
 
-/// A paced cohort decides member by member (case 1076): on a decision tick
-/// only its members whose own identity is due choose, so its row splits, and
-/// grouped and individual execution choose alike.
 #[test]
 fn a_paced_cohort_splits_on_a_decision_tick_and_both_modes_choose_alike() {
     let mut g = crate::Founding {

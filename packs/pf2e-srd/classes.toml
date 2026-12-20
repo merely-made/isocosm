@@ -1,11 +1,3 @@
-# Pathfinder 2e Player Core (Remaster): the slice's two classes, their
-# 1st-level features and 1st-level class feats (case 1021; no spellcasting).
-# ORC-licensed mechanics checked against the foundryvtt/pf2e Remaster ORC
-# records (case 1016); summaries are original.
-# Pathfinder Player Core, Copyright 2023 Paizo Inc.; Open RPG Creative
-# License: https://paizo.com/orclicense
-#
-# Ranks: 0 untrained, 1 trained, 2 expert, 3 master, 4 legendary.
 version = 1
 
 [[class]]

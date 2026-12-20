@@ -1,17 +1,6 @@
-//! Multi-writer campaign collaboration over signed p2panda author logs.
-//!
-//! Campaign collaboration and live tactical play have different ordering
-//! needs. This module stores proposals, endorsements, and recognition as a
-//! convergent set of signed records. The existing session sequencer remains the
-//! authority for timing-sensitive combat events.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use isocosm_campaign::CampaignProposal;
-// Replication lives in `murm-replication` (Murm's peer-exchange foundation);
-// `mooting` keeps only the governance policy. They were one crate until Murm's
-// peer-runtime split, and mooting's compatibility re-export has since been
-// removed, so the two must be imported from their real homes.
 use mooting::{RecognitionContext, RecognitionDecision, RecognitionPolicy, RecognitionPolicyError};
 use muniment::{Backend, StoreError};
 use murm_replication::MunimentStore;
@@ -38,9 +27,6 @@ mod view;
 #[cfg(test)]
 mod tests;
 
-// The 2026-07-24 split moved the bodies into the modules above; this file keeps
-// the shared imports they read through `use super::*` and re-publishes the same
-// surface as before.
 pub use confirmed_rule::CAMPAIGN_RULE_SECTION;
 pub use counters::{CounterCheckpoint, CAMPAIGN_COUNTER_SECTION};
 pub use draft_domains::{InventoryField, InventoryValue, PackDraftVersion};

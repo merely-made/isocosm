@@ -1,9 +1,3 @@
-# A roomier visible-body roster: separated feet and a fuller leaf crown.
-#
-# The spaced founding set keeps the measured jointed recording reproducible:
-# the jointed sheet is left as it was, and what changed lives here. Its
-# armoured grazer and its leg chain are the jointed sheet's, unchanged.
-
 schema = 1
 owner = "cosmograph"
 consumer = "cosmograph world genesis (Founding)"
@@ -17,9 +11,6 @@ note = "VB2 feet and canopy spacing, 2026-09-05"
 doc = "design_docs/2026-09-18_wing_design_plan.md"
 note = "rulings 625 to 631: foundings as data, embedded, named, by roster set"
 
-# The jointed vocabulary, with only its local leaf slot widened. The mat and
-# stalk use their own plate selectors, so this changes only this roster's
-# shrub; feet and their price-bearing extents remain exactly jointed's.
 [palettes.spaced]
 extends = "jointed"
 
@@ -29,7 +20,6 @@ name = "broad_leaf"
 tag = 25
 half_extent = [6, 0, 4]
 
-# A broad leaf held up on its own paid stalk.
 [[chain.leaf]]
 role = "mass"
 shape = "slim"
@@ -40,8 +30,6 @@ role = "plate"
 shape = "broad_leaf"
 facing = "above"
 
-# Five broad leaves sit at distinct, connected branch endpoints. Branches
-# vary only through the trunk; every leaf situs remains one fixed segment.
 [body.producer_shrub]
 variance = 0
 
@@ -114,9 +102,6 @@ shape = "broad_leaf"
 chain = "leaf"
 layout = { parent = 9, anchor = "tip", facing = "above", variance = 0 }
 
-# The branching browser's head, neck, eyes, and tail remain intact. Three
-# fixed leg situs are separated by real bare backbone runs longer than a
-# foot.
 [body.consumer_browser]
 variance = 0
 

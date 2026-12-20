@@ -1,10 +1,3 @@
-//! World events, their errors, and the editable campaign draft.
-//!
-//! A draft is what a DM is still authoring; committing turns it into the
-//! replicated events every peer folds.
-//!
-//! Split out of `world.rs` on 2026-07-24; behavior unchanged.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::*;
@@ -13,37 +6,24 @@ use crate::{MapPoint, MapProposalError};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WorldEvent {
-    /// Authored content: a faction, place, route, character, law or history
-    /// line (rulings 757, 768 and 769).
     Assert(Assertion),
     Storylet(StoryletProposal),
-    /// Bind or update a faction's mutable numbers. Overwrites, because a
-    /// faction's resources and banked time change as it acts.
     FactionSheet {
         faction: String,
         sheet: BTreeMap<String, i64>,
     },
-    /// Grant (or, with `None`, revoke) a player's control of a faction's channel.
-    /// The DM's ruling; every peer applies it, and a controlling player may then
-    /// command the faction's tokens.
     FactionControlSet {
         faction: String,
         player: Option<String>,
     },
-    /// Move a party (keyed by its owner) to an overmap node (a place id). The
-    /// substrate records the position; adjacency and travel cost are the
-    /// resolver's and the host's, not this event's.
     PartyMoved {
         party: String,
         node: String,
     },
-    /// Set a party's travel pace, as a percent of normal time (100/50/200).
     PartyPaceSet {
         party: String,
         pace: i64,
     },
-    /// Reveal an overmap place to a party (a rumour, a guide's directions, a map
-    /// read the reader passed). The DM commits it; travel discovers on its own.
     NodeRevealed {
         party: String,
         node: String,
@@ -63,15 +43,10 @@ pub enum WorldError {
 pub struct DraftMap {
     pub scale: MapScale,
     pub map: LocalMapProposal,
-    /// Public people and creatures that begin on this generated map. Their
-    /// numbers remain system-owned sheet fields; campaign only carries them.
     #[serde(default)]
     pub inhabitants: Vec<MapInhabitant>,
 }
 
-/// One generated token and its opaque system sheet. This is portable campaign
-/// data, not a game-rule model: `stats` are named integers the selected system
-/// may interpret after the campaign is accepted.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MapInhabitant {
     pub id: u32,
@@ -85,9 +60,6 @@ pub struct MapInhabitant {
 }
 
 impl DraftMap {
-    /// Every check lowering makes, in the order it makes them, building
-    /// nothing: the map's, then its inhabitants'. Lowering into the VTT's
-    /// document is the VTT's (ruling 598).
     pub fn validate(&self) -> Result<(), MapProposalError> {
         self.map.validate()?;
         self.validate_inhabitants()
@@ -123,8 +95,6 @@ impl DraftMap {
     }
 }
 
-/// One host-private, inspectable proposal. Its public pieces lower into world
-/// and map events; `secrets` lower only into the private campaign store.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CampaignDraft {
     pub id: String,

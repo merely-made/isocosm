@@ -1,18 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One state's act as its members do it: what they read and write of
-//! themselves, their site and a meal's prey through `meaning::Parties`,
-//! their effects in order, and their takes of shared ground planned or held
-//! to their shares (ruling 454).
-
 use super::*;
 
 mod harm;
 mod journey;
 mod meal;
 
-/// One state's members as their act leaves them, and what the act reads.
 pub(super) struct Doing<'a> {
     pub(super) upkeep: bool,
     pub(super) tick: Tick,
@@ -22,32 +13,18 @@ pub(super) struct Doing<'a> {
     pub(super) part: Option<PartId>,
     pub(super) intake: Option<PartId>,
     pub(super) port_feeding: Option<crate::rules::PortFeeding>,
-    /// The map key of the site bound when the act began.
     pub(super) site_id: Id,
-    /// The site as every member's writes leave it.
     pub(super) site: Site,
-    /// The site as one member's act sees it: the pass's start and its own
-    /// writes.
     pub(super) seen: Site,
     pub(super) count: u64,
-    /// The prey as one hunter's act sees it, the share it takes, and the
-    /// part its bite lands on.
     pub(super) prey: Option<Entity>,
     pub(super) portion: Option<Ledger>,
     pub(super) bitten: Option<PartId>,
-    /// The target is a body the act binds whole, a member's own young
-    /// (554), rather than a meal's prey.
     pub(super) bound: bool,
     pub(super) kept: BTreeMap<Key, i64>,
-    /// What a carriage lets the member's and the target's parts still take
-    /// (581).
     pub(super) caps: [Option<crate::anatomy::Caps>; 2],
     pub(super) draws: &'a BTreeMap<u8, u64>,
-    /// The genesis seed, where the crowd has it to give: what strain reads
-    /// the weather by (case 1215).
     pub(super) seed: Option<u64>,
-    /// What its meal took of the prey, the kinds its lineage learned, and
-    /// the births its act made, which the crowd draws for each member.
     pub(super) took: Option<Took>,
     pub(super) lessons: Vec<(Key, Key, Key)>,
     pub(super) born: Vec<Pending>,
@@ -60,8 +37,6 @@ impl Parties for Doing<'_> {
     fn held(&mut self, who: Binding, key: &str) -> Result<u64> {
         match who {
             Binding::Actor => Ok(crate::anatomy::held(&self.member, self.rules, key)),
-            // One member's share of a shared site is the whole of it only
-            // where the act stands for one member, the world's own.
             Binding::Place if self.count == 1 => {
                 self.site_reach()?;
                 Ok(meaning::value(&self.seen.accounts, key))
@@ -96,7 +71,6 @@ impl Parties for Doing<'_> {
                 Some(done) => done.map(|_| ()),
                 None => debit(&mut self.member.accounts, key, amount),
             },
-            // Shares make every take of the site whole (ruling 454).
             Binding::Place => {
                 self.site_reach()?;
                 let total = amount.checked_mul(self.count).ok_or("amount overflow")?;
@@ -210,9 +184,6 @@ impl Parties for Doing<'_> {
 }
 
 impl Doing<'_> {
-    /// The bitten part taken whole, where the share would take all of it
-    /// and its crossing and the eater's plan let it land (516, 544); whether
-    /// it was.
     fn whole(&mut self, of: &[Key], portion: &Ledger) -> Result<bool> {
         let (Some(prey), Some(id)) = (self.prey.as_mut(), self.bitten) else {
             return Ok(false);
@@ -246,7 +217,6 @@ impl Doing<'_> {
         Ok(true)
     }
 
-    /// Computes what an amount or a guard reads, as the core's stage does.
     pub(super) fn compute<T>(
         &mut self,
         f: impl FnOnce(&mut Read, &mut Draw, &mut PartsOf) -> Result<T>,
@@ -339,8 +309,6 @@ impl Doing<'_> {
         f(&mut read, &mut draw, &mut parts)
     }
 
-    /// Applies `effects` in order; `Ok(false)` is the core's blocked
-    /// outcome, an error what the crowd cannot apply at all.
     pub(super) fn run(
         &mut self,
         effects: &[&Effect],
@@ -365,7 +333,6 @@ impl Doing<'_> {
                     Err(_) => Ok(false),
                 }
             },
-            // A scattered birth is identity-bound, refused before it acts.
             Effect::Birth { provision, .. } => self.provisioned_birth(provision),
             Effect::Wound { who, cells, slot } => {
                 let resolved = self.compute(|r, d, p| cells.resolve(r, d, p))?;
@@ -389,13 +356,9 @@ impl Doing<'_> {
                 let branch = branch.expect("a guard chooses a branch");
                 self.run(&branch.iter().collect::<Vec<_>>(), rules, how, left)
             },
-            // The meal's share of its prey, as its pass shared it out: what
-            // the part its bite lands on held of it as the pass began (459),
-            // or that part whole where the share would take all of it (516).
             Effect::Eat {
                 into, of, whole, ..
             } => self.meal(into, of, *whole),
-            // Births, for the crowd to make member by member (447, 448).
             Effect::Bear { clutch, young } => {
                 let Ok((lineal, shares)) = births::bear(self, rules, *clutch) else {
                     return Ok(false);
@@ -414,8 +377,6 @@ impl Doing<'_> {
                     return Ok(false);
                 };
                 if let Some((_, part)) = b.severed {
-                    // The child of its parent as it was, the semelparous
-                    // parent dying as it severs (521).
                     self.born.push(Pending::Seedling {
                         lineal: b.lineal,
                         part,
@@ -447,17 +408,12 @@ impl Doing<'_> {
     }
 }
 
-/// How a state's act runs: planned on a copy of its site, each member's
-/// takes of it recorded; applied with each member's shares; or, outside a
-/// pass, as it asks, as the core runs a host's act.
 pub(in crate::probe) enum Run<'a> {
     Plan(&'a mut Ledger),
     Act(&'a Ledger),
     Free,
 }
 
-/// One member's take of its site, recorded while planning and held to its
-/// share when acting; `None` leaves the effect as it was.
 fn share_out(e: &Effect, run: &mut Run, left: &mut Ledger, site: &Site) -> Result<Option<Effect>> {
     if matches!(run, Run::Free) {
         return Ok(None);
@@ -471,7 +427,6 @@ fn share_out(e: &Effect, run: &mut Run, left: &mut Ledger, site: &Site) -> Resul
         } => {
             let asked = amount.resolved()?;
             let given = match run {
-                // A plan asks for the whole take and stages what is there.
                 Run::Plan(takes) => {
                     let t = takes.entry(account.clone()).or_default();
                     *t = t.saturating_add(asked);

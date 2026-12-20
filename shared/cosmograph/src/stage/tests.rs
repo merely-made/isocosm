@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Execution, Founding, Simulation, rules::*, simulation::Outcome};
 use std::collections::BTreeMap;
 
@@ -15,8 +12,6 @@ fn an_act_that_would_make_matter_is_refused_and_changes_nothing() {
         ..Default::default()
     };
     let mut sim = Simulation::new(founding.generate().unwrap(), Execution::Grouped).unwrap();
-    // Admission refuses an unbalanced transform, so this one enters the
-    // rules after it. The note before it must not survive either.
     let mut conjure = sim.genesis.rules.processes["sim:remember"].clone();
     conjure.id = "test:conjure".into();
     conjure.effects.push(Effect::Transform {

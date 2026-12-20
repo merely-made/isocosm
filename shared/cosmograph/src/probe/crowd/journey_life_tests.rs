@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use super::journey_tests::{ACTOR, OWN, add, fixture, paired};
 use crate::{population::Population, probe::BodyFounding, rules::*};
@@ -98,8 +95,6 @@ fn first_and_last_hunters_see_arrival_but_never_origin_or_transit_prey() {
     }
 }
 
-/// The existing fixed-recipe nursing scene, now with an authored route.
-/// No production generator or A1 profile/rate is modified by this fixture.
 fn nursing_journey() -> ProbeWorld {
     let mut w=BodyFounding { seed:1,ticks:4,sites:[1,1],variance:[0,0],absence:[0,0],
         riff:[0,0],vary:[0,0],semelparous:0,..Default::default() }.generate().unwrap();
@@ -141,7 +136,6 @@ fn paid_bodied_broods_and_bonded_kin_arrive_by_the_native_clock() {
 
 #[test]
 fn target_harm_excludes_transit_until_the_native_arrival_pass() {
-    // Exercise the actual predicate/candidate pass with one native world actor.
     let mut w=nursing_journey();w.ticks=4;
     w.genesis.rules.processes.retain(|id,_|id=="test:depart");
     let mut ground=BodyFounding { seed:1,sites:[1,1],..Default::default() }.generate().unwrap()

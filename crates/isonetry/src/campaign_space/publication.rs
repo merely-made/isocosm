@@ -1,6 +1,3 @@
-//! Publication projects authorized working records into two public sections
-//! at one World revision. The author log itself never becomes a public section.
-
 use super::*;
 use crate::family::FamilyHost;
 

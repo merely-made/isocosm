@@ -1,19 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Raising the terrain's columns a brick column at a time: each brick's
-//! materials are gathered in a buffer and stored once, instead of one map
-//! entry per voxel.
-
 use super::{BRICK, Brick, Ground, MAX_MATERIAL, Terrain};
 
 impl Ground {
-    /// Lays every column from y 0 to its surface across the resident bound,
-    /// as [`Ground::grow_with`] describes. A brick exists exactly where a
-    /// voxel was laid, as the per-voxel path left it.
     pub(super) fn fill_columns<T: Terrain + ?Sized>(
         &mut self,
         terrain: &T,
@@ -23,7 +10,6 @@ impl Ground {
         let side = (BRICK * BRICK * BRICK) as usize;
         let span = |b: i32| (b * BRICK).max(-extent)..=(b * BRICK + BRICK - 1).min(extent);
         let bricks = (-extent).div_euclid(BRICK)..=extent.div_euclid(BRICK);
-        // Per brick column, the layers by brick y, laid or not.
         let mut layers: Vec<Option<Vec<u8>>> = Vec::new();
         for bz in bricks.clone() {
             for bx in bricks.clone() {
@@ -80,7 +66,6 @@ mod tests {
         }
     }
 
-    /// The per-voxel growth this replaced, kept as the reference.
     fn per_voxel(terrain: &Relief, extent: i32, material: impl Fn(i32, i32, i32) -> u8) -> Ground {
         let mut ground = Ground::empty(extent, terrain.sea_level(extent));
         for z in -extent..=extent {
@@ -119,7 +104,6 @@ mod tests {
         ];
         let banded = |x: i32, z: i32, depth: i32| ((x + z).rem_euclid(3) as u8 + depth as u8) % 64;
         for (i, relief) in reliefs.iter().enumerate() {
-            // Extents that do and do not end on a brick edge.
             for extent in [7, 8, 20, 23] {
                 let grown = Ground::grow(relief, extent);
                 let reference = per_voxel(relief, extent, soil_over_rock);

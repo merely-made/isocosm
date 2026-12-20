@@ -1,13 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The ladder's invariants: its readings change nothing, and a world founded
-//! by a quick-start pack replays to the same state and the same readings.
-
 use super::*;
 use crate::{Session, simulation::Execution};
 
-/// Seeds nobody picked: draws under the test's own domain (Method 1).
 fn seeds() -> impl Iterator<Item = u64> {
     (0..3).map(|i| crate::draw(0, "ladder-tests", &[i]))
 }

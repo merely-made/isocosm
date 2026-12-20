@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Captures Ground through the retained brick tracer before and after a carve.
-//!
-//! ```text
-//! cargo run -p isometer-lens --example trace_ground --release -- <output-dir>
-//! ```
-
 use std::path::{Path, PathBuf};
 
 use isometer_core::{fixtures, ground::Ground};
@@ -81,8 +69,6 @@ fn flight(from: [i32; 3]) -> Flight {
     }
 }
 
-/// Finds a real hill that blocks a horizontal sight-line, then provides the
-/// two stances on either side. The carve below bores exactly that sight-line.
 fn tunnel(ground: &Ground) -> ([i32; 3], [i32; 3]) {
     for z in -40..40 {
         for x in -40..30 {

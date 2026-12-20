@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Out of view a forager travels (case 1084): a hungry forager four cells
-//! from its meal leaves with its route's travel time at its speed and lands
-//! touching it, the game drawing the arrival; no step is asked of the game,
-//! and the record replays.
 #![allow(dead_code)]
 
 use cosmograph::{Execution, Session, spatial as native};

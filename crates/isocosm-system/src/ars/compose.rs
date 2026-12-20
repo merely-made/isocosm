@@ -1,4 +1,3 @@
-//! Compose selected edition files before checking their cross-book references.
 use isocosm_campaign::EditionPack;
 use serde::de::DeserializeOwned;
 use std::collections::BTreeMap;

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Controls for rulings 751 to 753: habitability at the start, the native
-//! lineage revision, and migration by a move per route.
-
 use super::interim::{Interim, Pace, Start, boundary};
 use super::readings::Mode;
 use super::tests::{played, world};
@@ -31,7 +25,6 @@ fn played_genesis(seed: u64, lineage: u32) -> crate::simulation::Genesis {
     }
     .generate()
     .unwrap();
-    // Short epochs, so waiting for habitability is cheap.
     g.rules.epoch_ticks = 8;
     g
 }
@@ -50,7 +43,6 @@ fn the_start_waits_for_a_habitable_site() {
     let c = i.critter().unwrap();
     let place = i.session.sim.state().population.get(c).unwrap().place;
     assert!(readings::habitable(&i.session.sim, "lineage:1").contains(&place));
-    // Planted: producers need a habitable condition no site meets.
     let mut g = played_genesis(4, 0);
     for site in g.sites.values_mut() {
         site.conditions.insert("world:habitable".into(), 0);
@@ -64,7 +56,6 @@ fn the_start_waits_for_a_habitable_site() {
     assert!(refused.unwrap_err().contains("no habitable site within 2"));
 }
 
-/// A bodied world whose lineage 0 has learned a kind its recipe lacks.
 fn learned() -> (Session, Key) {
     let founding = Founding {
         seed: 31,
@@ -101,7 +92,6 @@ fn a_line_revises_its_recipe_from_what_it_learned() {
     let before = s.sim.state().lineages[&line].revision;
     s.command(offered[0].commands[0].clone()).unwrap();
     assert_eq!(s.sim.state().lineages[&line].revision, before + 1);
-    // Planted: a revision reaching past the lexicon is refused.
     let mut d = s.sim.state().lineages[&line].development.clone().unwrap();
     d.lexicon.insert("kind:unlearned".into());
     let reach = Command::Revise {
@@ -138,7 +128,6 @@ fn a_move_per_route_and_members_migrate() {
     let (p, c) = played(&mut s);
     let here = s.sim.state().population.get(c).unwrap().place;
     let there = s.sim.state().sites[&here].routes[0].to;
-    // Hungry, and nudged to attend a neighbour: it goes.
     let e = s.sim.state.population.lift(c).unwrap();
     let body = e.accounts.insert("matter:1-0".into(), 4).unwrap();
     *e.accounts.entry("world:soil".into()).or_default() += body - 4;

@@ -1,15 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FoodDiagnosticConfig {
     pub focus_lineages: BTreeSet<Key>,
-    /// Detailed examples per lineage/process/phase/outcome stage, per drain.
     pub examples_per_kind: usize,
-    /// Exact buckets anchored at the capture's starting native tick.
     pub bucket_ticks: Tick,
 }
 
@@ -34,7 +29,6 @@ pub struct FeedTally {
     pub lineage: Key,
     pub target_lineage: Option<Key>,
     pub target_alive: Option<bool>,
-    /// `plan`, `scheduled`, or `direct`; plans never commit matter.
     pub phase: String,
     pub accepted: bool,
     pub stage: String,
@@ -42,7 +36,6 @@ pub struct FeedTally {
     pub selected: u64,
     pub no_target: u64,
     pub requested_by_destination: Ledger,
-    /// Sums of observed per-Eat offerings, not unique prey biomass.
     pub offered: Ledger,
     pub reserved: Ledger,
     pub granted: Ledger,
@@ -66,7 +59,6 @@ pub struct FeedAttempt {
     pub accepted: bool,
     pub stage: String,
     pub outcome: String,
-    /// Staged observations: a refused act commits none of these amounts.
     pub meals: Vec<MealObservation>,
 }
 
@@ -121,11 +113,8 @@ pub struct BirthOpportunity {
     pub tissue_required: u64,
     pub role_members: u64,
     pub port_members: u64,
-    /// Actual admitted exposed holders, from the native FoodPerHead contract.
     pub food_members: Option<u64>,
     pub food_gate_ready: Option<bool>,
-    /// Edible matter the feed's admitted holders hold, from the native
-    /// EdiblePerHead contract, beside the headcount above.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edible_matter: Option<u64>,
     pub consumer_members: u64,

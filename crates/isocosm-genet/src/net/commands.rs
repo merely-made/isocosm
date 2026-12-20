@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 pub(super) fn drain_commands(commands: &Receiver<BridgeCommand>) -> Result<Vec<BridgeCommand>, ()> {

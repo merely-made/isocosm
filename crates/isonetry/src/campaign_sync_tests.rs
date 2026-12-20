@@ -240,8 +240,6 @@ async fn exact_group_write_access_is_enforced_both_locally_and_over_the_joined_l
     assert!(alice.author_as(pull, &fact, Vec::new()).await.is_err());
     assert!(alice.space.operations().await.unwrap().is_empty());
 
-    // This peer has a real link and a valid attested signer, but its
-    // configuration disagrees with the destination's narrower group.
     bob.author_as(reader, &fact, Vec::new()).await.unwrap();
     let accepted = bob.author_as(writer, &fact, Vec::new()).await.unwrap();
     let admin = alice.author_as(manager, &fact, Vec::new()).await.unwrap();
@@ -327,8 +325,6 @@ async fn scoped_document_door_denies_pull_and_closes_existing_session_on_removal
     let broad = signed_group([106; 32], &[(reader_root, MootAccessLevel::Write)]).await;
     bound.bind(CampaignAuthorScope::Campaign, broad).unwrap();
     bound.bind(scope, group.clone()).unwrap();
-    // Deliver the membership change to the serving peer first. A reader
-    // must lose remote access even while its local documents are still old.
     let reader_group = MootGroupStore::in_memory(group_id);
     let manager_group = MootGroupStore::in_memory(group_id);
     for operation in group.operations().await.unwrap() {

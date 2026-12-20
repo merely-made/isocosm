@@ -1,16 +1,6 @@
-//! Initiative, dice, fog, and the authority snapshot.
-//!
-//! The viewer's eyes and the shared log. `apply_snapshot` is the seam where the
-//! authority's state replaces the local view, and it recomputes fog and reach,
-//! which is why emitting a burst of events through one snapshot matters.
-//!
-//! Split out of `state.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl UiState {
-    /// The tiles the current area template covers, aimed at the hovered
-    /// tile from the anchor. Empty unless in Measure mode with an anchor.
     pub fn template_preview(&self) -> std::collections::HashSet<TileCoord> {
         if self.mode != EditMode::Measure {
             return std::collections::HashSet::new();
@@ -28,8 +18,6 @@ impl UiState {
         )
     }
 
-    /// The measured distance from the anchor to the hovered tile, if both
-    /// are set (Measure mode).
     pub fn measured_distance(&self) -> Option<u32> {
         match (self.measure_anchor, self.hover_tile) {
             (Some(a), Some(h)) => Some(distance(a, h)),
@@ -37,8 +25,6 @@ impl UiState {
         }
     }
 
-    /// What a turn entry calls a token (case 1033): its character's name from
-    /// its sheet, or its class when it has no named sheet.
     pub fn turn_name(&self, id: TokenId) -> String {
         let named = self.map.sheet(id).and_then(|sheet| sheet.text("name"));
         match (named, self.map.token(id)) {
@@ -48,7 +34,6 @@ impl UiState {
         }
     }
 
-    /// A short display label for a token, e.g. "knight 1".
     pub(crate) fn token_label(&self, id: TokenId) -> String {
         match self.map.token(id) {
             Some(t) => format!("{} {}", t.sprite, id.0),
@@ -56,10 +41,6 @@ impl UiState {
         }
     }
 
-    /// Roll initiative and reorder the turn list. Individual mode rolls a
-    /// d20 per token and sorts high-to-low; side mode rolls a d20 per side
-    /// and groups them. The rolls go to the shared roll log; the new order
-    /// replicates (Remote) or applies locally.
     pub fn roll_initiative(&mut self) {
         let ids: Vec<TokenId> = if self.turns.is_empty() {
             self.map.tokens.iter().map(|t| t.id).collect()
@@ -87,12 +68,10 @@ impl UiState {
                         (total, i, id)
                     })
                     .collect();
-                // High roll first; ties keep input order.
                 rolled.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
                 rolled.into_iter().map(|(_, _, id)| id).collect()
             },
             InitiativeMode::SideBased => {
-                // Group tokens by owner, preserving order within a side.
                 let mut sides: Vec<(String, Vec<TokenId>)> = Vec::new();
                 for &id in &ids {
                     let owner = self
@@ -140,33 +119,23 @@ impl UiState {
         }
     }
 
-    /// Reseed the dice generator (the host does this with real entropy so
-    /// rolls differ per launch).
     pub fn reseed(&mut self, seed: u64) {
         self.rng = Rng::new(seed);
     }
 
-    /// The name shown as the roller: the viewer's player name in a
-    /// session, else "dm".
     pub(crate) fn roller_name(&self) -> String {
         self.viewer.clone().unwrap_or_else(|| "dm".to_owned())
     }
 
-    /// Roll a dice expression (e.g. "1d20+5"). The result is shared: in a
-    /// session it goes to the host as a `Rolled` event and returns via the
-    /// snapshot; solo it appends to the local log. Bad expressions set a
-    /// status and do nothing.
     pub fn roll_dice(&mut self, expr: &str) {
         let by = self.roller_name();
         self.roll_labeled(&by, expr, expr);
     }
 
-    /// Whether fog of war is being applied (a viewer is set).
     pub fn fog_active(&self) -> bool {
         self.viewer.is_some()
     }
 
-    /// The fog presentation of tile `at` for the current viewer.
     pub fn fog_level(&self, at: TileCoord) -> FogLevel {
         if !self.fog_active() {
             FogLevel::Clear
@@ -179,14 +148,6 @@ impl UiState {
         }
     }
 
-    /// Whether a token should be drawn: always when omniscient, always if
-    /// it is the viewer's own, otherwise only while in current sight (you
-    /// see foes only when they are lit).
-    /// Whether the local viewer commands a token with this `owner`: it is
-    /// theirs, or it belongs to a faction whose channel they have been granted.
-    /// Additive over direct ownership, so a viewer with no faction grant behaves
-    /// exactly as before. The DM (no viewer) is omniscient by other paths, so
-    /// this stays false for them.
     pub fn commands(&self, owner: Option<&str>) -> bool {
         let Some(viewer) = self.viewer.as_deref() else {
             return false;
@@ -204,16 +165,12 @@ impl UiState {
         self.commands(token.owner.as_deref()) || self.visible.contains(&token.at)
     }
 
-    /// Recompute the visible set from the viewer's tokens and fold it into
-    /// explored memory. No-op (and clears) when omniscient.
     pub fn recompute_fog(&mut self) {
         if self.viewer.is_none() {
             self.visible.clear();
             self.explored.clear();
             return;
         }
-        // Each token sees with its *own* effective sight (system-driven via
-        // conditions), so a blinded scout goes dark without dimming its allies.
         let origins: Vec<(TileCoord, u32)> = self
             .map
             .tokens
@@ -243,8 +200,6 @@ impl UiState {
         self.explored.extend(self.visible.iter().copied());
     }
 
-    /// Cycle the viewer for previewing fog: omniscient, then each token
-    /// owner in turn, then back. Explored memory resets per viewer.
     pub fn cycle_viewer(&mut self) {
         let mut owners: Vec<String> = Vec::new();
         for t in &self.map.tokens {
@@ -273,14 +228,7 @@ impl UiState {
         };
     }
 
-    /// Mirror a replicated snapshot into the view (Remote mode): the map
-    /// and turn order become the host's authoritative copy, then reach
-    /// recomputes for whatever token is selected. Selection and camera
-    /// are local and survive.
     pub fn apply_snapshot(&mut self, snap: GameSnapshot) {
-        // Beats first: a client renders from the snapshot, so this is the only
-        // place it learns a flourish happened and can play it. Keyed on
-        // `beat_seq`, so mirroring the same snapshot twice does not re-strike.
         if !snap.last_beats.is_empty() {
             self.stage_beats(snap.beat_seq, &snap.last_beats);
         }
@@ -301,8 +249,6 @@ impl UiState {
         }
         self.native.world = snap.native;
         self.native.table = snap.native_table;
-        // A joined client mirrors these too, or its panel shows the wrong split-
-        // party time (a C3 omission) and its cap disagrees with the host.
         self.clocks = snap.clocks;
         self.party_cap = snap.party_cap;
         self.sheet_effective = None;
@@ -316,15 +262,9 @@ impl UiState {
         }
         self.recompute_fog();
         self.recompute_reach();
-        // The authority may have moved pace, stance, or the lead token. Push
-        // that into the selection rows so the host's compare stays meaningful:
-        // after this, any disagreement is the user having moved a control.
         self.sync_selection_rows();
     }
 
-    /// In Remote mode, queue a game event for the session instead of
-    /// mutating locally. Returns true when it was queued (so callers
-    /// skip the local path).
     pub(crate) fn net_emit(&mut self, event: GameEvent) -> bool {
         if self.net_mode == NetMode::Remote {
             self.net_outbox.push(event);

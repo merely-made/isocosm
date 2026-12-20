@@ -1,9 +1,3 @@
-//! Pathfinder 2e at the table: creation as a saved draft (cases 1026, 1030)
-//! and ordinary play (`play`). The seat that controls the body drafts and
-//! plays its character: its player, or a GM window for a body no one else
-//! plays (case 1059). The controller or any GM seat may discard an
-//! unfinished draft. Nothing here assumes a single GM.
-
 use super::*;
 use cosmograph_overlay::Seat;
 use isocosm_campaign::ItemInstance;
@@ -11,8 +5,6 @@ use isocosm_system::pf2e::{derive::derive, records};
 
 pub(crate) mod play;
 
-/// Every saved draft still walks, and every Pathfinder sheet has the
-/// finished draft it was made from.
 pub(super) fn check(state: &State) -> Result<(), String> {
     let r = records::builtin();
     for draft in state.drafts.values() {
@@ -37,12 +29,10 @@ fn unfinished<'a>(state: &'a mut State, map: &MapDocument, id: TokenId) -> Resul
     state.drafts.get_mut(&id).ok_or_else(|| "this body has no creation draft".into())
 }
 
-/// A GM-authority seat; a table may have none, one or several.
 pub(super) fn gm(access: OrdinaryAccess) -> Result<(), String> {
     (access.seat == Seat::Dm).then_some(()).ok_or_else(|| "this needs a GM seat".into())
 }
 
-/// The template a Pathfinder item instance names.
 pub(super) const ITEM: &str = "pf2e:";
 
 pub(super) fn apply(
@@ -109,7 +99,6 @@ pub(super) fn apply(
             )
         },
         Action::Discard(actor) => {
-            // Discarding is a GM edit as well as the controller's (case 1059).
             let id = authorize(session, access, *actor)
                 .or_else(|refused| gm(access).map_err(|_| refused).and_then(|()| token(*actor)))?;
             unfinished(state, map, id)?;

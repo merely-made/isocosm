@@ -1,23 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Diagnosis, not a gate: why the second producer (lineage 3) of the played A1
-//! world goes extinct by about tick 200 without dormancy. All ignored; run in
-//! release:
-//!
-//! `cargo test --release --test producer_pair_diagnosis -- --ignored --nocapture ARMS`
-//!
-//! Tests: `tally` (per-10-tick table of L0 and L3: counts, births, deaths by
-//! process, bites, light/soil captured, reserves, sites, ages; knobs
-//! `PP_SEED`, `PP_TICKS`, `PP_ARM`), `arms` (counts of all four lineages at
-//! ticks 50/100/150/200/300 for every arm over `PP_SEEDS`).
-//! `settings`: counts of all four lineages at `PP_AT` (default
-//! 100,200,300,450,600) for no dormancy, no dormancy with the default
-//! `Limits`, and flat dormancy, over `PP_SEEDS`, for the producers' turns.
-//! Arms (`PP_ARM`): base, swap_lifespans, same_lifespan, no_grazers,
-//! l3_as_l0 (founded 32 like L0), l0_as_l3 (founded 64), stagger (founders
-//! born spread over a lifespan), no_hazard, no_age.
-
 use cosmograph::{
     Execution, Founding, Session,
     anatomy::books,
@@ -52,7 +32,6 @@ fn founding(seed: u64, dormant: bool) -> Founding {
 
 fn lin(i: u32) -> String { format!("lineage:{i}") }
 
-/// The age ceiling of lineage `i`, in ticks.
 fn lifespan_ticks(g: &Genesis, i: u32) -> u64 {
     g.rules.processes[&format!("ecology:age-{i}")].requires.iter()
         .find_map(|q| if let Query::Age { at_least } = q { Some(*at_least) } else { None }).unwrap()
@@ -76,7 +55,6 @@ fn arm(mut g: Genesis, name: &str) -> Genesis {
         "l3_as_l0" | "l0_as_l3" => {
             let (keep, thin) = if name == "l3_as_l0" { (3, 3) } else { (0, 0) };
             let _ = keep;
-            // Halve L3 (64 -> 32) or double-up L0 by cloning its groups (32 -> 64).
             if name == "l3_as_l0" {
                 let mut n = 0;
                 g.population.groups.retain(|_, c| { if c.entity.lineage != lin(thin) { return true; } n += 1; n % 2 == 1 });
@@ -87,7 +65,6 @@ fn arm(mut g: Genesis, name: &str) -> Genesis {
             }
         }
         "stagger" => {
-            // Founders of both producers get born spread over the older half of a lifespan.
             let mut n = 0u64;
             for c in g.population.groups.values_mut() {
                 let e = c.entity_mut();
@@ -191,7 +168,6 @@ fn tally() {
                 }
             }
             let c = counts(&s);
-            // reserve histogram, age stats, sites
             let mut out = String::new();
             for (j, i) in [(0usize, 0u32), (1, 3)] {
                 let mut hist = [0u64; 14];

@@ -1,14 +1,3 @@
-//! The The wing's session layer over one host-owned core World.
-//!
-//! [`family`] records accepted native history and opaque product sections;
-//! replicas apply those records without repeating product admission. The
-//! optional `family-net` feature supplies host-signed records over Stickleback
-//! alongside Graphshell's admitted request stream.
-//!
-//! The existing VTT `HostSession` and `ClientSession` state machines,
-//! campaign store and proposal APIs remain during migration under ruling 921.
-//! Their concrete game-event protocol is separate from the family record API.
-
 #[cfg(feature = "vtt")]
 pub use isocosm_native::founding::NativeWorld;
 #[cfg(feature = "vtt")]

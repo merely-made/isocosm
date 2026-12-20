@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The crowd's competition round. Every competition runs against the
-//! members' state at the tick's start (ruling 240). In each, which members
-//! land in each segment and how the contested pair up are drawn by count,
-//! and each fight between two states is fought through the exact runner's
-//! code on copies, what an act makes of a state remembered within the
-//! round. A state's members then take from every competition at once: how
-//! their takes from one combine with their takes from another is a uniform
-//! cross-classification, drawn by count, as independent shuffles make it.
-//! Members sharing a state and a set of takes settle together.
-
 use super::{
     super::{
         Allocation, Competition, Meeting,
@@ -32,10 +19,8 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-/// Each hungry state's members, by what they take.
 type Takes = BTreeMap<Entity, BTreeMap<Take, u64>>;
 
-/// Everything one competition's draws at one site are made against.
 struct Contest<'a> {
     c: &'a Competition,
     mind: &'a Mind,
@@ -46,9 +31,6 @@ struct Contest<'a> {
 }
 
 impl Contest<'_> {
-    /// Draws the outcomes by count: the members of each state that land in
-    /// the doubles and contested segments, the pair types among the
-    /// contested, and each fight.
     fn takes(
         &self,
         a: Allocation,
@@ -102,8 +84,6 @@ impl Contest<'_> {
     }
 }
 
-/// Splits each group of a state's members among `labels` uniformly at
-/// random, as a shuffle independent of the one that formed the groups does.
 fn cross(
     cells: Vec<(BTreeMap<Key, Take>, u64)>,
     key: &Key,
@@ -136,7 +116,6 @@ fn cross(
 }
 
 impl Crowd<'_> {
-    /// The approximate crowd draws its counts near; the others exactly.
     fn counts(&self) -> Counts {
         match self.variant {
             Variant::Approximate => Counts::Near,
@@ -153,9 +132,6 @@ impl Crowd<'_> {
         self.round_ordered(&order)
     }
 
-    /// The round with the competitions drawn in `order`; each draws from its
-    /// own stream against the tick's start, and takes combine in the order
-    /// of what they contest, so any order gives the same crowd.
     fn round_ordered(&mut self, order: &[&Key]) -> Result<()> {
         let world = self.world;
         if world.competitions().is_empty() {
@@ -225,13 +201,8 @@ impl Crowd<'_> {
         Ok(())
     }
 
-    /// The tick's end at one site: each state's members cross-classified
-    /// over the competitions in the order of what they contest, then each
-    /// cell settled together.
     fn settle(&mut self, site: Id, all: BTreeMap<&Key, Takes>) -> Result<()> {
         let world = self.world;
-        // Counted before any member moves: a settled state can equal one
-        // still to settle.
         let mut states: Vec<(Entity, u64)> = all
             .values()
             .flat_map(|t| t.keys())

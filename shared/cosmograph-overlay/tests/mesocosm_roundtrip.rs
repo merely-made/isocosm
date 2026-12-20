@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Byte round-trip coverage for Mesocosm's overlay vocabulary (D18), in the
-//! same format as `core_roundtrip.rs`.
-
 use cosmograph_overlay::mesocosm::{
     BirthAnswer, CheckpointAnswer, CheckpointAnswerKind, DeathAnswer, DevIntent, MesocosmHandoff,
     MesocosmIntent, MesocosmIntentEnvelope, Nudge, NudgeMeaning, NudgeTarget, PlayerAct,
@@ -150,10 +144,6 @@ fn mesocosm_intent_envelope_roundtrips() {
     roundtrips(&envelope);
 }
 
-/// `MesocosmHandoff` is uninhabited by ruling (overlay plan §3: Mesocosm's
-/// handoff is empty), so there is no value to round-trip. What is testable
-/// is the claim itself: nothing decodes into it, because there is no valid
-/// encoding of a variant that does not exist.
 #[test]
 fn mesocosm_handoff_never_decodes_because_it_is_uninhabited() {
     for input in ["null", "{}", "\"anything\"", "0", "[]"] {

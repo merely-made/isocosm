@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! S1's refusal scene and S2's settling, the society the sortie departs
-//! from, kept here as this receipt's own fixture once Eponym's social family
-//! moved onto Cosmograph (wing rulings 669, 672 and 755). Aud's record with the
-//! three is laid as deeds at ticks one to seven; the three answer the same
-//! ask at eight; Bram and Sela are housed at eleven and twelve.
-
 use eponym_play::identity::{SubjectId, Tick};
 use cosmograph::schema::Id;
 use eponym_play::vocabulary::{ABANDONED, HEALING, SCOUTING, SHARED, STOOD_BY, WATCHING};
@@ -31,7 +22,6 @@ pub fn sela_ask() -> Work {
 }
 pub const THE_KEEP: Terms = Terms { share: 2, danger_cap: 4 };
 
-/// The four, admitted to `society`, and Aud's deeds toward the three.
 pub fn admit(society: &mut Society) -> Result<(), SocialError> {
     society.admit(AUD, "Aud", &[(SCOUTING, 2)], 0)?;
     society.admit(BRAM, "Bram", &[(SCOUTING, 4)], 0)?;
@@ -60,7 +50,6 @@ pub fn ask_of(society: &Society, subject: SubjectId) -> Offer {
     society.offer(AUD, subject, work, THE_KEEP)
 }
 
-/// The three answer Aud's ask, at eight, nine and ten.
 pub fn answers(society: &mut Society) -> Result<Vec<Response>, SocialError> {
     let mut out = vec![];
     for (subject, tick) in THE_THREE.iter().zip(8..) {
@@ -75,7 +64,6 @@ pub fn sela_settled_ask(society: &Society) -> Offer {
     society.offer(AUD, SELA, work, Terms { share: 3, danger_cap: 3 })
 }
 
-/// The gatehouse and the still-room, and Bram and Sela housed in them.
 pub fn housings(society: &mut Society) -> Result<[Id; 2], SocialError> {
     let gatehouse = society.found_dwelling("the-gatehouse", "the gatehouse")?;
     let still_room = society.found_dwelling("the-still-room", "the still-room")?;

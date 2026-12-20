@@ -1,10 +1,5 @@
-//! A table's projections as the VTT page shows them, from any endpoint: the
-//! host's own, or a peer's over its admitted stream.
-
 use super::*;
 
-/// The displayed snapshot's invocation for one page action, refused unless
-/// its card still advertises it.
 pub(crate) fn invocation(snapshots: &BTreeMap<String, ProjectionSnapshot>, request: VttActionRequest)
 -> Result<IntentInvocation, String> {
     let snapshot = snapshots

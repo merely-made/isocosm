@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::Founding;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -49,7 +46,6 @@ impl Default for Founding {
     }
 }
 
-/// A founded world's glyph canon: the one cycle glyph.
 pub(super) fn canon() -> wing_glyphs::CanonSpec {
     wing_glyphs::CanonSpec {
         version: 1,

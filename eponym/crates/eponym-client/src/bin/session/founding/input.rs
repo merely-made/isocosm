@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Separate strict startup grammars preserve the original material input.
-
 use super::*;
 
 #[derive(Deserialize)]

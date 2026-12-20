@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! A subject's body as the game reads it from the sim (wing ruling 767):
-//! hunger is how far its matter reserve is below full and fatigue how far
-//! its `Energy` is, the wound the share of its cells lost, its name the one
-//! it was given. The game keeps only what the sim does not: the seed its
-//! profile is drawn from and when it was named and died.
-
 use std::collections::BTreeMap;
 
 use cosmograph::schema::Id;
@@ -62,7 +50,6 @@ pub struct BodyProfile {
 }
 
 impl BodyProfile {
-    /// The retained profile draw; current body mass is read from native tissue.
     pub fn draw(world_seed: u64, body_seed: u64, subject: SubjectId) -> Self {
         let bytes = snapshot::encode(&(world_seed, body_seed, subject)).expect("fixed-width genesis encodes");
         let draw = hash_bytes(&bytes);
@@ -75,12 +62,9 @@ impl BodyProfile {
     }
 }
 
-/// What the game keeps of a body beside the sim.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BodyRecord {
     pub entity: Id,
-    /// Moves when a severing changes the body (717), as its admitted
-    /// anatomy is reconciled.
     pub revision: BodyRevisionId,
     pub body_seed: u64,
     pub named_at: Option<Tick>,
@@ -101,7 +85,6 @@ pub struct Body {
 }
 
 impl Body {
-    /// `subject`'s body as the sim holds it.
     pub fn read(world: &crate::World, subject: SubjectId, record: &BodyRecord) -> Option<Self> {
         let sim = world.sim();
         let e = sim.state().population.get(record.entity)?;
@@ -157,7 +140,6 @@ impl Bodies {
     pub fn all(&self) -> impl Iterator<Item = &Body> {
         self.bodies.values()
     }
-    /// Every recorded body, read from the sim.
     pub(crate) fn read(world: &crate::World, records: &BTreeMap<SubjectId, BodyRecord>) -> Self {
         let bodies = records
             .iter()

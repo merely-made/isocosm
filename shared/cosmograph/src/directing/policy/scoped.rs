@@ -1,18 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Cases 1354, 1365. Local practice and inherited weights have different
-//! writers. A lineage turn checks all its practice against one predecessor
-//! before consuming any of it. These helpers never append to a journal.
-
 use super::*;
 use crate::lineage::{continuity::BoundaryInput, drift::pool};
 
 #[cfg(test)]
 mod tests;
 
-/// Include unchanged results: a stay cannot silently remove practice or
-/// alter fractional carry. IDs are the cohort starts in the bound source.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PolicyReceipt {
@@ -33,7 +24,6 @@ fn local<'s>(sim: &'s Simulation, scope: &DescentScope) -> Result<&'s ScopedPoli
         .ok_or_else(|| "unknown scoped policy".into())
 }
 
-/// List inherited coordinates, independent of culture or fractional history.
 fn changed(before: &LineagePolicy, after: &LineagePolicy) -> Result<BTreeSet<PolicyWeight>> {
     if before.drives.len() != after.drives.len()
         || before.hidden.len() != after.hidden.len()
@@ -86,9 +76,6 @@ fn result(sim: &Simulation, input: &BoundaryInput) -> Result<PolicyReceipt> {
     })
 }
 
-/// Preview practice without changing a member or awarding credit.
-/// # Errors
-/// Refuses stale, foreign or altered evidence, or exhausted credit counters.
 pub fn preview(sim: &Simulation, input: &BoundaryInput) -> Result<PolicyReceipt> {
     if &BoundaryInput::read(sim, input.scope.clone(), input.since)? != input {
         return Err("stale scoped policy input".into());
@@ -96,8 +83,6 @@ pub fn preview(sim: &Simulation, input: &BoundaryInput) -> Result<PolicyReceipt>
     result(sim, input)
 }
 
-/// Operates only on the private candidate of a lineage turn. The caller owns
-/// turn coverage and revision advancement. No writes until every row checks.
 pub(crate) fn admit(sim: &mut Simulation, receipts: &[PolicyReceipt]) -> Result<bool> {
     let mut consumed = Vec::new();
     let mut moved = false;
@@ -155,8 +140,6 @@ fn deliberate(before: &LineagePolicy, after: &LineagePolicy) -> Result<BTreeSet<
     changed(before, after)
 }
 
-/// An authored edit changes only its changed inherited coordinates. A
-/// difference in a local value is neither necessary nor sufficient for a lock.
 pub(crate) fn shared_edit(
     sim: &mut Simulation,
     lineage: &str,
@@ -223,7 +206,6 @@ pub(crate) fn shared_edit(
     Ok(true)
 }
 
-/// Specialization survives a later return to the authored value.
 pub(crate) fn local_edit(
     sim: &mut Simulation,
     scope: &DescentScope,
@@ -250,8 +232,6 @@ pub(crate) fn local_edit(
     Ok(true)
 }
 
-/// Preserve member identity until the turn binds the selected candidate.
-/// Only this scope competes for distinct draws and the candidate limit.
 pub fn scoped_candidates(session: &Session, scope: &DescentScope) -> Vec<(Id, LineagePolicy)> {
     let Some(policy) = local(&session.sim, scope)
         .ok()
@@ -262,7 +242,6 @@ pub fn scoped_candidates(session: &Session, scope: &DescentScope) -> Vec<(Id, Li
     candidates_for(session, &scope.lineage, Some(scope), policy)
 }
 
-/// One local mind without conflating an unassigned scope and a lineage total.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ScopedReading {
     pub scope: DescentScope,
@@ -270,8 +249,6 @@ pub struct ScopedReading {
     pub behavior: ScopedPolicy,
 }
 
-/// Read and drain only scoped decision counts. The lineage-wide reader
-/// remains available independently.
 pub fn scoped_readout(session: &mut Session) -> Vec<ScopedReading> {
     let tallies = std::mem::take(&mut session.sim.chosen.scoped_tally);
     let mut readings = Vec::new();

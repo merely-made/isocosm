@@ -1,11 +1,6 @@
-//! Distance, range and Sneak Attack under Player Core's rules (case 1047):
-//! diagonals count 5 feet, then 10, alternately.
-
 use super::draft::Build;
 use super::records::Item;
 
-/// Feet between two native cells at `scale` cells per five-foot square,
-/// counting horizontal squares with the alternating diagonal.
 pub fn feet(from: [i64; 3], to: [i64; 3], scale: u32) -> u64 {
     let squares = |k: usize| from[k].abs_diff(to[k]).div_ceil(u64::from(scale));
     let (x, z) = (squares(0), squares(2));
@@ -14,22 +9,16 @@ pub fn feet(from: [i64; 3], to: [i64; 3], scale: u32) -> u64 {
     5 * (straight + diagonal + diagonal / 2)
 }
 
-/// A melee weapon's reach in feet: 10 with the reach trait, else 5.
 pub fn reach(w: &Item) -> u64 {
     if w.has("reach") { 10 } else { 5 }
 }
 
-/// Whether a melee target is within reach. A 10-foot reach also takes the
-/// second square diagonally, Player Core's exception to the count.
 pub fn in_reach(w: &Item, from: [i64; 3], to: [i64; 3], scale: u32) -> bool {
     let squares = |k: usize| from[k].abs_diff(to[k]).div_ceil(u64::from(scale));
     let reach = reach(w);
     feet(from, to, scale) <= reach || (reach == 10 && squares(0) <= 2 && squares(2) <= 2)
 }
 
-/// The range penalty for a ranged Strike at `distance` feet: -2 for each full
-/// increment past the first, refused past the sixth; volley adds -2 inside
-/// its distance.
 pub fn range_penalty(w: &Item, distance: u64) -> Result<i64, String> {
     let increment = w.range.unwrap_or(0).max(1) as u64;
     let steps = distance.max(1).div_ceil(increment);
@@ -41,9 +30,6 @@ pub fn range_penalty(w: &Item, distance: u64) -> Result<i64, String> {
     Ok(-2 * (steps as i64 - 1) - if volley { 2 } else { 0 })
 }
 
-/// Whether a rogue's Strike with this weapon can deal Sneak Attack damage:
-/// agile, finesse or ranged weapons, and for a ruffian any simple weapon up
-/// to d8 or martial weapon up to d6.
 pub fn sneak_weapon(b: &Build, w: &Item) -> bool {
     if !b.feats.iter().any(|f| f == "sneak-attack") {
         return false;
@@ -60,8 +46,6 @@ pub fn sneak_weapon(b: &Build, w: &Item) -> bool {
         }
 }
 
-/// The ammunition a ranged weapon fires, if it fires any: thrown weapons
-/// are themselves what flies.
 pub fn ammunition(w: &Item) -> Option<&'static str> {
     if w.range.is_none() || w.traits.iter().any(|t| t.starts_with("thrown")) {
         return None;
@@ -75,14 +59,11 @@ pub fn ammunition(w: &Item) -> Option<&'static str> {
     }
 }
 
-/// Flanking on a square grid: the line between the two flankers' square
-/// centres crosses the target's square through opposite sides or corners.
 pub fn flanks(attacker: [i64; 2], ally: [i64; 2], target: [i64; 2]) -> bool {
     let (ax, az) = (attacker[0] as f64, attacker[1] as f64);
     let (dx, dz) = ((ally[0] - attacker[0]) as f64, (ally[1] - attacker[1]) as f64);
     let (lo_x, hi_x) = (target[0] as f64 - 0.5, target[0] as f64 + 0.5);
     let (lo_z, hi_z) = (target[1] as f64 - 0.5, target[1] as f64 + 0.5);
-    // Liang-Barsky clipping of the segment to the target square.
     let (mut t0, mut t1) = (0.0f64, 1.0f64);
     let mut enter = (false, false, false, false);
     let mut leave = (false, false, false, false);

@@ -1,14 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The sim owns accepted world transitions. Hosts own input, pacing and views.
-//! Exact population grouping is optional; both execution modes use the same
-//! admitted processes. Unsupported bulk operations execute individually.
-
-/// Whether this build runs the society layer's operations (rulings 886 and 893).
 pub const SOCIETY: bool = cfg!(feature = "society");
 
-/// Refuses a society operation in a build without the feature; `State` is unchanged either way.
 pub(crate) fn society() -> Result<()> {
     if SOCIETY { Ok(()) } else { Err("the society feature is off in this build".into()) }
 }
@@ -124,7 +115,6 @@ pub use simulation::{Execution, Simulation};
 pub const VERSION: u32 = 1;
 pub type Result<T> = std::result::Result<T, String>;
 
-/// Ordered maps and integer-only authoritative values give a stable encoding.
 pub fn digest(value: &impl serde::Serialize) -> String {
     use sha2::{Digest, Sha256};
     let bytes = serde_json::to_vec(value).expect("sim schema serializes");
@@ -134,7 +124,6 @@ pub fn digest(value: &impl serde::Serialize) -> String {
         .collect()
 }
 
-/// Domain-separated deterministic draws, independent of visitation order.
 pub fn draw(seed: u64, domain: &str, values: &[u64]) -> u64 {
     use sha2::{Digest, Sha256};
     let mut hash = Sha256::new();

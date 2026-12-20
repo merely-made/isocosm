@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Founding, bodied::{Bodies, CAPITAL}, development::{develop, soma}};
 use std::collections::BTreeSet;
 
@@ -82,8 +79,6 @@ fn native_shapes_vary_and_keep_paid_feet_and_life_history() {
                         ["kind:leg", "kind:upright_leg", "kind:foot"]);
                 }
             }
-            // The saved lineage develops new bodies using the same paid
-            // geometry, without a host-only scale or a second shape catalogue.
             let d2 = serde_json::from_str(&serde_json::to_string(d).unwrap()).unwrap();
             for offspring_seed in [1, 7] {
                 let s = soma(&g.rules, &d.recipe, offspring_seed);

@@ -1,44 +1,24 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The mind's part of the probe's domain. What the rulings leave open is
-//! drawn per world, from stated ranges: how far each need lowers mood (ruling
-//! 227), how low a mood counts as low, how fast strain builds while it is
-//! low and bleeds while it is not (ruling 159), the bearing (ruling 164) and
-//! the chance a break goes up (ruling 163), each shifted by a member's
-//! lineage and leaning.
-
 use super::super::{Mind, Need};
 use crate::rules::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The account each member keeps its strain in.
 pub const STRAIN: &str = "mind:strain";
 
-/// Inclusive ranges, drawn per world. Mood weights count down from a
-/// content zero: a member's mood is minus the weights of its needs.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MindFounding {
-    /// Mood lost while wanting a contested thing, drawn for each, while at
-    /// low reserve, and while starving, one tick from death.
     pub hungry: [u64; 2],
     pub low: [u64; 2],
     pub starving: [u64; 2],
-    /// A mood below minus this is low.
     pub low_mood: [u64; 2],
-    /// Strain gained per tick while mood is low, and bled per tick while it
-    /// is not.
     pub build: [u64; 2],
     pub bleed: [u64; 2],
     pub bearing: [i64; 2],
     pub lineage_bearing: [i64; 2],
     pub leaning_bearing: [i64; 2],
-    /// Per mille.
     pub rise: [i64; 2],
     pub lineage_rise: [i64; 2],
     pub leaning_rise: [i64; 2],
-    /// Per mille per point of mood: the moment's pull on a break.
     pub stake: [i64; 2],
 }
 
@@ -62,8 +42,6 @@ impl Default for MindFounding {
     }
 }
 
-/// One competing kind as the mind reads it: its reserve, and what it wants
-/// of each contested thing.
 pub(super) struct Kind<'a> {
     pub identity: &'a str,
     pub body: &'a str,
@@ -100,8 +78,6 @@ impl MindFounding {
         plain.iter().all(|r| r[0] <= r[1]) && signed.iter().all(|r| r[0] <= r[1])
     }
 
-    /// The world's mind, and the two processes that keep strain: one builds
-    /// it while mood is low, one bleeds it while mood is not.
     pub(super) fn draw(&self, seed: u64, kinds: &[Kind], hunger: u64) -> (Mind, [Process; 2]) {
         let pick = |domain: &str, i: u64, r: [u64; 2]| {
             r[0] + crate::draw(seed, domain, &[i]) % (r[1] - r[0] + 1)
@@ -115,7 +91,6 @@ impl MindFounding {
             weight("mind-low", 0, self.low),
             weight("mind-starving", 0, self.starving),
         );
-        // Low reserve lies between starving and hunger.
         let reserve = pick("mind-reserve", 0, [2, hunger.max(2)]);
         let mut needs = Vec::new();
         let mut bearing_traits = BTreeMap::new();

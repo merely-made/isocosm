@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Temperature and what it costs a body outside its comfort (case 1215;
-//! lineage-rounds D13 to D15). Temperature is a pure function of the rules,
-//! a site and the tick, as `light::at` is: nothing stored, nothing hashed.
-//! It is whole degrees throughout, with no floating point. Water and light
-//! add two more strains to the same process: store cells buffer drought,
-//! and fixing cells set the light a body needs (D14). Unset, a world has no
-//! temperature and every function here answers none or nought.
-
 use crate::{
     Result, Simulation, anatomy, draw,
     ecology::{LIGHT, world_time::WATER},
@@ -20,15 +9,9 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-/// A pole's latitude, in hundredths of a degree.
 const POLE: i128 = 9_000;
-/// The triangle wave's peak.
 const PEAK: i128 = 1_000;
 
-/// The temperature at `site` (the map key `site_id`) on `tick`, in degrees:
-/// the equator's, less the pole's share by latitude and the sea's by height,
-/// plus the year's swing and the weather's anomaly for the site's spell.
-/// None where the world has no climate.
 pub fn temperature(
     rules: &Rules,
     seed: u64,
@@ -39,9 +22,6 @@ pub fn temperature(
     shifted(rules, seed, site_id, site, tick, 0)
 }
 
-/// `temperature` with the world's turn added: the degrees a holder of a
-/// world-class lineage has shifted every cycle by, kept in state (cases 1216,
-/// 1217). Callers that have the state pass `state.turn`; nought is `temperature`.
 pub fn shifted(
     rules: &Rules,
     seed: u64,
@@ -69,17 +49,12 @@ pub fn shifted(
     Some(i64::try_from(degrees).unwrap_or(if degrees < 0 { i64::MIN } else { i64::MAX }))
 }
 
-/// A site's height above the sea in base units: its elevation less its
-/// water level, nought where the world lays no terrain.
 fn height(rules: &Rules, site: &Site) -> i64 {
     let Some(skeleton) = &rules.skeleton else { return 0 };
     let read = |key: &Key| site.conditions.get(key).copied().unwrap_or(0);
     read(&skeleton.elevation).saturating_sub(read(&skeleton.water))
 }
 
-/// A triangle over the world's year, from -1,000 to 1,000: nought at tick 0,
-/// rising a quarter year, falling a half, rising a quarter. None where the
-/// sun is tidally locked and the year does not turn.
 pub(crate) fn wave(rules: &Rules, tick: Tick) -> i128 {
     if rules.sun.as_ref().is_some_and(|s| s.tidal_lock) {
         return 0;
@@ -95,8 +70,6 @@ pub(crate) fn wave(rules: &Rules, tick: Tick) -> i128 {
     }
 }
 
-/// Where the world's year stands at `tick`, in thousandths from its start:
-/// the phase the wave above turns by. Nought where the year does not turn.
 pub(crate) fn year_phase(rules: &Rules, tick: Tick) -> u16 {
     if rules.sun.as_ref().is_some_and(|s| s.tidal_lock) {
         return 0;
@@ -105,7 +78,6 @@ pub(crate) fn year_phase(rules: &Rules, tick: Tick) -> u16 {
     u16::try_from(u128::from(tick) % year * u128::from(crate::rules::YEAR) / year).unwrap_or(0)
 }
 
-/// The whole doublings of mass from `reference` to `mass`, negative below it.
 fn doublings(mass: u128, reference: u64) -> i64 {
     let (mass, reference) = (mass.max(1), u128::from(reference.max(1)));
     if mass >= reference {
@@ -119,18 +91,12 @@ fn doublings(mass: u128, reference: u64) -> i64 {
     -halvings
 }
 
-/// The comfort band of a body of adult `mass` mg, as the lineage's `offset`
-/// shifts it: the centre falls `doubling` degrees for each doubling of mass
-/// beyond `reference`, since a bigger body holds heat (case 1215;
-/// lineage-rounds D14). The band is the centre less and plus the width.
 pub fn band(climate: &Climate, mass: u128, offset: i64) -> [i64; 2] {
     let fall = climate.doubling.saturating_mul(doublings(mass, climate.reference));
     let centre = climate.centre.saturating_sub(fall).saturating_add(offset);
     [centre.saturating_sub(climate.width), centre.saturating_add(climate.width)]
 }
 
-/// How far `degrees` lie outside `band`: nought within it and at its edges,
-/// else the distance to the nearer edge (case 1215; lineage-rounds D13).
 pub fn strain(band: [i64; 2], degrees: i64) -> u64 {
     let beyond = if degrees < band[0] {
         i128::from(band[0]) - i128::from(degrees)
@@ -142,10 +108,6 @@ pub fn strain(band: [i64; 2], degrees: i64) -> u64 {
     u64::try_from(beyond).unwrap_or(u64::MAX)
 }
 
-/// The comfort band of `e`: its adult mass, the sum of its parts'
-/// ceilings (its build, not what it holds), or the reference where it has
-/// no geometry, shifted by its lineage's development. None where the world
-/// has no climate.
 pub fn comfort(
     rules: &Rules,
     e: &Entity,
@@ -165,11 +127,8 @@ pub fn comfort(
     Some(band(c, mass, offset))
 }
 
-/// The function key of a cell that fixes light.
 const FIX: &str = "function:fix";
 
-/// The store, fixing and all cells of a body, summed over its parts' cells by
-/// function as the sheet sums them.
 pub(crate) fn tally<'a>(cells: impl IntoIterator<Item = (&'a Key, &'a u32)>) -> [u64; 3] {
     let mut sums = [0; 3];
     for (function, n) in cells {
@@ -181,9 +140,6 @@ pub(crate) fn tally<'a>(cells: impl IntoIterator<Item = (&'a Key, &'a u32)>) -> 
     sums
 }
 
-/// The least `world:water` a body of `store` cells among `cells` is
-/// comfortable with: `thirst` less `buffer` for a body all of store cells,
-/// in proportion, and never below nought (case 1215; lineage-rounds D14).
 pub fn thirst(climate: &Climate, store: u64, cells: u64) -> i64 {
     let held = if cells == 0 {
         0
@@ -193,9 +149,6 @@ pub fn thirst(climate: &Climate, store: u64, cells: u64) -> i64 {
     i64::try_from((i128::from(climate.thirst) - held).max(0)).unwrap_or(0)
 }
 
-/// The light a body of `fix` cells among `cells` needs: `shade` for a body
-/// all of fixing cells, in proportion, nought for one with none (case 1215;
-/// lineage-rounds D14).
 pub fn light(climate: &Climate, fix: u64, cells: u64) -> i64 {
     if cells == 0 {
         return 0;
@@ -204,10 +157,6 @@ pub fn light(climate: &Climate, fix: u64, cells: u64) -> i64 {
     i64::try_from(need).unwrap_or(i64::MAX)
 }
 
-/// What `e` needs of water and of light, as `[thirst, light]`, from its
-/// build: the cells of its parts. None where the world has no climate.
-/// A lineage's development shifts only the temperature band, so `lineages`
-/// is not read yet.
 pub fn needs(
     rules: &Rules,
     e: &Entity,
@@ -220,19 +169,10 @@ pub fn needs(
     Some([thirst(c, store, cells), light(c, fix, cells)])
 }
 
-/// The light at `site` on `tick` in the units the ecology stages sunlight
-/// in: both use the world's sunlight credit rule. Climate uses site latitude.
 fn lit(rules: &Rules, site: &Site, tick: Tick) -> i64 {
     i64::try_from(light::sunlight_credit(rules, tick, Some(site), LIGHT)).unwrap_or(i64::MAX)
 }
 
-/// The matter `e`, resident at site `place`, owes on `tick` for being
-/// outside its comfort: the sum of three strains, each its points beyond
-/// the body's need (degrees outside the band, water below its thirst, light
-/// below what it needs) times that part's rate. Each part keeps its fraction
-/// by paying the whole matter due by the end of the tick less that due by
-/// its start, so that a small strain is not lost to rounding, and the parts
-/// add exactly. Nought where the world has no climate.
 pub(crate) fn owed(
     rules: &Rules,
     seed: u64,
@@ -244,8 +184,6 @@ pub(crate) fn owed(
     owed_shifted(rules, seed, lineages, e, at, tick, 0)
 }
 
-/// `owed` under the world's turn (cases 1216, 1217): the temperature it
-/// reads is shifted by `turn` degrees.
 pub(crate) fn owed_shifted(
     rules: &Rules,
     seed: u64,
@@ -274,13 +212,10 @@ pub(crate) fn owed_shifted(
     u64::try_from(total).unwrap_or(u64::MAX)
 }
 
-/// The suffix a lineage's upkeep process id carries, the lineage's number.
 pub(crate) fn upkeep_of(id: &str) -> Option<&str> {
     id.strip_prefix("body:upkeep-").or_else(|| id.strip_prefix("ecology:upkeep-"))
 }
 
-/// Each lineage's priced upkeep, by its number: the process, and its rank (a
-/// body-priced upkeep outranks the flat one a lineage may keep).
 pub(crate) fn upkeeps(rules: &Rules) -> BTreeMap<String, (&str, usize)> {
     let mut lines = BTreeMap::<String, (&str, usize)>::new();
     for (id, p) in &rules.processes {
@@ -294,14 +229,6 @@ pub(crate) fn upkeeps(rules: &Rules) -> BTreeMap<String, (&str, usize)> {
     lines
 }
 
-/// Gives each lineage whose upkeep the world prices a process beside it,
-/// `climate:strain-<i>`, that spends the strain's matter from the same
-/// accounts into the same soil as its upkeep does (case 1215; lineage-rounds
-/// D13). A body that cannot pay gives what it has, as upkeep's spend does.
-/// A no-op where the world has no climate; running it twice adds nothing.
-///
-/// # Errors
-/// Fails if the new processes pass the world's limit on them.
 pub fn processes(rules: &mut Rules) -> Result<()> {
     if rules.climate.is_none() {
         return Ok(());
@@ -340,8 +267,6 @@ pub fn processes(rules: &mut Rules) -> Result<()> {
     Ok(())
 }
 
-/// What an upkeep effect pays from and into: the accounts it takes, and
-/// where they go.
 pub(crate) fn paying(effect: &Effect) -> Option<(Vec<Key>, Key)> {
     match effect {
         Effect::Spend { from, into: Some(into), .. } => Some((from.clone(), into.clone())),
@@ -353,8 +278,6 @@ pub(crate) fn paying(effect: &Effect) -> Option<(Vec<Key>, Key)> {
 }
 
 impl Simulation {
-    /// The temperature at `site` now, in degrees, where the world has a
-    /// climate and the site is there (case 1215; lineage-rounds D15).
     pub fn temperature(&self, site: Id) -> Option<i64> {
         let found = self.state.sites.get(&site)?;
         shifted(&self.genesis.rules, self.genesis.seed, site, found, self.state.tick, self.state.turn)

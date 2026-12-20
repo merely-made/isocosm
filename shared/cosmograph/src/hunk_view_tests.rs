@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H4 in the sim: a resting hunk in a site's table is in
-//! the occupancy view the sim's volume reads, so places stand on it and
-//! sight stops at it, and its content is answered by address; over drawn
-//! spots and turns, each beside a control without the hunk.
-
 use crate::Simulation;
 use isometer_core::hunk::Hunk;
 use isometer_core::hunk::{
@@ -52,7 +44,6 @@ fn a_resting_hunk_in_a_sites_table_is_in_the_sims_view() {
                 atlas.materials().unwrap().rock,
             )
         };
-        // A 2-tall block, turned about y, resting on the plane.
         let turn = CubeRotation::all()
             .filter(|r| r.apply([0, 1, 0]) == [0, 1, 0])
             .nth(draw("turn", 4) as usize)
@@ -97,7 +88,6 @@ fn a_resting_hunk_in_a_sites_table_is_in_the_sims_view() {
         }
         let window = crate::operations::Window { min, max, depth: 8 };
         assert!(sim.site_volume(0, &window).unwrap().same_cells(&viewed));
-        // A walker beside the block steps up onto it; without it, not.
         let [cx, _, cz] = cells[0].0;
         let onto = [cx, top + 3, cz];
         let beside = (1..6)
@@ -112,7 +102,6 @@ fn a_resting_hunk_in_a_sites_table_is_in_the_sims_view() {
             .find(|at| steps(&viewed, rules, *at).iter().any(|(s, _)| *s == onto))
             .expect("no stance beside the block steps onto it");
         assert!(steps(&plain, rules, beside).iter().all(|(s, _)| *s != onto));
-        // Sight across the block at its lower layer stops; without it, passes.
         let (from, to) = ([cx - 6, top + 1, cz], [cx + 6, top + 1, cz]);
         assert!(ray(&plain, from, to));
         assert!(!ray(&viewed, from, to), "seed {seed}");

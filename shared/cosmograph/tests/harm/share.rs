@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The wound share and the need that reads it (the 2026-10-18 note to ruling
-//! 227). The fixture's cells: root 8, limb 8, eye 1, seventeen in all.
-
 use super::*;
 
 fn wound(s: &mut Session, part: u32, cells: u32) {
@@ -19,8 +13,6 @@ fn share(s: &Session) -> u64 {
     harm::wound_share(s.sim.state().population.get(1).unwrap())
 }
 
-/// The fixture with a mind whose one need is a wound: weight -10 from a
-/// quarter of the cells.
 fn minded(who: Binding) -> Genesis {
     let mut g = fixture(false);
     g.rules

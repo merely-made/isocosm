@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The cell passes over drawn windows: fluids conserve to the unit, held
-//! water fills a dug space to its level and stops, a gather does not care
-//! how the window is laid out, heat catches only by its draw, and a basin
-//! settles its amount from the bottom up.
-
 use super::*;
 use crate::draw;
 
@@ -32,7 +24,6 @@ fn dn(seed: u64, salt: &str, k: u64, n: u64) -> u64 {
     draw(seed, salt, &[k]) % n.max(1)
 }
 
-/// A 2x2x2 brick window with drawn rock, water and smoke.
 fn drawn(seed: u64) -> Window {
     let bricks: Vec<[i64; 3]> = (0..8).map(|k| [k & 1, (k >> 1) & 1, k >> 2]).collect();
     let mut w = Window::open(bricks);
@@ -82,7 +73,6 @@ fn fluids_keep_every_unit() {
             }
         }
     }
-    // Control: a fluid with no room moves nothing.
     let mut w = Window::open(vec![[0, 0, 0]]);
     w.ground.iter_mut().for_each(|g| *g = SOLID);
     let c = 100;
@@ -96,8 +86,6 @@ fn fluids_keep_every_unit() {
 fn a_space_dug_below_held_water_floods_to_its_level_and_stops() {
     let r = rules();
     for seed in 0..4 {
-        // Two bricks side by side; held water fills the left one below
-        // `level`; a pit is dug into solid ground in the right one.
         let mut w = Window::open(vec![[0, 0, 0], [1, 0, 0]]);
         let level = 3 + i64::try_from(d(seed, "level", 4)).expect("small");
         let pit = 1 + i64::try_from(d(seed, "pit", 3)).expect("small");
@@ -138,7 +126,6 @@ fn a_space_dug_below_held_water_floods_to_its_level_and_stops() {
             let p = cell_of(w.bricks[c / BRICK], c % BRICK);
             if w.ground[c] == OPEN && p[0] >= 8 {
                 if p[1] < level {
-                    // Full to within the leveling's last fifth.
                     assert!(
                         w.amount[c] + 5 * 4 >= r.full(WATER),
                         "seed {seed} {p:?} {}",
@@ -156,7 +143,6 @@ fn a_space_dug_below_held_water_floods_to_its_level_and_stops() {
     }
 }
 
-/// The same cells laid out in another brick order.
 fn shuffled(w: &Window, seed: u64) -> (Window, Vec<usize>) {
     let mut order: Vec<usize> = (0..w.bricks.len()).collect();
     order.sort_by_key(|b| dn(seed, "order", *b as u64, 1 << 20));
@@ -227,7 +213,6 @@ fn heat_catches_only_by_its_draw_and_fades_without_a_source() {
             assert_eq!(w.burning[c] == 1, !rock && drawn_in, "cell {c}");
             assert_eq!(caught.contains(&c), !rock && drawn_in);
         }
-        // With nothing burning and no emitter, heat only fades.
         let mut cold = before.clone();
         cold.material.iter_mut().for_each(|m| *m = ROCK);
         for k in 0..400 {
@@ -235,14 +220,12 @@ fn heat_catches_only_by_its_draw_and_fades_without_a_source() {
         }
         assert!(cold.heat.iter().all(|h| *h == 0));
         assert!(cold.burning.iter().all(|b| *b == 0));
-        // A snuff takes the heat, and what burns goes out below ignition.
         let mut out = before.clone();
         out.burning.iter_mut().for_each(|b| *b = 1);
         out.emit.iter_mut().for_each(|e| *e = 0);
         assert!(spread(&mut out, &r, seed, t).is_empty());
         assert!(out.heat.iter().all(|h| *h == 0));
         assert!(out.burning.iter().all(|b| *b == 0));
-        // Burning wood held hot keeps burning.
         let mut lit = before.clone();
         lit.burning.iter_mut().for_each(|b| *b = 1);
         lit.emit.iter_mut().for_each(|e| *e = EMIT_ZERO + 100);
@@ -258,7 +241,6 @@ fn a_basin_settles_its_amount_from_the_bottom() {
     let r = rules();
     for seed in 0..6 {
         let mut w = Window::open(vec![[0, 0, 0]]);
-        // A walled box 4 wide with a floor at y = 0.
         for c in 0..BRICK {
             let p = cell_of([0, 0, 0], c);
             if p[1] == 0 || p[0] < 2 || p[0] > 5 || p[2] < 2 || p[2] > 5 {
@@ -267,7 +249,6 @@ fn a_basin_settles_its_amount_from_the_bottom() {
         }
         let at = w.index([3, 6, 3]).expect("inside");
         let amount = 1 + d(seed, "amount", 16 * 1_000 * 3);
-        // Spread the amount over a few cells high up.
         let mut left = amount;
         for (k, p) in [[3, 6, 3], [4, 6, 3], [3, 6, 4], [4, 7, 4]]
             .into_iter()
@@ -305,8 +286,6 @@ fn a_basin_touching_held_water_fills_to_its_level_from_the_ground() {
     let r = rules();
     for seed in 0..6 {
         let mut w = Window::open(vec![[0, 0, 0]]);
-        // Held water in x < 2 below y = 2; a walled pit x 3..6 opened down
-        // to y = 1, joined to the water by a one-cell tunnel at y = 1.
         let level = 2;
         for c in 0..BRICK {
             let p = cell_of([0, 0, 0], c);
@@ -327,7 +306,6 @@ fn a_basin_touching_held_water_fills_to_its_level_from_the_ground() {
         w.amount[at] = u32::try_from(poured).expect("small");
         w.fluid[at] = WATER;
         let (reach, given) = basin(&mut w, &r, WATER, at, level);
-        // Below the level: the tunnel and the pit's floor row, full.
         let low = reach
             .iter()
             .filter(|c| cell_of([0, 0, 0], **c)[1] < level)

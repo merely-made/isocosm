@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Resting bodies re-settle (the execution plan's D38). A stance is admitted
-//! against the body's matter as it was posed; matter a body gains or loses
-//! while it stands moves its centre, and a stance near the edge of its feet
-//! stops balancing. At the end of a tick each posed member whose stance
-//! no longer balances takes the nearest balanced one around it, by the search
-//! arrivals use, published as a draw the game applies. Where foragers travel
-//! the sim settles no one (case 1084): out of view no stance is seen, and in
-//! view a round's foreground places the feet.
-
 use super::*;
 use crate::spatial::embodiment;
 
@@ -18,7 +6,6 @@ impl Simulation {
         let Some(t) = self.genesis.rules.spatial_templates.clone() else {
             return;
         };
-        // Only a matter-weighted balance moves with matter.
         if !embodiment::enabled(self) || !embodiment::walking_rules(self).is_some_and(|w| w.balance) || !self.tiering()
             || self.travels() {
             return;

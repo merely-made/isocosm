@@ -1,17 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The kept readers: a v1 or v2 save is verified by the hashes it carries,
-//! final and at every checkpoint, and saves again as the current version
-//! (rulings 608, 641 and 651).
-
 use super::*;
 
 mod wire;
 mod preimage;
 pub use wire::{LegacyCohort, LegacyEntity, LegacyGenesis, LegacyPart, LegacyPopulation};
 
-/// A version-1 save, whose hashes are SHA-256 over JSON (608).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SavedV1 {
@@ -33,8 +25,6 @@ pub struct CheckpointV1 {
     pub state_hash: Key,
 }
 
-/// A version-2 save, whose hashes are FNV-1a over the whole state's
-/// postcard bytes (634 and 636).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SavedV2 {
@@ -101,7 +91,6 @@ struct Old<H> {
     checkpoints: Vec<(Tick, H)>,
 }
 
-/// Replays, stopping at each recorded checkpoint to compare its hash.
 fn verify<H: PartialEq>(
     version: bool,
     old: Old<H>,
@@ -111,9 +100,6 @@ fn verify<H: PartialEq>(
     if !version || old.genesis.rules.continuity.is_some() || crate::digest(&old.genesis) != old.genesis_digest {
         return Err("save version or genesis digest mismatch".into());
     }
-    // Only authenticated old facts may supply retired geometry metadata.
-    // This first family has virtual parts and reactive/inert actors; wider
-    // body histories need their own lossless admission, not a default body.
     let family = preimage::Family::new(&old.genesis)?;
     if old.entries.iter().any(|e| !matches!(e.command,
         Command::Act { .. } | Command::Inspect(_) | Command::Release(_)
@@ -147,9 +133,6 @@ fn verify<H: PartialEq>(
     if !session.checkpoints.iter().map(|c| c.tick).eq(stops) {
         return Err("checkpoint history mismatch".into());
     }
-    // Nothing is exposed on a failed old hash or outcome. Also require the
-    // authenticated bridge to be reproducible as an ordinary Saved4 prefix.
-    // A v1 or v2 world founded its life history in ticks (case 1073).
     session.life_history = LifeHistory::Ticks;
     VerifiedLegacy(session).migrate(mode)
 }

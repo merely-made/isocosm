@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 pub(super) struct StagedFrame {
@@ -10,8 +7,6 @@ pub(super) struct StagedFrame {
 }
 
 impl<S: SceneSource> SceneProducer<S> {
-    /// Prepare a candidate. The host must either publish or discard it; all
-    /// public generation/signature/camera reads remain the accepted frame.
     pub fn render_scene_staged(
         &mut self,
         request: &FrameRequest<'_>,
@@ -41,7 +36,6 @@ impl<S: SceneSource> SceneProducer<S> {
                 self.source.discard_staged();
                 return Ok(None);
             };
-            // An in-flight upscale must not overwrite the accepted texture.
             let mut display = None;
             if request.scale() > 1 {
                 let accepted = self.display.take();

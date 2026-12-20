@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::Execution;
 use isocosm_native::founding::{Campaign, NativeWorld, PackSet, Prepared, Setup, default_edition};
@@ -8,7 +5,6 @@ use cosmograph_host::founding::{Offered, Purpose};
 use std::collections::BTreeMap;
 
 impl HostSession {
-    /// Found from the selected native profile and an already inspected pack result.
     pub fn commit_native_campaign(
         &mut self,
         profile: &cosmograph::Founding,
@@ -41,8 +37,6 @@ impl HostSession {
         self.publish_native_founding(prepared, item_owner)
     }
 
-    /// Found a quick-start pack's world in one step (case 1023; Mark: "Picker + packs from disk"): `pack`
-    /// is the datasheet text, carried or read from a content pack's folder.
     pub fn commit_native_quickstart(
         &mut self, pack: &str, seed: u64, mode: Execution,
     ) -> Result<Vec<Outbound>, String> {
@@ -59,7 +53,6 @@ impl HostSession {
         self.publish_native_founding(prepared, None)
     }
 
-    /// Only the inspected native preview may be published by this host.
     pub fn commit_native_setup(
         &mut self, setup: &isocosm_native::founding::Setup, expected: &NativeWorld,
         record: &GenerationRecord, item_owner: Option<TokenId>,
@@ -84,7 +77,6 @@ impl HostSession {
         )
     }
 
-    /// Only the setup and selected edition packs inspected in the preview may be published.
     pub fn commit_native_setup_with_packs(
         &mut self, setup: &Setup, expected: &NativeWorld,
         record: &GenerationRecord, item_owner: Option<TokenId>, packs: PackSet,

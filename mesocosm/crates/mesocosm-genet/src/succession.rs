@@ -1,23 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The checkpoint lane: the third chrome surface, and the only one that is
-//! usually not there.
-//!
-//! Same arrangement as [`crate::vitals`] — [`mesocosm_views::succession_root`]
-//! diffed into a `ScriptedDom`, Livery styling and laying it out, the paint
-//! list lowered and rasterized, [`crate::chrome`] blending it over the frame.
-//! It differs in two ways only: it sits in the middle of the frame rather than
-//! a corner, because the world behind it has stopped; and it is built from the
-//! driver's question rather than from the world, because a world can say what
-//! is and never that it is waiting.
-//!
-//! No text rendering lives here. Words are Livery's, and the sentences are
-//! `mesocosm-views`'.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -36,18 +16,11 @@ use paint_list_api::{DeviceIntSize, PaintList as _};
 
 use crate::chrome::{Chrome, Raster};
 
-/// The panel's box, in pixels, and the raster's size with it.
-///
-/// Sized to the taller of the two questions — a birth, which carries four facts
-/// and both answers — with a little slack. A box with an inch of empty bottom
-/// reads as a panel waiting for something that never arrives.
 const WIDTH: u32 = 468;
 const HEIGHT: u32 = 208;
 
 type Runner = GenetAppRunner<Succession, fn(&Succession) -> SuccessionChild, SuccessionChild>;
 
-/// Reads the driver's question into the words a player sees; every sentence
-/// belongs to `mesocosm-views`, and this supplies numbers.
 pub fn succession_of(sim: &Simulation, checkpoint: &Checkpoint) -> Succession {
     let lineage = |id: Id| {
         sim.state()
@@ -82,8 +55,6 @@ pub fn succession_of(sim: &Simulation, checkpoint: &Checkpoint) -> Succession {
     }
 }
 
-/// [`ordinary_of`], with a loss's several heirs listed in the loop's order and
-/// the one at `row` marked as the one Enter takes (lineage-rounds D4).
 pub fn ordinary_of_at(sim: &Simulation, reading: &mesocosm_runtime::continuation::LoopReading, row: usize)
     -> Option<Succession> {
     let mut panel = ordinary_of(sim, reading)?;
@@ -97,7 +68,6 @@ pub fn ordinary_of_at(sim: &Simulation, reading: &mesocosm_runtime::continuation
     Some(panel)
 }
 
-/// Show the same offered question as the ordinary native answer door.
 pub fn ordinary_of(sim: &Simulation, reading: &mesocosm_runtime::continuation::LoopReading)
     -> Option<Succession> {
     if let Some(checkpoint) = &reading.checkpoint { return Some(succession_of(sim, checkpoint)); }
@@ -120,9 +90,6 @@ pub struct SuccessionChrome {
     style_set: StyleSet,
     device: Device,
     generation: u64,
-    /// The question the raster currently holds. A frame whose checkpoint is
-    /// unchanged — which, since the world is stopped, is nearly all of them —
-    /// pays a comparison and no raster.
     shown: Option<Succession>,
 }
 
@@ -149,8 +116,6 @@ impl SuccessionChrome {
         }
     }
 
-    /// Takes the frame's question and rasterizes it if it changed. `None`
-    /// clears the surface, which is what "play resumes" looks like.
     pub fn refresh(&mut self, chrome: &Chrome, sim: &Simulation, checkpoint: Option<&Checkpoint>) {
         let reading = checkpoint.map(|c| succession_of(sim, c));
         self.refresh_reading(chrome, reading);
@@ -169,13 +134,10 @@ impl SuccessionChrome {
         }
     }
 
-    /// Whether there is anything to draw.
     pub fn standing(&self) -> bool {
         self.shown.is_some()
     }
 
-    /// This lane's retained DOM, its box, and its sheet. See
-    /// [`crate::vitals::VitalsChrome::probe`]. (DT4)
     pub fn probe(&self, frame: (u32, u32)) -> (cambium::DomHandle, [f32; 4], &'static str) {
         let (x, y, w, h) = Self::placement(frame);
         (
@@ -245,9 +207,6 @@ impl SuccessionChrome {
         )
     }
 
-    /// Middle of the frame, a little above centre. The world behind it has
-    /// stopped, so this is the thing being looked at rather than a corner
-    /// reading glanced at.
     fn placement(frame: (u32, u32)) -> (f32, f32, f32, f32) {
         let x = (frame.0 as f32 - WIDTH as f32) / 2.0;
         let y = (frame.1 as f32 - HEIGHT as f32) / 2.0 - 40.0;
@@ -300,7 +259,6 @@ mod heir_tests {
             assert!(panel.facts.contains(&("heirs".into(), shown.into())), "{row}: {:?}", panel.facts);
             assert!(panel.take.unwrap().starts_with(&format!("continue as critter {taken};")));
         }
-        // One heir is the old panel.
         let one = losing(vec![8]);
         assert_eq!(ordinary_of_at(&sim, &one, 0), ordinary_of(&sim, &one));
     }

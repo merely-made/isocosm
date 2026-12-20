@@ -1,33 +1,7 @@
-//! A Pathfinder 2e skeleton: the second ruleset, and the reason the action
-//! spec has to generalize.
-//!
-//! This is deliberately a *skeleton*, not a port. Its job is to put weight on
-//! the shape that five phases of 5e work hand-rolled, and to make the 5e-isms
-//! fall out where they can be seen. What it proves, and what it does not, is
-//! recorded in the roadmap's C9 section.
-//!
-//! What PF2e needs that 5e never asked for:
-//!
-//! - **Degrees of success.** A Strike is not hit-or-miss: beat the AC by 10 and
-//!   it is a critical success, miss it by 10 and a critical failure. The old
-//!   `hit_func -> 1|0` could not say this. It now returns a *degree*, and 5e's
-//!   binary `1|0` is simply the two middle rungs of the same ladder, unchanged.
-//! - **Critical damage.** A critical hit doubles dice *and* modifiers, which is
-//!   not expressible as a bonus. `damage_mult_func` returns a percent, so a crit
-//!   is 200 and 5e's own save-for-half (which it also could not express) is 50.
-//! - **Level-scaled proficiency.** PF2e adds level + a rank bonus rather than a
-//!   flat proficiency. That is plain arithmetic and the existing ABI took it
-//!   without complaint.
-//!
-//! Content here is ORC-licensed Pathfinder 2e material, kept to the minimum the
-//! skeleton needs. Isocosm ships no copyrighted game content.
-
 use isocosm_core::FieldValue;
 
 use crate::{ActionDef, DerivedDef, FieldDef, System, TargetSpec};
 
-/// The PF2e skeleton: ability scores, level-scaled proficiency, and a Strike
-/// resolved by degree of success.
 pub fn pf2e_srd() -> System {
     let ability = |key: &str, label: &str| FieldDef {
         key: key.to_owned(),
@@ -51,17 +25,11 @@ pub fn pf2e_srd() -> System {
             label: "Level".to_owned(),
             default: FieldValue::Int(1),
         },
-        // PF2e proficiency is level + a rank bonus, not a flat number: untrained
-        // 0, trained 2, expert 4, master 6, legendary 8. Storing the rank keeps
-        // the level scaling in the script where it belongs.
         FieldDef {
             key: "rank_attack".to_owned(),
             label: "Attack rank".to_owned(),
             default: FieldValue::Int(2),
         },
-        // A second proficiency, so Demoralize scales on its own skill rather than
-        // borrowing the sword's. The skeleton keeps two ranks; a full port would
-        // carry one per skill.
         FieldDef {
             key: "rank_intimidation".to_owned(),
             label: "Intimidation rank".to_owned(),
@@ -82,7 +50,6 @@ pub fn pf2e_srd() -> System {
             label: "HP max".to_owned(),
             default: FieldValue::Int(20),
         },
-        // The substrate's movement and senses, as PF2e numbers (25 ft = 5 tiles).
         FieldDef {
             key: "speed".to_owned(),
             label: "Speed".to_owned(),
@@ -98,9 +65,6 @@ pub fn pf2e_srd() -> System {
             label: "Will DC".to_owned(),
             default: FieldValue::Int(14),
         },
-        // The three-action economy, as a sheet number rather than a baked
-        // constant: a quickened creature could carry 4, a slowed one 2. The
-        // substrate never sees it; only the afford rule reads it.
         FieldDef {
             key: "actions_per_turn".to_owned(),
             label: "Actions/turn".to_owned(),
@@ -135,7 +99,6 @@ pub fn pf2e_srd() -> System {
             hit_func: "p_strike_degree".to_owned(),
             damage: "1d8".to_owned(),
             damage_func: "p_strike_dmg".to_owned(),
-            // The whole point: a critical Strike doubles everything.
             damage_mult_func: Some("p_crit_mult".to_owned()),
             damage_dice_mult_func: None,
             damage_field: "hp_current".to_owned(),
@@ -150,10 +113,6 @@ pub fn pf2e_srd() -> System {
             condition_on_hit: None,
             condition_value_func: None,
             recruit_on_hit: false,
-            // The action economy and the multiple-attack penalty, both riding
-            // the substrate's one per-turn counter primitive: a Strike costs an
-            // action, and each Strike this turn counts toward MAP (read by
-            // `p_strike`). A missed Strike still spends both, as PF2e says.
             afford_func: Some("p_afford_strike".to_owned()),
             turn_effect: vec![
                 ("actions_spent".to_owned(), 1),
@@ -163,15 +122,6 @@ pub fn pf2e_srd() -> System {
             world_func: None,
         }),
     },
-    // Demoralize: the reason conditions had to carry a number. It deals no
-    // damage; it frightens. Roll Intimidation against the target's Will DC on
-    // the four-rung ladder, and the *degree* sets the magnitude -- a critical
-    // success inflicts frightened 2, a plain success frightened 1. That value is
-    // not baked anywhere: `p_frighten_value` reads the degree the resolver
-    // already computed and returns the number, and the substrate stores it
-    // blind. Frightened then reads back into the Strike bonus, so the loop
-    // closes -- a rule sets a magnitude and another rule spends it. Costs one
-    // action, like everything in the economy; a 30-ft (6-tile) reach.
     ActionDef {
         key: "demoralize".to_owned(),
         label: "Demoralize".to_owned(),

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A quick-start world (case 1023, doctrine World 10): a modded, shared
-//! world whose founders are authored and enter by the founding door at its
-//! first tick. A pack is a datasheet: the sites and routes it authors (case
-//! 1044, Mark: "Quick-starts author their world"), its founders' lineage and
-//! social vocabulary, a faction, founders and the dwellings offered to them.
-//! Every product reads the same pack.
-
 use crate::{
     Command, Founding, Result, Session,
     arrival::Arrival,
@@ -20,7 +10,6 @@ use crate::{
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The packs this crate carries, by key.
 pub const PACKS: [(&str, &str); 1] = [(
     "mill-ford",
     include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/datasheets/quickstart/mill-ford.toml")),
@@ -45,12 +34,10 @@ pub struct Pack {
     pub dwellings: Vec<Dwelling>,
 }
 
-/// One site the pack authors.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackSite { pub key: Key, pub name: String }
 
-/// A route the pack authors between two of its sites, its weight the travel.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackRoute { pub key: Key, pub from: Key, pub to: Key, pub weight: u32 }
@@ -59,7 +46,6 @@ pub struct PackRoute { pub key: Key, pub from: Key, pub to: Key, pub weight: u32
 #[serde(deny_unknown_fields)]
 pub struct PackLineage { pub key: Key, pub kingdom: Key }
 
-/// Which of the pack's sites, by key, the founders arrive at.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settle { pub site: Key }
@@ -85,8 +71,6 @@ pub struct Founder {
 #[serde(deny_unknown_fields)]
 pub struct Dwelling { pub key: Key, pub name: String, pub tenant: Key, pub with: Key, pub work: Work, pub terms: Terms }
 
-/// A pack from its datasheet text, wherever it was read from: carried here
-/// or found in a content pack's folder.
 pub fn parse(text: &str) -> Result<Pack> {
     let pack: Pack = toml::from_str(text).map_err(|e| format!("quick-start pack: {e}"))?;
     if pack.schema != 1 {
@@ -95,7 +79,6 @@ pub fn parse(text: &str) -> Result<Pack> {
     Ok(pack)
 }
 
-/// A carried pack by key.
 pub fn pack(key: &str) -> Result<Pack> {
     let (_, text) = PACKS.iter().find(|(k, _)| *k == key).ok_or("no quick-start pack under that key")?;
     let pack = parse(text)?;
@@ -111,9 +94,6 @@ fn id(outcome: &str, kind: &str) -> Result<Id> {
 }
 
 impl Pack {
-    /// The pack's authored world under `seed`: the stock rules, with no
-    /// drawn lineage, process or body, and only the pack's sites and routes,
-    /// so `founding` stays absent and the head gate admits it (case 1044).
     fn authored(&self, seed: u64) -> Result<(Genesis, BTreeMap<Key, Id>)> {
         if self.sites.is_empty() {
             return Err(format!("quick-start pack {} authors no site", self.key));
@@ -162,7 +142,6 @@ impl Pack {
         Ok((genesis, ids))
     }
 
-    /// Adds the pack's lineage, social vocabulary and relations to `genesis`.
     pub fn lay(&self, genesis: &mut Genesis) -> Result<()> {
         if genesis.lineages.contains_key(&self.lineage.key) {
             return Err("the pack's lineage is already the world's".into());
@@ -177,8 +156,6 @@ impl Pack {
         genesis.validate()
     }
 
-    /// Enters the founders by the founding door at the first tick, then
-    /// forms each dwelling's tenancy; `run` is the session's command door.
     pub fn found(&self, run: &mut dyn FnMut(Command) -> Result<String>, sites: &BTreeMap<Key, Id>) -> Result<()> {
         let site = *sites.get(&self.settle.site).ok_or("the pack settles at no site of its own")?;
         let mut claims = BTreeSet::new();
@@ -221,8 +198,6 @@ impl Pack {
 }
 
 impl Pack {
-    /// The pack's authored world under `seed`, laid, and its sites by key,
-    /// before anyone enters.
     pub fn genesis(&self, seed: u64) -> Result<(Genesis, BTreeMap<Key, Id>)> {
         let (mut genesis, sites) = self.authored(seed)?;
         self.lay(&mut genesis)?;
@@ -230,7 +205,6 @@ impl Pack {
     }
 }
 
-/// The pack `key`'s authored world under `seed`, founded.
 pub fn session(key: &str, seed: u64, mode: Execution) -> Result<Session> {
     let pack = pack(key)?;
     let (genesis, sites) = pack.genesis(seed)?;

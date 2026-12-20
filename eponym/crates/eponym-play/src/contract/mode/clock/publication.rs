@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{anatomy::NativeAnatomyRead, identity::BodyRevisionId};
 
@@ -40,7 +37,6 @@ fn step(mode: &mut ModeState, state: &mut State, answer: &native::Resolution) ->
     for k in 0..3 { delta[k] = last.at[k].checked_sub(first.at[k]).ok_or("accepted step displacement overflows")?; }
     let mut after = before.clone(); after.pose = geometry::translate(before.pose, delta)?;
     after.body_revision = answer.request.body_revision; after.terrain_revision = answer.request.terrain_revision.clone();
-    // Native admission owns the final patch; it is re-derived during refresh.
     let mut physical = physical.clone(); physical.yaw = last.yaw; physical.eye = geometry.eye;
     let mut changes = Vec::new();
     install(mode, state, Change { before: Some(before), after, physical }, &mut changes)?;
@@ -67,8 +63,6 @@ pub(super) fn ordered(mode: &mut ModeState, state: &mut State, actions: &mut Act
                 let report = reports.iter().find(|r| r.request.child == *child).ok_or("published birth report absent")?;
                 changes.extend(birth::publish(mode, state, actions, sim, births, report)?);
             },
-            // A round's accepted handback re-poses its bound subject (case
-            // 1095): the game's exact pose stands, the sim's patch is taken.
             native::Publication::Drawn { actor, patch, .. } if rounds_sim(sim)
                 && mode.bindings.iter().any(|b| b.entity == *actor) => {
                 let before = mode.bindings.iter().find(|b| b.entity == *actor).cloned().ok_or("bound subject absent")?;
@@ -81,9 +75,6 @@ pub(super) fn ordered(mode: &mut ModeState, state: &mut State, actions: &mut Act
                     install(mode, state, Change { before: Some(before), after, physical }, &mut changes)?;
                 }
             },
-            // The sim's tier line (E5) and re-settling (D38) only matter for
-            // a played subject; re-posing a saved binding outside a round is
-            // not built.
             native::Publication::Unplaced(id) | native::Publication::Drawn { actor: id, .. } => {
                 if mode.bindings.iter().any(|b| b.entity == *id) {
                     return Err("tier or re-settle publication for a played subject is not supported".into());
@@ -95,15 +86,12 @@ pub(super) fn ordered(mode: &mut ModeState, state: &mut State, actions: &mut Act
     Ok(changes)
 }
 
-/// Refresh only the accepted same-visit position. Obstructed, departed or
-/// unsupported anatomy keeps its historical stamps and stays unavailable.
 pub(super) fn refresh_inner(session: &mut Session, mode: &mut ModeState, state: &mut State,
     actions: &mut ActionState) -> Result<(Vec<Key>, Vec<Change>), String> {
     let first = session.entries.len(); let mut changes = Vec::new();
     for before in mode.bindings.clone() {
         let Some(physical) = state.physical.get(&before.subject) else { continue; };
         let Ok((after, physical)) = geometry::rebound(&session.sim, &before, physical) else { continue; };
-        // In a round the minute's handback tells the sim the patch (1107).
         if !rounds(session) && session.sim.state().population.get(after.entity).is_some_and(|e| e.patch != Some(after.patch)) {
             session.command(Command::Patch { entity: after.entity, patch: Some(after.patch) })?;
         }
@@ -119,20 +107,18 @@ pub(super) fn refresh_inner(session: &mut Session, mode: &mut ModeState, state: 
         let revision = BodyRevisionId(profile.revision.0.checked_add(1).ok_or("Eponym body revision overflows")?);
         let Ok(read) = NativeAnatomyRead::new(profile.subject, revision, profile.species,
             body, &session.sim.genesis().rules) else {
-            continue; // Unsupported geometry withdraws this action profile.
+            continue;
         };
         let record = read.view();
         if profile.motion.as_ref().and_then(|p| p.profile.as_ref()).is_some_and(|roles|
             roles.project_view(record, profile.motion.as_ref().map_or(0, |m| m.rules.speed)).is_err()) {
-            continue; // Existing authored role addresses are not silently replaced.
+            continue;
         }
         profile.revision = revision; profile.native_revision = body.body_revision;
     }
     Ok((session.entries[first..].iter().map(|e| e.id.clone()).collect(), changes))
 }
 
-/// Product callers invoke this inside their existing unpublished cut, after
-/// an accepted action. Paid charge, policies and history are retained verbatim.
 pub fn refresh(session: &mut Session, mode: &mut ModeState, actions: &mut ActionState) -> Result<(), String> {
     let Some(mut state) = mode.clock.take() else { return Ok(()); };
     let result = refresh_inner(session, mode, &mut state, actions);
@@ -140,7 +126,6 @@ pub fn refresh(session: &mut Session, mode: &mut ModeState, actions: &mut Action
     result.map(|_| ())
 }
 
-/// An actual accepted solver displacement carries the authored eye with it.
 pub fn motion(mode: &mut ModeState, before: &PoseBinding, after: &PoseBinding) -> Result<(), String> {
     let Some(state) = &mut mode.clock else { return Ok(()); };
     let Some(physical) = state.physical.get_mut(&before.subject) else { return Ok(()); };

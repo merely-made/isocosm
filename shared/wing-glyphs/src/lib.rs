@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Reusable correspondence and acquisition data. Effect IDs are references,
-//! not executable spells. Product rules own grants and their consequences.
 mod canon;
 pub mod divine;
 mod expression;
@@ -28,8 +23,6 @@ pub const DEFAULT_MAX_GLYPHS: usize = 4096;
 pub const DEFAULT_MAX_VARIANTS: usize = 4096;
 pub const DEFAULT_MAX_DECLARATIONS: usize = 4096;
 pub const DEFAULT_MAX_EXPRESSIONS: usize = 4096;
-/// A glyph is expressed by several traits, never by a catalogue of them: the
-/// bound is on the authored claim, not on the trait set itself.
 pub const DEFAULT_MAX_TRAITS_PER_GLYPH: usize = 64;
 pub const DEFAULT_MAX_GRANTS: usize = 16384;
 pub const DEFAULT_MAX_TRANSITIONS: usize = 65536;

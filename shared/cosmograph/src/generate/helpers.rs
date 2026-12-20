@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Small builders the generator and the probes share.
-
 use crate::{rules::*, schema::*};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -73,9 +68,6 @@ pub(crate) fn process(id: &str, causation: Causation, effects: Vec<Effect>) -> P
     }
 }
 
-/// The processes every generated world holds, whatever its ecology: a mark
-/// to note, a gift, a birth and a death, the founding of a polity, the
-/// reserve's record and the weather.
 pub(super) fn world_processes(processes: &mut BTreeMap<Key, Process>) {
     let mut mark = process(
         "sim:remember",

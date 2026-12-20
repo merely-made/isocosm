@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Picking under the perspective projection (cases 1131, 1140): a real
-//! encoded frame, two bodies at different places in view and one behind the
-//! eye; the pixel each rasters to picks it, and the one behind is never drawn.
-
 use isometer_core::{BodyDocument, VolumeRef};
 
 use super::*;
@@ -51,7 +44,6 @@ fn a_pick_under_perspective_returns_the_body_under_the_cursor() {
     let bodies = [
         body(SubjectKey(1), &docs[0], at[0]),
         body(SubjectKey(2), &docs[1], at[1]),
-        // Behind the eye: culled, so it can be neither drawn nor picked.
         body(SubjectKey(3), &docs[2], at[2]),
     ];
     let mut scene = Scene::new(device, queue, SIZE, SIZE).unwrap();
@@ -75,13 +67,9 @@ fn a_pick_under_perspective_returns_the_body_under_the_cursor() {
         assert_eq!(hit.address.subject, subject, "the body under {pixel:?}");
     }
     assert_eq!(camera().pixel_of(at[2], [SIZE; 2]), None, "behind the eye has no pixel");
-    // Away from both bodies there is nothing to pick.
     assert_eq!(scene.pick_pixel([SIZE / 2, 2]).unwrap(), None);
 }
 
-/// The eye sits on top of the named part as the draw poses it, and on top
-/// of the root when no part is named or the named one draws nothing
-/// (case 1143).
 #[test]
 fn the_eye_sits_on_the_sensing_part_or_the_roots_top() {
     let Some((device, queue)) = device() else {

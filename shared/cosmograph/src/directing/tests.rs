@@ -1,15 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Execution, Founding, Session, history::Command};
 
-/// A small ecology whose lineage 1, a consumer, is played.
 pub(crate) fn world(seed: u64, mode: Execution) -> Session {
     Session::new(founding(seed), mode).unwrap()
 }
 
-/// The world `world` runs, before it starts.
 pub(crate) fn founding(seed: u64) -> crate::simulation::Genesis {
     let genesis = Founding {
         seed,
@@ -29,8 +24,6 @@ pub(crate) fn founding(seed: u64) -> crate::simulation::Genesis {
     unpaced(genesis)
 }
 
-/// The world with every lineage deciding each tick: for tests of how a
-/// choice is made rather than how often (D19 paces played worlds).
 pub(crate) fn unpaced(mut g: crate::simulation::Genesis) -> crate::simulation::Genesis {
     for l in g.lineages.values_mut() {
         l.decides = None;
@@ -38,15 +31,11 @@ pub(crate) fn unpaced(mut g: crate::simulation::Genesis) -> crate::simulation::G
     g
 }
 
-/// The world with lineage 1's upkeep authored as a chosen act (D16, case
-/// 1076): upkeep is a rate every body pays, so a test of how a fed member
-/// chooses among acts is given this one that serves no need to choose among.
 pub(crate) fn chosen_upkeep(mut g: crate::simulation::Genesis) -> crate::simulation::Genesis {
     g.rules.processes.get_mut("ecology:upkeep-1").unwrap().causation = crate::rules::Causation::Choice;
     g
 }
 
-/// `world`, with its upkeep a chosen act.
 pub(crate) fn world_chosen(seed: u64, mode: Execution) -> Session {
     Session::new(chosen_upkeep(founding(seed)), mode).unwrap()
 }
@@ -59,7 +48,6 @@ pub(crate) fn critter(s: &Session) -> Id {
     *played.unwrap().0
 }
 
-/// Joins a participant and takes up the first deliberative critter.
 pub(crate) fn played(s: &mut Session) -> (Id, Id) {
     let joined = s.command(Command::Join).unwrap();
     let p: Id = joined
@@ -124,7 +112,6 @@ fn a_participant_is_placeless_bonded_and_seeded_by_default() {
     assert_eq!(s.sim.bond(p, c), Some(250));
     assert_eq!(s.sim.plays(p), Some(c));
     assert_eq!(s.sim.bonded(c), vec![(p, 250)]);
-    // Nothing takes a participant as its target.
     assert!(!s.sim.target_matches(
         c,
         Some(p),
@@ -173,7 +160,6 @@ fn a_nudged_run_replays_to_the_same_hash() {
         let mut s = world(11, mode);
         let (p, c) = played(&mut s);
         for round in 0..4u64 {
-            // A critter may die of age in the run; a dead one takes no nudge.
             if !s.sim.state().population.get(c).unwrap().alive {
                 break;
             }
@@ -197,9 +183,6 @@ fn a_nudged_run_replays_to_the_same_hash() {
     }
 }
 
-/// Several bodies per participant (1062, 1065): TakeAlso takes one beside
-/// those played, Take still switches to exactly one, a reading views as one
-/// played body only, and the history replays to the same state.
 #[test]
 fn take_also_plays_several_bodies_take_switches_to_one_and_replays() {
     let mut s = world(5, Execution::Individuals);

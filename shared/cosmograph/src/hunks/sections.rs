@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Sections and object damage (destructible volumes brief §11.3): the unit
-//! an attack damages is the solid of `Ground` or of a hunk inside one
-//! square's box. Partial damage is kept in the site record under the thing
-//! damaged; a hunk's sections lie on its own grid from its local origin,
-//! so damage moves and turns with it, and a split gives each child the
-//! damage of the sections it holds. At zero a section's solid is carved
-//! with its matter heaped beside the cut. The edition's statistics (hit
-//! points, hardness, immunities) are the rules layer's: a strike arrives
-//! here as hits already read by them.
-
 use crate::{Result, schema::*, simulation::Simulation, terrain::View};
 use isometer_core::hunk::{CubeRotation, HunkContent, HunkId, Rest};
 use isometer_space::hunks::{Carved, MatterTo, voxels_inside};
@@ -18,19 +5,12 @@ use isometer_space::{Atlas, Edit, Op, Shape, store};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// What a section belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum SectionKey {
-    /// The ground inside one square's box at one level of the site's grid.
     Ground { square: [i32; 2], level: i32 },
-    /// A hunk's own section grid, `cells_per_square` voxels a side from its
-    /// local origin.
     Hunk { hunk: HunkId, section: [u16; 3] },
 }
 
-/// A site's section grid: the board lattice fixed when a battlemap was
-/// lifted from it (brief §11.1), as an origin in site frame and the cells
-/// a square's side and a level's height hold.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SectionGrid {
     pub origin: [i64; 3],
@@ -42,7 +22,6 @@ impl SectionGrid {
         i64::from(self.cells_per_square.max(1))
     }
 
-    /// The ground section holding `cell`.
     pub fn ground(&self, cell: [i64; 3]) -> Option<SectionKey> {
         let s = self.side();
         let at = |k: usize| i32::try_from((cell[k] - self.origin[k]).div_euclid(s)).ok();
@@ -52,7 +31,6 @@ impl SectionGrid {
         })
     }
 
-    /// A ground section's box, `[lo, hi)` in site cells.
     pub fn ground_box(&self, square: [i32; 2], level: i32) -> [[i64; 3]; 2] {
         let s = self.side();
         let lo = [
@@ -63,24 +41,19 @@ impl SectionGrid {
         [lo, lo.map(|c| c + s)]
     }
 
-    /// The section of a hunk's voxel `v` on its own grid.
     pub fn of_voxel(&self, v: [u32; 3]) -> [u16; 3] {
         let s = self.cells_per_square.max(1);
         v.map(|c| u16::try_from(c / s).unwrap_or(u16::MAX))
     }
 }
 
-/// A site's sections: its grid, and the hit points left in each damaged
-/// section. A section with no entry is whole.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SiteSections {
     pub grid: SectionGrid,
-    /// Saved as a list, since a save's maps take string keys.
     #[serde(with = "pairs", default, skip_serializing_if = "BTreeMap::is_empty")]
     pub left: BTreeMap<SectionKey, u64>,
 }
 
-/// Each site's sections. Absent from runs with no strike.
 pub type Sections = BTreeMap<Id, SiteSections>;
 
 mod pairs {
@@ -104,16 +77,12 @@ mod pairs {
     }
 }
 
-/// A section a shape meets: its key and every solid cell it holds, in
-/// site frame, with its material.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Section {
     pub key: SectionKey,
     pub cells: Vec<([i64; 3], u8)>,
 }
 
-/// One section struck: the hit points the edition gives it whole, and the
-/// damage it takes after the edition's hardness, threshold and immunities.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SectionHit {
     pub key: SectionKey,
@@ -121,10 +90,6 @@ pub struct SectionHit {
     pub damage: u64,
 }
 
-/// Carries damage across a carve: each child of a carved hunk takes, for
-/// each of its sections, the least hit points left among the parent's
-/// sections whose voxels it holds; a hunk carved to nothing takes its
-/// damage with it.
 pub(super) fn follow<A: Atlas + ?Sized>(
     sections: &mut Sections,
     a: &A,
@@ -188,9 +153,6 @@ pub(super) fn follow<A: Atlas + ?Sized>(
 }
 
 impl Simulation {
-    /// The sections of `site` that `shape` meets on `grid`: ground sections
-    /// holding a solid cell inside it, and sections of resting hunks with a
-    /// voxel inside it, each with all its solid cells.
     pub fn sections_in(&self, site: Id, grid: SectionGrid, shape: &Shape) -> Result<Vec<Section>> {
         let view = View::over(&self.genesis, &self.state.sites)?;
         let m = view.materials()?;
@@ -262,11 +224,6 @@ impl Simulation {
         Ok(out)
     }
 
-    /// Strikes sections of `site` on `grid` by `by`: each hit takes its
-    /// damage from the hit points left (its whole hit points when
-    /// undamaged); a section brought to zero has its solid carved, its
-    /// matter heaped beside the cut, and splits and islands follow. Returns
-    /// the sections emptied. A site's grid is fixed by its first strike.
     pub fn strike(
         &mut self,
         site: Id,
@@ -335,7 +292,6 @@ impl Simulation {
         Ok(emptied)
     }
 
-    /// The solid cells of `keys` as they stand.
     fn emptied_cells(
         &self,
         site: Id,
@@ -385,7 +341,6 @@ impl Simulation {
     }
 }
 
-/// Cells as content unturned at its lowest corner.
 pub(crate) fn content_of(cells: &BTreeMap<[i64; 3], u8>) -> (HunkContent, [i64; 3]) {
     let lo = [0, 1, 2].map(|k| cells.keys().map(|c| c[k]).min().unwrap_or(0));
     let hi = [0, 1, 2].map(|k| cells.keys().map(|c| c[k] + 1).max().unwrap_or(1));

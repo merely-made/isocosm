@@ -1,13 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProjectPose {
     pub project:ProjectId, pub site:Id, pub window:Window,
-    /// Current fixed pose; explicit drop and completion preserve the origin.
     pub at:[i64;3], pub entry:Key,
     #[serde(default,skip_serializing_if="Option::is_none")]
     pub origin:Option<ProjectOrigin>,

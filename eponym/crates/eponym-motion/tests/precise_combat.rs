@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use eponym_play::identity::{BodyRevisionId, SubjectId};
 use eponym_play::timed_action::{Direction, LimbBinding, StrikeReceipt};
 use eponym_play::*;

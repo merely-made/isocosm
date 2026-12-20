@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The native door each logged command enters the world by, split out of
-//! `history.rs` to keep it under the line ceiling.
-
 use super::Command;
 use crate::{Result, simulation::Simulation};
 

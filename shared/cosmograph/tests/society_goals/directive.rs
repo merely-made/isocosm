@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A process's authored directives record, with the accepted act, every goal it served (866).
 use super::*;
 
 #[test]
@@ -14,7 +10,6 @@ fn an_accepted_act_adopts_a_goal_under_its_own_event() {
     let thread = goal(&s, HEARTH);
     assert_eq!((thread.holder, thread.adoption.id.clone(), thread.text.as_str()), (a, adopted.id.clone(), "keep a hearth"));
     assert!(thread.participation.is_empty() && thread.ending.is_none() && thread.holder_alive);
-    // A goal identity is adopted once; the same directive again is refused and changes nothing.
     s.advance(1).unwrap();
     let hash = s.sim.state_hash();
     assert!(!perform(&mut s, a, ADOPT_HEARTH).accepted());

@@ -1,21 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! A token's recipe as a live body.
-//!
-//! The bake lane turns a voxel recipe into pixels; this turns the same recipe
-//! into a one-part [`BodyDocument`] and the [`VolumeMap`] that resolves it, so
-//! the mesh lane can draw the token live under a scene camera instead of
-//! blitting a sprite. One recipe, two projections, and the volume is the
-//! shared truth rather than two copies of it.
-//!
-//! Nothing here decides how a token *looks* beyond its silhouette: colours are
-//! palette entries mapped onto material ids by [`material_colours`], and the
-//! renderer that consumes them is the host's business.
-
 use std::collections::BTreeSet;
 
 use isometer_core::{BodyDocument, VolumeRef};
@@ -26,53 +8,25 @@ use crate::greedy::PartMesh;
 use crate::volume::{Volume, VolumeMap};
 use crate::voxel::{Rgb, Voxels};
 
-/// A named layer an [`Appearance`] asks for that the host library could not
-/// resolve. Loud rather than silently drawing a token without its hat.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MissingLayer(pub String);
 
-/// One token, ready for the scene: a single-part body and the volume it
-/// addresses.
-///
-/// The part count is deliberately one. A token is rigid; the body graph's
-/// attachment machinery is for creatures that grow limbs, and paying for it
-/// per token would buy nothing. A later rig that wants moving parts attaches
-/// to this root rather than replacing it.
 #[derive(Clone, Debug)]
 pub struct TokenBody {
     pub document: BodyDocument,
     pub volumes: VolumeMap,
-    /// The root part's volume address, derived from the volume's own content.
     pub volume: VolumeRef,
 }
 
 impl TokenBody {
-    /// Builds a token from a ready voxel grid.
-    ///
-    /// The volume's [`VolumeRef`] is its content hash, so two tokens built
-    /// from the same recipe address the same geometry and a projector meshes
-    /// it once.
-    ///
-    /// The root part's half extent is the volume's size halved, rounded **up**
-    /// on an odd axis, so a consumer that falls back to the declared box
-    /// (`half_extent * 2`) never under-covers the voxels. `BodyDocument::new`
-    /// puts the pivot on that half extent, which is the volume's centre, so a
-    /// yaw turns the token about itself rather than about a corner.
     pub fn from_voxels(voxels: &Voxels) -> Self {
         Self::from_volume(Volume::from_voxels(voxels))
     }
 
-    /// Builds a token from paper-doll layers, stacked by [`compose`].
     pub fn from_layers(layers: &[&Voxels]) -> Self {
         Self::from_voxels(&compose(layers))
     }
 
-    /// Builds a token from an [`Appearance`], resolving its layer names
-    /// through a host library.
-    ///
-    /// `Appearance::layers` is a list of *names*: the recipe stays data and
-    /// the host owns the rig library, so resolution cannot live in this crate.
-    /// An unresolved name is returned rather than skipped.
     pub fn from_appearance<'a>(
         appearance: &Appearance,
         library: impl Fn(&str) -> Option<&'a Voxels>,
@@ -87,8 +41,6 @@ impl TokenBody {
         Ok(Self::from_layers(&layers))
     }
 
-    /// The root volume's dimensions, which a silhouette needs to know the
-    /// centre the bake turns about.
     pub fn size(&self) -> [u32; 3] {
         use crate::VolumeSource;
         self.volumes
@@ -110,29 +62,13 @@ impl TokenBody {
     }
 }
 
-/// The colour table a token's materials index into.
-///
-/// Entry `0` is the empty material and is never drawn; entry `i + 1` is
-/// palette index `i`. That offset is [`Volume::from_voxels`]'s, and this is
-/// the only correct way to undo it: `palette.color(material)` is off by one
-/// and would draw a token in its neighbour's colours.
-///
-/// **What this is not.** `isometer_render::PartMaterial` cannot carry these:
-/// it is a per-part tissue-channel *density* (a `PartId`, a channel below
-/// `TISSUE_CHANNELS` = 5, and a fraction), and the live renderer colours a
-/// quad with its own `material_colour` hash times the body's tint. A
-/// per-material colour table is not an input it takes yet. So this hands back
-/// the table; wiring it through is an isometer-render change, outside this
-/// lane.
 pub fn material_colours(palette: &Palette) -> Vec<Rgb> {
     let mut colours = Vec::with_capacity(palette.0.len() + 1);
-    colours.push([0, 0, 0]); // material 0 is empty and never drawn
+    colours.push([0, 0, 0]);
     colours.extend(palette.0.iter().copied());
     colours
 }
 
-/// A coverage mask under the bake's projection: `true` where the subject
-/// covers a pixel.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Silhouette {
     pub w: i32,
@@ -145,8 +81,6 @@ impl Silhouette {
         self.mask.iter().filter(|c| **c).count()
     }
 
-    /// Pixels where two masks disagree, or `None` if they are not even the
-    /// same size — which is a failure, not a near miss.
     pub fn disagreements(&self, other: &Silhouette) -> Option<usize> {
         (self.w == other.w && self.h == other.h).then(|| {
             self.mask
@@ -158,22 +92,6 @@ impl Silhouette {
     }
 }
 
-/// The silhouette a meshed part covers at `facing` under the bake's own
-/// projection.
-///
-/// Recovers the surface voxels the quads describe and splats the bake's cube
-/// stamp at each one, through [`crate::bake`]'s own projection and framing
-/// code rather than a second copy of it, so an agreement between this and a
-/// baked sheet is an agreement about geometry and not about arithmetic.
-///
-/// `size` is the volume's own dimensions: the bake turns about the volume's
-/// centre, and surface voxels alone cannot tell you where an empty margin
-/// ended. Interior voxels are absent by construction — the mesher culls their
-/// faces — and cannot change the result, since an enclosed voxel's footprint
-/// lies under its neighbours'.
-///
-/// `None` for a mesh with no quads: an empty body has no silhouette to
-/// compare, which a caller should treat as its own failure.
 pub fn mesh_silhouette(
     mesh: &PartMesh,
     size: [u32; 3],
@@ -186,8 +104,6 @@ pub fn mesh_silhouette(
         let axis = quad.axis as usize;
         for j in 0..quad.size[1] as i32 {
             for i in 0..quad.size[0] as i32 {
-                // A positive face sits on the far plane of its voxel, so the
-                // voxel it belongs to is one step back along the axis.
                 let mut coord = quad.origin;
                 coord[u] = quad.origin[u] + i;
                 coord[v] = quad.origin[v] + j;
@@ -311,8 +227,6 @@ mod tests {
         }
     }
 
-    /// The I4 done condition's middle clause: the recipe reaches the mesh
-    /// lane's live projector and comes back as drawable geometry.
     #[test]
     fn a_token_body_projects_to_a_mesh_with_quads() {
         let (hero, _) = demo::hero();
@@ -332,15 +246,6 @@ mod tests {
         );
     }
 
-    /// The I4 done condition's last clause: the baked sprite and the live
-    /// body are the same silhouette.
-    ///
-    /// **Tolerance.** The bake has no coverage tolerance of its own — its
-    /// receipts are exact (`palette_swap_keeps_silhouette_changes_color`
-    /// compares `alpha_mask` for equality, and the merge pins compare
-    /// hashes), so the tolerance reused here is that one: zero. Both sides
-    /// run the same projection over the same voxel truth, so anything else
-    /// would be a real disagreement rather than raster noise.
     #[test]
     fn a_baked_sprite_and_a_live_body_agree_on_silhouette() {
         let subjects = [

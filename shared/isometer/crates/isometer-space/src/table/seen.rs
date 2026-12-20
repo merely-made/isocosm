@@ -1,20 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What an act reaches and what its preview saw, against which its
-//! commit is admitted.
-
 use super::*;
 
-/// The cells an act reaches, by site: what its preview read and what its
-/// commit is admitted against.
 pub type Reach = BTreeMap<SiteId, BTreeSet<[i64; 3]>>;
 
-/// The cells `edit`, made in `site`, reaches in each site's frame.
-///
-/// # Errors
-///
-/// An edit by content whose content is not given.
 pub fn reach_edit<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -27,12 +14,6 @@ pub fn reach_edit<A: Atlas + ?Sized>(
         .collect())
 }
 
-/// The cells `act` reaches: a lift's shape, a welded hunk's footprint, and
-/// an arranged or spawned hunk's footprint where it is put.
-///
-/// # Errors
-///
-/// No such hunk, or its content is not held.
 pub fn reach<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -115,8 +96,6 @@ pub fn reach<A: Atlas + ?Sized>(
     }
 }
 
-/// The resting hunks of each reached site whose footprint meets `reach`,
-/// with their revisions.
 fn met<A: Atlas + ?Sized>(
     a: &A,
     tables: &BTreeMap<SiteId, HunkTable>,
@@ -142,14 +121,6 @@ fn met<A: Atlas + ?Sized>(
 }
 
 impl Seen {
-    /// What a preview over these stores and tables reads for an act that
-    /// reaches `reach` and whose dry run gave `receipt`: each site's store
-    /// revision, and the revision of each hunk it changes or takes and of
-    /// each resting hunk it meets.
-    ///
-    /// # Errors
-    ///
-    /// The atlas cannot answer a site's hunks.
     pub fn of<A: Atlas + ?Sized>(
         a: &A,
         stores: &BTreeMap<SiteId, SiteStore<u8>>,
@@ -171,16 +142,6 @@ impl Seen {
         Ok(out)
     }
 
-    /// Refuses, as stale, a commit reaching `reach` whose dry run over these
-    /// stores and tables gave `receipt`, when a brick or hunk it reaches
-    /// changed since this preview: a brick it reaches or writes changed
-    /// after the seen store revision (or the log no longer says), a hunk it
-    /// changes, takes or meets is not at the seen revision or was not seen,
-    /// or a hunk the preview saw is gone or moved.
-    ///
-    /// # Errors
-    ///
-    /// The commit is stale, with what changed; or the atlas cannot answer.
     pub fn admit<A: Atlas + ?Sized>(
         &self,
         a: &A,

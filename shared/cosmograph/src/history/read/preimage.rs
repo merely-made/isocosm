@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The original fourteen-field whole-state preimage, not today's witness.
-//! Geometry metadata comes only from the already authenticated legacy genesis.
-
 use super::{wire::*, *};
 use crate::population::Population;
 use std::collections::BTreeSet;
@@ -27,7 +21,6 @@ impl Family {
                 if !part.virtual_part() || u32::try_from(id).is_err() {
                     return Err("unsupported legacy part geometry or physiology".into());
                 }
-                // Traits can differ among members. The retained geometry cannot.
                 let mut metadata = part.clone();
                 metadata.traits.clear();
                 let key = (e.lineage.clone(), id);

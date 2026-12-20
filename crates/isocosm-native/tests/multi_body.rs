@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Several bodies per participant at the table (cases 1062, 1065): a player
-//! plays two and acts for each, a window views as one chosen body, a GM plays
-//! several and manages the unplayed, and downtime counts the participant once.
-
 use chirograph::{IntentInvocation, IntentResult, ProjectionSnapshot};
 use graphshell_endpoint::{IntentSink, ProjectionCatalog, ProjectionSource};
 use cosmograph::{Command, schema::Id};
@@ -44,7 +37,6 @@ fn access(world: &World, participant: ParticipantHandle, seat: Seat) -> Ordinary
     world.read(|s| OrdinaryAccess { participant, seat, subject: s.sim.plays(participant.0).map(EntityHandle) }).unwrap()
 }
 
-/// Move `actor` to the cell it stands on, through the table's native batch.
 fn stay(world: &World, who: OrdinaryAccess, actor: Id) -> Result<String, String> {
     let (mut session, mut sections) = world.save().map(|save| (cosmograph::Session::load(save.native,
         cosmograph::Execution::Grouped).unwrap(), save.sections)).unwrap();
@@ -75,7 +67,6 @@ fn one_player_plays_two_bodies_acts_for_each_and_views_as_one_per_window() {
     let dm = access(&t.world, t.dm, Seat::Dm);
     assert!(stay(&t.world, dm, arden).is_err(), "a GM window does not move a body another participant plays");
 
-    // A window views as one body, chosen per window; two windows, two views.
     let mut first = VttEndpoint::open(&t.world, t.player, Seat::Player).unwrap();
     let mut second = VttEndpoint::open(&t.world, t.player, Seat::Player).unwrap();
     let cards = ids(&mut first);
@@ -85,7 +76,6 @@ fn one_player_plays_two_bodies_acts_for_each_and_views_as_one_per_window() {
     let viewing = |snap: &ProjectionSnapshot, body: Id| snap.scene.active_items_in_order().into_iter()
         .any(|(_, item)| snap.scene.tables.sources[item.source.0 as usize].as_ref().unwrap().id == format!("body:{body}"));
     assert!(viewing(&snap, brisa));
-    // The chosen window offers to view as the others, not as brisa itself.
     let offers = |endpoint: &mut VttEndpoint, body: Id| {
         let snap = snapshot(endpoint);
         let (instance, _) = snap.scene.active_items_in_order().into_iter().find(|(_, item)|
@@ -96,8 +86,6 @@ fn one_player_plays_two_bodies_acts_for_each_and_views_as_one_per_window() {
     assert!(!offers(&mut second, brisa) && offers(&mut second, arden));
     assert!(offers(&mut first, brisa), "the first window still views as its default body");
 
-    // Putting one of the two down (Leave): the window that viewed it views as
-    // its default again, the other body is still played and still moves.
     act(&mut second, &format!("body:{brisa}"), "vtt.leave-body");
     let played = t.world.read(|s| s.sim.played(t.player.0)).unwrap();
     assert!(!played.contains(&brisa) && played.contains(&arden));
@@ -153,9 +141,6 @@ fn downtime_counts_a_two_body_player_once() {
         "one yes from the participant readies the proposal, however many bodies it plays");
 }
 
-/// Telling at the table (case 1066): a split party regroups, and one
-/// player's body tells another's everything about a place it heard of; the
-/// hearer knows it afterwards or the draw refused, and the world replays alike.
 #[test]
 fn a_regrouped_body_tells_another_about_a_place_at_the_table() {
     use cosmograph::directing::readings::{Mode, view};
@@ -165,8 +150,6 @@ fn a_regrouped_body_tells_another_about_a_place_at_the_table() {
         .generate().unwrap();
     for kind in cosmograph::knowing::NOTE_KINDS { genesis.rules.note_kinds.insert(kind.into()); }
     let mut session = cosmograph::Session::new(genesis, cosmograph::Execution::Individuals).unwrap();
-    // Two living bodies at one site, one of which heard of an event at some
-    // place that the other missed: the regrouped split party.
     let differing = |s: &cosmograph::Session| {
         let st = s.sim.state();
         let living: Vec<(Id, Id)> = st.population.groups.iter().filter(|(_, g)| g.count == 1 && g.entity.alive
@@ -174,7 +157,6 @@ fn a_regrouped_body_tells_another_about_a_place_at_the_table() {
             .filter_map(|(id, g)| g.entity.resident_site().map(|site| (*id, site))).collect();
         for &(a, site) in &living { for &(b, other) in &living {
             if a == b || site != other { continue; }
-            // An event worth telling: unknown to the hearer, near what it knows.
             for (key, _) in s.sim.tellable_events(a, b, s.sim.genesis().rules.telling().event_hops) {
                 if let Some(site) = st.events[&key].place.site() { return Some((a, b, key, site)); }
             }
@@ -195,7 +177,6 @@ fn a_regrouped_body_tells_another_about_a_place_at_the_table() {
     world.command(Command::Take { participant: teller_player.0, critter: teller }).unwrap();
     world.command(Command::Take { participant: hearer_player.0, critter: hearer }).unwrap();
     let mut player = VttEndpoint::open(&world, teller_player, Seat::Player).unwrap();
-    // The card offers the event itself: unknown to the hearer, at a place it knows.
     let offered = world.read(|s| s.sim.tellable_events(teller, hearer, s.sim.genesis().rules.telling().event_hops)).unwrap();
     assert!(offered.iter().any(|(e, _)| *e == event), "the untold event is offered: {offered:?}");
     let snap = snapshot(&mut player);

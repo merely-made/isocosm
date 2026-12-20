@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Result, rules::Rules, schema::{Key, Ledger}, simulation::State};
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,7 +28,6 @@ pub fn held(state: &State, at: Substrate, identity: &Identity) -> Result<u64> {
     Ok(ledger(state, at)?.get(&identity.key()).copied().unwrap_or(0))
 }
 
-/// Provenance is native identity, never an account-prefix guess (TG5 seam).
 pub fn provenance(state: &State, key: &str) -> Option<Key> {
     let identity = state.spreads.identities.iter().find(|identity| identity.key() == key)?;
     match identity {
@@ -40,8 +36,6 @@ pub fn provenance(state: &State, key: &str) -> Option<Key> {
     }
 }
 
-/// Ruling 500: catalogue functions named by the lineage's traits express
-/// their local mass, without invented part cells or geometry measurements.
 pub fn functions(state: &State, rules: &Rules, at: Substrate, identity: &Identity)
     -> Result<BTreeMap<Key, u64>> {
     let mass = held(state, at, identity)?;
@@ -51,8 +45,6 @@ pub fn functions(state: &State, rules: &Rules, at: Substrate, identity: &Identit
         .map(|key| (key.clone(), mass)).collect())
 }
 
-/// Registered spread stocks use reserved keys, so none are counted twice
-/// alongside the ordinary rule accounts. Unregistered keys count as before.
 pub fn ledger_mass(ledger: &Ledger, rules: &Rules, spreads: &Spreads) -> u128 {
     crate::meaning::mass(ledger, rules) + ledger.iter()
         .filter(|(key, _)| !rules.accounts.contains_key(*key) && spreads.owns(key))

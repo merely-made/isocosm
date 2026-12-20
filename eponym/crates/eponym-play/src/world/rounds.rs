@@ -1,29 +1,14 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A world played in rounds (cases 1095, 1098 to 1100, 1102). A rounds
-//! marker in the founding's intent log declares spatial templates in the
-//! sim, so its bodies hold native poses; motion stays the game's, and the
-//! sim ticks only at a minute intent, where each body's pose is handed back
-//! and admitted at cell grain. A world without the marker plays and replays
-//! exactly as before.
-
 use super::*;
 use cosmograph::operations::Window;
 use cosmograph::spatial::{ArrivalGeometry, BirthResolution, Handback, Pose, SpatialAdvance, Templates};
 
-/// Root pivot to eye for a handed-back stance, in cells.
 const EYE: [i64; 3] = [0, 1, 0];
 
 impl World {
-    /// Whether this world plays in rounds.
     pub fn rounds(&self) -> bool {
         self.intents.iter().any(|i| matches!(i, WorldIntent::Rounds))
     }
 
-    /// Re-founds this world in rounds: the same founding, the sim's genesis
-    /// declaring templates, and the marker appended to its founding intents.
-    /// Only a freshly founded world, before any play, may take it.
     pub fn in_rounds(self) -> Result<Self, WorldError> {
         let profile = |i: &WorldIntent| matches!(i, WorldIntent::MaterialProfile { .. }
             | WorldIntent::OwnedMaterialProfile { .. } | WorldIntent::SpreadMaterialProfile { .. });
@@ -58,9 +43,6 @@ impl World {
         Ok(Self { base_hash, session, intents, ..self })
     }
 
-    /// The sim's minute in a round: each handback checked and admitted, then
-    /// one native tick. Birth placements are the game's to make later; a
-    /// born body arrives unplaced.
     pub fn minute(&mut self, handbacks: &[Handback]) -> Result<Vec<cosmograph::spatial::HandbackReport>, WorldError> {
         if !self.rounds() {
             return Err(WorldError::Refused);
@@ -78,7 +60,6 @@ impl World {
         Ok(self.session.sim.spatial_handbacks().to_vec())
     }
 
-    /// The handback for a body standing at site cell `at`.
     pub fn handback(&self, entity: Id, at: [i64; 3]) -> Option<Handback> {
         let t = self.session.sim.genesis().rules.spatial_templates.as_ref()?;
         let e = self.session.sim.state().population.get(entity)?;

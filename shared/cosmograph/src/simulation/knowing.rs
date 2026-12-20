@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What an entity knows and the notes that record it: native knowing
-//! (the reach of an event's field, or a note kept) and the note budget.
-
 use super::*;
 
 impl Simulation {
@@ -11,8 +5,6 @@ impl Simulation {
         let e = self.state.population.get(entity).ok_or("unknown entity")?;
         self.known(entity, e, &[], event)
     }
-    /// Whether member `entity`, in state `e`, knows `event`, counting notes
-    /// an act has staged but not yet committed.
     pub(crate) fn known(
         &self,
         entity: Id,
@@ -22,7 +14,6 @@ impl Simulation {
     ) -> Result<bool> {
         self.known_in(entity,e,&self.state.notes,staged,event)
     }
-    /// Same native knowing, with the pass's retained note prefix when requested.
     pub(crate) fn known_in(&self, entity: Id, e: &Entity, notes: &[Note], staged: &[Note], event: &str) -> Result<bool> {
         let event = self.state.events.get(event).ok_or("unknown event")?;
         let subject = format!("entity:{entity}");
@@ -36,7 +27,6 @@ impl Simulation {
         }
         Ok(self.exposed(entity, e, event))
     }
-    /// The reach half of knowing: whether `event`'s field reached `entity`.
     pub(crate) fn exposed(&self, entity: Id, e: &Entity, event: &Event) -> bool {
         let field = &self.genesis.rules.field;
         let mut exposure = e.resident_site().map_or(0, |site| self.state.reach.exposure(
@@ -96,14 +86,12 @@ impl Simulation {
         self.state.notes.push(note);
         Ok(())
     }
-    /// Whether the note budget holds one more beside the `held` already kept.
     pub(crate) fn room(&self, held: usize) -> Result<()> {
         if held >= self.genesis.rules.limits.notes {
             return Err("note budget exhausted".into());
         }
         Ok(())
     }
-    /// A note as the world records it now.
     pub(crate) fn note(
         &self,
         subject: Id,

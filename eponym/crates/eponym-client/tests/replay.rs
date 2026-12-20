@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! S0's replay receipt: the same trace, the same hash, across a save.
-//!
-//! The position log is the thing hashed, not the final position. Two runs
-//! can arrive in the same corner by different routes, and only one of those
-//! is determinism.
-
 use isometer::core::snapshot;
 use eponym_client::probe::{ProbeError, Save};
 use eponym_client::room::SEED;
@@ -64,9 +52,6 @@ fn a_save_reloads_into_the_same_room() {
 
 #[test]
 fn a_save_whose_world_regrew_differently_is_refused() {
-    // The save carries a seed, not a world, so a restore has to prove the
-    // world it regrew is the world the save came from. Divergence must be
-    // reported, never replayed over.
     let probe = spent();
     let mut save: Save = snapshot::decode(&probe.save().unwrap()).unwrap();
     save.ground_hash ^= 1;

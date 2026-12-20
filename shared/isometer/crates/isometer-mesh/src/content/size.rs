@@ -1,20 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl<P: Palette + PartialEq + Clone> ContentPack<P> {
-    /// Enlarges structural shapes by an integer factor in 1..=3.
-    ///
-    /// This transforms the supplied pack, so callers select each size from
-    /// their unchanged base pack, rather than repeatedly enlarging a result.
-    /// Sensory detail retains its original size: Sensor is an absolute small
-    /// shape in core classification, not a role that survives uniform scaling.
-    /// Zero-thickness axes stay zero. Shapes whose zero axes would change
-    /// their core role when enlarged retain their original envelope too.
-    /// Tissue mass is independently allocated
-    /// by ordinary development; the new envelopes also set its capacity and
-    /// footing. Factor one preserves every byte and address.
     pub fn resized(&self, size: u8) -> Result<Self, ContentError> {
         if !(1..=3).contains(&size) {
             return Err(ContentError::InvalidSize { found: size });
@@ -37,10 +23,6 @@ impl<P: Palette + PartialEq + Clone> ContentPack<P> {
                             half_extent: entry.half_extent,
                         })?;
             }
-            // Core classifies zero axes as one for its aspect comparison.
-            // Multiplying a flat Mass [2, 0, 2] would therefore turn it into
-            // a Plate. Preserve that admitted asset instead of silently
-            // changing its biological meaning or inventing thickness.
             if classify(half_extent) != entry.role {
                 continue;
             }
@@ -54,9 +36,6 @@ impl<P: Palette + PartialEq + Clone> ContentPack<P> {
                 for y in 0..dimensions[1] {
                     for x in 0..dimensions[0] {
                         let point = [x, y, z];
-                        // Endpoint-preserving nearest neighbour expands each
-                        // occupied source voxel into a contiguous block and
-                        // preserves the source material rather than re-carving.
                         let source: [u32; 3] = std::array::from_fn(|axis| {
                             let denominator = dimensions[axis].saturating_sub(1).max(1);
                             (point[axis] * (entry.volume.size[axis] - 1) + denominator / 2)
@@ -141,7 +120,6 @@ mod tests {
         }
     }
 
-    /// A core with two limbs flush on its flanks, shaped by `palette`.
     fn shaped(palette: &FixturePalette) -> isometer_core::BodyDocument {
         use isometer_core::fixtures::limb;
         let core = palette.template_at(Role::Mass, 0);
@@ -157,9 +135,6 @@ mod tests {
 
     #[test]
     fn a_resized_palette_moves_bounds_and_keeps_the_tree() {
-        // Isometer's half of what Mesocosm's development pinned: the
-        // resized envelopes are the bounds a body is shaped by, and the part
-        // tree does not change with them. Paid mass is the sim's (699).
         let base = ContentPack::generate(FixturePalette::base()).unwrap();
         let larger = base.resized(2).unwrap();
         let (small, big) = (shaped(&base.palette), shaped(&larger.palette));

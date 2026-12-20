@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's smooth-body target, using the host's device and frame encoder.
-//! Voxel bodies draw through Isometer's shared body pass (case 1179); only
-//! the smooth implicit bodies still render here, and the frame composites
-//! this target over the traced terrain.
-
 use isometer::LightBlock;
 use isometer::{BodyLayer, SlabCamera};
 use tenant::HostDevice;
@@ -57,7 +49,6 @@ impl BodyTenant {
         self.block = block;
     }
 
-    /// Smooth bodies, sun-lit and exactly sRGB-encoded by the target format.
     pub fn encode(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,

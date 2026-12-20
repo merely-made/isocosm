@@ -1,5 +1,3 @@
-//! Identity operations the table declares to Djinn on its application connection.
-
 use crate::family_table::invite::{RECORD_SALT, TABLE_LABEL, TERMS};
 use castellan_client::custody_identity::CustodyIdentity;
 use ostiary::declaration::{
@@ -7,8 +5,6 @@ use ostiary::declaration::{
 };
 
 fn declaration(hosting: bool, records: bool) -> AppDeclaration {
-    // The table's carrier is this device's, listed in its documents under
-    // the table's label (dramatis persona document D94).
     let mut custody = CustodyUse {
         operations: [
             Op::Status,
@@ -29,7 +25,6 @@ fn declaration(hosting: bool, records: bool) -> AppDeclaration {
                 TERMS.domain.into(),
             )));
         if records {
-            // Signed in custody and attested on the replica's card (D92).
             custody.operations.insert(Op::Attest);
             custody
                 .acts

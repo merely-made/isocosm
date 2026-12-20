@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's world as a native founding (wing ruling 755): a grid of sites
-//! with terrain, and Eponym's pack laid over the rules. A sophont's hunger
-//! reads its matter reserve and its fatigue its `Energy` (767); eating, rest
-//! and exertion are processes; deeds, knowing and names keep their notes;
-//! items are inert bodies of their own lineages, food holding matter a
-//! sophont eats.
-
 use cosmograph::{
     Founding, Result,
     map::{Grid, Layout},
@@ -26,13 +16,10 @@ pub const SOPHONT: &str = "lineage:eponym";
 pub const TISSUE: &str = "eponym:tissue";
 pub const RESERVE: &str = "eponym:reserve";
 pub const ENERGY: &str = "sim:energy";
-/// What a meal of food holds, in its own account.
 pub const FOOD: &str = "item:food";
 pub const DRESSING: &str = "item:dressing";
 pub const SCRAP: &str = "item:scrap";
-/// A sophont's needs are felt below these.
 pub const FULL: u64 = 100;
-/// What one food holds and one rest restores.
 pub const MEAL: u64 = 40;
 pub const REST: u64 = 50;
 
@@ -43,9 +30,7 @@ pub const FATIGUE: &str = "eponym:fatigue";
 pub const TAKE: &str = "eponym:take";
 pub const DROP: &str = "eponym:drop";
 pub const SPENT: &str = "eponym:spent";
-/// What a sophont carries, worn or not.
 pub const CARRIES: &str = "item:carried";
-/// An inherited site's kind, a note about the site.
 pub const SITE_FACT: &str = "eponym:site";
 
 fn set(values: &[&str]) -> BTreeSet<Key> {
@@ -83,8 +68,6 @@ fn anyone(among: &[&str]) -> Option<Target> {
     })
 }
 
-/// The world `seed` founds: `side` sites a side, each `extent` base units
-/// across, Eponym's pack laid over its rules.
 pub fn genesis(seed: u64, side: u32, extent: u64) -> Result<Genesis> {
     let grid = Grid {
         shape: "shape:plane".into(),
@@ -151,7 +134,6 @@ pub fn genesis(seed: u64, side: u32, extent: u64) -> Result<Genesis> {
         rate: None,
     });
     r.accounts.insert("sim:strain".into(), AccountKind::Strain);
-    // A sophont carves through its own ledger (412, 739).
     for m in g.world.materials.iter_mut().filter(|m| m.key == "world:soil" || m.key == "world:rock") {
         m.density = Some(1);
         m.account = Some("world:soil".into());
@@ -159,14 +141,12 @@ pub fn genesis(seed: u64, side: u32, extent: u64) -> Result<Genesis> {
     Ok(g)
 }
 
-/// A versioned native pack for the precise-contact fixture (825).
 pub(crate) fn fixture_genesis(seed: u64, side: u32, extent: u64) -> Result<Genesis> {
     let mut g = genesis(seed, side, extent)?;
     fixture::install(&mut g)?;
     Ok(g)
 }
 
-/// Kept generator-2 founding, authenticated before legacy intent replay.
 pub(crate) fn legacy_genesis_v2(seed: u64, side: u32, extent: u64) -> Result<Genesis> {
     let grid = Grid {
         shape: "shape:plane".into(),
@@ -231,7 +211,6 @@ pub(crate) fn legacy_genesis_v2(seed: u64, side: u32, extent: u64) -> Result<Gen
         rate: None,
     });
     r.accounts.insert("sim:strain".into(), AccountKind::Strain);
-    // A sophont carves through its own ledger (412, 739).
     for m in g.world.materials.iter_mut().filter(|m| m.key == "world:soil" || m.key == "world:rock") {
         m.density = Some(1);
         m.account = Some("world:soil".into());
@@ -251,8 +230,6 @@ fn need(account: &str) -> Need {
     }
 }
 
-/// Eponym's processes: eating, rest, a unit of each exertion, carrying and
-/// an item spent.
 fn processes() -> BTreeMap<Key, Process> {
     let mut eat = process(EAT, Causation::Choice, vec![Effect::Eat {
         from: Binding::Target,

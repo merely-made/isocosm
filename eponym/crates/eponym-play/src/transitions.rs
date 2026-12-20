@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The recorded transition vocabulary shared by every embodied subject.
-
 use crate::identity::{BodyRevisionId, SubjectId, Tick};
 
 mod intent;
@@ -19,7 +11,6 @@ use crate::{
     MovementProfile, ResolvedStrike, WorldError, WorldSave,
 };
 
-/// Version14 adds native external volleys with admitted actor revisions.
 pub const GAME_STATE_VERSION: u32 = 14;
 pub const EXTERNAL_VOLLEY_GAME_STATE_VERSION: u32 = 14;
 pub const SPREAD_GAME_STATE_VERSION: u32 = 13;
@@ -34,25 +25,17 @@ pub const MOTION_GAME_STATE_VERSION: u32 = 5;
 pub const COMBAT_GAME_STATE_VERSION: u32 = 4;
 pub const LEGACY_GAME_STATE_VERSION: u32 = 3;
 
-/// Why the world published a canon revision. Each cause names the accepted
-/// world fact behind it; a revision is recorded history, never a rewrite of
-/// what earlier acquisitions meant.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CanonRevisionCause {
-    /// A period settled: the metric whose window closed, and when.
     Period { metric_id: String, end_tick: Tick },
-    /// A hagiograph promotion, admitted only with its condition receipt.
     Promotion {
         promotion_id: String,
         condition_receipt: Option<String>,
     },
-    /// An authored epoch. Fixture and authored-world control, not play.
     Authored { label: String },
 }
 
 impl CanonRevisionCause {
-    /// A promotion without an admitted condition receipt is refused, so a
-    /// retelling alone cannot move what a glyph means.
     pub fn validate(&self) -> Result<(), GameError> {
         match self {
             Self::Promotion {
@@ -111,7 +94,6 @@ pub enum GameIntent {
         tick: Tick,
         subject: SubjectId,
     },
-    /// Admit an immutable, validated detailed body snapshot for this revision.
     AdmitAnatomy {
         tick: Tick,
         subject: SubjectId,
@@ -144,8 +126,6 @@ pub enum GameIntent {
         strikes: Vec<StrikeReceipt>,
         rules: CombatRules,
     },
-    /// One GameState-owned fixed step. The recorded input and rules replay
-    /// through the motion solver; hosts never supply a final position.
     AdvanceMotion {
         tick: Tick,
         subject: SubjectId,
@@ -160,15 +140,12 @@ pub enum GameIntent {
         revision: BodyRevisionId,
         profile: MovementProfile,
     },
-    /// The world publishes a newer glyph correspondence. No subject: this is
-    /// a world fact, and the reading that follows it is nobody's property.
     ReviseCanon {
         tick: Tick,
         revision: u64,
         seed: u64,
         cause: CanonRevisionCause,
     },
-    /// Select a named native fixture recipe before this body's development.
     GenerateNativeRecipe {
         tick: Tick,
         subject: SubjectId,
@@ -176,14 +153,11 @@ pub enum GameIntent {
         at: [i32; 3],
         recipe: crate::NativeFixtureRecipe,
     },
-    /// Place a carried item at the subject's accepted in-site position.
     Drop {
         tick: Tick,
         subject: SubjectId,
         item: ItemId,
     },
-    /// One controlled native material act. The world's authored process
-    /// supplies reservation, authority and work definitions.
     ProjectAct {
         tick: Tick,
         subject: SubjectId,
@@ -197,7 +171,6 @@ pub enum GameIntent {
         project: cosmograph::projects::ProjectId,
         carried: bool,
     },
-    /// Exact owned lots are selected, never inferred from the source balance.
     ProjectReserve {
         tick: Tick,
         subject: SubjectId,
@@ -205,7 +178,6 @@ pub enum GameIntent {
         target: Option<cosmograph::schema::Id>,
         lots: Vec<String>,
     },
-    /// Founding-only author assertion; ordinary controlled play refuses it.
     StockOwnership {
         tick: Tick,
         lot: cosmograph::projects::StockLot,
@@ -247,8 +219,6 @@ pub enum GameIntent {
         tick: Tick,
         step: crate::AuthorSpreadStep,
     },
-    /// A recorded world-sourced volley by an admitted, non-played actor.
-    /// Session replay requires the actor's accepted anatomy revision.
     ExternalVolley {
         tick: Tick,
         actor: SubjectId,
@@ -257,14 +227,9 @@ pub enum GameIntent {
         strikes: Vec<StrikeReceipt>,
         rules: CombatRules,
     },
-    /// A round's minute (case 1100): poses handed back, the sim ticks once.
     Minute { tick: Tick },
-    /// A round's minute of one body's motion (case 1120): its held input
-    /// runs from `step`, re-solved on apply and replay to the claimed end.
     Steps { tick: Tick, subject: SubjectId, revision: BodyRevisionId, step: u64,
         runs: Vec<crate::MotionRun>, end: crate::MotionPose, rules: MotionRules },
-    /// A named part severed through the harm path strikes take, the game
-    /// reconciling what the sim cut: the host's debug injury.
     Wound { tick: Tick, subject: SubjectId, part: isometer_core::PartId },
 }
 

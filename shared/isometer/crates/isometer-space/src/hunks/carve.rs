@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Carving hunks, heaping cut matter and lifting islands (destructible
-//! volumes brief §7). A carve stays a shape in site frame: a
-//! resting hunk's voxels meet it by the cell test, since each is a cell; a
-//! moving or held hunk's by each voxel's world centre at 1/`MOTION_SCALE`.
-//! What is left splits by component; under `MatterTo::Heap` what was cut
-//! is released as moving hunks itself.
-
 use super::islands::islands;
 use super::occupancy::resting_cells;
 use super::split::{Child, Split, split, voxel};
@@ -22,35 +12,21 @@ use isometer_core::hunk::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// What a carve or a lift did to a site's hunks.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Carved {
-    /// Voxels cut from each hunk, counted by material.
     pub cut: BTreeMap<(SiteId, HunkId), BTreeMap<u8, u64>>,
-    /// Hunks that came to be: children with new ids, heaped matter, islands.
     pub made: Vec<(SiteId, HunkId)>,
-    /// Hunks carved to nothing.
     pub gone: Vec<(SiteId, HunkId)>,
-    /// What each carved hunk left of itself: its children, the one keeping
-    /// its id first when one does.
     pub children: BTreeMap<(SiteId, HunkId), Vec<HunkId>>,
-    /// Each child's offset in its parent's content: a child's voxel `v`
-    /// was its parent's `v + offset`.
     pub offsets: BTreeMap<(SiteId, HunkId), [u32; 3]>,
-    /// The hunks each carved hunk's cut matter was heaped into.
     pub heaped: BTreeMap<(SiteId, HunkId), Vec<HunkId>>,
-    /// Each island lifted from the ground: the cut recorded for it, made in
-    /// its site, and the hunk holding it.
     pub islands: Vec<(SiteId, Edit, HunkId)>,
 }
 
-/// The identity cube rotation.
 fn identity() -> CubeRotation {
     CubeRotation::all().next().expect("the cube has rotations")
 }
 
-/// The voxels of `hunk` (holding `content`) inside `edit`, read in the
-/// hunk's site frame. `held` is the edit's content when it is by content.
 pub fn voxels_inside(
     hunk: &Hunk,
     content: &HunkContent,
@@ -87,7 +63,6 @@ pub fn voxels_inside(
     out
 }
 
-/// `content` less `voxels`.
 fn without(content: &HunkContent, voxels: &BTreeSet<[u32; 3]>) -> HunkContent {
     HunkContent::from_fn(content.size, |v| {
         if voxels.contains(&v) {
@@ -98,7 +73,6 @@ fn without(content: &HunkContent, voxels: &BTreeSet<[u32; 3]>) -> HunkContent {
     })
 }
 
-/// `content` holding only `voxels`.
 fn only(content: &HunkContent, voxels: &BTreeSet<[u32; 3]>) -> HunkContent {
     HunkContent::from_fn(content.size, |v| {
         if voxels.contains(&v) {
@@ -117,7 +91,6 @@ fn counted(content: &HunkContent, voxels: &BTreeSet<[u32; 3]>) -> BTreeMap<u8, u
     out
 }
 
-/// Puts a split's children and joints into `table` in place of `parent`.
 fn settle<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -143,8 +116,6 @@ fn settle<A: Atlas + ?Sized>(
     Ok(())
 }
 
-/// The voxels of a resting `hunk` that rest on something: store solid or a
-/// resting footprint directly below their cell, in its own site.
 fn support<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -178,7 +149,6 @@ fn support<A: Atlas + ?Sized>(
     Ok(out)
 }
 
-/// The voxels of `hunk` its joints are anchored in.
 fn anchors(table: &HunkTable, id: HunkId) -> BTreeSet<[u32; 3]> {
     table
         .joints
@@ -191,16 +161,6 @@ fn anchors(table: &HunkTable, id: HunkId) -> BTreeSet<[u32; 3]> {
         .collect()
 }
 
-/// Carves `edit`, a `Carve` made in `made_in`, from every hunk of every
-/// site it reaches, each read in its own site's frame. What is left of a
-/// hunk splits by component; what was cut is counted, and released as
-/// moving hunks when `to` is `Heap`. `held` is the edit's content when it
-/// is by content; `weight` is a material's mass for centroids.
-///
-/// # Errors
-///
-/// The edit is not a carve, a hunk's content is not held, the site
-/// counter runs out, or a child leaves the placement range.
 #[allow(clippy::too_many_arguments)]
 pub fn carve<A: Atlas + ?Sized>(
     a: &A,
@@ -282,8 +242,6 @@ pub fn carve<A: Atlas + ?Sized>(
     Ok(carved)
 }
 
-/// A content of `cells`, world cells in a site's frame, and its local
-/// origin: the cells' lowest corner, so the content is unturned there.
 fn gathered(cells: &[([i64; 3], u8)]) -> (HunkContent, [i64; 3]) {
     let lo = [0, 1, 2].map(|k| cells.iter().map(|(c, _)| c[k]).min().unwrap_or(0));
     let hi = [0, 1, 2].map(|k| cells.iter().map(|(c, _)| c[k] + 1).max().unwrap_or(1));
@@ -297,9 +255,6 @@ fn gathered(cells: &[([i64; 3], u8)]) -> (HunkContent, [i64; 3]) {
     (content, lo)
 }
 
-/// Moving hunks made of loose `cells` of `site`, world cells with their
-/// materials: split by component, over-cap pieces joined `Fixed`, each
-/// unturned at its cells' place.
 fn loose<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -340,7 +295,6 @@ fn loose<A: Atlas + ?Sized>(
     settle(a, site, table, None, done, carved)
 }
 
-/// The cells a store write turned from solid to air, by site.
 pub fn opened<A: Atlas + ?Sized>(
     a: &A,
     patches: &BTreeMap<SiteId, Patches>,
@@ -361,12 +315,6 @@ pub fn opened<A: Atlas + ?Sized>(
     Ok(out)
 }
 
-/// The store matter a carve opened, released under `MatterTo::Heap` as
-/// moving hunks beside the cut, by component.
-///
-/// # Errors
-///
-/// The site counter runs out.
 pub fn heap<A: Atlas + ?Sized>(
     a: &A,
     opened: &BTreeMap<SiteId, Vec<([i64; 3], u8)>>,
@@ -383,13 +331,6 @@ pub fn heap<A: Atlas + ?Sized>(
     Ok(carved)
 }
 
-/// Lifts the islands a carve left: for each site the carve opened, the
-/// flood from its opened cells finds them, each is cut from the store as a
-/// recorded `Carve` over its content and held by new moving hunks.
-///
-/// # Errors
-///
-/// The store refuses the cut, or the site counter runs out.
 #[allow(clippy::too_many_arguments)]
 pub fn lift_islands<A: Atlas + ?Sized>(
     a: &A,
@@ -442,18 +383,6 @@ pub fn lift_islands<A: Atlas + ?Sized>(
     Ok(carved)
 }
 
-/// Lifts the store solid inside `edit`'s shape, made in `made_in`, out of
-/// the ground into moving hunks (a GM's lift, the inverse of a weld): the
-/// cells are cut from every store the shape reaches and gathered by
-/// component. A lift by content reads the cells back through the shape's
-/// own turn, so a weld then a lift at the same place returns the same
-/// content; any other shape gathers them unturned. `held` is the shape's
-/// content when it is by content.
-///
-/// # Errors
-///
-/// The store refuses the cut, a content shape's content is not given, or
-/// the site counter runs out.
 #[allow(clippy::too_many_arguments)]
 pub fn lift<A: Atlas + ?Sized>(
     a: &A,

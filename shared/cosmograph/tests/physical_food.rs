@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Regression from the first unchosen foot-placement capture: a valid walker
-//! was founded 98 cells from food, beyond its native 32-cell search.
 use cosmograph::{
     Execution, Simulation,
     spatial::{Pose, embodiment as body, foraging},

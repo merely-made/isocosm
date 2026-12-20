@@ -1,32 +1,19 @@
-//! Loading a pack: the beat vocabulary, overrides, the schema, and items.
-//!
-//! What a loaded system supplies before any rule runs — `sys/system_core.rs`
-//! and `sys/srd.rs`'s side — plus the equipped modifier that changes an
-//! effective attack without touching the sheet it rides on.
-//!
-//! Split out of `tests.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
 #[test]
 fn the_core_pack_supplies_the_beat_vocabulary() {
-    // The app ships no choreography of its own: the default beats come from
-    // the `core` pack on disk, exactly like a campaign's would.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/packs/core");
     let catalog = GeneratorCatalog::discover([root]);
     let (beats, diagnostics) = catalog.choreography();
     assert!(diagnostics.is_empty(), "core pack stylesheets all open");
 
-    // A rules-produced beat carries real CSS and no emote label...
     let strike = beats.iter().find(|b| b.name == "strike").expect("strike");
     assert!(strike.css.contains("@keyframes"));
     assert!(strike.emote.is_none(), "no one performs a strike on demand");
 
-    // ...while a social beat is emotable, which is what puts it in the menu.
     let cheer = beats.iter().find(|b| b.name == "cheer").expect("cheer");
     assert_eq!(cheer.emote.as_deref(), Some("Cheer"));
 
-    // The emote vocabulary is exactly the emotable beats.
     let emotes: Vec<&str> = beats
         .iter()
         .filter(|b| b.emote.is_some())
@@ -37,15 +24,11 @@ fn the_core_pack_supplies_the_beat_vocabulary() {
 
 #[test]
 fn a_later_pack_overrides_a_beat_by_name() {
-    // A campaign restyles the swing by shipping its own `strike`; the last
-    // pack to declare a name wins, so nothing in the app has to change.
     let core = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/packs/core");
     let core_only = GeneratorCatalog::discover([core.clone()]);
     let (base, _) = core_only.choreography();
     let base_strike = &base.iter().find(|b| b.name == "strike").unwrap().css;
     assert!(base_strike.contains("iso-strike"));
-    // (An override test needs a second on-disk pack; the override *rule* is
-    // covered by the catalog unit below, which does not touch the disk.)
     let names: Vec<&str> = base.iter().map(|b| b.name.as_str()).collect();
     assert!(names.contains(&"fall"));
 }
@@ -100,9 +83,9 @@ fn default_sheet_has_schema_defaults() {
 fn ability_modifiers_follow_5e() {
     let mut sys = srd_5e();
     let mut sheet = sys.default_sheet();
-    sheet.set_int("str", 16); // +3
-    sheet.set_int("dex", 7); //  -2 (floor)
-    sheet.set_int("con", 10); //  0
+    sheet.set_int("str", 16);
+    sheet.set_int("dex", 7);
+    sheet.set_int("con", 10);
     let d = sys.derived(&sheet);
     assert_eq!(d.get("str_mod"), Some(&3));
     assert_eq!(d.get("dex_mod"), Some(&-2));
@@ -113,12 +96,10 @@ fn ability_modifiers_follow_5e() {
 fn attack_expr_folds_str_mod_and_proficiency() {
     let mut sys = srd_5e();
     let mut sheet = sys.default_sheet();
-    sheet.set_int("str", 18); // +4
+    sheet.set_int("str", 18);
     sheet.set_int("prof", 3);
-    // 1d20 + 4 + 3 = 1d20+7
     assert_eq!(sys.action_expr("attack", &sheet).as_deref(), Some("1d20+7"));
-    // A negative total still formats correctly.
-    sheet.set_int("str", 6); // -2
+    sheet.set_int("str", 6);
     sheet.set_int("prof", 0);
     assert_eq!(sys.action_expr("attack", &sheet).as_deref(), Some("1d20-2"));
 }
@@ -163,9 +144,6 @@ fn equipped_modifier_changes_effective_attack_without_mutating_sheet() {
 
 #[test]
 fn a_pack_with_both_manifests_is_refused() {
-    // Ruling 624 reads TOML or JSON, never both at once: a pack carrying a
-    // stale JSON manifest beside its TOML one would otherwise load whichever
-    // the loader happened to prefer.
     let root = std::env::temp_dir().join(format!("isocosm-two-manifests-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let manifest =
@@ -188,8 +166,6 @@ fn a_pack_with_both_manifests_is_refused() {
 
 #[test]
 fn every_bundled_pack_declares_its_terms() {
-    // These ship with the app, so each says what it is offered under; a pack
-    // a user adds from their own roots may still declare nothing.
     let packs = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/packs");
     let mut seen = 0;
     for entry in std::fs::read_dir(packs).unwrap() {

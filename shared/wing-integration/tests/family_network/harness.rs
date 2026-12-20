@@ -58,7 +58,6 @@ pub struct Harness {
     player: Option<u8>,
 }
 
-/// Bind a projection carrier on `seed` and mount `overlay` on it.
 async fn mount(
     seed: u8,
     overlay: murm_sync::overlay::IrohOverlayBuilder,
@@ -293,8 +292,6 @@ impl Harness {
             .await;
     }
 
-    /// Serve the endpoint, run the intents, then return the item ids each of
-    /// `reads` shows to the remote peer.
     pub async fn serve_and_read<E>(
         &mut self,
         mut endpoint: E,

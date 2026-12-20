@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{
     rules::{Binding, Causation, Effect, Expr, Query, Reading},
@@ -10,7 +7,6 @@ use crate::{
 
 pub const GENERATED_VERSION: u32 = 4;
 
-/// Distinct deterministic anchors across the declared physical window.
 pub fn anchor(seed: u64, site: u64, id: u64, window: &Window) -> [i64; 3] {
     let p = [0, 1].map(|k| {
         let width = (window.max[k] - window.min[k]) / 2;
@@ -22,8 +18,6 @@ pub fn anchor(seed: u64, site: u64, id: u64, window: &Window) -> [i64; 3] {
     [p[0], 0, p[1]]
 }
 
-/// Explicit new-play founding transformation, before the native Session exists.
-/// Loading an existing world never regenerates its declared rules or placements.
 pub fn declare(genesis: &mut Genesis) -> Result<()> {
     declare_in(genesis, false, None)
 }
@@ -87,8 +81,6 @@ pub(super) fn declare_in(genesis: &mut Genesis, full_site: bool, initial_site: O
         let mut blocked = Vec::new();
         let mut stands: Vec<Stand> = Vec::new();
         let mut groups: Vec<_> = genesis.population.groups.iter().collect();
-        // Creation order is not trophic order. Seat producers before the
-        // consumers whose actual placed food they become.
         groups.sort_by_key(|(id, g)| (!g.entity.traits.contains("life:producer"), **id));
         for (&id, group) in groups {
             let e = &group.entity;
@@ -244,8 +236,6 @@ pub(super) fn declare_in(genesis: &mut Genesis, full_site: bool, initial_site: O
         else {
             continue;
         };
-        // New placed worlds read appetite from actual fillable body capacity.
-        // Keep the world's existing need weight and consumer-cycle applicability.
         if let Some(mind) = &mut genesis.rules.mind {
             for need in &mut mind.needs {
                 if need.traits.contains(cycle)
@@ -320,7 +310,6 @@ pub(super) fn declare_in(genesis: &mut Genesis, full_site: bool, initial_site: O
         );
         genesis.rules.processes.insert(key, process);
     }
-    // Its foragers travel out of view at their walking speed (case 1084).
     if !templates.foraging.is_empty() {
         genesis.rules.speed.get_or_insert_with(|| crate::speed::Speed::froude(genesis.world.base_unit_micrometres));
     }

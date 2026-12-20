@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Founding presets (ruling 272): Mesocosm's three authored worlds, each a
-//! question and the pressures that answer it, set on every site at founding.
-//! Mesocosm's legacy `pressure` module, re-expressed here whole.
-
 use crate::schema::{Id, Key, Site};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The seven pressures as site condition keys, a world's strength in each
-/// nominally 0 to 10 and nothing clamping it.
 pub const PRESSURES: [&str; 7] = [
     "pressure:gravity",
     "pressure:cold",
@@ -31,7 +22,6 @@ pub enum Preset {
 impl Preset {
     pub const ALL: [Preset; 3] = [Preset::TidalShelf, Preset::HeavyDeep, Preset::LongYear];
 
-    /// The question the world was authored from.
     pub fn question(self) -> &'static str {
         match self {
             Self::TidalShelf => "what lives where the light never moves?",
@@ -40,7 +30,6 @@ impl Preset {
         }
     }
 
-    /// The pressures it puts on what lives there, as Mesocosm authored them.
     pub fn forces(self) -> &'static [(&'static str, i64)] {
         match self {
             Self::TidalShelf => &[
@@ -62,7 +51,6 @@ impl Preset {
         }
     }
 
-    /// The strength of one pressure here; an absent pressure is none.
     pub fn strength(self, key: &str) -> i64 {
         self.forces()
             .iter()
@@ -70,26 +58,19 @@ impl Preset {
             .map_or(0, |(_, s)| *s)
     }
 
-    /// How this world's sun moves and shines (971 to 973): its energy
-    /// schedule as rules data, which the strings in [`Self::parameters`]
-    /// described.
     pub fn sun_rules(self) -> crate::light::SunRules {
         use crate::light::SunRules;
         match self {
-            // Tidally locked; a fixed terminator.
             Self::TidalShelf => SunRules { tidal_lock: true, ..SunRules::default() },
-            // A dim red sun, most light scattered before it lands.
             Self::HeavyDeep => SunRules {
                 intensity_percent: 35,
                 colour: [1_000, 450, 300],
                 ..SunRules::default()
             },
-            // An eccentric orbit: a fierce summer and a deep winter.
             Self::LongYear => SunRules { tilt: 4_000, ..SunRules::default() },
         }
     }
 
-    /// The world's plain name, as Mesocosm authored it.
     pub fn name(self) -> &'static str {
         match self {
             Self::TidalShelf => "the tidal shelf",
@@ -98,8 +79,6 @@ impl Preset {
         }
     }
 
-    /// How the world answers its question, by grammar family: authoring
-    /// notes, read by nothing.
     pub fn parameters(self) -> &'static [(&'static str, &'static str)] {
         match self {
             Self::TidalShelf => &[
@@ -180,12 +159,10 @@ impl Preset {
         }
     }
 
-    /// Total pressure, to check the worlds are hard in different ways.
     pub fn severity(self) -> i64 {
         self.forces().iter().map(|(_, s)| s).sum()
     }
 
-    /// The pressure the world is about: its strongest.
     pub fn defining(self) -> Option<&'static str> {
         self.forces()
             .iter()
@@ -193,7 +170,6 @@ impl Preset {
             .map(|(k, _)| *k)
     }
 
-    /// Declares the seven pressures and sets each site's strength in them.
     pub fn apply(self, conditions: &mut BTreeSet<Key>, sites: &mut BTreeMap<Id, Site>) {
         conditions.extend(PRESSURES.iter().map(|k| k.to_string()));
         for site in sites.values_mut() {
@@ -204,7 +180,6 @@ impl Preset {
     }
 }
 
-/// Mesocosm's checks on its three authored worlds, ported with them.
 #[cfg(test)]
 mod tests {
     use super::*;

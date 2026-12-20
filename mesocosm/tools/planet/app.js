@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 import { PlanetView, locationText } from './globe.js'
 import { valleyDepths, inhabitedValleys } from './valleys.js'
 

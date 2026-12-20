@@ -1,14 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A declared tract laid on a developing part (765).
-
 use crate::schema::*;
 
-/// Gives `p`, a part of geometry `f`, a declared tract (765) where its
-/// shape is the one declared: the declared cells of the function, or as
-/// many as the part holds, taken from its free cells first and then from
-/// its fullest functions. A declared name stands for the box where given.
 pub fn declare(p: &mut Part, f: &crate::geometry::Frame, d: &crate::rules::Declared) {
     let shape = match f.shape.is_empty() {
         true => crate::anatomy::boxed(f.half_extent),

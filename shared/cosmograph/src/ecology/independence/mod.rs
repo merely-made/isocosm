@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native-derived coverage and consumed mechanical effects (875, 879).
-
 mod types;
 mod inventory;
 mod references;

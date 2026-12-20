@@ -1,22 +1,6 @@
-//! Action adjudication: the host rolls, and everyone applies the verdict.
-//!
-//! One entry point. A swing reaches it from the combat self-test and from a
-//! player's request alike, so there is a single place where dice are rolled and
-//! a single event shape the table replicates. Peers never roll.
-//!
-//! Split out of `main.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl App {
-    /// Resolve one action request and commit its outcome. The only path from
-    /// "I swing at that goblin" to the goblin being hurt, taken by the DM's own
-    /// swings and by a player's request alike.
-    ///
-    /// `request` names the ask being answered, and the resolution echoes it, so
-    /// the verdict is applied exactly once wherever it lands. It arrives
-    /// already attributed: the host stamped a player's, and `pump_sheets` mints
-    /// this process's own.
     pub(crate) fn adjudicate(
         &mut self,
         ctx: &mut Ctx<'_>,
@@ -26,10 +10,6 @@ impl App {
             return;
         };
         let runner = &mut *ctx.runner;
-        // The host validates what the substrate can see (both tokens exist, it
-        // is the actor's turn, the victim is in reach), and the system decides
-        // everything else. Only the resolved outcome is replicated, so peers
-        // apply it without rerunning a line of Lua.
         {
             let (
                 actor_sheet,
@@ -45,16 +25,7 @@ impl App {
                     (Some(a), Some(t)) => Some((a.at, t.at)),
                     _ => None,
                 };
-                // An empty turn order means free play (the editor, a hot-seat
-                // skirmish before initiative); once initiative exists, only the
-                // active token may act.
                 let turn_ok = s.turns.active().map_or(true, |active| active == actor);
-                // Per-turn counters (the action economy, the multiple-attack
-                // penalty) only exist *within* initiative: with no turn order
-                // there is no turn to reset against, so the afford rule must not
-                // bite and the spend must not accumulate -- otherwise free play
-                // would silently cap a PF2e token at three strikes forever. Under
-                // initiative, turn_ok already proves the actor is the active one.
                 let under_initiative = s.turns.active() == Some(actor);
                 (
                     s.map.sheet(actor).cloned(),
@@ -76,18 +47,11 @@ impl App {
                 let target_sheet = target_sheet.ok_or_else(|| "target has no sheet".to_owned())?;
                 let actor_inv = actor_inv?;
                 let target_inv = target_inv?;
-                // Equipment counts: resolve against the effective sheets, so a
-                // magic sword's bonus lands and armour raises the AC it is
-                // compared against. Conditions ride along as boolean fields, so
-                // the rules can read `t.prone` and the resolver can tell "apply
-                // prone" from "already prone".
                 let (actor_conds, target_conds, actor_counters) = {
                     let s = runner.state();
                     (
                         s.map.conditions.get(&actor).cloned().unwrap_or_default(),
                         s.map.conditions.get(&target).cloned().unwrap_or_default(),
-                        // Free play carries no per-turn counters into the sheet,
-                        // so the afford rule sees a fresh economy every swing.
                         if under_initiative {
                             s.map.turn_counters.get(&actor).cloned().unwrap_or_default()
                         } else {
@@ -95,11 +59,6 @@ impl App {
                         },
                     )
                 };
-                // The actor's per-turn counters ride the sheet as `turn_<key>`
-                // fields, the same channel conditions use, so the afford rule and
-                // any script folding a multiple-attack penalty read them with a
-                // plain `c.turn_strikes`. Only the actor spends, so only the actor
-                // carries them; the target's affordability is never asked.
                 let actor_eff = sheet_with_turn_counters(
                     &sheet_with_conditions(
                         &system.effective_map_sheet(&runner.state().map, actor, &actor_sheet, actor_inv.as_ref())?,
@@ -130,12 +89,7 @@ impl App {
                         ActionError::AlreadyDefeated => "that one is already down".to_owned(),
                         ActionError::NotTargeted(key) => format!("{key} needs no target"),
                         ActionError::UnknownAction(key) => format!("no such action: {key}"),
-                        // The system's afford rule refused it -- out of actions
-                        // this turn, not enough mana, whatever the ruleset gates
-                        // on. The substrate names the action, not the resource.
                         ActionError::CannotAfford(key) => format!("can't afford {key} right now"),
-                        // A script or dice-expression fault is the system's bug,
-                        // not the player's; name it rather than hiding it.
                         ActionError::ScriptFailed(f) => format!("system script failed: {f}"),
                         ActionError::BadDice(expr) => format!("system rolled bad dice: {expr}"),
                     })
@@ -153,18 +107,11 @@ impl App {
                 let resolution = match outcome {
                     Ok(r) => r,
                     Err(reason) => {
-                        // A refused intent changes nothing at all: no dice, no
-                        // deltas, no turn spent.
                         ui.status = reason;
                         return;
                     },
                 };
 
-                // Where does a shove actually land? The rules said how hard and
-                // which way; the *board* rules on the rest, because a wall, a map
-                // edge, or another body stops a push short and the system does
-                // not know the map. This is truth, so it is decided once and
-                // replicated, unlike the stagger beat riding alongside it.
                 let mut displaced = Vec::new();
                 if let Some((step, tiles)) = resolution.push {
                     if let Some(from) = ui.map.token(target).map(|t| t.at) {
@@ -182,11 +129,6 @@ impl App {
                         }
                     }
                 }
-                // A landed recruit becomes an owner change, ruled here because
-                // owners and the party cap are the map's, not the rules'. The
-                // winner's side is the actor's owner; a player's party has a cap
-                // (the DM, owner None, is uncapped); a creature already on that
-                // side needs nothing.
                 let mut owner_changes = Vec::new();
                 let mut recruit_note = "";
                 if let Some(recruited) = resolution.recruited {
@@ -195,9 +137,6 @@ impl App {
                     if current == new_owner {
                         recruit_note = " (already at your side)";
                     } else if let Some(owner) = new_owner.clone() {
-                        // Count the owner's *whole* party, not just the active
-                        // map: a split party (C3) keeps tokens on stored maps,
-                        // and the cap is a limit on people, not on this board.
                         let owned = owner_token_count(ui, &owner);
                         if owned >= ui.party_cap {
                             recruit_note = " but your party is full";
@@ -219,7 +158,6 @@ impl App {
                     .unwrap_or_else(|| "target".to_owned());
                 let down = !resolution.defeated.is_empty();
                 ui.status = if resolution.recruited.is_some() {
-                    // A social action; "hits for 0 damage" would read wrong.
                     let verb = if owner_changes.is_empty() {
                         "sways"
                     } else {
@@ -259,10 +197,6 @@ impl App {
                     conditions: resolution.conditions,
                     mobility: resolution.mobility,
                     owner_changes,
-                    // Symmetric with the injection: outside initiative there is
-                    // no turn to reset against, so the spend is not recorded at
-                    // all. Nothing to read, nothing to accumulate -- free play
-                    // stays inert for per-turn resources.
                     turn_counters: if under_initiative {
                         resolution.turn_counters
                     } else {
@@ -270,17 +204,6 @@ impl App {
                     },
                 });
                 if ui.net_mode == NetMode::Remote {
-                    // In session the authority applies it and mirrors the
-                    // snapshot back, which is where the beats get staged (so a
-                    // joined player sees the exchange too, not just the DM).
-                    //
-                    // But fold this recruit's owner change into the local map
-                    // *now*, before the mirror returns: pump_sheets adjudicates a
-                    // whole batch of queued intents in one pass, and the cap
-                    // above counts `ui.map`. Without this, two same-owner
-                    // recruits in one batch would both see the pre-recruit count
-                    // and both pass, blowing past the cap. The authority applies
-                    // the identical change on mirror-back, so this is idempotent.
                     if let GameEvent::ActionResolved(res) = &event {
                         for (token, owner) in &res.owner_changes {
                             if let Some(t) = ui.map.tokens.iter_mut().find(|t| t.id == *token) {
@@ -291,20 +214,12 @@ impl App {
                             ui.recompute_fog();
                             ui.recompute_reach();
                         }
-                        // Same batch-window reason as the owner change: the next
-                        // queued intent's afford rule reads these counters from
-                        // local state, so fold the spend now instead of waiting
-                        // for the mirror. The authority applies the identical
-                        // bump and mirrors back a whole map (self.map = snap.map),
-                        // which *replaces* this, so the additive delta is never
-                        // double-counted.
                         for (token, key, delta) in &res.turn_counters {
                             ui.map.bump_turn_counter(*token, key, *delta);
                         }
                     }
                     ui.net_outbox.push(event);
                 } else if let GameEvent::ActionResolved(res) = &event {
-                    // Solo: no authority to route through, so apply it here.
                     for delta in &res.deltas {
                         ui.map.apply_delta(delta);
                     }
@@ -327,8 +242,6 @@ impl App {
                             t.owner = owner.clone();
                         }
                     }
-                    // Solo: no authority to route through, so the per-turn spend
-                    // lands in the local ledger here (action economy, MAP).
                     for (token, key, delta) in &res.turn_counters {
                         ui.map.bump_turn_counter(*token, key, *delta);
                     }
@@ -336,9 +249,6 @@ impl App {
                         || !res.displaced.is_empty()
                         || !res.owner_changes.is_empty()
                     {
-                        // A condition, a shove, or a change of allegiance all
-                        // change what can be seen and reached; recompute so the
-                        // board tells the truth now, not on the next click.
                         ui.recompute_fog();
                         ui.recompute_reach();
                     }

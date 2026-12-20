@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Found an observed patch from the planet's actual resident bodies and stands.
 use super::{Result, boxes};
 use cosmograph::{
     Simulation, anatomy, development,
@@ -115,7 +111,6 @@ pub(super) fn found(g: &mut Genesis, site: Id, survey: Survey) -> Result<()> {
         .ok_or("unnumbered fungus")?;
     let carbon = format!("matter:{pindex}-0");
     let tissue = format!("matter:{findex}-0");
-    // Resolve the authored grammar with the very same body-map compiler as ordinary founding.
     let f = g.founding.as_mut().ok_or("missing founding map")?;
     f.body_maps.insert(
         lineage.clone(),
@@ -176,7 +171,6 @@ pub(super) fn found(g: &mut Genesis, site: Id, survey: Survey) -> Result<()> {
         );
     }
     let origin = anchors[&fungi[0]].at;
-    // Only the lateral displacement changes between the two treatments.
     let x = origin[0] - 20;
     let z = origin[2]
         + if matches!(survey, Survey::Litter(false)) {
@@ -326,8 +320,6 @@ pub(super) fn found(g: &mut Genesis, site: Id, survey: Survey) -> Result<()> {
     Ok(())
 }
 
-/// A sheltered substrate-scale experiment with one nutrient-bearing nurse colony.
-/// The donor carries an equal share of the finite litter phosphorus in both arms.
 fn seed_bed(
     g: &mut Genesis,
     site: Id,

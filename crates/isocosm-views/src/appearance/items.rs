@@ -1,32 +1,17 @@
-//! Item looks, derived from what the item is (case 1035, doctrine VTT 7):
-//! shape from its sort, palette from its material, finish from its make's
-//! grade, wear from its condition, variation from its seed, every table read
-//! from the pack (case 1043: open keys, a pack mapping them).
-//!
-//! An item layer is authored in item colours 0 to 3 (material, secondary,
-//! accent, detail). Each equip hand owns four palette entries past the
-//! wearer's own, so a sword and a shield of different materials never share
-//! a colour.
-
 use super::*;
 
-/// An equipped item, as its look is derived from it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct ItemLook {
     pub template: String,
-    /// Its kind tag, the sort's fallback (`kind:<tag>` in the pack).
     pub kind: Option<String>,
-    /// Where it is worn: `main`, `off`, `body`, or anything else.
     pub hand: String,
     pub material: Option<String>,
     pub grade: Option<String>,
     pub condition: Option<String>,
-    /// From the item's identity, so one item always varies the same way.
     pub seed: u64,
 }
 
 impl ItemLook {
-    /// `item` worn in `slot`.
     pub fn of(item: &isocosm_campaign::ItemInstance, slot: isocosm_campaign::EquipmentSlot) -> Self {
         use isocosm_campaign::EquipmentSlot;
         let hand = match slot {
@@ -48,7 +33,6 @@ impl ItemLook {
         }
     }
 
-    /// Paper-doll order: armour under what is held.
     pub(super) fn order(&self) -> u8 {
         match self.hand.as_str() {
             "body" => 0,
@@ -65,7 +49,6 @@ pub(super) struct SortEntry {
     hand: String,
     shapes: Vec<String>,
     material: Option<String>,
-    /// What the sort is made of; its variants walk these.
     #[serde(default)]
     materials: Vec<String>,
     #[serde(deserialize_with = "colour::deserialize")]
@@ -97,7 +80,6 @@ pub(super) struct ConditionEntry {
     chip: f32,
 }
 
-/// The pack's item tables, overlaid name by name like the rest.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct ItemTables {
@@ -122,13 +104,11 @@ impl ItemTables {
         self.conditions.extend(other.conditions);
     }
 
-    /// The material keys the pack draws, in name order.
     pub(super) fn material_keys(&self) -> Vec<&str> {
         self.materials.keys().map(String::as_str).collect()
     }
 }
 
-/// One item's derived look: the shape to draw, where, and in what colours.
 pub(super) struct ItemDraw<'a> {
     pub(super) layer: &'a str,
     pub(super) mirror: bool,
@@ -139,7 +119,6 @@ pub(super) struct ItemDraw<'a> {
 }
 
 impl Library {
-    /// One item alone, as the variant strip shows it.
     pub fn resolve_item(&self, item: &ItemLook) -> Result<Resolved, String> {
         let [dx, dy, dz] = self.size;
         let mut voxels = Voxels::new(dx, dy, dz);
@@ -154,9 +133,6 @@ impl Library {
         })
     }
 
-    /// `item` again under other material, make and condition keys, `count`
-    /// of them, walking the pack's own vocabularies so every pack shows its
-    /// range. The first is the item as it is.
     pub fn item_variants(&self, item: &ItemLook, count: usize) -> Vec<ItemLook> {
         let materials = self.variant_materials(item);
         let makes: Vec<&str> = self.items.makes.keys().map(String::as_str).collect();
@@ -179,8 +155,6 @@ impl Library {
         out
     }
 
-    /// Draw each item over `voxels` in paper-doll order and set its colours;
-    /// returns what was drawn, for the look's key.
     pub(super) fn draw_items(
         &self,
         voxels: &mut Voxels,
@@ -216,7 +190,6 @@ impl Library {
 
 }
 
-/// The first palette entry each hand's four item colours take.
 pub(super) fn hand_base(hand: &str) -> u8 {
     match hand {
         "main" => 10,
@@ -226,12 +199,9 @@ pub(super) fn hand_base(hand: &str) -> u8 {
     }
 }
 
-/// The palette length every look is padded to, so item colours always exist.
 const ITEM_PALETTE: usize = 26;
 
 impl Library {
-    /// The materials `item`'s variants walk: its sort's own, else every one
-    /// the pack draws.
     pub(super) fn variant_materials(&self, item: &ItemLook) -> Vec<&str> {
         let sort = self.item_sort(item).and_then(|name| self.items.sorts.get(name));
         match sort {
@@ -240,7 +210,6 @@ impl Library {
         }
     }
 
-    /// The sort an item draws as: its template's, else its kind tag's.
     pub fn item_sort(&self, item: &ItemLook) -> Option<&str> {
         self.items
             .item_sorts
@@ -249,7 +218,6 @@ impl Library {
             .map(String::as_str)
     }
 
-    /// Derive an item's look; `None` when no pack binds its sort.
     pub(super) fn item_draw(&self, item: &ItemLook) -> Result<Option<ItemDraw<'_>>, String> {
         let Some(sort_name) = self.item_sort(item) else {
             return Ok(None);
@@ -263,7 +231,6 @@ impl Library {
             return Err(format!("the sort `{sort_name}` has no shapes"));
         }
         let layer = sort.shapes[(item.seed % sort.shapes.len() as u64) as usize].as_str();
-        // An open key the pack does not map falls back to the sort's own.
         let material = item
             .material
             .as_deref()
@@ -317,8 +284,6 @@ fn fade(colour: Rgb, by: f32) -> Rgb {
     colour.map(|c| (c as f32 + (grey - c as f32) * by).round() as u8)
 }
 
-/// Whether wear has taken the voxel at `(x, y, z)`: a fixed draw per voxel
-/// and seed, so the same item always loses the same bits.
 fn chipped(seed: u64, x: i32, y: i32, z: i32, chip: f32) -> bool {
     if chip <= 0.0 {
         return false;

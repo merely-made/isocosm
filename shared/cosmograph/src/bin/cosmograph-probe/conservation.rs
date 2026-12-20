@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Probe-owned whole-world checks, including the dev source's issued matter.
-
 use cosmograph::{
     Execution, Simulation,
     probe::{ExactRun, ProbeWorld, run_exact_traced},

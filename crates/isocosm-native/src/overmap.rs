@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The disclosed overmap: the chosen party's exact retained disclosures,
-//! read through this window's map settings. Display cells are cards and
-//! routes between anchored cells are relations; an anchored cell inside the
-//! seat's cut can be examined, since shared map facts grant no close-up.
-
 use chirograph::IntentEffect;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use crate::native::overmap::{self, CellReading, ViewSettings};

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit supplied constitutional operations, not table faction permissions.
-
 use cambium::{TextInput,caret_text_field,clickable,el,lens,text};
 use crate::{board::UiChild,state::UiState};
 use isonetry::{NativeInstitutionInput,NativeInstitutionQuote};

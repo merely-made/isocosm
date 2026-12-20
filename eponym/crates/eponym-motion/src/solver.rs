@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One fixed motion step solved over conatus's character controller (ruling
-//! 233): a disposable local query whose result is quantized before the sim
-//! admits it.
-
 use conatus::{
     BodyDesc, BodyWorld, CharacterConfig, ColliderDesc, ColliderId, ColliderShape, Transform,
 };
@@ -16,7 +9,6 @@ use isometer_core::ground::Ground;
 const S: i64 = MOTION_SCALE;
 const DT: f32 = 1.0 / 60.0;
 
-/// The solver a host hands its state.
 pub const SOLVER: MotionSolver = MotionSolver::new(advance);
 
 pub fn advance(
@@ -36,13 +28,11 @@ pub fn advance(
     let cell = pose.cell()?;
     validate_clear(ground, pose.position, rules)?;
     pose.validate()?;
-    // Translate around the current cell, so distant worlds do not lose f32 precision.
     let base = cell.map(|v| i64::from(v) * S);
     let local = std::array::from_fn::<_, 3, _>(|i| (pose.position[i] - base[i]) as f32 / S as f32);
     let width = rules.half_width as f32 / S as f32;
     let height = rules.height as f32 / S as f32;
     let mut spatial = BodyWorld::new([0.; 3]);
-    // Bounds cover maximum permitted displacement (32/60), shape and clearance.
     for x in -3..=3 {
         for y in -2..=6 {
             for z in -3..=3 {
@@ -101,8 +91,6 @@ pub fn advance(
             .checked_add(quantize(local[i] + movement.applied[i])?)
             .ok_or(MotionError::Overflow)?;
     }
-    // Exact occupancy validation rejects an embedded start/result instead of
-    // admitting an invalid physics result. Surface touching is allowed.
     validate_clear(ground, position, rules)?;
     let origin = pose
         .fall_origin_y

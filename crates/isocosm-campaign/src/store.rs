@@ -1,9 +1,3 @@
-//! The host-private campaign store: where the GM layer lives. Saved
-//! with the campaign by the host; never part of `GameSnapshot` or any
-//! `GameEvent`. A reveal moves a secret into a durable pending state before
-//! the host commits its public [`WorldFact`]. That makes an interrupted reveal
-//! recoverable rather than losing a secret between the two stores.
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -11,23 +5,15 @@ use serde::{Deserialize, Serialize};
 use crate::{HiddenItemModifier, ItemModifierReveal};
 use crate::{SecretFact, WorldFact};
 
-/// GM-only campaign state. `BTreeMap` so saves and any hashing are
-/// deterministic.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct CampaignStore {
     secrets: BTreeMap<String, SecretFact>,
-    /// Reveals prepared for a public commit but not yet finalized. This is
-    /// serialized so a restored host can reconcile it against the journal.
     #[serde(default)]
     pending_reveals: BTreeMap<String, SecretFact>,
-    /// Item modifiers whose effects/names are GM-only until a reveal commits
-    /// their public projection to the replicated inventory.
     #[serde(default)]
     hidden_item_modifiers: BTreeMap<String, HiddenItemModifier>,
     #[serde(default)]
     pending_item_modifier_reveals: BTreeMap<String, HiddenItemModifier>,
-    /// Imported dormant adventure secrets remain private and inactive until
-    /// that pack's explicit accepted native activation is published.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     dormant_pack_secrets: BTreeMap<String, BTreeMap<String, SecretFact>>,
 }
@@ -37,8 +23,6 @@ impl CampaignStore {
         Self::default()
     }
 
-    /// Add or replace a secret. Returns the previous fact under that id,
-    /// if any, so callers notice collisions.
     pub fn insert_secret(&mut self, fact: SecretFact) -> Option<SecretFact> {
         self.secrets.insert(fact.id.clone(), fact)
     }
@@ -51,7 +35,6 @@ impl CampaignStore {
         self.pending_reveals.get(id)
     }
 
-    /// All secrets, id-ordered (the DM's hidden-facts pane).
     pub fn secrets(&self) -> impl Iterator<Item = &SecretFact> {
         self.secrets.values()
     }
@@ -104,8 +87,6 @@ impl CampaignStore {
         Ok(())
     }
 
-    /// Move a secret into the recoverable pending state and return its public
-    /// face. `None` if the secret is missing or already pending.
     pub fn begin_reveal(&mut self, id: &str) -> Option<WorldFact> {
         let secret = self.secrets.remove(id)?;
         let public = secret.to_world_fact();
@@ -113,19 +94,16 @@ impl CampaignStore {
         Some(public)
     }
 
-    /// Finalize a reveal after its public fact has committed to the journal.
     pub fn finish_reveal(&mut self, id: &str) -> Option<SecretFact> {
         self.pending_reveals.remove(id)
     }
 
-    /// Restore a pending secret after its public commit was rejected.
     pub fn abort_reveal(&mut self, id: &str) -> Option<SecretFact> {
         let secret = self.pending_reveals.remove(id)?;
         self.secrets.insert(id.to_owned(), secret.clone());
         Some(secret)
     }
 
-    /// Public faces that still need reconciliation after the host is restored.
     pub fn pending_world_facts(&self) -> impl Iterator<Item = WorldFact> + '_ {
         self.pending_reveals.values().map(SecretFact::to_world_fact)
     }
@@ -146,8 +124,6 @@ impl CampaignStore {
         self.pending_item_modifier_reveals.get(id)
     }
 
-    /// Begin the same two-phase reveal protocol used for facts. The item
-    /// modifier remains private until its public inventory event commits.
     pub fn begin_item_modifier_reveal(&mut self, id: &str) -> Option<ItemModifierReveal> {
         let modifier = self.hidden_item_modifiers.remove(id)?;
         let public = modifier.public_face();
@@ -173,8 +149,6 @@ impl CampaignStore {
             .map(HiddenItemModifier::public_face)
     }
 
-    /// Discard a secret without revealing it (the DM changed their
-    /// mind; a generated fact was rejected after commit).
     pub fn remove(&mut self, id: &str) -> Option<SecretFact> {
         self.secrets.remove(id)
     }

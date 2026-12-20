@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Derived routes in the played site, over isometer's places (wing ruling
-//! 702): waypoints between the crossings a body fits. Advice only; movement
-//! saves keep accepted inputs, never a planner's route.
-
 use isometer_space::places::{Body, Places, Rules};
 
 use crate::World;
@@ -15,7 +5,6 @@ use crate::walking::{WALKER_HEIGHT, to_ground, to_site};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Navigation {
-    /// The body routes are found for.
     pub body: Body,
 }
 
@@ -28,13 +17,11 @@ impl Default for Navigation {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NavigationError {
-    /// The site's places could not be read.
     NoPlaces,
     NoRoute { from: [i32; 3], toward: [i32; 3] },
 }
 
 impl Navigation {
-    /// Waypoints from `from` to `target` in the played site, `from` first.
     pub fn route_to_position(
         &self,
         world: &World,

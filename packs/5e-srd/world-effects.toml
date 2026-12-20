@@ -1,13 +1,5 @@
-# What the SRD 5.1 pack's records do to matter (hunks plan H14; the
-# destructible volumes brief, §11.2 to §11.4). Every spell, monster action
-# (keyed monsters/<monster>/<action>), item and effect procedure is listed
-# once: in `none`, or as a record with its effect templates in feet.
-# Original fields over SRD 5.1 (CC-BY-4.0); the manifest carries the credit.
 version = 1
 
-# Every record of the pack that edits no matter: it acts on creatures,
-# senses, minds, items carried, or the table, never on a cell, a hunk, a
-# fluid or a field the world carries.
 none = [
     "spells/acid-arrow",
     "spells/acid-splash",
@@ -1341,12 +1333,6 @@ none = [
     "effects/dnd5:magic-weapon",
 ]
 
-# Section statistics (SRD 5.1, Objects): armour class by substance, hit
-# points by size and fragility. A section is one square's box, so a thin
-# one reads as a fragile Medium object, a whole one as a resilient Medium
-# object, a structure as a resilient Large one (provisional ladder). Mean
-# thickness in inches sets the tier. Objects take no poison or psychic
-# damage. Force (a wall of force) takes no damage at all.
 [sections]
 immune = ["poison", "psychic"]
 object_in = 1

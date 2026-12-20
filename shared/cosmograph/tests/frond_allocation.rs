@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Execution, Founding, Session, anatomy, development, rules::Rule, trophic};
 
 const SOURCE: &str = include_str!("../examples/frond-allocation.toml");

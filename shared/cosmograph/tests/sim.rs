@@ -110,7 +110,6 @@ fn a_record_is_judged_against_an_earlier_one_in_the_same_act() {
         site.accounts.insert("world:soil".into(), 10);
     }
     let p = genesis.rules.processes.get_mut("sim:reckon").unwrap();
-    // The first reading sets the mark; the second, one more, beats it.
     p.effects.extend([
         Effect::Transfer {
             from: Binding::Place,
@@ -187,7 +186,6 @@ fn offspring_have_paid_matter_and_pointable_parentage() {
 #[test]
 fn known_events_follow_reachable_routes_and_notes_survive_decay() {
     let mut genesis = founding(1).generate().unwrap();
-    // Directed disconnected site; no invented reverse edges.
     genesis.sites.get_mut(&0).unwrap().routes = vec![Route {
         to: 1,
         travel: 4,
@@ -308,7 +306,6 @@ fn branches_preserve_played_worlds_and_surface_changed_accepted_outcomes() {
 fn dynamics_seed_is_absent_unless_set_and_defaults_to_the_world_seed() {
     let g = founding(3).generate().unwrap();
     assert_eq!(g.dynamics_seed(), g.seed);
-    // Worlds without one serialize, and so hash, as before the field existed.
     assert!(!serde_json::to_string(&g).unwrap().contains("\"dynamics\""));
     let mut set = g.clone();
     set.dynamics = Some(g.seed ^ 1);
@@ -321,7 +318,6 @@ fn rules_without_a_competition_serialize_and_hash_as_before() {
     let g = founding(3).generate().unwrap();
     let json = serde_json::to_string(&g.rules).unwrap();
     assert!(!json.contains("\"competitions\"") && !json.contains("\"similitude\""));
-    // Rules saved before the fields existed lack both, and still load.
     let back: cosmograph::rules::Rules = serde_json::from_str(&json).unwrap();
     assert_eq!(back.revision(), g.rules.revision());
 }
@@ -340,7 +336,6 @@ fn operation_budget_failure_is_transactionally_inert() {
 fn a_refused_advance_puts_back_everything_it_changed() {
     let genesis = founding(91).generate().unwrap();
     for mode in [Execution::Individuals, Execution::Grouped] {
-        // A budget the first tick fits and the second overruns part way.
         let mut first = Simulation::new(genesis.clone(), mode).unwrap();
         let budget = first.advance(1).unwrap().represented as usize + 1;
         let mut tight = genesis.clone();
@@ -349,7 +344,6 @@ fn a_refused_advance_puts_back_everything_it_changed() {
         let before = sim.state().clone();
         assert!(sim.advance(4).is_err());
         assert!(sim.state() == &before, "{mode:?}");
-        // A session refused in a later epoch keeps only what came before.
         tight.rules.epoch_ticks = 1;
         let mut session = Session::new(tight, mode).unwrap();
         session.advance(1).unwrap();
@@ -378,7 +372,6 @@ fn conservation_does_not_suffice_to_merge_different_starvation_states() {
 
 #[test]
 fn interacting_ecologies_keep_identity_and_mass_through_birth_and_death() {
-    // Declared lineages remain valid when a small population draws none of them.
     Founding {
         seed: 12,
         ecology: true,

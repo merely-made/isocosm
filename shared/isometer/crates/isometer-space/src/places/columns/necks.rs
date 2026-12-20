@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Necks (ruling 738) over the stance graph, as `places::neck` reads them:
-//! a stance is wide when some `w`-square holding it is covered by stances
-//! it reaches by climbable steps within the square; wide and narrow
-//! stances walk apart.
-
 use super::Profile;
 use super::derive::{Scratch, climbable, walk};
 use super::stances::Stances;
@@ -40,8 +32,6 @@ pub(super) fn split(
     pieces
 }
 
-/// Whether stances reached from `from` within the `w`-square at `corner`
-/// stand in every one of its columns.
 fn covers(p: &Profile<'_>, s: &Stances, inside: &[bool], from: usize, corner: [i64; 2], w: i64) -> bool {
     let holds = |a: [i64; 3]| (corner[0]..corner[0] + w).contains(&a[0]) && (corner[1]..corner[1] + w).contains(&a[2]);
     let mut seen = vec![from];

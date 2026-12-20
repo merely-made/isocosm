@@ -1,12 +1,3 @@
-//! Read-only snapshots of an authority event log.
-//!
-//! A [`GameSourceHistory`] pairs the public state from immediately before a
-//! Journal began with that log's immutable entries. Prefix cursors replay into
-//! a fresh [`GameSnapshot`]; selecting one never mutates the live authority or
-//! changes the log. The owner of the log must retain the origin explicitly:
-//! reconstructing an older state from the current materialized snapshot would
-//! be a fiction.
-
 mod native;
 pub use native::NativeSiteVersion;
 
@@ -14,23 +5,13 @@ use muniment::Journal;
 
 use crate::{apply_game, GameError, GameEvent, GameSnapshot};
 
-/// A failure while materializing a source-time prefix.
 #[derive(Clone, Debug, PartialEq)]
 pub enum GameSourceTimeError {
     Native { cursor: u64, reason: String },
-    /// A prefix cursor must be between the empty origin and the live tail.
     CursorOutOfRange { requested: u64, live: u64 },
-    /// The durable log is internally inconsistent with its declared origin.
-    /// The error carries the failing prefix entry, rather than presenting a
-    /// plausible but incomplete historical scene.
     Replay { cursor: u64, error: GameError },
 }
 
-/// The event-source authority behind a historical game projection.
-///
-/// `0` selects the origin before any entry; `live_cursor()` selects every
-/// current entry. Cursors are prefix boundaries rather than entry addresses,
-/// making a stable cursor remain meaningful when a later event is appended.
 #[derive(Clone, Debug)]
 pub struct GameSourceHistory {
     origin: GameSnapshot,
@@ -38,33 +19,26 @@ pub struct GameSourceHistory {
 }
 
 impl GameSourceHistory {
-    /// Build a replayable source from the public state that existed just before
-    /// `history`'s first entry.
     pub fn new(origin: GameSnapshot, history: Journal<GameEvent>) -> Self {
         Self { origin, history }
     }
 
-    /// The public state before the first logged event.
     pub fn origin(&self) -> &GameSnapshot {
         &self.origin
     }
 
-    /// The immutable ordered authority log.
     pub fn history(&self) -> &Journal<GameEvent> {
         &self.history
     }
 
-    /// The empty-prefix cursor.
     pub const fn earliest_cursor(&self) -> u64 {
         0
     }
 
-    /// The prefix immediately following the newest authority event.
     pub fn live_cursor(&self) -> u64 {
         self.history.len() as u64
     }
 
-    /// Materialize exactly the prefix ending at `cursor`.
     pub fn snapshot_at(&self, cursor: u64) -> Result<GameSnapshot, GameSourceTimeError> {
         let live = self.live_cursor();
         if cursor > live {
@@ -83,11 +57,6 @@ impl GameSourceHistory {
         Ok(snapshot)
     }
 
-    /// Evenly distributed prefix cursors for a compact scrubber.
-    ///
-    /// The log is ordered but has no required wall-clock timestamp, so this
-    /// deliberately samples sequence order. Requests with more room than
-    /// entries include every prefix; larger logs retain both endpoints.
     pub fn sequence_ticks(&self, max_points: usize) -> Vec<u64> {
         let live = self.live_cursor();
         if max_points == 0 {

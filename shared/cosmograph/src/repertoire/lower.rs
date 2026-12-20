@@ -1,33 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Lowering one catalog part to a kind (see `repertoire`): geometry from its
-//! shape, its cells to its process, its port from what it admits and unlocks.
-//!
-//! Lowered: a part that acts at the meal, which is a mouth (process intake,
-//! contract or grip, with an effect at the eating site, admitting living or
-//! dead matter) or an organ whose traits unlock a tolerance (dead aged or
-//! toxic flesh, a decomposer's). Left, each with its reason: parts whose
-//! flows name no matter an intake port can (a host's tissue, soil, light);
-//! those on a proposed process; those that wait on a mechanic; and shapes a
-//! box cannot show (joint, branch). Armour, spine and gland parts lower only
-//! where the world sets the guard rule (`ecology::guard`), as an organ whose
-//! port carries the strengths the catalog's traits give it ([`guard`]); and
-//! with the rule a mouth's port carries its attack by kind, and a detox organ
-//! its tolerance of toxin. Without it they are left, as a lowered kind would
-//! be inert.
-//!
-//! Parts that run through the categories rule lower only in a world that sets
-//! it, with their dead classes and grinding on the port ([`port`]); parts
-//! that deposit or eat dung lower only where the world also sets the detritus
-//! rule (`ecology::detritus`), a dung mouth being a dead-stock port limited to
-//! the dung class. Parts that take the nutrient the ground is scarcest in lower
-//! only where the world sets the nutrient rule (`ecology::nutrients`), as an
-//! organ whose port draws. A resprouting store can refill a grazed fixing
-//! organ with matching tissue already held in that store. Parts that sense
-//! lower only where bodies sense, as tissue behind a port that carries
-//! nothing ([`tissue`]): the world reads their cells off the body.
-
 use crate::{
     catalog::{Catalog, Part, Role, Site, Status, Kind, refs},
     process::{DeadClass, IntakePort, NisKind, ProcessDef, ProcessId, Registry, Strength, Tolerance, Trade},
@@ -37,16 +7,12 @@ use crate::{
 use isometer_core::classify;
 use std::collections::BTreeMap;
 
-/// A lowered part: its kind, and where it is the root of a body, the same
-/// with one cell of reproduce.
 #[derive(Clone, Debug)]
 pub struct Lowering {
     pub template: Template,
     pub root: Option<Template>,
 }
 
-/// The box a catalog shape reads as, and the shape a kind declares where a
-/// box cannot show it (tube, shell); the primitive palette's sizes.
 fn boxed(shape: &str) -> Result<([i32; 3], &'static str), String> {
     Ok(match shape {
         "part-shape:lump" => ([2, 2, 2], ""),
@@ -65,12 +31,6 @@ fn def(process: &str) -> Result<&'static ProcessDef, String> {
         .ok_or_else(|| format!("{process} is not in the native registry"))
 }
 
-/// The port the part's flows give, none if it names no matter and no
-/// tolerance a port can carry. Under the categories rule (`cats`) the
-/// flows `live:tough` and `dead:wood` give a mouth for tough plant matter
-/// that grinds it, and the dead flows (litter, wood, the flesh ages) limit a
-/// dead-stock mouth to those classes (`ecology::categories`); without it
-/// every dead flow is a mouth for all dead stock, as before.
 fn port(part: &Part, c: &Catalog, cats: bool, guard: bool) -> Result<Option<IntakePort>, String> {
     let base = feeding_port(part, c, cats, guard)?;
     if refs::process_name(&part.process) != "fix" || !part.admits.iter().any(|f| f == "light") {
@@ -126,8 +86,6 @@ fn feeding_port(part: &Part, c: &Catalog, cats: bool, guard: bool) -> Result<Opt
         eats = true;
     }
     let mouth = eats && part.effects.contains_key(&Site::Eating) && matches!(name, "intake" | "contract" | "grip");
-    // A mouth tolerates what it eats of the aged and the toxic; any organ
-    // what its traits unlock.
     let unlocked = part.traits.iter().filter_map(|t| c.trait_by_key(t)).flat_map(|t| &t.unlocks);
     let mut tolerant = IntakePort::none();
     let flows = unlocked.chain(part.admits.iter().filter(|_| mouth));
@@ -145,7 +103,6 @@ fn feeding_port(part: &Part, c: &Catalog, cats: bool, guard: bool) -> Result<Opt
         if strengths.clone().any(|s| s.role == Role::Defend && s.kind == Kind::Toxin) {
             tolerant = tolerant.tolerating(Tolerance::Toxin);
         }
-        // A mouth bites by the attacks its traits give it.
         if mouth {
             let attack = strengths.filter(|s| s.role == Role::Attack).fold(Strength::NONE, |a, s| match s.kind {
                 Kind::Crush => a.max(Strength { crush: strength(s.amount), ..Strength::NONE }),
@@ -167,14 +124,8 @@ fn strength(amount: u32) -> u8 {
     u8::try_from(amount.min(10)).unwrap_or(10)
 }
 
-/// The contact strength a spine or a sting gets where its traits give none.
 const SPINE: u8 = 3;
 
-/// The port of a guard organ (the guard rule): an armour, a spined or a
-/// stinging part, or a gland, read from the effects the part has and the
-/// strengths its traits give: armour's crush and pierce defence, the
-/// attack of a contact effect as the wound it deals, and a toxin attack as
-/// the toxin of a gland. None where the part is none of these.
 fn guard_organ(part: &Part, c: &Catalog) -> Option<IntakePort> {
     let has = |site: Site, effect: &str| part.effects.get(&site).is_some_and(|keys| keys.iter().any(|k| k == effect));
     let strengths: Vec<_> = part.traits.iter().filter_map(|t| c.trait_by_key(t)).flat_map(|t| &t.strengths).collect();
@@ -195,8 +146,6 @@ fn guard_organ(part: &Part, c: &Catalog) -> Option<IntakePort> {
     (!s.is_none()).then(|| IntakePort::none().with_strength(s))
 }
 
-/// The port of an exchange organ (the mutualism rule): it gives what the
-/// part emits and takes what it admits, of sugar and soil nutrient.
 fn exchange(part: &Part) -> IntakePort {
     let goods = |flows: &[String]| flows.iter().any(|f| matches!(f.as_str(), "sugar" | "exudate" | "soil:nutrient" | "host:matter"));
     let port = IntakePort::none();
@@ -204,8 +153,6 @@ fn exchange(part: &Part) -> IntakePort {
     if goods(&part.admits) { port.trading(Trade::Takes) } else { port }
 }
 
-/// `port`, giving off and taking up each good of `table` the part emits and
-/// admits. The table decides what is a good; the part only names flows.
 pub(super) fn trading(mut port: IntakePort, part: &Part, table: &[crate::catalog::Good]) -> IntakePort {
     for (index, good) in table.iter().enumerate() {
         if part.emits.contains(&good.key) {
@@ -218,73 +165,42 @@ pub(super) fn trading(mut port: IntakePort, part: &Part, table: &[crate::catalog
     port
 }
 
-/// Whether `part` is runnable and names `rule` among those it runs through.
 #[must_use]
 pub fn runs_through(part: &Part, rule: &str) -> bool {
     matches!(&part.status, Status::Expressible { via } if via.iter().any(|v| v == rule))
 }
 
-/// Whether `part` runs only through the mutualism rule.
 #[must_use]
 pub fn needs_mutualism(part: &Part) -> bool {
     runs_through(part, "rule:mutualism")
 }
 
-/// Whether `part` runs only through the guard rule.
 #[must_use]
 pub fn needs_guard(part: &Part) -> bool {
     runs_through(part, "rule:guard")
 }
 
-/// Whether `part` runs only through the categories rule.
 #[must_use]
 pub fn needs_categories(part: &Part) -> bool {
     runs_through(part, "rule:categories")
 }
 
-/// Lowers `part` for a world without the categories rule.
-///
-/// # Errors
-/// As [`lowering_with`].
 pub fn lowering(part: &Part) -> Result<Lowering, String> {
     lowering_with(part, false)
 }
 
-/// Lowers `part` for a world with the categories rule if `cats` and,
-/// likewise, the guard rule: `lowering_for(part, cats, false)` is
-/// [`lowering_with`].
-///
-/// # Errors
-/// As [`lowering_with`], and a part that runs only through the guard rule
-/// where the world sets none.
 pub fn lowering_for(part: &Part, cats: bool, guard: bool) -> Result<Lowering, String> {
     lowering_in(part, cats, guard, false)
 }
 
-/// As [`lowering_for`], for a world with the mutualism rule if `mutual`.
-///
-/// # Errors
-/// As [`lowering_for`], and a part that runs only through the mutualism
-/// rule where the world sets none.
 pub fn lowering_in(part: &Part, cats: bool, guard: bool, mutual: bool) -> Result<Lowering, String> {
     lowering_all(part, cats, guard, mutual, false)
 }
 
-/// As [`lowering_in`], for a world with the detritus rule if `dung`.
-///
-/// # Errors
-/// As [`lowering_in`], and a part that runs only through the detritus rule
-/// where the world sets none.
 pub fn lowering_all(part: &Part, cats: bool, guard: bool, mutual: bool, dung: bool) -> Result<Lowering, String> {
     lowering_full(part, cats, guard, mutual, (dung, false))
 }
 
-/// As [`lowering_all`], for a world with the nutrient rule if `rules.1`; the
-/// detritus rule is `rules.0`.
-///
-/// # Errors
-/// As [`lowering_all`], and a part that runs only through the nutrient rule
-/// where the world sets none.
 pub fn lowering_full(part: &Part, cats: bool, guard: bool, mutual: bool, rules: (bool, bool)) -> Result<Lowering, String> {
     let (dung, soil) = rules;
     if needs_detritus(part) && !dung {
@@ -302,38 +218,22 @@ pub fn lowering_full(part: &Part, cats: bool, guard: bool, mutual: bool, rules: 
     lowered(part, cats, guard)
 }
 
-/// Whether `part` runs only through the nutrient rule.
 #[must_use]
 pub fn needs_nutrients(part: &Part) -> bool {
     runs_through(part, "rule:nutrients")
 }
 
-/// Whether `part` runs only through the detritus rule.
 #[must_use]
 pub fn needs_detritus(part: &Part) -> bool {
     runs_through(part, "rule:detritus")
 }
 
-/// Lowers `part`; with `cats`, as a world with the categories rule has it.
-///
-/// # Errors
-/// Names why it cannot: not runnable, a part that runs only through the
-/// categories rule where the world sets none, a shape no box can show or the
-/// process cannot be held on, or nothing a port can carry.
 pub fn lowering_with(part: &Part, cats: bool) -> Result<Lowering, String> {
     lowering_for(part, cats, false)
 }
 
-/// Why a part that names no matter is left.
 const NO_PORT: &str = "it names no matter or tolerance an intake port can carry";
 
-/// Lowers `part` as tissue that works where it is: every cell given to its
-/// process, and a port that carries nothing and rests on that process. For a
-/// part [`lowering_full`] leaves only because it names no matter, in a world
-/// that sets a rule reading such tissue off the body (`rule:senses`).
-///
-/// # Errors
-/// `why` where the part was left for another reason, and as [`lowering_with`].
 pub fn tissue(part: &Part, why: String) -> Result<Lowering, String> {
     if why != NO_PORT {
         return Err(why);
@@ -342,7 +242,6 @@ pub fn tissue(part: &Part, why: String) -> Result<Lowering, String> {
     Ok(built(half_extent, shape, d, IntakePort::none().supported_by(d.reference())))
 }
 
-/// The box `part` lowers to and the process its cells hold.
 fn held(part: &Part) -> Result<([i32; 3], &'static str, &'static ProcessDef), String> {
     if !matches!(part.status, Status::Expressible { .. }) {
         return Err(format!("it is not runnable ({})", part.status.word()));
@@ -377,7 +276,6 @@ fn built(half_extent: [i32; 3], shape: &str, d: &ProcessDef, port: IntakePort) -
     Lowering { template, root }
 }
 
-/// The function the kind's port rests on.
 pub(super) fn function_of(t: &Template) -> Option<Key> {
     crate::mosaic::ports::supporting(t.port?)
 }

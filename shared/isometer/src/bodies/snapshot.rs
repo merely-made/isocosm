@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use isometer_render::{
     ClipSlab,
@@ -9,7 +6,6 @@ use isometer_render::{
 };
 use std::sync::Arc;
 
-/// Only CPU query inputs; retaining these does not duplicate a GPU Scene.
 #[derive(Clone)]
 pub(crate) struct BodyQueries(Arc<QueryData>);
 struct QueryData {

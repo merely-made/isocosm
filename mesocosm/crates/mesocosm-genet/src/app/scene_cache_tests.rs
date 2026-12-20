@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{Host, HostConfig};
 
 fn bench_host() -> Host {
@@ -107,7 +104,6 @@ fn successful_scene_is_reused_for_unchanged_native_and_picture_sources() {
         .unwrap();
     let section_revision = host.runtime.revision().unwrap();
     assert!(section_revision > initial_revision);
-    // Opaque sections advance action admission without changing native bodies.
     assert!(!host.refresh_scene());
     let after_section = host.scene.as_ref().unwrap();
     assert_eq!(after_section.bodies.as_ptr(), body_storage);

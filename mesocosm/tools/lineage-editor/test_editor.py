@@ -1,7 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-
-"""Check against the ordinary native founding and reopening paths."""
 import json
 from pathlib import Path
 import sys
@@ -130,7 +126,6 @@ class EditorTest(unittest.TestCase):
             self.assertEqual(sum(end["totals"]["defence_upkeep"]), end["totals"]["rent"])
             self.assertEqual(json.loads(self.editor.save(preview, 35, end["hash"]))["state_hash"], int(end["hash"], 16))
         self.assertNotEqual(front["frames"][0]["hash"], below["frames"][0]["hash"])
-        # A reference habitat is an ordinary founding with just its seed replaced.
         with tempfile.TemporaryDirectory() as tmp:
             for run in front["reference"]:
                 source = Path(tmp) / "reference.toml"

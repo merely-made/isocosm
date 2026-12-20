@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Addressed voxel bodies in the same camera and depth target as the terrain.
-//!
-//! The inputs are product-neutral by construction: a [`SceneBody`] carries a
-//! body document, where it stands, how big it is and what colour it takes, and
-//! nothing that could name a world. A host keeps its own organisms, subjects or
-//! tokens behind a [`SubjectKey`] and hands this layer one slice per frame.
-
 use std::collections::BTreeMap;
 
 use isometer_core::{BodyDocument, PartId};
@@ -18,8 +5,6 @@ use isometer_mesh::{BodyDependencyRevision, BodyMesh, LiveBodyProjector, MeshErr
 use isometer_render::live_body::{LiveBody, LiveBodyRenderer};
 pub use isometer_render::live_body::{BodyGeometry, MarchSettings, PartDamage};
 
-/// The renderer's colour table and its entries, reached through the facade so
-/// a host names one crate.
 pub use isometer_render::light::{Ambient, LightBlock, LightError, PointLight, Sun};
 pub use isometer_render::live_body::{BodyDisplay, MaterialPalette, PaletteColour};
 
@@ -37,18 +22,9 @@ pub use placement::BodyFrameStats;
 pub(crate) use placement::{body_origin, depth_target, distance, intersects};
 pub(crate) use snapshot::BodyQueries;
 
-/// A host's identity for one drawn body.
-///
-/// 64 bits, so Eponym's `SubjectId(u64)` fits without narrowing and
-/// Mesocosm's `OrganismId(u32)` widens losslessly. The scene never interprets
-/// it; it only carries it back out of a pick.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SubjectKey(pub u64);
 
-/// A drawn part, plus the revision that expires the address.
-///
-/// The revision makes an address stale when attachment geometry changes. It is
-/// presentation state, never a world address or a trace input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PartAddress {
     pub subject: SubjectKey,
@@ -56,56 +32,37 @@ pub struct PartAddress {
     pub revision: BodyDependencyRevision,
 }
 
-/// Where a body stands and which way it faces.
-///
-/// `yaw_radians` is the continuous parent yaw: a host's own presentation
-/// rotation, not the document's quarter-turn attachment yaw.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Pose {
     pub position: [f32; 3],
     pub yaw_radians: f32,
 }
 
-/// One body for one frame. No product world appears here.
 #[derive(Clone, Copy, Debug)]
 pub struct SceneBody<'a> {
     pub subject: SubjectKey,
     pub document: &'a BodyDocument,
     pub pose: Pose,
     pub scale: f32,
-    /// Stand the document's own floor on `pose.position[1]`.
     pub grounded: bool,
     pub tint: [f32; 3],
-    /// Product-projected per-part expression; empty is legal.
     pub materials: &'a [isometer_render::PartMaterial],
-    /// In shot regardless of the window, and first in draw order. Mesocosm's
-    /// controlled critter; a host with no such body leaves this false.
     pub always_visible: bool,
-    /// Each part's damage mask for the march; empty hides nothing.
     pub damage: &'a [PartDamage],
 }
 
 impl SceneBody<'_> {
-    /// Where this body's mesh origin lands in the world: its pose, with the
-    /// document's own floor stood on `pose.position[1]` when grounded.
     pub fn origin(&self) -> [f32; 3] {
         body_origin(self)
     }
 }
 
-/// Where a frame's part geometry is resolved from.
-///
-/// An enum rather than a `&dyn VolumeSource`, because `mesh_body` and
-/// `project_body` take `&impl VolumeSource`; see the extraction plan, risk 2.
 #[derive(Clone, Copy, Debug)]
 pub enum SceneVolumes<'a> {
-    /// Authored voxel data, addressed by [`crate::VolumeRef`].
     Voxels(&'a VolumeMap),
-    /// Declared-extent forms, solid or generated, for anatomies with no voxel data.
     DeclaredSolid(&'a DeclaredExtentVolumes),
 }
 
-/// One projected body held for the next draw and the next query.
 #[derive(Clone)]
 struct PlacedBody {
     subject: SubjectKey,
@@ -118,9 +75,6 @@ struct PlacedBody {
     tint: [f32; 3],
     bounds: ([f32; 3], [f32; 3]),
     always_visible: bool,
-    /// The colour table this body was prepared under, copied so a host may
-    /// change its registry between prepare and draw without the frame
-    /// changing colour half-way through.
     palette: Vec<PaletteColour>,
     damage: Vec<PartDamage>,
 }
@@ -143,8 +97,6 @@ impl PlacedBody {
     }
 }
 
-/// The scene's body pass: projection, instance draw, and the part queries that
-/// read the same poses the draw used.
 pub struct BodyLayer {
     projector: LiveBodyProjector,
     renderer: LiveBodyRenderer,
@@ -153,24 +105,18 @@ pub struct BodyLayer {
     surfaces: BTreeMap<SubjectKey, isometer_render::implicit::Surface>,
     pub stats: BodyFrameStats,
     pub budget: usize,
-    /// Draw only the always-visible body, with no terrain behind it.
     pub isolated: bool,
     pub preview_depth: f32,
     focus_subject: Option<SubjectKey>,
     selected: Option<PartAddress>,
     depth: wgpu::Texture,
     pub depth_view: wgpu::TextureView,
-    /// Each drawn subject's presentation style, from the host (1178).
     styles: BTreeMap<SubjectKey, BodyDisplay>,
-    /// Subjects the last live draw had a content of with no level resident.
     starved: std::collections::BTreeSet<SubjectKey>,
-    /// The frame's shadow volume in world units.
     shadows: Option<wgpu::BindGroup>,
 }
 
 impl BodyLayer {
-    /// Prepared geometry, with the same poses and inspection as the queries.
-    /// A host tenant consumes this after the scene's terrain depth pre-pass.
     pub fn render_bodies(&self) -> impl Iterator<Item = (SubjectKey, LiveBody<'_>)> {
         self.placed.iter().map(|body| {
             let mut live = body.live();
@@ -183,8 +129,6 @@ impl BodyLayer {
         })
     }
 
-    /// `preview_depth` is the host's ordinary slab depth: the isolated preview
-    /// starts at the depth the shipped camera already uses.
     pub fn new(device: &wgpu::Device, width: u32, height: u32, preview_depth: f32) -> Self {
         let (depth, depth_view) = depth_target(device, width, height);
         Self {
@@ -211,33 +155,14 @@ impl BodyLayer {
         (self.depth, self.depth_view) = depth_target(device, width, height);
     }
 
-    /// The depth texture itself, for a host that binds it as a read target.
     pub fn depth_texture(&self) -> &wgpu::Texture {
         &self.depth
     }
 
-    /// Distinct part geometries the projector is retaining. One per addressed
-    /// [`crate::VolumeRef`] rather than one per body, because that is the
-    /// cache a body's parts are actually resolved out of; it is what survives
-    /// a producer's suspension.
     pub fn cached_bodies(&self) -> usize {
         self.projector.cached_mesh_count()
     }
 
-    /// Gives one subject a per-material colour table, or takes its table
-    /// away with `None`.
-    ///
-    /// Registered against the subject rather than carried on [`SceneBody`]
-    /// because a body's palette belongs to its *recipe*, which outlives the
-    /// frame: a host builds the table once from
-    /// [`material_colours`](crate::material_colours) and every later frame of
-    /// that token draws through it, with no per-frame slice to keep alive. A
-    /// subject with no table draws exactly as it did before there were
-    /// tables: the renderer keeps its hashed material colour.
-    ///
-    /// Entry `i` is material `i`; entry `0` is the empty material and is never
-    /// drawn. A table shorter than the highest material id in the body is not
-    /// an error — the materials it does not name keep the hashed colour.
     pub fn set_palette(&mut self, subject: SubjectKey, colours: Option<Vec<PaletteColour>>) {
         match colours {
             Some(colours) => self.palettes.insert(subject, colours),
@@ -245,13 +170,10 @@ impl BodyLayer {
         };
     }
 
-    /// The table a subject draws through, if it has one.
     pub fn palette(&self, subject: SubjectKey) -> Option<&[PaletteColour]> {
         self.palettes.get(&subject).map(Vec::as_slice)
     }
 
-    /// Forgets every registered table. A host whose subject keys are reused
-    /// across worlds calls this when it swaps one.
     pub fn clear_palettes(&mut self) {
         self.palettes.clear();
     }
@@ -262,23 +184,14 @@ impl BodyLayer {
         self.selected = None;
     }
 
-    /// Subjects the last prepare actually projected, in draw order.
     pub fn drawn(&self) -> impl Iterator<Item = SubjectKey> + '_ {
         self.placed.iter().map(|body| body.subject)
     }
 
-    /// The material slice each projected body kept, in the same draw order as
-    /// [`BodyLayer::drawn`]. A host reads this back for the counters whose
-    /// meaning is its own vocabulary and not the scene's.
     pub fn drawn_materials(&self) -> impl Iterator<Item = &[isometer_render::PartMaterial]> + '_ {
         self.placed.iter().map(|body| body.materials.as_slice())
     }
 
-    /// Drops every projected body, returning the subjects that had been drawn
-    /// so a host can replace them with its own fallback presentation.
-    ///
-    /// The voxel counters clear with them; the host's own fallback counters do
-    /// not, because the host is what writes those.
     pub fn take_drawn(&mut self) -> Vec<SubjectKey> {
         let subjects: Vec<_> = self.drawn().collect();
         self.stats.voxel_bodies = 0;
@@ -291,8 +204,6 @@ impl BodyLayer {
         subjects
     }
 
-    /// Exact transformed quad bounds, before viewport and cutaway clipping.
-    /// Uses the same pose the next body draw would.
     pub fn presentation_bounds(
         &mut self,
         body: &SceneBody<'_>,
@@ -305,11 +216,6 @@ impl BodyLayer {
             .map_err(|error| format!("body bounds: {error:?}"))
     }
 
-    /// World bounds of one drawn part, under the same part matrix the draw
-    /// used — parent rotation, pivot and continuous yaw included.
-    ///
-    /// Voxel bounds follow actual faces. Implicit bounds conservatively include
-    /// the posed primitives and their blend allowance.
     pub fn part_bounds(&self, subject: SubjectKey, part: PartId) -> Option<([f32; 3], [f32; 3])> {
         if let Some(surface) = self.surfaces.get(&subject) {
             return surface.part_bounds(part);
@@ -331,7 +237,6 @@ impl BodyLayer {
         self.query_view().pick(origin, direction, far, clip)
     }
 
-    /// Walks the parts of the last successful draw for `subject`.
     pub fn select_part(
         &self,
         subject: SubjectKey,
@@ -341,8 +246,6 @@ impl BodyLayer {
         self.query_view().select_part(subject, current, backwards)
     }
 
-    /// Confirms a part address is still both drawn and geometrically current.
-    /// The caller already holds the body, so nothing is looked up here.
     pub fn validate_address(
         &mut self,
         address: PartAddress,
@@ -397,12 +300,6 @@ impl BodyLayer {
         }
     }
 
-    /// Projects and culls one frame's bodies, nearest first with the
-    /// always-visible body ahead of the rest.
-    ///
-    /// `fallback` is called for each body whose projection or bounds failed,
-    /// with the frame's counters, so a host can substitute its own cheaper
-    /// presentation and still spend the frame's budget on it.
     pub fn prepare(
         &mut self,
         bodies: &[SceneBody<'_>],
@@ -492,8 +389,6 @@ impl BodyLayer {
         }
     }
 
-    /// Draws the prepared bodies into `colour` and the layer's own depth.
-    /// Returns the `clip_from_world` the terrain join must reuse.
     pub fn draw(
         &mut self,
         device: &wgpu::Device,
@@ -566,7 +461,6 @@ impl BodyLayer {
     }
 }
 
-/// The body as the next draw would pose it.
 pub(crate) fn posed<'a>(body: &SceneBody<'_>, mesh: &'a BodyMesh) -> LiveBody<'a> {
     let mut live = LiveBody::new(mesh, body_origin(body));
     live.scale = body.scale;
@@ -574,7 +468,6 @@ pub(crate) fn posed<'a>(body: &SceneBody<'_>, mesh: &'a BodyMesh) -> LiveBody<'a
     live
 }
 
-/// Whether a part has any meshed face to draw, select or attach to.
 pub(crate) fn drawable(mesh: &BodyMesh, part: PartId) -> bool {
     mesh.placements
         .iter()

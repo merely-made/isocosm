@@ -1,4 +1,3 @@
-# One lineage with fronds on every plant and a gland on some.
 seed = 9
 sites = 150
 population = 384
@@ -35,14 +34,12 @@ toxin_cap = 4
 rent_cells = 8
 
 [body_maps."lineage:0"]
-# One chance in two per founder cohort to omit the gland. Fronds always grow.
 absence = [1, 2]
 
 [body_maps."lineage:0".regions]
 "region:gland" = "part:cyanide-leaf"
 
 [body_maps."lineage:0".grammar]
-# Grow two frond-bearing stem segments in both forms.
 rules = [{ Repeat = { tagma = 0, by = 1 } }]
 
 [[body_maps."lineage:0".grammar.seed]]

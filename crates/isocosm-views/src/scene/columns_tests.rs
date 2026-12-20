@@ -1,7 +1,3 @@
-//! The columns against the ground they replace: every brick the board makes on
-//! demand is the brick `MapTerrain::grow` lays, and a change names every brick
-//! whose bytes it moved.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use isometer::{BRICK_BYTES, BrickSource};
@@ -13,8 +9,6 @@ use super::overlay::Overlays;
 use super::terrain::{MapTerrain, surface_of};
 use crate::demo::{demo_map, synth_map};
 
-/// Every overlay the board draws, laid over a handful of tiles, fog and the
-/// never-seen included.
 fn busy(map: &MapDocument) -> Overlays {
     let (w, h) = (map.ground.width() as i32, map.ground.height() as i32);
     let at = |col: i32, row: i32| (col.min(w - 1), row.min(h - 1));
@@ -31,8 +25,6 @@ fn busy(map: &MapDocument) -> Overlays {
     }
 }
 
-/// The grown ground's bricks, cut at `ceiling` as the focus rebuild cut them:
-/// voxels above it are air, and a brick left all air is gone.
 fn grown(map: &MapDocument, overlays: &Overlays) -> BTreeMap<[i16; 3], Vec<u8>> {
     let ground = MapTerrain::with_overlays(map, Some(overlays)).grow();
     let ceiling = overlays.focus.map(surface_of);
@@ -53,7 +45,6 @@ fn grown(map: &MapDocument, overlays: &Overlays) -> BTreeMap<[i16; 3], Vec<u8>> 
         .collect()
 }
 
-/// Every brick the columns say exists, made.
 fn made(bricks: &BoardBricks<'_>) -> BTreeMap<[i16; 3], Vec<u8>> {
     let Some([low, high]) = bricks.bounds() else {
         return BTreeMap::new();
@@ -107,8 +98,6 @@ fn a_made_brick_is_the_grown_brick() {
     }
 }
 
-/// Every brick whose bytes a change moved — made anew, emptied, or gone — is
-/// one the change names.
 #[test]
 fn a_change_names_every_brick_it_moved() {
     let map = relief_map(40);

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An opt-in meal grammar. Its port is an actual organ, and its source
-//! selector reads matter provenance rather than the target's lineage.
-
 use crate::{
     Result,
     mosaic::ports,
@@ -17,8 +11,6 @@ mod offer;
 pub use offer::FoodOffering;
 pub(crate) use offer::retained as retained_tissue;
 
-/// Conserved digestion in whole `units`, keeping `kept` and returning the
-/// rest to the site. A smaller residue stays in the real intake part.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MealPartition {
     pub units: u64,
@@ -30,13 +22,11 @@ pub struct MealPartition {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FeedingSources {
     All,
-    /// An empty set admits nothing.
     Only(BTreeSet<Key>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PortFeeding {
-    /// The supporting native function of the addressed intake organ.
     pub function: Key,
     pub sources: FeedingSources,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -50,8 +40,6 @@ impl PortFeeding {
             None => part.functions.contains(&self.function),
         })
     }
-    /// Lowest live declared organ with this support. Binding does not skip a
-    /// dormant port: losing its allocated cells blocks the addressed meal.
     pub(crate) fn part<'a>(&self, actor: &'a Entity) -> Result<(PartId, &'a Part)> {
         actor
             .living()
@@ -203,8 +191,6 @@ impl Process {
         Ok(Some(id))
     }
 
-    /// Prospectively reads the same organ and provenance as an actual bite.
-    /// It does not draw a new bite or change the whole-prey weight/quota.
     pub(crate) fn admits_meal(
         &self,
         actor: &Entity,
@@ -217,9 +203,6 @@ impl Process {
         })
     }
 
-    /// Same eligibility check, with a lazy pass-start holdings source. Keep
-    /// the source lazy so non-feeding processes and actors without an intake
-    /// organ do not pay to construct the prey ledger.
     pub(crate) fn admits_meal_with(
         &self,
         actor: &Entity,

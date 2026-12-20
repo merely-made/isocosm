@@ -61,7 +61,6 @@ fn physical_point(
     })
 }
 
-/// A recorded ruling as the canonical CBOR payload the reach check reads.
 pub(super) fn ruling(squares: u32, reason: &str) -> Vec<u8> {
     #[derive(serde::Serialize)]
     struct Ruling<'a> {
@@ -99,12 +98,8 @@ pub(super) fn reach(
     })
 }
 
-/// Distance between two native points at a scale: squares and a note, or a
-/// refusal. Each edition supplies its own count.
 pub(super) type Limit<'a> = dyn FnMut([i64; 3], [i64; 3], u32) -> Result<(u32, String), String> + 'a;
 
-/// Reach with the edition's own distance rule; terrain, site and life checks
-/// and the uncalibrated ruling path are shared.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn reach_with(
     state: &State,
@@ -198,9 +193,6 @@ pub(super) fn authorize(
     token(actor)
 }
 
-/// A GM edit of a living body's sheet. Editing is not playing (cases 156,
-/// 1059): a GM window edits any body, played or not, but acts only for one
-/// no one else plays (`authorize`).
 pub(super) fn edit(session: &Session, access: OrdinaryAccess, actor: u64) -> Result<TokenId, String> {
     dm(access)?;
     if !session.sim.state().population.get(actor).is_some_and(|body| body.alive) {
@@ -262,8 +254,6 @@ pub(super) fn hurt(
     }
 }
 
-/// A body's current native point: its resident pose, or its admitted table
-/// position.
 pub(super) fn point(session: &Session, sections: &BTreeMap<String, Vec<u8>>, id: u64) -> Result<[i64; 3], String> {
     let game = GameBindings::decode(sections.get("vtt").map_or(&[], Vec::as_slice))?;
     Ok(physical_point(session, &game, id)?.pose.at)

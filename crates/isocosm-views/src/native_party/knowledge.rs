@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit source authoring, individual learning/telling and selected sharing.
-
 use super::*;
 use cosmograph_overlay::vtt::PartyAction;
 

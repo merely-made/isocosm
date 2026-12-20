@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use modulus::BrickTrace;
 
@@ -38,8 +32,6 @@ fn stable_cache_obeys_host_texture_limits_before_publication() {
         StableResidency::new(&scene).unwrap().capacity()
     );
 
-    // The same scene and budget fail when the device cannot hold a 128-texel
-    // atlas row. Replacing host limits with defaults makes this control fail.
     limits.max_texture_dimension_3d = 64;
     assert!(matches!(
         StableResidency::with_limits(&scene, limits),
@@ -140,7 +132,6 @@ fn the_stable_cache_retargets_without_changing_its_extents() {
     let mut scene = ResidencyScene::grow();
     let mut stable = StableResidency::new(&scene).expect("stable cache under budget");
     assert!(stable.resident_bytes() <= RESIDENT_BUDGET_BYTES);
-    // Every whole row the budget leaves: one more would not fit.
     let rows = u64::from(stable.map().atlas_extent()[1] / 8);
     let row = stable.map().atlas().len() as u64 / rows;
     assert!(stable.resident_bytes() + row > RESIDENT_BUDGET_BYTES);

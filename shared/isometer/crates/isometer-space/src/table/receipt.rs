@@ -1,23 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An act's receipt, made from the diff of the stores and tables, and
-//! its undo.
-
 use super::*;
 
-/// Hunks by their site.
 pub type Sited = Vec<(SiteId, HunkId)>;
 
 impl Receipt {
-    /// What changed from `before` to `after`, the stores and tables of the
-    /// same world: every brick the after stores changed since the before
-    /// revisions, cell by cell, and every hunk whose record differs.
-    ///
-    /// # Errors
-    ///
-    /// A store's log no longer reaches the before revision, or the atlas
-    /// cannot answer a site.
     pub fn between<A: Atlas + ?Sized>(
         a: &A,
         before: (
@@ -116,12 +101,10 @@ impl Receipt {
         Ok(out)
     }
 
-    /// Whether the act changed nothing.
     pub fn is_empty(&self) -> bool {
         self.patches.is_empty() && self.hunks.is_empty()
     }
 
-    /// The hunks the act made, and those it took, by site.
     pub fn made_and_taken(&self) -> (Sited, Sited) {
         let (mut made, mut taken) = (Vec::new(), Vec::new());
         for (site, hunks) in &self.hunks {
@@ -137,24 +120,11 @@ impl Receipt {
     }
 }
 
-/// A brick cell's place in its brick, from its index in house order
-/// (y-major, then z, then x).
 fn local(i: usize) -> [u32; 3] {
     let e = store::EDGE as usize;
     [(i % e) as u32, (i / (e * e)) as u32, ((i / e) % e) as u32]
 }
 
-/// Undoes the act `receipt` kept (brief §12.3): refused as stale when a
-/// brick or hunk it changed has changed since; else every cell takes its
-/// previous value, each hunk it made is taken, each it changed is put back
-/// as it was, and each it took is put back with its recorded content and
-/// placement under a new id, since ids are never reused. Returns the new
-/// ids of the hunks put back, by the id each was.
-///
-/// # Errors
-///
-/// Stale, a store refusal, or a site counter run out. Callers work on
-/// copies.
 pub fn undo<A: Atlas + ?Sized>(
     a: &A,
     receipt: &Receipt,

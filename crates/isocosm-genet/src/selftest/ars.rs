@@ -1,12 +1,3 @@
-//! Opt-in headed trial of Ars Magica (case 1063): every step is a painted
-//! endpoint button. `ISOCOSM_ARS_SELFTEST` is `draft` (stop at Virtues and
-//! Flaws, where a refused option shows its reason), `finished` (draft the
-//! sample Bonisagus magus and finish the sheet) or `study` (over an
-//! `ars_table --ready` ledger: study the covenant's summa, propose the rest of
-//! the season, advance it, and complete the study). `books` opens Covenants
-//! from a ledger founded with `--book ars5-covenants` and browses its headings.
-//! `rules` enables Swarms in a ledger founded with just `--book ars5-legends-of-hermes`
-//! as its optional-rule source and verifies the saved choice.
 use super::painted::Painted;
 use super::*;
 use cambium_genet_winit_host::ScrollAlign;
@@ -14,7 +5,6 @@ use isocosm_native::{AUTHORING, SHEETS, TABLE};
 use isocosm_system::ars::sample::BONISAGUS_MAGUS;
 use isonetry::family::{Checkpoint, FamilyReplica};
 
-/// How many sample choices the draft trial makes: type, House, its benefit.
 const DRAFT_CHOICES: usize = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,7 +13,6 @@ enum Phase {
     Create,
     Choose,
     Finish,
-    /// Study steps: begin, propose, advance (on the table tab), complete.
     Study(u8),
     Book(usize),
     Rules(u8),
@@ -54,7 +43,6 @@ impl ArsSelftest {
     pub(crate) fn done(&self) -> bool {
         self.phase == Phase::Done
     }
-    /// The first body the Character sheets page offers `intent` on.
     fn offering(ctx: &Ctx<'_>, intent: &str) -> Option<u64> {
         let page = ctx.runner.state().vtt_projections.iter().find(|p| p.id == SHEETS)?;
         page.cards.iter().find(|c| c.actions.iter().any(|a| a.id == intent))?
@@ -64,7 +52,6 @@ impl ArsSelftest {
         if self.done() {
             return;
         }
-        // A season of native downtime takes a while in a debug build.
         assert!(self.started.elapsed() < Duration::from_secs(600),
             "Ars selftest stalled: {:?}; {}", self.phase, ctx.runner.state().status);
         let Some(table) = app.family_table.as_mut() else { return };
@@ -180,7 +167,6 @@ impl ArsSelftest {
             },
             Phase::Study(step) => {
                 if self.waiting {
-                    // The proposal is native time, not an edition log entry.
                     let moved = if step == 1 { ctx.runner.state().vtt_projections.iter().any(|p| p.id == TABLE
                         && p.cards.iter().any(|c| c.actions.iter().any(|a| a.id == "vtt.advance"))) } else { logged > self.log };
                     let advanced = step == 2 && Self::offering(ctx, "vtt.ars-complete").is_some();

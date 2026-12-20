@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Regions at site grain (rulings 225, 226, 687, 689): derived each round,
-//! never kept. A region grows from its lowest unclaimed site along routes,
-//! taking a neighbour while every trophic level still fits its slot, the
-//! world rule's capacity; so regions merge as biomass falls, and geography
-//! counts. A region has collapsed when a level it once held is gone (225,
-//! 754): a site has held a level where a member of it was founded, lives,
-//! lay dead or passed through.
-
 use crate::{schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -16,21 +5,16 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Region {
     pub sites: BTreeSet<Id>,
-    /// Each slotted level's living matter here.
     pub biomass: BTreeMap<Key, u128>,
-    /// The slotted levels its sites have ever held.
     pub held: BTreeSet<Key>,
-    /// A level it once held is gone here (225, 754).
     pub collapsed: bool,
 }
 
-/// Each site's living matter by slotted level.
 pub fn site_biomass(sim: &Simulation) -> BTreeMap<Id, BTreeMap<Key, u128>> {
     let slots = sim.genesis().rules.directing().slots;
     site_mass(sim, slots.keys())
 }
 
-/// Each site's living matter by each of `levels`, a member's trait.
 pub(crate) fn site_mass<'a>(
     sim: &Simulation,
     levels: impl Iterator<Item = &'a Key> + Clone,
@@ -68,8 +52,6 @@ pub(crate) fn site_mass<'a>(
     by
 }
 
-/// The slotted levels each site has ever held, read from the founding
-/// and from every body's place and visits.
 pub fn held(sim: &Simulation) -> BTreeMap<Id, BTreeSet<Key>> {
     let slots = sim.genesis().rules.directing().slots;
     let mut by: BTreeMap<Id, BTreeSet<Key>> = BTreeMap::new();
@@ -90,12 +72,10 @@ pub fn held(sim: &Simulation) -> BTreeMap<Id, BTreeSet<Key>> {
     by
 }
 
-/// The world's regions now, in order of their lowest site.
 pub fn regions(sim: &Simulation) -> Vec<Region> {
     grow(sim, &site_biomass(sim))
 }
 
-/// Regions grown over the given per-site biomass.
 pub(crate) fn grow(sim: &Simulation, biomass: &BTreeMap<Id, BTreeMap<Key, u128>>) -> Vec<Region> {
     let slots = sim.genesis().rules.directing().slots;
     let sites = &sim.state().sites;
@@ -143,7 +123,6 @@ pub(crate) fn grow(sim: &Simulation, biomass: &BTreeMap<Id, BTreeMap<Key, u128>>
     regions
 }
 
-/// The region holding `site`.
 pub fn region_of(regions: &[Region], site: Id) -> Option<&Region> {
     regions.iter().find(|r| r.sites.contains(&site))
 }
@@ -186,7 +165,6 @@ mod tests {
             let before = site_biomass(&s.sim)[&site]["life:producer"];
             let pool = &mut s.sim.state.population.groups.get_mut(&first).unwrap().pool;
             pool.insert("matter:0-0".into(), gap);
-            // A non-matter account cannot alter the trophic reading.
             pool.insert("sim:strain".into(), 700);
             assert_eq!(
                 site_biomass(&s.sim)[&site]["life:producer"],

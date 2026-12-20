@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 #[derive(Serialize, Deserialize)]
@@ -10,19 +7,14 @@ struct EventJson {
     tick: Tick,
     place: EventPlace,
     subject: Id,
-    /// Whom the act was toward, where it had a target: a deed's other party
-    /// (Eponym's world move, 755). Absent elsewhere, which serialize and
-    /// hash as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     object: Option<Id>,
     process: Key,
     cause: Option<Key>,
-    /// A deed's agreement link, distinct from its causal event (808).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     agreement: Option<Id>,
     strength: u32,
     legend: bool,
-    /// An authored history line's fill (769); absent elsewhere, which serialize and hash as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     authored: Option<crate::asserted::HistoryLine>,
 }
@@ -33,24 +25,15 @@ struct EventBinary {
     tick: Tick,
     place: EventPlace,
     subject: Id,
-    /// Whom the act was toward, where it had a target: a deed's other party
-    /// (Eponym's world move, 755). Absent elsewhere, which serialize and
-    /// hash as before.
     object: Option<Id>,
     process: Key,
     cause: Option<Key>,
-    /// A deed's agreement link, distinct from its causal event (808).
     agreement: Option<Id>,
     strength: u32,
     legend: bool,
-    /// An authored history line's fill (769); absent elsewhere, which serialize and hash as before.
     authored: Option<crate::asserted::HistoryLine>,
 }
 
-/// Binary native event records are explicitly v4 typed records. Every Option
-/// slot is present on binary wire. Existing VTT
-/// postcard envelopes carry authored campaign/GameEvent records, not this type.
-/// Witness preimages stay separately numeric for genuine Site histories.
 impl Serialize for Event {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         if s.is_human_readable() { return EventJson::serialize(self, s); }

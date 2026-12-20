@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 import { soilBackdrop } from './soil-view.js'
 import { readTrack } from './ground.js'
 
@@ -27,7 +24,6 @@ export function measure(cells, unit) {
   return mm >= 1 ? Number(mm.toPrecision(3)) + ' mm' : Number((mm * 1000).toPrecision(3)) + ' µm'
 }
 
-// A single orthographic lens for the terrain and every part, including small organisms.
 export class FieldMap {
   constructor(canvas, terrain) {
     this.canvas = canvas
@@ -126,7 +122,6 @@ export class FieldMap {
     ctx.drawImage(this.texture(site), X(0), Z(0), this.t.side * scale, this.t.side * scale)
     const soil = this.soilLayer && frame.sites[site].soil
     if (soil) soilBackdrop(ctx, soil, X, Z, scale, this.t.side)
-    // Each square spans one native length unit; only draw the lattice when it resolves.
     if (scale >= 4) {
       ctx.save()
       ctx.beginPath()

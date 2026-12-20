@@ -1,17 +1,5 @@
-//! System content projected into view-side compendium rows.
-//!
-//! Free functions, not host state: they translate whatever the loaded system
-//! plugin offers (bestiary, spells, items, sheet schema) into the row types the
-//! compendium renders. The substrate hard-codes no game system, so everything
-//! here reads from the plugin rather than from a table in this crate.
-//!
-//! Split out of `main.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
-/// The view-facing schema (plain labels) for a loaded system, so the
-/// board renders a sheet without depending on isocosm-system.
-/// Translate the system's bestiary into the view-side compendium rows.
 pub(crate) fn bestiary_of() -> Vec<MonsterRow> {
     srd_bestiary()
         .into_iter()

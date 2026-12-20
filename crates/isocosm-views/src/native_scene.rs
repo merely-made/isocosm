@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit local presentation over admitted native geometry (243, 799).
-
 use cambium::{TextInput,caret_text_field,clickable,el,lens,text};
 use crate::{UiChild,UiState};
 use serde::{Deserialize,Serialize};
@@ -11,7 +6,6 @@ use serde::{Deserialize,Serialize};
 #[serde(deny_unknown_fields)]
 pub struct NativeSceneInput {
     pub version:u32,pub site:u64,pub window:cosmograph::operations::Window,
-    /// Camera coordinates are in this explicitly supplied native Ground frame.
     pub centre:[f32;3],pub forward:[f32;3],pub half_height:f32,pub depth:f32,
     pub scale:f32,pub material:u8,pub played_tint:[f32;3],pub other_tint:[f32;3],
 }
@@ -38,9 +32,7 @@ pub enum SceneFileAction { Load,Clear }
 #[derive(Clone,Debug,Default)]
 pub struct NativeSceneUi {
     pub path:TextInput,pub request:Option<SceneFileAction>,pub input:Option<NativeSceneInput>,
-    /// Supplied only by the real local/session actor, never table names.
     pub sender:Option<isonetry::native_table::TableSender>,
-    /// This local source was enabled by native mode, rather than the scene flag.
     pub automatic:bool,
 }
 

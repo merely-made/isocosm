@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Existing accepted native attention and knowing; reading adds no world acts.
-
 use super::*;
 use isonetry::native_table::{TableSender,table_digest};
 use cosmograph_overlay::Seat;

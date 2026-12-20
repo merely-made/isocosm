@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The table clock is native ticks plus the elapsed part of the next tick.
-
 use cosmograph::Session;
 use isocosm_core::MapDocument;
 
@@ -24,7 +19,6 @@ impl ElapsedClock {
             + u128::from(self.remainder_microseconds)
     }
 
-    /// Return the future native tick and its elapsed microseconds.
     pub fn after_seconds(self, seconds: u64) -> Result<(u64, u64), String> {
         if self.remainder_microseconds >= self.tick_microseconds {
             return Err("invalid table clock unit or sub-tick remainder".into());
@@ -37,14 +31,12 @@ impl ElapsedClock {
         Ok((end, (total % unit) as u64))
     }
 
-    /// Return the time until the given tick and offset, or zero if already due.
     pub fn remaining_microseconds(self, tick: u64, offset: u64) -> u128 {
         let target = u128::from(tick) * u128::from(self.tick_microseconds) + u128::from(offset);
         target.saturating_sub(self.elapsed_microseconds())
     }
 }
 
-/// Read the exact elapsed shared clock. Older saves have no sub-tick carry.
 pub fn elapsed_clock(session: &Session, state: Option<&State>) -> Result<ElapsedClock, String> {
     let tick_microseconds = session.sim.genesis().rules.tick_microseconds();
     let remainder_microseconds = state.map_or(0, |state| state.elapsed_remainder_microseconds);
@@ -64,9 +56,6 @@ pub fn elapsed_clock(session: &Session, state: Option<&State>) -> Result<Elapsed
     })
 }
 
-/// Accept exactly one round's time in the same candidate transaction as the
-/// next turn. When native time crosses a tick, settle the candidate's effects
-/// before the next turn reads them.
 pub(super) fn advance_round(
     session: &mut Session,
     state: &mut State,

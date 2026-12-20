@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Execution, Founding, Session};
 
 fn main() {
@@ -120,8 +117,6 @@ fn run() -> Result<(), String> {
             let founding: Founding = toml::from_str(&input).map_err(|e| format!("{path}: {e}"))?;
             Session::new(founding.generate()?, mode)?
         } else { Session::new(founding.generate()?,mode)? };
-        // `<tick> <witness>` lines (ruling 610) and per-entity entries,
-        // framed (653), for every advanced tick.
         let work = if trace.is_some() || trace_entries.is_some() {
             let mut lines = String::new();
             let mut entries = state_witness::Trace::new();

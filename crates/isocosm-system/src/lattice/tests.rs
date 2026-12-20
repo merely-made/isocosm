@@ -1,6 +1,3 @@
-//! Readings over fixture windows, and the dirty re-read against a whole one
-//! over drawn edits.
-
 use super::*;
 use isocosm_core::lattice::{Spot, Square, Terrain};
 use isometer_space::fixture::Grid;
@@ -11,7 +8,6 @@ pub(super) const CPS: u32 = 4;
 pub(super) const ROCK: u8 = 3;
 pub(super) const WATER: u8 = 1;
 
-/// A flat site at height 20, its water ten below.
 pub(super) fn flat() -> Grid {
     let mut grid = Grid::drawn(1, 1, 1, 64, false);
     grid.skeleton = vec![[20, 0, 10]];
@@ -32,7 +28,6 @@ pub(super) fn boxed(op: Op, min: [i64; 3], max: [i64; 3]) -> (SiteId, Edit) {
     )
 }
 
-/// The first open height over column (0, 0) of a flat window.
 pub(super) fn ground(v: &Volume) -> i64 {
     (v.datum..)
         .find(|y| v.cell([0, *y, 0]) != Cell::Solid)
@@ -83,21 +78,15 @@ fn squares_read_bridges_walls_rubble_and_water_by_the_rule() {
     let g = ground(&window(&flat(), &[]));
     let c = |s: i64| s * i64::from(CPS);
     let edits = [
-        // A slab six cells over square (2, 2): a spot under it, one on it.
         boxed(Op::Fill(ROCK), [c(2), g + 6, c(2)], [c(3), g + 7, c(3)]),
-        // A wall over half of square (3, 3)'s columns: blocked.
         boxed(Op::Fill(ROCK), [c(3), g, c(3)], [c(3) + 2, g + 10, c(4)]),
-        // A post over a quarter of square (4, 3): difficult, not blocked.
         boxed(Op::Fill(ROCK), [c(4), g, c(3)], [c(4) + 1, g + 10, c(4)]),
-        // Three posts: neither.
         boxed(
             Op::Fill(ROCK),
             [c(5), g, c(3)],
             [c(5) + 1, g + 10, c(3) + 3],
         ),
-        // Rubble a cell high over a quarter of square (4, 4): difficult.
         boxed(Op::Fill(ROCK), [c(4), g, c(4)], [c(4) + 2, g + 1, c(4) + 2]),
-        // A pit three deep in square (5, 5), flooded.
         boxed(Op::Carve, [c(5), g - 3, c(5)], [c(6), g, c(6)]),
         boxed(Op::Fill(WATER), [c(5), g - 3, c(5)], [c(6), g, c(6)]),
     ];
@@ -111,7 +100,6 @@ fn squares_read_bridges_walls_rubble_and_water_by_the_rule() {
     assert_eq!(bridge.spots[0].headroom, 6);
     assert_eq!(bridge.below(g + 7).map(|s| s.floor), Some(g));
     assert_eq!(at(&r, 3, 3).spots[0].terrain, Terrain::Blocked);
-    // Its top half is a spot of its own over the hole beside it.
     assert_eq!(at(&r, 3, 3).spots[1].floor, g + 10);
     assert_eq!(at(&r, 4, 3).spots[0].terrain, Terrain::Difficult);
     assert_eq!(at(&r, 5, 3).spots[0].terrain, Terrain::Open);
@@ -120,11 +108,9 @@ fn squares_read_bridges_walls_rubble_and_water_by_the_rule() {
     assert_eq!(at(&r, 4, 4).spots[0].terrain, Terrain::Difficult);
     assert_eq!(at(&r, 5, 5).spots[0].floor, g - 3);
     assert_eq!(at(&r, 5, 5).spots[0].terrain, Terrain::Water { depth: 3 });
-    // Control: a square nothing touched.
     assert_eq!(at(&r, 0, 0).spots[0].terrain, Terrain::Open);
 }
 
-/// Boxes carved and filled about the surface at drawn places.
 fn drawn_edits(seed: u64, g: i64, n: u64) -> Vec<(SiteId, Edit)> {
     let d =
         |i: u64, k: u64, m: u64| (isometer_space::draw(seed, "board-edits", &[i, k]) % m) as i64;
@@ -200,14 +186,12 @@ fn only_squares_over_dirty_bricks_are_read_again_and_they_equal_a_whole_read() {
                 .filter(|(s, r)| whole.squares[*s].spots != r.spots)
                 .count();
         }
-        // Distances between squares are lattice arithmetic: no edit moves them.
         let after: Vec<u64> = pairs
             .iter()
             .map(|(a, b)| Lattice::distance(*a, *b, Diagonals::Alternating))
             .collect();
         assert_eq!(before, after);
     }
-    // Control: the edits changed what squares read.
     assert!(changed > 20, "{changed} squares changed");
 }
 

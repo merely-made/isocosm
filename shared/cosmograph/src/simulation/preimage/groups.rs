@@ -1,15 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Every Character in a held storylet or forced pack uses its native
-//! witness preimage, including those inside further nested groups (809).
-
 use super::{Character, asserted};
 use crate::schema::Key;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
-/// Variant order is the native Assertion order, hence the same postcard tags.
 #[derive(Serialize)]
 enum Assertion<'a> {
     Faction(&'a asserted::Faction),

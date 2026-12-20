@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use eponym_play::identity::{BodyRevisionId, SubjectId};
 use eponym_play::{
     GameError, GameIntent, GameState, MotionEnvelope, MotionInput, MotionRules, MovementProfile,
@@ -167,7 +164,6 @@ fn unrelated_extended_limb_does_not_enlarge_collision_envelope() {
     let mut without_arm = with_arm.clone();
     configure(&mut with_arm, 0, vec![LIMB_A, LIMB_B]);
     configure(&mut without_arm, 0, vec![LIMB_A, LIMB_B]);
-    // Both snapshots advance once; only one loses the limb being compared.
     native_severing::sever(&mut with_arm, SUBJECT, PartId(4));
     native_severing::sever(&mut without_arm, SUBJECT, PartId(3));
     let input = MotionInput {

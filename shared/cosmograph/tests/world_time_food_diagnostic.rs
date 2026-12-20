@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The aligned food contract's three-month diagnostic, never a persistence
-//! qualification. The unchanged-rule executable and receipts are immutable
-//! retained evidence. This phase captures and verifies its own new identity.
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -111,8 +104,6 @@ fn aligned_seed9_food_contract_for_three_months() {
     assert_bounded_initial(&report);
     let identity = identity::Inputs::from_environment(&session, &report);
     let path = identity::absolute_environment_path("FOOD_DIAGNOSTIC_REPORT");
-    // This reference belongs to the newly frozen aligned build. It makes no
-    // claim of identical food rules or dynamics to the old unchanged phase.
     enable(&mut session);
     receipt::advance(&mut session, &mut report, &identity, &path);
     assert_eq!(report.samples.len(), 4);
@@ -121,9 +112,6 @@ fn aligned_seed9_food_contract_for_three_months() {
     assert!(report.first_year.is_none());
 }
 
-// The observer adapter lives here so the durable receipt does not depend on its
-// internal Rust representation. Serialization preserves the native diagnostic's
-// own labels for planned, refused, staged and committed work.
 fn observer_config() -> cosmograph::watch::diagnostic::FoodDiagnosticConfig {
     use cosmograph::watch::diagnostic::FoodDiagnosticConfig;
     FoodDiagnosticConfig {

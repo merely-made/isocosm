@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! The existing volume-centre support law, shared by standing and weight shifts.
 use super::*;
 use isometer_core::{
     PartId,
@@ -134,8 +131,6 @@ pub(super) fn standing(volume: &Volume, document: &BodyDocument, pose: &Pose) ->
     )
 }
 
-/// A planted support polygon is unchanged by the swinging foot or torso shift.
-/// Its key keeps exact oriented pad geometry and the selected bearing feet.
 pub(super) struct Bearing<'a> {
     volume: &'a Volume,
     entries: Memo<Vec<(PartId, narrow::Pad)>, Result<Vec<[i64; 2]>>>,

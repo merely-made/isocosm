@@ -1,15 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The lift's checks, shared by the tests and the bench's draws: SP1's
-//! profiles and corners, SP2's borders, means and relief. Each takes the
-//! function it checks, so a deliberately broken one can be shown to fail.
-
 use super::{EdgeProfile, Lattice};
 use crate::{Atlas, Border, Result, SiteId};
 use std::collections::BTreeMap;
 
-/// Every bordered side of every site, with its neighbour.
 fn bordered<A: Atlas>(a: &A) -> Vec<(SiteId, SiteId, Border)> {
     let mut out = Vec::new();
     for site in a.sites() {
@@ -22,8 +14,6 @@ fn bordered<A: Atlas>(a: &A) -> Vec<(SiteId, SiteId, Border)> {
     out
 }
 
-/// Every pair of neighbours gives the same exact surface at every base-grain
-/// point of their shared border. Returns how many border sides were compared.
 pub fn borders<A: Atlas>(a: &A, lattice: impl Fn(&A, SiteId) -> Result<Lattice>) -> Result<u64> {
     let mut lattices = BTreeMap::new();
     for site in a.sites() {
@@ -34,7 +24,6 @@ pub fn borders<A: Atlas>(a: &A, lattice: impl Fn(&A, SiteId) -> Result<Lattice>)
     let len = side / u64::from(super::SPANS);
     for (site, to, b) in bordered(a) {
         let (near, far) = (&lattices[&site], &lattices[&to]);
-        // A cliff span parts the two sites by design (ruling 744).
         let cliffs = super::cliff_spans(a, site, b.side)?;
         let stepped = |t: u64| {
             cliffs.iter().any(|(c, _)| u64::from(c.span) * len < t && t < u64::from(c.span + 1) * len)
@@ -53,9 +42,6 @@ pub fn borders<A: Atlas>(a: &A, lattice: impl Fn(&A, SiteId) -> Result<Lattice>)
     Ok(checked)
 }
 
-/// Each named site's exact surface, summed column by column over its
-/// base-grain columns, is its elevation times their count: the mean restricts
-/// to the skeleton. Brute force on purpose, so it tests the closed form.
 pub fn means<A: Atlas>(
     a: &A,
     sites: &[SiteId],
@@ -78,8 +64,6 @@ pub fn means<A: Atlas>(
     Ok(sites.len() as u64)
 }
 
-/// Every lattice point's detail stays within its site's relief. Returns how
-/// many sites were checked.
 pub fn reliefs<A: Atlas>(a: &A, lattice: impl Fn(&A, SiteId) -> Result<Lattice>) -> Result<u64> {
     let sites = a.sites();
     for &site in &sites {
@@ -96,8 +80,6 @@ pub fn reliefs<A: Atlas>(a: &A, lattice: impl Fn(&A, SiteId) -> Result<Lattice>)
     Ok(sites.len() as u64)
 }
 
-/// Every border's profile is the same bytes asked from either side. Returns
-/// how many border sides were compared.
 pub fn profiles<A: Atlas>(
     a: &A,
     profile: impl Fn(&A, SiteId, u8) -> Result<EdgeProfile>,
@@ -116,8 +98,6 @@ pub fn profiles<A: Atlas>(
     Ok(checked)
 }
 
-/// Every corner has one height whichever slot asks, and every border starts
-/// and ends at its corners' heights. Returns how many corners were checked.
 pub fn corners<A: Atlas>(a: &A, height: impl Fn(&A, SiteId, u8) -> Result<i64>) -> Result<u64> {
     let footprint = a.footprint();
     let n = footprint.sides;

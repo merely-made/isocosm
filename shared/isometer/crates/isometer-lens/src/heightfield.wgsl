@@ -1,42 +1,16 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-// The heightfield pass: per-pixel raymarch over a heightfield, the Voxel Space lineage
-// generalised from per-column spans to free pitch. Inputs are two images and
-// a camera; outputs are colour (rgb) and normalised hit distance (a), which
-// the grade pass reads as its fog and depth term.
-
 struct HeightfieldParams {
-    // Camera position in map units (x, height, z).
     eye: vec3<f32>,
     yaw: f32,
     pitch: f32,
-    // Horizontal field of view in radians.
     fov: f32,
-    // Furthest raymarch distance, map units.
     far: f32,
-    // Map side length in texels (square maps).
     map_side: f32,
 };
 
-// A capsule-chain body: up to 16 segments, each xyz + radius, smooth-
-// unioned. seg_count = 0 means no critter in frame. The bounding sphere
-// lets rays that miss skip the whole trace.
-// vec4-only on purpose: vec3 uniform packing is where layouts quietly
-// disagree between host and shader, and this struct already lost one debug
-// session to a perfectly round artefact.
 struct CritterParams {
-    // xyz = bounds centre, w = bounds radius.
     bounds: vec4<f32>,
-    // xyz = tint, w = capsule count.
     tint_count: vec4<f32>,
-    // Two eye spheres: xyz centre, w radius.
     eyes: array<vec4<f32>, 2>,
-    // Capsule j is pairs[2j] (a.xyz, ra) to pairs[2j+1] (b.xyz, rb).
-    // POSE_PAIRS is injected from MAX_CAPSULES rather than written twice.
     pairs: array<vec4<f32>, POSE_PAIRS>,
 };
 
@@ -53,7 +27,6 @@ struct VsOut {
 
 @vertex
 fn vs(@builtin(vertex_index) index: u32) -> VsOut {
-    // One fullscreen triangle.
     var corners = array<vec2<f32>, 3>(
         vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0),
     );
@@ -80,9 +53,6 @@ fn capsule_distance(p: vec3<f32>, a: vec3<f32>, b: vec3<f32>, r: f32) -> f32 {
     return length(pa - ba * h) - r;
 }
 
-// The body's distance field: capsules between consecutive segments, blended
-// by a smooth minimum. The blend IS the biology reading: parts flow into
-// each other the way kleptoplasty means them to.
 fn one_capsule(p: vec3<f32>, j: u32) -> f32 {
     let a = critter.pairs[2u * j];
     let b = critter.pairs[2u * j + 1u];
@@ -91,18 +61,10 @@ fn one_capsule(p: vec3<f32>, j: u32) -> f32 {
 
 fn critter_distance(p: vec3<f32>) -> f32 {
     let count = u32(critter.tint_count.w);
-    // Seeded from the first capsule, never from a big sentinel: mix(1e9,
-    // cd, 1.0) computes 1e9 + (cd - 1e9) at f32 precision, which cancels
-    // catastrophically to ~0 and turns the whole field into a hit. The
-    // giant-sphere artefact that cost this probe an evening was exactly
-    // that: a distance field reading zero everywhere inside the bounds.
     var d = one_capsule(p, 0u);
-    // Small against the segment radii: enough to fillet the joints, not
-    // enough to inflate the body into a ball.
     let k = 0.4;
     for (var j = 1u; j < count; j = j + 1u) {
         let cd = one_capsule(p, j);
-        // Polynomial smooth min.
         let h = clamp(0.5 + 0.5 * (d - cd) / k, 0.0, 1.0);
         d = mix(d, cd, h) - k * h * (1.0 - h);
     }
@@ -124,12 +86,10 @@ fn critter_normal(p: vec3<f32>) -> vec3<f32> {
     ));
 }
 
-// Sphere-trace the body along the ray; returns hit distance or -1.
 fn trace_critter(eye: vec3<f32>, dir: vec3<f32>) -> f32 {
     if (critter.tint_count.w < 0.5) {
         return -1.0;
     }
-    // Ray-sphere prefilter against the bounds.
     let oc = eye - critter.bounds.xyz;
     let b = dot(oc, dir);
     let c = dot(oc, oc) - critter.bounds.w * critter.bounds.w;
@@ -157,10 +117,8 @@ fn trace_critter(eye: vec3<f32>, dir: vec3<f32>) -> f32 {
 
 @fragment
 fn fs(in: VsOut) -> @location(0) vec4<f32> {
-    // Ray direction from yaw, pitch, and the pixel's ndc offset.
     let half_fov = params.fov * 0.5;
     let ray_yaw = params.yaw + in.ndc.x * half_fov;
-    // Vertical fov scales by the frame's implied aspect through ndc.y.
     let ray_pitch = params.pitch + in.ndc.y * half_fov * 0.5625;
     let dir = vec3(
         sin(ray_yaw) * cos(ray_pitch),
@@ -168,14 +126,6 @@ fn fs(in: VsOut) -> @location(0) vec4<f32> {
         cos(ray_yaw) * cos(ray_pitch),
     );
 
-    // March with a growing step: fine nearby where detail reads, coarse far
-    // away where fog eats it anyway. On a hit, one binary refinement pass
-    // tightens the surface so nearby terrain does not stairstep.
-    // Budget check: 0.35-unit steps to ~12 units, then 3% geometric growth
-    // reaches past 2000 units well inside 300 iterations, so params.far is
-    // the binding limit rather than the loop. An earlier cut grew at 1.2%
-    // and silently topped out near 155 units, which painted every distant
-    // vista as sky.
     var t = 0.5;
     var hit = false;
     var at = params.eye;
@@ -197,12 +147,8 @@ fn fs(in: VsOut) -> @location(0) vec4<f32> {
         let normal = critter_normal(p);
         let sun = normalize(vec3(0.4, 0.8, 0.3));
         let light = clamp(dot(normal, sun), 0.0, 1.0);
-        // A rim term so the silhouette pops off the terrain, which is most
-        // of small-body legibility under a starved palette.
         let rim = pow(1.0 - clamp(dot(normal, -dir), 0.0, 1.0), 2.0) * 0.35;
         var base = critter.tint_count.xyz;
-        // An eye is a dark dot wherever the eye field comes closer than the
-        // body surface: the cheapest face a creature can have.
         if (eye_distance(p) < 0.05) {
             base = base * 0.12;
         }
@@ -211,8 +157,6 @@ fn fs(in: VsOut) -> @location(0) vec4<f32> {
     }
 
     if (!hit) {
-        // Sky: a vertical gradient the grade pass tints. Distance 1.0 marks
-        // "no terrain" for the fog term.
         let sky = mix(vec3(0.65, 0.72, 0.80), vec3(0.35, 0.45, 0.62), clamp(ray_pitch * 3.0 + 0.3, 0.0, 1.0));
         return vec4(sky, 1.0);
     }
@@ -230,8 +174,6 @@ fn fs(in: VsOut) -> @location(0) vec4<f32> {
     }
     at = params.eye + dir * hi;
 
-    // Slope shading from the heightfield gradient: cheap, and the grade
-    // pass's ramp decides how harsh it reads.
     let e = 1.5;
     let dx = terrain_height(at.xz + vec2(e, 0.0)) - terrain_height(at.xz - vec2(e, 0.0));
     let dz = terrain_height(at.xz + vec2(0.0, e)) - terrain_height(at.xz - vec2(0.0, e));

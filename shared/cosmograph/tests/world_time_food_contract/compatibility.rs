@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::rules::PortFeeding;
 
@@ -114,8 +111,6 @@ fn a_food_query_cannot_reference_a_selectorless_manual_feed() {
                 .unwrap(),
             1
         );
-        // The ordinary birth already references this feed. Remove that
-        // reference before qualifying the otherwise valid manual grammar.
         g.rules.processes.remove("ecology:birth-1");
         let feed = g.rules.processes.get_mut("ecology:feed-1").unwrap();
         feed.target = None;
@@ -128,8 +123,6 @@ fn a_food_query_cannot_reference_a_selectorless_manual_feed() {
         assert_eq!(manual.sim.matter(), total);
         replay(&manual);
 
-        // A population query has no explicitly supplied target. Its feed
-        // must therefore declare the selector whose population it reads.
         food_gate(&mut g, "ecology:feed-1", 1, 1);
         let error = match Session::new(g, mode) {
             Err(why) => why,

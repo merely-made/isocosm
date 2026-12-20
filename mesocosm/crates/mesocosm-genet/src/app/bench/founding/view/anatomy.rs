@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use super::super::diagram;
 use cosmograph::rules::Facing;
@@ -79,8 +76,6 @@ pub(super) fn show(p: &Panel, out: &mut Vec<Child>) {
         return;
     };
     out.push(heading(format!("{} · body map", p.lineage)));
-    // What a grown body of this recipe does, read off the body: its
-    // kingdom is what it was drawn as and decides none of it.
     if let Some(line) = genesis.lineages.get(&p.lineage)
         && let Some(development) = &line.development
         && let Ok(sheet) = cosmograph::lineage::sheet::of(&genesis.rules, &genesis.lineages, &p.lineage, development)

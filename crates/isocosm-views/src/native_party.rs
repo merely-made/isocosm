@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A shared recorded map is a separate view; it never edits a member's knowing.
-
 use cambium::{TextInput, caret_text_field, clickable, el, lens, text,
     graph_canvas_swatch_with_drag_and_relations};
 use isocosm_campaign::{Overmap, OvermapNode};
@@ -29,22 +24,18 @@ pub enum PartyRequest {
 pub struct PartyView {
     pub cursor: NativeCursor, pub source: String, pub table: Option<String>, pub participant: Id,
     pub subject: Option<Id>, pub shared: bool, pub map: SharedMap, pub here: Option<Id>,
-    /// Only exact accepted disclosure keys are resolved into native facts.
     pub events: std::collections::BTreeMap<String, Option<cosmograph::schema::Event>>,
     pub dm: bool, pub journeys: Vec<isocosm_native::native::joint_journey::JourneyView>,
     pub journey_authoring: Vec<String>, pub journey_quote: Option<crate::JourneyQuote>,
     pub overmap: Option<isocosm_native::native::overmap::OvermapReading>,
     pub hooks: Vec<isocosm_native::native::hooks::GoalHook>,
     pub polities: Vec<cosmograph::polities::PolityReading>,
-    /// Places read off their residents, for GM authority only (World 10).
     pub places: Vec<isocosm_native::native::places::PlaceView>,
     pub knowledge: Option<isocosm_native::native::party::KnowledgeReading>,
     pub location_authoring: std::collections::BTreeMap<Id, cosmograph::schema::Location>,
 }
 
 impl PartyView {
-    /// Only the legacy graph's node layout is reused. Native route labels keep
-    /// their full u64 travel values in the Swatch, outside its u32 edge type.
     pub fn layout(&self) -> Overmap {
         if let Some(read) = &self.overmap {
           if !read.cells.is_empty() {
@@ -59,7 +50,6 @@ impl PartyView {
         let nodes = self.map.places.values().map(|place| OvermapNode {
             id: format!("site:{}", place.site), name: place.authored.as_ref().map(|p| p.name.clone())
                 .unwrap_or_else(|| format!("Site {}", place.site)),
-            // A presentation anchor only. It drives neither geometry nor travel.
             at: place.authored.as_ref().and_then(|p| p.position).unwrap_or((0, 0)),
             site: place.authored.as_ref().and_then(|p| p.map.clone()),
         }).collect();

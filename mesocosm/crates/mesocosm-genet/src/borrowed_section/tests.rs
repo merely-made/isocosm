@@ -1,12 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::{Command, Execution, Founding, attention::{Region, WindowAttention}, directing::Played, schema::Method};
 use isometer::{FrameRequest, SceneProducer};
 
 pub(super) fn fixture() -> (Session, Id, Id, u64, Id) {
-    // A played world is mapped (783): the close-up lifts its site's terrain.
     let grid = cosmograph::map::Grid { width: 2, height: 2, ..cosmograph::map::Grid::drawn(11) };
     let genesis = Founding { seed: 11, sites: 4, map: Some(cosmograph::map::Layout::Grid(grid)),
         population: 24, cohort_size: 1, lineages: 3,

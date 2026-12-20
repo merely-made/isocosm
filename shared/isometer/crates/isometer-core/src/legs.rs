@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Paid serial leg geometry, shared by native admission and presentation.
-//! Fixed-point arithmetic keeps the native answer independent of float math.
 use crate::{BodyDocument, PartId, Role, classify};
 use std::collections::BTreeSet;
 mod collision;
@@ -24,7 +20,6 @@ pub struct Skin {
     pub connector: Capsule,
 }
 impl Skin {
-    /// Conservative bounds of these already solved links, pad and connector.
     pub fn occupied(&self) -> [Bounds; 3] {
         let neck = self.connector.bounds();
         [
@@ -69,8 +64,6 @@ fn centre(doc: &BodyDocument, id: PartId) -> Option<Point> {
     Some(doc.place(id, p.half_extent)?.map(|v| i64::from(v) * UNIT))
 }
 
-/// The existing terminal-foot, upright-shin, lateral-thigh graph convention.
-/// A severed link withdraws the chain; names and volume tags are irrelevant.
 pub fn chains(doc: &BodyDocument) -> Vec<Leg> {
     let parents: BTreeSet<_> = doc
         .living()
@@ -133,7 +126,6 @@ pub fn chains(doc: &BodyDocument) -> Vec<Leg> {
         let rest_knee = [0, 1, 2].map(|k| c[k] + outward[k] * (hx - radius * 3 / 2));
         let sole = [f[0], f[1] - i64::from(foot.half_extent[1]) * UNIT, f[2]];
         let rest_ankle = [l[0], sole[1] + radius * 3, l[2]];
-        // Axis permutation from the foot's exact attachment yaw.
         let Some(fa) = doc.place(foot.id, [0; 3]) else {
             continue;
         };
@@ -163,8 +155,6 @@ pub fn chains(doc: &BodyDocument) -> Vec<Leg> {
 }
 
 impl Leg {
-    /// Fixed lengths, with at most fixed-point rounding error. Refuse targets
-    /// outside the paid chain's reach rather than stretching a link.
     pub fn solve(&self, sole: Point) -> Option<[Point; 2]> {
         let target = [0, 1, 2].map(|k| sole[k] + self.ankle_offset[k]);
         let delta = sub(target, self.shoulder);
@@ -175,10 +165,6 @@ impl Leg {
         }
         let along = ((i128::from(a).pow(2) - i128::from(b).pow(2) + i128::from(distance).pow(2))
             / (2 * i128::from(distance))) as i64;
-        // A horizontal rest thigh can be collinear with a raised ankle.
-        // Projecting that thigh alone flips the knee from above to below the
-        // ground on the first lift sample. Give its anatomical bend plane a
-        // stable upward component through that singularity.
         let pole = sub(self.knee, self.shoulder);
         let pole = [pole[0], pole[1] + a, pole[2]];
         let projection = (dot(pole, delta) / i128::from(distance)) as i64;
@@ -199,8 +185,6 @@ impl Leg {
         Some([knee, target])
     }
 
-    /// Conservative occupied bounds of the same two capsules and rigid pad
-    /// used by the smooth renderer. Bounds remain fixed-point body-local.
     pub fn occupied(&self, sole: Point) -> Option<[(PartId, Bounds); 3]> {
         let [upper, lower, foot] = self.skin(sole)?.occupied();
         Some([(self.upper, upper), (self.lower, lower), (self.foot, foot)])

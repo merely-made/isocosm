@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::fixtures::session::timed_action_world_with_practice_striker_at_target;
 use crate::{GameEvent, GameIntent, ItemLocation, Name, Session, World, WorldConfig};

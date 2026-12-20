@@ -1,5 +1,3 @@
-//! Small authored board shared by the runnable example and its integration
-//! checks. It supplies declared casting resources, not new schema defaults.
 use isocosm_campaign::{EquipmentSlot, Inventory, ItemId, ItemInstance};
 use isocosm_core::{Facing, FieldValue, MapDocument, Rng, SheetData, Token, TokenId};
 use isocosm_system::{active_effects::*, pf2e_srd, srd_5e};

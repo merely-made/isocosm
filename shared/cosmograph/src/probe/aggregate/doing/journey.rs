@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Own upkeep/birth continue off-site; site operations do not (820–823).
-
 use super::*;
 
 impl Doing<'_> {
@@ -11,9 +6,6 @@ impl Doing<'_> {
         else { Err("actor has no resident site".into()) }
     }
 
-    /// Generic paid births retain exactly the native parent's form and
-    /// remaining journey, clearing all but provisioned matter (TD6, 821).
-    /// A completed prototype is hatched per represented member, without draws.
     pub(super) fn provisioned_birth(&mut self, provision: &Ledger) -> Result<bool> {
         let mut child = self.member.clone();
         child.accounts.clear();
@@ -45,8 +37,6 @@ impl Doing<'_> {
         Ok(true)
     }
 
-    /// Keep the same authored deposit amount and timing after arrival.
-    /// This is the native staged rule, not an invented bulk deposit.
     pub(super) fn carried(&self, e: Effect) -> Option<Effect> {
         if self.member.journey.is_none() { return Some(e); }
         match e {

@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bench world with an authored item custody provider and a stock-costing equip.
 use super::*;
 use isometer_core::VolumeRef;
 use cosmograph::geometry::Body;
@@ -19,7 +15,6 @@ pub const CAPACITY: i64 = 200;
 pub const ITEM_MG: u64 = 120;
 pub const WEAR_MG: u64 = 10;
 
-/// A one-part physical body: founded critters carry none until embodied.
 pub fn body() -> BodyDocument { BodyDocument::new(VolumeRef([0; 32]), [1, 1, 1]) }
 
 fn custody_process(id: &str, present: bool, effects: Vec<Effect>) -> Process {
@@ -28,12 +23,10 @@ fn custody_process(id: &str, present: bool, effects: Vec<Effect>) -> Process {
     p
 }
 
-/// `world` plus hands that carry up to `CAPACITY` mg, and a wear that spends `WEAR_MG` of the actor's timber.
 pub fn custody_world(seed: u64) -> World {
     let mut w = world(seed);
     let g = &mut w.genesis;
     let root = body().root;
-    // Each played body gets its physical document at founding; the first holds its timber in its part.
     let matter: BTreeSet<_> = g.rules.accounts.iter()
         .filter(|(_, kind)| matches!(kind, AccountKind::Matter { .. })).map(|(key, _)| key.clone()).collect();
     for id in w.bodies {
@@ -58,7 +51,6 @@ pub fn custody_world(seed: u64) -> World {
     w
 }
 
-/// An inert, embodied item of `mg` timber at `site`, issued through the native door.
 pub fn arrive_item(s: &mut Session, w: &World, site: Id, mg: u64) -> Id {
     let lineage = s.sim.state().population.get(w.bodies[0]).unwrap().lineage.clone();
     let out = s.command(Command::Arrive(Arrival { lineage, site, method: Method::Inert,
@@ -69,7 +61,6 @@ pub fn arrive_item(s: &mut Session, w: &World, site: Id, mg: u64) -> Id {
     item
 }
 
-/// Body 0 is controlled by the first participant, body 1 by the second, body 2 by the third.
 pub fn session(w: &World) -> (Session, [Id; 3]) {
     let mut s = Session::new(w.genesis.clone(), Execution::Individuals).unwrap();
     let players = w.bodies.map(|body| join_take(&mut s, body));
@@ -86,7 +77,6 @@ pub fn custody_acted(outcome: cosmograph::Result<String>) -> custody::CustodyAct
     serde_json::from_str(&outcome.unwrap()).unwrap()
 }
 
-/// The actor starts a native journey to `away` and the clock runs it to arrival.
 pub fn depart(s: &mut Session, actor: Id) {
     let receipt: Receipt = serde_json::from_str(&s.command(
         Command::Act { actor, target: None, process: GO.into(), cause: None }).unwrap()).unwrap();

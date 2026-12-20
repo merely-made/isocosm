@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use isocosm_campaign::{DraftMap, ItemProposal, StoryletProposal};
 use cosmograph::asserted::{Applied, Assertion};
@@ -8,7 +5,6 @@ use cosmograph::asserted::{Applied, Assertion};
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ActiveContent {
     pub maps: BTreeMap<Key, DraftMap>, pub storylets: BTreeMap<Key, StoryletProposal>,
-    /// Offers only; these issue no native stock or automatic inventory reward.
     pub rewards: Vec<ItemProposal>, pub choreography: Vec<Choreography>,
 }
 
@@ -45,8 +41,6 @@ pub fn active_content(session: &Session, game: &[u8], access: OrdinaryAccess) ->
     merge_content(bindings.catalogue().unwrap_or(&Catalogue::default()))
 }
 
-/// Public presentation from accepted packs, without exposing dormant proposals
-/// or private content through the DM catalogue reading.
 pub fn accepted_choreography(session: &Session, game: &[u8]) -> Result<Vec<Choreography>, String> {
     let bindings = GameBindings::decode(game)?;
     bindings.validate(session)?;

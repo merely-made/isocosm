@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! PG7's checks: places from the columns equal the cell-by-cell derivation
-//! over the realized volume, on seeded edit sequences, under both covers,
-//! with necks and a cutting cap; beside a control that seeds rooms only at
-//! carved cells and misses a room that solid exceptions wall in.
-
 use crate::draw;
 use crate::edit::{Edit, Op, Shape, SiteRule};
 use crate::fixture::Grid;
@@ -16,8 +8,6 @@ use std::collections::BTreeMap;
 
 const SIDE: i64 = 32;
 
-/// Spheres and boxes carved and filled about the surface, some of them
-/// shells that wall rule air in.
 fn edits(seed: u64, grid: &Grid, n: u64) -> Vec<(SiteId, Edit)> {
     let rule = SiteRule::of(grid, 0).unwrap();
     (0..n)
@@ -84,7 +74,6 @@ fn a_room_walled_in_by_fills_is_found_and_a_control_without_seeds_beside_them_mi
     let mut grid = Grid::drawn(1, 1, 1, 64, false);
     grid.skeleton = vec![[20, 0, 10]];
     let fill = |min: [i64; 3], max: [i64; 3]| (0, Edit { op: Op::Fill(3), shape: Shape::Box { min, max } });
-    // A shell on the ground: four walls and a roof over rule air.
     let shell = [
         fill([4, 21, 4], [12, 26, 5]),
         fill([4, 21, 11], [12, 26, 12]),
@@ -99,8 +88,6 @@ fn a_room_walled_in_by_fills_is_found_and_a_control_without_seeds_beside_them_mi
         assert_eq!(ours, Places::by_cells(&v, rules).unwrap());
         let inside = ours.place_at([8, 22, 8]).unwrap();
         assert_eq!(ours.places[&inside].kind, Kind::Room, "{cover:?}");
-        // Control: the seeds beside solid exceptions dropped, as if only a
-        // carve could make a room.
         let cells = Cells::new(&v, rules);
         let walled = |a: [i64; 3]| shell.iter().any(|(_, e)| {
             let [lo, hi] = e.shape.extent(&grid).unwrap();

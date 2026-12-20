@@ -1,30 +1,9 @@
-//! The consuming game's half of Law C, against real Mesocosm bytes.
-//!
-//! > Same seed format whether authored by play or by RNG, at every import slot
-//! > in every game. Player history *displaces* procedural content; it never
-//! > gates it.
-//!
-//! Mesocosm's own suite proves the two records are structurally identical when
-//! it writes them. That is the easier half — a writer can hardly be surprised
-//! by its own output. The claim that matters is about the *consumer*, and it
-//! can only be tested here: given two files and no other information, this
-//! campaign must have no way to sort them.
-//!
-//! Both fixtures come from `cargo run -p mesocosm-core --example
-//! emit_chronicles`; their payloads are unchanged since (they hold no deeds),
-//! and their headers were moved to v1 (case 1040), then v2 (case 1069), by
-//! wing-formats' `upgrade_chronicle`. `played.chronicle` is a
-//! critter driven through the world until it had eaten several dozen
-//! organisms; `rng.chronicle` is one nobody ever ran.
-
 use cosmograph::asserted::HistoryLine;
 use isocosm_campaign::{Arrival, ChronicleError};
 
 const PLAYED: &[u8] = include_bytes!("campaign_fixtures/played.chronicle");
 const RNG: &[u8] = include_bytes!("campaign_fixtures/rng.chronicle");
 
-/// Everything this campaign can learn about an arriving creature, which is
-/// exactly the surface a consumer could try to sort on.
 fn observable(bytes: &[u8]) -> (u32, usize, usize, usize) {
     let arrival = Arrival::read(bytes).expect("a valid chronicle");
     (
@@ -37,8 +16,6 @@ fn observable(bytes: &[u8]) -> (u32, usize, usize, usize) {
 
 #[test]
 fn both_arrive_through_the_same_door() {
-    // No branch, no second code path, no fallback. If importing a played
-    // creature ever needed its own handling, this is where that would appear.
     for bytes in [PLAYED, RNG] {
         let arrival = Arrival::read(bytes).expect("both read identically");
         assert!(arrival.chronicle().parts.len() > 1);
@@ -53,8 +30,6 @@ fn both_arrive_through_the_same_door() {
 
 #[test]
 fn nothing_this_campaign_can_observe_sorts_them() {
-    // The heart of it. Every question the consumer can ask returns the same
-    // *kind* of answer for both, and no answer means "this one was played".
     let (played_species, played_parts, played_eaten, played_deeds) = observable(PLAYED);
     let (rng_species, rng_parts, rng_eaten, rng_deeds) = observable(RNG);
 
@@ -69,9 +44,6 @@ fn nothing_this_campaign_can_observe_sorts_them() {
 
 #[test]
 fn size_does_not_give_the_played_one_away() {
-    // Nobody needs an is_player_made flag to break Law C: it is enough that
-    // generated creatures are always small. The two fixtures are deliberately
-    // comparable, so a part count carries no signal.
     let (_, played_parts, _, _) = observable(PLAYED);
     let (_, rng_parts, _, _) = observable(RNG);
 
@@ -85,8 +57,6 @@ fn size_does_not_give_the_played_one_away() {
 
 #[test]
 fn both_take_a_roster_slot_of_the_same_shape() {
-    // The import slot Law C talks about. An authored NPC, a played critter,
-    // and a generated one are all a WorldCharacter with the same fields.
     let played = Arrival::read(PLAYED).unwrap().character("a", "Mire");
     let generated = Arrival::read(RNG).unwrap().character("b", "Thal");
 
@@ -104,8 +74,6 @@ fn both_take_a_roster_slot_of_the_same_shape() {
 
 #[test]
 fn history_lands_on_both_identically() {
-    // Displacement rather than gating: the generated creature is not a
-    // second-class citizen of the campaign.
     for bytes in [PLAYED, RNG] {
         let mut arrival = Arrival::read(bytes).unwrap();
         let before = arrival.chronicle().parts.len();
@@ -144,9 +112,6 @@ fn a_truncated_arrival_is_refused_rather_than_half_read() {
 
 #[test]
 fn a_version_bump_in_a_real_fixture_is_refused() {
-    // Drift insurance. If Mesocosm changes the chronicle's shape without
-    // bumping, the round-trip tests above fail; if it bumps, this one explains
-    // why in one line.
     let mut bumped = PLAYED.to_vec();
     bumped[8..10].copy_from_slice(&3u16.to_le_bytes());
     assert_eq!(

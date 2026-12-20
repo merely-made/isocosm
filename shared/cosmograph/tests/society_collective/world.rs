@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The charter world plus a project-deciding process, and a polity-owned bench reservation.
 use super::*;
 use cosmograph::{projects::{DecisionPolicy, Permission}, rules::Target};
 
@@ -16,13 +12,11 @@ pub fn collective_world(seed: u64) -> World {
     w
 }
 
-/// A lot of timber owned by the polity under `policy`.
 pub fn polity_lot(key: &str, site: Id, amount: u64, polity: Id, policy: DecisionPolicy) -> StockLot {
     StockLot { key: key.into(), source: StockSource::Site(site), account: TIMBER.into(), amount,
         owners: BTreeSet::from([Owner::Polity(polity)]), collectives: BTreeMap::from([(polity, policy)]) }
 }
 
-/// The polity `a` founded with `b`, and its bench reserved from two polity lots under `policy`.
 pub struct Owned { pub s: Session, pub p: [Id; 3], pub polity: Id, pub project: ProjectId, pub mass: u128 }
 
 pub fn owned(w: &World, policy: DecisionPolicy) -> Owned {

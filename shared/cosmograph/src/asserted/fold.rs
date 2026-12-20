@@ -1,13 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A run of assertions folded into what they assert, by authored key, with
-//! no world behind them: how a campaign with the sim off reads its world
-//! (768). The same entries replay onto a native session when it switches on.
-
 use super::*;
 
-/// What a run of assertions holds.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Asserted {
     pub factions: BTreeMap<Key, Faction>,
@@ -15,32 +7,24 @@ pub struct Asserted {
     pub routes: BTreeMap<Key, Route>,
     pub characters: BTreeMap<Key, Character>,
     pub laws: BTreeMap<Key, Law>,
-    /// In the table's time order, the order asserted breaking ties.
     pub history: Vec<HistoryLine>,
     pub facts: BTreeMap<Key, Fact>,
-    /// Map edits, storylets applied and packs forced (795).
     pub records: Records,
-    /// Retained author assertions; native source/owner validation needs a Session.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub stock_ownership: BTreeMap<Key, crate::projects::StockLot>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub spread_ownership: BTreeMap<Key, (crate::spread::Identity, crate::projects::StockLot)>,
 }
 
-/// Why a fold refused an assertion.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Refused {
-    /// It has no key.
     Keyless,
-    /// Something else is asserted under its key.
     Otherwise(Key),
-    /// A route or a map names a place not yet asserted.
     Unplaced(Key),
 }
 
 type Folded = std::result::Result<bool, Refused>;
 
-/// Holds `value` under `key` once: the same again is nothing new.
 fn once<T: Clone + PartialEq>(map: &mut BTreeMap<Key, T>, key: &str, value: &T) -> Folded {
     match map.get(key) {
         Some(was) if was == value => Ok(false),
@@ -53,7 +37,6 @@ fn once<T: Clone + PartialEq>(map: &mut BTreeMap<Key, T>, key: &str, value: &T) 
 }
 
 impl Asserted {
-    /// Folds entries in order; the first refused one stops the fold.
     pub fn fold<'a>(
         entries: impl IntoIterator<Item = &'a Assertion>,
     ) -> std::result::Result<Self, Refused> {
@@ -64,7 +47,6 @@ impl Asserted {
         Ok(folded)
     }
 
-    /// Folds one assertion in; true when it changed what is held.
     pub fn apply(&mut self, assertion: &Assertion) -> Folded {
         let key = assertion.key();
         if key.trim().is_empty() {
@@ -107,7 +89,6 @@ impl Asserted {
         }
     }
 
-    /// Folds a group's assertions whole, or refuses and holds nothing new.
     fn group(&mut self, a: &Applied, pack: bool) -> Folded {
         let held = match pack {
             true => self.records.packs.get(&a.key),

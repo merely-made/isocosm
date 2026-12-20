@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Table input over native constitutional operations and their actual body acts.
-
 use cosmograph::{Command, Session, institutions::Change, schema::{Id, Key, Tick}};
 use cosmograph_overlay::{EntityHandle, OrdinaryAccess};
 use serde::{Deserialize, Serialize};

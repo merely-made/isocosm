@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit authored source admission and this actual body's held readings.
-
 use cosmograph::{Session, knowing::{statements, terrain}, party::Details, schema::{Id, Key}};
 use cosmograph_overlay::{EntityHandle, OrdinaryAccess, Pointable, Seat, vtt::{Assertion, Fact}};
 use serde::{Deserialize, Serialize};
@@ -29,7 +24,6 @@ pub struct KnowledgeReading {
     pub native: Key, pub game: Key,
 }
 
-/// Old assertion arrays remain the actual author door. This builds no new world.
 pub fn statement_admission(session: &Session, game: &[u8], access: OrdinaryAccess,
     input: &StatementInput) -> Result<super::super::AdmissionBatch, String> {
     super::super::movement::current_access(session, access)?;
@@ -57,7 +51,6 @@ pub fn submit_statement_source(session: &mut Session, game: Vec<u8>, access: Ord
     super::super::submit_game_access(session, game, &bytes, access)
 }
 
-/// Native allocates the real identity. Authoring reveals no identity to a body.
 pub fn submit_location(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     input: &LocationInput) -> Result<(String, Vec<u8>), String> {
     super::super::movement::current_access(session, access)?;
@@ -81,8 +74,6 @@ pub fn read_knowledge(session: &Session, game: &[u8], access: OrdinaryAccess) ->
         native: super::super::physical_map::physical_source(session), game: cosmograph::digest(&game) }))
 }
 
-/// Exact source keys for an explicit share; no implicit all-known disclosure.
 pub fn detail_keys(held: &Details) -> Result<Vec<Key>, String> { Ok(held.ids()?.into_iter().collect()) }
 
-/// The public kinds a newly authored grammar must explicitly admit.
 pub const NOTE_KINDS: [&str; 3] = [statements::SOURCE, statements::HELD, terrain::HELD];

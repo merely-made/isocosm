@@ -1,41 +1,22 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Out of view a forager travels (case 1084; doctrine Bodies 16, Stack 12).
-//! In a world with a walking speed, a posed forager no round walks chooses
-//! its meal at the place graph's grain: among the food it detects, the one
-//! nearest by the route over its site's Places that its body fits, and no
-//! nearer than its gap. It
-//! departs with the route's travel time at its speed and keeps its stance
-//! until it arrives, then stands at its meal, or near where the meal stood
-//! when it is gone. No step or route search runs on the way. Bodies a round
-//! walks keep the game's steps.
-
 use super::*;
 
-/// A forager on its way to a meal.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Travel {
     pub target: Id,
-    /// Where the meal stood when the forager left.
     pub at: [i64; 3],
     pub arrives: Tick,
 }
 
 impl Simulation {
-    /// Whether this world's out-of-view foragers travel.
     pub(crate) fn travels(&self) -> bool {
         self.genesis.rules.speed.is_some() && self.foraging_enabled()
     }
 
-    /// Whether `id` travels: in a travelling world, posed and in no
-    /// participant's round foreground.
     pub(crate) fn travels_out_of_view(&self, id: Id) -> bool {
         self.travels() && self.state.spatial_poses.contains_key(&id) && !self.in_view().contains(&id)
     }
 
-    /// The bodies some participant's round walks.
     pub(crate) fn in_view(&self) -> BTreeSet<Id> {
         self.state.attention.participants().into_iter().flat_map(|p| self.foreground(p)).collect()
     }
@@ -44,8 +25,6 @@ impl Simulation {
         self.state.spatial_poses.get(&id).is_some_and(|r| r.travel.is_some())
     }
 
-    /// The cost of the cheapest route between `actor`'s place and
-    /// `target`'s that its walking body fits, in base units.
     fn place_route(&self, actor: Id, target: Id, walk: &str) -> Option<u64> {
         let from = self.spatial_pose_at_start(actor)?;
         let to = self.spatial_pose_at_start(target)?;
@@ -61,8 +40,6 @@ impl Simulation {
         Some(places.route(start, end, &profile.body)?.0)
     }
 
-    /// A traveller's meal: the detected food beyond reach and within
-    /// search, nearest by place route, then by identity.
     pub(super) fn travel_target(&self, actor: Id, walk: &str, f: &Foraging) -> Option<Id> {
         let feed = &self.genesis.rules.processes[&f.feed];
         let food = self.food_candidates(actor, feed, f);
@@ -76,11 +53,6 @@ impl Simulation {
             .map(|(_, id)| id)
     }
 
-    /// The meal `actor` heads for under walking profile `walk`, at place
-    /// grain (case 1084, D62): the choice an out-of-view traveller gets, so
-    /// a body in view and one out of view head for the same meal. `None`
-    /// when the body has no need, food is in reach, or no meal is within
-    /// search by a route its body fits.
     pub fn meal_target(&self, actor: Id, walk: &str) -> Option<Id> {
         let f = self.foraging_policy(walk)?;
         if self.food_need_score(actor, &self.genesis.rules.processes[&f.feed]) <= 0 {
@@ -89,12 +61,8 @@ impl Simulation {
         self.travel_target(actor, walk, f)
     }
 
-    /// The journey a chosen walk to `target` makes: its route's cost at
-    /// the body's speed, in whole ticks.
     pub(crate) fn departure(&self, actor: Id, target: Id, walk: &str) -> Result<Travel> {
         let speed = self.genesis.rules.speed.ok_or("travel needs a world speed")?;
-        // Within a place the graph charges nothing, so the way is at least
-        // the gap to the meal.
         let gap = self.food_gap(actor, target).ok_or("chosen meal is not posed")?;
         let cost = self.place_route(actor, target, walk).ok_or("no route to the chosen meal")?.max(gap);
         let doc = self.body_at_start(actor).and_then(|b| b.body.as_ref()).ok_or("traveller has no body")?;
@@ -114,7 +82,6 @@ impl Simulation {
         }
     }
 
-    /// Lands every traveller due by now, at the end of a tick.
     pub(crate) fn arrive_travellers(&mut self) {
         let Some(t) = self.genesis.rules.spatial_templates.clone() else { return };
         if !self.travels() || !self.tiering() {

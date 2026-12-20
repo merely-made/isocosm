@@ -1,11 +1,3 @@
-# SPDX-License-Identifier: CC-BY-SA-4.0
-# The Muto Corpus and Muto Terram formulaic spells, learnable in the first
-# slice (case 1063). `procedure` names the effect record a spell casts
-# through; a spell without one is learned but refused at the table, with
-# its reason. Summaries are original; names, levels and parameters follow the
-# reviewed Definitive core, blob f2e07311e5d5db317a79b3abdea50dd81e010998.
-# Based on the material for Ars Magica, copyright 1993-2024, licensed by
-# Trident, Inc. d/b/a Atlas Games, under CC BY-SA 4.0.
 version = 1
 
 [[spell]]

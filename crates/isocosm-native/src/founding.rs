@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Native campaign founding; portable table content stays beside its history.
-
 use isocosm_campaign::CampaignStore;
 use crate::native::{ContractError, Reading, Replay, ReplayError};
 use cosmograph::{Execution, asserted::{Applied, Assertion}, history::Saved, simulation::Genesis};
@@ -28,8 +23,6 @@ pub use editions::{PackSet, RuleSelection, default_edition, edition_label, editi
 pub use isocosm_system::ars::policy::{Options as ArsRuleOptions, RuleKind as ArsRuleKind, target_label};
 pub use generation::GenerationOrigin;
 
-/// The VTT's declared vocabulary; other kinds remain the caller's founding
-/// choice. A table keeps place notes, so a place can be told (case 1066).
 pub fn table_genesis(mut genesis: Genesis) -> Genesis {
     for kind in ["reveal", "narration", "history", "vtt:hook", cosmograph::rules::PLACE_NOTE] {
         genesis.rules.note_kinds.insert(kind.into());
@@ -55,7 +48,6 @@ impl fmt::Display for FoundingError {
 }
 impl std::error::Error for FoundingError {}
 
-/// One native authority plus authored map and table content.
 #[derive(Clone, Debug)]
 pub struct Campaign {
     replay: Replay,
@@ -63,7 +55,6 @@ pub struct Campaign {
     origin: Option<GenerationOrigin>,
 }
 
-/// Public save carries the native history once, without a CampaignWorld fold.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CampaignSaved {
     pub native: Saved,
@@ -71,7 +62,6 @@ pub struct CampaignSaved {
     pub origin: Option<GenerationOrigin>,
 }
 
-/// Host staging keeps private facts separate from the public campaign save.
 #[derive(Clone, Debug)]
 pub struct Prepared {
     pub campaign: Campaign,
@@ -79,14 +69,12 @@ pub struct Prepared {
 }
 
 impl Campaign {
-    /// Caller supplies the complete native world; no native rates are selected here.
     pub fn from_draft(
         genesis: Genesis, draft: &CampaignDraft, mode: Execution,
     ) -> Result<Prepared, FoundingError> {
         Self::from_draft_for(genesis, draft, mode, Purpose::Head, None)
     }
 
-    /// Found a campaign under the host's explicit head or bench policy.
     pub fn from_draft_for(
         genesis: Genesis, draft: &CampaignDraft, mode: Execution,
         purpose: Purpose, offered: Option<Offered<'_>>,
@@ -124,14 +112,11 @@ impl Campaign {
             origin: self.origin.clone() }
     }
 
-    /// Found the campaign under `edition` (case 1029), one of [`editions`],
-    /// pinning its bundled pack (case 1067).
     pub fn with_edition(&self, edition: &str) -> Result<Self, FoundingError> {
         let set = PackSet::bundled(edition).map_err(FoundingError::Content)?;
         self.with_packs(set)
     }
 
-    /// Found the campaign on a pack set: an edition and the packs it plays.
     pub fn with_packs(&self, set: PackSet) -> Result<Self, FoundingError> {
         let mut content = self.content.clone();
         content.edition = set;
@@ -155,7 +140,6 @@ impl Campaign {
         Ok(Self { replay, ..self.clone() })
     }
 
-    /// Native admission; table metadata grants no control.
     pub fn with_commands(
         &self, commands: &[cosmograph::Command], ticks: cosmograph::schema::Tick,
     ) -> Result<Self, ReplayError> {
@@ -163,7 +147,6 @@ impl Campaign {
         Ok(Self { replay, ..self.clone() })
     }
 
-    /// Explicit forced acceptance; ordinary pack requirements remain host decisions.
     pub fn force_pack(&self, applied: Applied) -> Result<Self, ReplayError> {
         self.with_assertions(&[Assertion::PackForced(applied)])
     }

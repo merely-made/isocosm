@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit C11 world inputs, without changing C10's generator or columns.
-
 use cosmograph::{Command, Execution, Founding, Session, probe::{Crowd,ProbeWorld,readings::spreads},
     rules::{AccountKind,Expr,Reading}, schema::{Id,Route},
     spread::{self,CapacityLayer,CapacityModifier,CapacityRules,CapacitySource,Identity,Placement,Stacking,Substrate,Supply}};

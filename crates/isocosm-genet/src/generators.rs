@@ -1,11 +1,3 @@
-//! The worldbuilding generator lane: preview, reroll, commit.
-//!
-//! Generation is host-side and seeded from an entropy tape, so a fixed
-//! `ISOCOSM_GEN_SEED` replays the same world. A preview is not yet world
-//! state; committing is what turns it into replicated events.
-//!
-//! Split out of `main.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 mod foundings;
@@ -82,8 +74,6 @@ impl App {
                             ui.generator_preview = None;
                             ui.generator_locks.clear();
                             ui.generator_open = true;
-                            // This is intentionally the existing host action:
-                            // the choice picks a declaration, never an output.
                             ui.generation_request = Some(GenerationRequest::Generate);
                             ui.status = status;
                         });
@@ -310,13 +300,6 @@ impl App {
                         });
                     },
                     GenValue::Npc { npc } => {
-                        // Lower a generated NPC into a *statted* creature. The
-                        // proposal is thin (key, name, tags); its key doubles as
-                        // a bestiary slug, so a generated "Skreek" is a goblin's
-                        // stat block under a generated name. That reuse is what
-                        // makes `>gen npc` end in something fightable rather than
-                        // a nameless sprite. A key with no bestiary match falls
-                        // back to a plain default sheet.
                         let snapshot = local_snapshot.as_ref();
                         let (at, id) = match snapshot {
                             Some(s) => (free_snapshot_tile(&s.map), next_snapshot_id(s)),
@@ -334,7 +317,6 @@ impl App {
                                 ("knight".to_owned(), sheet)
                             },
                         };
-                        // The generated name over the base creature's.
                         sheet.set_text("name", npc.name.clone());
                         events.push(GameEvent::Map(SessionEvent::TokenPlaced(Token {
                             id,
@@ -344,7 +326,6 @@ impl App {
                             owner: None,
                         })));
                         events.push(GameEvent::SheetSet { token: id, sheet });
-                        // A fightable NPC joins initiative.
                         events.push(GameEvent::TurnAdd(id));
                     },
                     _ => {},

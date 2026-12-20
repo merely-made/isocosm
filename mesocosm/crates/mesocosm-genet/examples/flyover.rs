@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The terrain probe receipt: the same painted world in both souls, along a
-//! flight path, so the dither can be judged in motion rather than from one
-//! still.
-//!
-//! ```text
-//! cargo run -p mesocosm-genet --example flyover -- <out_dir>
-//! ```
-
 use isometer::lens::{Flight, Grade, Lens};
 use mesocosm_genet::maps;
 
@@ -41,8 +27,6 @@ fn main() {
     };
     let world = maps::synthesize(4_242, 1024);
 
-    // A flight: forward motion with a slow turn, three frames per soul.
-    // Consecutive frames are what the dither-in-motion judgement needs.
     let terrain_at = |x: f32, z: f32| -> f32 {
         let i = (z as u32 % world.side) * world.side + (x as u32 % world.side);
         world.height[i as usize] as f32
@@ -56,8 +40,6 @@ fn main() {
             let t = frame as f32;
             let (x, z) = (430.0 + t * 8.0, 350.0 + t * 5.0);
             let flight = Flight {
-                // High enough to see over the ridge into the next biomes,
-                // pitched down so fog depth and borders both read.
                 eye: [x, terrain_at(x, z) + 90.0, z],
                 yaw: 0.85 + t * 0.03,
                 pitch: -0.26,
@@ -70,8 +52,6 @@ fn main() {
             println!("captured {}", path.display());
         }
 
-        // The vista: above the peaks, pitched down, so rolling biomes and
-        // fog depth read together. The No Man's Sky moment, if it exists.
         let vista = Flight {
             eye: [430.0, 330.0, 350.0],
             yaw: 0.85,

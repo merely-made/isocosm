@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The sheets lowered onto native kinds and recipes (wing ruling 758).
-//! A palette's shapes become kinds, `kind:<name>`, every cell given to its
-//! bank's one function (511): a mass bank's to intake, a limb's to
-//! contract, a plate's to fix, a sensor's to sense. A sheet tagma becomes a
-//! native tagma: its segment a mass shape, its appendage a borne kind at
-//! Mesocosm's socket, a mouth below, a held plate above, a worn plate, a
-//! limb, a vane or a feeler on the flank, mirrored where the plan is
-//! bilateral. *Reading:* a shape of no extent, which no native part can
-//! hold cells in, lowers to its bank's default, as the eye stands in for a
-//! speck.
-
 use std::collections::BTreeMap;
 
 use super::schema::{AnchorWord, AppendageWord, FacingWord, MouthWord, RoleWord, TagmaEntry, WornWord};
@@ -20,7 +6,6 @@ use crate::anatomy;
 use crate::rules::{Anchor, Facing, Recipe, Tagma, Template};
 use crate::schema::Key;
 
-/// Mesocosm's odds that a borne kind develops absent: one in twelve.
 const ABSENCE: [u32; 2] = [1, 12];
 
 fn function(bank: Bank) -> &'static str {
@@ -36,7 +21,6 @@ fn kind(name: &str) -> Key {
     format!("kind:{name}")
 }
 
-/// The palette's shapes as kinds, those of no extent left out.
 pub fn kinds_of(banks: &Banks) -> BTreeMap<Key, Template> {
     let mut kinds = BTreeMap::new();
     for bank in Bank::ALL {
@@ -55,13 +39,10 @@ pub fn kinds_of(banks: &Banks) -> BTreeMap<Key, Template> {
     kinds
 }
 
-/// The named palette's kinds.
 pub fn kinds(palette: &str) -> Result<BTreeMap<Key, Template>, String> {
     Ok(kinds_of(&sheets().banks(palette)?))
 }
 
-/// The shape a tagma names in `bank`, its bank's default standing in for
-/// one of no extent.
 fn borne<'a>(banks: &'a Banks, bank: Bank, name: Option<&str>) -> Result<&'a Shape, String> {
     let shape = banks.shape(bank, name)?;
     match shape.half_extent == [0; 3] {
@@ -164,7 +145,6 @@ fn tagma(sheets: &Sheets, sheet: &str, entry: &TagmaEntry, banks: &Banks) -> Res
     })
 }
 
-/// One body, `<sheet>.<body>`, as a native recipe in the named palette.
 pub fn recipe(sheets: &Sheets, body: &str, banks: &Banks) -> Result<Recipe, String> {
     let (sheet, entry) = sheets.body(body)?;
     let tagmata = entry
@@ -184,9 +164,6 @@ pub fn recipe(sheets: &Sheets, body: &str, banks: &Banks) -> Result<Recipe, Stri
     })
 }
 
-/// A founding's authored bodies, by name, each with whether it is a
-/// producer and its native recipe, producers first, then consumers and
-/// decomposers, in the sheet's order.
 pub fn founding(name: &str) -> Result<Vec<(String, bool, Recipe)>, String> {
     let sheets = sheets();
     let entry = sheets.founding(name)?;
@@ -205,7 +182,6 @@ pub fn founding(name: &str) -> Result<Vec<(String, bool, Recipe)>, String> {
     Ok(out)
 }
 
-/// The founding the sheets ship by default.
 pub fn default_founding() -> &'static str {
     sheets().foundings.default.as_str()
 }

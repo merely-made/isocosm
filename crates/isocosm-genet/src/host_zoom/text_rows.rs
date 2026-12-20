@@ -1,17 +1,5 @@
-//! The side panel's text rows hold their text.
-//!
-//! A text row is any element under `.side` with a non-blank text node among
-//! its own children. The measure of its text is the tallest painted box of
-//! those text nodes, the fragment layout gives the run: no harness call
-//! exposes glyph ink, so the run's fragment is the measure. Every row prints
-//! its box and text heights, so one run reads the same at any pin; the test
-//! calls only `board`, `painted_rect` and `LayoutDom` reads that stood at
-//! `f15fd43`.
-
 use super::*;
 
-/// One text row as laid out: its classes, its text, its box height and the
-/// tallest of its own text fragments.
 struct TextRow {
     class: String,
     text: String,
@@ -19,8 +7,6 @@ struct TextRow {
     text_height: f32,
 }
 
-/// Every text row under `.side`, in document order. Rows without a painted
-/// box (a collapsed panel's) generate no box and are not rows.
 fn text_rows(harness: &BoardHarness) -> Vec<TextRow> {
     let found = harness.with_dom(|dom| {
         let side = taproot::matching_classes(dom, &Selector::class("side"))
@@ -67,7 +53,6 @@ fn text_rows(harness: &BoardHarness) -> Vec<TextRow> {
         .collect()
 }
 
-/// Print every row of one state and return the ones shorter than their text.
 fn short_rows(state: &str, harness: &BoardHarness) -> Vec<String> {
     let rows = text_rows(harness);
     assert!(!rows.is_empty(), "{state}: the panel lays out text rows");
@@ -92,7 +77,6 @@ fn short_rows(state: &str, harness: &BoardHarness) -> Vec<String> {
     short
 }
 
-/// Expanded at zoom 1, then the two transient states the panel diet measures.
 #[test]
 fn every_side_panel_text_row_holds_its_text() {
     let expanded = board(DESIGN_SIZE, false);

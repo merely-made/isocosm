@@ -1,17 +1,5 @@
-//! Tests for `lanes.rs`: the whisper composer and its log.
-//!
-//! The field owns the text, so these only check what opening, sending, and
-//! receiving do to the state around it — the cap included.
-//!
-//! Split out of `tests.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
-/// The draft is the field's now, so the edits here are the `TextCommand`s the
-/// host dispatches into it rather than the `compose_char` pair that used to
-/// stand between them — the same shape the `>` command line has taken since
-/// 2026-07-27. What is still this test's business is the lane around the
-/// field: opening, the send, the log line, and the outbox.
 #[test]
 fn compose_whisper_builds_draft_and_logs() {
     let mut ui = UiState::new(demo_map());
@@ -35,9 +23,6 @@ fn compose_whisper_builds_draft_and_logs() {
     assert_eq!(ui.messages[1], "from dm: watch out");
 }
 
-/// The pane shows the last five, so unbounded growth was invisible from the
-/// screen: only the cap keeps a long session's log from growing forever.
-/// Oldest goes first, so the newest (the ones actually rendered) survive.
 #[test]
 fn message_log_is_capped_and_drops_oldest() {
     let mut ui = UiState::new(demo_map());

@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-// A pose is a published observation. Only an accepted walking edge connects two poses.
 const mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f)
 const same = (a, b) => a.every((v, i) => v === b[i])
 const placed = (frame, id) => frame?.poses?.find((p) => p.id === id)
@@ -10,8 +6,6 @@ const actions = (frame, id) => frame?.walks?.filter((w) => w.id === id && w.path
 function within(w, portion, slowWalking) {
   const end = w.path.length - 1
   if (!w.steps?.length) return Math.min(end, portion * end)
-  // An entire approach can finish in the first native substep. On the viewing
-  // clock, expand that moving part of the minute so its stances are visible.
   const arrived = slowWalking ? w.steps.findIndex(([edge]) => edge >= end) : -1
   const time = portion * (arrived > 0 ? arrived : w.steps.length - 1)
   const lo = Math.floor(time),
@@ -34,7 +28,6 @@ function sampled(w, position) {
 
 export function readTrack(frames, tick, id, fraction = 0, slowWalking = false) {
   const tracks = []
-  // Keep gaps distinct even when two unrelated observations fall within the same site.
   const add = (site, points) => {
     if (!points.length) return
     const last = tracks.at(-1)
@@ -183,7 +176,6 @@ export function drawGround(view, frame, track, animal) {
       })
     }
     if (sourceIds.has(r.id)) {
-      // Mark a touching pair of occupied part bounds on a tick with an actual transfer.
       for (const [, lower, upper] of r.boxes) {
         const touching = resident.boxes.find(([, lo, hi]) =>
           lower.every((v, k) => v <= hi[k] && lo[k] <= upper[k]),

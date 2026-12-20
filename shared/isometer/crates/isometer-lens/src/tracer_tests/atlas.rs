@@ -1,22 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The tracer's leased atlas: filled without a CPU upload, retargeted by
-//! uploading pointers and only the loaded slots, and refused at the wrong
-//! epoch.
-
 use super::*;
 
-/// The resident-views seam, against the real tracer.
-///
-/// A producer holding voxels on the GPU fills the atlas without the CPU
-/// seeing one, and the tracer's bindings do not change: it still samples
-/// `texture_3d`, which is what keeps the downlevel path alive. The lease
-/// carries the revision it was materialized at, so a stale one is
-/// refused rather than presented as current.
 #[test]
 fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
     use wgpu::util::DeviceExt;
@@ -36,8 +19,6 @@ fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
         .capture(BrickFrameInput::new(&map, source_revision, &camera, &grade))
         .expect("baseline CPU frame");
 
-    // A producer's resident voxels: one brick of solid material inside a
-    // wider strided source allocation, on the tracer's own device.
     let edge = 8u32;
     let source_width = edge * 2;
     let mut voxels = vec![0u8; (source_width * edge * edge) as usize];
@@ -88,16 +69,12 @@ fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
     );
     assert_eq!(leased_frame.diagnostics.observed_read_epoch, Some(73));
     assert_eq!(leased_frame.diagnostics.incomplete_lease_rejections, 0);
-    // The pointer volume still uploads (it identifies slots and carries
-    // no material); the atlas does not.
     assert!(
         leased_frame.diagnostics.brick_upload_bytes < map.atlas().len() as u64,
         "the atlas was uploaded from the CPU despite the lease: {} bytes",
         leased_frame.diagnostics.brick_upload_bytes
     );
 
-    // A lease stamped at another revision is refused, and the frame
-    // falls back to the CPU upload rather than showing stale voxels.
     let mut fresh = crate::test_gpu::tracer(64, 64).expect("second tracer");
     fresh
         .capture(BrickFrameInput::new(&map, source_revision, &camera, &grade))
@@ -122,9 +99,6 @@ fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
         "a refused lease must fall back to the CPU upload"
     );
 
-    // Equal-sized pages can reuse every physical coordinate while assigning
-    // slot one to another world brick. A lease for the previous projection is
-    // therefore stale even when its Ground revision and range still match.
     let mut projection_keys = ground.keys();
     let previous_key = projection_keys.next().expect("one ground brick");
     let replacement_key = projection_keys
@@ -190,9 +164,6 @@ fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
         "projection lease refusal did not render the CPU fallback"
     );
 
-    // A lease whose extent overruns its range is refused too. The
-    // producer pools planes into one buffer, so copying this would paint
-    // a neighbouring allocation into the world rather than fault.
     let mut third = crate::test_gpu::tracer(64, 64).expect("third tracer");
     third
         .capture(BrickFrameInput::new(&map, source_revision, &camera, &grade))
@@ -221,7 +192,6 @@ fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
         stale_frame.diagnostics.brick_upload_bytes
     );
 
-    // A valid partial lease cannot stand in for a declared full refresh.
     let mut fourth = crate::test_gpu::tracer(64, 64).expect("fourth tracer");
     let incomplete_frame = fourth
         .capture(BrickFrameInput::new(&map, revision, &camera, &grade).with_leased_atlas(leased))
@@ -235,9 +205,6 @@ fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
     );
 }
 
-/// V1b's tracer half: a projection advance that declares its loaded slots
-/// re-uploads the pointer volume and exactly those slots' atlas bytes over
-/// retained textures, and the picture matches a map rebuilt from scratch.
 #[test]
 fn a_retargeted_projection_uploads_pointers_and_only_loaded_slots() {
     let ground = ground();
@@ -255,8 +222,6 @@ fn a_retargeted_projection_uploads_pointers_and_only_loaded_slots() {
         [0, 1, 2].map(|axis| (i32::from(high[axis]) - i32::from(low[axis]) + 1) as u32);
     let rows = (keys.len() as u32 + 1).div_ceil(256);
 
-    // Selection A drops the last key; selection B drops the first. The
-    // retarget between them retains everything but one brick each way.
     let a: Vec<_> = keys[..keys.len() - 1].to_vec();
     let b: Vec<_> = keys[1..].to_vec();
 
@@ -297,8 +262,6 @@ fn a_retargeted_projection_uploads_pointers_and_only_loaded_slots() {
         "a retarget publishes the pointer volume plus only its loaded slots"
     );
 
-    // The picture must not know the cache's slot history: a fresh tracer
-    // over a from-scratch map of the same selection draws the same frame.
     let rebuilt = BrickMap::from_ground_keys(&ground, BrickProjectionRevision(2), b)
         .expect("rebuilt selection");
     let mut fresh = crate::test_gpu::tracer(96, 64).expect("fresh tracer");
@@ -308,8 +271,6 @@ fn a_retargeted_projection_uploads_pointers_and_only_loaded_slots() {
     assert_eq!(travelled.pixels, reference.pixels);
 }
 
-/// A stated expected read epoch turns the lease's epoch into validated
-/// identity: any other epoch is refused and the CPU path fills the frame.
 #[test]
 fn a_lease_at_the_wrong_epoch_is_refused() {
     use wgpu::util::DeviceExt;
@@ -382,8 +343,6 @@ fn a_lease_at_the_wrong_epoch_is_refused() {
         "the CPU path must fill a frame whose lease was refused"
     );
 
-    // The matching case runs on its own tracer: the refused frame above
-    // already advanced the first tracer's revision through the CPU path.
     let mut fresh = crate::test_gpu::tracer(64, 64).expect("second tracer");
     fresh
         .capture(BrickFrameInput::new(&map, source_revision, &camera, &grade))

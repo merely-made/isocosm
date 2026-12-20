@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use isocosm_campaign::{GenerationRecord, GenValue, RoleSlot, SecretFact, StoryletRequirements};
 use cosmograph::asserted::Assertion;
 
-/// Loaded pack choreography is presentation, never a compatibility condition.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Choreography { pub name: String, pub emote: Option<String>, pub css: String }
@@ -20,8 +16,6 @@ pub struct Definition {
 }
 
 impl Definition {
-    /// Existing bounded generator output, inspected by the DM. Secret text
-    /// is returned to private custody, never stored in the public catalogue.
     pub fn from_generation(record: &GenerationRecord, requirements: StoryletRequirements,
         roles: Vec<RoleSlot>, choreography: Vec<Choreography>, max_depth: usize)
         -> Result<(Self, Vec<SecretFact>), String> {
@@ -105,7 +99,6 @@ pub struct Probe {
 #[serde(deny_unknown_fields)]
 pub struct Prepared {
     pub definition: String, pub game: String, pub native: String,
-    /// Only declared private requirements present in the trusted host store.
     pub private_requirements: BTreeSet<Key>, pub forced: bool, pub probe: Probe,
 }
 
@@ -113,7 +106,6 @@ pub struct Prepared {
 #[serde(deny_unknown_fields)]
 pub struct Preview {
     pub prepared: Prepared, pub participant: Id, pub witness: Witness,
-    /// Complete accepted native source after the preview record, excluding game bytes.
     pub after_native: String,
 }
 

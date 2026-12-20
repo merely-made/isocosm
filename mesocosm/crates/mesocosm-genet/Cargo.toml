@@ -9,81 +9,42 @@ description = "Mesocosm's windowed host: a winit window and wgpu surface over a 
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-# The host. It owns the window, the device, and the frame loop, and it holds
-# no game state: contract envelopes go in through mesocosm-runtime and the
-# native world comes back out to be drawn. If a rule ever appears in this crate, it is in the
-# wrong crate.
-#
-# Named for the lane rather than the dependency. Netrender owns the frame
-# master and layers traced terrain with isometer's same-device body pass;
-# tenant holds the plain device and light data; the host still owns the
-# final surface blit and presentation.
 [dependencies]
 cosmograph-host = { path = "../../../cosmograph-host" }
 tenant = { workspace = true }
 mesocosm-runtime = { workspace = true }
 mesocosm-views = { workspace = true }
-# The contract the host speaks: nudges, checkpoint answers and dev intents
-# go in as overlay envelopes, never as native commands (wing ruling 686).
 cosmograph-overlay = { path = "../../../shared/cosmograph-overlay" }
 cosmograph = { workspace = true }
 netrender = { workspace = true }
 paint_list_api = { workspace = true }
 paint_list_render = { workspace = true }
 sprigging = { workspace = true }
-# The cambium lane. genet does not own the window here: the runner diffs a
-# view tree into a ScriptedDom, genet-livery lays it out and emits a paint
-# list, and the raster composites over the frame like any other chrome
-# texture. The separate --bench entry uses Cambium's native document host.
 cambium = { workspace = true }
 cambium-desktop = { workspace = true }
 cambium-rootstock = { workspace = true }
 genet-livery = { workspace = true }
 genet-scripted-dom = { workspace = true }
 layout-dom-api = { workspace = true }
-# The scenario driver (DT4). The host implements `Automatable` and `Driveable`
-# over the same cambium surfaces the lanes above already retain, and a text
-# scenario drives a run through them. See `crate::drive`.
 taproot = { workspace = true }
-# The dev lane's placement (ruled 2026-09-02): a workbench tile, not a
-# hand-rolled corner constant. See `dev`.
 workbench = { workspace = true }
-# The generic half of the bench acceptance lane. It was the shared Isocosm
-# path crate `shared/wing-scenario` (P3a, 2026-09-14); mere took it into the
-# cambium family the same day as `mandrake`, so it arrives from mere.git at
-# the family rev like every other cambium edge.
 mandrake = { workspace = true }
-# The shared orthographic slab scene (L9, plan of 2026-09-14): the camera, its
-# cut and its cull window, so Mesocosm's `CameraMode` presets and Eponym's
-# `CameraPolicy` are presets over one set of numbers rather than two. Since the
-# facade landed (family plan step 10) this one row also carries the family:
-# the traced main view is `isometer::lens`, the HUD's backdrop renderer is
-# `isometer::render`, and the body projection is `isometer::mesh`.
 isometer = { path = "../../../shared/isometer" }
-# M0 of the isomere plan: the wing GUI layer. The bench sheet is isomere's
-# shared rules under this product's seeds plus its own remaining rules. A
-# sibling path crate under the repository's `shared/`, like isometer, and it
-# names no scene and no voxel.
 isomere = { path = "../../../shared/isomere", features = ["host"] }
 wgpu = { workspace = true }
 winit = "0.30"
 pollster = "0.4"
 png = "0.17"
 serde = { workspace = true }
-# Trace and receipt files are read by people and by other hosts, so they are
-# JSON rather than the wire format the world itself travels in.
 serde_json = "1"
 toml = "1"
 
 [dev-dependencies]
 tempfile = "3.27.0"
 genet-presenter = { git = "https://github.com/merely-made/genet.git", branch = "main" }
-# The frame examples that moved here from isometer-lens (family plan step 1)
-# hash their own scene bytes, so they name the wire format directly.
 postcard = { workspace = true }
 ttf-parser = "0.25.1"
 
-# Shared surface regression through the real consumer feature graph.
 [[test]]
 name = "implicit_bodies"
 path = "../../../shared/isometer/tests/implicit_bodies.rs"

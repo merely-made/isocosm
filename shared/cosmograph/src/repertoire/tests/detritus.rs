@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The repertoire with the detritus rule (`ecology::detritus`): the parts that
-//! deposit or eat dung lower only where it is set, and a dung mouth is a
-//! dead-stock port limited to the dung class.
-
 use super::*;
 use crate::{ecology::{Categories, Detritus}, process::DeadClass};
 

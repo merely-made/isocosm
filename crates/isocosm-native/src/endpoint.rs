@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! **Isocosm**, the virtual tabletop of the wing (formerly
-//! Isometry; renamed 2026-09-22, wing design record rulings 110 and 111).
-//! The implementation is the `isocosm-*` crates of this workspace.
-//!
-//! This crate holds the VTT's Graphshell endpoint over the sim-host core
-//! (rulings 900, 902 and 904): seven projections of one table seat.
-//! Table time and party, joint journeys,
-//! the disclosed overmap, held map knowledge, adventures and goals, and
-//! native operation authoring, and character sheets. Every card's actions
-//! bind to an [`Act`]. Native changes and opaque edition state share the
-//! existing world's atomic acceptance and family replication boundary.
-
 #[path = "adventure.rs"] mod adventure;
 #[path = "authoring.rs"] mod authoring;
 #[path = "ars_rule_editor.rs"] mod ars_rule_editor;
@@ -52,7 +37,6 @@ use cosmograph_overlay::{
 use crate::native::{joint_journey::{JourneyEnvelope, JourneyInput}, overmap::ViewSettings,
     pack::{PackEnvelope, PackInput}};
 
-/// The world section that holds the VTT's game bytes.
 pub const MODE: &str = "vtt";
 pub const TABLE: &str = "vtt:table";
 pub const JOURNEYS: &str = "vtt:journeys";
@@ -66,48 +50,33 @@ const SESSIONS: [(&str, &str); 7] = [(TABLE, "Table time and party"), (JOURNEYS,
     (ADVENTURE, "Adventures and current goals"), (AUTHORING, "Native operation authoring"),
     (SHEETS,"Character sheets")];
 
-/// What one advertised action does when invoked.
 #[derive(Clone, Debug)]
 pub(crate) enum Act {
-    /// Supplied game input bytes, or the intent's own payload when empty.
     Submit(Vec<u8>),
-    /// A VTT intent in an envelope at the current tick.
     Send(VttIntent),
     Journey(JourneyInput),
     Pack(PackInput),
     Hook(HookIntent),
-    /// A reshaped goal; the note is the intent's payload, a JSON string.
     Reshape { arc: cosmograph_overlay::EventHandle, goal: String },
-    /// Toggle one player in the saved roster, or configure an empty one.
     Roster(Option<u64>),
-    /// Share the played body's known map with the party.
     Disclose { party: String, member: u64 },
     SelectParty(String),
     Overmap(Option<ViewSettings>),
-    /// Preview a supplied operation of this kind; the operation is the payload.
     Quote(u8),
     EncounterRoster(encounter_roster::Edit),
     EditRules(ars_rule_editor::Edit),
     BrowseBook { key: String, section: Option<String> },
     KeepBookReference { key: String, section: String },
-    /// Examine a site inside the seat's cut, or stop examining.
     Examine(Option<u64>),
-    /// The DM's table contract assertions; the payload is their JSON array.
     Assert,
     Ruleset(crate::ruleset::Action),
     Edition(edition_controls::Edit),
-    /// A seat grant change at the table's current grant revision.
     Seat(crate::native::SeatAction),
-    /// View this window as another body its participant plays (1065).
     ViewAs(u64),
-    /// Put down one body this window's participant plays (1065, `Leave`).
     Leave(u64),
-    /// A body this window acts for tells another at its site everything it
-    /// knows about a place or an event (1066).
     Tell { teller: u64, hearer: u64, topic: cosmograph::knowing::telling::Topic },
 }
 
-/// A session's cards and the acts their actions bind.
 pub(crate) struct Built {
     pub items: Vec<Item>,
     pub acts: BTreeMap<(String, String), Act>,
@@ -124,7 +93,6 @@ impl Built {
     }
 }
 
-/// What a panel reads: the window's cut and the endpoint's local choices.
 pub(crate) struct Cx<'a> {
     pub cut: Projection,
     pub party: Option<&'a str>,
@@ -133,8 +101,6 @@ pub(crate) struct Cx<'a> {
     encounter_draft: Option<&'a encounter_roster::Draft>,
 }
 
-/// A host-supplied reader of already published campaign records at the
-/// standard, admitted table cut. Draft and vote stores are not inputs.
 pub type PublishedTableReader = fn(&BTreeMap<String, Vec<u8>>) -> Result<Vec<Item>, String>;
 
 pub struct VttEndpoint {
@@ -159,14 +125,11 @@ impl VttEndpoint {
             view_defaults: Vec::new(), attention: AttentionSet::default() }
     }
 
-    /// Attach a new independent native window for this participant.
     pub fn open(world: &World, participant: ParticipantHandle, seat: Seat) -> Result<Self, String> {
         let window = Window::attach(world, participant, seat, Self::binding())?;
         Ok(Self::with_window(world, window))
     }
 
-    /// Reopen the table participant's VTT window and its saved attention across sessions.
-    /// On a first join, or an older save with no VTT window, attach one.
     pub fn for_table(world: &World, participant: ParticipantHandle, seat: Seat) -> Result<Self, String> {
         let saved = world.read(|session| {
             session.sim.window_for(participant.0, MODE).map(|id| {
@@ -193,21 +156,18 @@ impl VttEndpoint {
         self
     }
 
-    /// A seat's projection clocks. A bell does not disclose a scene or its resources.
     pub fn notices(&mut self) -> Result<Vec<CarrierNotice>, String> {
         self.disclosures.values_mut().map(Disclosure::notice).collect()
     }
     pub fn party(&self) -> Option<&str> { self.party.as_deref() }
     pub fn examined(&self) -> Option<u64> { self.window.binding().attention.examined.map(|place| place.0) }
 
-    /// The VTT's game bytes, read at the current cut.
     pub(crate) fn read<T>(&self, read: impl FnOnce(&cosmograph::Session, &[u8]) -> Result<T, String>) -> Result<T, String> {
         self.world.read_sections(|session, sections| read(session, &game(sections)))?
     }
 
     fn build(&self, session: &str) -> Result<Built, String> {
         let cut = self.window.projection()?;
-        // A released GM grant closes the truth view this window opened with.
         self.read(|_, game| crate::native::seats::require_held(game, cut.access))?;
         let cx = Cx { cut, party: self.party.as_deref(),
             overmap: self.overmap.as_ref(), quote: self.quote.as_deref(), encounter_draft: self.encounter_draft.as_ref() };
@@ -229,12 +189,10 @@ impl VttEndpoint {
         }
     }
 
-    /// Game input bytes through the campaign's one admission path.
     fn submit(&mut self, bytes: &[u8]) -> Result<(), String> {
         self.submit_input(serde_json::from_slice(bytes).map_err(|error| error.to_string())?)
     }
 
-    /// A decoded game input through the same admission path (D237).
     fn submit_input(&mut self, input: crate::native::Input) -> Result<(), String> {
         let access = self.window.projection()?.access;
         let before = self.window.cut()?;
@@ -268,7 +226,6 @@ impl VttEndpoint {
                 if matches!(action, crate::ruleset::Action::StartEncounterAt { .. }) { self.encounter_draft = None; }
                 Ok(())
             },
-            // The intent's own payload is canonical CBOR (D231); built bytes are the game's JSON.
             Act::Submit(bytes) if bytes.is_empty() => {
                 let input = chirograph::wire::decode(payload).map_err(|e| e.to_string())?;
                 self.submit_input(input)
@@ -333,7 +290,6 @@ impl VttEndpoint {
                     session.command(cosmograph::Command::Leave { participant: access.participant.0, critter: body })?;
                     Ok(((), sections.clone()))
                 })?;
-                // A window viewing the body it put down views as its default again.
                 if access.subject == Some(cosmograph_overlay::EntityHandle(body)) { self.window.view_as(None)?; }
                 Ok(())
             },
@@ -417,8 +373,6 @@ impl IntentSink for VttEndpoint {
         };
         let Some(act) = self.acts.get(session).and_then(|acts| acts.get(&(source.clone(), intent.intent.clone()))).cloned()
         else { return Ok(rejected("unknown VTT endpoint intent")) };
-        // A different window may have acted since this one last drew. A cast
-        // must still be offered by the current eye as well as by the old cut.
         if matches!(act, Act::Edition(edition_controls::Edit::Cast { .. })
             | Act::Ruleset(crate::ruleset::Action::CastNative { .. })) {
             let current = self.build(session)?;
@@ -431,7 +385,6 @@ impl IntentSink for VttEndpoint {
                 return Ok(rejected("choose a disclosed, settled target on the current board"));
             }
         }
-        // One table seat: a change any projection makes stales them all.
         Ok(match self.act(act, &intent.payload) {
             Ok(()) => {
                 for disclosure in self.disclosures.values_mut() { disclosure.accepted(); }

@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Shapes, the function catalogue and the part a process binds (rulings
-//! 276, 338 to 341, 492 and 504). A function fits at least one of the
-//! world's shapes, and any part may express it; a process binds a part
-//! through at most one `Expresses`, and reads it as a part can be: its life,
-//! its traits and its own ledger, never parts of its own.
-
 use super::key;
 use crate::{Result, rules::*, schema::*};
 
@@ -33,8 +24,6 @@ pub(super) fn catalogue(rules: &Rules) -> Result<()> {
     Ok(())
 }
 
-/// Systems name only catalogue functions, and a route carries something
-/// (rulings 489 and 564).
 pub(super) fn systems(rules: &Rules) -> Result<()> {
     if rules.local_reserve && (rules.carriage.is_none()
         || !rules.processes.iter().any(|(id, p)| crate::climate::upkeep_of(id).is_some()
@@ -59,7 +48,6 @@ pub(super) fn systems(rules: &Rules) -> Result<()> {
     }
 }
 
-/// Whether `q` reads the bound part, refusing what a part cannot answer.
 pub(super) fn reads_part(q: &Query) -> Result<bool> {
     match q {
         Query::Alive(Binding::Part)
@@ -82,8 +70,6 @@ pub(super) fn reads_part(q: &Query) -> Result<bool> {
     }
 }
 
-/// Whether `e` writes the bound part, refusing what a part cannot take; a
-/// guarded effect writes what its inner effect does.
 fn writes_part(e: &Effect) -> Result<bool> {
     match e {
         Effect::Trait {
@@ -118,8 +104,6 @@ fn writes_part(e: &Effect) -> Result<bool> {
     }
 }
 
-/// A process binds at most one part, and uses the binding only if it has
-/// one.
 pub(super) fn process(p: &Process) -> Result<()> {
     let binds = p
         .requires
@@ -148,9 +132,6 @@ pub(super) fn process(p: &Process) -> Result<()> {
     Ok(())
 }
 
-/// A part's declared shape is one the world names, or none in a part from
-/// before shapes, and each function it expresses is in the catalogue, on
-/// whatever shape (ruling 492); it holds only matter.
 pub(crate) fn part(rules: &Rules, e: &Entity, id: PartId) -> Result<()> {
     let part = &e.parts[&id];
     if let Some(last) = part.nourishment && (!rules.local_reserve || last.received >= last.due) {
@@ -176,8 +157,6 @@ pub(crate) fn part(rules: &Rules, e: &Entity, id: PartId) -> Result<()> {
     {
         return Err(format!("a part holds {k}, which is not matter"));
     }
-    // Its cells go only to what it expresses, never more than it has
-    // (ruling 453).
     if let Some(f) = part.cells.keys().find(|f| !part.functions.contains(*f)) {
         return Err(format!(
             "a part holds cells for {f}, which it does not express"

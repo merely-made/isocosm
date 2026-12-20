@@ -1,15 +1,5 @@
-//! The swatch the view and the host both read.
-//!
-//! One `GraphCanvasSwatch` describing the party's discovered overmap: node
-//! identity, order, and layout. The view builds its hit targets from it and
-//! the host paints its retained leaf from it, so the two project through one
-//! identical layout.
-//!
-//! Split out of `overmap.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
-/// Source-derived homes; visual dragging never changes this placement.
 pub fn overmap_home_positions(ui: &UiState) -> BTreeMap<String, (f32, f32)> {
     if ui.native.world.is_some() {
         if let Some(atlas) = overmap_atlas(ui) {
@@ -30,10 +20,6 @@ pub fn overmap_home_positions(ui: &UiState) -> BTreeMap<String, (f32, f32)> {
     )
 }
 
-/// Build the graph-canvas swatch for the party's discovered overmap. Both the
-/// view (native hit targets + the `custom_leaf`) and the host (the registered
-/// `paint_leaf`) call this, so they agree on node identity, order, and layout.
-/// Returns `None` when the party has discovered nothing (no leaf to paint).
 pub fn overmap_swatch(ui: &UiState) -> Option<GraphCanvasSwatch<String, OvermapNodeKind>> {
     if ui.native.world.is_some() {
         let read = ui.native_party_reading()?;
@@ -49,9 +35,7 @@ pub fn overmap_swatch(ui: &UiState) -> Option<GraphCanvasSwatch<String, OvermapN
           }
         }
     }
-    // Whose party? The viewer's; the DM (no viewer) watches the "dm" party.
     let party = ui.viewer.as_deref().unwrap_or("dm");
-    // Only what the party has discovered (E6): the unfound map is not drawn.
     let world = ui.overmap_source_world();
     let (overmap, here) = if ui.native.world.is_some() {
         let read = ui.native_party_reading()?;
@@ -61,8 +45,6 @@ pub fn overmap_swatch(ui: &UiState) -> Option<GraphCanvasSwatch<String, OvermapN
         return None;
     }
 
-    // Shared score -> scene realization; the final viewport fit is local to the
-    // Cambium swatch and does not alter campaign or scene data.
     let atlas = overmap_atlas(ui);
     let placed = match &atlas {
         Some(atlas) => atlas
@@ -160,19 +142,10 @@ pub fn overmap_swatch(ui: &UiState) -> Option<GraphCanvasSwatch<String, OvermapN
     .with_relations(relations)
     .with_size(OVERMAP_CANVAS.0, OVERMAP_CANVAS.1)
     .with_label("Overmap")
-    // The overmap *is* the full view; there is nothing to expand into. The
-    // chip used to render and get hidden with `display: none`, which left a
-    // focusable, screen-reader-announced control that did nothing.
     .with_expand(false)
-    // A pointcrawl is unreadable as unnamed dots, and since cambium 0.3.2 the
-    // visible labels carry each node's `selected` / `hovered` state, so "here"
-    // can be emphasized without a parallel hand-rolled label layer.
     .with_node_labels(true);
-    // A larger ring for a full-panel canvas than the card default.
     swatch.node_radius = 6.0;
     swatch.edge_width = 1.5;
-    // The party's place reads as the selected node (its emphasis ring); the node
-    // under the pointer reads as hovered.
     swatch.selected = here;
     swatch.hovered = ui.overmap_hover.clone();
     swatch.focus = ui.overmap_motion_selected.clone();
@@ -227,11 +200,6 @@ mod tests {
         assert_eq!(overmap_positions(&overmap).len(), 3);
     }
 
-    /// The Expand chip is off at the model, not hidden at the sheet. The old
-    /// `display: none` left a real button in the tree: tabbable, announced as
-    /// "Expand graph", and wired to a closure that did nothing. Switching it
-    /// back on without also wiring a full-canvas route re-creates that, and CSS
-    /// would no longer hide the evidence.
     #[test]
     fn overmap_renders_no_expand_affordance() {
         let swatch = overmap_swatch(&discovered_one_place()).expect("a discovered place draws");
@@ -241,12 +209,6 @@ mod tests {
         );
     }
 
-    /// The names come from the component, not a parallel layer. Isocosm drew its
-    /// own `overmap-label*` layer until cambium 0.3.2 taught visible labels the
-    /// node's state; turning `show_labels` back off would render an unnamed
-    /// pointcrawl rather than fall back to anything, since the hand-rolled layer
-    /// is deleted. Cambium's own suite pins that the labels carry `selected` /
-    /// `hovered`, which is the emphasis "here" needs.
     #[test]
     fn the_component_draws_the_place_names() {
         let ui = discovered_one_place();

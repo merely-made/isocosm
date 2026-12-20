@@ -1,5 +1,3 @@
-//! Host-fed resolution surface for competing campaign-governance bindings.
-
 use cambium::{clickable, el, text};
 
 use crate::board::UiChild;

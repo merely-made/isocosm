@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cambium::TextInput;
 use isocosm_native::founding::{ArsRuleKind, ArsRuleOptions, Campaign, NativeWorld, Offered, PackSet,
     Purpose, RuleSelection, Setup};
@@ -50,8 +47,6 @@ pub struct NativeUi {
     pub enabled: bool,
     pub profile_path: TextInput,
     pub attachment_path: TextInput,
-    /// The edition the campaign will be founded under (case 1029); empty
-    /// until chosen, then one of `isocosm_native::founding::editions()`.
     pub edition: String,
     pub supplements: std::collections::BTreeSet<String>,
     pub supplements_open: bool,
@@ -60,17 +55,13 @@ pub struct NativeUi {
     pub preview_request: bool,
     pub selection: Option<Selection>,
     pub events:crate::NativeEventUi,
-    /// Quick-start worlds the host can found in one step.
     pub quickstarts: Vec<QuickstartChoice>,
-    /// The selected quick-start and the packs inspected when it was requested.
     pub quickstart_request: Option<(usize, PackSet)>,
 }
 
-/// A quick-start world on offer: its pack's datasheet text and where it came from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QuickstartChoice {
     pub name: String,
-    /// "carried" for the sim's own, else the content pack's id.
     pub source: String,
     pub text: String,
 }
@@ -107,7 +98,6 @@ pub enum ItemsOutcome {
 pub enum Acceptance { TableOnly, Native(Selection) }
 
 impl NativeUi {
-    /// The chosen edition; a table that never chose founds the 5e default.
     pub fn chosen_edition(&self) -> String {
         if self.edition.is_empty() { isocosm_native::founding::default_edition() } else { self.edition.clone() }
     }
@@ -125,12 +115,10 @@ impl NativeUi {
         if !self.enabled { return Ok(Acceptance::TableOnly); }
         Ok(Acceptance::Native(self.selected(record)?.clone()))
     }
-    /// A refusal cannot replace an earlier validated preview.
     pub fn preview(&mut self, bytes: &[u8], attachments: Option<&[u8]>, record: &GenerationRecord)
         -> Result<(), String> {
         self.preview_for(bytes, attachments, record, Purpose::Head, None)
     }
-    /// Found a preview only under the caller's explicit head or bench policy.
     pub fn preview_for(
         &mut self, bytes: &[u8], attachments: Option<&[u8]>, record: &GenerationRecord,
         purpose: Purpose, offered: Option<Offered<'_>>,
@@ -170,8 +158,6 @@ impl super::UiState {
         }
         self.native.items_file_request=Some(action);
     }
-    /// Identity and native tick are filled by the actual session transport,
-    /// never by token owner, UI player names or this request queue.
     pub fn request_native_time(&mut self, intent: cosmograph_overlay::vtt::TimeIntent) {
         if self.native.world.is_none() { self.status = "native time needs an accepted world".into(); return; }
         self.native.time_requests.push(intent);
@@ -186,8 +172,6 @@ impl super::UiState {
         self.native.file_request = Some(action);
     }
 
-    /// Explicit host-authored mappings; validation and publication belong to
-    /// the existing authority callback, not to this request flag.
     pub fn request_native_table_binding(&mut self, input: isonetry::NativeTableBindingInput) {
         if !self.can_edit_inventory { self.status = "native table binding requires the host".into(); return; }
         self.native.binding_request = Some(input);
@@ -263,7 +247,6 @@ impl super::UiState {
         if let Err(error) = result { self.status = error; }
     }
 
-    /// Ask the host to found the quick-start world at `index`.
     pub fn request_quickstart(&mut self, index: usize) {
         if !self.can_edit_inventory { self.status = "founding a world requires the host".into(); return; }
         if self.native.world.is_some() { self.status = "a native campaign is already founded".into(); return; }

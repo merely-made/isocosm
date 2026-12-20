@@ -1,15 +1,3 @@
-//! One host's accepted native log and opaque section updates for the three
-//! wing's products. Requests are resolved at the host; replicas apply the
-//! recorded native commands and never run a product adapter to decide again.
-//!
-//! The core owns one accepted writer and replicas replay its native records
-//! without repeating product admission. With `family-net`, records are signed
-//! by the pinned host and travel over Stickleback; a bounded signed checkpoint
-//! can bootstrap a fresh peer through Graphshell's admitted resource stream.
-//! These mechanisms preserve a single-host authority model. The file host
-//! confirms ledger publication before advancing; transport publication is
-//! separate and can resume from persisted records after reopening.
-
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
@@ -31,13 +19,10 @@ pub use ledger::{DEFAULT_MAX_LEDGER_BYTES, FamilyLedgerLimits};
 mod durable;
 mod handoff;
 
-/// Version of the family checkpoint and accepted-record envelope.
 pub const FAMILY_FORMAT_VERSION: u16 = 1;
 
-/// Default maximum encoded checkpoint or record size, overridable per link.
 pub const DEFAULT_MAX_WIRE_BYTES: usize = 1_048_576;
 
-/// A caller's cap for decoding or encoding one family record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WireLimits {
     pub max_bytes: usize,
@@ -51,11 +36,9 @@ impl Default for WireLimits {
     }
 }
 
-/// Caller-assigned identity for one hosted world session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct SessionId(pub [u8; 16]);
 
-/// A complete checkpoint. Unknown section keys remain uninterpreted bytes.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Checkpoint {
     pub format: u16,
@@ -100,8 +83,6 @@ impl Checkpoint {
         !digest.is_empty() && digest == cosmograph::digest(&unsigned)
     }
 
-    /// Check the digest and declared native/section cut before trusting this
-    /// checkpoint as a replica starting point.
     pub fn validate(&self) -> Result<(), String> {
         if self.format != FAMILY_FORMAT_VERSION {
             return Err("unsupported family checkpoint format".into());
@@ -113,9 +94,6 @@ impl Checkpoint {
     }
 }
 
-/// A single host-accepted transition. `native_cut` is the resulting entry
-/// count; `native_suffix` begins at the receiver's preceding cut. A `None`
-/// section value explicitly deletes that key.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AcceptedRecord {
     pub format: u16,
@@ -163,10 +141,6 @@ impl AcceptedRecord {
 }
 
 fn encode_bounded(value: &impl Serialize, limits: WireLimits) -> Result<Vec<u8>, String> {
-    // Native saves use serde defaults and omitted fields. JSON's
-    // self-describing objects preserve those semantics during schema evolution;
-    // postcard would decode omitted struct fields positionally and can corrupt
-    // a checkpoint before its digest check.
     let bytes = serde_json::to_vec(value).map_err(|why| why.to_string())?;
     if bytes.len() > limits.max_bytes {
         return Err("family record exceeds configured wire limit".into());
@@ -184,19 +158,13 @@ fn decode_bounded<T: for<'de> Deserialize<'de>>(
     serde_json::from_slice(bytes).map_err(|why| why.to_string())
 }
 
-/// One read-only adapter decision. The family host applies these commands and
-/// byte updates inside the core World's atomic product transaction.
 pub struct HostAdmission<T> {
     pub value: T,
     pub commands: Vec<Command>,
-    /// Advances accepted native time after the commands, if present.
     pub final_tick: Option<u64>,
-    /// `None` removes the section key; `Some` replaces it with these bytes.
     pub section_updates: BTreeMap<String, Option<Vec<u8>>>,
 }
 
-/// The single accepted writer. Its commit gate journals every core World
-/// publication, including writes made through endpoint World handles.
 pub struct FamilyHost {
     session: SessionId,
     world: World,
@@ -245,8 +213,6 @@ impl FamilyHost {
         })
     }
 
-    /// Reopen the sole host from a verified checkpoint and accepted suffix.
-    /// Authentication of those records belongs to the transport layer.
     pub fn resume(
         checkpoint: Checkpoint,
         suffix: &[AcceptedRecord],
@@ -264,18 +230,14 @@ impl FamilyHost {
         Self::attach_journal(session, world, sequence, head_digest, limits, None)
     }
 
-    /// The family session this host sequences.
     pub fn session(&self) -> SessionId {
         self.session
     }
 
-    /// Shared handle used to open existing product endpoints. Their World
-    /// transactions still publish through the installed commit gate.
     pub fn world(&self) -> &World {
         &self.world
     }
 
-    /// Reads the native session and opaque sections together at one world cut.
     pub fn read<T>(
         &self,
         read: impl FnOnce(&Session, &BTreeMap<String, Vec<u8>>) -> T,
@@ -295,24 +257,18 @@ impl FamilyHost {
         self.journal.outbox_bytes()
     }
 
-    /// Refuse requests while the save's last publication outcome is uncertain.
     pub fn ensure_confirmed(&self) -> Result<(), String> {
         self.journal.ensure_confirmed()
     }
 
-    /// Remove accepted records ready for transport, freeing the bounded
-    /// local outbox. The operation log remains the durable external layer.
     pub fn drain_records(&self) -> Vec<AcceptedRecord> {
         self.journal.drain_records()
     }
 
-    /// Return persisted accepted records after a transport cursor so a
-    /// restarted host can republish its verified suffix.
     pub fn persisted_suffix_after(&self, sequence: u64) -> Result<Vec<AcceptedRecord>, String> {
         self.journal.persisted_suffix_after(sequence)
     }
 
-    /// Current join point for a new or reconnecting replica.
     pub fn checkpoint(&mut self) -> Result<Checkpoint, String> {
         self.ensure_confirmed()?;
         let snapshot = self.world.replication_snapshot()?;
@@ -326,9 +282,6 @@ impl FamilyHost {
         Ok(checkpoint)
     }
 
-    /// Runs host admission and publishes its native log suffix and section
-    /// changes as one record. Returning an error leaves the world and sequence
-    /// untouched; identical resulting bytes return no record.
     pub fn accept<T>(
         &mut self,
         admit: impl FnOnce(&Session, &BTreeMap<String, Vec<u8>>) -> Result<HostAdmission<T>, String>,
@@ -386,9 +339,6 @@ impl FamilyHost {
     }
 }
 
-/// A replica accepts only a contiguous, digest-linked stream. Checkpoint plus
-/// suffix installation is staged in a private `World` and exposed only after
-/// every record verifies.
 pub struct FamilyReplica {
     session: SessionId,
     world: World,
@@ -451,8 +401,6 @@ impl FamilyReplica {
         self.world.replication_snapshot()
     }
 
-    /// Applies one serialized host record atomically. A record is never
-    /// partially visible if native replay or a section check fails.
     pub fn apply(&mut self, record: AcceptedRecord) -> Result<(), String> {
         if record.format != FAMILY_FORMAT_VERSION {
             return Err("unsupported family record format".into());

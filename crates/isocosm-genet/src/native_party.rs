@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The actual overmap controls use authenticated native participant bindings.
-
 use super::*;
 use isocosm_views::{PartyRequest, PartyView};
 use cosmograph_overlay::{EntityHandle, OrdinaryAccess, ParticipantHandle, Seat, Intent, IntentEnvelope, Tick,
@@ -117,7 +112,6 @@ pub(crate) fn read_with_settings(snapshot:&GameSnapshot,sender:TableSender,party
             }
         }
     }
-    // Only this viewer's actual residence may mark "here". No aggregate party location.
     let here = access.subject.filter(|_| overmap.as_ref().is_none_or(|read| read.disclosure.is_none()))
         .and_then(|id| session.sim.state().population.get(id.0))
         .and_then(|body| body.resident_site()).filter(|site| map.places.contains_key(site));

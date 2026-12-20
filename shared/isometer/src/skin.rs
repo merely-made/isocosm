@@ -1,23 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The creature skin: the presentation half of the body adapter
-//! (phenotype-contract P5; cases 1035, 1049), shared by every product.
-//!
-//! A body's look is derived from what it is. Each living part is drawn as the
-//! existing voxel grammar's form for its declared extent, never outside it;
-//! the form's colour comes from the part's matter, mixed by amount through the
-//! rules' colour for each matter key; the part's functions become tissue
-//! marks; and the body's seed shifts colour only. The skin is presentation:
-//! it returns copies of the documents that differ only in their volume
-//! references, and nothing here is read back as geometry or anatomy.
-//!
-//! The inputs are product-neutral ([`PartSkin`], in `isometer-core`):
-//! Cosmograph reads its entities into them (`attention::spatial::skin_parts`).
-
 use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 
@@ -29,23 +9,15 @@ use isometer_render::PartMaterial;
 use crate::bodies::{PaletteColour, SubjectKey};
 use crate::volumes::DeclaredExtentVolumes;
 
-/// The colours a skin draws with. A matter key the rules do not name takes a
-/// colour drawn from the key itself, inside `bounds`, so open and generated
-/// matter keys still read apart.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SkinRules {
     pub matter: BTreeMap<String, [u8; 3]>,
-    /// The lowest and highest value each channel of a drawn colour takes.
     pub bounds: ([u8; 3], [u8; 3]),
-    /// A part with no matter.
     pub empty: [u8; 3],
-    /// The seeded shift each channel may take, either way.
     pub jitter: u8,
 }
 
 impl Default for SkinRules {
-    /// Muted, earthy bounds, so an unnamed matter never reads as a signal
-    /// colour.
     fn default() -> Self {
         Self {
             matter: BTreeMap::new(),
@@ -56,18 +28,14 @@ impl Default for SkinRules {
     }
 }
 
-/// One body to skin.
 #[derive(Clone, Copy, Debug)]
 pub struct SkinBody<'a> {
     pub subject: SubjectKey,
     pub document: &'a BodyDocument,
     pub parts: &'a [PartSkin],
-    /// The individual's seed, for its colour variation.
     pub seed: u64,
 }
 
-/// Skinned bodies: presentation copies of the documents, their forms, each
-/// body's colour table and its function marks.
 #[derive(Clone, Debug, Default)]
 pub struct Skin {
     pub documents: BTreeMap<SubjectKey, BodyDocument>,
@@ -76,8 +44,6 @@ pub struct Skin {
     pub marks: BTreeMap<SubjectKey, Vec<PartMaterial>>,
 }
 
-/// Skin every body. A body whose document cannot be drawn is an error, as
-/// [`DeclaredExtentVolumes::generated_from_documents`] would refuse it.
 pub fn skin<'a>(
     bodies: impl IntoIterator<Item = SkinBody<'a>>,
     rules: &SkinRules,
@@ -85,7 +51,6 @@ pub fn skin<'a>(
     let mut out = Skin::default();
     for body in bodies {
         let mut document = body.document.clone();
-        // Entry 0 is the empty material; each distinct part colour after it.
         let mut palette: Vec<PaletteColour> = vec![[0, 0, 0]];
         let skins: BTreeMap<PartId, &PartSkin> = body.parts.iter().map(|p| (p.part, p)).collect();
         for part in document.parts.iter_mut().filter(|part| !part.severed) {
@@ -110,7 +75,6 @@ pub fn skin<'a>(
     Ok(out)
 }
 
-/// The grammar's form for `half`, every solid voxel in material `slot`.
 fn form(half: [i32; 3], slot: u8) -> Result<Volume, ContentError> {
     let extent = half.map(|h| (h.max(0) as u32) * 2);
     if extent.contains(&0) {
@@ -130,7 +94,6 @@ fn form(half: [i32; 3], slot: u8) -> Result<Volume, ContentError> {
     Ok(volume)
 }
 
-/// A part's colour: its matter's colours mixed by amount.
 fn part_colour(part: Option<&PartSkin>, rules: &SkinRules) -> [u8; 3] {
     let Some(part) = part else {
         return rules.empty;
@@ -149,7 +112,6 @@ fn part_colour(part: Option<&PartSkin>, rules: &SkinRules) -> [u8; 3] {
     sum.map(|channel| (channel / total) as u8)
 }
 
-/// The colour an unnamed matter key draws from itself, inside the bounds.
 fn drawn(key: &str, rules: &SkinRules) -> [u8; 3] {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     key.hash(&mut hasher);
@@ -161,7 +123,6 @@ fn drawn(key: &str, rules: &SkinRules) -> [u8; 3] {
     })
 }
 
-/// `colour` shifted by the seed, each channel within `jitter` either way.
 fn shift(colour: [u8; 3], seed: u64, jitter: u8) -> [u8; 3] {
     if jitter == 0 {
         return colour;
@@ -175,9 +136,6 @@ fn shift(colour: [u8; 3], seed: u64, jitter: u8) -> [u8; 3] {
     out
 }
 
-/// A part's functions as the renderer's five tissue marks, each a share of
-/// the part's capacity. Lifted from Mesocosm's own table (case 1049), so
-/// every product marks function regions alike.
 pub fn function_marks(parts: &[PartSkin]) -> Vec<PartMaterial> {
     let mut out = Vec::new();
     for part in parts {

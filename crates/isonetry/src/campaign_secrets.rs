@@ -1,14 +1,9 @@
-//! A campaign-private channel freezes its audience from Gemot's signed group
-//! membership. The electorate used to recognize proposals is a separate record.
-
 use std::collections::BTreeSet;
 
 use gemot::moot::{MootAccessLevel, MootGroupSnapshot, MootGroupStore, MootGroupStoreError};
 use muniment::Backend;
 use serde::{Deserialize, Serialize};
 
-/// Private capability metadata. This is not a public operation or a delivery
-/// lane. Keep it with the channel's private data, not with the campaign log.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CampaignSecretMembership {
@@ -20,13 +15,10 @@ pub struct CampaignSecretMembership {
 }
 
 impl CampaignSecretMembership {
-    /// The Gemot group store to open when restoring this channel's private metadata.
     pub const fn group_id(&self) -> [u8; 32] {
         self.group
     }
 
-    /// Bind a campaign channel to its selected group and freeze its readers
-    /// at the store's verified signed frontier.
     pub async fn capture<B: Backend + Clone>(
         campaign_id: [u8; 32],
         channel: String,
@@ -50,10 +42,6 @@ impl CampaignSecretMembership {
         })
     }
 
-    /// Check a disclosure to an authenticated Personae root. A projection
-    /// seat, transport key or replica grant is not proof of that root's
-    /// membership. If the signed group cut changed, require the owner to
-    /// freeze a new audience rather than automatically admitting new readers.
     pub async fn authorize_disclosure<B: Backend + Clone>(
         &self,
         campaign_id: [u8; 32],
@@ -279,8 +267,6 @@ mod tests {
                 Err(CampaignSecretMembershipError::WrongGroup)
             ));
 
-            // A signed change to Pull-only membership does not change readers,
-            // but it still invalidates the frozen signed revision.
             group
                 .author_seed(FOUNDER, MootMembershipAction::Remove { member: PULL })
                 .await

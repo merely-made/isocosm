@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H3's checks over seeded draws (the hunks plan): the stored volume
-//! against the replay it replaces, which is kept here as the oracle and
-//! nowhere else; undo by patch; a saved store read back. Each beside a
-//! control that must fail.
-
 use super::*;
 use crate::edit::{Moved, Op, Shape};
 use crate::fixture::Grid;
@@ -15,16 +7,12 @@ use isometer_core::hunk::{CubeRotation, HunkContent, Quat};
 
 const SIDE: u64 = 64;
 const RETAIN: usize = 1024;
-/// Rock held under each window's lowest soil: deep enough that no drawn
-/// edit reaches below it, which the replay refuses.
 const DEPTH: i64 = 128;
 
 fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     draw(seed, domain, values) % n
 }
 
-/// A drawn content up to 6 a side, about half solid, of the grid's soil,
-/// rock and a third material.
 fn content(seed: u64, i: u64) -> HunkContent {
     let size = [0, 1, 2].map(|k| 1 + r(seed, "size", &[i, k], 6) as u32);
     HunkContent::from_fn(size, |v| {
@@ -38,9 +26,6 @@ fn content(seed: u64, i: u64) -> HunkContent {
     })
 }
 
-/// Drawn histories: SP4's spheres, boxes and routes with oriented boxes,
-/// walls and edits by content among them, near the drawn sites' surfaces,
-/// some reaching across borders. The grid learns each drawn content.
 fn history(seed: u64, grid: &mut Grid, n: u64) -> Vec<(SiteId, Edit)> {
     let mut out = crate::edit::tests::edits(seed, grid, n);
     for i in 0..n / 2 {
@@ -139,7 +124,6 @@ fn the_stored_volume_is_the_replayed_volume() {
             }
             let chunk = read::chunk(&grid, site, 0, [0, 0], Some(store)).unwrap();
             assert_eq!(chunk, grid.lift_edited(site, 0, [0, 0], &history).unwrap());
-            // Control: the store without its last write is not the replay.
             let short = written(&grid, &history[..history.len() - 1]);
             let without = full(&grid, site, short.get(&site).unwrap_or(&none));
             differed += u32::from(!without.same_cells(&replay));
@@ -186,8 +170,6 @@ fn an_edit_undone_by_its_patch_leaves_no_deviation() {
         undone += u32::from(!patches.is_empty());
     }
     assert!(undone > 10, "too few edits changed anything");
-    // Over a drawn prior history, the newest write undone leaves the store
-    // holding what it held.
     let (prior, last) = history.split_at(history.len() - 1);
     let mut stores = written(&grid, prior);
     let before: Vec<_> = stores
@@ -203,7 +185,6 @@ fn an_edit_undone_by_its_patch_leaves_no_deviation() {
         .collect();
     let patches = write(&grid, &mut stores, last[0].0, &last[0].1, RETAIN).unwrap();
     assert!(!patches.is_empty(), "the last write changed nothing");
-    // Control: before the undo the stores differ.
     let held = |stores: &BTreeMap<SiteId, SiteStore<u8>>| -> Vec<_> {
         stores
             .iter()
@@ -233,8 +214,6 @@ fn a_saved_store_reads_back_the_same_volume() {
     for (site, store) in &stores {
         assert!(full(&grid, *site, &back[site]).same_cells(&full(&grid, *site, store)));
     }
-    // Control: a flipped byte inside a stored brick is refused or reads
-    // another volume; it never passes as the same store.
     let mut spoiled = bytes.clone();
     let at = bytes.len() - 7;
     spoiled[at] ^= 1;

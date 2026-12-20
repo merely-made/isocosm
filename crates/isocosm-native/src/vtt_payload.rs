@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The VTT table's payload field is JSON a person types; the endpoint reads
-//! canonical CBOR (Mere engine split D231, D238). Each intent the table can
-//! send with a payload is parsed into the type its decoder reads and
-//! re-encoded, so a uuid typed as text crosses as the value the decoder
-//! expects. An intent with no payload type here is refused.
-
 use cosmograph_overlay::vtt::Assertion;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -26,12 +17,6 @@ fn typed<T: Serialize + DeserializeOwned>(json: &[u8]) -> Result<Vec<u8>, String
     chirograph::wire::encode(&value).map_err(|error| error.to_string())
 }
 
-/// The canonical CBOR payload for `intent`, from the table's JSON. An empty
-/// payload, which a payload-free action sends, stays empty.
-///
-/// # Errors
-///
-/// When the intent takes no typed payload here, or the JSON is not its type.
 pub fn vtt_payload(intent: &str, json: &[u8]) -> Result<Vec<u8>, String> {
     if json.is_empty() {
         return Ok(Vec::new());
@@ -65,7 +50,6 @@ mod tests {
     #[test]
     fn a_known_intent_is_typed_and_an_unknown_one_refused() {
         let scale = br#"{"cells_per_square":4}"#;
-        // Positive control: the typed payload is the canonical item of its type.
         let cbor = vtt_payload("vtt.ruleset-scale", scale).unwrap();
         let read: crate::ruleset::Scale = chirograph::wire::decode(&cbor).unwrap();
         assert_eq!(read.cells_per_square, 4);

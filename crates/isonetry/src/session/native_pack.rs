@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! DM-only saved pack decisions over the table's existing native authority.
-
 use super::*;
 use crate::native_table::{NativeTable, TableSender, table_digest};
 use cosmograph::Execution;

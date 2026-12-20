@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The tier line's physical side (E5, D32): a camera's frame roots the
-//! members posed in it; posed members outside it and every root lose their
-//! pose at the end of a tick. Far foragers eat by an encounter rate on
-//! the prey their intake admits at their site (D35, D37), and wait there for
-//! their feed while it holds food (D36).
-
 use super::tests::{played, world};
 use crate::{
     Execution, Session,
@@ -32,7 +23,6 @@ fn an_idle_window_skips_to_buffer_expiry_then_to_the_horizon() {
     let attention = WindowAttention { pinned: [Target::Entity(id)].into(), examined: None };
     let window = s.attach_window(player, "vtt".into(), attention).unwrap();
     s.replace_attention(player, window, "vtt".into(), WindowAttention::default()).unwrap();
-    // Isolate the clock from periodic ecology. No event is due in the gap.
     let rules = &mut std::sync::Arc::make_mut(&mut s.sim.genesis).rules;
     rules.processes.clear();
     let buffer = rules.collection_buffer;
@@ -67,7 +57,6 @@ fn a_frame_keeps_its_members_posed_and_the_rest_leave_the_physical_path() {
     let mut s = world(3, Execution::Individuals);
     let (p, c) = played(&mut s);
     let site = s.sim.state().population.get(c).unwrap().resident_site().unwrap();
-    // Every member at the critter's site posed in a row, one voxel apart.
     let members: Vec<(Id, Tick)> = s.sim.state().population.groups.iter()
         .filter(|(_, g)| g.entity.alive && g.entity.resident_site() == Some(site))
         .flat_map(|(&first, g)| (first..first + g.count).map(move |id| (id, g.entity.arrived)))
@@ -98,8 +87,6 @@ fn a_far_forager_finds_food_more_often_where_prey_is_plentiful() {
     assert_eq!(encounter(0, 6), 0, "no prey, no meal");
 }
 
-/// A far forager at a site with prey its intake admits, its feed, and the
-/// session with a far-food table naming its site.
 fn far_forager(s: &mut Session) -> (Id, Id, Process) {
     let feed = s.sim.genesis().rules.processes["ecology:feed-1"].clone();
     let forager = s.sim.state().population.groups.iter()
@@ -112,7 +99,6 @@ fn far_forager(s: &mut Session) -> (Id, Id, Process) {
     (forager, site, feed)
 }
 
-/// Moves every living body at `site` but the forager's own kind elsewhere.
 fn only_its_kind(s: &mut Session, site: Id) {
     let away = *s.sim.state().sites.keys().find(|k| **k != site).unwrap();
     for g in s.sim.state.population.groups.values_mut() {
@@ -141,10 +127,8 @@ fn a_far_forager_counts_only_the_prey_its_intake_admits() {
 fn a_far_forager_waits_for_its_feed_where_its_site_holds_food() {
     let mut s = world(3, Execution::Individuals);
     let (forager, site, feed) = far_forager(&mut s);
-    // Hungry: below what its body was founded with.
     let group = s.sim.state.population.groups.get_mut(&forager).unwrap();
     std::sync::Arc::make_mut(&mut group.entity).accounts.insert("matter:1-0".into(), 1);
-    // Foraging templates without terrain: no member here is posed.
     let walk = Foraging { feed: "ecology:feed-1".into(), reach: 0, search: 1, nodes: 1, sight: false, reachable: false, far_half: 1 };
     std::sync::Arc::make_mut(&mut s.sim.genesis).rules.spatial_templates = Some(Templates {
         version: 3,

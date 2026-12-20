@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An empty cache can change only at a later pass start (813).
-//! Scoring still considers every due Choice; selected acts stay committed.
-
 use super::*;
 
 #[test]
@@ -18,9 +12,6 @@ fn an_empty_choice_is_reused_until_the_next_pass_begins() {
             Deliberated::Foregone
         ));
 
-        // Isolate the cache boundary: a native move between frames changes
-        // feasibility, but installing a view alone does not invalidate None.
-        // These unlogged unit calls are separate from the Session/replay controls.
         s.sim.pass = None;
         s.sim.frame = None;
         let matter = s.sim.matter();

@@ -1,26 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's view layer, adapter-first.
-//!
-//! The stack's projection posture, adopted from birth rather than migrated to:
-//! this crate **discloses** world facts as a [`sceno::Score`], `scenomise`
-//! solves placement, and the paint leaves here realize the solved scene. The
-//! layout debt Isocosm carried (hand-rolled positions the proofs plan
-//! schedules for deletion) is never incurred.
-//!
-//! What a scene element *means* stays on this side of the contract, per the
-//! per-vessel ruling: sceno carries geometry and source references; this crate
-//! decides that a region's tint is the lineage that dominates it.
-
-//! The second lane, added 2026-08-29: the cambium chrome that says things.
-//! [`vitals`] is Mesocosm's first consumer of it. Same posture as the paint
-//! leaves — the view fn and its sheet live here, host-agnostic, and the host
-//! decides only where the result lands.
-
 pub mod body_menu;
 pub mod caption;
 pub mod dev;

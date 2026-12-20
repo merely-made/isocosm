@@ -117,7 +117,6 @@ async fn revocation_preserves_acknowledged_drafts_but_rejects_backdating() {
             .await
             .is_err()
     );
-    // A lagging device was still admitting under the old signed revision.
     let lagging_docs = receipt_documents(108, b.local_peer_id().to_bytes());
     let lagging = CampaignSyncSession::join_scoped(&b, space(), bound.clone(), scope, move || {
         lagging_docs.clone()
@@ -373,12 +372,8 @@ async fn revocation_preserves_acknowledged_drafts_but_rejects_backdating() {
     .await
     .expect("the late scoped reader imports the exact acknowledged draft");
     let rejected = host.rejected_authors();
-    // An admitted reader carrying a valid old writer signature cannot make
-    // an operation outside that signed frontier appear historically accepted.
     tokio::time::timeout(Duration::from_secs(30), async {
         while host.rejected_authors() <= rejected {
-            // The accepted cut can make this peer reopen its author stream.
-            // Publish again until a live stream actually delivers the probe.
             late.joined.publish(backdated.clone()).unwrap();
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
@@ -520,7 +515,6 @@ async fn committed_author_cut_recovers_its_exact_proof_after_reopen() {
         lane.drafts_as(&*manager).await.unwrap().is_empty(),
         "a missing proof fails closed"
     );
-    // Lose the in-process proof builder after the signed membership is durable.
     lane.leave_and_wait().await.unwrap();
     drop(group);
     drop(journal);

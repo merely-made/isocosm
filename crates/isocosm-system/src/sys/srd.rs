@@ -1,17 +1,5 @@
-//! The 5e SRD content pack (CC-BY-4.0).
-//!
-//! First-party content expressed through the same `System` seam a third-party
-//! pack would use, so the SRD gets no privileged path into the substrate.
-//!
-//! Split out of `lib.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
-/// Build a 5e sheet from a compendium stat block, so a spawned monster arrives
-/// on the board already statted.
-///
-/// Without this the goblin is a sprite: its 7 hit points and AC 15 sit in the
-/// compendium and never reach a [`SheetData`], so nothing can be done to it.
 pub fn monster_sheet(m: &Monster) -> SheetData {
     let mut sheet = SheetData::new("5e-srd");
     sheet.set_text("name", m.name.clone());
@@ -21,8 +9,6 @@ pub fn monster_sheet(m: &Monster) -> SheetData {
     {
         sheet.set_int(*key, score as i64);
     }
-    // Proficiency by CR, the SRD's own table flattened to its low end; the
-    // compendium does not carry it as a field.
     let prof = if m.challenge_rating >= 5.0 { 3 } else { 2 };
     sheet.set_int("prof", prof);
     sheet.set_int("level", 1);
@@ -30,18 +16,12 @@ pub fn monster_sheet(m: &Monster) -> SheetData {
     sheet.set_int("hp_current", m.hit_points as i64);
     sheet.set_int("ac", m.armor_class as i64);
     sheet.set_int("attack_bonus", 0);
-    // 5 ft to a tile, floored: a 30 ft goblin walks 6 tiles.
     sheet.set_int("speed", (m.speed_ft / 5).max(1) as i64);
     sheet.set_int("sight", 6);
-    // Resolve DC to convince it: 8 + WIS mod, so a wise creature is harder to
-    // talk around. Wisdom is ability index 4.
     sheet.set_int("will", 8 + (m.abilities[4] - 10).div_euclid(2) as i64);
     sheet
 }
 
-/// The 5e SRD system (CC-BY-4.0 material): six ability scores, level,
-/// proficiency, HP, AC. Derived: the six ability modifiers. Actions: an
-/// attack (d20 + str-mod + proficiency) and a d20 check per ability.
 pub fn srd_5e() -> System {
     let ability = |key: &str, label: &str| FieldDef {
         key: key.to_owned(),
@@ -90,8 +70,6 @@ pub fn srd_5e() -> System {
             label: "Attack bonus".to_owned(),
             default: FieldValue::Int(0),
         },
-        // The retired MOVE_BUDGET / SIGHT_RADIUS constants, as data. Base
-        // values; conditions project them through s_speed / s_sight.
         FieldDef {
             key: "speed".to_owned(),
             label: "Speed".to_owned(),
@@ -102,8 +80,6 @@ pub fn srd_5e() -> System {
             label: "Sight".to_owned(),
             default: FieldValue::Int(6),
         },
-        // The DC to win this creature over (`convince`). A wary monster is
-        // higher; a wavering one lower. The DM sets it per creature.
         FieldDef {
             key: "will".to_owned(),
             label: "Resolve".to_owned(),
@@ -121,8 +97,6 @@ pub fn srd_5e() -> System {
         label: format!("{} check", ab.to_uppercase()),
         base: "1d20".to_owned(),
         func: format!("m_{ab}"),
-        // A check is a number for the table to read; it names no victim and
-        // changes nothing.
         target: None,
     };
     let actions = vec![
@@ -132,8 +106,6 @@ pub fn srd_5e() -> System {
             base: "1d20".to_owned(),
             func: "a_attack".to_owned(),
             target: Some(TargetSpec {
-                // Adjacent melee. Reach weapons and ranged attacks are the same
-                // spec with a larger number.
                 range: 1,
                 hit_func: "a_attack_hit".to_owned(),
                 damage: "1d8".to_owned(),
@@ -145,8 +117,6 @@ pub fn srd_5e() -> System {
                 hit_beat: "recoil".to_owned(),
                 miss_beat: "dodge".to_owned(),
                 fall_beat: "fall".to_owned(),
-                // A solid blow rocks you back. Purely a flourish: 5e melee does
-                // not move anybody, and nor does this.
                 stagger_func: Some("a_attack_stagger".to_owned()),
                 stagger_beat: "staggered".to_owned(),
                 push_func: None,
@@ -160,9 +130,6 @@ pub fn srd_5e() -> System {
                 world_func: None,
             }),
         },
-        // The other half of the contrast, and the reason both exist: a shove
-        // *actually* moves you. No damage, no stagger, a real tile change that
-        // every peer applies and that changes what you can reach and see.
         ActionDef {
             key: "shove".to_owned(),
             label: "Shove".to_owned(),
@@ -193,9 +160,6 @@ pub fn srd_5e() -> System {
                 world_func: None,
             }),
         },
-        // Trip: the first condition-inflicting action. No damage, no shove: a
-        // hit knocks the target prone, and prone is what changes the game (half
-        // speed until it stands).
         ActionDef {
             key: "trip".to_owned(),
             label: "Trip".to_owned(),
@@ -226,12 +190,6 @@ pub fn srd_5e() -> System {
                 world_func: None,
             }),
         },
-        // Convince: win a creature over to your side. A social action shaped
-        // exactly like an attack -- a roll against a resolve DC -- but its
-        // consequence is allegiance, not damage. The rules only say the pitch
-        // landed; the host changes the owner and enforces the party cap, because
-        // both are the map's business, not the sheet's. Ranged: you can talk
-        // from a few tiles away.
         ActionDef {
             key: "convince".to_owned(),
             label: "Convince".to_owned(),
@@ -269,10 +227,6 @@ pub fn srd_5e() -> System {
         check("wis"),
         check("cha"),
     ];
-    // 5e ability modifier = floor((score - 10) / 2). piccolo's `//`
-    // truncates toward zero rather than flooring, so normalize the
-    // remainder to make the division exact (works for either sign
-    // convention). Every function returns an integer.
     let script = r#"
         function ab_mod(s)
             local x = s - 10

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A regional outlook from an unattended fine sample. The source world stays
-//! playable at its original tick. Measured transactions run on regional stocks;
-//! a shortage limits all legs of a transaction together. This local outlook
-//! does not resolve new anatomy, individual lives or unobserved strategies.
 use crate::{
     Result, Session, Simulation,
     flows::{Flow, Holder, Kind, MadeBy},
@@ -14,25 +7,18 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Region {
-    /// Bodies are counted at their last residence until arrival.
     pub living: BTreeMap<Key, u64>,
-    /// Microbial surface matter across ground, finer places and hosts, by lineage.
     pub surfaces: BTreeMap<Key, u128>,
-    /// Matter in living organisms, including dormant ones, by lineage.
     pub biomass: BTreeMap<Key, u128>,
     pub carcasses: BTreeMap<Key, u128>,
-    /// Local matter outside bodies, by native account.
     pub resources: BTreeMap<Key, u128>,
 }
 
 impl Region {
-    /// Read the current regional stocks and population directly from a fine world.
     pub fn read(sim: &Simulation) -> Result<BTreeMap<Id, Region>> {
         regions(&census(sim)?, sim.state().sites.keys().copied())
     }
 
-    /// A bodied lineage persists through living members, a microbial surface
-    /// through measurable stock. World-class geography has no population.
     pub fn extant_lineages(&self) -> impl Iterator<Item = &str> {
         self.living
             .keys()
@@ -50,12 +36,9 @@ pub struct RegionalForecast {
     observed: ObservedFlows,
 }
 
-/// Largest net gain and loss by process in the fine sample, per site/lineage.
 type ObservedFlows = BTreeMap<(Id, Key, bool), (Key, u128)>;
 
 impl RegionalForecast {
-    /// Native process and matter gained (or lost) in the observation interval.
-    /// These are historical measurements, independent of the forecast horizon.
     pub fn strongest_flow(&self, site: Id, lineage: &str, gains: bool) -> Option<(&str, u128)> {
         self.observed
             .get(&(site, lineage.into(), gains))
@@ -74,8 +57,6 @@ enum Reservoir {
 type Address = (Id, Reservoir);
 type Balances = BTreeMap<Address, i128>;
 
-/// A closed material transaction. Each unit carries its coupled inputs and
-/// outputs. Demographic transactions can also change counts.
 #[derive(Clone, Debug)]
 struct Rate {
     changes: Balances,
@@ -116,8 +97,6 @@ impl Rate {
                 Reservoir::Surface(_) => Some((*site, reservoir.clone())),
                 _ => None,
             } {
-                // A destination first colonized during the sample can be
-                // entered from its measured source. Local production needs stock.
                 let start = initial.get(&a).copied().unwrap_or(0);
                 let end = sampled.get(&a).copied().unwrap_or(0);
                 if start > 0 {
@@ -140,8 +119,6 @@ impl Rate {
         fraction: &mut u128,
         mass_per_member: &BTreeMap<Address, i128>,
     ) {
-        // Keep fractional events between intervals. One observed loss still
-        // reaches a small surviving cohort as its density falls.
         const SCALE: u128 = 1_000_000_000;
         let demand = u128::from(self.lots) * u128::from(width);
         let duration = u128::from(interval);
@@ -168,8 +145,6 @@ impl Rate {
                 n = n.min(stocks.get(a).copied().unwrap_or(0) / -*delta);
             }
         }
-        // New members need the observed stock per viable member. A site
-        // that ran out of food can no longer extrapolate the sample's births.
         for ((site, key), delta) in &self.changes {
             let Reservoir::Members(line) = key else {
                 continue;
@@ -272,7 +247,6 @@ fn census(sim: &Simulation) -> Result<Balances> {
             }
         }
     }
-    // In-flight spread stock stays with the departure region until arrival.
     for t in &s.spreads.transit {
         *b.entry((t.from, regional_stock(&t.identity.key())))
             .or_default() += i128::from(t.amount);
@@ -386,8 +360,6 @@ fn record(sim: &Simulation, f: &Flow, turns: &mut BTreeMap<(Key, Id), Balances>)
 }
 
 impl RegionalModel {
-    /// Measure actual native feeding, growth, exchange, reproduction and loss
-    /// on a fine copy; the caller controls when this work runs.
     pub fn observe(source: &Session, sample_ticks: Tick) -> Result<Self> {
         if sample_ticks == 0 {
             return Err("regional outlook needs a nonzero observation interval".into());
@@ -434,10 +406,6 @@ impl RegionalModel {
                 rates.push(rate);
             }
         }
-        // Birth, death and moving to a new site change the owner of matter
-        // besides the native transfer legs. Retain those changes together
-        // with the counts that actually occurred. Sites with net migration
-        // exchange their balances in a single conservative operation.
         let mut by_lin: BTreeMap<(Id, Option<Key>), Balances> = BTreeMap::new();
         for (a, n) in rest.into_iter().filter(|(_, v)| *v != 0) {
             let lineage = match &a.1 {
@@ -450,8 +418,6 @@ impl RegionalModel {
             by_lin.entry((a.0, lineage)).or_default().insert(a, n);
         }
         let mut by_site: BTreeMap<Id, Balances> = BTreeMap::new();
-        // Keep local birth/death changes independent when their mass books
-        // close. A migration can require a coupled source and destination.
         let material = |changes: &Balances| -> i128 {
             changes
                 .iter()
@@ -505,9 +471,6 @@ impl RegionalModel {
         &self.initial
     }
 
-    /// Span from the original tick, including the fine sample. Reapply
-    /// observed rates once per sample interval with substrate exhaustion
-    /// and local loss limiting later turnover.
     pub fn project(&self, span_ticks: Tick) -> Result<RegionalForecast> {
         if span_ticks < self.sample {
             return Err("forecast span ends before the observation interval".into());
@@ -524,8 +487,6 @@ impl RegionalModel {
             for (rate, fraction) in self.rates.iter().zip(&mut fractions) {
                 rate.apply(&mut b, width, self.sample, fraction, &self.mass_per_member);
             }
-            // A lost population leaves its remaining matter as carrion. If
-            // all its stores ran out, a population that needs biomass collapses.
             for ((site, key), &each) in &self.mass_per_member {
                 let Reservoir::Members(line) = key else {
                     continue;

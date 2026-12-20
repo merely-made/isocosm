@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use super::decision::DecisionPhase;
 use crate::{projects::{DebitSelection, DecisionPolicy, OwnedActed}, simulation::{Outcome as ActOutcome, Receipt}};
@@ -16,8 +13,6 @@ impl Simulation {
                 || records.body_votes.get(&proposal.key).is_some_and(|votes| !votes.is_empty()))
     }
 
-    /// Logged native input. This external command publishes one complete
-    /// candidate and never grants a body, account, party or aggregate control.
     pub(crate) fn institution_change(&mut self, change: &Change) -> Result<String> {
         if self.frame.is_some() || self.pass.is_some() || self.institution_decision.is_some() {
             return Err("institution commands require their external native admission boundary".into());

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Observer state for the world-time experiment. Fixed geographic components
-//! permit month-to-month comparisons without changing the sim's biomass regions.
-
 use cosmograph::{
     Session,
     rules::AccountKind,
@@ -51,7 +45,6 @@ pub struct Sample {
     pub rooted_tissue: BTreeMap<Key, BTreeMap<Key, super::tissue::Tissue>>,
     pub resident_sites: BTreeMap<Id, BTreeMap<Key, Totals>>,
     pub travelling: BTreeMap<Key, Totals>,
-    /// Members in transit remain associated with their recorded source site.
     pub fixed_geographic_regions: Vec<Region>,
     pub births: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -125,7 +118,6 @@ pub struct Report {
     pub first_year: Option<Vec<LineageVerdict>>,
     pub second_year_extinctions: BTreeSet<Key>,
     pub outcome: Outcome,
-    /// Case 1173's criterion, read from the same samples (`recovery`).
     pub recovery: super::recovery::Recovery,
     #[serde(skip)]
     footprints: Vec<BTreeSet<Id>>,
@@ -185,7 +177,6 @@ impl Report {
             outcome: Outcome::Inconclusive,
             recovery: Default::default(),
             footprints: footprints(s),
-            // The original year bar compares the lineages living at founding.
             expected: s
                 .sim
                 .state()

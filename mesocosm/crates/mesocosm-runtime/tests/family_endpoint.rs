@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 #![cfg(feature = "endpoint")]
 
 use chirograph::{IntentInvocation, IntentResult, ProjectionSnapshot};
@@ -169,8 +166,6 @@ fn played_turn_records_section_only_setup_and_native_step_and_refusal_is_inert()
     );
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Every world change this host makes, on the one `Session` in `SceneModel`.
-//!
-//! Each one is the same intent path the timed-action host takes: motion through
-//! `AdvanceMotion` with the profile's rules revision, injury as `Fall` plus
-//! `ReconcileAnatomy` in one accepted cut, pickup as `Take`, rest and the
-//! charged volley through the timed-action grammar that owns the session.
-
 use std::time::{Duration, Instant};
 
 use isometer::core::PartId;
@@ -19,15 +9,10 @@ use eponym_play::{
 
 use super::{CHARGE_INTERVAL, MOTION_INTERVAL, SessionApp};
 
-/// The fixed seed the fixture's authored revision permutes with, so the
-/// journal and the scenario read one reproducible correspondence.
 const REVISION_SEED: u64 = 11;
 
 impl SessionApp {
-    /// One fixed 60 Hz motion step in the latched direction.
     pub(super) fn move_played(&mut self, toward: [i32; 3]) {
-        // In a round the step is drawn here and the minute takes it to the
-        // world (cases 1118, 1120).
         if self.in_rounds() {
             return self.step_round(toward);
         }
@@ -78,7 +63,6 @@ impl SessionApp {
         }
     }
 
-    /// True while the played subject is walking or still falling.
     pub(super) fn motion_running(&self) -> bool {
         let model = self.model.borrow();
         let played = model.played();
@@ -90,15 +74,12 @@ impl SessionApp {
                     .is_some_and(|pose| !pose.grounded))
     }
 
-    /// The live direction from the movement latches. See `model::LATCH_FIRST`
-    /// for why a latch stands in for a held key here.
     pub(super) fn steering(&self) -> [i32; 3] {
         let now = Instant::now();
         let live = |index: usize| i32::from(self.latched[index].is_some_and(|until| until > now));
         [live(3) - live(2), 0, live(0) - live(1)]
     }
 
-    /// Advances motion at a fixed 60 Hz, catching up at most eight steps.
     pub(super) fn tick_motion(&mut self) {
         if self.in_rounds() {
             return self.tick_round();
@@ -119,9 +100,7 @@ impl SessionApp {
         }
     }
 
-    /// Accumulates charge while the strike is held.
     pub(super) fn tick_charge(&mut self) {
-        // Charge waits out a minute in flight, then resumes on its interval.
         if !self.charging || self.last_charge.elapsed() < CHARGE_INTERVAL
             || self.model.borrow().minute_pending()
         {
@@ -151,7 +130,6 @@ impl SessionApp {
     }
 
     pub(super) fn prepare(&mut self, direction: Direction) {
-        // First person and the shoulder face the aim (case 1131).
         let aim = match direction {
             Direction::Forward => Some([0.0, 0.0, 1.0]),
             Direction::Backward => Some([0.0, 0.0, -1.0]),
@@ -190,7 +168,6 @@ impl SessionApp {
         };
     }
 
-    /// Begins a charge, preparing the standing direction when none is open.
     pub(super) fn begin_charge(&mut self) {
         if self
             .model
@@ -230,10 +207,6 @@ impl SessionApp {
         };
     }
 
-    /// The injury debug cut: a fall and the anatomy reconciliation that removes
-    /// part 1, applied as one batch so the open action repairs with it.
-    /// The debug injury: part 1 severed by name, the game reconciling the
-    /// cut whatever tick the sim is at.
     pub(super) fn injure(&mut self) {
         let mut model = self.model.borrow_mut();
         let played = model.played();
@@ -368,8 +341,6 @@ impl SessionApp {
         self.model.borrow_mut().set_examined_subject(Some(subject));
     }
 
-    /// A pointer press on the viewport leaf. `local`/`size` are the leaf's own
-    /// content box, so this is the whole mapping to the producer's clip space.
     pub(super) fn pick(&mut self, local: (f32, f32), size: (f32, f32)) {
         if size.0 <= 0.0 || size.1 <= 0.0 || !local.0.is_finite() || !local.1.is_finite() {
             return;
@@ -412,8 +383,6 @@ impl SessionApp {
         }];
     }
 
-    /// The save bytes: the timed-action record, which nests the same
-    /// `SessionSave`/`GameSave` versions the timed-action bin writes today.
     pub(super) fn save_bytes(&self) -> Result<Vec<u8>, String> {
         let model = self.model.borrow();
         match model.action() {
@@ -451,8 +420,6 @@ impl SessionApp {
     }
 }
 
-/// Latch a movement key. A fresh press holds longer than an auto-repeat so the
-/// platform's repeat delay does not stutter a held key; see `model`.
 pub(super) fn latch(slot: &mut Option<Instant>, hold: Duration) {
     *slot = Some(Instant::now() + hold);
 }

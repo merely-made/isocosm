@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl Simulation {
@@ -67,7 +64,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Relations carry the same saved journey, never a second route or clock.
     pub(crate) fn synchronize_custody(&mut self) -> Result<()> {
         let links = self.custody_links()?;
         let mut done = BTreeSet::new();

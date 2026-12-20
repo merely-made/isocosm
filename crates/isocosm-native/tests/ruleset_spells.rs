@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Instantaneous spells at the native table. A candidate's edition history,
-//! accepted native commands and sheet changes are separate assertions.
-
 #![cfg(feature = "endpoint")]
 
 use cosmograph::{

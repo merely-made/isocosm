@@ -1,24 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A player's locally derived retained event stream (204, 213, 815).
-//! This reads existing native events and their reach. It creates no second
-//! event ledger, subscriptions, replay entries, or transmission protocol.
-
 use super::{PlayerAttention, Region, Target};
 use crate::{Result, directing::readings::{self, Mode}, schema::{Entity, Event, Id},
     simulation::Simulation};
 
 impl Simulation {
-    /// Events touching the player's current union, plus retained record
-    /// events whose native field reaches the body they actually play.
-    /// Survival is the existing native knowledge cut, independent of profile.
     pub fn attended_events(&self, participant: Id, visibility: Mode) -> Result<Vec<Event>> {
         self.attended_events_as(participant, visibility, None)
     }
 
-    /// [`Self::attended_events`] viewed as one of the participant's bodies:
-    /// its own knowledge, never another body's (1065).
     pub fn attended_events_as(&self, participant: Id, visibility: Mode, observer: Option<Id>)
         -> Result<Vec<Event>> {
         let attention = self.player_attention(participant)?;

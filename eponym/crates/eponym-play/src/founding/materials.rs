@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit new-world stock identities and named native item recipes (835/836).
-//! Declarations do not issue site balances. Only selected initial arrivals
-//! issue their exact recipe stocks through the native founding door.
-
 use crate::ItemKind;
 use cosmograph::{material::Recipe, rules::{AccountKind, Process}, schema::Key, simulation::Genesis};
 use serde::{Deserialize, Serialize};
@@ -27,7 +20,6 @@ pub struct MaterialStock {
 pub struct ItemRecipe {
     pub kind: ItemKind,
     pub native: Recipe,
-    /// A declared native consumption process, never inferred from ingredients.
     pub consume: Option<Key>,
 }
 
@@ -35,7 +27,6 @@ pub struct ItemRecipe {
 #[serde(deny_unknown_fields)]
 pub struct InitialMaterialItem {
     pub recipe: Key,
-    /// Authored coordinates in the played site's Ground frame.
     pub at: [i32; 3],
 }
 
@@ -47,7 +38,6 @@ pub struct MaterialProfile {
     pub materials: Vec<MaterialStock>,
     pub recipes: BTreeMap<Key, ItemRecipe>,
     pub processes: BTreeMap<Key, Process>,
-    /// Authored construction definitions join the same native recipe keys.
     pub projects: Option<cosmograph::projects::Catalogue>,
     pub items: Vec<InitialMaterialItem>,
 }
@@ -57,8 +47,6 @@ impl MaterialProfile {
         if self.version != PROFILE_VERSION || self.key.trim().is_empty() {
             return Err("unsupported or unnamed Eponym material profile".into());
         }
-        // Retain the ordinary body/social pack; only this explicitly marked
-        // new founding replaces the pooled terrain material bindings.
         let mut g = super::genesis(seed, side, extent)?;
         let mut materials = BTreeSet::new();
         let mut accounts = BTreeSet::new();
@@ -99,9 +87,6 @@ impl MaterialProfile {
             }
             recipe.native.validate(&g.rules)?;
             recipe.native.validate_lineages(&g.lineages)?;
-            // Selected initial arrivals later validate their fixed scale at
-            // the actual played site. A project-only recipe may name another
-            // scale, which native staged output can retain directly.
             if recipe.consume.as_ref().is_some_and(|p| !g.rules.processes.contains_key(p)) {
                 return Err("item consumption names an absent native process".into());
             }

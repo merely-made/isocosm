@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{history::{Command, Session}, simulation::{Outcome, Receipt}};
 
@@ -69,7 +66,6 @@ impl Session {
         crate::society()?;
         self.direct_preview(command).map(|preview| preview.debits)
     }
-    /// Actual route and generated-strain outputs of this exact native candidate.
     pub fn prepare_owned_spread(&self, command:&Command) -> Result<SpreadPreview> {
         if !matches!(command,Command::Spread(_)) { return Err("spread preview requires a real native spread command".into()); }
         self.direct_preview(command)

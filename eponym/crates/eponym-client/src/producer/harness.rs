@@ -1,26 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Headless device, pixel readback and the region/coverage queries the
-//! receipts assert with. No byte-exact frame is ever compared.
-
 use std::path::PathBuf;
 
 use isometer::{FrameRequest, SlabCamera};
 
 use super::{Appearance, CameraPolicy, SceneHandle, SceneProducer};
 
-/// Square and a multiple of 64 pixels wide, so a readback row is already
-/// 256-byte aligned.
 pub const SIZE: [u32; 2] = [256, 256];
 
-/// Deliberately extreme tints: identity is read back out of the pixels, and a
-/// face shade only scales a colour, so a dominant channel survives every face.
-///
-/// Green and blue, never red: the retro terrain grade puts dark reds on screen
-/// (`(64, 0, 0)` among them), and a red body would be indistinguishable from
-/// rock. Found by a keeper that read as 4 396 body pixels in a frame that drew
-/// 356 of them.
 pub const PLAYED: [f32; 3] = [0.02, 1.0, 0.02];
 pub const OTHER: [f32; 3] = [0.02, 0.02, 1.0];
 
@@ -40,8 +25,6 @@ pub struct Gpu {
 
 static GPU_RECEIPT: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-/// `None` with a printed reason when this machine has no adapter, so the suite
-/// skips cleanly rather than failing for the absence of hardware.
 pub fn gpu(what: &str) -> Option<Gpu> {
     let lease = GPU_RECEIPT.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
@@ -59,8 +42,6 @@ pub fn gpu(what: &str) -> Option<Gpu> {
     Some(Gpu { device, queue, _lease: lease })
 }
 
-/// Which body a pixel belongs to. Anything else — terrain, the cleared
-/// background — is [`Ink::Scene`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ink {
     Played,
@@ -94,7 +75,6 @@ impl Frame {
         self.region_count(ink, [0, 0, self.size[0], self.size[1]])
     }
 
-    /// Pixels of `ink` inside `[x0, y0, x1, y1]`, clamped to the frame.
     pub fn region_count(&self, ink: Ink, region: [u32; 4]) -> usize {
         let mut count = 0;
         for y in region[1]..region[3].min(self.size[1]) {
@@ -140,7 +120,6 @@ impl Frame {
     }
 }
 
-/// One producer invocation at the receipts' own size.
 pub fn request<'a>(gpu: &'a Gpu, needs_frame: bool) -> FrameRequest<'a> {
     FrameRequest {
         device: &gpu.device,
@@ -153,8 +132,6 @@ pub fn request<'a>(gpu: &'a Gpu, needs_frame: bool) -> FrameRequest<'a> {
     }
 }
 
-/// Renders one frame and reads it back. Panics when the producer skipped, so
-/// a caller that expects pixels says so.
 pub fn frame(gpu: &Gpu, producer: &mut SceneProducer, needs_frame: bool) -> Frame {
     producer
         .render_scene(&request(gpu, needs_frame))
@@ -167,7 +144,6 @@ pub fn frame(gpu: &Gpu, producer: &mut SceneProducer, needs_frame: bool) -> Fram
     }
 }
 
-/// Aims the scene, leaving everything else the policy's default.
 pub fn aim(handle: &SceneHandle, forward: [f32; 3], half_height: f32, terrain: bool) {
     let mut model = handle.borrow_mut();
     model.camera = CameraPolicy {
@@ -179,8 +155,6 @@ pub fn aim(handle: &SceneHandle, forward: [f32; 3], half_height: f32, terrain: b
     model.terrain = terrain;
 }
 
-/// Candidate directions the receipts search over: twenty-four yaws at two
-/// pitches. Enough to find a framing without assuming what seed 7 grew.
 pub fn candidates() -> Vec<[f32; 3]> {
     let mut out = Vec::new();
     for step in 0..24 {
@@ -193,7 +167,6 @@ pub fn candidates() -> Vec<[f32; 3]> {
     out
 }
 
-/// The screen box a world AABB projects into, clamped to the frame.
 pub fn screen_box(
     camera: SlabCamera,
     bounds: ([f32; 3], [f32; 3]),

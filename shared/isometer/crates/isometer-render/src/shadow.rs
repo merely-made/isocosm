@@ -1,24 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The occlusion volume on the device, and the walk every pass takes through
-//! it for shadows and ambient occlusion (case 472, destructible volumes brief
-//! §10). Terrain and bodies bind the same texture, so each falls in the
-//! other's shadow. A light asks for shadows with its own `casts_shadows`.
-
 use bytemuck::{Pod, Zeroable};
 
-/// Cells a brick side, as the volume's.
 const BRICK: u32 = 8;
-/// Words of one brick: 8 cells along x by 4 along y each, then z.
 pub const BRICK_WORDS: usize = 16;
 
-/// One brick's bits, in the volume's word order.
 pub struct ShadowBrick {
-    /// The brick, from the volume's low corner.
     pub at: [u32; 3],
     pub ground: [u32; BRICK_WORDS],
-    /// What stands over the ground; a bit the ground holds too may be set.
     pub movers: [u32; BRICK_WORDS],
 }
 
@@ -29,8 +16,6 @@ struct Space {
     scale: [f32; 4],
 }
 
-/// The WGSL a pass prepends after the light block: the volume at `group`,
-/// then the walk.
 pub fn shadow_wgsl(group: u32) -> String {
     format!(
         "@group({group}) @binding(0) var<uniform> shadow_space: ShadowSpace;\n\
@@ -39,7 +24,6 @@ pub fn shadow_wgsl(group: u32) -> String {
     )
 }
 
-/// The layout [`shadow_wgsl`] reads, equal for every pass on a device.
 pub fn shadow_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("shadow volume"),
@@ -68,8 +52,6 @@ pub fn shadow_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     })
 }
 
-/// The volume's texture, bound twice: for a pass whose positions are cells,
-/// as the terrain tracer's are, and for one in world units.
 pub struct ShadowMap {
     texture: wgpu::Texture,
     bricks: [u32; 3],
@@ -78,13 +60,10 @@ pub struct ShadowMap {
 }
 
 impl ShadowMap {
-    /// A volume that shades nothing.
     pub fn off(device: &wgpu::Device) -> Self {
         Self::sized(device, [1; 3], [1, 1, 1])
     }
 
-    /// A clear volume of `bricks` a side, or `None` past the device's 3D
-    /// texture edge. Nothing is shaded until [`Self::place`].
     pub fn new(device: &wgpu::Device, bricks: [u32; 3]) -> Option<Self> {
         let size = [bricks[0], bricks[1] * 2, bricks[2] * BRICK];
         let edge = device.limits().max_texture_dimension_3d;
@@ -132,9 +111,6 @@ impl ShadowMap {
         self.bricks
     }
 
-    /// Puts the volume's low corner at brick `low` of a world whose cells are
-    /// `cell` units wide, and turns it on. `ambient` weighs the ambient
-    /// occlusion from 0, none, to 1.
     pub fn place(&self, queue: &wgpu::Queue, low: [i32; 3], cell: f32, ambient: f32) {
         let low = low.map(|k| k * BRICK as i32);
         for (buffer, cells) in self.spaces.iter().zip([1.0, 1.0 / cell]) {
@@ -146,8 +122,6 @@ impl ShadowMap {
         }
     }
 
-    /// Uploads `bricks`, one write each, or the whole volume in one when
-    /// `whole`, where a brick not given is clear.
     pub fn write(&self, queue: &wgpu::Queue, bricks: &[ShadowBrick], whole: bool) {
         let texels = |brick: &ShadowBrick| -> [[u32; 2]; BRICK_WORDS] {
             std::array::from_fn(|w| [brick.ground[w], brick.movers[w]])
@@ -189,12 +163,10 @@ impl ShadowMap {
         );
     }
 
-    /// For a pass whose positions are the volume's cells.
     pub fn in_cells(&self) -> &wgpu::BindGroup {
         &self.groups[0]
     }
 
-    /// For a pass whose positions are world units.
     pub fn in_world(&self) -> &wgpu::BindGroup {
         &self.groups[1]
     }

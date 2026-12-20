@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 8, step 8d: births spend the provision (rulings 447, 448,
-//! 518, 521, 524 and 530). A brood develops the whole recipe, a clutch
-//! lays eggs that are the recipe's root alone, and a bud fills from the
-//! provision at the reproducing part and severs once full; each child
-//! draws its soma by its own seed, and every move reconciles in the flow
-//! record, to the child's parts. A bud severs once it holds a provision's
-//! worth (552). Care and weaning (8e, 554) are in `births/care.rs`.
-
 use cosmograph::{
     Command, Execution, Session, anatomy,
     development::{Soma, develop, soma},
@@ -97,8 +86,6 @@ fn act(id: &str, effects: Vec<Effect>) -> Process {
     }
 }
 
-/// A transfer of the actor's provision to a living grazer at its site:
-/// its own young where `young`, else the first such grazer.
 fn nurse(young: bool) -> Process {
     let mut p = act(
         if young {
@@ -128,9 +115,6 @@ fn nurse(young: bool) -> Process {
     p
 }
 
-/// The probe's world, its first grazer replaced by a lump bearing a pair
-/// of limbs, its parts full and its provision `provision`. The probe
-/// declares the provision, the relations and the bud's mark itself.
 fn world(clutch: u32, provision: u64) -> (Genesis, Id) {
     let mut g = BodyFounding::default().generate().unwrap().genesis;
     g.rules.kinds.extend([
@@ -241,7 +225,6 @@ fn world(clutch: u32, provision: u64) -> (Genesis, Id) {
 
 type Books = BTreeMap<(Holder, Key), i128>;
 
-/// Every matter account of every member, its parts, and every site.
 fn books(s: &Session) -> Books {
     let (rules, state) = (&s.sim.genesis().rules, s.sim.state());
     let matter = |k: &Key| matches!(rules.accounts.get(k), Some(AccountKind::Matter { .. }));
@@ -265,13 +248,10 @@ fn books(s: &Session) -> Books {
     books
 }
 
-/// Runs `process` for `actor` and checks the record accounts for every
-/// ledger's change.
 fn run(s: &mut Session, actor: Id, process: &str) -> Vec<Flow> {
     run_on(s, actor, None, process).1
 }
 
-/// The same on `target`, with the act's outcome.
 fn run_on(s: &mut Session, actor: Id, target: Option<Id>, process: &str) -> (String, Vec<Flow>) {
     let before = books(s);
     let command = Command::Act {
@@ -361,7 +341,6 @@ fn a_brood_develops_the_whole_recipe_from_the_whole_provision() {
     let parent = s.sim.state().population.get(id).unwrap();
     assert_eq!(held(&s, parent, "provision:1"), 0);
     assert_eq!(s.sim.matter(), before);
-    // The record names the parts the provision left and reached.
     let reached = |h: &Holder| matches!(h, Holder::Part(c, _) if c == kid);
     assert!(flows.iter().any(|f| reached(&f.to.0)));
     assert!(
@@ -400,7 +379,6 @@ fn each_child_draws_its_soma_by_its_own_seed() {
             soma(&rules, &development(2).recipe, seed).segments
         );
     }
-    // The control: the same world bears the same children.
     let (g, id) = world(2, 12);
     let mut again = session(g);
     run(&mut again, id, "test:lay");
@@ -432,8 +410,6 @@ fn a_bud_fills_from_the_provision_and_severs_at_a_provisions_worth() {
     assert_eq!(bud.matter["tissue:1"], 5, "the provision poured into it");
     assert_eq!(parent.parts.len(), 4);
     assert!(children(&s, id).is_empty(), "short of a provision's worth");
-    // A provision's worth is the parent's reproduce cell, 12 mg (552): the
-    // next pour takes the 7 mg the bud lacks and the rest stays provisioned.
     run(&mut s, id, "test:feed");
     run(&mut s, id, "test:bud");
     let (_, child) = &children(&s, id)[0];
@@ -451,7 +427,6 @@ fn a_bud_fills_from_the_provision_and_severs_at_a_provisions_worth() {
     assert!(parent.alive);
     let kept = held(&s, parent, "provision:1") + held(&s, child, "provision:1");
     assert_eq!(kept, 5, "what the bud did not need");
-    // Fed from the site, so the world's matter is the site's to account.
     assert_eq!(s.sim.matter(), before);
 }
 

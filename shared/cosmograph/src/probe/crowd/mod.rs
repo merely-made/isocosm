@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The fungible as a crowd: counts of members per exact state, with no
-//! identities (ruling 113: "who" is undefined until someone looks). Each
-//! process applies once per state. The round's randomness is drawn as counts
-//! with the distribution the member-by-member round has: which members land
-//! in each segment, then the pair types of a uniform random matching, then
-//! each fight between two states.
-
 mod average;
 mod harm;
 mod hunt;
@@ -40,20 +30,12 @@ use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Variant {
-    /// The exact-state histogram of ruling 2A.
     Histogram,
-    /// The negative control: after each round every lineage's reserves at a
-    /// site are replaced by their average, conserving the total.
     Averaged,
-    /// The histogram with ruling 220's approximate pairing draw: each count
-    /// of the round taken in one step near its mean and variance.
     Approximate,
-    /// The draw's negative control (ruling 287): each hunter's prey drawn
-    /// by its members alone, as if every prey held alike.
     Unweighted,
 }
 
-/// Whom a pass's entry stands for: the members of a bin, or one kin.
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Who {
     Bin,
@@ -62,36 +44,24 @@ pub(super) enum Who {
 
 pub struct Crowd<'w> {
     world: &'w ProbeWorld,
-    /// The mind a world's fights read; none in a world without them.
     mind: Option<&'w Mind>,
     dynamics: u64,
     variant: Variant,
-    /// Draw the competitions in reverse order, to show it changes nothing.
     reversed: bool,
     matter: u128,
     pub tick: Tick,
     pub sites: BTreeMap<Id, Site>,
     pub bins: BTreeMap<Entity, u64>,
-    /// Members in a bond, with identities, their relations, and the trait
-    /// whose loss weans each young (554).
     pub kin: BTreeMap<Id, Entity>,
     relations: std::collections::BTreeSet<(Id, Key, Id)>,
     young: BTreeMap<Id, Key>,
     next_kin: Id,
-    /// What its lineages develop from, their lexicons as their bodies
-    /// have taught them (468).
     pub lineages: BTreeMap<Key, Lineage>,
     pub work: Work,
-    /// Derived clock, updated with exact bins/kin rather than expanded IDs.
     journeys: journeys::Journeys,
-    /// Prey a hunting pass shared out among eaters it could not cover.
     pub shortfalls: u64,
-    /// Site accounts a pass shared out among takers they could not cover
-    /// (ruling 454).
     pub site_shortfalls: u64,
-    /// Each hunt's meals.
     pub meals: super::MealLog,
-    /// Explicit independent site-grain stock timeline, absent in C4–C10.
     spreads: Option<spreads::Details>,
 }
 
@@ -205,9 +175,6 @@ impl<'w> Crowd<'w> {
         Ok(())
     }
 
-    /// The children of `n` members' births, each drawing its own soma from
-    /// `somas`, as a core child draws its by its own seed (478); unweaned
-    /// young of a living parent are born kin, their parent with them (554).
     fn hatch(
         &mut self,
         born: Vec<aggregate::Pending>,
@@ -275,7 +242,6 @@ impl<'w> Crowd<'w> {
         Ok(())
     }
 
-    /// Kinds its lineages learned by what their bodies took in (468).
     fn learn(&mut self, lessons: &[(Key, Key, Key)]) {
         let rules = &self.world.genesis.rules;
         for (lineage, kind, donor) in lessons {
@@ -293,14 +259,9 @@ impl<'w> Crowd<'w> {
         self.insert_bin(to, n);
     }
 
-    /// The core scheduler's pass, one evaluation per state instead of per
-    /// member. States reached during the pass are not evaluated again, and a
-    /// state the process's gates keep out, as the core files them, is not
-    /// evaluated at all. A process drawing its target by weight hunts.
     fn scheduled(&mut self, p: &Process) -> Result<()> {
         let rules = &self.world.genesis.rules;
         let gates = crate::schedule::Gates::of(p, &self.world.genesis.rules);
-        // The crowd's gates read its bodies alone: no residence, no reading.
         let (sites, lineages) = (std::collections::BTreeMap::new(), std::collections::BTreeMap::new());
         let world = crate::schedule::World { tick: self.tick, rules, sites: &sites, lineages: &lineages };
         let bins = self.bins.iter().map(|(e, &n)| (e.clone(), n, Who::Bin));
@@ -341,16 +302,10 @@ impl<'w> Crowd<'w> {
         self.pass(p, acting)
     }
 
-    /// One pass over the states acting in it (ruling 454): each reads its
-    /// site as the pass began, and the pass's takes of a site are planned
-    /// and shared out, each member the same fraction of its take, floored,
-    /// where they would take more than the site held.
     fn pass(&mut self, p: &Process, acting: Vec<(Entity, u64, Who)>) -> Result<()> {
         let rules = &self.world.genesis.rules;
         let start = self.sites.clone();
         let site_of = |e: &Entity| start.get(&e.place).ok_or("a bin at an unknown site");
-        // A state's members each draw their own (X3): they are split by
-        // what they draw, member by member, before any acts.
         let slots = aggregate::slots(p)?;
         let domain = format!("probe-amount:{}", p.id);
         let mut s = Stream::new(crate::draw(self.dynamics, &domain, &[self.tick]));
@@ -368,11 +323,8 @@ impl<'w> Crowd<'w> {
             split.extend(drawn.into_iter().map(|(d, k)| (e.clone(), k, d, who)));
         }
 
-        // Each state's takes of its site, per member, or none if blocked.
         let mut planned: Vec<Option<Ledger>> = Vec::with_capacity(split.len());
         let mut wanted: BTreeMap<(Id, Key), u128> = BTreeMap::new();
-        // A pass that takes nothing it shares is not planned, as the core
-        // does not plan it.
         let planning = p.takes_shared();
         for (e, n, draws, _) in split.iter().filter(|_| planning) {
             let mut takes = Ledger::new();

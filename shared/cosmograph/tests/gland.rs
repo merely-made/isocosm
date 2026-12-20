@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 6's lowered script: Mesocosm's `gland.lua` as a process
-//! definition, with what lowering it needed: draws keyed by slot, readings of
-//! the bound part, and an allocation that places an acquired function.
-
 use cosmograph::{
     Execution, Founding, Simulation,
     rules::*,
@@ -17,9 +10,6 @@ const FIX: &str = "function:fix";
 const SECRETE: &str = "function:secrete";
 const CANDIDATE: &str = "ability:candidate-secrete";
 
-/// One critter, id 1: a frond fixing with all eight of its cells, 27 mg a
-/// cell as its extents price it (ruling 460), and a lump taking in with its
-/// two; `soil` at its site.
 fn world(soil: u64) -> Genesis {
     let mut g = Founding {
         seed: 9,
@@ -66,8 +56,6 @@ fn world(soil: u64) -> Genesis {
             },
         ),
     ]));
-    // Its own matter lives in its frond now that the frond has a body
-    // (ruling 504).
     let lineage = critter.lineage.clone();
     let own: Vec<Key> = critter
         .accounts
@@ -124,9 +112,6 @@ fn read(r: Reading) -> Expr {
     Expr::Read(r)
 }
 
-/// `gland.lua`, lowered: four cells or five by a draw, one where the ground
-/// cannot charge that many at the part's cell price, never more than the
-/// frond holds; the line must have the gland among its candidates.
 fn gland() -> Process {
     let appetite = || Expr::Add(vec![Expr::Const(4), Expr::Draw { below: 2, slot: 0 }]);
     let ground = read(Reading::Account {
@@ -310,7 +295,6 @@ fn a_development_places_only_an_acquired_function_on_any_shape() {
         )
     };
     let mut g = world(0);
-    // A function a sheet admits that grows: only its seeding can refuse it.
     let grown = Function {
         shapes: BTreeSet::from(["part-shape:sheet".into()]),
         seeding: Seeding::Grown,
@@ -338,7 +322,6 @@ fn a_development_places_only_an_acquired_function_on_any_shape() {
         refused(&mut sim, "test:grown"),
         "a grown function is not placed"
     );
-    // No shape gates a function (ruling 492): a lump may come to secrete.
     assert!(!refused(&mut sim, "test:lump"), "a lump may secrete");
     assert_eq!(cells(&sim, 1)[SECRETE], 1);
 }

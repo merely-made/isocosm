@@ -1,13 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The same column and edit rules without materializing the whole window.
 use super::*;
 use isometer_core::hunk::HunkContent;
 use std::collections::BTreeMap;
 
-/// An edit reaching the window, with the content a content shape names and
-/// the cells it can touch, resolved once when the volume is paged.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Held { edit: Edit, content: Option<HunkContent>, extent: [[i64; 3]; 2] }
 
@@ -21,8 +15,6 @@ impl Held {
 pub(super) struct Paged {
     rule:SiteRule, edits:Vec<Held>, pub ceiling:i64,
     columns:Option<([i64;2],usize,Vec<i64>)>,
-    /// A store's cells that differ from the baseline, as runs per column
-    /// (case 1312); empty for a volume paged over edits.
     stored:BTreeMap<[i64;2],Vec<([i64;2],u8)>>,
 }
 impl Paged {
@@ -41,8 +33,6 @@ impl Paged {
         }
         self.rule.rule(self.top(x,z),y)
     }
-    /// The column's runs over `[lo, hi)`: the rule's rock, soil, water and
-    /// air, each edit laid over them in order.
     pub(super) fn column(&self, x:i64, z:i64, [lo,hi]:[i64;2]) -> Vec<([i64;2],u8)> {
         let (top,r) = (self.top(x,z),&self.rule);
         let mut out = vec![([i64::MIN,top-r.soil+1],r.m.rock), ([top-r.soil+1,top+1],r.m.soil),
@@ -71,9 +61,6 @@ impl Paged {
             .find(|(_, m)| *m != self.rule.m.air).map(|(span, _)| span[1] - 1)
     }
 
-    /// Dense replay starts from the raised terrain and applies the final
-    /// material of every touched cell in one write. Above that terrain only
-    /// surviving non-air edits allocate bricks. A write below the datum fails.
     fn replay_ceiling(&self, min: [i64; 2], max: [i64; 2], datum: i64, mut high: i64) -> Result<i64> {
         for runs in self.stored.values() {
             for ([bottom, end], m) in runs {
@@ -104,8 +91,6 @@ impl Paged {
 }
 
 impl Paged {
-    /// Lays cells over the stored runs, raising the ceiling to the highest
-    /// solid one.
     pub(super) fn lay(&mut self, cells: &[([i64; 3], u8)], datum: i64) -> Result<()> {
         let mut high = None::<i64>;
         for &([x, y, z], m) in cells {
@@ -120,7 +105,6 @@ impl Paged {
     }
 }
 
-/// Lays `m` over `[a, b)` in sorted, disjoint runs.
 fn lay(out:&mut Vec<([i64;2],u8)>, [a,b]:[i64;2], m:u8) {
     if a>=b { return; }
     let mut next = Vec::with_capacity(out.len()+2);
@@ -135,8 +119,6 @@ fn lay(out:&mut Vec<([i64;2],u8)>, [a,b]:[i64;2], m:u8) {
 
 impl Volume {
     pub fn is_paged(&self) -> bool { self.columns.is_some() }
-    /// An exact read-only volume backed by the existing column rules and edits.
-    /// `ground()` is an empty projection; consumers page its materials on demand.
     pub fn paged<A: Atlas + ?Sized>(a:&A, site:SiteId, min:[i64;2],max:[i64;2],depth:i64,
         edits:&[(SiteId,Edit)]) -> Result<Self> {
         Self::paged_with(a, site, min, max, depth, edits, true)
@@ -153,8 +135,6 @@ impl Volume {
         Self::paged_over(a, site, min, max, depth, edits, None, cache_heights)
     }
 
-    /// An exact read-only volume over the column rule and `store`'s
-    /// deviations (case 1312); nothing is replayed.
     pub fn paged_stored<A: Atlas + ?Sized>(a:&A, site:SiteId, min:[i64;2],max:[i64;2],depth:i64,
         store:&SiteStore<u8>) -> Result<Self> {
         Self::paged_over(a, site, min, max, depth, &[], Some(store), true)
@@ -183,8 +163,6 @@ impl Volume {
         }
         let width=(max[0]-min[0]) as usize;
         let count = width.checked_mul((max[1] - min[1]) as usize);
-        // Fine physical windows keep one height per column, never all the
-        // water/rock voxels beneath it. Wider display windows remain procedural.
         let (columns, [low, high]) =
             if let Some(count) = count.filter(|n| cache_heights && *n <= 256 * 256) {
                 let mut tops = Vec::with_capacity(count);
@@ -230,8 +208,6 @@ impl Volume {
         })
     }
 
-    /// One displayed brick column, sampling the highest occupied material in
-    /// each interval. An unedited column evaluates its lattice just once.
     pub fn brick_column(&self, x: i64, z: i64, bottom: i64, cell: i64) -> [u8; 8] {
         debug_assert!(cell > 0 && self.holds(x, z));
         if let Some(p) = &self.columns
@@ -260,7 +236,6 @@ impl Volume {
         result
     }
 
-    /// Highest occupied cell, including water and edits, in site coordinates.
     pub fn surface(&self,x:i64,z:i64) -> Option<i64> {
         if !self.holds(x,z) { return None; }
         if let Some(p) = &self.columns { return p.surface(x,z,self.datum); }

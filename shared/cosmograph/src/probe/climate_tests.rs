@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The crowd charges the strain of a climate world as the individuals do
-//! (case 1215; lineage-rounds D13, D14).
-
 use super::{BodyFounding, aggregate::{self, normalize}};
 use crate::{
     Execution, Simulation,
@@ -14,7 +8,6 @@ use crate::{
     simulation::Outcome,
 };
 
-/// A body world under a climate that strains it in heat, water and light.
 fn strained(rates: [u32; 3]) -> super::ProbeWorld {
     let mut w = BodyFounding { seed: 3, ..Default::default() }.generate().unwrap();
     w.ticks = 6;
@@ -30,7 +23,6 @@ fn strained(rates: [u32; 3]) -> super::ProbeWorld {
     for site in w.genesis.sites.values_mut() {
         site.conditions.insert("world:water".into(), 0);
     }
-    // The strain processes are made when a simulation is built.
     let built = Simulation::new(w.genesis.clone(), Execution::Individuals).unwrap();
     w.genesis = built.genesis().clone();
     assert!(w.genesis.rules.processes.keys().any(|k| k.starts_with("climate:strain-")));
@@ -41,18 +33,11 @@ fn soil(accounts: &crate::schema::Ledger) -> u64 {
     meaning::value(accounts, "world:soil")
 }
 
-/// The strain process of `entity`'s lineage.
 fn process_of<'a>(w: &'a super::ProbeWorld, entity: &Entity) -> &'a crate::rules::Process {
     let i = entity.lineage.trim_start_matches("lineage:");
     &w.genesis.rules.processes[&format!("climate:strain-{i}")]
 }
 
-/// A bin of members pays the strain as each of its members does one by one,
-/// at the same site and tick, as the other bin-against-members controls
-/// compare it: the same member afterwards, the same ground afterwards, and
-/// what they pay reaches the soil. The crowd's whole run is not compared
-/// here: its breeding draws differently from the individuals' in any
-/// bodied world, strain or not.
 #[test]
 fn a_bin_pays_the_strain_its_members_pay_one_by_one() {
     let w = strained([3, 7, 2]);
@@ -96,8 +81,6 @@ fn a_bin_pays_the_strain_its_members_pay_one_by_one() {
     assert!(paid > 0, "the strain reached the soil");
 }
 
-/// A caller with no seed to give cannot read strain, and a read that fails
-/// blocks the act, as it does in the core: nothing is charged.
 #[test]
 fn without_the_seed_the_strain_is_blocked_and_nothing_is_charged() {
     let w = strained([1, 1, 1]);

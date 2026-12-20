@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The edible matter reading on the authored flat world (a feed with no
-//! meal contract, which reads what its plain `Eat` can take), its memo, its
-//! demand helper and its query. The bodied and meal-contract worlds are read
-//! in `tests/world_time_food_contract/edible.rs`.
-
 use super::{tests::{fixture, start}, *};
 use crate::{Execution, simulation::Genesis};
 
@@ -13,7 +5,6 @@ const FEED: &str = "ecology:feed-1";
 
 #[test]
 fn edible_matter_is_the_hand_sum_of_what_the_plain_eat_can_take() {
-    // Five live prey of 10 at site 0, three at site 1, two dead at site 0.
     for (place, want) in [(0, 50), (1, 30)] {
         for mode in [Execution::Individuals, Execution::Grouped] {
             let (g, actor, ..) = fixture(3, place);
@@ -39,14 +30,12 @@ fn many_heads_with_little_matter_read_low() {
 #[test]
 fn the_actor_is_not_its_own_food_and_dormant_holders_are_not_food() {
     let (mut g, actor, first, _) = fixture(3, 0);
-    // Let the grazer eat its own lineage too: its own member is left out.
     g.rules.processes.get_mut(FEED).unwrap().target.as_mut().unwrap().among.insert("lineage:1".into());
     let mine = g.population.groups.get_mut(&actor).unwrap();
     std::sync::Arc::make_mut(&mut mine.entity).accounts = Ledger::from([("matter:1-0".into(), 7)]);
     let mut s = Simulation::new(g.clone(), Execution::Individuals).unwrap();
     start(&mut s);
     assert_eq!(s.edible_matter(actor, FEED).unwrap(), 50, "its own member and a lone group of one add nothing");
-    // A second member of the grazer's group would be food: the count is whole, less one.
     let mut more = g.clone();
     let groups: Vec<_> = more.population.groups.iter().map(|(&id, c)| (id, c.entity.as_ref().clone(), c.count)).collect();
     more.population = crate::population::Population::default();
@@ -59,7 +48,6 @@ fn the_actor_is_not_its_own_food_and_dormant_holders_are_not_food() {
     start(&mut s);
     assert_eq!(s.edible_matter(actor, FEED).unwrap(), 50 + 2 * 7);
 
-    // Dormant prey are passed by: all five are, so nothing is left (the grazer's own group is one).
     let actor = fixture(3, 0).1;
     g.rules.dormancy = Some(crate::rules::Dormancy::default());
     g.rules.traits.insert("stage:dormant".into());

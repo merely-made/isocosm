@@ -1,24 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Biome maps from a seed: the world painted as two images.
-//!
-//! The march consumes a heightmap and a colormap and nothing else, so a
-//! biosphere is whatever gets painted into them. This probe synthesiser
-//! scatters a jittered grid of regions, one biome each, with relief from
-//! layered value noise and colours from the biome's tint shaded by height.
-//! Presentation for the frame examples only; no world reads it.
-//!
-//! The lens keeps [`BiomeMaps`], which is the renderer's input type.
-
 use cosmograph::rng::Rng;
 use isometer::lens::maps::BiomeMaps;
 
-/// One region centre per cell of a `side` by `side` grid over `-extent..extent`,
-/// jittered inside its cell.
 fn scatter(rng: &mut Rng, side: i32, extent: i32) -> Vec<[i32; 2]> {
     let edge = |i: i32| -extent + (2 * extent * i) / side;
     let mut centres = Vec::new();
@@ -34,7 +16,6 @@ fn scatter(rng: &mut Rng, side: i32, extent: i32) -> Vec<[i32; 2]> {
     centres
 }
 
-/// The nearest centre to `(x, z)`, ties to the lower index.
 fn nearest(centres: &[[i32; 2]], x: i32, z: i32) -> usize {
     (0..centres.len())
         .min_by_key(|&i| {
@@ -45,18 +26,13 @@ fn nearest(centres: &[[i32; 2]], x: i32, z: i32) -> usize {
         .unwrap_or(0)
 }
 
-/// One biome, derived from a place.
 #[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Biome {
     pub base: [f32; 3],
-    /// Terrain amplitude, 0..1 of the height range.
     pub relief: f32,
-    /// Base elevation, 0..1.
     pub floor: f32,
 }
 
-/// Golden-angle biome tint, the same rule the minimap uses for lineages, so a
-/// place's identity holds across projections.
 fn biome_tint(index: u32) -> [f32; 3] {
     let hue = (index as f32 * 137.507_77) % 360.0;
     let (h, s, l) = (hue, 0.38f32, 0.42f32);
@@ -74,9 +50,6 @@ fn biome_tint(index: u32) -> [f32; 3] {
     [r + m, g + m, b + m]
 }
 
-/// Deterministic value noise: a lattice of seeded values, smoothly
-/// interpolated. Float math is fine here; maps are presentation inputs, and
-/// the same seed paints the same map on every machine that runs this code.
 fn value_noise(seed: u64, x: f32, y: f32) -> f32 {
     let lattice = |ix: i64, iy: i64| -> f32 {
         let mut r = Rng::from_seed(
@@ -105,10 +78,7 @@ fn fbm(seed: u64, x: f32, y: f32) -> f32 {
     total
 }
 
-/// Paints a biosphere: biomes from a place partition, relief from noise.
 pub fn synthesize(seed: u64, side: u32) -> BiomeMaps {
-    // A coarser partition than the enclosure's: this is a probe of the
-    // renderer at landscape scale, and "much bigger" was the ruling.
     let mut rng = Rng::from_seed(seed ^ 0x4C45_4E53);
     let extent = side as i32 / 2;
     let places = scatter(&mut rng, 4, extent);
@@ -132,8 +102,6 @@ pub fn synthesize(seed: u64, side: u32) -> BiomeMaps {
             let biome = biomes[nearest(&places, col as i32 - extent, row as i32 - extent)];
 
             let (nx, ny) = (col as f32 / 48.0, row as f32 / 48.0);
-            // Continental shape shared across biomes so borders meet on a
-            // common ground; per-biome relief rides on top.
             let continent = fbm(seed, nx * 0.5, ny * 0.5);
             let local = fbm(seed ^ 0xB10B, nx * 2.0, ny * 2.0);
             let h = (biome.floor + continent * 0.35 + local * biome.relief).clamp(0.0, 1.0);
@@ -141,8 +109,6 @@ pub fn synthesize(seed: u64, side: u32) -> BiomeMaps {
             let i = (row * side + col) as usize;
             height[i] = (h * 255.0) as u8;
 
-            // Colour: biome base shaded by elevation, with a high-ground
-            // wash toward pale so ridges read.
             let shade = 0.55 + h * 0.6;
             let wash = ((h - 0.6).max(0.0) * 1.6).min(0.6);
             let texel = [
@@ -157,8 +123,6 @@ pub fn synthesize(seed: u64, side: u32) -> BiomeMaps {
         }
     }
 
-    // Palette: every biome at four shades, then fog and sky anchors. Small
-    // on purpose; a retro grade is supposed to be starved.
     let mut palette = Vec::new();
     for biome in &biomes {
         for shade in [0.5, 0.72, 0.95, 1.2] {
@@ -169,10 +133,10 @@ pub fn synthesize(seed: u64, side: u32) -> BiomeMaps {
             ]);
         }
     }
-    palette.push([0.66, 0.66, 0.72]); // fog
-    palette.push([0.65, 0.72, 0.80]); // sky low
-    palette.push([0.35, 0.45, 0.62]); // sky high
-    palette.push([0.88, 0.86, 0.80]); // ridge wash
+    palette.push([0.66, 0.66, 0.72]);
+    palette.push([0.65, 0.72, 0.80]);
+    palette.push([0.35, 0.45, 0.62]);
+    palette.push([0.88, 0.86, 0.80]);
 
     BiomeMaps {
         side,
@@ -201,9 +165,6 @@ mod tests {
 
     #[test]
     fn biomes_are_regions_not_noise() {
-        // Neighbouring texels mostly share a biome: sample colours at close
-        // pairs and expect the overwhelming majority identical, which noise
-        // would not give.
         let maps = synthesize(9, 256);
         let mut same = 0;
         let mut total = 0;
@@ -212,8 +173,6 @@ mod tests {
                 let a = (row * 256 + col) as usize * 4;
                 let b = (row * 256 + col + 1) as usize * 4;
                 total += 1;
-                // Hue proximity: same biome shades along elevation, so
-                // compare channel ordering rather than exact bytes.
                 let orders = |i: usize| {
                     let (r, g, bl) = (maps.color[i], maps.color[i + 1], maps.color[i + 2]);
                     (r > g, g > bl, r > bl)

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cosmograph::{Command, Execution, asserted::{Applied, Assertion, Fact, Place}};
 use isocosm_campaign::LowerDraftMap;
 use isocosm_native::founding::{Campaign, CampaignSaved, FoundingError};

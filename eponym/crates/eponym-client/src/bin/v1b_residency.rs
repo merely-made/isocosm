@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! V1b: the headed stable-residency receipt.
-//!
-//! The V1 zoom-and-travel trace runs over one capacity-fixed brick cache.
-//! Every band transition and travel retargets the cache in place: retained
-//! bricks keep their atlas slots, the kilobyte-scale pointer volume moves,
-//! and only loaded bricks' 512-byte slots upload. The receipt requires zero
-//! texture or bind-group creation at every transition after the first
-//! frame, exact per-transition upload accounting, retained one-frame
-//! recovery, and records wgpu's allocator report beside the logical bytes.
-
 use std::{path::PathBuf, sync::Arc, time::Instant};
 
 #[path = "v1b_residency/receipt.rs"]
@@ -75,8 +59,6 @@ fn main() {
     event_loop.run_app(&mut app).expect("V1b headed run");
 }
 
-/// The tracer half, borrowing the policy-owned map per frame rather than
-/// holding one: the stable cache has exactly one owner.
 struct StableTenant {
     pub view: wgpu::TextureView,
     _target: wgpu::Texture,
@@ -304,9 +286,6 @@ impl StableApp {
             )
             .expect("V1b DDA frame");
 
-        // The stable claim, held every frame after the first: nothing is
-        // ever created again, and a transition uploads exactly the pointer
-        // volume plus its loaded slots.
         if frame > 0 {
             assert_eq!(diagnostics.resource_creations, 0, "frame {frame}");
             assert_eq!(diagnostics.bind_group_rebuilds, 0, "frame {frame}");

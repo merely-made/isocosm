@@ -1,23 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Founders draw from the organs the world's rules can actually express.
-//! Draw a native capability first: many catalogue names for the same active
-//! port must not make that strategy more likely.
 use super::*;
 use crate::{Founding, ecology::Role, process::{Carried, IntakePort, NisKind, Trade}, repertoire::Lowered};
 
 pub(super) mod growth;
 
-/// The least light a founder that fixes for its living must catch when
-/// grown, in the units of `trophic::canopy_light`: four cells' worth in the
-/// open, a quarter of the full rate at the starting recipe's budget.
 const LEAST_LIGHT: u64 = 4 * 64;
 
-/// Whether a body grown from `tagmata` could make the living `role` asks of
-/// it: read off the grown body, as the sim will read it. A founder that
-/// fixes must hold fixing tissue its own parts leave in the light; one that
-/// eats must hold its mouth under its head. What else it can do is free.
 fn lives(tagmata: Vec<Tagma>, kinds: &BTreeMap<Key, Template>, role: Role) -> bool {
     let soma = crate::development::Soma { segments: tagmata.iter().map(|t| t.segments).collect(), absent: vec![], seed: 0 };
     let d = Development {
@@ -40,9 +27,6 @@ fn lives(tagmata: Vec<Tagma>, kinds: &BTreeMap<Key, Template>, role: Role) -> bo
     }
 }
 
-/// Whether `grammar`, with `map`'s bindings, unfolds to a body the world
-/// accepts in every stage its switches can bring about, and one that could
-/// make the living `role` asks of it.
 fn grows(map: &BodyMap, grammar: &Grammar, kinds: &BTreeMap<Key, Template>, lowered: &Lowered, kingdom: &str, role: Role) -> bool {
     let probe = BodyMap { grammar: grammar.clone(), ..map.clone() };
     let Ok(source) = probe.resolve(kinds, Some(lowered), kingdom) else { return false };
@@ -81,14 +65,11 @@ pub(crate) fn maps(
 ) -> Result<BTreeMap<Key, BodyMap>> {
     let mut pools: BTreeMap<(&str, bool), Pool> = BTreeMap::new();
     let share_parts = lowered.across_kingdoms;
-    // An organ that takes from the ground hangs below its run.
     let ground = lowered.goods.iter().enumerate().filter(|(_, good)| good.carried == Carried::Ground);
     let ground = ground.fold(0u16, |bits, (i, _)| bits | 1 << i);
     let rooted = |port: &IntakePort| {
         port.trades(Trade::Draws) || port.trades(Trade::Takes) || (port.emitted() | port.admitted()) & ground != 0
     };
-    // Keep the native pool and the world's whole pool indexed by capability.
-    // A draw can favor natal forms without making the kingdom a hard boundary.
     let mut common: BTreeMap<bool, Pool> = BTreeMap::new();
     for (kind, entry) in &lowered.kinds {
         if entry.root_of.is_some() {
@@ -128,7 +109,6 @@ pub(crate) fn maps(
     for i in 0..f.lineages {
         let role = f.role(i);
         let kingdom = f.kingdom_key(i);
-        // A mouth that suits the living drawn, where the pool holds one.
         let suits = |port: &IntakePort| {
             let plants = port.admits_live(NisKind::Producer);
             let flesh = port.admits_live(NisKind::Consumer) || port.admits_live(NisKind::Decomposer);
@@ -186,8 +166,6 @@ pub(crate) fn maps(
                 root.socket = Facing::Below;
                 root.per_segment = 1;
             }
-            // A producer keeps its fixing surfaces, a consumer its feeding and
-            // locomotor tissue. Accessory organs draw distinct capabilities.
             let mut axis = super::bare(1, "block");
             axis.parent = Some(0);
             if role.consumer() {
@@ -231,7 +209,6 @@ pub(crate) fn maps(
             map.variance = (draw("founder-variance") % 2) as u8;
             map.absence = [1, (3 + draw("founder-absence") % 7) as u32];
             if roster {
-                // Allocation alters the count of working tissue or locomotor parts.
                 let axis = &mut map.grammar.seed[1];
                 axis.segments = 1 + (draw("founder-axis-length") % 4) as u8;
                 axis.facing = [Facing::Front, Facing::Right, Facing::Left, Facing::Above]
@@ -245,7 +222,6 @@ pub(crate) fn maps(
                 growth::Sampler { kingdom: weights, draw, valid, seasons: false }.compose(&mut grammar);
                 map.grammar = grammar;
             }
-            // A draw whose body could not make its living is drawn again.
             if !grows(&map, &map.grammar, kinds, lowered, kingdom, role) {
                 continue;
             }
@@ -278,21 +254,15 @@ pub(crate) fn maps(
     Ok(out)
 }
 impl Founding {
-    /// Whether founders are composed from the world's catalogue organs, so
-    /// that what a line does for a living is read from its body: any body
-    /// with fixing tissue fixes, any with a fitting organ trades.
     #[must_use]
     pub fn composed(&self) -> bool {
         self.bodies.is_some() && self.repertoire.as_ref().is_some_and(|r| r.founders)
     }
 
-    /// Generated, editable defaults. Explicit entries in `body_maps` take
-    /// precedence; the original seed is sufficient to recover the defaults.
     pub fn catalogue_body_maps(&self) -> Result<BTreeMap<Key, BodyMap>> {
         if !self.repertoire.as_ref().is_some_and(|r| r.founders) {
             return Ok(BTreeMap::new());
         }
-        // The kinds a founding of this recipe declares before it composes.
         let mut kinds = match self.bodies.as_ref().and_then(|b| b.founding.as_ref()) {
             Some(name) => crate::datasheet::native::kinds(&crate::datasheet::sheets().founding(name)?.palette)?,
             None => default_kinds(),

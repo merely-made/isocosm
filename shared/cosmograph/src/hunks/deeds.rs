@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a carve does to the people around it (destructible volumes brief
-//! §11.6, Processes 2). A lot owned in a carved hunk's books divides over
-//! the pieces the carve left by their shares of the books, each piece with a
-//! new id holding a lot keyed from the old, and only the cut's share is
-//! debited (the hunks plan's D6); a lot in a hunk taken whole is debited to
-//! what the id holds after. Each owner of a debited lot gains one deed
-//! against the acting body, a polity's deed going toward each member of its
-//! electorate (D7). A carve the owners authorized through a project
-//! (`projects/consent.rs`) is work and makes no deed, and neither does a
-//! hand outside the fiction (§12.1).
-
 use super::books::divide;
 use super::work::{Debit, Worked};
 use crate::{
@@ -24,13 +10,8 @@ use crate::{
 use isometer_core::hunk::HunkId;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The deed an owner gains against whoever debited its lot. Recorded where
-/// the world's social vocabulary declares it.
 pub const LOT_DEBITED: &str = "deed:lot-debited";
 
-/// What a carve did to the lots it met: each lot kept, with its amount and
-/// where it lies now; the lots made for pieces with new ids; and the bodies
-/// owed a deed.
 #[derive(Default)]
 pub(super) struct Debited {
     lots: Vec<(Key, u64, LotAt)>,
@@ -38,14 +19,11 @@ pub(super) struct Debited {
     owners: BTreeSet<Id>,
 }
 
-/// A divided lot's key on the piece that took id `child`.
 fn piece_key(key: &str, child: HunkId) -> Key {
     format!("{key}#{}", child.0)
 }
 
 impl Simulation {
-    /// Whether `actor` works under a project whose owners include all of
-    /// `owners` and have authorized it.
     fn authorized(&self, actor: Id, owners: &BTreeSet<Owner>) -> bool {
         self.state
             .projects
@@ -54,10 +32,6 @@ impl Simulation {
             .any(|p| owners.is_subset(&p.owners) && self.project_authorized(p, actor))
     }
 
-    /// The bodies a deed goes toward for `lot`'s owners, `actor` aside: an
-    /// owning body, and each living member of an owning polity's
-    /// electorate (D7), by the lot's decision policy for it: its named
-    /// representatives, or its members.
     fn owed(&self, lot: &StockLot, actor: Id) -> BTreeSet<Id> {
         let mut out = BTreeSet::new();
         for owner in &lot.owners {
@@ -86,8 +60,6 @@ impl Simulation {
         out
     }
 
-    /// What `w` did to the lots owned in each hunk it took books from, and
-    /// the bodies owed a deed.
     pub(super) fn debit_lots(&self, w: &Worked, by: EditBy) -> Result<Debited> {
         let mut out = Debited::default();
         for debit in &w.debited {
@@ -112,8 +84,6 @@ impl Simulation {
         Ok(out)
     }
 
-    /// A hunk taken whole or changed under its id: each lot kept to what
-    /// the id holds now, in key order. Returns the lots debited.
     fn taken(
         &self,
         w: &Worked,
@@ -152,12 +122,6 @@ impl Simulation {
         cut
     }
 
-    /// A carved hunk's lots over the pieces it left (D6): each lot divides
-    /// by the cut's and the children's shares of its account in the books
-    /// before, a child holding no more than its books do in key order. The
-    /// child keeping the id keeps the lot's key, or the first child holding
-    /// any of it where none does; every other child's share is a new lot
-    /// keyed from the old. Returns the lots debited.
     fn divided(
         &self,
         debit: &Debit,
@@ -227,8 +191,6 @@ impl Simulation {
         cut
     }
 
-    /// Writes the lots kept and made, a lot debited to nothing closing,
-    /// then records each owed body's deed against the acting body.
     pub(super) fn settle_lots(&mut self, debited: Debited, by: EditBy) -> Result<()> {
         for (key, keep, at) in debited.lots {
             let held = self

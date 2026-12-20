@@ -1,29 +1,16 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A body's geometry, read through isometer (rulings 674, 699 and 719):
-//! the body document holds each part's box, attachment, place in the plan,
-//! declared name and tombstone; the sim keeps the physiology, keyed by the
-//! document's part ids. An entity without a document keeps parts with no
-//! geometry, as parts did before bodies.
-
 use crate::{Result, schema::*};
 use isometer_core::{Attachment, BodyDocument, VolumeRef, Yaw};
 use std::collections::BTreeMap;
 
-/// A part's geometry before it joins a document: what development,
-/// growth and incorporation decide.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Frame {
     pub parent: Option<PartId>,
     pub half_extent: [i32; 3],
-    /// Its pivot from its parent's, in the parent's frame (462, 510).
     pub offset: [i32; 3],
     pub situs: Option<[u8; 3]>,
     pub shape: Key,
 }
 
-/// A body's geometry and physiology together, as development makes one.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Body {
     pub doc: BodyDocument,
@@ -31,8 +18,6 @@ pub struct Body {
 }
 
 impl Body {
-    /// A body of `parts` in id order, the first the root, each frame's
-    /// parent named by its id.
     pub fn of(parts: impl IntoIterator<Item = (Frame, Part)>) -> Result<Body> {
         let (frames, parts): (Vec<Frame>, Vec<Part>) = parts.into_iter().unzip();
         let doc = assemble(&frames)?;
@@ -49,8 +34,6 @@ impl Body {
     }
 }
 
-/// A part as a fixture writes one, geometry and physiology together; ids
-/// are the keys it is sketched under.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Sketch {
     pub parent: Option<u32>,
@@ -63,8 +46,6 @@ pub struct Sketch {
 }
 
 impl Body {
-    /// A body as `parts` sketch it, keyed by id; ids left out stand as
-    /// tombstones holding nothing, and a parent may come after its child.
     pub fn sketch(parts: impl IntoIterator<Item = (u32, Sketch)>) -> Body {
         let parts: BTreeMap<u32, Sketch> = parts.into_iter().collect();
         let len = parts.keys().next_back().map_or(0, |n| n + 1);
@@ -107,10 +88,8 @@ impl Body {
     }
 }
 
-/// No volume drawn yet: the sim names none.
 const UNDRAWN: VolumeRef = VolumeRef([0; 32]);
 
-/// A document rooted at `root`; mass is the parts' ledgers' (699).
 pub fn document(root: &Frame) -> BodyDocument {
     let mut d = BodyDocument::new(UNDRAWN, root.half_extent);
     let part = &mut d.parts[0];
@@ -119,7 +98,6 @@ pub fn document(root: &Frame) -> BodyDocument {
     d
 }
 
-/// Attaches `f` under its parent, returning its id.
 pub fn attach(d: &mut BodyDocument, f: &Frame) -> Result<PartId> {
     let parent = f.parent.ok_or("a second root")?;
     let at = Attachment {
@@ -136,8 +114,6 @@ pub fn attach(d: &mut BodyDocument, f: &Frame) -> Result<PartId> {
     Ok(id)
 }
 
-/// A document of `frames` in order, the first the root, each parent named
-/// by its index among them.
 pub fn assemble(frames: &[Frame]) -> Result<BodyDocument> {
     let (root, rest) = frames.split_first().ok_or("a body of no parts")?;
     let mut d = document(root);
@@ -148,15 +124,12 @@ pub fn assemble(frames: &[Frame]) -> Result<BodyDocument> {
 }
 
 impl Entity {
-    /// Takes `b` as its body, geometry and physiology, and the intake ports
-    /// its geometry founds (766).
     pub fn embody(&mut self, b: Body) {
         self.body = Some(b.doc);
         self.parts = b.parts.into_iter().map(|(id, p)| (id, p.into())).collect();
         crate::mosaic::ports::seed(self);
     }
 
-    /// Lays out every part's cells to its counts (766).
     pub fn lay_out(&mut self) {
         let halves: Vec<(PartId, [i32; 3])> =
             self.parts.keys().map(|id| (*id, self.extent(*id))).collect();
@@ -167,12 +140,10 @@ impl Entity {
         }
     }
 
-    /// The document's record of part `id`.
     pub fn geo(&self, id: PartId) -> Option<&isometer_core::Part> {
         self.body.as_ref()?.part(id)
     }
 
-    /// Its half-extents, nought where it has no geometry.
     pub fn extent(&self, id: PartId) -> [i32; 3] {
         self.geo(id).map_or([0; 3], |g| g.half_extent)
     }
@@ -185,12 +156,10 @@ impl Entity {
         self.geo(id)?.situs
     }
 
-    /// The name it was declared by, empty where its box is its name.
     pub fn declared(&self, id: PartId) -> &str {
         self.geo(id).map_or("", |g| g.shape.as_str())
     }
 
-    /// Whether the part is held and not a tombstone.
     pub fn lives(&self, id: PartId) -> bool {
         match &self.body {
             Some(b) => b.is_living(id) && self.parts.contains_key(&id),
@@ -198,12 +167,10 @@ impl Entity {
         }
     }
 
-    /// Whether it has a box to hold matter (453).
     pub fn bodied(&self, id: PartId) -> bool {
         self.extent(id) != [0; 3]
     }
 
-    /// The living parts, in id order.
     pub fn living(&self) -> impl Iterator<Item = (PartId, &Part)> {
         self.parts
             .iter()
@@ -211,9 +178,6 @@ impl Entity {
             .map(|(id, p)| (*id, &**p))
     }
 
-    /// The parts a sum over parts reads, each with its box: the living
-    /// ones, less dead matter (D46), a boxed part whose kind gives no cell a
-    /// function, which holds materials and is no part of the body's size.
     pub fn sized(&self) -> Vec<(crate::anatomy::Half, Part)> {
         let dead = |id: PartId, p: &Part| {
             self.bodied(id) && p.functions.is_empty() && p.cells.values().all(|n| *n == 0)
@@ -222,7 +186,6 @@ impl Entity {
         living.map(|(id, p)| (self.extent(id), p.clone())).collect()
     }
 
-    /// The living parts attached directly to `id`.
     pub fn children_of(&self, id: PartId) -> Vec<PartId> {
         self.body
             .as_ref()
@@ -234,7 +197,6 @@ impl Entity {
             .unwrap_or_default()
     }
 
-    /// The part's geometry as a frame.
     pub fn frame(&self, id: PartId) -> Frame {
         Frame {
             parent: self.parent_of(id),
@@ -248,8 +210,6 @@ impl Entity {
         }
     }
 
-    /// Adds a part of geometry `f` and physiology `p`: the root of a new
-    /// document where the body has none and `f` names no parent.
     pub fn add_part(&mut self, f: &Frame, mut p: Part) -> Result<PartId> {
         crate::mosaic::sync(&mut p, f.half_extent);
         let id = match (&mut self.body, f.parent) {
@@ -264,10 +224,6 @@ impl Entity {
         Ok(id)
     }
 
-    /// Takes part `id` off the body whole, as a bud or an incorporated part
-    /// leaves (rulings 516 and 524): the document keeps its tombstone, its
-    /// place in the plan cleared so the recipe may grow the place again, as
-    /// before tombstones; its geometry and physiology are handed back.
     pub fn take_part(&mut self, id: PartId) -> Option<(Frame, Part)> {
         let frame = self.frame(id);
         let part = std::sync::Arc::unwrap_or_clone(self.parts.remove(&id)?);

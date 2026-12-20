@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The camera's frame as attention (the execution plan's D32): the terrain
-//! window around the played critter, held as the participant's one window,
-//! attached once and replaced as the critter moves, so members outside it
-//! leave the physical path.
-
 use cosmograph::attention::{Region, Target, WindowAttention};
 use cosmograph_host::world::World;
 use super::{Mesocosm, commit, session};
@@ -13,13 +5,9 @@ use crate::runtime::translate::Refusal;
 
 const PROFILE: &str = "mesocosm";
 
-/// On since the tier line's fixes landed (the execution plan's D33, lifted
-/// by D36 to D38); off, no window is attached and every member keeps its
-/// pose, as before.
 pub(super) const FRAME_TIER: bool = true;
 
 impl Mesocosm {
-    /// Brings the participant's window to the played critter's frame.
     pub(super) fn frame_attention(&self, world: &World) {
         let participant = self.lp.participant;
         let attention = {

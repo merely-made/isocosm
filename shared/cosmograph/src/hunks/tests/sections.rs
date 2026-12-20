@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H14 over drawn worlds, each beside a control: a
-//! section's damage moves and turns with its hunk and divides at a split;
-//! emptying a section leaves its matter as hunks and rubble with the total
-//! held; a fill takes only the cells its mode names; a shift moves the
-//! ground cell for cell.
-
 use super::*;
 use crate::hunks::{FillMode, SectionGrid, SectionHit, SectionKey, WorldEffect};
 use std::collections::BTreeMap;
@@ -26,7 +17,6 @@ fn resting() -> Rest {
     }
 }
 
-/// A rock block two sections long along x, resting at a drawn place.
 fn block(seed: u64, f: &mut Fixture) -> (HunkId, [i64; 3]) {
     let content = HunkContent::from_fn([8, 4, 4], |_| f.rock);
     let at = [
@@ -86,8 +76,6 @@ fn a_sections_damage_moves_and_turns_with_its_hunk() {
                 .is_empty()
         );
         assert_eq!(left(&f).get(&first), Some(&13));
-        // Turned a drawn quarter about y and moved: its first section's
-        // voxels lie elsewhere, and its damage is still theirs.
         let turns: Vec<CubeRotation> = CubeRotation::all().collect();
         let r = turns[draw(seed, "turn", turns.len() as u64) as usize];
         let mut table = f.table();
@@ -131,7 +119,6 @@ fn a_sections_damage_moves_and_turns_with_its_hunk() {
             Some(&8),
             "seed {seed}: the damage went with it"
         );
-        // Control: the section never struck is whole.
         assert_eq!(left(&f).get(&second), None);
         f.holds();
     }
@@ -156,7 +143,6 @@ fn a_split_gives_each_child_the_damage_of_the_sections_it_holds() {
             },
         ];
         f.sim.strike(f.site, grid(), &hits, EditBy::Dev).unwrap();
-        // A cut one cell wide at a drawn column parts the block in two.
         let cut = 1 + draw(seed, "cut", 6) as i64;
         let slit = Edit {
             op: Op::Carve,
@@ -175,8 +161,6 @@ fn a_split_gives_each_child_the_damage_of_the_sections_it_holds() {
         assert_eq!(hunks.len(), 2, "seed {seed}");
         let mut expected = BTreeMap::new();
         for (hunk, content) in &hunks {
-            // Children keep the parent's turn: a child's placement is the
-            // parent's corner moved by its offset, at its own pivot.
             let dx = (hunk.placement.at[0] - hunk.pivot[0]) / MOTION_SCALE - at[0];
             for (v, _) in content.solid() {
                 let key = SectionKey::Hunk {
@@ -189,7 +173,6 @@ fn a_split_gives_each_child_the_damage_of_the_sections_it_holds() {
             }
         }
         assert_eq!(left(&f), expected, "seed {seed} cut {cut}");
-        // Control: the cut's voxels left the total through the dev source.
         assert!(f.sim.conserved < total);
     }
 }
@@ -245,7 +228,6 @@ fn emptying_a_section_leaves_its_matter_as_hunks_and_rubble() {
             "seed {seed}: the section lies as rubble beside the rest"
         );
         assert!(!left(&f).contains_key(&key));
-        // The ground: a section of the surface emptied heaps its cells.
         let x = 4 * (1 + draw(seed, "gx", 4) as i64);
         let cell = [x, f.top, x];
         let ground = f
@@ -283,7 +265,6 @@ fn emptying_a_section_leaves_its_matter_as_hunks_and_rubble() {
             f.sim.site_hunks(f.site).unwrap().0.len() > hunks_before,
             "seed {seed}: {cells} cells heaped"
         );
-        // Control: a strike short of its hit points carves nothing.
         let next = SectionKey::Hunk {
             hunk: id,
             section: [0, 0, 0],
@@ -327,7 +308,6 @@ fn a_fill_takes_the_cells_its_mode_names_and_a_shift_moves_the_ground() {
         };
         f.sim.world_effect(f.site, &fill, EditBy::Dev).unwrap();
         f.holds();
-        // The block stands where it stood, the air around it is soil.
         let (hunks, _) = f.sim.site_hunks(f.site).unwrap();
         assert!(
             hunks
@@ -340,8 +320,6 @@ fn a_fill_takes_the_cells_its_mode_names_and_a_shift_moves_the_ground() {
             .unwrap();
         assert_eq!(v.material([at[0] - 1, at[1], at[2] - 1]), Some(f.soil));
         assert_eq!(v.material([at[0] + 1, at[1], at[2] + 1]), Some(f.rock));
-        // A shift moves the surface's top layer under a drawn column up
-        // into the air above, cell for cell.
         let c = [
             4 + draw(seed, "sx", 8) as i64,
             f.top,
@@ -376,7 +354,6 @@ fn a_fill_takes_the_cells_its_mode_names_and_a_shift_moves_the_ground() {
             before,
             "seed {seed}: every material's cells are kept"
         );
-        // Control: a pour is refused until the fluid rule runs.
         let pour = WorldEffect::Pour {
             material: "world:water".into(),
             at: c,
@@ -427,7 +404,6 @@ fn an_opening_fills_back_at_expiry_where_still_open() {
         let air = f.sim.atlas().unwrap().materials().unwrap().air;
         let v = window(&f);
         assert_eq!(v.material(c), Some(air), "seed {seed}: the passage is open");
-        // A stone dropped into the passage keeps its cell at expiry.
         let fill = Edit {
             op: Op::Fill(f.rock),
             shape: over(c, [c[0] + 1, c[1] + 1, c[2] + 1]),
@@ -456,7 +432,6 @@ fn an_opening_fills_back_at_expiry_where_still_open() {
             stone(&ledger),
             "seed {seed}: nothing passed through the caster"
         );
-        // Control: an actor's carve does not expire.
         let mut held = open.clone();
         if let WorldEffect::Edit { expires, .. } = &mut held {
             *expires = Some(f.sim.state.tick + 3);

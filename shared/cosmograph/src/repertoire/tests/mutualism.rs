@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The repertoire with the mutualism rule (`ecology::mutualism`): the exchange
-//! parts lower only where it is set, as organs whose port gives and takes; the
-//! parts a box cannot show stay out, and each with its reason.
-
 use super::*;
 use crate::{ecology::Mutualism, process::Trade};
 

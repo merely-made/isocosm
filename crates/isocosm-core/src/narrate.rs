@@ -1,20 +1,8 @@
-//! Board-to-text narration: a deterministic serializer that turns board
-//! state into prose facts. Pure substrate geometry, alongside
-//! [`template`](crate::template) and [`visibility`](crate::visibility): no
-//! UI, no I/O, no model. This is the factual layer; an optional model
-//! fluency pass (behind the host's provider seam) rephrases it later. It is
-//! the shared perception primitive: accessibility and text-only play,
-//! session recap, and a model's grounding context all read the same facts.
-//!
-//! The world compass matches [`Facing`]: north is decreasing row, south
-//! increasing row, east increasing col, west decreasing col.
-
 use crate::iso::TileCoord;
 use crate::map::{Facing, MapDocument, Token, TokenId};
 use crate::template::distance;
 use crate::visibility::{visible_from, SightRules};
 
-/// The world direction a facing points, matching [`Facing`]'s axes.
 pub fn facing_word(f: Facing) -> &'static str {
     match f {
         Facing::North => "north",
@@ -24,9 +12,6 @@ pub fn facing_word(f: Facing) -> &'static str {
     }
 }
 
-/// Eight-way world bearing from `from` to `to`, on the same axes as
-/// [`Facing`] (north = decreasing row, east = increasing col). Returns
-/// "here" when the tiles coincide.
 pub fn bearing(from: TileCoord, to: TileCoord) -> &'static str {
     use std::cmp::Ordering::{Equal, Greater, Less};
     let (dcol, drow) = (to.0 - from.0, to.1 - from.1);
@@ -48,7 +33,6 @@ pub fn bearing(from: TileCoord, to: TileCoord) -> &'static str {
         ("north", "west") => "northwest",
         ("south", "east") => "southeast",
         ("south", "west") => "southwest",
-        // ns/ew each range over a fixed set, so no other pair occurs.
         _ => "here",
     }
 }
@@ -69,9 +53,6 @@ fn label(t: &Token) -> String {
     format!("{} {}", t.sprite, t.id.0)
 }
 
-/// A terrain/elevation note for the tile at `at`: the ground kind (unless
-/// empty) and the height (unless flat). Empty string when there is nothing
-/// to say (empty ground at elevation 0, or out of bounds).
 fn tile_note(map: &MapDocument, at: TileCoord) -> String {
     if at.0 < 0 || at.1 < 0 {
         return String::new();
@@ -104,14 +85,10 @@ fn describe(map: &MapDocument, t: &Token) -> String {
     )
 }
 
-/// One token described in absolute terms: label, owner, facing, position,
-/// and a terrain/elevation note. `None` if the id is not on the board.
 pub fn describe_token(map: &MapDocument, id: TokenId) -> Option<String> {
     map.token(id).map(|t| describe(map, t))
 }
 
-/// The whole board described omnisciently (no fog): name, size, and every
-/// token. The factual layer for recap and DM-side narration.
 pub fn describe_scene(map: &MapDocument) -> String {
     let mut lines = vec![format!(
         "{}, a {}x{} board.",
@@ -131,10 +108,6 @@ pub fn describe_scene(map: &MapDocument) -> String {
     lines.join("\n")
 }
 
-/// The board from one token's eyes, fog-aware: what `viewer` can see out to
-/// its sight, with every other visible token placed by distance and
-/// bearing relative to the viewer. Tokens on unseen tiles are omitted (the
-/// factual half of fog of war). `None` if `viewer` is not on the board.
 pub fn describe_from(map: &MapDocument, viewer: TokenId, sight: &SightRules) -> Option<String> {
     let v = map.token(viewer)?;
     let seen = visible_from(map, v.at, sight);
@@ -197,9 +170,9 @@ mod tests {
     #[test]
     fn bearing_is_eight_way_on_facing_axes() {
         assert_eq!(bearing((5, 5), (5, 5)), "here");
-        assert_eq!(bearing((5, 5), (5, 2)), "north"); // decreasing row
+        assert_eq!(bearing((5, 5), (5, 2)), "north");
         assert_eq!(bearing((5, 5), (5, 8)), "south");
-        assert_eq!(bearing((5, 5), (8, 5)), "east"); // increasing col
+        assert_eq!(bearing((5, 5), (8, 5)), "east");
         assert_eq!(bearing((5, 5), (2, 5)), "west");
         assert_eq!(bearing((5, 5), (8, 2)), "northeast");
         assert_eq!(bearing((5, 5), (2, 2)), "northwest");
@@ -257,8 +230,8 @@ mod tests {
     #[test]
     fn from_view_places_a_visible_token_by_range_and_bearing() {
         let mut m = field(20, 20);
-        m.tokens.push(token(1, (5, 5), Facing::North, Some("mark"))); // viewer
-        m.tokens.push(token(2, (8, 5), Facing::West, None)); // 3 east, in sight
+        m.tokens.push(token(1, (5, 5), Facing::North, Some("mark")));
+        m.tokens.push(token(2, (8, 5), Facing::West, None));
         let s = describe_from(&m, TokenId(1), &rules(4)).unwrap();
         assert!(s.contains("From knight 1's view at (5, 5), facing north:"), "{s}");
         assert!(s.contains("knight 2 (DM) is 3 tiles to the east, facing west."), "{s}");
@@ -267,8 +240,8 @@ mod tests {
     #[test]
     fn from_view_omits_out_of_range_tokens() {
         let mut m = field(30, 30);
-        m.tokens.push(token(1, (5, 5), Facing::North, None)); // viewer, radius 3
-        m.tokens.push(token(2, (25, 25), Facing::South, None)); // far away
+        m.tokens.push(token(1, (5, 5), Facing::North, None));
+        m.tokens.push(token(2, (25, 25), Facing::South, None));
         let s = describe_from(&m, TokenId(1), &rules(3)).unwrap();
         assert!(s.contains("No other tokens are in sight."), "{s}");
     }
@@ -277,9 +250,9 @@ mod tests {
     fn from_view_omits_tokens_behind_a_wall() {
         let mut m = field(20, 20);
         let wall = m.intern_tile_kind("wall");
-        m.props.set(7, 5, wall); // wall due east of the viewer
-        m.tokens.push(token(1, (5, 5), Facing::East, None)); // viewer
-        m.tokens.push(token(2, (9, 5), Facing::West, None)); // behind the wall
+        m.props.set(7, 5, wall);
+        m.tokens.push(token(1, (5, 5), Facing::East, None));
+        m.tokens.push(token(2, (9, 5), Facing::West, None));
         let s = describe_from(&m, TokenId(1), &rules(6)).unwrap();
         assert!(s.contains("No other tokens are in sight."), "{s}");
     }
@@ -288,7 +261,7 @@ mod tests {
     fn singular_tile_reads_naturally() {
         let mut m = field(10, 10);
         m.tokens.push(token(1, (5, 5), Facing::North, None));
-        m.tokens.push(token(2, (6, 5), Facing::West, None)); // 1 east, adjacent
+        m.tokens.push(token(2, (6, 5), Facing::West, None));
         let s = describe_from(&m, TokenId(1), &rules(3)).unwrap();
         assert!(s.contains("is 1 tile to the east"), "{s}");
     }

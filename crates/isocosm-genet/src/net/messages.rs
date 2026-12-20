@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 pub(super) enum BridgeCommand {
@@ -23,7 +20,6 @@ pub(super) enum BridgeCommand {
         request: RequestId, profile: cosmograph::Founding, mode: cosmograph::Execution,
         record: GenerationRecord, item_owner: Option<TokenId>,
     },
-    /// A quick-start pack's datasheet text, founded in one step.
     NativeQuickstart {
         request: RequestId, pack: String, seed: u64, mode: cosmograph::Execution,
         packs: isocosm_native::founding::PackSet,
@@ -35,7 +31,6 @@ pub(super) enum BridgeCommand {
         crossing: isonetry::RequestId,
         party: String,
     },
-    /// A *client* asking the host to resolve an action. Carries no verdict.
     Action(ActionIntent),
     Campaign {
         request: RequestId,
@@ -76,9 +71,6 @@ pub(super) enum BridgeUpdate {
         players: Vec<String>,
     },
     ClientState(GameSnapshot),
-    /// Client action requests the host must adjudicate. They surface here rather
-    /// than being answered inside the session, because `isonetry` is
-    /// rules-blind: only the app holds a `System` that can say whether you hit.
     ActionIntents(Vec<ActionIntent>),
     Whispers(Vec<(String, String)>),
     CampaignFinished(Correlated<Result<(), String>>),

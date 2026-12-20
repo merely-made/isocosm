@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Six consistently oriented square faces. The rectangular atlas stores
-//! them in two rows of three. Only the folded edges are simulation routes.
-
-/// For each face, its outward normal, right and down in globe coordinates.
 pub const FACES: [[[i8; 3]; 3]; 6] = [
     [[0, 0, 1], [1, 0, 0], [0, -1, 0]],
     [[1, 0, 0], [0, 0, -1], [0, -1, 0]],
@@ -24,7 +17,6 @@ fn outward(face: usize, side: u8) -> [i8; 3] {
     }
 }
 
-/// Atlas column, row and receiving edge after one step.
 pub(super) fn across(n: u32, c: u32, r: u32, side: u8) -> (u32, u32, u8) {
     let (x, y) = (c % n, r % n);
     let back = (side + 2) % 4;
@@ -43,7 +35,6 @@ pub(super) fn across(n: u32, c: u32, r: u32, side: u8) -> (u32, u32, u8) {
     let enters = (0..4)
         .find(|&s| outward(next, s) == FACES[face][0])
         .unwrap();
-    // Clockwise distance along an oriented edge reverses across a seam.
     let last = n - 1;
     let along = last - [x, y, last - x, last - y][side as usize];
     let (nx, ny) = [

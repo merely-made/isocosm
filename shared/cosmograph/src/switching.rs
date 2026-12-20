@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A body in a stage its lineage's grammar switches bring about (D43, D49).
-//! It re-reads its switches when it would next grow and, where one flipped,
-//! grows toward the unfolding that now holds; the parts that unfolding lacks
-//! are taken back, their matter returned to the reserve as far as it has
-//! room and the rest to the ground, so none is made or lost.
-
 use crate::{
     Result, anatomy, climate,
     development::{Soma, develop},
@@ -16,8 +7,6 @@ use crate::{
 };
 use std::{borrow::Cow, collections::BTreeSet};
 
-/// `d` with its tagmata unfolded for the switches `e` holds on, where it
-/// holds any; else as it is.
 pub fn staged<'a>(d: &'a Development, e: &Entity) -> Cow<'a, Development> {
     let Some(grammar) = d.grammar.as_ref().filter(|_| !e.switched.is_empty()) else {
         return Cow::Borrowed(d);
@@ -33,8 +22,6 @@ pub fn staged<'a>(d: &'a Development, e: &Entity) -> Cow<'a, Development> {
     }
 }
 
-/// What `e` and its place show its switches at `now`, `crowd` of its lineage
-/// sharing the place and `reserve` the account its stores keep.
 pub fn situation(rules: &Rules, e: &Entity, now: Tick, crowd: u32, reserve: Option<&Key>) -> Situation {
     let full = |r: &Key| anatomy::held(e, rules, r) > 0 && anatomy::room(e, rules, r) == 0;
     Situation {
@@ -45,8 +32,6 @@ pub fn situation(rules: &Rules, e: &Entity, now: Tick, crowd: u32, reserve: Opti
     }
 }
 
-/// Re-reads `d`'s switches against `shown`, keeping what holds on `e`:
-/// whether any flipped.
 pub fn reread(d: &Development, e: &mut Entity, shown: &Situation) -> bool {
     let Some(grammar) = &d.grammar else { return false };
     let held = switched_on(grammar, shown);
@@ -56,11 +41,6 @@ pub fn reread(d: &Development, e: &mut Entity, shown: &Situation) -> bool {
     flipped
 }
 
-/// Takes off `e` the parts the stage it is in lacks, leaves first, the root
-/// kept, and returns the matter they held.
-///
-/// # Errors
-/// Fails if the stage does not develop.
 pub fn resorb(rules: &Rules, d: &Development, e: &mut Entity) -> Result<Ledger> {
     let stage = staged(d, e);
     let soma = Soma { segments: growth::target(&stage, e), absent: vec![], seed: 0 };

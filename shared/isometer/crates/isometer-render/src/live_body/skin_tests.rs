@@ -1,21 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H11 draw on whatever adapter the machine has: the
-//! skinned pass at rest covers the pixels the rigid parts do, under either
-//! projection, beside the control that a posed skin does not.
-
 use super::*;
 use crate::live_body::march::tests::{SIDE, Shot, clip, device, perspective, shoot};
 use crate::skinned::tests::{draw, drawn, motor};
 use crate::skinned::{Pose, Skeleton, SkinSettings, SkinnedMesh};
 use glam::Vec3;
 
-/// Whether world point `w` lies on a voxel edge of some part, within
-/// `within` voxels: two of its part-local coordinates at whole numbers.
-/// There, the rasterizer's subpixel snap of two different triangulations
-/// (the skin's band cuts against the greedy quads' T-junctions) may pick
-/// different faces of one corner.
 fn on_edge(body: &LiveBody<'_>, w: Vec3, within: f32) -> bool {
     body.mesh.placements.iter().any(|p| {
         let local = model_matrix(*body, p.yaw, p.pivot, p.pivot_at)
@@ -30,7 +18,6 @@ fn on_edge(body: &LiveBody<'_>, w: Vec3, within: f32) -> bool {
     })
 }
 
-/// Pixels covered by one shot and not the other.
 fn differ(a: &Shot, b: &Shot) -> usize {
     (0..(SIDE * SIDE) as usize)
         .filter(|&i| (a.depth[i] < 1.0) != (b.depth[i] < 1.0))
@@ -50,7 +37,6 @@ fn the_skinned_pass_at_rest_covers_the_pixels_the_rigid_parts_do() {
         let skinned = SkinnedMesh::build(&skeleton, &mesh, SkinSettings::default()).unwrap();
         let rest = Pose::rest(&skeleton).bones(&skeleton).unwrap();
         let posed = motor(&skeleton, 0.9).bones(&skeleton).unwrap();
-        // Off the cell grid, so no pixel centre sits on a face edge.
         let origin = [0, 1, 2].map(|a| draw(seed, 50 + a, 7) as f32 - 3.0 + 0.37);
         let yaw = [0.0, 0.3, core::f32::consts::FRAC_PI_2, 2.1][draw(seed, 60, 4) as usize];
         let rigid = LiveBody {

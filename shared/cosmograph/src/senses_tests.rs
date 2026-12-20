@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The plant readings a pass memoises are the direct computation, for every
-//! plant at a site, and a pass never outlives its pass.
-
 use crate::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -35,7 +29,6 @@ fn plants(s: &Session) -> BTreeSet<Key> {
         .map(|(k, _)| k.clone()).collect()
 }
 
-/// Every live plant's readings, each asked twice, against the direct ones.
 fn agree(s: &mut Session) -> Vec<(Id, u64, u64, u64)> {
     let among = plants(s);
     let ids: Vec<Id> = s.sim.state.population.groups.iter()
@@ -71,7 +64,6 @@ fn memoised_plant_readings_equal_the_direct_computation() {
 fn a_later_pass_reads_the_world_as_it_then_began() {
     let mut s = session();
     let before = agree(&mut s);
-    // Soil is spent at every site between two passes of one tick.
     for site in s.sim.state.sites.values_mut() {
         if let Some(soil) = site.accounts.get_mut("world:soil") {
             *soil /= 2;

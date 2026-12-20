@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Cold terrain/place preparation and camera residency over an exact saved site.
 use std::{path::Path,time::Instant};
 use cosmograph::{operations::Window,Simulation,Execution};
 use isometer::{BrickSource,ColumnTerrain,SlabCamera,framed_bricks};

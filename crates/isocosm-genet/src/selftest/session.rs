@@ -1,16 +1,6 @@
-//! The session lanes: one end-turn over the net, and a door crossing.
-//!
-//! `ISOCOSM_NET_SELFTEST` and `ISOCOSM_TRAVEL_SELFTEST`. Both drive the
-//! board through the shipping path — the session round trip, and the
-//! Play-mode click that walks onto a door — rather than by poking state.
-//!
-//! Split out of `selftest.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
 impl App {
-    /// The env-gated self-test: after a warm-up, emit one end-turn as if
-    /// the user pressed it, exercising the full session round-trip.
     pub(crate) fn maybe_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.net_selftest || self.selftest_fired {
             return;
@@ -19,8 +9,6 @@ impl App {
             .started
             .map(|t| t.elapsed() > Duration::from_secs(3))
             .unwrap_or(false);
-        // A two-machine controller can wait for both initial frames before
-        // releasing the same shipping end-turn path used by this self-test.
         let released = std::env::var_os("ISOCOSM_NET_SELFTEST_TRIGGER")
             .is_none_or(|path| std::path::Path::new(&path).exists());
         if ready && released {
@@ -34,8 +22,6 @@ impl App {
         }
     }
 
-    /// Pair native frame captures with the public state actually mirrored into
-    /// the view. Runs only on a network update and only for opt-in captures.
     pub(crate) fn capture_network_receipt(&self, ui: &UiState, version: u64) {
         let Some(directory) = std::env::var_os("ISOCOSM_CAPTURE_DIR") else {
             return;
@@ -61,11 +47,6 @@ impl App {
         }
     }
 
-    /// `ISOCOSM_TRAVEL_SELFTEST=1`: prove C2 end to end in the app. The demo
-    /// board becomes the stored map `field` with a door; a `hut` map waits on
-    /// the other side; the knight (the whole party: everyone else is demoted to
-    /// DM furniture) walks onto the door through the normal Play-mode click
-    /// path, and the board follows it through.
     pub(crate) fn maybe_travel_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.travel_selftest || self.travel_fired {
             return;
@@ -79,13 +60,11 @@ impl App {
         self.travel_fired = true;
         let runner = &mut *ctx.runner;
         runner.update(|ui| {
-            // The party is the knight alone; the rest is the DM's furniture.
             for t in ui.map.tokens.iter_mut() {
                 if t.id != TokenId(1) {
                     t.owner = None;
                 }
             }
-            // The field: the live board, stored, with a door beside the knight.
             let field = isocosm_campaign::CampaignMap {
                 id: "field".to_owned(),
                 scale: isocosm_campaign::MapScale::Local,
@@ -99,7 +78,6 @@ impl App {
                 }],
                 encounter_anchors: Vec::new(),
             };
-            // The hut: a small stone room with one resident.
             let mut hut_doc = isocosm_core::MapDocument::new("hut", 10, 10);
             let floor = hut_doc.intern_tile_kind("stone");
             for r in 0..10 {
@@ -130,8 +108,6 @@ impl App {
             ui.campaign_maps.insert("field".to_owned(), field);
             ui.campaign_maps.insert("hut".to_owned(), hut);
             ui.active_map = Some("field".to_owned());
-            // Time passes in the field before anyone crosses: the DM declares
-            // a rest, so the two locations' clocks drift apart.
             ui.pass_time(4);
             eprintln!(
                 "[isocosm] travel selftest: on {:?}, knight@{:?}, door at (12, 14) | clocks {:?}",
@@ -139,7 +115,6 @@ impl App {
                 ui.map.token(TokenId(1)).map(|t| t.at),
                 ui.clocks,
             );
-            // Walk through the door via the normal Play-mode click path.
             ui.mode = EditMode::Play;
             ui.select_token(TokenId(1));
             ui.click_tile((12, 14));

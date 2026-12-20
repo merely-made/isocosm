@@ -1,16 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
-/// Gives a generated world's flora and fauna their recipes, provisions and
-/// life histories, and develops their founders, a cohort sharing a soma and
-/// its own matter given to its parts as far as they hold it.
 pub(crate) fn embody(g: &mut Genesis, b: &Bodies) -> Result<()> {
     embody_within(g, b, None)
 }
 
-/// A world-time founding may supply the bounds for its producer-only bodies.
 pub(crate) fn embody_within(
     g: &mut Genesis,
     b: &Bodies,
@@ -20,8 +13,6 @@ pub(crate) fn embody_within(
     let aligned_food = root_stores && g.founding.as_ref().is_some_and(|f| f.web == crate::ecology::Web::Diets);
     let bounded;
     let b = if root_stores { bounded = rooted::bounds(b); &bounded } else { b };
-    // The accepted rooted founding turns sensing on. Recheck the effective
-    // bounds so an older, nonsensing input with unset smell fails cleanly.
     b.check()?;
     if root_stores && let Some(founding) = &mut g.founding {
         founding.bodies = Some(b.clone());
@@ -32,9 +23,6 @@ pub(crate) fn embody_within(
         (
             {
                 let mut kinds = crate::datasheet::native::kinds(palette)?;
-                // Native collision/volume frames require positive half-extents.
-                // A sheet's zero-width blade becomes the smallest paid solid link,
-                // only in this explicit new-world route. Historical kinds stay intact.
                 for kind in kinds.values_mut() {
                     kind.half_extent = kind.half_extent.map(|h| h.max(1));
                 }
@@ -65,16 +53,12 @@ pub(crate) fn embody_within(
     affinity.validate()?;
     let mut added: BTreeMap<Key, BTreeSet<Key>> = BTreeMap::new();
     let mut bodied: BTreeSet<Key> = BTreeSet::new();
-    // Kingdom/provenance facts do not change when recipes and life traits
-    // are assigned below; keep them available during the mutable line walk.
     let source_lineages = g.lineages.clone();
     for (index, (key, lineage)) in g.lineages.iter_mut().enumerate() {
         let index = if g.founding.as_ref().is_some_and(|f|f.repertoire.as_ref().is_some_and(|r|r.kingdom_draw.is_some())) {
             key.strip_prefix("lineage:").and_then(|n|n.parse().ok()).unwrap_or(index as u64)
         } else { index as u64 };
         let map = maps.and_then(|maps| maps.get(key)).or_else(||generated.get(key));
-        // Where kingdoms are drawn a line's living is drawn too, and its
-        // body is founded for that living whatever kingdom it is of.
         let living = g.founding.as_ref().filter(|f| !f.forms().is_empty()).map(|f| f.role(index as u32));
         let producer = match (living, lineage.kingdom.as_str()) {
             (Some(role), "kingdom:flora" | "kingdom:fauna" | "kingdom:myco") if plants.is_none() && map.is_some() => {
@@ -88,7 +72,6 @@ pub(crate) fn embody_within(
         bodied.insert(key.clone());
         let animal = living.map_or(lineage.kingdom == "kingdom:fauna", crate::ecology::Role::consumer);
         if b.sensing && animal {
-            // An animal's smell reaches a radius its lineage draws (1071).
             let [s0, s1] = b.smell;
             senses.smell.insert(key.clone(), s0 + crate::draw(g.seed, "smell", &[index]) % (s1 - s0 + 1));
         }
@@ -201,14 +184,11 @@ pub(crate) fn embody_within(
             }
         }
     }
-    // A lineage without a body has no cells to wound. A world that wounds
-    // also rests.
     if let Some(hazard) = b.drawn_hazard(g.seed, bodied) {
         g.rules.processes.insert(hazard.id.clone(), hazard);
         let rest = crate::harm::rest::process("world:soil");
         g.rules.processes.insert(rest.id.clone(), rest);
     }
-    // Bodies need the catalogue their kinds name (466) and the shapes (276).
     if g.rules.functions.is_empty() {
         g.rules.functions = default_functions();
     }
@@ -243,7 +223,6 @@ pub(crate) fn embody_within(
             bodies.embody(&rules, (line.revision, d), &drawn, e)?;
         }
         let mapped = generated.contains_key(&e.lineage) || maps.is_some_and(|maps| maps.contains_key(&e.lineage));
-        // Generic births need the same draw to regrow the parent's optional organs.
         e.absent = if mapped { drawn.absent } else { crate::development::recorded(&rules, &drawn) };
         e.soma = drawn.segments;
         let own: Vec<Key> = e
@@ -258,8 +237,6 @@ pub(crate) fn embody_within(
             if mapped && held > room {
                 if generated.contains_key(&e.lineage) && !maps.is_some_and(|m|m.contains_key(&e.lineage))
                     && g.founding.as_ref().is_some_and(|f|f.repertoire.as_ref().is_some_and(|r|r.kingdom_draw.is_some())) {
-                    // Found only what fits the phenotype. The unallocated
-                    // starting material stays in this cohort's home soil.
                     let unused=(held-room).checked_mul(members).ok_or("founder supply overflow")?;
                     let soil=g.sites.get_mut(&e.place).ok_or("founder has no home site")?.accounts.entry("world:soil".into()).or_default();
                     *soil=soil.checked_add(unused).ok_or("founder soil overflow")?;

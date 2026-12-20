@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 9's controls (rulings 560 to 590), each run by the core and
-//! the crowd alike: a route cut short carries nothing beyond the cut, while
-//! the intact body carries to every part; a latent cell earns nothing until
-//! a riff routes it, then earns; the limbs' share of a bite needs muscular
-//! routes to the contracting parts; and with riffing off the domain's
-//! systems never change, while with it on they do.
-
 use cosmograph::{
     Execution, Simulation, anatomy,
     probe::{BodyFounding, Crowd, ProbeWorld, Variant, readings, run_exact},
@@ -41,11 +31,6 @@ fn part(t: &Template, parent: Option<u32>, situs: [u8; 3]) -> cosmograph::geomet
     }
 }
 
-/// One site of a frond holding plenty and one fed grazer: a lump, a limb
-/// on it, a second limb on the first, and an eye, its tissue half its
-/// parts' adult mass and its stores full, carrying the systems it
-/// realizes, then changed by `change`; only `keep` runs, and nothing
-/// varies.
 fn world(seed: u64, keep: &[&str], change: impl FnOnce(&mut Entity, &Rules)) -> ProbeWorld {
     let mut w = BodyFounding {
         seed,
@@ -109,8 +94,6 @@ fn world(seed: u64, keep: &[&str], change: impl FnOnce(&mut Entity, &Rules)) -> 
     w
 }
 
-/// The world's bodies after its run, by the core and by the crowd, zero
-/// accounts dropped; the two must agree.
 fn run(w: &ProbeWorld) -> Vec<Entity> {
     let states = |members: Vec<(&Entity, u64)>| {
         let mut v: BTreeMap<Entity, u64> = BTreeMap::new();
@@ -132,7 +115,6 @@ fn run(w: &ProbeWorld) -> Vec<Entity> {
     core.into_iter().map(|(e, _)| e).collect()
 }
 
-/// The world's bodies as founded.
 fn founded(w: &ProbeWorld) -> Vec<Entity> {
     let groups = w.genesis.population.groups.values();
     groups.map(|c| c.entity.as_ref().clone()).collect()
@@ -154,7 +136,6 @@ fn held(e: &Entity, key: &str) -> u64 {
     anatomy::books(e).get(key).copied().unwrap_or(0)
 }
 
-/// The site's soil after the core's run.
 fn soil(w: &ProbeWorld, ran: bool) -> u64 {
     let mut genesis = w.genesis.clone();
     genesis.dynamics = Some(3);
@@ -175,14 +156,11 @@ fn a_cut_route_carries_nothing_beyond_the_cut() {
         });
         let intact_start = of(&founded(&intact), GRAZER).clone();
         let start = of(&founded(&cut), GRAZER).clone();
-        // Control: intact, the farther limb is fed.
         let fed = run(&intact);
         assert!(
             tissue(of(&fed, GRAZER), 2) > tissue(&intact_start, 2),
             "seed {seed}"
         );
-        // The cut subtree keeps empty tombstones; the rooted body still
-        // carries a share to its lump.
         let severed = run(&cut);
         assert!(!of(&severed, GRAZER).lives(PartId(1)));
         assert!(!of(&severed, GRAZER).lives(PartId(2)));
@@ -226,8 +204,6 @@ fn a_latent_cell_earns_only_once_a_riff_routes_it() {
 
 #[test]
 fn the_limbs_share_of_a_bite_needs_muscular_routes() {
-    // The muscular system is the only route to the contracting parts (657):
-    // lamed, with every limb in place, a grazer bites as a limbless one.
     let mut fewer = 0;
     for seed in 0..6 {
         let whole = world(seed, GRAZE, |_, _| {});

@@ -1,50 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Turns a body document into geometry.
-//!
-//! A projection, not a renderer. It emits quads in integer voxel space and a
-//! host turns those into vertex buffers. Nothing here touches a GPU.
-//!
-//! **Two projections, not one.** A live renderer wants quads, meshed per part
-//! and kept separate so limbs can move. A sprite baker wants the opposite: one
-//! occupancy grid to project voxel by voxel, since a baked sprite has no moving
-//! parts. [`flatten`] serves that lane. The shared organ is the body *document*,
-//! not the quads.
-//!
-//! # The shape
-//!
-//! ```text
-//! BodyDocument ──▶ placements ──▶ (PartMesh, offset, yaw) per part
-//!      │                              ▲
-//!      └── VolumeRef ──▶ VolumeSource ┘   meshed once, reused per placement
-//! ```
-//!
-//! **The sprite half.** [`bake`] is the other projection: the same volumes
-//! rendered at the locked isometric angle into RGBA sheets, with the recipe
-//! and palette vocabulary a tileset binds through. It shares this crate's
-//! volumes and body profile rather than meshing a second copy of them, and it
-//! adds no dependency — the `.vox` importer sits behind the default-off `vox`
-//! feature.
-//!
-//! Parts are rigid and meshed individually, so a part's geometry depends only
-//! on its volume. That is what makes attachment cheap: incorporating a part
-//! adds a placement and, if the volume is new, one mesh. Nothing already on
-//! the body is remeshed.
-//!
-//! # What this exists to test
-//!
-//! The body pipeline plan names runtime attachment as the wing's unproven
-//! assumption: a part attaching during play, gaining collision and mass,
-//! moving the centre of balance, and staying legible. The core proves the mass
-//! and collision half. This crate proves the geometry half, and
-//! [`MeshError::MissingVolume`] is deliberately loud rather than a silent skip,
-//! so a part that cannot be drawn is a reported failure and not an invisible
-//! critter.
-
 pub mod bake;
 pub mod content;
 pub mod flatten;
@@ -72,56 +25,33 @@ pub use profile::{BodyProfile, PROFILE_SCHEMA, PROFILE_VERSION, ProfileError};
 pub use token::{MissingLayer, Silhouette, TokenBody, material_colours, mesh_silhouette};
 pub use volume::{Volume, VolumeError, VolumeMap, VolumeSource};
 
-/// One part's mesh, placed in body space.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Placement {
     pub part: PartId,
     pub volume: VolumeRef,
-    /// Where this part's pivot sits in body space.
     pub pivot_at: [i32; 3],
-    /// The pivot in the part's own voxel space. A rotation turns about it.
     pub pivot: [i32; 3],
-    /// Orientation in body space, from [`BodyDocument::world_yaw`].
     pub yaw: Yaw,
-    /// The part's origin tag, as its product wrote it (756); `None` for a
-    /// body's own part and for loose world matter.
     pub origin: Option<u64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MeshError {
-    /// A part refers to a volume the source cannot resolve. Loud on purpose.
     MissingVolume { part: PartId, volume: VolumeRef },
-    /// A source returned different bytes for a content address already used
-    /// by this projector. Reusing the old mesh would make the visual cache
-    /// disagree with the resolved body.
     VolumeContentChanged { volume: VolumeRef },
-    /// A part's attachment chain is malformed, so it has no body-space
-    /// position. Constructors prevent this; a deserialized document might not.
     Unplaceable { part: PartId },
-    /// Every surviving part resolved, but all of its volumes are empty.
-    /// Publishing this as a voxel body would make the subject disappear.
-    /// Identity-free on purpose: a caller names its own subject when it
-    /// surfaces this, rather than the mesh borrowing a product's id space.
     EmptyBody,
-    /// More parts than the attributed flatten can name. Checked rather than
-    /// assumed because the artifact it feeds crosses a repo boundary.
     TooManyParts { parts: usize },
-    /// A profile could not be serialized.
     Encode,
 }
 
-/// A body's geometry: one mesh per distinct volume, and one placement per part.
 #[derive(Clone, Debug, Default)]
 pub struct BodyMesh {
-    /// Keyed by volume address, so a repeated part is meshed once.
     meshes: BTreeMap<[u8; 32], PartMesh>,
     pub placements: Vec<Placement>,
 }
 
 impl BodyMesh {
-    /// A mesh holding one volume, unattached. Loose matter in the world has
-    /// no body graph, but it still has to be drawn.
     pub fn single(reference: VolumeRef, volume: &Volume) -> Self {
         let mut meshes = BTreeMap::new();
         meshes.insert(reference.0, mesh_volume(volume));
@@ -142,8 +72,6 @@ impl BodyMesh {
         self.meshes.get(&reference.0)
     }
 
-    /// Distinct meshes built. Lower than [`Self::placement_count`] when parts
-    /// share a volume.
     pub fn mesh_count(&self) -> usize {
         self.meshes.len()
     }
@@ -152,7 +80,6 @@ impl BodyMesh {
         self.placements.len()
     }
 
-    /// Total quads that would be drawn, counting each placement.
     pub fn drawn_quads(&self) -> usize {
         self.placements
             .iter()
@@ -161,10 +88,6 @@ impl BodyMesh {
             .sum()
     }
 
-    /// The body's extent in body space, derived from placed geometry rather
-    /// than from the document's declared half-extents.
-    ///
-    /// Returns `None` for a body whose parts are all empty volumes.
     pub fn bounds(&self) -> Option<([i32; 3], [i32; 3])> {
         let mut min = [i32::MAX; 3];
         let mut max = [i32::MIN; 3];
@@ -191,13 +114,6 @@ impl BodyMesh {
     }
 }
 
-/// Maps a point in a part's own voxel space into body space.
-///
-/// Rotates about the pivot, then puts the pivot where it belongs. Rotating
-/// about a corner instead is what used to fling a turned limb off its joint.
-///
-/// Integer-only, like everything the core hands over, so geometry derived on
-/// two machines is identical.
 pub fn place_point(point: [i32; 3], yaw: Yaw, pivot: [i32; 3], pivot_at: [i32; 3]) -> [i32; 3] {
     let relative = [
         point[0] - pivot[0],
@@ -222,7 +138,6 @@ fn rotate(v: [i32; 3], yaw: Yaw) -> [i32; 3] {
     }
 }
 
-/// Builds a body's geometry, meshing each distinct volume once.
 pub fn mesh_body(body: &BodyDocument, source: &impl VolumeSource) -> Result<BodyMesh, MeshError> {
     let mut result = BodyMesh::default();
 
@@ -406,16 +321,10 @@ mod tests {
         let placement = &mesh.placements[1];
         assert_eq!(placement.yaw, Yaw::Quarter);
 
-        // A quarter turn now swings the arm about its own pivot rather than
-        // flinging it off a corner, so its far tip lands a half-length from
-        // where the pivot sits.
         let local = [2, 0, 0];
         let turned = place_point(local, placement.yaw, placement.pivot, placement.pivot_at);
         let straight = place_point(local, Yaw::Zero, placement.pivot, placement.pivot_at);
 
-        // A yaw swings a point about the pivot in the horizontal plane: its
-        // height relative to the pivot is preserved while lateral and depth
-        // trade places. Turning about a corner instead would also move it.
         assert_eq!(turned[1], straight[1], "yaw does not change height");
         assert_ne!(turned, straight, "but it does move the point");
     }

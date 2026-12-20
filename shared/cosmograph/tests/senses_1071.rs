@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1071, doctrine Bodies 15: what is not inert senses, behind
-//! `Bodies::sensing`, on for new foundings and off where a saved founding
-//! does not name it.
-
 use cosmograph::{Execution, Founding, Session, bodied::Bodies, map::{Grid, Layout}, rules::Query,
     senses::{SMELL, form, Form}};
 
@@ -66,14 +59,12 @@ fn each_form_reads_its_own_surroundings() {
                 read.entry(format!("{f:?} {r}")).or_insert(v);
             }
         }
-        // A form reads nothing of another's.
         if f != Form::Plant { assert_eq!(sim.sensed(id, "sense:light"), None); }
     }
     eprintln!("{read:?}");
     for key in ["Animal sense:smell", "Plant sense:crowding", "Plant sense:light-share"] {
         assert!(read.contains_key(key), "{key} read: {read:?}");
     }
-    // The world reads its last tick's activity; at founding there is none.
     assert!(read.get("World sense:births").is_none(), "no tick before the first");
     let off = Session::new(founding(9, false).generate().unwrap(), Execution::Grouped).unwrap();
     assert!(off.sim.state().population.groups.keys().all(|id| off.sim.sensed(*id, "sense:smell").is_none()));

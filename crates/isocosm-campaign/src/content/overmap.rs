@@ -1,42 +1,17 @@
-//! The overmap: a pointcrawl graph of sites, the board for exploration mode.
-//!
-//! Nodes are places; edges are routes carrying an abstract travel weight. This
-//! is the map *above* the tactical maps: where `MapDocument` is a tile grid the
-//! party fights on, the overmap is a graph the party travels across. Geometry
-//! only: what a weight *costs* in time (5e forced-march, PF2e hexploration),
-//! what a site *holds*, and what happens when you arrive are system-plugin and
-//! campaign concerns layered on later. This module stores the graph and
-//! searches it, and knows nothing of any of that. It moved here from the VTT's
-//! `isocosm-core` (ruling 599).
-//!
-//! Pathfinding is a bounded Dijkstra rather than the grid's uniform BFS (the
-//! VTT's `isocosm_core::path::reachable`): overmap routes carry unequal
-//! weights, so equal per-step cost cannot serve. The *shape* is the grid's (reachable-within-budget
-//! plus a path), the arithmetic is weighted.
-
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
-/// A site on the overmap, addressed by a stable id.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OvermapNode {
     pub id: String,
     pub name: String,
-    /// Where the node sits when the graph is drawn. Pathfinding ignores it (the
-    /// edges carry the weight); it is for rendering, not for measuring travel.
     pub at: (i32, i32),
-    /// The prepared or generated tactical map this site opens into, if any.
-    /// Entering it is C2's transition; `None` is a waypoint you pass through.
     #[serde(default)]
     pub site: Option<String>,
 }
 
-/// A route between two sites, carrying an abstract travel weight (distance,
-/// time, difficulty -- the system decides what the number means). Undirected by
-/// default; a `directed` edge is a one-way route, like a cliff you descend but
-/// cannot climb.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OvermapEdge {
     pub from: String,
@@ -46,8 +21,6 @@ pub struct OvermapEdge {
     pub directed: bool,
 }
 
-/// A pointcrawl graph: sites and the routes between them. Pure geometry, the
-/// travel counterpart of the VTT's `MapDocument`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Overmap {
     pub name: String,
@@ -68,9 +41,6 @@ impl Overmap {
         self.nodes.iter().find(|n| n.id == id)
     }
 
-    /// The routes leaving `id`, as `(neighbour id, weight)`: the far end of every
-    /// undirected edge touching `id`, and the `to` of every directed edge from
-    /// it. A directed edge is not a neighbour of its `to`.
     pub fn neighbours(&self, id: &str) -> Vec<(&str, u32)> {
         let mut out = Vec::new();
         for edge in &self.edges {
@@ -83,10 +53,6 @@ impl Overmap {
         out
     }
 
-    /// Every site reachable from `from` within a total travel `budget`, mapped to
-    /// its least cost (including `from` at 0). The travel analogue of the grid's
-    /// reachable set, bounded by a budget the same way, but Dijkstra because the
-    /// routes are weighted.
     pub fn reachable_within(&self, from: &str, budget: u32) -> BTreeMap<String, u32> {
         let mut best: BTreeMap<String, u32> = BTreeMap::new();
         if self.node(from).is_none() {
@@ -97,7 +63,7 @@ impl Overmap {
         heap.push(Reverse((0u32, from.to_owned())));
         while let Some(Reverse((cost, at))) = heap.pop() {
             if cost > *best.get(&at).unwrap_or(&u32::MAX) {
-                continue; // a cheaper route to `at` was already settled
+                continue;
             }
             for (neighbour, weight) in self.neighbours(&at) {
                 let next = cost.saturating_add(weight);
@@ -113,9 +79,6 @@ impl Overmap {
         best
     }
 
-    /// The least-cost route from `from` to `to` as a site sequence (both ends
-    /// included) with its total weight, or `None` when `to` is unreachable or
-    /// either id is unknown. Dijkstra.
     pub fn route(&self, from: &str, to: &str) -> Option<(Vec<String>, u32)> {
         if self.node(from).is_none() || self.node(to).is_none() {
             return None;
@@ -182,8 +145,6 @@ mod tests {
             node("swamp", (0, 2)),
             node("ruins", (3, 2)),
         ];
-        // Two ways to the ruins: through the forest (2 + 3 = 5) or the swamp
-        // (5 + 1 = 6). The forest is cheaper by one.
         m.edges = vec![
             edge("village", "forest", 2),
             edge("forest", "ruins", 3),
@@ -210,14 +171,11 @@ mod tests {
     #[test]
     fn reachable_within_is_bounded_by_the_travel_budget() {
         let m = shire();
-        // Budget 4 reaches the village (0) and the forest (2); both the swamp (5)
-        // and the ruins (5 by the cheap path) are past it.
         let near = m.reachable_within("village", 4);
         assert_eq!(near.get("village"), Some(&0));
         assert_eq!(near.get("forest"), Some(&2));
         assert!(!near.contains_key("swamp"), "5 > budget 4");
         assert!(!near.contains_key("ruins"), "5 > budget 4");
-        // Raise it and the far sites come into range at their least cost.
         let far = m.reachable_within("village", 6);
         assert_eq!(
             far.get("ruins"),
@@ -252,7 +210,7 @@ mod tests {
     #[test]
     fn an_unreachable_or_unknown_site_has_no_route() {
         let mut m = shire();
-        m.nodes.push(node("island", (9, 9))); // no edge reaches it
+        m.nodes.push(node("island", (9, 9)));
         assert!(
             m.route("village", "island").is_none(),
             "no route to the island"

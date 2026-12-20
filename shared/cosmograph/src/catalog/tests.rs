@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The catalog's validation: the memo's four distinctness tests as far as
-//! a datasheet can state them, and the owner's coverage floor (D39).
-
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -34,7 +28,6 @@ fn keys_are_unique_and_every_reference_exists() {
 
 #[test]
 fn every_rule_a_row_cites_exists_in_the_code() {
-    // Source files the `rule:` references stand for.
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     for (name, file) in RULES {
         assert!(src.join(file).is_file(), "rule:{name} names missing src/{file}");
@@ -107,7 +100,6 @@ fn the_borrowed_shapes_are_used() {
     assert!(c.effects().iter().filter(|e| e.timing.is_some()).count() >= 5);
     assert!(c.traits().iter().filter(|t| !t.unlocks.is_empty()).count() >= 5);
     assert!(c.traits().iter().filter(|t| !t.strengths.is_empty()).count() >= 10);
-    // D37: decomposer flesh harms an eater that lacks tolerance.
     let harm = c.effect_by_key("effect:category-harm").unwrap();
     assert!(harm.gates.iter().any(|g| g.inverted && g.requires == "trait:detox-tolerance"));
 }
@@ -121,7 +113,6 @@ fn accessors_agree_with_the_catalog() {
     assert!(parts_serving(Model::Detritus).all(|p| p.models.contains(&Model::Detritus)));
 }
 
-/// `cargo test -p cosmograph --release catalog_measurement -- --ignored --nocapture`
 #[test]
 #[ignore = "measurement, prints the catalog's counts"]
 fn catalog_measurement() {

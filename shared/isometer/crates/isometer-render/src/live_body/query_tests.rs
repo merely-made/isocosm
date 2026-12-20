@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::live_body::PartMaterial;
 use isometer_core::{VolumeRef, Yaw};
@@ -35,8 +29,6 @@ fn attached_box() -> BodyMesh {
 #[test]
 fn bounds_include_parent_yaw_nonzero_pivot_attachment_scale_and_origin() {
     let mesh = attached_box();
-    // Quarter-turned local box has body-space bounds [2,4,5]..[6,6,7].
-    // These expectations rotate that box analytically, without draw helpers.
     let mut body = LiveBody::new(&mesh, [10.0, 20.0, 30.0]);
     body.scale = 2.0;
     let root_two = core::f32::consts::SQRT_2;

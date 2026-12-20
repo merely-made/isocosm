@@ -1,6 +1,3 @@
-//! Cooperative save lease. A lease left on this host by a dead process, by a process
-//! from an earlier boot, or under a PID now reused by another process is reclaimed;
-//! a live holder, another host or an unreadable lease still refuses.
 use std::{
     fs,
     io::{self, Read, Write},
@@ -13,7 +10,6 @@ pub(super) struct Lease {
 }
 impl Drop for Lease {
     fn drop(&mut self) {
-        // Remove only the lease this save created, never a successor's.
         let ours = match (self.identity, fs::metadata(&self.path)) {
             (Some(identity), Ok(meta)) => file_identity(&meta) == Some(identity),
             (None, Ok(_)) => true,
@@ -27,7 +23,6 @@ impl Drop for Lease {
 struct Holder {
     pid: u32,
     host: String,
-    // Absent in leases written before boot and start identity were recorded.
     boot: Option<String>,
     start: Option<String>,
 }
@@ -119,7 +114,6 @@ fn reclaim(path: &Path, host: Option<&str>) -> Result<(), String> {
     fs::rename(path, &tombstone).map_err(|e| unavailable(&e.to_string()))?;
     let moved = read(&tombstone).ok();
     if moved.as_ref().map(|(i, t)| (*i, t.as_str())) != Some((identity, text.as_str())) {
-        // Another saver reclaimed first and this rename took its live lease: put it back.
         let _ = fs::hard_link(&tombstone, path);
         let _ = fs::remove_file(&tombstone);
         return Err(unavailable("another saver reclaimed the stale lease"));
@@ -128,7 +122,6 @@ fn reclaim(path: &Path, host: Option<&str>) -> Result<(), String> {
     remove_temporaries(path, &name, holder.pid);
     Ok(())
 }
-// The dead holder's synced temporary files (`.<manifest>.author-<pid>-<n>`) are debris.
 fn remove_temporaries(path: &Path, lock_name: &str, pid: u32) {
     let Some(stem) = lock_name.strip_suffix(".author.lock") else {
         return;
@@ -160,7 +153,6 @@ fn file_identity(_: &fs::Metadata) -> Option<(u64, u64)> {
 #[cfg(unix)]
 pub(super) fn hostname() -> Option<String> {
     let mut buffer = [0u8; 256];
-    // SAFETY: the pointer and length describe a writable buffer owned by this frame.
     if unsafe { libc::gethostname(buffer.as_mut_ptr().cast(), buffer.len()) } != 0 {
         return None;
     }
@@ -172,10 +164,8 @@ pub(super) fn hostname() -> Option<String> {
 pub(super) fn hostname() -> Option<String> {
     None
 }
-// Alive means the PID exists; `reclaim` uses boot and start identity to tell a reused PID.
 #[cfg(unix)]
 fn alive(pid: u32) -> bool {
-    // SAFETY: signal 0 only checks existence and permission; Holder::parse keeps pid in 1..=i32::MAX.
     let signalled = unsafe { libc::kill(pid as libc::pid_t, 0) } == 0;
     signalled || io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
 }
@@ -183,7 +173,6 @@ fn alive(pid: u32) -> bool {
 fn alive(_: u32) -> bool {
     true
 }
-// Identifies this boot, so a lease from before a reboot reads as stale whatever its PID.
 #[cfg(target_os = "linux")]
 pub(super) fn boot_id() -> Option<String> {
     let id = fs::read_to_string("/proc/sys/kernel/random/boot_id").ok()?;
@@ -197,8 +186,6 @@ pub(super) fn boot_id() -> Option<String> {
     };
     let mut size = std::mem::size_of::<libc::timeval>();
     let mut name = [libc::CTL_KERN, libc::KERN_BOOTTIME];
-    // SAFETY: `name` names KERN_BOOTTIME, whose value is one timeval; `boot` and `size`
-    // describe a writable timeval owned by this frame, and no new value is supplied.
     let status = unsafe {
         libc::sysctl(
             name.as_mut_ptr(),
@@ -216,11 +203,9 @@ pub(super) fn boot_id() -> Option<String> {
 pub(super) fn boot_id() -> Option<String> {
     None
 }
-// When a process started; a different value under the same PID means the PID was reused.
 #[cfg(target_os = "linux")]
 pub(super) fn start_time(pid: u32) -> Option<String> {
     let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
-    // Field 22, starttime; fields after the parenthesized command name start at field 3.
     let rest = &stat[stat.rfind(')')? + 1..];
     token(rest.split_whitespace().nth(19)?)
 }
@@ -228,8 +213,6 @@ pub(super) fn start_time(pid: u32) -> Option<String> {
 pub(super) fn start_time(pid: u32) -> Option<String> {
     let mut info = std::mem::MaybeUninit::<libc::proc_bsdinfo>::zeroed();
     let size = std::mem::size_of::<libc::proc_bsdinfo>() as libc::c_int;
-    // SAFETY: PROC_PIDTBSDINFO writes at most `size` bytes into `info`, a zeroed
-    // proc_bsdinfo owned by this frame; the struct is plain data, so zeroed is valid.
     let written = unsafe {
         libc::proc_pidinfo(
             pid as libc::c_int,
@@ -242,7 +225,6 @@ pub(super) fn start_time(pid: u32) -> Option<String> {
     if written != size {
         return None;
     }
-    // SAFETY: proc_pidinfo filled all `size` bytes, and zeroed bytes were already valid.
     let info = unsafe { info.assume_init() };
     Some(format!(
         "{}.{:06}",

@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The detritus rule (D39 model 4, the catalog's `dung-stock`): unset it
-//! changes nothing; set it round trips and bad values are named; a meal of an
-//! animal leaves dung at its site with the budget closed; a dung mouth takes
-//! dung and a mouth limited to other classes does not; rot and the mouths
-//! return it to the soil; both executions agree.
-
 use super::*;
 use crate::{
     Execution, Session,
@@ -83,7 +74,6 @@ fn bad_values_and_worlds_are_refused_by_name() {
     assert!(no_categories.generate().unwrap_err().contains("categories"));
 }
 
-/// Lineages 0 (the grazer's plants) and 3 (the grazer) and 2 (decomposers) all at the first site.
 fn together(mut g: Genesis, lines: &[&str]) -> Genesis {
     let site = *g.sites.keys().next().unwrap();
     for group in g.population.groups.values_mut().filter(|g| lines.contains(&g.entity.lineage.as_str())) {
@@ -94,12 +84,9 @@ fn together(mut g: Genesis, lines: &[&str]) -> Genesis {
 
 #[derive(Default)]
 struct Seen {
-    /// Matter a lineage's meals took from the plants, per leg, to a body and to the site's dung.
     kept: u64,
     left: u64,
-    /// What the dung mouths took from the site.
     eaten: u64,
-    /// The soil rot made from dung.
     rotted: u64,
     closed: bool,
 }
@@ -140,11 +127,9 @@ fn a_meal_leaves_a_share_of_what_it_took_at_the_site_and_the_budget_stays_closed
     let g = together(founding(Some(Detritus::default())).generate().unwrap(), &["lineage:0", "lineage:3"]);
     let (seen, s) = run(g, 60, Execution::Individuals);
     assert!(seen.left > 0 && seen.kept > 0, "the grazers ate and left dung: {} left, {} kept", seen.left, seen.kept);
-    // A meal of three leaves one: a third of what was taken, less the rounding of smaller meals.
     assert!(seen.left * 3 <= seen.left + seen.kept, "{} left of {}", seen.left, seen.left + seen.kept);
     assert!(seen.closed, "matter moved, never made");
     assert!(dung(&s) > 0 || seen.rotted > 0);
-    // Unset, the same world leaves nothing.
     let plain = together(founding(None).generate().unwrap(), &["lineage:0", "lineage:3"]);
     let (none, _) = run(plain, 60, Execution::Individuals);
     assert_eq!(none.left, 0);
@@ -183,14 +168,12 @@ fn rot_returns_dung_to_the_soil_and_a_dung_mouth_eats_it() {
     }
     let soil = |g: &Genesis| g.sites.values().map(|s| s.accounts["world:soil"]).sum::<u64>();
     let before = soil(&g);
-    // The founded decomposers' roots take every class, so they eat dung where they live.
     let (seen, s) = run(g.clone(), 40, Execution::Individuals);
     assert!(seen.rotted > 0, "rot took dung");
     assert!(seen.eaten > 0, "a decomposer took dung");
     assert!(dung(&s) < 60 * 6);
     assert!(seen.closed);
     let _ = before;
-    // Mouths that take no dung: only rot returns it.
     let mut blind = g;
     for group in blind.population.groups.values_mut() {
         let e = group.entity_mut();

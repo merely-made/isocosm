@@ -1,5 +1,3 @@
-//! Conservative, read-only preset proposal; `structure` owns the layout rules.
-//! Publication and save keep their existing owners.
 use super::*;
 use isocosm_campaign::GeneratorLockPreset;
 
@@ -28,8 +26,6 @@ pub(super) fn propose(
     }))
 }
 
-// JSON basic-string escapes are also TOML basic-string escapes. Always quote
-// strings on one physical line, avoiding multiline/EOL changes inside values.
 pub(super) fn inline(value: &toml::Value) -> String {
     match value {
         toml::Value::String(s) => serde_json::to_string(s).expect("string serialization"),

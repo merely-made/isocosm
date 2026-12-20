@@ -1,32 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The window's side of input (sim-host plan H4, rulings 954 and 955): a
-//! winit key lowered once into the core's [`Press`], and the keys that only
-//! move host state. What a press asks of the world is Mesocosm's keymap in
-//! [`mesocosm_runtime::runtime::keymap`], reached through the core's driver,
-//! which caps the backlog (957) so mashing a key cannot build a session-long
-//! debt. Auto-repeat is dropped by the window handler; a replay never comes
-//! through here.
-//!
-//! # Dev keys (DT1, DT2, DT3)
-//!
-//! Live only while `--dev` is set: `P` pause, `.` step, `,` step ten, `[`/`]`
-//! speed, `N`/`B` follow the next or previous living critter, `M` follow the
-//! played one. Those eight move host state. `X` end the epoch, `F` force a
-//! birth, `K` kill and `G` place matter are the keymap's dev intents.
-
 use mesocosm_runtime::{Named, Press, continuation::LoopAnswer};
 use winit::keyboard::{Key, NamedKey};
 
-/// The key that cycles the overview, over the shoulder and first person.
-/// A host key like Z and V: it moves presentation and nothing else.
 pub const VIEW_KEY: &str = "y";
 
-/// The core's press for a winit key; `None` for a key no keymap names.
 pub fn lower(key: &Key) -> Option<Press> {
     Some(match key {
         Key::Named(named) => Press::Named(match named {
@@ -51,12 +27,8 @@ pub fn lower(key: &Key) -> Option<Press> {
     })
 }
 
-/// Whether a key moves the trait board's cursor, which is host state.
 pub fn board_cursor(key: &Key) -> bool { matches!(key, Key::Named(NamedKey::Tab)) }
 
-/// The loop answer a key gives about the round (lineage-rounds D7): D calls
-/// it, A extends it, H forfeits it. Host keys, free in every phase: whether
-/// one is asked is the world's to say.
 pub fn round_key(key: &Key) -> Option<LoopAnswer> {
     let Key::Character(c) = key else { return None };
     Some(match c.to_lowercase().as_str() {
@@ -67,7 +39,6 @@ pub fn round_key(key: &Key) -> Option<LoopAnswer> {
     })
 }
 
-/// A dev-only action a key maps to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DevKey {
     TogglePause,
@@ -85,7 +56,6 @@ pub enum DevKey {
 }
 
 impl DevKey {
-    /// Whether this key queues a dev intent rather than moving host state.
     pub fn changes_the_world(self) -> bool {
         matches!(
             self,

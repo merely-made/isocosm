@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Firsthand reasons for a deliberative creature to choose a site.
 use super::Aim;
 use crate::{
     rules::{Need, Rules},
@@ -30,8 +26,6 @@ impl Entity {
         }
     }
 
-    /// Retrace a short stretch of the animal's own travels if the food site
-    /// is beyond the exits it can see here. Native travel checks each step.
     fn way_back(&self, meal: (Id, Tick)) -> Option<Id> {
         const VISITS: usize = 8;
         let mut next = None;

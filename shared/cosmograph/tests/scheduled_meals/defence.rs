@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::{
     geometry::{Body, Sketch},
@@ -9,7 +6,6 @@ use cosmograph::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-// An exposed tissue function keeps the defence independent of root protection.
 const DEFENDED: &str = "function:fix";
 
 #[test]
@@ -82,9 +78,6 @@ fn defence_reads_the_actual_offering_after_an_earlier_authored_transfer() {
             assert_eq!(Session::load(s.save(), mode).unwrap().save(), s.save());
         }
 
-        // Lower only the law's threshold. The same ten units left by the
-        // earlier transfer are now sufficient, proving the scheduled
-        // refusal above was the defence check rather than another gate.
         g.rules.defence.as_mut().unwrap().threshold = Expr::Min(vec![
             Expr::Read(Reading::Cells {
                 who: Binding::Part,

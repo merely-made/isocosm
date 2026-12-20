@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Scale receipt for ruling 124: what the core runs on this machine, by size.
-//! Clocks and heap counting live here, in the host; the sim reads neither.
-//! Every world is a draw: per-point seeds come from one master seed, chosen
-//! from the system clock before the run unless `--seed` is given.
-
 mod heap;
 mod point;
 mod remeasure;
@@ -59,7 +51,6 @@ struct Design {
     note: &'static str,
 }
 
-/// Least squares on logarithms: quantity = coefficient * size ^ exponent.
 fn power_fit(
     family: &'static str,
     mode: &'static str,
@@ -122,16 +113,11 @@ fn run() -> Result<(), String> {
     let mut only = None;
     while let Some(arg) = args.next() {
         match arg.as_str() {
-            // Re-run an earlier receipt's points, optionally one family's.
             "--remeasure" => again.push(args.next().ok_or("--remeasure needs a path")?),
             "--family" => kind = Some(args.next().ok_or("--family needs a name")?),
-            // Narrow a re-measure to one run: ladder, lineages, history...
             "--run" => only = Some(args.next().ok_or("--run needs a name")?),
             "--pilot" => pilot = true,
-            // Two larger rungs for every ladder, one draw each, no stop rule.
             "--extend" => extend = true,
-            // The history run alone, members placed one by one: cohorts of 32
-            // each crowd one site, and those worlds died out.
             "--living" => living = true,
             "--seed" => {
                 master = args
@@ -149,7 +135,6 @@ fn run() -> Result<(), String> {
     }
     eprintln!("Scale receipt: master seed {master}");
     let design = Design {
-        // Doubling from 256 inside the generator's domain, which ends at 1,000,000.
         ladder_sizes: if living {
             vec![]
         } else if pilot {

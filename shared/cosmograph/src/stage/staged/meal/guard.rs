@@ -1,25 +1,13 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The guard rule at a bite (`crate::ecology::guard`): what the prey part's
-//! armour resists, and the wounds its spines and glands cost the eater. The
-//! numbers are the rule's (`ecology::guard::read`); this reads the stage.
-
 use super::*;
 use crate::ecology::Ward;
 
-/// What the rule makes of one bite, read before the bite changes anything.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Guarded {
-    /// Tenths of the bite the part's armour resists.
     pub resisted: u64,
-    /// Cells of wound the part's spines cost the eater.
     pub spined: u32,
-    /// Cells of wound the body's glands cost the eater.
     pub toxic: u32,
 }
 
-/// A ward's harm to the eater, or the matter armour withheld.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Warded {
     pub ward: Ward,
@@ -28,8 +16,6 @@ pub(super) struct Warded {
 }
 
 impl Staged<'_> {
-    /// The guard rule's reading of this bite; none where the world sets no
-    /// rule or the meal has no declared mouth.
     pub(super) fn guarded(&self, from: Binding) -> Result<Option<Guarded>> {
         let (Some(rule), Some(feeding), Some(id)) =
             (self.sim.genesis.rules.guard, self.stage.port_feeding.as_ref(), self.stage.intake)
@@ -48,7 +34,6 @@ impl Staged<'_> {
         }))
     }
 
-    /// The wards that acted on a bite that withheld `withheld` of it.
     pub(super) fn wards(g: Option<Guarded>, withheld: u64) -> Vec<Warded> {
         let Some(g) = g else { return vec![] };
         let mut out = vec![];

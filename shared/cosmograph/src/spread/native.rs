@@ -1,12 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Result, schema::{Key, Tick}, simulation::{Simulation, State, Work}};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-/// Authored spread changes and native capacity-driven spill, recorded by Session.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Command {
     Register(Identity),
@@ -15,7 +11,6 @@ pub enum Command {
     RemoveModifier { key: Key },
     Overflow { identity: Identity, at: Substrate },
     Place(super::Placement),
-    /// Change a surface lineage's traits in place (case 1223).
     Switch { lineage: Key, on: BTreeSet<Key>, off: BTreeSet<Key> },
 }
 
@@ -31,7 +26,6 @@ pub(super) fn validate_state(state: &State, rules: &crate::rules::Rules) -> Resu
 }
 
 impl Simulation {
-    /// A candidate is validated and conserved before any native facts change.
     pub fn spread(&mut self, command: &Command) -> Result<String> {
         let mut candidate = self.state.clone();
         let before = self.matter();
@@ -97,8 +91,6 @@ impl Simulation {
         Ok(outcome)
     }
 
-    /// Both independent clock queues land in tick order, before any due pass.
-    /// A spread transfer is not counted as a member in Work::arrivals.
     pub(crate) fn arrive_all_until(&mut self, until: Tick, work: &mut Work) -> Result<()> {
         loop {
             let journey = self.journeys.as_ref().and_then(crate::journey::Journeys::next);

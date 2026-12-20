@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's next-life endpoint (rulings 900 and 903): the retired desktop
-//! shell's Eponym panel and stepping as a Graphshell projection over the
-//! core's world. An Eponym card, a card per visible body, and, once the
-//! player's taken body has died, a card per eligible next life. Stepping
-//! keeps a configured Eponym clock; without one it advances one tick. The
-//! game lives in the world's `eponym` section as the mode state's bytes.
-
 use std::collections::BTreeMap;
 
 use chirograph::{
@@ -29,7 +19,6 @@ use cosmograph_overlay::{AttentionSet, OrdinaryAccess, ParticipantHandle, Seat};
 use crate::contract::{Reading, mode::{self, ModeState, actions, clock, life}};
 
 pub const SESSION: &str = "eponym:next-life";
-/// The world section that holds the mode state.
 pub const MODE: &str = "eponym";
 pub const STEP: &str = "eponym.step";
 pub const REST: &str = "eponym.rest";
@@ -46,7 +35,6 @@ fn with_game(sections: &Sections, game: Vec<u8>) -> Sections {
     next
 }
 
-/// Whether the player's last taken body has died, awaiting a next life.
 fn awaiting(session: &Session, participant: u64) -> bool {
     life::previous_take(session, participant).and_then(|entry| match &entry.command {
         Command::Take { critter, .. } => session.sim.state().population.get(*critter).map(|body| !body.alive),
@@ -54,7 +42,6 @@ fn awaiting(session: &Session, participant: u64) -> bool {
     }).unwrap_or(false)
 }
 
-/// The ordinary clock: a configured Eponym clock keeps its physical state.
 fn advance(session: &mut Session, bytes: Vec<u8>) -> Result<Vec<u8>, String> {
     let Some(mut mode) = ModeState::decode(&bytes)? else { session.advance(1)?; return Ok(bytes) };
     mode.validate_native(session)?;
@@ -66,7 +53,6 @@ fn advance(session: &mut Session, bytes: Vec<u8>) -> Result<Vec<u8>, String> {
     serde_json::to_vec(&mode).map_err(|e| e.to_string())
 }
 
-/// Rest belongs to one living, physically bound player body.
 fn rest_binding<'a>(session: &Session, mode: &'a ModeState, access: OrdinaryAccess) -> Option<&'a mode::PoseBinding> {
     let body = access.subject?.0;
     let participant = access.participant.0;
@@ -88,7 +74,6 @@ pub struct EponymEndpoint {
 }
 
 impl EponymEndpoint {
-    /// `participant`'s Eponym view, read and acted through a player window.
     pub fn open(world: &World, participant: ParticipantHandle) -> Result<Self, String> {
         let binding = Binding { mode: MODE.into(), controls: vec!["Next life".into()],
             view_defaults: Vec::new(), attention: AttentionSet::default() };

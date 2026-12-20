@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A single bounded presentation hint within the same product transaction
-//! as a ruleset action. AdmitHunks records the host handback, not the start;
-//! SettleHunks records only the site. A piece can be born and come to rest
-//! within one action, so comparing consecutive boards misses its entire fall.
-//! Neither the ruleset nor the simulator reads this section for any decision.
-
 use super::{BTreeMap, Cell, Hunk, Rest, Sections, Session};
 use cosmograph::Command;
 use isometer_core::hunk::{CubeRotation, HunkId};
@@ -46,8 +37,6 @@ impl Start {
     }
 }
 
-/// Publish hints only after the host has accepted the whole settle. Losing
-/// a hint can only remove animation, never refuse or alter an accepted act.
 pub(crate) fn settle(session: &mut Session, sections: &mut Sections) -> Result<(), String> {
     let before = session.entries.len();
     let moving: Vec<_> = session

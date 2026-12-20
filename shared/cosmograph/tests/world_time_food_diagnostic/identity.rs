@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Bind an observation to immutable input and executable bytes, in addition to
-//! the native world's own rule/genesis digests and state witness.
-
 use super::{PHASE, Report, Session};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -91,9 +85,6 @@ fn native_ecology_processes(s: &Session) -> BTreeMap<String, cosmograph::rules::
         .collect()
 }
 
-/// Capture only a real, zero-tick native initial state. The parent freezes this
-/// build first; the full run must read this exact new reference, not the older
-/// unchanged-rule world's genesis or an identity synthesized from its receipt.
 pub fn capture_reference(s: &Session, report: &Report) {
     #[derive(Serialize)]
     struct ReferenceIdentity {

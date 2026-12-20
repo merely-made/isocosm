@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The played line's turn at the boundary, `lineage::Review` over the
-//! native session (ruling 762), and beside a declared-tract offer what a
-//! pack's expression scripts would make of it on the played body (781):
-//! the cells they ask for, placed through `Allocation::commit` on a copy.
-//! Built when the question opens, never per frame; nothing is written back.
-
 use std::path::Path;
 
 use cosmograph::directing::interim::Interim;
@@ -20,7 +8,6 @@ pub use cosmograph::lineage::{Offer, Reading, Review};
 use mesocosm_phenotype::express::{Allocation, Entropy, Policy, Request, Runner, lower};
 use mesocosm_phenotype::{Admission, asset, discover};
 
-/// The review for the played critter's line, when it has one.
 pub(crate) fn of(interim: &Interim) -> Option<Review> {
     let critter = interim.critter()?;
     let pop = &interim.session.sim.state().population;
@@ -28,20 +15,15 @@ pub(crate) fn of(interim: &Interim) -> Option<Review> {
     Review::of(&interim.session, &lineage, interim.pace.scoring).ok()
 }
 
-/// A pack's declared expression scripts, the review's second source.
 #[derive(Clone, Debug, Default)]
 pub struct Authored {
     scripts: Vec<(String, String)>,
     policy: Policy,
     terms: mesocosm_phenotype::TermTable,
     affinity: Option<cosmograph::rules::Affinity>,
-    /// Presentation only; a save keeps none, so a resumed world takes the
-    /// styles of the pack loaded at startup.
     styles: mesocosm_phenotype::StyleSheet,
 }
 
-/// What one script made of one offer: the cells it would change on the
-/// played body, or why it could not, and the placement a commit sends.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Proposed {
     pub offer: usize,
@@ -51,7 +33,6 @@ pub struct Proposed {
 }
 
 impl Proposed {
-    /// The commands committing this proposal sends for `entity` (787).
     pub fn commands(&self, entity: cosmograph::schema::Id) -> Vec<Command> {
         let Some(allocation) = self.allocation.as_ref().filter(|_| self.cells.is_ok()) else {
             return vec![];
@@ -100,8 +81,6 @@ impl Authored {
         let policy = Policy { fuel: source.fuel, max_output_bytes: source.max_output_bytes,
             max_depth: source.max_depth, max_entries: source.max_entries,
             ..Policy::default() };
-        // A save retains the actual host policy; it cannot enlarge the existing
-        // expression VM admission budget or introduce opaque command sources.
         let ceiling = Policy::default();
         if policy.fuel <= 0 || policy.fuel > ceiling.fuel
             || policy.max_output_bytes == 0 || policy.max_output_bytes > ceiling.max_output_bytes
@@ -117,14 +96,10 @@ impl Authored {
 
     pub fn terms(&self) -> &mesocosm_phenotype::TermTable { &self.terms }
 
-    /// The pack's presentation styles (1182).
     pub fn styles(&self) -> &mesocosm_phenotype::StyleSheet { &self.styles }
 
-    /// The pack's explicit law, supplied before a NEW native founding.
     pub fn affinity(&self) -> Option<&cosmograph::rules::Affinity> { self.affinity.as_ref() }
 
-    /// Existing sessions retain their realized law. Expression/display
-    /// content can load only when its explicit law agrees with that world.
     pub fn validate_world(&self, genesis: &cosmograph::simulation::Genesis) -> Result<(), String> {
         if let Some(affinity) = &self.affinity {
             affinity.validate()?;
@@ -139,8 +114,6 @@ impl Authored {
         self.scripts.is_empty()
     }
 
-    /// Every script's proposal for every offer that declares a tract the
-    /// line does not hold (`held` functions), on a copy of `body`.
     pub fn propose(&self, review: &Review, body: &Entity, held: &[String], seed: u64) -> Vec<Proposed> {
         let registry = Registry::native();
         let entropy = Entropy::from_seed(cosmograph::draw(seed, "authored", &[review.tick]));
@@ -174,12 +147,10 @@ impl Authored {
     }
 }
 
-/// A tract function as the registry names its definition (773).
 pub(crate) fn qualified(function: &str) -> String {
     format!("mesocosm:{}", function.trim_start_matches("function:"))
 }
 
-/// The functions an offer's revision declares, as the registry names them.
 fn declared(offer: &Offer) -> Vec<String> {
     let mut out: Vec<String> = offer
         .commands

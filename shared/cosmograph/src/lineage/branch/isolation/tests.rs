@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{
     Execution, Founding, Session,
@@ -9,7 +6,6 @@ use crate::{
 use Denominator::{BornSince, Living};
 
 fn event(order: Id) -> BirthEvent {
-    // All generations can occur in one tick; sibling order is not depth.
     BirthEvent { tick: 3, order }
 }
 
@@ -99,8 +95,6 @@ fn founders_and_post_exchange_births_have_distinct_denominators() {
     assert_eq!(reading.components(Living), [vec![0, 1]]);
     assert_eq!(reading.components(BornSince), [vec![0], vec![1]]);
 
-    // Only the living members born strictly after the most recent
-    // exchange belong in the second denominator, not all non-founders.
     record(&mut history, &family(1, &[]), Some(0), event(4), 3);
     let pair = view(&history, &rows, 3).pair(0, 1).unwrap();
     assert_eq!(
@@ -156,8 +150,6 @@ fn only_the_migrants_two_homes_reset_even_in_one_tick_and_across_reload() {
     let mut history = colonized(3);
     let parent = family(0, &[1, 2, 3]);
     let rows: Vec<_> = (0..3).map(|h| row(family(h, &[4, 5, 6]), 5)).collect();
-    // Each child could scatter to a different residence; only the parent's
-    // actual breeding site enters the event.
     for order in 7..=16 {
         let child = record(&mut history, &parent, Some(0), event(order), 3);
         assert_eq!(child.home, 0);

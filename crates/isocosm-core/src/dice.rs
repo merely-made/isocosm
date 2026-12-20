@@ -1,21 +1,9 @@
-//! Dice: a tiny seedable PRNG and a modifier-expression roller
-//! (`1d20+5`, `2d6`, `3d8-1d4+2`). Pure and dep-free so it stays
-//! deterministic under a fixed seed for tests, and so the roll result is
-//! plain data the session can replicate.
-//!
-//! Who rolls: the initiator rolls with their own [`Rng`] and the result
-//! is what crosses the wire (a [`RollRecord`]), the same friendly-table
-//! trust model as fog. The table sees the roll; it is not re-rolled per
-//! peer.
-
 use serde::{Deserialize, Serialize};
 
-/// A small xorshift64* generator. Deterministic for a given seed.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rng(u64);
 
 impl Rng {
-    /// Seed the generator. Zero is remapped (xorshift can't leave 0).
     pub fn new(seed: u64) -> Self {
         Rng(if seed == 0 {
             0x9E37_79B9_7F4A_7C15
@@ -33,15 +21,11 @@ impl Rng {
         x.wrapping_mul(0x2545_F491_4F6C_DD1D)
     }
 
-    /// Roll one die with `sides` faces, in `1..=sides`. `sides` must be
-    /// nonzero (the roller validates the expression first).
     pub fn die(&mut self, sides: u32) -> u32 {
         (self.next_u64() % sides as u64) as u32 + 1
     }
 }
 
-/// A resolved roll ready to share: who rolled, the expression, every die
-/// face in order, and the total after modifiers.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RollRecord {
     pub by: String,
@@ -50,21 +34,13 @@ pub struct RollRecord {
     pub total: i32,
 }
 
-/// Cap on dice per term / sides, so a malformed or hostile expression
-/// can't allocate unbounded work.
 const MAX_COUNT: u32 = 100;
 const MAX_SIDES: u32 = 1000;
 
-/// Roll a modifier expression (`NdS`, `dS`, integer constants, joined by
-/// `+`/`-`, whitespace ignored). Returns the total and every die face
-/// rolled, or `None` if the expression doesn't parse or exceeds the
-/// caps. Uses `rng` for the dice, so a fixed seed is reproducible.
 pub fn roll(expr: &str, rng: &mut Rng) -> Option<(i32, Vec<u16>)> {
     roll_scaled_dice(expr, 1, rng)
 }
 
-/// Repeat each dice term, preserving flat modifiers. The same parser and
-/// bounded dice stream serve critical hits and ordinary rolls.
 pub fn roll_scaled_dice(expr: &str, dice_scale: u32, rng: &mut Rng) -> Option<(i32, Vec<u16>)> {
     if dice_scale == 0 || dice_scale > MAX_COUNT {
         return None;
@@ -79,8 +55,6 @@ pub fn roll_scaled_dice(expr: &str, dice_scale: u32, rng: &mut Rng) -> Option<(i
     }
     let mut total = 0i32;
     let mut dice = Vec::new();
-    // Turn every '-' into "+-" so a single split on '+' yields signed
-    // terms; empty pieces (a leading sign) are skipped.
     for piece in s.replace('-', "+-").split('+') {
         if piece.is_empty() {
             continue;
@@ -142,7 +116,7 @@ mod tests {
     fn multiple_terms_and_signs() {
         let mut rng = Rng::new(1);
         let (total, dice) = roll("3d8-1d4+2", &mut rng).unwrap();
-        assert_eq!(dice.len(), 4); // 3d8 then 1d4
+        assert_eq!(dice.len(), 4);
         let sum3d8: i32 = dice[..3].iter().map(|&d| d as i32).sum();
         let d4 = dice[3] as i32;
         assert_eq!(total, sum3d8 - d4 + 2);
@@ -165,7 +139,7 @@ mod tests {
         assert_eq!(roll("d", &mut rng), None);
         assert_eq!(roll("2d", &mut rng), None);
         assert_eq!(roll("hello", &mut rng), None);
-        assert_eq!(roll("999d6", &mut rng), None); // over MAX_COUNT
+        assert_eq!(roll("999d6", &mut rng), None);
         assert_eq!(roll("1d0", &mut rng), None);
     }
 

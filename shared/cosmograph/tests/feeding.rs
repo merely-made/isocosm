@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Feeding (ruling 287): what eating takes, the holdings a body is read by,
-//! and the weighted draw that chooses the prey.
-
 use cosmograph::{
     Execution, Founding, Simulation, population::Population, rules::*, schema::*,
     simulation::Genesis,
@@ -14,14 +8,8 @@ const EAT: &str = "test:eat";
 const EATER: &str = "test:eater";
 const GUT: &str = "test:gut";
 
-/// A count of members of a lineage, each holding a ledger.
 type Group<'a> = (u64, &'a str, &'a [(&'a str, u64)]);
 
-/// One site, its world's body, then `groups` at that site in identity
-/// order, each a count of members of a lineage holding a ledger; lineage
-/// 0's members are eaters. The rules declare `test:a`, `test:b` and
-/// `test:c` matter of lineage 1 and the gut matter of lineage 0, and
-/// `processes` are the only due ones.
 fn table(groups: &[Group], processes: Vec<Process>) -> Genesis {
     let mut g = Founding {
         seed: 8,
@@ -90,8 +78,6 @@ fn due(id: &str, requires: Vec<Query>, effects: Vec<Effect>, target: Option<Targ
     }
 }
 
-/// An eater eats `amount` of a living member of `among` holding at least
-/// `at_least`.
 fn eat(amount: u64, at_least: u64, among: &[&str]) -> Process {
     due(
         EAT,
@@ -131,8 +117,6 @@ fn of(entries: &[(&str, u64)]) -> Ledger {
     entries.iter().map(|(k, v)| (k.to_string(), *v)).collect()
 }
 
-/// The eater is member 1 and the prey member 2; returns the prey's ledger
-/// and the eater's gut after one meal of `amount`.
 fn meal(prey: &[(&str, u64)], amount: u64) -> (Ledger, u64) {
     let groups: &[Group] = &[(1, "lineage:0", &[]), (1, "lineage:1", prey)];
     let genesis = table(groups, vec![eat(amount, 1, &["lineage:1"])]);
@@ -140,7 +124,6 @@ fn meal(prey: &[(&str, u64)], amount: u64) -> (Ledger, u64) {
     let before = sim.matter();
     let r = sim.execute(1, Some(2), EAT, None);
     assert_eq!(r.outcome, cosmograph::simulation::Outcome::Accepted);
-    // What is eaten moves and is never made or lost.
     assert_eq!((r.matter_before, r.matter_after), (before, before));
     assert_eq!(sim.matter(), before);
     let gut = ledger(&sim, 1).get(GUT).copied().unwrap_or(0);
@@ -149,8 +132,6 @@ fn meal(prey: &[(&str, u64)], amount: u64) -> (Ledger, u64) {
 
 #[test]
 fn eating_takes_from_every_matter_account_in_proportion() {
-    // Shares of 2.5, 1.5 and 1: the unit left over goes to the larger
-    // remainders, tied here, so to the first key. Energy is not matter.
     let prey = [
         ("test:a", 5),
         ("test:b", 3),
@@ -164,16 +145,12 @@ fn eating_takes_from_every_matter_account_in_proportion() {
         ("sim:energy", 7),
     ]);
     assert_eq!(meal(&prey, 5), (left, 5));
-    // Shares of 0.5, 1 and 0.5: the tie between the first and last key goes
-    // to the first.
     let prey = [("test:a", 1), ("test:b", 2), ("test:c", 1)];
     let left = of(&[("test:a", 0), ("test:b", 1), ("test:c", 1)]);
     assert_eq!(meal(&prey, 2), (left, 2));
-    // Shares of 0.3, 0.6 and 0.1 of one unit: the largest remainder takes it.
     let prey = [("test:a", 3), ("test:b", 6), ("test:c", 1)];
     let left = of(&[("test:a", 3), ("test:b", 5), ("test:c", 1)]);
     assert_eq!(meal(&prey, 1), (left, 1));
-    // A body holding less than the meal is eaten whole.
     let prey = [("test:a", 2), ("test:c", 1)];
     let left = of(&[("test:a", 0), ("test:c", 0)]);
     assert_eq!(meal(&prey, 10), (left, 3));
@@ -223,7 +200,6 @@ fn a_body_holding_too_little_is_not_run_for() {
         let members: Vec<u64> = (0..4)
             .map(|_| sim.advance(1).unwrap().represented)
             .collect();
-        // Two ticks spend the gut down to one; the energy never counts.
         assert_eq!(members, [3, 3, 0, 0], "{mode:?}");
     }
 }
@@ -252,7 +228,6 @@ fn rules_refuse_a_meal_of_nothing_of_a_place_or_into_what_is_not_matter() {
     refused(&|p| *meal_of(p).0 = Binding::Actor);
     refused(&|p| *meal_of(p).2 = "sim:energy".into());
     refused(&|p| *meal_of(p).2 = "test:absent".into());
-    // Every lineage a selector draws among must exist.
     refused(&|p| {
         let among = &mut p.target.as_mut().unwrap().among;
         among.insert("lineage:9".into());
@@ -274,9 +249,6 @@ fn selectors_without_a_draw_serialize_as_before() {
     assert_eq!(back, plain);
 }
 
-/// An eater at member 1, then prey of lineage 1: one holding one, one
-/// holding three, and a group of two holding one each, so members 2 to 5
-/// weigh 1, 3, 1 and 1.
 fn prey() -> Genesis {
     let groups: &[Group] = &[
         (1, "lineage:0", &[]),
@@ -289,8 +261,6 @@ fn prey() -> Genesis {
 
 const WEIGHTS: [(Id, u128); 4] = [(2, 1), (3, 3), (4, 1), (5, 1)];
 
-/// The member eaten in the first tick under `seed`, as the draw is keyed:
-/// by the process, the tick and the actor.
 fn expected(seed: u64) -> Id {
     let total: u128 = WEIGHTS.iter().map(|w| w.1).sum();
     let x = cosmograph::draw(seed, &format!("target:{EAT}"), &[1, 1]);
@@ -326,11 +296,9 @@ fn abundant_prey_are_eaten_more_by_a_draw_keyed_by_the_act() {
             sim.advance(1).unwrap();
             members.insert(eaten(&sim, &base));
         }
-        // The same member in both modes, the one the key draws.
         assert_eq!(members, BTreeSet::from([expected(seed)]), "seed {seed}");
         *counts.entry(expected(seed)).or_default() += 1;
     }
-    // Each member is eaten in proportion to what it holds.
     for (id, weight) in WEIGHTS {
         let want = seeds as f64 * weight as f64 / 6.0;
         let got = counts[&id] as f64;
@@ -353,7 +321,6 @@ fn a_watched_process_shows_each_meal_and_what_its_prey_held() {
         let mut sim = Simulation::new(genesis, Execution::Grouped).unwrap();
         sim.watch(EAT);
         sim.advance(1).unwrap();
-        // Watching changes nothing the world does.
         assert_eq!(sim.state_hash(), plain.state_hash(), "seed {seed}");
         let target = eaten(&sim, &base);
         let held = WEIGHTS.iter().find(|w| w.0 == target).unwrap().1;
@@ -368,7 +335,6 @@ fn a_watched_process_shows_each_meal_and_what_its_prey_held() {
         assert_eq!(sim.take_watched(), [act], "seed {seed}");
         assert!(sim.take_watched().is_empty());
     }
-    // An advance refused part way takes its acts back with its changes.
     let mut short = base.clone();
     short.rules.limits.events_per_advance = 1;
     let mut sim = Simulation::new(short, Execution::Individuals).unwrap();
@@ -381,9 +347,6 @@ fn a_watched_process_shows_each_meal_and_what_its_prey_held() {
 
 #[test]
 fn feeding_draws_the_same_members_however_equal_prey_are_grouped() {
-    // Eaters of lineage 0 eat each other as well as lineage 1, so an eater
-    // is sometimes drawn from within its own group; a bulk process keeps
-    // the grouped runner's groups whole while the individual one splits.
     let rest = due(
         "test:rest",
         vec![Query::Alive(Binding::Actor)],
@@ -414,7 +377,6 @@ fn feeding_draws_the_same_members_however_equal_prey_are_grouped() {
         }
         let groups = |sim: &Simulation| sim.state().population.groups.len();
         assert!(groups(&grouped) < groups(&individuals), "seed {seed}");
-        // The eaters hold more than the eight they began with.
         assert!(held(&grouped, 1..=4) > 8, "seed {seed}");
     }
 }
@@ -439,8 +401,6 @@ fn every_consumer_feeds_through_one_process_drawing_among_its_prey() {
         .collect();
     let lineages =
         |ids: &[u32]| -> BTreeSet<Key> { ids.iter().map(|i| format!("lineage:{i}")).collect() };
-    // Consumers eat living producers; decomposers the dead of every other
-    // lineage.
     let want = [
         ("ecology:feed-1", true, lineages(&[0, 3])),
         ("ecology:feed-2", false, lineages(&[0, 1, 3, 4, 5])),

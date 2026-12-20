@@ -1,7 +1,3 @@
-//! The weight per kind of act and the pending credit (cases 1051, 1058;
-//! M3.6): what is stored, how it is read, faded and passed on, and when a
-//! pending act is credited or marked down.
-
 use super::mechanics::{critter, slow};
 use super::*;
 use crate::schema::{Learned, Pending};
@@ -22,8 +18,6 @@ fn held(s: &Session, c: Id) -> Learned {
     s.sim.state().population.get(c).unwrap().learned.clone().unwrap_or_default()
 }
 
-/// A world at tick `at` in which the critter has just ended `act`, which
-/// `served` it or `bettered` it as given.
 fn ended(s: &mut Session, c: Id, at: Tick, act: &str, served: bool, bettered: bool) {
     s.sim.state.tick = at;
     s.sim.learn_from(c, 1, act, served, bettered);
@@ -50,7 +44,6 @@ fn nothing_held_is_none_and_the_new_fields_save_as_nothing() {
     let new = Learned { acts: acts(&[(MOVE, 4)]), pending: pending(MOVE, 2), ..old };
     assert_eq!(serde_json::from_str::<Learned>(&serde_json::to_string(&new).unwrap()).unwrap(), new);
     assert!(!new.is_empty() && !Learned { pending: pending(MOVE, 1), ..nothing }.is_empty());
-    // And a member whose acts and weights fade away carries none.
     let (mut s, c) = start(Learning { span: 10, ..slow() });
     ended(&mut s, c, 1, MOVE, true, false);
     assert!(held(&s, c).pending.is_some());
@@ -66,10 +59,8 @@ fn an_acts_weight_adds_to_its_score_as_a_need_of_its_pressure_does() {
     let before = score(&s, "ecology:upkeep-1");
     let k = Learned { settled: 0, acts: acts(&[("ecology:upkeep-1", 12)]), ..Default::default() };
     s.sim.state.population.lift(c).unwrap().learned = Some(k);
-    // The strongest need weighs ten, so a weight of 64 is a thousand.
     assert_eq!(score(&s, "ecology:upkeep-1") - before, 12 * 1000 / 64);
     assert_eq!(score(&s, FEED), s.sim.consider(c, false).options[FEED].0, "the others are as they were");
-    // Without the rule, it is not read.
     let (_, mut off) = fed_seed(|seed| fixture(seed, None, 1000));
     let o = critter(&off);
     let plain = off.sim.consider(o, false).options["ecology:upkeep-1"].0;
@@ -85,7 +76,6 @@ fn a_better_act_steps_its_own_weight_and_a_neutral_one_none() {
     assert_eq!(held(&s, c).pending, None);
     ended(&mut s, c, 2, FEED, true, true);
     assert_eq!(held(&s, c).acts, acts(&[(FEED, 8)]));
-    // Served but no better, as a move is: nothing in its weight yet.
     ended(&mut s, c, 3, MOVE, true, false);
     assert_eq!(held(&s, c).acts, acts(&[(FEED, 8)]));
     assert_eq!(held(&s, c).pending, pending(MOVE, 3));
@@ -95,16 +85,13 @@ fn a_better_act_steps_its_own_weight_and_a_neutral_one_none() {
 fn a_served_act_inside_the_horizon_credits_the_act_pending() {
     let (mut s, c) = start(hiring(12));
     ended(&mut s, c, 10, MOVE, true, false);
-    // Acts between that better nothing leave it be, even a costly one.
     ended(&mut s, c, 12, "ecology:upkeep-1", true, false);
     ended(&mut s, c, 13, "ecology:upkeep-1", false, false);
     assert_eq!(held(&s, c).pending, pending(MOVE, 10), "the first act that did not serve stays");
-    // The last tick of the horizon is inside it.
     ended(&mut s, c, 22, FEED, true, true);
     let k = held(&s, c);
     assert_eq!(k.acts, acts(&[(FEED, 4), (MOVE, 4)]), "the meal and the move are both credited");
     assert_eq!(k.pending, None);
-    // Wellbeing alone is not credit: nothing better happened to it.
     ended(&mut s, c, 30, MOVE, true, false);
     ended(&mut s, c, 31, "ecology:upkeep-1", true, false);
     assert_eq!(held(&s, c).acts, k.acts);
@@ -124,17 +111,13 @@ fn a_pending_act_settles_as_failed_once_the_horizon_has_passed() {
     let after = read(&mut s, 23);
     assert_eq!(after.acts, vec![(MOVE.to_string(), -4)], "marked down by the step at the next read");
     assert_eq!(after.pending, None);
-    // Reading wrote nothing, and read early again it is as it was.
     assert_eq!(held(&s, c), kept);
     assert_eq!(read(&mut s, 22).pending, inside.pending);
     s.sim.state.tick = 10;
     assert_eq!(s.sim.state_hash(), hash);
-    // The next learning step settles it, and a better act after the horizon
-    // credits only itself.
     ended(&mut s, c, 30, FEED, true, true);
     let k = held(&s, c);
     assert_eq!((k.acts, k.pending), (acts(&[(FEED, 4), (MOVE, -4)]), None));
-    // A late failure steps the weight down toward its bound.
     ended(&mut s, c, 40, MOVE, true, false);
     ended(&mut s, c, 60, FEED, true, true);
     assert_eq!(held(&s, c).acts[MOVE], -8);
@@ -162,8 +145,6 @@ fn a_horizon_of_nought_keeps_no_pending_and_credits_only_acts_that_serve_at_once
     ended(&mut s, c, 3, FEED, true, true);
     assert_eq!(held(&s, c).acts, acts(&[(FEED, 4)]));
     assert_eq!(held(&s, c).pending, None);
-    // Over a run, no member ever holds a pending act, and no act weighs
-    // below nought, since only acts that better a member move one.
     for mode in [Execution::Individuals, Execution::Grouped] {
         let mut run = build(3, Setup { mode, ..Setup::new(Some(hiring(0)), 20) }, |_| {});
         run.advance(60).unwrap();

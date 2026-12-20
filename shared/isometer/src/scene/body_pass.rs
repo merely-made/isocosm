@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{Scene, SceneFrame, SceneHost};
 
 mod hybrid;
@@ -17,9 +14,6 @@ impl Scene {
         self.hybrid.needs_frame
     }
 
-    /// Projects, culls and rasters the frame's bodies, clearing the shared
-    /// attachments first. Returns the `clip_from_world` the terrain join
-    /// reuses, which is the camera's whether the draw succeeded or not.
     pub(super) fn draw_bodies(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,
@@ -79,9 +73,6 @@ impl Scene {
             ..
         } = &mut *self;
         let settings = host.hybrid_settings();
-        // One light for the live draw this frame, its points the nearest the
-        // camera; quantized under hybrid so images rebake only on a visible
-        // change (1170). Bakes take each body's own share of the whole block.
         let light = host.body_light();
         let live = light.as_ref().map(|light| {
             let near = isometer_render::light::nearest(light, camera.centre);
@@ -115,8 +106,6 @@ impl Scene {
         };
         if let Err(error) = result {
             if settings.is_some() {
-                // The encoder may already contain sprite draws. Withdraw the
-                // entire frame rather than publish a mismatched query roster.
                 return Err(error);
             }
             eprintln!("{error}; using capsule fallback");

@@ -1,5 +1,3 @@
-//! The creator's working look, and the baked sprites the DOM side shows.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -10,18 +8,12 @@ use isocosm_core::{Facing, TokenAppearance, TokenId};
 
 use super::{Library, LookInput};
 
-/// What the creator is editing: a token's class and overrides, held apart
-/// from the table until accepted, so cancelling leaves the table untouched.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LookDraft {
-    /// The token being edited; `None` while creating a new one.
     pub token: Option<TokenId>,
     pub sprite: String,
     pub appearance: TokenAppearance,
-    /// The equipped item templates the token wears, so the preview shows what
-    /// the board will.
     pub items: Vec<super::ItemLook>,
-    /// The preview's quarter turn; never written to the table.
     pub facing: Facing,
 }
 
@@ -36,7 +28,6 @@ impl LookDraft {
         }
     }
 
-    /// The draft as a look to resolve.
     pub fn input(&self) -> LookInput {
         LookInput {
             sprite: self.sprite.clone(),
@@ -45,8 +36,6 @@ impl LookDraft {
         }
     }
 
-    /// Show `layer` in `slot`. The class's own choice clears the override, so
-    /// a reskin of the class reaches the slot again.
     pub fn set_layer(&mut self, library: &Library, slot: &str, layer: &str) {
         if library.slot_layer(&self.sprite, None, slot) == Some(layer) {
             self.appearance.layers.remove(slot);
@@ -55,8 +44,6 @@ impl LookDraft {
         }
     }
 
-    /// Recolour palette entry `index`. The class's own colour clears the
-    /// override, for the same reason as [`Self::set_layer`].
     pub fn set_colour(&mut self, library: &Library, index: u8, colour: [u8; 3]) {
         if library.colour(&self.sprite, None, index) == Some(colour) {
             self.appearance.palette.remove(&index);
@@ -65,7 +52,6 @@ impl LookDraft {
         }
     }
 
-    /// One quarter turn anticlockwise, the board's own facing order.
     pub fn turn(&mut self) {
         self.facing = match self.facing {
             Facing::South => Facing::East,
@@ -76,10 +62,6 @@ impl LookDraft {
     }
 }
 
-/// The bake facing a board facing shows. Measured in the running game
-/// (2026-10-30, four headed previews): bake 0 shows the figure's back with its
-/// front toward the screen's upper right, which is north (row decreasing), and
-/// each step turns it a quarter clockwise as seen from above.
 pub fn bake_facing_of(facing: Facing) -> u8 {
     match facing {
         Facing::North => 0,
@@ -89,8 +71,6 @@ pub fn bake_facing_of(facing: Facing) -> u8 {
     }
 }
 
-/// Baked sprites as data URIs, by look, facing and stamp. A view fn runs on
-/// every state change, so a look is baked once and its URI reused.
 #[derive(Default)]
 pub struct Bakes {
     held: RefCell<HashMap<(LookInput, u8, i32, u64), Rc<str>>>,
@@ -99,8 +79,6 @@ pub struct Bakes {
 }
 
 impl Bakes {
-    /// `look` baked at `facing` with `params`, or `None` if it does not
-    /// resolve.
     pub fn uri(
         &self,
         library: &Library,
@@ -117,7 +95,6 @@ impl Bakes {
             .to_png_data_uri()
             .into();
         let mut held = self.held.borrow_mut();
-        // A creator session can try many looks; keep the cache bounded.
         if held.len() > 512 {
             held.clear();
         }
@@ -125,8 +102,6 @@ impl Bakes {
         Some(uri)
     }
 
-    /// One item alone, baked at its south view, or `None` if it does not
-    /// resolve.
     pub fn item_uri(
         &self,
         library: &Library,
@@ -152,8 +127,6 @@ impl Bakes {
         Some(uri)
     }
 
-    /// Render an item's appearance from its disclosed campaign pack pin.
-    /// Edition appearance records never enter the global appearance library.
     pub(crate) fn campaign_item_uri(
         &self,
         base: &Library,

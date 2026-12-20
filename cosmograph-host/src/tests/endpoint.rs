@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::endpoint::{Curation, EXAMINE, INSPECT, SAVE, STEP, SimEndpoint};
 use crate::founding::{Purpose, found};
@@ -23,7 +20,6 @@ fn snapshot(endpoint: &mut SimEndpoint) -> ProjectionSnapshot {
     endpoint.snapshot(request).unwrap()
 }
 
-/// Each disclosed item's source id and its decoded card.
 fn cards(endpoint: &mut SimEndpoint, snapshot: &ProjectionSnapshot) -> Vec<(String, PortableCardV1)> {
     snapshot.scene.active_items_in_order().into_iter().map(|(instance, item)| {
         let id = snapshot.scene.tables.sources[item.source.0 as usize].as_ref().unwrap().id.clone();
@@ -100,8 +96,6 @@ fn undisclosed_and_unknown_intents_are_refused() {
     let mut endpoint = SimEndpoint::new(bench(), None);
     let first = snapshot(&mut endpoint);
     let site = endpoint.world().read(|s| *s.sim.state().sites.keys().next().unwrap()).unwrap();
-    // Step and save read no target kind, so only the advertisement keeps
-    // them off a site's card.
     for (id, intent) in [(format!("site:{site}"), INSPECT), ("world".to_string(), EXAMINE),
         ("world".to_string(), "cosmograph.found"), (format!("site:{site}"), STEP), (format!("site:{site}"), SAVE)] {
         assert!(matches!(endpoint.invoke(invoke(&first, &id, intent, &[])).unwrap(),
@@ -161,7 +155,6 @@ fn a_change_through_one_endpoint_stales_another_over_the_same_world() {
     let fresh = snapshot(&mut b);
     assert_eq!(fresh.scene.revision, current_revision);
     assert_eq!(b.invoke(invoke(&fresh, "world", STEP, b"")).unwrap(), IntentResult::Accepted);
-    // A change that rewrites only a mode section leaves the cut alone and still stales.
     let seen = snapshot(&mut a);
     let before = world.cut().unwrap();
     world.product_sections(before, |_, sections| {
@@ -174,8 +167,6 @@ fn a_change_through_one_endpoint_stales_another_over_the_same_world() {
     assert!(snapshot(&mut a).scene.revision.0 > seen.scene.revision.0, "the next snapshot is a new revision");
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::projects::{Consented, Owner, ProjectId};
 use cosmograph_overlay::{ActKey, EntityHandle, FactionHandle,
     eponym::{EponymIntent, ProjectConsent, ProjectHandle, ProjectOwner}};

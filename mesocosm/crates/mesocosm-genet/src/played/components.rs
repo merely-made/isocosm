@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A derived component-store backend over an already admitted [`SiteScene`].
-//!
-//! Capture and reconstruction are measured separately from shared native scene
-//! extraction. This transports the supplied body representation; it does not
-//! perform admission, expand cohorts, infer poses or replace the native record.
-//! Source cuts, terrain and disclosure remain with the host's scene snapshot.
-
 use cosmograph::store::{SparseStore, intersection};
 use isometer::core::BodyDocument;
 
@@ -32,7 +22,6 @@ struct Appearance {
     alive: bool,
 }
 
-/// Stored component rows, for the comparison's workload receipt.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize)]
 pub struct ComponentCounts {
     pub documents: usize,
@@ -40,8 +29,6 @@ pub struct ComponentCounts {
     pub appearances: usize,
 }
 
-/// Three typed, native-identity-ordered stores for one supplied body roster.
-/// Clones share immutable component payloads until a store is changed.
 #[derive(Clone, Debug, Default)]
 pub struct ComponentScene {
     documents: SparseStore<BodyDocument>,
@@ -51,8 +38,6 @@ pub struct ComponentScene {
 }
 
 impl ComponentScene {
-    /// Captures only the supplied body vector. A repeated identity or incomplete
-    /// component membership is refused by [`Self::bodies`] before publication.
     pub fn capture(scene: &SiteScene) -> Self {
         let mut result = Self {
             supplied: scene.bodies.len(),
@@ -64,7 +49,6 @@ impl ComponentScene {
         result
     }
 
-    /// The supplied roster's size; cohort multiplicity is never expanded.
     pub fn len(&self) -> usize {
         self.supplied
     }
@@ -103,9 +87,6 @@ impl ComponentScene {
         );
     }
 
-    /// Reconstructs the complete roster in ascending native identity order.
-    /// Missing or differently keyed components refuse the whole reconstruction;
-    /// an intersection must never silently omit an admitted subject.
     pub fn bodies(&self) -> Result<Vec<PlacedBody>, String> {
         let expected = ComponentCounts {
             documents: self.supplied,

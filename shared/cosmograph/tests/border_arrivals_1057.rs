@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1057: an arrival enters through the border it crossed. A torus two
-//! sites high joins each pair of rows by two routes, which stay distinct.
-
 use cosmograph::{Execution, Founding, bodied::Bodies, map::{Grid, Layout}, rules::Effect,
     schema::{Journey, Movement}, simulation::{Genesis, Simulation}, spatial::entering};
 
@@ -24,7 +18,6 @@ fn a_torus_pair_gives_two_crossings_at_opposite_edges() {
     let [a, b] = [pair[0], pair[1]];
     let (ba, bb) = (a.border.unwrap(), b.border.unwrap());
     assert_eq!((ba.enters + 2) % 4, bb.enters, "the two routes enter by opposite sides");
-    // Rows run along z: entering by side 0 lands at low z, by side 2 at high z.
     let z = |c: &cosmograph::spatial::Crossing| c.stand.at[2];
     let (low, high) = if ba.enters == 0 { (a, b) } else { (b, a) };
     assert!(z(low) < z(high), "{} !< {}", z(low), z(high));
@@ -54,7 +47,6 @@ fn each_parallel_route_has_its_own_act_and_records_its_border() {
     })).collect();
     assert_eq!(moves.len(), 2, "{moves:?}");
     assert!(moves.iter().all(|(id, via)| via.is_some_and(|side| id == &format!("move:0-3-{side}"))), "{moves:?}");
-    // A lone route keeps its plain name and no side.
     assert!(g.rules.processes.values().any(|p| p.effects.iter()
         .any(|e| matches!(e, Effect::Move { destination: 1, via: None })) && p.id == "move:0-1"));
     let sim = Simulation::new(g.clone(), Execution::Grouped).unwrap();

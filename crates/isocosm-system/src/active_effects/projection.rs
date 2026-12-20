@@ -93,8 +93,6 @@ pub fn weapon(map: &MapDocument, item: &ItemId) -> Result<WeaponChange, String> 
     Ok(change)
 }
 
-/// Recompute against today's base sheet. Base edits and wounds survive expiry;
-/// no rollback snapshot can erase another source's changes.
 pub fn project_sheet(
     map: &MapDocument,
     token: TokenId,
@@ -161,7 +159,6 @@ pub fn project_sheet(
                         })
                         .ok_or("reach overflow")?,
                 );
-                // The PF2e pack's tactical board uses five-foot squares.
                 result.set_int("effect_reach_tiles", result.int("reach_ft").unwrap() / 5);
                 result.set_int(
                     "melee_damage_status_bonus",
@@ -174,8 +171,6 @@ pub fn project_sheet(
             },
             (Edition::Ars5, Kind::Size) => {
                 add(&mut result, "ars:size", i64::from(effect.size_change))?;
-                // Corpus's Size is authoritative. The book does not specify
-                // exact voxel dimensions; project_body requires authored scale.
             },
             (_, Kind::Weapon) => return Err("weapon effect on a creature".into()),
         }
@@ -190,9 +185,6 @@ pub fn project_sheet(
                             return Err("weapon needs a cross-edition projection".into());
                         }
                     }
-                    // PF2e potency is an item bonus, not an additive second
-                    // rune. D&D's nonmagical target and Ars's edge add their
-                    // own modifier rather than consuming mundane quality.
                     let old_attack = if base.system == "pf2e-srd" {
                         item.modifiers
                             .iter()
@@ -295,7 +287,6 @@ pub fn perceive(sheet: &SheetData, lighting: Lighting, distance_ft: u64) -> Perc
     }
 }
 
-/// Combine actual observer senses with the existing height/terrain line tracer.
 pub fn visible_tiles(
     map: &MapDocument,
     token: TokenId,

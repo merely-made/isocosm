@@ -1,9 +1,3 @@
-//! Write a family ledger founded under Ars Magica on its pinned pack, for the
-//! desktop trial: two admitted characters (who live through a season), an
-//! empty saved roster, and a covenant summa on Corpus. `--ready` also drafts
-//! and finishes the GM's character as the sample Bonisagus magus.
-//! `--book <pack-id>` pins an installed supplement (repeatable).
-//! `--inspect` reopens a saved ledger and prints what it replayed.
 #[path = "../tests/native_founding/fixture.rs"]
 mod content_fixture;
 #[path = "../tests/support/table.rs"]
@@ -105,8 +99,6 @@ fn inspect(path: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

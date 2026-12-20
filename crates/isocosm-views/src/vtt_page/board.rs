@@ -1,5 +1,3 @@
-//! Present the seat's disclosed native landings and actions on the table page.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use cambium::{clickable, el, text};
@@ -36,8 +34,6 @@ pub(super) fn is_board(view: &VttProjectionView, item: &VttCardView) -> bool {
     view.id == "vtt:table" && item.badges.iter().any(|badge| badge == BADGE)
 }
 
-/// Canvas coordinates are local to the site. Offset before projecting so a
-/// small encounter at a large native coordinate keeps its precision.
 struct Frame {
     origin: [i64; 3],
     geometry: IsoGeometry,
@@ -90,8 +86,6 @@ impl Frame {
         let (col, row) = (delta(0)?, delta(2)?);
         col.checked_add(row)?;
         col.checked_sub(row)?;
-        // One viewport on each side of the encounter. A far-away token must
-        // not turn the local terrain into a site-sized scroll surface.
         let point = self.geometry.tile_to_screen((col, row), delta(1)?);
         (point.0.abs() <= 360. && point.1.abs() <= 165.).then_some(point)
     }
@@ -139,7 +133,6 @@ pub(super) fn render(view: &VttProjectionView, item: &VttCardView) -> (UiChild, 
         let Some((x, y)) = frame.center(cell.at) else {
             continue;
         };
-        // Leave a narrow gutter between neighbouring top faces.
         let style = format!(
             "left:{}px;top:{}px;width:{}px;height:{}px;",
             x - TILE.0 / 2. + 1.,
@@ -206,8 +199,6 @@ pub(super) fn render(view: &VttProjectionView, item: &VttCardView) -> (UiChild, 
             ));
             continue;
         };
-        // Nearby landings can project less than one marker apart. Keep the
-        // numeral readable and leave a short leader at its actual landing.
         let label_x = [0., -14., 14., -20., 20.]
             .into_iter()
             .map(|dx| x + dx)

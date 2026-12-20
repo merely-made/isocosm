@@ -1,17 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Camera-exact V1 selection paths, separate from ordinary R1 producer pages.
-
 use super::*;
 
 impl ResidencyPolicy {
-    /// Selects every brick hit by the supplied camera's actual pixel rays.
-    /// The CPU-only full-Ground source map is cached separately from the
-    /// one-MiB resident presentation map.
     pub fn prepare_view(
         &mut self,
         scene: &ResidencyScene,
@@ -89,9 +78,6 @@ impl ResidencyPolicy {
 }
 
 impl StableResidency {
-    /// Camera-exact counterpart to `prepare_at`, reserved for V1's
-    /// continuous-zoom view. The stable GPU cache keeps its allocation while
-    /// the bounded CPU source map computes exact visible brick keys.
     pub fn prepare_view(
         &mut self,
         scene: &ResidencyScene,

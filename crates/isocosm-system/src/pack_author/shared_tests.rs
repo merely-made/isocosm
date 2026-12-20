@@ -1,4 +1,3 @@
-//! Adapter contracts: host identities, legacy wire receipts and publication refusal.
 use super::*;
 
 #[test]

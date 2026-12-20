@@ -1,13 +1,3 @@
-//! The SRD compendium overlay: three namespaces (Monsters, Spells, Items) as
-//! `data_grid` indexes with per-entry pages, switched by a `tab_strip`.
-//!
-//! The first real `data_grid` consumer
-//! (design_docs/2026-07-08_campaign_packs_plan.md). A fixed-width overlay
-//! gives the grid the known dimensions fluid chrome could not. Names open
-//! pages (record card + `stat_list` + prose); a monster page can spawn onto
-//! the board, where the compendium meets the voxel-appearance pipeline. Tab,
-//! sort, and selection are caller state, so the view still names no rules.
-
 use std::rc::Rc;
 
 use cambium::{
@@ -25,17 +15,11 @@ fn ability_mod(score: i32) -> i32 {
     (score - 10).div_euclid(2)
 }
 
-/// The compendium as an overlay, or `None` when closed.
 pub fn compendium_overlay(ui: &UiState) -> Option<UiChild> {
     if !ui.compendium_open {
         return None;
     }
     let tab = ui.compendium_tab;
-    // The catalog strip, on the ruled pump-side bridge: it writes only its own
-    // `TabStrip`, and `pump_selection_rows` notices the divergence from
-    // `compendium_tab` and runs the real switch (which also clears the search,
-    // sort, scroll, and open page). Arrow keys and the ARIA tabs roles come free
-    // with it; the hand-rolled nav had neither.
     let labels: Vec<&str> = CompendiumTab::ALL.iter().map(|t| t.label()).collect();
     let nav: UiChild = Box::new(lens(
         move |tabs: &mut TabStrip| tab_strip(tabs, &labels),
@@ -91,12 +75,6 @@ pub fn compendium_overlay(ui: &UiState) -> Option<UiChild> {
     ))
 }
 
-/// The index filter: the third text lane, on the catalog field.
-///
-/// The wrapper's `search-field` class is the name the host's text seam
-/// recognises the focused `<input>` by (`hooks::focused_text`), so it is
-/// load-bearing, not decoration. Opening the index requests the caret; the
-/// clear button is the one filter edit the chrome still owns.
 fn search_field(ui: &UiState) -> UiChild {
     let field: UiChild = Box::new(lens(
         |query: &mut TextInput| request_focus(caret_text_field(query, &[]), true),
@@ -116,8 +94,6 @@ fn search_field(ui: &UiState) -> UiChild {
     Box::new(el::<_, UiState, ()>("div", kids).attr("class", "search-field"))
 }
 
-// ---------- shared cell + grid helpers ----------
-
 fn name_cell(key: &str, name: &str) -> UiChild {
     let key = key.to_owned();
     Box::new(clickable(
@@ -136,10 +112,6 @@ fn grid(
     scroll: f32,
     cell: impl Fn(usize, usize) -> UiChild,
 ) -> UiChild {
-    // Clamp at render, because the filter is the field's now: typing narrows
-    // the list without passing through `UiState`, so nothing is left to reset
-    // the offset the way `search_char` used to. A stale offset past the end of
-    // a filtered list would show empty rows.
     let max = spec.max_scroll(total, 300.0);
     let g = data_grid::<UiState, ()>(
         spec,
@@ -155,8 +127,6 @@ fn grid(
         ui.scroll_compendium(ev.delta.1, max)
     }))
 }
-
-// ---------- indexes ----------
 
 fn monster_index(ui: &UiState) -> UiChild {
     let (col, desc) = ui.compendium_sort;
@@ -299,8 +269,6 @@ fn item_index(ui: &UiState) -> UiChild {
         }
     })
 }
-
-// ---------- pages ----------
 
 fn desc(s: String) -> UiChild {
     Box::new(el::<_, UiState, ()>("div", text(s)).attr("class", "compendium-desc"))

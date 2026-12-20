@@ -1,14 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a body's parts let it do, grown or borrowed (cases 1233 and 1243).
-//! A pure reading of its living parts; a borrowed ability ends with its part.
-
 use crate::{matter::scruple, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// A function a body expresses, and whether only borrowed parts carry it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Ability {
     pub function: Key,
@@ -17,8 +10,6 @@ pub struct Ability {
     pub from: BTreeSet<Key>,
 }
 
-/// Whether most of `part`'s matter is another lineage's, and whose; a part
-/// holding no matter is its body's own.
 fn donors(sim: &Simulation, own: &str, part: &Part) -> Option<BTreeSet<Key>> {
     let mix = scruple::of(part, &sim.genesis().rules).ok()?;
     let total: u128 = mix.values().map(|mg| u128::from(*mg)).sum();
@@ -26,9 +17,6 @@ fn donors(sim: &Simulation, own: &str, part: &Part) -> Option<BTreeSet<Key>> {
     (theirs * 2 > total).then(|| mix.into_keys().filter(|line| line != own).collect())
 }
 
-/// The functions `critter`'s living parts express, in function-key order
-/// (cases 1233 and 1243): the cells they hold in all, whether every part
-/// expressing one is borrowed, and the lineages those lend from.
 pub fn abilities(sim: &Simulation, critter: Id) -> Vec<Ability> {
     let Some(body) = sim.state().population.get(critter) else {
         return vec![];

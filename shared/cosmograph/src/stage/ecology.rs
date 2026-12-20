@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Observe only a fully published scheduled act, including biological identity.
-
 use super::*;
 use crate::ecology::{ActionProof, BiologicalBirth, CounterProof};
 

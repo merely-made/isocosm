@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit held statements (117, 871, 876), not live world truth or sensing.
-
 use crate::{Result, asserted::Fact, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,7 +16,6 @@ pub enum Statement {
     Claim { site: Id, polity: Id, present: bool },
 }
 
-/// Whether a statement is about `site`.
 pub fn names_site(statement: &Statement, site: Id) -> bool {
     match statement {
         Statement::LocationIdentity { .. } => false,
@@ -47,7 +41,6 @@ pub struct LocationKnowledge {
 }
 
 impl Statement {
-    /// Only names and declared vocabulary are checked. A statement may be wrong.
     pub fn validate(&self, sim: &Simulation) -> Result<()> {
         let site = |id| if sim.state().sites.contains_key(&id) { Ok(()) }
             else { Err("statement names an absent native site".to_string()) };
@@ -71,10 +64,8 @@ impl Statement {
         Ok(())
     }
 
-    /// Exact text for an authored selected-process Note; no producer is inferred.
     pub fn text(&self) -> Result<String> { serde_json::to_string(self).map_err(|e| e.to_string()) }
 
-    /// The existing author admission door gives this source to one explicit body.
     pub fn fact(&self, holder: Id, key: Key) -> Result<Fact> {
         crate::validation::key(&key)?;
         Ok(Fact { about: format!("entity:{holder}"), key, kind: SOURCE.into(),
@@ -98,7 +89,6 @@ fn revision(note: &Note) -> Key {
     crate::digest(&(&note.core.canon_revision, note.core.tick, &note.core.cause))
 }
 
-/// Retained records establish identity separately from any claimed extent.
 pub fn locations_of(records: &[Held]) -> BTreeMap<Id, LocationKnowledge> {
     let mut locations = BTreeMap::<Id, LocationKnowledge>::new();
     for record in records {
@@ -143,7 +133,6 @@ impl Simulation {
         Ok(sources)
     }
 
-    /// Identity is learned separately. Membership/extent never enumerate Locations.
     pub fn known_locations(&self, holder: Id) -> Result<BTreeMap<Id, LocationKnowledge>> {
         let records = self.held_statements(holder)?;
         Ok(locations_of(&records))

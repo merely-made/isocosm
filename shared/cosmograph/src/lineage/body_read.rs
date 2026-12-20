@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Borrowed native geometry and physiology, without portable origin conversion.
-
 use crate::{Result, rules::{AccountKind, Rules}, schema::{Entity, Part}};
 use isometer_core::{BodyDocument, PartId};
 
@@ -16,7 +11,6 @@ pub struct BodyRead<'a> {
 #[derive(Clone, Copy, Debug)]
 pub struct PartRead<'a> {
     pub geometry: &'a isometer_core::Part,
-    /// Tombstones may retain geometry without physiology.
     pub physiology: Option<&'a Part>,
     rules: &'a Rules,
 }
@@ -25,7 +19,6 @@ pub struct PartRead<'a> {
 pub struct StockRead<'a> {
     pub account: &'a str,
     pub amount: u64,
-    /// An absent declaration stays unresolved, never recipient tissue.
     pub kind: Option<&'a AccountKind>,
 }
 
@@ -65,7 +58,6 @@ impl<'a> BodyRead<'a> {
 }
 
 impl<'a> PartRead<'a> {
-    /// Arrangement provenance is independent of the stock source lineages.
     pub fn graft_origin(&self) -> Option<&'a crate::graft::Origin> {
         self.physiology?.graft_origin.as_ref()
     }

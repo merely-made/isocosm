@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Revision-2 fixed-point geometry for the persistent combat receipt.
-
 use std::collections::BTreeSet;
 
 use isometer_core::ground::Ground;
@@ -12,9 +7,6 @@ use crate::identity::{BodyRevisionId, SubjectId};
 use super::*;
 use crate::{MOTION_SCALE, MotionPose, part_bounds};
 
-/// A single exact visibility walk and the whole volley are bounded before
-/// traversing terrain. Exhaustion rejects the receipt; it never becomes a
-/// quiet miss.
 const MAX_RAY_CELLS: i128 = 4_096;
 const MAX_VOLLEY_RAY_CELLS: i128 = 65_536;
 
@@ -206,10 +198,6 @@ fn center(bounds: FixedAabb) -> [i128; 3] {
     std::array::from_fn(|axis| (bounds.min[axis] + bounds.max[axis]) / 2)
 }
 
-/// Exact fixed-point voxel walk. Endpoint cells are deliberately excluded,
-/// matching Ground::sees while retaining fractional endpoint information. A
-/// tied boundary crossing advances all tied axes, selecting the diagonal cell
-/// entered by the ray's half-open voxel ownership rule.
 fn sees(
     ground: &Ground,
     from: [i128; 3],

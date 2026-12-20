@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 8, step 8f: a part taken whole (rulings 468, 510, 516 and
-//! 544). A bite that would take all of a frond takes it whole, landing at
-//! the first free box the grazer's plan finds: native as it was, an
-//! adapter's expressing nothing, a refused one eaten as a meal. It keeps
-//! the producer's matter, which fills its room for the grazer's own; the
-//! producer, left with nothing, is dead; and the grazer's lineage learns
-//! the frond's kind. Every act reconciles in the flow record.
-
 use cosmograph::{
     Command, Execution, Session, anatomy,
     development::{Soma, develop},
@@ -94,7 +83,6 @@ fn first(g: &Genesis, lineage: &str) -> Id {
     *of.next().unwrap().0
 }
 
-/// A body developed from `d`, its tissue full.
 fn dress(g: &mut Genesis, id: Id, d: &Development, tissue: &str) {
     let rules = g.rules.clone();
     let soma = Soma {
@@ -110,9 +98,6 @@ fn dress(g: &mut Genesis, id: Id, d: &Development, tissue: &str) {
     anatomy::give(e, &rules, tissue, room).unwrap().unwrap();
 }
 
-/// The probe's world with a frond producer of `domain` and a grazer of
-/// domain 0, each developed and full; returns it, the grazer and the
-/// producer.
 fn world(domain: u16, bite: u64, whole: bool) -> (Genesis, Id, Id) {
     let mut g = BodyFounding::default().generate().unwrap().genesis;
     g.rules.kinds = BTreeMap::from([
@@ -193,8 +178,6 @@ fn books(s: &Session) -> Books {
     books
 }
 
-/// The grazer grazes the producer, the record checked against every
-/// ledger's change; returns the session and the act's outcome.
 fn graze(domain: u16, bite: u64, whole: bool) -> (Session, Id, Id, String) {
     let (g, eater, prey) = world(domain, bite, whole);
     let mut s = Session::new(g, Execution::Individuals).unwrap();
@@ -247,7 +230,6 @@ fn a_native_frond_lands_whole_keeping_its_matter_and_its_lesson() {
         .find(|p| p.functions.contains("function:fix"));
     let frond = frond.expect("the frond landed");
     assert_eq!(frond.cells["function:fix"], 3, "native, as it was");
-    // A frond of 147 voxels weighs 117 mg, the producer's still.
     assert_eq!(frond.matter.get("tissue:0").copied(), Some(117));
     assert_eq!(
         grazer.accounts.get("tissue:0").copied().unwrap_or(0),
@@ -256,7 +238,6 @@ fn a_native_frond_lands_whole_keeping_its_matter_and_its_lesson() {
     );
     assert!(!body(&s, prey).alive, "the producer had nothing else");
     assert!(lexicon(&s).contains("kind:frond"));
-    // The donor's tissue fills the frond's room for the grazer's own.
     let rules = &s.sim.genesis().rules;
     let mut only = grazer.clone();
     only.parts
@@ -266,7 +247,6 @@ fn a_native_frond_lands_whole_keeping_its_matter_and_its_lesson() {
 
 #[test]
 fn an_adapter_lands_expressing_nothing_and_a_refused_frond_is_eaten() {
-    // Domain 2 is favoured into 0: an adapter.
     let (s, eater, _, _) = graze(2, 1000, true);
     let grazer = body(&s, eater);
     let landed = grazer
@@ -275,8 +255,6 @@ fn an_adapter_lands_expressing_nothing_and_a_refused_frond_is_eaten() {
         .find(|p| p.matter.contains_key("tissue:0"));
     let landed = landed.expect("the adapter's frond landed");
     assert!(landed.cells.is_empty() && landed.functions.is_empty());
-    // Domain 1 into 0 is refused: the frond is eaten, the grazer holding
-    // its tissue in hand, and nothing is learned.
     let (s, eater, prey, _) = graze(1, 1000, true);
     let grazer = body(&s, eater);
     assert_eq!(grazer.accounts.get("tissue:0").copied(), Some(117));
@@ -311,14 +289,6 @@ fn a_bite_that_takes_less_than_the_part_or_wants_no_part_eats_it() {
     }
 }
 
-/// One pass of two grazers on one producer whose root holds 3 mg and its
-/// frond 10, each bite drawn by holdings and taken whole where it would
-/// take all of the frond (rulings 454 and 516). A part an earlier act of
-/// the pass bit or took may not be taken again as the pass found it, and
-/// a part it took stays taken, so the world's matter holds whichever order
-/// the bites come in. A coincident oversubscribed bite is capped before
-/// incorporation, so both partial meals land; an unopposed full quota
-/// can still take the frond whole.
 #[test]
 fn a_pass_takes_a_part_whole_only_as_it_finds_it() {
     let (mut taken, mut refused) = (0, 0);
@@ -350,8 +320,6 @@ fn a_pass_takes_a_part_whole_only_as_it_finds_it() {
     assert_eq!(refused, 0, "coincident quotas are capped before any part is removed");
 }
 
-/// The probe's world cut to one site's ground, a producer of two fronds
-/// holding 3 and 10 mg and two grazers asking `asks`, grazing alone.
 fn pass_world(seed: u64, asks: [u64; 2]) -> (Genesis, [Id; 2], Id) {
     let (mut g, eater, prey) = world(0, 0, true);
     g.seed = seed;
@@ -402,9 +370,6 @@ fn pass_world(seed: u64, asks: [u64; 2]) -> (Genesis, [Id; 2], Id) {
     (g, ids, prey)
 }
 
-/// The same pass where the smaller grazer gives the producer 5 mg instead
-/// of biting it, which lands by room on its fronds: a gift to a frond an
-/// earlier act took whole may not land, and the world's matter holds.
 #[test]
 fn a_pass_gives_nothing_to_a_part_it_took() {
     let mut refused = 0;

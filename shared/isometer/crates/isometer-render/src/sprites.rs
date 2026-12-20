@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Resident local-pose images. The caller owns slot admission and revisions,
-//! and places the held image at the current root on every draw.
-
 use crate::live_body::upload_in_order;
 use crate::{BodyDrawStats, LiveBody, LiveBodyError, LiveBodyRenderer};
 use bytemuck::{Pod, Zeroable};
@@ -19,9 +13,6 @@ pub struct SpriteProjection {
 }
 
 impl SpriteProjection {
-    /// Frame the root-relative, unscaled AABB using the scene's right, up and
-    /// forward axes. Square pixels and one texel of transparent border keep
-    /// the image's aspect and sampling stable.
     pub fn new(
         axes: [[f32; 3]; 3],
         (min, max): ([f32; 3], [f32; 3]),
@@ -70,8 +61,6 @@ pub struct SpriteDraw {
     pub projection: SpriteProjection,
     pub origin: [f32; 3],
     pub scale: f32,
-    /// Number of pixels in each 4-by-4 ordered cell that select the sprite.
-    /// Use 16 when the body draws exclusively as a sprite.
     pub coverage: u32,
 }
 
@@ -94,11 +83,6 @@ struct Instance {
     coverage: u32,
 }
 
-/// A fixed-size texture pair on the caller's device. Each refresh replaces one
-/// layer, and the scene samples the same layers on held frames.
-/// Submit recorded work before reusing the atlas with another encoder. If an
-/// encoder is abandoned, discard the atlas with it because uploads are ordered
-/// into the recording and may not have reached the device.
 pub struct SpriteAtlas {
     colour: wgpu::Texture,
     depth: wgpu::Texture,
@@ -112,7 +96,6 @@ pub struct SpriteAtlas {
 }
 
 impl SpriteAtlas {
-    /// Use the scene's display-encoded colour format for the draw target.
     pub fn new(
         device: &wgpu::Device,
         target_format: wgpu::TextureFormat,
@@ -196,8 +179,6 @@ impl SpriteAtlas {
         })
     }
 
-    /// Nominal colour and depth image bytes. Instance, geometry, and transient
-    /// upload buffers are separate from these images.
     pub fn retained_bytes(&self) -> u64 {
         atlas_bytes(self.resolution, self.slots).expect("checked on construction")
     }
@@ -233,9 +214,6 @@ impl SpriteAtlas {
         ))
     }
 
-    /// Light later bakes by `light`, in the baked body's own frame (see
-    /// [`crate::light::local`]); images baked under another light must be
-    /// invalidated by the caller's lighting revision.
     pub fn set_light(
         &mut self,
         light: Option<&crate::light::LightBlock>,
@@ -243,14 +221,10 @@ impl SpriteAtlas {
         self.baker.set_light(light)
     }
 
-    /// The presentation style later bakes use; the caller keys images by it.
     pub fn set_display(&mut self, display: crate::live_body::BodyDisplay) {
         self.baker.set_display(display);
     }
 
-    /// Record a posed voxel body into one atlas layer. Yaw, appearance and
-    /// light are baked. Origin and uniform scale are applied later at display
-    /// time. Refreshes and sprite draws can be recorded in one submitted encoder.
     pub fn bake_voxel(
         &mut self,
         device: &wgpu::Device,
@@ -275,10 +249,6 @@ impl SpriteAtlas {
             .map_err(SpriteError::Bake)
     }
 
-    /// Draw held images into the caller's loaded colour and standard-depth
-    /// attachments. The quad is planar. Each opaque texel writes the depth of
-    /// its baked local surface after reprojecting from the current root.
-    /// Returns bytes uploaded for changed instances, separately from bakes.
     pub fn draw(
         &mut self,
         device: &wgpu::Device,

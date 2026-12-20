@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::{Execution, schema::{Id, Ledger}};
 use isocosm_native::founding::{Campaign, NativeCursor, NativeWorld};
@@ -8,7 +5,6 @@ use isocosm_campaign::Inventory;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// One public native result, plus inert board results already resolved by the host.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NativePublication {
     pub expected: Option<NativeCursor>,
@@ -55,13 +51,11 @@ pub(crate) fn apply_publication(
         apply_game(&mut next, &GameEvent::MapActivated { id: id.clone() })?;
     }
     next.native = Some(publication.world.clone());
-    // Authored fills live in native state; table migration metadata remains in Content.
     next.world = Default::default();
     *state = next;
     Ok(())
 }
 
-/// Current native member result. Journey 817 must rebind `resident` before release.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TravelMember {
     pub resident: Option<Id>,
@@ -71,7 +65,6 @@ pub struct TravelMember {
     pub traits: BTreeSet<String>,
 }
 
-/// Every portable consequence is an absolute result, never a receiver inference.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TravelTableResult {
     pub map: isocosm_core::MapDocument,
@@ -145,7 +138,6 @@ pub(crate) fn apply_native_travel(
 }
 
 impl HostSession {
-    /// Inputs stay host-side; peers receive only the one admitted native result.
     pub fn commit_native_travel(
         &mut self,
         request: RequestId,

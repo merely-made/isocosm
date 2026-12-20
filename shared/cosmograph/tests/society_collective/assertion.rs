@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A collective owner needs an explicit, valid and unambiguous strategy (844).
 use super::*;
 use cosmograph::projects::DecisionPolicy;
 
@@ -25,7 +21,6 @@ fn a_collective_owner_must_name_its_strategy_validly() {
     assert_lot(&mut s, polity_lot("lot:one", w.home, 300, id.0, DecisionPolicy::UnanimousMembers)).unwrap();
     assert_lot(&mut s, polity_lot("lot:two", w.home, 300, id.0,
         DecisionPolicy::Representatives { actors: BTreeSet::from([w.bodies[0]]), approvals: 1 })).unwrap();
-    // Two lots of one polity under different strategies cannot be reserved together.
     let why = refused(&mut s, act(p[0], w.bodies[0], RESERVE, None, &["lot:one", "lot:two"]));
     assert!(why.contains("policy") || why.contains("ambiguous"), "{why}");
 }

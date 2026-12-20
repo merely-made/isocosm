@@ -1,12 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Recipe admission for an unbodied arrival, preserving every supplied stock.
-
 use crate::{Result, anatomy, development, geometry::Body, rules::AccountKind, schema::*, Simulation};
 
 impl Simulation {
-    /// The native body this line develops under `seed`, before stocks are issued.
     pub fn development_body(&self, lineage: &str, seed: u64) -> Result<Body> {
         let d = self.state.lineages.get(lineage)
             .and_then(|l| l.development.as_ref()).ok_or("a lineage with no recipe")?;
@@ -37,7 +31,6 @@ impl Simulation {
                 Some(AccountKind::Matter { lineage, .. }) if *lineage == next.lineage))
             .map(|(key, amount)| (key.clone(), *amount)).collect();
         for (key, amount) in own {
-            // The native allocator refuses overflow; no min, clipping or fallback.
             anatomy::give(&mut next, rules, &key, amount)
                 .ok_or("a developed body with no matter-bearing parts")??;
             next.accounts.remove(&key);

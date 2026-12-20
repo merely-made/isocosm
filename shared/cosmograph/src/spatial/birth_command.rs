@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit biological geometry for the existing dev ForceBirth command (848).
-//! This admits neither arbitrary commands nor terrain/Step requests.
-
 use super::*;
 use crate::{Command, Session, flows::{Flow, FlowResult}};
 
@@ -65,8 +59,6 @@ impl Session {
             }
         }
         candidate.sim.spatial_resolutions = held;
-        // ForceBirth keeps its original native stock issuance and act refusal.
-        // Geometry cannot authorize a different process or supply its costs.
         let outcome = crate::history::run(&mut candidate.sim, command)?;
         if let Some(pending) = candidate.sim.spatial_resolutions.birth_pending.take() {
             self.sim.spatial_resolutions.birth_pending = Some(pending);

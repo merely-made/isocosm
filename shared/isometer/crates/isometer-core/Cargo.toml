@@ -8,23 +8,14 @@ description = "The wing's product-neutral body and ground substrate: body docume
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-# The family's floor. It must stay buildable for any target a host might run
-# on, and it must never name a product: no world, no organism, no lineage
-# generation, no rendering, no wgpu.
 [dependencies]
-# The shared wire header and the flat `PartOrigin` record the framing carries.
 wing-formats = { path = "../../../wing-formats" }
 serde = { version = "1", features = ["derive"] }
 postcard = { version = "1", features = ["alloc"] }
-# Hunk content addresses and derived hunk ids: the same domain-separated
-# SHA-256 the sim draws with, so an id is a function of genesis on any target.
 sha2 = "0.11"
-# The family's FNV-1a witness, built once in eidetic (wing ruling 609; mere's
-# F119 hands it this crate's copy). A leaf on serde, postcard and framing.
 state-witness = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 
 [features]
-# Isometer's own fixtures for its suites (wing ruling 720).
 fixtures = []
 
 [lints]

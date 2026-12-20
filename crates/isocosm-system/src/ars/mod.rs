@@ -1,7 +1,3 @@
-//! Ars Magica Fifth Edition (cases 1063, 1064). The records ship in the
-//! bundled `ars5` pack; creation, study and Wounds are compiled here and read
-//! their numbers from it. Sheet fields use Ars's own words under `ars:`.
-
 pub mod draft;
 pub mod policy;
 pub mod records;
@@ -12,18 +8,13 @@ pub mod sample;
 
 use isocosm_core::{FieldValue, SheetData};
 
-/// The system key, the same as the effect procedures' edition key.
 pub const SYSTEM: &str = "ars5";
 pub const LABEL: &str = "Ars Magica Fifth Edition";
 
-/// A field under Ars's prefix.
 pub fn field(name: &str) -> String {
     format!("ars:{name}")
 }
 
-/// The sheet a finished build records: Characteristics, Art and Ability
-/// scores with the experience behind them, Virtue and Flaw effects the
-/// casting and study rules read, and the spells known.
 pub fn sheet(r: &records::Records, build: &draft::Build, name: &str) -> SheetData {
     let mut sheet = SheetData::new(SYSTEM);
     sheet.set_text("name", name);
@@ -65,7 +56,6 @@ pub fn sheet(r: &records::Records, build: &draft::Build, name: &str) -> SheetDat
     sheet.set_int(field("penetration"), i64::from(build.ability("penetration")));
     for spell in &build.spells {
         sheet.fields.insert(field(&format!("spell:{spell}")), FieldValue::Bool(true));
-        // The F11 procedure reads which definitions a sheet knows.
         if let Some(procedure) = r.spell(spell).and_then(|s| s.procedure.as_deref()) {
             sheet.fields.insert(format!("known:{procedure}"), FieldValue::Bool(true));
         }
@@ -73,8 +63,6 @@ pub fn sheet(r: &records::Records, build: &draft::Build, name: &str) -> SheetDat
     sheet
 }
 
-/// Study one season from a summa: the sheet's experience and score rise,
-/// capped by the summa's Level. Returns the experience gained.
 pub fn study(r: &records::Records, sheet: &mut SheetData, subject: &str, level: u32, quality: u32) -> Result<u32, String> {
     let art = r.art(subject).is_some();
     if !art && r.ability(subject).is_none() {

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The indexed candidate view must agree with expanded original members,
-//! even after native acts move, split, kill, spend, and reproduce them.
-
 use super::*;
 use crate::{
     Execution, Founding,
@@ -87,7 +81,6 @@ pub(super) fn fixture(seed: u64, place: Id) -> (Genesis, Id, Id, Id) {
     (g, actor, first, cohort)
 }
 
-/// A separate per-member oracle, without stored-group counts or the index.
 fn expanded(s: &Simulation, actor: Id, p: &Process, bound: Id) -> Option<Id> {
     let selector = p.target.as_ref().unwrap();
     let place = s.body_at_start(actor).unwrap().place;
@@ -223,7 +216,6 @@ fn moved_split_cohort_dead_and_born_candidates_keep_original_spans() {
                     s.choose_target(actor, &unweighted),
                     expanded(&s, actor, &unweighted, bound)
                 );
-                // The same original eligibility must hold without the acceleration index.
                 s.targets = None;
                 assert_eq!(s.choose_target(actor, &p), Some(expected));
                 draws.insert(expected);

@@ -1,18 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The room's receipts: the capture, its variety, the replay hash and the
-//! frame spans.
-
 use super::*;
 #[cfg(feature = "r1-proof")]
 use eponym_client::gpu::BrickAbi;
 use std::path::PathBuf;
 
-/// The receipt: the capture, its variety, the replay hash, and the spans.
 pub(super) struct ReportEvidence<'a> {
     pub(super) r1_mode: bool,
     pub(super) frame_us: &'a [u64],

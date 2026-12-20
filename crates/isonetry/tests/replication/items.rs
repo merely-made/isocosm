@@ -1,14 +1,5 @@
-//! W1: inventories replicate, and a hidden modifier does not.
-//!
-//! Players receive equipped public items; a generated curse waits for the DM's
-//! reveal. A transfer moves an equipped item atomically.
-//!
-//! Split out of `replication.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
-/// W1's visibility guard: players receive equipped public items, but a
-/// generated curse does not enter their snapshots until the DM reveals it.
 #[test]
 fn hidden_item_modifiers_stay_private_until_dm_reveal() {
     const CURSE_NAME: &str = "VOID-THIRST-CURSE";
@@ -35,8 +26,6 @@ fn hidden_item_modifiers_stay_private_until_dm_reveal() {
     sim.connect(PeerId(10));
     sim.connect(PeerId(11));
 
-    // A player gets the sword and its equipped slot, but cannot learn or
-    // forge the still-private curse.
     for client in sim.clients.values() {
         let state = client.state().unwrap();
         assert_eq!(

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Founding identities that the authored timeline actually addresses. These
-//! are not the crowd's locally minted kin identities and are never guessed
-//! from an equal body after a stochastic pass.
-
 use super::*;
 use crate::spread::CapacitySource;
 

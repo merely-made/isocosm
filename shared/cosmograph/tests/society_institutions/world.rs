@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bench world with one charter: feast, amend and end by unanimous members.
 use super::*;
 use cosmograph::{institutions::{self, Change, Operation, Outcome, PolityId, Request, Support},
     projects::{DecisionPolicy, Disposition, DispositionRule, OperationRule, StockRules},
@@ -17,8 +13,6 @@ fn operation(process: &str, decision: DecisionPolicy, support: Vec<Support>) -> 
     Operation { process: process.into(), decision, support }
 }
 
-/// `a` and `b` found a polity `CHARTER`; its methods are `op:feast` (unanimous), `op:rep` (a alone),
-/// `op:rich` (unanimous, needing a million mg of support), amend and end (unanimous, deciding).
 pub fn charter_world(seed: u64) -> World {
     let mut w = world(seed);
     let [a, _, _] = w.bodies;
@@ -48,7 +42,6 @@ pub fn charter_world(seed: u64) -> World {
     w
 }
 
-/// Three players and the polity `a` founds with `b`; its id is the founder's body.
 pub fn founded(w: &World) -> (Session, [Id; 3], PolityId) {
     let [a, b, _] = w.bodies;
     let mut s = Session::new(w.genesis.clone(), Execution::Individuals).unwrap();

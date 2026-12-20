@@ -1,9 +1,3 @@
-//! A saved creation draft (case 1026): the ordered choices a player has made.
-//! Nothing else is stored. Walking the choices against the records rebuilds
-//! the character and names the next decision, with every option explained
-//! and every illegal option carrying its reason, so a draft reopens exactly
-//! and a tampered or stale choice is refused rather than repaired.
-
 use super::records::{self, Records};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -24,8 +18,6 @@ pub struct Draft {
     pub choices: Vec<Choice>,
 }
 
-/// One option of a decision. A refused option is shown with its reason and
-/// cannot be chosen.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Opt {
     pub value: String,
@@ -34,8 +26,6 @@ pub struct Opt {
     pub refused: Option<String>,
 }
 
-/// One decision: a stable id (what the draft stores), the kind of step (its
-/// explanation lives in the records), a title and the options.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Slot {
     pub id: String,
@@ -44,7 +34,6 @@ pub struct Slot {
     pub options: Vec<Opt>,
 }
 
-/// A decision already made, kept with the option's own explanation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Made {
     pub slot: String,
@@ -61,7 +50,6 @@ pub enum Progress {
     Complete,
 }
 
-/// What the choices so far add up to.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Build {
     pub ancestry: Option<String>,
@@ -70,18 +58,12 @@ pub struct Build {
     pub class: Option<String>,
     pub racket: Option<String>,
     pub key: Option<String>,
-    /// (source, attribute) for every boost taken.
     pub boosts: Vec<(String, String)>,
     pub flaws: Vec<String>,
-    /// Proficiency ranks other than skills: perception, saves, class DC,
-    /// attack and defense categories.
     pub ranks: BTreeMap<String, u8>,
     pub skills: BTreeMap<String, u8>,
     pub lores: Vec<String>,
-    /// Feats and class features, in the order gained.
     pub feats: Vec<String>,
-    /// Options recorded by feats, by the feat's name (a craft specialty,
-    /// an Assurance skill, an adopted ancestry).
     pub options: Vec<(String, String)>,
     pub speed_bonus: i64,
     pub hp_per_level: i64,
@@ -90,17 +72,12 @@ pub struct Build {
     pub initiative: i64,
     pub resistances: Vec<String>,
     pub languages: Vec<String>,
-    /// Items owned at 1st level, with quantities: bought (a kit opens into
-    /// its contents), or given by the ancestry.
     pub gear: Vec<(String, u32)>,
-    /// Starting money left after buying, in copper pieces.
     pub coins: i64,
 }
 
-/// Player Core's starting money: 15 gold pieces.
 pub const STARTING_COINS: i64 = 1500;
 
-/// Format copper pieces the way prices read.
 pub fn money(cp: i64) -> String {
     let (gp, sp, c) = (cp / 100, cp % 100 / 10, cp % 10);
     let parts: Vec<String> = [(gp, "gp"), (sp, "sp"), (c, "cp")].iter()
@@ -119,7 +96,6 @@ impl Build {
     }
 }
 
-/// The walk's result: the build so far, the decisions made, and what is next.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Walked {
     pub build: Build,
@@ -141,7 +117,6 @@ struct Walk<'a> {
 }
 
 impl<'a> Walk<'a> {
-    /// The stored choice for `slot`, checked; or the slot itself, pending.
     fn take(&mut self, slot: Slot) -> Result<String, Stop> {
         let Some(choice) = self.choices.get(self.at) else {
             return Err(Stop::Pending(slot));
@@ -175,8 +150,6 @@ impl<'a> Walk<'a> {
     }
 }
 
-/// Six attribute options for a boost from `source`; one already boosted
-/// from the same source is refused.
 fn attribute_options(build: &Build, source: &str, allowed: &[String]) -> Vec<Opt> {
     records::ATTRIBUTES
         .iter()
@@ -198,7 +171,6 @@ fn attribute_options(build: &Build, source: &str, allowed: &[String]) -> Vec<Opt
         .collect()
 }
 
-/// Skill options; trained ones are refused.
 fn skill_options(build: &Build, from: &[String]) -> Vec<Opt> {
     records::SKILLS
         .iter()
@@ -216,8 +188,6 @@ fn skill_options(build: &Build, from: &[String]) -> Vec<Opt> {
         .collect()
 }
 
-/// Walk `draft` against `records`. An error means a saved choice no longer
-/// fits: the draft is refused, never silently mended.
 pub fn walk(records: &Records, draft: &Draft) -> Result<Walked, String> {
     let mut w = Walk {
         r: records,
@@ -240,8 +210,6 @@ pub fn walk(records: &Records, draft: &Draft) -> Result<Walked, String> {
 }
 
 impl Draft {
-    /// Answer the pending decision. Refused with the option's reason when it
-    /// is illegal, and with the pending decision when `slot` is another one.
     pub fn choose(&mut self, records: &Records, slot: &str, value: &str) -> Result<Made, String> {
         let walked = walk(records, self)?;
         let Progress::Pending(pending) = walked.progress else {
@@ -274,7 +242,6 @@ impl Draft {
         self.choices.pop().ok_or_else(|| "nothing to undo".into())
     }
 
-    /// The finished build, or the decision still pending.
     pub fn finished(&self, records: &Records) -> Result<Build, String> {
         let walked = walk(records, self)?;
         match walked.progress {

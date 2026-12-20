@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Current native anatomy and an explicitly supplied product label.
-
 use super::AnatomyView;
 use crate::identity::{BodyRevisionId, SubjectId};
 use cosmograph::{lineage::{BodyRead, SpeciesId}, rules::Rules, schema::Entity};
@@ -11,7 +6,6 @@ use cosmograph::{lineage::{BodyRead, SpeciesId}, rules::Rules, schema::Entity};
 pub struct NativeAnatomyRead<'a> {
     pub subject: SubjectId,
     pub revision: BodyRevisionId,
-    /// Labels the subject, never the origin of its foreign parts.
     pub species: SpeciesId,
     pub body: BodyRead<'a>,
 }

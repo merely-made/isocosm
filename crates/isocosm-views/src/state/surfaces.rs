@@ -1,27 +1,11 @@
-//! Opening, closing, and cycling the overlay surfaces.
-//!
-//! Sheets, storylets, downtime, the overmap, the generator, governance, and the
-//! compendium. These only ever set view state and arm request flags; the host
-//! pumps notice the flag and do the adjudication, so a surface never decides an
-//! outcome itself.
-//!
-//! Split out of `state.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl UiState {
-    /// Open the selected token's sheet, requesting the host bind a fresh
-    /// one first if it has none.
     pub fn open_or_bind_sheet(&mut self) {
         let Some(id) = self.selected_token.or_else(|| self.turns.active()) else {
             self.status = "select a token first".to_owned();
             return;
         };
-        // Minting a sheet is DM work: the authority refuses a joined player's
-        // `SheetSet`, and binding one locally anyway would leave this peer
-        // holding a sheet the host never logged, until the next mirror wiped it
-        // (the orphan-sheet shape the `>spawn` review found). A player opening
-        // an unsheeted token simply sees nothing to show.
         if self.map.sheet(id).is_none() {
             if !self.can_edit_inventory {
                 self.status = "no sheet yet; the DM binds one".to_owned();
@@ -37,8 +21,6 @@ impl UiState {
         self.sheet_effective = None;
     }
 
-    /// Queue a GM-side item instance from an SRD/content-pack entry for the
-    /// currently open sheet. The host assigns the item id and commits it.
     pub fn request_compendium_item(&mut self, item: &ItemRow) {
         let Some(token) = self.open_sheet else {
             self.status = "open a character sheet first".to_owned();
@@ -90,10 +72,6 @@ impl UiState {
         }
     }
 
-    /// Open the W2 host-only generator preview. The initial bundled pack has
-    /// one item generator; later pack discovery will populate this selector.
-    /// Open the storylet surface (the DM's dialogue/scene menu). Host-only, like
-    /// generation: matching a storylet reads secret facts a client never holds.
     pub fn open_storylets(&mut self) {
         if !self.can_edit_inventory {
             self.status = "storylets are the DM's".to_owned();
@@ -117,8 +95,6 @@ impl UiState {
         self.storylets.get(self.storylet_selected)
     }
 
-    /// Ask the host to play the selected storylet: commit its effects (facts,
-    /// history, items, maps), which replicate. Only a playable one can be run.
     pub fn play_storylet(&mut self) {
         if !self.can_edit_inventory {
             self.status = "storylets are the DM's".to_owned();
@@ -142,9 +118,6 @@ impl UiState {
         }
     }
 
-    /// Open the downtime surface and ask the host to roll a faction tick.
-    /// Host-only, like storylets: the roll reads the world and spends entropy
-    /// the host owns, so a joined client never sees it.
     pub fn open_downtime(&mut self) {
         if self.native.world.is_some() {
             self.downtime_open = true;
@@ -170,7 +143,6 @@ impl UiState {
         }
     }
 
-    /// Roll a fresh tick, discarding the current batch and its edits.
     pub fn reroll_downtime(&mut self) {
         if !self.can_edit_inventory {
             return;
@@ -183,16 +155,12 @@ impl UiState {
         self.faction_moves.get(self.downtime_selected)
     }
 
-    /// Strike or keep the selected move: the DM's edit before commit. A struck
-    /// move is dropped from the tick; a kept one commits.
     pub fn toggle_strike_downtime(&mut self) {
         if let Some(row) = self.faction_moves.get_mut(self.downtime_selected) {
             row.struck = !row.struck;
         }
     }
 
-    /// Commit the kept moves. Arms a one-shot the host drains and commits; a
-    /// batch with everything struck commits nothing.
     pub fn commit_downtime(&mut self) {
         if !self.can_edit_inventory {
             self.status = "downtime is the DM's".to_owned();
@@ -207,9 +175,6 @@ impl UiState {
         self.status = format!("committing {kept} downtime move(s)");
     }
 
-    /// Open the overmap: the party's pointcrawl of known places and routes.
-    /// Anyone at the table may look at where the party is; travelling is gated
-    /// downstream (the host adjudicates, and only a controller's request lands).
     pub fn open_overmap(&mut self) {
         self.overmap_open = true;
     }
@@ -223,9 +188,6 @@ impl UiState {
         self.overmap_dragged_node = None;
     }
 
-    /// Ask to travel to `node`. Arms a one-shot the host drains: it rolls the
-    /// navigation, spends the time, and moves the party, or refuses if there is
-    /// no route. The view never decides the outcome.
     pub fn request_travel(&mut self, node: String) {
         if self.native.world.is_some() {
             self.status = "collective native party travel has no selected admission policy".into();
@@ -234,10 +196,6 @@ impl UiState {
         self.overmap_travel_request = Some(node);
     }
 
-    /// Activate an overmap node as a travel request unless the current pointer
-    /// gesture pulled that node. The drag callback arrives before the browser's
-    /// click activation, so this consumes exactly the release-click that would
-    /// otherwise make repositioning a site also travel there.
     pub fn activate_overmap_node(&mut self, node: String) {
         if let Some(dragged) = self.overmap_dragged_node.take() {
             if dragged == node {
@@ -247,8 +205,6 @@ impl UiState {
         self.request_travel(node);
     }
 
-    /// Choose the party's travel pace (a percent of normal time). The host
-    /// records it; the next trip travels at it.
     pub fn request_pace(&mut self, pace: i64) {
         if self.native.world.is_some() {
             self.status = "native travel pace has no selected admission policy".into();
@@ -257,8 +213,6 @@ impl UiState {
         self.overmap_pace_request = Some(pace);
     }
 
-    /// Choose the navigator's exploration stance (empty clears it). The host sets
-    /// it on the lead token, and the travel rule reads it.
     pub fn request_stance(&mut self, stance: &str) {
         if self.native.world.is_some() {
             self.status = "native exploration stance requires its authored process".into();
@@ -267,9 +221,6 @@ impl UiState {
         self.overmap_stance_request = Some(stance.to_owned());
     }
 
-    /// Study the party's maps. Arms a one-shot the host resolves: a literacy
-    /// check that, on a pass, reveals the places just beyond the known ones. A
-    /// party that cannot read a map learns nothing.
     pub fn request_map_read(&mut self) {
         if self.native.world.is_some() {
             self.status = "read the shared party map or deliberately disclose your known map".into();
@@ -278,25 +229,18 @@ impl UiState {
         self.overmap_read_request = true;
     }
 
-    /// The pointer entered or left an overmap node (`None` clears). Drives the
-    /// painted graph's hover emphasis; no game state changes.
     pub fn hover_overmap(&mut self, node: Option<String>) {
         self.overmap_hover = node;
     }
 
-    /// Inspect one relation cell in the local overmap projection. Campaign
-    /// routes remain source truth; this merely selects the Link card target.
     pub fn select_overmap_relation(&mut self, relation: String) {
         self.overmap_selected_relation = Some(relation);
     }
 
-    /// The pointer entered or left an overmap relation cell.
     pub fn hover_overmap_relation(&mut self, relation: Option<String>) {
         self.overmap_hovered_relation = relation;
     }
 
-    /// Toggle one relation cell's local visibility. This must not delete or
-    /// mutate the campaign route it projects.
     pub fn toggle_overmap_relation_visibility(&mut self, relation: String) {
         if !self.overmap_hidden_relations.insert(relation.clone()) {
             self.overmap_hidden_relations.remove(&relation);
@@ -343,8 +287,6 @@ impl UiState {
         self.generator_choices.get(self.generator_selected)
     }
 
-    /// Toggle the selected generator's first declared lock preset. A lock is
-    /// a visible value passed to each reroll, never entropy replay.
     pub fn toggle_generator_lock(&mut self) {
         if !self.can_edit_inventory {
             self.status = "generation requires the host".to_owned();
@@ -451,7 +393,6 @@ impl UiState {
         self.governance_conflict_open = false;
     }
 
-    /// Open the SRD compendium overlay.
     pub fn open_compendium(&mut self) {
         self.compendium_open = true;
     }
@@ -461,14 +402,11 @@ impl UiState {
         self.compendium_search = cambium::TextInput::default();
     }
 
-    /// Clear the compendium filter (the field's own clear button). Typing is
-    /// the field's; this is the one filter edit the chrome still owns.
     pub fn clear_compendium_search(&mut self) {
         self.compendium_search = cambium::TextInput::default();
         self.compendium_scroll = 0.0;
     }
 
-    /// Escape in the compendium: from a page back to the index, else close.
     pub fn compendium_escape(&mut self) {
         if self.compendium_selected.is_some() {
             self.back_to_index();
@@ -477,8 +415,6 @@ impl UiState {
         }
     }
 
-    /// Sort the compendium by a column: the same column toggles direction, a
-    /// new column starts ascending. Resets scroll.
     pub fn sort_compendium(&mut self, col: usize) {
         if self.compendium_sort.0 == col {
             self.compendium_sort.1 = !self.compendium_sort.1;
@@ -488,12 +424,10 @@ impl UiState {
         self.compendium_scroll = 0.0;
     }
 
-    /// Open an entry's page in the current compendium tab.
     pub fn open_entry(&mut self, key: String) {
         self.compendium_selected = Some(key);
     }
 
-    /// Switch the compendium namespace, returning to that tab's index.
     pub fn set_compendium_tab(&mut self, tab: CompendiumTab) {
         self.compendium_tab = tab;
         self.compendium_selected = None;
@@ -502,24 +436,14 @@ impl UiState {
         self.compendium_search = cambium::TextInput::default();
     }
 
-    /// Scroll the compendium grid by wheel `dy`, clamped to `max`.
     pub fn scroll_compendium(&mut self, dy: f32, max: f32) {
         self.compendium_scroll = (self.compendium_scroll + dy).clamp(0.0, max);
     }
 
-    /// Back from a monster page to the index.
     pub fn back_to_index(&mut self) {
         self.compendium_selected = None;
     }
 
-    /// Push the authoritative values into the catalog rows' selection state.
-    ///
-    /// Truth lives in `mode` and in the world, not in a `SelectionState`. This
-    /// runs wherever truth can change (a snapshot from the authority, opening a
-    /// surface), so afterwards the rows agree with it. Any *later* disagreement
-    /// is the user having moved a control, which is exactly what the host pumps
-    /// compare for. Without this one-way push the two would drift and the
-    /// compare could not tell which side moved.
     pub fn sync_selection_rows(&mut self) {
         let mode = EditMode::ALL
             .iter()
@@ -534,7 +458,6 @@ impl UiState {
             PACE_PCTS.iter().position(|p| *p == pace).unwrap_or(1),
         );
 
-        // Stance is per-token; the row speaks for the party's lead token.
         let stance = self
             .selected_token
             .or_else(|| self.map.tokens.first().map(|t| t.id))
@@ -548,8 +471,6 @@ impl UiState {
                 .unwrap_or(STANCE_KEYS.len() - 1),
         );
 
-        // The compendium's namespace nav is the same shape with the catalog's
-        // tab state: truth is `compendium_tab`, the strip mirrors it.
         self.compendium_tabs.selected = CompendiumTab::ALL
             .iter()
             .position(|t| *t == self.compendium_tab)

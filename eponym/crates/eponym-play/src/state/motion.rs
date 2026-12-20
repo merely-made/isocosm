@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Game-owned admission of one fixed-point motion step.
-
 use crate::identity::{BodyRevisionId, SubjectId, Tick};
 
 use crate::{
@@ -28,10 +23,6 @@ impl GameState {
         Ok(events)
     }
 
-    /// A round's minute of one body's motion (cases 1117, 1120): each fixed
-    /// step re-solved as its own intent would be, the anatomy revision
-    /// followed past a landing, ending at the claimed pose. Events keep the
-    /// end pose and what a landing did.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn advance_steps(
         &mut self,
@@ -66,14 +57,8 @@ impl GameState {
         Ok(events)
     }
 
-    /// One fixed step of `subject` from `prior`, solved as an intent would
-    /// solve it but recorded nowhere: a host steps its own drawn pose by it
-    /// between minutes (case 1118).
     pub fn predict(&self, subject: SubjectId, prior: crate::MotionPose, input: MotionInput,
         rules: MotionRules) -> Result<crate::MotionOutcome, GameError> {
-        // Validate the caller's recorded rules before the anatomy projection
-        // may reduce their speed to zero. A no-support idle step is valid,
-        // but a malformed requested profile is never repaired by projection.
         rules.validate()?;
         let rules = match rules.revision {
             1 => rules,

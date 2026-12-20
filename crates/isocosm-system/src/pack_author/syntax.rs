@@ -34,7 +34,6 @@ pub(super) fn parse(
             Some("external JSON is retained and validated; source indexing is TOML-only".into()),
         ));
     }
-    // The product decoder reads TOML 1.1, so the source index does too.
     let parsed = taplo::parser::parse_with(text, taplo::parser::TomlVersion::V1_1, cache);
     if parsed.clone().into_syntax().to_string() != text {
         return Err("syntax reconstruction mismatch; revision not published".into());
@@ -74,7 +73,6 @@ pub(super) fn inspect(session: &Session) -> serde_json::Value {
         return serde_json::json!({"indexed":false,"occurrences":[],"note":snapshot.index_note});
     }
     let root = parse.clone().into_syntax();
-    // Fence even private navigation through the session before constructing occurrences.
     let handle = session.handle(&root);
     if session.resolve(&handle).is_err() {
         return serde_json::json!({"indexed":false,"occurrences":[]});

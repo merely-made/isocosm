@@ -1,8 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 
-// The unprepared admission path independently re-reads the document and soles.
 fn fresh(
     volume: &Volume,
     doc: &BodyDocument,
@@ -59,7 +56,6 @@ fn reused_postures_keep_exact_support_clearance_and_paid_reach_answers() {
     );
     assert!(checks.reads >= misses * 2);
 
-    // A changed physical input gets a new scope, including newly occupied space.
     let blocked = boxes(&doc, &from).unwrap();
     let mut occupied = Checks::new(&volume, &doc, &blocked);
     assert!(
@@ -113,7 +109,6 @@ fn eviction_and_cache_hits_do_not_change_strides_or_the_whole_swing_budget() {
     assert!(reused.retained() <= 4);
     let f = frame(&from).unwrap();
     let stopped = Stride::default();
-    // Repeating one valid posture eventually hits the same cumulative bound.
     let mut answers = Vec::new();
     for checks in [&mut reused, &mut fresh] {
         answers.push(samples(

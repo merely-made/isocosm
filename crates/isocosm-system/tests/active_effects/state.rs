@@ -4,7 +4,6 @@ use super::super::*;
 fn old_map_json_is_unchanged_and_unsupported_or_tampered_state_is_refused() {
     let map = MapDocument::new("legacy", 2, 2);
     let mut value = serde_json::to_value(&map).unwrap();
-    // A save from before the field existed still loads.
     value.as_object_mut().unwrap().remove("system_data");
     assert_eq!(serde_json::from_value::<MapDocument>(value).unwrap(), map);
     let mut scene = Scene::new(Edition::Dnd5, 73);
@@ -12,7 +11,6 @@ fn old_map_json_is_unchanged_and_unsupported_or_tampered_state_is_refused() {
     scene.cast(&request, 0, false).unwrap();
     let saved = Records::read(&scene.map).unwrap().unwrap();
     assert_eq!(saved.version, 2);
-    // A version-1 record under the old key reads as version 2 (case 1040).
     let mut old = scene.map.clone();
     let mut v1 = serde_json::to_value(&saved).unwrap();
     v1["version"] = 1.into();

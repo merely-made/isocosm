@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Read and validate the native body without letting a snapshot author it.
-
 use cosmograph::lineage::{LineageBody, SpeciesId};
 use crate::{AnatomyError, GameError, NativeAnatomySource};
 use crate::identity::SubjectId;
@@ -10,7 +5,6 @@ use super::GameState;
 use crate::anatomy::NativeAnatomyRead;
 
 impl GameState {
-    /// Borrows exact current native facts; the product label is supplied.
     pub fn native_anatomy_read(&self, subject: SubjectId, species: SpeciesId)
         -> Result<NativeAnatomyRead<'_>, GameError> {
         let entity = self.entity_of(subject)?;
@@ -21,7 +15,6 @@ impl GameState {
             .map_err(|_| AnatomyError::NativeMismatch.into())
     }
 
-    /// A reading for admission, using the caller's existing species label.
     pub fn native_anatomy(&self, subject: SubjectId, species: SpeciesId) -> Result<LineageBody, GameError> {
         let entity = self.entity_of(subject)?;
         let sim = self.world.sim();

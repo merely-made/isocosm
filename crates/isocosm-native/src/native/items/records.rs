@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use std::collections::{BTreeMap,BTreeSet};
 
@@ -25,8 +22,6 @@ fn native_binding(session:&mut Session,input:&ItemBindingInput,output:Option<Id>
     Ok(())
 }
 
-/// Historical native entry cuts prove quantities and placement; expected_game
-/// remains the outer live product publication precondition.
 pub fn validate_item_records(session:&Session,records:&[PhysicalItemRecord])->Result<(),String> {
     let mut used=BTreeSet::new();
     let mut items:BTreeMap<Id,BoundItem>=BTreeMap::new();

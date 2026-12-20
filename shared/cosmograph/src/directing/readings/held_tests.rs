@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a holder reads of what it holds (cases 1216, 1217, 1223).
-
 use super::{Tally, held, holdable, known};
 use crate::directing::holding_tests::{STRAIN, WORLD_LINE, genesis, hold, join, keys, start, strain};
 use crate::history::Command;
@@ -31,7 +26,6 @@ fn the_holdable_are_surfaces_with_matter_and_world_lineages_in_key_order() {
     let mut g = genesis(&[], None, None);
     let mut s = start(g.clone());
     assert_eq!(holdable(&s.sim), vec![STRAIN.to_string(), WORLD_LINE.to_string()]);
-    // A registered surface with no matter anywhere is not offered.
     g.sites.get_mut(&0).unwrap().accounts.remove(STRAIN);
     g.population.lift(12).unwrap().accounts.remove(STRAIN);
     s = start(g);

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Exact scalar declarations over the supported native consumer fields.
-//! These are authored limits and coefficients, not observed per-account shares.
-
 use super::{project, ControlField, Conservation, ConsumedScalar, Dimension, EffectAddress,
     EffectPhase, EffectStep, IndependenceSpec, ScalarEffect, ScalarSource, ScalarValue};
 use crate::{Result, rules::{AccountKind, Effect, Process, Query}, schema::{Key, Tick},
@@ -160,11 +154,9 @@ fn effect_fields(genesis: &Genesis, process: &Process, cadence: Tick,
         Effect::Wound { cells, .. } | Effect::Allocate { cells, .. } => insert(fields, process, cadence,
             ScalarSource::Control { effect: source.clone(), field: ControlField::Cells },
             Dimension::Cells, Conservation::NotStock, ScalarValue::Unsigned(project::constant(cells)?)),
-        // These fields are identities or flags; no scalar amount is authored here.
         Effect::Death | Effect::Trait { .. } | Effect::Relate { .. }
         | Effect::Tell { .. } | Effect::Record { .. } | Effect::FoundPolity { .. }
         | Effect::Note { lifetime: None, .. } => Ok(()),
-        // Move consumes authored route time; profiled/body operations consume further law fields.
         _ => Err("guarded, indirect or unsupported native effect scalars cannot be omitted from coverage".into()),
     }
 }
@@ -193,7 +185,6 @@ fn prerequisites(genesis: &Genesis, process: &Process, cadence: Tick, fields: &m
             },
             Query::Holds { at_least, .. } =>
                 (Dimension::MatterQuantity, Conservation::NativeMatter, ScalarValue::Unsigned(*at_least)),
-            // Exact body revisions and part IDs are identity witnesses, not quantities.
             Query::Alive(_) | Query::Trait { .. } | Query::Related { .. }
             | Query::Expresses { .. } | Query::Routes { .. } | Query::Part { .. } => continue,
             _ => return Err("dynamic, mood or indirect prerequisite scalar units are unsupported".into()),

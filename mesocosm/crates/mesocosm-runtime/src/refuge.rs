@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A matched meadow study over two native histories. The opening is the native
-//! experiment's saved world; the treatment uses Mesocosm's ordinary place nudge.
 use cosmograph::{Command, Execution, Session, anatomy, schema::Id};
 use cosmograph_host::world::World;
 use cosmograph_overlay::{
@@ -217,14 +212,10 @@ impl Run {
     }
 }
 
-/// Emits the opening before the click, its expiry time, and each following
-/// day through day 12. Dropping the receiver stops the run at the next sample.
 pub fn compare(nudge: bool, receive: impl FnMut(Pair) -> bool) -> Result<(), String> {
     compare_at(MeadowChange::Reopens, nudge, receive)
 }
 
-/// Follow the common history through the chosen weather change, then fork.
-/// Residence and grazing are counted only from that fork.
 pub fn compare_at(
     when: MeadowChange,
     nudge: bool,
@@ -240,7 +231,6 @@ pub fn compare_request_at(
 ) -> Result<(), String> {
     let saved = serde_json::from_slice(OPENING).map_err(|e| e.to_string())?;
     let (mut session, _) = World::resume_native(saved, Execution::Individuals)?.into_parts()?;
-    // Observation minutes start at founding. Envelopes use the world's clock.
     let opening = session.sim.state().tick - session.sim.genesis().started;
     if opening != 2 * DAY {
         return Err("expected the meadow's day-2 reopening".into());

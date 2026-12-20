@@ -1,17 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Exact physical inputs only. Biology and detection are re-read before lookup.
 use super::*;
 use std::sync::{
     Mutex,
     atomic::{AtomicUsize, Ordering},
 };
 
-/// Hits checked against a fresh search so far, in verify mode.
 pub(crate) static VERIFIED: AtomicUsize = AtomicUsize::new(0);
 
 const CAPACITY: usize = 64;
-/// Set to check every hit against a fresh search and panic on any difference.
 const VERIFY_ENV: &str = "COSMOGRAPH_ROUTE_CACHE_VERIFY";
 fn verifying() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -20,8 +15,6 @@ fn verifying() -> bool {
 #[derive(Debug)]
 struct Entry {
     input: Input,
-    /// What the search asked of the other bodies; `input.blocked` is not
-    /// compared, this is.
     asked: embodiment::Footprint,
     result: RouteSearch,
 }
@@ -29,7 +22,6 @@ struct Entry {
 pub(crate) struct Cache(Arc<Mutex<Vec<Entry>>>);
 
 impl Input {
-    /// Every input but `blocked`, which a remembered search's footprint judges.
     fn matches(&self, other: &Self) -> bool {
         self.actor == other.actor
             && self.site == other.site
@@ -48,9 +40,6 @@ impl Input {
 }
 impl Cache {
     pub(super) fn find(&self, mut input: Input) -> Result<RouteSearch> {
-        // Every admitted part and sampled sweep must remain in this volume.
-        // A box wholly outside its horizontal window cannot block that motion.
-        // Keep crossing boxes whole, including occupied food and local bodies.
         let volume = &input.terrain.volume;
         input.blocked.retain(|[lo, hi]| {
             (0..2).all(|k| lo[2 * k] < volume.max[k] && hi[2 * k] > volume.min[k])

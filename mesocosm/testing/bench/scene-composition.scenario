@@ -1,8 +1,3 @@
-# Real Assembly mixed DOM/scene fixture; do not use the DOM-only --bench.
-# Both runs: --bench-world --dev --paused --seed 9 --population 256 --bodies voxels
-# --bench-epoch 1000; compare retained with the optional --component-scene.
-# Start paused before warmup. Holds below mean a retained paused picture,
-# not a native checkpoint. Timings are host CPU work, not GPU/display latency.
 settle 8
 assert snap mode == played
 assert snap dev == true
@@ -26,7 +21,6 @@ cost-end
 same paused hash steps manual-steps native-sequence committed-native-sequence committed-revision source-lifetime scene-extractions
 same paused successful-scene-draws known-body-mesh-bytes known-body-instance-bytes
 
-# Selection is obtained from an actual presented part, never a fixture ID.
 act i
 settle 3
 act l
@@ -58,8 +52,6 @@ cost-end
 same inspected hash steps manual-steps native-sequence committed-native-sequence committed-revision source-lifetime scene-extractions
 more inspected successful-scene-draws
 
-# Walking/clearing real parts and opening/closing the inspector also reorders
-# its keyed DOM panel relative to map/vitals. Speed controls are host-only.
 cost-begin inspector_interaction
 act l
 settle 3
@@ -83,7 +75,6 @@ assert snap inspection-ready == yes
 same inspected hash steps manual-steps native-sequence committed-native-sequence committed-revision source-lifetime scene-extractions
 remember before_steps
 
-# Native stepping changes the committed input; it is separate from UI-only work.
 cost-begin native_steps
 act .
 settle 4
@@ -114,5 +105,4 @@ same final_picture successful-scene-draws known-body-mesh-bytes known-body-insta
 assert snap projection-failures == 0
 assert snap inspection-ready == yes
 
-# Screenshot readback and PNG encoding are outside every timed phase.
 capture mixed-inspection

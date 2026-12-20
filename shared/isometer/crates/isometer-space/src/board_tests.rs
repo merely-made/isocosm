@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The table side's geometry over seeded draws (the hunks plan's H16): the
-//! undo of any drawn act restores the volume it found, and undoing the undo
-//! restores the act's; a refused act leaves the board as it was; and of two
-//! commits previewed at one revision the later is refused as stale when it
-//! reaches what the earlier changed, and admitted when it does not.
-
 use super::*;
 use crate::draw;
 use crate::edit::{Op, Shape, SiteRule};
@@ -28,7 +19,6 @@ fn top(grid: &Grid, x: i64, z: i64) -> i64 {
     SiteRule::of(grid, 0).unwrap().top(x, z)
 }
 
-/// The highest top under a prefab put down at `(x, z)`, turned any way.
 fn high(grid: &Grid, x: i64, z: i64) -> i64 {
     let rule = SiteRule::of(grid, 0).unwrap();
     (x - 4..x + 5)
@@ -38,7 +28,6 @@ fn high(grid: &Grid, x: i64, z: i64) -> i64 {
         .unwrap()
 }
 
-/// A drawn prefab, up to 4 a side, about two thirds solid.
 fn prefab(seed: u64, i: u64) -> HunkContent {
     let size = [0, 1, 2].map(|k| 1 + r(seed, "size", &[i, k], 4) as u32);
     HunkContent::from_fn(size, |v| {
@@ -58,7 +47,6 @@ fn turn(seed: u64, i: u64) -> CubeRotation {
         .unwrap()
 }
 
-/// A drawn column well inside the site.
 fn column(seed: u64, i: u64) -> [i64; 2] {
     [
         8 + r(seed, "x", &[i], SIDE - 16) as i64,
@@ -71,8 +59,6 @@ enum Drawn {
     Act(TableAct),
 }
 
-/// The `i`th drawn act on `board`: a carve to the carver or a heap, a fill,
-/// a lift, a prefab, an arrangement, a weld or a removal.
 fn drawn(seed: u64, i: u64, grid: &Grid, board: &Board) -> Drawn {
     let [x, z] = column(seed, i);
     let y = top(grid, x, z);
@@ -236,7 +222,6 @@ fn an_undo_is_stale_once_what_it_changed_changed() {
                 None,
             )
             .unwrap();
-        // Control: a write elsewhere leaves the undo admissible.
         let fx = if x < 32 { x + 24 } else { x - 24 };
         let fy = top(&grid, fx, z);
         let far = Edit {
@@ -341,7 +326,6 @@ fn of_two_commits_from_one_revision_the_later_is_stale_where_they_meet() {
             (_, Err(e)) => panic!("seed {seed}: apart yet refused: {e}"),
             (_, Ok(_)) => apart += 1,
         }
-        // A hunk moved after a preview makes the preview's commit stale.
         let mut moved = board.clone();
         let remove = TableAct::Remove { hunk };
         let (_, seen) = moved

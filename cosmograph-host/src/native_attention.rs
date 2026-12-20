@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The site-grain contract adapter. Native Location IDs are a distinct noun;
-//! this profile's PlaceHandle resolves a native Site, as in the VTT adapter.
-
 use std::collections::BTreeSet;
 use cosmograph::{Session, attention::{self, Region, Target}};
 use cosmograph_overlay::{AttentionSet, EntityHandle, EventHandle, FactionHandle,
@@ -64,7 +58,6 @@ pub fn effective(session: &Session, participant: ParticipantHandle) -> Result<Pl
     let raise = |values: BTreeSet<Target>| values.into_iter()
         .map(|target| raise_target(session, target)).collect::<Result<BTreeSet<_>, _>>();
     let examined = value.examined.into_iter().map(|region| match region {
-        // The overlay's handle names a frame's site (D32).
         Region::Site(id) | Region::Frame { site: id, .. } => Ok(PlaceHandle(id)),
         Region::Location(_) => Err("native Location requires its place-graph adapter".into()),
     }).collect::<Result<_, String>>()?;

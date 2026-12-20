@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Reference incidence, not author-assigned token ordinals, establishes flow shape.
-
 use super::*;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;

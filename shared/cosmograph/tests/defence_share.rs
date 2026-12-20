@@ -1,38 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: what the guard rule (`Founding.guard`: armour,
-//! spines and glands against mouths' attacks and tolerances, lineage-rounds
-//! D39 model 2) changes in the five-lineage diets web and the played four-line
-//! world, with rot, 12 decomposer bites, spoilage, the repertoire, the
-//! categories rule and inherit (D40), as `tests/categories_share.rs` runs them
-//! (flat dormancy, default limits, a tick at a time with the flow record handed
-//! over; every `SHARE_SPAN` ticks the unplayed lines weigh their candidates and
-//! drift moves their templates, for `SHARE_BOUNDARIES` boundaries and one more
-//! span after). Per arm it prints the lines alive and each lineage's median
-//! count at the last tick, the catalog parts lines end carrying (defences, and
-//! the counter-defences: attack mouths and detox organs), the harm events by
-//! kind (per site per tick), the matter armour withheld, and the D39 test:
-//! whether a defended line's eaters decline, as the median consumer count
-//! over the seeds where some line ends defended and where some consumer ends
-//! with a counter, against the seeds where none does. Ignored:
-//!
-//! Lines do not take a defence at a boundary (the boundary scoring weighs a
-//! short span, over which a defence only costs), so the D39 question is
-//! also asked by planting: a word `rev:<line>:<part>` in an arm revises that
-//! line at tick 0 to the lowered catalog part `<part>` (as the played line's
-//! review offers it), so the arm `guard+rev:0:cyanide-leaf` gives the plants a
-//! gland, and `guard+rev:0:cyanide-leaf+rev:1:detox-gut` gives their grazer
-//! its counter as well. Each is compared with the plain `guard` arm.
-//!
-//! `cargo test --release --test defence_share -- --ignored --nocapture`
-//!
-//! Knobs: `SHARE_SEEDS` ("0-19" or "3,5,9"), `SHARE_SPAN` (100),
-//! `SHARE_BOUNDARIES` (4), `SHARE_SCORE` (15), `SHARE_ARMS` (split by ";";
-//! words joined by "+": `guard` for the guard rule, `diets` for the
-//! five-lineage web, otherwise the played four-line world; default "base;
-//! guard;base+diets;guard+diets").
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -96,25 +61,18 @@ fn founding(seed: u64, guard: bool, diets: bool) -> Founding {
 #[derive(Default)]
 struct Run {
     last: Vec<u64>,
-    /// Harm events by kind: the categories' and spoilage's, and the wards'.
     harms: BTreeMap<&'static str, u64>,
-    /// Matter armour withheld, and the bites it acted on.
     withheld: u64,
     resisted_bites: u64,
-    /// Lines carrying a catalog part at the end, by part, and which kind of part.
     parts: BTreeMap<String, u64>,
     carrying: u64,
-    /// A line of the flora kingdom ends carrying a defence; a line of the fauna kingdom does.
     defended_flora: bool,
     defended_fauna: bool,
-    /// A consumer line ends carrying a counter: an attack mouth or a detox organ.
     countered: bool,
-    /// Fauna lines alive at the end, and the matter they hold in all.
     consumers_alive: u64,
     consumers: u64,
     turns: u64,
     committed: u64,
-    /// Planted revisions the world did not offer.
     refused: Vec<String>,
 }
 
@@ -280,7 +238,6 @@ fn what_the_guard_changes() {
         println!("SHARE arm={name} parts_carried_by_lines_at_the_end={parts:?}");
         println!("SHARE arm={name} harm_events_per_site_per_tick: {harms}");
         println!("SHARE arm={name} matter_withheld_by_armour={withheld} over {bites} resisted_bites (per site per tick {:.4})", withheld as f64 / site_ticks);
-        // The D39 test: with the defence and its counter both available both lines persist; with the defence only, the eater declines.
         for (label, pick) in [
             ("defended_flora_and_a_counter", (|r: &Run| r.defended_flora && r.countered) as fn(&Run) -> bool),
             ("defended_flora_no_counter", |r| r.defended_flora && !r.countered),

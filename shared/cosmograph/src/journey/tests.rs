@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Founding, Session, Command, Execution, rules::*, simulation::{Genesis, Receipt}};
 
@@ -216,7 +213,6 @@ fn wide_and_tick_advances_land_identical_cohorts_and_checkpoints() {
         assert_eq!(arrivals, 3);
         assert_eq!(wide.sim.state_hash(), ticks.sim.state_hash());
         assert_eq!(wide.checkpoints, ticks.checkpoints);
-        // The already-landed members cannot repeat a route absent at site 1.
         for member in id..id+3 {
             assert_eq!(wide.sim.state().population.get(member).unwrap().resident_site(), Some(1));
         }

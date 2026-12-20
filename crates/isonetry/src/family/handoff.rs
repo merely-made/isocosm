@@ -1,5 +1,3 @@
-//! A transfer is an accepted control record in the existing World journal.
-
 #[cfg(feature = "family-net")]
 use super::FamilyHost;
 

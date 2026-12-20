@@ -1,12 +1,3 @@
-//! Opt-in headed trial of Pathfinder 2e creation: every choice is a painted
-//! endpoint button on the Character sheets page. `ISOCOSM_PF2E_SELFTEST`
-//! is `draft` (stop at the ancestry feat, where refused options show their
-//! reasons), `finished` (finish a dwarf fighter and show the sheet) or
-//! `play` (over a `pf2e_table --ready` ledger: start an encounter, Strike
-//! twice, Raise a Shield) or `stride` (over a `pf2e_table --stride` ledger:
-//! start an encounter, pass turns to the body `ISOCOSM_PF2E_STRIDER` names,
-//! and Stride it). `board` uses the same fixture, then clicks the landing on
-//! Table and verifies the moved token on the refreshed board.
 mod peer;
 use super::painted::Painted;
 use super::*;
@@ -31,12 +22,8 @@ enum Phase {
     Create,
     Choose(usize),
     Finish,
-    /// Encounter steps: start, Strike, Strike, Raise a Shield.
     Play(usize),
-    /// Encounter start, then turns passed to the strider, then its Stride.
     Stride(bool),
-    /// Encounter start, then ranged Strikes by the striker until one lands
-    /// Sneak Attack.
     Combat(bool),
     Verify,
     Capture(u8),
@@ -49,18 +36,14 @@ pub(crate) struct PathfinderSelftest {
     strider: Option<u64>,
     peer: Option<peer::Peer>,
     board: bool,
-    /// Native destination of the painted diamond actually clicked.
     board_destination: Option<String>,
-    /// (striker, target) in combat mode.
     combat: Option<(u64, u64)>,
-    /// Log length when the last play step was clicked.
     log: usize,
     phase: Phase,
     started: Instant,
     painted: Painted,
     body: Option<u64>,
     before: Option<(Checkpoint, u64)>,
-    /// A choice was clicked and its acceptance has not arrived yet.
     waiting: bool,
 }
 
@@ -83,7 +66,6 @@ impl PathfinderSelftest {
     fn script(&self) -> &'static [&'static str] {
         if self.finished { DWARF_FIGHTER } else { HUMAN_ROGUE }
     }
-    /// The first body the Character sheets page offers to start.
     fn startable(ctx: &Ctx<'_>) -> Option<u64> {
         let state = ctx.runner.state();
         let page = state.vtt_projections.iter().find(|p| p.id == SHEETS)?;

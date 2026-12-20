@@ -1,7 +1,3 @@
-//! Signed map-cell and dialogue-order drafts. The working set keeps concurrent
-//! alternatives. Only a resolution against the current cut changes the
-//! accepted authoring baseline; playing its effects is a separate live intent.
-
 use cosmograph_host::save::WorldSave;
 use cosmograph_overlay::vtt::CellEdit;
 use isocosm_campaign::{EquipmentSlot, ItemId};
@@ -44,8 +40,6 @@ pub enum CampaignDraftChange {
         map: String,
         cell: CellEdit,
     },
-    /// This id survives a change of order. An equal key on two different
-    /// options is an unresolved tie, not permission to order by arrival.
     DialogueOrder {
         dialogue: String,
         option: String,
@@ -144,8 +138,6 @@ pub struct CampaignDraftCandidate {
     pub change: CampaignDraftChange,
 }
 
-/// Resolution of one target. A new or missing alternative invalidates the
-/// reviewed set, even if the World revision did not change while authors worked.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CampaignDraftResolution {
     pub target: CampaignDraftTarget,
@@ -161,8 +153,6 @@ pub struct CampaignDraftCut {
 }
 
 impl CampaignDraftCut {
-    /// Overlay all unambiguous independent edits. A conflicted cell keeps its
-    /// earlier accepted value until the sequencer accepts a resolution.
     pub fn map_cells(&self, map: &str) -> Vec<CellEdit> {
         self.preview()
             .into_values()
@@ -176,8 +166,6 @@ impl CampaignDraftCut {
             .collect()
     }
 
-    /// Read ordered option ids, refusing both competing orders for an option
-    /// and same-key ties between options. The cut still carries every alternative.
     pub fn dialogue_order(&self, dialogue: &str) -> Result<Vec<String>, String> {
         if self.candidates.iter().any(|(target, candidates)| {
             matches!(target, CampaignDraftTarget::DialogueOption { dialogue: id, .. } if id == dialogue)
@@ -249,13 +237,10 @@ impl AcceptedDrafts {
     }
 }
 
-/// A replica or reopened host reads the accepted authoring choices without the
-/// original draft log. This API does not install geometry or invoke dialogue.
 pub fn accepted_drafts(save: &WorldSave) -> Result<Vec<CampaignDraftCandidate>, String> {
     accepted_drafts_from_sections(&save.sections)
 }
 
-/// Read accepted choices without copying a world or opening its author log.
 pub fn accepted_drafts_from_sections(
     sections: &BTreeMap<String, Vec<u8>>,
 ) -> Result<Vec<CampaignDraftCandidate>, String> {
@@ -278,8 +263,6 @@ impl<B: Backend> CampaignSpace<B> {
         cut(world_revision, &operations, &saved)
     }
 
-    /// Record reviewed authoring choices through the ordinary host sequencer.
-    /// No part of a batch lands if any target or candidate set went stale.
     #[cfg(test)]
     pub async fn resolve_drafts(
         &self,

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Constitutional commands retain their real endpoint, body and polity witnesses.
-
 use super::*;
 use crate::native_table::{NativeTable,TableSender,table_digest};
 use cosmograph::{Command,Execution,projects::DebitPreview};
@@ -20,8 +15,6 @@ pub struct NativeInstitutionQuote {
     pub expected_table:String, pub input:InstitutionInput, pub preview:DebitPreview,
 }
 
-/// Filled only from the authority's authenticated request path. Display names
-/// and token-owner fields never resolve an institution actor or endpoint.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub enum InstitutionSender { Host, Endpoint([u8;32]) }
 

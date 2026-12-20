@@ -1,9 +1,3 @@
-//! Source-qualified effect coverage, kept beside the system plugins.
-//!
-//! This is an inspectable catalogue, not a universal spell evaluator. Native
-//! candidates come from the sim's own effect grammar. References to an edition
-//! do not execute it or translate its costs, choices, timing or exceptions.
-
 use cosmograph::rules::{Effect, EffectKind, Process, Query, Rules};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -51,8 +45,6 @@ pub struct Source {
     pub url: String,
 }
 
-/// Deliberately no "implemented spell" variant: a reference cannot establish
-/// that the edition's full procedure is executable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Correspondence {
@@ -70,8 +62,6 @@ pub struct Mapping {
     pub references: Vec<String>,
     #[serde(default)]
     pub differences: Vec<String>,
-    /// Specific executable procedures, distinct from a related reference or
-    /// a primitive candidate. Their accepted definitions are saved by casts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub procedures: Vec<String>,
 }
@@ -80,8 +70,6 @@ pub struct Mapping {
 #[serde(deny_unknown_fields)]
 pub struct NativeBinding {
     pub operation: EffectKind,
-    /// Allocation candidates must bind and allocate the named function. This
-    /// prevents an unrelated gland allocation being advertised as a sense.
     pub function: Option<String>,
 }
 
@@ -109,7 +97,6 @@ pub struct Entry {
     pub id: String,
     pub family: Family,
     pub summary: String,
-    /// Scope limits are mandatory even when a native primitive exists.
     pub limitation: String,
     #[serde(default)]
     pub native: Vec<NativeBinding>,
@@ -117,8 +104,6 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// Candidate declarations only. Guards, stock, anatomy, target choice and
-    /// every other admission rule remain the native executor's responsibility.
     pub fn native_candidates(&self, rules: &Rules) -> Vec<String> {
         rules
             .processes

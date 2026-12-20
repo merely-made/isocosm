@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 @group(0) @binding(0) var colours: texture_2d_array<f32>;
 @group(0) @binding(1) var depths: texture_depth_2d_array;
 
@@ -33,8 +30,6 @@ fn vs(
     );
     let uv = corners[i];
     let clip = mat4x4(a, b, c, d) * vec4(image_xy(uv), 0.5, 1.0);
-    // Rasterize the image rectangle at its mid-plane. Real depth clipping and
-    // occlusion use the baked surface in the fragment pass.
     return Vertex(
         vec4(clip.xy, 0.5 * clip.w, clip.w), uv, layer,
         vec4(a.z, b.z, c.z, d.z), vec4(a.w, b.w, c.w, d.w),

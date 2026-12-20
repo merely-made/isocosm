@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{history::Command, rules::Rules, spread::{Identity, Substrate}};
 
@@ -12,7 +9,6 @@ pub enum ProducedOrigin {
     Clock { tick: Tick },
 }
 
-// Ordering is configuration equality bookkeeping, never output selection.
 impl Ord for ProducedOrigin {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let rank = |origin: &Self| match origin { Self::Process { .. } => 0, Self::Command(_) => 1, Self::Clock { .. } => 2 };
@@ -57,7 +53,6 @@ pub struct OutputReference {
 #[serde(deny_unknown_fields)]
 pub struct ProducedQuantity { pub reference: OutputReference, pub amount: u64 }
 
-/// Immutable creation facts, separate from the current title and physical stock.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProducedClaim {
@@ -152,7 +147,6 @@ impl OutputReference {
 }
 
 impl Simulation {
-    /// Quote one named accepted output, without substituting stock or owners.
     pub fn resolve_output(&self, reference: &OutputReference, amount: u64) -> Result<ResolvedOutput> {
         reference.validate(&self.genesis.rules)?;
         if amount == 0 { return Err("produced selection needs an exact positive quantity".into()); }

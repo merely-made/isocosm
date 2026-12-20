@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Product spatial snapshots use the same current seat cut as ordinary rows.
-
 use cosmograph::{Session, attention::spatial::{Crowd, InspectedBody, RegionReading}, directing::readings::Mode};
 use cosmograph_overlay::{Seat, WindowHandle};
 use crate::window::Projection;

@@ -1,22 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! `mesocosm-core`'s receipt tests that reconcile a book against a stream,
-//! ported to the flow record: its soil, parts and reserves are members' and
-//! sites' matter accounts, and its typed conversions are declared ones.
-//! Those about what a conversion may do are in `tests/conversions.rs`. The
-//! test that a reserve refuses living matter at an intermediate step is not
-//! ported: Cosmograph keeps no reserve account apart from a body's matter.
-
 use super::*;
 use cosmograph::population::Population;
 
 const SOIL: &str = "world:soil";
 const OWN: [&str; 3] = ["matter:0-0", "matter:1-0", "matter:2-0"];
 
-/// One site, its world body (0), and members 1, 2 and 3 of lineages 0, 1
-/// and 2, a producer, a consumer and a decomposer, holding `ledgers`.
-/// `processes` are the only processes, and none comes due.
 fn trio(ledgers: [&[(&str, u64)]; 3], processes: Vec<Process>) -> Genesis {
     let mut g = Founding {
         seed: 345,
@@ -83,9 +70,6 @@ fn taking(account: &str) -> Effect {
     }
 }
 
-/// The world's matter through a producer, a consumer and a decomposer and
-/// back, each act reconciled: world into producer tissue, eaten and
-/// digested twice, then returned.
 fn chain() -> Genesis {
     use Conversion::*;
     let processes = vec![
@@ -152,8 +136,6 @@ fn a_chain_from_the_world_through_three_lineages_and_back_reconciles() {
     assert_eq!(by, expected.map(|p| format!("test:{p}")));
 }
 
-/// `mesocosm-core`'s reserve and graft moves: a transfer between bodies
-/// keeps its account on both sides.
 #[test]
 fn transfers_between_bodies_keep_their_accounts() {
     let mut session = new_session(chain(), Execution::Individuals);
@@ -168,8 +150,6 @@ fn transfers_between_bodies_keep_their_accounts() {
     }
 }
 
-/// `mesocosm-core`'s typed control: the same total in a different account
-/// must not pass, though a check of totals alone would.
 #[test]
 fn a_relabel_is_caught_though_the_total_matter_holds() {
     let mut session = new_session(chain(), Execution::Grouped);
@@ -189,8 +169,6 @@ fn a_relabel_is_caught_though_the_total_matter_holds() {
     assert!(reconcile(&before, &relabelled, &flows, "relabelled").is_err());
 }
 
-/// `mesocosm-core`'s omitted destination and missing receipt: a record
-/// naming the wrong holder, or none at all, must not pass.
 #[test]
 fn a_record_missing_a_move_or_naming_the_wrong_holder_is_caught() {
     let mut session = new_session(chain(), Execution::Grouped);

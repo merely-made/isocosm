@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! **The flow record accounts for what the ledgers did** (rulings 270, 345
-//! and 359), `mesocosm-core`'s `tests/flows.rs` ported: a matter move cannot
-//! show in a ledger while absent from the record. Conservation would still
-//! hold if matter moved in silence; this reads the two against each other,
-//! for every account of every member and every site.
-//!
-//! The instrument is proved, not assumed: `reconcile` is shown doctored
-//! books and doctored records, and must name the account. Of the source's
-//! eight tests, the filially expressed birth is not ported: it reconciles
-//! the cost of developing a revised line's tract, and Cosmograph has neither
-//! development nor its cost yet.
-
 use cosmograph::{
     Execution, Founding, Session,
     flows::{Flow, FlowResult, Holder, MadeBy},
@@ -30,10 +15,8 @@ mod handoff;
 #[path = "flows/receipts.rs"]
 mod receipts;
 
-/// Matter held, by holder and account; absent is nothing.
 type Books = BTreeMap<(Holder, Key), i128>;
 
-/// Every matter account of every member, each of its parts, and every site.
 fn books(session: &Session) -> Books {
     let (rules, state) = (&session.sim.genesis().rules, session.sim.state());
     let matter = |k: &Key| matches!(rules.accounts.get(k), Some(AccountKind::Matter { .. }));
@@ -57,8 +40,6 @@ fn books(session: &Session) -> Books {
     books
 }
 
-/// What the record says each account did: an entity holder and the members
-/// after it each move the amount, a site the amount for each member.
 fn claimed(flows: &[Flow]) -> Books {
     let mut claims = Books::new();
     for f in flows {
@@ -75,7 +56,6 @@ fn claimed(flows: &[Flow]) -> Books {
                     (first..first + f.count).for_each(|id| claim(Holder::Part(id, part), amount))
                 },
                 Holder::Site(_) => claim(*holder, amount * i128::from(f.count)),
-                // The dev source holds nothing (ruling 344).
                 Holder::Dev => {},
                 Holder::ProjectReservation(_) | Holder::ProjectConstruction(_) =>
                     panic!("flow fixture unexpectedly used material project stock"),
@@ -86,9 +66,6 @@ fn claimed(flows: &[Flow]) -> Books {
     claims
 }
 
-/// The check itself: `Ok` is silence, `Err` names the account that
-/// disagreed. The runs that must pass and the controls that must fail use it
-/// alike.
 fn reconcile(before: &Books, after: &Books, flows: &[Flow], at: &str) -> Result<(), String> {
     let claims = claimed(flows);
     let accounts: BTreeSet<&(Holder, Key)> = before
@@ -108,7 +85,6 @@ fn reconcile(before: &Books, after: &Books, flows: &[Flow], at: &str) -> Result<
     Ok(())
 }
 
-/// One step, reconciled. Returns what it returned and the flows it made.
 fn stepped<T>(
     session: &mut Session,
     at: &str,
@@ -131,8 +107,6 @@ fn stepped<T>(
     (out, flows)
 }
 
-/// A generated ecology: producers, consumers eating them by a weighted draw,
-/// decomposers, births, deaths and upkeep returned to the ground.
 fn ecology(seed: u64) -> Genesis {
     Founding {
         seed,
@@ -161,9 +135,6 @@ fn made_by(flows: &[Flow]) -> BTreeSet<String> {
 
 #[test]
 fn the_record_accounts_for_every_ledger_across_a_run() {
-    // Long enough that every move the ecology makes fires: drawing from the
-    // ground and returning to it, eating, births, deaths and upkeep. The two
-    // modes run in step, and each tick's record claims the same moves in both.
     let mut seen = BTreeSet::new();
     for seed in [1u64, 7, 4_242] {
         let mut one = new_session(ecology(seed), Execution::Individuals);
@@ -194,7 +165,6 @@ fn the_record_accounts_for_every_ledger_across_a_run() {
     }
 }
 
-/// The first living member of `lineage`.
 fn member(session: &Session, lineage: &str) -> Id {
     let groups = &session.sim.state().population.groups;
     let found = groups
@@ -203,7 +173,6 @@ fn member(session: &Session, lineage: &str) -> Id {
     *found.expect("a living member of the lineage").0
 }
 
-/// A living member of each of two lineages, at one site.
 fn neighbours(session: &Session, a: &'static str, b: &'static str) -> (Id, Id) {
     let groups = &session.sim.state().population.groups;
     let living = |l: &'static str| {
@@ -309,8 +278,6 @@ fn a_saved_world_does_not_carry_the_record() {
     assert_eq!(serde_json::to_string(&unrecorded.save()).unwrap(), holding);
 }
 
-/// **A birth reconciles to the unit.** Every unit of matter the child holds
-/// came out of its parent, account by account, and is in the record as such.
 #[test]
 fn a_birth_reconciles_to_the_unit() {
     let mut g = ecology(11);
@@ -357,7 +324,6 @@ fn a_birth_reconciles_to_the_unit() {
 
 #[test]
 fn the_check_catches_a_move_the_record_did_not_make() {
-    // The positive control: a mutation the record did not claim.
     let mut session = new_session(ecology(1), Execution::Grouped);
     session.advance(3).unwrap();
     let before = books(&session);
@@ -376,8 +342,6 @@ fn the_check_catches_a_move_the_record_did_not_make() {
     assert!(complaint.contains(&format!("{account:?}")), "{complaint}");
 }
 
-/// The dev source is a holder that holds nothing: its moves land at a site,
-/// and what it has issued is the sum of the moves out of it (ruling 344).
 #[test]
 fn a_placement_is_in_the_record_and_the_issue_is_the_sum_of_its_moves() {
     let mut session = new_session(ecology(3), Execution::Individuals);
@@ -443,7 +407,6 @@ fn an_accepted_act_is_in_the_record_and_a_refused_one_is_not() {
     });
     assert!(outcome.contains("Accepted"), "{outcome}");
     assert_eq!(flows.len(), 1);
-    // An advance refused part way is put back, and takes its moves with it.
     let mut tight = ecology(5);
     tight.rules.limits.events_per_advance = 25;
     for process in tight.rules.processes.values_mut() {
@@ -476,9 +439,6 @@ fn an_accepted_act_is_in_the_record_and_a_refused_one_is_not() {
     }
 }
 
-/// Since checkpoint 7 a body's own matter moves part by part (ruling 504):
-/// the record names the parts it left or reached and still accounts for
-/// every ledger, each part's among them, in both modes alike.
 #[test]
 fn the_record_names_the_parts_a_bodys_matter_moves_through() {
     let mut named = 0;
@@ -499,8 +459,6 @@ fn the_record_names_the_parts_a_bodys_matter_moves_through() {
                 for (holder, key) in [&f.from, &f.to] {
                     match *holder {
                         Holder::Part(..) => named += 1,
-                        // A member's own tissue or reserve never moves as
-                        // the member's: it lives in its parts.
                         Holder::Entity(id) => {
                             let e = one.sim.state().population.get(id).unwrap();
                             let i = e.lineage.trim_start_matches("lineage:");

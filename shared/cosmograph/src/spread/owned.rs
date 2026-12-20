@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Result, rules::Rules, simulation::State,
     projects::{DebitOrigin, SourceRule, SpreadDebit, SpreadOutput, StockSource}};
@@ -25,7 +22,6 @@ pub(super) fn relevant(state:&State, rules:&Rules, operation:SpreadDebit, identi
                 let parent = match state.projects.debit_capture.with(|context|
                     crate::projects::ProducedOrigin::of(&context.origin)) {
                     Ok(Some(parent)) => Some(parent),
-                    // The uncaptured native clock kernel creates this exact origin below.
                     Ok(None) => Some(crate::projects::ProducedOrigin::Clock { tick:state.tick }),
                     Err(_) => None,
                 };
@@ -34,7 +30,6 @@ pub(super) fn relevant(state:&State, rules:&Rules, operation:SpreadDebit, identi
         })
 }
 
-/// Native stock and title writes share this candidate, including generated outputs.
 pub(super) fn operation<T>(state:&mut State, rules:&Rules, operation:SpreadDebit,
     identity:&Identity, at:Substrate, run:impl FnOnce(&mut State)->Result<T>) -> Result<T> {
     operation_inner(state,rules,operation,identity,at,false,run)
@@ -49,7 +44,6 @@ fn operation_inner<T>(state:&mut State, rules:&Rules, operation:SpreadDebit,
     let mut context = existing.unwrap_or_else(|| Context::new(state,rules,
         crate::digest(&(rules,&*state)),DebitOrigin::Clock { tick:state.tick },
         format!("native-stock:{}",crate::digest(&(&*state,operation,identity,at))),Mode::Authored));
-    // Owned direct commands begin a blank outer boundary; the real kernel owns it.
     if context.active {
         if context.requests.is_empty() && context.paid.is_empty() && context.pieces.is_empty() {
             context.active = false;
@@ -153,7 +147,6 @@ pub(super) fn strain_output(state:&State, at:Substrate, identity:Identity, amoun
     Ok(())
 }
 
-/// Delivery changes custody of each exact title, never its owners or quantity.
 pub(super) fn deliver_titles(state:&mut State, mark:&TransitMark, transfer:&Transfer) -> Result<()> {
     use crate::projects::LotAt;
     let source = StockSource::Transit(mark.id);

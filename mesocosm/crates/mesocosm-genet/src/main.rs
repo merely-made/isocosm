@@ -1,30 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Runs Mesocosm in a window over a native Cosmograph session.
-//!
-//! ```text
-//! cargo run -p mesocosm-genet
-//! cargo run -p mesocosm-genet -- --replay <trace>
-//! cargo run -p mesocosm-genet -- --watch <trace>
-//! cargo run -p mesocosm-genet -- --scenario <scenario>
-//! ```
-//!
-//! E or a click points out a site or a body. Right click or Q opens directions
-//! and the critter's current alternative acts. S speciates its line.
-//! At a checkpoint the keys narrow to Enter
-//! (carry on) and T (take the body on offer); at the boundary the board's Tab
-//! and R pick and commit an offer. See `--help` for the rest.
-//!
-//! `--replay` is headless: it loads a recorded save, replays it through the
-//! runtime, and exits 1 when the hash it lands on differs from the recorded
-//! one. `--watch` takes the save up where it stands and plays on in the
-//! window (786). With nothing named, the trace, receipt and capture go to scratch
-//! names under `<Code>/testing/mesocosm/`, never the golden fixture.
-
 use std::path::PathBuf;
 
 mod help;
@@ -153,7 +126,6 @@ fn main() {
             },
             "--start" => {
                 let value = args.next().unwrap_or_default();
-                // An optional third field picks the start site (case 1211).
                 let mut fields = value.split(':').map(|field| field.parse::<u64>().ok());
                 let (within, epochs, pick) = match (fields.next(), fields.next(), fields.next(), fields.next()) {
                     (Some(Some(within)), Some(Some(epochs)), None, _) => (within, epochs, None),
@@ -227,7 +199,6 @@ fn main() {
             "--turn" => config.world_rules.turn = Some(args.next().and_then(|v| v.parse::<i32>().ok())
                 .filter(|bound| *bound >= 0)
                 .unwrap_or_else(|| fail("--turn wants a bound in degrees, from 0 up"))),
-            // Only the three rules of the rounds: flags given before it stay set.
             "--rounds-rules" => config.world_rules = WorldRules { drift: true, draft: true, sheet: true, ..config.world_rules },
             "--mode" => config.mode = Some(match args.next().as_deref() {
                 Some("survival") => cosmograph::directing::readings::Mode::Survival,

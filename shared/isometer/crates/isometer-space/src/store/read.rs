@@ -1,22 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Reads over the stores: what an edit would move, and a chunk at any level
-//! with its stored cells as exceptions.
-
 use super::{Baseline, SiteStore, cells, deviating, material};
 use crate::edit::Moved;
 use crate::lift::{CHUNK, Chunk, Exception};
 use crate::{Atlas, Edit, Result, SiteId};
 use std::collections::BTreeMap;
 
-/// The cells of each material `edit`, made in `site`, would move if written
-/// over `stores` now: cells the volume loses less cells it gains, over every
-/// site it reaches, air left out (ruling 412).
-///
-/// # Errors
-///
-/// An edit by content `a` does not hold, or a skeleton it does not answer.
 pub fn tally<A: Atlas + ?Sized>(
     a: &A,
     stores: &BTreeMap<SiteId, SiteStore<u8>>,
@@ -41,13 +28,6 @@ pub fn tally<A: Atlas + ?Sized>(
     Ok(moved)
 }
 
-/// Chunk `at` of `site` at `level` with every stored cell that differs from
-/// the baseline as an exception, point-sampled at each coarse cell's origin
-/// as a coarse lift samples.
-///
-/// # Errors
-///
-/// A skeleton `a` does not answer.
 pub fn chunk<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,

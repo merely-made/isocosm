@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Newly founded world-time diets use declared native ports as their food
-//! authority, including animal food from another predator's lineage.
-
 use cosmograph::{
     Command, Execution, Founding, Session, anatomy,
     bodied::Bodies,
@@ -270,9 +264,6 @@ fn food_gate(g: &mut Genesis, feed: &str, at_least: u64, per_members: u64) -> St
 #[test]
 fn fresh_world_time_diets_ports_admit_predators_and_mixed_foods() {
     let g = founding();
-    // Diets repeats producer, grazer, decomposer, predator and omnivore.
-    // These are actual founders and declared account sources, not new
-    // hand-authored ports that bypass the ordinary founding path.
     for (eater, other_predator) in [(3, 8), (8, 3)] {
         let port = ports::active(intake(&g, eater)).unwrap();
         assert!(

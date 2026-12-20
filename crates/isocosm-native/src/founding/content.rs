@@ -1,14 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::FoundingError;
 use isocosm_campaign::{CampaignMap, LowerDraftMap};
 use isocosm_campaign::{CampaignDraft, DraftMap, ItemProposal, StoryletProposal};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Existing table edition data retained for its consumer migration.
-/// These fields never seed native reach, polity control or body placement.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TableMetadata {
     pub faction_sheets: BTreeMap<String, BTreeMap<String, i64>>,
@@ -21,7 +16,6 @@ pub struct TableMetadata {
 
 use super::editions::{PackSet, default_edition, is_default_edition};
 
-/// Authored offers and map proposals; asserted nouns live only in native history.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Content {
     pub id: String,
@@ -32,8 +26,6 @@ pub struct Content {
     pub starting_map: String,
     pub final_storylet: String,
     pub table: TableMetadata,
-    /// The edition and packs the campaign is founded on (cases 1029, 1064,
-    /// 1067). Absent in older saves, which are 5e; a bare key is unpinned.
     #[serde(default = "default_edition",
         skip_serializing_if = "is_default_edition")]
     pub edition: PackSet,

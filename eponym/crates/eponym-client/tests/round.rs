@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The client's round (cases 1096, 1118, 1120, 1121): the played body is
-//! stepped and drawn locally, each minute goes to a worker as one motion
-//! intent and the minute, the frame adopts the answer, and the save replays.
-
 use cosmograph_host::drive::{Speed, TickMode};
 use eponym_client::producer::SceneModel;
 use eponym_play::fixtures::session::{motion_rules, timed_action_world_in_rounds_solving};
@@ -24,7 +17,6 @@ fn a_client_round_at_one_and_eight_times_replays() {
         assert!(model.start_rounds(speed, TickMode::Worker), "the world was founded in rounds");
         let (ticks, intents) = (model.game().world().sim().state().tick, model.game().next_tick().0);
         let from = model.game().movement().position(keeper).unwrap();
-        // Two world minutes of frames, walking east for the first.
         let frames = 2 * 60 * 60 / speed.factor();
         let mut walked_drawn = None;
         for frame in 0..frames {

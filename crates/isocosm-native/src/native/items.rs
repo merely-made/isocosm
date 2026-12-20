@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Resident physical items and conserved work beside the caller's native history.
-
 use super::{GameBindings,PositionBinding};
 use cosmograph::{Command,Session,projects::{Acted,Change,DebitSelection,OwnedActed,OwnedProjectActed},schema::{Id,Key}};
 use cosmograph_overlay::{EntityHandle,OrdinaryAccess,Seat};

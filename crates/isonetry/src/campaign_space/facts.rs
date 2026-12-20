@@ -1,7 +1,3 @@
-//! Compacted collaborative facts. A signed working log remains available
-//! under its retention policy; only a host-accepted active baseline is read
-//! from a campaign checkpoint. Native world history is outside this fold.
-
 use cosmograph_host::save::WorldSave;
 #[cfg(any(test, feature = "campaign-p2p-net"))]
 use isocosm_campaign::CampaignProposalMode;
@@ -22,9 +18,6 @@ pub struct CampaignFact {
     pub fact: WorldFact,
 }
 
-/// A compact accepted baseline for one campaign branch. Tombstones contain
-/// only signed fact identifiers, never the withdrawn text. Checkpoint
-/// authority is the enclosing World record, not a local recomputed digest.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CampaignFactCheckpoint {
@@ -40,7 +33,6 @@ impl CampaignFactCheckpoint {
         Self::from_sections(&save.sections)
     }
 
-    /// Read only the accepted public facts at the caller's sampled table cut.
     pub fn from_sections(sections: &BTreeMap<String, Vec<u8>>) -> Result<Option<Self>, String> {
         sections
             .get(CAMPAIGN_FACT_SECTION)
@@ -48,8 +40,6 @@ impl CampaignFactCheckpoint {
             .transpose()
     }
 
-    // Selected facts and already-public facts only. Never copy a private
-    // draft's existence into the public tombstone set.
     #[cfg(feature = "campaign-p2p-net")]
     pub(super) fn select(
         &mut self,
@@ -130,10 +120,6 @@ impl CampaignFactCheckpoint {
 
 #[cfg(test)]
 impl<B: Backend> CampaignSpace<B> {
-    /// Publish the new active fact baseline through the existing sole writer.
-    /// The trusted campaign owner supplies its recognition context when it
-    /// evaluates moderation. This may neither change native history nor
-    /// disclose a private channel. Old working-log records are untouched.
     pub async fn publish_fact_checkpoint(
         &self,
         host: &FamilyHost,

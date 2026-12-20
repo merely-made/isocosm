@@ -1,9 +1,3 @@
-//! Bridge between the async iroh session and the synchronous winit loop.
-//!
-//! The winit kernel owns the view-facing session data. A typed Armillary actor
-//! owns Tokio and `HostNet` / `ClientNet`; it receives commands and emits
-//! snapshots, campaign state, and status updates for the kernel to drain.
-
 mod native;
 mod party;
 mod packs;
@@ -27,19 +21,15 @@ use isonetry::iroh_link::{ClientNet, HostNet};
 use isonetry::{ActionIntent, GameEvent, GameSnapshot};
 use muniment::Journal;
 
-/// Which side of the session this process runs.
 pub enum Role {
-    /// The DM: authoritative, prints a join ticket.
     Host {
         state: GameSnapshot,
         campaign: CampaignStore,
         history: Journal<GameEvent>,
     },
-    /// A player: dials the host's ticket, announcing a name.
     Client { ticket: String, name: String },
 }
 
-/// The winit-thread handle to the background session actor.
 pub struct NetBridge {
     actor: ActorHandle<BridgeCommand>,
     updates: Receiver<BridgeUpdate>,
@@ -65,13 +55,6 @@ pub struct NetBridge {
 }
 
 impl NetBridge {
-    /// Spawn the session actor.
-    ///
-    /// `wake` is the host's own wake handle, in the callback shape Armillary
-    /// takes. The bridge used to be polled from an idle tick with a no-op wake;
-    /// now the actor schedules one drain turn (`after_wake`) and one redraw
-    /// when it actually has something, so a still table costs nothing and a
-    /// peer's move arrives without waiting out a poll interval.
     pub fn spawn(role: Role, wake: Wake) -> Self {
         let (actor, updates) =
             armillary::spawn_named("isocosm-session", wake, move |commands, out| {
@@ -106,8 +89,6 @@ impl NetBridge {
         }
     }
 
-    /// Drain actor updates on the winit thread. Returns true when a new
-    /// snapshot was accepted and the view needs rebuilding.
     pub fn poll(&mut self) -> bool {
         let mut changed = false;
         loop {
@@ -173,7 +154,6 @@ impl NetBridge {
         self.version = self.version.wrapping_add(1);
     }
 
-    /// Queue a local game event for the session actor.
     pub fn submit(&self, event: GameEvent) {
         let _ = self.actor.command(BridgeCommand::Event(event));
     }
@@ -195,13 +175,10 @@ impl NetBridge {
             .then_some(request)
     }
 
-    /// Ask the host to resolve an action (client side). The client decides
-    /// nothing: it names an actor, a victim and an action, and waits.
     pub fn submit_action(&self, intent: ActionIntent) {
         let _ = self.actor.command(BridgeCommand::Action(intent));
     }
 
-    /// Drain client action requests awaiting adjudication (host side).
     pub fn take_action_intents(&mut self) -> Vec<ActionIntent> {
         std::mem::take(&mut self.action_intents)
     }
@@ -223,7 +200,6 @@ impl NetBridge {
             .then_some(request)
     }
 
-    /// Ask the host to play a storylet (session path). Its effects replicate.
     pub fn commit_storylet(
         &mut self,
         key: String,
@@ -243,17 +219,14 @@ impl NetBridge {
         std::mem::take(&mut self.campaign_outcomes)
     }
 
-    /// Host: send a directed whisper to a named player.
     pub fn whisper(&self, to: String, text: String) {
         let _ = self.actor.command(BridgeCommand::Whisper { to, text });
     }
 
-    /// Client: take whispers received since the last call.
     pub fn take_whispers(&mut self) -> Vec<(String, String)> {
         std::mem::take(&mut self.inbox)
     }
 
-    /// Host: connected player names (whisper targets).
     pub fn players(&self) -> Vec<String> {
         self.players.clone()
     }
@@ -261,17 +234,14 @@ impl NetBridge {
     pub fn authenticated_endpoints(&self) -> Vec<[u8; 32]> { self.endpoints.clone() }
     pub fn local_sender(&self) -> Option<isonetry::native_table::TableSender> { self.local_sender }
 
-    /// The current change version; the UI redraws when it advances.
     pub fn version(&self) -> u64 {
         self.version
     }
 
-    /// The latest replicated snapshot, if one has arrived.
     pub fn latest(&self) -> Option<GameSnapshot> {
         self.snapshot.clone()
     }
 
-    /// Host-only GM state as of the latest session poll.
     pub fn campaign(&self) -> Option<CampaignStore> {
         self.campaign.clone()
     }
@@ -280,12 +250,10 @@ impl NetBridge {
         self.history.clone()
     }
 
-    /// The host's join ticket, once bound.
     pub fn ticket(&self) -> Option<String> {
         self.ticket.clone()
     }
 
-    /// A background bind/join failure. Reading clears the pending message.
     pub fn take_failure(&mut self) -> Option<String> {
         self.failure.take()
     }
@@ -374,9 +342,6 @@ async fn run_host(
                     let result = host.commit_native_table_admission(&input).await;
                     out.emit(BridgeUpdate::CampaignFinished(Correlated::new(request, result)));
                 },
-                // The DM resolves its own swings directly (it *is* the rules
-                // system), so it never routes one through here. Handled anyway,
-                // as the same request a player would send.
                 BridgeCommand::Action(intent) => {
                     if host.snapshot().await.native.is_some() {
                         out.emit(BridgeUpdate::Failed("native actions require an admitted body or institution operation".into()));
@@ -431,8 +396,6 @@ async fn run_host(
                     key,
                     item_owner,
                 } => {
-                    // Reuse the campaign-outcome channel: both are one-shot
-                    // "commit this, tell me if it took" results.
                     let result = host.commit_storylet(&key, item_owner).await;
                     out.emit(BridgeUpdate::CampaignFinished(Correlated::new(
                         request, result,
@@ -521,8 +484,6 @@ async fn run_client(
                 BridgeCommand::Event(event) => {
                     let _ = client.intent(event).await;
                 },
-                // The player asks; the host answers. Nothing about the outcome
-                // travels with this.
                 BridgeCommand::Action(intent) => {
                     let _ = client.action(intent).await;
                 },

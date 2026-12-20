@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's meanings over the world's native sites (wing rulings 72 and 147:
-//! a slot is the record's site). A slot keeps its address while what fills
-//! it changes; an inherited site is an asserted fact about it (89), which
-//! the world also notes natively. *Reading, not ruled:* underground slots
-//! wait for rooms read from isometer's places, so a generated map has none.
-
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -83,8 +71,6 @@ pub struct WorldMap {
 }
 
 impl WorldMap {
-    /// The settlement is the least site, the ruin the farthest from it and
-    /// the encounter the best joined of the rest; every other site is wilds.
     pub(crate) fn generate(sim: &Simulation) -> Self {
         let sites = &sim.state().sites;
         let neighbours = |id: Id| sites[&id].routes.iter().map(|r| r.to).collect::<BTreeSet<_>>();
@@ -174,7 +160,6 @@ impl WorldMap {
     }
 }
 
-/// Hops from `from` to every site reached.
 fn hops_from(neighbours: &impl Fn(Id) -> BTreeSet<Id>, from: Id) -> BTreeMap<Id, u32> {
     let mut hops = BTreeMap::from([(from, 0)]);
     let mut queue = VecDeque::from([from]);

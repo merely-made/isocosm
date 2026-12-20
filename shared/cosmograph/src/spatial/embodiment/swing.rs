@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Bounded geometric walking sweep. Soles lift before crossing a riser;
-//! endpoints and links come from the same paid-chain solver as admission.
 use super::*;
 use isometer_core::{
     PartId,
@@ -55,8 +51,6 @@ pub fn swing_boxes(
     Ok(out)
 }
 
-/// One foot moves at a time; all other soles remain fixed in world space.
-/// Native clearance and the displayed gait consume these exact targets.
 pub fn swing_feet(
     document: &BodyDocument,
     from: &Pose,
@@ -92,7 +86,6 @@ pub fn swing_feet(
         if (0..3).any(|k| a[k].abs_diff(end[k]) > (4 * UNIT) as u64) {
             return Err("foot swing exceeds bounded local step".into());
         }
-        // Three phases give vertical clearance at both ends of a voxel riser.
         let travel = ((foot_phase - UNIT / 4) * 2).clamp(0, UNIT);
         let height = a[1].max(end[1]) + UNIT;
         let y = if foot_phase < UNIT / 4 {

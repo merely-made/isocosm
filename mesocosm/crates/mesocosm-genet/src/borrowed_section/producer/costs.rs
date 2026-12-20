@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Work reported by successful native Section draws. Retained callbacks add
-//! nothing; the shared counter survives the producer's GPU-source lifetime.
-
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
 
 use isometer::{ResidencyStats, lens::BrickDiagnostics};
@@ -38,7 +32,6 @@ impl BodyBytes {
     fn add(&mut self, stats: &BodyFrameStats) {
         self.draws = self.draws.saturating_add(1);
         for (total, bytes) in [
-            // Body content: greedy-mesh vertices or the march's atlas bricks.
             (&mut self.mesh_bytes, stats.mesh_upload_bytes + stats.march_upload_bytes),
             (&mut self.instance_bytes, stats.instance_upload_bytes),
             (&mut self.frame_bytes, stats.frame_upload_bytes),
@@ -112,10 +105,7 @@ pub(crate) struct ProducerCosts {
     pub successful_draws: u64,
     pub mesh_builds: u64,
     pub drawn_parts: u64,
-    /// A separate bucket preserves each renderer's measurement qualification.
-    /// Null byte fields are unavailable, not measured zero.
     pub body_bytes_by_measurement: BTreeMap<&'static str, BodyBytes>,
-    /// None until a successful draw actually supplies tracer diagnostics.
     pub terrain: Option<TerrainWork>,
     pub last_draw_populated: bool,
     pub preparation: super::preparation::PreparationCosts,

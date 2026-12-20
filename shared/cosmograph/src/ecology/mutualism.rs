@@ -1,65 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mutualism (working name `Mutualism`), an optional founding rule of the
-//! bodied A1 and stock ecologies, which makes owner model 5 true
-//! (`mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md` D39: "mutualism";
-//! the catalog's mechanic `nutrient-sugar-trade`: "two bodies each give what
-//! the other lacks (soil nutrient for sugar) and each pays only while the
-//! other does"; `rules::hosting`'s `leak` gives one way only, which is no
-//! trade).
-//!
-//! Where bodies carry catalogue organs (a repertoire), exchange is theirs:
-//! any two bodies whose living organs fit trade, whatever their lineages
-//! (`partners`). The lineage-pair model below is what remains for a world
-//! with no such organs to read and for an authored pocket, which still names
-//! its two lines.
-//!
-//! **The two goods.** The world has one soil (`world:soil`) and a tissue
-//! account for each line, but the two are not alike to a producer and a
-//! decomposer. A producer is the only body that fixes light into tissue, and
-//! it fixes with soil it draws from its site's shared pool (`ecology:produce`:
-//! one light and two soil an act, crowd-limited where it senses). A decomposer
-//! cannot fix: its tissue comes from the dead, and in a bodied world nothing
-//! eats it, so what it holds is locked from the producers. *Sugar* here is
-//! the producer's tissue, which only a fixer makes (the decomposer digests it
-//! into its own on its next turn, as a meal is); *nutrient* is the soil a
-//! decomposer draws from the pool and carries to a partner by its own reach.
-//! The nutrient does the producer no good unless it can fix, and the sugar
-//! feeds the decomposer, which has no other living source; so each gives what
-//! the other lacks, and no new matter key is coined.
-//!
-//! **Contact.** Partners meet where they live: both reside at one site (the
-//! compartment the ecology already declares), and each has a living organ whose
-//! port trades ([`crate::process::Trade`], carried by the catalog's lowered
-//! exchange parts). A body with no organ, or no partner at its site, has no
-//! turn.
-//!
-//! **One exchange, conditional on the last.** Each (producer line, decomposer
-//! line) pair keeps two small counts on each site (site conditions, so nothing
-//! is stored on a body and nothing is hashed where the rule is unset):
-//! `trust`, which starts at [`Mutualism::credit`], and `owed`, which starts at
-//! nought, and which together always sum to the credit. The decomposer's turn
-//! needs trust: it draws [`Mutualism::nutrient`] of soil from the site, hands
-//! it to a partner, pays [`Mutualism::fee`] of its own tissue to the soil, and
-//! trust falls as the debt rises. The producer's turn needs the debt: it pays
-//! [`Mutualism::sugar`] of its own tissue into the partner's, and the debt is
-//! settled. A line that stops giving (it lacks a giving organ, or has died
-//! out) leaves the debt unsettled, so the other stops giving once its credit
-//! is used: a cheater takes at most the credit and no more. The producer
-//! turns the nutrient into tissue with light (`mutualism:grow-<i>`), as
-//! `ecology:produce` does, from soil it holds rather than the pool's.
-//!
-//! **Cost.** Every gift moves real matter by ordinary effects, so the flow
-//! record has its legs and the budget stays closed: pool to decomposer to
-//! producer (the nutrient), the decomposer's tissue to the pool (the fee), and
-//! the producer's tissue to the decomposer's (the sugar). Nothing is paid
-//! without a partner at the site, and nothing is received without paying.
-//!
-//! The turns have targets, so neither execution batches them; the grouped
-//! execution runs them as the individual one does. Unset, no process, count or
-//! declared condition is added and the world founds, hashes and runs as before.
-
 pub(crate) mod partners;
 pub use partners::{IN_PASSAGE, bargain, goods, supplies};
 
@@ -78,27 +16,16 @@ use std::collections::BTreeSet;
 const SOIL: &str = "world:soil";
 const SUN: &str = "sim:energy";
 
-/// How the trade runs, set on a founding. Working names; integers only; every
-/// number is a placeholder nothing has measured.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Mutualism {
-    /// Minutes between a body's turns at the trade.
     pub period: u64,
-    /// The soil a decomposer carries to its partner in a turn: two make one
-    /// act of fixing.
     pub nutrient: u64,
-    /// The decomposer's tissue it pays, to the soil, for carrying it.
     pub fee: u64,
-    /// The producer's tissue it pays the partner's for a turn's nutrient.
     pub sugar: u64,
-    /// The gifts a decomposer makes to a line before that line has to answer.
     pub credit: u32,
 }
 
 impl Default for Mutualism {
-    /// A turn every four minutes; four soil carried at a cost of one, paid
-    /// for with three; one gift of credit. The producer nets one tissue, the
-    /// decomposer two, and the pool is drawn down by three.
     fn default() -> Self {
         Self { period: 4, nutrient: 4, fee: 1, sugar: 3, credit: 1 }
     }
@@ -119,7 +46,6 @@ impl Mutualism {
     }
 }
 
-/// Whether `e` has a living organ, its tissue held, whose port does `what`.
 #[must_use]
 pub fn trades(e: &Entity, what: Trade) -> bool {
     e.living().any(|(_, p)| crate::mosaic::ports::active(p).is_some_and(|port| port.trades(what)))
@@ -133,7 +59,6 @@ fn matter(i: u32) -> String {
     format!("matter:{i}-0")
 }
 
-/// The decomposer's turn toward producer line `p`.
 fn nutrient(rule: &Mutualism, d: u32, p: u32, every: Tick) -> Process {
     let (trust, owed) = counts(d, p);
     let n = Amount::Fixed(rule.nutrient);
@@ -163,7 +88,6 @@ fn nutrient(rule: &Mutualism, d: u32, p: u32, every: Tick) -> Process {
     turn
 }
 
-/// The producer's turn toward decomposer line `d`.
 fn sugar(rule: &Mutualism, p: u32, d: u32, every: Tick) -> Process {
     let (trust, owed) = counts(d, p);
     let mut turn = process(
@@ -188,7 +112,6 @@ fn sugar(rule: &Mutualism, p: u32, d: u32, every: Tick) -> Process {
     turn
 }
 
-/// The decomposer digesting the sugar a partner handed over, into its own tissue.
 fn digest(rule: &Mutualism, d: u32, p: u32, every: Tick) -> Process {
     let mut turn = process(
         &format!("mutualism:digest-{d}-{p}"),
@@ -214,8 +137,6 @@ fn partner(line: u32) -> Target {
     Target { same_place: true, alive: Some(true), lineage: None, among: BTreeSet::from([format!("lineage:{line}")]), weighted: true }
 }
 
-/// The producer fixing with the soil a partner gave it: `ecology:produce`'s
-/// capture and synthesis, from its own soil and not the pool's.
 fn grow(p: u32, sensing: bool, every: Tick) -> Process {
     let mut grow = process(
         &format!("mutualism:grow-{p}"),
@@ -244,13 +165,6 @@ fn grow(p: u32, sensing: bool, every: Tick) -> Process {
     grow
 }
 
-/// Lays the mutualism rule on the founded world: the rule on its rules, the
-/// two counts of each partnered pair on every site, and the turns of each
-/// producer line and decomposer line. Does nothing where the founding sets none.
-///
-/// # Errors
-/// Fails where the founding is no bodied ecology, runs in world time, a value
-/// is out of range, or the turns pass the world's limit on processes.
 pub(crate) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
     let Some(rule) = founding.mutualism else { return Ok(()) };
     if !founding.ecology || founding.bodies.is_none() {

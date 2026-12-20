@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One accepted predecessor for all comparisons in a lineage turn.
-//! Group keys refer to this exact population, not a later split or lift.
 use crate::{Result, Simulation, rules::Development, schema::*, simulation::State};
 use serde::Serialize;
 
@@ -83,8 +78,6 @@ impl BoundaryInput {
     }
 }
 
-/// Founding is a projection of the final authored data. Do not put mutable
-/// registry entries or a previous generation's bills into the genesis.
 pub(crate) fn initialize(state: &mut State, rules: &Continuity) -> Result<()> {
     if !rules.development {
         return Ok(());
@@ -139,8 +132,6 @@ pub(crate) fn initialize(state: &mut State, rules: &Continuity) -> Result<()> {
     Ok(())
 }
 
-/// Resolve a particular member, including its switch state. A scoped editor
-/// can change source without changing an existing body's revision.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EffectiveDevelopment {
     pub scope: DescentScope,

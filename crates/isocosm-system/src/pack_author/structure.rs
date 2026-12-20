@@ -1,8 +1,3 @@
-//! Structure-aware edits by generator id and preset key. Ownership comes from
-//! the syntax tree; each command computes text edits, requires that its preview
-//! decodes to exactly the intended manifest, and publishes through the shared
-//! proposal path with the usual base check and receipt. Layouts it cannot prove
-//! (alternate headers, generator sub-tables, inline preset arrays) refuse.
 use super::*;
 use isocosm_campaign::{ContentPackManifest, GeneratorLockPreset};
 use taplo::syntax::{
@@ -50,8 +45,6 @@ pub(super) fn layout(session: &Session, generator: &str) -> Result<Layout, Strin
         .ok_or("no TOML source index")?;
     let mut generators: Vec<Generator> = vec![];
     let mut context = Context::Other;
-    // Explicit canonical array headers only; never infer ownership from text
-    // inside strings/comments or from tables typed decoding would ignore.
     for node in parse.clone().into_syntax().children() {
         if matches!(node.kind(), TABLE_HEADER | TABLE_ARRAY_HEADER) {
             let compact = node.text().to_string().replace(char::is_whitespace, "");
@@ -72,8 +65,6 @@ pub(super) fn layout(session: &Session, generator: &str) -> Result<Layout, Strin
                 });
                 context = Context::Preset;
             } else {
-                // Unknown generator/preset descendant tables could be rebound to a
-                // new array element while typed decoding ignores them.
                 let table: toml::Table = toml::from_str(&node.text().to_string())
                     .map_err(|_| "cannot classify header for a safe structural edit")?;
                 if table.contains_key("generators") {
@@ -113,7 +104,6 @@ impl Layout {
         expected.validate().map_err(|e| e.to_string())?;
         Ok(expected)
     }
-    /// The target's preset block for `key`, when every preset is an explicit block.
     fn preset(&self, key: &str) -> Result<(usize, &Block), String> {
         let presets = &self.manifest.generators[self.target].lock_presets;
         if self.generator().presets.len() != presets.len() {
@@ -134,7 +124,6 @@ fn end(node: &SyntaxNode) -> usize {
 fn start(node: &SyntaxNode) -> usize {
     usize::from(node.text_range().start())
 }
-/// The byte after the line containing `offset`, keeping a trailing comment attached.
 fn line_end(src: &str, offset: usize) -> usize {
     src[offset..]
         .find('\n')
@@ -143,7 +132,6 @@ fn line_end(src: &str, offset: usize) -> usize {
 fn newline(src: &str) -> &'static str {
     if src.contains("\r\n") { "\r\n" } else { "\n" }
 }
-/// A bare, single-segment entry key; quoted and dotted keys never match.
 fn entry_key(entry: &SyntaxNode) -> Option<String> {
     let key = entry
         .children()
@@ -157,8 +145,6 @@ fn entry_key(entry: &SyntaxNode) -> Option<String> {
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
     bare.then(|| key.to_string())
 }
-/// The value's own tokens: taplo attaches trailing whitespace and a trailing
-/// comment to the VALUE node, and those stay.
 fn value_range(entry: &SyntaxNode) -> Option<(usize, usize)> {
     let value = entry.children().find(|n| n.kind() == VALUE)?;
     let significant = value
@@ -180,7 +166,6 @@ fn block_text(nl: &str, preset: &GeneratorLockPreset) -> Result<String, String> 
     ))
 }
 
-/// Edits appending `preset` after the target generator's last entry.
 pub(super) fn insert(
     session: &Session,
     generator: &str,
@@ -217,7 +202,6 @@ pub(super) fn insert(
         expected,
     ))
 }
-/// Edits removing the preset block for `key`, with the blank line `insert` adds.
 pub(super) fn remove(
     session: &Session,
     generator: &str,
@@ -257,8 +241,6 @@ pub(super) fn remove(
         expected,
     ))
 }
-/// Edits replacing the `key`, `label` and `value` values in place; comments and
-/// any other content in the block stay.
 pub(super) fn replace(
     session: &Session,
     generator: &str,
@@ -296,10 +278,7 @@ pub(super) fn replace(
     }
     Ok((edits, expected))
 }
-/// Fields set by `set_generator_field`; presets have their own commands.
 const FIELDS: [&str; 5] = ["id", "name", "default_args", "script", "fixtures"];
-/// Edits setting a generator field: replace its value, or add `field = value`
-/// after the generator's own entries.
 pub(super) fn set_field(
     session: &Session,
     generator: &str,
@@ -337,7 +316,6 @@ pub(super) fn set_field(
             let after = g.entries.iter().map(end).max().unwrap_or(end(&g.header));
             let at = line_end(src, after);
             let nl = newline(src);
-            // A final line without a newline gets one before the new entry.
             let lead = if at == src.len() && !src.ends_with('\n') {
                 nl
             } else {
@@ -357,8 +335,6 @@ pub(super) fn set_field(
     };
     Ok((vec![edit], expected))
 }
-/// Publish structural edits only when their preview has a complete index and
-/// decodes to exactly `expected`.
 pub(super) fn publish(
     session: &mut Session,
     base: u64,

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Execution, Founding, Session, ecology::Ward, schema::Entity};
 
 const PLANT: &str = "lineage:0";
@@ -13,7 +10,6 @@ fn founding() -> Founding {
     toml::from_str(include_str!("../examples/optional-gland.toml")).unwrap()
 }
 
-// The saved developmental draw identifies the form even after damage.
 fn form(plant: &Entity) -> usize {
     usize::from(!plant.absent.contains(&(1, 0)))
 }
@@ -88,8 +84,6 @@ fn two_forms_grow_and_compete_in_the_same_world() {
         for period in [0, 3, 1] {
             for rent in [1, 2, 3] {
                 let mut found = Founding { seed, ..founding() };
-                // One gland has nine cells. These are native upkeep rates of
-                // one, two and three matter per payment.
                 found.guard.as_mut().unwrap().rent_cells = match rent {
                     1 => 9,
                     2 => 8,
@@ -191,8 +185,6 @@ fn fixing_depends_on_each_cohorts_own_canopy() {
     use cosmograph::{flows::Holder, rules::Facing};
     use std::collections::BTreeSet;
 
-    // Develop both placements, then give alternate founder cohorts the lower
-    // sockets in one site. Both forms keep the same lineage, cells and stocks.
     let mut shaded = founding();
     shaded.body_maps.get_mut(PLANT).unwrap().grammar.seed[0].socket = Facing::Below;
     let lower = shaded.generate().unwrap();
@@ -210,8 +202,6 @@ fn fixing_depends_on_each_cohorts_own_canopy() {
             without_canopy.extend(members);
         }
     }
-    // Isolate one producer process so every funded body gets a turn. Its two
-    // site inputs and every founder account are still the ordinary ones.
     const GROW: &str = "ecology:produce-0";
     mixed.rules.processes.retain(|key, _| key == GROW);
     fn growers(run: &mut Session) -> BTreeSet<u64> {
@@ -233,8 +223,6 @@ fn fixing_depends_on_each_cohorts_own_canopy() {
         let matter = run.sim.matter();
         assert_eq!(growers(&mut run), with_canopy);
 
-        // One member loses its two fixing plates a turn apart. Its cohort
-        // mates can still grow on each pass, including after reopening.
         let actor = *with_canopy.first().unwrap();
         let plate = |s: &Session| cosmograph::trophic::fixing_plate(s.sim.state().population.get(actor).unwrap());
         let remove = |s: &mut Session| {

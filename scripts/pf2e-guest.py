@@ -1,4 +1,16 @@
-"""Run a saved Pathfinder encounter on two test installations, then rejoin.
+import argparse
+import inspect
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import socket
+import subprocess
+import sys
+import tempfile
+
+CLI_DESCRIPTION = """Run a saved Pathfinder encounter on two test installations, then rejoin.
 
 Build isocosm-genet tests on both machines. On the Unix host prepare a fresh
 trial directory with pf2e_table --combat output named seed.family. Put the
@@ -12,18 +24,6 @@ SSH peers are absolute or relative to the account's home. The controller
 only relays the signed invitation, table card and completion signals. The
 player learns the board and the strike result through the session itself.
 """
-
-import argparse
-import inspect
-import json
-import os
-from pathlib import Path
-import re
-import shlex
-import socket
-import subprocess
-import sys
-import tempfile
 
 
 def ssh(peer, command):
@@ -41,7 +41,7 @@ def player(binary, test):
         for round_no in range(2):
             packet = sys.stdin.readline()
             if not packet:
-                return  # host failed before offering the seat
+                return
             files = json.loads(packet)
             if (len(files) != 2 or "table.card.json" not in files or
                     not any(re.fullmatch(r"guest-[0-9a-f]{64}\.invitation\.json", name)
@@ -99,7 +99,7 @@ def run(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("host")
     parser.add_argument("host_exe")
     parser.add_argument("trial")

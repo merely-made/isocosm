@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{aggregate, draws::Stream, *};
 use crate::{Execution, Simulation, simulation::Outcome};
 
@@ -21,8 +18,6 @@ fn competition(margin: u64) -> Competition {
 fn allocation_spreads_the_shortfall_over_pairs() {
     assert_eq!(allocate(10, 10), None);
     assert_eq!(allocate(10, 12), None);
-    // Ten hungry, five pairs: seven rations give two pairs a ration each
-    // and leave three pairs contending for one.
     assert_eq!(
         allocate(10, 7),
         Some(Allocation {
@@ -30,7 +25,6 @@ fn allocation_spreads_the_shortfall_over_pairs() {
             contested: 3
         })
     );
-    // Fewer rations than pairs: every ration is contended.
     assert_eq!(
         allocate(10, 3),
         Some(Allocation {
@@ -45,7 +39,6 @@ fn allocation_spreads_the_shortfall_over_pairs() {
             contested: 0
         })
     );
-    // Odd count: the last member is unpaired and goes without.
     assert_eq!(
         allocate(11, 10),
         Some(Allocation {
@@ -66,11 +59,8 @@ fn allocation_spreads_the_shortfall_over_pairs() {
 fn meetings_follow_the_ruling() {
     let c = competition(1);
     let (contest, share) = (true, false);
-    // Two sharers split the ration.
     assert_eq!(meet(&c, [share, share], [3, 1]), Meeting::Settled([2, 2]));
-    // A contester takes it from a sharer, whatever their reserves.
     assert_eq!(meet(&c, [share, contest], [9, 1]), Meeting::Settled([0, 4]));
-    // Sizing up: a clear gap ends it at display, and the smaller yields.
     assert_eq!(
         meet(&c, [contest, contest], [5, 2]),
         Meeting::Settled([4, 0])
@@ -79,22 +69,18 @@ fn meetings_follow_the_ruling() {
         meet(&c, [contest, contest], [2, 5]),
         Meeting::Settled([0, 4])
     );
-    // A close match, an exact one included, escalates to a fight.
     assert_eq!(meet(&c, [contest, contest], [2, 3]), Meeting::Fight);
     assert_eq!(meet(&c, [contest, contest], [1, 1]), Meeting::Fight);
 }
 
 #[test]
 fn matching_draws_follow_enumerated_probabilities() {
-    // Two members in each of two bins: three matchings, one of them within
-    // bins, so within-bin pairs come out a third of the time.
     let mut s = Stream::new(7);
     let trials = 3000;
     let within = (0..trials)
         .filter(|_| s.matching(&[2, 2]).contains_key(&(0, 0)))
         .count();
     assert!((900..=1100).contains(&within), "{within} of {trials}");
-    // Three and one: the lone member always pairs across.
     for _ in 0..50 {
         let m = s.matching(&[3, 1]);
         assert_eq!(m, [((0, 0), 1), ((0, 1), 1)].into_iter().collect());
@@ -104,7 +90,6 @@ fn matching_draws_follow_enumerated_probabilities() {
 #[test]
 fn near_draws_keep_every_count_and_follow_the_exact_moments() {
     let mut s = Stream::new(13);
-    // Splits keep their totals and bounds, and centre where the urn does.
     let counts = [40, 0, 120, 30, 10];
     let mut first = 0u64;
     for _ in 0..2000 {
@@ -113,12 +98,8 @@ fn near_draws_keep_every_count_and_follow_the_exact_moments() {
         assert!(split.iter().zip(&counts).all(|(t, c)| t <= c));
         first += split[0];
     }
-    // Expected 80 * 40 / 200 = 16 per draw.
     assert!((31_000..=33_000).contains(&first), "{first}");
     assert_eq!(s.split_near(&counts, 200), counts.to_vec());
-    // Matchings pair every member, and a category keeps to itself about
-    // r(r-1)/(2(R-1)) pairs: 100 * 99 / (2 * 399) = 12.4 of 100 members,
-    // with a variance of about 7.0 in a uniform matching.
     let mut within = Vec::new();
     for _ in 0..2000 {
         let m = s.matching_near(&[100, 300]);
@@ -134,7 +115,6 @@ fn near_draws_keep_every_count_and_follow_the_exact_moments() {
     let variance = within.iter().map(|w| (w - mean).powi(2)).sum::<f64>() / 1999.0;
     assert!((12.0..=12.8).contains(&mean), "{mean}");
     assert!((5.5..=8.5).contains(&variance), "{variance}");
-    // Where the exact draw has no choice, neither has the near one.
     for _ in 0..50 {
         let m = s.matching_near(&[3, 1]);
         assert_eq!(m, [((0, 0), 1), ((0, 1), 1)].into_iter().collect());
@@ -152,7 +132,6 @@ fn count_splits_keep_totals_and_follow_the_urn() {
         assert!(split.iter().zip(&counts).all(|(t, c)| t <= c));
         first += split[0];
     }
-    // Expected 8 * 5 / 20 = 2 per draw.
     assert!((3700..=4300).contains(&first), "{first}");
     assert_eq!(s.split(&counts, 20), counts.to_vec());
 }
@@ -221,8 +200,6 @@ fn a_bin_moves_as_its_members_move_one_by_one() {
     }
 }
 
-/// A one-site probe world whose only process has each member of lineage 0
-/// take `take` of the site's soil each tick, the site holding `soil`.
 fn takers(soil: u64, take: u64) -> ProbeWorld {
     let mut w = ProbeFounding {
         seed: 4,
@@ -258,7 +235,6 @@ fn takers(soil: u64, take: u64) -> ProbeWorld {
     w
 }
 
-/// Each taker's soil, most first, and what the site kept.
 fn shared(members: Vec<(&Entity, u64)>, sites: &BTreeMap<Id, Site>) -> (Vec<u64>, u64) {
     let mut got: Vec<u64> = members
         .iter()
@@ -288,8 +264,6 @@ fn a_short_site_is_shared_alike_by_crowd_and_core() {
             .unwrap();
         let both = shared(readings::crowd_members(&crowd), &crowd.sites);
         assert_eq!(exact, both, "soil {soil}");
-        // Each taker the same fraction of its take, floored (ruling 454),
-        // or the whole of it where the site holds enough: the control.
         let each = if soil >= take * n {
             take
         } else {
@@ -304,11 +278,6 @@ fn a_short_site_is_shared_alike_by_crowd_and_core() {
     }
 }
 
-/// The crowd applies a body's own processes to a state as the core does to
-/// each of its members (checkpoint 8): rent, fixing with growth toward the
-/// recipe in its landing (479), and starvation, on bodies as founded and
-/// on producers missing a frond; the gland draws per member, which a pass
-/// splits. Some fixing grows a frond back: the control.
 #[test]
 fn a_body_bin_moves_as_its_members_do() {
     let mut grew = 0;

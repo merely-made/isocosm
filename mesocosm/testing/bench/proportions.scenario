@@ -1,4 +1,3 @@
-# Native original-plus-four comparison, with ordinary host input.
 wait 1200
 assert snap ready == yes
 remember entry

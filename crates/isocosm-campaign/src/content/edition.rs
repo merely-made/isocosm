@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Edition packs (cases 1064, 1067). An edition's records ship as a runtime
-//! pack: a section of the ordinary pack manifest naming record files by kind
-//! and the subsystems the pack declares, under the pack's own license and
-//! credit. The rules code reading those records stays compiled.
-//!
-//! Bundled packs live in the top-level `packs/` folder, found beside the
-//! executable when shipped and by source path in development. A campaign's
-//! founding pins each pack it plays by id, version and content hash, so a
-//! peer can check what it was sent against the pin.
-
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -20,45 +7,29 @@ use sha2::{Digest, Sha256};
 
 use crate::ContentPackManifest;
 
-/// The manifest file an edition pack is read from.
 pub const MANIFEST_FILE: &str = "isocosm-pack.toml";
 
-/// The `[edition]` section of a pack manifest.
-///
-/// Subsystems are compiled today; a pack's scripted `System` is reserved
-/// (case 1064) and will arrive as its own key here, judged by the same
-/// registry and conflict rule.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EditionSection {
-    /// Edition a records-only supplement extends. A primary pack declares `system`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extends: Option<String>,
-    /// The system key a campaign founded on this pack plays, such as
-    /// `pf2e-srd`. Absent for a pack that only adds records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub system: Option<String>,
-    /// Registry keys of the subsystems this pack's rules run as.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subsystems: Vec<String>,
-    /// Record files by kind (`items`, `classes`, `effects`), relative to the
-    /// pack root, in the order the adapter reads them.
     #[serde(default)]
     pub records: BTreeMap<String, Vec<String>>,
 }
 
-/// What a founding records of a pack: enough to name it and to check that
-/// the bytes a peer holds are the ones the campaign was founded on.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackPin {
     pub id: String,
     pub version: String,
-    /// SHA-256 over the manifest and every record file, lowercase hex.
     pub hash: String,
 }
 
-/// An edition pack read whole: its manifest, its record files and their hash.
 #[derive(Clone, Debug)]
 pub struct EditionPack {
     manifest: ContentPackManifest,
@@ -67,8 +38,6 @@ pub struct EditionPack {
 }
 
 impl EditionPack {
-    /// Build a pack from its manifest text and record files, as a directory or
-    /// a transferred bundle supplies them. Every declared file must be present.
     pub fn from_files(manifest_text: &str, files: BTreeMap<String, String>) -> Result<Self, String> {
         let manifest: ContentPackManifest =
             toml::from_str(manifest_text).map_err(|e| format!("edition pack manifest: {e}"))?;
@@ -89,7 +58,6 @@ impl EditionPack {
         Ok(Self { manifest, files, hash })
     }
 
-    /// Read a pack directory. Declared files must stay below its root.
     pub fn load(dir: impl AsRef<Path>) -> Result<Self, String> {
         let root = dir
             .as_ref()
@@ -127,7 +95,6 @@ impl EditionPack {
         self.manifest.edition.as_ref().expect("checked when built")
     }
 
-    /// The texts of one kind of record, in declared order; none is no error.
     pub fn records(&self, kind: &str) -> Vec<&str> {
         self.record_files(kind).map(|(_, text)| text).collect()
     }
@@ -141,7 +108,6 @@ impl EditionPack {
             .map(|file| (file.as_str(), self.files[file].as_str()))
     }
 
-    /// Every file a peer needs to rebuild this pack, manifest excluded.
     pub fn files(&self) -> &BTreeMap<String, String> {
         &self.files
     }
@@ -159,7 +125,6 @@ impl EditionPack {
     }
 }
 
-/// Length-prefixed, so no two different file sets share an encoding.
 fn content_hash(manifest_text: &str, files: &BTreeMap<String, String>) -> String {
     let mut hasher = Sha256::new();
     let mut part = |bytes: &[u8]| {
@@ -179,7 +144,6 @@ fn content_hash(manifest_text: &str, files: &BTreeMap<String, String>) -> String
         .collect()
 }
 
-/// The resource directory shared by executables in a macOS application bundle.
 pub fn bundle_resources(executable: &Path) -> Option<PathBuf> {
     let macos = executable.parent()?;
     let contents = macos.parent()?;
@@ -188,8 +152,6 @@ pub fn bundle_resources(executable: &Path) -> Option<PathBuf> {
         .then(|| contents.join("Resources"))
 }
 
-/// Edition data ships in the macOS bundle or beside a standalone executable.
-/// A development executable can read the source tree's packs.
 pub fn bundled_root() -> Option<PathBuf> {
     let executable = std::env::current_exe().ok();
     if let Some(resources) = executable.as_deref().and_then(bundle_resources) {
@@ -206,8 +168,6 @@ pub fn bundled_root() -> Option<PathBuf> {
     })
 }
 
-/// Every bundled edition pack, read and hashed once, ordered by id. Packs
-/// without an edition section are left to the generator catalogue.
 pub fn bundled() -> Result<&'static [EditionPack], String> {
     static PACKS: OnceLock<Result<Vec<EditionPack>, String>> = OnceLock::new();
     PACKS
@@ -246,7 +206,6 @@ pub fn bundled_pack(id: &str) -> Result<&'static EditionPack, String> {
         .ok_or_else(|| format!("no bundled pack {id}"))
 }
 
-/// One kind of record from a bundled pack.
 pub fn bundled_records(id: &str, kind: &str) -> Result<Vec<&'static str>, String> {
     Ok(bundled_pack(id)?.records(kind))
 }

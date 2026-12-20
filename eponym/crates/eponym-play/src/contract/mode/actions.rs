@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Product action data beside a borrowed native candidate. The host publishes
-//! this data and its candidate Session together, or discards both on refusal.
-
 use super::*;
 use std::collections::BTreeSet;
 use crate::{CombatRules, MotionInput, MotionRules, MotionSolver, MovementProfile};
@@ -40,7 +34,6 @@ pub struct CombatPolicy {
 #[serde(deny_unknown_fields)]
 pub struct SubjectProfile {
     pub subject: SubjectId, pub species: SpeciesId,
-    /// Explicit product revision and its exact native geometry source.
     pub revision: BodyRevisionId, pub native_revision: u64,
     pub motion: Option<MotionPolicy>, pub combat: Option<CombatPolicy>,
 }
@@ -56,8 +49,6 @@ pub struct ActionState {
     pub project_carry: Vec<ProjectCarryPolicy>,
 }
 
-/// Accepted product inputs retain actual native entry references, not another
-/// NativeSaved/history runtime. Native replay remains owned by the host.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ActionRecord {
@@ -90,11 +81,8 @@ pub enum Action {
     Project { process: Key, target: Option<Id>, project: Option<ProjectId>, lots: Vec<Key>,
         selections: Vec<DebitSelection> },
     Consent { project: ProjectId, owner: Owner, worker: Id, grant: bool, process: Option<Key> },
-    /// Native advancement is requested explicitly, never as an action side effect.
     Advance { ticks: u64 },
     ProjectCarry { project: ProjectId, carried: bool },
-    /// A round's minute of motion: its held inputs, claimed end pose and
-    /// landing payments, re-solved once (case 1117).
     Steps { runs: Vec<Run>, end: crate::MotionPose, falls: Vec<Fall> },
 }
 
@@ -135,8 +123,6 @@ impl ActionState {
     }
 }
 
-/// Trusted author input. Reconfiguration preserves paid charge and project
-/// records; changing a charged network requires a separate authoring policy.
 pub fn configure(session: &Session, bytes: &[u8], input: &ActionConfig) -> Result<Vec<u8>,String> {
     check_source(session,bytes,input.version,&input.expected_native,&input.expected_game)?;
     let mut mode = ModeState::decode(bytes)?.ok_or("Eponym actions need marked physical bindings")?;
@@ -164,8 +150,6 @@ pub fn configure(session: &Session, bytes: &[u8], input: &ActionConfig) -> Resul
     serde_json::to_vec(&mode).map_err(|e|e.to_string())
 }
 
-/// Mutates only the host's unpublished candidate. On any error the caller must
-/// discard it, including accepted commands preceding a later game refusal.
 pub fn submit(session: &mut Session, bytes: Vec<u8>, input: &ActionInput,
     access: OrdinaryAccess, visible: &View, solver: MotionSolver) -> Result<(String,Vec<u8>),String> {
     if input.kind != "eponym:actions" { return Err("not an Eponym action envelope".into()); }
@@ -232,8 +216,6 @@ pub fn submit(session: &mut Session, bytes: Vec<u8>, input: &ActionInput,
     Ok((outcome,serde_json::to_vec(&mode).map_err(|e|e.to_string())?))
 }
 
-/// The rules a host steps a subject by between minutes, as the mode
-/// re-solves them (cases 1117, 1118).
 pub fn motion_rules(session:&Session, bytes:&[u8], subject:SubjectId) -> Result<MotionRules,String> {
     let mode = ModeState::decode(bytes)?.ok_or("Eponym motion needs marked mode state")?;
     let actions = mode.actions.as_ref().ok_or("Eponym actions need authored configuration")?;

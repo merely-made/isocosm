@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored roles and exact accepted evidence from one native trajectory.
-
 use crate::{history::Saved, schema::*, simulation::Execution};
 use serde::{Deserialize, Serialize};
 
@@ -25,7 +20,6 @@ pub struct JointSpec {
 pub struct Selection {
     pub process: Key,
     pub actor_lineage: Key,
-    /// None requires an actual untargeted act; it is not a wildcard.
     pub target_lineage: Option<Key>,
 }
 
@@ -67,9 +61,7 @@ pub enum CounterProof {
 pub struct Credit {
     pub holder: crate::flows::Holder,
     pub account: Key,
-    /// Per member, from the successful native primitive, not optional flows.
     pub amount: u64,
-    /// Excludes same-holder/account recirculation within this exact native effect.
     pub fresh: u64,
     pub parts: Vec<(PartId, u64)>,
 }
@@ -90,11 +82,9 @@ pub struct ActionProof {
     pub site: Option<Id>,
     pub credits: Vec<Credit>,
     pub births: Vec<BiologicalBirth>,
-    /// Actual current target before this publication and after it, not a pass forecast.
     pub counter: u64,
 }
 
-/// Quantities accumulated over the one declared horizon. No ecology standard is inferred.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct JointTotals { pub captured: u128, pub returned: u128, pub births: u128, pub counter: u128 }
 

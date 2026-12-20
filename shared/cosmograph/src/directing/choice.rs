@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The deliberative methodology (ruling 683): a deliberative critter takes
-//! one Choice process of those due, weighing its needs, its mood, its live
-//! nudges and the bond each came by; its receipt's `foregone` lists the rest.
-//! An answered nudge moves its bond by how the act served the critter (688).
-
 use super::offers::{Elsewhere, served};
 use super::{Aim, Answer, Nudge, Toward};
 use crate::{
@@ -20,37 +12,28 @@ use std::collections::BTreeMap;
 #[path = "choice/trace.rs"]
 pub(crate) mod trace;
 
-/// Each deliberative critter's choice at one tick, kept for an advance.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Chosen {
     tick: Tick,
     by: BTreeMap<Id, Choice>,
-    /// What lineage policies chose, kept across advances until a reader
-    /// takes it (M3.5).
     pub(crate) tally: BTreeMap<Key, super::policy::Tally>,
-    /// Independent reading, so a legacy total cannot eat a subclade's count.
     pub(crate) scoped_tally: BTreeMap<DescentScope, super::policy::Tally>,
 }
 
 impl Chosen {
-    /// Forgets an advance's choices, keeping the tally.
     pub(crate) fn clear(&mut self) {
         self.tick = 0;
         self.by.clear();
     }
 
-    /// Whether `actor`'s choice this tick was a policy's, under a world that
-    /// learns (M3.6).
     pub(crate) fn learns(&self, actor: Id) -> bool {
         self.by.get(&actor).is_some_and(|c| c.learns)
     }
 
-    /// The needs, by place in the world's list, `actor`'s choice answered.
     pub(crate) fn pressing(&self, actor: Id) -> Vec<usize> {
         self.by.get(&actor).map(|c| c.pressed.clone()).unwrap_or_default()
     }
 
-    /// An empty result lasts for one pass; a selected process lasts the tick (813).
     pub(crate) fn begin_pass(&mut self) {
         self.by.retain(|_, choice| choice.process.is_some());
     }
@@ -60,31 +43,18 @@ impl Chosen {
 pub(crate) struct Choice {
     pub process: Option<Key>,
     pub target: Option<Id>,
-    /// A Thing/Act nudge binds an identity, rather than an automatic prey draw.
     explicit_target: bool,
-    /// Planning and visiting the feeding pass share one prey resolution (454).
     prey_resolved: bool,
-    /// The live nudges, by index, that the chosen act answers.
     pub answers: Vec<usize>,
-    /// What each considered process scored, and on what target.
     pub options: BTreeMap<Key, (i64, Option<Id>)>,
-    /// Where a lineage policy chose: whether the hand-written score's best
-    /// is above the chosen act's (M3.5).
     pub otherwise: Option<bool>,
-    /// Where a lineage policy chose under a world that learns: the needs,
-    /// by place in the world's list, the chosen act's terms scored (M3.6).
     pub pressed: Vec<usize>,
-    /// Whether a policy chose it under a world that learns (M3.6).
     pub learns: bool,
-    /// Whether it is a move toward what the body sensed there.
     pub led: bool,
 }
 
-/// What the methodology says of one actor's act in a pass.
 pub(crate) enum Deliberated {
-    /// Not a deliberative choice: the act runs as any other.
     Free,
-    /// The critter chose another act this tick.
     Foregone,
     Chosen {
         target: Option<Id>,
@@ -101,9 +71,6 @@ impl Deliberated {
     }
 }
 
-/// What serves a need: its own account where it reads one of the actor's,
-/// paid healing where it reads wounds (the 2026-10-18 note to ruling 227),
-/// and otherwise any matter gained.
 enum Serves<'a> {
     Account(&'a Key),
     Healing,
@@ -120,10 +87,6 @@ fn serves(q: &Query) -> Serves<'_> {
     }
 }
 
-/// Whether `e` serves a need: gives the actor its account, or any matter
-/// where it names none, or heals where the need is a wound. A meal does not
-/// heal, so eating alone never serves a wound. What the act hands on
-/// (`passed`) is no matter gained: upkeep turns tissue to soil and drops it.
 fn feeds(e: &Effect, need: &Serves, passed: &dyn Fn(&Key) -> bool) -> bool {
     let key = match need {
         Serves::Account(key) => Some(*key),
@@ -172,9 +135,6 @@ fn need_score(served: &[usize], mood: i64, pressing: &[&Need]) -> i64 {
     needs * 100 * (100 + (-mood).max(0)) / 100
 }
 
-/// What a lineage policy reads of `process`, the pressing needs it serves
-/// being `served`: each the hand-written score's own term, which sum to it
-/// exactly.
 pub(super) fn terms(rules: &Rules, served: &[usize], process: &Process, mood: i64, pressing: &[&Need],
     target: Option<Id>) -> super::policy::Terms {
     let all = crate::meaning::needs(rules);
@@ -191,7 +151,6 @@ pub(super) fn terms(rules: &Rules, served: &[usize], process: &Process, mood: i6
     }
 }
 
-/// Whether `p` acts on its site's ground or conditions.
 fn binds_place(p: &Process) -> bool {
     fn at(e: &Effect) -> bool {
         let place = |b: &Binding| *b == Binding::Place;
@@ -223,7 +182,6 @@ pub(crate) fn hunts(p: &Process) -> bool {
     p.commitments.iter().chain(&p.effects).any(meal)
 }
 
-/// The sites `p` moves its actor to.
 pub(crate) fn moves(p: &Process) -> Vec<Id> {
     let to = |e: &Effect| match e {
         Effect::Move { destination, .. } | Effect::MovePaced { destination, .. } => Some(*destination),
@@ -266,7 +224,6 @@ impl Simulation {
             _=>true,
         }
     }
-    /// Whether `actor` takes `process` now, by its methodology (683).
     pub(crate) fn deliberate(&mut self, actor: Id, process: &Process) -> Deliberated {
         let deliberative = self
             .body_at_start(actor)
@@ -279,8 +236,6 @@ impl Simulation {
             self.chosen.clear();
             self.chosen.tick = tick;
         }
-        // Empty results are invalidated only at a scheduled pass start (813),
-        // so planning and visiting share one decision within that pass.
         if !self.chosen.by.contains_key(&actor) {
             let choice = self.choose(actor);
             #[cfg(test)]
@@ -294,9 +249,6 @@ impl Simulation {
         if c.process.as_deref() != Some(process.id.as_str()) {
             return Deliberated::Foregone;
         }
-        // The methodology still chooses one process for the tick (683).
-        // Automatic hunters draw against their feeding pass's start (454),
-        // after earlier passes may have moved or killed the scored prey.
         if hunts(process) && !c.prey_resolved {
             let target = if c.explicit_target {
                 c.target
@@ -327,22 +279,17 @@ impl Simulation {
         }
     }
 
-    /// The live mood of `actor`, read from the world's needs (ruling 227);
-    /// none where the world keeps no mind or the actor is absent.
     pub fn mood(&self, actor: Id) -> Option<i64> {
         self.genesis.rules.mind.as_ref()?;
         self.state.population.get(actor)?;
         Some(self.minded(actor).0)
     }
 
-    /// The live mood of `actor` and the weights of the needs pressing it.
     pub(crate) fn minded(&self, actor: Id) -> (i64, Vec<&Need>) {
         let e = self.state.population.get(actor);
         self.minded_in(e, e.and_then(|e| e.resident_site().and_then(|site| self.state.sites.get(&site))))
     }
 
-    /// Scoring reads the same pass-start body and site as feasibility (454).
-    /// Wellbeing keeps its live before/after readings for bond accounting.
     pub(super) fn choice_minded(&self, actor: Id) -> (i64, Vec<&Need>) {
         let e = self.body_at_start(actor);
         self.minded_in(e, e.and_then(|e| e.resident_site().and_then(|site| self.site_at_start(site))))
@@ -371,8 +318,6 @@ impl Simulation {
         (pressing.iter().map(|n| n.weight).sum(), pressing)
     }
 
-    /// What the actor holds and how it feels: what an answered act is
-    /// weighed by.
     pub(crate) fn wellbeing(&self, actor: Id) -> (i64, u128) {
         let held = self.state.population.get(actor).map_or(0, |e| {
             crate::meaning::mass(&crate::anatomy::books(e), &self.genesis.rules)
@@ -380,7 +325,6 @@ impl Simulation {
         (self.minded(actor).0, held)
     }
 
-    /// Whether an act of `p` at `place` on `target` answers `n`.
     fn answers(&self, n: &Nudge, p: &Process, place: Id, target: Option<Id>) -> bool {
         if n.aim.is_direction() || n.act.as_ref().is_some_and(|act| *act != p.id) {
             return false;
@@ -412,8 +356,6 @@ impl Simulation {
         goes.is_empty() && (n.aim == Aim::Attend || binds_place(p))
     }
 
-    /// The act `actor` takes this tick: the due Choice process it scores
-    /// highest, the first in identity order among equals.
     pub(crate) fn choose(&self, actor: Id) -> Choice {
         self.consider(actor, true)
     }
@@ -422,8 +364,6 @@ impl Simulation {
         let (mood, pressing) = self.choice_minded(actor);
         need_score(&served(process, &pressing, &Elsewhere::new()), mood, &pressing)
     }
-    /// What `actor` weighs: the Choice processes due now, or all of them
-    /// where `due_only` is false, as readings ask.
     pub(crate) fn consider(&self, actor: Id, due_only: bool) -> Choice {
         let tick = self.state.tick;
         let rules = &self.genesis.rules;
@@ -437,9 +377,7 @@ impl Simulation {
         let (traits, standing) = (self.body_at_start(actor).map(|e| &e.traits), self.site_at_start(place));
         let guidance = super::Guidance::for_actor(self, actor, &live, Some(&pressing));
         let waiting = self.foraging_wait_score(actor);
-        // A lineage policy scores in the hand-written score's place (M3.5).
         let policy = self.expressed(actor, directing.policy.expression);
-        // What the member has learned of each kind of act scores it too (M3.6).
         let learnt = if policy.is_some() && directing.learning.is_some() { self.act_bonuses(actor) } else { Default::default() };
         let mut written = BTreeMap::new();
         let mut best = Choice::default();
@@ -452,10 +390,6 @@ impl Simulation {
             .processes
             .values()
             .filter(|p| p.causation == Causation::Choice);
-        // A trait the body lacks or a condition its site does not meet
-        // refuses an act as its requirements would, before anything costly
-        // is asked: most acts in a world are another lineage's or another
-        // site's.
         let open = |p: &&Process| {
             p.requires.iter().all(|q| match q {
                 Query::Trait { who: Binding::Actor, key } => traits.is_none_or(|t| t.contains(key)),
@@ -503,7 +437,6 @@ impl Simulation {
                 continue;
             }
             best.options.insert(p.id.clone(), (score, target));
-            // Wait if the cost of this direction outweighs the reasons to act.
             if direction < 0 && score < 0 { continue; }
             candidates.push((score, p.id.clone(), target, nudged.is_some(), answers.clone()));
             if score > top {
@@ -538,8 +471,6 @@ impl Simulation {
             best.answers = answers.clone();
         }
         if policy.is_some() && directing.learning.is_some() {
-            // The needs the chosen act's terms scored, by place in the
-            // world's list: what learning moves.
             let all = crate::meaning::needs(rules);
             best.pressed = best_served.iter().filter_map(|&k| all.iter().position(|m| std::ptr::eq(m, pressing[k]))).collect();
             best.learns = true;
@@ -554,8 +485,6 @@ impl Simulation {
         best
     }
 
-    /// Moves the bond of each nudge an act answered, a step up where it
-    /// served the critter and down where it did not, and marks it answered.
     pub(crate) fn answered(
         &mut self,
         actor: Id,

@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The player's draft (cases 1200, 1203; lineage-rounds D10 to D12): what a
-//! line must eat whole before it learns a kind, which kinds the played
-//! line's review offers, and the mass a variant may add. All of it sits
-//! behind the world's `draft` rule; unset, a kind is learned at the first
-//! meal and nothing is budgeted.
-
 use super::tree;
 use crate::{
     Result, Session,
@@ -17,12 +8,6 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// How many whole meals of `kind` the eater's line needs: one, plus one for
-/// another kingdom, plus none, one or two as the donor is kin, a distant
-/// relation or unrelated, less one if the kind carries only functions the
-/// eater's recipe already has the kinds for; never below one (case 1203;
-/// lineage-rounds D10). A missing line or kind counts as unfamiliar,
-/// unrelated and of another kingdom.
 pub fn needed(
     lines: &BTreeMap<Key, Lineage>,
     rules: &Rules,
@@ -57,9 +42,6 @@ pub fn needed(
     (1 + kingdom + kin - u8::from(familiar)).max(1)
 }
 
-/// Teaches `eater`'s line `kind`, eaten whole of `donor`'s at `tick`. Unset,
-/// the first meal teaches it; set, the line must have eaten it `needed`
-/// times (case 1203; lineage-rounds D10).
 pub fn learn(
     lines: &mut BTreeMap<Key, Lineage>,
     rules: &Rules,
@@ -101,9 +83,6 @@ pub fn learn(
     }
 }
 
-/// A whole part taken in lands in a free partner slot (D51), so the first
-/// free one of `d`'s recipe now keeps `kind`, which the grammar's rule for it
-/// and the lexicon record too, and young grow it.
 fn keep_partner(d: &mut Development, kind: &Key) {
     let free = d.recipe.tagmata.iter().position(|t| t.slot.as_ref().is_some_and(|s| s.kept.is_none()));
     let Some(at) = free else { return };
@@ -119,7 +98,6 @@ fn keep_partner(d: &mut Development, kind: &Key) {
     }
 }
 
-/// The kinds the line ate whole at or after `since`.
 pub fn eaten_since(lineage: &Lineage, since: Tick) -> BTreeSet<Key> {
     lineage
         .meals
@@ -129,10 +107,6 @@ pub fn eaten_since(lineage: &Lineage, since: Tick) -> BTreeSet<Key> {
         .collect()
 }
 
-/// The fully grown body `d` develops, each tagma at its segments.
-///
-/// # Errors
-/// Fails if `d` cannot develop a body.
 pub(super) fn grown_body(rules: &Rules, d: &Development) -> Result<Body> {
     let soma = Soma {
         segments: d.recipe.tagmata.iter().map(|t| t.segments).collect(),
@@ -142,8 +116,6 @@ pub(super) fn grown_body(rules: &Rules, d: &Development) -> Result<Body> {
     develop(rules, d, &soma)
 }
 
-/// The adult mass of the body `d` grows into, each part weighed by what
-/// `kingdom` pays for its functions where the world sets that (case 1232).
 fn grown(rules: &Rules, kingdom: &str, d: &Development) -> Result<u128> {
     let b = rules.body();
     let body = grown_body(rules, d)?;
@@ -158,20 +130,10 @@ fn grown(rules: &Rules, kingdom: &str, d: &Development) -> Result<u128> {
         .sum())
 }
 
-/// The adult mass `moved` adds to a fully grown body over `had`, nought if
-/// it adds none; a part counts at what `kingdom` pays for it, so a dear
-/// function weighs more against the budget (cases 1203, 1232;
-/// lineage-rounds D11).
-///
-/// # Errors
-/// Fails if either development cannot develop a body.
 pub fn cost(rules: &Rules, kingdom: &str, had: &Development, moved: &Development) -> Result<u128> {
     Ok(grown(rules, kingdom, moved)?.saturating_sub(grown(rules, kingdom, had)?))
 }
 
-/// What the played line may spend on a variant: the rule's share of what
-/// its average living member holds; none unless the rule is set (case 1203;
-/// lineage-rounds D11).
 pub fn budget(session: &Session, lineage: &str) -> Option<u128> {
     let draft = session.sim.genesis().rules.directing().draft?;
     let (held, members) = super::boundary::standing(session, lineage);

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Categories as a founding rule: unset it changes nothing, set it round
-//! trips, bad values are named, and which tissue is tough is read from the
-//! part (`ecology::categories`).
-
 use super::spoilage_tests::founding as spoiled;
 use super::*;
 use crate::process::{DeadClass, IntakePort, NisKind, Tolerance};
@@ -23,7 +16,6 @@ fn unset_categories_found_and_hash_as_before() {
     assert_eq!(crate::digest(&a), crate::digest(&b));
     assert!(a.rules.categories.is_none());
     assert!(!serde_json::to_string(&a.rules).unwrap().contains("categories"));
-    // The port's new fields are absent from the wire until set.
     let json = serde_json::to_string(&IntakePort::deadstock()).unwrap();
     assert!(!json.contains("classes") && !json.contains("tolerance"), "{json}");
     assert!(a.population.groups.values().flat_map(|g| g.entity.parts.values()).all(|p| p.port.is_none_or(|p| p.class_bits() == 0)));
@@ -41,7 +33,6 @@ fn categories_round_trip_and_the_defaults_are_not_written() {
     assert_eq!(serde_json::from_str::<Categories>(&json).unwrap(), slow);
     let g = f.generate().unwrap();
     assert_eq!(g.rules.categories, Some(Categories::default()));
-    // The rule alone changes no founded mouth, as it only reads them at the bite.
     let plain = founding(None).generate().unwrap();
     assert_eq!(g.rules.kinds, plain.rules.kinds);
     assert!(g.population.groups.values().flat_map(|g| g.entity.parts.values()).all(|p| p.port.is_none_or(|p| p.tolerance_bits() == 0)));
@@ -69,12 +60,10 @@ fn a_plants_tough_tissue_is_what_holds_no_fixing_cell_or_holds_a_supporting_one(
         if fixes { soft += 1 } else { hard += 1 }
     }
     assert!(soft > 0 && hard > 0, "a plant has leaf plates and stalk: {soft} soft, {hard} tough");
-    // A supporting cell makes even a fixing part tough.
     let mut braced = plant.clone();
     let id = *braced.parts.iter().find(|(_, p)| p.cells.contains_key("function:fix")).unwrap().0;
     braced.part_mut(&id).unwrap().cells.insert("function:support".into(), 1);
     assert!(tough(&braced, id));
-    // No animal's tissue is tough, and a part that is not there is not.
     let animal = g.population.groups.values().map(|g| g.entity.as_ref()).find(|e| e.lineage == "lineage:3").unwrap();
     assert!(animal.parts.keys().all(|id| !tough(animal, *id)));
     assert!(!tough(plant, crate::schema::PartId(9999)));
@@ -90,7 +79,6 @@ fn a_dead_stock_mouth_is_limited_to_the_classes_it_takes() {
     assert!(both.takes(DeadClass::Litter) && both.takes(DeadClass::Wood) && !both.takes(DeadClass::Carrion));
     let json = serde_json::to_string(&litter).unwrap();
     assert_eq!(serde_json::from_str::<IntakePort>(&json).unwrap(), litter);
-    // The rule gives a mouth for the dead the grinding to work wood; a plant mouth none.
     let rule = Categories::default();
     assert!(rule.founded(IntakePort::deadstock()).tolerates(Tolerance::ToughPlant));
     assert!(!rule.founded(IntakePort::live(NisKind::Producer)).tolerates(Tolerance::ToughPlant));

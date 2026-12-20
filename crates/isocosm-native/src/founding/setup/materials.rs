@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Complete fresh-world declarations, never runtime item issuance or weight pricing.
-
 use cosmograph::{material::Recipe,projects::{Catalogue,StockRules},rules::AccountKind,
     schema::{Key,Lineage},simulation::Genesis,social::Vocabulary};
 use serde::{Deserialize,Serialize};

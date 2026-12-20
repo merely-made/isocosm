@@ -1,18 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Re-runs the points of earlier receipts: the same drawn worlds, modes and
-//! tick counts, so a change to the core is timed against its predecessor on
-//! identical work. Every deterministic field of the world must come out as it
-//! was. Evaluations, and the members they represent and find blocked, are
-//! reported apart: ruling 259 counts only the evaluations that run.
-
 use super::point::{Point, point};
 use cosmograph::{Execution, Founding};
 use serde::Serialize;
 use serde_json::Value;
 
-/// Long enough for any point an earlier receipt ran to finish.
 const WALL_CAP_MICROS: u64 = 1_200_000_000;
 
 #[derive(Serialize)]
@@ -30,8 +20,6 @@ pub(super) struct Comparison {
     speedup: f64,
     before_evaluations_per_tick: u64,
     after_evaluations_per_tick: u64,
-    /// Final state hash, per-tick acceptances, members, stored groups,
-    /// events, notes and arrivals, and distinct states, all as before.
     identical: bool,
     differing: Vec<String>,
 }
@@ -48,7 +36,6 @@ pub(super) struct Remeasure {
     points: Vec<Point>,
 }
 
-/// A run's name as a static tag, for the points it produces.
 fn tag(run: &str) -> &'static str {
     ["ladder", "lineages", "history", "extension", "living"]
         .into_iter()
@@ -56,8 +43,6 @@ fn tag(run: &str) -> &'static str {
         .unwrap_or("remeasure")
 }
 
-/// The fields that must not change, with timings, heap and the counts of
-/// evaluations left out.
 fn deterministic(point: &Value) -> Value {
     let mut p = point.clone();
     let fields = ["final_hash", "ticks_run"];

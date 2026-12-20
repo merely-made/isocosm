@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: the played A1 founding (see `played_world_decay`)
-//! with the consumers' limits, over seeds and settings, with and without
-//! flat dormancy. Ignored; prints one line per run. In release:
-//!
-//! `cargo test --release --test limits_measure -- --ignored --nocapture`
-//!
-//! Knobs: `LIMITS_SEEDS` ("3,5,9,11,17"), `LIMITS_TICKS` (600), `LIMITS_FULLS`
-//! ("0,10,12,15"; 0 leaves the fullness off), `LIMITS_CEILINGS` ("0,2,3,4";
-//! 0 leaves the ceiling off, n is the ratio n/1), `LIMITS_WORKERS` (8).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -45,7 +32,6 @@ fn founding(seed: u64, limits: Option<Limits>, dormant: bool) -> Founding {
     }
 }
 
-/// Counts of lineages 0 to 3 at ticks 100, 300 and the end, and the grazer peak.
 fn run(f: Founding, ticks: u64) -> (Vec<[u64; 4]>, u64) {
     let mut s = Session::new(f.generate().unwrap(), Execution::Individuals).unwrap();
     let (mut seen, mut peak) = (vec![], 0);

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Native time proposals, self-held consent and explicitly selected advances.
-//! Authenticated saved-player bindings own the roster, never connectivity.
-
 use super::*;
 use crate::native_table::{NativeTable, TableSender, table_digest};
 use cosmograph::Execution;
@@ -59,8 +53,6 @@ pub(crate) fn apply_native_time(state: &mut GameSnapshot, result: &NativeTimeRes
     }
     let mut next = state.clone();
     super::native::apply_publication(&mut next, &result.publication)?;
-    // Retain authentic poses/control as history. Their current() readers may
-    // withdraw them after native effects; time never guesses replacement cells.
     next.native_table = Some(result.table.clone());
     *state = next;
     Ok(())
@@ -74,8 +66,6 @@ impl HostSession {
         self.commit_native_time(sender, envelope, &roster)
     }
 
-    /// The trusted host supplies its roster independently of request bytes.
-    /// Its exact saved roster/revision must agree with the admitted table.
     pub fn commit_native_time(&mut self, sender: TableSender, envelope: &VttIntentEnvelope, roster: &Roster)
         -> Result<Vec<Outbound>, String> {
         let world = self.state.native.as_ref().ok_or("no native campaign")?;

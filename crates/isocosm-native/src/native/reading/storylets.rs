@@ -1,15 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Authored storylet conditions over accepted native nouns, not a table fold.
-
 use super::Reading;
 use isocosm_campaign::{StoryletError, StoryletProposal, StoryletResolution};
 use std::collections::{BTreeMap, BTreeSet};
 
 impl Reading<'_> {
-    /// Preserve the declared faction tags, private fact IDs, law keys and role
-    /// tags. Matching grants neither control nor a native act to its cast.
     pub fn resolve_storylet<'a, I>(&self, storylet: &StoryletProposal, hidden_fact_ids: I)
         -> Result<StoryletResolution, StoryletError>
     where I: IntoIterator<Item = &'a str> {

@@ -1,7 +1,4 @@
 #![cfg(feature = "endpoint")]
-//! A campaign founded on a pinned pack set (cases 1064, 1067) plays its
-//! edition as an unpinned one does, survives the save, and a pin the held
-//! pack no longer matches is refused rather than read.
 use chirograph::{IntentInvocation, IntentResult, ProjectionSnapshot};
 use cosmograph_overlay::Seat;
 use graphshell_endpoint::{IntentSink, ProjectionCatalog, ProjectionSource};

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 const NS = "http://www.w3.org/2000/svg";
 export function svg(tag, attrs = {}, content = "") {
     const el = document.createElementNS(NS, tag);
@@ -29,8 +26,6 @@ export function matchesRule(part, map, rule) {
         (rule === "repeat" && run === 0 && repeated(segment,map));
 }
 
-// A body-space box for each native part, in the front, side and top dimetric faces.
-// World Y is up. All founder frames in this growth map have zero yaw.
 const palettes = {
     stem: ["#b3bb85", "#829265", "#566f50"],
     fronds: ["#9ec19f", "#6d9a78", "#4e795c"],
@@ -38,8 +33,6 @@ const palettes = {
 };
 function project([x, y, z]) { return [x - z, (x + z) / 2 - y]; }
 
-// Rotate in body space before projection. Bend each fixing leaf about the
-// centre of its attached face so the point on the stem stays fixed.
 function bodyPoint(part, vertex, turn, bend, socketSign) {
     let [x,y,z] = vertex;
     if (bend && part.cells["function:fix"]) {
@@ -88,8 +81,6 @@ export function drawBody(root, founder, map, selected, onPart, turn=0, bend=0, p
         ];
         for (const [index, face] of faces.entries()) {
             const corners = face.map(([a,b,c]) => {
-                // Rotate face normals back into body space to select the three
-                // camera-facing surfaces at every quarter turn.
                 for (let i=0;i<turn;i++) [a,c]=[-c,a];
                 return [x+a*w,y+b*h,z+c*d];
             });
@@ -110,8 +101,6 @@ export function drawBody(root, founder, map, selected, onPart, turn=0, bend=0, p
     }
     const [l,t,r,b] = bounds, pad = onPart ? 2.5 : 1;
     if (onPart) {
-        // Name the functional tissue at its developed location, including when
-        // a repeat changes the number and placement of the fronds.
         for (const [rule, direction, title] of [["fronds",-1,"Fronds"],["gland",1,"Defence"]]) {
             const parts = founder.parts.filter(p => ruleForPart(p,map) === rule);
             if (!parts.length) continue;
@@ -161,7 +150,7 @@ export function graphEditor(root, choose) {
             if (Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))
                 positions[k] = [clamp(p[0],246),clamp(p[1],205)];
         }
-    } catch { /* Layout storage is optional. */ }
+    } catch { }
     const edges = links.map(() => svg("path", {class:"edge"}));
     root.append(...edges);
     const elements = {};
@@ -231,7 +220,6 @@ export function drawChart(root, frames, selected) {
             svg("text",{x:left-6,y:y(value)+3,"text-anchor":"end","font-size":10,fill:"#546356"},String(value)));
     }
     for (const [index,color] of ["#3b6855","#9c611e"].entries()) {
-        // A count changes at a tick boundary. Interpolating would invent fractional plants.
         const points = frames.map((f,i) => i ? `H ${x(i)} V ${y(f.living[index])}` : `M ${x(0)} ${y(f.living[index])}`);
         root.append(svg("path",{d:points.join(" "),fill:"none",stroke:color,"stroke-width":2.6,
             "stroke-dasharray":index ? "6 3" : "none"}));

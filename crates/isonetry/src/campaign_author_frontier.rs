@@ -1,6 +1,3 @@
-//! Recovery of acknowledged work from a revoked author. A historical
-//! membership revision by itself can never authorize a newly backdated edit.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use gemot::moot::{MootAccessLevel, MootGroupStore, MootMembershipAction, group::wire};
@@ -15,10 +12,6 @@ use crate::campaign_space::{
 
 pub(super) const PURPOSE: &str = "isocosm-author-frontier/v1";
 
-/// Carried by one signed author-lane operation from the persona that signed
-/// the corresponding accepted Gemot removal. `heads` names the last kept
-/// operation per key. `accepted` lets a late receiver validate old records
-/// before insertion even when they arrive before the rest of that key's log.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AuthorRevocationFrontier {
@@ -29,8 +22,6 @@ pub struct AuthorRevocationFrontier {
     pub author: [u8; 32],
     pub heads: Vec<([u8; 32], [u8; 32])>,
     pub accepted: BTreeSet<[u8; 32]>,
-    /// Opaque leaf digests for the other scopes in the same group cutoff.
-    /// Neither their addresses nor their held operation ids travel here.
     pub siblings: BTreeSet<[u8; 32]>,
 }
 
@@ -88,8 +79,6 @@ impl AuthorRevocationFrontier {
         Ok(())
     }
 
-    /// The actual signed Gemot action commits this digest. The hash of that
-    /// operation cannot be in the preimage, since it includes the digest.
     pub(super) fn commitment(
         &self,
         campaign: [u8; 32],
@@ -150,8 +139,6 @@ impl AuthorRevocationFrontier {
                 "the author frontier does not name this settled author group",
             ));
         }
-        // Retention and even a known ancestry edge are insufficient when
-        // Gemot's strong-remove resolver suppresses a membership action.
         let current = group
             .group()
             .await

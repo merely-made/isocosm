@@ -1,21 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The main view: the ruled terrarium section, brick-traced.
-//!
-//! [`isometer::Scene`] projects bodies and traces the terrain depth. The lit
-//! body tenant reads that pre-pass; Netrender layers its transparent target
-//! over the traced colour. What stays here is the vessel's policy over it:
-//! which Ground the map binds, where the slab sits, which body is posed, and
-//! how the traced texture reaches the surface. The input is a native
-//! [`SiteScene`]: the played critter's lifted site and its placed bodies.
-//!
-//! Which way it looks is [`camera`]'s, a host flag; none of the modes moves
-//! the hash.
-
 pub(crate) mod bodies;
 mod camera;
 mod capture;
@@ -36,11 +18,9 @@ mod view;
 
 pub use bodies::{BodyMode, DEFAULT_BODY_BUDGET, DEFAULT_LIGHT_STEP};
 pub use inspection::BodySelection;
-/// The frame receipt is `isometer`'s; re-exported for the receipts.
 pub use isometer::BodyFrameStats;
 
 pub use camera::{CameraMode, Framing, OBLIQUE_DEGREES, SLAB_DEPTH, TERRARIUM_DEGREES};
-/// The cull window is `isometer`'s; re-exported for the roster.
 pub use isometer::SlabWindow;
 
 use isometer::core::BodyDocument;
@@ -52,54 +32,39 @@ use isometer::{
     Scene, SceneFrame, SceneVolumes, framed_bricks,
 };
 
-/// The default slab half-height, ruled 2026-08-29; a host may carry another.
 pub const SLAB_HALF_HEIGHT: f32 = 28.0;
 const PALETTE: u32 = 3;
 
-/// Voxels one arrow-key press shifts the section by. Presentation only: this
-/// number never reaches an intent.
 pub const PAN_STEP: f32 = 2.0;
 
-/// A presentation-only offset added to the follow centre.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Pan {
     pub x: f32,
     pub y: f32,
 }
 
-/// One body the section draws, standing where the host placed it.
 #[derive(Clone, Debug)]
 pub struct PlacedBody {
     pub id: u64,
     pub document: BodyDocument,
-    /// Ground-frame root pivot when physical is present; the older
-    /// site-grain picture otherwise uses its presentation ground anchor.
     pub at: [i32; 3],
     pub physical: Option<mesocosm_runtime::spatial::Pose>,
-    /// Recent admitted native steps, for a viewport that missed intermediate roots.
     pub walks: Vec<Walk>,
     pub tint: [f32; 3],
-    /// What the skin is derived from: each part's matter and function cells.
     pub parts: Vec<isometer::PartSkin>,
-    /// The skin's function marks and colour table, filled by [`body_volumes`].
     pub materials: Vec<isometer::render::PartMaterial>,
     pub palette: Vec<isometer::PaletteColour>,
     pub alive: bool,
-    /// The pack's style for this body, resolved at projection (1182); `None`
-    /// takes the host's default.
     pub display: Option<isometer::BodyDisplay>,
 }
 
-/// The section's native input: a lifted site, its bodies, and who is played.
 #[derive(Clone)]
 pub struct SiteScene {
     pub site: u64,
     pub ground: Ground,
-    /// The lifted window the ground came from, which places patches (783).
     pub window: isometer::space::volume::Volume,
     pub bodies: Vec<PlacedBody>,
     pub played: Option<u64>,
-    /// Generated, envelope-preserving voxel forms for native body documents.
     pub volumes: DeclaredExtentVolumes,
     pub walking: Option<cosmograph::spatial::embodiment::Walking>,
 }
@@ -116,7 +81,6 @@ impl From<[cosmograph::spatial::Pose;2]> for Walk {
 pub(crate) use bodies::{body_volumes, skin_parts};
 
 impl SiteScene {
-    /// Where body `id` stands in this scene, if it is here.
     pub fn at(&self, id: u64) -> Option<[i32; 3]> {
         self.body(id).map(|b| b.at)
     }
@@ -126,25 +90,19 @@ impl SiteScene {
     }
 }
 
-/// The host's presentation reads for one frame. None of it is world state.
 #[derive(Clone, Copy)]
 pub struct SectionFrame<'a> {
     pub scene: &'a SiteScene,
-    /// Bricks changed since the ground was bound; empty for a rebound one.
     pub dirty: &'a [[i16; 3]],
     pub centre: [f32; 3],
-    /// The controlled critter, at full capsule fidelity.
     pub pose: Option<&'a CritterPose>,
-    /// Everything else alive in the slab.
     pub roster: &'a [CritterPose],
 }
-/// Enclosed ground's darkening unless `--ambient-occlusion` says otherwise.
 pub const DEFAULT_AMBIENT_OCCLUSION: f32 = 0.5;
 
 pub struct Section {
     device: wgpu::Device,
     queue: wgpu::Queue,
-    /// Shared projection, queries and traced terrain.
     scene: Scene,
     residency: std::cell::RefCell<Residency>,
     columns: Option<isometer::ColumnTerrain>,
@@ -157,19 +115,13 @@ pub struct Section {
     terrain_appearance: Option<isometer::lens::TerrainAppearance>,
     width: u32,
     height: u32,
-    /// How much world this section frames. Presentation, so it lives beside the
-    /// device rather than in the world.
     half_height: f32,
-    /// Which way it looks. Presentation, beside the half-height and for the
-    /// same reason: it frames the world and decides nothing in it.
     mode: CameraMode,
     view_depth: Option<f32>,
-    /// A perspective camera standing in for the slab, set by the host.
     perspective: Option<isometer::SlabCamera>,
     custom_forward: Option<[f32; 3]>,
     body_mode: BodyMode,
     body_budget: usize,
-    /// The Mesocosm facts the scene is handed rather than the ones it derives.
     host_bodies: bodies::HostBodies,
     composite: Composite,
 }
@@ -179,9 +131,6 @@ impl Section {
         (self.body_mode == BodyMode::Smooth && self.body_tenant.animating())
             || (self.body_mode == BodyMode::Hybrid && self.scene.hybrid_needs_frame())
     }
-    /// Binds a lifted site's Ground and builds the scene on the host's own
-    /// device. `format` is the surface's, for the composite that lands
-    /// the traced frame under the HUD.
     pub fn new(
         host: &::tenant::HostDevice,
         width: u32,
@@ -229,7 +178,6 @@ impl Section {
         })
     }
 
-    /// Rebinds the terrain to another lifted Ground: a new site, or new edits.
     pub fn set_ground(&mut self, _ground: &Ground) -> Result<(), String> {
         self.columns = None;
         self.bands = None;
@@ -251,14 +199,10 @@ impl Section {
             .resize(&self.device, [self.width, self.height]);
     }
 
-    /// Aspect comes from the window rather than a fixed 16:9, so a resized
-    /// section stretches nothing.
     fn aspect(&self) -> f32 {
         self.width as f32 / self.height.max(1) as f32
     }
 
-    /// Which way this section is looking. The receipt names it, so a capture
-    /// can be told apart from the next one.
     pub fn mode(&self) -> CameraMode {
         self.mode
     }
@@ -313,14 +257,10 @@ impl Section {
         self.body_tenant.set_light(intensity);
     }
 
-    /// How much enclosed ground darkens, 0 for none to 1.
     pub fn set_ambient_occlusion(&mut self, weight: f32) {
         self.scene.set_ambient_occlusion(weight);
     }
 
-    /// One light block for terrain and bodies (472), from the sim's sun at
-    /// the presented tick. Unset, both read ruling 970's fixed sun. An
-    /// invalid block is refused and both keep their light.
     pub fn set_sky(&mut self, block: isometer::LightBlock) -> Result<(), String> {
         self.scene
             .set_light(block.clone())
@@ -329,17 +269,14 @@ impl Section {
         Ok(())
     }
 
-    /// Transparent lit bodies, layered over the terrain by Netrender.
     pub fn body_view(&self) -> Option<wgpu::TextureView> {
         (self.body_mode == BodyMode::Smooth).then(|| self.body_tenant.view())
     }
 
-    /// How much world the section frames, in voxels of half-height.
     pub fn half_height(&self) -> f32 {
         self.half_height
     }
 
-    /// Host-owned framing, shared by terrain rays, body depth and culling.
     pub fn set_half_height(&mut self, half: f32) {
         let half = half_height_or_default(half);
         if self.half_height != half {
@@ -348,15 +285,10 @@ impl Section {
         }
     }
 
-    /// The world box this camera actually shows, from the camera's own
-    /// numbers. What falls outside cannot reach a pixel, so it is what the
-    /// roster culls against.
     pub fn slab_window(&self, centre: [f32; 3]) -> SlabWindow {
         self.view(centre).window()
     }
 
-    /// Roster members the last traced frame drew. The receipt's evidence that
-    /// the section shows the ecology rather than one body.
     pub fn last_roster_members(&self) -> u32 {
         let stats = &self.scene.bodies().stats;
         if self.body_mode != BodyMode::Capsules {
@@ -368,15 +300,12 @@ impl Section {
             .map_or(0, |diagnostics| diagnostics.roster_members)
     }
 
-    /// Capsules the last frame's roster members carried past their budget. The
-    /// widest are kept, so this is detail spent rather than bodies lost.
     pub fn last_roster_capsules_dropped(&self) -> u32 {
         self.scene
             .last_trace_diagnostics()
             .map_or(0, |diagnostics| diagnostics.roster_capsules_dropped)
     }
 
-    /// Traces one frame into the tenant-owned display texture.
     pub fn render(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,
@@ -505,15 +434,11 @@ impl Section {
         Ok(())
     }
 
-    /// The completed terrain texture imported by Netrender's frame graph.
     pub fn display_texture(&self) -> &wgpu::Texture {
         self.scene.display_texture()
     }
 }
 
-/// The half-height a host actually frames with: its own, or the default when
-/// it named none. One reading, so the camera and the follow centre's clamp
-/// cannot disagree about how tall the frame is.
 pub fn half_height_or_default(configured: f32) -> f32 {
     if configured > 0.0 {
         configured
@@ -522,8 +447,6 @@ pub fn half_height_or_default(configured: f32) -> f32 {
     }
 }
 
-/// Where the slab sits: on the followed body plus the pan, clamped so the
-/// frame never dips below bedrock. Presentation only.
 pub fn centre_on(at: [i32; 3], pan: Pan, half_height: f32, mode: CameraMode) -> [f32; 3] {
     if mode.is_surface() {
         let [right, up, _] = mode.basis();

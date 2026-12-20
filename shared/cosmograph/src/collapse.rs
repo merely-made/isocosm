@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A world's explicit global predicate, independent of regional heuristics.
-
 use crate::{Result, rules::{AccountKind, Expr, Reading, Rules}, schema::{Id, Key, Method, Tick},
     simulation::{Genesis, Simulation}};
 use serde::{Deserialize, Serialize};
@@ -23,11 +18,9 @@ pub struct PopulationFilter {
 pub enum WorldReading {
     Tick,
     Population { selector: PopulationFilter },
-    /// Each selected body's native books, including its parts, counted once.
     Matter { selector: PopulationFilter, accounts: BTreeSet<Key> },
     SiteAccount { site: Id, account: Key },
     SiteCondition { site: Id, condition: Key },
-    /// Registered territory/surface stocks retain native place/host identity.
     Spread { at: crate::spread::Substrate, identity: crate::spread::Identity },
 }
 
@@ -35,11 +28,9 @@ pub enum WorldReading {
 #[serde(deny_unknown_fields)]
 pub struct Predicate {
     pub inputs: BTreeMap<Key, WorldReading>,
-    /// Existing Query::Computed semantics: zero is false, nonzero is true.
     pub condition: Expr,
 }
 
-/// Trusted native truth; player views expose the lifecycle phase, not these inputs.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CollapseReading {
     pub tick: Tick,
@@ -174,9 +165,6 @@ impl Simulation {
     }
 }
 
-/// The world's declared total collapse (ruling 891): no living organism
-/// remains. World bodies and the participant seat are inert, so they never
-/// count, and no lineage is named, so speciation cannot dodge it.
 pub(crate) fn extinction() -> Predicate {
     let living: Key = "world:living".into();
     Predicate {
@@ -187,7 +175,6 @@ pub(crate) fn extinction() -> Predicate {
                 alive: true,
             },
         })]),
-        // AtLeast(0, n) is one exactly while n is zero.
         condition: Expr::AtLeast(Box::new(Expr::Const(0)), Box::new(Expr::Read(Reading::Kept { name: living }))),
     }
 }

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H3 in the sim (case 1312): each edit is written once
-//! into the site stores, the volume is read from them and never replayed,
-//! a save keeps them, and an older save builds them from its edits at load.
-//! The replay is the oracle here and nowhere else.
-
 use cosmograph::{
     Command, Execution, Founding, Session,
     map::{Grid, Layout},
@@ -29,8 +21,6 @@ fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     draw(seed, domain, values) % n
 }
 
-/// `n` edits drawn near the surfaces of the world's sites, some reaching
-/// across a border, filled with the world's solid materials or carved.
 fn drawn(seed: u64, session: &Session, n: u64) -> Vec<(u64, Edit)> {
     let atlas = session.sim.atlas().unwrap();
     let sites = atlas.sites();
@@ -87,7 +77,6 @@ fn edited(seed: u64, n: u64) -> Session {
     session
 }
 
-/// A window around each edit, at its own site, reaching across borders.
 fn windows(session: &Session) -> Vec<(u64, [i64; 2], [i64; 2])> {
     let side = session.sim.atlas().unwrap().footprint().side as i64;
     session
@@ -108,7 +97,6 @@ fn windows(session: &Session) -> Vec<(u64, [i64; 2], [i64; 2])> {
         .collect()
 }
 
-/// The cells of every edit's window, as the sim reads them.
 fn cells(session: &Session, windows: &[(u64, [i64; 2], [i64; 2])]) -> Vec<Volume> {
     windows
         .iter()
@@ -134,7 +122,6 @@ fn the_sims_stored_volume_is_the_replayed_volume() {
         for (&(site, min, max), stored) in windows.iter().zip(cells(&session, &windows)) {
             let replay = Volume::lift(&atlas, site, min, max, 64, &edits).unwrap();
             assert!(stored.same_cells(&replay), "site {site} of seed {seed}");
-            // Control: the replay without the last edit differs somewhere.
             let short =
                 Volume::lift(&atlas, site, min, max, 64, &edits[..edits.len() - 1]).unwrap();
             stale += u32::from(!short.same_cells(&replay));
@@ -167,7 +154,6 @@ fn a_save_round_trip_keeps_the_stores_and_the_volume() {
     }
 }
 
-/// `w` as a save before v6 witnessed it: without the stores.
 fn older(w: &Witness) -> Witness {
     let kept: Vec<_> = w
         .entries()
@@ -198,7 +184,6 @@ fn an_older_save_builds_its_stores_from_its_edits() {
     {
         assert!(a.same_cells(b));
     }
-    // Control: a current save that lost its stores' entry is refused.
     saved.version = cosmograph::history::SAVE_VERSION;
     let json = serde_json::to_vec(&saved).unwrap();
     assert!(Session::load_json(&json, Execution::Individuals).is_err());

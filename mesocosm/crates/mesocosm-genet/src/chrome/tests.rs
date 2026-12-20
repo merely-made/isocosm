@@ -77,8 +77,6 @@ fn legacy_presented(chrome: &Chrome, source: &wgpu::Texture) -> wgpu::Texture {
             multiview_mask: None,
         });
     }
-    // A separate compositor models the old Section-owned full-frame draw.
-    // Its rectangle cannot be rewritten by the chrome draw below.
     let legacy = Composite::new(&chrome.device, SURFACE_FORMAT);
     legacy.draw(
         &chrome.device,

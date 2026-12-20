@@ -1,9 +1,3 @@
-//! The character-sheet overlay. Rendered entirely from plain data: the
-//! sheet's field values (core `SheetData`), the host-supplied schema
-//! (labels), and the host-precomputed derived stats. The view names no
-//! rules and holds no scripting engine; the system plugin lives in the
-//! host.
-
 use cambium::{clickable, el, text};
 use isocosm_campaign::EquipmentSlot;
 use isocosm_core::FieldValue;
@@ -11,7 +5,6 @@ use isocosm_core::FieldValue;
 use crate::board::UiChild;
 use crate::state::UiState;
 
-/// The open sheet as an overlay, or `None` when no sheet is open.
 pub fn sheet_overlay(ui: &UiState) -> Option<UiChild> {
     let id = ui.open_sheet?;
     let stored_sheet = ui.map.sheet(id)?;
@@ -21,7 +14,6 @@ pub fn sheet_overlay(ui: &UiState) -> Option<UiChild> {
 
     let mut body: Vec<UiChild> = Vec::new();
 
-    // Editable fields (name shown in the panel title). Int fields get steppers.
     for (key, label, is_int) in &schema.fields {
         if key == "name" {
             continue;
@@ -31,17 +23,10 @@ pub fn sheet_overlay(ui: &UiState) -> Option<UiChild> {
             Some(FieldValue::Text(s)) => s.clone(),
             Some(FieldValue::Bool(b)) => b.to_string(),
             Some(FieldValue::Float(f)) => f.to_string(),
-            // Nested fields get real editors with the item/inventory
-            // views (worldbuilding W1); show a count until then.
             Some(FieldValue::List(items)) => format!("{} entries", items.len()),
             Some(FieldValue::Map(m)) => format!("{} entries", m.len()),
             None => "-".to_owned(),
         };
-        // Steppers only for whoever may actually commit the edit. A joined
-        // player's `SheetSet` is refused by the authority (a sheet holds every
-        // number the rules read, so damage arrives adjudicated instead), and a
-        // button that silently fails is worse than no button -- the same reason
-        // the overmap's Expand chip is off at the model rather than hidden.
         let row: UiChild = if *is_int && ui.can_edit_inventory {
             let dec = key.clone();
             let inc = key.clone();
@@ -68,7 +53,6 @@ pub fn sheet_overlay(ui: &UiState) -> Option<UiChild> {
         body.push(row);
     }
 
-    // Derived stats (system-agnostic: whatever the schema declares).
     if !schema.derived.is_empty() {
         body.push(Box::new(
             el("div", text("Modifiers")).attr("class", "sheet-heading"),
@@ -85,7 +69,6 @@ pub fn sheet_overlay(ui: &UiState) -> Option<UiChild> {
         body.push(crate::widgets::stat_list(pairs, "sheet-mods"));
     }
 
-    // Actions: each rolls through the system.
     if !schema.actions.is_empty() {
         body.push(Box::new(
             el("div", text("Actions")).attr("class", "sheet-heading"),
@@ -95,8 +78,6 @@ pub fn sheet_overlay(ui: &UiState) -> Option<UiChild> {
             .iter()
             .map(|(k, label, targeted)| {
                 let key = k.clone();
-                // A targeted action reads as a verb aimed at someone, so mark it
-                // rather than letting it look like another passive check.
                 let class = if *targeted { "btn btn-attack" } else { "btn" };
                 Box::new(clickable(
                     el("div", text(label.clone())).attr("class", class),

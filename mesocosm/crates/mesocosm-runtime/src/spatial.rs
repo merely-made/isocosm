@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Saved game geometry, bound to native bodies, places and terrain (833).
-
 use std::collections::{BTreeMap, BTreeSet};
 use cosmograph::{Session, schema::{Border, Id}, simulation::Simulation, operations::{Pending, Window}};
 use cosmograph_overlay::{ActKey, EntityHandle, PlaceHandle, Tick,
@@ -40,10 +35,8 @@ mod sight;
 pub mod graft;
 pub use sight::{SightConfig, SightedSetup};
 
-/// Exact root-pivot pose in the site's base cells; no presentation scale.
 pub use cosmograph::spatial::Pose;
 
-/// Explicit geometry used only if its process is chosen.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Operation {
@@ -66,7 +59,6 @@ pub struct Placement {
     pub operations: BTreeMap<String, Operation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub places: Option<isometer_space::places::Rules>,
-    /// This exact native visit, not a remembered pose from a prior journey.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resident_since: Option<u64>,
 }
@@ -82,7 +74,6 @@ pub struct Game {
     pub sight: Option<SightConfig>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub continuation: Option<crate::continuation::Continuation>,
-    // Keep last: physical_digest appends this cached field to the JSON prefix.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ecology: Option<crate::runtime::ecology::Seal>,
 }
@@ -130,12 +121,10 @@ impl Game {
         else if self.sight.is_some() { SIGHT_VERSION } else { UNMARKED_VERSION }
     }
 
-    /// A birth range marks its source before any future child ID exists.
     pub fn has_sight_source(&self) -> bool {
         self.sight.is_some() || self.driver.as_ref().is_some_and(|driver| driver.profile.has_birth_sight())
     }
 
-    /// Trusted authored geometry; this never moves or takes a native body.
     pub fn replace(&mut self, sim: &Simulation, placements: &[Placement]) -> Result<(), String> {
         self.version()?;
         if self.driver.is_some() { return Err("saved driver poses change only through admitted native spatial work".into()); }
@@ -162,9 +151,6 @@ impl Game {
         self.version()?;
         let request = &pending.request;
         let held = self.members.get(&request.actor).ok_or("chosen actor has no saved physical pose")?;
-        // A pending native action can follow an earlier native body/terrain
-        // change in this same tick. Revalidate the same actual cells, never
-        // substitute a presentation spot or a different native patch.
         let at = held.rebound(&pending.sim)?;
         at.check(&pending.sim)?;
         if at.patch != request.patch || at.body_revision != request.body_revision
@@ -185,7 +171,6 @@ impl Game {
         })
     }
 
-    /// Both candidates stay private until every native operation is admitted.
     pub fn advance(&mut self, session: &mut Session, access: cosmograph_overlay::OrdinaryAccess)
         -> Result<cosmograph::flows::FlowResult<cosmograph::simulation::Work>, crate::Refusal> {
         if access.seat != cosmograph_overlay::Seat::Player || access.subject.is_none()

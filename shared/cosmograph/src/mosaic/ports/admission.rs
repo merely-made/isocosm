@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit port matching, shared by prospective selection and an actual meal.
-//! No caller receives a no-port fallback or an implicit source selector.
-
 use super::active;
 use crate::{
     ecology::{Categories, Flesh, Spoilage},
@@ -13,22 +7,15 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// A declaration explicitly admits every source line or only the named ones.
-/// An empty named set admits nothing; it is not an alias for every line.
 #[derive(Clone, Copy, Debug)]
 pub enum Sources<'a> {
     All,
     Only(&'a BTreeSet<Key>),
 }
 
-/// What is eaten beyond its provenance: living or dead, and, under the
-/// categories rule, whether it is tough plant tissue. A bare `bool` is the
-/// body's life with soft tissue, which is every meal before the rule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Eaten {
     pub alive: bool,
-    /// Whether the part bitten is tough; none where the whole body is meant
-    /// and either may be (a feed's reach is judged by either).
     pub tough: Option<bool>,
 }
 
@@ -39,54 +26,40 @@ impl From<bool> for Eaten {
 }
 
 impl Eaten {
-    /// What a bite of `part` of `prey` is: soft where the world sets no
-    /// categories rule or the bite is of the body's ledger.
     #[must_use]
     pub fn part(prey: &Entity, part: Option<PartId>, rules: &Rules) -> Self {
         let tough = rules.categories.is_some() && part.is_some_and(|id| crate::ecology::tough(prey, id));
         Self { alive: prey.alive, tough: Some(tough) }
     }
 
-    /// Living or dead matter of any part, for judging what a mouth could
-    /// ever reach (founding a feed's sources).
     #[must_use]
     pub fn any(alive: bool) -> Self {
         Self { alive, tough: None }
     }
 
-    /// The whole of `prey`, any part of it.
     #[must_use]
     pub fn body(prey: &Entity) -> Self {
         Self { alive: prey.alive, tough: None }
     }
 }
 
-/// Why a bite harms its eater.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Cause {
-    /// Flesh the mouth does not tolerate (spoilage).
     Flesh,
-    /// Tough plant matter the mouth cannot grind (categories).
     Tough,
 }
 
-/// Provenance resolved through the world's native account and lineage tables.
 #[derive(Clone, Copy, Debug)]
 pub struct Source<'a> {
     lineage: &'a str,
     kind: Option<NisKind>,
     alive: bool,
-    /// The world's spoilage rule, which widens what a mouth admits and
-    /// lets it harm instead of refuse.
     spoilage: Option<Spoilage>,
-    /// The world's categories rule, which classes dead matter and makes
-    /// tough plant matter harm a mouth that cannot grind it.
     categories: Option<Categories>,
     tough: Option<bool>,
 }
 
 impl<'a> Source<'a> {
-    /// Death is a state of the body offering this account, not a new nis kind.
     pub fn of(
         account: &str,
         eaten: impl Into<Eaten>,
@@ -112,13 +85,6 @@ impl<'a> Source<'a> {
         self.lineage
     }
 
-    /// Declared foods, independent of whether an organ currently holds its
-    /// supporting cells. Runtime admission checks readiness separately.
-    ///
-    /// Under the spoilage rule a mouth that admits living animal or
-    /// decomposer matter is a flesh mouth, and also bites dead flesh and
-    /// (where decomposer flesh is toxic) decomposer flesh; whether the bite
-    /// harms is [`Source::harms`], not a refusal (D36, D37).
     pub(crate) fn admitted_by(self, port: IntakePort) -> Result<(), Refusal> {
         let flesh_mouth = port.admits_live(NisKind::Consumer) || port.admits_live(NisKind::Decomposer);
         let bites_decomposer = self.spoilage.is_some_and(|s| s.decomposer_flesh_toxic)
@@ -146,9 +112,6 @@ impl<'a> Source<'a> {
         Ok(())
     }
 
-    /// The classes this dead matter may be, by its kingdom and the part
-    /// bitten: a plant's soft part is litter and its tough wood, either where
-    /// the part is not known, and the flesh of anything else carrion.
     fn classes(self) -> impl Iterator<Item = DeadClass> {
         let plant = self.kind == Some(NisKind::Producer);
         DeadClass::ALL.into_iter().filter(move |class| match (plant, class) {
@@ -159,14 +122,7 @@ impl<'a> Source<'a> {
         })
     }
 
-    /// Whether eating this matter at `class` harms a mouth with `port`: it
-    /// is admitted, and it is decomposer flesh the mouth neither admits as
-    /// living food nor tolerates, or it is dead animal or decomposer flesh
-    /// older than the mouth tolerates, or it is tough plant matter the mouth
-    /// cannot grind. None where no rule is set.
     pub(crate) fn harms(self, port: IntakePort, class: Flesh) -> Option<Cause> {
-        // A mouth gained after founding (by an edit, drift or arrival) has
-        // the tolerance its kind founds with, read here rather than stored.
         let port = self.spoilage.map_or(port, |rule| rule.founded(port));
         let port = self.categories.map_or(port, |rule| rule.founded(port));
         if self.admitted_by(port).is_err() {
@@ -220,8 +176,6 @@ fn ready(part: &Part) -> Result<crate::process::IntakePort, Refusal> {
     active(part).ok_or(Refusal::DormantPort)
 }
 
-/// The same answer for a proposed meal and the matter it actually takes.
-/// The caller binds the addressed living intake part and supplies its selector.
 pub fn check(part: &Part, sources: Sources<'_>, source: Source<'_>) -> Result<(), Refusal> {
     let port = ready(part)?;
     if let Sources::Only(lines) = sources {
@@ -232,8 +186,6 @@ pub fn check(part: &Part, sources: Sources<'_>, source: Source<'_>) -> Result<()
     source.admitted_by(port)
 }
 
-/// Admitted positive holdings, for the same addressed source part or body
-/// ledger that a prospective target and its eventual meal will read.
 pub fn offered(
     intake: &Part,
     sources: Sources<'_>,
@@ -308,10 +260,8 @@ mod tests {
             assert_eq!(plant(Some(false)).admitted_by(port).is_ok(), soft);
             assert_eq!(plant(Some(true)).admitted_by(port).is_ok(), hard);
             assert_eq!(animal.admitted_by(port).is_ok(), flesh);
-            // A feed that reaches the whole body can use a mouth for either.
             assert_eq!(plant(None).admitted_by(port).is_ok(), soft || hard);
         }
-        // Without the rule a limit is not read: the mouth takes all dead stock as before.
         let unruled = Source { categories: None, ..plant(Some(true)) };
         assert!(unruled.admitted_by(litter).is_ok());
     }
@@ -335,10 +285,8 @@ mod tests {
         assert_eq!(tough.harms(bulk.tolerating(Tolerance::ToughPlant), Flesh::Fresh), None);
         assert_eq!(kind_of(Some(NisKind::Producer), true, Some(false)).harms(bulk, Flesh::Fresh), None, "soft tissue is not harmful");
         assert_eq!(kind_of(Some(NisKind::Producer), true, None).harms(bulk, Flesh::Fresh), None, "an unknown part is not judged");
-        // Dead wood to the root, which grinds by founding.
         let wood = kind_of(Some(NisKind::Producer), false, Some(true));
         assert_eq!(wood.harms(IntakePort::deadstock(), Flesh::Fresh), None);
-        // The rule unset, nothing harms.
         assert_eq!(Source { categories: None, ..tough }.harms(bulk, Flesh::Fresh), None);
     }
 

@@ -8,21 +8,11 @@ description = "Mesocosm's view layer: sceno adapters that disclose world facts a
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-# The adapter-first posture, ruled 2026-08-02: this crate translates world
-# facts into sceno scores, scenomise solves placement, and the leaves here
-# paint the solved scene. If a layout is ever computed in this crate, it is
-# in the wrong crate; if a rule is, doubly so.
 [dependencies]
 cosmograph = { workspace = true }
-# The runtime's windows, refusals and review the panels put in words.
 mesocosm-runtime = { workspace = true }
 isometer-core = { workspace = true }
-# The cambium lane's half of this crate: view fns and the sheet that styles
-# them. Host-agnostic, exactly as the painted leaves below are.
 cambium = { workspace = true }
-# M3 of the isomere plan: the wing GUI layer. The trait board's candidate rows
-# are isomere's shared journal row, passing the board's own class names so its
-# raster does not move; nothing else here is isomere's.
 isomere = { path = "../../../shared/isomere" }
 sceno = { workspace = true }
 scenomise = { workspace = true }

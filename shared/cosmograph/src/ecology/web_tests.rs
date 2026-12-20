@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A web of diets beside the web of levels, and S10's stabilizer arms on it.
-
 use super::*;
 use crate::{Execution, Session, directing::Played, lineage::boundary, schema::Key};
 use std::collections::BTreeSet;
@@ -52,7 +47,6 @@ fn a_web_of_diets_feeds_each_role_on_its_prey() {
     }
 }
 
-/// The feeds that eat living producers: the grazer's and the omnivore's.
 fn producer_feeds(g: &Genesis) -> Vec<String> {
     let producers: Vec<&String> = g
         .lineages
@@ -72,9 +66,6 @@ fn producer_feeds(g: &Genesis) -> Vec<String> {
         .collect()
 }
 
-/// SC1's measured assessment, as an arm only: a feeder can take nothing
-/// from a living producer that would leave it below `reserve`, as a plant
-/// regrows from what grazing cannot reach.
 fn with_reserve(mut g: Genesis, reserve: u64) -> Genesis {
     for id in producer_feeds(&g) {
         for q in &mut g.rules.processes.get_mut(&id).unwrap().requires {
@@ -86,16 +77,11 @@ fn with_reserve(mut g: Genesis, reserve: u64) -> Genesis {
     g
 }
 
-/// A reserve that grazing cannot push below the producer's birth gate: a
-/// feeder takes only what a producer holds above it.
 fn above_gate(g: Genesis) -> Genesis {
     let gate = Rates::A1.birth_gate(Founding::default().stock_min, false);
     with_reserve(g, gate + Rates::A1.meal(true) - 1)
 }
 
-/// SC1 keyed on place, as an arm only: one site in `every` is a refuge where
-/// nothing eats a living producer. The omnivore cannot feed there at all,
-/// since its one feed admits grazers too.
 fn with_refuges(mut g: Genesis, every: usize) -> Genesis {
     let grazed = "arm:grazed".to_owned();
     g.rules.conditions.insert(grazed.clone());
@@ -113,9 +99,6 @@ fn with_refuges(mut g: Genesis, every: usize) -> Genesis {
     g
 }
 
-/// SC2's interference on the bite, as an arm only: a site affords `bites`
-/// meals of living producers a tick, up to ten ticks' worth, shared among
-/// whoever feeds there. The omnivore's meals of grazers draw on it too.
 fn with_forage(mut g: Genesis, bites: u64) -> Genesis {
     let forage = "arm:forage".to_owned();
     g.rules.accounts.insert(forage.clone(), AccountKind::Time);
@@ -154,10 +137,6 @@ fn with_forage(mut g: Genesis, bites: u64) -> Genesis {
     g
 }
 
-/// Producers stand still, as the forms-of-life brief has a fed producer do:
-/// every route's move asks for a trait only the other roles carry. Without
-/// it a producer below its hunger line, as each parent is after a birth,
-/// takes the routes like any member.
 fn sessile(mut g: Genesis) -> Genesis {
     let moves = "arm:moves".to_owned();
     g.rules.traits.insert(moves.clone());
@@ -176,7 +155,6 @@ fn sessile(mut g: Genesis) -> Genesis {
     g
 }
 
-/// Members of each role every 30 ticks of `g`, to `ticks` or extinction.
 fn census(g: Genesis, web: Web, lineages: u32, label: &str, ticks: u64) {
     let mut s = Session::new(g, Execution::Individuals).unwrap();
     let names: Vec<String> = (0..lineages)
@@ -197,9 +175,6 @@ fn census(g: Genesis, web: Web, lineages: u32, label: &str, ticks: u64) {
     println!("  {}", row.join("  "));
 }
 
-/// Members of each role every 30 ticks: a web of levels, a web of diets,
-/// and a web of diets with SC1's reserve, on the same seeds.
-/// `cargo test web_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn web_readout() {
@@ -211,10 +186,6 @@ fn web_readout() {
     }
 }
 
-/// The refuges SC1 and SC2 might take on a web of diets: producers walking
-/// and standing still, a refuge in one site of four on each, and on sessile
-/// producers a reserve above the birth gate and a bite a site per tick.
-/// `cargo test refuge_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn refuge_readout() {
@@ -235,9 +206,6 @@ fn refuge_readout() {
     }
 }
 
-/// What the consumers lack once producers hold, on sessile producers: a
-/// lower reserve, and a refuge in a world whose predators cannot feed.
-/// `cargo test consumer_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn consumer_readout() {
@@ -255,7 +223,6 @@ fn consumer_readout() {
     }
 }
 
-/// A role's feed taken away, so its members live on what they hold.
 fn unfed(mut g: Genesis, role: Role) -> Genesis {
     for i in (0..5).filter(|&i| Role::of(Web::Diets, i) == role) {
         g.rules.processes.remove(&format!("ecology:feed-{i}"));
@@ -263,19 +230,15 @@ fn unfed(mut g: Genesis, role: Role) -> Genesis {
     g
 }
 
-/// The lineages that carry `kind`.
 fn of_kind(g: &Genesis, kind: &str) -> BTreeSet<Key> {
     g.lineages.iter().filter(|(_, l)| l.traits.contains(kind)).map(|(k, _)| k.clone()).collect()
 }
 
-/// The birth process of each lineage that carries `kind`.
 fn births_of<'a>(g: &'a mut Genesis, kind: &str) -> impl Iterator<Item = &'a mut Process> {
     let ids: BTreeSet<Key> = of_kind(g, kind).iter().map(|l| l.replace("lineage:", "ecology:birth-")).collect();
     g.rules.processes.values_mut().filter(move |p| ids.contains(&p.id))
 }
 
-/// SC3's propagules: a producer's young land at a neighbouring site with
-/// the chance out of a hundred every site's medium holds.
 fn scattered(mut g: Genesis, chance: i64) -> Genesis {
     let wind = "arm:wind".to_owned();
     g.rules.conditions.insert(wind.clone());
@@ -292,9 +255,6 @@ fn scattered(mut g: Genesis, chance: i64) -> Genesis {
     g
 }
 
-/// SC1's type III as a threshold: a feeder eats a living producer only
-/// where at least `fewest` producers stand. The omnivore's meals of grazers
-/// wait on it too, its one feed admitting both.
 fn type_iii(mut g: Genesis, fewest: u64) -> Genesis {
     let among = of_kind(&g, "life:producer");
     for id in producer_feeds(&g) {
@@ -304,8 +264,6 @@ fn type_iii(mut g: Genesis, fewest: u64) -> Genesis {
     g
 }
 
-/// SC2's per-place ceiling: a consumer bears young only where fewer than
-/// `most` of its own lineage stand.
 fn ceiling(mut g: Genesis, most: u64) -> Genesis {
     for p in births_of(&mut g, "life:consumer") {
         let own = p.id.replace("ecology:birth-", "lineage:");
@@ -331,7 +289,6 @@ fn a_count_of_members_reads_the_site() {
         seen += counted;
     }
     assert!(seen > 0, "producers stand somewhere");
-    // The actor counts itself, so fewer than one never holds.
     let barren = |amount| {
         let mut g = founding(9, Web::Diets, 5).generate().unwrap();
         for p in births_of(&mut g, "life:producer") {
@@ -379,10 +336,6 @@ fn a_scattered_child_lands_next_door() {
     assert!(away > 0 && home == 0, "a full wind carries every child: {home}/{away}");
 }
 
-/// The stabilizers a count of members and a scattering medium allow, on a
-/// web of diets: producers' young carried by a wind, a grazer that stops
-/// where producers are few, and a consumer that breeds only where its kind
-/// is few. `cargo test stabilizer_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn stabilizer_readout() {
@@ -403,8 +356,6 @@ fn stabilizer_readout() {
     }
 }
 
-/// Type III at every level: each feed on the living waits where fewer than
-/// `fewest` of the lineages it eats stand.
 fn type_iii_all(mut g: Genesis, fewest: u64) -> Genesis {
     for p in g.rules.processes.values_mut() {
         let Some(t) = p.target.as_ref().filter(|t| t.alive == Some(true) && !t.among.is_empty()) else {
@@ -416,10 +367,6 @@ fn type_iii_all(mut g: Genesis, fewest: u64) -> Genesis {
     g
 }
 
-/// Two further steps on the stabilizer arms: type III on every feed of
-/// the living, so predators too stop where their prey are few; and a refuge
-/// with a wind and a ceiling together.
-/// `cargo test combined_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn combined_readout() {
@@ -440,7 +387,6 @@ fn combined_readout() {
     }
 }
 
-/// Upkeep paid `slower` times less often by every lineage in `roles`.
 fn easier(mut g: Genesis, roles: &[Role], slower: u64) -> Genesis {
     for i in (0..5).filter(|&i| roles.contains(&Role::of(Web::Diets, i))) {
         let upkeep = g.rules.processes.get_mut(&format!("ecology:upkeep-{i}")).unwrap();
@@ -449,10 +395,6 @@ fn easier(mut g: Genesis, roles: &[Role], slower: u64) -> Genesis {
     g
 }
 
-/// The best stabilizer arm (sessile producers, a refuge in one site of
-/// four, wind 30, ceiling 6) with consumers' upkeep halved: whether
-/// consumers then live on what producers make.
-/// `cargo test rates_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn rates_readout() {
@@ -477,7 +419,6 @@ fn rates_readout() {
     }
 }
 
-/// Each consumer's feeds, by lineage.
 fn feeds(g: &mut Genesis) -> impl Iterator<Item = (u32, &mut Process)> {
     g.rules.processes.iter_mut().filter_map(|(id, p)| {
         let i: u32 = id.strip_prefix("ecology:feed-")?.parse().ok()?;
@@ -485,8 +426,6 @@ fn feeds(g: &mut Genesis) -> impl Iterator<Item = (u32, &mut Process)> {
     })
 }
 
-/// A meal's loss: of each consumer bite, `lost` returns to the site at once
-/// as soil (dung), and only the rest builds body.
 fn lossy(mut g: Genesis, lost: u64) -> Genesis {
     for (i, feed) in feeds(&mut g) {
         feed.effects.push(Effect::Spend {
@@ -499,7 +438,6 @@ fn lossy(mut g: Genesis, lost: u64) -> Genesis {
     g
 }
 
-/// Satiety: a consumer feeds only while it holds less than `full`.
 fn sated(mut g: Genesis, full: u64) -> Genesis {
     for (i, feed) in feeds(&mut g) {
         feed.requires.push(Query::Below { who: Binding::Actor, key: format!("matter:{i}-0"), amount: full });
@@ -507,10 +445,6 @@ fn sated(mut g: Genesis, full: u64) -> Genesis {
     g
 }
 
-/// Consumers keep a third of each bite and feed only while hungry (below
-/// the 10 a founded body holds, the mind's hunger line), alone and with the
-/// stabilizer arms: whether overshoot was the meal's arithmetic.
-/// `cargo test loss_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn loss_readout() {
@@ -535,12 +469,6 @@ fn loss_readout() {
     }
 }
 
-/// A1's consumer rates rederived for a third kept of each bite. A grazer
-/// breeding at A1's pace (a child of 8 every 14 ticks, upkeep 1 every 10)
-/// needs about 0.67 a tick of body, so 2 a tick eaten: meals of 6 every 3
-/// ticks, 4 of them dung. Fed only while below 10, a grazer at rest eats
-/// 0.3 a tick and a producer grows 0.8, so a producer carries about 2.7
-/// grazers at rest and 0.4 breeding. A short bite still pays 4 to dung.
 fn third_kept(mut g: Genesis) -> Genesis {
     for (_, feed) in feeds(&mut g) {
         for e in &mut feed.effects {
@@ -552,8 +480,6 @@ fn third_kept(mut g: Genesis) -> Genesis {
     sated(lossy(g, 4), 10)
 }
 
-/// The founding's consumers cut to every third cohort: producers outweigh
-/// what eats them about five times rather than a pyramid's 5 to 3.
 fn plants_first(mut g: Genesis) -> Genesis {
     let consumers = of_kind(&g, "life:consumer");
     let mut n = 0;
@@ -567,9 +493,6 @@ fn plants_first(mut g: Genesis) -> Genesis {
     g
 }
 
-/// The rederived rates, alone, on sessile producers carried by wind, with
-/// the refuge, and on a founding where producers outweigh consumers.
-/// `cargo test third_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn third_readout() {

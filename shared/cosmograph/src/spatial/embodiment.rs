@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Whole native part boxes over the existing terrain and spatial clock.
-//! Version-two generated templates opt in; recorded version-one worlds retain
-//! their root/eye contract. No display volumes participate in physical checks.
-
 use super::*;
 use isometer_core::BodyDocument;
 use isometer_space::{places::Places, volume::Volume};
@@ -63,14 +56,12 @@ pub fn enabled(sim: &Simulation) -> bool {
         .is_some_and(|t| t.version >= 2)
 }
 
-/// Exact half-open boxes, including each attachment's yaw and the root yaw.
 pub fn boxes(document: &BodyDocument, pose: &Pose) -> Result<Vec<Box3>> {
     let mut out = Vec::new();
     visit_boxes(document, pose, |_, bounds| out.push(bounds))?;
     Ok(out)
 }
 
-/// The same placed bounds keyed by actual part identity, for contact and senses.
 pub fn part_boxes(
     document: &BodyDocument,
     pose: &Pose,
@@ -153,8 +144,6 @@ pub fn air(volume: &Volume, at: [i64; 3]) -> bool {
         && volume.material(at) == Some(volume.materials.air)
 }
 
-/// Every occupied part cell must fit; at least one actual part floor touches
-/// non-water ground. Empty attachment points have no collision volume.
 pub fn check(volume: &Volume, document: &BodyDocument, pose: &Pose) -> Result<()> {
     let occupied = boxes(document, pose)?;
     if pose.feet.is_empty() {
@@ -174,7 +163,6 @@ pub fn check(volume: &Volume, document: &BodyDocument, pose: &Pose) -> Result<()
     Ok(())
 }
 
-/// A new articulated world cannot submit an old rigid pose to bypass support.
 pub fn check_for(
     sim: &Simulation,
     volume: &Volume,
@@ -235,14 +223,11 @@ pub(crate) fn translated(local: &[Box3], at: [i64; 3]) -> Result<Vec<Box3>> {
         .collect()
 }
 
-/// Highest terrain cells are read from Ground, including edits and water.
-/// Reused across a bounded stand/path search, never persisted as authority.
 pub struct Grounding<'a> {
     balance: Option<Balance>,
     costs: steps::Costs,
     volume: &'a Volume,
     tops: BTreeMap<[i64; 2], i64>,
-    // Exact terrain-only answers. Occupancy is always tested again by find.
     stands: BTreeMap<Vec<Box3>, BTreeMap<[i64; 2], Option<[i64; 3]>>>,
     stand_count: usize,
     articulated: bool,
@@ -368,7 +353,6 @@ impl<'a> Grounding<'a> {
         Ok(pose)
     }
 
-    /// Nearest candidates first, a declared lattice and finite attempt budget.
     pub fn find(
         &mut self,
         document: &BodyDocument,
@@ -459,7 +443,6 @@ impl<'a> Grounding<'a> {
             });
         }
         let pose = self.at_boxes(local, x, z, yaw).ok();
-        // Bounded for the whole immutable terrain window, including refusals.
         if local.len() <= 64 && self.stand_count < 4096 {
             self.stands
                 .entry(local.to_vec())
@@ -471,8 +454,6 @@ impl<'a> Grounding<'a> {
     }
 }
 
-/// The same four-column movement and climb bound as existing place walking,
-/// with the actual whole body grounded and checked at each destination.
 pub fn neighbours(
     volume: &Volume,
     places: &Places,

@@ -1,12 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use isocosm_views::{NativeSceneInput,SceneFileAction};
 use isonetry::native_table::TableSender;
 
 impl App {
-    /// Read supplied view data only. Native authority stays in its existing actor.
     pub(crate) fn pump_native_scene(&mut self,ctx:&mut Ctx<'_>) {
         let sender=match &self.net {
             Some(net)=>net.local_sender(),
@@ -26,7 +22,6 @@ impl App {
                         input.validate()?;
                         Ok(input)
                     })();
-                    // A changed or missing file never keeps an earlier physical input live.
                     ui.native.scene.input=None;
                     match result {
                         Ok(input)=>{ui.native.scene.input=Some(input);ui.status="loaded authored native picture input".into();},
@@ -49,8 +44,6 @@ impl App {
                 ctx.runner.update(|ui|ui.scene_board=true);
             }
         } else if ctx.runner.state().native.scene.automatic {
-            // Restore the original sim-off DOM path when native mode alone
-            // created this source. An explicit scene flag keeps its own source.
             self.scene_board=None;
             ctx.runner.update(|ui| {
                 ui.scene_board=false;ui.board_pick=None;ui.native.scene.automatic=false;

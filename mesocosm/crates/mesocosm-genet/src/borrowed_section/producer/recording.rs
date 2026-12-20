@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Bounded opt-in diagnostic capture of the actual presented viewport.
-//! Uses Section's existing GPU readback and the ordinary native pose driver.
 use super::*;
 use std::{path::PathBuf, time::Instant};
 
@@ -38,7 +34,6 @@ impl Recording {
             return Ok(());
         }
         if !self.ready {
-            // An existing directory may contain a cited receipt. Never reuse it.
             std::fs::create_dir(root).map_err(|e| format!("motion capture directory: {e}"))?;
             self.ready = true;
         }

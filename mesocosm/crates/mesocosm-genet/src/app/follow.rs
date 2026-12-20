@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Where the camera looks (DT2): the followed body, which is the played one
-//! unless `--dev` moved it. Following moves the camera and nothing else, so
-//! none of it reaches the queue.
-
 use cosmograph::schema::Id;
 use cosmograph::simulation::Simulation;
 use mesocosm_views::Lost;
@@ -16,13 +6,10 @@ use super::Host;
 use crate::input;
 
 impl Host {
-    /// The body the camera is on: the followed one, else the played one.
     pub(super) fn followed(&self) -> Option<Id> {
         self.follow.or_else(|| self.runtime.critter()).or_else(|| self.runtime.watched_critter())
     }
 
-    /// Where the camera centres: the followed body's presentation spot, else
-    /// the played site's centre column.
     pub(super) fn follow_at(&self) -> [i32; 3] {
         let Some(scene) = self.drawn_scene() else {
             return [0, 0, 0];
@@ -32,8 +19,6 @@ impl Host {
             .unwrap_or_else(|| crate::played::layout::centre(&scene.window))
     }
 
-    /// Pan a chart along its ground plane. In section views the vertical
-    /// control still raises or lowers the cut.
     pub(super) fn view_centre(
         &self,
         scene: &crate::section::SiteScene,
@@ -68,7 +53,6 @@ impl Host {
         }
     }
 
-    /// Drops a followed body that is no longer alive, and says so.
     pub(super) fn update_follow(&mut self, sim: &Simulation) {
         let Some(target) = self.follow else { return };
         let pop = &sim.state().population;
@@ -90,7 +74,6 @@ impl Host {
     }
 }
 
-/// The next living cohort in id order from `from`, wrapping.
 fn next_living(sim: &Simulation, from: Option<Id>, back: bool) -> Option<Id> {
     let groups = &sim.state().population.groups;
     let ids: Vec<Id> = groups

@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Kept native event witness layout, separate from v4 binary wire.
 use crate::schema::{self, EventPlace, Id, Key, Tick};
 use serde::{Serialize, Serializer, ser::SerializeMap};
 use std::collections::BTreeMap;

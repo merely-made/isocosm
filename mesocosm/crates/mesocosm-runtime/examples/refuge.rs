@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Print the same paired observations that the native specimen bench displays.
 use cosmograph_overlay::mesocosm::NudgeMeaning;
 use mesocosm_runtime::refuge::{MeadowChange, compare_request_at};
 

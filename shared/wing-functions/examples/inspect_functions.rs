@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use std::collections::BTreeSet;
 use wing_functions::{
     BodyTract, GeneratorSettings, Operator, PartRef, PreviewSettings, TractRole, WorldRules,

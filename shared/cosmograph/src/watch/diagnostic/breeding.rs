@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Due native birth opportunities, read before filing removes closed
-//! gates. Port admission is read without the feed's hunger requirements.
-
 use super::*;
 
 fn traits(e: &Entity, p: &Process) -> bool {

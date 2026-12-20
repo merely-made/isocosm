@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 
 fn terrain_volume(paged: bool) -> isometer::space::volume::Volume {
@@ -344,8 +342,6 @@ fn a_changed_terrain_coordinate_frame_is_not_a_walk() {
     let (mut body, mut scene) = fixture();
     let mut motion = Motion::new(&body, &scene);
     motion.sample(&body, &scene, 0.02);
-    // The fixture is a flat plane. Recentring its window changes Ground
-    // coordinates without moving the admitted native root by a single cell.
     scene.window.min[0] -= 2;
     scene.window.max[0] -= 2;
     body.at = scene.window.to_ground(body.physical.as_ref().unwrap().at);
@@ -383,7 +379,6 @@ fn a_missed_picture_uses_admitted_steps_and_never_invents_a_distant_path() {
     }
     assert_eq!(motion.sample(&body, &scene, 0.), body.at.map(|v| v as f32));
     assert!(!motion.active());
-    // A missing edge is an unavailable route, not permission to fill the gap.
     assert!(trail(&[[from.clone(), middle].into()], &from, &end).is_none());
 }
 

@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The world-time ecology's year (cases 1077, 1078): a founding run a year
-//! at the minute, sampled monthly per lineage, against Mark's bar: every
-//! role alive at month 12, each lineage's largest and smallest monthly
-//! counts over months 3 to 12 within four times, and no month after the
-//! second losing more than a third of a lineage. Ignored by default: a year
-//! takes minutes. `WORLD_TIME_SEED`, `WORLD_TIME_SITES`, `WORLD_TIME_POP`
-//! and `WORLD_TIME_LINEAGES` choose the founding.
-
 use cosmograph::{Execution, Founding, Session, ecology::{Rates, Web}};
 use std::collections::BTreeMap;
 
@@ -35,7 +24,6 @@ fn events(s: &Session, prefix: &str) -> usize {
 fn a_world_time_web_holds_a_year() {
     let seed = env("WORLD_TIME_SEED", 9);
     let lineages = env("WORLD_TIME_LINEAGES", 10) as u32;
-    // On a laid 2 by 2 map (1109), so scatter reads its terrain.
     let grid = cosmograph::map::Grid { width: 2, height: 2, ..cosmograph::map::Grid::drawn(seed) };
     let genesis = Founding { seed, sites: 4, population: env("WORLD_TIME_POP", 240),
         cohort_size: 1, lineages, ecology: true, web: Web::Diets, ecology_rates: Rates::WorldTime,
@@ -53,11 +41,9 @@ fn a_world_time_web_holds_a_year() {
     let mut months = vec![living(&s)];
     eprintln!("seed {seed} month 0 {:?} roles {roles:?}", months[0]);
     let span = env("WORLD_TIME_DAYS", 0);
-    // Twelve months by default; WORLD_TIME_MONTHS runs longer (1116).
     let length = env("WORLD_TIME_MONTHS", 12) as usize;
     let (step, steps) = if span > 0 { (span * 1440 / 6, 6) } else { (month, length) };
     for m in 1..=steps {
-        // A day at a time keeps each advance inside the operation budget.
         let mut left = step;
         let trace = env("WORLD_TIME_TRACE", u64::MAX);
         while left > 0 {
@@ -123,12 +109,9 @@ fn a_world_time_web_holds_a_year() {
     eprintln!("seed {seed} PASS {pass}");
 }
 
-/// A laid world reads each site's air and water from its terrain (1103),
-/// and a strength the site already holds is kept.
 #[test]
 fn laid_terrain_gives_scatter_strengths() {
     for seed in [5u64, 9, 11] {
-        // Small maps: a walker's moves are one per route (1111).
         let grid = cosmograph::map::Grid { width: 2 + seed as u32 % 2, height: 2, ..cosmograph::map::Grid::drawn(seed) };
         let founding = Founding { seed, sites: grid.width * grid.height, population: 240, cohort_size: 1,
             lineages: 10, ecology: true, web: Web::Diets, ecology_rates: Rates::WorldTime,

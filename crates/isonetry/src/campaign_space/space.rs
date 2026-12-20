@@ -1,7 +1,3 @@
-//! The campaign space itself: the store-backed collaboration surface.
-//!
-//! Split out of `campaign_space.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 #[derive(Debug, thiserror::Error)]
@@ -24,7 +20,6 @@ pub enum CampaignSpaceError {
     Store(#[from] StoreError),
 }
 
-/// Sign one collaboration event at an author's per-branch log position.
 pub fn to_operation(
     keypair: &Ed25519Keypair,
     campaign_id: [u8; 32],
@@ -37,16 +32,6 @@ pub fn to_operation(
     let signing_key = SigningKey::from_bytes(&keypair.to_seed());
     let body_bytes = encode_cbor(event).expect("campaign events always CBOR-encode");
     let body = Body::from_bytes(&body_bytes);
-    // p2panda 0.7 dropped Header.timestamp. Isocosm orders a branch by
-    // seq_num + backlink + parents (a DAG), never the header clock, and the
-    // event body still carries at_ms(), so nothing here is lost. Fresh-data
-    // prototype: no stored operations to keep hash-stable across the bump.
-    //
-    // 0.7.1 then made the header's CBOR cache, size and digest private and
-    // folded signing into the builder, so the struct-literal + `sign` pair has
-    // no equivalent: `build` encodes, signs and caches the digest in one step,
-    // and `body` sets payload_size and payload_hash. Same shape as gemot's
-    // `to_operation_seed`.
     let header = Header::builder()
         .body(&body_bytes)
         .seq_num(seq_num)
@@ -119,7 +104,6 @@ pub(crate) fn decode_event(
     decode_cbor_strict(body.to_bytes().as_slice()).map_err(|_| CampaignSpaceError::MalformedBody)
 }
 
-/// Backend-neutral campaign store suitable for murm space sync.
 #[derive(Clone)]
 pub struct CampaignSpace<B> {
     store: MunimentStore<B, CampaignExt>,
@@ -163,7 +147,6 @@ where
         }
     }
 
-    /// Clone the p2panda-compatible store handle for host-composed space sync.
     pub fn sync_store(&self) -> MunimentStore<B, CampaignExt>
     where
         B: Clone,
@@ -238,8 +221,6 @@ where
         Ok(self.store.get_latest_entry(author, &self.log_id()).await?)
     }
 
-    /// Sign and persist one event. A host publishes the returned operation;
-    /// space sync handles peers that were offline.
     pub async fn author(
         &self,
         keypair: &Ed25519Keypair,
@@ -420,8 +401,6 @@ where
                             context_hash,
                         });
                 }
-                // Active text is served from its checkpoint, not this vote
-                // and governance fold over the retained log.
                 CampaignCollaborationEvent::FactAuthored { .. }
                 | CampaignCollaborationEvent::FactRetracted { .. }
                 | CampaignCollaborationEvent::DraftProposed { .. }

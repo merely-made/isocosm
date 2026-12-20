@@ -1,19 +1,13 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use super::holding;
 use crate::{Refusal, FlowWindows, succession::Occasion};
 use cosmograph::{Session, Command, directing::{Aim, Toward, readings::{self, Mode, View}}};
 use cosmograph_overlay::{OrdinaryAccess, Seat, mesocosm::{BirthAnswer, CheckpointAnswerKind}};
 
-/// A participant may direct one body, hold a lineage, or watch after handoff.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Standing { Playing, Holding, Watching }
 
 fn access(session: &Session, game: &Game, access: OrdinaryAccess) -> Result<Standing, Refusal> {
-    // Mesocosm plays one body (its limit, case 1065): a participant who plays
-    // several, by another product's TakeAlso, is not played here.
     if access.seat != Seat::Player { return Err(Refusal::NotPlayed); }
     if access.subject.is_some() && session.sim.played(access.participant.0).len() == 1
         && session.sim.plays(access.participant.0) == access.subject.map(|id| id.0) {
@@ -26,8 +20,6 @@ fn access(session: &Session, game: &Game, access: OrdinaryAccess) -> Result<Stan
                 && (saved.watched_critter.is_some() || saved.founding_site.is_some())) {
         return Ok(Standing::Watching);
     }
-    // A holder with no living body is admitted for the round and the handle;
-    // one that holds nothing is not (case 1217).
     if session.sim.plays(access.participant.0) == access.subject.map(|id| id.0)
         && super::holding::bodiless(session, access.participant.0) {
         return Ok(Standing::Holding);
@@ -66,7 +58,6 @@ pub fn configure_loop(session: &mut Session, game: &mut Game,
         windows: FlowWindows::new(), expression: None, watched_critter: None, founding_site: None, ended_lineage: None, world_end: None,
         queued: Vec::new(), round: None, origin: None, fault: None,
         ending: Default::default() };
-    // A waiting epoch counts its span from here (case 1199).
     if settings.rounds == Rounds::Waiting { saved.ending.since = session.sim.state().tick; }
     saved.seal(session, game);
     game.continuation = Some(saved);
@@ -75,13 +66,10 @@ pub fn configure_loop(session: &mut Session, game: &mut Game,
 }
 
 pub(crate) fn visible(session: &Session, game: &Game, access: OrdinaryAccess) -> Result<View, Refusal> {
-    // A holder with no body at all sees through no eye (case 1217).
     let Some(observer) = access.subject.map(|id| id.0) else {
         return if matches!(self::access(session, game, access), Ok(Standing::Holding | Standing::Watching)) { Ok(View::default()) }
             else { Err(Refusal::NotPlayed) };
     };
-    // These global lifecycle controls reveal no bodies or inputs and need no
-    // fabricated eye when an otherwise living observer's binding is unavailable.
     if game.continuation.as_ref().is_some_and(|saved| saved.world_end.is_some()) {
         return Ok(View::default());
     }
@@ -114,9 +102,6 @@ pub(crate) fn answer_verified(session: &mut Session, game: &mut Game,
     let offered = read_loop(session, game, access, &view).map_err(Refusal::Sim)?;
     let mut saved = game.continuation.clone().ok_or(Refusal::Unasked)?;
     if let Some(fault) = &saved.fault { return Err(Refusal::Sim(fault.clone())); }
-    // source/read_loop above still validate the current native prefix, exact
-    // product digest, question, access and input cut. This receipt replaces
-    // only historical reconstruction for the identical verified question.
     if !verified.is_some_and(|proof| proof.matches(game)) {
         crate::profile::measure("answer.historical_replay", ||
             super::restore::validate_round(&saved, session)).map_err(Refusal::Sim)?;
@@ -190,7 +175,6 @@ pub(crate) fn answer_verified(session: &mut Session, game: &mut Game,
             let at = offered.starts.iter().find(|s| s.lineage == *lineage && s.site == *site).ok_or(Refusal::Unasked)?;
             candidate.command(Command::Take { participant: saved.participant, critter: at.critter.0 }).map_err(Refusal::Sim)?;
             if at.journey {
-                // As the interim's first life does: the going is the body's own choice.
                 candidate.command(Command::Nudge { participant: saved.participant, critter: at.critter.0,
                     aim: Aim::Attend, toward: Toward::Site(*site), act: None }).map_err(Refusal::Sim)?;
             }
@@ -236,9 +220,6 @@ pub(crate) fn answer_verified(session: &mut Session, game: &mut Game,
     }.into())
 }
 
-/// A holding answer: the sim's command, the loop's question and phase left
-/// as they stand, and the loop resealed over the new native cut. A held
-/// question is not answered by it, so a held loop refuses it.
 fn handle(session: &mut Session, game: &mut Game, mut candidate: Session, saved: Continuation,
     answer: &LoopAnswer) -> Result<String, Refusal> {
     if saved.phase == LoopPhase::Held || saved.phase == LoopPhase::NewWorldRequested
@@ -272,8 +253,6 @@ mod one_body_tests {
     use cosmograph::{Execution, Founding, schema::Method};
     use cosmograph_overlay::{EntityHandle, ParticipantHandle};
 
-    /// Mesocosm plays one body (case 1065): a participant playing two, or
-    /// none, is refused; putting one of two down (Leave) is played again.
     #[test]
     fn a_participant_is_played_here_only_with_one_body() {
         let genesis = Founding { seed: 5, sites: 4, population: 48, cohort_size: 4, lineages: 3, ecology: true,

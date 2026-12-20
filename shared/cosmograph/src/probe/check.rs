@@ -1,22 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 113's check between two ways of running the same drawn worlds,
-//! reading by reading (bench statistics, not the sim, so floats are fine).
-//! Distance is the two-sample Kolmogorov-Smirnov distance over the draws.
-//! The difference test permutes arm labels within each drawn world, which is
-//! exact for paired draws and for tied, discrete readings. The equivalence
-//! test certifies distance below the reading's bound by the DKW-Massart
-//! inequality applied to each arm. The two families are corrected by what
-//! a comparison claims of them (case 1266). It is equivalent only if every
-//! reading is certified, an intersection-union test, which holds its level
-//! with each reading tested at alpha and no correction. It is different if
-//! any reading is detected, a union test, so the difference family is
-//! Holm-corrected. A draw
-//! an arm refused has no readings there and is left out of the comparison;
-//! a crowd under certification that refuses more than one draw in a hundred
-//! fails it, and a control's refusals are recorded with no bound.
-
 use super::draws::Stream;
 use crate::schema::Key;
 use serde::Serialize;
@@ -31,7 +12,6 @@ pub struct ReadingResult {
     pub p_difference: f64,
     pub p_difference_holm: f64,
     pub detected: bool,
-    /// Uncorrected: certification is an intersection-union test.
     pub p_equivalence: f64,
     pub certified: bool,
 }
@@ -43,16 +23,12 @@ pub struct Settings {
     pub seed: u64,
 }
 
-/// The most draws, per mille of those it ran, a crowd under certification
-/// may refuse (Mark, checkpoint 4b).
 pub const REFUSAL_BOUND_PER_MILLE: usize = 10;
 
-/// The draws the second arm of a comparison refused, of those it ran.
 #[derive(Clone, Debug, Serialize)]
 pub struct Refusals {
     pub refused: usize,
     pub of: usize,
-    /// Absent for a control, whose refusals are only recorded.
     pub bound_per_mille: Option<usize>,
     pub within: bool,
 }
@@ -75,17 +51,13 @@ pub struct Comparison {
     pub draws: usize,
     pub settings: Settings,
     pub readings: Vec<ReadingResult>,
-    /// Every reading certified within its bound.
     pub equivalent: bool,
-    /// Some reading's difference detected beyond chance.
     pub different: bool,
-    /// Where the arms could refuse draws: how many the second refused.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub refusals: Option<Refusals>,
     pub pass: bool,
 }
 
-/// Value indices into the pooled, sorted distinct values.
 fn indices(a: &[u64], b: &[u64]) -> (Vec<usize>, Vec<usize>, usize) {
     let mut values: Vec<u64> = a.iter().chain(b).copied().collect();
     values.sort_unstable();
@@ -98,8 +70,6 @@ fn indices(a: &[u64], b: &[u64]) -> (Vec<usize>, Vec<usize>, usize) {
     )
 }
 
-/// The largest gap between the two empirical distributions, in draws; each
-/// pair adds its sign at its A value and removes it at its B value.
 fn gap(ia: &[usize], ib: &[usize], width: usize, signs: impl Iterator<Item = i64>) -> u64 {
     let mut diff = vec![0i64; width];
     for ((&x, &y), s) in ia.iter().zip(ib).zip(signs) {
@@ -120,7 +90,6 @@ pub fn distance(a: &[u64], b: &[u64]) -> f64 {
     gap(&ia, &ib, width, std::iter::repeat(1)) as f64 / a.len().max(1) as f64
 }
 
-/// P-value of the observed gap under label swaps within pairs.
 fn permutation(a: &[u64], b: &[u64], permutations: u64, seed: u64) -> f64 {
     let (ia, ib, width) = indices(a, b);
     let observed = gap(&ia, &ib, width, std::iter::repeat(1));
@@ -135,9 +104,6 @@ fn permutation(a: &[u64], b: &[u64], permutations: u64, seed: u64) -> f64 {
     (1 + extreme) as f64 / (1 + permutations) as f64
 }
 
-/// Each arm's empirical distribution lies within t of its true one except
-/// with probability 2 exp(-2 n t^2); both do with the remainder, and then
-/// the true distance is below the observed distance plus 2t.
 pub fn equivalence(observed: f64, bound: f64, draws: usize) -> f64 {
     if observed >= bound {
         return 1.0;
@@ -159,8 +125,6 @@ pub fn holm(p: &[f64]) -> Vec<f64> {
     adjusted
 }
 
-/// `a[k][r]` and `b[k][r]`: reading `r` of the world drawn `k`, each arm;
-/// `readings` pairs each reading's key with its bound, per mille.
 pub fn compare(
     name: &str,
     readings: &[(Key, u32)],
@@ -210,11 +174,6 @@ pub fn compare(
     }
 }
 
-/// Compares two arms whose draws either may have refused (`None`), over the
-/// draws both ran to the end. With `bounded`, the second is a crowd under
-/// certification, and the comparison fails if it refused more than
-/// `REFUSAL_BOUND_PER_MILLE` of its draws; otherwise the refusals are only
-/// recorded.
 pub fn compare_runs(
     name: &str,
     readings: &[(Key, u32)],

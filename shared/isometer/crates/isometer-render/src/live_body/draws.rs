@@ -1,14 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The renderer's public draw entry points; each records through `draw_inner`.
-
 use super::*;
 
 impl LiveBodyRenderer {
-    /// Records a `Load`/`Load` pass into caller-owned display-encoded colour
-    /// and `Depth32Float` attachments. The supplied matrix must be the same
-    /// world-to-clip convention used by the terrain tracer.
     pub fn draw(
         &mut self,
         device: &wgpu::Device,
@@ -34,8 +26,6 @@ impl LiveBodyRenderer {
         )
     }
 
-    /// Draw the live side of a hybrid transition. Supply one sprite weight
-    /// in 0..=16 per body, with 0 keeping the body entirely live.
     pub fn draw_hybrid(
         &mut self,
         device: &wgpu::Device,
@@ -67,8 +57,6 @@ impl LiveBodyRenderer {
         )
     }
 
-    /// [`Self::draw_hybrid`] with one style per body; a body past the end
-    /// of `styles` takes the renderer's [`Self::set_display`] style.
     pub fn draw_styled(
         &mut self,
         device: &wgpu::Device,
@@ -96,8 +84,6 @@ impl LiveBodyRenderer {
         )
     }
 
-    /// In an atlas refresh each layer clears and uses the same upload buffers
-    /// in encoder order. A queue write would be visible to all earlier passes.
     pub(crate) fn bake(
         &mut self,
         device: &wgpu::Device,

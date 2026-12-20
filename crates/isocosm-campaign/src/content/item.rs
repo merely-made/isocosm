@@ -1,16 +1,9 @@
-//! Typed campaign item state. Templates belong to a rules/content pack;
-//! instances, ownership, equipment, and generated modifiers belong to a
-//! campaign. The public inventory is replicated, while [`HiddenItemModifier`]
-//! stays in the GM store until a reveal commits it.
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::RevealCondition;
 
-/// Globally stable campaign identity for one item instance. It is a string so
-/// pack generators can mint readable deterministic ids (`reward-03.sword`).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct ItemId(pub String);
 
@@ -20,8 +13,6 @@ impl ItemId {
     }
 }
 
-/// A small common equipment vocabulary. A system may ignore any slot, but
-/// packs do not need to invent incompatible strings for ordinary gear.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum EquipmentSlot {
     MainHand,
@@ -32,8 +23,6 @@ pub enum EquipmentSlot {
     Accessory,
 }
 
-/// Classifies a generated modifier for naming, authoring tools, and later
-/// rules plugins. The substrate stores values but never interprets them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ItemModifierKind {
     Material,
@@ -44,10 +33,6 @@ pub enum ItemModifierKind {
     Quirk,
 }
 
-/// One public modifier already known to the table. `stats` is a system-owned
-/// key/value vocabulary (`attack_bonus`, `ac`, custom pack keys); rules
-/// plugins decide how it changes sheets and actions. `appearance_layer` is a
-/// rig/tileset layer key for the voxel appearance pipeline.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemModifier {
     pub id: String,
@@ -59,8 +44,6 @@ pub struct ItemModifier {
     pub appearance_layer: Option<String>,
 }
 
-/// A public item instance. `template` names pack content (for example
-/// `srd5e:longsword`); the instance captures the rolled/generated result.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemInstance {
     pub id: ItemId,
@@ -72,33 +55,22 @@ pub struct ItemInstance {
     pub tags: Vec<String>,
     #[serde(default)]
     pub modifiers: Vec<ItemModifier>,
-    /// Public base layers contributed when this item is equipped.
     #[serde(default)]
     pub appearance_layers: Vec<String>,
-    /// What it is made of, as a key a pack maps to a palette (case 1043). No
-    /// fixed vocabulary; with the sim on it is filled from the item's entity.
     #[serde(default)]
     pub material: Option<String>,
-    /// How it was made: its grade, and the act and maker where known.
     #[serde(default)]
     pub make: Option<ItemMake>,
-    /// What has happened to it since, as a key a pack maps to wear.
     #[serde(default)]
     pub condition: Option<String>,
 }
 
-/// An item's make (case 1043): a grade key a pack maps to a finish, and the
-/// act that made it and its maker. The act and maker exist where the sim made
-/// the thing; at the table they may be absent or GM-authored. Modifiers may
-/// later follow from the act.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct ItemMake {
     #[serde(default)]
     pub grade: Option<String>,
-    /// The act that made it, as the record's own key.
     #[serde(default)]
     pub act: Option<String>,
-    /// Who made it, as the record's own key.
     #[serde(default)]
     pub maker: Option<String>,
 }
@@ -108,8 +80,6 @@ fn one() -> u32 {
 }
 
 impl ItemInstance {
-    /// Add a revealed modifier. Identical replay is idempotent; a different
-    /// modifier under the same id is a deterministic conflict.
     pub fn attach_modifier(&mut self, modifier: ItemModifier) -> Result<(), InventoryError> {
         if let Some(existing) = self.modifiers.iter().find(|m| m.id == modifier.id) {
             return if existing == &modifier {
@@ -122,11 +92,6 @@ impl ItemInstance {
         Ok(())
     }
 
-    /// The overmap places this item discloses when read as a map. A carried
-    /// chart tags the nodes it depicts as `reveals:<place>`; reading it (behind
-    /// a literacy check the system judges) hands those places to the party. This
-    /// is how a bought or looted map delivers somewhere far off the party has
-    /// never travelled near. Ordinary gear reveals nothing.
     pub fn revealed_places(&self) -> impl Iterator<Item = &str> {
         self.tags
             .iter()
@@ -134,8 +99,6 @@ impl ItemInstance {
             .filter(|place| !place.is_empty())
     }
 
-    /// Appearance layers selected by equipment, in authored order. The view
-    /// later resolves these keys through an `isometer_mesh::bake::Appearance` rig.
     pub fn appearance_layers(&self) -> impl Iterator<Item = &str> {
         self.appearance_layers.iter().map(String::as_str).chain(
             self.modifiers
@@ -145,8 +108,6 @@ impl ItemInstance {
     }
 }
 
-/// A character's public carried and equipped items. `BTreeMap` gives stable
-/// saves and deterministic wire encoding.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Inventory {
     #[serde(default)]
@@ -192,15 +153,10 @@ impl Inventory {
         self.items.get_mut(id)
     }
 
-    /// Every overmap place the carried maps in this pack disclose, in item-id
-    /// order. Duplicates across charts are left in; the caller dedupes against
-    /// what the party already knows.
     pub fn revealed_places(&self) -> impl Iterator<Item = &str> {
         self.items.values().flat_map(ItemInstance::revealed_places)
     }
 
-    /// Remove a whole instance for transfer. Any equipped references to it are
-    /// cleared in the same operation, so it cannot remain worn by two tokens.
     pub fn take(&mut self, id: &ItemId) -> Result<ItemInstance, InventoryError> {
         let item = self
             .items
@@ -211,9 +167,6 @@ impl Inventory {
     }
 }
 
-/// A GM-only modifier generated with an item. It is deliberately a distinct
-/// record from `ItemModifier`: serializing it in the private store is safe,
-/// but it must not enter `Inventory` until the host reveals it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HiddenItemModifier {
     pub id: String,
@@ -222,7 +175,6 @@ pub struct HiddenItemModifier {
     pub reveal: RevealCondition,
 }
 
-/// The public event payload created when a hidden modifier is revealed.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemModifierReveal {
     pub id: String,
@@ -283,7 +235,6 @@ mod tests {
             map.revealed_places().collect::<Vec<_>>(),
             vec!["citadel", "shrine"]
         );
-        // An ordinary weapon, and an empty `reveals:` tag, disclose nothing.
         assert!(sword().revealed_places().next().is_none());
         let mut junk = sword();
         junk.tags.push("reveals:".to_owned());
@@ -296,7 +247,6 @@ mod tests {
         pack.insert(sword()).unwrap();
         pack.insert(chart("chart.a", &["keep"])).unwrap();
         pack.insert(chart("chart.b", &["citadel"])).unwrap();
-        // Item-id order: chart.a before chart.b before reward-03.sword.
         assert_eq!(
             pack.revealed_places().collect::<Vec<_>>(),
             vec!["keep", "citadel"]

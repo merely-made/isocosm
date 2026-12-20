@@ -1,10 +1,3 @@
-//! Joining a hosted table as an invited guest (isocosm case 1060).
-//!
-//! The guest's custody identity writes its contact into the handoff folder
-//! and waits for the owner's family card and its own invitation there. It
-//! then dials the owner over the admitted stream and presents its seat projections.
-//! Full replicas additionally require an owner-issued replication grant and a local opt-in.
-
 use crate::campaign_authoring::{AuthoringOptions, AuthoringPort};
 use crate::family_table::{
     host_net::{CARD_FILE, HostNet, read_json, replica_file, successor_request_file, write_json},
@@ -51,13 +44,11 @@ enum Event {
         pinned: p2panda_core::VerifyingKey, records: Box<Records> },
     Projections(Result<Vec<VttProjectionView>, String>),
     Outcome(Result<IntentResult, String>),
-    /// Nothing new from the owner's stream; records may still have arrived.
     Tick,
     Disconnected(mpsc::Sender<()>),
     Transfer(Box<PendingTransfer>),
 }
 
-/// One guest's join, owned by the app's owner thread.
 pub(crate) struct FamilyGuest {
     runtime: tokio::runtime::Runtime,
     commands: command::UnboundedSender<Command>,
@@ -84,7 +75,6 @@ struct PendingTransfer {
     previous: Option<SignedHandoff>,
 }
 
-/// What a guest turn produced for the page.
 #[derive(Default)]
 pub(crate) struct GuestTurn {
     pub(crate) projections: Option<Vec<VttProjectionView>>,
@@ -94,7 +84,6 @@ pub(crate) struct GuestTurn {
 fn hex(bytes: &[u8]) -> String { bytes.iter().map(|b| format!("{b:02x}")).collect() }
 
 impl FamilyGuest {
-    /// Write this identity's contact and start waiting for the owner's files.
     pub(crate) fn start(identity: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
         replicate: bool, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(Self, PathBuf), String> {
         Self::start_with_transfer(identity, handoff, replicate, None, wake)
@@ -124,11 +113,8 @@ impl FamilyGuest {
             .map(|legacy| format!("guest-{legacy}"))
             .find(|legacy| read_json::<Contact>(&handoff.join(format!("{legacy}.contact.json")))
                 .is_ok_and(|prior| prior.same_party(&contact)))
-            // Different devices can act as the same persona. Invitations name
-            // the device's carrier, so the new file must not shadow another's.
             .unwrap_or_else(|| format!("guest-{}", hex(&contact.peer())));
         let contact_path = handoff.join(format!("{name}.contact.json"));
-        // A fresh join also asks the owner to inspect an existing, possibly expired invitation.
         write_json(&contact_path, &contact)?;
         let transport = Arc::new(runtime.block_on(invited::bind(&*identity, &TERMS, replicate || options.is_some()))?);
         let authoring = options.map(|options| runtime.block_on(options.attach(&transport, identity.clone()))).transpose()?;
@@ -160,7 +146,6 @@ impl FamilyGuest {
                         }
                     }
                 }
-                // Only commands made against a live view may reach its owner. Never replay an intent.
                 match handle.block_on(async { tokio::time::timeout(Duration::from_millis(500), command_rx.recv()).await.ok().map(|cmd| cmd.is_some()) }) {
                     Some(true) => send(Event::Status("Reconnect before acting at the table".into())),
                     Some(false) => break,
@@ -172,13 +157,10 @@ impl FamilyGuest {
             opt_in, transfer: None, authoring }, contact_path))
     }
 
-    /// Ask the owner to apply one page action for this seat.
     pub(crate) fn invoke(&self, request: VttActionRequest) {
         let _ = self.commands.send(Command::Invoke(request));
     }
 
-    /// The owner thread's turn: install the replica, apply arrived records,
-    /// and collect the page's projections and status.
     pub(crate) fn tick(&mut self) -> GuestTurn {
         let mut turn = GuestTurn::default();
         while let Ok(event) = self.events.try_recv() {
@@ -239,7 +221,6 @@ impl FamilyGuest {
         self.authoring.as_mut().and_then(AuthoringPort::take_drafts)
     }
 
-    /// The accepted record this guest's replica has reached.
     pub(crate) fn sequence(&self) -> Option<u64> { self.replica.as_ref().map(FamilyReplica::sequence) }
 
     pub(crate) fn ready_to_host(&self) -> bool {
@@ -248,8 +229,6 @@ impl FamilyGuest {
         })
     }
 
-    /// There is no second carrier during handoff. Drop only the old log
-    /// subscription and guest traffic; move the bound overlay into the host.
     pub(crate) fn become_host(self, wake: Arc<dyn Fn() + Send + Sync>) -> Result<(FamilyTable, HostNet), String> {
         let Self { runtime, commands, transport, worker, events, replica, records, opt_in, transfer, authoring } = self;
         let opt_in = opt_in.ok_or("this replica did not opt into handoff")?;
@@ -292,7 +271,6 @@ impl GuestCarrier<'_> {
     fn request(&mut self, body: CarrierRequestBody) -> Result<CarrierResponseBody, String> {
         let id = self.next_id;
         self.next_id += 1;
-        // One canonical CBOR wire item each way, as Graphshell's guests send (D210).
         let item = chirograph::wire::encode(&CarrierRequest { id, body }).map_err(|e| e.to_string())?;
         self.runtime.block_on(async {
             tokio::time::timeout(TIMEOUT, async {
@@ -311,7 +289,6 @@ impl GuestCarrier<'_> {
     }
 }
 
-/// Older handoffs wrap the seat card with replication metadata. Only the seat card is used here.
 #[derive(serde::Deserialize)]
 #[serde(untagged)]
 enum SeatCard { Current(Card), Legacy(FamilyCard) }
@@ -393,8 +370,6 @@ fn run(handle: &tokio::runtime::Handle, identity: &dyn Signer,
             if let Some(transfer) = follow_redirect(&mut carrier, &descriptor, &invitation, peer,
                 &route_path, &mut successors, following && request_path.is_some())? {
                 send(Event::Transfer(Box::new(transfer)));
-                // Keep polling the existing log, even if the old projection
-                // connection stops. Dropping the command sender ends the worker.
                 while !commands.is_closed() {
                     match handle.block_on(async { tokio::time::timeout(Duration::from_millis(250), commands.recv()).await }) {
                         Ok(None) => break,
@@ -476,7 +451,6 @@ fn follow_redirect(
     Ok(None)
 }
 
-/// The checkpoint, read in chunks and checked against the card's address.
 fn fetch_checkpoint(request: &mut dyn FnMut(CarrierRequestBody) -> Result<CarrierResponseBody, String>,
     descriptor: &FamilyCheckpointDescriptor) -> Result<ResourceResponse, String> {
     if descriptor.byte_size == 0 || descriptor.byte_size > WireLimits::default().max_bytes as u64 {
@@ -503,7 +477,6 @@ fn fetch_checkpoint(request: &mut dyn FnMut(CarrierRequestBody) -> Result<Carrie
     }
 }
 
-/// Every projection the owner serves this seat, as the page shows them.
 fn views(request: &mut dyn FnMut(CarrierRequestBody) -> Result<CarrierResponseBody, String>,
     descriptor: &chirograph::EndpointDescriptor, snapshots: &mut BTreeMap<String, ProjectionSnapshot>)
 -> Result<Vec<VttProjectionView>, String> {

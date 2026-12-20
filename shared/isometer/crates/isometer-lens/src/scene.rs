@@ -1,17 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Portable presentation inputs for native/browser parity receipts.
-
 use crate::{CritterPose, Flight, Grade, maps::BiomeMaps};
 
-/// One complete lens projection, independent of a GPU or host.
-///
-/// This is presentation data rather than simulation authority. V1 serializes
-/// it only to prove that native and browser hosts receive identical inputs.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct LensScene {
     pub maps: BiomeMaps,

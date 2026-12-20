@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Minimal, dependency-free PNG + base64 encoder for baked sheets.
-//!
-//! A baked [`Sheet`] binds to the board as a CSS `background-image:
-//! url("data:image/png;base64,...")`, the same path Isocosm's placeholder
-//! tileset already uses. Rather than pull an image crate, this encodes PNG
-//! with *stored* (uncompressed) DEFLATE blocks: no compressor needed, still a
-//! valid PNG a browser renders. Sprites are small, so size is a non-issue.
-
 use crate::bake::sheet::Sheet;
 
 fn crc32(bytes: &[u8]) -> u32 {
@@ -53,11 +39,10 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
     out.extend_from_slice(&crc32(&crc_input).to_be_bytes());
 }
 
-// zlib stream wrapping `raw` in stored DEFLATE blocks (BTYPE 00), <=65535 each.
 fn zlib_stored(raw: &[u8]) -> Vec<u8> {
-    let mut z = vec![0x78, 0x01]; // CMF/FLG: deflate, 32K window, check bits ok
+    let mut z = vec![0x78, 0x01];
     if raw.is_empty() {
-        z.push(0x01); // final empty stored block
+        z.push(0x01);
         z.extend_from_slice(&0u16.to_le_bytes());
         z.extend_from_slice(&(!0u16).to_le_bytes());
     } else {
@@ -65,7 +50,7 @@ fn zlib_stored(raw: &[u8]) -> Vec<u8> {
         while i < raw.len() {
             let end = (i + 65535).min(raw.len());
             let block = &raw[i..end];
-            z.push(if end == raw.len() { 0x01 } else { 0x00 }); // BFINAL, BTYPE=00
+            z.push(if end == raw.len() { 0x01 } else { 0x00 });
             let len = block.len() as u16;
             z.extend_from_slice(&len.to_le_bytes());
             z.extend_from_slice(&(!len).to_le_bytes());
@@ -79,7 +64,6 @@ fn zlib_stored(raw: &[u8]) -> Vec<u8> {
 
 fn encode(sheet: &Sheet) -> Vec<u8> {
     let (w, h) = (sheet.w as usize, sheet.h as usize);
-    // Filtered scanlines: a filter-type byte (0 = None) then the RGBA row.
     let mut raw = Vec::with_capacity(h * (1 + w * 4));
     for y in 0..h {
         raw.push(0);
@@ -90,7 +74,7 @@ fn encode(sheet: &Sheet) -> Vec<u8> {
     let mut ihdr = Vec::with_capacity(13);
     ihdr.extend_from_slice(&(sheet.w as u32).to_be_bytes());
     ihdr.extend_from_slice(&(sheet.h as u32).to_be_bytes());
-    ihdr.extend_from_slice(&[8, 6, 0, 0, 0]); // 8-bit, RGBA, no compression/filter/interlace
+    ihdr.extend_from_slice(&[8, 6, 0, 0, 0]);
     chunk(&mut out, b"IHDR", &ihdr);
     chunk(&mut out, b"IDAT", &zlib_stored(&raw));
     chunk(&mut out, b"IEND", &[]);
@@ -121,12 +105,10 @@ fn base64(data: &[u8]) -> String {
 }
 
 impl Sheet {
-    /// Encode as a PNG byte stream (RGBA, uncompressed DEFLATE).
     pub fn to_png(&self) -> Vec<u8> {
         encode(self)
     }
 
-    /// Encode as a `data:image/png;base64,...` URI for a CSS `background-image`.
     pub fn to_png_data_uri(&self) -> String {
         format!("data:image/png;base64,{}", base64(&encode(self)))
     }

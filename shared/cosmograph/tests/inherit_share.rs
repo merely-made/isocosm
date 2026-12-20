@@ -1,26 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: what young growing from the line's recipe
-//! (`Founding.inherit`, lineage-rounds D40) changes in the played A1 world
-//! with the Mesocosm generated rules (flat dormancy, default limits, rot with
-//! 12 decomposer bites), run as `tests/repertoire_share.rs` runs it: every
-//! `SHARE_SPAN` ticks the unplayed lines weigh their candidates by growing a
-//! copy `SHARE_SCORE` ticks (the played line takes no turn) and drift moves
-//! their templates, for `SHARE_BOUNDARIES` boundaries and one more span after.
-//! Per arm it prints the lines alive, each lineage's median count, how many
-//! lines took a revision (a committed turn that was not the status quo), and
-//! how many living members at the end carry their line's current recipe body
-//! against an older one (a body is current when its parts, with their cells,
-//! are those the recipe's own segments grow). Ignored:
-//!
-//! `cargo test --release --test inherit_share -- --ignored --nocapture`
-//!
-//! Knobs: `SHARE_SEEDS` ("0-19" or "3,5,9"), `SHARE_SPAN` (100),
-//! `SHARE_BOUNDARIES` (4), `SHARE_SCORE` (15), `SHARE_ARMS` (split by ";";
-//! `copy` for the world as it was, `inherit` for the rule; words joined by "+":
-//! `diets` for a web of diets). Default "copy;inherit;copy+diets;inherit+diets".
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -79,13 +56,10 @@ fn founding(seed: u64, inherit: bool, diets: bool) -> Founding {
 struct Run {
     last: Vec<u64>,
     turns: u64,
-    /// Lines that committed a revision at some boundary.
     revised: BTreeSet<String>,
-    /// Lines whose recipe at the end is not the one they were founded with (a revision or drift).
     moved: u64,
     current: u64,
     older: u64,
-    /// Segment counts of the members at the end, first tagma, by member.
     spread: Vec<u8>,
 }
 
@@ -122,7 +96,6 @@ fn run(seed: u64, name: &str, span: Tick, boundaries: u64, scoring: Tick) -> Run
     let rules = s.sim.genesis().rules.clone();
     out.moved = s.sim.state().lineages.iter()
         .filter(|(k, l)| l.development.as_ref().is_some_and(|d| founded.get(*k).is_some_and(|r| *r != d.recipe))).count() as u64;
-    // What each line's recipe grows, as its parts and their cells.
     let current: BTreeMap<String, Vec<BTreeMap<String, u32>>> = s.sim.state().lineages.iter()
         .filter_map(|(k, l)| {
             let d = l.development.as_ref()?;

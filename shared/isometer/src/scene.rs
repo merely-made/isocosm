@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The join: bodies rastered into a depth attachment, terrain traced against
-//! that same depth, both under one `clip_from_world`.
-//!
-//! A [`Scene`] owns the device-side frame — the tracer, the brick map, the
-//! body layer and the two colour targets — and nothing that could name a
-//! product's world. Each frame arrives as a [`SceneFrame`]: where the camera
-//! is, which bodies are in it, where the terrain comes from, and how it is
-//! graded. What a host still decides for itself it supplies through
-//! [`SceneHost`].
-
 use isometer_lens::{
     AtlasLimits, BrickChange, BrickDiagnostics, BrickFrameInput, BrickMap, BrickRevision,
     BrickTracer, CritterPose, FRAME_FORMAT, Grade, TerrainAppearance, TerrainPalette,
@@ -46,50 +30,29 @@ pub use residency::{
 };
 pub use terrain::{GroundTerrain, HostTerrain, TerrainRefresh, TerrainSource};
 
-/// Captures and the display twin are written in this format regardless of any
-/// surface's, so a PNG encoder never has to swizzle a BGRA frame.
 pub(crate) const CAPTURE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
-/// Capsule stand-ins handed straight to the tracer instead of a raster body
-/// pass.
-///
-/// A frame that carries this draws no meshes and takes the tracer's plain
-/// encode: it is a host's cheaper presentation mode, not a fallback. The
-/// fallback for a body that would not project is [`SceneHost::fallback`].
 #[derive(Clone, Copy)]
 pub struct CapsuleFrame<'a> {
     pub roster: &'a [CritterPose],
-    /// The always-visible body, at full capsule fidelity.
     pub played: Option<&'a CritterPose>,
 }
 
-/// One frame's inputs. No product world appears here.
 pub struct SceneFrame<'a> {
     pub camera: SlabCamera,
-    /// The bodies to raster, in any order; the layer culls and sorts them.
     pub bodies: &'a [SceneBody<'a>],
     pub volumes: SceneVolumes<'a>,
-    /// `None` is the isolated body preview: no trace, no terrain in the pick.
     pub terrain: Option<&'a dyn TerrainSource>,
-    /// The host's drain of the world's changed bricks. The slots they map to
-    /// are the only region the tracer re-uploads, so a carve costs its own
-    /// bricks and not the enclosure.
     pub dirty: &'a [[i16; 3]],
     pub grade: Grade,
     pub terrain_appearance: Option<TerrainAppearance>,
     pub body_budget: usize,
-    /// Host policy: draw bodies as tracer capsules instead of rastering their
-    /// meshes. `Some` skips the body pass and the depth join entirely.
     pub capsules: Option<CapsuleFrame<'a>>,
 }
 
-/// What one encoded frame did.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SceneStats {
-    /// The tracer's terrain work, or `None` when the frame drew no terrain.
     pub terrain: Option<BrickDiagnostics>,
-    /// Whether the terrain join ran. A query receipt records it, because a
-    /// pick against a frame without terrain must not consult the brick map.
     pub terrain_drawn: bool,
 }
 
@@ -99,18 +62,9 @@ pub struct Scene {
     tracer: BrickTracer,
     map: Option<BrickMap>,
     query_terrain: query_terrain::TerrainQueryCache,
-    /// The material-to-colour table every traced frame reads its terrain
-    /// through. Host state rather than frame state, like the map itself: a
-    /// tileset or a biome names it once and the frames after it inherit it.
-    /// `None` keeps the tracer's fixed soil, rock and unknown arithmetic.
     terrain_palette: Option<TerrainPalette>,
-    /// The terrain's light in world units, host state like the palette.
-    /// Default: the tracer's literal sun, so hosts that never set it are
-    /// unchanged.
     light: LightBlock,
     shadows: shadows::Shadows,
-    /// A CPU map change that has not reached a successful terrain encode.
-    /// Isolated previews and failed frames must not consume its upload.
     terrain_upload_pending: bool,
     terrain_diagnostics: Option<BrickDiagnostics>,
     terrain_cell: f32,
@@ -118,23 +72,13 @@ pub struct Scene {
     outer_drawn: bool,
     bodies: BodyLayer,
     hybrid: body_pass::HybridFrame,
-    /// The scene's own chrome, on the scene's own depth. Built on first use,
-    /// because a frame that never sets a glyph pays for no pipeline.
     pub(crate) glyphs: Option<GlyphLayer>,
     pub(crate) width: u32,
     pub(crate) height: u32,
-    /// What the tracer writes: display-encoded values in a linear-tagged
-    /// format, exactly as the lens's own captures read them back.
     traced: wgpu::Texture,
     traced_view: wgpu::TextureView,
-    /// The same texels in an sRGB-tagged twin. Sampling the raw bytes into an
-    /// sRGB target would encode a second time and wash the scene out; the
-    /// twin's decode-on-sample cancels the target's encode.
     display: wgpu::Texture,
     display_view: wgpu::TextureView,
-    /// The query receipt of the last complete encode. Every visual change a
-    /// host owns rather than a frame drops it through
-    /// [`Scene::invalidate_query`].
     pub(crate) presented: Option<PresentedFrame>,
 }
 
@@ -211,19 +155,14 @@ impl Scene {
         &mut self.bodies
     }
 
-    /// Distinct part geometries the body layer retains across frames.
     pub fn cached_bodies(&self) -> usize {
         self.bodies.cached_bodies()
     }
 
-    /// Display-encoded sRGB bytes in an unorm view, for a document compositor
-    /// that samples encoded values directly. Alpha is opaque. The caller must
-    /// submit the scene's encoder before staging this same-device image.
     pub fn encoded_view(&self) -> &wgpu::TextureView {
         &self.traced_view
     }
 
-    /// The completed same-device texture a frame graph imports.
     pub fn display_texture(&self) -> &wgpu::Texture {
         &self.display
     }
@@ -232,42 +171,30 @@ impl Scene {
         &self.display_view
     }
 
-    /// Most recent encode's terrain work. `None` means terrain was skipped or
-    /// the encode failed, never a retained prior receipt.
     pub fn terrain_diagnostics(&self) -> Option<BrickDiagnostics> {
         self.terrain_diagnostics
     }
 
-    /// The tracer's own last receipt, which survives a skipped frame. What a
-    /// capsule roster's counters are read from.
     pub fn last_trace_diagnostics(&self) -> Option<BrickDiagnostics> {
         self.tracer.last_diagnostics()
     }
 
-    /// How large a capacity-fixed atlas this scene's tracer can hold; see
-    /// [`BrickTracer::atlas_limits`].
     pub fn atlas_limits(&self) -> AtlasLimits {
         self.tracer.atlas_limits()
     }
 
-    /// The brick map the next frame traces, once one has been supplied.
     pub fn terrain_map(&self) -> Option<&BrickMap> {
         self.map.as_ref()
     }
 
-    /// A CPU map change no encode has consumed yet.
     pub fn terrain_upload_pending(&self) -> bool {
         self.terrain_upload_pending
     }
 
-    /// The table the traced terrain's materials are coloured through.
     pub fn terrain_palette(&self) -> Option<&TerrainPalette> {
         self.terrain_palette.as_ref()
     }
 
-    /// Colours the traced terrain's materials through `palette` from the next
-    /// frame on. `None` — and an empty table — restore the tracer's fixed
-    /// soil, rock and unknown colours exactly.
     pub fn set_terrain_palette(&mut self, palette: Option<TerrainPalette>) {
         if self.terrain_palette != palette {
             self.invalidate_query();
@@ -275,9 +202,6 @@ impl Scene {
         self.terrain_palette = palette;
     }
 
-    /// Lights the traced terrain with `light` (world units) from the next
-    /// frame on; each frame takes the points nearest its camera. An invalid
-    /// block is refused and the light is unchanged.
     pub fn set_light(&mut self, light: LightBlock) -> Result<(), LightError> {
         if !light.is_valid() {
             return Err(LightError::Invalid);
@@ -286,22 +210,16 @@ impl Scene {
         Ok(())
     }
 
-    /// Darkens terrain where ground and bodies close it in, by `weight` from
-    /// 0, none and the default, to 1. Shadows are each light's own
-    /// `casts_shadows`.
     pub fn set_ambient_occlusion(&mut self, weight: f32) {
         self.shadows.ambient = if weight.is_finite() { weight.clamp(0.0, 1.0) } else { 0.0 };
     }
 
-    /// Binds a map the host built itself, pending a full upload.
     pub fn set_terrain_map(&mut self, map: BrickMap) {
         self.invalidate_query();
         self.map = Some(map);
         self.terrain_upload_pending = true;
     }
 
-    /// Traces one ray against the bound terrain, for a pick that must know
-    /// whether ground occludes a body hit.
     pub fn terrain_ray(
         &self,
         origin: [f32; 3],
@@ -319,17 +237,6 @@ impl Scene {
         )
     }
 
-    /// Encodes one frame into the tenant-owned display texture.
-    ///
-    /// By default bodies raster first into the shared depth, then the tracer joins the
-    /// terrain against it under the same `clip_from_world`, then the glyph
-    /// batch against that same depth, then the display copy. A frame with no terrain stops after the
-    /// bodies: that is the isolated preview, and it completes with
-    /// `terrain_drawn` false so a pick does not consult the brick map.
-    /// A host opting into its own tenant skips the body raster here and
-    /// encodes after the tracer, consuming the terrain-only depth pre-pass.
-    /// Submit the encoder in order before rendering again. If the host
-    /// drops a successful encoding, call [`Self::abandon_frame`] first.
     pub fn render(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,
@@ -339,7 +246,6 @@ impl Scene {
         self.render_with_outer(encoder, frame, host, None)
     }
 
-    /// Encode disjoint terrain bands against a common native-world depth.
     pub fn render_with_outer(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,
@@ -354,8 +260,6 @@ impl Scene {
         result
     }
 
-    /// Withdraw a frame whose encoder will be discarded. Encoded atlas
-    /// refreshes and terrain uploads may never have reached the device.
     pub fn abandon_frame(&mut self) {
         self.invalidate_query();
         self.terrain_diagnostics = None;
@@ -374,8 +278,6 @@ impl Scene {
         outer: Option<&dyn TerrainSource>,
     ) -> Result<SceneStats, String> {
         self.outer_drawn = false;
-        // A partial encode may have changed terrain or body projections. It
-        // cannot retain a query receipt from a different completed frame.
         self.invalidate_query();
         self.terrain_diagnostics = None;
         let mut full = self.terrain_upload_pending;
@@ -386,8 +288,6 @@ impl Scene {
                 full = true;
                 self.terrain_upload_pending = true;
             } else {
-                // A refresh that fails part-way, and one that succeeds whose
-                // encode then fails, both leave a full retry pending.
                 self.terrain_upload_pending = true;
                 let map = self.map.as_mut().expect("map present");
                 match source.refresh(map, frame.dirty)? {
@@ -523,8 +423,6 @@ impl Scene {
             self.draw_glyphs(encoder, camera);
         }
         self.copy_to_display(encoder);
-        // A capsule frame rasters no meshes, so it leaves no part identity to
-        // query: the host's stand-ins are not selectable surfaces.
         if frame.capsules.is_none() {
             self.complete_query_frame(camera, true);
         }
@@ -534,8 +432,6 @@ impl Scene {
         })
     }
 
-    /// The bounded glyph batch, drawn into the scene's own colour against the
-    /// depth the bodies and the terrain join already wrote.
     fn draw_glyphs(&self, encoder: &mut wgpu::CommandEncoder, camera: SlabCamera) {
         if let Some(glyphs) = &self.glyphs {
             glyphs.draw(

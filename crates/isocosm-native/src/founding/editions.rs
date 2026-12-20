@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! What a campaign is founded on (cases 1029, 1064, 1067): an edition, the
-//! packs it plays pinned by id, version and content hash, the primary first,
-//! and optionally a named hybrid profile. A save from before packs carries
-//! only the edition key and reads as that edition's bundled pack.
-
 use super::subsystems;
 use isocosm_campaign::{EditionPack, PackPin, bundled};
 use serde::{Deserialize, Serialize};
@@ -61,13 +53,11 @@ fn valid_resolution(options: &super::ArsRuleOptions, target: &str, contenders: &
 #[serde(from = "Repr", into = "Repr")]
 pub struct PackSet {
     pub edition: String,
-    /// Pinned packs, the edition's own first. Empty reads as its bundled pack.
     pub packs: Vec<PackPin>,
     pub hybrid: Option<String>,
     pub rules: RuleSelection,
 }
 
-/// An unpinned set keeps the bare key it was always saved as.
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 enum Repr {
@@ -113,7 +103,6 @@ impl From<&str> for PackSet {
     }
 }
 
-/// The edition a table that never chose is founded under.
 pub fn default_edition<T: From<&'static str>>() -> T {
     "5e-srd".into()
 }
@@ -122,7 +111,6 @@ pub fn is_default_edition(set: &PackSet) -> bool {
     *set == default_edition::<PackSet>()
 }
 
-/// The bundled pack a campaign founded under `edition` plays.
 pub fn edition_pack(edition: &str) -> Result<&'static EditionPack, String> {
     bundled()?
         .iter()
@@ -130,8 +118,6 @@ pub fn edition_pack(edition: &str) -> Result<&'static EditionPack, String> {
         .ok_or_else(|| format!("unknown edition {edition}"))
 }
 
-/// The editions founding offers: bundled packs naming a system whose every
-/// declared subsystem is registered.
 pub fn editions() -> Vec<&'static str> {
     let Ok(packs) = bundled() else { return Vec::new() };
     packs
@@ -145,13 +131,11 @@ pub fn editions() -> Vec<&'static str> {
         .collect()
 }
 
-/// What the table calls an edition: its pack's name.
 pub fn edition_label(edition: &str) -> String {
     edition_pack(edition).map_or_else(|_| edition.to_owned(), |pack| pack.manifest().name.clone())
 }
 
 impl PackSet {
-    /// Pin `edition`'s bundled pack as the whole set.
     pub fn bundled(edition: &str) -> Result<Self, String> {
         Ok(Self { edition: edition.to_owned(), packs: vec![edition_pack(edition)?.pin()], hybrid: None, rules: RuleSelection::default() })
     }
@@ -162,7 +146,6 @@ impl PackSet {
         Ok(set)
     }
 
-    /// The picker may hold competing amendments while the GM is choosing their resolution.
     pub fn selected(edition: &str, ids: &BTreeSet<String>) -> Result<Self, String> {
         let mut set = Self::bundled(edition)?;
         for id in ids {
@@ -181,8 +164,6 @@ impl PackSet {
         if self.edition != isocosm_system::ars::SYSTEM {
             return Ok(Arc::clone(EMPTY.get_or_init(Arc::default)));
         }
-        // The installed pack inventory is immutable for the process. Bare
-        // saves resolve to the same cache key as their pinned primary book.
         let primary;
         let pins = if self.packs.is_empty() {
             primary = [edition_pack(&self.edition)?.pin()];
@@ -206,9 +187,6 @@ impl PackSet {
         result
     }
 
-    /// The packs this set plays, each checked against its pin. An unpinned
-    /// set is its edition's bundled pack. Pack transfer at join is not built:
-    /// a pin this host's bundled packs do not match is refused.
     pub fn resolve(&self) -> Result<Vec<&'static EditionPack>, String> {
         let primary = edition_pack(&self.edition)?;
         if self.packs.is_empty() {
@@ -244,8 +222,6 @@ impl PackSet {
             .collect()
     }
 
-    /// The founding checks: the edition is offered, every pin holds, and the
-    /// declared subsystems do not overlap unless the hybrid profile settles it.
     pub fn validate(&self) -> Result<(), String> {
         if !editions().contains(&self.edition.as_str()) {
             bundled()?;

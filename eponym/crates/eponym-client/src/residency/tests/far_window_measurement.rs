@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ignored, measurement-only exact camera-ray footprint diagnostic.
-//!
-//! This deliberately does not feed the production residency policy. It walks
-//! native Ground occupancy using the shared brick DDA's bounds, start offset,
-//! tie order, crossing arithmetic, far cutoff, and traversal limit, then
-//! reports the unique bricks containing each pixel's first terrain hit.
-
 use super::*;
 use std::{collections::BTreeSet, time::Instant};
 
@@ -52,7 +39,6 @@ fn measure_v1_near_and_far_first_hit_brick_unions() {
         let mut exhausted = 0_u64;
         for y in 0..V1_SIZE[1] {
             for x in 0..V1_SIZE[0] {
-                // Pixel-center NDC, matching the full-screen shader varying.
                 let ndc = [
                     (2.0 * (x as f32 + 0.5) / V1_SIZE[0] as f32) - 1.0,
                     1.0 - (2.0 * (y as f32 + 0.5) / V1_SIZE[1] as f32),
@@ -105,8 +91,6 @@ fn measure_v1_shared_source_map_trace_parity() {
             .expect("generated Ground has bricks")
     });
     let pointer_extent = [0, 1, 2].map(|axis| (max[axis] - min[axis] + 1) as u32);
-    // This transient CPU-only source index is capped independently of V1's
-    // one-MiB residency budget. It is never passed to an uploader or renderer.
     let source_limits = AtlasLimits {
         max_texture_dimension_3d: 2048,
         max_atlas_bytes: 32 * 1024 * 1024,
@@ -264,8 +248,6 @@ enum Walk {
     Exhausted,
 }
 
-/// Temporary diagnostic-only copy of the shared map walk over a Ground
-/// occupancy callback. Keep this out of production until its footprint wins.
 fn first_ground_hit(
     ground: &isometer::core::ground::Ground,
     low: [i32; 3],
@@ -287,8 +269,6 @@ fn first_ground_hit(
     let step = direction.map(|value| if value >= 0.0 { 1 } else { -1 });
     let mut crossings = [0, 1, 2].map(|axis| crossing(eye[axis], direction[axis], voxel[axis]));
     for _ in 0..DDA_STEPS {
-        // BrickMap reads air outside its pointer volume. Ground::solid treats
-        // y < 0 as bedrock, so apply the map bounds before its occupancy query.
         if (0..3).all(|axis| low[axis] <= voxel[axis] && voxel[axis] < high[axis])
             && ground.solid(voxel)
         {

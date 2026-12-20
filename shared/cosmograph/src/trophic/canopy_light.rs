@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A plant's direct overhead light sampled at sixteen positions on each fixing plate.
-//! Units are 1/64 of one effective cell. The understory leaf uses one quarter
-//! efficiency under cover and three quarters in the open; ordinary leaves use
-//! direct light at full efficiency. These are game rate parameters.
-
 use super::*;
 
 struct Surface {
     id: PartId,
-    // Box limits in eighths of a voxel. Quarter turns keep axes aligned.
     low: [i64; 3],
     high: [i64; 3],
     upright_plate: bool,
@@ -22,7 +13,6 @@ fn surfaces(doc: &BodyDocument) -> Vec<Surface> {
             let origin = doc.world_offset(p.id)?.map(i64::from);
             let yaw = doc.world_yaw(p.id)?;
             let span = p.half_extent.map(|n| 2 * i64::from(n).abs());
-            // The far corner is opposite the local origin after any quarter turn.
             let x = yaw.rotate([1, 0, 0]);
             let z = yaw.rotate([0, 0, 1]);
             let far = std::array::from_fn::<_, 3, _>(|i| {
@@ -46,7 +36,6 @@ fn surfaces(doc: &BodyDocument) -> Vec<Surface> {
         .collect()
 }
 
-/// Total fixing cells in canopy positions and capture by tissue backed cells.
 pub fn capture(e: &Entity, tissue: &str) -> (u64, u64) {
     let Some(doc) = &e.body else { return (0, 0) };
     if !e.parts.values().any(|p| p.cells.get(FIX).copied().unwrap_or(0) > 0) {
@@ -55,8 +44,6 @@ pub fn capture(e: &Entity, tissue: &str) -> (u64, u64) {
     lit(doc, |id| e.parts.get(&id).map(|p| &**p), |p, fixed| fixed.min(p.matter.get(tissue).copied().unwrap_or(0)))
 }
 
-/// What a grown body of this shape would capture with every fixing cell
-/// backed: its geometry's light, before any ledger. Units as [`capture`]'s.
 pub fn exposure(body: &crate::geometry::Body) -> u64 {
     lit(&body.doc, |id| body.parts.get(&id), |_, fixed| fixed).1
 }
@@ -105,7 +92,6 @@ fn lit<'p>(doc: &BodyDocument, part: impl Fn(PartId) -> Option<&'p Part>, backin
     (cells, units)
 }
 
-/// Same pulse-density rule as ordinary canopy growth at 64 times its precision.
 pub(crate) fn due(units: u64, budget: u32, turn: u64) -> bool {
     if budget == 0 {
         return false;

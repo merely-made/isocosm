@@ -14,7 +14,6 @@ use super::{
     section_diff,
 };
 
-/// Bounds both one serialized record and the total waiting host outbox.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FamilyLimits {
     pub wire: WireLimits,
@@ -39,7 +38,6 @@ struct JournalState {
     frozen: bool,
 }
 
-/// Commit gate installed on the one shared core World.
 pub(super) struct FamilyJournal {
     session: SessionId,
     limits: FamilyLimits,
@@ -269,7 +267,6 @@ impl CommitGate for FamilyJournal {
             durable.append(&record)?;
         }
 
-        // Core publication is an infallible assignment after this callback.
         state.outbox.push_back((record.clone(), encoded_len));
         state.outbox_bytes = next_outbox_bytes;
         state.sequence = sequence;

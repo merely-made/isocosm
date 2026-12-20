@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 fn main() {
     println!("cargo:rerun-if-env-changed=MESOCOSM_STACK_BYTES");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")

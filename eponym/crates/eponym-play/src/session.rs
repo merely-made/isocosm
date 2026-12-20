@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The durable product boundary for one controlled life.
-//!
-//! This coordinator owns only control history and its save cut; who is
-//! played is the sim's, the player a participant taking up its sophont
-//! through native `Take` (wing rulings 671 and 779). `GameState`
-//! remains the sole owner of world, body, movement, inventory, and injury.
-//! A control change is stamped at a game-intent cut, so restore can validate
-//! who was alive when they were selected rather than guessing from final state.
-
 use crate::identity::{Control, ControlIntent, IdentityError, SubjectId, Tick};
 use isometer_core::snapshot::{self, hash_bytes};
 use serde::{Deserialize, Serialize};
@@ -24,7 +12,6 @@ pub const MAX_SESSION_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_GAME_INTENTS: usize = 1_000_000;
 pub const MAX_CONTROL_INTENTS: usize = 1_000_000;
 
-/// Host resource limits for session archives. They are not world rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SessionLimits {
     pub max_bytes: usize,
@@ -106,8 +93,6 @@ impl From<IdentityError> for SessionError {
 }
 
 impl Session {
-    /// Transfer the actual owner and preserve the original control archive.
-    /// Refusal returns this Session intact; success leaves only Root's owner.
     pub fn into_native_mode(
         self,
         input: &crate::contract::mode::SpatialBindingInput,
@@ -129,7 +114,6 @@ impl Session {
             .map_err(|(game, why)| (Self { game, control }, why))
     }
 
-    /// Starts control at the current accepted game-intent cut.
     pub fn begin(mut game: GameState, subject: SubjectId) -> Result<Self, SessionError> {
         eligible(&game, subject)?;
         game.take_up(subject)?;
@@ -147,7 +131,6 @@ impl Session {
         &self.control
     }
 
-    /// Applies one ordinary game action for the one currently controlled body.
     pub fn apply_game(&mut self, intent: GameIntent) -> Result<Vec<GameEvent>, SessionError> {
         if matches!(&intent, GameIntent::ExternalVolley { .. }) {
             return Err(SessionError::ExternalEventForbidden);
@@ -155,8 +138,6 @@ impl Session {
         if intent.is_author_only() {
             return Err(GameError::World(crate::WorldError::NotFounding).into());
         }
-        // A world-level intent names no subject, so control does not gate it.
-        // Who is played is the sim's (779).
         let played = self.game.played().unwrap_or(self.control.played());
         if let Some(subject) = intent.subject()
             && subject != played
@@ -169,9 +150,6 @@ impl Session {
         Ok(self.game.apply(intent)?)
     }
 
-    /// Records one world-sourced volley by an admitted body outside the
-    /// currently played life. This narrow seam is crate-private; player
-    /// intents continue through `apply_game` and its subject check.
     pub(crate) fn apply_external_volley(
         &mut self,
         actor: SubjectId,
@@ -194,8 +172,6 @@ impl Session {
         })?)
     }
 
-    /// Place this life's carried item through native custody and the same
-    /// recorded action boundary used by any embodied subject.
     pub fn drop_item(&mut self, item: crate::ItemId) -> Result<Vec<GameEvent>, SessionError> {
         self.apply_game(GameIntent::Drop {
             tick: self.game.next_tick(),
@@ -204,8 +180,6 @@ impl Session {
         })
     }
 
-    /// Run the world's declared material process as the currently played
-    /// subject. Native project access and craft requirements still apply.
     pub fn project_act(
         &mut self,
         process: String,
@@ -255,8 +229,6 @@ impl Session {
         })
     }
 
-    /// Continues after the current home body died through another existing life.
-    /// This does not transfer property or alter either body's history.
     pub fn succeed_existing(&mut self, successor: SubjectId) -> Result<(), SessionError> {
         let home = self.control.home();
         if self.control.played() != home {
@@ -328,8 +300,6 @@ impl Session {
         Self::restore_record_with_limits(save, limits)
     }
 
-    /// Restores into a candidate. Callers replace their active session only
-    /// after this complete replay and validation succeeds.
     pub fn restore_record(save: SessionSave) -> Result<Self, SessionError> {
         Self::restore_record_with_limits(save, SessionLimits::default())
     }
@@ -341,7 +311,6 @@ impl Session {
         Self::restore_record_inner(save, limits, crate::MotionSolver::NONE)
     }
 
-    /// Restores a session, replaying its motion with `solver`.
     pub fn restore_solving(
         bytes: &[u8],
         solver: crate::MotionSolver,

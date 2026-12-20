@@ -1,11 +1,6 @@
-//! State transitions for the bounded character-creation panel.
-
 use super::*;
 
 impl UiState {
-    /// Open the host-only creation panel with a useful default name. A joined
-    /// peer cannot originate campaign authoring, including a token whose owner
-    /// would otherwise grant it command rights.
     pub fn open_character(&mut self) {
         if !self.can_edit_inventory {
             self.status = "character creation requires the host".to_owned();
@@ -20,10 +15,6 @@ impl UiState {
         self.character_open = false;
     }
 
-    /// Ask the host to validate the current system's default sheet before it
-    /// places one token through the normal event path. The request stays local
-    /// UI state until then, so an unavailable system cannot leave a sheetless
-    /// token behind.
     pub fn create_character(&mut self) {
         if !self.can_edit_inventory {
             self.status = "character creation requires the host".to_owned();

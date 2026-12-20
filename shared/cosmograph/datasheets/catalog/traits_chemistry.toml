@@ -1,9 +1,3 @@
-# Traits, part two: chemistry (what a part makes).
-#
-# PROVISIONAL, a prototype (mesocosm lineage_rounds_plan D37, D38). Every key
-# here is a plain working word, not a player-facing name; a naming round is
-# the owner's. Not read by founding, generation or the tick.
-
 schema = 1
 owner = "cosmograph catalog"
 consumer = "cosmograph::catalog (read only; nothing in the sim reads it yet)"

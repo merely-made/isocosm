@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The VTT endpoint's six projections over a table world: one authored
-//! party, a DM and a player, each playing one embodied subject.
-
 use chirograph::{IntentInvocation, IntentResult, PortableCardV1, ProjectionSnapshot, ResourceRequest};
 use graphshell_endpoint::{IntentSink, PresentationSource, ProjectionCatalog, ProjectionSource};
 use cosmograph_overlay::Seat;
@@ -47,7 +41,6 @@ fn invoke(snapshot: &ProjectionSnapshot, id: &str, intent: &str, payload: &[u8])
         observed_revision: snapshot.scene.revision, intent: intent.into(), payload: payload_cbor(payload) }
 }
 
-/// Snapshot `session`, invoke `intent` on card `id` and return the result.
 fn act(endpoint: &mut VttEndpoint, session: &str, id: &str, intent: &str, payload: &[u8]) -> IntentResult {
     let snapshot = snapshot(endpoint, session);
     endpoint.invoke(invoke(&snapshot, id, intent, payload)).unwrap()
@@ -130,7 +123,6 @@ fn a_player_opts_the_played_body_into_the_party_and_withdraws_it() {
     let mut player = VttEndpoint::open(&t.world, t.player, Seat::Player).unwrap();
     assert_eq!(act(&mut player, TABLE, &format!("party:{BAND}"), "vtt.read-party", b""), IntentResult::Accepted);
     let body = format!("body:{}", t.bodies[1]);
-    // Each played body's card also puts it down (case 1065, Leave).
     assert_eq!(card(&read(&mut player, TABLE), &body).2, ["vtt.leave-body", "vtt.join"]);
     assert_eq!(act(&mut player, TABLE, &body, "vtt.join", b""), IntentResult::Accepted);
     let cards = read(&mut player, TABLE);
@@ -153,8 +145,6 @@ fn authoring_refuses_malformed_operations_and_previews_nothing() {
     }
     assert!(!read(&mut dm, AUTHORING).iter().any(|(id, _, _)| id == "quote"), "a refused preview quotes nothing");
     assert_eq!(t.world.cut().unwrap(), before, "refusals leave the world alone");
-    // Positive control: a real input, sent as the intent's CBOR payload, is
-    // admitted through the typed path (D237).
     let roster = br#"{"version":1,"expected_roster_revision":0,"players":[]}"#;
     assert!(read(&mut dm, TABLE).iter().any(|(id, _, _)| id == "roster"), "no roster is configured yet");
     assert_eq!(act(&mut dm, AUTHORING, "authoring", "vtt.apply", roster), IntentResult::Accepted);
@@ -190,7 +180,6 @@ fn a_dm_change_stales_a_players_open_snapshot() {
     let mut player = VttEndpoint::open(&t.world, t.player, Seat::Player).unwrap();
     let open = snapshot(&mut player, TABLE);
     let party = format!("party:{BAND}");
-    // Configuring the roster rewrites only the VTT's section of the world.
     let before = t.world.cut().unwrap();
     assert_eq!(act(&mut dm, TABLE, "roster", "vtt.roster-empty", b""), IntentResult::Accepted);
     assert_eq!(t.world.cut().unwrap(), before, "the roster lives in the game section");
@@ -199,8 +188,6 @@ fn a_dm_change_stales_a_players_open_snapshot() {
     assert_eq!(act(&mut player, TABLE, &party, "vtt.read-party", b""), IntentResult::Accepted);
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

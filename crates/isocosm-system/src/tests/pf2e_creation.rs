@@ -1,14 +1,9 @@
-//! Player Core creation: legal builds finish, illegal choices are refused
-//! with reasons, saved drafts reopen exactly or are refused, and only ORC
-//! Remaster records load.
-
 use crate::pf2e::{
     derive::derive,
     draft::{walk, Draft, Progress},
     records::{builtin, Records},
 };
 
-/// Answer whatever decision is pending with `value`.
 fn answer(draft: &mut Draft, value: &str) -> Result<String, String> {
     let r = builtin();
     let Progress::Pending(slot) = walk(r, draft)?.progress else {
@@ -28,7 +23,6 @@ fn script(values: &[&str]) -> Draft {
 const DWARF_FIGHTER: &[&str] = &[
     "dwarf", "listed", "str", "rock-dwarf", "warrior", "str", "con", "fighter", "athletics", "str",
     "dex", "con", "wis", "int", "acrobatics", "medicine", "survival", "crafting", "Gnomish",
-    // Dwarven Lore's Crafting is already trained, so it asks for another skill.
     "dwarven-lore", "society", "vicious-swing", "longsword", "steel-shield", "scale-mail", "done",
 ];
 
@@ -44,7 +38,6 @@ fn a_legal_dwarf_fighter_finishes_with_derived_numbers() {
     for feat in ["shield-block", "reactive-strike", "intimidating-glare", "dwarven-lore", "vicious-swing"] {
         assert!(build.feats.iter().any(|f| f == feat), "{feat}");
     }
-    // 10 ancestry + 10 class + Constitution 3.
     assert_eq!(derive(builtin(), &build).hp_max, 23);
     let gear: Vec<_> = build.gear.iter().map(|(g, _)| g.as_str()).collect();
     assert_eq!(gear, ["clan-dagger", "longsword", "steel-shield", "scale-mail"]);
@@ -56,7 +49,6 @@ fn a_legal_dwarf_fighter_finishes_with_derived_numbers() {
 fn doubled_training_and_prerequisites_are_enforced() {
     let mut draft = script(&[
         "human", "dex", "int", "skilled-human", "stealth", "street-urchin", "dex", "con", "rogue",
-        // Thief's Thievery and the class's Stealth are both already trained.
         "thief", "athletics", "acrobatics", "dex", "dex", "con", "wis", "cha",
         "arcana", "crafting", "diplomacy", "medicine", "nature", "occultism", "religion", "society",
         "Draconic", "Elven", "natural-ambition",
@@ -67,11 +59,9 @@ fn doubled_training_and_prerequisites_are_enforced() {
     assert_eq!(feint.refused.as_deref(), Some("requires training in Deception"));
     let err = answer(&mut draft, "overextending-feint").unwrap_err();
     assert!(err.contains("requires training in Deception"), "{err}");
-    // Pickpocket came from the background, so Plant Evidence is open.
     answer(&mut draft, "plant-evidence").unwrap();
     answer(&mut draft, "hefty-hauler").unwrap();
     answer(&mut draft, "tumble-behind").unwrap();
-    // Uncommon gear needs access; a human rogue has none for a clan dagger.
     let walked = walk(builtin(), &draft).unwrap();
     let Progress::Pending(slot) = walked.progress else { panic!("gear pending") };
     let dagger = slot.options.iter().find(|o| o.value == "clan-dagger").unwrap();
@@ -118,7 +108,6 @@ fn only_orc_remaster_records_load() {
 #[test]
 fn diagonals_alternate_and_flanking_needs_opposite_sides() {
     use crate::pf2e::combat::{feet, flanks};
-    // Four cells a square: one diagonal is 5 feet, two are 15, three 20.
     assert_eq!(feet([0, 0, 0], [4, 0, 4], 4), 5);
     assert_eq!(feet([0, 0, 0], [8, 0, 8], 4), 15);
     assert_eq!(feet([0, 0, 0], [12, 0, 12], 4), 20);

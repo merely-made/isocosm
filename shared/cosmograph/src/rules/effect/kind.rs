@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Inspect the native grammar without declaring a second effect evaluator.
-//! A primitive's presence is evidence for a binding candidate, not proof of
-//! a ruleset's targeting, cost, duration or complete mechanical behaviour.
-
 use super::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -53,7 +46,6 @@ pub enum EffectKind {
 }
 
 impl Effect {
-    /// This exhaustive match keeps inspection in step with the execution grammar.
     pub fn kind(&self) -> EffectKind {
         match self {
             Self::Transfer { .. } => EffectKind::Transfer,
@@ -113,8 +105,6 @@ impl Effect {
 }
 
 impl Process {
-    /// All declared possibilities, including commitments and both guarded and
-    /// risk branches. This does not say which branch an accepted act took.
     pub fn effect_kinds(&self) -> BTreeSet<EffectKind> {
         self.effect_declarations()
             .into_iter()
@@ -122,8 +112,6 @@ impl Process {
             .collect()
     }
 
-    /// The declarations behind `effect_kinds`, retaining parameters for binding
-    /// inspection. Includes every possible branch, not just executed effects.
     pub fn effect_declarations(&self) -> Vec<&Effect> {
         let mut declarations = Vec::new();
         for effect in self

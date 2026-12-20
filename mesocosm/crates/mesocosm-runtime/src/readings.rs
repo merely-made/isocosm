@@ -1,25 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Bounded ecology windows over the native flow record (the record family,
-//! 750): the producer stand's change and what mouths took from it over a
-//! judgement window, and births and deaths over a longer one. Derivable
-//! from a save, so kept beside the world, never in it.
-
 use cosmograph::directing::interim::Happening;
 use cosmograph::flows::{Flow, Holder};
 use cosmograph::simulation::Simulation;
 use serde::{Deserialize, Serialize};
 
-/// Rounds the long window keeps.
 pub const RETENTION_TICKS: usize = 240;
-/// Rounds the stand is judged over.
 pub const JUDGEMENT_TICKS: usize = 60;
 
-/// The native key the producer kingdom's flows carry.
 const FLORA: &str = "kingdom:flora";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,7 +44,6 @@ impl Totals {
     }
 }
 
-/// What the windows read, with the windows they cover.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Trend {
     pub replacement_ticks: u64,
@@ -67,12 +52,10 @@ pub struct Trend {
     pub stand_ticks: u64,
     pub stand_change: i64,
     pub grazed: u64,
-    /// Consecutive rounds the stand has been shrinking.
     pub shortfall_ticks: u64,
 }
 
 impl Trend {
-    /// Whether the stand has shrunk for a whole judgement window.
     pub fn warns(&self) -> bool {
         self.shortfall_ticks >= JUDGEMENT_TICKS as u64
     }
@@ -102,7 +85,6 @@ impl FlowWindows {
         }
     }
 
-    /// Takes one round: its flows, and the living count it left.
     pub fn absorb(&mut self, sim: &Simulation, _happenings: &[Happening], flows: &[Flow]) {
         let groups = sim.state().population.groups.values();
         let living = groups.filter(|g| g.entity.alive).count() as u64;

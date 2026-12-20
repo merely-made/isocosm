@@ -1,16 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored biological birth slots relative to the parent's admitted pose (848).
-
 use super::*;
 use cosmograph::spatial::{BirthPending, BirthRequest, BirthGeometry, BirthResolution, BirthReport};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BirthParent {
     Entity(EntityHandle),
-    /// The native parent's lineage at accepted action publication. The
-    /// child's actual lineage is recorded separately; inheritance is not assumed.
     Lineage(String),
 }
 
@@ -20,10 +13,8 @@ pub struct BirthSlot {
     pub offset_from_parent: [i64; 3], pub yaw_from_parent: Yaw,
     pub eye_from_child: [i64; 3], pub window: Window,
     pub operations: BTreeMap<String, Operation>,
-    /// Explicit range for this accepted child only; never inherited from its parent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sight_range: Option<u64>,
-    /// Complete authored inputs for this ordinal's actual child, never inherited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inputs: Option<BirthTemplates>,
 }
@@ -84,8 +75,6 @@ impl Game {
         let (input, slot) = self.birth_slot(r, &pending.sim)?;
         let parent = self.members.get(&r.parent).ok_or("birth parent has no admitted actual pose")?
             .rebound(&pending.sim)?;
-        // A semelparous native act may now have killed the parent. This is
-        // its unchanged admitted pose, not a corpse action or control grant.
         parent.realized(&pending.sim)?;
         if parent.site.0 != r.site.ok_or("parent is travelling")? || parent.body_revision != r.parent_revision
             || parent.resident_since != Some(r.parent_visit) || parent.terrain_revision != r.terrain_revision

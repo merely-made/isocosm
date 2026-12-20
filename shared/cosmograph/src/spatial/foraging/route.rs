@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! One physical search shared by native food choice and the step provider.
 use super::*;
 use isometer_core::BodyDocument;
 use std::sync::Arc;
@@ -8,8 +5,6 @@ mod cache;
 mod search;
 pub(crate) use cache::Cache;
 
-/// A complete contact route. Only its first adjacent step is published;
-/// subsequent rounds re-read needs, detection, terrain and current residents.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct FoodRoute {
     pub target: Id,
@@ -18,8 +13,6 @@ pub struct FoodRoute {
     pub strides: Vec<Option<isometer_core::legs::Stride>>,
 }
 
-/// Bounded derivative evidence, never saved authority or a claim that the
-/// entire site is unreachable when the declared node budget is exhausted.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct RouteSearch {
     pub route: Option<FoodRoute>,
@@ -48,8 +41,6 @@ struct Input {
 }
 
 impl Simulation {
-    /// Read native appetite, meal eligibility and detection, then find a route
-    /// to any of those meals using the same physical machinery as admission.
     pub fn food_route(&self, actor: Id, walk: &str) -> Result<RouteSearch> {
         let f = self
             .foraging_policy(walk)
@@ -82,10 +73,6 @@ impl Simulation {
         )
     }
 
-    /// The walked route from `actor` to the meal `target` (the choice
-    /// [`Simulation::meal_target`] makes), by the same physical search
-    /// native walking uses (D62). No route within the node budget is an
-    /// empty search, not an error.
     pub fn route_to_meal(&self, actor: Id, walk: &str, target: Id) -> Result<RouteSearch> {
         let at = self.spatial_pose_at_start(actor).ok_or("foraging pose absent")?;
         let t = self.genesis.rules.spatial_templates.as_ref().ok_or("foraging templates absent")?;
@@ -124,8 +111,6 @@ impl Simulation {
             .ok_or("step profile absent")?;
         let terrain = self.site_geometry(at.site, window, profile.places)?;
         let member = embodiment::motion_member(self, actor)?;
-        // A held hunk rides on its holder as a rigid part (destructible
-        // volumes brief §8).
         let document = match self.walking_body(actor) {
             Some(std::borrow::Cow::Owned(held)) => held,
             _ => member.body.clone().ok_or("walking body absent")?,
@@ -158,7 +143,6 @@ impl Simulation {
     }
 }
 
-/// The native choice and provider consume the same bounded full-route witness.
 pub fn geometry(sim: &Simulation, request: &Request, window: &Window) -> Result<Geometry> {
     let f = sim
         .foraging_policy(&request.profile)

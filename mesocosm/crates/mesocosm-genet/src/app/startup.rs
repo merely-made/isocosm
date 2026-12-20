@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ordinary explicit start/view choices over existing native founding law.
-
 use super::{HostConfig, Runtime};
 use mesocosm_runtime::continuation::Rounds;
 
@@ -13,8 +8,6 @@ fn a1_setup(founded: mesocosm_runtime::Founded,
     a1_setup_with(founded, affinity, super::config::WorldRules::default())
 }
 
-/// `a1_setup` with the chosen world rules set in the regenerated genesis,
-/// before the setup classifies it (lineage-rounds D2, D9, D12).
 fn a1_setup_with(mut founded: mesocosm_runtime::Founded,
     affinity: Option<cosmograph::rules::Affinity>, rules: super::config::WorldRules)
     -> Result<mesocosm_runtime::runtime::ecology::Setup, mesocosm_runtime::runtime::ecology::GeneratedSetupError> {
@@ -43,7 +36,6 @@ fn a1_setup_with(mut founded: mesocosm_runtime::Founded,
     rules.apply(&mut founded.genesis).map_err(mesocosm_runtime::runtime::ecology::GeneratedSetupError::Invalid)?;
     let mut setup = mesocosm_runtime::runtime::ecology::Setup::generated_classified(
         founded, cosmograph::Execution::Individuals)?;
-    // The admission lays the same rules over its basis, so they are baseline.
     setup.rules = rules;
     Ok(setup)
 }
@@ -104,7 +96,6 @@ fn select_a1_candidate<T>(
         "no A1 candidate met the requested food/placement conditions after {attempts} candidate(s)")))
 }
 
-/// A generated world; with `--hosting`, its microbe is seeded before play.
 pub(super) fn generated(config: &HostConfig, affinity: Option<cosmograph::rules::Affinity>) -> Result<Runtime, String> {
     let mut runtime = generated_world(config, affinity)?;
     if config.world_rules.hosting { runtime.seed_microbe()?; }
@@ -126,8 +117,6 @@ fn generated_world(config: &HostConfig, affinity: Option<cosmograph::rules::Affi
         founded.genesis.rules.epoch_ticks = config.bench_epoch;
         if let Some(start) = config.start { founded.start = start; }
         if let Some(mode) = config.mode { founded.mode = mode; }
-        // The bench founding is no A1 world, so the default brake and limits have no
-        // founding to set; only the other rules are laid over it.
         mesocosm_runtime::world_rules::WorldRules { dormancy: false, limits: false, rot: false, spoilage: false, repertoire: false, categories: false, guard: false, mutualism: false, detritus: false, nutrients: false, inherit: false, ..config.world_rules }.apply(&mut founded.genesis)?;
         return Runtime::bench(founded, config.ticks_per_second);
     }
@@ -136,7 +125,6 @@ fn generated_world(config: &HostConfig, affinity: Option<cosmograph::rules::Affi
         return setup.offer(config.ticks_per_second);
     }
     let seed = if config.unchosen_seed {
-        // Same clock-sourced seed as native cosmograph-bench. This is not OS randomness.
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
             .map_err(|why| why.to_string())?.as_nanos() as u64
     } else { config.seed };
@@ -185,7 +173,6 @@ fn generated_world(config: &HostConfig, affinity: Option<cosmograph::rules::Affi
         founding.ecology_rates = rates;
         founded.genesis = founding.generate()?;
     }
-    // This explicit declaration is installed before the candidate's native Session exists.
     founded.genesis.rules.ecology_witness = Some(setup.specification.clone());
     if setup.founded != founded {
         return Err("ecology witness names another generated candidate, seed, or lifecycle configuration".into());
@@ -193,16 +180,11 @@ fn generated_world(config: &HostConfig, affinity: Option<cosmograph::rules::Affi
     setup.offer(config.ticks_per_second)
 }
 
-/// A world to play rather than to admit: the A1 candidate search keeps its
-/// cheap structural check (a living consumer with food), the full ecology
-/// witness is skipped, and the epoch is short enough to reach the board.
 fn play(config: &HostConfig, affinity: Option<cosmograph::rules::Affinity>) -> Result<Runtime, String> {
     let seed = if config.unchosen_seed {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
             .map_err(|why| why.to_string())?.as_nanos() as u64
     } else { config.seed };
-    // A1 was qualified on 60 founders; the generator's default of 256 booms
-    // past a thousand within an epoch. An explicit --population still wins.
     let population = if config.population == cosmograph::Founding::default().population { 60 } else { config.population };
     let selected = select_a1_candidate(seed, config.candidate_attempts, config.unchosen_seed, population,
         |candidate| {
@@ -255,14 +237,9 @@ fn play(config: &HostConfig, affinity: Option<cosmograph::rules::Affinity>) -> R
         })?;
     eprintln!("play: seed {}, epoch {} ticks, {} ticks a second, starting at {}:00, soil {}%; no ecology witness.",
         selected.seed, config.play_epoch, config.ticks_per_second, config.play_hour, config.play_soil);
-    // One tick at a time, on a worker: a world too big for the clock falls
-    // behind it while the window keeps drawing the last tick.
     Ok(selected.setup.with_max_steps(1).with_background())
 }
 
-/// Structural diet compatibility alone can put food in a different site.
-/// New playable worlds also need an actual nearby meal, using native queries
-/// and native occupied geometry. This does not require a walk or choose one.
 fn placed_food_near_starter(runtime: &Runtime) -> bool {
     let Some(id) = runtime.critter() else { return false; };
     let sim = runtime.sim();
@@ -285,8 +262,6 @@ fn starter_food_near(sim:&cosmograph::Simulation,id:u64,site:u64,
     })
 }
 
-/// Reject the same unsupported starts before deriving every resident's places.
-/// The native interim still chooses the controller; no walking outcome is tested.
 fn preflight_site_starter(founded:&mesocosm_runtime::Founded)
     -> Result<(),mesocosm_runtime::runtime::ecology::GeneratedSetupError> {
     use mesocosm_runtime::runtime::ecology::GeneratedSetupError as Error;
@@ -314,7 +289,6 @@ fn read_setup(path: &std::path::Path) -> Result<mesocosm_runtime::runtime::ecolo
 #[path = "startup_tests.rs"]
 mod tests;
 
-/// One start/resume path for the headed host and headless sampling.
 pub(super) fn configured(config: &HostConfig, authored: &mesocosm_runtime::Authored) -> Result<Runtime,String> {
     if config.watch.is_some() && (config.start.is_some() || config.unchosen_seed) {
         return Err("a resumed run already has its native founding and start".into());

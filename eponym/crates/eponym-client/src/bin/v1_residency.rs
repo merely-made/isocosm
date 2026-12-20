@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! V1: a headed continuous-zoom residency receipt.
-//!
-//! Eponym pulls close, leading, and planning pages from one larger exact
-//! Ground. The run records every page load and eviction, the bytes uploaded
-//! to the shared DDA, frame spans, and recovery after two abrupt zooms.
-
 use std::{path::PathBuf, sync::Arc, time::Instant};
 
 use eponym_client::{

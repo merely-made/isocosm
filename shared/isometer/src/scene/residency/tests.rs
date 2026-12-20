@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Receipts for paged terrain, on the CPU: which bricks a frame names, and
-//! what the brick map holds after each retarget, rebuild and refresh.
-
 use std::collections::BTreeMap;
 
 use isometer_lens::ATLAS_BUDGET_BYTES;
@@ -14,15 +5,11 @@ use isometer_lens::ATLAS_BUDGET_BYTES;
 use super::paging::span_of;
 use super::*;
 
-/// The card the receipts size their atlas to: the historical 2,047 bricks,
-/// far more than any framing here holds.
 const LIMITS: AtlasLimits = AtlasLimits::DEFAULT;
 
 mod framing;
 mod paging;
 
-/// A heightfield `side` columns each way from the origin, stepped so its
-/// bricks stand one and two layers tall, with columns an edit can reset.
 struct Hills {
     side: i32,
     edits: BTreeMap<(i32, i32), i32>,
@@ -36,8 +23,6 @@ impl Hills {
         }
     }
 
-    /// The tallest surface any column stands at: the stepped field tops out
-    /// at 11, and an edit can lift a column past it.
     fn tallest(&self) -> i32 {
         self.edits.values().copied().chain([11]).max().unwrap_or(11)
     }
@@ -113,9 +98,6 @@ fn camera(centre: [f32; 2]) -> SlabCamera {
         .expect("the test camera frames")
 }
 
-/// The bricks a camera shows, by projecting every corner of every brick the
-/// terrain holds through the camera's own `ndc_of`, with the frame grown by
-/// `margin` world units and then by `slack` in clip space.
 fn brute(camera: SlabCamera, margin: f32, slack: f32, hills: &Hills) -> BTreeSet<[i16; 3]> {
     let [low, high] = hills.bounds().expect("bounded");
     let reach = [
@@ -155,8 +137,6 @@ fn frame(hills: &Hills, centre: [f32; 2]) -> FramedBricks {
     framed_bricks(camera(centre), 8.0, hills, usize::MAX)
 }
 
-/// Every resident brick reads back through the map exactly as the source
-/// makes it, and a brick the map does not hold reads as air.
 fn assert_reads(map: &BrickMap, residency: &Residency, hills: &Hills) {
     for key in residency.resident() {
         let expected = hills.brick(*key);
@@ -176,7 +156,6 @@ fn assert_reads(map: &BrickMap, residency: &Residency, hills: &Hills) {
     }
 }
 
-/// Drives one frame's refresh the way the scene does.
 fn step(
     residency: &RefCell<Residency>,
     map: &mut BrickMap,
@@ -189,8 +168,6 @@ fn step(
         .expect("the refresh")
 }
 
-/// The nearest pan from `from` along +x that moves the framing, shrinking it
-/// or not as asked.
 fn pan(hills: &Hills, from: [f32; 2], shrink: bool) -> [f32; 2] {
     let held = keys(&frame(hills, from));
     (1..400)
@@ -202,8 +179,6 @@ fn pan(hills: &Hills, from: [f32; 2], shrink: bool) -> [f32; 2] {
         .expect("some pan moves the framing that way")
 }
 
-/// The column at the frame's centre, raised to `surface`, and every brick
-/// its column holds up to that height, for the edit's dirty list.
 fn lift(hills: &mut Hills, surface: i32) -> Vec<[i16; 3]> {
     hills.edits.insert((3, 4), surface);
     (0..=surface.div_euclid(BRICK) as i16)

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl Doing<'_> {
@@ -60,7 +57,6 @@ impl Doing<'_> {
             debit(held, key, *value)?;
             total = total.checked_add(*value).ok_or("meal overflow")?;
         }
-        // The detritus rule, as the core's meal leaves it: a share of the bite is dung at the site.
         let resident = self.member.resident_site() == Some(self.site_id);
         let dung = if resident { crate::ecology::left_by(self.rules.detritus, &self.member, total, self.seed, self.tick, self.site_id) } else { 0 };
         credit(&mut self.member.accounts, into, total - dung)?;

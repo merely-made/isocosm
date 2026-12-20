@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 
 #[test]
@@ -208,7 +206,6 @@ fn pending_scene_keeps_accepted_queries_and_promotes_only_its_frozen_input() {
         "B cannot retarget terrain from the still-displayed A"
     );
     assert_eq!(leaf.body_stats().unwrap().draw_parts, stats_a.draw_parts);
-    // A later admission-only publication must not relabel the already prepared B.
     handle.present(&scene_b, 9, view_b.clone()).unwrap();
     assert!(leaf.staged_is_live());
     leaf.inner.as_mut().unwrap().publish_staged();

@@ -1,22 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The world-time ecology's trajectory (1077, 1116, 1145): 24 exact world
-//! months over native bodies, retaining the original first-year bar. This
-//! instrument admits the actual rooted founder structure separately from the
-//! trajectory; behavioral root regressions belong to the frozen build evidence.
-//! The full run is ignored because the minute clock remains expensive.
-//! `WORLD_TIME_DAYS` selects a diagnostic span; a short span is inconclusive.
-//! `WORLD_TIME_DORMANCY=on` tests the native seed bank against the default
-//! `off` control. Both use the same founding and acceptance criteria.
-//! `WORLD_TIME_CONSUMER_CEILING=on` adds the standard per-site breeding
-//! ceilings and keeps the world-time hunger thresholds.
-//! `WORLD_TIME_REPORT` may name an absolute JSON receipt path, and
-//! `WORLD_TIME_SOURCE` the source identity (a commit) it records. Each run
-//! reports two verdicts from the same samples: case 1173's recovery
-//! criterion, which is the bar, and the original first-year bar with
-//! year-two extinctions, kept as its comparator.
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -65,8 +46,6 @@ fn a_bodied_world_time_web_holds_two_years() {
         other => panic!("WORLD_TIME_DORMANCY must be on or off: {other:?}"),
     };
     let limits = match std::env::var("WORLD_TIME_CONSUMER_CEILING").as_deref() {
-        // The native WorldTime hunger thresholds are all lower than this.
-        // Use the same per-site ceilings without changing appetite.
         Ok("on") => Some(Limits { full: u64::MAX, ..Limits::default() }),
         Ok("off") | Err(std::env::VarError::NotPresent) => None,
         other => panic!("WORLD_TIME_CONSUMER_CEILING must be on or off: {other:?}"),
@@ -96,8 +75,6 @@ fn a_bodied_world_time_web_holds_two_years() {
     }
     .generate()
     .unwrap();
-    // `WORLD_TIME_EXECUTION=individuals` runs the same founding member by
-    // member, for checking an execution change in both modes.
     let mode = match std::env::var("WORLD_TIME_EXECUTION").as_deref() {
         Ok("individuals") => Execution::Individuals,
         Ok("grouped") | Err(std::env::VarError::NotPresent) => Execution::Grouped,
@@ -128,7 +105,6 @@ fn a_bodied_world_time_web_holds_two_years() {
         );
     }
     receipt::advance(&mut s, &mut report, horizon, path.as_deref());
-    // Summed spans (`COSMOGRAPH_PROFILE_ACTIVE=sum`): label, ms, spans, count.
     for (label, [nanos, spans, count]) in cosmograph::profile_totals() {
         eprintln!("[cosmograph-sum] {:.1} ms {spans} {count} {label}", nanos as f64 / 1e6);
     }
@@ -145,7 +121,6 @@ fn a_bodied_world_time_web_holds_two_years() {
         report.root_store_qualified
     );
     eprintln!("{verdicts}");
-    // Both verdicts are recorded before either is asserted.
     if horizon < 24 * report.month_ticks {
         assert_eq!(report.outcome, Outcome::Inconclusive, "a short diagnostic cannot establish two-year persistence: {verdicts}");
         assert_ne!(bar, Outcome::Passed, "a short diagnostic cannot pass the bar: {verdicts}");
@@ -154,7 +129,6 @@ fn a_bodied_world_time_web_holds_two_years() {
     }
 }
 
-/// A laid world reads scatter strengths from terrain without needing bodies.
 #[test]
 fn laid_terrain_gives_scatter_strengths() {
     for seed in [5u64, 9, 11] {

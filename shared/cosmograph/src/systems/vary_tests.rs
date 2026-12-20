@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::tests::grazer;
 use super::*;
 use crate::rules::{Recipe, default_systems};
@@ -75,7 +72,6 @@ fn varied_cells_pass_down_where_their_parts_lie() {
             from: "function:contract".into(),
             to: "function:fix".into(),
         },
-        // A part this body never develops takes its cell with it.
         Varied {
             situs: [0, 9, 0],
             from: "function:contract".into(),
@@ -156,15 +152,12 @@ fn a_riff_swaps_or_adds_a_function_the_body_expresses() {
 #[test]
 fn a_riff_on_a_dormant_system_is_kept_only_where_it_wakes() {
     let mut e = grazer();
-    // Limbless, its muscular system realizes nothing: dormant (583).
     e.parts.retain(|id, _| id.0 == 0 || id.0 == 3);
     e.systems.retain(|k, _| k == "system:muscular");
     assert!(!realizes(&e, &e.systems["system:muscular"]));
     for seed in 0..500 {
         let mut child = e.clone();
         let r = riff(&mut child, &recipe([1, 1], [0, 1]), seed);
-        // A riff keeps only what the child realizes; adding contract or
-        // swapping the effect for one it expresses can wake it.
         match r {
             Some(_) => assert!(realizes(&child, &child.systems["system:muscular"])),
             None => assert_eq!(child.systems, e.systems),

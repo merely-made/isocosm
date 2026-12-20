@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Read-only, body-addressed technique explanations.
-//!
-//! This is deliberately one concrete action rather than a general ability
-//! language. Callers own the current body admission, learned facts, equipment
-//! projection, and environmental observations. The result explains whether a
-//! known `ArrestFall` principle can use each of its three implementations.
-
 use isometer_core::{BodyDocument, PartId};
 use crate::identity::{BodyRevisionId, SubjectId};
 use serde::{Deserialize, Serialize};
@@ -45,9 +32,7 @@ pub enum PartFunction {
 pub struct PartCapability {
     pub part: PartId,
     pub function: PartFunction,
-    /// Maximum support distance in body-scale voxel units.
     pub reach_voxels: u32,
-    /// Maximum arrestable load in milligrams.
     pub load_capacity_mg: u32,
 }
 
@@ -57,15 +42,12 @@ pub enum EquipmentFunction {
     Harness,
 }
 
-/// A caller-supplied reading of an item, not a second owner of `Items`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EquipmentProjection {
     pub item: ItemId,
     pub carried_by: Option<SubjectId>,
-    /// Required for a harness. A line has no body attachment in this slice.
     pub attached_to: Option<PartId>,
     pub function: EquipmentFunction,
-    /// Maximum support distance in body-scale voxel units.
     pub reach_voxels: u32,
     pub load_capacity_mg: u32,
 }
@@ -90,14 +72,12 @@ pub enum ResourceKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResourceReserve {
     pub kind: ResourceKind,
-    /// Fixture-scale units. The owning inventory system decides their storage.
     pub available_units: u16,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResourceCost {
     pub kind: ResourceKind,
-    /// Fixture-scale units consumed on a successful use.
     pub units: u16,
 }
 
@@ -105,8 +85,6 @@ pub struct ResourceCost {
 pub struct ArrestFallEnvironment {
     pub support_present: bool,
     pub support_distance_voxels: u32,
-    /// Fixture-scale arrest demand in milligrams, supplied by the action
-    /// authority. This query does not model collision or fall dynamics.
     pub arrest_load_mg: u32,
     pub support_load_capacity_mg: u32,
     pub adhesive_surface: AdhesiveSurface,
@@ -150,8 +128,6 @@ pub enum ActionBlocker {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BindingBlocker {
-    /// A global identity, revision, or knowledge refusal makes every source
-    /// unusable. The exact reason remains in [`ActionQuery::blockers`].
     ActionBlocked,
     MissingCapability(PartFunction),
     MissingPart(PartId),
@@ -202,7 +178,6 @@ impl ActionQuery {
     }
 }
 
-/// Explains the three supported ways one learned subject can arrest a fall.
 pub fn arrest_fall(
     knowledge: &TechniqueKnowledge,
     body: SubjectBody<'_>,

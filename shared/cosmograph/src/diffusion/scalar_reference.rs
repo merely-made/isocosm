@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-// Mesocosm's frozen ef4828b scalar soil transport, only for the tests. Kept
-// independent of the kernel so parity remains a real check.
-
 #[derive(Clone)]
 pub struct ScalarSoil {
     extent: i32,

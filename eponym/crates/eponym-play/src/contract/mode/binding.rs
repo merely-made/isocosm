@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{MOTION_SCALE, walking};
 use isometer_space::volume::Volume;
@@ -26,8 +23,6 @@ impl PoseBinding {
         Ok(self.pose)
     }
 
-    /// Translate full accepted quanta between two explicit Ground windows.
-    /// Integer cells are used only for the native patch check, never rendering.
     pub(super) fn in_frame(&self, session: &Session, frame: &Volume) -> Result<MotionPose, String> {
         let mut pose = self.current(session)?;
         if frame.site != self.site { return Err("Eponym picture frame belongs to another native site".into()); }

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H6 in the sim, over drawn worlds, each beside a
-//! control: the conserved total holds across carve, split, heap, islands,
-//! weld, rubble pooling and conjuration with expiry; a split's books sum to
-//! its parent's; an owned lot carved yields one deed per owner, none with
-//! consent and none by a table hand; a held hunk is in no footprint while
-//! its bounds ride on its holder.
-
 use super::books;
 use crate::{Simulation, rules::AccountKind, schema::*, simulation::matter, terrain::View};
 use isometer_core::hunk::{
@@ -37,7 +27,6 @@ pub(super) fn world_with(seed: u64, edit: impl FnOnce(&mut crate::simulation::Ge
     founded_with(seed, |_| {}, edit)
 }
 
-/// A drawn world founded with `found`'s changes, then `edit`'s.
 pub(super) fn founded_with(
     seed: u64,
     found: impl FnOnce(&mut crate::Founding),
@@ -119,8 +108,6 @@ pub(super) fn draw(seed: u64, domain: &str, n: u64) -> u64 {
 }
 
 impl Fixture {
-    /// Puts a hunk of `content` at `at` (whole cells, unturned) with `rest`,
-    /// its books cells × density, the total taken up with it.
     pub(super) fn put(
         &mut self,
         content: &HunkContent,
@@ -181,7 +168,6 @@ impl Fixture {
             .unwrap_or_default()
     }
 
-    /// The total as the sim keeps it equals the total as its state sums.
     pub(super) fn holds(&self) {
         assert_eq!(
             matter(&self.sim.state, &self.sim.genesis.rules),
@@ -305,7 +291,6 @@ fn heaped_matter_and_islands_are_booked_from_the_ground() {
                 op: Op::Fill(f.rock),
                 shape: Shape::Box { min, max },
             };
-            // A pillar four tall under a 5×5 slab: a T standing on the plane.
             f.sim
                 .edit(f.site, fill([x, t + 1, z], [x + 1, t + 5, z + 1]))
                 .unwrap();
@@ -328,7 +313,6 @@ fn heaped_matter_and_islands_are_booked_from_the_ground() {
             f.holds();
             let held: u64 = f.sim.state.books[&f.site].values().map(|b| b[STONE]).sum();
             let took = gained(&f.ledger(f.actor), &before);
-            // The island is the slab and the pillar above the cut: 25 + 2.
             match to {
                 MatterTo::Heap => {
                     assert_eq!(held, (27 + 1) * 5, "seed {seed}: the island and the heap");
@@ -346,7 +330,6 @@ fn heaped_matter_and_islands_are_booked_from_the_ground() {
                 f.sim.conserved - conserved,
                 u128::from(held) + took.values().map(|v| u128::from(*v)).sum::<u128>()
             );
-            // The island's cut is recorded after the edit.
             assert!(matches!(
                 f.sim.state.edits.last().unwrap().edit.shape,
                 Shape::Content { .. }
@@ -382,7 +365,6 @@ fn a_weld_takes_books_out_of_the_total_and_rubble_pools_past_the_cap() {
         f.sim.weld(f.site, id, EditBy::Dev).unwrap();
         f.holds();
         assert!(f.table().hunks.is_empty());
-        // The books leave the total into the ground with the stone (D5).
         assert_eq!(
             f.sim.state.sites[&f.site]
                 .accounts
@@ -402,7 +384,6 @@ fn a_weld_takes_books_out_of_the_total_and_rubble_pools_past_the_cap() {
             Some(f.rock),
             "seed {seed}: the weld is in the store"
         );
-        // Carved again by an actor, the stone enters the total once.
         let before = f.ledger(f.actor);
         let cut = Edit {
             op: Op::Carve,
@@ -421,7 +402,6 @@ fn a_weld_takes_books_out_of_the_total_and_rubble_pools_past_the_cap() {
             Some(40),
             "seed {seed}"
         );
-        // Control: a world that does not weld refuses it.
         let mut g = world_with(seed, |g| g.world.hunks.weld = false);
         let id = g.put(
             &content,
@@ -432,7 +412,6 @@ fn a_weld_takes_books_out_of_the_total_and_rubble_pools_past_the_cap() {
             None,
         );
         assert!(g.sim.weld(g.site, id, EditBy::Dev).is_err());
-        // With welding off, rubble past the cap pools in the site's ledger.
         let mut p = world_with(seed, |g| {
             g.world.hunks.weld = false;
             g.world.hunks.rubble_cap = 1;
@@ -506,8 +485,6 @@ fn a_conjuration_expires_back_to_its_source() {
             f.holds();
             f.sim.advance(3).unwrap();
             f.holds();
-            // The expiry takes back only the cells still conjured: the one
-            // carved before it stays the carver's.
             let stone = |l: &Ledger| l.get(STONE).copied().unwrap_or(0);
             assert_eq!(stone(&f.ledger(f.actor)), stone(&before) + 5);
             let v = f
@@ -567,7 +544,6 @@ fn a_held_hunk_has_no_footprint_and_rides_on_its_holder() {
         let riding = f.sim.walking_body(f.actor).unwrap().into_owned();
         assert_eq!(riding.parts.len(), body.parts.len() + 1);
         assert_eq!(riding.parts.last().unwrap().half_extent, [1, 1, 3]);
-        // Custody holds no item for it, so it drops: moving, still no footprint.
         f.sim.hold_hunks().unwrap();
         assert!(matches!(
             f.table().hunks.values().next().unwrap().rest,
@@ -577,7 +553,6 @@ fn a_held_hunk_has_no_footprint_and_rides_on_its_holder() {
             f.sim.walking_body(f.actor).unwrap().parts.len(),
             body.parts.len()
         );
-        // Control: resting where it was held, it is in the view.
         let mut g = world(seed);
         g.put(
             &content,

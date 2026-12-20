@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The march's device side: the pointer pool and atlas textures, the box
-//! pipeline, and the frame's one instance buffer.
-
 use wgpu::util::DeviceExt;
 
 use super::{MarchContents, MarchInstance};
@@ -74,7 +68,6 @@ const INSTANCE_ATTRIBUTES: [wgpu::VertexAttribute; 11] = {
     out
 };
 
-/// The march's pipeline and textures.
 pub(in crate::live_body) struct MarchGpu {
     pipeline: wgpu::RenderPipeline,
     bind_group: wgpu::BindGroup,
@@ -82,7 +75,6 @@ pub(in crate::live_body) struct MarchGpu {
     atlas: wgpu::Texture,
     cube: wgpu::Buffer,
     instances: Option<(wgpu::Buffer, usize)>,
-    /// The instance bytes last written, so an unchanged frame writes none.
     written: Vec<u8>,
 }
 
@@ -281,8 +273,6 @@ impl MarchGpu {
         }
     }
 
-    /// Uploads each newly loaded content's pointer page and slots. Returns
-    /// the bytes written.
     pub(in crate::live_body) fn upload(
         &self,
         device: &wgpu::Device,
@@ -341,8 +331,6 @@ impl MarchGpu {
         bytes
     }
 
-    /// Writes this frame's instances into the one buffer, growing it as
-    /// needed. Returns the bytes written.
     pub(in crate::live_body) fn write_instances(
         &mut self,
         device: &wgpu::Device,
@@ -380,7 +368,6 @@ impl MarchGpu {
         bytes.len()
     }
 
-    /// Records the frame's runs, each `(palette offset, instance range)`.
     pub(in crate::live_body) fn record(
         &self,
         pass: &mut wgpu::RenderPass<'_>,
@@ -405,9 +392,6 @@ impl MarchGpu {
     }
 }
 
-/// Writes a box of texels at `origin` of `texture`: by the queue when one is
-/// lent, else through a staging buffer in encoder order, as a bake's
-/// uploads go.
 #[allow(clippy::too_many_arguments)]
 fn write_box(
     device: &wgpu::Device,

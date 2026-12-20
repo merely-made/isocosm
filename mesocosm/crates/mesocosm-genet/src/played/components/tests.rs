@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::{
     Command, Execution, Founding, Session,
@@ -35,8 +32,6 @@ fn native_with_body_count(body_count: u64) -> Session {
     }
     .generate()
     .unwrap();
-    // Keep the generated native cohorts intact and co-locate their bodies in
-    // the first valid grid site, so the scene exercises several supplied rows.
     for group in genesis.population.groups.values_mut() {
         if group.entity.body.is_some() {
             group.entity_mut().place = 0;
@@ -55,7 +50,6 @@ fn scene(session: &Session) -> SiteScene {
     scene
 }
 
-/// Compare every body field; float bits keep signed zero and exact fractions.
 fn same_body(a: &PlacedBody, b: &PlacedBody) {
     assert_eq!(a.id, b.id);
     assert_eq!(a.document, b.document);
@@ -141,7 +135,6 @@ fn missing_or_differently_keyed_components_refuse_instead_of_omitting_subjects()
         }
         assert!(broken.bodies().is_err());
     }
-    // Equal cardinalities do not establish equal memberships.
     let mut broken = indexed.clone();
     let moved = broken.appearances.get(id).unwrap().clone();
     broken.appearances.remove(id);
@@ -196,7 +189,6 @@ fn physical_walk_and_appearance_fields_are_transported_without_reinterpretation(
     let mut scene = scene(&native());
     let body = &mut scene.bodies[0];
     let root = body.document.root;
-    // This is a transport control, not admission of a new physical trajectory.
     let from = cosmograph::spatial::Pose {
         at: [64, 17, 64],
         yaw: isometer::core::Yaw::Quarter,

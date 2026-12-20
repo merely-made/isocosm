@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The VTT's assertions through its contract (ruling 795): the table's
-//! vocabulary, `cosmograph_overlay::vtt::Assertion`, lowered onto native
-//! `cosmograph::asserted` entries in this one place. The campaign folds the
-//! entries (768), and a native session replays them when the sim switches
-//! on (248). Handles name things at the table; entries carry authored keys.
-
 use std::collections::BTreeSet;
 
 use cosmograph::Simulation;
@@ -15,18 +6,13 @@ use isocosm_campaign::{CampaignWorld, WorldEvent};
 use cosmograph_overlay::Pointable;
 use cosmograph_overlay::vtt::Assertion;
 
-/// Why a contract assertion did not reach the campaign.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Refusal {
-    /// A handle names nothing asserted or drawn.
     Unnamed(Pointable),
-    /// More than one distinct authored key has this handle.
     Ambiguous(Pointable),
-    /// The campaign's fold refused the entry.
     Fold(String),
 }
 
-/// What a handle names, by authored key.
 pub trait Keys {
     fn key(&self, of: Pointable) -> Option<String>;
 
@@ -35,14 +21,10 @@ pub trait Keys {
     }
 }
 
-/// A sim-off campaign's handle for an authored key: its FNV-1a hash, so a
-/// table needs no registry. With the sim on, entity, place and faction
-/// handles are native ids; event handles always derive from native keys (807).
 pub fn handle(key: &str) -> u64 {
     cosmograph_overlay::key_handle(key)
 }
 
-/// A sim-off campaign names what its entries assert.
 impl Keys for native::Asserted {
     fn key(&self, of: Pointable) -> Option<String> {
         let candidates = self.candidates(of);
@@ -68,8 +50,6 @@ impl Keys for native::Asserted {
     }
 }
 
-/// With the sim on, a handle is a native id: its authored key where it
-/// has one, its drawn name otherwise.
 impl Keys for Simulation {
     fn key(&self, of: Pointable) -> Option<String> {
         let s = self.state();
@@ -117,9 +97,6 @@ fn named(keys: &dyn Keys, of: Pointable) -> Result<String, Refusal> {
     }
 }
 
-/// Lowers one contract assertion onto its native entry. Character cell and
-/// owner are retained as table metadata (809); native placement and control
-/// remain V2's work (799, 152).
 pub fn lower(a: &Assertion, keys: &dyn Keys) -> Result<native::Assertion, Refusal> {
     Ok(match a {
         Assertion::Fact(f) => native::Assertion::Fact(native::Fact {
@@ -230,8 +207,6 @@ fn group(
     })
 }
 
-/// Lowers `a` against the campaign's own fold and checks it folds, without
-/// changing `world`: the event to commit, which every peer folds (768).
 pub fn translate(world: &CampaignWorld, a: &Assertion) -> Result<WorldEvent, Refusal> {
     let entry = lower(a, world.asserted())?;
     let mut preview = world.clone();

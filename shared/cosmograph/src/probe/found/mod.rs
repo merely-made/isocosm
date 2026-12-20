@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The probe's declared domain. Every quantity a world's rules hold is drawn
-//! from its seed within the stated ranges, the fight's and the mind's
-//! included. A world contests food, and water too when `water` is set, each
-//! keyed by its site account (ruling 236). The lineage count is fixed so
-//! every draw reads alike.
-
 mod body;
 mod contested;
 mod mind;
@@ -24,40 +15,25 @@ use contested::{FOOD, Thing, WATER};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Inclusive ranges, drawn per world from `seed`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProbeFounding {
     pub seed: u64,
     pub ticks: Tick,
     pub lineages: u32,
     pub sites: [u64; 2],
-    /// Members per site and lineage.
     pub members: [u64; 2],
     pub cohort: u64,
-    /// Contest water as well as food.
     pub water: bool,
-    /// Each contested thing's ration, drawn for each.
     pub ration: [u64; 2],
-    /// A member wants a contested thing while its store of it is below
-    /// this, drawn for each.
     pub hunger: [u64; 2],
     pub margin: [u64; 2],
-    /// Reserve spent by the side losing an exchange.
     pub cost: [u64; 2],
-    /// Per mille, the chance an exchange goes against the side standing
-    /// higher.
     pub upset: [u64; 2],
-    /// Standing a break adds or takes for the rest of a fight.
     pub advantage: [u64; 2],
-    /// Strain each side takes per round, and per unit of reserve spent.
     pub round_strain: [u64; 2],
     pub spend_strain: [u64; 2],
-    /// Each thing regrown per tick at a site, per mille of the site's
-    /// founders, drawn for each.
     pub regrowth: [u64; 2],
     pub mind: MindFounding,
-    /// A lineage that hunts the others (ruling 287), none unless set.
-    /// Domains without one serialize as before it existed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub predators: Option<PredatorFounding>,
     pub bound_per_mille: u32,
@@ -70,8 +46,6 @@ impl Default for ProbeFounding {
             ticks: 24,
             lineages: 2,
             sites: [1, 2],
-            // Crowds of about 18 living members per state by the last tick,
-            // at a cost the exact runner can repeat a thousand times.
             members: [64, 128],
             cohort: 16,
             water: false,
@@ -103,7 +77,6 @@ fn matter(lineage: &str) -> AccountKind {
     }
 }
 
-/// One contested thing as drawn for a world.
 struct Drawn {
     thing: &'static Thing,
     ration: u64,
@@ -381,7 +354,6 @@ impl ProbeFounding {
                     + sites * (founders + hunters.as_ref().map_or(0, |h| h.per_site)),
                 ..Limits::default()
             },
-            // A year at the default minute (ruling 451).
             epoch_ticks: crate::rules::year_ticks(crate::rules::DEFAULT_TICK_MICROSECONDS),
             collection_buffer: 0,
             competitions,
@@ -419,8 +391,6 @@ impl ProbeFounding {
         })
     }
 
-    /// The sites, with soil for every regrowth and some of each thing, and
-    /// the founders, in cohorts at every site.
     fn found(
         &self,
         drawn: &[Drawn],
@@ -474,9 +444,6 @@ impl ProbeFounding {
                 }
             }
         }
-        // Hunters come after every other member, founded alike at each
-        // site, so which of them come first matters to nothing until prey
-        // run out part way through them.
         for s in 0..sites {
             let Some(h) = hunters else { break };
             let lineage = format!("lineage:{}", h.lineage);

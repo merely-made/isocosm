@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cosmograph::{Command, Execution, Founding};
 use isocosm_campaign::{EntropyTape, GenValue, GeneratorRequest};
 use isocosm_campaign::LowerDraftMap;

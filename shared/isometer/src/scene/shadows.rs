@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The frame's shadows: the occlusion volume kept to the drawn ground and the
-//! bodies over it, and its copy on the device that terrain and bodies walk.
-//!
-//! What is drawn is what casts. The volume takes its ground from the resident
-//! brick map, so a cut-away hill or an undisclosed one casts nothing.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use isometer_lens::BrickMap;
@@ -17,12 +8,10 @@ use isometer_render::shadow::{ShadowBrick, ShadowMap};
 
 use crate::occlusion::{Mover, Occlusion};
 
-/// Past this many changed bricks one whole upload replaces one each.
 const WHOLE_UPLOAD: usize = 256;
 
 #[derive(Default)]
 pub(super) struct Shadows {
-    /// Weight of ambient occlusion on terrain, 0 for none.
     pub(super) ambient: f32,
     resident: Option<Resident>,
 }
@@ -30,19 +19,16 @@ pub(super) struct Shadows {
 struct Resident {
     volume: Occlusion,
     map: ShadowMap,
-    /// Each ground brick laid, by the atlas slot it was read from.
     laid: BTreeMap<[i64; 3], u32>,
     movers: Vec<Mover>,
 }
 
-/// Whether anything in `lights` asks to be shadowed.
 fn cast(lights: &[&LightBlock]) -> bool {
     lights.iter().any(|light| {
         light.sun.is_some_and(|sun| sun.casts_shadows) || light.points.iter().any(|p| p.casts_shadows)
     })
 }
 
-/// The box a part's faces fill, `[low, high]` in its own voxels.
 fn filled(mesh: &PartMesh) -> Option<[[f32; 3]; 2]> {
     let mut quads = mesh.quads.iter();
     let ends = |quad: &Quad| {
@@ -63,9 +49,6 @@ fn filled(mesh: &PartMesh) -> Option<[[f32; 3]; 2]> {
     Some(out.map(|end| end.map(|v| v as f32)))
 }
 
-/// Every drawn part as a box over the ground, in cells `cell` units wide. A
-/// side thinner than a cell is widened to one, so a small body still covers
-/// the cells it stands in.
 fn movers<'a>(bodies: impl Iterator<Item = LiveBody<'a>>, cell: f32) -> Vec<Mover> {
     let mut out = Vec::new();
     for body in bodies {
@@ -77,7 +60,6 @@ fn movers<'a>(bodies: impl Iterator<Item = LiveBody<'a>>, cell: f32) -> Vec<Move
                     *value /= cell;
                 }
             }
-            // The box starts at the part's lowest face, not at its frame's zero.
             for r in 0..3 {
                 box_to_cells[3][r] += (0..3).map(|k| box_to_cells[k][r] * low[k]).sum::<f32>();
             }
@@ -108,10 +90,6 @@ impl Shadows {
         self.resident = None;
     }
 
-    /// Brings the volume to `terrain` with `bodies` over it and returns its
-    /// copy on the device; `changed` names the atlas slots this frame
-    /// rewrote, `None` all of them. `None` is a volume the device or the
-    /// volume itself cannot hold, and the frame is then unshadowed.
     pub(super) fn prepare<'a>(
         &mut self,
         device: &wgpu::Device,
@@ -188,10 +166,6 @@ impl Shadows {
 }
 
 impl super::Scene {
-    /// Brings the shadow volume to this frame's ground and bodies and gives
-    /// it to the passes that walk it, or takes it from them. `cell` is the
-    /// ground's, `None` for a frame that draws none: a preview stands in no
-    /// shadow.
     pub(super) fn prepare_shadows(&mut self, bodies: Option<&LightBlock>, changed: Option<&[u32]>, cell: Option<f32>) {
         let Self { device, queue, tracer, map, bodies: layer, light, shadows, .. } = self;
         let lights: Vec<&LightBlock> = std::iter::once(&*light).chain(bodies).collect();

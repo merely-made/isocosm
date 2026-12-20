@@ -1,38 +1,14 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Identity-preserving geometry for a live body.
-//!
-//! This is deliberately below a renderer and above a body document. It keeps
-//! immutable part geometry reusable by [`VolumeRef`] while rebuilding the
-//! small placement list for the body currently being read. World movement is
-//! not part of this projection: a host applies an organism's world position
-//! after it receives the body-space mesh.
-
 use std::collections::BTreeMap;
 
 use isometer_core::{BodyDocument, VolumeRef, Yaw};
 
 use crate::{BodyMesh, MeshError, PartMesh, Placement, VolumeSource, mesh_volume};
 
-/// The bounded default for immutable, content-addressed part meshes.
-///
-/// The cache is an optimization only. A body with more distinct volumes still
-/// projects completely; entries beyond the capacity are simply not retained.
 pub const DEFAULT_MESH_CACHE_CAPACITY: usize = 256;
 
-/// A deterministic dependency stamp for the body facts this projection reads.
-///
-/// It deliberately excludes allocation and expression state. VB1 makes no
-/// visible expression claim, so those facts must not invalidate exact geometry
-/// yet. It also excludes severed history: only surviving parts are drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct BodyDependencyRevision(pub u64);
 
-/// Reuses immutable volume geometry while producing complete live-body views.
 #[derive(Debug)]
 pub struct LiveBodyProjector {
     mesh_cache: BTreeMap<VolumeRef, CachedPartMesh>,
@@ -56,8 +32,6 @@ impl LiveBodyProjector {
         Self::with_mesh_capacity(DEFAULT_MESH_CACHE_CAPACITY)
     }
 
-    /// Creates a projector whose retained immutable geometry cannot exceed
-    /// `mesh_capacity` distinct content addresses.
     pub fn with_mesh_capacity(mesh_capacity: usize) -> Self {
         Self {
             mesh_cache: BTreeMap::new(),
@@ -65,23 +39,10 @@ impl LiveBodyProjector {
         }
     }
 
-    /// Number of distinct volume meshes retained for later bodies.
     pub fn cached_mesh_count(&self) -> usize {
         self.mesh_cache.len()
     }
 
-    /// Projects every surviving part of `body` without an owning identity.
-    ///
-    /// The only path: a product keys bodies on its own subject type and
-    /// stamps that identity on the returned mesh itself. The returned
-    /// `BodyMesh.placements` carries the `PartId`, `VolumeRef`, rigid
-    /// placement and provenance of each drawable part; a `PartId` is an
-    /// address inside one body, so a consumer must carry its own subject id
-    /// beside it rather than treating a `PartId` as globally unique.
-    ///
-    /// Resolution and placement are completed before the cache or output is
-    /// changed. A missing volume or malformed attachment therefore returns one
-    /// loud error rather than an incomplete, publishable body.
     pub fn project_body(
         &mut self,
         body: &BodyDocument,
@@ -394,8 +355,6 @@ mod tests {
         assert_eq!(projector.cached_mesh_count(), cached_before);
     }
 
-    /// The refusal is loud and identity-free: a caller names its own subject
-    /// when it surfaces this, and the mesh borrows no product id to say it.
     #[test]
     fn an_all_empty_volume_is_a_named_projection_failure() {
         let mut source = VolumeMap::new();
@@ -408,8 +367,6 @@ mod tests {
         assert_eq!(projector.cached_mesh_count(), 0);
     }
 
-    /// A wounded body projects only what it still carries: isometer's own
-    /// fixture (720), where Mesocosm's carcass stood before.
     #[test]
     fn a_wounded_body_projects_its_living_parts() {
         let mut body = isometer_core::fixtures::walker();

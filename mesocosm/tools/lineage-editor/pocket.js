@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 const $ = id => document.getElementById(id);
 const colors = {host:"#996327", resident:"#306b55"};
 const sides = ["stay","leave"];
@@ -19,7 +17,6 @@ function sections() {
         <div class="ledger"></div><div class="tools"><button class="save">Save world at this tick</button><button class="enter">Enter world</button></div></div></article>`).join("");
     for(const side of sides) for(const action of ["save","enter"]) $(side).querySelector("."+action).onclick=()=>choose(side,action);
 }
-// Draw front elevations from native part centres and half-extents. Each body has its own origin.
 function elevation(body,x,color) {
     const bounds=body.parts.flatMap(p=>[p.center[1]-p.half[1],p.center[1]+p.half[1]]);
     const low=Math.min(...bounds),high=Math.max(...bounds),width=Math.max(1,...body.parts.map(p=>Math.abs(p.center[0])+p.half[0]));

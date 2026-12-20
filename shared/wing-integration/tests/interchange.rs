@@ -1,14 +1,3 @@
-//! Current Mesocosm producers crossing into the tabletop and back.
-//!
-//! This is intentionally a separate workspace. The tests depend on both
-//! vessels only to exercise bytes at their public boundary; neither product
-//! gains a dependency on the other.
-//!
-//! Since lane L2 merged the tabletop's voxel bake into `isometer-mesh`, the
-//! writer and the reader are one type. The receipt still stands: it is the
-//! producer's live bytes against the retained artifact, and the same bytes
-//! through the baker.
-
 use isocosm_campaign::{Arrival, ChronicleError};
 use cosmograph::lineage::chronicle::Deed;
 use cosmograph::lineage::{
@@ -19,8 +8,6 @@ use isometer_mesh::bake::{BakeParams, bake_facing};
 use isometer_mesh::profile::ProfileError;
 use isometer_mesh::{BodyProfile, Volume, VolumeMap};
 
-/// The retained v0 artifact protects persisted data. The live producer test
-/// below protects the producer-reader seam when either side changes.
 const CRITTER_FIXTURE: &[u8] =
     include_bytes!("../../isometer/crates/isometer-mesh/fixtures/critter.body");
 
@@ -208,8 +195,6 @@ fn current_chronicle_bytes_refuse_foreign_schema_and_newer_version() {
     foreign[..8].copy_from_slice(b"MESOBODY");
     assert_eq!(Arrival::read(&foreign), Err(ChronicleError::WrongSchema));
 
-    // One past the current version, so the check follows the format's bumps
-    // (it had stayed at v0's numbers through v1).
     let current = cosmograph::lineage::chronicle::CHRONICLE_VERSION;
     let mut newer = bytes;
     newer[8..10].copy_from_slice(&(current + 1).to_le_bytes());

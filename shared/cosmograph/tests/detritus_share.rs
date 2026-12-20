@@ -1,44 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: what the detritus rule (`Founding.detritus`: an
-//! animal's meal leaves a share of what it took at its site as dung, which
-//! dung mouths and rot return to the soil; lineage-rounds D39 model 4, the
-//! catalog's mechanic `dung-stock`) changes in the played four-line world
-//! (producers 0 and 3, the played grazer 1, the decomposer 2) and, with the
-//! word `diets`, the five-lineage web (a predator 3 and an omnivore 4), with
-//! the stacked rules `tests/mutualism_share.rs` and `tests/defence_share.rs`
-//! use (rot, 12 decomposer bites, spoilage, the repertoire, categories,
-//! inherit, flat dormancy, default limits; every `SHARE_SPAN` ticks the
-//! unplayed lines weigh candidates and drift moves their templates, for
-//! `SHARE_BOUNDARIES` boundaries and one more span after). The dung class
-//! leans on the categories rule, so every arm with the rule sets it.
-//!
-//! Per arm it prints the median count of each line at the last tick, the
-//! lines alive, the dung deposited and eaten per site per tick, what rot
-//! returned, the decomposers' median matter and the median soil over the
-//! seeds at the last tick, then the D39 test of the detritus web: with dung
-//! and a dung feeder, does the feeder persist on dung, and is the producers'
-//! soil supply at least as large.
-//!
-//! The founded decomposer has no body parts, so the played world's only
-//! dung eater is its founded root; arms plant a feeder by words: `rev:<line>:
-//! <part>` revises that line at tick 0 to the lowered catalog part (the
-//! omnivore of the diets web, `rev:4:dung-mouth`, a mouth for dung alone);
-//! `dung:<line>` gives that line's bodies a dung-only mouth organ at tick 0
-//! (a decomposer line has no recipe to revise, so it is planted by editing
-//! bodies, as `organ:` is in `mutualism_share`); `noeat` removes the dung
-//! turns, so only rot returns dung; `diets` is the five-lineage web; `rule`
-//! sets the rule. Default arms: `base`, `rule`, `noeat` (rule, only rot),
-//! `feeder` (rule with `dung:2`), and the same four in the diets web with
-//! `rev:4:dung-mouth` for its feeder.
-//!
-//! `cargo test --release --test detritus_share -- --ignored --nocapture`
-//!
-//! Knobs: `SHARE_SEEDS` ("0-19" or "3,5,9"), `SHARE_SPAN` (100),
-//! `SHARE_BOUNDARIES` (4), `SHARE_SCORE` (15), `SHARE_ARMS` (split by ";";
-//! an arm is a name, or `name=word+word`).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -105,11 +64,9 @@ fn founding(seed: u64, rule: bool, diets: bool) -> Founding {
 struct Run {
     last: Vec<u64>,
     matter: Vec<u64>,
-    /// Dung deposited at the sites by meals, taken by dung mouths, and rotted to soil.
     deposited: u64,
     eaten: u64,
     rotted: u64,
-    /// The soil the sites hold at the last tick.
     soil: u64,
     refused: Vec<String>,
 }
@@ -122,8 +79,6 @@ fn run(seed: u64, words: &[String], span: Tick, boundaries: u64, scoring: Tick) 
     if words.iter().any(|w| w == "noeat") {
         g.rules.processes.retain(|id, _| !id.starts_with("detritus:eat-"));
     }
-    // A decomposer line carries no recipe in the played world, so a dung mouth is planted by
-    // editing its bodies at tick 0 (a dung-only organ beside whatever it has); its young copy them.
     for line in words.iter().filter_map(|w| w.strip_prefix("dung:")) {
         for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == format!("lineage:{line}")) {
             let e = group.entity_mut();

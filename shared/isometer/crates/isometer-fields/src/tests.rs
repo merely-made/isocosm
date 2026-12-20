@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Each kernel equals its reference bit for bit over drawn windows, and
-//! planes dropped mid-run and rebuilt from state carry on equal. Control:
-//! one cell changed changes the output on both sides alike.
-
 use super::*;
 use isometer_space::cells::{self, HELD, OPEN, SOLID, cell_of};
 use isometer_space::draw;
@@ -28,8 +21,6 @@ fn dn(seed: u64, salt: &str, k: u64, n: u64) -> u64 {
     draw(seed, salt, &[k]) % n.max(1)
 }
 
-/// Bricks around the origin, some negative, holding held water, rock,
-/// wood, water, smoke and heat.
 fn drawn(seed: u64) -> Window {
     let bricks: Vec<[i64; 3]> = (0..6_i64)
         .map(|k| [(k % 3) - 1, k / 3 - 1, i64::from(k == 4)])
@@ -37,7 +28,6 @@ fn drawn(seed: u64) -> Window {
     drawn_over(seed, bricks)
 }
 
-/// `bricks` holding drawn held water, rock, wood, water, smoke and heat.
 fn drawn_over(seed: u64, bricks: Vec<[i64; 3]>) -> Window {
     let mut w = Window::open(bricks);
     for c in 0..w.amount.len() {
@@ -117,7 +107,6 @@ fn each_kernel_equals_its_reference_bit_for_bit() {
                 k.download(&gpu) == cpu,
                 "seed {seed} tick {tick}: the planes differ"
             );
-            // Drop every plane and rebuild it from state halfway.
             if t == 6 {
                 gpu = k.upload(&cpu);
             }
@@ -158,7 +147,6 @@ fn a_cell_changed_changes_both_sides_alike() {
 
 #[test]
 fn the_device_draw_is_the_reference_draw() {
-    // The draw itself, over cells either side of zero and ticks past 2^32.
     let k = kernels();
     let r = {
         let mut r = rules();

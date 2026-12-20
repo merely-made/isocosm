@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Clone the present renderer's existing handles for the lit body tenant.
-
 pub fn from_renderer(renderer: &netrender::Renderer) -> tenant::HostDevice {
     let held = &renderer.wgpu_device.core;
     tenant::HostDevice {

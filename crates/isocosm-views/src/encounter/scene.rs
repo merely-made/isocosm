@@ -1,6 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! One registered leaf per displayed site. Only a fresh disclosed picture
-//! builds geometry. During the ease the producer changes placement alone.
 use super::*;
 use crate::{BoardProducer, BoardSource, BoardView};
 use isometer::{
@@ -32,8 +29,6 @@ impl FamilyScenes {
             self.slots
                 .entry(key)
                 .or_insert_with(|| {
-                    // The shared producer's inactive map slot is always empty. It
-                    // receives no legacy campaign snapshot, including for a guest.
                     let view = BoardView::new(isocosm_core::MapDocument::new("Table", 1, 1));
                     Rc::new(RefCell::new(BoardProducer::new(BoardSource::encounter(
                         view.into_handle(),
@@ -43,8 +38,6 @@ impl FamilyScenes {
         )
     }
 
-    /// Return true until the frame showing the exact admitted placements.
-    /// No endpoint traffic, action or UI mutation runs on this clock.
     pub fn sync(&mut self, ui: &UiState) -> bool {
         self.sync_at(ui, Instant::now())
     }
@@ -122,9 +115,6 @@ impl Pass {
             )
             .expect("the lowest disclosed cell sets the datum");
 
-        // The occupancy projection has already applied the admitted rotation.
-        // Keep equal displacements together; a partial disclosure must never
-        // cause another cell to borrow a hidden start.
         let mut batches = BTreeMap::<_, Vec<_>>::new();
         for c in &picture.layer.hunks {
             let at = point(c.at);
@@ -180,8 +170,6 @@ impl Pass {
     }
 
     pub(crate) fn matches(&self, sig: &SceneSignature) -> bool {
-        // A later clock sample does not revoke an in-flight image. A change
-        // of disclosure does, even at the same point in the animation.
         sig.terrain_revision == Some(self.serial)
     }
 
@@ -190,8 +178,6 @@ impl Pass {
             let now = Instant::now();
             let start = *clock.get_or_init(|| now);
             if self.profile {
-                // Async publication may lag the latest sample. Report the
-                // position frozen with this frame, not the next request.
                 let progress = signature
                     .and_then(|s| s.host.first())
                     .map_or(self.progress, |bits| f32::from_bits(*bits as u32));
@@ -293,9 +279,6 @@ impl Pass {
             },
             &mut Host,
         )?;
-        // The scene's two targets are scratch. A deferred host may discard
-        // this frame and continue sampling a previous candidate, so freeze a
-        // distinct view of these encoded bytes before reusing either target.
         let src = scene.display_texture();
         let image = r.device.create_texture(&wgpu::TextureDescriptor {
             label: Some("Family encounter candidate"),

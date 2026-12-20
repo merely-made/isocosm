@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Registered product care from current native facts, never binding input.
-
 use super::*;
 use crate::{Result, simulation::Simulation, directing::readings::{self, Mode}};
 
@@ -36,9 +31,6 @@ impl Simulation {
                     .map(|(id, _)| Target::Faction(*id)));
                 care.extend(self.state.events.iter().filter(|(_, e)| e.authored.is_some())
                     .map(|(key, _)| Target::Event(key.clone())));
-                // Authored records retain their native nouns. Maps care for their
-                // authored place; assertions inside packs/storylets already fill
-                // those same nouns. No fabricated handle for a law or pack.
                 for map in self.state.asserted.maps.values() {
                     let drawn = map.place.strip_prefix("site:").and_then(|s| s.parse().ok())
                         .filter(|id| self.state.sites.contains_key(id));
@@ -65,9 +57,6 @@ impl Simulation {
         Ok(care)
     }
 
-    /// Individual roots only. A lineage/faction/site pin keeps a group without
-    /// turning its fungible members into individual rows (211). Native noted
-    /// roots remain protected by kept(); an examined region is full detail.
     pub(crate) fn attention_roots(&self) -> BTreeSet<Id> {
         let mut roots = BTreeSet::new();
         for participant in self.state.attention.active.values().map(|c| c.participant)
@@ -78,7 +67,6 @@ impl Simulation {
                 if let Target::Entity(id) = target { roots.insert(id); }
             }
             for region in attention.examined {
-                // A frame roots the members posed inside it (D32).
                 if matches!(region, Region::Frame { .. }) {
                     let posed = self.state.spatial_poses.iter();
                     roots.extend(posed.filter(|(_, r)| region.frames(r.site, r.pose.at)).map(|(id, _)| *id));

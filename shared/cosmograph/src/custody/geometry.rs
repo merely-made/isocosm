@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::operations::Window;
 
@@ -50,7 +47,6 @@ fn part_pose(body: &BodyDocument, id: PartId) -> Result<MountPose> {
     Ok(pose)
 }
 
-/// A game-side whole-item attachment uses native pivots without physiological grafting.
 pub fn mount_pose(actor: &Entity, attachment: &Attachment) -> Result<MountPose> {
     if !actor.lives(attachment.parent) { return Err("item mount has no living native parent part".into()); }
     let mut pose = part_pose(actor.body.as_ref().ok_or("carrier body geometry is absent")?, attachment.parent)?;

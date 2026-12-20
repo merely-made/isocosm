@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use crate::native_table::{NativeTable,TableSender,table_digest};
 use cosmograph::Execution;

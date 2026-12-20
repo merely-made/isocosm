@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The table's hand on the volume (destructible volumes brief §12): a
-//! seat's brushes, lifts and welds, arrangements, prefabs, removals, pours,
-//! ignitions and undos, each checked against the edit rights of the
-//! participant's grant and issued as a native command by its seat, so the
-//! log says whose hand it was. A commit carries what its preview saw, and
-//! the sim refuses it as stale when that changed.
-
 use super::GameBindings;
 use super::edit_rights::Hand;
 use cosmograph::{
@@ -23,7 +13,6 @@ use std::collections::BTreeSet;
 
 pub const KIND: &str = "vtt:edit";
 
-/// One table edit on a site, with what its preview saw.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EditInput {
@@ -35,21 +24,17 @@ pub struct EditInput {
     pub seen: Option<Seen>,
 }
 
-/// What the table's hand does (brief §12.3).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TableEdit {
     Act(TableAct),
-    /// Undoes the logged table act or undo `entry`.
     Undo {
         entry: Key,
     },
-    /// Pours `units` of a fluid at a cell (the cell grain's pour).
     Pour {
         material: Key,
         at: [i64; 3],
         units: u64,
     },
-    /// Heats a shape to ignition for one tick.
     Ignite {
         shape: Shape,
     },
@@ -67,12 +52,6 @@ impl EditInput {
     }
 }
 
-/// What `edit` on `site` needs a grant to cover.
-///
-/// # Errors
-///
-/// The act names what the site does not hold, or the undo names no table
-/// entry.
 pub fn needs(session: &Session, site: Id, edit: &TableEdit) -> Result<TableNeeds, String> {
     let sim = &session.sim;
     Ok(match edit {
@@ -99,7 +78,6 @@ pub fn needs(session: &Session, site: Id, edit: &TableEdit) -> Result<TableNeeds
     })
 }
 
-/// The command a covered edit issues, by seat `participant`.
 fn command(session: &Session, input: &EditInput, participant: Id) -> Result<Command, String> {
     let (site, by) = (input.site, EditBy::Seat(participant));
     Ok(match &input.edit {
@@ -150,17 +128,6 @@ fn command(session: &Session, input: &EditInput, participant: Id) -> Result<Comm
     })
 }
 
-/// Admits a seat's table edit: refused unless a right on its grant covers
-/// it (the GM grant covers all; a player's grant its granted rights, and
-/// out of `initiative` the world's player hand over what it owns), then
-/// issued by the seat, and the hunks it set moving settled. The game
-/// bindings are unchanged; the outcome is the sim's (a table act's
-/// receipt).
-///
-/// # Errors
-///
-/// A creative observer, another kind or version, no covering right, or the
-/// sim's refusal (stale among them); the session is unchanged then.
 pub fn submit_edit(
     session: &mut Session,
     game: Vec<u8>,

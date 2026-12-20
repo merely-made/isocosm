@@ -1,22 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The passes as CubeCL kernels, a thread a cell, each the reference's own
-//! integer steps (`isometer_space::cells`): a gather from the planes as
-//! they stood into fresh ones.
-
 use cubecl::prelude::*;
 
-/// A cell's ground codes, as the reference's.
 const OPEN: u32 = 0;
 const SOLID: u32 = 1;
 const HELD: u32 = 2;
 
-/// No cell: past the window.
 const NONE: u32 = 0xffff_ffff;
 
-/// The cell across direction `d` (−x, +x, −y, +y, −z, +z), or [`NONE`]
-/// past the window.
 #[cube]
 pub(crate) fn neighbour(neighbours: &[i32], c: u32, d: u32) -> u32 {
     let b = c / 512u32;
@@ -51,7 +40,6 @@ pub(crate) fn neighbour(neighbours: &[i32], c: u32, d: u32) -> u32 {
     out
 }
 
-/// A cell's fluid, a held cell's the held fluid.
 #[cube]
 fn fluid_of(ground: &[u32], fluid: &[u32], held: u32, c: u32) -> u32 {
     let mut f = fluid[c as usize];
@@ -61,7 +49,6 @@ fn fluid_of(ground: &[u32], fluid: &[u32], held: u32, c: u32) -> u32 {
     f
 }
 
-/// A cell's amount, a held cell full.
 #[cube]
 fn amount_of(ground: &[u32], amount: &[u32], full: &[u32], held: u32, c: u32) -> u32 {
     let mut a = amount[c as usize];
@@ -71,7 +58,6 @@ fn amount_of(ground: &[u32], amount: &[u32], full: &[u32], held: u32, c: u32) ->
     a
 }
 
-/// What open cell `c` can take of fluid `f`; nothing past the window.
 #[cube]
 fn room(ground: &[u32], fluid: &[u32], amount: &[u32], full: &[u32], c: u32, f: u32) -> u32 {
     let mut out = 0u32;
@@ -90,7 +76,6 @@ fn room(ground: &[u32], fluid: &[u32], amount: &[u32], full: &[u32], c: u32, f: 
     out
 }
 
-/// What `c` sends across `d` in a fall.
 #[cube]
 fn falls(
     ground: &[u32],
@@ -117,8 +102,6 @@ fn falls(
     out
 }
 
-/// The reference's `fall`: `moved` and `credit` per cell for the host to
-/// sum.
 #[cube(launch_unchecked)]
 pub(crate) fn fall_kernel(
     ground: &[u32],
@@ -173,8 +156,6 @@ pub(crate) fn fall_kernel(
     }
 }
 
-/// The fluid an empty open cell takes: its first neighbour's in the turned
-/// order, as `found << 8 | fluid`.
 #[cube]
 fn owner(
     ground: &[u32],
@@ -201,7 +182,6 @@ fn owner(
     out
 }
 
-/// What `c` sends sideways across `d`.
 #[cube]
 fn spreads(
     ground: &[u32],
@@ -235,7 +215,6 @@ fn spreads(
     out
 }
 
-/// The reference's `level`; `order` holds the four directions a byte each.
 #[cube(launch_unchecked)]
 pub(crate) fn level_kernel(
     ground: &[u32],
@@ -296,7 +275,6 @@ pub(crate) fn level_kernel(
     }
 }
 
-/// The reference's `spread`: heat, and the cells that caught (`caught`).
 #[cube(launch_unchecked)]
 pub(crate) fn spread_kernel(
     bricks: &[i32],

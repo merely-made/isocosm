@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Lower fixture geometry into the existing shared character controller.
-//! This small query world is reconstructed from product state per move; it is
-//! derived, never a second save authority. Retention is a measured future gate.
-
 use super::*;
 use conatus::{
     BodyDesc, BodyWorld, CharacterAutostep, CharacterConfig, ColliderDesc, ColliderId,
@@ -49,7 +42,6 @@ impl ContactWorld {
         let id = spatial
             .spawn(box_desc(body_box(*body, body.position), true))
             .expect("admitted fixture body");
-        // Populate the shared query acceleration structure before the cast.
         spatial.refresh_queries();
         let movement = spatial
             .move_character(
@@ -76,7 +68,6 @@ impl ContactWorld {
                 .collider
                 .translated(carried_position(*body, at));
             if self.solids.iter().any(|s| board.overlaps(*s)) {
-                // Carry clearance is a product action precondition, not a body solver.
                 at = body.position;
             }
         }

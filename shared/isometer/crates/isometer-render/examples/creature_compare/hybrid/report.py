@@ -1,4 +1,3 @@
-"""Pack losslessly compressed GPU captures and the two measurement receipts."""
 import base64
 import hashlib
 import json

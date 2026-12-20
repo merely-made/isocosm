@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Saved admission evidence belongs to the exact native witness prefix.
-//! It is not another live world or a new baseline selected during restore.
-
 use cosmograph::{Session,ecology::{Admission,JointWitness}};
 use serde::{Deserialize,Serialize};
 use std::{ops::{Deref,DerefMut},sync::{Arc,OnceLock}};
@@ -12,8 +6,6 @@ use std::{ops::{Deref,DerefMut},sync::{Arc,OnceLock}};
 #[serde(deny_unknown_fields)]
 pub struct SealData {pub version:u32,pub witness:JointWitness,pub admission:Admission}
 
-/// Large admission evidence is shared until explicitly edited. Its JSON is a
-/// derivative cache only; decoding and mutable access always start uncached.
 #[derive(Clone)]
 pub struct Seal(Arc<Shared>);
 struct Shared {data:SealData,json:OnceLock<Vec<u8>>}

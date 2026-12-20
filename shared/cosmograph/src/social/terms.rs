@@ -1,32 +1,20 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What is asked and agreed: crafts, work, terms, offers and standing
-//! agreements (rulings 63 and 67). An agreement is still not a command.
-
 use crate::schema::{Entity, Id, Key, Tick};
 use serde::{Deserialize, Serialize};
 
-/// A craft is a key the world's vocabulary declares (778), held as the
-/// skill of that key; its grade, nought where a peer holds none.
 pub fn grade_of(e: &Entity, craft: &str) -> u8 {
     e.skills.get(craft).map_or(0, |g| (*g).min(255) as u8)
 }
 
-/// A craft as said: its key without its namespace.
 pub fn craft_name(craft: &str) -> &str {
     craft.split_once(':').map_or(craft, |(_, name)| name)
 }
 
-/// Where a peer's caution is kept among its disposition's axes. *Reading,
-/// not ruled:* the native disposition names no axes yet.
 pub const CAUTION: usize = 0;
 
 pub fn caution_of(e: &Entity) -> i16 {
     e.disposition[CAUTION]
 }
 
-/// A peer's read of whether work is within its craft.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Confidence {
     pub craft: Key,
@@ -75,7 +63,6 @@ impl Terms {
     }
 }
 
-/// An ask put by one sophont to another.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Offer {
     pub asked_by: Id,
@@ -129,7 +116,6 @@ pub enum AgreementChange {
     Ended(EndReason),
 }
 
-/// One change to an agreement and the deed that recorded it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgreementEvent {
     pub at: Tick,
@@ -137,7 +123,6 @@ pub struct AgreementEvent {
     pub what: AgreementChange,
 }
 
-/// A standing agreement (ruling 67), kept in the world's state by id.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Agreement {
     pub id: Id,

@@ -1,8 +1,3 @@
-//! Stride (case 1042): one action, carrying the table's native cell batch
-//! in the same transaction. The move is checked against Speed at the
-//! campaign's cells per square; with no scale set, a GM seat's recorded
-//! ruling stands in. Only characters admitted with a table position move.
-
 use super::*;
 use crate::native::{GameBindings, PositionBinding, submit_table};
 use cosmograph_overlay::{
@@ -10,7 +5,6 @@ use cosmograph_overlay::{
     vtt::{Cell, TableAct, TableActKind, TableBatch, VttIntent},
 };
 
-/// The admitted table position of a native body.
 pub(crate) fn position(sections: &BTreeMap<String, Vec<u8>>, entity: u64) -> Result<PositionBinding, String> {
     let game = GameBindings::decode(sections.get("vtt").map_or(&[], Vec::as_slice))?;
     let (key, _) = game.characters().iter().find(|(_, recipe)| recipe.entity == entity)
@@ -19,9 +13,6 @@ pub(crate) fn position(sections: &BTreeMap<String, Vec<u8>>, entity: u64) -> Res
         .ok_or_else(|| "Stride moves placed characters only; this body has no table position".into())
 }
 
-/// Speed in feet: the build's land Speed less armour and shield penalties
-/// (armour's eased by 5 feet when its Strength is met; Unburdened Iron
-/// ignores it).
 pub(crate) fn speed(build: &Build, gear: &Gear) -> i64 {
     let r = records::builtin();
     let base = build.ancestry.as_ref().map_or(25, |a| r.ancestries[a].speed) + build.speed_bonus;
@@ -35,8 +26,6 @@ pub(crate) fn speed(build: &Build, gear: &Gear) -> i64 {
     (base + armour + shield).max(5)
 }
 
-/// The terrain a position stands in: its window's volume and patches,
-/// lifted once for any number of landings.
 pub(crate) struct Ground(std::rc::Rc<crate::native::PlacementGeometry>);
 
 pub(crate) fn ground(session: &Session, from: &PositionBinding) -> Option<Ground> {
@@ -44,14 +33,12 @@ pub(crate) fn ground(session: &Session, from: &PositionBinding) -> Option<Ground
 }
 
 impl Ground {
-    /// The moved eye must still fit the landing's clear native patch.
     pub(crate) fn fits_eye(&self, from: &PositionBinding, at: [i64; 3]) -> bool {
         let Some(sense) = &from.spatial else { return true };
         sense.eye(at).is_ok_and(|eye| self.0.places.place_at(eye) == self.0.places.place_at(at)
             && self.0.volume.material(eye).is_some_and(|m| m == self.0.volume.materials.air || m == self.0.volume.materials.water))
     }
 
-    /// A clear, grounded outdoor destination above the column's solid surface.
     pub(crate) fn landing(&self, x: i64, z: i64) -> Option<[i64; 3]> {
         let v = &self.0.volume;
         let floor = v.surface(x, z)?;

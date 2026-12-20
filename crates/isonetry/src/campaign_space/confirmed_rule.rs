@@ -1,6 +1,3 @@
-//! An accepted campaign rule is an explicit authoring decision at the sole
-//! host, not a default supplied by a pack, a Moot, or its membership.
-
 use cosmograph_host::world::World;
 
 use super::*;
@@ -18,8 +15,6 @@ struct ConfirmedRule {
 }
 
 impl<B: Backend> CampaignSpace<B> {
-    /// Install the campaign's actual choice while founding. There is no
-    /// implicit default: the founding caller must supply a validated rule.
     pub fn confirm_founding_rule(
         &self,
         host: &FamilyHost,
@@ -29,8 +24,6 @@ impl<B: Backend> CampaignSpace<B> {
         self.install_initial_rule(host, revision, selection, None)
     }
 
-    /// Confirm a recognized association to its exact selected rule. A
-    /// simultaneous recognized binding remains an explicit governance conflict.
     pub async fn confirm_moot_binding(
         &self,
         host: &FamilyHost,

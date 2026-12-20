@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{
     bodied::Bodies,
@@ -13,8 +10,6 @@ fn a_small_wound_changes_one_animals_own_destination_and_replays() {
     let mut founding = world(7, 8).sim.genesis().founding.clone().unwrap();
     founding.bodies = Some(Bodies::default());
     let mut g = founding.generate().unwrap();
-    // Keep the pair at the same appetite and spare the control incidental predator
-    // bites while waiting for the first scheduled travel decision.
     for process in g.rules.processes.values_mut() {
         if moves(process).is_empty() {
             process.period = None;
@@ -130,7 +125,6 @@ fn danger_can_outweigh_a_players_request_without_crediting_it() {
     let mut s = world(7, 8);
     let (p, c) = played(&mut s);
     let here = place(&s, c);
-    // A radius of zero makes staying at this site an actual alternative to leaving.
     let mut g = s.sim.genesis().clone();
     g.rules.directing.as_mut().unwrap().near_hops = 0;
     s = Session::new(g, Execution::Individuals).unwrap();

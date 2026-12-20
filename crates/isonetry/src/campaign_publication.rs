@@ -1,6 +1,3 @@
-//! The host alone holds the World writer. It also needs a live author grant
-//! to promote reviewed content. A player seat or voting role is insufficient.
-
 use super::*;
 use crate::campaign_space::{
     CampaignGovernanceBinding, CampaignPublicationCut, CampaignPublishRequest,
@@ -9,8 +6,6 @@ use crate::family::FamilyHost;
 use personae::IdentityProvider;
 
 impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
-    /// Read only the exact scope this session already serves. Membership and
-    /// the effective signed author cut are checked again on every submit.
     pub async fn publication_cut(
         &self,
         reader: &dyn IdentityProvider,
@@ -20,7 +15,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
         self.space.review_publication(host, operations, can_publish)
     }
 
-    /// Commit the complete reviewed request in a single native product change.
     pub async fn publish_as(
         &self,
         writer: &dyn IdentityProvider,
@@ -35,8 +29,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
         self.space.publish_reviewed(host, operations, request)
     }
 
-    /// The founding table may record its explicit selection for this campaign.
-    /// An editor group cannot select a policy on behalf of a private channel.
     pub fn confirm_founding_rule(
         &self,
         host: &FamilyHost,
@@ -67,8 +59,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
         self.space.confirmed_rule(host.world())
     }
 
-    /// An author's authorized withdrawal removes only an already public fact.
-    /// Unselected facts are never promoted by a tick or a reconnect.
     pub async fn reconcile_published_retractions(&self, host: &FamilyHost) -> Result<bool, String> {
         let _gate = self.append_gate.lock().await;
         let (operations, _) = self.publishable(None).await?;
@@ -76,8 +66,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
             .apply_published_withdrawals(host, operations, None)
     }
 
-    /// A moderator needs a recognized proposal in the campaign's own voting
-    /// log. Only its proposal decisions are read; no text is copied from it.
     pub async fn reconcile_published_retractions_with_context(
         &self,
         host: &FamilyHost,

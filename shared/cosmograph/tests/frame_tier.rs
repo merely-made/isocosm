@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The tier line's physical side in a generated world (the execution plan's
-//! E5, D32): a camera's frame draws members of its site in by the arrival
-//! policy, and outside it only roots keep a pose.
-
 use cosmograph::{
     Command, Execution, Founding, Session,
     attention::{Region, WindowAttention},
@@ -46,11 +39,6 @@ fn a_frame_draws_members_in_and_only_roots_stay_posed_outside_it() {
         .filter(|g| g.entity.alive && g.entity.body.is_some() && g.entity.journey.is_none() && g.entity.resident_site() == Some(site))
         .map(|g| g.count).sum::<u64>();
     s.attach_window(p, "mesocosm".into(), WindowAttention { examined: Some(frame.clone()), ..Default::default() }).unwrap();
-    // Seed 2 since case 1106's floor: most seeds' quarters draw no one.
-    // How full a frame gets depends on its ground; this world's quarter has
-    // few stands, so the test asks only that drawing adds members. A draw
-    // stops at its first member with no stance (D40), so a frame fills over
-    // several advances.
     let mut after = before;
     for _ in 0..8 {
         s.advance(1).unwrap();

@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The query surface against real encoded frames, with no product world in
-//! scope: hand-made body documents, declared-extent volumes, and a ground
-//! grown from a two-number fixture terrain rather than any product's map.
-//!
-//! The capsule-fallback and cutaway arms of this surface need a host's own
-//! policy to set up and stay in Mesocosm's `section/query_tests.rs`.
-
 use isometer_core::ground::{Ground, Terrain};
 use isometer_core::{BodyDocument, PartId, VolumeRef};
 
@@ -22,13 +9,9 @@ use crate::volumes::DeclaredExtentVolumes;
 mod snapshot;
 
 const SIZE: u32 = 33;
-/// The forward `CameraMode::Side` produces, and Eponym's level default.
 const SIDE: [f32; 3] = [0.0, 0.0, -1.0];
 
-/// Odd, so the centre pixel is exactly NDC `[0, 0]` and the pixel and clip
-/// forms of a pick are the same question.
 const ISO_SIZE: u32 = 65;
-/// How far `Ground::grow` lays the fixture field on either horizontal axis.
 const EXTENT: i32 = 12;
 
 struct Host;
@@ -70,8 +53,6 @@ fn body<'a>(subject: SubjectKey, document: &'a BodyDocument, position: [f32; 3])
     }
 }
 
-/// One frame with no terrain: the isolated-preview branch, which still
-/// completes a query receipt.
 fn render(scene: &mut Scene, bodies: &[SceneBody<'_>], volumes: &DeclaredExtentVolumes) {
     let mut encoder = scene.device.create_command_encoder(&Default::default());
     scene
@@ -102,7 +83,6 @@ fn a_pick_addresses_the_nearer_body_and_expires_with_its_frame() {
     };
     let (near, far) = (document(70), document(71));
     let volumes = DeclaredExtentVolumes::from_documents([&near, &far], 9);
-    // The camera looks down -z, so the larger z is the nearer surface.
     let bodies = [
         body(SubjectKey(4), &near, [0.0, 0.0, 3.0]),
         body(SubjectKey(9), &far, [0.0, 0.0, -3.0]),
@@ -118,7 +98,6 @@ fn a_pick_addresses_the_nearer_body_and_expires_with_its_frame() {
     assert!((hit.point[2] - 4.0).abs() < 1e-4, "the near face at z=4");
     assert_eq!(scene.pick_ndc([0.0; 2]).unwrap(), Some(hit));
     assert!(scene.validate_pick(hit, &bodies[0], SceneVolumes::DeclaredSolid(&volumes)));
-    // The address belongs to its own subject and to no other.
     assert!(!scene.validate_pick(hit, &bodies[1], SceneVolumes::DeclaredSolid(&volumes)));
 
     assert_eq!(
@@ -130,23 +109,17 @@ fn a_pick_addresses_the_nearer_body_and_expires_with_its_frame() {
         Err(BodyPickError::InvalidCoordinates)
     );
 
-    // A second encode mints a new generation, so the old receipt is spent
-    // even though the address it carries is still current.
     render(&mut scene, &bodies, &volumes);
     let current = scene.pick_ndc([0.0; 2]).unwrap().unwrap();
     assert_eq!(current.address, hit.address);
     assert_ne!(current.frame, hit.frame);
     assert!(!scene.validate_pick(hit, &bodies[0], SceneVolumes::DeclaredSolid(&volumes)));
 
-    // Every visual change a host owns rather than a frame drops the receipt.
     scene.resize(SIZE, SIZE + 2);
     assert_eq!(scene.pick_ndc([0.0; 2]), Err(BodyPickError::NotReady));
     assert_eq!(scene.select_part(SubjectKey(4), None, false), None);
 }
 
-/// Plan §7 condition 4: resolving the projector's identity question by
-/// narrowing a subject to 32 bits would be caught here rather than in a
-/// product.
 #[test]
 fn a_subject_key_beyond_u32_survives_a_pick_and_its_queries() {
     let Some((device, queue)) = device() else {
@@ -181,8 +154,6 @@ fn a_subject_key_beyond_u32_survives_a_pick_and_its_queries() {
     assert_eq!(anchors[0].selection.subject, wide);
 }
 
-/// The camera pair and the pick agree about which pixel a world point is on,
-/// and `part_bounds` reports the drawn geometry rather than the whole body.
 #[test]
 fn the_camera_pixel_of_a_part_is_the_pixel_that_picks_it() {
     let Some((device, queue)) = device() else {
@@ -205,12 +176,9 @@ fn the_camera_pixel_of_a_part_is_the_pixel_that_picks_it() {
     let pixel = camera().pixel_of(centre, [SIZE, SIZE]).unwrap();
     let hit = scene.pick_pixel(pixel).unwrap().unwrap();
     assert_eq!(hit.address.subject, SubjectKey(2));
-    // A world point outside the frame has no pixel and no hit.
     assert_eq!(camera().pixel_of([40.0, 0.0, 0.0], [SIZE, SIZE]), None);
 }
 
-/// The focus emphasis a host sets is presentation, and it spends the receipt
-/// because the next draw paints different pixels.
 #[test]
 fn setting_focus_spends_the_query_receipt_only_when_it_changes() {
     let Some((device, queue)) = device() else {
@@ -232,9 +200,6 @@ fn setting_focus_spends_the_query_receipt_only_when_it_changes() {
     assert_eq!(scene.query_generation(), None);
 }
 
-/// A flat field at `low`, optionally carrying one square ridge at `high`
-/// over the inclusive column range `ridge`. Two numbers and a box, so a test
-/// can say exactly what stands under a pixel without a product's world.
 struct Fixture {
     low: i32,
     high: i32,
@@ -276,14 +241,10 @@ fn ridged() -> Ground {
     )
 }
 
-/// The board's locked lens, looking down onto the fixture field. A pitched
-/// camera is what makes a terrain pick land on a top face, which is the hit
-/// a host turns into a tile.
 fn iso_camera() -> SlabCamera {
     SlabCamera::dimetric_2_1([0.5, 4.0, 0.5], 6.0, 1.0, 64.0).expect("the preset frames")
 }
 
-/// One frame under [`iso_camera`], with the ground bound or deliberately off.
 fn iso_render(
     scene: &mut Scene,
     bodies: &[SceneBody<'_>],
@@ -312,8 +273,6 @@ fn iso_render(
     scene.queue.submit([encoder.finish()]);
 }
 
-/// I2's first done-condition: open ground answers with the cell under the
-/// pixel, at the fixture's own surface height for that column.
 #[test]
 fn a_pick_over_open_ground_names_the_cell_under_the_pixel() {
     let Some((device, queue)) = device() else {
@@ -342,12 +301,10 @@ fn a_pick_over_open_ground_names_the_cell_under_the_pixel() {
     assert!((hit.point[1] - (hit.voxel[1] + 1) as f32).abs() < 1e-3);
     assert!(hit.distance > 0.0);
     assert_ne!(hit.material, 0, "a hit cell is never air");
-    // The carried cell is the one the ray entered, not a re-floored float.
     let stepped = [0, 1, 2].map(|i| (hit.point[i] - hit.normal[i] * 0.001).floor() as i32);
     assert_eq!(stepped, hit.voxel);
     assert_eq!(hit.brick, hit.voxel.map(|v| v.div_euclid(8) as i16));
 
-    // Eponym's narrower query is untouched: no body, so no pick.
     assert_eq!(scene.pick_ndc([0.0; 2]).unwrap(), None);
     assert_eq!(
         scene.pick_at_pixel([ISO_SIZE / 2, ISO_SIZE / 2]).unwrap(),
@@ -356,8 +313,6 @@ fn a_pick_over_open_ground_names_the_cell_under_the_pixel() {
     );
 }
 
-/// I2's second done-condition: a pick over a body is still the body, and it
-/// is exactly the body `pick_ndc` names.
 #[test]
 fn a_pick_over_a_body_answers_the_body_pick_ndc_answers() {
     let Some((device, queue)) = device() else {
@@ -383,8 +338,6 @@ fn a_pick_over_a_body_answers_the_body_pick_ndc_answers() {
     assert_eq!(scene.pick_at_pixel(pixel).unwrap(), Some(Pick::Body(hit)));
 }
 
-/// I2's third done-condition: a ridge between the camera and a body is the
-/// answer, and the bodies-only query declines rather than picking through it.
 #[test]
 fn a_body_behind_a_ridge_picks_the_ridge_and_pick_ndc_declines() {
     let Some((device, queue)) = device() else {
@@ -401,7 +354,6 @@ fn a_body_behind_a_ridge_picks_the_ridge_and_pick_ndc_declines() {
         .pixel_of(at, [ISO_SIZE, ISO_SIZE])
         .expect("the body is on screen");
 
-    // The positive control: with the ridge unbound the body is right there.
     iso_render(&mut scene, &bodies, &volumes, None);
     let exposed = scene
         .pick_pixel(pixel)
@@ -430,8 +382,6 @@ fn a_body_behind_a_ridge_picks_the_ridge_and_pick_ndc_declines() {
     );
 }
 
-/// I2's fourth done-condition: the frame's own terrain flag decides, not the
-/// map the scene still holds from an earlier frame.
 #[test]
 fn a_frame_with_terrain_off_never_answers_with_ground() {
     let Some((device, queue)) = device() else {
@@ -454,19 +404,15 @@ fn a_frame_with_terrain_off_never_answers_with_ground() {
         Some(Pick::Terrain(_))
     ));
 
-    // Same scene, same map in hand, terrain off for this frame.
     iso_render(&mut scene, &bodies, &volumes, None);
     let hit = scene
         .pick_pixel(pixel)
         .unwrap()
         .expect("the body draws without the ridge");
     assert_eq!(scene.pick_at_pixel(pixel).unwrap(), Some(Pick::Body(hit)));
-    // A pixel with neither body nor drawn ground is simply empty.
     assert_eq!(scene.pick([-0.95, -0.95]).unwrap(), None);
 }
 
-/// I2's fifth done-condition: the wider pick expires on exactly the terms
-/// the narrower one does.
 #[test]
 fn a_pick_before_any_frame_is_not_ready() {
     let Some((device, queue)) = device() else {

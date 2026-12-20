@@ -11,9 +11,6 @@ use super::{
 };
 
 impl FamilyHost {
-    /// Create a host whose checkpoint and accepted records are kept in one
-    /// bounded, atomically replaced file. Each save's publication is confirmed
-    /// before the host advances. Existing paths are never reset.
     pub fn create_file(
         path: impl AsRef<Path>,
         session: SessionId,
@@ -35,8 +32,6 @@ impl FamilyHost {
         Self::attach_journal(session, world, 0, checkpoint.digest, limits, Some(durable))
     }
 
-    /// Reopen the sole writer from its bounded file ledger. The stored suffix
-    /// is verified and replayed before the host World becomes available.
     pub fn resume_file(
         path: impl AsRef<Path>,
         execution: Execution,
@@ -55,9 +50,6 @@ impl FamilyHost {
         Ok(host)
     }
 
-    /// Adopt a replica at its terminal, authenticated handoff record. The
-    /// previous host retains its original file and signed log; this file
-    /// begins at the exact accepted head and stays frozen until activation.
     #[cfg(feature = "family-net")]
     pub(crate) fn save_successor_baseline(
         path: impl AsRef<Path>,

@@ -1,22 +1,13 @@
-//! In-process routing of a session's [`Outbound`] traffic: a host plus
-//! any number of clients, all wired through one queue. It is the
-//! transport-free driver the replication tests run against, and doubles
-//! as a same-machine multi-window harness. The iroh transport does the
-//! same routing over QUIC.
-
 use std::collections::{BTreeMap, VecDeque};
 
 use crate::protocol::{GameEvent, NetMessage, Outbound, PeerId, Recipient};
 use crate::session::{ClientSession, HostSession};
 
-/// One message in flight, already resolved to a concrete destination.
 enum Hop {
     ToHost { from: PeerId, connection: u64, msg: NetMessage },
     ToClient { to: PeerId, connection: u64, msg: NetMessage },
 }
 
-/// A host and its clients, routed in-process. Deliveries queue and flush
-/// to quiescence via [`Sim::settle`].
 pub struct Sim {
     pub host: HostSession,
     pub clients: BTreeMap<PeerId, ClientSession>,
@@ -34,15 +25,10 @@ impl Sim {
         }
     }
 
-    /// Add a client and run the host's connect handshake (snapshot). The
-    /// caller picks the `PeerId`; the iroh transport derives it from the
-    /// node id.
     pub fn connect(&mut self, peer: PeerId) {
         let _ = self.try_connect(peer);
     }
 
-    /// A fresh connection must negotiate; stale queued traffic carries its
-    /// old generation and cannot be delivered to this new client.
     pub fn try_connect(&mut self, peer: PeerId) -> Result<(),String> {
         let (connection,out) = self.host.begin_connection(peer)?;
         self.clients.insert(peer, ClientSession::new());
@@ -59,14 +45,12 @@ impl Sim {
         self.clients.remove(&peer);
     }
 
-    /// The host proposes an event (the DM's own move).
     pub fn host_event(&mut self, event: GameEvent) {
         let out = self.host.local_event(event);
         self.enqueue_from_host(out);
         self.settle();
     }
 
-    /// The DM reveals a private campaign fact and broadcasts its public face.
     pub fn host_reveal_secret(&mut self, id: &str) -> Result<(), String> {
         let out = self.host.reveal_secret(id)?;
         self.enqueue_from_host(out);
@@ -74,8 +58,6 @@ impl Sim {
         Ok(())
     }
 
-    /// The DM reveals a hidden item modifier into the public inventory log.
-    /// The DM's assertion through the contract (795), committed and settled.
     pub fn host_assertion(
         &mut self,
         assertion: &cosmograph_overlay::vtt::Assertion,
@@ -93,8 +75,6 @@ impl Sim {
         Ok(())
     }
 
-    /// A client proposes an event; it reaches the host, is validated,
-    /// and the resulting broadcast flows back to every peer.
     pub fn client_intent(&mut self, peer: PeerId, event: GameEvent) {
         if let Some(client) = self.clients.get(&peer) {
             let out = client.intent(event);
@@ -103,8 +83,6 @@ impl Sim {
         }
     }
 
-    /// A client asks the host to resolve an action. The client numbers the ask
-    /// on the way out, so the caller hands over an unstamped intent.
     pub fn client_action(&mut self, peer: PeerId, intent: crate::protocol::ActionIntent) {
         if let Some(client) = self.clients.get_mut(&peer) {
             let out = client.action(intent);
@@ -113,7 +91,6 @@ impl Sim {
         }
     }
 
-    /// A client announces its player name to the host.
     pub fn client_hello(&mut self, peer: PeerId, name: &str) {
         if let Some(client) = self.clients.get(&peer) {
             let out = client.hello(name);
@@ -122,7 +99,6 @@ impl Sim {
         }
     }
 
-    /// The DM whispers to a named player.
     pub fn host_whisper(&mut self, from: &str, to: &str, text: &str) {
         let out = self.host.whisper(from, to, text);
         self.enqueue_from_host(out);
@@ -144,7 +120,6 @@ impl Sim {
                         self.queue.push_back(Hop::ToClient { to:peer,connection,msg });
                     }
                 }
-                // The host never addresses itself.
                 Recipient::Host => {}
             }
         }
@@ -158,13 +133,11 @@ impl Sim {
                         self.queue.push_back(Hop::ToHost { from,connection,msg });
                     }
                 },
-                // Clients only ever address the host.
                 Recipient::All | Recipient::One(_) => {}
             }
         }
     }
 
-    /// Deliver queued messages until nothing is in flight.
     pub fn settle(&mut self) {
         while let Some(hop) = self.queue.pop_front() {
             match hop {

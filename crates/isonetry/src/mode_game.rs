@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! VTT-owned mode bytes. Native history stays exclusively in the host's world save.
-
 use crate::GameSnapshot;
 use cosmograph::Session;
 use isocosm_campaign::GenerationRecord;
@@ -22,8 +17,6 @@ pub struct ModeGame {
     table: Table,
 }
 
-/// Table state has no native Session or saved history. Explicit bindings must
-/// still authenticate against that borrowed Session before standalone use.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Table {
@@ -49,7 +42,6 @@ impl ModeGame {
         Self { version: 1, content, origin, table: Table {
             map: state.map.clone(), turns: state.turns.clone(), roll_log: state.roll_log.clone(),
             journal: state.journal.clone(), inventories: state.inventories.clone(),
-            // Campaign assertion streams are native history, not a per-mode save authority.
             generations: state.generations.iter().filter(|record|
                 !matches!(record.proposal, isocosm_campaign::GenValue::Campaign { .. }))
                 .cloned().collect(),
@@ -76,7 +68,6 @@ impl ModeGame {
         Ok(game)
     }
 
-    /// Publish from the one borrowed native Session. Mode bytes grant no control.
     pub fn snapshot(&self, session: &Session) -> Result<GameSnapshot, String> {
         let table = &self.table;
         let snapshot = GameSnapshot {

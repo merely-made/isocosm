@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use super::decision::DecisionPhase;
 use crate::rules::{Causation, Effect, Process, Query, Rules};

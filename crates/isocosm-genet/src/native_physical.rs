@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The complete supplied author file reaches the same native publication door.
-
 use super::*;
 use isocosm_views::{PhysicalRequest, PhysicalOutcome};
 use isocosm_native::native::physical_map::physical_source;

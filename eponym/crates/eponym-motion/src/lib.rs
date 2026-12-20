@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's motion and contact, solved on the game side over conatus
-//! (rulings 233 and 597). The sim admits each fixed step its state's solver
-//! returns and links no solver of its own; a host hands it [`SOLVER`].
-
 mod contact;
 mod solver;
 

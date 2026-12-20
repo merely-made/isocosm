@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Atomic installation of host-accepted authority. The session layer owns
-//! peer admission, record ordering and authentication, outside this core.
-
 use super::*;
 use cosmograph::history::Entry;
 use serde::{Deserialize, Serialize};
@@ -24,16 +18,12 @@ impl World {
         })
     }
 
-    /// Unlike ordinary disk resume, an admitted replication checkpoint keeps
-    /// the host's revision. Session identity is checked by the session layer.
     pub fn resume_replica(snapshot: ReplicationSnapshot, execution: Execution) -> Result<Self, String> {
         let world = Self::resume(snapshot.save, execution)?;
         world.0.borrow_mut().revision = snapshot.revision;
         Ok(world)
     }
 
-    /// Replay accepted native entries, time and opaque updates on one candidate.
-    /// A caller verifies its authenticated record before anything is published.
     pub fn apply_replica_record(
         &self, expected_revision: u64, expected_native_cut: usize,
         native_suffix: &[Entry], final_tick: u64,

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Edit rights on seat grants (the hunks plan's H16), over seeded draws of
-//! granted rights and table edits: a player's edit is refused on the host
-//! exactly when no right it holds covers the edit, leaving the session as
-//! it was; when one does, the outcome is the GM's for the same edit. The
-//! oracle reads what each edit needs from the edit itself, apart from the
-//! crate's own needs.
-
 use cosmograph::{
     Session,
     schema::{Id, Key},
@@ -40,7 +30,6 @@ fn access(session: &Session, participant: ParticipantHandle, seat: Seat) -> Ordi
     }
 }
 
-/// A table input in its wire form, admitted through the shared host path.
 fn submit<T: serde::Serialize>(
     session: &mut Session,
     game: Vec<u8>,
@@ -60,8 +49,6 @@ fn revision(game: &[u8]) -> u64 {
         .revision
 }
 
-/// A table whose DM window keeps the GM grant and whose player is bound,
-/// with one prefab hunk the GM spawned, and that spawn's log entry.
 struct Base {
     session: Session,
     game: Vec<u8>,
@@ -148,8 +135,6 @@ fn base() -> Base {
     }
 }
 
-/// What an edit needs, read from the edit: its ops, the materials it
-/// fills or stamps with, and the hunks it acts on.
 #[derive(Default)]
 struct Need {
     arrange: bool,
@@ -168,7 +153,6 @@ fn keys_of(b: &Base, content: &HunkContent) -> BTreeSet<Key> {
         .collect()
 }
 
-/// The `i`th drawn edit on the base, with what it needs.
 fn drawn(seed: u64, i: u64, b: &Base) -> (TableEdit, Need) {
     let (x, z) = (
         8 + r(seed, "x", &[i], 40) as i64,
@@ -309,7 +293,6 @@ fn drawn(seed: u64, i: u64, b: &Base) -> (TableEdit, Need) {
                 },
             )
         },
-        // Undoing the GM's spawn takes the spawned hunk away.
         _ => (
             TableEdit::Undo {
                 entry: b.spawned.clone(),
@@ -323,7 +306,6 @@ fn drawn(seed: u64, i: u64, b: &Base) -> (TableEdit, Need) {
     }
 }
 
-/// The `j`th drawn right of a seed's grant.
 fn right(seed: u64, j: u64, b: &Base, tick: u64) -> EditRight {
     let bit = |k: u64| r(seed, "op", &[j, k], 3) != 0;
     let materials = match r(seed, "materials", &[j], 3) {
@@ -354,8 +336,6 @@ fn right(seed: u64, j: u64, b: &Base, tick: u64) -> EditRight {
     EditRight { scope, ops, until }
 }
 
-/// Whether `right` covers `need` at `tick` on the base's site. The player
-/// owns nothing, so the world's player hand covers none of the drawn edits.
 fn covers(right: &EditRight, need: &Need, b: &Base, tick: u64) -> bool {
     let o = &right.ops;
     let ops = (o.arrange || !need.arrange)
@@ -473,7 +453,6 @@ fn granted_rights_need_the_gm_window_and_a_bound_player() {
         to_gm.unwrap_err(),
         "edit rights go to a bound player without the GM grant"
     );
-    // Granted every right, the player's carve is admitted; taken back, refused.
     let carve = TableAct::Brush {
         edit: Edit {
             op: Op::Carve,

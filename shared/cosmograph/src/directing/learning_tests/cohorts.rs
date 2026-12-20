@@ -1,5 +1,3 @@
-//! Cohorts, rows and replay under learning (cases 1052, 1058).
-
 use super::mechanics::{critter, slow};
 use super::*;
 use crate::schema::Learned;
@@ -14,8 +12,6 @@ fn weight(s: &Session, id: Id) -> Option<i32> {
     stored(s, id)
 }
 
-/// A world with a cohort of three alike members, `c + 1` to `c + 3`, each
-/// holding `weight` on hunger and sharing a row.
 fn cohort(weight: i32) -> (Session, Id) {
     let (_, mut s) = fed_seed(|seed| fixture(seed, Some(slow()), 20));
     let c = critter(&s);
@@ -29,10 +25,8 @@ fn cohort(weight: i32) -> (Session, Id) {
 fn a_member_whose_delta_would_not_change_is_not_lifted() {
     let (mut s, first) = cohort(12);
     let before = s.sim.state().population.groups.clone();
-    // Already at the bound of 12: a served act moves nothing.
     s.sim.learn_step(first + 1, &[HUNGER as usize], 1, true);
     assert!(s.sim.state().population.groups == before, "no lift, no store");
-    // A failed one moves it, so that member alone takes a row.
     s.sim.learn_step(first + 1, &[HUNGER as usize], 1, false);
     let rows = &s.sim.state().population.groups;
     assert_eq!(rows.len(), before.len() + 2, "a row of three split about its middle");
@@ -56,13 +50,11 @@ fn members_with_equal_histories_stay_in_one_row() {
         s.sim.learn_step(member, &[HUNGER as usize], 1, false);
     }
     assert!(s.sim.state().population.groups.len() > rows, "each took a row as it learned");
-    // As a Grouped advance ends, alike neighbours fold into one row again.
     s.sim.state.population.restrict(&BTreeSet::new());
     assert_eq!(s.sim.state().population.groups[&first].count, 2, "the two that learned alike");
     assert_eq!(s.sim.state().population.groups.len(), rows + 1, "the third, unlearned, is its own");
 }
 
-/// The rows of a short run, with the rule on and off.
 fn rows(learning: Option<Learning>, seed: u64, mode: Execution) -> usize {
     let mut s = build(seed, Setup { mode, ..Setup::new(learning, 20) }, |_| {});
     s.advance(60).unwrap();
@@ -71,14 +63,6 @@ fn rows(learning: Option<Learning>, seed: u64, mode: Execution) -> usize {
     s.sim.state().population.groups.len()
 }
 
-/// In this world each member that acts is already lifted into a row of its
-/// own by its act, so a pending record adds none. After sixty ticks from 18,
-/// Individuals has 77, 119 and 87 rows of seeds 1, 3 and 5 with the rule
-/// off (and with a horizon of nought), 76, 118 and 82 with it on; Grouped
-/// has 66, 118 and 86 off, 65, 113 and 77 on. The learners' lives differ
-/// from the twins' (an act's weight changes what they choose), so they end
-/// with a few rows fewer, never more; the test bounds the growth at a
-/// quarter.
 #[test]
 fn learning_adds_no_rows_where_members_already_act_alone() {
     let horizon0 = Learning { horizon: 0, ..Learning::default() };
@@ -121,7 +105,6 @@ fn an_advance_refused_part_way_puts_what_was_learned_back() {
     s.advance(3).unwrap();
     let (hash, learned) = (s.sim.state_hash(), s.sim.state().population.groups.values().filter(|g| g.entity.learned.is_some()).count());
     assert!(learned > 0, "someone learned in the first advance");
-    // Long enough to learn some more before the budget is spent.
     assert!(s.advance(30).is_err(), "the budget refuses the advance");
     assert_eq!(s.sim.state_hash(), hash, "and what it learned goes back with it");
 }

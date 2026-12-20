@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Independent C11 histogram/stock clock against public native Session.
-//! These are not a renaming of Execution::Grouped.
-
 #[path="checkpoint11_crowd/fixtures.rs"]
 mod fixtures;
 #[path="checkpoint11_crowd/direction.rs"]
@@ -312,8 +306,6 @@ fn autonomous_territory_direction_runs_exact_against_native_choice() {
 #[test]
 fn a_deliberative_territory_takes_the_first_feasible_option_of_highest_priority() {
     use cosmograph::schema::Method;
-    // The zero-transmission route is infeasible, so its higher priority loses;
-    // of the two feasible options at one priority, the first identity runs.
     let w = direction::fixed(Method::Deliberative,&[("c11:direct-a",1,1),("c11:direct-b",0,1),
         ("c11:direct-c",2,5)],61);
     let mut p = Pair::new(&w,&BTreeSet::new());
@@ -326,8 +318,6 @@ fn a_deliberative_territory_takes_the_first_feasible_option_of_highest_priority(
 #[test]
 fn a_free_territory_runs_each_ready_direction_in_pass_order() {
     use cosmograph::schema::Method;
-    // The half-transmitting route leaves half its offer, which the next
-    // ready direction of the same tick then sends on.
     let w = direction::fixed(Method::Reactive,&[("c11:direct-a",0,0),("c11:direct-b",1,0)],161);
     let mut p = Pair::new(&w,&BTreeSet::new());
     p.advance(1);
@@ -347,9 +337,6 @@ fn normative_and_unaddressed_direction_refuse_in_the_crowd() {
 #[test]
 fn a_sensing_territory_spreads_down_its_gradient() {
     use cosmograph::{rules::{Binding,Causation,Effect,Process,Query},schema::Method};
-    // One direction over two routes; the second destination already holds
-    // more than the source keeps, so a sensing territory sends it nothing
-    // (1071), where an unsensing one splits evenly.
     let run = |sensing:bool| {
         let mut w = direction::fixed(Method::Reactive,&[],161);
         let g = &mut w.probe.genesis;

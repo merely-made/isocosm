@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Spatial requests at site grain. Distance fields live for one consideration.
 use super::{Aim, Toward, readings::scopes::hops_to};
 use crate::{
     rules::{Causation, Effect, Process, Query},
@@ -28,7 +24,6 @@ pub(crate) struct Guidance {
     distances: BTreeMap<(Id, bool), BTreeMap<Id, u32>>,
 }
 
-/// Every possible movement outcome, including staying put on a conditional branch.
 fn movement(process: &Process) -> (Vec<Id>, bool) {
     fn sequence<'a>(effects: impl Iterator<Item = &'a Effect>, sites: &mut Vec<Id>) -> bool {
         let mut guaranteed = false;
@@ -131,7 +126,6 @@ impl Guidance {
         self.requests.is_empty() && self.personal.iter().all(Option::is_none)
     }
 
-    /// Agreement (+1), indifference, or leaving the requested vicinity (-1).
     fn vote(&self, request: &Request, here: Id, to: Option<Id>) -> i64 {
         let distances = &self.distances[&request.field];
         let Some(&before) = distances.get(&here) else {
@@ -205,7 +199,6 @@ impl Guidance {
 }
 
 impl Simulation {
-    /// A personal preference or a trusted request may motivate a generated move.
     pub(crate) fn directed_migration(
         &self,
         actor: Id,

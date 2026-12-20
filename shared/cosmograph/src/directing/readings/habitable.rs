@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Habitability for a critter (rulings 179 and 751): a site is habitable
-//! for a lineage when it meets every condition the lineage's processes
-//! require and a member of the lineage lives there.
-
 use crate::{
     rules::{Binding, Process, Query},
     schema::*,
@@ -12,7 +5,6 @@ use crate::{
 };
 use std::collections::BTreeSet;
 
-/// The traits a process requires of its actor.
 fn required_traits(p: &Process) -> impl Iterator<Item = &Key> {
     p.requires.iter().filter_map(|q| match q {
         Query::Trait {
@@ -23,8 +15,6 @@ fn required_traits(p: &Process) -> impl Iterator<Item = &Key> {
     })
 }
 
-/// The site conditions `lineage`'s processes require: those of every
-/// process that asks a trait of its actor, all of which the lineage carries.
 pub fn conditions(sim: &Simulation, lineage: &str) -> Vec<(Key, i64)> {
     let Some(l) = sim.state().lineages.get(lineage) else {
         return vec![];
@@ -46,7 +36,6 @@ pub fn conditions(sim: &Simulation, lineage: &str) -> Vec<(Key, i64)> {
     out
 }
 
-/// The sites habitable for `lineage` now.
 pub fn habitable(sim: &Simulation, lineage: &str) -> BTreeSet<Id> {
     let wanted = conditions(sim, lineage);
     let s = sim.state();

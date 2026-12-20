@@ -1,20 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: does rot, set on a founding, keep lines alive?
-//! The played A1 founding of `ledger_budget` with flat dormancy (the crowding
-//! brake) and the default limits, over seeds and rot arms. Per arm it prints
-//! the seeds that lose a lineage by the last tick and which, each lineage's
-//! median peak and median count at the last tick, the mean share of the
-//! world's matter in soil, the dead, the living and dormant seeds at ticks
-//! 300 and 600, whether the grand total never moved, and each seed's lineages
-//! alive at the end. Ignored:
-//!
-//! `cargo test --release --test rot_budget -- --ignored --nocapture`
-//!
-//! Knobs: `ROT_SEEDS` ("0-19" or "3,5,9"), `ROT_TICKS` (600), `ROT_RATES`
-//! ("none;1,200;1,50;1,20;1,5": arms split by ";", "none" or "n,d").
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -70,7 +53,6 @@ fn arm(text: &str) -> Option<Rot> {
     Some(Rot { rate: [n.parse().unwrap(), d.parse().unwrap()], ..Rot::default() })
 }
 
-/// Members alive of each lineage, seeds included.
 fn counts(s: &Session) -> [u64; LINEAGES] {
     let mut n = [0; LINEAGES];
     for g in s.sim.state().population.groups.values().filter(|g| g.entity.alive) {
@@ -81,7 +63,6 @@ fn counts(s: &Session) -> [u64; LINEAGES] {
     n
 }
 
-/// Matter in soil, dead, living, dormant seeds and anything else, in tenths of a percent.
 fn shares(s: &Session) -> [f64; 5] {
     let b = s.sim.budget();
     let total = b.total().max(1) as f64;

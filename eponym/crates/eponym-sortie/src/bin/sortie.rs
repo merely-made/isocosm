@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The sortie, printed.
-//!
-//! `cargo run -p eponym-sortie --bin sortie`. S3's judgment surface: the
-//! march as a story a playtester can follow, ending with the same ask S2
-//! saw counteroffered, answered differently, for a reason on the page.
-
 use eponym_sortie::scene;
 use eponym_sortie::sortie::SortieEvent;
 use eponym_play::identity::Tick;
@@ -73,7 +61,6 @@ fn main() {
         sortie.hash()
     );
 
-    // The ask S2 saw counteroffered, put once more.
     let mut society = sortie.society;
     let after = scene::ask_again(&mut society, Tick(400));
     println!(

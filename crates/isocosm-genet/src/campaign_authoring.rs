@@ -1,7 +1,3 @@
-//! An explicitly configured campaign working scope on the table's existing
-//! carrier. The author/group stores are separate from the native `.family`
-//! sequence and from the host's private campaign save.
-
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
@@ -455,8 +451,6 @@ impl AuthoringPort {
         Ok(())
     }
 
-    /// The window and optional file read the same admitted scope. Ordinary
-    /// table projections use the separately published world sections only.
     pub(crate) async fn refresh(
         &mut self,
         host: Option<&FamilyHost>,

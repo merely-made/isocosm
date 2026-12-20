@@ -1,17 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Bounded opaque punctuation strokes in the scene's own attachments.
-//! World positions and the slab camera determine actual raster depth.
 use crate::camera::SlabCamera;
 use crate::scene::Scene;
 
 pub const MAX_SPATIAL_GLYPHS: usize = 128;
-/// The stroke shapes the shader draws. A presentation vocabulary and nothing
-/// more: what a stroke *means* belongs to the host that placed it.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 pub enum Stroke {
     #[default]
@@ -22,9 +12,6 @@ pub enum Stroke {
 impl Stroke {
     pub const ALL: &'static [Self] = &[Self::Quotes, Self::Slashes, Self::Backticks];
 }
-/// The plane in which strokes are constructed. A world plane remains fixed
-/// when the camera turns. Its axes must be finite orthonormal world vectors;
-/// the caller supplies any surface offset needed to avoid coplanar depth ties.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum GlyphOrientation {
     #[default]
@@ -50,9 +37,6 @@ impl GlyphOrientation {
         }
     }
 }
-/// Host-owned presentation only. Size is the glyph height in world units;
-/// angle is radians in the selected orientation's plane. Colour is display-encoded
-/// opaque RGBA, matching the section target's existing byte convention.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpatialGlyph {
     pub centre: [f32; 3],
@@ -297,8 +281,6 @@ fn geometry(glyphs: &[SpatialGlyph], camera: SlabCamera) -> Vec<u8> {
     data
 }
 impl Scene {
-    /// Replaces the complete bounded presentation list. Invalid input leaves
-    /// the previous list intact. Empty input removes all glyphs.
     pub fn set_glyphs(&mut self, glyphs: Vec<SpatialGlyph>) -> Result<(), String> {
         if glyphs.is_empty() && self.glyphs.is_none() {
             return Ok(());

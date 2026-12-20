@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::geometry::{Body, Sketch};
 use std::collections::BTreeMap;
@@ -52,8 +49,6 @@ fn a_mixed_part_meal_uses_that_parts_stock_in_direct_and_scheduled_execution() {
         let total = setup.sim.matter();
         let mut selected = None;
         for _ in 0..1024 {
-            // A native idempotent action advances the ordinary bite draw;
-            // the test never chooses a part for the implementation.
             let mut direct = setup.clone();
             let r = act(&mut direct, eater, Some(prey), "ecology:feed-3");
             let target = direct.sim.state().population.get(prey).unwrap();
@@ -135,8 +130,6 @@ fn an_actual_incorporated_producer_part_is_food_on_a_speciated_animal_holder() {
             .unwrap()
             .matter
             .insert("matter:0-0".into(), 3);
-        // One free native host box makes the placement deterministic. The
-        // foreign leaf itself is moved by an admitted whole-part meal.
         g.population.lift(holder).unwrap().embody(Body::sketch([(
             0,
             Sketch {

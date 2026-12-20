@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 454: a pass reads the world as it began, and ground its takers
-//! would take more of than it holds is shared out among them, each the same
-//! fraction of its take, floored, the remainder staying where it was.
-
 use cosmograph::{
     Execution, Founding, Simulation, population::Population, rules::*, schema::*,
     simulation::Genesis,
@@ -15,8 +8,6 @@ const TAKER: &str = "test:taker";
 const WANT: &str = "test:want";
 const GUT: &str = "test:gut";
 
-/// One site holding `soil`, its world's body, then members at that site in
-/// identity order, each a lineage and a ledger; lineage 0's members take.
 fn world(soil: u64, members: &[(&str, &[(&str, u64)])], processes: Vec<Process>) -> Genesis {
     let mut g = Founding {
         seed: 6,
@@ -93,7 +84,6 @@ fn due(id: &str, requires: Vec<Query>, effects: Vec<Effect>, target: Option<Targ
     }
 }
 
-/// Each taker takes as much soil as its want says.
 fn take() -> Process {
     let want = Amount::Computed(Expr::Read(Reading::Account {
         who: Binding::Actor,
@@ -121,8 +111,6 @@ fn site_soil(sim: &Simulation) -> u64 {
     sim.state().sites[&0].accounts["world:soil"]
 }
 
-/// Takers wanting `wants`, in identity order, from `held`: what each got
-/// and what the site kept.
 fn taken(held: u64, wants: &[u64]) -> (Vec<u64>, u64) {
     let ledgers: Vec<[(&str, u64); 1]> = wants.iter().map(|w| [(WANT, *w)]).collect();
     let members: Vec<(&str, &[(&str, u64)])> =
@@ -142,14 +130,8 @@ fn taken(held: u64, wants: &[u64]) -> (Vec<u64>, u64) {
 
 #[test]
 fn a_short_site_gives_each_taker_the_same_fraction_floored() {
-    // Twelve asked of ten: each gets two and a half, floored, and the two
-    // left over stay in the ground.
     assert_eq!(taken(10, &[3, 3, 3, 3]), (vec![2, 2, 2, 2], 2));
-    // Takes of three and one: each gets three quarters of its take,
-    // floored, so the small takers get nothing.
     assert_eq!(taken(6, &[3, 3, 1, 1]), (vec![2, 2, 0, 0], 2));
-    // The control: a site holding enough gives every take whole, the last
-    // taker included, as identity order once did only for the first.
     assert_eq!(taken(12, &[3, 3, 3, 3]), (vec![3, 3, 3, 3], 0));
     assert_eq!(taken(20, &[3, 3, 1, 1]), (vec![3, 3, 1, 1], 12));
 }
@@ -158,12 +140,10 @@ fn a_short_site_gives_each_taker_the_same_fraction_floored() {
 fn identity_order_decides_no_share() {
     let (forward, kept) = taken(7, &[5, 4, 2, 1]);
     let (backward, kept_too) = taken(7, &[1, 2, 4, 5]);
-    // The same takes in the other order get the same shares.
     let reversed: Vec<u64> = backward.into_iter().rev().collect();
     assert_eq!((forward, kept), (reversed, kept_too));
 }
 
-/// Hunters of lineage 0 biting `bite` of one weighted prey of lineage 1.
 fn hunt(bite: u64) -> Process {
     due(
         "test:hunt",
@@ -212,13 +192,10 @@ fn a_prey_too_small_for_its_eaters_gives_each_the_same_fraction() {
     let before = sim.matter();
     sim.advance(1).unwrap();
     assert_eq!(sim.matter(), before);
-    // Twelve asked of ten: each hunter gets three, and the prey gives nine
-    // as one share of its two accounts, keeping the one left over.
     for id in 1..=3 {
         assert_eq!(ledger(&sim, id), of(&[(GUT, 3)]), "hunter {id}");
     }
     assert_eq!(ledger(&sim, 4), of(&[("test:a", 1)]));
-    // The control: a lone hunter takes its whole bite.
     let alone: Vec<(&str, &[(&str, u64)])> = vec![("lineage:0", &[]), ("lineage:1", prey)];
     let mut sim = Simulation::new(world(0, &alone, vec![hunt(4)]), Execution::Individuals).unwrap();
     sim.advance(1).unwrap();
@@ -226,8 +203,6 @@ fn a_prey_too_small_for_its_eaters_gives_each_the_same_fraction() {
     assert_eq!(ledger(&sim, 2), of(&[("test:a", 4), ("test:b", 2)]));
 }
 
-/// Givers of lineage 0 giving `gift` of their gut to one weighted member of
-/// lineage 1: a draw that takes nothing, so its pass is not planned.
 fn give(gift: u64) -> Process {
     let mut p = hunt(1);
     p.id = "test:give".into();
@@ -240,10 +215,7 @@ fn give(gift: u64) -> Process {
     p
 }
 
-/// Each actor's draw with every actor of `process` acting, and alone.
 fn draws(process: Process, gut: u64) -> BTreeSet<Option<Id>> {
-    // Six actors, then members of uneven holdings, so an act moves the
-    // weights a later actor would draw by.
     let prey: [&[(&str, u64)]; 4] = [
         &[("test:a", 9)],
         &[("test:a", 2)],
@@ -268,7 +240,6 @@ fn draws(process: Process, gut: u64) -> BTreeSet<Option<Id>> {
             .collect();
         assert_eq!(drawn.len(), 6, "seed {seed}");
         for one in 1..=6 {
-            // The same actor alone, the others kept but not acting.
             let mut alone = all.clone();
             for (&first, group) in alone.population.groups.iter_mut() {
                 if first != one && group.entity.lineage == "lineage:0" {
@@ -288,9 +259,6 @@ fn draws(process: Process, gut: u64) -> BTreeSet<Option<Id>> {
 
 #[test]
 fn every_draw_of_a_pass_reads_the_pass_start() {
-    // Hunters, planned before anything is eaten, and givers, drawing at
-    // their turn after earlier gifts, draw as each would alone. The
-    // control: the draws differ, so agreeing is not agreeing on one.
     assert!(draws(hunt(3), 0).len() > 2);
     assert!(draws(give(40), 40).len() > 2);
 }

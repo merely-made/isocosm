@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The ordinary view and the round's worker read one participant's walks
-//! from the same accepted native world. The cache never enters a save.
-
 use std::sync::{Arc, OnceLock};
 use std::thread::{Builder, JoinHandle};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -19,8 +13,6 @@ use super::{Mesocosm, Runtime, session};
 #[derive(Default)]
 pub(super) struct Foreground {
     current: Option<(NativeRevision, Arc<MinuteWalks>)>,
-    /// At most one preview is in flight. The next frame retries the current
-    /// revision once it finishes; intermediate revisions never form a queue.
     preview: Option<JoinHandle<()>>,
 }
 
@@ -54,8 +46,6 @@ impl Foreground {
     }
 }
 
-/// The worker receives only this minute's slot. A later native publication
-/// can replace the view's slot while the old worker finishes independently.
 pub(crate) struct MinuteWalks {
     participant: Id,
     revision: u64,
@@ -136,8 +126,6 @@ impl Mesocosm {
 }
 
 impl Runtime {
-    /// Polls walks for a frame. While a plan is pending the host draws its
-    /// native scene. Whichever worker starts first computes the shared slot.
     pub fn poll_foreground_walks(&mut self) -> Result<Option<Arc<[Walk]>>, String> {
         let world = self.driver.world().share();
         let product = self.driver.product_mut();
@@ -157,8 +145,6 @@ impl Runtime {
         Ok(None)
     }
 
-    /// Reads a plan synchronously for scripts unless the clock's worker is
-    /// preparing it. Frame callers use `poll_foreground_walks`.
     pub fn foreground_walks(&mut self) -> Result<Option<Arc<[Walk]>>, String> {
         let world = self.driver.world().share();
         let product = self.driver.product_mut();

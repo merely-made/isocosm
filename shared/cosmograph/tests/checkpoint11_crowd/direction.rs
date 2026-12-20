@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A territory directing its overflow (498): the crowd's own chooser against
-//! actual native choice, for autonomous territories only (881).
-
 use super::fixtures::*;
 use cosmograph::{rules::{Binding,Causation,Effect,Process,Query},schema::{Id,Method,Route},
     spread::Substrate};
@@ -22,9 +16,6 @@ fn direction(id:&str, from:Id, destinations:BTreeSet<Id>, priority:i32, period:u
         note:true,port_feeding:None,goal_directives:Vec::new(),turn:None}
 }
 
-/// One lifted territory with one to four drawn directions: destination sets
-/// over the two transmitting routes and the zero-transmission one, priorities
-/// that tie, periods of one to three ticks, and a founding stock over capacity.
 pub fn directed(seed:u64, method:Method) -> World {
     let mut w = world(seed);
     let g = &mut w.probe.genesis;
@@ -46,22 +37,17 @@ pub fn directed(seed:u64, method:Method) -> World {
         g.rules.processes.insert(id,p);
     }
     g.sites.get_mut(&w.from).unwrap().accounts.insert(w.territory.key(),40+pick(seed,"stock",0,90));
-    // A return route lands spill back on the directing site, so arrivals
-    // and due directions meet at one tick.
     g.sites.get_mut(&w.to[0]).unwrap().routes = vec![Route {to:w.from,travel:1+pick(seed,"return",0,2),
         transmission:1_000_000,border:None,authored:None}];
     g.validate().unwrap();
     w
 }
 
-/// Directed processes that ran natively, by process.
 pub fn ran(p:&Pair) -> Vec<String> {
     p.native.sim.state().events.values().filter(|e| e.process.starts_with("c11:direct-"))
         .map(|e| e.process.clone()).collect()
 }
 
-/// Drawn worlds tick by tick: every stock, queue and named body equal, with
-/// mid-run placements whose spill remainders the territory then directs.
 pub fn timeline(seed:u64, method:Method) -> Vec<String> {
     let w = directed(seed,method);
     let mut p = Pair::new(&w,&BTreeSet::new());
@@ -73,7 +59,6 @@ pub fn timeline(seed:u64, method:Method) -> Vec<String> {
     ran(&p)
 }
 
-/// A fixed territory with the named directions, its site holding `stock`.
 pub fn fixed(method:Method, directions:&[(&str,usize,i32)], stock:u64) -> World {
     let mut w = world(17);
     let g = &mut w.probe.genesis;

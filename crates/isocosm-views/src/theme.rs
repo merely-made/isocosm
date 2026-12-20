@@ -1,8 +1,3 @@
-//! The placeholder tileset, expressed the way real ones will be: a
-//! stylesheet over the tile-kind class vocabulary. Colored clip-path
-//! diamonds stand in for sprites until a pixel tileset lands (and the
-//! `image-rendering: pixelated` engine seam opens, probe P1).
-
 mod kinds;
 mod overlays;
 mod tokens;
@@ -10,33 +5,14 @@ mod watchtower;
 
 pub use kinds::tile_kind_colour;
 pub(crate) use kinds::{BASE_TILE_KINDS, WATCHTOWER_TILE_KINDS, tile_kind_css};
-// The scene board spends a material on each of these (B4).
 #[cfg(test)]
 pub(crate) use overlays::SHROUD;
 pub(crate) use overlays::{PANE_GROUND, TILE_TINTS, hex_rgb, shrouded};
 pub use tokens::class_css;
 pub(crate) use tokens::{BOARD_BAKE, SPRITE_FIT};
 
-/// The floor every overlay panel stacks from, above the whole board.
-///
-/// A tile carries its depth as an *inline* z-index, from
-/// [`isocosm_core::depth_key`]: `(col + row) * 64 + elevation`, and a token,
-/// marker or shroud sits two above its tile. The demo skirmish tops out near
-/// 2,945, which is why the hand-picked 500-503 the panels used to carry put
-/// every one of them under the board — the combat capture showed tiles painted
-/// over the Knight's sheet. The board the app actually allows is larger: an
-/// `ISOCOSM_SYNTH=<n>` square has no size cap, and its ceiling is
-/// `(2n - 2) * 64 + 257` (the elevation grid is a `u8`). This clears every
-/// board up to about 7,800 tiles a side — six million elements, far past what
-/// the emitter or the machine will carry — and it is *one* number, so a panel
-/// added later cannot end up under the board by picking a bad one.
 pub const OVERLAY_Z: i32 = 1_000_000;
 
-/// The overlay stack, generated from [`OVERLAY_Z`] so the tile range is
-/// cleared in one place. The offsets keep the order the hand-picked numbers
-/// had (compendium under generator under governance under overmap); the three
-/// panels that never carried a z-index at all sit on the floor with the
-/// compendium, where document order in `board_root` already put them.
 fn overlay_stack_css() -> String {
     format!(
         "\n/* Overlay stacking: see OVERLAY_Z. Board tiles carry an inline\n\
@@ -63,7 +39,6 @@ fn overlay_stack_css() -> String {
     )
 }
 
-/// The whole app sheet: chrome plus the placeholder tileset.
 pub fn board_css() -> String {
     let mut css = r#"
 .app {
@@ -100,13 +75,6 @@ pub fn board_css() -> String {
 }
 .side-status { color: #9fd48a; font-size: 12px; margin-top: 10px; min-height: 14px; }
 
-/* Turns rides the catalog `disclosure` (the diet's cut 5). Cambium ships the
-   button, the panel, the ids and the ARIA; this is the paint, and it is
-   `.side-heading`'s exactly, so a section that collapses still reads as one of
-   the panel's headings. `display: block` plus the full width make the whole
-   heading row the hit target — the UA sheet gives a `button` `inline-block`
-   and nothing else, so the trigger would otherwise only take a click across
-   its text. Scoped under `.side`: the overlays are not on this diet. */
 .side .disclosure-trigger {
     display: block;
     width: 100%;
@@ -117,15 +85,8 @@ pub fn board_css() -> String {
     margin-bottom: 4px;
 }
 .side .disclosure-trigger:hover { color: #cfd3dd; }
-/* A collapsed panel keeps its rows in the tree and marks itself `hidden`, and
-   nothing in `CAMBIUM_UA_DEFAULTS` acts on that attribute. `display: none`
-   rather than a zero height because it must generate no box at all:
-   `host_zoom::panel_bottom` maximises over the panel's painted rects, and a
-   hidden row reporting one would hold the column open. */
 .side .disclosure-panel[hidden="true"] { display: none; }
 
-/* The > command line and its find-results. Amber to read as a live prompt,
-   distinct from the whisper composer's chrome. */
 .cmd-box { margin-top: 4px; }
 .cmd-line {
     color: #ffd766;
@@ -147,8 +108,6 @@ pub fn board_css() -> String {
 .character-name [role="textbox"], .character-owner [role="textbox"] { flex: 1; color: #e8ebf2; background-color: transparent; border: 0; padding: 0; font-size: 14px; }
 .character-name .field-caret, .character-owner .field-caret { color: #9fd48a; }
 
-/* The whisper composer's field. Same shape as the > line, its own colour: the
-   two lanes share the "> " prefix and must not read as the same thing. */
 .compose-line {
     color: #9fd48a;
     background-color: #23262f;
@@ -166,14 +125,6 @@ pub fn board_css() -> String {
 
 .btn-row { display: flex; flex-wrap: wrap; }
 
-/* The Mode section: the catalog `segmented_control`, laid two verbs to a row.
-   Cambium ships the structure and the roles; this is the paint, and it is the
-   panel's own `.btn` vocabulary so a mode still reads as the button it was.
-   The 1px border is the panel's background rather than a colour of its own:
-   with `box-sizing: border-box` it is the gutter between two 50% chips, which
-   a margin cannot be without breaking the halves. Scoped under `.mode-grid`
-   because the downtime overlay's pace and stance rows are the same component
-   and are not on this diet. */
 .mode-grid .selection-bar { display: flex; flex-wrap: wrap; }
 .mode-grid .selection-item {
     width: 33.333%;
@@ -187,11 +138,8 @@ pub fn board_css() -> String {
 .mode-grid .selection-item:hover { background-color: #323949; }
 .mode-grid .selection-item.selected { background-color: #3d4666; color: #ffffff; }
 
-/* The Map row: five verbs on one line, so they run at the mini scale. */
 .map-row .btn { margin-right: 3px; }
 
-/* Dice and Measure abreast under one heading. The dice want the wider half:
-   seven mini buttons wrap to three rows at 110px and four at 90. */
 .dice-measure { display: flex; }
 .dice-col { flex: 11; }
 .measure-col { flex: 9; }
@@ -240,7 +188,6 @@ pub fn board_css() -> String {
 .roll-log { margin-top: 4px; margin-bottom: 2px; }
 .roll-line { color: #cfd3dd; font-size: 12px; margin-bottom: 2px; }
 
-/* Ground markers under tokens: gold = whose turn, green = selected. */
 .marker {
     position: absolute;
     width: 28px;
@@ -250,12 +197,8 @@ pub fn board_css() -> String {
 .marker-turn { background-color: #ffd766; }
 .marker-select { background-color: #7fd8a3; }
 
-/* Mirror about the sprite's own center. genet conjugates transforms
-   at the box origin (spec default is 50% 50%, engine gap on file), so
-   pre-translate by the width to land the reflection back in the box. */
 .token-flip { transform: translateX(24px) scaleX(-1); }
 
-/* Character-sheet overlay: a panel in the board pane. */
 .sheet {
     position: absolute;
     left: 16px;
@@ -276,10 +219,6 @@ pub fn board_css() -> String {
 .sheet-mods .stat-row { min-width: 72px; font-size: 12px; margin-bottom: 2px; }
 .sheet-actions { display: flex; flex-wrap: wrap; }
 
-/* Right-click token context menu: the catalog `command_menu`, themed here.
-   The component sets its own position, roles, and row structure; these are
-   colours plus the card the surrounding chrome expects. `.selected` is the
-   keyboard highlight, which is why it is styled distinctly from `:hover`. */
 .command-menu {
     min-width: 100px;
     padding: 4px;
@@ -316,37 +255,24 @@ pub fn board_css() -> String {
     clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
 }
 
-/* @tile-kinds: generated from BASE_TILE_KINDS, see tile_kind_css. */
-
-/* Elevation is real geometry: each raised roof emits only the two exposed
-   foreground trapezoids, rather than a stack of dark diamonds. The faces are
-   deliberately distinct so height survives clean tessellation. */
 .tile-face { position: absolute; }
 .tile-face-left { background-color: #355f2b; }
 .tile-face-right { background-color: #294d27; }
 
-/* State tints come after the kind classes: equal specificity, source
-   order decides, and these must win over any tile kind. */
 .tile:hover { background-color: #ffe9a0; }
 .tile-selected { background-color: #ffd766; }
-/* Play mode: the selected token's reach, and the hovered path in it. */
 .tile-reach { background-color: #4a6ea8; }
 .tile-reach.alt { background-color: #44669c; }
 .tile-path { background-color: #7fa3d8; }
 .tile-path.alt { background-color: #7fa3d8; }
-/* Area template preview (measure mode). */
 .tile-template { background-color: #d98a4a; }
 .tile-template.alt { background-color: #cf8040; }
-/* A transition point: the door to another map. Walk onto it to cross. */
 .tile-door { background-color: #9a7bd8; }
 .tile-door.alt { background-color: #8f70cc; }
-/* Authored encounter sites remain visible landmarks on explored ground. */
 .tile.tile-encounter { background-color: #b38b49; }
 .tile.tile-encounter.alt { background-color: #a17b3e; }
 .tile.tile-door.tile-encounter { background-color: #9a7bd8; }
 
-/* Fog of war: a dim shroud over explored-but-unseen tiles. Unexplored
-   tiles are simply not drawn, so the dark pane behind the board shows. */
 .fog-shroud {
     position: absolute;
     width: 32px;
@@ -365,17 +291,11 @@ pub fn board_css() -> String {
     clip-path: polygon(50% 0%, 100% 78%, 62% 78%, 62% 100%, 38% 100%, 38% 78%, 0% 78%);
 }
 
-/* The beat box: what a token *does*. It carries the board position and plays
-   the beat. The sprite inside carries appearance and facing. They are two boxes
-   because `.token-flip` already owns the sprite's `transform`, and a CSS
-   animation on `transform` outranks a normal declaration: one box would mean a
-   west-facing knight loses his mirror the instant he swings. */
 .beat {
     position: absolute;
     width: 24px;
     height: 36px;
 }
-/* Tokens: 8x12 pixel sprites at 3x, nearest-neighbor (probe P1). */
 .token {
     position: absolute;
     left: 0;
@@ -386,40 +306,20 @@ pub fn board_css() -> String {
     background-size: 100% 100%;
     image-rendering: pixelated;
 }
-/* Pack-layer CSS: `effect:flame` on an equipped public item becomes
-   `.token-layer-effect-flame`. A full rig may supply its own layer rule; this
-   starter rule makes the W1 equipment projection visible on the live board. */
 .token-layer-effect-flame { box-shadow: 0 0 0 2px #e38a34, 0 -3px 0 #ffd766; }
 
-/* Beat vocabulary lives in the campaign pack, not here: `strike`, `recoil`,
-   `dodge`, `fall`, `cheer` and the rest are supplied as `@keyframes` plus a
-   `.beat-<name>` rule by whatever pack the table loaded (see the `core` pack's
-   `beats/*.css`). A campaign that wants a different swing draws a different
-   swing, and the app is not the thing that decides a table may cheer but not
-   spit. What stays here is only what is *structural* rather than art direction:
-   the box a beat plays on, the pose a fallen token holds, and the directional
-   force beats, which are generated from the board's own projection so a shove
-   travels exactly one tile (see `force_css`). */
-
-/* Out of play: dimmed and slumped, held after the fall beat is cleared. A
-   corpse is not clickable as a target (the view withholds `.beat-targetable`). */
 .beat-down {
     transform: translate(6px, 10px);
     opacity: 0.55;
 }
 
-/* Conditions render as `cond-<name>` classes on the beat wrapper, so a pack can
-   style them like it styles beats. This prone pose is the structural default a
-   pack may override: half-slumped, still alive. */
 .cond-prone {
     transform: translate(4px, 6px);
     opacity: 0.8;
 }
 
-/* Target-pick mode: everything clickable reads as a victim. */
 .beat-targetable { cursor: crosshair; }
 
-/* An adjudicated action is a verb aimed at someone, not another passive check. */
 .btn-attack { background-color: #5a2b2b; color: #ffd9d9; }
 .btn-attack:hover { background-color: #7a3a3a; }
 "#
@@ -427,8 +327,6 @@ pub fn board_css() -> String {
         "/* @tile-kinds: generated from BASE_TILE_KINDS, see tile_kind_css. */",
         &tile_kind_css(BASE_TILE_KINDS),
     );
-    // Each core-pack class baked to its `.token-<class>` sprite (doctrine VTT
-    // 7); a pack that rebinds a class appends its own rules at boot.
     css.push_str(&tokens::voxel_token_css());
     css.push_str(crate::look::LOOK_CSS);
     css.push_str(watchtower::css());
@@ -436,22 +334,12 @@ pub fn board_css() -> String {
     css.push_str(COMPENDIUM_CSS);
     css.push_str(crate::vtt_page::CSS);
     css.push_str(crate::vtt_page::BOARD_CSS);
-    // Structure from the catalog, palette from here. The swatch's own classes
-    // (box, node buttons, focus ring, labels) were hand-copied into
-    // COMPENDIUM_CSS and drifted from the component; adopting the exported
-    // constant means a catalog change arrives instead of silently disagreeing.
     css.push_str(cambium::GRAPH_CANVAS_SWATCH_CSS);
     css.push_str(GRAPH_CANVAS_SWATCH_PALETTE);
-    // Last, so it wins the source-order tie against the panel rules above.
     css.push_str(&overlay_stack_css());
     css
 }
 
-/// Isocosm's palette over the catalog's structural swatch sheet. Colors, plus
-/// the one geometric value that has to agree with the chrome around it: every
-/// Isocosm surface is a 4px radius, and the catalog's 7px default would read as
-/// a foreign card dropped into the overmap panel. Nothing else belongs here --
-/// further geometry is the hand-roll creeping back in.
 const GRAPH_CANVAS_SWATCH_PALETTE: &str = r#"
 .graph-canvas-swatch { background-color: #12151d; border-color: #2c3347; border-radius: 4px; }
 .graph-canvas-swatch-node:focus-visible { outline-color: #9fd48a; }
@@ -460,18 +348,6 @@ const GRAPH_CANVAS_SWATCH_PALETTE: &str = r#"
 .graph-canvas-swatch-label.hovered { color: #e8ebf2; }
 "#;
 
-/// The directional force beats, generated from the projection so a shove lands
-/// exactly one tile away rather than a guessed number of pixels.
-///
-/// Two families, one geometry, and the whole design in eight lines of output:
-///
-/// - `staggered-<dir>`: **a flourish.** Out one tile, hold, walk back. The token
-///   never leaves its square, so nothing here is state and peers are free to
-///   disagree about the sprite's position mid-stagger.
-/// - `shoved-<dir>`: **truth.** The board has already put the token on its new
-///   tile, so this runs the other way: start where it *used* to be and slide in.
-///   Same keyframes, reversed, and the only difference that matters is that one
-///   of them changed the game and the other did not.
 fn force_css() -> String {
     let geo = isocosm_core::IsoGeometry::default();
     let mut css = String::from("\n/* Force beats: see force_css(). */\n");
@@ -486,7 +362,6 @@ fn force_css() -> String {
         (-1, -1),
     ] {
         let dir = isocosm_core::compass((dcol, drow)).expect("unit step has a compass name");
-        // The same projection the board uses: one tile step in screen pixels.
         let dx = (dcol - drow) as f32 * (geo.tile_w / 2.0);
         let dy = (dcol + drow) as f32 * (geo.tile_h / 2.0);
         css.push_str(&format!(
@@ -504,8 +379,6 @@ fn force_css() -> String {
 .beat-staggered-{dir} {{ animation: iso-stagger-{dir} 1600ms ease-out; }}
 .beat-shoved-{dir}    {{ animation: iso-shoved-{dir} 420ms ease-out; }}
 ",
-            // The shove beat starts at the tile it came *from*, which is the
-            // step negated: the board already moved it.
             nx = -dx,
             ny = -dy,
         ));
@@ -513,14 +386,7 @@ fn force_css() -> String {
     css
 }
 
-/// The compendium overlay + `data_grid` styling. The grid places its cells
-/// absolutely (inline geometry), so these rules only paint colour and type.
-const COMPENDIUM_CSS: &str = r#"
-/* The overlay panels. Geometry and paint here; the stacking that lifts them
-   over the board is generated from OVERLAY_Z (see overlay_stack_css). The
-   storylet and downtime panels carried no rule at all until 2026-09-03, so
-   they laid out in the pane's normal flow and painted under every tile. */
-.compendium { position: absolute; left: 232px; top: 36px; width: 372px; background-color: #1b1e27; border: 1px solid #2c3347; border-radius: 4px; padding: 10px 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
+const COMPENDIUM_CSS: &str = r#".compendium { position: absolute; left: 232px; top: 36px; width: 372px; background-color: #1b1e27; border: 1px solid #2c3347; border-radius: 4px; padding: 10px 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
 .generator { position: absolute; left: 232px; top: 36px; width: 372px; background-color: #1b1e27; border: 1px solid #2c3347; border-radius: 4px; padding: 10px 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
 .governance { position: absolute; left: 232px; top: 36px; width: 396px; background-color: #1b1e27; border: 1px solid #2c3347; border-radius: 4px; padding: 10px 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
 .overmap { position: absolute; left: 232px; top: 36px; width: 480px; background-color: #1b1e27; border: 1px solid #2c3347; border-radius: 4px; padding: 10px 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
@@ -562,7 +428,6 @@ const COMPENDIUM_CSS: &str = r#"
 .overlay-title { font-size: 16px; font-weight: bold; color: #e8ebf2; }
 .overlay-actions { display: flex; gap: 6px; }
 .entry-sub { font-size: 12px; color: #8a90a0; font-style: italic; margin-bottom: 10px; }
-/* A storylet's entry line: the scene's prose, set apart from the cast rows. */
 .storylet-entry { color: #e8ebf2; font-size: 14px; margin: 8px 0; line-height: 1.35; }
 .monster-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 12px; }
 .stat-row { font-size: 13px; }

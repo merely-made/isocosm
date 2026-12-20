@@ -1,20 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The visual half of wave 1.2, as assertions.
-//!
-//! Wave 1.2's done-condition says the new part must be *visible and physically
-//! legible*. Visibility is testable: render headless, count what is drawn, and
-//! compare frames before and after an attachment. Legibility, meaning whether
-//! it looks good, stays a judgment for a human at a screen.
-//!
-//! These tests need a GPU adapter. On a machine without one they report and
-//! skip rather than pass silently, because a visual test that passes when
-//! nothing rendered is worse than no test.
-
 use isometer_core::{Attachment, BodyDocument, VolumeRef, Yaw};
 use isometer_mesh::{Volume, VolumeMap, mesh_body};
 use isometer_render::{Camera, RenderError, Renderer};
@@ -32,8 +15,6 @@ fn body() -> BodyDocument {
     BodyDocument::new(VolumeRef::from_tag(1), [2, 2, 2])
 }
 
-/// Builds a renderer, or returns `None` with a printed reason on a machine
-/// with no adapter.
 fn renderer() -> Option<Renderer> {
     match Renderer::headless(SIZE, SIZE) {
         Ok(r) => Some(r),
@@ -79,8 +60,6 @@ fn an_attached_part_is_visible_in_the_frame() {
     let Some(renderer) = renderer() else { return };
     let source = source();
 
-    // Frame both states with the same camera, so the comparison is about the
-    // body rather than about zoom.
     let mut grown = body();
     grown
         .attach(
@@ -128,8 +107,6 @@ fn faces_are_shaded_so_the_form_reads() {
         .render(&mesh, &Camera::framing(min, max, 1.0))
         .unwrap();
 
-    // A single-material cube must still show more than one brightness, or it
-    // reads as a flat silhouette rather than a solid.
     let mut shades = std::collections::BTreeSet::new();
     for y in 0..frame.height {
         for x in 0..frame.width {
@@ -157,9 +134,6 @@ fn rendering_the_same_body_twice_agrees() {
     let a = renderer.render(&mesh, &camera).unwrap();
     let b = renderer.render(&mesh, &camera).unwrap();
 
-    // Same device and driver, so coverage must match exactly. Byte equality is
-    // deliberately not asserted: it would not hold across GPUs, and gameplay
-    // identity lives in the core's state hash rather than in a raster.
     assert_eq!(a.covered(), b.covered());
     assert_eq!(a.covered_bounds(), b.covered_bounds());
 }

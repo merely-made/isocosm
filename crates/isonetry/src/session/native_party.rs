@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Party decisions use the saved native participant and the authenticated endpoint.
-
 use super::*;
 use crate::native_table::{TableSender, table_digest};
 use cosmograph::{Command, Execution};
@@ -35,7 +30,6 @@ pub(crate) fn apply_native_party(state: &mut GameSnapshot, result: &NativePartyR
 }
 
 impl HostSession {
-    /// Local trusted DM input only. Peers have no Location author request door.
     pub fn native_location(&mut self, input: &isocosm_native::native::party::LocationInput)
         -> Result<Vec<Outbound>, String> {
         let world = self.state.native.as_ref().ok_or("Location input needs a native campaign")?;

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit adaptation between epochs of unattended time (Ecology 1, 1147).
-//! Clock providers keep their existing contract; lineage commands are admitted
-//! at the boundary, outside that provider. Forecast copies advance without
-//! opening adaptation rounds of their own.
-
 use super::{Handover, run_deep_time, run_deep_time_using};
 use crate::{
     Result, Session,
@@ -18,10 +10,6 @@ use crate::{
     schema::Tick,
 };
 
-/// Runs unattended epochs, then weighs the native revision candidates for every
-/// living lineage at each boundary. Returns the handover and boundary readings.
-/// `scoring` is the forecast horizon, in this world's ticks; it must be positive
-/// for a nonempty span. This exact site-grain clock makes no coarse-step claim.
 pub fn run_deep_time_adapting(
     session: &mut Session,
     span: DeepTimeSpan,
@@ -37,11 +25,6 @@ pub fn run_deep_time_adapting(
     )
 }
 
-/// Runs the same boundary operation through an explicit physical clock and
-/// scorer. The clock remains restricted to native one-tick physical inputs;
-/// accepted revisions are recorded separately by the ordinary command path.
-/// The scorer must advance its disposable forecast without opening further
-/// candidate searches; `boundary::score_using` supplies that scoring door.
 pub fn run_deep_time_adapting_using(
     session: &mut Session,
     span: DeepTimeSpan,

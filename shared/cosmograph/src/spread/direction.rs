@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An actual territory's authored choice of outgoing native routes (498).
-
 use super::*;
 use crate::{Result, rules::{Effect, Process, Rules}, schema::Id, simulation::{Simulation, State}};
 use std::collections::BTreeSet;
@@ -32,7 +27,6 @@ fn routes(state: &State, from: Id, destinations: &BTreeSet<Id>) -> Result<Vec<Di
     }).collect()
 }
 
-/// Native capacity and route rates resolve the whole conserved share.
 pub fn resolved_overflow_routes(state: &mut State, rules: &Rules, actor: Id, from: Id,
     destinations: &BTreeSet<Id>) -> Result<u64> {
     let identity = Identity::Territory(actor);
@@ -84,9 +78,6 @@ impl Simulation {
     }
 }
 
-/// A sensing territory (1071) spreads down its gradient: each destination
-/// is offered the excess in proportion to how much less than what stays
-/// here it holds. Where none holds less, the even split stands.
 fn down_gradient(state: &State, from: Id, identity: &Identity, stays: u64, excess: u64,
     selected: &mut [Dispatch]) -> Result<()> {
     let source = state.sites.get(&from).ok_or("directed overflow source site is absent")?;

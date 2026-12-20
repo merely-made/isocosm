@@ -1,8 +1,3 @@
-//! A sample build as choices: the table fixture, the headed trial and the
-//! tests walk the same draft.
-
-/// A Bonisagus magus who learns Muto Corpus and Muto Terram spells; the choices
-/// in order.
 pub const BONISAGUS_MAGUS: &[(&str, &str)] = &[
     ("type", "magus"), ("house", "bonisagus"), ("house-benefit", "magic-theory"),
     ("virtue", "puissant-art"), ("target", "muto"), ("virtue", "affinity-with-art"), ("target", "muto"),

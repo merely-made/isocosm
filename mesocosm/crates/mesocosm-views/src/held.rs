@@ -1,18 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Words for what a participant holds (cases 1216, 1221, 1223, 1224, 1226):
-//! a held lineage's standing, and what befell it, in plain terms. A kingdom is
-//! a plant, an animal, a fungus, a microbe, or, of the world, a world-class
-//! lineage.
-
 use cosmograph::{directing::readings::Raised, spread::{Identity, Substrate, Surfaced}};
 use mesocosm_runtime::continuation::HeldLine;
 
-/// How many characters of a lineage's key the words keep.
 const SHORT_KEY: usize = 8;
 
-/// A kingdom as a player reads it.
 pub fn kingdom_word(kingdom: &str) -> &'static str {
     match kingdom.rsplit(':').next().unwrap_or(kingdom) {
         "flora" => "plant",
@@ -23,7 +13,6 @@ pub fn kingdom_word(kingdom: &str) -> &'static str {
     }
 }
 
-/// A lineage key without its prefixes, cut short.
 pub fn short_key(key: &str) -> String {
     key.rsplit(':').next().unwrap_or(key).chars().take(SHORT_KEY).collect()
 }
@@ -34,8 +23,6 @@ fn gene(traits: &std::collections::BTreeSet<String>, name: &str) -> String {
     format!("{name} {}", if traits.contains(&format!("gene:{name}")) { "on" } else { "off" })
 }
 
-/// The standing of one held lineage, for the pane's line: a surface with
-/// where its matter lies and what its genes do, or the world's turn.
 pub fn held_words(line: &HeldLine, kingdom: &str) -> String {
     match line {
         HeldLine::Surface(held) => {
@@ -74,8 +61,6 @@ fn name(identity: &Identity, kingdom: &dyn Fn(&str) -> String) -> String {
     }
 }
 
-/// What befell a held surface, in a sentence. `kingdom` says the kingdom of a
-/// lineage by its key.
 pub fn surfaced_words(event: &Surfaced, kingdom: &dyn Fn(&str) -> String) -> String {
     match event {
         Surfaced::Reached { identity, at } => format!("{} reached {}", name(identity, kingdom), place(at)),
@@ -87,7 +72,6 @@ pub fn surfaced_words(event: &Surfaced, kingdom: &dyn Fn(&str) -> String) -> Str
     }
 }
 
-/// What the world's conditions raised for the holder of a world-class lineage.
 pub fn raised_words(raised: &Raised, kingdom: &dyn Fn(&str) -> String) -> String {
     let line = |key: &str| format!("{} {}", kingdom_word(&kingdom(key)), short_key(key));
     match raised {
@@ -102,7 +86,6 @@ pub fn raised_words(raised: &Raised, kingdom: &dyn Fn(&str) -> String) -> String
     }
 }
 
-/// A held surface's end.
 pub fn held_ended_words(lineage: &str, kingdom: &str) -> String {
     format!("{} {} holds no matter anywhere: it has ended", kingdom_word(kingdom), short_key(lineage))
 }

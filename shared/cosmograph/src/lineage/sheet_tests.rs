@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The systems sheet (case 1215; lineage-rounds LR4).
-
 use super::draft::grown_body;
 use super::sheet::{self, Sheet};
 use super::tests::learned;
@@ -44,15 +39,12 @@ fn revised(c: &[Command]) -> &Development {
     }
 }
 
-/// The kind `learned()` taught its line, in the lexicon and not the recipe.
 fn taught(s: &Session, line: &str) -> Key {
     let d = development(s, line);
     let named = d.recipe.kinds();
     d.lexicon.iter().find(|k| !named.contains(*k)).cloned().unwrap()
 }
 
-/// A session whose line has eaten its taught kind, with both rules set and
-/// room for every variant.
 fn drafted() -> (Session, Key) {
     let (mut s, line, _) = learned();
     let kind = taught(&s, &line);
@@ -78,7 +70,6 @@ fn unset_nothing_is_attached_and_the_review_is_as_before() {
     rule(&mut s, false, Some(Draft::default()));
     let drafted = review(&s, &line, Some(0));
     assert!(drafted.sheet.is_none() && drafted.offers.iter().all(|o| o.sheet.is_none()));
-    // Nothing of it reaches the wire.
     let json = serde_json::to_string(&plain).unwrap();
     assert!(!json.contains("\"sheet\""), "{json}");
 }
@@ -125,7 +116,6 @@ fn a_preview_is_the_result() {
     let now = development(&s, &line);
     assert_eq!(&now, revised(&offer.commands), "the revision took");
     assert_eq!(Some(sheet_of(&s, &line, &now)), offer.sheet);
-    // The next review's own sheet is that sheet.
     assert_eq!(review(&s, &line, Some(10)).sheet, offer.sheet);
 }
 
@@ -139,11 +129,9 @@ fn it_changes_when_the_development_does_and_not_otherwise() {
     assert!(b.mass > a.mass);
     assert_ne!(a.functions, b.functions);
     assert_eq!(a, sheet_of(&s, &line, &had.clone()), "an identical development");
-    // A change the body does not show is no change in the sheet.
     let mut lexed = had.clone();
     lexed.lexicon.clear();
     assert_eq!(sheet_of(&s, &line, &lexed), a);
-    // Eggs a birth lays are the development's.
     let mut more = had.clone();
     more.clutch += 3;
     let c = sheet_of(&s, &line, &more);
@@ -182,7 +170,6 @@ fn a_small_authored_body_reads_as_it_is() {
     }
     assert_eq!(bare.functions, sums);
     assert!(bare.functions.contains_key(&functions[0]));
-    // A real entity of the body reads the same.
     let mut e = s.sim.state().population.get(member).unwrap().clone();
     e.embody(body);
     e.lay_out();
@@ -192,7 +179,6 @@ fn a_small_authored_body_reads_as_it_is() {
     assert_eq!(bare.feeding, crate::mosaic::ports::feeding(&e));
     let cells: u32 = e.parts.values().flat_map(|p| p.cells.values()).sum();
     assert_eq!(bare.functions.values().sum::<u32>(), cells);
-    // With speed rules the world's speed reads off the body.
     rules.speed = Some(crate::speed::Speed::froude(1000));
     let fast = sheet::of(&rules, &lines, &line, &d).unwrap();
     assert_eq!(fast.speed, rules.speed.map(|v| v.of(doc)));
@@ -231,7 +217,6 @@ fn upkeep_is_what_the_process_charges_a_grown_member() {
         checked += 1;
     }
     assert!(checked > 0, "no body-priced line to check");
-    // The flat upkeep of an ecology world is not the body's.
     let (s, line, _) = learned();
     assert_eq!(sheet_of(&s, &line, &development(&s, &line)).upkeep, None);
 }
@@ -248,14 +233,11 @@ fn the_band_is_on_the_sheet_only_where_the_world_has_a_climate() {
     let own = sheet_of(&s, &line, &d);
     assert_eq!(own.comfort, Some(crate::climate::band(&climate, own.mass, 0)));
     assert_eq!(Sheet { comfort: None, water: None, light: None, ..own.clone() }, plain, "nothing else on the sheet moves");
-    // The lineage's offset shifts the band whole.
     let mut shifted = d.clone();
     shifted.comfort = 4;
     let moved = sheet_of(&s, &line, &shifted).comfort.unwrap();
     let was = own.comfort.unwrap();
     assert_eq!(moved, [was[0] + 4, was[1] + 4]);
-    // An offer that changes the body's mass shows the band moving: heavier,
-    // colder.
     let r = review(&s, &line, Some(10));
     let offers = bearing(&r);
     assert!(!offers.is_empty());
@@ -285,7 +267,6 @@ fn a_much_heavier_body_sits_colder() {
     assert!(heavy.comfort.unwrap()[0] < own.comfort.unwrap()[0], "{heavy:?} against {own:?}");
 }
 
-/// A sheet of a body of two authored functions' cells, under the default climate.
 fn built(s: &Session, line: &str, cells: [(&str, u32); 2]) -> Sheet {
     let mut rules = s.sim.genesis().rules.clone();
     rules.climate = Some(Climate::default());

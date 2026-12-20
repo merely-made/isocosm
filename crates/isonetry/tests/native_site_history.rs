@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #[path = "../../isocosm-native/tests/native_founding/fixture.rs"]
 mod fixture;
 use cosmograph::Execution;

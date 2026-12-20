@@ -1,15 +1,3 @@
-//! Looks: a pack's class bindings, and a token's look resolved from them.
-//!
-//! Doctrine VTT 7 (rulings 1019, 1022, 1028): a look is an isometer
-//! `Appearance` of layers and a palette; a pack binds class names (a token's
-//! `sprite`) to layers per slot and a palette; a token keeps only its
-//! overrides ([`TokenAppearance`]), so whatever it does not override follows
-//! the pack. The creator's preview and both boards resolve through
-//! [`Library::resolve`], which is what makes them agree.
-//!
-//! The file format is the pack's `appearance.toml`; the core pack's copy is
-//! built in, and a pack found at boot overlays it ([`Library::overlay`]).
-
 use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 
@@ -28,17 +16,13 @@ pub use creator::{Bakes, LookDraft, bake_facing_of};
 pub use items::ItemLook;
 use items::ItemTables;
 
-/// The core pack's looks, compiled in so a table with no packs on disk still
-/// draws its classes, and so the board's stylesheet can be baked statically.
 const CORE: &str = include_str!("../../isocosm-system/examples/packs/core/appearance.toml");
 
-/// The files the core pack's `appearance.toml` names, compiled in with it.
 const CORE_FILES: &[(&str, &[u8])] = &[(
     "appearance/hood.vox",
     include_bytes!("../../isocosm-system/examples/packs/core/appearance/hood.vox"),
 )];
 
-/// A palette entry the creator offers to recolour.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Swatch {
@@ -48,8 +32,6 @@ pub struct Swatch {
     pub colours: Vec<Rgb>,
 }
 
-/// One token's look, resolved: the composed volume, its palette, and a key
-/// that changes exactly when either does.
 #[derive(Clone, Debug)]
 pub struct Resolved {
     pub voxels: Voxels,
@@ -57,8 +39,6 @@ pub struct Resolved {
     pub key: u64,
 }
 
-/// Everything a token's look is resolved from: its class, its overrides and
-/// the items it has equipped, in slot order.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct LookInput {
     pub sprite: String,
@@ -67,7 +47,6 @@ pub struct LookInput {
 }
 
 impl LookInput {
-    /// A bare class, as a token with no overrides and no equipment has it.
     pub fn class(sprite: &str) -> Self {
         Self {
             sprite: sprite.to_owned(),
@@ -75,7 +54,6 @@ impl LookInput {
         }
     }
 
-    /// `token`'s look as the table holds it now.
     pub fn of(ui: &crate::state::UiState, token: &isocosm_core::Token) -> Self {
         let items = ui
             .inventories
@@ -95,8 +73,6 @@ impl LookInput {
         }
     }
 
-    /// Whether this look is its class's alone, which the stylesheet's class
-    /// rule already draws.
     pub fn is_bare(&self) -> bool {
         self.appearance.is_none() && self.items.is_empty()
     }
@@ -106,7 +82,6 @@ impl LookInput {
 struct LayerSource {
     fills: Vec<[i32; 7]>,
     points: Vec<[i32; 4]>,
-    /// A layer read from a file, already in palette indices.
     loaded: Option<Voxels>,
 }
 
@@ -126,7 +101,6 @@ struct ClassEntry {
     palette: String,
     #[serde(default)]
     layers: BTreeMap<String, String>,
-    /// The class's presentation style tag (case 1190); none is the baseline.
     #[serde(default)]
     style: Option<String>,
 }
@@ -170,12 +144,10 @@ struct FileFormat {
     conditions: BTreeMap<String, items::ConditionEntry>,
     #[serde(default)]
     layers: BTreeMap<String, LayerEntry>,
-    /// Presentation looks by tag, in the shape every product shares (1190).
     #[serde(default)]
     styles: StyleTable,
 }
 
-/// Every class, layer and palette the loaded packs declare.
 #[derive(Clone, Debug)]
 pub struct Library {
     size: [i32; 3],
@@ -185,13 +157,9 @@ pub struct Library {
     choices: BTreeMap<String, Vec<String>>,
     swatches: Vec<Swatch>,
     items: ItemTables,
-    /// Matter keys to colours, for the creature skin (case 1049).
     matter: BTreeMap<String, Rgb>,
     layers: BTreeMap<String, LayerSource>,
-    /// Every declared style tag, over the packs in load order (1190).
     styles: StyleTable,
-    /// Moves with every overlay, so a resolved key never outlives the
-    /// bindings it was resolved under.
     fingerprint: u64,
 }
 
@@ -218,8 +186,6 @@ impl Library {
         }
     }
 
-    /// The core pack's looks. The built-in copy is checked by the tests, so
-    /// a broken core file fails them rather than a board.
     pub fn core() -> Self {
         let mut library = Self::empty();
         library
@@ -234,17 +200,12 @@ impl Library {
         library
     }
 
-    /// Lay one pack's `appearance.toml` over what is loaded: every name it
-    /// declares replaces the same name, and everything else stays. `read`
-    /// fetches a `file` relative to that pack's root.
     pub fn overlay(
         &mut self,
         text: &str,
         read: &dyn Fn(&str) -> Result<Vec<u8>, String>,
     ) -> Result<(), String> {
         let file: FileFormat = toml::from_str(text).map_err(|error| error.to_string())?;
-        // A class may name a tag this pack or an earlier one declares; checked
-        // before anything is laid over, so a refused pack changes nothing.
         let mut styles = self.styles.clone();
         styles.overlay(file.styles.clone());
         styles.validate()?;
@@ -305,29 +266,22 @@ impl Library {
         Ok(())
     }
 
-    /// The creature skin's rules: the packs' matter colours over isometer's
-    /// default bounds for any matter key they do not name.
     pub fn skin_rules(&self) -> isometer::SkinRules {
         isometer::SkinRules { matter: self.matter.clone(), ..isometer::SkinRules::default() }
     }
 
-    /// Moves whenever the loaded bindings do.
     pub fn fingerprint(&self) -> u64 {
         self.fingerprint
     }
 
-    /// The paper-doll order a class's layers draw in.
     pub fn slots(&self) -> &[String] {
         &self.slots
     }
 
-    /// Every class the loaded packs bind, in name order.
     pub fn classes(&self) -> impl Iterator<Item = &str> {
         self.classes.keys().map(String::as_str)
     }
 
-    /// A class's presentation style: its declared tag's look, else the
-    /// baseline (1190). Tags were checked when their pack was laid over.
     pub fn style(&self, sprite: &str) -> Style {
         self.classes
             .get(sprite)
@@ -340,7 +294,6 @@ impl Library {
         self.classes.contains_key(sprite)
     }
 
-    /// What the creator offers in `slot`; `""` is nothing.
     pub fn choices(&self, slot: &str) -> &[String] {
         self.choices.get(slot).map(Vec::as_slice).unwrap_or(&[])
     }
@@ -349,7 +302,6 @@ impl Library {
         &self.swatches
     }
 
-    /// The layer `slot` shows for `sprite`, with `overrides` taken first.
     pub fn slot_layer<'a>(
         &'a self,
         sprite: &str,
@@ -362,7 +314,6 @@ impl Library {
             .map(String::as_str)
     }
 
-    /// The colour palette entry `index` has for `sprite` under `overrides`.
     pub fn colour(&self, sprite: &str, overrides: Option<&TokenAppearance>, index: u8) -> Option<Rgb> {
         if let Some(colour) = overrides.and_then(|look| look.palette.get(&index)) {
             return Some(*colour);
@@ -371,13 +322,6 @@ impl Library {
         self.palette(&class.palette, 0).ok()?.get(index as usize).copied()
     }
 
-    /// Resolve a token's look: its class's layers with `overrides` taken
-    /// first, then each equipped item's derived look (armour under what is
-    /// held), over the class palette with `overrides`' entries replaced and
-    /// each hand's item colours after it.
-    ///
-    /// A class or layer no pack declares is an error, so the caller draws the
-    /// visible placeholder rather than a token silently missing its hat.
     pub fn resolve(
         &self,
         sprite: &str,
@@ -424,8 +368,6 @@ impl Library {
             .ok_or_else(|| format!("no pack declares the layer `{name}`"))
     }
 
-    /// A named palette with its `from` chain applied. The depth bound keeps a
-    /// cycle an error instead of a hang.
     fn palette(&self, name: &str, depth: usize) -> Result<Vec<Rgb>, String> {
         if depth > 16 {
             return Err(format!("the palette `{name}` derives from itself"));
@@ -464,8 +406,6 @@ pub(super) fn set_colour(colours: &mut Vec<Rgb>, i: usize, colour: Rgb) {
     colours[i] = colour;
 }
 
-/// Every voxel of `layer`, passed through `place` (which may move, recolour
-/// or drop it) onto `voxels`.
 pub(super) fn draw(
     voxels: &mut Voxels,
     layer: &LayerSource,
@@ -495,12 +435,8 @@ pub(super) fn draw(
     }
 }
 
-/// A `file` layer: another TOML layer (fills and points) or a `.vox`.
 fn load_layer(path: &str, bytes: &[u8]) -> Result<Voxels, String> {
     if path.ends_with(".vox") {
-        // `dot_vox` already reads a file's colour slot n as index n - 1, so a
-        // .vox's first colour is palette index 0 here; the file's own colours
-        // are not used.
         let (voxels, _) = isometer_mesh::bake::load_vox(bytes)
             .ok_or_else(|| format!("`{path}` is not a readable .vox"))?;
         return Ok(voxels);
@@ -527,7 +463,6 @@ fn load_layer(path: &str, bytes: &[u8]) -> Result<Voxels, String> {
     Ok(voxels)
 }
 
-/// `#rrggbb` to a colour.
 pub fn parse_colour(text: &str) -> Result<Rgb, String> {
     let hex = text.strip_prefix('#').unwrap_or(text);
     let channel = |i: usize| {
@@ -541,7 +476,6 @@ pub fn parse_colour(text: &str) -> Result<Rgb, String> {
     Ok([channel(0)?, channel(2)?, channel(4)?])
 }
 
-/// A colour as `#rrggbb`, for CSS.
 pub fn colour_hex([r, g, b]: Rgb) -> String {
     format!("#{r:02x}{g:02x}{b:02x}")
 }

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Marked physical items require native custody and equipment admission.
-
 use super::*;
 use isocosm_campaign::{Inventory, ItemId};
 use std::collections::BTreeSet;

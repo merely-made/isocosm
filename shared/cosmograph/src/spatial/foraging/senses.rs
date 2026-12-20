@@ -1,15 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Physical detection over the same pass-start bodies used by native choices.
-//! This is a current reading, not a second knowledge or position store.
 use super::*;
 use crate::rules::Role;
 use std::sync::Arc;
 
-/// Generated ecology carries function cells but has not declared organ systems.
-/// New physical foraging adopts the existing sensory networks, with the default
-/// nervous system only where the world declares none. Existing saves skip this.
 pub(crate) fn declare(g: &mut crate::simulation::Genesis) {
     if !g
         .rules
@@ -62,7 +54,6 @@ pub struct Detection {
 pub enum FoodDetection {
     Contact,
     Sight(Detection),
-    /// Within the actor's smell radius through air and water (1071).
     Smell,
 }
 
@@ -122,8 +113,6 @@ impl Sight {
         let boxes = sim.placed_boxes(target)?;
         for &eye in &self.eyes {
             for &[lo, hi] in &boxes {
-                // Closest occupied cell, centre, then corners. A visible leaf
-                // or shell can reveal food whose root is behind terrain.
                 let nearest = [0, 1, 2].map(|k| eye[k].clamp(lo[k], hi[k] - 1));
                 let centre = [0, 1, 2].map(|k| lo[k] + (hi[k] - lo[k] - 1) / 2);
                 let corners = (0..8).map(|bits| {
@@ -152,9 +141,6 @@ impl Sight {
     }
 }
 
-/// The open cells an animal's smell reaches (1071): from its own boxes
-/// through air and water, never rock, within its radius of them, with no
-/// line of sight. One reading per actor and pass, like `Sight`.
 pub(super) struct Smell {
     site: Id,
     lo: [i64; 3],
@@ -223,8 +209,6 @@ fn clear(volume: &isometer_space::volume::Volume, cell: [i64; 3]) -> bool {
 }
 
 impl Simulation {
-    /// Physical detection only; appetite, diet and process readiness remain the
-    /// existing meal selector's. No observation or knowledge fact is added.
     pub fn food_detection(&self, actor: Id, target: Id, walk: &str) -> Option<FoodDetection> {
         if !self.body_at_start(actor)?.alive {
             return None;
@@ -237,7 +221,6 @@ impl Simulation {
         if gap <= f.reach {
             return Some(FoodDetection::Contact);
         }
-        // Sight is reported where it reaches; smell where it alone does.
         let seen = (gap <= f.search).then(|| Sight::read(self, actor, f.search)
             .and_then(|s| s.detects(self, target))).flatten();
         if let Some(d) = seen {

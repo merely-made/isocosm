@@ -1,11 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use super::records::append;
 
-/// Borrowed authority and one game-byte candidate. Refusal publishes neither.
-/// Private IDs are supplied by the authenticated host's separate private store.
 pub fn submit_pack(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     private: &BTreeSet<Key>, envelope: &PackEnvelope) -> Result<(String, Vec<u8>), String> {
     dm(session,access)?;

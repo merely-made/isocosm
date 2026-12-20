@@ -1,5 +1,3 @@
-//! Replacement experiment only. Production retains capacity-fixed allocation.
-
 #[path = "growth_batched.rs"]
 mod batched;
 
@@ -211,8 +209,6 @@ fn replace(
             copied = old.atlas().len() as u64;
             copy_calls = 1;
         }
-        // Submit first: queue writes in the next submission must follow the
-        // old copy, or it would overwrite the patch to an existing slot.
         queue.submit([encoder.finish()]);
     }
     let (uploaded, write_calls) = if matches!(path, Path::Full) {

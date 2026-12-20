@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use cosmograph::{Command, Execution, Session, simulation::Genesis, spatial as native};
 use mesocosm_runtime::{
     Founded,
@@ -57,7 +55,6 @@ fn wall(f: &Fixture, op: isometer_space::Op) -> Command {
 
 fn without_sight(f: Fixture) -> Fixture {
     let walk = f.walk.clone();
-    // Isolate physical reachability from the independently tested sensory gate.
     rebuild(f, |g| {
         g.rules
             .spatial_templates
@@ -298,8 +295,6 @@ fn changing_a_residents_body_invalidates_a_cached_route_without_changing_terrain
         .route
         .unwrap();
     assert_complete(&f, &route);
-    // Admitted geometry can change independently of terrain. A food part
-    // now occupies the old approach, which cannot reuse its old witness.
     let body = f
         .session
         .sim
@@ -310,8 +305,6 @@ fn changing_a_residents_body_invalidates_a_cached_route_without_changing_terrain
         .body
         .clone()
         .unwrap();
-    // The food part nearest the actor moves into the approach, however the
-    // food is turned: the shift that leaves it one cell from the actor.
     let state = f.session.sim.state();
     let own = native::embodiment::boxes(state.population.get(f.actor).unwrap().body.as_ref().unwrap(),
         &state.spatial_poses[&f.actor].pose).unwrap();
@@ -465,8 +458,6 @@ fn another_residents_geometry_cannot_reuse_a_clear_route_from_a_shared_cache() {
         .body
         .clone()
         .unwrap();
-    // A new non-food body part enters the approach without changing the actor,
-    // its meal, its senses or the terrain. The clone shares the warmed cache.
     body.attach(
         isometer_core::VolumeRef::from_tag(1),
         [160, 1, 160],

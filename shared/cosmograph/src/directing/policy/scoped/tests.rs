@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{
     Execution,
@@ -12,8 +9,6 @@ const LINE: &str = "lineage:1";
 const ACT: &str = "ecology:upkeep-1";
 const HUNGER: usize = 1;
 
-// Two live scopes with the same key and different origins after speciation.
-// Give each two members of the same cohort; the rest stay unassigned.
 fn world(mode: Execution, absorb: [u32; 2], variation: i16) -> (Session, [Id; 4]) {
     let mut g = chosen_upkeep(founding(7));
     let first = *g
@@ -319,8 +314,6 @@ fn the_same_credit_weights_and_interval_apply_to_drives_and_preferences() {
     let (mut s, [a, b, c, _]) = world(Execution::Grouped, [1, 3], 0);
     let left = scope(&s, a);
     practice(&mut s, a);
-    // Epoch 1 counts only this scope's two recent offspring. That gives
-    // the practiced parent weight 3 of 4; epoch 2 would give it 1 of 2.
     s.sim.state.tick = 2;
     let groups = &mut s.sim.state.population.groups;
     groups.get_mut(&a).unwrap().offspring = Some(BTreeMap::from([(1, 2)]));

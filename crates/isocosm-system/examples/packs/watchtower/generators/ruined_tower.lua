@@ -1,7 +1,3 @@
--- Ash and Bells is a small first scene: a walkable approach, a broken tower,
--- and people who can be talked with before anyone reaches for steel.
--- The host supplies one deterministic draw. Locks are visible authoring
--- constraints, so the breach may be held east or west by the table.
 function call_gen(request_json, entropy, request)
     local breach = "west"
     local locked = request.locks.breach

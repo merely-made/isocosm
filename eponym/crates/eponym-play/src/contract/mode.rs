@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Product-only bindings borrowed beside the host's sole native Session.
-
 use cosmograph::{Session, schema::{Id, Key}, operations::Window};
 use serde::{Deserialize, Serialize};
 use crate::{MotionPose, identity::SubjectId};
@@ -28,11 +23,9 @@ pub struct PoseBinding {
     pub places: Option<isometer_space::places::Rules>,
 }
 
-/// Presentation numbers are supplied, not world position or control authority.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Presentation {
-    /// Camera coordinates in the explicitly chosen picture Ground window.
     pub centre: [f32; 3], pub forward: [f32; 3], pub half_height: f32,
     pub depth: f32, pub pan: [f32; 3], pub scale: f32, pub material: u8,
     pub played_tint: [f32; 3], pub other_tint: [f32; 3],
@@ -57,7 +50,6 @@ impl Presentation {
 pub struct ModeState {
     pub kind: String, pub version: u32, pub bindings: Vec<PoseBinding>,
     pub presentation: Presentation,
-    /// The old unmarked mode payload stays byte-exact and uninterpreted.
     pub prior: Vec<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub actions: Option<actions::ActionState>,
@@ -89,7 +81,6 @@ impl ModeState {
         } else { self.actions.as_ref().map_or(1, |a| if a.imported.is_some() {3} else {2}) }
     }
 
-    /// Unmarked bytes remain opaque; only this available product's marker opens them.
     pub fn decode(bytes: &[u8]) -> Result<Option<Self>, String> {
         let Ok(value) = serde_json::from_slice::<serde_json::Value>(bytes) else { return Ok(None); };
         if value.get("kind").and_then(|kind| kind.as_str()) != Some(MARKER) { return Ok(None); }
@@ -130,8 +121,6 @@ impl ModeState {
     }
 }
 
-/// Trusted authored binding only. The caller owns author admission and the
-/// native/game publication cut. No native command, Session copy or replay occurs.
 pub fn bind(session: &Session, previous: &[u8], input: &SpatialBindingInput) -> Result<Vec<u8>, String> {
     if input.version != 1 || input.expected_native != source(session) {
         return Err("Eponym binding input differs from its actual native source".into());

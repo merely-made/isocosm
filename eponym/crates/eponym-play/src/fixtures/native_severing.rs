@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A native practice striker that records a real severing volley.
-
 use crate::identity::{BodyRevisionId, SubjectId};
 use crate::timed_action::{
     Direction, LimbBinding, StrikeReceipt, TimedActionError, TimedActionSession,
@@ -13,8 +8,6 @@ use isometer_core::PartId;
 
 pub const STRIKER: SubjectId = SubjectId(74);
 
-/// Pre-found native practice actor for hosts and fixtures that explicitly
-/// need an external volley. The ordinary shared scene stays unchanged.
 pub fn found_practice_striker(game: &mut GameState, at: [i32; 3]) {
     let mut tick = game.next_tick();
     game.apply(GameIntent::Generate {
@@ -67,8 +60,6 @@ fn strike(game: &GameState, target: SubjectId, part: PartId) -> StrikeReceipt {
     }
 }
 
-/// Build the motion suite's native founding and player-volley sequence. Its
-/// direct GameState fixture predates controlled Session saves.
 pub fn volley(game: &GameState, target: SubjectId, part: PartId) -> Vec<GameIntent> {
     let at = game.intents().iter().find_map(|intent| match intent {
         GameIntent::Generate { subject, at, .. } if *subject == target => Some(*at),
@@ -81,8 +72,6 @@ pub fn volley(game: &GameState, target: SubjectId, part: PartId) -> Vec<GameInte
     let mut candidate = game.clone();
     found_practice_striker(&mut candidate, at);
     let mut intents = candidate.intents()[game.intents().len()..].to_vec();
-    // Reproduce the target's accepted fixed-point trajectory from its founding
-    // cell. Integer position alone loses the fractional contact witness.
     for intent in motion {
         let intent = match intent {
             GameIntent::ConfigureMovementProfile { revision, profile, .. } =>
@@ -119,8 +108,6 @@ fn external_volley(game: &GameState, target: SubjectId, part: PartId) -> GameInt
     }
 }
 
-/// Apply a fixed native volley to the nominated body, including a non-played
-/// target used by the native-source fixture.
 pub fn sever_target(
     action: &mut TimedActionSession,
     target: SubjectId,
@@ -154,8 +141,6 @@ pub fn sever_target(
     action.apply_external_volley(actor, actor_revision, target, strikes, rules)
 }
 
-/// Apply the fixture's native practice strike to the played subject while
-/// preserving timed-action reconciliation and atomic failure behavior.
 pub fn injure_played(action: &mut TimedActionSession) -> Result<Vec<GameEvent>, TimedActionError> {
     let target = action.session().control().played();
     if action

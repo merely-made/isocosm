@@ -1,28 +1,13 @@
-//! Local return motion for overmap labels and callouts.
-//!
-//! The campaign's overmap coordinates and geographic footprints are source
-//! authority. This state only remembers a normalized *visual offset* keyed by
-//! the projected item's stable id. The renderer therefore obtains a placement
-//! by adding [`OvermapMotionState::project`] to its already-derived home point;
-//! it never writes the campaign position back through this module.
-
 use std::collections::BTreeMap;
 
 use scenotime::{ReturnMotion, ReturnMotionMode, ReturnMotionSettings};
 
-/// Result of advancing all live overmap label offsets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct OvermapMotionTick {
-    /// At least one local visual offset changed, so a deferred leaf refresh is useful.
     pub changed: bool,
-    /// At least one gesture or return still needs another host frame.
     pub active: bool,
 }
 
-/// Product adapter around shared, kernel-neutral return motion.
-///
-/// Coordinates passed to [`Self::project`] remain supplied by the campaign's
-/// projection. Only the returned value differs while a label is free or pinned.
 #[derive(Debug, Default)]
 pub struct OvermapMotionState {
     settings: ReturnMotionSettings,
@@ -41,8 +26,6 @@ impl OvermapMotionState {
         self.settings
     }
 
-    /// Update the user-controlled return tuning. Existing local offsets retain
-    /// their position, so changing a slider never moves campaign geography.
     pub fn set_settings(&mut self, settings: ReturnMotionSettings) {
         self.settings = settings;
         for motion in self.items.values_mut() {
@@ -54,7 +37,6 @@ impl OvermapMotionState {
         self.motion_mut(id.into()).begin()
     }
 
-    /// Set a normalized offset from the item's immutable home placement.
     pub fn move_to(&mut self, id: impl AsRef<str>, offset: (f32, f32)) -> bool {
         self.items
             .get_mut(id.as_ref())
@@ -89,14 +71,11 @@ impl OvermapMotionState {
             .map_or((0.0, 0.0), ReturnMotion::offset)
     }
 
-    /// Add only the local visual offset to a source-derived home placement.
     pub fn project(&self, id: impl AsRef<str>, home: (f32, f32)) -> (f32, f32) {
         let offset = self.offset(id);
         (home.0 + offset.0, home.1 + offset.1)
     }
 
-    /// Advance all items with host-supplied elapsed seconds. `active` drives a
-    /// deferred leaf refresh and must not trigger a full overmap projection rebuild.
     pub fn tick(&mut self, dt: f32, reduced_motion: bool) -> OvermapMotionTick {
         self.items
             .values_mut()
@@ -108,8 +87,6 @@ impl OvermapMotionState {
             })
     }
 
-    /// Drop identities absent from the current projection after a full source
-    /// refresh. Pinned placement is UI-local, never campaign persistence.
     pub fn retain(&mut self, mut present: impl FnMut(&str) -> bool) {
         self.items.retain(|id, _| present(id));
     }

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Consuming transfer into the shared host, without another native runtime.
-
 use super::GameState;
 use crate::contract::mode::{self, SpatialBindingInput};
 
@@ -35,7 +30,6 @@ impl GameState {
         ProductRecords { items: self.places.clone(), projects, movement, anatomies, carry_capacities }
     }
 
-    /// Failed admission returns the original owner, including its solver.
     pub fn into_native_mode(self, input: &SpatialBindingInput)
         -> Result<NativeHandoff, (Self, String)> {
         let prior = match self.save() {

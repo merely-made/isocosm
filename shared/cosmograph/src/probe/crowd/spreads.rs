@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Independent C11 stock interpreter. Its candidates contain histogram and
-//! substrate data, never a native Simulation or reconstructed native State.
-
 mod direction;
 mod named;
 mod stocks;
@@ -17,7 +11,6 @@ use crate::spread::{self, CapacityModifier, Identity, Substrate, Transfer};
 use crate::rules::Rules;
 use std::collections::BTreeSet;
 
-/// Equal unobserved host departures remain counted, not expanded into IDs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Batch { pub transfer: Transfer, pub count: u64 }
 
@@ -39,8 +32,6 @@ pub(crate) struct Model {
 }
 
 impl<'w> Crowd<'w> {
-    /// Explicit founding identities for later host-addressed operations.
-    /// Unaddressed surface hosts retain their complete exact-state bins.
     pub fn for_spreads(world: &'w ProbeWorld, dynamics: u64, named: &BTreeSet<Id>) -> Result<Self> {
         world.genesis.validate()?;
         world.spread_supported()?;
@@ -67,8 +58,6 @@ impl<'w> Crowd<'w> {
         self.index_journeys();
     }
 
-    /// Apply exactly the same authored stock input as the native reference.
-    /// Refusal publishes neither partial stock nor any candidate queue.
     pub fn spread(&mut self, command: &spread::Command) -> Result<String> {
         let before = self.spread_snapshot()?;
         let mut candidate = before.clone();

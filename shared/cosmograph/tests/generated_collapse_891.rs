@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 891: every generated world declares its global collapse predicate as
-//! rules data (visible, saved, part of the digest), and it fires on extinction.
-
 use cosmograph::{Command, Execution, Founding, Session, collapse::WorldReading, digest, rules::Expr,
     schema::{Id, Method}, simulation::Genesis};
 

@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H9 draws, on whatever adapter the machine has (a
-//! software one where there is no card), each beside a control: the march
-//! covers and depths drawn bodies as the greedy mesh did; identical content
-//! loads once; it runs within WebGL2-class limits; a coarser mip stands in
-//! for content that does not fit, and the mesh for content with no level;
-//! the damage mask hides by its seed; a pick lands on the voxel the pixel
-//! shows.
-
 use super::*;
 use crate::camera::Camera;
 use isometer_core::{VolumeRef, Yaw};
@@ -37,8 +26,6 @@ pub(in crate::live_body) fn device(limits: wgpu::Limits) -> Option<(wgpu::Device
     pollster::block_on(adapter.request_device(&descriptor)).ok()
 }
 
-/// A drawn volume: a solid core with drawn holes and bumps, `n` a side at
-/// most.
 fn volume(seed: u64, n: u32) -> Volume {
     let size = [0, 1, 2].map(|a| 2 + draw(seed, a, u64::from(n - 1)) as u32);
     let mut v = Volume::solid(size, 1);
@@ -177,7 +164,6 @@ pub(in crate::live_body) fn shoot(
     }
 }
 
-/// Drawn bodies of one part each, at drawn origins and yaws.
 fn scene(seed: u64, n: usize) -> (Vec<BodyMesh>, Vec<([f32; 3], f32, Yaw)>) {
     let mut meshes = Vec::new();
     let mut poses = Vec::new();
@@ -214,7 +200,6 @@ pub(in crate::live_body) fn clip() -> [[f32; 4]; 4] {
     Camera::framing([-12, -8, -12], [20, 18, 20], 1.0).view_proj_array()
 }
 
-/// A perspective camera over the same bodies, depth 0 to 1.
 #[allow(deprecated)]
 pub(in crate::live_body) fn perspective() -> [[f32; 4]; 4] {
     let view = Mat4::look_at_rh(
@@ -225,10 +210,6 @@ pub(in crate::live_body) fn perspective() -> [[f32; 4]; 4] {
     (Mat4::perspective_rh(0.9, 1.0, 1.0, 200.0) * view).to_cols_array_2d()
 }
 
-/// Whether world point `w` lies on a voxel edge of some body, within
-/// `within` voxels: two of its local coordinates at whole numbers. A pixel
-/// whose ray meets a voxel edge is where raster's subpixel snapping and the
-/// walk's exact crossing may choose different faces.
 fn on_edge(drawn: &[LiveBody<'_>], w: Vec3, within: f32) -> bool {
     drawn.iter().any(|body| {
         let p = &body.mesh.placements[0];
@@ -331,7 +312,6 @@ fn identical_content_loads_once_an_unchanged_frame_writes_nothing_and_a_return_r
         (again.march_upload_bytes, again.instance_upload_bytes),
         (0, 0)
     );
-    // Control: two addresses of the same voxels load twice.
     let mut control = LiveBodyRenderer::new(&gpu.0, wgpu::TextureFormat::Rgba8Unorm, 8);
     let pair = [
         LiveBody::new(&one, [0.0; 3]),
@@ -339,8 +319,6 @@ fn identical_content_loads_once_an_unchanged_frame_writes_nothing_and_a_return_r
     ];
     let both = shoot(&gpu, &mut control, clip(), &pair).stats;
     assert_eq!(both.march_upload_bytes, 2 * first.march_upload_bytes);
-    // A content that leaves the frame stays resident behind the next one's
-    // and returns with no upload while the atlas has room.
     let alone = shoot(&gpu, &mut control, clip(), &pair[1..]).stats;
     let back = shoot(&gpu, &mut control, clip(), &pair[..1]).stats;
     assert_eq!((alone.march_upload_bytes, back.march_upload_bytes), (0, 0));
@@ -376,8 +354,6 @@ fn a_coarser_mip_stands_in_and_content_with_no_level_draws_by_its_mesh() {
     let Some(gpu) = device(wgpu::Limits::default()) else {
         return;
     };
-    // A 64-cell content needs a page of 8³ pointer cells; a pool of 8 holds
-    // one such page, so two of them cannot both be resident at level 0.
     let settings = MarchSettings {
         atlas_bytes: 2 * 256 * 512,
         page_edge: 8,
@@ -411,11 +387,9 @@ fn a_coarser_mip_stands_in_and_content_with_no_level_draws_by_its_mesh() {
         })
         .collect();
     assert!(levels.iter().any(|l| *l), "a mip stands in: {levels:?}");
-    // Control: with room for both, each draws at its own level.
     let mut roomy = LiveBodyRenderer::new(&gpu.0, wgpu::TextureFormat::Rgba8Unorm, 8);
     let shot = shoot(&gpu, &mut roomy, far, &drawn);
     assert_eq!((shot.stats.marched, shot.stats.unresident), (2, 0));
-    // With no room at any level, the content is listed and its mesh draws.
     let none = MarchSettings {
         atlas_bytes: 256 * 512,
         page_edge: 1,

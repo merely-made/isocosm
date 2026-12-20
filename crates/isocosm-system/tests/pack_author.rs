@@ -1,4 +1,3 @@
-//! Real terminal authoring followed by the existing pack loader/runtime.
 #![cfg(feature = "pack-authoring")]
 #![deny(clippy::all)]
 use isocosm_system::{GeneratorLimits, GeneratorPack};

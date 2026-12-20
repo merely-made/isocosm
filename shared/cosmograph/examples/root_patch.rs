@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Seed 9 at the boundary between a rooted plant and fungal-accessible litter.
-//! Run with an output directory to retain both saves and their measurements.
 use cosmograph::{
     Command, Execution, Founding, Result, Session, anatomy,
     process::Trade::{Gives, Takes},
@@ -118,8 +113,6 @@ impl Patch {
         if root == litter || !g.sites[&root].routes.iter().any(|edge| edge.to == litter) {
             return Err("the trial requires founders on adjacent, distinct sites".into());
         }
-        // A vegetative window. Keep native photosynthesis, upkeep, mortality and fungal
-        // digestion; founding's pocket-wide gifts and reproduction would confound the pair.
         g.rules.processes.retain(|id, _| {
             (!id.starts_with("mutualism:") || id == "mutualism:digest-2-0")
                 && !id.starts_with("ecology:birth-")
@@ -148,7 +141,6 @@ impl Patch {
         for site in g.sites.values_mut() {
             site.accounts.remove("sim:energy");
         }
-        // A controlled light supply for the same bodies and phosphorus distribution.
         let sun = g
             .rules
             .processes

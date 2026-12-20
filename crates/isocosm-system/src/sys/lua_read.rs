@@ -1,16 +1,5 @@
-//! Lua to Rust: reading authored tables into substrate types.
-//!
-//! Every reader is total. A pack may hand back anything, so a missing or
-//! wrong-typed field becomes an `Err(String)` the host can report rather than a
-//! panic inside someone else's script.
-//!
-//! Split out of `lib.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
-/// Run a generator to completion and decode its arena-bound Lua result before
-/// leaving the Piccolo context. String results preserve the W2 JSON ABI;
-/// tables are the native authoring path.
 pub(crate) fn execute_bounded_gen_value(
     lua: &mut Lua,
     executor: &StashedExecutor,

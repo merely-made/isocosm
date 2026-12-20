@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Host-local suggestion words; choosing sends a hint, never an admitted act.
-
 use cambium::{DetailRow, DetailSection, detail_panel, el, text};
 use mesocosm_views::{Succession, SuccessionChild};
 

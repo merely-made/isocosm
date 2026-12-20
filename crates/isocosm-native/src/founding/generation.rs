@@ -1,13 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::{Campaign, FoundingError, Prepared};
 use cosmograph::{Execution, simulation::Genesis};
 use cosmograph_host::founding::{Offered, Purpose};
 use isocosm_campaign::{GenValue, GenerationRecord, GeneratorRequest};
 use serde::{Deserialize, Serialize};
 
-/// Accepted generator provenance without duplicating its campaign assertion stream.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GenerationOrigin {
     pub id: String,
@@ -26,7 +22,6 @@ impl GenerationOrigin {
 }
 
 impl Campaign {
-    /// Caller chooses the profile; pack entropy remains separate.
     pub fn from_profile(
         profile: &cosmograph::Founding,
         record: &GenerationRecord,
@@ -55,7 +50,6 @@ impl Campaign {
     }
 
 
-    /// Consume an inspected pack result; the host still owns execution and entropy.
     pub fn from_generation(
         genesis: Genesis, record: &GenerationRecord, max_value_depth: usize, mode: Execution,
     ) -> Result<Prepared, FoundingError> {

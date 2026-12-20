@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H7's admission in the sim, over drawn collapses: every resting admission
-//! is a cube rotation on whole cells and the resting invariant holds after
-//! each; a site that leaves view mid-collapse reaches the same admitted
-//! state on every run; a stale or too-fast handback is refused and the
-//! hunk stays where it was admitted; no admitted displacement exceeds the
-//! bound. Each beside a control.
-
 use super::*;
 use crate::hunks::{Admitted, Moved};
 use isometer_core::hunk::Quat;
@@ -36,7 +26,6 @@ fn free(seed: u64, i: u64, at: [i64; 3]) -> Placement {
     }
 }
 
-/// Moves hunk `id` to `placement`, moving, as the sim last admitted it.
 fn place(f: &mut Fixture, id: HunkId, placement: Placement) {
     let mut table = f.table();
     let view = View::over(&f.sim.genesis, &f.sim.state.sites).unwrap();
@@ -105,7 +94,6 @@ fn a_collapse_out_of_view_settles_on_the_grid_the_same_on_every_run() {
         rested_on_the_grid(&f);
         f.holds();
         assert_eq!(f.sim.conserved, conserved, "a settle moves no matter");
-        // Control: an empty site's settle admits nothing.
         let mut empty = world(seed);
         assert_eq!(
             empty.sim.settle_hunks(empty.site).unwrap(),
@@ -118,7 +106,6 @@ fn a_collapse_out_of_view_settles_on_the_grid_the_same_on_every_run() {
 fn a_handback_is_checked_against_revision_bound_and_snap() {
     for seed in 150..153 {
         let mut f = world_with(seed, |g| g.rules.tick_microseconds = Some(16_667));
-        // g t² / 2 over a sixtieth of a second is 1 362 µm.
         let unit = f.sim.genesis.world.base_unit_micrometres;
         assert_eq!(
             f.sim.speed_bound(),
@@ -142,7 +129,6 @@ fn a_handback_is_checked_against_revision_bound_and_snap() {
         };
         let revision = got(&f).revision;
         let before = f.table();
-        // Stale, then too far: refused, and the hunk stays.
         let stale = Moved {
             id,
             revision: revision + 7,
@@ -163,7 +149,6 @@ fn a_handback_is_checked_against_revision_bound_and_snap() {
             );
             assert_eq!(f.table(), before);
         }
-        // Moving: admitted where it is, out of the view.
         let near = free(seed, 1, [at[0], at[1], at[2]]);
         let out = f
             .sim
@@ -183,7 +168,6 @@ fn a_handback_is_checked_against_revision_bound_and_snap() {
             .volume(f.site, [at[0] - 2, at[2] - 2], [at[0] + 4, at[2] + 4], 4)
             .unwrap();
         assert!((0..2).all(|dx| v.material([at[0] + dx, f.top + 1, at[2]]) != Some(f.rock)));
-        // Asleep just above the ground: it snaps onto it, within the bound.
         let h = got(&f);
         let low = free(seed, 2, [at[0], f.top + 1, at[2]]);
         let out = f
@@ -243,7 +227,6 @@ fn a_dig_under_a_resting_hunk_releases_it_and_the_settle_finds_the_new_floor() {
                 max: [x + 2, f.top + 1, at[2] + 2],
             },
         };
-        // Control: a dig beside it leaves it resting.
         f.sim
             .edit_as(f.site, dig(at[0] + 6), EditBy::Dev, MatterTo::Carver)
             .unwrap();

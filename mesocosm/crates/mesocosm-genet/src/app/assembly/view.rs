@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{LEAF, MAP, State};
 use cambium::{AnyView, GenetCtx, GenetElement, Keyed, clickable, el, focusable, lens, text};
 
@@ -10,9 +7,6 @@ mod tests;
 pub(super) type Child = Box<dyn AnyView<State, (), GenetCtx, GenetElement>>;
 pub(super) type Logic = fn(&State) -> Child;
 
-/// Position and display values do not name a retained panel. A part revision
-/// validates its reading; changing that token alone does not name a new panel.
-/// A fresh world source always begins a new inspector/route lifetime.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum PanelKey {
     Map,
@@ -77,8 +71,6 @@ fn aside(panels: Vec<(PanelKey, Child)>) -> Child {
     let panels = panels
         .into_iter()
         .map(|(key, panel)| {
-            // Keyed single-element children move their existing DOM subtree.
-            // display:contents keeps the previous panel/button layout.
             let root: Child = Box::new(
                 el("div", panel)
                     .attr("class", "aside-panel")

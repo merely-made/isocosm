@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Read the winning voxel from the GPU rather than flooring an unprojected
-//! depth. Rasterization snaps the box vertices to subpixels. A depth can
-//! agree to 1e-5 yet reconstruct just outside the face the ray entered.
-
 use super::*;
 
 type Gpu = (wgpu::Device, wgpu::Queue);
 
-/// The pick fixture has three bodies, each at most ten cells on a side.
-/// Four RGB draws carry twelve bits, enough for every (body, x, y, z).
 pub(super) fn address(body: usize, voxel: [i32; 3]) -> u32 {
     assert!(body < 4 && voxel.iter().all(|n| (0..10).contains(n)));
     voxel
@@ -19,8 +10,6 @@ pub(super) fn address(body: usize, voxel: [i32; 3]) -> u32 {
 }
 
 pub(super) fn voxel_passes(gpu: &Gpu, camera: [[f32; 4]; 4], drawn: &[LiveBody<'_>]) -> [Shot; 4] {
-    // Material zero is empty. The other eight entries encode the three
-    // bits as dark or bright channels, independent of face shading.
     let mut colours = [[0; 3]; 9];
     for bits in 0..8 {
         colours[bits + 1] = [1, 2, 4].map(|mask| if bits & mask == 0 { 0 } else { 255 });
@@ -44,7 +33,6 @@ pub(super) fn voxel_passes(gpu: &Gpu, camera: [[f32; 4]; 4], drawn: &[LiveBody<'
                         }
                     }
                 }
-                // A different material field must have its own cache identity.
                 BodyMesh::single(VolumeRef::from_tag((4 * pass + index) as u8), &v)
             })
             .collect();
@@ -76,9 +64,6 @@ pub(super) fn read(passes: &[Shot; 4], i: usize) -> u32 {
     id
 }
 
-/// A coincident face has two legitimate colours. Only accept this when
-/// both isolated renders agree for each body, and two different bodies
-/// independently account for the two colours at the same depth.
 pub(super) fn coplanar_tie(
     gpu: &Gpu,
     mesh: &mut LiveBodyRenderer,

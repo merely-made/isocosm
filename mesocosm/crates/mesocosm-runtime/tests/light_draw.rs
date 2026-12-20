@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A measurement, not a gate (ruling 888's tuning fork for the light credit):
-//! what the producers of the seed-9 A1 world draw from `sim:energy` per site
-//! per tick. Run with `--ignored --nocapture`; `LIGHT_DRAW_TICKS` sets the span.
-
 use cosmograph::Execution;
 use mesocosm_runtime::{Founded, Runtime, runtime::ecology::Setup};
 

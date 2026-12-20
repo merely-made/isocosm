@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::spatial::{ArrivalRequest, ArrivalGeometry, ArrivalResolution, ArrivalReport};
 
@@ -30,12 +27,7 @@ impl Game {
         if self.generated_driver() {
             let driver = self.driver.as_ref().ok_or("generated arrival driver absent")?;
             let held = self.members.get(&input.request.actor);
-            // The native report validates actual identity and journey, including
-            // an initially unplaced founding member taken up at a death hold.
             let source = held.or_else(|| driver.initial.values().next()).ok_or("generated arrival source absent")?;
-            // A failed physical landing can leave a historical pose several
-            // native visits behind. Native arrival admission validates the
-            // actual journey; this projection retains only its input contract.
             if (source.window != input.geometry.window && !driver.profile.whole_site())
                 || source.places.unwrap_or_default() != input.geometry.places {
                 return Err("generated arrival differs from its source window and route".into());

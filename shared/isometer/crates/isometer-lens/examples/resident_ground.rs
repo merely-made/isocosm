@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The real-Ground resident-view composition receipt.
-//!
-//! A Burn pass proposes a bounded carve from a material-derived field. Ground
-//! accepts the integer consequence, Conatus patches and restamps the retained
-//! atlas allocation, and BrickTracer observes that allocation without a CPU
-//! voxel upload. The accepted delta then replays without Burn.
-
 use std::mem::{size_of, size_of_val};
 
 use burn::{
@@ -414,8 +401,6 @@ fn main() {
         revision: ground.revision(),
         valid_read_epoch: ReadEpoch::new(COMMITTED_EPOCH),
     };
-    // The commit must not touch the allocator: same slices, same bytes,
-    // observed by CubeCL's own memory accounting rather than our word.
     let memory_before_commit = client
         .compute_client()
         .memory_report(burn::cubecl::MemoryScope::Device)
@@ -501,9 +486,6 @@ fn main() {
         "the accepted resident delta is not visible"
     );
 
-    // The stated epoch is validated identity: the same committed lease at
-    // any other expected epoch is refused, and the CPU fallback draws the
-    // same committed picture.
     let mut epoch_probe =
         BrickTracer::with_device(setup.device.clone(), setup.queue.clone(), WIDTH, HEIGHT);
     epoch_probe

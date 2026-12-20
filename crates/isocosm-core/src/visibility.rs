@@ -1,42 +1,19 @@
-//! Line-of-sight visibility over the tile grid: which tiles a token (or a
-//! set of a player's tokens) can currently see. Substrate geometry, the
-//! same shape as movement's [`MoveRules`](crate::MoveRules): a sight
-//! radius plus an opacity predicate the caller supplies. What blocks
-//! sight (a tree, a wall kind) is the caller's business; the geometry is
-//! ours.
-//!
-//! This is the raw visibility set. Fog-of-war presentation (explored
-//! memory, dimming, hiding enemy tokens) is a view concern layered on
-//! top, and whether the map is *filtered on the wire* (server-authority
-//! hidden information) versus *filtered at render* is a session-policy
-//! choice above this module. This module just answers "what can a token
-//! at X see, out to radius R, through these walls."
-
 use std::collections::HashSet;
 
 use crate::iso::TileCoord;
 use crate::map::MapDocument;
 
-/// Sight constraints: how far a token sees and what stops its line of
-/// sight. `opaque` is applied to a tile's blocking kind name (its prop if
-/// it has one, else its ground kind).
 pub struct SightRules<'a> {
     pub radius: u32,
     pub opaque: &'a dyn Fn(&str) -> bool,
 }
 
-/// Finite obstacles for a height-field map. Heights use the same units as
-/// map elevation; the caller supplies material policy. A zero obstacle
-/// height still allows raised terrain itself to hide lower ground.
 pub struct HeightSightRules<'a> {
     pub radius: u32,
     pub eye_height: u32,
     pub obstacle_height: &'a dyn Fn(&str) -> u32,
 }
 
-/// Visibility between eye points above tile surfaces, using the same grid
-/// rays as flat visibility. Nearby canopy can hide a walker while a lookout
-/// sees over it. This is a height-field approximation, not volume ray tracing.
 pub fn visible_from_height(
     map: &MapDocument,
     origin: TileCoord,
@@ -50,7 +27,6 @@ pub fn visible_from_height(
         |at: TileCoord| f64::from(*map.elevation.get(at.0 as u32, at.1 as u32).unwrap_or(&0));
     let eye = f64::from(rules.eye_height);
     let start = elevation(origin) + eye;
-    // Clamp enumeration to the map rather than allocating off-map rays.
     let radius = i64::from(rules.radius);
     let min_col = (i64::from(origin.0) - radius).max(0) as u32;
     let max_col = (i64::from(origin.0) + radius).min(i64::from(map.ground.width()) - 1) as u32;
@@ -102,9 +78,6 @@ fn kind_name(map: &MapDocument, kind: crate::map::TileKindId) -> &str {
         .unwrap_or("empty")
 }
 
-/// Whether tile `at` stops a line of sight passing through it. Out of
-/// bounds blocks. A tile blocks if its prop kind is opaque, or (no
-/// opaque prop) its ground kind is opaque.
 fn blocks(map: &MapDocument, at: TileCoord, opaque: &dyn Fn(&str) -> bool) -> bool {
     if !map.ground.in_bounds(at.0, at.1) {
         return true;
@@ -121,7 +94,6 @@ fn blocks(map: &MapDocument, at: TileCoord, opaque: &dyn Fn(&str) -> bool) -> bo
     }
 }
 
-/// The cells a Bresenham line from `a` to `b` passes through, inclusive.
 fn bresenham(a: TileCoord, b: TileCoord) -> Vec<TileCoord> {
     let (mut x0, mut y0) = a;
     let (x1, y1) = b;
@@ -146,9 +118,6 @@ fn bresenham(a: TileCoord, b: TileCoord) -> Vec<TileCoord> {
     pts
 }
 
-/// Whether `from` has clear line of sight to `to`: every cell strictly
-/// between them is non-blocking. The target itself may be opaque — you
-/// see the wall you're looking at, just not past it.
 fn los_clear(
     map: &MapDocument,
     from: TileCoord,
@@ -157,16 +126,13 @@ fn los_clear(
 ) -> bool {
     let line = bresenham(from, to);
     if line.len() <= 2 {
-        return true; // adjacent or same tile
+        return true;
     }
     line[1..line.len() - 1]
         .iter()
         .all(|&cell| !blocks(map, cell, opaque))
 }
 
-/// Every tile visible from `origin` within the sight radius. A tile is
-/// visible if it is in range and line of sight to it is clear. The origin
-/// tile is always visible.
 pub fn visible_from(
     map: &MapDocument,
     origin: TileCoord,
@@ -191,7 +157,6 @@ pub fn visible_from(
     out
 }
 
-/// The union of what every origin (a player's tokens) can see.
 pub fn visible_tiles(
     map: &MapDocument,
     origins: &[TileCoord],
@@ -232,17 +197,16 @@ mod tests {
         let m = field(11, 11);
         let seen = visible_from(&m, (5, 5), &rules(3));
         assert!(seen.contains(&(5, 5)));
-        assert!(seen.contains(&(8, 5))); // 3 east, in range
-        assert!(seen.contains(&(5, 2))); // 3 north
-        assert!(!seen.contains(&(9, 5))); // 4 east, out of range
-        assert!(!seen.contains(&(8, 8))); // ~4.2 diagonal, out of round range
+        assert!(seen.contains(&(8, 5)));
+        assert!(seen.contains(&(5, 2)));
+        assert!(!seen.contains(&(9, 5)));
+        assert!(!seen.contains(&(8, 8)));
     }
 
     #[test]
     fn a_wall_blocks_tiles_behind_it() {
         let mut m = field(11, 11);
         let wall = m.intern_tile_kind("wall");
-        // A wall segment due east of the viewer at (5,5).
         m.props.set(7, 5, wall);
         let seen = visible_from(&m, (5, 5), &rules(5));
         assert!(seen.contains(&(7, 5)), "the wall tile itself is seen");
@@ -268,10 +232,10 @@ mod tests {
     fn ground_opacity_also_blocks() {
         let mut m = field(11, 11);
         let wall = m.intern_tile_kind("wall");
-        m.ground.set(6, 5, wall); // opaque ground, not a prop
+        m.ground.set(6, 5, wall);
         let seen = visible_from(&m, (5, 5), &rules(5));
         assert!(!seen.contains(&(8, 5)));
-        assert_eq!(TileKindId(0).0, 0); // empty sanity
+        assert_eq!(TileKindId(0).0, 0);
     }
 
     #[test]

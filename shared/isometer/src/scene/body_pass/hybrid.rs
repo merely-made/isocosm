@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::num::NonZeroU64;
@@ -26,7 +23,6 @@ pub(in crate::scene) struct HybridFrame {
     frame: u64,
     previous: BTreeMap<SubjectKey, BodyChoice>,
     coverage: BTreeMap<SubjectKey, u32>,
-    /// Subjects the march starved, held to their sprite until the frame.
     starved: BTreeMap<SubjectKey, u64>,
     resident: Option<Resident>,
     retiring: Option<(u64, Arc<AtomicBool>)>,
@@ -50,7 +46,6 @@ struct Image {
 
 struct Request<'a> {
     body: HybridBody<'a>,
-    /// The body's quantized light in its bake's frame.
     light: Option<isometer_render::light::LightBlock>,
     revisions: SpriteRevisions,
     period: NonZeroU64,
@@ -140,15 +135,11 @@ impl HybridFrame {
             let mut choice = settings.policy.select(pixels, prior, examined, held).choice;
             self.previous.insert(body.subject, choice);
             let old = last_coverage.get(&body.subject).copied().unwrap_or(0);
-            // A starved body takes its sprite at once: its mesh stand-in is a
-            // fallback, not a rung to dither from.
             let starved = self.starved.contains_key(&body.subject);
             if starved {
                 choice.detail = BodyDetail::Sprite;
                 self.stats.starved_bodies += 1;
             }
-            // The chosen rung decides, so a held bound keeps an examined
-            // subject a sprite; examination promotes held live detail at once.
             let coverage = match (choice.detail, examined, prior.is_some()) {
                 _ if starved => 16,
                 (BodyDetail::Sprite, _, false) => 16,
@@ -163,9 +154,6 @@ impl HybridFrame {
                 self.stats.live_fallbacks += 1;
                 continue;
             }
-            // The body's own share of the light, in the bake's frame: its
-            // image rebakes when a point near it moves a step, not when one
-            // across the scene does.
             let baked = light.map(|light| {
                 quantized(&isometer_render::light::local(
                     light,
@@ -237,8 +225,6 @@ impl HybridFrame {
                 misses.push(request);
             }
         }
-        // Use a rotating starting point when a synchronized invalidation
-        // produces more work than the frame budget can admit.
         if !misses.is_empty() {
             let start = (self.frame - 1) as usize % misses.len();
             misses.rotate_left(start);
@@ -338,8 +324,6 @@ impl Image {
     }
 }
 
-// An orthographic bake cannot supply the newly exposed surfaces of a cut.
-// Keep all bodies intersecting a section wall or depth plane on the live path.
 fn fully_inside(camera: SlabCamera, (min, max): ([f32; 3], [f32; 3])) -> bool {
     let clip = camera.clip();
     let frustum = camera.frustum().map(|frustum| (frustum, camera.basis()[2]));

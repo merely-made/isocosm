@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::schema::Tick;
 use std::collections::BTreeMap;
 
@@ -23,9 +20,6 @@ pub(crate) fn merge(into: &mut Option<Counts>, from: Option<&Counts>) {
     }
 }
 
-/// Cohort counts carry no individual attribution. Divide them in proportion
-/// to the two remaining intervals and leave rounding residue with the lifted
-/// member, as with the population pool.
 pub(crate) fn split(
     counts: Option<&Counts>,
     before: u64,

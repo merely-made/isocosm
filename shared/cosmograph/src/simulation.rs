@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, population::Population, reach::Reach, rules::*, schema::*};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -19,9 +16,6 @@ pub enum Execution {
 pub struct Genesis {
     pub version: u32,
     pub seed: u64,
-    /// Seeds how the world unfolds, apart from how it was founded, so one
-    /// founded world can run under independent draws. Absent means the world
-    /// seed, and absent worlds serialize exactly as before it existed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dynamics: Option<u64>,
     pub founding: Option<crate::Founding>,
@@ -32,8 +26,6 @@ pub struct Genesis {
     pub population: Population,
     #[serde(default, skip_serializing_if = "crate::spread::Spreads::is_empty")]
     pub spreads: crate::spread::Spreads,
-    /// The world's first tick (1078): founders are born before it, so a
-    /// founding's ages are staggered. Zero, its default, hashes as before.
     #[serde(default, skip_serializing_if = "crate::schema::is_zero_tick")]
     pub started: Tick,
 }
@@ -60,30 +52,16 @@ pub struct State {
     pub record: hagiograph::Record<Key, Id>,
     pub events: BTreeMap<Key, Event>,
     pub reach: Reach,
-    /// Every edit to in-site space, in global sequence (ruling 696);
-    /// isometer applies them. Absent from runs with none, which serialize
-    /// and hash as before.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub edits: Vec<Edited>,
-    /// The nudges participants gave and how each was answered (rulings 686
-    /// and 690). Absent from runs with none, which serialize and hash as
-    /// before.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub nudges: Vec<crate::directing::Nudge>,
-    /// Authored laws, asserted rule records by key (769). Absent from runs
-    /// with none, which serialize and hash as before.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub laws: BTreeMap<Key, crate::asserted::Law>,
-    /// Standing agreements between sophonts, by id (ruling 67; Eponym's
-    /// world move, 755). Absent from runs with none, which serialize and
-    /// hash as before.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub agreements: BTreeMap<Id, crate::social::Agreement>,
-    /// The table's map edits, storylets and packs (795). Absent from runs
-    /// with none, which serialize and hash as before.
     #[serde(default, skip_serializing_if = "crate::asserted::Records::is_empty")]
     pub asserted: crate::asserted::Records,
-    /// Native admitted active-window contributions; absent in older preimages.
     #[serde(default, skip_serializing_if = "crate::attention::Windows::is_empty")]
     pub attention: crate::attention::Windows,
     #[serde(default, skip_serializing_if = "Movement::immediate")]
@@ -94,48 +72,26 @@ pub struct State {
     pub projects: crate::projects::Projects,
     #[serde(default, skip_serializing_if = "crate::institutions::Records::is_empty")]
     pub institutions: crate::institutions::Records,
-    /// Exact resident roots published by native spatial acts in opt-in worlds.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub spatial_poses: BTreeMap<Id, crate::spatial::foraging::Resident>,
-    /// The degrees a holder of a world-class lineage has shifted every
-    /// temperature by (cases 1216, 1217); nought, its default, hashes as before.
     #[serde(default, skip_serializing_if = "crate::schema::is_zero_turn")]
     pub turn: i64,
-    /// Each site's bricks that differ from its lifted baseline (case 1312):
-    /// the volume, which edits write once and nothing replays. Absent from
-    /// runs with no edit, which serialize and hash as before.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub stores: BTreeMap<Id, isometer_space::store::SiteStore<u8>>,
-    /// Each site's hunk table (destructible volumes brief §6.1): hunks the
-    /// site counter allocated, deviations of derived ones, content by
-    /// address and joints. Absent from runs with no hunk.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub hunks: BTreeMap<Id, isometer_space::hunks::HunkTable>,
-    /// Each site's hunks' books (destructible volumes brief §7.6): their
-    /// matter by account, in the conserved total. Absent with no hunk
-    /// holding any.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub books: crate::hunks::Books,
-    /// Conjurations that expire (destructible volumes brief §11.4), oldest
-    /// first. Absent with none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub conjured: Vec<crate::hunks::Conjured>,
-    /// Severed parts lying as hunks (brief §8, hunks D9), by site: the
-    /// fragment and part whose ledger is each one's books. Absent with none.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub parts: crate::hunks::Parts,
-    /// Each struck site's section grid and the damage its sections hold
-    /// (brief §11.3). Absent from runs with no strike.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub sections: crate::hunks::Sections,
-    /// Field emitters world effects keep (brief §11.2). Absent with none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub emitters: Vec<crate::hunks::Emitter>,
-    /// Pushes waiting for a host's step. Absent with none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pushes: Vec<crate::hunks::Pushed>,
-    /// The cell grain: heat, burning and fluid amounts by brick (brief
-    /// §11.5). Absent from worlds that never held a cell.
     #[serde(default, skip_serializing_if = "crate::cells::Cells::is_empty")]
     pub cells: crate::cells::Cells,
 }
@@ -157,7 +113,6 @@ pub struct Receipt {
     pub target: Option<Id>,
     pub count: u64,
     pub chosen: Key,
-    /// For a direct act only; empty on scheduled and planned receipts.
     pub foregone: Vec<Key>,
     pub cause: Option<Key>,
     pub facts_read: Vec<String>,
@@ -165,8 +120,6 @@ pub struct Receipt {
     pub outcome: Outcome,
     pub matter_before: u128,
     pub matter_after: u128,
-    /// What the dev source has issued into the run so far, part of the
-    /// conserved totals beside it (ruling 344); absent while nothing is.
     #[serde(default, skip_serializing_if = "nothing")]
     pub issued: u128,
 }
@@ -187,7 +140,6 @@ pub struct Work {
     pub represented: u64,
     pub accepted: u64,
     pub blocked: u64,
-    /// Members landed by the clock, separate from authored evaluations.
     #[serde(default, skip_serializing_if = "zero_work")]
     pub arrivals: u64,
 }
@@ -199,28 +151,14 @@ pub struct Simulation {
     pub(crate) state: State,
     pub(crate) mode: Execution,
     pub(crate) revision: Key,
-    /// The world's matter, summed once at founding. Only an accepted act
-    /// writes a ledger, and the interpreter refuses any act that would
-    /// change this sum, so receipts read it here rather than re-summing the
-    /// whole world for every act.
     pub(crate) conserved: u128,
-    /// What the dev source has issued, part of `conserved` (ruling 344).
     pub(crate) issued: u128,
-    /// Groups filed for target searches, kept only during an advance.
     pub(crate) targets: Option<crate::targets::Targets>,
-    /// Prey matter and foragers per site and feed, for far meals (D35),
-    /// kept only during an advance.
     pub(crate) far_food: Option<crate::spatial::FarFood>,
-    /// Groups filed by the traits processes on a period require, kept
-    /// across advances (E1c).
     pub(crate) filed: Option<crate::schedule::Filed>,
-    /// The due process's pass under way, if any.
     pub(crate) pass: Option<crate::schedule::Pass>,
-    /// What that pass reads: the world as it began (ruling 454).
     pub(crate) frame: Option<crate::schedule::Frame>,
-    /// The sun's intensity at the last tick asked, keyed by what it depends on.
     pub(crate) sun: crate::light::SunMemo,
-    /// Explicit command inputs, recorded in the command, never pending saved authority.
     pub(crate) project_inputs: Option<(Id, Vec<Key>)>,
     pub(crate) project_decision: Option<crate::projects::DecisionContext>,
     pub(crate) project_decision_stamp: Option<crate::projects::DecisionStamp>,
@@ -229,14 +167,9 @@ pub struct Simulation {
     pub(crate) graft_input: Option<crate::graft::Input>,
     pub(crate) owned_report: crate::projects::debit::Report,
     pub(crate) owned_planning: bool,
-    /// What the advance under way has changed, to put back if it is refused.
     pub(crate) journal: Option<crate::journal::Journal>,
-    /// The scheduled acts a host asked to see.
     pub(crate) watch: crate::watch::Watch,
-    /// The matter moves a host asked to see.
     pub(crate) flows: crate::flows::Flows,
-    /// Each deliberative critter's choice this tick, kept only during an
-    /// advance (ruling 683).
     pub(crate) chosen: crate::directing::Chosen,
     pub(crate) journeys: Option<crate::journey::Journeys>,
     pub(crate) geometry_resolutions: crate::operations::Resolutions,
@@ -331,17 +264,14 @@ impl Simulation {
     pub fn state(&self) -> &State {
         &self.state
     }
-    /// A member as the pass under way began (ruling 454), or as it is.
     pub(crate) fn body_at_start(&self, id: Id) -> Option<&Entity> {
         let kept = self.frame.as_ref().and_then(|f| f.body(id));
         kept.or_else(|| self.state.population.get(id))
     }
-    /// The shared handle to a body as the pass began, or as it is.
     pub(crate) fn body_shared_at_start(&self, id: Id) -> Option<&std::sync::Arc<Entity>> {
         let kept = self.frame.as_ref().and_then(|f| f.body_shared(id));
         kept.or_else(|| self.state.population.get_shared(id))
     }
-    /// A body's pass-start holdings, memoized only for this immutable frame.
     pub(crate) fn books_at_start(&self, id: Id) -> Option<std::sync::Arc<Ledger>> {
         let body = self.body_at_start(id)?;
         Some(self.frame.as_ref().map_or_else(
@@ -349,7 +279,6 @@ impl Simulation {
             |frame| frame.books(id, body),
         ))
     }
-    /// A site as the pass under way began, or as it is.
     pub(crate) fn site_at_start(&self, id: Id) -> Option<&Site> {
         let kept = self.frame.as_ref().and_then(|f| f.site(id));
         kept.or_else(|| self.state.sites.get(&id))
@@ -363,19 +292,14 @@ impl Simulation {
     pub fn set_mode(&mut self, mode: Execution) {
         self.mode = mode;
     }
-    /// The digest of the per-field entries (ruling 652): an equality
-    /// witness for replay, not a content address.
     pub fn state_hash(&self) -> u64 {
         self.witness().digest()
     }
-    /// FNV-1a over the whole state's postcard bytes, kept only to verify
-    /// version-2 saves (ruling 651).
     pub(crate) fn state_hash_v2(&self) -> u64 {
         use isometer_core::snapshot::{encode, hash_bytes};
         let (seed, revision, world, state) = self.witnessed();
         hash_bytes(&encode(&(seed, revision, world, preimage::State::from(&state))).expect("sim schema encodes"))
     }
-    /// SHA-256 over JSON, kept only to verify version-1 saves (608).
     pub(crate) fn state_hash_v1(&self) -> Key {
         crate::digest(&self.witnessed())
     }
@@ -401,8 +325,6 @@ impl Simulation {
     ) -> Receipt {
         self.apply(actor, target, process, cause, 1)
     }
-    /// Advances `ticks` of world time. Only the work is limited (ruling
-    /// 284): idle time between due events costs nothing, however long.
     pub fn advance(&mut self, ticks: Tick) -> Result<Work> {
         let end = self
             .state
@@ -414,8 +336,6 @@ impl Simulation {
         self.finish(outer, work.is_ok());
         work
     }
-    /// Starts keeping what the world changes, unless an outer advance
-    /// already is; says whether this call started it.
     pub(crate) fn begin(&mut self) -> bool {
         let fresh = self.journal.is_none();
         if fresh {
@@ -425,8 +345,6 @@ impl Simulation {
         }
         fresh
     }
-    /// Stops keeping, if `outer` started it, putting the world back unless
-    /// the advance was accepted.
     pub(crate) fn finish(&mut self, outer: bool, accepted: bool) {
         if !outer {
             return;
@@ -503,8 +421,6 @@ impl Simulation {
         }
         roots
     }
-    /// Conservative collection: fold only exact equivalent state. No observed
-    /// deviation or historical event is deleted to meet a memory budget.
     pub fn collect(&mut self) -> usize {
         let before = self.state.population.groups.len();
         let roots = self.kept();

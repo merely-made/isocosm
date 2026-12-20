@@ -1,12 +1,3 @@
-// SPDX-License-Identifier: MPL-2.0
-
-//! Rewrites chronicle files in place at the current version, through the same
-//! migration a reader applies at load (case 1040).
-//!
-//! ```text
-//! cargo run --example upgrade_chronicle -- <file.chronicle>...
-//! ```
-
 use wing_formats::{CHRONICLE_MAGIC, CHRONICLE_VERSION, frame, peek, read_chronicle};
 
 fn main() {

@@ -11,8 +11,6 @@ publish = false
 [workspace]
 
 [features]
-# The society layer's operations (wing design record, rulings 886 and 893): its commands,
-# effects and processing. State fields stay in every build, so one save format is read.
 default = ["society"]
 society = []
 
@@ -25,17 +23,12 @@ wing-impresa = { package = "impresa", git = "https://github.com/merely-made/eide
 wing-glyphs = { path = "../wing-glyphs" }
 hagiograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 isometer-core = { path = "../isometer/crates/isometer-core", version = "0.1.0" }
-# In-site space: the lift, edits and places (wing rulings 696, 698 and 701).
 isometer-space = { path = "../isometer/crates/isometer-space" }
-# The labelled witness, built once in eidetic (wing rulings 609, 647, 650).
 state-witness = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 wing-functions = { path = "../wing-functions" }
 wing-formats = { path = "../wing-formats" }
 postcard = { version = "1", default-features = false, features = ["alloc"] }
 
-# Cosmograph's suite runs three times faster at opt-level 1, and every workspace
-# that builds it sets the same level so the shared build directory holds one
-# copy (wing design record, ruling 648).
 [profile.dev.package.cosmograph]
 opt-level = 1
 
@@ -43,7 +36,6 @@ opt-level = 1
 rust-version = "1.97.1"
 
 [patch.crates-io]
-# Promoted sources shared with immutable older Mere suppliers.
 hagiograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 
 [workspace.lints.clippy]

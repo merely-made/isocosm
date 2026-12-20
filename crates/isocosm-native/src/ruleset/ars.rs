@@ -1,9 +1,3 @@
-//! Ars Magica at the table (cases 1063, 1068): creation as a saved draft,
-//! formulaic casting through the F11 procedures, Wounds that reach the
-//! native body, and a season's study from a covenant summa begun and
-//! completed across consented native downtime. The covenant lives in edition
-//! state for now (case 1063).
-
 use super::*;
 use cosmograph::Command;
 use cosmograph::asserted::{Assertion, HistoryLine};
@@ -14,8 +8,6 @@ use std::{cell::RefCell, sync::Arc};
 mod library;
 pub use library::{Covenant, Study, Summa};
 
-/// The installed pack inventory is immutable. Cache only the most recent
-/// selection on this thread, so alternating tables cannot mix their records.
 pub(crate) fn catalog(set: &PackSet) -> Result<Arc<records::Catalog>, String> {
     thread_local! {
         static LAST: RefCell<Option<(PackSet, Arc<records::Catalog>)>> = const { RefCell::new(None) };
@@ -32,7 +24,6 @@ pub(crate) fn catalog(set: &PackSet) -> Result<Arc<records::Catalog>, String> {
     })
 }
 
-/// Every Ars draft still walks, and every Ars sheet has its draft.
 pub(super) fn check(state: &State, r: &records::Records) -> Result<(), String> {
     if let Some(covenant) = &state.covenant {
         covenant.validate(r)?;
@@ -46,7 +37,6 @@ pub(super) fn check(state: &State, r: &records::Records) -> Result<(), String> {
     Ok(())
 }
 
-/// Native ticks in one season: the native year split as the pack declares.
 pub fn season_ticks(session: &Session) -> u64 {
     season_ticks_for(session, records::builtin())
 }
@@ -60,8 +50,6 @@ fn year_ticks(session: &Session) -> u64 {
     cosmograph::rules::year_ticks(session.sim.genesis().rules.tick_microseconds())
 }
 
-/// A character's age now: the age chosen in the draft, plus the native years
-/// since the sheet was made (case 1069).
 pub fn age(sheet: &isocosm_core::SheetData, session: &Session) -> i64 {
     let made = u64::try_from(sheet.int(&ars::field("made")).unwrap_or(0)).unwrap_or(0);
     let years = session.sim.state().tick.saturating_sub(made) / year_ticks(session).max(1);
@@ -142,10 +130,6 @@ pub(super) fn apply(
             let mut sheet = ars::sheet(r, &build, &format!("Character {actor}"));
             sheet.set_int(ars::field("made"), i64::try_from(now).map_err(|_| "clock overflow")?);
             map.set_sheet(id, sheet);
-            // The birth, dated before the sheet in the world's timeline, as a
-            // native history line about the character (case 1069). Native
-            // bodies stay born at tick 0; a body with no authored key has no
-            // name a line can carry, so it keeps the age as edition state only.
             let key = session.sim.state().population.get(*actor).and_then(|b| b.authored.as_ref()).map(|a| a.key.clone());
             let born = i64::try_from(now).map_err(|_| "clock overflow")?
                 - i64::from(build.age) * i64::try_from(year_ticks(session)).map_err(|_| "clock overflow")?;

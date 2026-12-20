@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 #[path = "../../mesocosm-runtime/tests/runtime_pin/worlds.rs"]
 #[allow(dead_code)]
 mod worlds;
@@ -39,7 +36,6 @@ fn the_heads_writer_loads_in_the_core_and_watch_carries_on() {
         game.step(2);
     }
     assert_eq!(watched.save_world().unwrap(), runtime.save_world().unwrap());
-    // Replacing an existing save uses the same atomic writer as the window.
     played::write_world_trace(&path, &watched).unwrap();
     assert_eq!(
         played::resume(&path, worlds::RATE)

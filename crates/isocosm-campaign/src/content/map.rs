@@ -1,6 +1,3 @@
-//! Generated map data and its validation. Lowering it into the VTT's map
-//! documents is the VTT's (ruling 598).
-
 use serde::{Deserialize, Serialize};
 
 pub const MAX_GENERATED_MAP_EDGE: u32 = 256;
@@ -53,8 +50,6 @@ pub struct EncounterAnchor {
     pub tags: Vec<String>,
 }
 
-/// Portable pack output. Sparse cells override `default_ground`; the VTT's
-/// lowering interns the authored string vocabulary into its map document.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LocalMapProposal {
     pub id: String,
@@ -86,9 +81,6 @@ pub enum MapProposalError {
 }
 
 impl LocalMapProposal {
-    /// Every check lowering makes, in the order it makes them, building
-    /// nothing: what the sim can tell of a proposal without the VTT's
-    /// document.
     pub fn validate(&self) -> Result<(), MapProposalError> {
         if self.id.trim().is_empty() {
             return Err(MapProposalError::MissingId);

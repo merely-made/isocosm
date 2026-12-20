@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A player opts their own played body in and out of a party (853, 857).
 use super::*;
 use cosmograph::party::{self, Membership};
 
@@ -18,7 +14,6 @@ fn only_a_players_currently_played_body_opts_in() {
     outcome(s.command(join(p[1], b)));
     let members = party::members(&s.sim, BAND).unwrap();
     assert_eq!(members, [Membership { participant: p[0], member: a }, Membership { participant: p[1], member: b }]);
-    // Membership grants neither control nor Take: the third player still plays only their own body.
     assert_eq!(s.sim.plays(p[2]), Some(c));
     assert_eq!(s.sim.plays(p[0]), Some(a));
     exact(&s, s.sim.matter());
@@ -30,7 +25,6 @@ fn a_player_withdraws_an_earlier_membership_after_changing_bodies() {
     let [a, b, _] = w.bodies;
     let (mut s, p) = table(&w);
     outcome(s.command(join(p[0], a)));
-    // The player releases a and takes b: the old membership persists until they withdraw it.
     s.command(Command::Release(a)).unwrap();
     s.command(Command::Release(b)).unwrap();
     s.command(Command::Take { participant: p[0], critter: b }).unwrap();

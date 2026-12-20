@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One mesh from the part tree. Each placement's greedy quads go to body space
-//! at rest; a quad is cut where a joined part's blend band starts and ends,
-//! so the band bends across its own width and not the whole face; and each
-//! vertex takes its own part and every joined part within the band.
-
 use bytemuck::{Pod, Zeroable};
 use isometer_core::{PartId, Yaw};
 use isometer_mesh::{BodyMesh, Quad};
@@ -13,31 +5,21 @@ use sha2::{Digest, Sha256};
 
 use super::{Skeleton, SkinError, SkinSettings, WEIGHT_UNIT};
 
-/// One vertex at rest, in body space.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Pod, Zeroable)]
 pub struct SkinnedVertex {
     pub position: [f32; 3],
-    /// The face's unit normal, body space.
     pub normal: [f32; 3],
-    /// The voxel's material: its colour table index.
     pub palette: u32,
-    /// Joint indices; the first is the vertex's own part.
     pub joints: [u16; 4],
-    /// Whole multiples of `1 / WEIGHT_UNIT` that add to exactly one; a slot
-    /// past the vertex's joints weighs zero and names joint 0.
     pub weights: [f32; 4],
 }
 
-/// A body's skinned geometry, indexed triangles over [`Skeleton::of`]'s
-/// joints.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SkinnedMesh {
     pub vertices: Vec<SkinnedVertex>,
     pub indices: Vec<u32>,
-    /// The part of each joint, in joint order.
     pub parts: Vec<PartId>,
-    /// SHA-256 of the parts, vertices and indices: the pass's cache key.
     pub key: [u8; 32],
 }
 
@@ -50,13 +32,11 @@ fn inverse(yaw: Yaw) -> Yaw {
     }
 }
 
-/// Body space from a part's voxel space, in integers.
 fn to_body(at: [i32; 3], pivot: [i32; 3], yaw: Yaw, local: [i32; 3]) -> [i32; 3] {
     let swung = yaw.rotate([0, 1, 2].map(|k| local[k] - pivot[k]));
     [0, 1, 2].map(|k| at[k] + swung[k])
 }
 
-/// A part's voxel space from body space, in integers.
 fn to_local(at: [i32; 3], pivot: [i32; 3], yaw: Yaw, body: [i32; 3]) -> [i32; 3] {
     let back = inverse(yaw).rotate([0, 1, 2].map(|k| body[k] - at[k]));
     [0, 1, 2].map(|k| pivot[k] + back[k])
@@ -81,11 +61,6 @@ fn distance(p: [f32; 3], [lo, hi]: Box3) -> f32 {
     (gap[0] * gap[0] + gap[1] * gap[1] + gap[2] * gap[2]).sqrt()
 }
 
-/// Splits `scores` (joint, raw weight; own part first at 1) into at most
-/// four weights in whole `1 / WEIGHT_UNIT`s that sum to `WEIGHT_UNIT`: the
-/// largest raw weights are kept, then rounded down, and the remainder goes
-/// one unit at a time to the largest fractions, earlier joints first on a
-/// tie.
 pub(super) fn quantize(mut scores: Vec<(u16, f32)>) -> ([u16; 4], [f32; 4]) {
     scores.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
     scores.truncate(4);
@@ -113,7 +88,6 @@ pub(super) fn quantize(mut scores: Vec<(u16, f32)>) -> ([u16; 4], [f32; 4]) {
     (joints, weights)
 }
 
-/// The cuts of `[lo, hi]` along one axis by each box's band edges and faces.
 fn cuts(lo: f32, hi: f32, axis: usize, boxes: &[Box3], band: f32) -> Vec<f32> {
     let mut out = vec![lo, hi];
     for b in boxes {
@@ -130,8 +104,6 @@ fn cuts(lo: f32, hi: f32, axis: usize, boxes: &[Box3], band: f32) -> Vec<f32> {
 }
 
 impl SkinnedMesh {
-    /// A mesh over `parts`' joints from vertices and triangles a host built
-    /// itself, keyed by their content.
     pub fn new(vertices: Vec<SkinnedVertex>, indices: Vec<u32>, parts: Vec<PartId>) -> Self {
         let mut hash = Sha256::new();
         for part in &parts {
@@ -147,8 +119,6 @@ impl SkinnedMesh {
         }
     }
 
-    /// Weights `mesh`'s placements over `skeleton`, which must be
-    /// [`Skeleton::of`] the same mesh.
     pub fn build(
         skeleton: &Skeleton,
         mesh: &BodyMesh,
@@ -176,7 +146,6 @@ impl SkinnedMesh {
                 })?;
             quads.push(&part.quads);
         }
-        // Each part's surface box in body space, from its quads' corners.
         let boxes: Vec<Option<Box3>> = mesh
             .placements
             .iter()
@@ -193,7 +162,6 @@ impl SkinnedMesh {
         let (mut vertices, mut indices) = (Vec::new(), Vec::new());
         for (i, placement) in mesh.placements.iter().enumerate() {
             let (at, pivot, yaw) = (placement.pivot_at, placement.pivot, placement.yaw);
-            // Joined parts' boxes in this part's voxel space.
             let joined: Vec<(u16, Box3)> = skeleton.joints[i]
                 .parent
                 .into_iter()

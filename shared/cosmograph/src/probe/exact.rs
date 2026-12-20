@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The reference: the core's exact individual runner. Its own scheduler runs
-//! the periodic processes member by member. Then every competition runs
-//! against the members' state at the tick's start, member by member, its
-//! fights on copies of the two states; at the tick's end each member's
-//! takes settle through the interpreter (ruling 240). Collecting after each
-//! tick regroups equal neighbours in storage and changes no outcome.
-
 use super::{
     MealLog, Meeting, ProbeWorld, allocate,
     draws::Stream,
@@ -26,7 +16,6 @@ use std::collections::BTreeMap;
 pub struct ExactRun {
     pub sim: Simulation,
     pub work: Work,
-    /// Each hunt's meals, as the core's scheduler reports them.
     pub meals: MealLog,
 }
 
@@ -35,8 +24,6 @@ pub fn run_exact(world: &ProbeWorld, dynamics: u64, collect: bool) -> Result<Exa
     run_ordered(world, dynamics, collect, &order)
 }
 
-/// The exact run, handing `each` the world after every tick: the probe's
-/// `--trace` (rulings 610 and 642).
 pub fn run_exact_traced(
     world: &ProbeWorld,
     dynamics: u64,
@@ -47,8 +34,6 @@ pub fn run_exact_traced(
     run_with(world, dynamics, collect, &order, each)
 }
 
-/// Runs with the competitions resolved in `order`; any order gives the same
-/// world, since each resolves only against the tick's start.
 pub(super) fn run_ordered(
     world: &ProbeWorld,
     dynamics: u64,
@@ -94,8 +79,6 @@ fn run_with(
     Ok(ExactRun { sim, work, meals })
 }
 
-/// Every act a round settles must be accepted: the allocation never
-/// promises food the site lacks, nor settlement a reserve a member lacks.
 fn act(sim: &mut Simulation, id: Id, process: &str, work: &mut Work) -> Result<()> {
     let receipt = sim.execute(id, None, process, None);
     work.evaluations += 1;
@@ -140,8 +123,6 @@ fn round(
                 let Some(k) = c.kinds.iter().position(|k| e.traits.contains(&k.identity)) else {
                     continue;
                 };
-                // Equal members read alike, so the definition's query is
-                // asked once for the group.
                 if sim
                     .query(first, None, site, None, &c.kinds[k].hungry)
                     .is_ok()
@@ -201,7 +182,6 @@ fn round(
             }
         }
     }
-    // The tick's end: each member's takes settle, in identity order.
     for (id, taken) in takes {
         let member = sim
             .state()

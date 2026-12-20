@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Bounded opt-in wall timings. Nested spans overlap; never saved authority.
-//! `COSMOGRAPH_PROFILE_ACTIVE=1` logs each span; `=sum` totals them by label
-//! in memory instead, read back by [`totals`].
 use std::{
     collections::BTreeMap,
     sync::{
@@ -17,7 +11,6 @@ pub(crate) struct Span<'a> {
     label: &'a str,
     started: Option<Instant>,
 }
-/// Aggregate short operations without emitting a log line per posture.
 #[derive(Clone, Copy)]
 pub(crate) struct Clock(Option<Instant>);
 impl Clock {
@@ -40,7 +33,6 @@ pub(crate) fn counts(label: &str, values: &[(&str, usize)]) {
     }
 }
 static COUNT: AtomicUsize = AtomicUsize::new(0);
-/// Per label: nanoseconds spent, spans closed, and counts added by [`tally`].
 static TOTALS: Mutex<BTreeMap<String, [u128; 3]>> = Mutex::new(BTreeMap::new());
 fn mode() -> u8 {
     static MODE: OnceLock<u8> = OnceLock::new();
@@ -63,18 +55,14 @@ fn add(label: &str, slot: usize, value: u128) {
         totals.insert(label.to_owned(), t);
     }
 }
-/// Whether spans are summed, so a caller builds a label only then.
 pub(crate) fn summing() -> bool {
     mode() == 2
 }
-/// Adds `n` to a label's count where spans are summed.
 pub(crate) fn tally(label: &str, n: u64) {
     if mode() == 2 {
         add(label, 2, u128::from(n));
     }
 }
-/// The summed spans so far, by label: nanoseconds, spans closed and the
-/// count tallied; empty unless `COSMOGRAPH_PROFILE_ACTIVE=sum`.
 #[must_use]
 pub fn totals() -> Vec<(String, [u128; 3])> {
     let totals = TOTALS.lock().unwrap_or_else(PoisonError::into_inner);
@@ -105,7 +93,6 @@ impl Drop for Span<'_> {
     }
 }
 
-/// Log cap; `COSMOGRAPH_PROFILE_LIMIT` raises it for whole multi-tick runs.
 fn limit() -> usize {
     static LIMIT: OnceLock<usize> = OnceLock::new();
     *LIMIT.get_or_init(|| {

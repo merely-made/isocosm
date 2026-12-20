@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The player's draft (cases 1200, 1203; lineage-rounds D10 to D12).
-
 use super::tests::learned;
 use super::{boundary, draft, revise};
 use crate::development::{Soma, develop};
@@ -19,14 +14,12 @@ fn development(s: &Session, line: &str) -> Development {
     s.sim.state().lineages[line].development.clone().unwrap()
 }
 
-/// The kind `learned()` taught its line: in the lexicon, not the recipe.
 fn taught(s: &Session, line: &str) -> Key {
     let d = development(s, line);
     let named = d.recipe.kinds();
     d.lexicon.iter().find(|k| !named.contains(*k)).cloned().unwrap()
 }
 
-/// Every kind the world has that the line's recipe lacks.
 fn unnamed(s: &Session, line: &str) -> Vec<Key> {
     let named = development(s, line).recipe.kinds();
     s.sim.genesis().rules.kinds.keys().filter(|k| !named.contains(*k)).cloned().collect()
@@ -45,7 +38,6 @@ fn bearing(r: &Review) -> Vec<&Offer> {
     r.offers.iter().filter(|o| o.name.contains("-bears-")).collect()
 }
 
-/// The adult mass of the body `d` grows into, summed by hand.
 fn grown(s: &Session, d: &Development) -> u128 {
     let rules = &s.sim.genesis().rules;
     let soma = Soma {
@@ -65,9 +57,6 @@ fn revised(o: &Offer) -> &Development {
     }
 }
 
-/// Lines `a`, its child `b`, its grandchild `c` and an unrelated `x`, all
-/// of one kingdom, and the world's rules with a function-poor kind and a
-/// kind of the recipe's own function added.
 struct Tree {
     lines: BTreeMap<Key, Lineage>,
     rules: Rules,
@@ -128,22 +117,17 @@ fn needed_moves_by_each_term_alone() {
     let t = tree();
     let (u, f) = (t.unfamiliar.as_str(), t.familiar.as_str());
     assert_eq!(t.needed("a", "a", u), 1, "same line, same kingdom, unfamiliar");
-    // Kingdom alone: b is kin (distance 1); only its kingdom differs.
     let mut other = tree();
     other.lines.get_mut("b").unwrap().kingdom = "kingdom:elsewhere".into();
     assert_eq!(t.needed("a", "b", u), 1);
     assert_eq!(other.needed("a", "b", u), 2);
-    // Kinship alone: kingdoms equal, kind unfamiliar.
     assert_eq!(t.needed("a", "b", u), 1, "distance 1");
     assert_eq!(t.needed("a", "c", u), 2, "distance 2");
     assert_eq!(t.needed("a", "x", u), 3, "unrelated");
-    // Familiarity alone: the same eaters and donors with a known kind.
     assert_eq!(t.needed("a", "c", f), 1, "familiar takes one off");
     assert_eq!(t.needed("a", "x", f), 2);
-    // The floor.
     assert_eq!(t.needed("a", "a", f), 1);
     assert_eq!(t.needed("a", "b", f), 1);
-    // A missing line is of another kingdom and unrelated; a missing kind is unfamiliar.
     assert_eq!(t.needed("ghost", "a", u), 4);
     assert_eq!(t.needed("a", "a", "kind:ghost"), 1);
     assert_eq!(t.needed("a", "x", "kind:ghost"), 3);
@@ -162,7 +146,6 @@ fn a_kind_needing_three_meals_is_learned_at_the_third() {
     let mut lines = s.sim.state().lineages.clone();
     let far = lines.keys().find(|k| **k != line).cloned().unwrap();
     lines.get_mut(&far).unwrap().kingdom = lines[&line].kingdom.clone();
-    // An unrelated line of one kingdom, a kind its eater cannot know: 3.
     let asked = draft::needed(&lines, &rules, &line, &far, &kind);
     assert_eq!(asked, 3, "unfamiliar kinds from unrelated lines are slow to learn");
     let has = |lines: &BTreeMap<Key, Lineage>| {
@@ -215,10 +198,8 @@ fn a_survival_review_offers_only_this_rounds_kinds() {
     assert!(!names.is_empty());
     assert!(names.iter().all(|o| o.name.ends_with(&format!("-bears-{first}"))), "{names:?}");
     assert!(names.iter().all(|o| o.cost.is_some()));
-    // The same kinds, both in the lexicon, are offered when nothing is filtered.
     let all = review(&s, &line, Some(0));
     assert!(bearing(&all).iter().any(|o| o.name.ends_with(&format!("-bears-{second}"))));
-    // Ate nothing since: no variant.
     let none = review(&s, &line, Some(11));
     assert!(bearing(&none).is_empty());
     assert_eq!(none.offers[0].name, "candidate:stay");
@@ -238,7 +219,6 @@ fn a_variant_has_a_cost_and_a_budget_that_can_refuse_it() {
     let by_hand = grown(&s, revised(&offer)).saturating_sub(grown(&s, &had));
     assert_eq!(offer.cost, Some(by_hand));
     assert!(by_hand > 0, "bearing a kind adds mass");
-    // A budget of nought refuses it, saying how far over.
     rule(&mut s, Some(Draft { share: [0, 1] }));
     let r = review(&s, &line, Some(10));
     assert_eq!(r.budget, Some(0));
@@ -246,7 +226,6 @@ fn a_variant_has_a_cost_and_a_budget_that_can_refuse_it() {
     let why = format!("costs {by_hand} mg, {by_hand} mg over the budget of 0 mg");
     assert_eq!(r.offers[at].why_not.as_deref(), Some(why.as_str()));
     assert!(r.commit(at).is_none());
-    // A budget that covers it leaves it takeable, still carrying its cost.
     rule(&mut s, Some(Draft { share: [1_000_000, 1] }));
     let r = review(&s, &line, Some(10));
     assert!(r.budget.unwrap() >= by_hand);
@@ -254,7 +233,6 @@ fn a_variant_has_a_cost_and_a_budget_that_can_refuse_it() {
     assert!(r.offers[at].takeable() && r.offers[at].why_not.is_none());
     assert_eq!(r.offers[at].cost, Some(by_hand));
     assert!(r.commit(at).is_some());
-    // A budget exactly its cost is not over it.
     let (held, members) = boundary::standing(&s, &line);
     let top = u32::try_from(by_hand * u128::from(members)).unwrap();
     rule(&mut s, Some(Draft { share: [top, u32::try_from(held).unwrap()] }));
@@ -264,8 +242,6 @@ fn a_variant_has_a_cost_and_a_budget_that_can_refuse_it() {
     assert!(r.offers[at].takeable());
 }
 
-/// A kingdom pays more for a dear function and less for a cheap one, so the
-/// same variant costs more or less against the budget (case 1232).
 #[test]
 fn a_variant_bearing_a_dear_kind_costs_more_and_a_cheap_one_less() {
     let (mut s, line, _) = learned();

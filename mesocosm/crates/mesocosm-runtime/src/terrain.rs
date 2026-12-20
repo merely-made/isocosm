@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Game geometry answers a native declaration, never a player-driving edit.
-
 use cosmograph::{Session, operations::{Change, Geometry, Pending, Preparation, Resolution, Window},
     flows::FlowResult, simulation::Work};
 use cosmograph_overlay::{OrdinaryAccess, Seat, mesocosm::{TerrainGeometry, TerrainShape}};
@@ -40,8 +35,6 @@ pub(crate) fn resolved(pending: &Pending, actual: TerrainGeometry) -> Result<Res
     Ok(Resolution { request: request.clone(), geometry })
 }
 
-/// One atomic native tick. The active seat cannot turn observation into edits.
-/// A native NPC's operation still comes from its own chosen process.
 pub fn advance<R>(session: &mut Session, access: OrdinaryAccess, resolver: &mut R)
     -> Result<FlowResult<Work>, Refusal>
 where R: FnMut(&Pending) -> Result<TerrainGeometry, String> + ?Sized

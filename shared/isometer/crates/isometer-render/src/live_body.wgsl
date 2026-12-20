@@ -26,11 +26,9 @@ struct VertexOut {
     @location(4) expression_tail: vec4<f32>,
     @location(5) inspection_accent: f32,
     @location(6) @interpolate(flat) sprite_coverage: u32,
-    // World face normal, then the face shade baked into `color`.
     @location(7) @interpolate(flat) normal_shade: vec4<f32>,
 };
 
-// Each face shade names one axis direction (`geometry::face_shade`).
 fn face_normal(shade: f32) -> vec3<f32> {
     if (shade > 0.93) { return vec3<f32>(0.0, 1.0, 0.0); }
     if (shade > 0.82) { return vec3<f32>(0.0, 0.0, 1.0); }
@@ -44,9 +42,6 @@ fn face_normal(shade: f32) -> vec3<f32> {
 fn vs_main(input: VertexIn) -> VertexOut {
     let model = mat4x4<f32>(input.model_x, input.model_y, input.model_z, input.model_w);
     let world = model * vec4<f32>(input.position, 1.0);
-    // The vertex already carries material_colour(material) * face_shade(..).
-    // A table entry replaces only the material half of that product, so the
-    // face shading and the tint multiply exactly as they always have.
     var base = input.color;
     let entry = palette.entries[u32(input.material_shade.x)];
     if (entry.w > 0.5) {
@@ -87,22 +82,14 @@ fn fs_main(input: VertexOut) -> @location(0) vec4<f32> {
     let mark = tissue_mark(input.local_position, input.expression, input.expression_tail.x);
     var colour = input.color;
     if (all(mark >= vec3<f32>(0.0))) {
-        // Keep the face's structural light/dark contrast under the process
-        // mark, so expression does not flatten a readable voxel body.
         let shade = max(max(input.color.x, input.color.y), input.color.z);
-        // Retain the caller's body tint, including its deadened carrion tone.
         colour = mix(input.color, mark * shade, 0.72);
     }
     if (frame.slab_max_enabled.y > 0.5) {
-        // Replace the fixed face shade with the light block's.
         let lit = body_light(input.world_position, input.normal_shade.xyz);
         colour = colour / max(input.normal_shade.w, 0.001) * lit;
     }
-    // Selection remains an accent. Replacing the material colour with amber
-    // would conceal the tissue reading the inspection asked for.
     colour = mix(colour, vec3<f32>(1.0, 0.55, 0.10), input.inspection_accent * 0.28);
-    // Lens FRAME_FORMAT is Rgba8Unorm: it stores display values directly.
-    // The body's style, an instance lane (`BodyDisplay`, case 1178).
     if (input.expression_tail.z > 0.5) {
         return vec4<f32>(pow(max(pbr_neutral(colour), vec3<f32>(0.0)), vec3<f32>(1.0 / 2.2)), 1.0);
     }

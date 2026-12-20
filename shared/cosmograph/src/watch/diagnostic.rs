@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Optional native food observations, outside saved state and rules. Plans
-//! and refused staged effects are distinct from committed matter changes.
-
 use super::*;
 use crate::{rules::*, simulation::Receipt};
 use std::collections::BTreeMap;
@@ -27,8 +21,6 @@ type ExampleKey = (Key, Key, Option<Key>, Option<bool>, String, bool, String);
 type LifeKey = (Tick, Key, Key, String);
 type BirthKey = (Tick, Key, Key);
 
-/// Like the native debit capture, clones receive independent scratch.
-/// The enclosing Option keeps disabled observations off the lock path.
 #[derive(Debug)]
 pub(super) struct Sink(Mutex<Capture>);
 
@@ -230,7 +222,6 @@ impl Simulation {
         self.watch.diagnostic = Some(Sink(Mutex::new(Capture::new(config, self.state.tick))));
         Ok(())
     }
-    /// An owned immutable snapshot; no simulation record or RNG is touched.
     pub fn food_diagnostic(&self) -> Option<FoodDiagnosticReport> {
         self.watch.diagnostic.as_ref().map(|c| {
             let mut r = c.lock().report();
@@ -238,7 +229,6 @@ impl Simulation {
             r
         })
     }
-    /// Drain an interval outside an advance, retaining the capture settings.
     pub fn take_food_diagnostic(&mut self) -> Option<FoodDiagnosticReport> {
         let sink = self.watch.diagnostic.as_mut()?.get_mut();
         let mut out = sink.report();
@@ -430,7 +420,6 @@ impl Simulation {
             m.given = given.clone();
         }
     }
-    /// Whether a diagnostic observer is attached at all.
     pub(crate) fn diagnostic_attached(&self) -> bool {
         self.watch.diagnostic.is_some()
     }

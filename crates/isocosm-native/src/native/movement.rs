@@ -1,17 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The table's explicit native-cell batch (244), with current native control.
-//! This admits location only; it resolves no ruleset action, pace or collision.
-
 use super::{GameBindings, placement::place_character};
 use cosmograph::Session;
 use cosmograph_overlay::{EntityHandle, Intent, OrdinaryAccess, Seat,
     vtt::{TableActKind, VttIntent, VttIntentEnvelope}};
 use isometer_space::places::Places;
 
-/// Recheck the trusted host's cut against current native control. A caller's
-/// table owner, character metadata or proposed access never replaces it.
 pub(crate) fn current_access(session: &Session, access: OrdinaryAccess) -> Result<(), String> {
     if !session.sim.state().population.get(access.participant.0)
         .is_some_and(cosmograph::directing::is_participant)
@@ -26,9 +18,6 @@ pub(crate) fn current_access(session: &Session, access: OrdinaryAccess) -> Resul
     Ok(())
 }
 
-/// Body control stays with who plays the body (cases 1059, 1065): a player
-/// window acts for any body its participant plays, a GM window for its own
-/// bodies and those no one else plays.
 pub fn seat_controls(session: &Session, access: OrdinaryAccess, actor: u64) -> Result<(), String> {
     match access.seat {
         Seat::Player if !session.sim.plays_body(access.participant.0, actor) =>
@@ -42,9 +31,6 @@ pub fn seat_controls(session: &Session, access: OrdinaryAccess, actor: u64) -> R
     }
 }
 
-/// The trusted host supplies the ordinary seat cut; this function publishes
-/// native Patch entries and product positions together after the entire
-/// supplied batch accepts. There is no token-to-body or tile-to-cell inference.
 pub fn submit_table(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     envelope: &VttIntentEnvelope) -> Result<(String, Vec<u8>), String> {
     current_access(session, access)?;
@@ -54,7 +40,6 @@ pub fn submit_table(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
     let Intent::Game(VttIntent::Table(batch)) = &envelope.intent else {
         return Err("this play input requires an explicit native table batch".into());
     };
-    // Refuse a mixed unsupported batch before any accepted move is published.
     if batch.acts.iter().any(|act| matches!(&act.kind, TableActKind::Act { .. })) {
         return Err("table acts require an explicit ruleset-to-native resolution mapping".into());
     }

@@ -1,24 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Feeding by a weighted draw (ruling 287) as a crowd, under ruling 454.
-//! The core has every hunter draw its prey from the pass's start, among the
-//! members its selector accepts, each weighted by what it holds; the crowd
-//! draws each hunter's prey state, weighted by its members times what each
-//! holds, and which of the state's alike members it lands on, uniformly.
-//! Hunters landing on one prey share it: each takes its mouthful, computed
-//! of its own state, where the prey holds enough for all, or else the same
-//! fraction of it, floored, and the prey gives what they take as one share
-//! of the accounts the meal names. Each hunter's bite lands on one part,
-//! drawn by what each holds, and bites on one part share what it held as
-//! the pass began, each the same fraction, floored, as the core's plan
-//! shares a part's shortfall (454, 459). Each hunter's whole act then runs
-//! against its prey as the pass began, as the core's does, and takes what
-//! the part held of its share, or the part whole (459, 516). What it took lands on the prey as
-//! the hunters before it left it only where it fits, as a pass's acts land
-//! in the core: a bite of what the part still holds, a part taken whole
-//! only as the pass found it; otherwise the act is blocked.
-
 use super::{
     super::{
         aggregate::{self, Seen, Took, binds_target},
@@ -36,11 +15,9 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-/// A feeding process as the crowd runs it: its meal comes first.
 struct Meal<'a> {
     selector: &'a Target,
     of: &'a [Key],
-    /// The least a prey holds to be taken.
     least: u64,
 }
 
@@ -102,8 +79,6 @@ impl Meal<'_> {
 }
 
 impl Crowd<'_> {
-    /// One feeding process's pass over `hunters`, the states its gates let
-    /// through as the pass began.
     pub(super) fn hunt(&mut self, p: &Process, hunters: Vec<(Entity, u64, Who)>) -> Result<()> {
         let m = meal(p)?;
         let rules = &self.world.genesis.rules;
@@ -133,7 +108,6 @@ impl Crowd<'_> {
                 self.work.blocked += n;
                 continue;
             }
-            // What each of this state's hunters asks of its prey.
             let mouthful = aggregate::mouthful(p, &e, site, (rules, Some(&self.lineages)))?;
             at.entry(e.place).or_default().push((e, n, mouthful, who));
         }
@@ -151,7 +125,6 @@ impl Crowd<'_> {
         hunters: Vec<(Entity, u64, u64, Who)>,
     ) -> Result<()> {
         let rules = &self.world.genesis.rules;
-        // Kin are fed on only individually.
         if self.kin.values().any(|e| m.accepts(e, site, rules)) {
             return Err(format!("{}: the crowd hunts no kin", p.id));
         }
@@ -169,18 +142,13 @@ impl Crowd<'_> {
         let total = u64::try_from(weights.iter().sum::<u128>())
             .map_err(|_| "prey weigh too much to draw")?;
         if total == 0 {
-            // No prey: every hunter is blocked, as the core finds no target.
             self.work.blocked += hunters.iter().map(|h| h.1).sum::<u64>();
             return Ok(());
         }
         let domain = format!("probe-hunt:{}", p.id);
         let mut s = Stream::new(crate::draw(self.dynamics, &domain, &[self.tick, site]));
-        // Each hunter's prey state, by weight, then which of its members.
         let mut landed: BTreeMap<(usize, u64), Vec<usize>> = BTreeMap::new();
         for (h, (hunter, n, ..)) in hunters.iter().enumerate() {
-            // A single pass still combines coincident takes for its quotas.
-            // Each marked hunter draws over its own exact admitted pool;
-            // admitted prey retain their original whole-body weights.
             let admitted: Vec<bool> = prey.iter().map(|(e, _)| {
                 p.admits_meal(hunter, e, rules, &self.lineages)
             }).collect();
@@ -218,7 +186,6 @@ impl Crowd<'_> {
             offered.retain(|k, _| crate::meaning::matter(rules, k));
             let held: u128 = offered.values().map(|v| u128::from(*v)).sum();
             let asked: u128 = eaters.iter().map(|&h| u128::from(hunters[h].2)).sum();
-            // Each hunter's mouthful, or the same fraction of it, floored.
             let given: Vec<u64> = eaters
                 .iter()
                 .map(|&h| {
@@ -240,7 +207,6 @@ impl Crowd<'_> {
                     for (k, v) in &portion {
                         *left.get_mut(k).expect("a portion of what is left") -= v;
                     }
-                    // A prey with no parts to hold matter draws nothing.
                     let bitten = match bodied(was) {
                         true => anatomy::bitten_with_rules(was, rules, m.of, s.below(u64::MAX)),
                         false => None,
@@ -293,9 +259,6 @@ impl Crowd<'_> {
     }
 }
 
-/// Lands what a meal took on the prey as the hunt has left it, where it
-/// fits: a bite of what the part, or the ledger, still holds; a part taken
-/// whole only as the pass found it. Returns whether it landed.
 fn lands(took: &Option<Took>, was: &Entity, after: &mut Entity, bitten: Option<PartId>) -> bool {
     let holds =
         |l: &Ledger, t: &Ledger| t.iter().all(|(k, v)| l.get(k).copied().unwrap_or(0) >= *v);
@@ -338,9 +301,6 @@ fn lands(took: &Option<Took>, was: &Entity, after: &mut Entity, bitten: Option<P
     }
 }
 
-/// Bites landing on one part of the prey share what that part held as the
-/// pass began, account by account: each its bite, or the same fraction of
-/// it, floored, as the core shares a part's shortfall (454, 459).
 fn part_quotas(was: &Entity, bites: &mut [(Ledger, Option<PartId>)]) {
     let mut asked: BTreeMap<(PartId, Key), u128> = BTreeMap::new();
     for (portion, part) in bites.iter() {
@@ -362,7 +322,6 @@ fn part_quotas(was: &Entity, bites: &mut [(Ledger, Option<PartId>)]) {
     }
 }
 
-/// Whether a prey keeps its matter in parts, so a bite draws one.
 fn bodied(e: &Entity) -> bool {
     e.living().any(|(id, _)| e.bodied(id))
 }

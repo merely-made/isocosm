@@ -1,21 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The cambium lane, hosted: the vitals panel over the traced section.
-//!
-//! Genet does **not** own the window here. The runner diffs
-//! [`mesocosm_views::vitals_root`] into a `ScriptedDom`, Livery resolves the
-//! sheet and lays the tree out, its paint list lowers through
-//! `paint_list_render`, and [`crate::chrome`] rasterizes and blends it over the
-//! frame exactly as it does the minimap. The full host inversion — genet
-//! owning the window with the game view embedded as an external texture — is a
-//! scope decision that stays Mark's, and is not needed for a panel.
-//!
-//! No text rendering lives here or anywhere in this repo. Words are Livery's.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -34,38 +16,11 @@ use paint_list_api::{DeviceIntSize, PaintList as _};
 
 use crate::chrome::{Chrome, Raster};
 
-/// The panel's box, in pixels. It is also the raster's size, so the tree is
-/// laid out at the resolution it is shown at.
 const WIDTH: u32 = 300;
-/// Wider and taller since PE0, and wider **because** taller: the panel now
-/// carries a replacement reading and, when the support path has run short, a
-/// warning that states its evidence. Both wrap, so the box has to be sized for
-/// the longest of them — and a hundred extra pixels of width buys back more
-/// height than it costs, which keeps the ordinary panel from being mostly
-/// empty box waiting for a warning that is usually not there.
-/// Taller again since PE2: a body that has come to something carries three
-/// more rows — what, by what route, and what it grants — plus the last
-/// evidence, which wraps. The box is sized for the panel's fullest state
-/// (a gland, a discovery and a live warning at once) rather than its usual
-/// one, because a row that ran off the bottom would be worse than an empty
-/// margin. Two rows taller since the wound share and the mood joined it.
 const HEIGHT: u32 = 360;
 
-/// Distance from the frame's corner. Matches the minimap's, so the two chrome
-/// surfaces sit on one margin.
 const MARGIN: f32 = 12.0;
 
-/// How many steps a notice stays up.
-///
-/// Presentation-timed, in the world's own ticks: at the host's default two
-/// ticks a second (wing ruling 978) this is about two and a half seconds, and
-/// it stays put across a replay because it counts what the world counted
-/// rather than wall time. Nothing about it reaches the world, the trace, or
-/// the hash.
-///
-/// Retimed with the tempo (TD2: 150 steps at 60 t/s, then 25 at 10 t/s, were
-/// the same 2.5 s). A constant counted in ticks is only a duration relative to
-/// a tick rate, so it moves whenever the rate does.
 const NOTICE_STEPS: u64 = 5;
 
 type Runner = GenetAppRunner<Vitals, fn(&Vitals) -> VitalsChild, VitalsChild>;
@@ -73,23 +28,12 @@ type Runner = GenetAppRunner<Vitals, fn(&Vitals) -> VitalsChild, VitalsChild>;
 pub struct VitalsChrome {
     runner: Runner,
     raster: Raster,
-    /// Livery's retained text shaping. Reused across frames because building
-    /// a font context per frame is what makes a panel expensive.
     text: TextSystem,
     style_set: StyleSet,
     device: Device,
-    /// Advances with every relayout; the paint list carries it so a consumer
-    /// can tell one frame's list from the next.
     generation: u64,
-    /// The reading the raster currently holds. A frame whose vitals are
-    /// unchanged pays a read and no raster.
     shown: Option<Vitals>,
-    /// The notice on screen, the newest refusal,
-    /// and the step it stops being shown at.
     notice: Option<(String, u64)>,
-    /// The most energy the played critter has held this session — the bar's
-    /// denominator. The world has no capacity, so there is no other honest
-    /// one; a new body resets it.
     high_water: u64,
 }
 
@@ -114,9 +58,6 @@ impl VitalsChrome {
         }
     }
 
-    /// Takes the frame's reading and rasterizes it if it changed. `fresh` is
-    /// what the runtime applied this frame; a refusal among them starts the
-    /// notice's window.
     pub fn refresh<E>(
         &mut self,
         chrome: &Chrome,
@@ -133,7 +74,6 @@ impl VitalsChrome {
             .map(mesocosm_views::held_mg);
         match held {
             Some(energy) => self.high_water = self.high_water.max(energy),
-            // Control lost: the bar's scale went with the body.
             None => self.high_water = 0,
         }
         if let Some(words) = mesocosm_views::notice_in(fresh) {
@@ -163,7 +103,6 @@ impl VitalsChrome {
         self.raster_panel(chrome);
     }
 
-    /// Style, lay out, paint, lower, rasterize. The whole cambium frame.
     fn raster_panel(&mut self, chrome: &Chrome) {
         self.generation = self.generation.saturating_add(1);
         let dom = self.runner.dom();
@@ -186,8 +125,6 @@ impl VitalsChrome {
             &mut self.text,
             &HashMap::new(),
         ) else {
-            // A panel that will not lay out is not worth taking the game down
-            // for; the frame simply keeps the last raster.
             eprintln!("vitals: the panel did not lay out");
             return;
         };
@@ -226,18 +163,11 @@ impl VitalsChrome {
         )
     }
 
-    /// Bottom left, clear of the minimap in the opposite corner.
     fn placement(frame: (u32, u32)) -> (f32, f32, f32, f32) {
         let y = frame.1 as f32 - HEIGHT as f32 - MARGIN;
         (MARGIN, y.max(0.0), WIDTH as f32, HEIGHT as f32)
     }
 
-    /// This lane's retained DOM, where it sits in the window, and the sheet it
-    /// lays out under — what a `taproot::ProbeSurface` is made of. (DT4)
-    ///
-    /// The driver searches and asserts against exactly the tree this lane draws
-    /// from, so an `assert text` is a claim about what is on screen rather than
-    /// about a second rendering of it. See [`crate::drive`].
     pub fn probe(&self, frame: (u32, u32)) -> (cambium::DomHandle, [f32; 4], &'static str) {
         let (x, y, w, h) = Self::placement(frame);
         (

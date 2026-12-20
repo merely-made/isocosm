@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::Result;
 use cosmograph::{
     Execution, Session,
@@ -11,7 +8,6 @@ use cosmograph::{
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, fs, io::Write, path::Path};
 
-/// Latitude at a site centre, in the atlas viewer's six oriented cube faces.
 fn latitude(site: u64, n: u32) -> i64 {
     let (column, row) = (site as u32 % (3 * n), site as u32 / (3 * n));
     let face = (row / n * 3 + column / n) as usize;
@@ -26,9 +22,6 @@ fn latitude(site: u64, n: u32) -> i64 {
     ((v[1] / length).asin().to_degrees() * 100.0).round() as i64
 }
 
-/// A sibling founding with the same A1 organisms and stores. A year has 52
-/// weekly rounds; propagules can wake once per quarter. Eight units is the
-/// original A1 birth provision, so neither treatment buys cheaper daughters.
 pub(super) fn seasonal_parent(parent: &Path, destination: &Path) -> Result<()> {
     let source = Session::load_json(&fs::read(parent)?, Execution::Grouped)?;
     let genesis = source.sim.genesis();
@@ -63,8 +56,6 @@ pub(super) fn seasonal_parent(parent: &Path, destination: &Path) -> Result<()> {
     if grid.shape != "shape:sphere" {
         return Err("a spherical atlas is required".into());
     }
-    // Weekly time steps resolve the annual temperature wave and seed clocks.
-    // Suppress weather, drought and shading costs in this thermal comparison.
     g.rules.climate = Some(Climate {
         weather: 0,
         drought: [0, 1],
@@ -89,7 +80,6 @@ pub(super) fn seasonal_parent(parent: &Path, destination: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Read kept parentage and biological state without changing focus or pinning anybody.
 pub(super) fn family(session: &Session, ancestor: u64) -> Result<Value> {
     let state = session.sim.state();
     if state.population.get(ancestor).is_none() {
@@ -106,7 +96,6 @@ pub(super) fn family(session: &Session, ancestor: u64) -> Result<Value> {
         members.push(json!({"id":id, "parent":parent, "generation":generation,
             "alive":entity.alive,"dormant":session.sim.genesis().rules.dormant(entity),
             "site":entity.resident_site(),"journey":entity.journey}));
-        // Native ties are already ordered by subject, kind and object.
         let start = Relation::new(id, "sim:child", 0);
         for tie in state
             .relations

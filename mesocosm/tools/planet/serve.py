@@ -1,6 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-"""Serve a published founding and continue its native session on demand."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -9,6 +6,8 @@ import subprocess
 from threading import Lock
 from field_server import FieldTrip
 from urllib.parse import urlsplit, parse_qs
+
+CLI_DESCRIPTION = """Serve a published founding and continue its native session on demand."""
 
 HERE = Path(__file__).resolve().parent
 STATIC = {"": ("index.html", "text/html"), "globe.js": ("globe.js", "text/javascript"),
@@ -67,7 +66,7 @@ class Timeline:
 
 
 def run():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("directory", type=Path)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--port", type=int, default=0)

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #![cfg(feature = "endpoint")]
 
 use std::{collections::BTreeSet, path::Path};
@@ -133,8 +130,6 @@ fn installed_authored_ars_packs_change_a_running_table() {
     install::run_child();
 }
 
-// Run by the normal test in a new process so the edition root is beside the
-// test executable before the loader caches its first discovery.
 #[test]
 #[ignore = "worker launched by installed_authored_ars_packs_change_a_running_table"]
 fn installed_pack_worker() {
@@ -187,7 +182,6 @@ fn test_saved_winner(founder: &Campaign) {
     assert_eq!(read_policy(&host).1, 5);
 
     let conflict = format!("ars-conflict:{TARGET}");
-    // The choices are ordered by qualified ID. The narrow proposal sorts first.
     edit(&mut gm, &conflict, "vtt.ars-rules-prefer-0");
     edit(&mut gm, EDITOR, "vtt.ars-rules-save");
     assert_eq!(host.sequence(), sequence + 1);

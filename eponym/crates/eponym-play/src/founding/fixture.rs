@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The versioned native precise-contact pack selected by ruling 825.
-
 use cosmograph::rules::{Anchor, Development, Facing, Policy, Recipe, Tagma, Template};
 use cosmograph::simulation::Genesis;
 use serde::{Deserialize, Serialize};

@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 
 fn spec() -> CanonSpec {
@@ -140,7 +138,6 @@ fn a_correspondence_diff_names_exactly_the_bases_whose_effect_moved() {
         ],
         "glyph:1 kept effect:reference-1 and is not named"
     );
-    // The diff is a reading of two revisions, not a change to either.
     assert_eq!(original.spec(), &spec());
     assert!(original.correspondence_diff(&original).unwrap().is_empty());
     assert_eq!(

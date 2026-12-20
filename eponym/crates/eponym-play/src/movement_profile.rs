@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit anatomy roles used only by revision-two locomotion.
-
 use std::collections::BTreeSet;
 
 use isometer_core::PartId;
@@ -16,7 +11,6 @@ pub const MOVEMENT_PROFILE_REVISION: u32 = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MotionEnvelope {
-    /// The authored anatomy address that owns this explicit envelope.
     pub anchor: PartId,
     pub half_width: i64,
     pub height: i64,
@@ -24,7 +18,6 @@ pub struct MotionEnvelope {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SupportBand {
-    /// Body-document coordinates. A support contributes on positive overlap.
     pub min_y: i32,
     pub max_y: i32,
 }

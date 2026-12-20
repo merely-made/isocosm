@@ -1,5 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
 from contextlib import closing
 import json
 from pathlib import Path
@@ -23,8 +21,6 @@ def transfer(process, source, dest):
 
 class RecruitmentTest(unittest.TestCase):
     def test_dormant_daughter_becomes_established_and_carrion_is_excluded(self):
-        # The founder and seed share a site. The daughter wakes at age seven,
-        # then travels. The animal returns to the founder's dead tissue.
         g = {
             "population": {"groups": {"10": {"count": 1, "entity": {"lineage": "lineage:0"}}}},
             "sites": {"0": {}},

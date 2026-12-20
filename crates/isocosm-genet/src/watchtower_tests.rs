@@ -1,5 +1,3 @@
-//! The inhabited watchtower through the desktop host's real dispatch seam.
-
 mod atlas;
 mod performance;
 
@@ -18,9 +16,6 @@ type WatchtowerHarness = Harness<UiState, Logic, UiChild>;
 
 const WINDOW: (f32, f32) = (1_100.0, 820.0);
 
-/// Whether this receipt reads the DOM board's own elements, which under
-/// `ISOCOSM_SCENE_BOARD` the pane does not emit. Says so and asserts nothing;
-/// `super::scene_routing` is the scene arm's set.
 fn dom_board_only(what: &str) -> bool {
     if !crate::scene_board::enabled() {
         return false;
@@ -172,8 +167,6 @@ fn board_tile_clips_its_hit_area_to_the_visible_diamond() {
     }
 }
 
-/// Assemble the same application-owned pieces [`hooks::init`] supplies to the shared
-/// host, without a window or process-wide environment changes.
 fn watchtower() -> (WatchtowerHarness, Rc<RefCell<App>>) {
     let mut app = App::boot();
     let mut ui = UiState::new(demo_map());
@@ -201,9 +194,6 @@ fn watchtower() -> (WatchtowerHarness, Rc<RefCell<App>>) {
             fonts: Vec::new(),
             images: Vec::new(),
         },
-        // M4: the seven closures are the shared assembly's over the product
-        // impl. No capture policy here — the harness has no surface to read
-        // back, exactly as the old `capture.arm` no-opped without a directory.
         isomere::host::Assembly::new(crate::product::Isocosm(app.clone())).hooks(),
     );
     harness.layout_at(WINDOW.0, WINDOW.1);
@@ -272,9 +262,6 @@ fn watchtower_preview_commit_projects_inhabitants_and_reopens_checkpoint() {
         harness.state().turns.entries().contains(&TokenId(1)),
         "the generated hero is also in the live turn list"
     );
-    // The DOM board's pack sprite class. The scene board draws the same
-    // recipe as a live body instead, which `isocosm_views`'s own
-    // `every_demo_token_draws_from_its_own_recipe` is the receipt for.
     if !harness.state().scene_board {
         assert!(
             harness.with_dom(|dom| {
@@ -313,9 +300,6 @@ fn watchtower_preview_commit_projects_inhabitants_and_reopens_checkpoint() {
         ui.recompute_fog();
     });
 
-    // Stage an adjacent encounter with the normal editor move, then ask the
-    // actual sheet/action pump to resolve it. The generated stats, rather than
-    // substituted test sheets, must be sufficient to play.
     let beast_at = harness.state().map.token(beast).unwrap().at;
     let adjacent = [(beast_at.0 - 1, beast_at.1), (beast_at.0 + 1, beast_at.1)]
         .into_iter()
@@ -403,7 +387,6 @@ fn forest_region_doors_carry_the_character_and_sheet_between_sites() {
     let hero = TokenId(1);
     let sheet = harness.state().map.sheet(hero).unwrap().clone();
     assert_eq!(harness.state().campaign_maps.len(), 4);
-    // The first crossing uses the shipping Play click from Mira's spawn.
     harness.update(|ui| {
         ui.mode = EditMode::Play;
         ui.select_token(hero);
@@ -421,8 +404,6 @@ fn forest_region_doors_carry_the_character_and_sheet_between_sites() {
         Some("watchtower:forest-region")
     );
     assert_eq!(harness.state().world.overmap_for("dm").nodes.len(), 4);
-    // Stage each further departure with the editor, then resolve the normal
-    // doorway. This proves entry lookup and transfer, independently of budget.
     for (door, destination) in [
         ("stream-road", "watchtower:stream-clearing"),
         ("stream-road", "watchtower:forest-region"),

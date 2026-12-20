@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Held map knowledge: deliberate single-record learning and sharing by the
-//! played body, at the player's own cut.
-
 use chirograph::IntentEffect;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use cosmograph_overlay::{EntityHandle, Seat, vtt::{PartyAction, PartyIntent, VttIntent}};

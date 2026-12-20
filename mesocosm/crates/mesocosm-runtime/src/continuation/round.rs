@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use std::cell::RefCell;
 use super::*;
 use crate::{Refusal, runtime::foreground::MinuteWalks, succession};
@@ -53,8 +50,6 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
     }
     let ending_before = saved.ending;
     let mut ending = saved.ending;
-    // Under the world's rule each minute's foreground is stepped, windowed or
-    // not, and handed back to the clock (D51, D52).
     let mut advance = |session: &mut Session| {
         let handbacks = crate::profile::measure("round.foreground_step", || {
             match first_minute.take() {
@@ -63,17 +58,11 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
             }
         })?;
         let flows = driver.borrow_mut().advance_clock_with_geometry(session, geometry, &handbacks)?.flows;
-        // The minute's hunks, after its walks were checked against the
-        // geometry they planned on: those in view stepped and handed back,
-        // the rest settled where nothing steps (brief §9).
         crate::profile::measure("round.hunks", || cosmograph_host::drive::hunk_minute(session, &[participant]))?;
         Ok(flows)
     };
     let mut score = |session: &Session, lineage: &str, choice: &boundary::Candidate, ticks|
         scoring::score(session, &driver.borrow(), lineage, choice, ticks);
-    // A watcher's round, or a holder's with no living body to play: the sim's
-    // body-less round runs no epoch boundary and keeps no ending, so both run
-    // the clock and the ending here, and a holder's lineages report after.
     let holds = candidate.sim.holds(participant);
     let bodiless = saved.phase == LoopPhase::Watching
         || (saved.phase == LoopPhase::Running && super::holding::bodiless(&candidate, participant));
@@ -124,7 +113,6 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
     let mut next = driver.into_inner();
     next.refresh_with(&mut candidate, geometry).map_err(Refusal::Sim)?;
     saved.windows.absorb(&candidate.sim, &happenings, &flows);
-    // A holder's ended world is watched, as a watcher's is.
     if bodiless && world_end.is_some() { saved.phase = LoopPhase::Watching; }
     if !bodiless {
         let world_ended = happenings.iter().any(|h| matches!(h, Happening::WorldEnded { .. }));
@@ -132,7 +120,6 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
             let entry = candidate.entries.last().ok_or_else(|| Refusal::Sim("world end lacks its accepted clock entry".into()))?;
             world_end = Some(WorldEndSource { entry: entry.id.clone(), tick: candidate.sim.state().tick });
         }
-        // Continuous: a timed boundary opens the played line's review only after a call.
         let quiet = settings.rounds == Rounds::Continuous && !ending_before.call && !ending_before.forfeit
             && !happenings.iter().any(|h| matches!(h, Happening::ConditionMet { .. }));
         let opens: Vec<_> = happenings.iter().filter(|h|
@@ -141,7 +128,6 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
             succession::opened_for(&candidate, participant, &opens)
         };
         saved.ended_lineage = happenings.iter().find_map(|h| match h {
-            // A held surface's end is its holder's news, not the played line's.
             Happening::LineageEnded { lineage } if !candidate.sim.is_surface(lineage) => Some(lineage.clone()),
             _ => None,
         });
@@ -158,7 +144,6 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
         saved.proposed = super::restore::proposals(&saved, &candidate).map_err(Refusal::Sim)?;
     }
     saved.happenings = happenings;
-    // `since` only means something while waiting; keeping it zero leaves other saves as they were.
     if !ending.wait { ending.since = 0; }
     saved.ending = ending;
     saved.world_end = world_end;

@@ -1,5 +1,3 @@
-//! An ordinary seat learns a selected book's spell through its disclosed cards.
-
 use super::*;
 use chirograph::{ContentHash, ProjectionSession, ProjectionSnapshot, ResourceRequest};
 use cosmograph_overlay::ParticipantHandle;
@@ -15,8 +13,6 @@ const CHILD_TEST: &str = "family_guest::tests::ars::covenants_guest_process";
 const CHILD_HANDOFF: &str = "ISOCOSM_TEST_ARS_GUEST_HANDOFF";
 const PROBES: &str = "resource-probes.json";
 
-/// Use the product's normal sibling `packs` discovery in another process.
-/// Hold one executable hardlink and a copy of the base Ars edition only.
 struct GuestInstall {
     dir: PathBuf,
     child: Option<Child>,
@@ -24,9 +20,6 @@ struct GuestInstall {
 
 impl GuestInstall {
     fn start(&mut self, handoff: &std::path::Path, host_packs: &std::path::Path) {
-        // The optional remote runner transfers only the ordinary seat's
-        // invitation, table card and probe addresses. The host keeps its
-        // supplement, other contacts and the distinct replica's grant.
         if let Some(peer) = std::env::var_os("ISOCOSM_TEST_ARS_GUEST_SSH") {
             let runner =
                 PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../scripts/ars-guest.py");
@@ -44,8 +37,6 @@ impl GuestInstall {
         let install = self.dir.join("guest-install");
         let rules = install.join("packs").join("ars5");
         fs::create_dir_all(&rules).unwrap();
-        // The real base book fits in a few KiB. Bound copies even if a
-        // development installation beside the host binary has other files.
         let mut copied = 0;
         for file in fs::read_dir(host_packs.join("ars5")).unwrap() {
             let file = file.unwrap();
@@ -280,8 +271,6 @@ fn invited_seat_plays_selected_book_content_without_a_pack_download() {
             .values()
             .any(|draft| draft.choices.iter().any(|entry| entry.value == SPELL))
     );
-    // The guest never receives this grant. A separate opted-in peer must
-    // restore the signed checkpoint and catch up through the accepted choice.
     let (mut replica, _) =
         FamilyGuest::start(Arc::new(replica_identity), handoff, true, Arc::new(|| {})).unwrap();
     turns(

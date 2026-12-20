@@ -1,19 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The cells of a shape, column by column: the half-open runs `[y0, y1)` a
-//! vertical line through a column's centre spends inside it. Every shape
-//! but content is a union of convex pieces, so each piece gives one run and
-//! a route's or a wall's runs are merged. Doubled coordinates keep cell
-//! centres integral.
-
 use super::{Edit, Op, Shape, content, oriented};
 use crate::lift::Materials;
 use isometer_core::hunk::HunkContent;
 
-/// The runs of column `(x, z)` an edit writes, each with the material it
-/// writes there, sorted and disjoint. `held` is the content a content shape
-/// names; without it a content shape writes nothing.
 pub(crate) fn written(
     edit: &Edit,
     held: Option<&HunkContent>,
@@ -60,8 +48,6 @@ fn merge(runs: Vec<[i64; 2]>) -> Vec<[i64; 2]> {
     merged
 }
 
-/// The runs of column `(x, z)` inside `shape`, sorted and disjoint. A
-/// content shape's runs need its content: see [`written`].
 pub(crate) fn runs(shape: &Shape, x: i64, z: i64) -> Vec<[i64; 2]> {
     match shape {
         Shape::Content { .. } => Vec::new(),
@@ -116,9 +102,6 @@ fn sphere(c: [i64; 3], r: u64, x: i64, z: i64) -> Option<[i64; 2]> {
     (y0 < y1).then_some([y0, y1])
 }
 
-/// The run inside the capsule from `a` to `b`. Its squared distance along
-/// the column is convex in `y`, so the nearest cell is found by bisecting
-/// the forward difference and each end by bisecting the bound.
 fn capsule(a: [i64; 3], b: [i64; 3], r: u64, x: i64, z: i64) -> Option<[i64; 2]> {
     let d = [0, 1, 2].map(|k| i128::from(2 * (b[k] - a[k])));
     let den: i128 = d.iter().map(|v| v * v).sum();
@@ -143,7 +126,6 @@ fn capsule(a: [i64; 3], b: [i64; 3], r: u64, x: i64, z: i64) -> Option<[i64; 2]>
     };
     let r = r as i64;
     let (lo, hi) = (a[1].min(b[1]) - r - 1, a[1].max(b[1]) + r + 1);
-    // The least y whose forward difference is not negative.
     let (mut l, mut h) = (lo, hi);
     while l < h {
         let m = l + (h - l) / 2;

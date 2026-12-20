@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A deposit (D47, D48) end to end: a body pays a kind of matter from its
-//! reserve into the account its place holds, the place lets it decay to the
-//! soil, and the budget stays closed with the totals adding up.
-
 use super::{deposit::{Payer, install}, detritus_tests::founding};
 use crate::{Execution, Session, flows::MadeBy, rules::Grammar, simulation::Genesis};
 
@@ -12,14 +5,12 @@ const SLIME: &str = "deposit:slime";
 const RATE: u64 = 2;
 const DECAY: u64 = 1;
 
-/// The world with lineage 3's members at the first site, laying slime.
 fn world() -> (Genesis, String) {
     let mut g = founding(None).generate().unwrap();
     let site = *g.sites.keys().next().unwrap();
     for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == "lineage:3") {
         group.entity_mut().place = site;
     }
-    // The A1 world's accounts are matter:i-0 and matter:i-1; the first stands for a reserve.
     let reserve = "matter:3-0".to_string();
     let payer = Payer { marked: "ability:cycle-3", reserve: &reserve };
     install(&mut g, &payer, SLIME, RATE, DECAY).unwrap();

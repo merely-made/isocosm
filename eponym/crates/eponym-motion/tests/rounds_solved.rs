@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A borrowed round's minute re-solved with the real solver (case 1117).
-
 use cosmograph::{Execution, Session};
 use eponym_play::MotionInput;
 use eponym_play::contract::mode::actions::{Action, Run};
@@ -30,8 +25,6 @@ fn a_solved_minute_walks_and_replays() {
     eprintln!("a solved minute's motion action took {solved:?}, its advance {ticked:?}; {from:?} to {to:?}");
 }
 
-/// Case 1120: the standalone game records a walked minute as one intent,
-/// stepped locally by `GameState::predict`, and replays it with the solver.
 #[test]
 fn a_standalone_minute_is_one_intent_and_replays() {
     use eponym_play::fixtures::session::{advance_minute, timed_action_world_in_rounds_solving};

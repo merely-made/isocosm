@@ -1,14 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The individual runner's parties for the shared effect meanings: the
-//! staged bodies and site, a body's own matter routed through its parts.
-
 use super::*;
 
 impl Staged<'_> {
-    /// A take or give of a body's own matter, routed through its parts and
-    /// logged for the flow record; `None` where the key lives elsewhere.
     fn routed(&mut self, who: Binding, key: &str, amount: u64, give: bool) -> Option<Result<()>> {
         let Some(Holder::Entity(id)) = self.holder(who) else {
             return None;

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 #[test]
@@ -27,8 +24,6 @@ fn a_severed_part_leaves_the_next_frame_without_reuploading_the_rest() {
         let frame = harness::frame(&gpu, &mut producer, true);
         initial_stats.get_or_insert(producer.body_stats());
         let view = producer.presented_camera().expect("presented camera");
-        // The limb's own visible pixels: the target's nearest surface here is
-        // the limb, and the frame agrees the target is drawn.
         let region: Vec<[u32; 2]> = (0..SIZE[1])
             .flat_map(|y| (0..SIZE[0]).map(move |x| [x, y]))
             .filter(|[x, y]| {
@@ -36,10 +31,6 @@ fn a_severed_part_leaves_the_next_frame_without_reuploading_the_rest() {
                     && frame.ink(*x, *y) == Ink::Other
             })
             .collect();
-        // After removing this limb, a target pixel is truly vacated only if
-        // none of the target's surviving parts has a surface on the same ray.
-        // Reject views where the next part merely replaces the limb in front
-        // of the other body's pixels.
         let trace = view.trace().expect("presented camera trace");
         let remaining_bounds: Vec<_> = producer
             .drawn_parts(fixture.target)
@@ -91,8 +82,6 @@ fn a_severed_part_leaves_the_next_frame_without_reuploading_the_rest() {
     let after = harness::frame(&gpu, &mut producer, false);
     after.write_png("sever-after");
     let stats = producer.body_stats();
-    // Only the pixels the shortened body no longer reaches at all: what stands
-    // behind a lost limb is its own body, and it is allowed to show.
     let vacated: Vec<_> = region
         .iter()
         .filter(|[x, y]| !covers(&producer, fixture.target, view, *x, *y))

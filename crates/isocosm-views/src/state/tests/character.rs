@@ -1,5 +1,3 @@
-//! First-character authoring receipts.
-
 use super::*;
 
 #[test]

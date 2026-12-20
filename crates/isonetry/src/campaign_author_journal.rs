@@ -1,14 +1,9 @@
-//! Local recovery for a scope's acknowledgement. Its contents are provisional
-//! until an effective signed Gemot operation commits the exact preimage.
-
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
 use super::{AuthorRevocationFrontier, CampaignSyncError};
 
-/// Local storage for a manager gathering an author cutoff. Each file holds one
-/// scope's preimage; other scope lists are not part of that file.
 pub struct AuthorRevocationJournal {
     directory: PathBuf,
 }
@@ -49,8 +44,6 @@ impl PreparedAuthorCut {
 }
 
 impl AuthorRevocationJournal {
-    /// The operator chooses a private existing location alongside the working
-    /// log. Nothing in it is shared by the play or authoring transport.
     pub fn open(directory: &Path) -> Result<Self, CampaignSyncError> {
         if !directory.is_dir() {
             return Err(failure("the author-cut journal directory does not exist"));

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A round's handbacks through Mesocosm's clock (case 1080): an accepted one
-//! is drawn into the game, kept in its record and replays to the recorded
-//! hash; a refused one leaves the source unchanged and is reported.
 #![allow(dead_code)]
 
 use cosmograph::{Execution, Session, spatial as native};
@@ -13,7 +7,6 @@ mod fixtures;
 use fixtures::*;
 use std::collections::BTreeMap;
 
-/// The actor's handback to another supported stance in its site.
 fn handback(f: &Fixture) -> native::Handback {
     let sim = &f.session.sim;
     let t = sim.genesis().rules.spatial_templates.clone().unwrap();
@@ -30,8 +23,6 @@ fn handback(f: &Fixture) -> native::Handback {
     }
 }
 
-/// The game as a save writes it, read back against a session loaded from the
-/// session's own save.
 fn reload(f: &Fixture) -> (Game, Session) {
     let session = Session::load_json(&serde_json::to_vec(&f.session.save()).unwrap(), Execution::Grouped).unwrap();
     let game: Game = serde_json::from_slice(&serde_json::to_vec(&f.game).unwrap()).unwrap();

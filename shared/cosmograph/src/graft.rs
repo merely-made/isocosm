@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit paid carrying (TG3a/755), distinct from whole-meal incorporation
-//! (516). A process declares the operation; its logged act supplies the
-//! current branch address and complete attachment. Nothing chooses a mount.
-
 use crate::{Result, schema::*, rules::Verdict};
 use serde::{Deserialize, Serialize};
 
@@ -15,8 +8,6 @@ mod provenance;
 
 pub const KIND: &str = "graft:carry";
 
-/// The native lineage and domain of the carried arrangement, independent
-/// of the source stocks that later regrowth fills it with.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Origin {
@@ -33,7 +24,6 @@ pub struct Carry {
     pub attachment: isometer_core::Attachment,
 }
 
-/// Unsaved input scoped to one controlled native act, never to a tick.
 #[derive(Clone, Debug)]
 pub(crate) struct Input {
     pub actor: Id,
@@ -52,7 +42,6 @@ pub struct Preview {
     pub verdicts: std::collections::BTreeMap<PartId, Verdict>,
     pub holdings: Ledger,
     pub incoming_tissue_mg: u64,
-    /// The incoming portion charged to the cumulative refused-origin cap.
     pub refused_tissue_mg: u64,
     pub retained_tissue_mg: u64,
     pub compatibility: Option<crate::rules::GraftReceipt>,

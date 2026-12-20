@@ -1,12 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use super::advance::StagedAdvance;
 use crate::{Session, Command, flows::FlowResult};
 
-/// An advisory refusal for parents absent from the product's physical source.
-/// New successful arrivals and births still go to the ordinary provider.
 #[derive(Clone, Debug)]
 pub struct BirthFallback { pub known_parents: BTreeSet<Id>, pub refusal: String }
 
@@ -23,9 +18,6 @@ impl BirthFallback {
 }
 
 impl Session {
-    /// Batches only the refusal prefix before the next ordinary birth question.
-    /// Return receipts on pending attempts too: later answers must retain the
-    /// same request snapshots and callback order as individual retries.
     pub fn try_advance_birth_spatial_with_fallback(&mut self, ticks: Tick,
         terrain: &[TerrainResolution], steps: &[Resolution], arrivals: &[ArrivalResolution],
         births: &[BirthResolution], fallback: &BirthFallback)
@@ -33,7 +25,6 @@ impl Session {
         self.try_advance_round_spatial_with_fallback(ticks, terrain, steps, arrivals, births, &[], fallback)
     }
 
-    /// The same with a round's foreground handbacks (case 1080).
     #[allow(clippy::too_many_arguments)]
     pub fn try_advance_round_spatial_with_fallback(&mut self, ticks: Tick,
         terrain: &[TerrainResolution], steps: &[Resolution], arrivals: &[ArrivalResolution],
@@ -54,8 +45,6 @@ impl Session {
                     *self = candidate;
                     return Ok((SpatialAdvance::Advanced(FlowResult { tick, result: work, flows }), automatic));
                 }
-                // No discovery state publishes: the same authenticated command
-                // as individual callbacks, preserving their exact answer order.
                 let mut expanded = births.to_vec();
                 expanded.extend_from_slice(&automatic);
                 self.try_advance_round_spatial(ticks, terrain, steps, arrivals, &expanded, handbacks)?

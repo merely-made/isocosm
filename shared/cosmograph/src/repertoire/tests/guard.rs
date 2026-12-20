@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The repertoire with the guard rule (`ecology::guard`): the armour, spine
-//! and gland parts that need the rule lower only where it is set, with the
-//! strengths their traits give; mouths carry their attack and a detox organ
-//! its tolerance of toxin; a line takes one by editing, and the body regrown
-//! from it carries a part that works.
-
 use super::*;
 use crate::{
     ecology::{Guard, Ward},
@@ -37,7 +28,6 @@ fn parts_that_need_the_rule_lower_only_where_it_is_set() {
     }
     let named = Founding { repertoire: Some(Repertoire { only: BTreeSet::from(["part:plated-shell".into()]), ..Default::default() }), ..founding(None, false) };
     assert!(named.generate().unwrap_err().contains("needs the guard rule"));
-    // The rule adds no part that waits on another mechanic: the catalog's status is the rows'.
     assert!(catalog().parts().iter().filter(|p| needs_guard(p)).all(|p| matches!(p.status, crate::catalog::Status::Expressible { .. })));
 }
 
@@ -53,27 +43,23 @@ fn the_lowered_ports_carry_the_strengths_their_traits_give() {
     }
     assert_eq!(port(JAW_STRONG).strength(), Strength { crush: 6, ..Strength::NONE }, "a mouth carries the catalog's attack");
     assert_eq!(port("kind:catalog-fauna-broad-mouth-graze-producer").strength(), Strength { crush: 2, ..Strength::NONE });
-    // The piercing mouth, which the guard rule's by-kind attack made runnable, bites by pierce.
     let stylet = port("kind:catalog-fauna-piercing-graze-producer");
     assert!(stylet.is_mouth() && stylet.admits_live(NisKind::Producer));
     assert_eq!(stylet.strength(), Strength { pierce: 5, ..Strength::NONE });
     let part = catalog().part_by_key("part:fauna-piercing-graze-producer").unwrap();
     assert_eq!(lowering_for(part, true, false).unwrap_err(), "it needs the guard rule");
     assert!(port(ORGAN).tolerates(Tolerance::Toxin) && port(ORGAN).tolerates(Tolerance::DecomposerFlesh));
-    // Without the rule nothing carries a strength or a toxin tolerance.
     let plain = founding(all(), false).generate().unwrap();
     assert!(plain.rules.kinds.values().filter_map(|t| t.port).all(|p| p.strength().is_none() && !p.tolerates(Tolerance::Toxin)));
     assert!(g.rules.validate().is_ok());
 }
 
-/// `lineage` grown with the kind `named` as its tail.
 fn taking(g: Genesis, lineage: &str, kind: &str) -> Genesis {
     let name = format!("revision:repertoire-tail-{kind}");
     let d = offered(&g, lineage, &name);
     grown(g, lineage, d)
 }
 
-/// The strongest part of `lineage`'s founders' bodies by `read`, with the body.
 fn carrying(g: &Genesis, lineage: &str) -> crate::schema::Entity {
     g.population.groups.values().find(|g| g.entity.lineage == lineage).unwrap().entity.as_ref().clone()
 }
@@ -91,7 +77,6 @@ fn a_line_that_takes_armour_or_a_spine_has_a_part_that_works() {
     let body = carrying(&quill, "lineage:0");
     let (id, _) = body.living().find(|(_, p)| active(p).is_some_and(|p| p.strength().spine > 0)).expect("the spine is in the body");
     assert!(rule.spined(&body, id, rule.attack(IntakePort::none()), IntakePort::none()) > 0);
-    // It is held for the guard's rent, and the founded body is not.
     let cells = |e: &crate::schema::Entity| e.living().map(|(_, p)| p.cells.get("function:support").copied().unwrap_or(0)).sum::<u32>();
     assert!(cells(&body) > 0 && cells(&carrying(&g, "lineage:0")) == 0);
 }
@@ -104,7 +89,6 @@ fn gather(mut g: Genesis) -> Genesis {
     g
 }
 
-/// Lineage 3's meals of lineage 0 over 60 ticks: matter taken, the wards that acted, the rent paid, and whether the budget stayed closed.
 fn grazed(g: Genesis) -> (u64, Vec<crate::flows::Harm>, u64, bool) {
     let mut s = session(g);
     let total = s.sim.budget().total();

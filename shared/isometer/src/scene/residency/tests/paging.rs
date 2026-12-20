@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Receipts for the map that follows the framed bricks: retargets,
-//! refreshes, rebuilds and headroom.
-
 use super::*;
 
 #[test]
@@ -46,9 +37,6 @@ fn a_pan_retargets_and_the_map_reads_the_source() {
     );
 }
 
-/// A shrinking selection retargets like any other: a kept brick left in a
-/// slot past the resident count reads right, and an edit to it refreshes in
-/// place.
 #[test]
 fn a_shrinking_selection_retargets_and_edits_still_land() {
     let mut hills = Hills::new();
@@ -70,9 +58,6 @@ fn a_shrinking_selection_retargets_and_edits_still_land() {
     );
     assert_reads(&map, &residency.borrow(), &hills);
 
-    // The case a packed map never meets: a kept brick in a slot past the
-    // resident count, with a column whose surface lies inside it, so an edit
-    // can move that surface without touching any other brick.
     let origin = map.origin();
     let slot = |key: [i16; 3]| {
         let coord = [0, 1, 2].map(|i| (i32::from(key[i]) - i32::from(origin[i])) as u32);
@@ -93,7 +78,6 @@ fn a_shrinking_selection_retargets_and_edits_still_land() {
         .find_map(|key| inside(key).map(|column| (key, column)))
         .expect("the pan leaves a kept brick past the resident count");
 
-    // The edit: that column's surface moved within the brick's layer.
     let (surface, low) = (hills.surface(x, z), i32::from(kept[1]) * BRICK);
     let moved = if surface + 1 < low + BRICK {
         surface + 1
@@ -125,9 +109,6 @@ fn an_edit_to_an_absent_brick_lands_when_it_returns() {
     step(&residency, &mut map, &hills, &away, &[]);
     assert!(!residency.borrow().resident().contains(&absent));
 
-    // Lower every column of the absent brick's footprint to the floor: every
-    // one stood at least two voxels, so its bytes are sure to change, and one
-    // voxel still stands, so it is still framed when the view comes back.
     let before = hills.brick(absent);
     let origin = key_origin(absent).map(|v| v as i32);
     for dz in 0..BRICK {
@@ -167,8 +148,6 @@ fn a_requested_rebuild_replaces_the_map() {
     );
 }
 
-/// Framing may change its omitted outer bricks while retaining exactly the
-/// same keys. Reporting that demand must not pretend the atlas changed.
 #[test]
 fn current_overflow_changes_without_uploading_the_same_retained_keys() {
     let hills = Hills::new();
@@ -200,10 +179,6 @@ fn current_overflow_changes_without_uploading_the_same_retained_keys() {
     }
 }
 
-/// The capacity is every brick the card allows, in whole rows of 256 slots
-/// less the air slot, and modulus builds a map of exactly that capacity:
-/// the historical atlas, one row, a budget between rows, the 8 MiB default,
-/// and a card whose texture edge binds before the budget.
 #[test]
 fn the_capacity_is_the_atlas_the_card_allows() {
     let row = 16 * 16 * 512;
@@ -226,10 +201,6 @@ fn the_capacity_is_the_atlas_the_card_allows() {
     }
 }
 
-/// Headroom: a pointer volume reserving spare layers takes an edit that lifts
-/// the terrain's tallest point into them as a retarget, and only an edit past
-/// them rebuilds. The control is the same edits with no headroom, where the
-/// first one already rebuilds.
 #[test]
 fn an_edit_within_the_headroom_retargets_and_one_past_it_rebuilds() {
     for headroom in [1, 0] {
@@ -243,7 +214,6 @@ fn an_edit_within_the_headroom_retargets_and_one_past_it_rebuilds() {
         let reserved = residency.borrow().stats().reserved;
         assert_eq!(reserved, [0, 1 + headroom as i16], "headroom {headroom}");
 
-        // Into the next layer: surface 20 is layer 2.
         let dirty = lift(&mut hills, 20);
         let next = frame(&hills, [0.0, 0.0]);
         assert_eq!(next.layers(), Some([0, 2]));
@@ -271,8 +241,6 @@ fn an_edit_within_the_headroom_retargets_and_one_past_it_rebuilds() {
         assert_eq!(stats.extent, residency.borrow().stats().extent);
         assert_reads(&map, &residency.borrow(), &hills);
 
-        // Lowered again: nothing rebuilds for height. The layer-2 brick is
-        // gone, so the framing shrinks, and the map retargets to it.
         let dirty = lift(&mut hills, 5);
         let lowered = frame(&hills, [0.0, 0.0]);
         step(&residency, &mut map, &hills, &lowered, &dirty);
@@ -281,7 +249,6 @@ fn an_edit_within_the_headroom_retargets_and_one_past_it_rebuilds() {
         assert_eq!(stats.reserved, [0, 2]);
         assert_reads(&map, &residency.borrow(), &hills);
 
-        // Past the headroom: surface 28 is layer 3.
         let dirty = lift(&mut hills, 28);
         let past = frame(&hills, [0.0, 0.0]);
         assert_eq!(past.layers(), Some([0, 3]));
@@ -298,9 +265,6 @@ fn an_edit_within_the_headroom_retargets_and_one_past_it_rebuilds() {
     }
 }
 
-/// New settings rebuild the map at them, and the headroom reserves pointer
-/// layers above the terrain across and up: the camera leans, so a taller slab
-/// is seen over a wider stretch of ground.
 #[test]
 fn settings_rebuild_the_map_at_their_headroom() {
     let hills = Hills::new();

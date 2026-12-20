@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Atomic receipts for diagnostic observations outside native world authority.
-
 use super::{MONTH_TICKS, MONTHS, Report, Session, identity::Inputs, snapshot, take};
 use serde::Serialize;
 use serde_json::Value;
@@ -25,8 +20,6 @@ pub struct Run {
 
 #[derive(Serialize)]
 pub struct Interval {
-    /// An initial state is sampled separately; intervals contain native work in
-    /// (from_elapsed_ticks, through_elapsed_ticks], with no synthesized rows.
     pub from_elapsed_ticks: u64,
     pub through_elapsed_ticks: u64,
     pub native_observations: Value,
@@ -94,8 +87,6 @@ fn unchanged(file: &super::identity::FileIdentity) -> bool {
     now.sha256 == file.sha256 && now.bytes == file.bytes
 }
 
-/// Every native minute runs. Batches only bound operation budgets and progress
-/// publication; the observer never selects a process, a target or an outcome.
 pub fn advance(s: &mut Session, report: &mut Report, inputs: &Inputs, path: &Path) {
     let horizon = MONTHS * MONTH_TICKS;
     let started = s.sim.state().tick;

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Consequential goal notes and their derived causal threads (D31,866).
-//! Explicit participation is distinct from an act's immediate cause.
-
 use crate::{Result, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,7 +5,6 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const ADOPT: &str = "goal:adopt";
 pub const PARTICIPATE: &str = "goal:participate";
 pub const END: &str = "goal:end";
-/// These kinds are authored vocabulary, never added to an older founding.
 pub const NOTE_KINDS: [&str; 3] = [ADOPT, PARTICIPATE, END];
 
 mod directives;
@@ -36,12 +29,10 @@ pub struct End { pub event: Event, pub ending: Ending }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CauseLink { pub event: Key, pub cause: Key }
 
-/// Actual native state at adoption, captured internally and replayed exactly.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AdoptionCut { pub tick: Tick, pub next_action: u64, pub events: BTreeSet<Key> }
 
-/// A reading of notes and events, not independently saved Arc state.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Thread {
     pub goal: Key,
@@ -83,7 +74,6 @@ impl Simulation {
         Ok(act)
     }
 
-    /// Admit an explicit goal record atomically. This grants no body control.
     pub(crate) fn goal_change(&mut self, change: &Change) -> Result<String> {
         let notes = self.goal_change_notes(change,&self.state.notes,None,self.state.next_action,false)?;
         let held = self.state.notes.len().checked_add(notes.len()).ok_or("goal note count overflow")?;
@@ -98,7 +88,6 @@ impl Simulation {
         Ok(format!("goals recorded: {count}"))
     }
 
-    /// Prepare notes against the chosen read cut; only the caller's Stage publishes them.
     fn goal_change_notes(&self, change: &Change, visible: &[Note], pending: Option<&Event>,
         next_action: u64, framed: bool) -> Result<Vec<Note>> {
         let (actor,event,kind,goals) = match change {
@@ -170,7 +159,6 @@ impl Simulation {
         goals.iter().map(|goal| self.goal_thread(goal)).collect()
     }
 
-    /// Trusted source witness. Knowledge-filtered hooks do not expose other event IDs.
     pub fn goal_adoption_cut(&self, goal: &str) -> Result<AdoptionCut> {
         self.goal_adoption_cut_in(goal,&self.state.notes,None,self.state.next_action)
     }
@@ -193,7 +181,6 @@ impl Simulation {
         Ok(cut)
     }
 
-    /// Retained immediate cause edges and explicit goal service stay separate.
     pub fn goal_thread(&self, goal: &str) -> Result<Thread> {
         self.goal_thread_in(goal,&self.state.notes,None,self.state.next_action,false)
     }

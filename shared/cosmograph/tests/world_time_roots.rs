@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1114: an ordinary world-time producer keeps its protected store in
-//! native body parts, alongside the exposed tissue that grazing can remove.
-
 use cosmograph::{
     Command, Execution, Founding, Session,
     bodied::Bodies,
@@ -78,8 +72,6 @@ fn allocation(e: &Entity, rules: &Rules) -> (u64, u64) {
         })
 }
 
-/// A controlled loss of tissue in the founding, before native conservation is
-/// established. Every later change is an ordinary admitted action.
 fn fixture_genesis(stored: u64, exposed: u64) -> (Genesis, Id, Id) {
     let mut g = founding(9);
     let plant = *g
@@ -243,8 +235,6 @@ fn root_regrowth_moves_two_into_denuded_parts_and_replays() {
 fn regrowth_runs_on_the_plants_own_240_minute_clock() {
     for mode in [Execution::Individuals, Execution::Grouped] {
         let (mut g, plant, _) = fixture_genesis(20, 0);
-        // Keep the actual generated regrowth and death definitions; other
-        // organisms cannot graze this timing control while it waits.
         g.rules
             .processes
             .retain(|id, _| id == "ecology:regrow-0" || id == "ecology:death-0");
@@ -407,8 +397,6 @@ fn repeated_native_grazing_wounds_exposed_parts_without_eating_the_root() {
         let (mut s, plant, grazer) = fixture(20, 40, mode);
         let mut meals = 0;
         for _ in 0..100 {
-            // Rent keeps this real grazer below satiety without discarding its
-            // meals or bypassing the body's native accounting.
             act(&mut s, grazer, None, "ecology:upkeep-1");
             if act(&mut s, grazer, Some(plant), "ecology:feed-1").accepted() {
                 meals += 1;

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Generated site-grain reproduction can contribute to a population row
-//! without writing personal history. Direct acts and physical birth offers
-//! still use the individual path.
-
 use crate::{rules::{Causation, Effect, Process}, schema::{Entity, Id, Method}, Simulation};
 
 impl Simulation {

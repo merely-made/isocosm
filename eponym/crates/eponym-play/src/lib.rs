@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's play over Cosmograph (wing rulings 239, 597, 669, 671 and 755):
-//! what the game keeps once its world runs on the sim. The world, bodies,
-//! needs, wounds, items, edits, deeds and knowing are the sim's; this crate
-//! drives a sapient player's subject through native commands and keeps
-//! what the sim's laws exclude, handed back to the game (669): motion,
-//! timed actions, strike resolution, techniques, sheets, admitted anatomy
-//! snapshots, control and the glyph reading's game half. Population,
-//! projects and the autonomous round retired with the legacy world: the
-//! sim advances every living member, and its record is native (770, 771).
-
 pub mod anatomy;
 pub mod bodies;
 pub mod combat;

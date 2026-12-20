@@ -1,7 +1,3 @@
-//! Explicit exporter for the region lane's headed read: the `mill-ford`
-//! quick-start pack (case 1023) founded as a native table whose host holds
-//! the GM seat. Test-only, never a shipping campaign preset.
-
 use super::*;
 use cosmograph::{Command, Execution, Session, schema::Id};
 use cosmograph_host::world::World;
@@ -11,11 +7,9 @@ use isocosm_core::{MapDocument, TurnList};
 use isonetry::NativeTable;
 use std::{collections::BTreeMap, path::PathBuf};
 
-// The H7 fixture's party handle and relation, so no new keys are made.
 const PARTY: &str = "party:band";
 const MEMBER: &str = "relation:member-of-band";
 
-/// The smallest valid table content: one map and one storylet, no world facts.
 fn draft() -> CampaignDraft {
     let mut world = CampaignWorld::default();
     world.storylets.insert("final".into(), StoryletProposal { key: "final".into(),
@@ -48,9 +42,6 @@ fn founded(seed: u64) -> (World, Id, isocosm_native::founding::Content,
     (world, host, content, origin)
 }
 
-/// Run with `ISOCOSM_REGION_FIXTURE_DIR` naming an existing folder; it
-/// writes `campaigns/region_quickstart.redb` there, launched with
-/// `--campaign region_quickstart` from that folder.
 #[test]
 #[ignore = "explicit region-lane headed fixture exporter"]
 fn export_region_quickstart_for_headed_read() {
@@ -59,7 +50,6 @@ fn export_region_quickstart_for_headed_read() {
     assert!(root.is_dir(), "the receipt folder must already exist");
     let path = root.join("campaigns").join("region_quickstart.redb");
     assert!(!path.exists(), "refusing to overwrite an existing campaign fixture");
-    // A seed nobody chose (Method 1), printed so the run can be found again.
     let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos() as u64;
     let (world, host, content, origin) = founded(seed);
     let game = GameBindings::decode(&[]).unwrap().encode().unwrap();

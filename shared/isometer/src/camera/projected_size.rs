@@ -1,13 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{SlabCamera, clip_xyw};
 
-/// Larger of the projected width and height of a world AABB, in pixels.
-/// The bounds can extend past the viewport: panning across the screen edge
-/// should not reduce a subject's detail. Perspective bounds are clipped at
-/// near and far before dividing by depth. Returns `None` for invalid inputs
-/// or bounds entirely beyond either perspective depth plane.
 pub fn projected_size(
     camera: SlabCamera,
     (min, max): ([f32; 3], [f32; 3]),
@@ -29,7 +21,6 @@ pub fn projected_size(
                 max[axis]
             }
         });
-        // Same clip x, y and w as the raster. For a slab w is always 1.
         clip_xyw(matrix, world)
     });
     if !corners.iter().flatten().all(|v| v.is_finite()) {
@@ -50,7 +41,6 @@ pub fn projected_size(
             if (frustum.near..=frustum.far).contains(&point[2]) {
                 include(point);
             }
-            // Each edge runs from an unset corner bit to the same bit set.
             for axis in 0..3 {
                 let other = corner | (1 << axis);
                 if other == corner {

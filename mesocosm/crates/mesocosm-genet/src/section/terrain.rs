@@ -1,13 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Host presentation presets. They never enter a world or a played trace.
-
 use super::{Grade, PALETTE, Section};
 use isometer::lens::{TerrainAppearance, TerrainPalette};
 use isometer::space::Materials;
 
-/// Initial display grain. Camera paging may increase it to fit its atlas.
 pub fn terrain_cell(half_height:f32) -> i64 {
     ((half_height/96.0).ceil().max(1.0) as u32).next_power_of_two() as i64
 }
@@ -69,8 +63,6 @@ impl Section {
     }
 }
 
-/// Bind the lift's world-local ids once, for both terrain looks. Water is
-/// still opaque geometry; its colour must not fall through to unknown.
 fn terrain_palette(style: TerrainStyle, materials: Materials) -> TerrainPalette {
     let [soil, rock, unknown] = terrain_colours(style);
     TerrainPalette::new([unknown])
@@ -141,7 +133,6 @@ impl TerrainStyle {
         }
     }
 
-    /// The living site uses a continuous grade; classic retains the retro fog bands.
     pub fn resolved(self) -> Self {
         match self {
             Self::Auto => Self::Habitat,

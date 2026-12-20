@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The agentless hazard in generated worlds (the 2026-10-18 note to ruling
-//! 227): the probe's definition, drawn per world, on bodied lineages only.
-
 use cosmograph::{Execution, Founding, Session, bodied::Bodies, harm::{hazard, rest}, simulation::Genesis};
 use std::collections::BTreeSet;
 
@@ -22,7 +16,6 @@ fn world(seed: u64, bodies: Option<Bodies>) -> Genesis {
     .unwrap()
 }
 
-/// Mesocosm's bodies: the default with the probe's hazard (704).
 fn on() -> Bodies {
     Bodies {
         hazard: hazard::RATE,
@@ -55,7 +48,6 @@ fn the_hazard_and_rest_join_bodied_worlds_that_ask_for_them_on_bodied_lineages_o
     assert_eq!(p.target.as_ref().unwrap().among, bodied);
     assert!(g.rules.processes.contains_key(rest::ID), "a world that wounds also rests");
     assert!(g.rules.processes[rest::ID].target.is_none(), "any lineage rests");
-    // The generator's own default has none, and bare worlds have no bodies.
     for none in [world(3, None), world(3, Some(Bodies::default()))] {
         assert!(!none.rules.processes.contains_key(hazard::ID));
         assert!(!none.rules.processes.contains_key(rest::ID));
@@ -80,7 +72,6 @@ fn a_world_draws_its_rate_within_the_range_and_the_probe_defines_the_process() {
     let mut ours = world(3, Some(on())).rules.processes[hazard::ID].clone();
     ours.target.as_mut().unwrap().among.clear();
     let (a, b) = (serde_json::to_value(&ours).unwrap(), serde_json::to_value(theirs).unwrap());
-    // The same definition: only the drawn amounts differ.
     assert_eq!(a["causation"], b["causation"]);
     assert_eq!(a["requires"], b["requires"]);
     assert_eq!(a["target"], b["target"]);
@@ -101,7 +92,6 @@ fn the_hazard_wounds_generated_worlds_rest_heals_them_and_a_rate_of_nought_never
     };
     let mut hashes = Vec::new();
     for mode in [Execution::Individuals, Execution::Grouped] {
-        // Wounds with no rest to heal them stay.
         let mut s = Session::new(without_rest(hits.clone()), mode).unwrap();
         let matter = s.sim.matter();
         assert_eq!(wounded(&s), 0);
@@ -109,7 +99,6 @@ fn the_hazard_wounds_generated_worlds_rest_heals_them_and_a_rate_of_nought_never
         assert!(wounded(&s) > 0, "{mode:?}: a hit every tick wounds someone");
         assert_eq!(s.sim.matter(), matter, "{mode:?}: spills stay in the world");
         hashes.push(s.sim.state_hash());
-        // With it, every body that can pay a quarter of a cell rests.
         let mut s = Session::new(world(5, Some(hits.clone())), mode).unwrap();
         s.sim.watch(rest::ID);
         let matter = s.sim.matter();
@@ -117,7 +106,6 @@ fn the_hazard_wounds_generated_worlds_rest_heals_them_and_a_rate_of_nought_never
         assert!(!s.sim.take_watched().is_empty(), "{mode:?}: the wounded rest");
         assert_eq!(s.sim.matter(), matter, "{mode:?}: and rest pays the soil");
         hashes.push(s.sim.state_hash());
-        // A rate of nought is the control: nothing wounded, nothing rests.
         let mut s = Session::new(world(5, Some(Bodies::default())), mode).unwrap();
         s.sim.watch(rest::ID);
         s.advance(24).unwrap();

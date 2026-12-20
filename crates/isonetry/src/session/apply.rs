@@ -1,15 +1,5 @@
-//! Applying a `GameEvent` to a `GameSnapshot`.
-//!
-//! Pure and total: the same event applied to the same snapshot gives the same
-//! result on every peer, which is what lets the ordered log stand in for
-//! consensus.
-//!
-//! Split out of `session.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
-/// Why a [`GameEvent`] was rejected rather than applied. Turn ops that name a
-/// token validate its existence, so a stale intent cannot desync the order.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GameError {
     Core(EventError),
@@ -18,10 +8,7 @@ pub enum GameError {
     UnknownItem(ItemId),
     DuplicateItem(ItemId),
     SameInventoryTransfer(TokenId),
-    /// A resolution addressed a token with no sheet, so it could not be applied
-    /// whole. Rejected rather than half-applied.
     UnsheetedTarget(TokenId),
-    /// A travel event for a token not standing on a transition point.
     NotOnTransition(TokenId),
     ConflictingGeneration(String),
     InvalidGeneration(GenerationRecordError),
@@ -33,14 +20,11 @@ pub enum GameError {
 
 const MAX_GENERATION_VALUE_DEPTH: usize = 16;
 
-/// Hand a fresh set of beats to every peer's board. Bumping the sequence is what
-/// makes two identical consecutive strikes play twice rather than once.
 pub(crate) fn play_beats(state: &mut GameSnapshot, beats: Vec<isocosm_core::Beat>) {
     state.last_beats = beats;
     state.beat_seq = state.beat_seq.wrapping_add(1);
 }
 
-/// Append a roll to the shared log, dropping the oldest past the cap.
 pub(crate) fn push_roll(state: &mut GameSnapshot, record: &isocosm_core::RollRecord) {
     state.roll_log.push(record.clone());
     let overflow = state
@@ -90,21 +74,12 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
             Ok(())
         },
         GameEvent::TurnAdvance => {
-            // The fallen do not get a turn. Deterministic and replicated: the
-            // skip is computed from state every peer already has, so nobody has
-            // to be told about it separately.
             let before = state.turns.round();
             let map = &state.map;
             state.turns.advance_skipping(|id| map.is_defeated(id));
-            // A turn beginning wipes the token's per-turn counters: its action
-            // economy refills, its multiple-attack penalty resets. The substrate
-            // clears the named ledger without knowing what any counter meant.
             if let Some(active) = state.turns.active() {
                 state.map.clear_turn_counters(active);
             }
-            // A completed round is elapsed time: tick the location's clock by
-            // however many rounds the wrap crossed. Time is a campaign feature,
-            // so a bare board with no stored map keeps no clock.
             let elapsed = state.turns.round().saturating_sub(before);
             if elapsed > 0 && state.native.is_none() {
                 if let Some(active) = state.active_map.clone() {
@@ -122,22 +97,11 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
             Ok(())
         },
         GameEvent::ActionResolved(res) => {
-            // The idempotency rule. A verdict is taken once, named by the
-            // request the authority stamped on it: a retransmit, a log replayed
-            // over a state that already holds it, or an app that commits the
-            // same answer twice all land here and change nothing. By identity,
-            // not by content -- two identical strikes are two verdicts and both
-            // must land, which is why the check is on the id and not on the
-            // event.
             if state.applied_actions.contains(&res.request) {
                 return Ok(());
             }
             require_token(state, res.actor)?;
             require_token(state, res.target)?;
-            // Every delta must address a token that actually has a sheet. A
-            // resolution that would half-apply is rejected whole, so a peer
-            // either takes all of an action or none of it and the hashes cannot
-            // drift apart.
             if res
                 .deltas
                 .iter()
@@ -148,9 +112,6 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
             for delta in &res.deltas {
                 state.map.apply_delta(delta);
             }
-            // Forced movement is truth, so it lands here, in the ordered log,
-            // where every peer applies the identical tile. A stagger beat never
-            // reaches this function at all.
             for (token, to) in &res.displaced {
                 if let Some(t) = state.map.tokens.iter_mut().find(|t| t.id == *token) {
                     t.at = *to;
@@ -165,19 +126,11 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
             for (token, mobility) in &res.mobility {
                 state.map.set_mobility(*token, *mobility);
             }
-            // Allegiance: a convinced creature changes sides. The host already
-            // ruled the owner and the cap; every peer applies the same change,
-            // and each peer's fog recomputes from it (a new ally feeds your
-            // sight, an ex-ally stops feeding it).
             for (token, owner) in &res.owner_changes {
                 if let Some(t) = state.map.tokens.iter_mut().find(|t| t.id == *token) {
                     t.owner = owner.clone();
                 }
             }
-            // The action's per-turn spend: the acting peer's rules decided it,
-            // and every peer folds the same integer deltas into the shared
-            // ledger. Applied verbatim, like the sheet deltas -- the authority
-            // never reruns the afford rule (that gate lives where the Lua ran).
             for (token, key, delta) in &res.turn_counters {
                 state.map.bump_turn_counter(*token, key, *delta);
             }
@@ -186,8 +139,6 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
                 push_roll(state, damage);
             }
             play_beats(state, res.beats.clone());
-            // Recorded only now: a resolution refused above (an unsheeted
-            // target) never applied, so it must stay askable.
             state.applied_actions.insert(res.request);
             sync_active_map(state);
             Ok(())
@@ -229,10 +180,6 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
             Ok(())
         },
         GameEvent::CharacterCreated { token, sheet } => {
-            // Validate and insert the token before attaching its sheet. This is
-            // one event, so a rejected placement leaves neither half behind and
-            // a replicated character is never observable without its system
-            // defaults.
             apply(
                 &mut state.map,
                 &isocosm_core::SessionEvent::TokenPlaced(token.clone()),
@@ -323,8 +270,6 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
             Ok(())
         },
         GameEvent::World(event) => state.world.apply(event).map_err(GameError::World),
-        // Apply-only. The crossing was ruled once, by `resolve_transition`, and
-        // every field it decided is in the payload: see `session/travel.rs`.
         GameEvent::TransitionResolved(res) => super::travel::apply_transition(state, res),
         GameEvent::TimeAdvanced { ticks } => {
             let active = state
@@ -344,21 +289,11 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
             encounter,
             forage,
         } => {
-            // The party arrives: its overmap position is world state, and
-            // arriving discovers the place and what is one step on.
             state.world.party_node.insert(party.clone(), to.clone());
             state.world.discover_around(party, to);
-            // Arriving advances the destination site's clock by the travel time,
-            // so a place reached later is later there -- the C3 clock, reached
-            // across the overmap instead of through a door. A bare waypoint (no
-            // site) keeps no clock, so its leg is not banked anywhere yet.
             if let Some(map) = state.world.places().get(to).and_then(|p| p.map.clone()) {
                 *state.clocks.entry(map).or_insert(0) += ticks;
             }
-            // The march's toll: every party member gains exhaustion, a graded
-            // condition, worsened to at least the level the march exacted (a
-            // short leg after a long one does not refresh you). The party is the
-            // tokens sharing its owner.
             if *exhaustion > 0 {
                 let members: Vec<_> = state
                     .map
@@ -373,13 +308,9 @@ pub fn apply_game(state: &mut GameSnapshot, event: &GameEvent) -> Result<(), Gam
                     }
                 }
             }
-            // Food the party gathered on the road joins its stores.
             if *forage != 0 {
                 state.world.add_party_resource(party, "food", *forage);
             }
-            // A peril on the road drops the party onto the destination's tactical
-            // map to fight, rather than arriving in peace: the same map switch a
-            // door makes (C2). A bare waypoint with no site is a safe arrival.
             if *encounter {
                 if let Some(map) = state.world.places().get(to).and_then(|p| p.map.clone()) {
                     if state.maps.contains_key(&map) {

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Command,Execution,Session,spatial as native};
 use mesocosm_runtime::{Founded,spatial::{Admission,Game}};
 #[path="foraging_play/fixtures.rs"]
@@ -135,8 +132,6 @@ fn a_resting_body_whose_stance_stops_balancing_resettles_and_stays_realized() {
         native::embodiment::check_member(&s.sim,&g.volume,s.sim.state().population.get(actor).unwrap(),pose).is_ok()
     };
     assert!(balanced(&session,&held.pose));
-    // The ground goes from under its centre and one side (D38's case is its
-    // matter moving; either leaves the stance off balance).
     let at=held.pose.at;
     let sides=[([-2,-24],[24,24]),([-24,-24],[2,24]),([-24,-2],[24,24]),([-24,-24],[24,2])];
     let (mut session,_)=sides.iter().map(|&(lo,hi)| {

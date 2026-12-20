@@ -1,6 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Terrain and moving voxels belong to the single scene leaf. The DOM
-//! supplies only the input, settled markers, token labels and controls.
 use super::*;
 use crate::UiChild;
 use cambium::{
@@ -14,8 +11,6 @@ pub(crate) fn shatter(item: &VttCardView) -> bool {
         .any(|a| a.id.starts_with("vtt.shatter-") && a.requires_payload())
 }
 
-/// A landing is a point for an area spell, not an object or the ground
-/// just beneath it. This works on the old board without any solid layer.
 pub(crate) fn landing(
     view: &VttProjectionView,
     item: &VttCardView,
@@ -85,8 +80,6 @@ pub(crate) fn render(
             }
         },
     )));
-    // Preserve PF2e's advertised, keyboard-reachable strides. The destination
-    // is the landing cell, not the underlying terrain's occupied voxel.
     let actions: BTreeMap<_, _> = item
         .actions
         .iter()
@@ -161,8 +154,6 @@ pub(crate) fn render(
         .as_ref()
         .filter(|(card, t)| card == &picture.card && ui.vtt_action_payload.text() == t.json())
         .map(|(_, t)| *t);
-    // One keyboard stop per object. Any of its cells (and the terrain)
-    // can be picked precisely through the scene. Never target a 'from'.
     let mut marked = BTreeSet::new();
     for target in picture.targets().filter(|t| t.id.is_some()) {
         let id = target.id?;

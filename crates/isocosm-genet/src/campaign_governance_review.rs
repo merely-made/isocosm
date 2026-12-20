@@ -1,6 +1,3 @@
-//! Explicit host confirmation of a recognition rule. A proposed policy, the
-//! Moot admission rule and an author's working-scope role are separate.
-
 use std::path::{Path, PathBuf};
 
 use gemot::moot::MootStoreFile;

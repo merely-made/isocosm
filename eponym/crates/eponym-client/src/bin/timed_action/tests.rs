@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 fn assert_practice_striker_hit(app: &App, target: eponym_play::identity::SubjectId) {

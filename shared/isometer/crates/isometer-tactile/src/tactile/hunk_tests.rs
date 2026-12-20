@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Hunk bodies over drawn collapses (the hunks plan's H7): drawn hunks
-//! dropped on a drawn site come to sleep, and each quantized handback snaps
-//! to a cube rotation on whole cells, clear and supported, the resting
-//! invariant holding after each; the same drop hands back the same
-//! placements on every run; a held hunk follows its holder and does not
-//! fall. Each beside a control.
-
 use super::*;
 use isometer_core::hunk::{
     CubeRotation, Hunk, HunkContent, HunkId, MOTION_SCALE, Orientation, Placement, Quat, Rest,
@@ -27,7 +17,6 @@ fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     draw(seed, domain, values) % n
 }
 
-/// A drawn site's ground as a tactile world, fluids clear, in scaled time.
 pub(super) fn site(seed: u64) -> (Grid, TactileWorld) {
     let grid = Grid::drawn(seed, 2, 2, SIDE as u64, false);
     let volume = Volume::stored(&grid, 0, [0, 0], [SIDE; 2], 32, &store::empty(0)).unwrap();
@@ -43,7 +32,6 @@ pub(super) fn site(seed: u64) -> (Grid, TactileWorld) {
     (grid, world)
 }
 
-/// The top solid cell of column (x, z) of site 0.
 fn top(grid: &Grid, x: i64, z: i64) -> i64 {
     let b = isometer_space::store::Baseline::of(grid, 0).unwrap();
     let m = grid.materials().unwrap();
@@ -53,8 +41,6 @@ fn top(grid: &Grid, x: i64, z: i64) -> i64 {
         .unwrap()
 }
 
-/// Drawn boxes stacked in the air over a drawn patch, each at a drawn cube
-/// rotation nudged off it, moving.
 pub(super) fn drops(seed: u64, grid: &Grid, n: u64) -> (HunkTable, Vec<(Hunk, HunkContent)>) {
     let mut table = HunkTable::default();
     let mut out = Vec::new();
@@ -107,7 +93,6 @@ pub(super) fn drops(seed: u64, grid: &Grid, n: u64) -> (HunkTable, Vec<(Hunk, Hu
     (table, out)
 }
 
-/// What a step hands back: id, revision, placement, asleep.
 type Handed = Vec<(HunkId, u64, Placement, bool)>;
 
 fn fall(seed: u64, steps: usize) -> (Grid, HunkTable, Handed) {
@@ -144,7 +129,6 @@ fn a_drawn_collapse_comes_to_rest_and_each_handback_snaps_onto_the_grid() {
             "seed {seed}: all asleep: {moved:?}"
         );
         let stores: BTreeMap<SiteId, SiteStore<u8>> = BTreeMap::new();
-        // Admitted in id order, each against the ones admitted before it.
         for (id, revision, placement, _) in &moved {
             let mut tables = BTreeMap::from([(0, table.clone())]);
             let mut hunk = table.get(&grid, 0, *id).unwrap().unwrap();
@@ -164,14 +148,11 @@ fn a_drawn_collapse_comes_to_rest_and_each_handback_snaps_onto_the_grid() {
             admit(&grid, 0, &stores, &tables, &rested, &content).unwrap();
             table.put(&grid, 0, rested, content).unwrap();
             tables.insert(0, table.clone());
-            // The resting invariant after each admission.
             for h in table.all(&grid, 0).unwrap().values() {
                 assert!(h.keeps_rest());
             }
         }
-        // The same drop on every run.
         assert_eq!(fall(seed, 1_200).2, moved, "seed {seed}");
-        // Control: stopped mid-fall, the highest is still awake.
         let early = fall(seed, 6).2;
         assert!(early.iter().any(|m| !m.3), "seed {seed}");
     }
@@ -224,7 +205,6 @@ fn a_held_hunk_follows_its_holder_and_does_not_fall() {
                 );
             }
         }
-        // Not dynamic: never handed back. Control: the loose one falls.
         let moved = world.moved();
         assert!(moved.iter().all(|m| m.0 != held.id));
         let fell = moved.iter().find(|m| m.0 == loose.id).unwrap();
@@ -248,14 +228,12 @@ fn mass_from_books_scales_the_voxels_and_centres_on_the_weighted_pivot() {
         let total = 1.0 + r(seed, "total", &[], 1_000) as f32;
         let m = mass(&content, pivot, weight, total).unwrap();
         assert_eq!(m.mass, total);
-        // The weighted centroid is the pivot, to rounding at 1/65 536.
         assert!(
             m.centre.iter().all(|c| c.abs() < 1e-3),
             "seed {seed}: {:?}",
             m.centre
         );
         assert!(m.inertia[..3].iter().all(|i| *i > 0.0));
-        // Control: a pivot off the centroid moves the centre by as much.
         let off = [pivot[0] + MOTION_SCALE, pivot[1], pivot[2]];
         let moved = mass(&content, off, weight, total).unwrap();
         assert!((moved.centre[0] + 1.0).abs() < 1e-3);

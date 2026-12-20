@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A minimal native lineage revision (ruling 752), ahead of the lineages
-//! family: a line may commit a variant of its development recipe drawn
-//! from what it has learned, so 684's boundary has something to weigh. A
-//! variant bears a learned kind its recipe does not yet name on one tagma.
-//! Since 765 a revision also declares a tract the line's members express
-//! by acquisition, as Mesocosm's programs declared tracts, or folds in the
-//! systems its members carry, 568's second door.
-
 use crate::{
     Result, Session,
     rules::{Declared, Development, Seeding, System},
@@ -17,14 +6,10 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The variants of `d` a line could commit, named, at most `most`: each
-/// learned kind its recipe lacks, borne on each tagma in turn.
 pub fn variants(d: &Development, most: usize) -> Vec<(Key, Development)> {
     borne(d, most, None).into_iter().map(|(name, v, _)| (name, v)).collect()
 }
 
-/// The same variants, each with the kind it bears, those only of the kinds
-/// in `only` when given (case 1200).
 pub(super) fn borne(
     d: &Development,
     most: usize,
@@ -58,10 +43,6 @@ pub(super) fn borne(
     out
 }
 
-/// The boundary's candidates for `lineage`: its recipe's variants, each the
-/// command that commits it, those the world would refuse left out; then,
-/// where lines do not drift, the policy variants its prospering members
-/// express (M3.5).
 pub fn revisions(session: &Session, lineage: &str) -> Vec<super::boundary::Candidate> {
     let sim = &session.sim;
     let most = sim.genesis().rules.directing().variants as usize;
@@ -83,18 +64,12 @@ pub fn revisions(session: &Session, lineage: &str) -> Vec<super::boundary::Candi
             }],
         })
         .collect();
-    // Where lines drift, a line's mind has already moved to what bred
-    // (case 1208); weighing single members' minds as well would grow a copy
-    // of the world for each, to select again on the same variation.
     if !sim.genesis().rules.directing().drift {
         out.extend(crate::directing::policy::candidates(session, lineage));
     }
     out
 }
 
-/// Everything a line could commit, named: its recipe's variants, the
-/// tracts it could declare, the systems it could fold in and the edits to
-/// its growth grammar (cases 1202, 1206), at most `most` of each.
 pub fn offered(
     session: &Session,
     lineage: &str,
@@ -107,9 +82,6 @@ pub fn offered(
         .collect()
 }
 
-/// `offered`, each with whether it grows the body, so is costed in a draft;
-/// the bearing variants and grammar additions only of the kinds in `only`
-/// when given (case 1200).
 pub(super) fn offered_borne(
     session: &Session,
     lineage: &str,
@@ -131,9 +103,6 @@ pub(super) fn offered_borne(
         .filter(|(_, v)| session.sim.revisable(lineage, v).is_ok())
         .take(most);
     out.extend(edits.map(|(name, v)| (name, v, true)));
-    // A composed world's lines go on drawing growth rules as their founders
-    // did: one offer for each operator their kingdom weighs, on a run that
-    // moves with the line's revision.
     let sim = &session.sim;
     if sim.genesis().founding.as_ref().is_some_and(crate::Founding::composed)
         && let Some(line) = sim.state().lineages.get(lineage)
@@ -149,7 +118,6 @@ pub(super) fn offered_borne(
     out
 }
 
-/// The line's living members, each with how many it stands for.
 fn members<'a>(session: &'a Session, lineage: &'a str) -> impl Iterator<Item = (&'a Entity, u64)> {
     let groups = session.sim.state().population.groups.values();
     groups
@@ -157,9 +125,6 @@ fn members<'a>(session: &'a Session, lineage: &'a str) -> impl Iterator<Item = (
         .map(|g| (g.entity.as_ref(), g.count))
 }
 
-/// Tracts the line's members express by acquisition on a part of some
-/// shape, which `d` does not yet declare: each a variant declaring it at
-/// the most cells any member holds there.
 fn declarations(session: &Session, lineage: &str, d: &Development) -> Vec<(Key, Development)> {
     let rules = &session.sim.genesis().rules;
     let acquired = |f: &Key| {
@@ -202,8 +167,6 @@ fn declarations(session: &Session, lineage: &str, d: &Development) -> Vec<(Key, 
         .collect()
 }
 
-/// The systems the line's members carry, most members first, each a
-/// variant folding them in, those it already folded left out.
 fn folds(session: &Session, lineage: &str, d: &Development) -> Vec<(Key, Development)> {
     let mut held: Vec<(BTreeMap<Key, System>, u64)> = vec![];
     for (e, n) in members(session, lineage) {
@@ -225,15 +188,11 @@ fn folds(session: &Session, lineage: &str, d: &Development) -> Vec<(Key, Develop
 }
 
 impl Simulation {
-    /// Whether `now` is `had` and kinds the world's repertoire lowered that a
-    /// line of `kingdom` may reach (D37).
     fn lowers_only(&self, kingdom: &str, had: &BTreeSet<Key>, now: &BTreeSet<Key>) -> bool {
         self.genesis.rules.repertoire.as_ref()
             .is_some_and(|r| had.is_subset(now) && now.difference(had).all(|k| r.reaches(kingdom, k)))
     }
 
-    /// Whether `lineage` may develop from `d`: its own lexicon, unchanged,
-    /// and a recipe the world admits.
     pub(crate) fn revisable(&self, lineage: &str, d: &Development) -> Result<Lineage> {
         let l = self.state.lineages.get(lineage).ok_or("unknown lineage")?;
         let had = l
@@ -253,7 +212,6 @@ impl Simulation {
         Ok(revised)
     }
 
-    /// Commits a revision: the lineage develops from `d` from now on.
     pub(crate) fn revise(&mut self, lineage: &str, d: &Development) -> Result<()> {
         let revised = self.revisable(lineage, d)?;
         self.state.lineages.insert(lineage.into(), revised);

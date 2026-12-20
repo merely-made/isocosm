@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Live input through the core's driver (H4): a toy keymap over the fixture
-//! world, the backlog cap and stale picks.
-
 use super::*;
 use crate::drive::{Button, Context, DEFAULT_MAX_BACKLOG, Driver, InputRefusal, Named, Pacing, Pick, Pointed, Press, Product};
 

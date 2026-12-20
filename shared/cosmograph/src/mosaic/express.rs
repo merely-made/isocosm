@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A part's cells placed exactly by command (ruling 787): what an authored
-//! expression script proposed for a committed review offer, through
-//! [`super::propose`]. All or nothing: a refused placement changes nothing.
-
 use super::{CellId, propose};
 use crate::{Result, schema::*, simulation::Simulation};
 
 impl Simulation {
-    /// Places `part`'s cells on `entity` as `tracts` say, each function one
-    /// the world's catalogue holds. Returns how many cells changed.
     pub fn express(&mut self, entity: Id, part: PartId, tracts: &[(Key, Vec<CellId>)]) -> Result<u32> {
         if let Some((f, _)) = tracts.iter().find(|(f, _)| !self.genesis.rules.functions.contains_key(f)) {
             return Err(format!("{f} is not in the world's catalogue"));

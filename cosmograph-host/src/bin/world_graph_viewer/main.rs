@@ -1,20 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The world-graph viewer (sim host plan H9, cases 1038 and 1048): a small
-//! native Graphshell client of the core's inspection endpoint that draws a
-//! world as one graph and moves it through time.
-//!
-//! ```text
-//! world-graph-viewer [--seed N] [--sites N] [--population N] [--lineages N]
-//! world-graph-viewer --save PATH
-//! ```
-//!
-//! Without `--seed` the seed is read from the clock, so nobody chose it; it
-//! is printed so the world can be founded again. A generated world is
-//! founded under the bench purpose, the viewer being an instrument (1048).
-//! `WORLD_GRAPH_VIEWER_SCENARIO`, `_CAPTURE_DIR` and `_RECEIPT` self-drive it.
-
 mod board;
 mod client;
 mod lane;
@@ -77,7 +60,6 @@ fn main() -> Result<(), String> {
         after_frame: Box::new(move |ctx: &mut AppCtx<'_, Viewer, Logic, Child>| {
             if let Some(lane) = after.borrow_mut().as_mut() { lane.after_frame(ctx); }
         }),
-        // Required since Mere ad6aaf60e; this viewer publishes no prepared frames.
         prepare_presentation: Box::new(|_, _| None),
         after_wake: Box::new(|_| {}),
         close_request: Box::new(|_, _| CloseDisposition::Exit),

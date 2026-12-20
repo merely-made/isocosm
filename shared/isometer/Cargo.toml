@@ -8,42 +8,19 @@ description = "The wing's shared orthographic slab scene: one camera, one cut, o
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-# Its own workspace, like the other `shared/` path crates, and excluded from
-# the Isocosm root workspace beside them. The root pins mere at a different
-# revision, so pulling this crate into it would fork the cambium family.
 [workspace]
 members = [".", "crates/*"]
 resolver = "2"
 
 [dependencies]
-# Body documents, part ids, content addresses and brick ground, from the
-# family's own floor. **Never `World`**: the whole point of this crate is that
-# a product world does not appear in its graph, and since the core split there
-# is no product crate left in it at all.
 isometer-core = { path = "crates/isometer-core" }
-# The projection seam: `VolumeSource`, `VolumeMap`, `Volume`. A member of this
-# workspace since the move, beside the core.
 isometer-mesh = { path = "crates/isometer-mesh" }
-# The tracer's camera and its standing wall. A member of this workspace since
-# the move, beside the core, the mesh and the renderer.
 isometer-lens = { path = "crates/isometer-lens" }
-# The body renderer's world cut interval, instance draw and part queries. A
-# member of this workspace since the move, beside the core and the mesh.
 isometer-render = { path = "crates/isometer-render" }
-# In-site space: the lift, edits and places, wgpu-free (wing rulings 698
-# and 701). A sim reaches it directly; a host reaches it through here.
 isometer-space = { path = "crates/isometer-space" }
-# The document leaf seam: `TextureProducer`, `ProducedTexture` and the two
-# output-contract enums. Pinned at the revision both products pin.
 cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
-# The device the body layer owns its depth attachment on. Backends are left to
-# the leaf binaries, as the presentation plan's dependency table rules.
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl"] }
-# The frame receipt is serialized by the hosts' bench and receipts lanes.
 serde = { version = "1", features = ["derive"] }
-# The occlusion volume's cache where compute exists (hunks plan H10): the
-# CubeCL kernel, at the version Seiche's resident client registers, so one
-# host device serves both. Off by default.
 cubecl = { version = "=0.12.0-pre.3", default-features = false, features = ["std", "wgpu"], optional = true }
 bytemuck = { version = "1", optional = true }
 
@@ -52,19 +29,11 @@ cubecl = ["dep:cubecl", "dep:bytemuck"]
 
 [dev-dependencies]
 serde_json = "1"
-# The drawn grid H10's occlusion draws edit, and the manifests they walk.
 isometer-space = { path = "crates/isometer-space", features = ["fixtures"] }
 toml = "1"
 pollster = "1"
-# The host render core a `ProducerContext` carries, at the sources
-# cambium-rootstock resolves, so the test's core is the host's own type.
 genet-presenter = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 netrender = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
-# The GPU receipts are this crate's own leaf: `default-features = false` above
-# turns every backend off, and an instance with no backend panics at
-# construction rather than reporting a missing adapter. Naming them here keeps
-# them out of the library a product links and out of that product's own
-# backend choice.
 wgpu = { version = "30.0.2", default-features = false, features = [
     "std",
     "wgsl",
@@ -75,31 +44,14 @@ wgpu = { version = "30.0.2", default-features = false, features = [
     "webgpu",
 ] }
 
-# `[patch]` applies only from a workspace root and is not inherited through a
-# path dependency, so this crate restates what its consumers already declare in
-# order to build standalone. Consumed by path from a product workspace, the
-# product's own identical patch table is the one that applies.
 [patch.crates-io]
-# Stable CubeCL, with Mere's persistence opt-out for resident GPU consumers.
 netrender-vello = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-encoding = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-shaders = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-# webcue reaches document-session-api through crates.io while cambium, inker
-# and genet-render take genet's git copy; two copies are two `DocumentSession`
-# traits, so the registry edge takes the same git source (as the Isocosm root
-# and Mesocosm do).
 document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
-# No parley or fontique row: genet published its forks as `genet-parley` and
-# `genet-fontique` at 5ae30cad, so genet.git answers to neither name.
-# No taffy row: Livery and Buckram select the published genet-taffy 0.16, as
-# mere's manifest says at the pinned rev.
 
 [workspace.package]
 rust-version = "1.97.1"
-
-# Root patches are not inherited from the imported Murm suppliers.
-# Keep canonical Eidetic and Gemot requests on the selected supplier commits;
-# the www URL spellings refer to the same repositories under separate keys.
 
 [workspace.lints.clippy]
 missing_errors_doc = "warn"

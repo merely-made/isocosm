@@ -1,32 +1,15 @@
-//! Grid movement: BFS over 4-connected tiles with a move budget and
-//! elevation step limits. Geometry only; what the budget is (a speed
-//! stat) and which terrain costs extra are system-plugin concerns
-//! layered on later. Uniform cost of 1 per step for now.
-
 use std::collections::HashMap;
 
 use crate::iso::TileCoord;
 use crate::map::MapDocument;
 
-/// Substrate movement constraints, deliberately dumb: a tile is
-/// enterable if its kind passes `passable`, no other token stands on
-/// it, and the elevation change from the previous tile is within the
-/// climb/drop limits.
 pub struct MoveRules<'a> {
-    /// Steps of movement available (BFS depth).
     pub budget: u32,
-    /// Max height units climbable in one step.
     pub step_up: u8,
-    /// Max height units droppable in one step.
     pub step_down: u8,
-    /// Whether a ground kind can be stood on (e.g. water is not).
     pub passable: &'a dyn Fn(&str) -> bool,
 }
 
-/// Every tile reachable from `from` under `rules`, mapped to the
-/// previous tile on its shortest path (`from` maps to itself). Feed to
-/// [`path_to`] for the step list. `ignore` is the moving token (its own
-/// tile never blocks it).
 pub fn reachable(
     map: &MapDocument,
     from: TileCoord,
@@ -43,11 +26,6 @@ pub fn reachable(
         let mut next = Vec::new();
         for &at in &frontier {
             let h = *map.elevation.get(at.0 as u32, at.1 as u32).unwrap_or(&0);
-            // All eight neighbours, to agree with the rest of the substrate.
-            // [`crate::distance`] is Chebyshev and [`crate::away`] names eight
-            // compass points, so a four-way walk meant a diagonal tile was
-            // "one away" -- close enough to hit and to be shoved into, but not
-            // to step to. One diagonal step costs one, as Chebyshev says.
             for step in [
                 (1, 0),
                 (-1, 0),
@@ -93,8 +71,6 @@ pub fn reachable(
     prev
 }
 
-/// The tile sequence from the BFS origin to `to` (inclusive), or empty
-/// when `to` is unreachable. The origin itself is omitted.
 pub fn path_to(prev: &HashMap<TileCoord, TileCoord>, to: TileCoord) -> Vec<TileCoord> {
     let mut path = Vec::new();
     let mut cur = to;
@@ -126,7 +102,6 @@ mod tests {
                 m.ground.set(c, r, grass);
             }
         }
-        // A water wall down column 3 with a gap at row 6.
         for r in 0..8 {
             if r != 6 {
                 m.ground.set(3, r, water);
@@ -148,10 +123,8 @@ mod tests {
     fn water_blocks_and_the_gap_routes_around() {
         let m = board();
         let prev = reachable(&m, (1, 6), &rules(4), TokenId(9));
-        // Straight through the gap: (2,6) -> (3,6) -> (4,6).
         let path = path_to(&prev, (4, 6));
         assert_eq!(path, vec![(2, 6), (3, 6), (4, 6)]);
-        // Across the wall elsewhere is unreachable at this budget.
         assert!(path_to(&prev, (4, 2)).is_empty());
     }
 
@@ -161,13 +134,8 @@ mod tests {
         let prev = reachable(&m, (0, 0), &rules(2), TokenId(9));
         assert!(prev.contains_key(&(2, 0)));
         assert!(prev.contains_key(&(1, 1)));
-        // A diagonal step costs one, so the budget buys Chebyshev distance --
-        // the same metric `distance()` measures reach with. (2, 1) is two steps
-        // (one diagonal, one straight) and (2, 2) is two diagonals.
         assert!(prev.contains_key(&(2, 1)), "one diagonal then one straight");
         assert!(prev.contains_key(&(2, 2)), "two diagonal steps");
-        // Three away in any direction is still out of reach. Column 3 is the
-        // water wall, so measure up the grass instead.
         assert!(!prev.contains_key(&(0, 3)), "Chebyshev 3 > budget 2");
     }
 
@@ -183,7 +151,6 @@ mod tests {
         });
         let prev = reachable(&m, (0, 0), &rules(3), TokenId(2));
         assert!(!prev.contains_key(&(1, 0)), "occupied tile is blocked");
-        // The mover itself never blocks its own origin.
         let prev_self = reachable(&m, (1, 0), &rules(1), TokenId(1));
         assert!(prev_self.contains_key(&(2, 0)));
     }
@@ -191,8 +158,8 @@ mod tests {
     #[test]
     fn elevation_steps_gate_climbing() {
         let mut m = board();
-        m.elevation.set(1, 0, 2); // 2 up from (0,0): too steep
-        m.elevation.set(0, 1, 1); // 1 up: fine
+        m.elevation.set(1, 0, 2);
+        m.elevation.set(0, 1, 1);
         let prev = reachable(&m, (0, 0), &rules(1), TokenId(9));
         assert!(!prev.contains_key(&(1, 0)));
         assert!(prev.contains_key(&(0, 1)));

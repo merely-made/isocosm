@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Every authored Eat in a scheduled act keeps its own bounded share.
-//! The ordinary world-time meal keeps two and sheds four out of six.
-
 use cosmograph::{
     Command, Execution, Founding, Session, anatomy,
     bodied::Bodies,

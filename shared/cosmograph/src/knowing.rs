@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a sophont knows of an event (wing rulings 84, 117 and 771; Eponym's
-//! epistemic layer re-expressed): notes it holds, beside the reach field's
-//! knowing. An observation needs the observer to have been a party or to
-//! know the event by the field; a claim reads the event one way on the
-//! claimant's own evidence; a report is a note the hearer holds of what it
-//! was told; a correction is the claimant's own, and the claim's current
-//! reading is its last. Any of it can be wrong (117): nothing checks a
-//! reading against what happened. Each record's id is its note's cause.
-
 use crate::{Result, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -22,10 +10,8 @@ pub const OBSERVE: &str = "know:observe";
 pub const CLAIM: &str = "know:claim";
 pub const REPORT: &str = "know:report";
 pub const CORRECT: &str = "know:correct";
-/// The note kinds a world must declare to keep knowing.
 pub const NOTE_KINDS: [&str; 4] = [OBSERVE, CLAIM, REPORT, CORRECT];
 
-/// How a claim reads an event.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Reading {
     Helped,
@@ -48,14 +34,12 @@ impl Reading {
     }
 }
 
-/// An event read one way.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Proposition {
     pub event: Key,
     pub reading: Reading,
 }
 
-/// A record of knowing, as the log carries it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Knowing {
     Observe { observer: Id, event: Key },
@@ -66,12 +50,9 @@ pub enum Knowing {
     TellStatement { reporter: Id, hearer: Id, held_note: Key },
     ObserveTerrain { observer: Id, observation: terrain::Observation },
     TellTerrain { reporter: Id, hearer: Id, held_note: Key },
-    /// One telling of everything the teller knows about a place or event,
-    /// taken or not by a seeded draw (1066). Appended so older saves replay alike.
     Tell { teller: Id, hearer: Id, topic: telling::Topic },
 }
 
-/// A claim as its holder holds it now.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Belief {
     pub holder: Id,
@@ -80,7 +61,6 @@ pub struct Belief {
     pub supports: Vec<Key>,
 }
 
-/// A claim's reports and corrections, in order.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ClaimHistory {
     pub claim: Key,
@@ -106,7 +86,6 @@ fn supports(note: &Note) -> Vec<Key> {
 }
 
 impl Simulation {
-    /// Writes one record of knowing; returns its id.
     pub(crate) fn know(&mut self, k: &Knowing) -> Result<Key> {
         match k {
             Knowing::ObserveStatement { observer, source_note } => self.observe_statement(*observer, source_note),
@@ -178,8 +157,6 @@ impl Simulation {
         Ok(id)
     }
 
-    /// The evidence `actor` cites, deduplicated and its own: observations
-    /// of the event, or reports it heard of this reading.
     fn supported(&self, actor: Id, p: &Proposition, cited: &[Key]) -> Result<Vec<Key>> {
         let cited: BTreeSet<&Key> = cited.iter().collect();
         if cited.is_empty() {
@@ -203,7 +180,6 @@ impl Simulation {
         self.state.notes.iter().filter(move |n| n.core.kind == kind)
     }
 
-    /// The note recording `id`.
     fn record(&self, id: &str) -> Option<&Note> {
         let kinds = NOTE_KINDS;
         self.state.notes.iter().find(|n| n.core.cause == id && kinds.contains(&n.core.kind.as_str()))
@@ -214,8 +190,6 @@ impl Simulation {
         Ok((holder(n).ok_or("a claim held by no one")?, told(n).ok_or("a claim of no reading")?))
     }
 
-    /// A claim's current reading and evidence: its last correction's, or
-    /// its own.
     fn current(&self, claim: &str) -> Result<(Proposition, Vec<Key>)> {
         let n = self.record(claim).filter(|n| n.core.kind == CLAIM).ok_or("unknown claim")?;
         let mut now = (told(n).ok_or("a claim of no reading")?, supports(n));
@@ -227,7 +201,6 @@ impl Simulation {
         Ok(now)
     }
 
-    /// What `holder` believes: each claim it made, as it reads now.
     pub fn beliefs_of(&self, holder_id: Id) -> Vec<Belief> {
         let claims = self.of_kind(CLAIM).filter(|n| holder(n) == Some(holder_id));
         claims
@@ -243,7 +216,6 @@ impl Simulation {
             .collect()
     }
 
-    /// The reports `hearer` holds, as (report, claim, proposition).
     pub fn received_by(&self, hearer: Id) -> Vec<(Key, Key, Proposition)> {
         let heard = self.of_kind(REPORT).filter(|n| holder(n) == Some(hearer));
         heard

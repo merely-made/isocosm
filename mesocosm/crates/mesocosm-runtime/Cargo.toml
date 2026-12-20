@@ -8,36 +8,21 @@ description = "Mesocosm's host-neutral runtime: fixed-timestep driving of the in
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-# The extraction candidate named in the body pipeline plan. It sits between
-# the core and any host, and must stay free of windowing and graphics so both
-# probe hosts can share it. Sharing it is also what keeps the host comparison
-# honest: a difference between hosts cannot be a difference in stepping.
 [dependencies]
 cosmograph = { workspace = true }
-# The contract a host speaks; this crate translates it into native commands
-# (wing ruling 686). The contract depends on nothing sim-internal.
 cosmograph-overlay = { path = "../../../shared/cosmograph-overlay" }
-# The brick ground, and the site edits the glyph reading recognizes.
 isometer-core = { workspace = true }
 isometer-space = { path = "../../../shared/isometer/crates/isometer-space" }
 serde = { workspace = true }
 sha2 = "0.10"
-# The pack's expression scripts, the review's second source (wing ruling 781).
 mesocosm-phenotype = { workspace = true }
-# T1 (engine review §5): the Conatus tactile adapter and the ground profile,
-# moved to the shared isometer-tactile so the VTT host reaches them too
-# (destructible volumes brief §13), re-exported under their old paths.
 isometer-tactile = { path = "../../../shared/isometer/crates/isometer-tactile" }
 
-# Opt-in disposable glyph progression; the world and its saves stay unchanged.
 wing-glyphs = { path = "../../../shared/wing-glyphs" }
 
-# The sim-host core: its clock now (H3, 927), its driver and world next; its
-# Graphshell endpoint, under `endpoint`, serves the played turn (900, 903).
 cosmograph-host = { path = "../../../cosmograph-host" }
 chirograph = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
 graphshell-endpoint = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
-# The game published to the world section (H3).
 serde_json = "1"
 
 [features]
@@ -50,7 +35,6 @@ graphshell-endpoint = { git = "https://github.com/merely-made/graphshell.git", b
 serde_json = "1"
 isometer-core = { workspace = true, features = ["fixtures"] }
 
-# A no-argument stdio endpoint for Graphshell's g4_sessions receipt (H2).
 [[example]]
 name = "mesocosm_endpoint"
 required-features = ["endpoint"]

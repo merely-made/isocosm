@@ -1,12 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Full-site territory, with overlapping local windows for exact admission.
 use super::*;
 use crate::simulation::Genesis;
 
 pub const VERSION: u32 = 5;
-/// The habitat whose arrivals land at the edge their route enters by (1057).
 pub const ENTERING: u32 = 6;
 pub const MAX_STANDS: usize = 256;
 const STRIDE: i64 = 128;
@@ -16,8 +11,6 @@ pub fn whole_site(sim: &Simulation) -> bool {
     sim.genesis().rules.spatial_templates.as_ref().is_some_and(|t| t.version >= VERSION)
 }
 
-/// A canonical window in site coordinates, shared by native and product code.
-/// Its overlap allows a step across a tile edge to be checked in both windows.
 pub fn site_window(t: &Templates, at: [i64; 3]) -> Window {
     if t.version < VERSION { return t.window.clone(); }
     let width = STRIDE + 2 * MARGIN;
@@ -28,16 +21,11 @@ pub fn site_window(t: &Templates, at: [i64; 3]) -> Window {
     Window { min, max: [0, 1].map(|k| (min[k] + width).min(t.window.max[k])), depth:t.window.depth }
 }
 
-/// New play only. Older declared templates are never regenerated on load.
 pub fn declare_site(g: &mut Genesis) -> Result<()> {
     if g.rules.spatial_templates.as_ref().is_some_and(|t| t.version >= 2) { return Ok(()); }
-    // The same declaration owns processes, diets, birth profiles and defaults.
-    // Install full-site stands in that declaration rather than a second engine.
     founding::declare_in(g, true, None)
 }
 
-/// Found full-site physical rules with only the examined site initially realized.
-/// Other sites acquire residents through normal arrivals and attention draws.
 pub fn declare_site_at(g: &mut Genesis, site: Id) -> Result<()> {
     if !g.sites.contains_key(&site) { return Err("examined site absent".into()); }
     if g.rules.spatial_templates.as_ref().is_some_and(|t| t.version >= 2) {
@@ -46,22 +34,16 @@ pub fn declare_site_at(g: &mut Genesis, site: Id) -> Result<()> {
     founding::declare_in(g, true, Some(site))
 }
 
-/// One placement policy for founding and actual arrivals, using native diets.
 pub fn place_in_site(sim: &Simulation, t: &Templates, id: Id, site: Id,
     placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
     place_within(sim, t, id, site, &t.window, placed)
 }
 
-/// The same policy, its search centred inside `within` (a camera's frame,
-/// the execution plan's E5).
 pub fn place_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Window,
     placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
     stand_within(sim, t, id, site, within, placed, &sim.placement_food(id, site))
 }
 
-/// An arrival by a bordered route, in a strip along the side it enters by
-/// (1057). Under camera frames it lands only where one covers that strip;
-/// one none covers stays far (E5), `None`.
 pub fn place_entering(sim: &Simulation, t: &Templates, id: Id, site: Id, border: Border,
     placed: &BTreeMap<Id, Pose>) -> Result<Option<Pose>> {
     let doc = sim.state().population.get(id).and_then(|e| e.body.as_ref()).ok_or("habitat body absent")?;
@@ -89,10 +71,6 @@ pub fn place_entering(sim: &Simulation, t: &Templates, id: Id, site: Id, border:
     stand_within(sim, t, id, site, &strip, placed, &sim.placement_food(id, site)).map(Some)
 }
 
-/// A frame's draw (the execution plan's D39): the same policy, and where no
-/// stance near the member's placed food is free, the search a member with no
-/// food placed takes. `crowded` holds the placed food already found full this
-/// advance; a member whose food is among it goes straight to that search.
 pub fn draw_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Window,
     placed: &BTreeMap<Id, Pose>, crowded: &mut BTreeSet<Vec<Id>>) -> Result<Pose> {
     let edible = sim.placement_food(id, site);
@@ -106,9 +84,6 @@ pub fn draw_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &W
     stand_within(sim, t, id, site, within, placed, &BTreeMap::new())
 }
 
-/// A traveller's arrival (case 1084): a stance touching its meal, held to
-/// no spacing from other residents as a step into contact is not, else the
-/// nearest stance around `at`, where the meal stood when it left.
 pub fn arrive_near(sim: &Simulation, t: &Templates, id: Id, site: Id, food: Id, at: [i64; 3],
     reach: u64, yaw: Yaw, placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
     let entity = sim.state().population.get(id).ok_or("arriving actor absent")?;
@@ -172,9 +147,6 @@ fn stand_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Wind
     Err("no supported unoccupied habitat stand within placement budget".into())
 }
 
-/// The nearest balanced stance to `pose` by the same search, its yaw kept:
-/// for a resting body whose matter moved after it was posed (the execution
-/// plan's D38).
 pub fn settle(sim: &Simulation, t: &Templates, id: Id, site: Id, pose: &Pose,
     placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
     let entity = sim.state().population.get(id).ok_or("settling actor absent")?;

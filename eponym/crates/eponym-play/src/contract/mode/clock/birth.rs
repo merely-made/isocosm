@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::anatomy::NativeAnatomyRead;
 
@@ -107,8 +104,6 @@ pub(super) fn publish(mode: &mut ModeState, state: &mut State, actions: &mut Act
     let (root, eye) = native::birth_pose(geometry)?;
     let site = r.site.ok_or("accepted physical birth lacks a resident site")?;
     let pose = motion(sim, site, &slot.window, root.at, &slot.pose)?;
-    // The exact request-time anatomy was validated by resolve(). Later native
-    // injury may withdraw that profile; it must not undo a conserved birth.
     let authored = SubjectProfile { subject: slot.subject, species: slot.species, revision: slot.revision,
         native_revision: r.child_revision, motion: slot.motion.clone(), combat: slot.combat.clone() };
     let places = sim.genesis().rules.birth_profiles.get(&input.profile).ok_or("native birth profile absent")?.places;

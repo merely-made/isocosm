@@ -1,10 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
-/// A 4 × 4 room at `(x0, z0)` walled in rock to two over `level`, its
-/// held water carved out.
 fn room(w: &mut World, x0: i64, z0: i64, level: i64) {
     let (t, rock) = (w.top, w.sim.atlas().unwrap().materials().unwrap().rock);
     for (min, max) in [
@@ -22,7 +17,6 @@ fn room(w: &mut World, x0: i64, z0: i64, level: i64) {
     );
 }
 
-/// The room's west wall cut from its floor to two over the level.
 fn slot(w: &mut World, x0: i64, z0: i64, level: i64) {
     w.dev(
         Op::Carve,
@@ -76,7 +70,6 @@ fn a_space_dug_below_the_water_level_floods_to_it_and_stops() {
                 );
             }
         }
-        // Its settled water wakes when a cell opens beside it, and falls in.
         let below = [x0 + 2, w.top, z0 + 2];
         w.dev(Op::Carve, below, below.map(|c| c + 1));
         assert!(!w.idle());
@@ -126,7 +119,6 @@ fn pours_and_drains_keep_the_site_account_and_who_pays() {
         let (x, z) = spot(seed);
         let at = [x, w.top + 1, z];
         let units = 1 + draw(seed, "units", 5 * FULL);
-        // An actor pays from its ledger; the total holds.
         let ledger = |w: &World| {
             w.sim
                 .state
@@ -163,7 +155,6 @@ fn pours_and_drains_keep_the_site_account_and_who_pays() {
             .unwrap();
         w.holds();
         assert_eq!((ledger(&w), w.sim.conserved), (0, total), "seed {seed}");
-        // An effect conjures from outside the total.
         let conjured = WorldEffect::Pour {
             material: "world:water".into(),
             at: [x + 3, w.top + 1, z],
@@ -179,7 +170,6 @@ fn pours_and_drains_keep_the_site_account_and_who_pays() {
             w.sim.advance(1).unwrap();
             w.holds();
         }
-        // A drain to the actor, topmost first; then one out of the total.
         let all = boxed([0, w.top - 8, 0], [64, w.top + 8, 64]);
         let drain = WorldEffect::Drain {
             material: "world:water".into(),

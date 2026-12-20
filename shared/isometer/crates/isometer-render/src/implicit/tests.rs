@@ -1,11 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 use glam::{Mat4, Vec3};
 use isometer_core::{Attachment, BodyDocument, VolumeRef, Yaw};
 use isometer_mesh::{Volume, VolumeMap, mesh_body};
 
-/// Ambient white at one, no sun: the old `ambient: 1, sun: 0` frame.
 fn ambient_only() -> crate::light::LightBlock {
     crate::light::LightBlock {
         sun: None,
@@ -99,9 +96,7 @@ fn anatomy_uses_actual_attachment_frames_ground_contacts_and_surviving_parts() {
         .iter()
         .filter(|p| p.meta[1] == id.0 && p.meta[0] == 1)
         .collect();
-    assert_eq!(leg_parts.len(), 3); // two links and its declared attachment neck
-    // The actual links keep their soles above the supplied solid surface.
-    // Conservative selection bounds also include the union's padding.
+    assert_eq!(leg_parts.len(), 3);
     for link in &leg_parts[..2] {
         assert!(link.a[1].min(link.b[1]) - link.a[3] >= 1.999);
     }
@@ -152,8 +147,6 @@ fn generated_cube_support_uses_its_graph_edge_while_the_upper_cube_stays_rigid()
         })
         .unwrap();
     assert_eq!((stats.joints, stats.contacts), (1, 1));
-    // Changing the sole's contact must leave the upper part at its
-    // authored centre, orientation and radii under either rigid skin.
     let upper_is_rigid = |surface: &Surface| surface.parts.iter().any(|part|
         part.meta[1] == 2 && part.a[..3] == [0., 10., 0.] &&
         part.half[..3] == [2.; 3] && part.rotation == Quat::IDENTITY.to_array()
@@ -287,7 +280,6 @@ fn gpu_surface_agrees_with_picker_and_respects_terrain_depth() {
         let image = gpu.read_back(encoder, &colour).unwrap();
         assert_eq!(image.pixel(24, 24)[3] > 0, visible);
         if visible {
-            // Centre pixel's ray is exactly the orthographic camera ray.
             let p = matrix
                 .inverse()
                 .project_point3(Vec3::new(1. / 48., -1. / 48., 0.));
@@ -304,10 +296,6 @@ fn gpu_surface_agrees_with_picker_and_respects_terrain_depth() {
     }
 }
 
-/// Under a perspective the body is drawn where its rays meet it and the
-/// terrain depth, which is not linear along a ray, still hides it: a wall
-/// well behind the block shows it, one between the eye and the block hides it,
-/// and an eye inside the block's box (a corner behind the eye) still draws.
 #[test]
 fn gpu_surface_draws_under_a_perspective_and_respects_terrain_depth() {
     let gpu =

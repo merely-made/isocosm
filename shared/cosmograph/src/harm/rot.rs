@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use std::collections::BTreeSet;
 
 use crate::{
@@ -19,8 +16,6 @@ pub(crate) fn rot(
     if e.alive {
         return Err("rot requires a dead body".into());
     }
-    // Under the categories rule a dead plant's tough parts (wood) rot only
-    // on some ticks (`Categories::wood_rot_every`); on the rest they rest.
     let resting: BTreeSet<PartId> = match rules.categories.filter(|c| c.rests(tick)) {
         Some(_) => e.parts.keys().copied().filter(|id| crate::ecology::tough(e, *id)).collect(),
         None => BTreeSet::new(),
@@ -57,7 +52,6 @@ pub(crate) fn rot(
     Ok(moved)
 }
 
-/// Credits the site what rotted, each account as itself or all as `into`.
 pub(crate) fn deposit(accounts: &mut Ledger, moved: &[(Option<PartId>, Ledger)], into: Option<&Key>) -> Result<()> {
     for (_, ledger) in moved {
         for (key, n) in ledger {

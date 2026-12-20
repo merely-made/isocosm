@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a body's systems carry (rulings 560 to 565, 581 and 582), routed by
-//! wing-functions: each living part a junction whose cells carry the
-//! world's capacity a tick, a conduct cell by its part's cross-section over
-//! the reference segment's; attachments joining parent and child both ways;
-//! the sources supplying what a process asks by their cells, and each
-//! effect part asking its share, all in one operation, so a part carries
-//! everything bound for the parts beyond it.
-
 use super::{filling, union};
 use crate::{
     Result, anatomy,
@@ -19,19 +8,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use wing_functions::{Edge, FunctionalNetwork, Node, NodeId, NodeKind, PartRef};
 
 const CONDUCT: &str = "function:conduct";
-/// An attachment carries whatever its parts can; only cells limit a route.
 const OPEN: u64 = u64::MAX / 4;
 
-/// What one process's routes carried.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Carried {
-    /// What each effect part asked was carried to it, by part.
     pub parts: BTreeMap<PartId, u64>,
     pub total: u64,
 }
 
-/// What a part's cells carry a tick (560, 564, 565), nought where the world
-/// sets no carriage.
 pub fn capacity(h: anatomy::Half, p: &Part, rules: &Rules) -> u64 {
     let full = tissue_capacity(h, p, rules);
     if rules.local_reserve
@@ -42,8 +26,6 @@ pub fn capacity(h: anatomy::Half, p: &Part, rules: &Rules) -> u64 {
     full
 }
 
-// Recovery uses the physical tissue, not yesterday's functional output:
-// an unfed part may still be fed through its surviving cells.
 fn tissue_capacity(h: anatomy::Half, p: &Part, rules: &Rules) -> u64 {
     let Some(c) = rules.carriage else { return 0 };
     let cells: u64 = p.cells.values().map(|n| u64::from(*n)).sum();
@@ -56,9 +38,6 @@ fn tissue_capacity(h: anatomy::Half, p: &Part, rules: &Rules) -> u64 {
     u64::try_from(plain + conducted).unwrap_or(u64::MAX)
 }
 
-/// The integer cube root: the reference segment's side, its face the
-/// cross-section a conduct cell is measured against (25 voxels for
-/// Mesocosm's 125, 565's reading).
 fn cube_root(n: u64) -> u64 {
     let mut r = (n as f64).cbrt() as u64;
     while (r + 1).saturating_pow(3) <= n {
@@ -84,11 +63,6 @@ fn at(part: PartId) -> PartRef {
     }
 }
 
-/// What the systems `e` carries naming `function` in `role` carry of
-/// `asks`, each effect part's share, in one operation (581). Sources supply
-/// the asks' total by their cells of the function, every living part by all
-/// its cells; `bitten` is the part a bite landed on. Nothing is carried
-/// where no carried system names the function there.
 pub fn carry(
     e: &Entity,
     rules: &Rules,
@@ -113,9 +87,6 @@ pub fn carry(
 
 type Amounts = BTreeMap<PartId, u64>;
 
-/// An immutable plan for one member. Only after the debits and deliveries
-/// land may the caller replace that member's routes with `Some(routes)`.
-/// `None` leaves existing usage untouched, even on a blocked request.
 #[derive(Default)]
 pub(crate) struct NutrientPlan {
     pub parts: Amounts,
@@ -123,16 +94,12 @@ pub(crate) struct NutrientPlan {
     pub routes: Option<Vec<RouteUse>>,
 }
 
-/// The map uses stable part IDs. The network indices live for one call only.
 #[derive(Default)]
 struct Budget {
     debits: Amounts,
     spent: Amounts,
 }
 
-/// Actual stores, rather than synthetic source shares, supply nutrient paths.
-/// The receipts name precisely which part ledgers to debit and the junctions
-/// used. Direct and fused transfers bypass the network in the caller.
 pub(crate) fn nutrients(
     e: &Entity,
     rules: &Rules,
@@ -193,8 +160,6 @@ fn route(
     for (id, &i) in &index {
         nodes.extend([node(jin(i), *id), node(jout(i), *id)]);
         let room = if let Some(b) = &budget {
-            // Losing cells mid-tick can lower capacity below earlier use.
-            // Rebuilding this path must not lend back any of that use.
             let spent = b.spent.get(id).copied().unwrap_or_default();
             tissue_capacity(e.extent(*id), &e.parts[id], rules).saturating_sub(spent)
         } else {
@@ -279,9 +244,6 @@ fn edge(from: u32, to: u32, capacity: u64) -> Edge {
     }
 }
 
-/// `total` split over the source parts by their cells of `function`, or by
-/// all their cells where the sources are every living part, the units left
-/// over to the parts first in order.
 fn supplies(
     e: &Entity,
     sources: &BTreeSet<PartId>,

@@ -1,5 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -13,7 +11,6 @@ from field_server import FieldTrip
 
 
 def run_fixture(command, **kwargs):
-    # Exercise the real subprocess protocol without depending on Unix shebangs.
     return Popen([sys.executable, *command], **kwargs)
 
 
@@ -25,7 +22,6 @@ class FieldTripPersistence(TestCase):
             founding = {"glyph": "\u21bb", "tick": 0, "fieldSite": 0, "sites": [{}, {}], "hash": "founding"}
             for name in ("field.json", "founding.json"):
                 (path / name).write_text(json.dumps(founding))
-            # Speak the same saved-head protocol as the native process.
             binary = path / "watch.py"
             binary.write_text("""
 import json, sys

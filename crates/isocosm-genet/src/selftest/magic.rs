@@ -1,4 +1,3 @@
-//! Opt-in headed receipt. Every choice goes through painted endpoint buttons.
 use super::*;
 use super::painted::Painted;
 use cambium_genet_winit_host::ScrollAlign;

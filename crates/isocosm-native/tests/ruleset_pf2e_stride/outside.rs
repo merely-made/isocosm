@@ -1,4 +1,3 @@
-//! Initiative, an independently played traveller and native arrivals share a family history.
 use super::*;
 use cosmograph::{
     Command,
@@ -19,7 +18,6 @@ const FROM: u64 = 3;
 
 fn route(genesis: &mut Genesis) {
     let to = genesis.sites[&FROM].routes[0].to;
-    // A player-driven native body with an authored, one-tick route.
     let mut traveller = genesis
         .population
         .groups
@@ -311,8 +309,6 @@ fn outside_seat_travels_while_initiative_advances_one_shared_clock() {
 
 #[test]
 fn outside_rest_completes_on_its_exact_deadline_during_combat() {
-    // This world's tick stops six seconds short of an eight-hour rest.
-    // The last round finishes the rest without advancing another native tick.
     let table::Table {
         world,
         dm,

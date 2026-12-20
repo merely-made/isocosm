@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The host's supplied physical map input and its exact admitted publication.
-
 use super::*;
 use crate::native_table::{NativeTable, table_digest};
 use cosmograph::Execution;
@@ -51,7 +46,6 @@ pub(crate) fn apply_native_physical(state: &mut GameSnapshot, result: &NativePhy
 }
 
 impl HostSession {
-    /// Read-only measurements against the actual host's current native body.
     pub fn quote_native_physical(&self, input: &PhysicalMapInput) -> Result<PhysicalMapPreview, String> {
         let world = self.state.native.as_ref().ok_or("physical quote needs a native world")?;
         let table = self.state.native_table.as_ref().ok_or("physical quote needs an admitted native table")?;
@@ -60,7 +54,6 @@ impl HostSession {
         prepare_physical_map(campaign.table_session(), &table.game, access(&campaign, table), input)
     }
 
-    /// This file-authoring door belongs to the actual host, never a peer packet.
     pub fn native_physical(&mut self, input: &PhysicalMapInput) -> Result<Vec<Outbound>, String> {
         let world = self.state.native.as_ref().ok_or("physical edit needs a native world")?;
         let table = self.state.native_table.as_ref().ok_or("physical edit needs an admitted native table")?;

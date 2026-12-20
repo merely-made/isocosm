@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A player-defined faction is relations and recorded disclosures, not a polity (8, 853–858).
-
 use crate::{Result, Session, Command, Simulation, rules::Rules, schema::*, asserted};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -44,7 +39,6 @@ pub enum Outcome {
     Learned { member: Id, record: Key }, Told { member: Id, hearer: Id, record: Key },
 }
 
-/// A read of accepted records. No shared fact becomes a member's native knowing.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SharedMap {
     pub party: Key, pub members: Vec<Membership>, pub places: BTreeMap<Id, Place>,
@@ -89,7 +83,6 @@ pub fn members(sim: &Simulation, party: &str) -> Result<Vec<Membership>> {
     }).collect()
 }
 
-/// The source a participant can deliberately disclose. Journey has no resident origin.
 pub fn knowledge(sim: &Simulation, member: Id) -> Result<crate::directing::readings::View> {
     if sim.state().population.get(member).is_none() { return Err("party body is absent".into()); }
     Ok(crate::directing::readings::view(sim, member, crate::directing::readings::Mode::Survival))
@@ -127,7 +120,6 @@ impl Simulation {
                 Outcome::Joined(Membership { participant, member })
             },
             Change::Leave { .. } => {
-                // 857: the participant owns its earlier opt-in even after Take.
                 if !self.state.relations.remove(&held) { return Err("participant has no such earlier party membership".into()); }
                 Outcome::Left(Membership { participant, member })
             },
@@ -153,7 +145,6 @@ impl Simulation {
     }
 }
 
-/// The caller borrows an already authenticated Session. This getter never replays another world.
 pub fn shared_map(session: &Session, party: &str) -> Result<SharedMap> {
     let mut map = SharedMap { party: party.into(), members: members(&session.sim, party)?,
         places: BTreeMap::new(), routes: BTreeSet::new(), events: BTreeSet::new(), records: Vec::new(), details: BTreeMap::new() };
@@ -182,7 +173,6 @@ pub fn shared_map(session: &Session, party: &str) -> Result<SharedMap> {
             (None, None) => {},
             _ => return Err("rich party record differs from its named held sources".into()),
         }
-        // 858: leaving withdraws membership, not already disclosed records.
         for place in record.places { map.places.insert(place.site, place); }
         map.routes.extend(record.routes);
         map.events.extend(record.events);

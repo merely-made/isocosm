@@ -1,63 +1,32 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! One room, carved into a hillside of a grown world.
-//!
-//! Nothing here invents terrain. Eponym's world on Cosmograph lays the sites,
-//! isometer lifts the played one into bricks, and the room is one carve the
-//! sim keeps, into rock the world already had. The hunt below only picks
-//! *where*: the first buried spot, in a deterministic outward scan, whose
-//! whole footprint is solid and whose thinnest overburden still leaves a
-//! roof.
-
 use eponym_play::identity::{SubjectId, Tick};
 use eponym_play::walking::WALKER_HEIGHT;
 use eponym_play::{World, WorldConfig, WorldEvent, WorldIntent};
 use isometer::core::ground::Ground;
 
-/// The world this probe plays in. One seed, so the room is the same room on
-/// every machine and in every replay.
 pub const SEED: u64 = 4_242;
-/// The played site's half-extent, in cells.
 pub const EXTENT: i32 = 64;
-/// Sites a side of the world map.
 pub const SIDE: u16 = 4;
-/// Radius of the native spherical chamber, in cells.
 pub const ROOM_RADIUS: i32 = 4;
-/// Voxels of rock the room must keep between its ceiling and the open air.
 pub const ROOF: i32 = 2;
-/// How far out the hillside hunt scans, in rings of columns.
 const SEARCH_RINGS: i32 = 48;
-/// The thinnest overburden a hillside may have and still hold this room:
-/// floor clearance above bedrock, the room itself, and the roof.
 const MIN_HILL: i32 = 2 * ROOM_RADIUS + ROOF + 2;
 
-/// A grown world with one room in it, and the stance the body starts from.
 #[derive(Clone, Debug)]
 pub struct Room {
     pub seed: u64,
     pub ground: Ground,
-    /// Eponym's world, its played site lifted with the room carved in.
     pub world: World,
-    /// Centre of the carved chamber, in voxels.
     pub centre: [i32; 3],
     pub radius: i32,
-    /// Where the body stands at tick zero: the middle of the room's floor.
     pub stance: [i32; 3],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RoomError {
-    /// No column in range carried enough rock to bury a room of this size.
     NoHillside,
 }
 
 impl Room {
-    /// Grows the world and carves the room. Deterministic from `seed` alone,
-    /// which is what makes a save able to name a world by its seed.
     pub fn grow(seed: u64) -> Result<Self, RoomError> {
         let config = WorldConfig { side: SIDE, extent: EXTENT };
         let mut world = World::generate(seed, config).map_err(|_| RoomError::NoHillside)?;
@@ -88,7 +57,6 @@ impl Room {
         })
     }
 
-    /// Inclusive bounds around the sphere; corner cells remain solid.
     pub fn interior(&self) -> ([i32; 3], [i32; 3]) {
         let r = self.radius;
         (
@@ -97,9 +65,6 @@ impl Room {
         )
     }
 
-    /// The bricks worth meshing: everything within `reach` voxels of the
-    /// room. Meshing the whole enclosure would draw a hundred thousand
-    /// quads nobody standing in this chamber can see.
     pub fn nearby_bricks(&self, reach: i32) -> Vec<[i16; 3]> {
         let brick = isometer::core::ground::BRICK;
         self.ground
@@ -116,9 +81,6 @@ impl Room {
     }
 }
 
-/// Finds a buried chamber site: the first column, scanning outward from the
-/// origin, whose surroundings carry enough rock overhead and whose footprint
-/// is solid all the way through.
 fn hillside(ground: &Ground, radius: i32) -> Option<[i32; 3]> {
     let margin = radius + 1;
     for ring in 0..=SEARCH_RINGS {
@@ -127,8 +89,6 @@ fn hillside(ground: &Ground, radius: i32) -> Option<[i32; 3]> {
                 if x.abs().max(z.abs()) != ring {
                     continue;
                 }
-                // The thinnest column over the footprint decides the depth,
-                // so the roof holds everywhere rather than only at the middle.
                 let Some(low) = thinnest(ground, [x, z], margin) else {
                     continue;
                 };
@@ -148,8 +108,6 @@ fn hillside(ground: &Ground, radius: i32) -> Option<[i32; 3]> {
     None
 }
 
-/// The lowest surface over a square footprint. `None` if any column in it is
-/// off the enclosure entirely.
 fn thinnest(ground: &Ground, at: [i32; 2], margin: i32) -> Option<i32> {
     let mut low = i32::MAX;
     for dz in -margin..=margin {
@@ -160,9 +118,6 @@ fn thinnest(ground: &Ground, at: [i32; 2], margin: i32) -> Option<i32> {
     Some(low)
 }
 
-/// Whether a cube of half-extent `margin` about `centre` is solid throughout.
-/// Checked one voxel wider than the carve, so the chamber gets real walls
-/// even where a nest already hollowed the hillside next door.
 fn buried(ground: &Ground, centre: [i32; 3], margin: i32) -> bool {
     for dy in -margin..=margin {
         for dz in -margin..=margin {
@@ -209,7 +164,6 @@ mod tests {
         }
         assert!(air > 0 && solid > 0, "both sides of the sphere are checked");
 
-        // A chamber, not a pit: rock above the ceiling and under the floor.
         assert!(room.ground.solid([c[0], high[1] + 1, c[2]]), "no roof");
         assert!(room.ground.solid([c[0], low[1] - 1, c[2]]), "no floor");
         assert!(room.ground.stands(room.stance, WALKER_HEIGHT));

@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Follow two founder IDs through a fork of an ordinary Cosmograph session.
 use cosmograph::{
     Command, Execution, Founding, Session, anatomy,
     ecology::pocket::{self, CONTACT, LEAVE, TRADE},

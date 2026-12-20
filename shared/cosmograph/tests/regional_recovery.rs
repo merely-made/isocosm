@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Controlled regional recovery through native movement, with disconnected
-//! and absent-source controls. The fixture uses two sites and an authored
-//! movement process. Its scope is dispersal, residence and replay.
-
 use cosmograph::{
     Command, Execution, Founding, Session, anatomy,
     population::Population,
@@ -84,7 +77,6 @@ fn world(connected: bool) -> (Genesis, Vec<Id>) {
         e.method = cosmograph::schema::Method::Reactive;
         local.push(g.population.insert(e.clone(), 1).unwrap());
         e.place = 1;
-        // The stationary source remains viable when this one moves.
         g.population.insert(e.clone(), 1).unwrap();
         e.traits.insert(MIGRANT.into());
         g.population.insert(e, 1).unwrap();

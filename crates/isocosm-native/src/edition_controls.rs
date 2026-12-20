@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Human inputs select only the unbound part of an advertised edition action.
 use super::{Act, Built, VttEndpoint};
 use crate::ruleset::{
     self, Action, State,
@@ -375,8 +371,6 @@ pub(super) fn sheet(built: &mut Built, actor: u64, title: &str, sheet: &SheetDat
     );
 }
 
-/// Bind creature targets by identity. A point may be a landing or object;
-/// Fire Bolt can only aim at a disclosed occupied cell or a named creature.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn casts(
     board: &isocosm_core::encounter_board::EncounterBoard,
@@ -501,7 +495,6 @@ pub(super) fn casts(
         if access.seat == cosmograph_overlay::Seat::Dm {
             values.push(value("Last cast", &last.note));
         } else if access.subject.is_some_and(|id| id.0 == actor) {
-            // An area save or a target's concentration check can name a hidden occupant.
             values.push(value("Last cast", format!("{} resolved", spell.name())));
         }
     }

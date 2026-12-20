@@ -1,28 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! How a founder grows (case 1206): one set of growth operators, drawn by
-//! the weights and within the bounds the catalogue gives its kingdom
-//! (`datasheets/catalog/kingdoms.toml`). Each draw proposes a rule on a run of
-//! the body as it then stands; a proposal that leaves the body invalid or
-//! unchanged is dropped and another drawn, so no draw can fail a founding
-//! and no kingdom is a fixed plan. A kingdom is a row of weights here and
-//! nothing else.
-
 use crate::{
     catalog::Kingdom,
     rules::{Accretion, Anchor, Condition, Facing, Grammar, Rule, Symmetry, YEAR, unfold},
 };
 
-/// The operators a founder may draw, by the key the kingdoms sheet weighs
-/// each under. `allocate` closes every draw and is no entry; a deposit
-/// waits on its lowering at founding and a partition on an organ's own
-/// geometry.
 pub(crate) const OPERATORS: [&str; 10] =
     ["repeat", "branch", "radiate", "symmetry", "differentiate", "harden", "cover", "fuse", "partner", "switch"];
 
-/// The numbers a draw takes within a kingdom's bounds, with the bounds a
-/// sheet that names none of them leaves.
 pub(crate) const BOUNDS: [(&str, [u16; 2]); 8] = [
     ("by", [1, 3]),
     ("every", [1, 3]),
@@ -34,13 +17,9 @@ pub(crate) const BOUNDS: [(&str, [u16; 2]); 8] = [
     ("total", [6, 14]),
 ];
 
-/// Dead matter a run may lay down (D42): the world declares both with no
-/// cells where its founders are composed.
 pub(crate) const HARDENED: &str = "kind:wood";
 pub(crate) const COVERING: &str = "kind:bark";
 
-/// Declares the dead matter among `kinds`: the box of a living kind with no
-/// cells, so it holds and does nothing.
 pub(crate) fn inert(kinds: &mut std::collections::BTreeMap<crate::schema::Key, crate::rules::Template>) {
     for (dead, living) in [(HARDENED, "kind:block"), (COVERING, "kind:frond")] {
         if let Some(shape) = kinds.get(living).cloned() {
@@ -50,12 +29,8 @@ pub(crate) fn inert(kinds: &mut std::collections::BTreeMap<crate::schema::Key, c
     }
 }
 
-/// The most segments a founder's body may unfold to in any stage.
 pub(super) const MOST_SEGMENTS: usize = 32;
 
-/// Join each organ run to the trunk, a side axis or an earlier organ, at a
-/// drawn joint and side. A parent is always an earlier run, so no joint
-/// names one not yet placed; a layout the world refuses is left as it was.
 pub(super) fn attach(grammar: &mut Grammar, draw: &impl Fn(&str, u64) -> u64, valid: &impl Fn(&Grammar) -> bool) {
     for index in 2..grammar.seed.len() {
         let slot = index as u64;
@@ -81,11 +56,8 @@ const FACINGS: [Facing; 6] = [Facing::Front, Facing::Right, Facing::Back, Facing
 
 pub(crate) struct Sampler<'a, D, V> {
     pub kingdom: &'a Kingdom,
-    /// A draw in a named domain at a slot, seeded for this founder.
     pub draw: D,
-    /// Whether a grammar unfolds to a body the world accepts.
     pub valid: V,
-    /// Whether the world has a year for a seasonal switch to read.
     pub seasons: bool,
 }
 
@@ -100,7 +72,6 @@ impl<D: Fn(&str, u64) -> u64, V: Fn(&Grammar) -> bool> Sampler<'_, D, V> {
         of[((self.draw)(domain, slot) % of.len() as u64) as usize]
     }
 
-    /// One operator, by the kingdom's weights.
     fn operator(&self, slot: u64, among: &[&'static str]) -> Option<&'static str> {
         let weight = |name: &str| u64::from(self.kingdom.operators.get(name).copied().unwrap_or(0));
         let total: u64 = among.iter().map(|name| weight(name)).sum();
@@ -115,8 +86,6 @@ impl<D: Fn(&str, u64) -> u64, V: Fn(&Grammar) -> bool> Sampler<'_, D, V> {
         })
     }
 
-    /// A rule of `operator` on a run of `body`, the grammar's body as it
-    /// stands; none where the body gives the operator nothing to act on.
     pub(crate) fn propose(&self, operator: &str, body: &[crate::rules::Tagma], slot: u64) -> Option<Rule> {
         let run = ((self.draw)("growth-run", slot) % body.len() as u64) as usize;
         let tagma = run as u8;
@@ -169,8 +138,6 @@ impl<D: Fn(&str, u64) -> u64, V: Fn(&Grammar) -> bool> Sampler<'_, D, V> {
                     Condition::Season { from, to: (from + YEAR / 4 + ((self.draw)("growth-span", slot) % u64::from(YEAR / 4)) as u16) % YEAR },
                 ];
                 let when = self.pick("growth-condition", slot, &conditions[..2 + usize::from(self.seasons)]);
-                // What a switch brings on names nothing the body lacks: it
-                // lengthens, branches or copies what is there.
                 let inner = self.operator(slot ^ (1 << 32), &["repeat", "branch", "radiate"])?;
                 Rule::Switch { when, rules: vec![self.propose(inner, body, slot ^ (1 << 32))?] }
             },
@@ -178,7 +145,6 @@ impl<D: Fn(&str, u64) -> u64, V: Fn(&Grammar) -> bool> Sampler<'_, D, V> {
         })
     }
 
-    /// Draw this founder's further rules onto `grammar`, then its budget.
     pub(super) fn compose(&self, grammar: &mut Grammar) {
         let [least, most] = self.kingdom.rules;
         let wanted = u64::from(least) + (self.draw)("growth-rules", 0) % (u64::from(most.saturating_sub(least)) + 1);

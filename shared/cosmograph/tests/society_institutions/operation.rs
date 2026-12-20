@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A constitutional operation is proposed, decided by its electorate and applied by its executor.
 use super::*;
 use cosmograph::{institutions::Change, projects::{DebitSelection, LotQuantity}};
 

@@ -1,26 +1,13 @@
-//! Inviting a peer to the table (isocosm case 1060, mere stack-lift D4).
-//!
-//! The owner's custody identity grants one guest's contact the table's
-//! session through `graphshell_host::invitation`; the same accepted change
-//! joins a native participant for that guest and binds it to the guest's
-//! transport key, so the peer's seat comes from its admitted key and never
-//! from what the peer says. Admission rechecks the stored invitation.
-
 use super::*;
 use graphshell_host::invitation::{Contact, Invitation, InvitationTerms, Signer};
 use isonetry::native_table::PeerParticipant;
 
-/// Wall-clock milliseconds, as invitation expiry reads them.
 pub(crate) fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| u64::try_from(since.as_millis()).unwrap_or(u64::MAX))
 }
 
-/// The table's admission terms over the lifted invitation. Each party's
-/// carrier is its device's carrier key under this label (dramatis persona
-/// document D94).
 pub(crate) const TABLE_LABEL: &str = "isocosm-table";
-/// The key the owner signs accepted records with, in custody (D92).
 pub(crate) const RECORD_SALT: &str = "isocosm/table/records/v1";
 
 pub(crate) const TERMS: InvitationTerms = InvitationTerms {
@@ -30,7 +17,6 @@ pub(crate) const TERMS: InvitationTerms = InvitationTerms {
     path_root: "/services/projection/isocosm-table",
 };
 
-/// A separately granted service using the same carrier as the seat.
 pub(crate) const REPLICA_TERMS: InvitationTerms = InvitationTerms {
     path_root: "/services/projection/isocosm-full-replica",
     ..TERMS
@@ -44,7 +30,6 @@ pub(crate) struct ReplicaOffer {
 }
 
 impl ReplicaOffer {
-    /// The signed grant binds the full-replication scope, seat identity, owner and table.
     pub(crate) fn verify(&self, seat: &Invitation, peer: [u8; 32], now: u64)
     -> Result<p2panda_core::VerifyingKey, String> {
         self.grant.check(&REPLICA_TERMS)?;
@@ -60,20 +45,15 @@ impl ReplicaOffer {
 }
 
 impl FamilyTable {
-    /// The table's session as an invitation names it.
     pub(crate) fn invitation_session(&self) -> uuid::Uuid {
         uuid::Uuid::from_bytes(self.host.session().0)
     }
 
-    /// Grant `guest` this table, joining and binding a native participant for
-    /// it in one accepted change. Re-inviting a bound guest returns its grant.
     pub(crate) fn invite(&mut self, signer: &dyn Signer, guest: Contact, now: u64, expires: u64)
     -> Result<(Invitation, cosmograph::schema::Id), String> {
         self.invite_player(signer, guest, None, now, expires)
     }
 
-    /// The owner can bind an existing player participant when handing its character
-    /// to an invited contact. The ordinary handoff creates a fresh participant.
     pub(crate) fn invite_player(&mut self, signer: &dyn Signer, guest: Contact,
         player: Option<cosmograph::schema::Id>, now: u64, expires: u64)
     -> Result<(Invitation, cosmograph::schema::Id), String> {
@@ -151,8 +131,6 @@ impl FamilyTable {
     #[cfg(test)]
     pub(crate) fn world_save(&self) -> Result<cosmograph_host::save::WorldSave, String> { self.host.world().save() }
 
-    /// The owner's admission check for an admitted peer: an unrevoked stored
-    /// invitation names it and its grant, and it has a participant binding.
     pub(crate) fn admits(&self, principal: &notochord::AdmittedPrincipal,
         chain: &[insigne::delegation::SignedDelegationCertificate], now: u64)
     -> Result<cosmograph::schema::Id, String> {
@@ -165,8 +143,6 @@ impl FamilyTable {
         self.participant_for_peer(principal.subject).ok_or_else(|| "the invited peer has no participant".into())
     }
 
-    /// The owner every invitation must share: the first invitation's issuer,
-    /// or the signer itself before any exists.
     pub(super) fn owner_root(&self, signer: &dyn Signer) -> Result<[u8; 32], String> {
         Ok(self.access.invitations.first().map_or_else(|| signer.master_public_key().to_bytes(),
             |first| first.owner.root()))
@@ -195,8 +171,6 @@ mod tests {
         table.access.peers[0].endpoint = peer;
         assert_eq!(table.participant_for_peer(peer), Some(previous));
         let now = now_ms();
-        // A valid issuer signature is not proof that the product accepted
-        // and saved this grant when it bound the native participant.
         let invitation = Invitation::issue(&owner, &TERMS, table.invitation_session(), contact.clone(),
             false, now, now + 60_000).unwrap();
         let principal = principal(peer, &table);

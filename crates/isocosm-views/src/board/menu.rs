@@ -1,19 +1,5 @@
-//! The token context menu, and the overlay that carries it.
-//!
-//! The rows come from the packs' emote vocabulary and only ever *ask*; the
-//! catalog's `command_menu` draws the card and its `overlay_surface` supplies
-//! the dismissal layer around it.
-//!
-//! Split out of `board.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
-/// What a context-menu row does when it is activated.
-///
-/// Built in lockstep with the [`CommandItem`]s in [`token_menu`], because the
-/// catalog surface reports an activation as an *index* into the row list. Two
-/// separate literals could drift and silently fire the wrong action; one builder
-/// emitting both cannot. (The same reason `PACE_PCTS` indexes the pace row.)
 enum TokenMenuAction {
     Sheet,
     Look,
@@ -24,12 +10,6 @@ enum TokenMenuAction {
     Close,
 }
 
-/// The rows of a token's context menu, paired with what each one does.
-///
-/// The emote vocabulary is the *packs'*: a pack declares which beats are
-/// emotable (a `name` plus an `emote` label in its manifest), so a campaign can
-/// add a rude gesture or remove one without the app knowing. The condition rows
-/// only *ask*; the host recomputes what the token can do.
 fn token_menu(
     ui: &UiState,
     id: isocosm_core::TokenId,
@@ -40,9 +20,6 @@ fn token_menu(
     items.push(CommandItem::new("Sheet").with_id("sheet"));
     actions.push(TokenMenuAction::Sheet);
 
-    // Ending a turn that is not this token's does nothing, so the row says why
-    // instead of failing quietly. The hand-rolled menu had no way to express
-    // this: every row was equally clickable and equally silent.
     let end_turn = CommandItem::new("End turn").with_id("end-turn");
     items.push(match ui.turns.active() {
         Some(active) if active == id => end_turn,
@@ -63,8 +40,6 @@ fn token_menu(
 
     if let Some(set) = ui.map.conditions.get(&id) {
         for (name, value) in set {
-            // Show the magnitude for a graded condition, so "Clear: frightened
-            // 2" reads true; a plain on/off stays bare.
             let label = if *value > 1 {
                 format!("Clear: {name} {value}")
             } else {
@@ -83,33 +58,10 @@ fn token_menu(
     (items, actions)
 }
 
-/// The right-click context menu, or `None` when closed.
-///
-/// The catalog's `command_menu` (adopted 2026-07-25) draws the card: it brings
-/// `role="menu"` / `menuitem`, `aria-activedescendant`, disabled-with-reason
-/// rows, and arrow-key navigation, none of which the hand-roll had. It sits
-/// inside the catalog's `overlay_surface` (adopted 2026-09-03), which supplies
-/// the half the component cannot: a transparent dismissal layer over the whole
-/// window, so a press *anywhere* outside the card closes the menu.
-///
-/// That layer is why this hangs off `.app` rather than `.pane`, and why the
-/// anchor gains [`PANEL_W`]: `.pane` is `overflow: hidden`, so a layer sized to
-/// the window inside it would be clipped back to the pane and a press on the
-/// side panel would go on missing the menu — which is exactly the regression
-/// the migration left behind when the host's own left-click-off branch went
-/// away with `input.rs`. Pane-local stays the space
-/// [`UiState::open_context_menu`] records; the translation happens here, once.
-///
-/// The surface is anchored at the window origin with a zero-size panel, so the
-/// card lands at exactly the pane point the press recorded: `command_menu`
-/// positions itself absolutely inside the panel box, the same as before. The
-/// surface's own Escape listener is passive (it needs a focused descendant),
-/// so the Escape half is `hooks::key_intercept`'s.
 pub(super) fn context_menu_overlay(ui: &UiState) -> Option<UiChild> {
     let (id, (mx, my)) = ui.context_menu?;
     ui.map.token(id)?;
     let (items, actions) = token_menu(ui, id);
-    // Window coordinates: the pane starts at the panel's edge.
     let (mx, my) = (mx + PANEL_W, my);
     let (pane_w, pane_h) = ui.viewport;
     let surface = OverlaySurface::new(
@@ -141,8 +93,6 @@ pub(super) fn context_menu_overlay(ui: &UiState) -> Option<UiChild> {
                     }
                 }
             }
-            // Every row closes the menu, and so does a dismissal. `remove_token`
-            // already closes it; doing so twice is harmless.
             ui.close_context_menu();
         },
     );
@@ -170,10 +120,6 @@ mod token_menu_tests {
         UiState::new(map)
     }
 
-    /// The activation path is an index into the rows, so the two lists must stay
-    /// the same length and the same order. If a row is ever added to one and not
-    /// the other, every action past it fires the wrong thing -- silently, since
-    /// an index is always "valid".
     #[test]
     fn every_row_has_exactly_one_action() {
         let mut ui = ui_with_token();
@@ -186,7 +132,6 @@ mod token_menu_tests {
 
         let (items, actions) = token_menu(&ui, TokenId(1));
         assert_eq!(items.len(), actions.len());
-        // Sheet, End turn, Appearance, one emote, one condition, Remove, Close.
         assert_eq!(items.len(), 7);
         assert!(
             items.iter().any(|i| i.label == "Clear: frightened 2"),
@@ -195,9 +140,6 @@ mod token_menu_tests {
         );
     }
 
-    /// The capability the hand-rolled menu could not express: a row that is
-    /// present, visibly unavailable, and says why. It used to be equally
-    /// clickable and equally silent.
     #[test]
     fn end_turn_says_why_it_is_unavailable() {
         let mut ui = ui_with_token();
@@ -207,7 +149,6 @@ mod token_menu_tests {
         assert!(end.disabled, "no turn order: nothing to end");
         assert_eq!(end.disabled_reason.as_deref(), Some("no turn order"));
 
-        // Somebody else's turn: still disabled, with the reason that fits.
         ui.turns.add(TokenId(2));
         let (items, _) = token_menu(&ui, TokenId(1));
         assert_eq!(
@@ -215,7 +156,6 @@ mod token_menu_tests {
             Some("it is not this token's turn")
         );
 
-        // Its own turn: live.
         ui.turns = isocosm_core::TurnList::new();
         ui.turns.add(TokenId(1));
         let (items, _) = token_menu(&ui, TokenId(1));

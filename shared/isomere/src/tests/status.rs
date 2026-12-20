@@ -1,25 +1,15 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! M3: the status lines, the help line, and the keymap the help line comes
-//! from, as tests.
-
 use super::*;
 use crate::status::{
     Binding, HELP_CLASS, Keymap, STATUS_LINE_CLASS, STATUS_LINES_CLASS, StatusPanel, help_attrs,
     help_line, status_attrs, status_panel,
 };
 
-/// The session's press vocabulary as its handler lowers it: a character key
-/// with its Ctrl state, or a named key. A pinned fixture standing in for the
-/// product's own type, which is the point of the generic.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Press {
     Char(&'static str, bool),
     Named(&'static str),
 }
 
-/// What a press asks the session to do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Command {
     Move(usize),
@@ -30,9 +20,6 @@ enum Command {
     Close,
 }
 
-/// The session's keymap as it stands on 2026-09-15, in the order its help line
-/// reads. The whole point of M3: this list and the handler's `match` are one
-/// declaration, so the sentence below cannot outlive a binding.
 fn session_keymap() -> Keymap<'static, Press, Command> {
     Keymap::new(vec![
         Binding::group(
@@ -61,8 +48,6 @@ fn session_keymap() -> Keymap<'static, Press, Command> {
     ])
 }
 
-/// Every entry reads as its keys then its words, joined by the separator both
-/// products already wrote their help line with.
 #[test]
 fn the_help_line_is_the_keymaps_own_words() {
     assert_eq!(
@@ -72,9 +57,6 @@ fn the_help_line_is_the_keymaps_own_words() {
     );
 }
 
-/// A binding the keyboard cannot reach still reads in the line. The session's
-/// pointer verb is the only one today, and leaving it out of the declaration
-/// is how a help line starts drifting again.
 #[test]
 fn a_binding_with_no_press_still_reads() {
     let keymap = session_keymap();
@@ -87,10 +69,6 @@ fn a_binding_with_no_press_still_reads() {
     assert!(keymap.help().contains(&said.words(" ")));
 }
 
-/// Dispatch runs through the same declaration: a claimed press yields its
-/// command, an unclaimed one yields nothing, and the Ctrl state is part of the
-/// press rather than a branch above it — which is what keeps `S` and `Ctrl+S`
-/// two different bindings.
 #[test]
 fn the_declaration_is_what_dispatches() {
     let keymap = session_keymap();
@@ -114,8 +92,6 @@ fn the_declaration_is_what_dispatches() {
     );
 }
 
-/// Every claimed press is reachable, in declaration order — what a product's
-/// own test walks to prove its handler answers all of them.
 #[test]
 fn every_claimed_press_is_listed_once() {
     let keymap = session_keymap();
@@ -128,8 +104,6 @@ fn every_claimed_press_is_listed_once() {
     }
 }
 
-/// The status line keeps the product's id — three scenarios read one by id —
-/// and gains the shared class, exactly as M1's error line did.
 #[test]
 fn the_status_line_keeps_its_id_and_gains_the_shared_class() {
     for id in ["specimen-status", "selection", "journal-summary"] {
@@ -140,9 +114,6 @@ fn the_status_line_keeps_its_id_and_gains_the_shared_class() {
     }
 }
 
-/// The help line carries the class the M0 sheet already styles beside
-/// `#controls-help`, so adopting it moves no pixel — and it is *not* a live
-/// region: what the keys are does not change while anyone reads it.
 #[test]
 fn the_help_line_rides_the_sheets_existing_rule() {
     let attrs = help_attrs("controls-help");
@@ -160,9 +131,6 @@ fn the_help_line_rides_the_sheets_existing_rule() {
     );
 }
 
-/// The panel defaults to what the session does: a heading over a
-/// `.status-lines` stack, and no class on the section unless the product names
-/// one.
 #[test]
 fn the_status_panel_defaults_to_the_shared_shape() {
     let panel = StatusPanel {
@@ -187,9 +155,6 @@ fn the_status_panel_defaults_to_the_shared_shape() {
     let _: crate::viewport::Child<u32, ()> = status_panel(&panel);
 }
 
-/// A crib names the entries it carries and gets their own words back, in
-/// declaration order and with the product's own punctuation. Isocosm's key
-/// hint is four of eight bindings joined by " / ".
 #[test]
 fn a_crib_narrows_the_line_without_rewriting_it() {
     let keymap = Keymap {
@@ -204,8 +169,6 @@ fn a_crib_narrows_the_line_without_rewriting_it() {
     assert_eq!(keymap.help_where(|_| false), "");
 }
 
-/// The lines build for a product with its own state and no action type. A
-/// compile-level check, as the cards and the chips have.
 #[test]
 fn the_lines_build_for_a_products_own_state() {
     struct Product {

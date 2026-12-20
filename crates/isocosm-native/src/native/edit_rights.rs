@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Edit rights on seat grants (destructible volumes brief §12.2; case
-//! 1059). The GM grant carries every right. A player grant holds the
-//! rights a GM granted it, and out of initiative the world's player hand
-//! over what its characters own inside places they own. A table act is
-//! admitted when one right covers it: its ops, its materials, its time and
-//! its reach.
-
 use super::GameBindings;
 use cosmograph::{
     Session,
@@ -20,41 +10,29 @@ use isometer_space::places::{PlaceId, Places};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-/// One right on a grant: what it may do, where, and until when.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EditRight {
     pub scope: Scope,
     pub ops: Ops,
-    /// The last tick it holds; none for as long as the grant does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub until: Option<Tick>,
 }
 
-/// Where a right reaches.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Scope {
     Everywhere,
     Site(Id),
-    /// Cells inside these places, as the participant's characters' table
-    /// windows derive them.
     Places(BTreeSet<PlaceId>),
-    /// Acts on these hunks, each by its site, since hunk ids are a site's
-    /// own: an act that reaches no other hunk and makes none.
     Hunks(BTreeSet<(Id, HunkId)>),
-    /// What the seat's characters own, inside places they own (Processes 2).
     Owned,
 }
 
-/// What a right may do. `materials`, when given, bounds what it may fill
-/// or stamp with, by material key.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ops {
-    /// Move and turn hunks.
     #[serde(default)]
     pub arrange: bool,
-    /// Stamp prefabs.
     #[serde(default)]
     pub spawn: bool,
     #[serde(default)]
@@ -68,7 +46,6 @@ pub struct Ops {
 }
 
 impl Ops {
-    /// Every op over every material: the GM grant's.
     pub fn all() -> Self {
         Self {
             arrange: true,
@@ -80,7 +57,6 @@ impl Ops {
         }
     }
 
-    /// The world's player hand as ops over every material.
     pub fn player(hand: PlayerHand) -> Self {
         Self {
             arrange: hand.arrange,
@@ -92,8 +68,6 @@ impl Ops {
         }
     }
 
-    /// Whether these ops hold every op `need` does, and every material it
-    /// fills or stamps with.
     pub fn hold(&self, need: &TableNeeds) -> bool {
         let ops = [
             (self.arrange, need.arrange),
@@ -110,17 +84,12 @@ impl Ops {
     }
 }
 
-/// A participant's table hand: the GM's every right, or a player's.
 pub struct Hand {
     pub gm: bool,
     pub rights: Vec<EditRight>,
 }
 
 impl Hand {
-    /// `participant`'s hand at the session's tick: the GM grant where the
-    /// table keeps grants, else the trusted host's DM window; a player's
-    /// granted rights still in time, and the world's player hand over what
-    /// it owns while no initiative runs.
     pub fn of(
         session: &Session,
         bindings: &GameBindings,
@@ -153,11 +122,6 @@ impl Hand {
         Self { gm, rights }
     }
 
-    /// Refuses an act its hand holds no right to cover.
-    ///
-    /// # Errors
-    ///
-    /// No right covers it, with what it needed.
     pub fn covers(
         &self,
         session: &Session,
@@ -177,8 +141,6 @@ impl Hand {
             let ok = match &right.scope {
                 Scope::Everywhere => true,
                 Scope::Site(site) => *site == needs.site,
-                // The cells a hunk act reaches are the hunk's own: where it
-                // rests after an arrangement, what a weld writes back.
                 Scope::Hunks(set) => !needs.hunks.is_empty() && needs.hunks.is_subset(set),
                 Scope::Places(set) => {
                     let p = places.get_or_insert_with(|| {
@@ -213,8 +175,6 @@ impl Hand {
     }
 }
 
-/// What the participant's characters own: hunks and places, each by a lot
-/// whose owners name a character it plays.
 struct Owned {
     hunks: BTreeSet<(Id, HunkId)>,
     places: BTreeSet<PlaceId>,
@@ -249,8 +209,6 @@ impl Owned {
     }
 }
 
-/// The places of `site` as the participant's first character placed there
-/// sees them: its table window and place rules. None without one.
 fn window_places(
     session: &Session,
     bindings: &GameBindings,

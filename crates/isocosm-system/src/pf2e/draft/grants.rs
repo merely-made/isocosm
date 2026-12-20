@@ -1,9 +1,6 @@
-//! What feats and features grant, and when a feat is out of reach.
-
 use super::*;
 use records::{Feat, Grant, Requirement};
 
-/// Why `req` is not met by `build`, if it is not.
 fn unmet(r: &Records, build: &Build, req: &Requirement) -> Option<String> {
     let skills = |list: &[String]| list.iter().map(|s| records::title(s)).collect::<Vec<_>>().join(", ");
     match req {
@@ -35,7 +32,6 @@ fn unmet(r: &Records, build: &Build, req: &Requirement) -> Option<String> {
     }
 }
 
-/// Why `feat` cannot be taken by `build`, if it cannot.
 pub(super) fn refusal(r: &Records, build: &Build, feat: &Feat) -> Option<String> {
     if build.feats.contains(&feat.id) && !feat.repeatable {
         return Some("already taken".into());
@@ -67,9 +63,6 @@ pub(super) fn refusal(r: &Records, build: &Build, feat: &Feat) -> Option<String>
 }
 
 impl Walk<'_> {
-    /// One trained skill picked from `from`; when every one of those is
-    /// already trained, any untrained skill (Player Core's rule for doubled
-    /// training).
     pub(super) fn pick_skill(&mut self, id: &str, title: &str, from: &[String]) -> Result<(), Stop> {
         let mut options = skill_options(&self.build, from);
         if options.iter().all(|o| o.refused.is_some()) {
@@ -80,7 +73,6 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// One language learned from `from`; nothing when all are known.
     pub(super) fn language(&mut self, id: &str, title: &str, from: &[String]) -> Result<(), Stop> {
         let options: Vec<Opt> = from.iter().map(|l| Opt {
             value: l.clone(), label: l.clone(), summary: String::new(),
@@ -94,7 +86,6 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// Fixed training; already trained, a free pick replaces it.
     pub(super) fn train(&mut self, skill: &str, id: &str, by: &str) -> Result<(), Stop> {
         if self.build.trained(skill) {
             let title = format!("{by}: already trained in {}, choose another skill", records::title(skill));
@@ -104,7 +95,6 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// Gain a feat or feature and whatever it grants.
     pub(super) fn feat(&mut self, id: &str, prefix: &str) -> Result<(), Stop> {
         let r = self.r;
         let feat = &r.feats[id];
@@ -115,7 +105,6 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// Choose a feat of `category` (class feats are the build's class's).
     pub(super) fn feat_slot(&mut self, id: &str, kind: &'static str, title: &str, category: &str) -> Result<(), Stop> {
         let r = self.r;
         let owner = match category {

@@ -1,18 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The index kept across advances (the execution plan's E1c, D13). Bodies
-//! are checked by the handle each group was filed from, so any write made
-//! between advances, by a command, a restriction or a journal putting the
-//! world back, files that group again. What gates read beyond bodies is
-//! noted: the rules and movement mode the index was built for and each
-//! site's routes, any change rebuilding it, and each site's conditions,
-//! whose residents are filed again when a condition some gate reads moves.
-
 use super::*;
 use crate::simulation::Genesis;
 
-/// What the index was built against beyond bodies.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Basis {
     genesis: Weak<Genesis>,
@@ -34,8 +22,6 @@ impl Basis {
 }
 
 impl Filed {
-    /// The index for every process on a period whose gates read anything,
-    /// none where no process has such gates.
     pub(crate) fn build(genesis: &Arc<Genesis>, state: &State) -> Option<Self> {
         let rules = &genesis.rules;
         let immediate = state.movement.immediate();
@@ -54,8 +40,6 @@ impl Filed {
         Some(filed)
     }
 
-    /// Whether the index was built for these rules, this movement mode and
-    /// these routes, so that reconciling it answers the world.
     pub(crate) fn answers(&self, genesis: &Arc<Genesis>, state: &State) -> bool {
         let b = &self.basis;
         std::ptr::eq(b.genesis.as_ptr(), Arc::as_ptr(genesis))
@@ -64,9 +48,6 @@ impl Filed {
             && state.sites.iter().all(|(id, s)| b.routes.get(id) == Some(&s.routes))
     }
 
-    /// Files again every group whose body is not the one it was filed from,
-    /// or that is new or gone, then the residents of every site whose
-    /// conditions changed since the index last saw them.
     pub(crate) fn reconcile(&mut self, state: &State, rules: &Rules) {
         let world = World::of(state, rules);
         let population = &state.population;
@@ -97,8 +78,6 @@ impl Filed {
         self.settle(state);
     }
 
-    /// Notes each site's conditions as the world now stands, so the next
-    /// reconciling files again only the residents of sites changed since.
     pub(crate) fn settle(&mut self, state: &State) {
         for (id, s) in &state.sites {
             if self.basis.conditions.get(id) != Some(&s.conditions) {

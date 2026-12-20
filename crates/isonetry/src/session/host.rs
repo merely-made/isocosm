@@ -1,44 +1,17 @@
-//! The DM's authority: the session that owns the truth.
-//!
-//! Holds the snapshot, the campaign store, and the append-only history. Every
-//! commit path funnels through here so there is one place where an event
-//! becomes ordered fact.
-//!
-//! Split out of `session.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
-/// The host's authoritative session. Owns the canonical state and the
-/// ordered log; validates every intent before it becomes `Applied`.
 pub struct HostSession {
     pub(super) state: GameSnapshot,
-    /// The host-private GM layer. It never enters a public snapshot or event.
     pub(super) campaign: CampaignStore,
-    /// The durable, append-only authority history. The public snapshot is a
-    /// materialized view of this log; checkpoints keep both for fast restore.
     pub(super) history: Journal<GameEvent>,
-    /// Count of applied events; also the seq stamped on the next one.
     pub(super) seq: u64,
     pub(super) log_hash: u64,
-    /// Player name each connected peer announced (via `Hello`), so the
-    /// DM can whisper by name.
     pub(super) peer_names: HashMap<PeerId, String>,
-    /// Transport-authenticated endpoint keys; names remain display metadata.
     pub(super) peer_endpoints: HashMap<PeerId, [u8; 32]>,
-    /// Actual accepted current-version Hello for this live connection only.
     pub(super) negotiated: std::collections::HashSet<PeerId>,
     pub(super) connections: HashMap<PeerId, u64>,
     pub(super) next_connection: u64,
-    /// Client action requests awaiting adjudication. They sit here because this
-    /// crate is deliberately rules-blind: it can validate that you own the token
-    /// you are swinging, but it has no `System` and so cannot say whether you
-    /// hit. The host *app* drains these, resolves them with its rules plugin, and
-    /// commits the outcome back through `local_event`.
     pub(super) pending_actions: Vec<ActionIntent>,
-    /// Peers whose protocol version this host cannot speak, and the version
-    /// each of them offered. A refused peer stays refused for that connection: it
-    /// is answered with the same receipt every time and nothing it sends
-    /// reaches game state.
     pub(super) refused: HashMap<PeerId, u16>,
 }
 
@@ -47,14 +20,10 @@ impl HostSession {
         Self::with_campaign(state, CampaignStore::new())
     }
 
-    /// Restore a host from its public session state and private GM state.
     pub fn with_campaign(state: GameSnapshot, campaign: CampaignStore) -> Self {
         Self::with_history(state, campaign, Journal::new())
     }
 
-    /// Restore a host from its materialized state and ordered Journal history.
-    /// Sequence and convergence hash derive from the log rather than from a
-    /// separately persisted counter.
     pub fn with_history(
         state: GameSnapshot,
         campaign: CampaignStore,
@@ -80,17 +49,10 @@ impl HostSession {
         }
     }
 
-    /// The version `peer` speaks, if this host refused it. `Some` is the
-    /// receipt an app can show the DM: somebody tried to join with another
-    /// build.
     pub fn refused_version(&self, peer: PeerId) -> Option<u16> {
         self.refused.get(&peer).copied()
     }
 
-    /// Drain the client action requests awaiting adjudication.
-    ///
-    /// The host app calls this, resolves each with its rules system, and commits
-    /// the outcome. Nothing here has been decided: these are asks.
     pub fn take_action_intents(&mut self) -> Vec<ActionIntent> {
         std::mem::take(&mut self.pending_actions)
     }
@@ -119,10 +81,6 @@ impl HostSession {
         self.log_hash
     }
 
-    /// A peer connected: hand it the current snapshot so it starts from
-    /// this exact state, then the `Applied` tail carries it forward.
-    /// Because snapshot + tail share the same `seq`, a late joiner and an
-    /// original peer converge.
     pub fn on_connect(&self, peer: PeerId) -> Vec<Outbound> {
         vec![(
             Recipient::One(peer),
@@ -135,8 +93,6 @@ impl HostSession {
         )]
     }
 
-    /// The host itself proposes an event (the DM plays too). Validates
-    /// and, on success, returns the broadcast to every peer.
     pub fn local_event(&mut self, event: GameEvent) -> Vec<Outbound> {
         self.try_local_event(event).unwrap_or_default()
     }
@@ -150,8 +106,6 @@ impl HostSession {
         self.try_commit(event)
     }
 
-    /// Commit a secret reveal without losing it if the public fact is rejected.
-    /// A crash while pending is recovered with [`Self::reconcile_pending_reveals`].
     pub fn reveal_secret(&mut self, id: &str) -> Result<Vec<Outbound>, String> {
         let fact = self
             .campaign
@@ -171,9 +125,6 @@ impl HostSession {
         }
     }
 
-    /// Reveal a generated item modifier through the same durable two-phase
-    /// protocol as a secret fact. It becomes public only after its inventory
-    /// event commits to the shared log.
     pub fn reveal_item_modifier(&mut self, id: &str) -> Result<Vec<Outbound>, String> {
         let reveal = self
             .campaign
@@ -191,15 +142,10 @@ impl HostSession {
         }
     }
 
-    /// Commit a validated generator result in commit-result mode. The record
-    /// is public and replayable, while applying it to game state stays a
-    /// separate, type-specific DM operation.
     pub fn commit_generation(&mut self, record: GenerationRecord) -> Result<Vec<Outbound>, String> {
         self.try_commit(GameEvent::Generation(record))
     }
 
-    /// Commit the DM's assertion through the contract (ruling 795): lowered
-    /// onto the native entry the campaign folds (768), prevalidated there.
     pub fn commit_assertion(
         &mut self,
         assertion: &cosmograph_overlay::vtt::Assertion,
@@ -212,10 +158,6 @@ impl HostSession {
         self.try_commit(GameEvent::World(event))
     }
 
-    /// Resolve one committed storylet against public world data and private
-    /// fact IDs, then commit all effects through ordinary replicated events.
-    /// A cloned snapshot prevalidates the batch so a bad late effect cannot
-    /// leave a half-applied storylet.
     pub fn commit_storylet(
         &mut self,
         key: &str,
@@ -256,11 +198,6 @@ impl HostSession {
                         .get(&owner)
                         .cloned()
                         .unwrap_or_default();
-                    // A storylet re-lights while its requirements hold, so it can
-                    // be played more than once. A fixed `storylet.{key}.{index}`
-                    // id would collide on the second grant and fail the whole
-                    // commit; disambiguate so each play yields a fresh instance,
-                    // the way the Fact/History effects already replay cleanly.
                     let mut id = ItemId::new(format!("storylet.{key}.{index}"));
                     let mut nonce = 1;
                     while inventory.items.contains_key(&id) {
@@ -297,10 +234,6 @@ impl HostSession {
         Ok(out)
     }
 
-    /// Offer a batch of radiant quests: faction-demand storylets the DM chose to
-    /// make playable. Each enters the world as an ordinary storylet proposal, so
-    /// it shows up in the storylet surface (C6) and can be played while its
-    /// patron faction stands. Staged on a clone, like the faction tick.
     pub fn commit_radiant_quests(
         &mut self,
         quests: Vec<StoryletProposal>,
@@ -321,9 +254,6 @@ impl HostSession {
         Ok(out)
     }
 
-    /// Accept an inspectable campaign draft. Public world/maps/rewards enter
-    /// the ordered log; hidden facts enter only the host-private store. Both
-    /// sides are staged before either is changed.
     pub fn commit_campaign(
         &mut self,
         record: GenerationRecord,
@@ -332,12 +262,6 @@ impl HostSession {
         self.commit_campaign_inner(record, item_owner, None)
     }
 
-    /// Accept a campaign and place the named party at its starting place.
-    ///
-    /// The party is a host-session choice, never authored campaign runtime
-    /// state. Its placement is an ordinary [`WorldEvent::PartyMoved`] in the
-    /// same preflighted batch as the campaign, so peers replay it through the
-    /// existing protocol rather than learning a new campaign wire shape.
     pub fn commit_campaign_for_party(
         &mut self,
         record: GenerationRecord,
@@ -347,8 +271,6 @@ impl HostSession {
         self.commit_campaign_inner(record, item_owner, Some(party))
     }
 
-    /// Rule one doorway under host authority, then commit its complete tactical
-    /// and overmap consequence as a preflighted batch.
     pub fn commit_transition_for_party(
         &mut self,
         token: TokenId,
@@ -422,9 +344,6 @@ impl HostSession {
             }
         }
 
-        // The generation receipt is public, while the draft's secrets are
-        // host-private campaign state. Keep the original `draft` above for
-        // staging, then redact only the public record that enters the log.
         let mut public_record = record;
         if let isocosm_campaign::GenValue::Campaign { campaign } =
             &mut public_record.proposal

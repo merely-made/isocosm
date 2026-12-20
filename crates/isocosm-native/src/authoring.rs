@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Native operation authoring: the DM's context for writing an operation,
-//! previews of a supplied operation of each kind, and its application
-//! through the campaign's one admission path. The operation is the payload.
-
 use chirograph::IntentEffect;
 use cosmograph_host::endpoint::disclosure::{Item, action, card, value};
 use cosmograph_overlay::Seat;
@@ -26,7 +19,6 @@ fn pretty(value: &impl serde::Serialize) -> Result<String, String> {
     serde_json::to_string_pretty(value).map_err(|e| e.to_string())
 }
 
-/// What applying `payload`, an operation of `kind`, would do; nothing is submitted.
 pub(crate) fn quote(endpoint: &VttEndpoint, kind: u8, payload: &[u8]) -> Result<String, String> {
     let access = endpoint.window.projection()?.access;
     if access.seat != Seat::Dm { return Err("Native authoring requires the DM seat.".into()); }

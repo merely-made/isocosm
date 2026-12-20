@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 struct Clip { plane:vec4<f32>, interval:vec4<f32>, minimum:vec4<f32>, maximum:vec4<f32> }
 @group(0) @binding(0) var<uniform> clip:Clip;
 struct Vertex { @builtin(position) position:vec4<f32>, @location(0) color:vec4<f32>, @location(1) world:vec3<f32> }

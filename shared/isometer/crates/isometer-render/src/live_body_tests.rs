@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use super::vertex::part_vertices;
 use isometer_core::{PartId, VolumeRef};
@@ -102,8 +96,6 @@ fn parent_yaw_turns_nonzero_pivots_and_attachment_offsets_together() {
     let mut body = LiveBody::new(&mesh, [10.0, 20.0, 30.0]);
     assert_eq!(body.yaw_radians, 0.0);
     body.scale = 2.0;
-    // The part's quarter turn maps point - pivot [2, 2, 4] to [4, 2, -2].
-    // Its attachment then places that point at [8, 7, 4] in body space.
     for (yaw, expected) in [
         (core::f32::consts::FRAC_PI_2, [18.0, 34.0, 14.0]),
         (

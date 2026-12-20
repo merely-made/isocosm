@@ -1,7 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-
-"""Serve the Mesocosm founding editor on loopback, backed by native Cosmograph."""
 import argparse
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -15,6 +11,8 @@ import tempfile
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 import webbrowser
+
+CLI_DESCRIPTION = """Serve the Mesocosm founding editor on loopback, backed by native Cosmograph."""
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parents[2] / "shared/cosmograph/examples/optional-gland.toml"
@@ -180,7 +178,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("--bin-dir", type=Path, required=True,
                         help="Cargo release directory containing the bench and preview example")
     parser.add_argument("--from-menu", action="store_true",
@@ -207,8 +205,6 @@ def main():
             pass
     editor = Editor(args.bin_dir.resolve(), game, args.world_dir.resolve())
     if args.from_menu:
-        # The game needs a quick success/failure result. A fresh service prints
-        # its bound URL once. Only the menu launcher opens the browser.
         for port in dict.fromkeys((args.port, 0)):
             child = subprocess.Popen([sys.executable, __file__, "--bin-dir", editor.directory,
                 "--game", game, "--world-dir", editor.world_dir, "--port", str(port)],

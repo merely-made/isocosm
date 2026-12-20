@@ -1,12 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph_overlay::{EntityHandle, Intent, IntentEnvelope, ParticipantHandle, Tick,
     mesocosm::{BirthAnswer, CheckpointAnswer, CheckpointAnswerKind, MesocosmIntent}};
 use std::time::Instant;
 
-/// Reuses the qualified generated A1 save. Never writes another full capture.
 #[cfg_attr(test, test)]
 #[cfg_attr(test, ignore = "explicit saved-world profiling receipt")]
 pub(super) fn saved_active_update() {
@@ -32,7 +28,6 @@ pub(super) fn saved_active_update() {
     let step_us = elapsed.elapsed().as_micros();
     assert_eq!(runtime.tick(), before + 1);
     assert!(runtime.fault().is_none());
-    // MESOCOSM_ACTIVE_STEPS=N runs N-1 further owner steps and reports each.
     let more: u64 = std::env::var("MESOCOSM_ACTIVE_STEPS").ok().and_then(|n| n.parse().ok()).unwrap_or(1);
     let mut step_times = vec![step_us];
     for _ in 1..more {

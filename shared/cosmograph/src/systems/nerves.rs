@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The nervous system's joining (rulings 657 and 659 to 664). It carries no
-//! matter; a process reading two systems gets their joint effect only as far
-//! as a sense's routes reach both. A route runs from a living part
-//! expressing a sense along attachments, through living parts that can
-//! carry (477, a cut route's rule), and the degree is the second system's
-//! parts so reached, by their cells, of all of them. Without a carried
-//! system sourcing the senses, nothing joins and each system works alone.
-
 use super::{capacity, filling, union};
 use crate::{
     rules::{Role, Rules},
@@ -18,12 +7,10 @@ use std::collections::BTreeSet;
 
 const SENSE: &str = "function:sense";
 
-/// The living parts filling `role` in the systems naming `function` there.
 fn filled(e: &Entity, (function, role): (&str, Role), bitten: Option<PartId>) -> BTreeSet<PartId> {
     union(e, function, role).map_or_else(BTreeSet::new, |u| filling(e, u.role(role), bitten))
 }
 
-/// The parts a route from `from` reaches.
 fn reach(e: &Entity, rules: &Rules, from: PartId) -> BTreeSet<PartId> {
     let open = |id: &PartId| e.lives(*id) && capacity(e.extent(*id), &e.parts[id], rules) > 0;
     let mut seen = BTreeSet::new();
@@ -43,9 +30,6 @@ fn reach(e: &Entity, rules: &Rules, from: PartId) -> BTreeSet<PartId> {
     seen
 }
 
-/// How far `e`'s senses join `first` to `second`: the cells of `second`'s
-/// parts reached from a sense that also reaches one of `first`'s, and the
-/// cells of all of `second`'s parts.
 pub fn joined(
     e: &Entity,
     rules: &Rules,

@@ -1,15 +1,5 @@
-//! Rust to Lua: presenting substrate values to authored scripts.
-//!
-//! The mirror of `lua_read`. These build the tables a generator script sees as
-//! its request, and they are the only shape packs may depend on.
-//!
-//! Split out of `lib.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
-/// Marshal one generator request into deterministic, tagged Lua data. Tables
-/// are built from `BTreeMap` iteration and list order, so pack code sees the
-/// same structure for a given request on every host.
 pub(crate) fn generator_request_table<'gc>(
     ctx: didgeridoo::Context<'gc>,
     request: &GeneratorRequest,
@@ -259,9 +249,6 @@ pub(crate) fn lua_string<'gc>(ctx: didgeridoo::Context<'gc>, value: &str) -> did
     didgeridoo::String::from_slice(&ctx, value.as_bytes())
 }
 
-/// Drive a generator executor to completion on a finite total fuel budget and
-/// a heap ceiling, via `didgeridoo::drive`. Unlike `Lua::execute` it never
-/// refuels, so untrusted pack generators cannot run unbounded.
 pub(crate) fn drive_generator(
     lua: &mut Lua,
     executor: &StashedExecutor,

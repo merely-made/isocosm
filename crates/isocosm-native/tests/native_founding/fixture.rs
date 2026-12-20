@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cosmograph::{Founding, asserted::*, simulation::Genesis};
 use isocosm_campaign::*;
 use std::collections::{BTreeMap, BTreeSet};

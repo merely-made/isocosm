@@ -1,29 +1,16 @@
-//! Height in each edition's terms: stepping and climbing between spots,
-//! falling when a floor is gone or a body steps off, and how far a body
-//! jumps.
-
 use super::{Edition, ReadingRule};
 
-/// What a step between two adjacent spots asks of a walker.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
-    /// Within the rule's step: a walk.
     Walk,
-    /// A climb up, costing this many extra feet of movement (5e: one foot
-    /// more for each foot climbed, none with a climbing speed).
     Climb { extra_feet: u64 },
-    /// Not within a walk or a stride: PF2e's Stride climbs nothing (Climb
-    /// is its own action), and a step down past the rule's step is a fall.
     Refused,
 }
 
-/// Feet a span of base cells measures.
 fn feet(edition: Edition, cells: u64, cells_per_square: u32) -> u64 {
     cells * u64::from(edition.feet_per_square()) / u64::from(cells_per_square.max(1))
 }
 
-/// The step from a floor at `from` to one at `to` (base cells) under
-/// `rule`, for a walker with or without a climbing speed.
 pub fn step(
     edition: Edition,
     rule: &ReadingRule,
@@ -52,16 +39,13 @@ pub fn step(
     }
 }
 
-/// Falling damage, as each edition states it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Damage {
     None,
-    /// Bludgeoning dice: `count` d`sides`.
     Dice {
         count: u32,
         sides: u32,
     },
-    /// A fixed amount of bludgeoning damage.
     Flat(u64),
 }
 
@@ -71,8 +55,6 @@ pub struct Fall {
     pub damage: Damage,
 }
 
-/// A fall of `cells` base cells: 5e's 1d6 bludgeoning per 10 feet, at most
-/// 20d6; PF2e's half the distance fallen, past 5 feet.
 pub fn fall(edition: Edition, cells: u64, cells_per_square: u32) -> Fall {
     let feet = feet(edition, cells, cells_per_square);
     let damage = match edition {
@@ -86,28 +68,20 @@ pub fn fall(edition: Edition, cells: u64, cells_per_square: u32) -> Fall {
     Fall { feet, damage }
 }
 
-/// What a jumper brings to a jump.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Jumper {
     pub strength_score: i64,
     pub strength_modifier: i64,
-    /// Land speed in feet.
     pub speed_feet: u64,
-    /// 5e: moved at least 10 feet on foot right before the jump.
     pub running: bool,
 }
 
-/// How far a jump carries, in feet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Jump {
     pub across_feet: u64,
     pub up_feet: u64,
 }
 
-/// A jump's reach without a check: 5e's long jump of the Strength score
-/// and high jump of 3 plus the Strength modifier, each halved from a
-/// standing start; PF2e's Leap, 10 feet across with a Speed of 15 or more
-/// and 15 with 30 or more, or 3 feet up.
 pub fn jump(edition: Edition, j: Jumper) -> Jump {
     match edition {
         Edition::Srd5e => {

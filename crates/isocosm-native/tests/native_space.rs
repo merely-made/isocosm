@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #[path = "native_founding/fixture.rs"]
 mod fixture;
 use cosmograph::{Command, Execution, Founding, Session, map::{Grid, Layout}};

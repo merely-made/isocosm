@@ -1,24 +1,13 @@
-//! The SRD bestiary: monsters as content, loaded from the bundled `5e-srd` edition pack.
-//!
-//! The bundled `5e-srd` pack's `monsters` records are the SRD 5.1 bestiary transformed
-//! from 5e-database into this trimmed shape (P2b). Used under CC-BY-4.0 with
-//! attribution (bootstrap decision #7). The `sprite` key ties a monster to a
-//! voxel appearance, so spawning drops a baked token onto the board.
-
 use serde::{Deserialize, Serialize};
 
-/// One attack or trait line on a monster.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MonsterAction {
     pub name: String,
     pub desc: String,
-    /// Attack bonus to hit, if this is an attack.
     pub to_hit: Option<i32>,
-    /// Damage expression, e.g. "1d6+2 slashing".
     pub damage: Option<String>,
 }
 
-/// A statted monster: a compendium entry and a spawnable token.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Monster {
     pub key: String,
@@ -30,22 +19,18 @@ pub struct Monster {
     pub hit_points: i32,
     pub hit_dice: String,
     pub speed_ft: i32,
-    /// STR, DEX, CON, INT, WIS, CHA.
     pub abilities: [i32; 6],
     pub challenge_rating: f32,
     pub xp: i32,
     pub actions: Vec<MonsterAction>,
-    /// Token appearance key (a voxel rig / tileset class).
     pub sprite: String,
 }
 
 impl Monster {
-    /// D&D ability modifier for ability `i` (0 = STR ... 5 = CHA).
     pub fn ability_mod(&self, i: usize) -> i32 {
         (self.abilities[i] - 10).div_euclid(2)
     }
 
-    /// Challenge rating as displayed ("1/8", "1/4", "1/2", or a whole number).
     pub fn cr_label(&self) -> String {
         let cr = self.challenge_rating;
         if cr == 0.125 {
@@ -60,7 +45,6 @@ impl Monster {
     }
 }
 
-/// The SRD bestiary from the bundled `5e-srd` pack, transformed from 5e-database (SRD 5.1, CC-BY-4.0).
 pub fn srd_bestiary() -> Vec<Monster> {
     crate::items::srd_records("monsters")
 }
@@ -76,7 +60,7 @@ mod tests {
         let goblin = b.iter().find(|m| m.key == "goblin").unwrap();
         assert_eq!(goblin.armor_class, 15);
         assert_eq!(goblin.hit_points, 7);
-        assert_eq!(goblin.ability_mod(1), 2); // DEX 14 -> +2
+        assert_eq!(goblin.ability_mod(1), 2);
         assert_eq!(goblin.cr_label(), "1/4");
         assert!(!goblin.actions.is_empty());
     }

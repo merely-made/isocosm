@@ -1,7 +1,3 @@
-//! The small executable ruleset tranche: nine specific procedures over one
-//! saved, addressable lifecycle. Edition state lives beside the VTT sheets;
-//! native tissue, inventories and anatomy are not silently rewritten.
-
 use isocosm_campaign::{Inventory, ItemId};
 use isocosm_core::{FieldValue, MapDocument, Rng, SheetData, TokenId};
 use serde::{Deserialize, Serialize};
@@ -25,9 +21,7 @@ pub use projection::{
 };
 
 const KEY: &str = "isocosm:active-effects";
-/// Version 1 lived under this key; it reads once and moves on the next store.
 const OLD_KEY: &str = "isometry:active-effects";
-/// 2 moved the key from `isometry:` to `isocosm:` (case 1040).
 pub const VERSION: u32 = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,7 +29,6 @@ pub const VERSION: u32 = 2;
 pub struct Clock {
     pub tick: u64,
     pub tick_microseconds: u64,
-    /// The accepted calendar's next sunrise or sunset. Not a fixed duration.
     pub next_sun: Option<u64>,
     pub next_daily_preparation: Option<u64>,
 }
@@ -51,8 +44,6 @@ impl Clock {
             .ok_or("duration overflow".into())
     }
 
-    /// Use the native sky and clock. Polar/tidally locked skies with no crossing
-    /// in this day leave Sun duration to an explicit recorded calendar ruling.
     pub fn from_native(sim: &cosmograph::Simulation, site: Option<u64>) -> Result<Self, String> {
         let rules = &sim.genesis().rules;
         let unit = rules.tick_microseconds();
@@ -64,7 +55,6 @@ impl Clock {
         let at = site.and_then(|id| sim.state().sites.get(&id));
         let up = |time| cosmograph::light::at(rules, time, at).sun.is_some();
         let initial = up(tick);
-        // Bound this optional calendar lookup independently of any wall clock.
         let next_sun = if day <= 86_400 && !rules.sun.as_ref().is_some_and(|s| s.tidal_lock) {
             (1..=day).find_map(|delta| {
                 let time = tick.checked_add(delta)?;
@@ -136,7 +126,6 @@ pub struct Records {
 }
 
 impl Records {
-    /// Geometry and sight caches can bind the same accepted effect revision.
     pub fn revision(&self) -> String {
         cosmograph::digest(self)
     }
@@ -247,11 +236,8 @@ pub struct Cast {
     pub caster: TokenId,
     pub target: Target,
     pub rank: u8,
-    /// D&D enlarge/reduce and Ars growth +1 or shrinking -1/-2.
     pub size_change: i8,
     pub willing: bool,
-    /// Explicit GM decision where resistance/counteracting lies outside this
-    /// small procedure. Retained in the receipt, never silently assumed.
     pub ruling: Option<String>,
     pub resisted: bool,
 }
@@ -266,16 +252,11 @@ pub struct Receipt {
     pub casting_total: Option<i64>,
     pub outcome: String,
     pub definition_revision: String,
-    /// These specific procedures have executable evidence, not a calibrated
-    /// complete edition. Kept on every receipt as required by VTT 5.
     pub experimental: bool,
-    /// What the procedure did to matter, for the host to aim and admit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub world: Vec<crate::world_effects::Emission>,
 }
 
-/// Geometry comes from the host's current terrain/visibility machinery. The
-/// plugin owns range rules, not another line tracer or a second position store.
 pub struct CastContext<'a> {
     pub clock: Clock,
     pub feet_per_tile: u32,

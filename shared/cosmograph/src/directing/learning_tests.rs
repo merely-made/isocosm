@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Members' learning's controls (cases 1051, 1058; mesocosm-overlay M3.6).
-//! The fixture is the played ecology's consumer, lineage 1: always hungry,
-//! fed by `ecology:feed-1` where producers share its site, and otherwise
-//! taking `ecology:upkeep-1`, which serves no need. Upkeep is a rate in the
-//! ecology (D16), so the fixture authors it as a chosen act.
-
 use super::policy;
 use super::tests::{chosen_upkeep, founding, played};
 use super::*;
@@ -22,19 +13,14 @@ mod culture;
 mod mechanics;
 mod tasks;
 
-/// The consumer's own hunger, the one need its acts serve: its place in the
-/// world's list.
 pub(super) const HUNGER: u32 = 1;
 
 pub(super) const GATE: PolicyVariation = PolicyVariation { founding: 0, expression: 0, candidates: 1 };
 
-/// How a fixture world is made.
 pub(super) struct Setup {
     pub learning: Option<Learning>,
-    /// The priority of the act that competes with feeding.
     pub upkeep: i32,
     pub mode: Execution,
-    /// Whether the consumers' lineage is given its policy.
     pub found: bool,
 }
 
@@ -44,11 +30,7 @@ impl Setup {
     }
 }
 
-/// A world whose consumers hold a lineage policy, learning as `learning`
-/// says: always hungry, so no run has to take matter away, and long-lived,
-/// so no run ends in old age.
 pub(super) fn build(seed: u64, setup: Setup, tune: impl FnOnce(&mut crate::simulation::Genesis)) -> Session {
-    // The competing act is upkeep authored as a chosen act (D16, case 1076).
     let mut g = chosen_upkeep(founding(seed));
     let d = g.rules.directing.as_mut().unwrap();
     d.policy = GATE;
@@ -79,14 +61,12 @@ pub(super) fn fixture(seed: u64, learning: Option<Learning>, upkeep: i32) -> Ses
     build(seed, Setup::new(learning, upkeep), |_| {})
 }
 
-/// A living producer sharing `c`'s site.
 pub(super) fn prey(s: &Session, c: Id) -> bool {
     let pop = &s.sim.state().population;
     let place = pop.get(c).unwrap().place;
     pop.groups.values().any(|g| g.entity.alive && g.entity.place == place && g.entity.lineage == "lineage:0")
 }
 
-/// The first seed whose played consumer has prey beside it.
 pub(super) fn fed_seed(make: impl Fn(u64) -> Session) -> (u64, Session) {
     (1..40)
         .map(|seed| (seed, make(seed)))
@@ -94,7 +74,6 @@ pub(super) fn fed_seed(make: impl Fn(u64) -> Session) -> (u64, Session) {
         .expect("some seed puts prey beside the consumer")
 }
 
-/// `c`'s stored delta on hunger, unfaded.
 pub(super) fn stored(s: &Session, c: Id) -> Option<i32> {
     let e = s.sim.state().population.get(c)?;
     e.learned.as_ref()?.weights.get(&HUNGER).copied()

@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Independent pixel coverage receipt against real voxel raster depth.
-//!
-//! Carried over from Mesocosm's `section/glyphs/tests.rs` with the product's
-//! `CameraMode` replaced by the bare forward vectors those presets produce,
-//! exactly as the camera suite does.
 use super::*;
 use crate::camera::Cutaway;
 use isometer_core::VolumeRef;
@@ -20,11 +9,8 @@ const WIDTH: u32 = 128;
 const SLAB_DEPTH: f32 = 32.0;
 const OBLIQUE_DEGREES: f32 = 20.0;
 
-/// The forward `CameraMode::Side` produces.
 const SIDE: [f32; 3] = [0.0, 0.0, -1.0];
 
-/// The forward `CameraMode::Oblique` produces: yawed off `-z`, then pitched
-/// down, both by the same angle.
 fn oblique() -> [f32; 3] {
     let (yaw, pitch) = (OBLIQUE_DEGREES.to_radians(), OBLIQUE_DEGREES.to_radians());
     [
@@ -256,8 +242,6 @@ fn glyph_stroke_edges_share_voxel_depth_and_camera() {
                     hidden > 20 && exposed > 20,
                     "{mode}: fixture must cover body and stroke edges ({hidden}/{exposed})"
                 );
-                // Translation along the view axis leaves projection unchanged. Allow
-                // two boundary pixels for floating-point raster ties in oblique view.
                 assert!(
                     front_mismatch <= 2,
                     "{mode}: front glyph differs from depth-cleared control at {front_mismatch} pixels"
@@ -295,9 +279,6 @@ fn glyph_stroke_edges_share_voxel_depth_and_camera() {
                             assert_eq!(cut[i], full[i], "world bound drops right stroke pixel {i}");
                             kept += usize::from(full[i][..3] != [0, 0, 0]);
                         }
-                        // Side projection maps pixel centres to world x directly.
-                        // The authored 45-degree plane has z=x, so slab |z|<=.75
-                        // independently predicts exactly which stroke pixels remain.
                         let world_x = ((column as f32 + 0.5) / WIDTH as f32 * 2.0 - 1.0) * 7.0;
                         if world_x.abs() <= 0.75 {
                             assert_eq!(slab[i], full[i], "slab drops interior stroke pixel {i}");

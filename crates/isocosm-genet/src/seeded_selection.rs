@@ -1,15 +1,6 @@
-//! The GM's `>choose`: the VTT's own seeded draw. (Cleromancy's sealed
-//! reading was the other path until ruling 600 removed it, 2026-10-06.)
-//!
-//! The request's seed and domain seed the
-//! generator lane's entropy tape and one draw picks a loaded declaration. The
-//! same request over the same choices replays the same pick; there is no sealed
-//! receipt, and the preview and commit gates are unchanged.
-
 use isocosm_campaign::{EntropyTape, GeneratorChoice};
 use isocosm_views::GeneratorSelectionRequest;
 
-/// The host-local result of one seeded choice.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct GeneratorSelection {
     pub choice_index: usize,
@@ -22,7 +13,6 @@ impl GeneratorSelection {
         &self.candidate_id
     }
 
-    /// The tape that made the pick: its seed and its one draw.
     pub(crate) fn receipt(&self) -> &EntropyTape {
         &self.tape
     }
@@ -35,7 +25,6 @@ impl GeneratorSelection {
     }
 }
 
-/// Draw one declared generator choice from public GM input.
 pub(crate) fn select_generator(
     choices: &[GeneratorChoice],
     request: &GeneratorSelectionRequest,
@@ -55,8 +44,6 @@ pub(crate) fn select_generator(
     })
 }
 
-/// FNV-1a over the seed, a separator and the domain: a fixed hash, so the
-/// same request draws the same pick on any build.
 fn request_seed(seed: &str, domain: &str) -> u64 {
     let bytes = seed.bytes().chain([0]).chain(domain.bytes());
     bytes.fold(0xcbf2_9ce4_8422_2325, |hash, byte| {

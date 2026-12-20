@@ -1,16 +1,6 @@
-//! Loading a system and the sheet projections it drives.
-//!
-//! `System` is the plugin seam: schema plus scripted rules. The substrate never
-//! learns what a hit point is, so everything numeric here comes back from the
-//! plugin's Lua.
-//!
-//! Split out of `lib.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl System {
-    /// Build a system, loading `script` (which defines the derived/action
-    /// functions) into a fresh sandboxed Lua.
     pub fn load(
         id: impl Into<String>,
         name: impl Into<String>,
@@ -22,8 +12,6 @@ impl System {
         Self::load_with_limits(id, name, fields, derived, actions, script, RulesLimits::default())
     }
 
-    /// [`System::load`] with the host's own rules limits, which also bound the
-    /// script's top level.
     pub fn load_with_limits(
         id: impl Into<String>,
         name: impl Into<String>,
@@ -62,20 +50,16 @@ impl System {
         })
     }
 
-    /// Replace the limits every rules formula runs under.
     pub fn with_rules_limits(mut self, limits: RulesLimits) -> Self {
         self.rules_limits = limits;
         self
     }
 
-    /// Declare the system's out-of-play rule: a Lua `f(c) -> 1|0`. Systems
-    /// without a notion of defeat simply never call this.
     pub fn with_defeat(mut self, func: impl Into<String>) -> Self {
         self.defeat_func = Some(func.into());
         self
     }
 
-    /// Declare the movement and sight projections.
     pub fn with_mobility(
         mut self,
         speed_func: impl Into<String>,
@@ -86,45 +70,31 @@ impl System {
         self
     }
 
-    /// Declare the overmap navigation rule: a Lua `f(c, t, roll, weight) ->
-    /// percent`. A system with no wilderness travel simply never calls this.
     pub fn with_nav(mut self, func: impl Into<String>) -> Self {
         self.nav_func = Some(func.into());
         self
     }
 
-    /// Declare the march-toll rule: a Lua `f(c, t, ticks) -> exhaustion`. A
-    /// system with no attrition simply never calls this.
     pub fn with_toll(mut self, func: impl Into<String>) -> Self {
         self.toll_func = Some(func.into());
         self
     }
 
-    /// Declare the wandering-encounter rule: a Lua `f(c, t, ticks) -> 1|0`. A
-    /// system with safe roads simply never calls this.
     pub fn with_encounters(mut self, func: impl Into<String>) -> Self {
         self.encounter_func = Some(func.into());
         self
     }
 
-    /// Declare the map-reading rule: a Lua `f(c, t, roll) -> 1|0`. A system where
-    /// anyone can read a map simply never calls this.
     pub fn with_map_reading(mut self, func: impl Into<String>) -> Self {
         self.map_read_func = Some(func.into());
         self
     }
 
-    /// Declare the foraging rule: a Lua `f(c, t, roll) -> food`. A system where
-    /// travel gathers no food simply never calls this.
     pub fn with_foraging(mut self, func: impl Into<String>) -> Self {
         self.forage_func = Some(func.into());
         self
     }
 
-    /// Can `reader` make sense of a map? Rolls the reader's literacy/skill check;
-    /// on a pass the host reveals what the map shows, on a failure it learns
-    /// nothing -- an unskilled party holds a map it cannot use. With no
-    /// `map_read_func`, any reader succeeds.
     pub fn read_map(&mut self, reader: &SheetData, rng: &mut Rng) -> bool {
         let Some(func) = self.map_read_func.clone() else {
             return true;
@@ -135,13 +105,6 @@ impl System {
             != 0
     }
 
-    /// Resolve one leg of overmap travel: roll the party's navigator against the
-    /// route, and rule how long it takes. The base time is E1's cost (the route
-    /// weight scaled by pace); the system's `nav_func` decides whether the party
-    /// travels it smoothly or loses the way and pays more. The travel analogue of
-    /// [`Self::resolve_action`]: the system judges once, and the substrate applies
-    /// the ticks and moves the party. Absent `nav_func`, the party always finds
-    /// its way at base cost.
     pub fn resolve_travel(
         &mut self,
         navigator: &SheetData,
@@ -158,10 +121,6 @@ impl System {
             None => 100,
         };
         let ticks = ((base * nav_pct.max(0) as u64) / 100).max(1);
-        // The toll of the march: how tired `ticks` of travel leaves the party.
-        // The system reads the *actual* time (lost trips are longer and tire
-        // more), so exhaustion follows navigation without the toll rule knowing
-        // it. Absent `toll_func`, travel never tires.
         let exhaustion = match self.toll_func.clone() {
             Some(func) => self
                 .call_int_ctx(&func, navigator, None, Some(ticks as i64))
@@ -169,9 +128,6 @@ impl System {
                 .max(0),
             None => 0,
         };
-        // Did the road throw a peril? A fresh d20 makes it a *chance*, and the
-        // check reads the time too, so a longer (or lost) trip is more dangerous.
-        // A safe-road system that declares no rule never rolls one.
         let encounter = match self.encounter_func.clone() {
             Some(func) => {
                 let (peril_roll, _) = roll("1d20", rng).unwrap_or((0, vec![0]));
@@ -181,8 +137,6 @@ impl System {
             }
             None => false,
         };
-        // What the party foraged on the road. The rule reads the navigator's own
-        // stance, so it yields only when Foraging; a fresh d20 is the check.
         let forage = match self.forage_func.clone() {
             Some(func) => {
                 let (forage_roll, _) = roll("1d20", rng).unwrap_or((0, vec![0]));
@@ -207,10 +161,6 @@ impl System {
         }
     }
 
-    /// The system's mechanical ruling for a character *as conditioned*: pass a
-    /// sheet already augmented via [`sheet_with_conditions`]. Returns `None`
-    /// when the system declares no projection, or when no condition is in force
-    /// (the base numbers stand, so the substrate stores no override at all).
     pub fn mobility_for(
         &mut self,
         conditioned: &SheetData,
@@ -226,8 +176,6 @@ impl System {
         Some((speed, sight))
     }
 
-    /// Ask the system whether `sheet` is out of play. False when the system
-    /// declares no such rule.
     pub fn is_defeated(&mut self, sheet: &SheetData) -> bool {
         let Some(func) = self.defeat_func.clone() else {
             return false;
@@ -235,7 +183,6 @@ impl System {
         self.call_int(&func, sheet).is_some_and(|v| v != 0)
     }
 
-    /// A fresh sheet with the schema's default field values.
     pub fn default_sheet(&self) -> SheetData {
         let mut sheet = SheetData::new(&self.id);
         for f in &self.fields {
@@ -244,10 +191,6 @@ impl System {
         sheet
     }
 
-    /// Build a transient rules input from a stored sheet plus its equipped
-    /// public items. Modifier stat keys belong to the system/pack vocabulary;
-    /// integer fields add cumulatively, while unsupported field types are left
-    /// unchanged. The stored sheet never absorbs equipment bonuses.
     pub fn effective_sheet(&self, sheet: &SheetData, inventory: Option<&Inventory>) -> SheetData {
         let mut effective = sheet.clone();
         let Some(inventory) = inventory else {
@@ -274,27 +217,16 @@ impl System {
         effective
     }
 
-    /// Equipment and running ruleset effects share the existing transient
-    /// input path. The map holds only the accepted lifecycle, never a patched
-    /// copy of a base sheet that expiry would have to undo.
     pub fn effective_map_sheet(&self, map: &isocosm_core::MapDocument, token: TokenId,
         sheet: &SheetData, inventory: Option<&Inventory>) -> Result<SheetData, String> {
         let equipped = self.effective_sheet(sheet, inventory);
         crate::active_effects::project_sheet(map, token, inventory, &equipped)
     }
 
-    /// Call a Lua function `func(character)` returning an int.
     pub(crate) fn call_int(&mut self, func: &str, sheet: &SheetData) -> Option<i64> {
         self.call_int_ctx(func, sheet, None, None)
     }
 
-    /// Call `func(c, t, n) -> int`, where `t` is an optional target sheet and
-    /// `n` an optional scalar (the actor's total roll).
-    ///
-    /// Lua discards arguments a function does not declare, so the existing
-    /// one-argument scripts (`m_str(c)`, `a_attack(c)`) are unaffected by the
-    /// extra parameters, while a targeted script can read `t.ac`. That is the
-    /// whole ABI widening: no tagged returns, no new marshalling, one call path.
     pub(crate) fn call_int_ctx(
         &mut self,
         func: &str,
@@ -305,9 +237,6 @@ impl System {
         self.call_int_ctx2(func, sheet, target, extra, None)
     }
 
-    /// `f(c, t, n, m)`: the same call with a second scalar. Lua discards
-    /// arguments a function does not declare, so every existing `f(c, t, n)`
-    /// script is unaffected by the extra slot.
     pub(crate) fn call_int_ctx2(
         &mut self,
         func: &str,
@@ -316,8 +245,6 @@ impl System {
         extra: Option<i64>,
         extra2: Option<i64>,
     ) -> Option<i64> {
-        // The `try_enter` closure is higher-ranked over `'gc`, so it can
-        // capture only owned data; copy the sheets and the name in.
         let func = func.to_owned();
         let own = |s: &SheetData| -> Vec<(String, FieldValue)> {
             s.fields.iter().map(|(k, v)| (k.clone(), v.clone())).collect()
@@ -327,8 +254,6 @@ impl System {
         let ex = self
             .lua
             .try_enter(move |ctx| {
-                // Intern each key into a `'gc` Lua string so no borrow of the
-                // owned field vectors crosses the higher-ranked `'gc` boundary.
                 let build = |fields: &[(String, FieldValue)]| -> Result<Table<'_>, didgeridoo::Error<'_>> {
                     let table = Table::new(&ctx);
                     for (k, v) in fields {
@@ -341,9 +266,6 @@ impl System {
                                 table.set(ctx, key, ls)?
                             }
                             FieldValue::Float(f) => table.set(ctx, key, *f)?,
-                            // Nested values reach Lua with the W2 generator
-                            // ABI (worldbuilding plan); scalar rules don't
-                            // see them yet.
                             FieldValue::List(_) | FieldValue::Map(_) => Value::Nil,
                         };
                     }
@@ -370,7 +292,6 @@ impl System {
                 Ok(ctx.stash(Executor::start(ctx, f, (table, t, n, m))))
             })
             .ok()?;
-        // A refused (runaway) formula is `None`, like a failing one.
         drive_rules(&mut self.lua, &ex, self.rules_limits).ok()?;
         self.lua
             .try_enter(|ctx| ctx.fetch(&ex).take_result::<i64>(ctx)?)
@@ -379,7 +300,6 @@ impl System {
 
 }
 
-/// Run a rules executor under `limits`, refusing it past fuel or heap.
 fn drive_rules(
     lua: &mut Lua,
     executor: &StashedExecutor,

@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Tough plant matter and dead matter in classes at the meal: a grazer
-//! without grinding that bites tough tissue is harmed and the matter still
-//! moves; with grinding it is not; soft tissue and a world without the rule
-//! are as before; a dead-stock root eats every class, a limited mouth only
-//! its own; wood rots slowest; the budget stays closed. The played A1 world
-//! founds no jaw or class mouth, so lineage 3 (grazer of lineage 0) and
-//! lineage 2 (the decomposer) are given them.
-
 use super::categories_tests::founding;
 use super::*;
 use crate::{
@@ -20,10 +9,8 @@ use crate::{
 
 const RULE: Categories = Categories { harm: 2, wood_rot_every: 1 };
 
-/// What one run saw.
 #[derive(Default)]
 struct Seen {
-    /// Matter the eater's meals took, by prey lineage and whether from a tough part.
     took: std::collections::BTreeMap<(String, bool), u64>,
     harms: Vec<crate::flows::Harm>,
     closed: bool,
@@ -39,9 +26,6 @@ impl Seen {
     }
 }
 
-/// Every lineage 0 body's matter moved into one part of the tissue named
-/// (tough, or soft), so a bite lands on what the test says; none leaves
-/// the founded spread.
 fn tissue(mut g: Genesis, tough: Option<bool>) -> Genesis {
     let Some(want) = tough else { return g };
     for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == "lineage:0") {
@@ -58,7 +42,6 @@ fn tissue(mut g: Genesis, tough: Option<bool>) -> Genesis {
     g
 }
 
-/// Everything of `lines` at one site, so the eater meets what it eats.
 fn gather(mut g: Genesis, lines: &[&str]) -> Genesis {
     let site = *g.sites.keys().next().unwrap();
     for group in g.population.groups.values_mut() {
@@ -78,7 +61,6 @@ fn die(mut g: Genesis, lines: &[&str]) -> Genesis {
     g
 }
 
-/// `lineage`'s every mouth replaced by `port`, and its feed's sources worked out again.
 fn mouth(mut g: Genesis, lineage: &str, port: impl Fn(IntakePort) -> IntakePort) -> Genesis {
     for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == lineage) {
         let e = group.entity_mut();
@@ -142,7 +124,6 @@ fn soft_tissue_is_eaten_as_before() {
     assert!(seen.of("lineage:0") > 0 && seen.harms.is_empty());
     assert_eq!(seen.tough("lineage:0"), 0);
     assert!(seen.closed);
-    // The same meals, bite for bite, with the rule unset.
     let plain = run(world(None, Some(false)), "lineage:3", 40);
     assert_eq!(plain.took, seen.took);
 }
@@ -164,9 +145,6 @@ fn a_founded_plant_has_both_tissues_and_the_grazer_meets_the_tough() {
     assert!(seen.harms.iter().all(|h| h.tough));
 }
 
-/// Lineage 3 (a bodied grazer standing in for a decomposer, whose lineage the
-/// founded worlds leave bare) with a root for the dead limited as `port`
-/// makes it, over the dead of lineage 0 (plant) and lineage 4 (animal).
 fn feast(port: impl Fn(IntakePort) -> IntakePort) -> Seen {
     let g = die(founding(Some(RULE)).generate().unwrap(), &["lineage:0", "lineage:4"]);
     let root = |old: IntakePort| port(IntakePort::deadstock().supported_by(old.support().unwrap()));
@@ -228,8 +206,6 @@ fn with_spoilage_also_set_carrion_ages_and_harms_a_jaw_as_before() {
     assert!(seen.closed);
 }
 
-/// What the dead plants, their matter all in `tissue`, still hold in tough and
-/// in soft parts after `ticks` of rot.
 fn rotted(every: u64, ticks: u64, tissue_of: bool) -> (u64, u64, bool) {
     let f = Founding { rot: Some(Rot::default()), ..founding(Some(Categories { wood_rot_every: every, ..RULE })) };
     let g = die(tissue(f.generate().unwrap(), Some(tissue_of)), &["lineage:0"]);
@@ -257,12 +233,10 @@ fn wood_rots_slowest_and_the_matter_stays_closed() {
     let (hard9, _, closed9) = rotted(9, 30, true);
     assert!(closed1 && closed9, "rot moves matter and makes none");
     assert!(hard9 > hard1, "wood rots slower when it rests: {hard9} against {hard1}");
-    // Litter is unaffected by the wood's rest.
     let (_, soft1, _) = rotted(1, 30, false);
     let (hard, soft9, _) = rotted(9, 30, false);
     assert_eq!(soft1, soft9);
     assert_eq!(hard, 0, "a plant of soft tissue holds no wood");
-    // At one the rule is rot's single rate.
     let f = Founding { rot: Some(Rot::default()), ..founding(None) };
     let g = die(tissue(f.generate().unwrap(), Some(true)), &["lineage:0"]);
     let mut s = Session::new(g, Execution::Individuals).unwrap();

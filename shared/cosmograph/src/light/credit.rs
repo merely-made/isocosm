@@ -1,13 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{
     DAY_MICROSECONDS, DEFAULT_LATITUDE, LATITUDE, Rules, Site, SunRules, Tick, at, year_ticks,
 };
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 
-/// The authoritative sunlight calculation recorded in a world's rules.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CreditRule {
@@ -55,7 +51,6 @@ pub(crate) fn sunlight_credit(rules: &Rules, tick: Tick, site: Option<&Site>, fu
     Intensity::at(rules, tick, site).credit(full)
 }
 
-/// Ecology uses the default latitude and shares its calculation across a tick.
 #[derive(Debug, Default)]
 pub(crate) struct SunMemo(Mutex<Option<Remembered>>);
 
@@ -85,10 +80,8 @@ impl SunMemo {
     }
 }
 
-// Angles are scaled turns. Trig outputs and intensity use the same scale.
 const SCALE: i64 = 1 << 30;
 const QUARTER: i64 = SCALE / 4;
-// Include the percentage denominator so a full-rise sun at 1% is exact.
 const FULL_INTENSITY: i64 = 100 * SCALE;
 
 fn mul(a: i64, b: i64) -> i64 {
@@ -115,8 +108,6 @@ fn cos(turns: i64) -> i64 {
     if arc == QUARTER {
         return 0;
     }
-    // Taylor polynomial for cos(π/2 × x) over 0 ≤ x ≤ 1. Coefficients
-    // are rounded to Q30, in descending powers of x², then evaluated by Horner's rule.
     let x = arc * 4;
     let square = mul(x, x);
     let value = [
@@ -149,8 +140,6 @@ fn fixed_intensity(rules: &Rules, tick: Tick, site: Option<&Site>) -> u64 {
         let offset = u64::from(sun.start_hour % 24) * day / 24;
         let hour = phase(tick, offset, day) - SCALE / 2;
         let season = phase(tick, offset, year);
-        // Apply the tilt before reducing modulo a turn, since the season
-        // scales the entire tilt and not just its remainder.
         let declination = i64::from(sun.tilt) * sin(season) / 36_000;
         let latitude = angle(
             site.and_then(|s| s.conditions.get(LATITUDE).copied())
@@ -158,7 +147,6 @@ fn fixed_intensity(rules: &Rules, tick: Tick, site: Option<&Site>) -> u64 {
         );
         let up = mul(sin(latitude), sin(declination))
             + mul(mul(cos(latitude), cos(declination)), cos(hour));
-        // Smoothstep from the horizon to up = 0.2.
         let t = (up * 5).clamp(0, SCALE);
         mul(mul(t, t), 3 * SCALE - 2 * t)
     };

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{BodyFounding, HarmFounding, report::{ARMS, Verdicts}};
 use cosmograph::probe::check::{self, Settings};
@@ -43,7 +40,6 @@ fn canonical(o: &Options, draws: &[Completed]) -> serde_json::Value {
     let starvation = infos.iter().filter(|r| r.starvation).map(|r| r.key.clone()).collect();
     let verdicts = Verdicts::new(&comparisons, starvation);
     let mut value = serde_json::json!({ "draws": draws, "comparisons": comparisons, "verdicts": verdicts });
-    // Arm wall times are the only nondeterministic fields in these raw draws.
     for draw in value["draws"].as_array_mut().unwrap() {
         for arm in draw["draw"]["arms"].as_array_mut().unwrap() {
             arm.as_object_mut().unwrap().remove("micros");
@@ -54,8 +50,6 @@ fn canonical(o: &Options, draws: &[Completed]) -> serde_json::Value {
 
 #[test]
 fn sequential_and_parallel_draws_preserve_raw_readings_and_controls() {
-    // Small worlds exercise the real harm arms and per-tick matter auditor;
-    // this is a worker equivalence control, not a statistical certificate.
     let domain = small_domain();
     let arms = [0, 1, 2, 3, 5];
     let mut sequential = Vec::new();
@@ -87,14 +81,10 @@ fn an_emit_error_drains_the_real_native_draw_pool() {
     let result = run(&o, &domain, &[0, 1, 2, 3, 5], |draw| {
         delivered.push(draw.draw.k);
         if draw.draw.k == 1 {
-            // Draw zero has finished its native sanity runs; all four pool
-            // jobs have been submitted before this first parallel delivery.
             return Err("deliberate probe emit error".into());
         }
         Ok(())
     });
-    // Returning from run crosses thread::scope's join boundary, including
-    // workers blocked on either channel. The stopped consumer sees no tail.
     assert_eq!(result, Err("deliberate probe emit error".into()));
     assert_eq!(delivered, [0, 1]);
     drop(domain);
@@ -113,8 +103,6 @@ fn an_emit_panic_unwinds_and_drains_the_real_native_draw_pool() {
             Ok(())
         })
     }));
-    // The catcher is outside the scope, so it can receive this exact panic
-    // only after its native workers have drained and joined during unwind.
     let panic = result.expect_err("the consumer panic must leave the pool");
     let message = panic.downcast_ref::<&str>().copied()
         .or_else(|| panic.downcast_ref::<String>().map(String::as_str));

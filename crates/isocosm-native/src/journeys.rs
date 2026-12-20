@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Joint journeys: each recorded proposal for the chosen party, approval by
-//! a player's own body and the DM's publication once all have approved.
-
 use chirograph::IntentEffect;
 use cosmograph::projects::StockSource;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};

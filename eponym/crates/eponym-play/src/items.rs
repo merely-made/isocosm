@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Items as the sim holds them (Eponym's world move, wing ruling 755): each
-//! an inert body of its kind's lineage, food holding the matter a sophont
-//! eats; carrying a relation from its carrier, a spent item one no longer
-//! living. Where a lying item rests in the site and which part wears one
-//! are the game's, as the sim never sees a member move within its site
-//! (740). *Reading, not ruled:* a worn item is a carried one, its part the
-//! game's.
-
 use std::collections::BTreeMap;
 
 use cosmograph::schema::Id;
@@ -25,7 +11,6 @@ mod reading;
 pub use reading::{ItemHolding, ItemHoldingKind, ItemReading, ItemReadingError,
     MakerProvenance, SourceLineage};
 
-/// An item, by its entity's id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct ItemId(pub u64);
 
@@ -44,7 +29,6 @@ impl ItemKind {
             Self::Scrap => 900,
         }
     }
-    /// Its lineage in the sim.
     pub const fn lineage(self) -> &'static str {
         match self {
             Self::Food => FOOD,
@@ -72,8 +56,6 @@ pub struct Item {
     pub location: ItemLocation,
 }
 
-/// What the game keeps of items: where each lying one rests and the part
-/// each worn one is on.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemPlaces {
     pub at: BTreeMap<ItemId, [i32; 3]>,
@@ -86,7 +68,6 @@ pub struct Items {
 }
 
 impl Items {
-    /// Every item the game placed, read from the sim.
     pub(crate) fn read(world: &crate::World, places: &ItemPlaces) -> Self {
         let sim = world.sim();
         let subject_of: BTreeMap<Id, SubjectId> = world.subjects().map(|(s, e)| (e, s)).collect();
@@ -139,6 +120,5 @@ pub enum ItemError {
     AlreadyAttached(ItemId),
     WrongKind(ItemId, ItemKind),
     OverCapacity { capacity_mg: u32, attempted_mg: u32 },
-    /// Marked recipe worlds compare the complete native matter ledger.
     NativeOverCapacity { capacity_mg: u32, attempted_mg: u128 },
 }

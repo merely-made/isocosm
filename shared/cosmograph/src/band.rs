@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The population model's bands (the execution plan's E4; D24, D27 to D29).
-//! Outside the near tier, a site and lineage's members fold into bands by
-//! age band and the needs they feel: one representative body with a count,
-//! and a pool of what its members hold beyond count times the representative.
-//! Nothing the game points at folds: attention's roots, relations, nudged
-//! or released members, travellers, deliberative members, authored or
-//! placed characters, members holding a pose.
-
 use crate::{
     anatomy::books,
     meaning::{Named, Scene},
@@ -19,13 +8,11 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// A world's banding rule (D29): the width of an age band, in ticks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Banding {
     pub age_band: Tick,
 }
 
-/// What puts members in one band.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 struct Band<'a> {
     site: Id,
@@ -37,7 +24,6 @@ struct Band<'a> {
     exact: Option<&'a Entity>,
 }
 
-/// A view of one anatomical and trait combination, excluding pooled matter.
 struct Form<'a>(&'a Entity);
 
 fn part_form(p: &Part) -> impl Ord + '_ {
@@ -71,9 +57,6 @@ impl Ord for Form<'_> {
     }
 }
 
-/// What the population model's bands hold in their pools (E4, D28): each
-/// pool's matter, signed, summed over the world. A pool is below nought
-/// where its representative holds more than its members' mean.
 pub(crate) fn pooled(state: &crate::simulation::State, rules: &crate::rules::Rules) -> i128 {
     let mut gained = Ledger::new();
     let mut lost = Ledger::new();
@@ -88,8 +71,6 @@ pub(crate) fn pooled(state: &crate::simulation::State, rules: &crate::rules::Rul
 }
 
 impl Simulation {
-    /// Folds the far members of each band into one cohort, conserving every
-    /// account through its pool.
     pub(crate) fn fold_far(&mut self, counted_births: bool) {
         if let Some(banding) = self.genesis.rules.banding
             && (!self.genesis.rules.cohort_births || counted_births)
@@ -98,7 +79,6 @@ impl Simulation {
         }
     }
 
-    /// Identities that cannot be reassigned by population compaction.
     pub(crate) fn band_identities(&self, preserve_history: bool) -> BTreeSet<Id> {
         let s = &self.state;
         let mut pointed = if preserve_history { self.kept() } else { s.roots.clone() };
@@ -119,7 +99,6 @@ impl Simulation {
         pointed
     }
 
-    /// The same under `banding`.
     pub(crate) fn fold_bands(&mut self, banding: Banding) {
         let width = banding.age_band.max(1);
         let s = &self.state;
@@ -145,9 +124,6 @@ impl Simulation {
                 continue;
             };
             let age = s.tick.saturating_sub(e.born) / width;
-            // Branch selection needs the actual inherited variants and
-            // the condition of their bodies, even in a coarse world. A
-            // mixed pool cannot stand in for a part's accessible food.
             let identical = exact || local || e.branch().is_some();
             let felt = if identical { vec![] } else { self.felt(e, site) };
             let form = ((varied || e.learned.is_some()) && !identical).then_some(Form(e));
@@ -162,7 +138,6 @@ impl Simulation {
         }
     }
 
-    /// Which of the mind's needs a body feels, as mood reads them.
     fn felt(&self, e: &Entity, site: Id) -> Vec<bool> {
         let rules = &self.genesis.rules;
         let Some(mind) = &rules.mind else {
@@ -185,7 +160,6 @@ impl Simulation {
             .collect()
     }
 
-    /// Folds `firsts` into one band under the first's body.
     fn fold(&mut self, firsts: &[Id]) {
         let population = &self.state.population;
         let representative = population.groups[&firsts[0]].entity.clone();

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Exact authored records accompanying each accepted native process event.
-
 use super::*;
 use crate::rules::{Process,Rules};
 
@@ -74,7 +69,6 @@ impl Simulation {
         Ok(prepared)
     }
 
-    /// Identity publication cannot duplicate another act's adopted goal or ending.
     pub(crate) fn goal_notes_fit(&self, added: &[Note]) -> bool {
         records(added).all(|(note,change)| match change {
             Change::Adopt { .. } => !self.goal_notes().any(|(held,change)| held.core.object == note.core.object

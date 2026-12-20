@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Passages across a border: places of two sites joined through the frame
-//! relation, read cell by cell along their shared side. A stance steps into
-//! the neighbour's edge column as it would within a site; a stance meets
-//! water across the border as it would beside it; water meets water and a
-//! swimmer crosses. Both sites read heights in one frame, so a step is the
-//! same number from either side.
-
 use super::cells::{Cell, Cells, HEADROOM};
 use super::passages::{Crossings, file, passage};
 use super::{Kind, Passage, Place, PlaceId, Places};
@@ -15,8 +5,6 @@ use crate::border::{across_cell, edge_cell};
 use crate::volume::Volume;
 use crate::{Atlas, Result};
 
-/// The passages between `here`'s places and `there`'s across every border
-/// their sites share, as far as both windows reach.
 pub fn join<A: Atlas + ?Sized>(
     a: &A,
     here: (&Volume, &Places),

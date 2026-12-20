@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::{
     rules::{Binding, Query},
@@ -12,8 +9,6 @@ pub fn ordinary(seed: u64) -> Founded {
     let mut domain = founded.genesis.founding.clone().unwrap();
     domain.ecology_rates = cosmograph::ecology::Rates::A1;
     founded.genesis = domain.generate().unwrap();
-    // Every lineage decides each tick: these tests ask how a forager walks,
-    // not how often it decides (D19 paces played worlds).
     for l in founded.genesis.lineages.values_mut() {
         l.decides = None;
     }
@@ -36,7 +31,6 @@ pub fn control(hungry: bool, nodes: usize, edible: bool) -> Fixture {
     build(hungry, nodes, edible, 4, false, false)
 }
 
-/// The hungry control in a world whose foragers travel out of view (1084).
 pub fn travelling() -> Fixture {
     build(true, 256, true, 4, false, true)
 }
@@ -51,8 +45,6 @@ fn build(hungry: bool, nodes: usize, edible: bool, gap: u64, migration: bool, tr
     domain.bodies.as_mut().unwrap().hazard = [0; 2];
     domain.bodies.as_mut().unwrap().wound = [0; 2];
     founded.genesis = domain.generate().unwrap();
-    // Every lineage decides each tick: these tests ask how a forager walks,
-    // not how often it decides (D19 paces played worlds).
     for l in founded.genesis.lineages.values_mut() {
         l.decides = None;
     }
@@ -75,12 +67,9 @@ fn build(hungry: bool, nodes: usize, edible: bool, gap: u64, migration: bool, tr
         }
     }
     body::declare(g).unwrap();
-    // These controls walk by the game's steps, as a round's bodies do.
     if !travel {
         g.rules.speed = None;
     }
-    // Isolate contact within a site, retaining feeding, upkeep, healing and
-    // reproduction choices. The ordinary acceptance run keeps migration too.
     for process in g
         .rules
         .processes
@@ -89,8 +78,6 @@ fn build(hungry: bool, nodes: usize, edible: bool, gap: u64, migration: bool, tr
     {
         process.period = None;
     }
-    // The first consumer, by site and identity, with a producer that can
-    // stand `gap` cells beyond its right side on the flat ground.
     let (site, actor, food, pose) = {
         let t = g.rules.spatial_templates.as_ref().unwrap();
         let has = |id: &u64, key: &str| g.population.get(*id).unwrap().traits.contains(key);
@@ -108,9 +95,6 @@ fn build(hungry: bool, nodes: usize, edible: bool, gap: u64, migration: bool, tr
         }
         found.expect("fixture admits a short food route")
     };
-    // This authored navigation control needs an actual sense. The random
-    // recipe used here can omit eyes entirely. Allocate one existing cell;
-    // function is independent of shape and the physical route stays the same.
     let e = std::sync::Arc::make_mut(&mut g.population.groups.get_mut(&actor).unwrap().entity);
     if !e.living().any(|(_, p)| p.cells.get("function:sense").is_some_and(|n| *n > 0)) {
         let id = e.living().find(|(_, p)| p.cells.values().any(|n| *n > 1)).unwrap().0;
@@ -127,8 +111,6 @@ fn build(hungry: bool, nodes: usize, edible: bool, gap: u64, migration: bool, tr
     let t = g.rules.spatial_templates.as_ref().unwrap();
     let (walk, f) = t.foraging.iter().next().unwrap();
     let (walk, feed) = (walk.clone(), f.feed.clone());
-    // Author only the fixture's appetite level. Choice, competing processes,
-    // native food intake, population cohorts and the spatial clock stay active.
     let wants = cosmograph::needs::wants(&g.rules, g.population.get(actor).unwrap());
     let want = wants.first().expect("native account hunger");
     let account = want.account.clone();
@@ -186,8 +168,6 @@ fn build(hungry: bool, nodes: usize, edible: bool, gap: u64, migration: bool, tr
     }
 }
 
-/// A producer's stance `gap` cells beyond `actor`'s right side, on the flat
-/// ground of `site`'s window.
 fn short_food(g: &cosmograph::simulation::Genesis, site: u64, actor: u64, food: u64, gap: u64) -> Option<native::Pose> {
     let t = g.rules.spatial_templates.as_ref()?;
     let at = t.stands.get(&site)?.iter().find(|s| s.actor == Some(actor))?;
@@ -199,9 +179,7 @@ fn short_food(g: &cosmograph::simulation::Genesis, site: u64, actor: u64, food: 
     let document = g.population.get(food)?.body.as_ref()?;
     let mut grounding = body::Grounding::new(&volume);
     let actor_right = actor_boxes.iter().map(|b| b[1][0]).max()?;
-    // A long plant may need a quarter turn to lie beside the actor, and
     let yaws = (0..4).scan(before.yaw, |y, _| { let at = *y; *y = y.compose(isometer_core::Yaw::Quarter); Some(at) });
-    // its root may slide along z for its parts to face the actor squarely.
     let shifts = |yaw| (0i64..96).flat_map(move |dx| (-8i64..=8).map(move |dz| (yaw, dx, dz)));
     yaws.flat_map(shifts).find_map(|(yaw, offset, dz)| {
         let p = grounding.at(document, before.at[0] + offset, before.at[2] + dz, yaw).ok()?;

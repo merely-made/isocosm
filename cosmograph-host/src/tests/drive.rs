@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The core's driver over a toy product on the fixture world: envelopes
-//! that join, refuse, ask and answer, and a round that advances one tick.
-
 use super::*;
 use crate::drive::{DEFAULT_MAX_STEPS, Driver, Pacing, Product};
 

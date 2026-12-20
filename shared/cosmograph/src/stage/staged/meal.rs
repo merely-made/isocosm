@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native meals: the unchanged bite draw and pass quotas, narrowed only
-//! when the process declares an addressed port feeding contract.
-
 use super::*;
 
 mod bite;
@@ -12,9 +6,6 @@ mod partition;
 mod resprout;
 
 impl Staged<'_> {
-    /// What a meal asks: its amount, times how often its eater's lineage
-    /// decides where a choice takes it (D20), so a slower decider eats as
-    /// much over the ticks it lets pass.
     pub(super) fn asked(&self, amount: &Amount) -> Result<u64> {
         let sim = self.sim;
         let choice = sim
@@ -39,8 +30,6 @@ impl Staged<'_> {
             .ok_or_else(|| "a meal overflows".into())
     }
 
-    /// The meal itself: what its eater's mouth does not tolerate of what it
-    /// took, for `bite` to charge.
     fn eat(
         &mut self,
         from: Binding,
@@ -57,7 +46,6 @@ impl Staged<'_> {
         let sim = self.sim;
         let rules = &sim.genesis.rules;
         let actor = self.stage.actor;
-        // The original 459 draw remains over the accounts the meal names.
         let draw = crate::draw(sim.genesis.seed, "bite", &[self.stage.act]);
         let accounts = if of.is_empty() {
             rules
@@ -148,8 +136,6 @@ impl Staged<'_> {
             if offered.is_empty() {
                 return Err("intake port admits no matter in the bitten offering".into());
             }
-            // Incorporation carries the entire part, not merely `of`. Refused
-            // provenance stays in the prey; its admitted share can be digested.
             if whole && bitten.is_some() {
                 let all = feeding.offered(intake, &holdings, alive, rules, &sim.state.lineages)?;
                 whole_admitted = holdings
@@ -188,9 +174,6 @@ impl Staged<'_> {
             if grant.spec != spec {
                 return Err("scheduled meal does not match its planned declaration or part".into());
             }
-            // Account quotas may never enlarge this Eat's authored ask.
-            // Earlier authored effects may also have spent this offering.
-            // Defence and incorporation read the actual granted bite.
             Some(
                 meaning::share(&grant.portion, rules, asked_amount)
                     .into_iter()
@@ -207,8 +190,6 @@ impl Staged<'_> {
         if let Some(demands) = &mut self.stage.demands {
             demands.meals.push(spec);
         }
-        // Demand planning must not test the requested bite: other takers and
-        // the selected part's shortage determine its final pass-granted quota.
         sim.diagnostic_stage("meal.defence");
         if rules.defence.is_some()
             && self.stage.demands.is_none()
@@ -232,9 +213,6 @@ impl Staged<'_> {
                 ));
             }
         }
-        // The guard rule reads the bite before it changes anything: armour
-        // resists the whole of a part's bite too, so a resisted one is not
-        // taken whole.
         sim.diagnostic_stage("meal.guard");
         let guarded = self.guarded(from)?;
         let resisted = guarded.map_or(0, |g| g.resisted);
@@ -256,7 +234,6 @@ impl Staged<'_> {
             }
         }
         let mut taken: Ledger = match portion {
-            // Do not redistribute rejected account quotas to other accounts.
             Some(portion) => portion
                 .into_iter()
                 .map(|(k, v)| {
@@ -313,7 +290,6 @@ impl Staged<'_> {
             self.partition_meal(&meal, into, total)?;
             return Ok(harmed);
         }
-        // The detritus rule: an animal leaves part of what it took at its site as dung.
         let resident = self.stage.bodies[&actor].resident_site() == Some(self.stage.place);
         let dung = if resident {
             crate::ecology::left_by(rules.detritus, &self.stage.bodies[&actor], total, Some(sim.genesis.seed), sim.state.tick, self.stage.place)

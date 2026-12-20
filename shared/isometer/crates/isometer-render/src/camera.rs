@@ -1,34 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The camera.
-//!
-//! Orthographic by default, because voxel bodies read best without
-//! perspective foreshortening and because an orthographic frame makes a
-//! rendered body's size directly comparable between frames, which the tests
-//! rely on.
-//!
-//! Camera choice is presentation. The plan leaves 2.5D versus 3D open, and
-//! nothing here forecloses it: a fixed yaw and pitch give the classic
-//! three-quarter voxel view, and the same code renders a free camera later.
-
 use glam::{Mat4, Vec3};
 
-/// An orthographic view of the body.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera {
-    /// Point the camera looks at, in voxel units.
     pub target: [f32; 3],
-    /// Half-height of the visible region, in voxel units. Larger sees more.
     pub extent: f32,
-    /// Rotation about the vertical axis, in radians.
     pub yaw: f32,
-    /// Tilt above the horizon, in radians.
     pub pitch: f32,
-    /// Frame aspect, width over height.
     pub aspect: f32,
 }
 
@@ -37,7 +14,6 @@ impl Default for Camera {
         Self {
             target: [0.0, 0.0, 0.0],
             extent: 16.0,
-            // The three-quarter view voxel art is usually drawn in.
             yaw: std::f32::consts::FRAC_PI_4,
             pitch: 0.6154797,
             aspect: 1.0,
@@ -46,8 +22,6 @@ impl Default for Camera {
 }
 
 impl Camera {
-    /// Frames a bounding box with a little margin, so a body fills the view
-    /// without touching the edges.
     pub fn framing(min: [i32; 3], max: [i32; 3], aspect: f32) -> Self {
         let centre = [
             (min[0] + max[0]) as f32 / 2.0,
@@ -59,18 +33,12 @@ impl Camera {
             .fold(1.0f32, f32::max);
         Self {
             target: centre,
-            // Room for the diagonal, since the view is rotated.
             extent: span * 0.9 + 2.0,
             aspect,
             ..Self::default()
         }
     }
 
-    /// Frames a fixed-size region around a point.
-    ///
-    /// Distinct from [`Self::framing`], which sizes itself to a body. A world
-    /// view must hold its scale as the critter moves, or motion reads as the
-    /// camera zooming rather than the critter travelling.
     pub fn following(centre: [i32; 3], extent: f32, aspect: f32) -> Self {
         Self {
             target: [centre[0] as f32, centre[1] as f32, centre[2] as f32],
@@ -93,7 +61,6 @@ impl Camera {
         let view = Mat4::look_at_rh(eye, target, Vec3::Y);
         let half_h = self.extent;
         let half_w = self.extent * self.aspect;
-        // Depth range covers the body from either side of the target.
         let projection = Mat4::orthographic_rh(
             -half_w,
             half_w,

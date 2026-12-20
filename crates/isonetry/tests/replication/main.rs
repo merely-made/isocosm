@@ -1,8 +1,3 @@
-//! End-to-end replication over the in-process sim: the same routing the
-//! iroh transport performs, minus the wire. Proves the I4 done-condition
-//! (mid-session join, no divergence: state and log hashes match) without
-//! two machines.
-
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -25,9 +20,6 @@ use isonetry::{
     NetMessage, PeerId, Recipient, RequestId, TransitionResolved,
 };
 
-// The 2026-09-04 split moved the tests into the modules below; this file
-// keeps the shared imports and the fixtures they all read through
-// `use super::*`.
 mod adjudication;
 mod authority;
 mod campaign_start;
@@ -84,15 +76,11 @@ fn snapshot() -> GameSnapshot {
     }
 }
 
-/// A fresh request id, standing in for the authority's stamp: in play the host
-/// numbers each ask, and a fixture that reused one number would be asking the
-/// same question twice (and the second answer would rightly be a no-op).
 fn next_request() -> RequestId {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     RequestId::host(NEXT.fetch_add(1, Ordering::Relaxed))
 }
 
-/// Bind a sheet to a token so it can take part in an adjudicated action.
 fn sheet(name: &str, hp: i64, ac: i64) -> SheetData {
     let mut s = SheetData::new("5e-srd");
     s.set_text("name", name);
@@ -102,9 +90,6 @@ fn sheet(name: &str, hp: i64, ac: i64) -> SheetData {
     s
 }
 
-/// A hit for `damage` on the goblin, shaped exactly as the system resolver
-/// produces it. The net crate never builds one of these itself: it only carries
-/// what the rules decided.
 fn attack_hit(damage: i64) -> GameEvent {
     GameEvent::ActionResolved(ActionResolved {
         request: next_request(),
@@ -164,7 +149,6 @@ fn generation_record(id: &str) -> GenerationRecord {
     }
 }
 
-/// Every connected client holds exactly the host's state, hash, and seq.
 fn assert_converged(sim: &Sim) {
     for (peer, client) in &sim.clients {
         assert_eq!(
@@ -210,8 +194,6 @@ fn sword_inventory() -> Inventory {
     inventory
 }
 
-/// Two prepared maps joined by a door: `field` (the snapshot's demo board,
-/// promoted to a stored map) and `hut`, whose entry door faces back.
 fn two_map_snapshot() -> GameSnapshot {
     let mut snap = snapshot();
     let field = CampaignMap {

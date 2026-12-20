@@ -1,15 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The tint a body takes for carrying a held surface's matter.
-
 use super::*;
 use cosmograph::{Command, Execution, Session,
     spread::{self, Identity, Placement, Substrate, Supply}};
 use mesocosm_runtime::microbe;
 
-/// A hosting world whose microbe is seeded, with three of it also on the body
-/// at the seed's site; returns the session, that body's id and the site.
 fn world() -> (Session, Id, Id) {
     let mut genesis = mesocosm_runtime::Founded::generated(9, 256).unwrap().genesis;
     microbe::declare(&mut genesis).unwrap();

@@ -1,4 +1,3 @@
-//! Stale-lease reclaim: a killed saver's lease is reclaimed, a live one still blocks.
 use super::*;
 use std::{
     process::{Child, Command, Stdio},
@@ -9,7 +8,6 @@ const HOLDER: &str = "PACK_AUTHOR_LEASE_HOLDER";
 fn lock(f: &Fixture) -> PathBuf {
     f.0.join(".isocosm-pack.toml.author.lock")
 }
-// Re-run this test binary as a saver that stops after syncing its temporary file.
 fn holder(f: &Fixture) -> Child {
     let child = Command::new(std::env::current_exe().unwrap())
         .args(["lease_holder_child", "--ignored", "--test-threads=1"])
@@ -83,7 +81,6 @@ fn a_killed_savers_lease_is_reclaimed() {
             .contains("After reclaim")
     );
     assert_eq!(s.saved_revision, 2);
-    // The lease and the dead saver's synced temporary file are both gone.
     let left = fs::read_dir(&f.0)
         .unwrap()
         .flatten()
@@ -135,7 +132,6 @@ fn foreign_host_and_unrecognized_leases_still_refuse() {
     s.save(2).unwrap();
     assert!(!lock(&f).exists());
 }
-// A live stand-in process plays a holder whose PID was reused, or that predates a reboot.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
 fn reused_pids_and_earlier_boots_are_reclaimed_but_a_matching_holder_blocks() {
@@ -171,7 +167,6 @@ fn reused_pids_and_earlier_boots_are_reclaimed_but_a_matching_holder_blocks() {
         assert_eq!(s.saved_revision, revision);
         assert!(fs::read_to_string(&s.path).unwrap().contains(&name));
     }
-    // The stand-in itself is untouched: reclaim removes files, never signals processes.
     assert!(live.try_wait().unwrap().is_none());
     live.kill().unwrap();
     live.wait().unwrap();

@@ -1,7 +1,4 @@
 #![cfg(feature = "endpoint")]
-//! Pathfinder 2e creation at the table: the seat that controls a body drafts
-//! its character through the endpoint, the draft and the finished sheet
-//! survive family replay, and a 5e founding never admits a draft.
 use chirograph::{IntentInvocation, IntentResult, ProjectionSnapshot};
 use graphshell_endpoint::{IntentSink, ProjectionCatalog, ProjectionSource};
 use cosmograph::Execution;
@@ -58,7 +55,6 @@ fn state(host: &FamilyHost) -> State {
     host.read(|_, sections| State::read(sections).unwrap().unwrap()).unwrap()
 }
 
-/// A dwarf fighter, as the card's choice buttons spell it.
 const DWARF_FIGHTER: &[&str] = &[
     "dwarf", "listed", "str", "rock-dwarf", "warrior", "str", "con", "fighter", "athletics", "str",
     "dex", "con", "wis", "int", "acrobatics", "medicine", "survival", "crafting", "Gnomish",
@@ -79,7 +75,6 @@ fn a_player_drafts_a_legal_character_and_it_survives_replay() {
         let intent = format!("vtt.draft-{value}");
         assert_eq!(click(&mut seat, &card, &intent), IntentResult::Accepted, "{value}");
     }
-    // Taking back a choice and making it again is part of the record.
     assert_eq!(click(&mut seat, &card, "vtt.draft-undo"), IntentResult::Accepted);
     assert_eq!(click(&mut seat, &card, "vtt.draft-done"), IntentResult::Accepted);
     assert_eq!(click(&mut seat, &card, "vtt.draft-finish"), IntentResult::Accepted);
@@ -88,19 +83,16 @@ fn a_player_drafts_a_legal_character_and_it_survives_replay() {
     assert_eq!(finished.sheets[&id].system, "pf2e-srd");
     assert_eq!(finished.sheets[&id].int("hp_current"), Some(23));
     assert_eq!(finished.drafts[&id].choices.len(), DWARF_FIGHTER.len());
-    // The player sees no control over the other body.
     let other = format!("sheet:{}", bodies[0]);
     let snap = snapshot(&mut seat);
     assert!(!snap.scene.active_items_in_order().iter().any(|(_, item)|
         snap.scene.tables.sources[item.source.0 as usize].as_ref().unwrap().id == other));
-    // Any seat with GM authority may discard a draft it did not start.
     let mut gm = VttEndpoint::open(host.world(), dm, Seat::Dm).unwrap();
     assert_eq!(click(&mut gm, &other, "vtt.sheet-create"), IntentResult::Accepted);
     assert_eq!(click(&mut gm, &other, "vtt.draft-human"), IntentResult::Accepted);
     let mut second = VttEndpoint::open(host.world(), ParticipantHandle(player.0), Seat::Dm).unwrap();
     assert_eq!(click(&mut second, &other, "vtt.draft-discard"), IntentResult::Accepted);
     assert!(!state(&host).drafts.contains_key(&token(bodies[0]).unwrap()));
-    // Save and reopen: replay from the checkpoint reaches the same sections.
     let mut replica = FamilyReplica::install(checkpoint, &[], Execution::Individuals).unwrap();
     for record in host.drain_records() {
         replica.apply(record).unwrap();
@@ -146,8 +138,6 @@ fn encounter_strikes_shield_checks_and_the_dying_track_reach_the_body() {
     let mut host = FamilyHost::new(SessionId([84; 16]), world).unwrap();
     let checkpoint = host.checkpoint().unwrap();
     host.drain_records();
-    // Each body is driven from the window that controls it (case 1059): the
-    // GM's own body from its GM window, the player's from the player's.
     let mut seats = [VttEndpoint::open(host.world(), dm, Seat::Dm).unwrap(),
         VttEndpoint::open(host.world(), player, Seat::Player).unwrap()];
     let at = |body: u64| bodies.iter().position(|b| *b == body).unwrap();
@@ -208,7 +198,6 @@ fn encounter_strikes_shield_checks_and_the_dying_track_reach_the_body() {
     assert_eq!(state(&host).encounter.unwrap().current().unwrap().actions, 0);
     assert_eq!(click(&mut seats[acting], &card, "vtt.pf2e-end-turn"), IntentResult::Accepted);
     assert_eq!(click(&mut seats[defending], &format!("sheet:{target}"), "vtt.pf2e-check-athletics"), IntentResult::Accepted);
-    // GM-ruled damage drives the target through dying to death.
     let before = lost_cells(&host, target);
     let target_card = format!("sheet:{target}");
     let mut wounded = false;

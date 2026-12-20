@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 import { drawSection, sectionColony } from './soil-view.js'
 import { PlanetView } from './globe.js'
 import { FieldMap, kindOf, sizeOf, measure } from './field-map.js'

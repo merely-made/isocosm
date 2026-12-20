@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit party opt-in and disclosure over the caller's one native Session.
-
 use cosmograph::{Command, Session, party::{Change, SharedMap}, schema::Id};
 use cosmograph_overlay::{Intent, OrdinaryAccess, Seat, key_for_handle,
     vtt::{PartyIntent, PartyAction, VttIntent, VttIntentEnvelope}};
@@ -11,7 +6,6 @@ mod statements;
 pub use statements::{StatementInput, KnowledgeReading, statement_admission, submit_statement_source,
     LocationInput, submit_location, read_knowledge, detail_keys, NOTE_KINDS};
 
-/// Native command and product bytes are published by the same existing candidate door.
 pub fn submit_party(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     envelope: &VttIntentEnvelope) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;
@@ -55,7 +49,6 @@ pub fn submit_party(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
     Ok((accepted, game))
 }
 
-/// The request supplies only its named target. Actual saved geometry supplies sight.
 fn terrain_observation(session: &Session, bindings: &super::GameBindings, game: &[u8], member: Id,
     named: cosmograph::knowing::terrain::NamedWindow) -> Result<cosmograph::knowing::terrain::Observation, String> {
     bindings.validate(session)?;
@@ -76,7 +69,6 @@ fn terrain_observation(session: &Session, bindings: &super::GameBindings, game: 
             game_revision: cosmograph::digest(&game) } })
 }
 
-/// Shared map facts remain separate from the player's survival cut and event stream.
 pub fn read_party(session: &Session, access: OrdinaryAccess, party: &str) -> Result<SharedMap, String> {
     if !session.sim.state().population.get(access.participant.0).is_some_and(cosmograph::directing::is_participant)
         || session.sim.observer(access.participant.0, access.subject.map(|s| s.0)).ok()
@@ -90,7 +82,6 @@ pub fn read_party(session: &Session, access: OrdinaryAccess, party: &str) -> Res
     Ok(map)
 }
 
-/// A deliberate share request; the caller still signs/stamps and submits it normally.
 pub fn disclose_known(session: &Session, participant: Id, party: String, member: Id) -> Result<PartyIntent, String> {
     if !session.sim.plays_body(participant, member) {
         return Err("map disclosure needs a body this participant plays".into());

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native observer controls. Short paired runs qualify observation neutrality,
-//! never ecology or long-term persistence.
-
 use super::*;
 
 #[test]
@@ -81,8 +75,6 @@ fn enabled_native_meal_observations_preserve_save_hash_and_trajectory() {
 
 #[test]
 fn a_refused_native_advance_restores_its_observations_with_the_world() {
-    // An instrument control only: isolate a due native feed and force an
-    // operation-budget refusal after native planning/attempts have begun.
     let mut g = founding().generate().unwrap();
     g.rules.processes.retain(|id, _| id == "ecology:feed-1");
     let feed = g.rules.processes.get_mut("ecology:feed-1").unwrap();
@@ -121,8 +113,6 @@ fn a_refused_native_advance_restores_its_observations_with_the_world() {
 
 #[test]
 fn an_enabled_clone_owns_its_observations_without_sharing_the_sink() {
-    // A one-tick native feed is sufficient to make a shared sink detectable:
-    // draining or disabling the copy must leave the original's rows intact.
     let mut g = founding().generate().unwrap();
     g.rules.processes.retain(|id, _| id == "ecology:feed-1");
     let feed = g.rules.processes.get_mut("ecology:feed-1").unwrap();
@@ -163,8 +153,6 @@ fn an_enabled_clone_owns_its_observations_without_sharing_the_sink() {
 
 #[test]
 fn native_ingesta_readings_separate_intake_carry_from_assimilation_and_death() {
-    // An instrument control: one-unit admitted takes cannot yet complete the
-    // declared three-unit digestion batch. Native ledgers must retain them.
     let mut g = founding().generate().unwrap();
     g.rules.processes.retain(|id, _| id == "ecology:feed-1");
     let feed = g.rules.processes.get_mut("ecology:feed-1").unwrap();
@@ -196,8 +184,6 @@ fn native_ingesta_readings_separate_intake_carry_from_assimilation_and_death() {
             if group.entity.lineage != "lineage:1" {
                 return None;
             }
-            // Foreign ingesta is physical matter in a part, not the body's
-            // owned physiological tissue read by anatomy::held.
             let stored: u64 = group
                 .entity
                 .parts

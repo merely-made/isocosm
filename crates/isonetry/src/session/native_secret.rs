@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Public table reveals paired with authored native statements, never knowing.
-
 use super::*;
 use crate::native_table::table_digest;
 use cosmograph::{Command, Execution, Session, asserted::{Assertion, Fact}};
@@ -48,7 +43,6 @@ fn admitted_fact(session: &Session, fact: &WorldFact) -> bool {
     false
 }
 
-/// Native reveals require their genuine authored statement before table admission.
 pub(crate) fn validate_reveal_fact(state: &GameSnapshot, fact: &WorldFact) -> Result<(), GameError> {
     let Some(world) = &state.native else { return Ok(()); };
     if fact.kind != "reveal" { return Ok(()); }
@@ -70,8 +64,6 @@ fn prepare(state: &GameSnapshot, fact: &WorldFact) -> Result<NativeSecretResolve
     table.validate_history(old.table_session())?;
     let access = OrdinaryAccess { participant: ParticipantHandle(table.host_participant), seat: Seat::Dm,
         subject: old.table_session().sim.plays(table.host_participant).map(EntityHandle) };
-    // Check the existing assertion door's actual DM cut without replacing
-    // the authored string subject with an invented contract Pointable.
     let assertions = Vec::<cosmograph_overlay::vtt::Assertion>::new();
     let bytes = serde_json::to_vec(&assertions).map_err(|error| error.to_string())?;
     let (checked, game, _) = old.with_table_input(table.game.clone(), access, &bytes)?;
@@ -107,7 +99,6 @@ pub(crate) fn apply_native_secret(state: &mut GameSnapshot, result: &NativeSecre
 }
 
 impl HostSession {
-    /// Both public halves complete before pending private custody can finish.
     pub(super) fn commit_reveal_fact(&mut self, fact: &WorldFact) -> Result<Vec<Outbound>, String> {
         let public = match self.state.journal.iter().find(|held| held.id == fact.id) {
             Some(held) if held != fact => return Err(format!("conflicting public campaign fact: {}", fact.id)),

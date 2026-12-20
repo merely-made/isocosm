@@ -1,5 +1,3 @@
-//! Frame scheduling for retained atlas labels. Geographic hit targets stay fixed.
-
 use super::*;
 
 impl App {
@@ -17,8 +15,6 @@ impl App {
             ui.overmap_motion.tick(dt, ui.overmap_reduced_motion)
         });
         self.overmap_frame_at = tick.active.then_some(now);
-        // Geographic semantic targets never animate. Reconcile other UI once,
-        // when the final offset reaches home, rather than on every frame.
         if tick.changed && !tick.active {
             ctx.runner.update(|_| {});
         }

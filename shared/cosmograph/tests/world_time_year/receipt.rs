@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Durable progress for the native experiment, outside saved world authority.
-
 use super::{Report, Session};
 use serde::Serialize;
 use std::{
@@ -13,7 +8,6 @@ use std::{
 
 #[derive(Serialize)]
 pub struct Run {
-    /// The source identity the run was built from (`WORLD_TIME_SOURCE`).
     pub source: Option<String>,
     pub requested_ticks: u64,
     pub advanced_ticks: u64,
@@ -74,7 +68,6 @@ pub fn admission_failure(s: &Session, report: &Report, horizon: u64, path: Optio
     write(path, report, &run).expect("rooted founder qualification failure receipt");
 }
 
-/// Every native tick remains in the simulation; only observer publication is paced.
 pub fn advance(s: &mut Session, report: &mut Report, horizon: u64, path: Option<&Path>) {
     let started_tick = s.sim.state().tick;
     let end = started_tick
@@ -102,7 +95,6 @@ pub fn advance(s: &mut Session, report: &mut Report, horizon: u64, path: Option<
                     .ok_or("monthly sampling overflow")?
                     .min(end);
                 while s.sim.state().tick < target {
-                    // The batch only bounds an advance's operation budget, never its tick semantics.
                     let ticks = (target - s.sim.state().tick).min(60);
                     s.advance(ticks)
                         .map_err(|why| format!("native advance of {ticks} ticks: {why}"))?;

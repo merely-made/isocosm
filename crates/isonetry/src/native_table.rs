@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit standalone table bindings, never inferred from owners or IDs.
-
 use crate::{GameSnapshot, NativePublication};
 use cosmograph::{Session, schema::{Id, Key}};
 use isocosm_campaign::CampaignMap;
@@ -37,7 +32,6 @@ pub struct BoardBinding {
 #[serde(deny_unknown_fields)]
 pub struct NativeTable {
     pub version: u32,
-    /// Existing authenticated GameBindings; no second native Session/save.
     pub game: Vec<u8>,
     pub host_participant: Id,
     pub peers: Vec<PeerParticipant>,
@@ -52,7 +46,6 @@ pub struct NativeTableBindingInput {
     pub table: NativeTable,
 }
 
-/// Explicit host authoring, including a deliberate Join where requested.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NativeTableAdmissionInput {
@@ -89,8 +82,6 @@ fn board<'a>(state: &'a GameSnapshot, map: &str) -> Result<&'a MapDocument, Stri
 }
 
 impl NativeTable {
-    /// Saved bindings, including disconnected players, define the time roster.
-    /// Endpoint aliases cannot count the same native player more than once.
     pub fn bound_players(&self) -> BTreeSet<Id> {
         self.peers.iter().map(|peer| peer.participant)
             .filter(|participant| *participant != self.host_participant).collect()
@@ -110,8 +101,6 @@ impl NativeTable {
         }
     }
 
-    /// Stored metadata survives departure or an unknown historical pose. It
-    /// authenticates accepted history but supplies no current physical picture.
     pub fn validate_history(&self, session: &Session) -> Result<(), String> {
         if self.version != 1 { return Err("unsupported native table binding version".into()); }
         let participant = |id| session.sim.state().population.get(id)
@@ -128,8 +117,6 @@ impl NativeTable {
         Ok(())
     }
 
-    /// Authentication/replay precedes this live admission check. Only the
-    /// active board's current token cells are live native placement claims.
     pub fn validate(&self, state: &GameSnapshot, session: &Session) -> Result<(), String> {
         self.validate_history(session)?;
         let game = GameBindings::decode(&self.game)?;

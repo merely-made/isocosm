@@ -1,20 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The headed D1 receipt: raymarch depth joined with the body tenant.
-//!
-//! The shared brick traversal draws the room's rock first into its own
-//! colour and depth; that depth is the body tenant's pre-pass, so the body
-//! and three cyan witness pillars draw only where nearer, and netrender
-//! layers them over the traced colour. Occlusion must hold in both
-//! directions: the pillar before the wall covers rock, the floor covers
-//! the buried pillar base, and the pillar beyond the wall never appears.
-//! The run replays the fixed S0 trace, judges the final frame, and writes
-//! the capture and JSON receipt.
-
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
@@ -32,7 +15,6 @@ use winit::window::{Window, WindowId};
 
 const CAPTURE: &str = r"C:\Users\mark_\Code\testing\paredros\d1_depth.png";
 const RECEIPT: &str = r"C:\Users\mark_\Code\testing\paredros\d1_depth.json";
-/// The chrome bar's height plus a margin; pixel judgments stay below it.
 const CHROME: u32 = 42;
 
 #[path = "d1_depth/sightlines.rs"]
@@ -89,11 +71,6 @@ struct DepthApp {
     judged: Option<JudgedFrame>,
 }
 
-/// The frame the receipt judges: the first of the fixed trace whose camera
-/// holds every probe well inside the picture with a clear sightline. The
-/// trace's final corner frames the witnesses too steeply to keep their
-/// floor junctions in view, so the frame is selected by the same predicate
-/// the judgment needs rather than hand-picked.
 struct JudgedFrame {
     tick: usize,
     clip: Mat4,
@@ -129,8 +106,6 @@ impl ApplicationHandler for DepthApp {
         let join =
             JoinTenant::new(&handles, &self.probe.room().ground, SIZE).expect("D1 join tenant");
         let pillars = scene::d1_pillars(self.probe.room());
-        // Bodies over the traced colour: a transparent background, the
-        // traced depth as the pre-pass, and the witnesses meshed once.
         tenant.set_background([0.0; 4]);
         tenant.set_depth_prepass(Some(join.depth()));
         tenant.set_room(&scene::pillar_vertices(&pillars));
@@ -185,8 +160,6 @@ impl DepthApp {
             aspect,
         );
 
-        // Trace first, into cleared colour and depth, with the matrix the
-        // body tenant projects with; then the bodies over it.
         let clip = camera.tenant().clip_from_world();
         let diagnostics = live
             .join
@@ -221,10 +194,6 @@ impl DepthApp {
             Acquired::Validation => panic!("surface acquisition failed validation"),
         }
 
-        // The first frame whose camera can judge every probe becomes the
-        // judged frame; the trace still runs to its end for the replay
-        // hash and the span record. The capture stalls on readback, so its
-        // frame span is an expected outlier.
         if self.judged.is_none() {
             let clip = camera.projection * camera.view;
             let probes = probe_defs(&live.pillars);
@@ -283,15 +252,11 @@ fn configure(live: &mut Live) {
     );
 }
 
-/// Whether a pixel can only be a witness pillar. Cyan-dominant survives the
-/// torch falloff and the body pass's shading; nothing else in the frame is in
-/// the cyan family.
 fn is_cyan(pixel: &[u8]) -> bool {
     let (r, g, b) = (pixel[0] as u32, pixel[1] as u32, pixel[2] as u32);
     g > 60 && g * 10 > r * 16 && b * 10 > r * 16
 }
 
-/// How many of the 3x3 window around a probe pixel are witness-coloured.
 fn cyan_at(capture: &gpu::Capture, pixel: [u32; 2]) -> u32 {
     let mut cyan = 0;
     for y in pixel[1] - 1..=pixel[1] + 1 {
@@ -321,9 +286,6 @@ fn report(
         capture.distinct
     );
 
-    // Judge the frame that framed every probe. What each probe sees is
-    // settled by the depth join alone: framing already required clear
-    // sightlines past the other witnesses and the body.
     let judge = |def: &ProbeDef| -> Judgment {
         let at = project(judged.clip, def.world).expect("a framed probe projects");
         let pixel = [at[0].round() as u32, at[1].round() as u32];
@@ -426,7 +388,6 @@ struct D1Receipt<'a> {
     mechanism: &'static str,
     adapter: &'a str,
     size: [u32; 2],
-    /// The trace tick whose frame every probe fit inside and was judged on.
     judged_tick: usize,
     frames: usize,
     frame_us_min: u64,

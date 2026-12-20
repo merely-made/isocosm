@@ -1,24 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The attachment hypothesis, end to end.
-//!
-//! The body pipeline plan names this as the wing's unproven assumption: a part
-//! attaches to a living body **during play**, acquires collision and mass,
-//! moves the centre of balance, and stays legible.
-//!
-//! Isometer's half, on its own fixtures (wing ruling 720): a part attached to
-//! a body document changes all four at once, deterministically. Whether a
-//! meal lands a part is the sim's, and certified there.
-
 use isometer_core::fixtures::walker;
 use isometer_core::{Attachment, BodyDocument, PartId, VolumeRef, Yaw};
 use isometer_mesh::{Volume, VolumeMap, mesh_body};
 
-/// A volume for every tag a fixture may cite.
 fn source() -> VolumeMap {
     let mut map = VolumeMap::new();
     map.insert(VolumeRef::from_tag(1), Volume::solid([3, 3, 3], 1));
@@ -28,8 +11,6 @@ fn source() -> VolumeMap {
     map
 }
 
-/// A product's mass reading for the fixture: each part weighs its box's
-/// voxels (mass is the product's ledger, 699).
 fn weight(body: &BodyDocument) -> impl Fn(PartId) -> u64 + '_ {
     |id| {
         let h = body.part(id).map_or([0; 3], |p| p.half_extent);
@@ -42,9 +23,7 @@ fn mass(body: &BodyDocument) -> u64 {
     body.living().map(|p| w(p.id)).sum()
 }
 
-/// A meal's part, landed on the root at `offset`, taken from species 42.
 fn eat(body: &mut BodyDocument, tag: u8, offset: [i32; 3], yaw: Yaw) -> PartId {
-    // The sim's tag for a part taken from species 42 (756).
     let origin = Some(42);
     let attachment = Attachment {
         parent: body.root,
@@ -64,9 +43,6 @@ fn eating_changes_mass_balance_collision_and_geometry() {
     let collision_before = body.aabb();
     let drawn_before = mesh_body(&body, &source).unwrap();
 
-    // Far enough out that the 27-voxel meal moves the 249-voxel body's
-    // centre of mass a whole voxel (12 * 27 / 249), which is what the
-    // integer centre can show.
     eat(&mut body, 40, [12, 0, 0], Yaw::Zero);
     let drawn_after = mesh_body(&body, &source).unwrap();
 

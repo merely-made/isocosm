@@ -1,7 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-"""Keep the field trip's observations and its resumable native head in one transaction."""
-
 from contextlib import contextmanager
 import json
 from pathlib import Path
@@ -17,7 +13,6 @@ def encode(value):
 
 @contextmanager
 def saved_checkpoint(data):
-    # Close the writer before the native child opens the checkpoint on Windows.
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "checkpoint.json"
         path.write_bytes(data)

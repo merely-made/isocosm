@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One core runtime, one native picture, and Cambium controls in Assembly.
-
 use super::{Host, HostConfig};
 use crate::borrowed_section::{Presentation, SceneHandle, producer::SectionProducer};
 use isomere::host::{
@@ -122,9 +117,6 @@ impl State {
         let continuation_us = start.elapsed().as_micros();
         host.refresh_directing();
         let directing_us = start.elapsed().as_micros();
-        // Finish possible control publications before opening one coherent
-        // read. The guard excludes accepted native or section publication
-        // until DOM facts and the scene input have both been captured.
         let owner = host.runtime.world().share();
         let session = match owner.session() {
             Ok(session) => session,
@@ -149,8 +141,6 @@ impl State {
             && r.critter().is_some_and(|id| sim.state().population.get(id).is_some_and(|e| e.alive));
         self.watching = r.current_loop_phase() == Some(mesocosm_runtime::continuation::LoopPhase::Watching);
         self.review_open = r.review().is_some();
-        // What the participant holds is marked on the map, bodiless or not:
-        // the map asks nothing of a played critter, only its mark does.
         let surfaces = mesocosm_views::held_surfaces(sim, r.interim().participant);
         let map_key = (native, r.critter());
         if self.map_key.as_ref() != Some(&map_key) {
@@ -254,8 +244,6 @@ impl State {
         }
     }
 
-    /// A held unchanged world has no new semantic view. Input handlers refresh
-    /// immediately; selection expiry requests a refresh on the next frame.
     fn frame_step(&mut self) -> bool {
         let before = std::time::Instant::now();
         let pumping = self.host.pump.is_some();
@@ -460,8 +448,6 @@ impl Product for WindowProduct {
         Some(ctx.runner.state().prepare_publication(proposed))
     }
     fn after_frame(&mut self, ctx: &mut Ctx<'_, Self>) {
-        // Counters and the exact presented input cut do not change DOM content.
-        // Rebuilding here can consume the native readback deadline before poll.
         ctx.runner.update_deferred(State::presented);
     }
     fn key(

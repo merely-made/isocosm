@@ -1,10 +1,3 @@
-//! Desktop persistence for Isocosm's private campaign layer.
-//!
-//! The public map stays a readable JSON document. GM-only campaign state uses
-//! Muniment's typed slot over its transactional redb backend, so secrets never
-//! share that map file and a later web host can replace redb with OPFS at the
-//! same `SlotStore` boundary.
-
 use std::path::Path;
 
 use isocosm_campaign::CampaignStore;
@@ -14,28 +7,20 @@ use serde::{Deserialize, Serialize};
 
 const PRIVATE_CAMPAIGN_SLOT: &str = "isocosm/campaign/private";
 const CAMPAIGN_CHECKPOINT_SLOT: &str = "isocosm/campaign/checkpoint";
-/// The slots' names before format 3 (case 1040): read when the new slot is
-/// empty, written forward, then deleted.
 const OLD_PRIVATE_CAMPAIGN_SLOT: &str = "isometry/campaign/private";
 const OLD_CAMPAIGN_CHECKPOINT_SLOT: &str = "isometry/campaign/checkpoint";
 
-/// The durable campaign boundary: shared state plus GM-private state in one
-/// store transaction. `format` gives future migrations an explicit switch.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CampaignCheckpoint {
     pub format: u32,
     pub public: GameSnapshot,
     pub private: CampaignStore,
     pub history: Journal<isonetry::GameEvent>,
-    /// The public state immediately before `history` began. Checkpoints written
-    /// before source time omit it and remain readable, but cannot fabricate a
-    /// replayable past from their current snapshot.
     #[serde(default)]
     pub history_origin: Option<GameSnapshot>,
 }
 
 impl CampaignCheckpoint {
-    /// 3 moved the slots from `isometry/` to `isocosm/` (case 1040).
     pub const FORMAT: u32 = 3;
 
     pub fn new(
@@ -70,8 +55,6 @@ impl CampaignRepository {
         })
     }
 
-    /// Save the authoritative campaign checkpoint. One slot write commits the
-    /// public snapshot and private store together in Muniment's backend.
     pub fn save_checkpoint(&self, checkpoint: &CampaignCheckpoint) -> Result<(), String> {
         pollster::block_on(self.slots.save(CAMPAIGN_CHECKPOINT_SLOT, checkpoint))
             .map_err(|error| error.to_string())
@@ -94,15 +77,11 @@ impl CampaignRepository {
         }
     }
 
-    /// Legacy private-state slot. Existing W0a sidecars load through this while
-    /// the public JSON map remains their source of truth.
     pub fn load_private(&self) -> Result<CampaignStore, String> {
         self.load_moving(PRIVATE_CAMPAIGN_SLOT, OLD_PRIVATE_CAMPAIGN_SLOT, |_| {})
             .map(|campaign| campaign.unwrap_or_default())
     }
 
-    /// Reads `slot`, or else the pre-format-3 `old` slot. An old value is
-    /// written to `slot` and the old slot deleted only after that write lands.
     fn load_moving<T: Serialize + serde::de::DeserializeOwned>(
         &self,
         slot: &str,
@@ -127,7 +106,6 @@ impl CampaignRepository {
 #[path = "campaign_store/h7_bench_fixture.rs"]
 mod h7_bench_fixture;
 
-/// The bench table, opened as an in-memory family host, for tests.
 #[cfg(test)]
 pub(crate) fn bench_family_table() -> crate::family_table::FamilyTable {
     bench_family_table_with_edition(isocosm_native::founding::default_edition(), Some([0x11; 32])).0
@@ -270,8 +248,6 @@ mod tests {
             .unwrap();
         assert_eq!(restored, Some(checkpoint.clone()));
 
-        // A format-2 save under the old slot name reads once, moves, and is
-        // stamped format 3; the old slot is gone afterwards (case 1040).
         let repository = CampaignRepository::open(&path).unwrap();
         let mut old = checkpoint.clone();
         old.format = 2;

@@ -1,24 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The viable propagules each lineage holds (case 1193): bodies carrying the
-//! world's dormant trait, counted and weighed apart from living adults. A
-//! pure function of the state, never kept; empty where the world has no
-//! dormancy.
-
 use crate::{schema::*, simulation::Simulation};
 use std::collections::BTreeMap;
 
-/// One lineage's dormant stock.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Propagules {
-    /// Living propagules.
     pub count: u64,
-    /// The matter they carry between them.
     pub matter: u128,
 }
 
-/// Each lineage's dormant stock now, lineages with none left out.
 pub fn propagules(sim: &Simulation) -> BTreeMap<Key, Propagules> {
     let rules = &sim.genesis().rules;
     let mut out: BTreeMap<Key, Propagules> = BTreeMap::new();

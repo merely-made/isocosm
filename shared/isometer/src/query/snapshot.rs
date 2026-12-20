@@ -1,26 +1,16 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::bodies::BodyQueries;
 use isometer_lens::{BrickMap, BrickRayError};
 use std::sync::Arc;
 
-/// Immutable queries for an exact encoded image, independent of a Scene's
-/// next resize, camera, geometry, palette or terrain preparation. Capturing
-/// owns the body queries and shares the current immutable terrain payload.
-/// Encoding alone is not presentation: a host promotes this on acceptance.
 #[derive(Clone)]
 pub struct QuerySnapshot(Arc<Data>);
 
-/// O(1) structural sizes of the captured query inputs. Dense terrain payload
-/// excludes key-slot trees, allocator capacity, Arc headers and body storage.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct QuerySnapshotStats {
     pub placed_bodies: usize,
     pub surfaces: usize,
     pub terrain_present: bool,
-    /// This capture copied a new immutable map for its terrain payload.
     pub terrain_payload_copied: bool,
     pub terrain_pointer_words: usize,
     pub terrain_atlas_bytes: usize,

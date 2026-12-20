@@ -1,4 +1,3 @@
-// Scratch diagnostic (repro lane): a consumer's income, upkeep and age.
 use super::*;
 use crate::Founding;
 use crate::directing::found::Played;

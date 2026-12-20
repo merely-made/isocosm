@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use std::fs::{File, OpenOptions};
 use std::io::Write;
@@ -110,7 +107,6 @@ fn retain_new<T: serde::Serialize>(name: &str, value: &T) {
                     || name.starts_with("a1-seeded-958-recovery-")
             })
             .map(|entry| entry.metadata().unwrap().len()).sum();
-        // Reserve 4 MB for all 120 bounded conservation streams and run logs.
         assert!(retained + bytes.len() as u64 <= 96_000_000, "compact matrix receipt cap");
     }
     let mut file = new_file(name);
@@ -200,8 +196,6 @@ impl Record {
     }
 
     pub fn tick(&mut self, tick: Tick, matter: u128) {
-        // Preserve the observed row even if the subsequent existing conservation
-        // gate refuses it. No complete evidence marker is written on that failure.
         self.line(&TickReading { kind: "tick", tick, matter });
         self.sequence.as_mut().expect("matrix baseline")
             .accept(tick, matter).expect("actual matrix tick conservation");
@@ -232,9 +226,6 @@ impl Record {
             return;
         }
         retain_new(&format!("{}-session.json", self.prefix), saved);
-        // A native save plus its two verified replays reproduces the state.
-        // Full explored states can be hundreds of MB; a declared compact gate
-        // keeps the replay recipe and exact witness without duplicating it.
         let compact = compact() || self.draw.recovery;
         if !compact {
             retain_new(&format!("{}-state.json", self.prefix), state);

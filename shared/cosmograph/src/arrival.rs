@@ -1,27 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A life arriving from outside the world, its body admitted, and its name
-//! (Eponym's world move, wing rulings 235, 238 and 755). An outsider enters
-//! at a site with what it carries, which is issued into the run as the dev
-//! source's matter is, from beyond the conserved total. Its geometry is
-//! isometer's document and its physiology the sim's, keyed by part (674).
-//! A name is a note its namer holds about it (36, 168, 200): naming is a
-//! sapient's own act, and a denizen is one somebody named. An authored
-//! character, asserted placeless (769), arrives by its key: the asserted
-//! entity takes up the body, keeping its fill and its faction (760).
-
 mod developed;
 
 use crate::{Result, meaning::credit, rules::AccountKind, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The note kind a name is kept under.
 pub const NAME: &str = "sim:name";
 
-/// An outsider: its lineage, the site it enters at, how it chooses, and
-/// what it brings.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Arrival {
     pub lineage: Key,
@@ -35,13 +19,11 @@ pub struct Arrival {
     pub skills: BTreeMap<Key, u64>,
     #[serde(default)]
     pub disposition: [i16; 5],
-    /// The authored character arriving, by its key, where one does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub character: Option<Key>,
 }
 
 impl Simulation {
-    /// An outsider enters the world; returns its id.
     pub(crate) fn arrive(&mut self, a: &Arrival) -> Result<Id> {
         let lineage = self.state.lineages.get(&a.lineage).ok_or("an arrival of no lineage")?;
         if !self.state.sites.contains_key(&a.site) {
@@ -116,8 +98,6 @@ impl Simulation {
         Ok(id)
     }
 
-    /// Admits `body` as `entity`'s geometry, each living part laid with
-    /// its lattice free and no tissue of its own; the body's revision moves.
     pub(crate) fn embody(&mut self, entity: Id, body: isometer_core::BodyDocument) -> Result<()> {
         let e = self.state.population.lift(entity)?;
         if !e.alive {
@@ -136,7 +116,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// `by` names `of`: a note `by` holds.
     pub(crate) fn name(&mut self, by: Id, of: Id, name: &str) -> Result<()> {
         let name = name.trim();
         if name.is_empty() || name.chars().count() > 64 {
@@ -148,7 +127,6 @@ impl Simulation {
         self.add_note(by, format!("entity:{of}"), NAME, name.into(), None, format!("name:{of}"))
     }
 
-    /// The latest name anyone gave `of`, or the name it was authored with.
     pub fn name_of(&self, of: Id) -> Option<&str> {
         let about = format!("entity:{of}");
         let mut named = self.state.notes.iter().rev();

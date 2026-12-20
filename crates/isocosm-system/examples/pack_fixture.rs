@@ -1,8 +1,3 @@
-//! Run one fixture declared by an Isocosm content pack.
-//!
-//! Usage:
-//! `cargo run -p isocosm-system --example pack_fixture -- <pack-dir> <generator-id> <fixture-path>`
-
 use std::path::PathBuf;
 
 use isocosm_system::{GeneratorLimits, GeneratorPack};

@@ -1,11 +1,3 @@
-//! Run one pack generator fixture from disk.
-//!
-//! Usage:
-//! `cargo run -p isocosm-system --example generator_fixture -- <script.lua> <fixture.json>`
-//!
-//! The fixture is a serialized `isocosm_campaign::GeneratorFixture`. A
-//! passing run proves both the typed proposal and its host entropy trace.
-
 use std::path::PathBuf;
 
 use isocosm_campaign::GeneratorFixture;

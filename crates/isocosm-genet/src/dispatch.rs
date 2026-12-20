@@ -1,16 +1,6 @@
-//! The post-dispatch tail and the session bridge.
-//!
-//! `after_dispatch` runs after every click, key, and drag-step, which is why
-//! each pump it calls checks its cheap request flags before cloning anything.
-//! `pump_net` moves events between the local state and the authority.
-//!
-//! Split out of `main.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl App {
-    /// Consume one-shot state requests (save/load) and repaint: the
-    /// tail of every dispatch.
     pub(crate) fn after_dispatch(&mut self, ctx: &mut Ctx<'_>) {
         if self.pump_peer_guest(ctx) { return; }
         let before_peers = self.family_table.as_ref().map(family_table::FamilyTable::sequence);
@@ -38,8 +28,6 @@ impl App {
             for index in closed_pumps.into_iter().rev() {
                 self.family_request_pumps.remove(index);
             }
-            // Snapshot, resource and revision requests only read the table. Refresh
-            // the owner's page when an invitation or peer action changed its ledger.
             let network_projections = self.family_table.as_mut()
                 .filter(|table| Some(table.sequence()) != before_peers)
                 .map(family_table::FamilyTable::projections);
@@ -115,9 +103,6 @@ impl App {
         if let Some(board) = &mut self.scene_board {
             board.save_preferences(ctx);
         }
-        // No `set_ime_allowed` here any more: the host asks `focused_text`
-        // itself at the tail of every dispatch, which is the same question this
-        // used to answer by hand.
         if self.profile {
             let ui = ctx.runner.state();
             eprintln!(
@@ -136,9 +121,6 @@ impl App {
         self.pump_native_party(ctx);
         self.pump_quickstart(ctx);
         self.pump_native_packs(ctx);
-        // Cheap flags first: this tail runs after every dispatch, and the save
-        // path below starts by cloning the journal. An ordinary click asks for
-        // neither and must not pay for either.
         let wants_save_or_load = {
             let ui = ctx.runner.state();
             ui.save_requested || ui.load_requested
@@ -322,20 +304,15 @@ impl App {
         self.refresh_native_events(ctx);
     }
 
-    /// In networked mode: ship the UI's queued game events to the
-    /// session, and pull the latest replicated snapshot into the view
-    /// when the session advanced. No-op when solo.
     pub(crate) fn pump_net(&mut self, ctx: &mut Ctx<'_>) {
         if self.net.is_none() {
             return;
         }
-        // Drain the outbox and submit each event.
         let mut events = Vec::new();
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| events = std::mem::take(&mut ui.net_outbox));
         }
-        // Drain queued whispers (host-side) too.
         let mut whispers = Vec::new();
         {
             let runner = &mut *ctx.runner;
@@ -347,8 +324,6 @@ impl App {
         let mut campaign_outcomes = Vec::new();
         let mut failure = None;
         if let Some(net) = self.net.as_mut() {
-            // Armillary keeps the network runtime off the winit kernel. Drain
-            // its typed updates before reading any mirror state.
             net.poll();
             if !events.is_empty() && self.profile {
                 eprintln!("[isocosm] pump: submitting {} event(s)", events.len());
@@ -359,8 +334,6 @@ impl App {
             for (to, text) in whispers {
                 net.whisper(to, text);
             }
-            // Deliver received whispers into the message log, and refresh
-            // the whisper-target list from connected players.
             received = net.take_whispers();
             players = net.players();
             endpoints = net.authenticated_endpoints();
@@ -383,8 +356,6 @@ impl App {
                     }
                     ui.connected_players = players;
                     if let Some(outcome) = campaign_outcomes.last() {
-                        // Campaign drafts and storylets share this one-shot
-                        // outcome channel, so the text stays neutral to fit both.
                         ui.status = match &outcome.value {
                             Ok(()) => format!("committed (request {})", outcome.request),
                             Err(error) => {
@@ -398,7 +369,6 @@ impl App {
                 });
             }
         }
-        // Mirror in a new snapshot when the session version bumped.
         let version = self.net.as_ref().map(|n| n.version()).unwrap_or(0);
         if version != self.last_net_version {
             self.last_net_version = version;
@@ -409,24 +379,11 @@ impl App {
                 if let Some(history) = self.net.as_ref().and_then(NetBridge::history) {
                     self.history = history;
                 }
-                // Pull the authoritative host-private campaign too, or storylet
-                // availability (which reads secret_ids) resolves against a stale
-                // copy: a mid-session reveal would leave a secret-gated storylet
-                // wrongly locked, or a removed secret wrongly playable.
                 if let Some(campaign) = self.net.as_ref().and_then(NetBridge::campaign) {
                     self.campaign = campaign;
                 }
                 runner.update(|ui| ui.apply_snapshot(snap));
                 self.capture_network_receipt(runner.state(), version);
-                // The host's door sweep: any token now standing on a transition
-                // point of the active map walks through it. Clients never ask in
-                // words; they walk, the move replicates, and this notices. The
-                // emitted list keeps one crossing from being ruled twice while
-                // its echo is still in flight.
-                //
-                // The actor rules each crossing against current authority state
-                // and commits its regional consequences under the same lock.
-                // Sequential commands also handle several players leaving at once.
                 if self.net_is_host && runner.state().native.world.is_none() {
                     let on_doors: Vec<TokenId> = {
                         let ui = runner.state();
@@ -467,19 +424,11 @@ impl App {
         self.refresh_native_events(ctx);
     }
 
-    /// Evaluate or commit a host-owned generator preview. The view asks for a
-    /// one-shot action; this desktop layer loads the declared pack and owns the
-    /// entropy tape, while `isonetry` remains scripting-agnostic.
-    /// Build a replicated snapshot from the view's current state, for a host
-    /// operation that needs to prevalidate against a clone (storylet commit).
     pub(crate) fn snapshot_of(&self, ui: &UiState) -> GameSnapshot {
         snapshot_with_journal(self.journal.clone(), ui)
     }
 }
 
-/// The same build, with the journal passed in rather than read off the app.
-/// The door sweep needs it while a `&mut` borrow of the runner is live, which
-/// puts the whole-`self` method out of reach.
 pub(crate) fn snapshot_with_journal(
     journal: Vec<isocosm_campaign::WorldFact>,
     ui: &UiState,

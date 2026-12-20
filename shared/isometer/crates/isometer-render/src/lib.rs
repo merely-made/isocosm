@@ -1,27 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's body renderer.
-//!
-//! Palette quads are the ordinary voxel path. [`implicit`] provides an
-//! optional smooth surface and a derived rest stance over the same part graph,
-//! without changing saved anatomy. Both run on the caller's shared device.
-//!
-//! # Headless first
-//!
-//! A [`Renderer`] draws to a texture and can read it back, so "the new part is
-//! visible" is an assertion rather than an opinion. A window is a thin wrapper
-//! over the same path. What stays a judgment is whether the result looks
-//! *good*, which is the right thing to leave to a human at a screen.
-//!
-//! Frames are compared by **coverage**, never by byte equality. Two GPUs with
-//! different drivers may rasterise the same scene to slightly different pixels,
-//! so the tests here assert what is drawn and where, not which exact bytes came
-//! back. Gameplay identity lives in the core's state hash, never in a raster.
-
 pub mod camera;
 pub mod composite;
 pub mod geometry;
@@ -49,8 +25,6 @@ pub use live_body::{
 };
 pub use live_body::SkinnedPose;
 
-/// Colour the frame is cleared to. Distinct from every material colour, so
-/// coverage can be measured by "not this".
 pub const BACKGROUND: [f64; 4] = [0.06, 0.07, 0.09, 1.0];
 
 const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
@@ -58,14 +32,11 @@ const COLOUR_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RenderError {
-    /// No GPU adapter at all. A machine without one cannot run the visual
-    /// tests, which is reported rather than silently passing them.
     NoAdapter,
     DeviceLost,
     Readback,
 }
 
-/// A rendered frame, as RGBA8 rows without padding.
 #[derive(Clone, Debug)]
 pub struct Frame {
     pub width: u32,
@@ -85,8 +56,6 @@ impl Frame {
     }
 
     fn background() -> [u8; 3] {
-        // The clear colour is given in linear space and the target is sRGB, so
-        // compare against the encoded value rather than the literal.
         BACKGROUND[..3]
             .iter()
             .map(|c| {
@@ -103,7 +72,6 @@ impl Frame {
             .expect("three channels")
     }
 
-    /// Pixels that are not the background, within a tolerance for rounding.
     pub fn covered(&self) -> u32 {
         let bg = Self::background();
         let mut count = 0;
@@ -120,7 +88,6 @@ impl Frame {
         self.covered() == 0
     }
 
-    /// Bounding box of drawn pixels as `(min_x, min_y, max_x, max_y)`.
     pub fn covered_bounds(&self) -> Option<(u32, u32, u32, u32)> {
         let bg = Self::background();
         let mut bounds: Option<(u32, u32, u32, u32)> = None;
@@ -139,8 +106,6 @@ impl Frame {
     }
 }
 
-/// Draws meshed bodies. Owns a device only in headless use; a windowed host
-/// hands its own device in.
 pub struct Renderer {
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -153,7 +118,6 @@ pub struct Renderer {
 }
 
 impl Renderer {
-    /// Builds a renderer with its own headless device.
     pub fn headless(width: u32, height: u32) -> Result<Self, RenderError> {
         pollster::block_on(Self::headless_async(width, height))
     }
@@ -180,14 +144,10 @@ impl Renderer {
         Ok(Self::with_device(device, queue, width, height))
     }
 
-    /// Builds a renderer over a device someone else owns, which is the shipped
-    /// arrangement: netrender owns the device and composites the result.
     pub fn with_device(device: wgpu::Device, queue: wgpu::Queue, width: u32, height: u32) -> Self {
         Self::with_format(device, queue, width, height, COLOUR_FORMAT)
     }
 
-    /// As [`Self::with_device`], for a target whose format is not ours. A
-    /// window surface is usually BGRA, so a windowed host passes its own.
     pub fn with_format(
         device: wgpu::Device,
         queue: wgpu::Queue,
@@ -256,9 +216,6 @@ impl Renderer {
             }),
             primitive: wgpu::PrimitiveState {
                 topology: wgpu::PrimitiveTopology::TriangleList,
-                // Faces are emitted outward-wound, but a body can be viewed
-                // from any side and a mis-wound quad should be visible rather
-                // than invisible. Culling is a later optimisation.
                 cull_mode: None,
                 ..Default::default()
             },
@@ -303,11 +260,6 @@ impl Renderer {
         self.height = height.max(1);
     }
 
-    /// Records the body pass into an encoder, against a caller-owned target.
-    ///
-    /// This is the one drawing path. Headless rendering and a window differ
-    /// only in where the target view comes from and what happens afterwards,
-    /// which is what keeps the tested path and the shipped path identical.
     pub fn draw(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -318,10 +270,6 @@ impl Renderer {
         self.draw_scene(encoder, target, &[SceneItem::new(mesh, [0, 0, 0])], camera);
     }
 
-    /// Records a whole scene: several bodies, each placed in world space.
-    ///
-    /// One pass and one buffer for everything, which is what the depth buffer
-    /// wants and what keeps a world of loose matter cheap to draw.
     pub fn draw_scene(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -408,22 +356,14 @@ impl Renderer {
         (self.width, self.height)
     }
 
-    /// Renders a body offscreen and reads the frame back.
-    ///
-    /// Goes through the same [`Self::draw`] a window uses, so what the tests
-    /// assert is what a host displays.
     pub fn render(&self, mesh: &BodyMesh, camera: &Camera) -> Result<Frame, RenderError> {
         self.render_scene(&[SceneItem::new(mesh, [0, 0, 0])], camera)
     }
 
-    /// Renders a whole scene offscreen and reads the frame back.
     pub fn render_scene(&self, items: &[SceneItem], camera: &Camera) -> Result<Frame, RenderError> {
         self.render_scene_with(items, camera, |_, _| {})
     }
 
-    /// Like [`Self::render_scene`], with a caller pass between the scene and
-    /// the readback. The capture path composites chrome through this, so a
-    /// capture shows exactly what a window shows.
     pub fn render_scene_with(
         &self,
         items: &[SceneItem],
@@ -462,8 +402,6 @@ impl Renderer {
         mut encoder: wgpu::CommandEncoder,
         colour: &wgpu::Texture,
     ) -> Result<Frame, RenderError> {
-        // Copy rows must be aligned, so the staging buffer is padded and the
-        // padding is stripped after mapping.
         let unpadded = self.width * 4;
         let align = wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
         let padded = unpadded.div_ceil(align) * align;

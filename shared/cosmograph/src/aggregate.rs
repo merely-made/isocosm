@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The first supported reduction is exact state equivalence for independent
-//! unary processes. It is not tau-leaping and makes no approximation claim.
-
 use crate::{Execution, Founding, Result, Simulation, schema::*, simulation::Work};
 use serde::{Deserialize, Serialize};
 
@@ -34,7 +28,6 @@ pub fn compare(founding: &Founding, ticks: Tick) -> Result<Comparison> {
         final_groups: 0,
     };
     for step in 0..ticks {
-        // Exercise changing observation without changing physical rules.
         if step % 7 == 0 {
             let id = u64::from(founding.sites)
                 + crate::draw(founding.seed, "inspection", &[step]) % founding.population;

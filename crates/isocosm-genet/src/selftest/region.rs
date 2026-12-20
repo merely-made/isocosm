@@ -1,8 +1,3 @@
-//! `ISOCOSM_REGION_SELFTEST=picker` founds Mill Ford from the quick-start
-//! picker. Any other label: once a restored native table offers
-//! its projections, select the GM's adventure projection, where the places
-//! read off their residents sit beside the polities, for a capture.
-
 use super::*;
 use std::time::{Duration, Instant};
 
@@ -40,8 +35,6 @@ impl RegionSelftest {
             self.pick(app, ctx);
             return;
         }
-        // A restored native table opens as the endpoint's projections: select
-        // the GM's adventure projection, as its tab does, and let it draw.
         if !self.asked {
             let id = isocosm_native::ADVENTURE;
             if !ctx.runner.state().vtt_projections.iter().any(|view| view.id == id) {
@@ -54,16 +47,12 @@ impl RegionSelftest {
         if ctx.runner.state().vtt_selected_projection == isocosm_native::ADVENTURE {
             eprintln!("[isocosm] region selftest: GM adventure projection selected for {}", self.party);
             self.done = true;
-            // The capture waits on a frame; a still table draws one only on change.
             ctx.runner.update(|ui| ui.status = "GM adventure projection: places and polities".into());
         }
     }
 }
 
 impl RegionSelftest {
-    /// Each step sets the state its button would, then runs the tail a click
-    /// runs: pick Mill Ford, open the GM's table through the admission door
-    /// with nothing admitted, and save, so a restart reads it at the GM seat.
     fn pick(&mut self, app: &mut App, ctx: &mut Ctx<'_>) {
         let ui = ctx.runner.state();
         match self.step {

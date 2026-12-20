@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use std::collections::BTreeSet;
 
@@ -36,8 +33,6 @@ fn edge(from: u32, to: u32, capacity: u64) -> Edge {
 fn live(ids: &[u32]) -> BTreeSet<PartRef> {
     ids.iter().map(|i| part(*i)).collect()
 }
-/// A source of `charge` feeding a trunk of `trunk` room that branches to
-/// two sites, 3 and 4.
 fn forked(charge: u64, trunk: u64) -> FunctionalNetwork {
     FunctionalNetwork::new(
         vec![source(1, charge), effect(2), effect(3), effect(4)],
@@ -71,14 +66,12 @@ fn carriage_delivers_every_ask_where_routes_have_room() {
 
 #[test]
 fn sites_share_a_trunk_within_one_carriage() {
-    // The trunk carries 6 in all, however the asks fall.
     let mut n = forked(20, 6);
     let c = n
         .carry(&[(NodeId(3), 5), (NodeId(4), 5)], 4, &live(&[1, 2, 3, 4]))
         .unwrap();
     assert_eq!(c.total(), 6);
     assert_eq!(charge(&n, 1), 14);
-    // Control: carried one at a time, the room resets and each takes all.
     let mut alone = forked(20, 6);
     let a = alone
         .carry(&[(NodeId(3), 5)], 4, &live(&[1, 2, 3, 4]))

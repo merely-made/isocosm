@@ -1,5 +1,3 @@
-//! Real loopback sessions exercise seat projections and separately authorized full replicas.
-
 use super::*;
 use crate::family_table::FamilyTable;
 use personae::InMemoryProvider;
@@ -13,7 +11,6 @@ fn request(views: &[VttProjectionView], action: &str) -> VttActionRequest {
         payload: Vec::new(), epoch: view.epoch, revision: view.revision }
 }
 
-/// Run the owner's and the guest's turns until `done` or a deadline.
 fn turns(table: &mut FamilyTable, host: &mut crate::family_table::host_net::HostNet, guest: &mut FamilyGuest,
     pumps: &mut Vec<isonetry::family_network::AdmittedRequestPump>, seen: &mut Vec<VttProjectionView>,
     done: impl Fn(&FamilyTable, &FamilyGuest, &[VttProjectionView]) -> bool) {
@@ -64,7 +61,6 @@ fn ordinary_guest_follows_seat_changes_and_acts_without_receiving_a_replica() {
     assert_eq!(table.invitation_count(), 1);
     assert!(!has_action(&seen, "vtt.roster-toggle"));
     assert!(!has_action(&seen, "vtt.seat-claim"));
-    // The owner changes the seat configuration while the guest is idle.
     let views = table.projections().unwrap();
     table.invoke(request(&views, "vtt.seats-configure")).unwrap();
     turns(&mut table, &mut host, &mut guest, &mut pumps, &mut seen, |_, _, views| has_action(views, "vtt.seat-claim"));
@@ -73,7 +69,6 @@ fn ordinary_guest_follows_seat_changes_and_acts_without_receiving_a_replica() {
     turns(&mut table, &mut host, &mut guest, &mut pumps, &mut seen, |table, _, views|
         table.sequence() == before + 1 && has_action(views, "vtt.seat-withdraw"));
     assert!(guest.replica().is_none());
-    // The guest worker remains alive while its owner rebinds the table to a new ticket.
     host.close();
     pumps.clear();
     seen.clear();
@@ -107,7 +102,6 @@ fn explicitly_granted_replica_follows_the_signed_world_only_when_requested() {
     turns(&mut table, &mut host, &mut guest, &mut pumps, &mut seen, |_, _, views| !views.is_empty());
     assert!(guest.replica().is_none(), "a local replica also requires the player's opt-in");
     guest.close();
-    // An unselected contact can read its own projection, including on a replication-enabled host.
     let ordinary = InMemoryProvider::from_seed([53; 32]);
     let ordinary_contact = Contact::create(&ordinary, &TERMS).unwrap();
     let (mut guest, _) = FamilyGuest::start(Arc::new(ordinary), handoff.clone(), true, Arc::new(|| {})).unwrap();

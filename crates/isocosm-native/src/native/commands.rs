@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::{Phase, Replay, ReplayError};
 use cosmograph::{Command, schema::Tick};
 
 impl Replay {
-    /// Admit ordered native commands and advance on a private copy.
     pub fn with_commands(
         &self,
         commands: &[Command],

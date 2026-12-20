@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Opt-in bounded CPU wall timings; nested spans overlap.
 use std::{sync::{OnceLock, atomic::{AtomicUsize, Ordering}}, time::Instant};
 
 pub(crate) struct Span { label: &'static str, started: Option<Instant> }
@@ -28,7 +24,6 @@ pub(crate) fn measure<T>(label: &'static str, work: impl FnOnce() -> T) -> T {
     work()
 }
 
-/// Log cap; `MESOCOSM_PROFILE_LIMIT` raises it for whole multi-tick runs.
 fn limit() -> usize {
     static LIMIT: OnceLock<usize> = OnceLock::new();
     *LIMIT.get_or_init(|| std::env::var("MESOCOSM_PROFILE_LIMIT").ok().and_then(|n| n.parse().ok()).unwrap_or(4096))

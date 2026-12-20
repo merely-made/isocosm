@@ -1,5 +1,3 @@
-//! Draft pack and inventory state. Neither writes live rules or moves stock.
-
 use super::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -38,9 +36,6 @@ impl InventoryField {
     }
 }
 
-/// An exact new authoring corpus after all reviewed edits at a pack pin have
-/// been applied. Publication/installation of an edition remains a separate
-/// pinned pack operation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PackDraftVersion {
     pub pack: String,
@@ -67,8 +62,6 @@ impl PackDraftVersion {
 }
 
 impl CampaignDraftCut {
-    /// Apply the accepted records at the exact base. Any still-open edits at
-    /// that base must be reviewed before issuing a new content address.
     pub fn pack_version(&self, base: &PackDraftVersion) -> Result<PackDraftVersion, String> {
         if PackDraftVersion::exact(base.pack.clone(), base.records.clone())?.hash != base.hash {
             return Err("the supplied pack corpus differs from its exact version".into());
@@ -108,9 +101,6 @@ impl CampaignDraftCut {
         PackDraftVersion::exact(base.pack.clone(), records)
     }
 
-    /// Retain each independently accepted metadata field or equipment slot
-    /// and overlay only unambiguous pending values. Competing alternatives
-    /// stay in `candidates` for the same reviewed-cut resolution as maps.
     pub fn inventory_preview(&self) -> Vec<CampaignDraftChange> {
         self.preview()
             .into_values()

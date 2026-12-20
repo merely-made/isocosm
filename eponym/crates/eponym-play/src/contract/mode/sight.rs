@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Read-only voxel sight from the clock's actual admitted eye (741, 847).
-//! Its result only removes bodies from the caller's existing native cut.
-
 use super::{clock, ModeState, PictureBody, SubjectId};
 use cosmograph::{Session, schema::Id};
 use isometer_space::{places::Places, volume::Volume};
@@ -14,8 +8,6 @@ use std::collections::{BTreeMap, BTreeSet};
 #[serde(deny_unknown_fields)]
 pub struct SightConfig {
     pub version: u32,
-    /// Base-cell range per explicit Eponym subject, including declared birth
-    /// slots if their future observer range is supplied at authoring.
     pub ranges: BTreeMap<SubjectId, u64>,
 }
 

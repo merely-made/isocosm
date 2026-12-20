@@ -1,12 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Founding, Result, schema::Key, simulation::Genesis};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-/// Only this fresh producer can create a basis; authored inputs cannot deserialize one.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GeneratedBasis { pub(super) source: Genesis }
 
@@ -15,11 +11,6 @@ impl GeneratedBasis {
         ordinary(founding)?;
         Ok(Self { source: founding.generate()? })
     }
-    /// The generated basis with the product's declared world rules laid over
-    /// it, as a founding's own rule fields are (mass law, dormancy). The
-    /// caller lays the same rules over the candidate, so they are the
-    /// world's baseline and not an added native definition; the captured
-    /// basis is saved with the admission and used on restore.
     pub fn declared(founding: &Founding, declare: impl FnOnce(&mut Genesis) -> Result<()>) -> Result<Self> {
         ordinary(founding)?;
         let mut source = founding.generate()?;
@@ -52,7 +43,7 @@ pub(super) fn inventory(genesis: &Genesis) -> Result<BTreeMap<NativeReference, V
     let mut rows = BTreeMap::new();
     let mut rules = serde_json::to_value(&genesis.rules).map_err(|e| e.to_string())?;
     let fields = rules.as_object_mut().ok_or("native Rules inventory is not a record")?;
-    fields.remove("ecology_witness"); // The admission declaration is not a mechanic.
+    fields.remove("ecology_witness");
     let catalogues: [(&str, fn(Key) -> NativeReference); 10] = [
         ("accounts", NativeReference::Account), ("traits", NativeReference::Trait),
         ("conditions", NativeReference::Condition), ("relations", NativeReference::Relation),
@@ -76,7 +67,6 @@ pub(super) fn inventory(genesis: &Genesis) -> Result<BTreeMap<NativeReference, V
             _ => return Err("native catalogue inventory has an unsupported shape".into()),
         }
     }
-    // Functional extension fields are covered whole and refuse until their actual consumer is supported.
     for (field, mut value) in fields.clone() { scrub(&mut value); rows.insert(NativeReference::RuleField(field), value); }
     for (key, line) in &genesis.lineages {
         let mut value = serde_json::to_value(line).map_err(|e| e.to_string())?;

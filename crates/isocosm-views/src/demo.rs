@@ -1,11 +1,3 @@
-//! A hand-authored demo board for the I1 receipts: a grass field with a
-//! lake, a stepped hill (probe P3, depth sort under elevation), a stone
-//! path, scattered trees, and two tokens.
-//!
-//! Also the synthetic fixtures the stress receipts scale up: [`synth_map`]
-//! sizes the *board*, [`synth_world`] the *campaign*. They measure different
-//! costs and neither substitutes for the other.
-
 use cosmograph::asserted::{Assertion, Authored, Character, Faction, Law, Place, Route};
 use isocosm_campaign::{CampaignWorld, RoleSlot, StoryletProposal, StoryletRequirements};
 use isocosm_core::{Facing, MapDocument, Token, TokenId};
@@ -24,7 +16,6 @@ pub fn demo_map() -> MapDocument {
         }
     }
 
-    // A lake in the southwest.
     for row in 14..20 {
         for col in 3..9 {
             let dc = col as i32 - 6;
@@ -35,8 +26,6 @@ pub fn demo_map() -> MapDocument {
         }
     }
 
-    // A stepped hill in the northeast, tallest at the crown (P3: the
-    // crown must cover tiles behind it; the goblin stands on a step).
     for row in 4..12 {
         for col in 12..20 {
             let dc = (col as i32 - 16).abs();
@@ -48,13 +37,11 @@ pub fn demo_map() -> MapDocument {
         }
     }
 
-    // A stone path east-west through the middle.
     for col in 0..w {
         map.ground.set(col, 12, stone);
         map.ground.set(col, 13, stone);
     }
 
-    // Scattered trees on flat grass, deterministic.
     for row in 0..h {
         for col in 0..w {
             let flat = *map.elevation.get(col, row).unwrap_or(&0) == 0;
@@ -65,7 +52,6 @@ pub fn demo_map() -> MapDocument {
         }
     }
 
-    // Two hot-seat sides: knights (A) vs goblins (B).
     for (id, at, sprite, owner) in [
         (1, (10, 14), "knight", "A"),
         (3, (9, 15), "knight", "A"),
@@ -87,12 +73,6 @@ pub fn demo_map() -> MapDocument {
     map
 }
 
-/// A synthetic stress board: `w` x `h` with every layer loaded (ground
-/// everywhere, props on a third of the tiles, elevation over the lower
-/// half) plus 20 scattered tokens. At 30x30 this is the ~2,700-element
-/// probe P2 board; larger sizes exercise viewport windowing (the emitted
-/// element count should stay bounded by the pane, not the board).
-/// `ISOCOSM_SYNTH=<n>` loads an n x n board (n>1; default 30).
 pub fn synth_map(w: u32, h: u32) -> MapDocument {
     let mut map = MapDocument::new(format!("Synthetic {w}x{h}"), w, h);
     let grass = map.intern_tile_kind("grass");
@@ -127,29 +107,10 @@ pub fn synth_map(w: u32, h: u32) -> MapDocument {
     map
 }
 
-/// The party [`synth_world`] builds around: it seeds this owner's position and
-/// discovered map, so a scaled receipt reads the same party the host would.
 pub const SYNTH_PARTY: &str = "dm";
 
-/// A synthetic stress *world*: `places` sites on a rough square grid, routed to
-/// their right and lower neighbors, with one notable per site, a handful of
-/// factions and laws, and `storylets` opportunities. [`SYNTH_PARTY`] knows
-/// every place and stands on the first, so the whole map is drawable (an
-/// undiscovered world would measure the filter, not the projection).
-///
-/// Sites carry no authored `position`, matching the shipped default: neither
-/// the generator nor the demo seed sets one, so the overmap takes the
-/// unauthored arrangement, the same layout path a real session runs.
-///
-/// The demo campaign is five places, which is why the 2026-07-20 perf fixes
-/// measured below the noise floor: every cost they removed scales with world
-/// size and the demo has none to scale with. This is the world that makes them
-/// measurable. `tests/scaled_world.rs` is the receipt.
 pub fn synth_world(places: usize, storylets: usize) -> CampaignWorld {
     let mut world = CampaignWorld::default();
-    // Grid side, so route count tracks place count (~2 routes per site) rather
-    // than exploding quadratically. A pointcrawl is sparse; a dense one would
-    // measure a graph nobody plays.
     let side = (places as f64).sqrt().ceil().max(1.0) as usize;
     let mut routes = Vec::new();
 
@@ -166,8 +127,6 @@ pub fn synth_world(places: usize, storylets: usize) -> CampaignWorld {
         let character = Character {
             key: format!("c{i}"),
             name: format!("Notable {i}"),
-            // "elder" is deliberately rare: a role asking for it scans deep into
-            // the cast before it casts, which is the cost a storylet refresh pays.
             tags: match i % 7 {
                 0 => ["notable".to_owned(), "elder".to_owned()].into(),
                 _ => ["notable".to_owned()].into(),
@@ -197,7 +156,6 @@ pub fn synth_world(places: usize, storylets: usize) -> CampaignWorld {
         }
     }
 
-    // Routes follow both endpoint places in the asserted history.
     for route in routes {
         world.assert(Assertion::Route(route)).unwrap();
     }
@@ -225,9 +183,6 @@ pub fn synth_world(places: usize, storylets: usize) -> CampaignWorld {
     }
 
     for i in 0..storylets {
-        // Three shapes in rotation, so a refresh pays the real mix rather than
-        // one easy case: casts immediately, casts only after scanning deep, and
-        // never casts (the locked row a table still sees listed).
         let (requirements, roles) = match i % 3 {
             0 => (
                 StoryletRequirements {

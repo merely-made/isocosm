@@ -1,5 +1,3 @@
-//! The family table page through Cambium layout, clip-aware picking and dispatch.
-
 use super::*;
 use isocosm_core::encounter_board::{BADGE, BoardCell, BoardToken, EncounterBoard, VALUE};
 use isocosm_views::{

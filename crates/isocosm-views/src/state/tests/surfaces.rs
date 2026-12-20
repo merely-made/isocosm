@@ -1,11 +1,3 @@
-//! Tests for `surfaces.rs`: the overlay surfaces and the selection rows.
-//!
-//! A surface only ever sets view state and arms a request flag. These check
-//! that it arms the right one, that the DM-only surfaces stay shut for a
-//! viewer, and that the rows mirror the world they are drawn from.
-//!
-//! Split out of `tests.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
 #[test]
@@ -198,7 +190,6 @@ fn transfer_request_keeps_source_and_target_explicit() {
 #[test]
 fn the_storylet_surface_is_dm_only_and_plays_only_the_ready() {
     let mut ui = UiState::new(demo_map());
-    // A joined player cannot open or play storylets (matching reads secrets).
     ui.can_edit_inventory = false;
     ui.open_storylets();
     assert!(
@@ -206,8 +197,6 @@ fn the_storylet_surface_is_dm_only_and_plays_only_the_ready() {
         "a client must not open the storylet surface"
     );
 
-    // The DM can. A locked storylet cannot be played; a ready one arms a
-    // request the host will commit.
     ui.can_edit_inventory = true;
     ui.storylets = vec![
         StoryletRow {
@@ -228,14 +217,14 @@ fn the_storylet_surface_is_dm_only_and_plays_only_the_ready() {
     ui.open_storylets();
     assert!(ui.storylet_open);
 
-    ui.storylet_selected = 0; // the locked one
+    ui.storylet_selected = 0;
     ui.play_storylet();
     assert_eq!(
         ui.storylet_request, None,
         "a locked storylet cannot be played"
     );
 
-    ui.storylet_selected = 1; // the ready one
+    ui.storylet_selected = 1;
     ui.play_storylet();
     assert_eq!(ui.storylet_request.as_deref(), Some("ready"));
 }
@@ -243,8 +232,6 @@ fn the_storylet_surface_is_dm_only_and_plays_only_the_ready() {
 #[test]
 fn the_downtime_surface_is_dm_only_and_commits_only_the_kept() {
     let mut ui = UiState::new(demo_map());
-    // A joined player cannot open downtime (the roll reads the world and
-    // spends host entropy), so nothing is armed.
     ui.can_edit_inventory = false;
     ui.open_downtime();
     assert!(
@@ -253,11 +240,10 @@ fn the_downtime_surface_is_dm_only_and_commits_only_the_kept() {
     );
     assert!(!ui.downtime_roll_request);
 
-    // The DM can: opening arms a roll request the host fills with rows.
     ui.can_edit_inventory = true;
     ui.open_downtime();
     assert!(ui.downtime_open && ui.downtime_roll_request);
-    ui.downtime_roll_request = false; // the host consumed it and filled rows
+    ui.downtime_roll_request = false;
     ui.faction_moves = vec![
         FactionMoveRow {
             faction: "tide".to_owned(),
@@ -275,14 +261,12 @@ fn the_downtime_surface_is_dm_only_and_commits_only_the_kept() {
         },
     ];
 
-    // Strike the raid; it will not commit.
     ui.downtime_selected = 1;
     ui.toggle_strike_downtime();
     assert!(ui.faction_moves[1].struck);
     ui.commit_downtime();
     assert!(ui.downtime_commit_request, "one kept move arms the commit");
 
-    // Strike everything and commit refuses: an empty tick is no tick.
     ui.downtime_commit_request = false;
     ui.faction_moves.iter_mut().for_each(|m| m.struck = true);
     ui.commit_downtime();
@@ -296,14 +280,10 @@ fn the_downtime_surface_is_dm_only_and_commits_only_the_kept() {
 fn the_overmap_surface_opens_and_arms_a_travel_request() {
     let mut ui = UiState::new(demo_map());
     assert!(!ui.overmap_open);
-    // Anyone may look at the overmap (unlike the DM-only downtime surface).
     ui.open_overmap();
     assert!(ui.overmap_open);
-    // Clicking a place arms a one-shot the host resolves; the view decides
-    // nothing about the trip.
     ui.request_travel("forest".to_owned());
     assert_eq!(ui.overmap_travel_request.as_deref(), Some("forest"));
-    // Choosing a pace and a stance arm their own one-shots for the host.
     ui.request_pace(50);
     assert_eq!(ui.overmap_pace_request, Some(50));
     ui.request_stance("scout");
@@ -314,11 +294,6 @@ fn the_overmap_surface_opens_and_arms_a_travel_request() {
     assert!(!ui.overmap_open);
 }
 
-/// The selection rows are a mirror of truth, never the truth itself.
-///
-/// The host bridge dispatches when a row disagrees with the world, so a sync
-/// that failed to track truth would look exactly like a user click and fire a
-/// spurious request every dispatch. These pin the one-way push.
 #[test]
 fn selection_rows_mirror_mode_and_world() {
     let mut ui = UiState::new(demo_map());
@@ -336,23 +311,17 @@ fn selection_rows_mirror_mode_and_world() {
         "the mode row must follow ui.mode"
     );
 
-    // Pace 200 is "Slow", index 2 of PACE_PCTS.
     ui.world.party_pace.insert("dm".to_owned(), 200);
     ui.sync_selection_rows();
     assert_eq!(ui.pace_selection.selected, vec![2]);
     assert_eq!(PACE_PCTS[2], 200, "index and value must agree");
 
-    // An unset pace reads as normal, not as whatever was there before.
     ui.world.party_pace.remove("dm");
     ui.sync_selection_rows();
     assert_eq!(ui.pace_selection.selected, vec![1]);
     assert_eq!(PACE_PCTS[1], 100);
 }
 
-/// The compendium's namespace strip is a mirror on the same terms as the
-/// selection rows, and its bridge is the one that does more than assign a
-/// field: switching a namespace also clears the open page, sort, scroll, and
-/// filter, so the strip must never be treated as the truth.
 #[test]
 fn compendium_tab_strip_mirrors_the_namespace() {
     use crate::state::CompendiumTab;
@@ -371,8 +340,6 @@ fn compendium_tab_strip_mirrors_the_namespace() {
         "the strip must follow compendium_tab"
     );
 
-    // What the bridge has to run, and why poking the field would not do: a
-    // namespace switch resets everything scoped to the old namespace.
     ui.compendium_selected = Some("goblin".to_owned());
     ui.compendium_search = cambium::TextInput::new("gob");
     ui.compendium_scroll = 40.0;
@@ -382,8 +349,6 @@ fn compendium_tab_strip_mirrors_the_namespace() {
     assert_eq!(ui.compendium_scroll, 0.0, "the scroll follows");
 }
 
-/// Stance is per-token and the row speaks for the lead token, so an unset
-/// stance must land on "Walk" (the empty key) rather than a stale index.
 #[test]
 fn stance_row_defaults_to_walking() {
     let mut ui = UiState::new(demo_map());

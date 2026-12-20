@@ -209,8 +209,6 @@ fn uncertain_publication_freezes_the_writer_until_verified_reopen() {
         file_limits(),
     )
     .unwrap();
-    // The injected error followed replacement: disk had the new sequence,
-    // which a stale retry in the first process must not overwrite or repeat.
     assert_eq!(resumed.sequence(), 1);
     let suffix = resumed.persisted_suffix_after(0).unwrap();
     assert_eq!(suffix.len(), 1);
@@ -239,9 +237,6 @@ fn hold_open_process_for_crash_test() {
         serde_json::to_vec(&(record, save)).unwrap(),
     )
     .unwrap();
-    // The parent keeps this pipe open, so neither the host nor its writer lock
-    // gets dropped before the child is terminated. EOF also lets it exit if
-    // the test runner itself goes away.
     let mut byte = [0];
     let _ = std::io::Read::read(&mut std::io::stdin().lock(), &mut byte);
     drop(host);
@@ -286,9 +281,6 @@ fn atomic_replacement_failure_leaves_world_revision_and_sequence_unchanged() {
     let before = host.world().save().unwrap();
     let before_revision = host.revision().unwrap();
 
-    // Force persist() to fail at final replacement after its same-directory
-    // stage is written and synced. The host gate must refuse before World or
-    // journal state changes.
     fs::remove_file(&path).unwrap();
     fs::create_dir(&path).unwrap();
     let error = host

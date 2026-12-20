@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Necks (ruling 738): a walkable component splits where a body as wide as
-//! the world's neck width could not stand. A stance is wide when some
-//! square of that many columns a side, holding it, is covered by stances
-//! it reaches by climbable steps within the square; the rest are necks.
-//! Wide and narrow stances flood apart, so a neck becomes its own patch and
-//! its narrowness a passage's clearance.
-
 use super::cells::Cells;
 use super::flood::walk;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -42,8 +32,6 @@ pub(super) fn split(c: &Cells<'_>, component: &[[i64; 3]], w: i64) -> Vec<Vec<[i
     pieces
 }
 
-/// Whether stances reached from `s` within the `w`-square at `corner`
-/// stand in every one of its columns.
 fn covers(steps: &BTreeMap<[i64; 3], Vec<[i64; 3]>>, s: [i64; 3], corner: [i64; 2], w: i64) -> bool {
     let holds = |a: [i64; 3]| (corner[0]..corner[0] + w).contains(&a[0]) && (corner[1]..corner[1] + w).contains(&a[2]);
     let mut seen = BTreeSet::from([s]);

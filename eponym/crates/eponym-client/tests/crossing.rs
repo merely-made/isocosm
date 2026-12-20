@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use eponym_client::crossing::{
     self, BodyId, BodyKind, ContactWorld, HeldInput, Input, TriggeredInput,
 };
@@ -75,7 +72,6 @@ fn loose_board_supports_the_actual_crossing() {
 fn channel_is_a_recoverable_route_for_both_bodies() {
     for kind in [BodyKind::Crawler, BodyKind::Climber] {
         let (mut world, id) = crossing::new_world(kind);
-        // Avoid the board and the overhead support. Stop near the channel centre.
         walk(
             &mut world,
             id,
@@ -147,7 +143,6 @@ fn release_escapes_the_held_plank_trap_and_replays() {
     world.step(&[(id, action(false, true))]).unwrap();
     assert_eq!(world.board_holder(), Some(id), "placement is obstructed");
     let board_before = world.board().unwrap().position;
-    // Release wins over a simultaneous placement request.
     world.step(&[(id, action(true, true))]).unwrap();
     assert_eq!(world.board_holder(), None);
     assert!(world.body(id).unwrap().position[1] < trapped.position[1]);

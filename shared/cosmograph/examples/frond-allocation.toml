@@ -1,11 +1,8 @@
-# Two inherited allocations of the same canopy, on one patch of ground.
 seed = 9
 sites = 1
-# At seed 9 these slots give eight plant founders of each form.
 population = 31
 lineages = 2
 cohort_size = 1
-# Enough starting biomass to fund all nine cells in both forms.
 stock_min = 10
 stock_max = 10
 period_max = 5

@@ -1,10 +1,3 @@
-//! The retained table downtime surface. Its rows grant no faction acts.
-//! The entropy turn is retired; native time requires unanimous consent.
-//!
-//! The selected move renders through Cambium's catalog `summary_body`, Isocosm's
-//! first use of a catalog composition here: a titled record (the verb) with the
-//! faction as its eyebrow and the move's narration as its description.
-
 use cambium::{clickable, el, summary_body, text, SummaryBody};
 
 use crate::board::UiChild;
@@ -39,12 +32,10 @@ pub fn downtime_overlay(ui: &UiState) -> Option<UiChild> {
         let total = ui.faction_moves.len();
         let kept = ui.faction_moves.iter().filter(|m| !m.struck).count();
 
-        // The selector line cycles through the batch, marking each move kept or
-        // struck, so the DM edits without leaving the one row.
         let selector = ui
             .selected_downtime_move()
             .map(|row| {
-                let mark = if row.struck { "\u{2013}" } else { "\u{2022}" }; // – struck / • kept
+                let mark = if row.struck { "\u{2013}" } else { "\u{2022}" };
                 format!(
                     "Move {}/{total}: {mark} {} {}",
                     ui.downtime_selected + 1,

@@ -1,12 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{BodyFrameStats, BodyMode, CritterPose, SiteScene, bodies, tenant};
 
-/// The subjects Mesocosm examines besides the played critter (Mark,
-/// 2026-11-08): the followed camera target and the dev inspection focus, its
-/// selected part's body included. Cosmograph's examined region joins once
-/// M4.8's host side exists.
 pub(super) fn examined_subjects(
     followed: Option<u64>,
     focus: Option<u64>,
@@ -18,13 +11,10 @@ pub(super) fn examined_subjects(
     subjects
 }
 
-/// Any one of the played critter or an examined subject keeps a body live.
 fn examined(played: Option<u64>, examined: &[u64], subject: u64) -> bool {
     played == Some(subject) || examined.contains(&subject)
 }
 
-/// The host policy one frame calls back into: Mesocosm's capsule stand-in for
-/// a body that would not project, and the counters only the scene can supply.
 pub(super) struct SectionHost<'a> {
     pub(super) bodies: &'a mut bodies::HostBodies,
     pub(super) scene: &'a SiteScene,
@@ -33,8 +23,6 @@ pub(super) struct SectionHost<'a> {
 }
 
 impl isometer::SceneHost for SectionHost<'_> {
-    /// Only smooth bodies keep their own pass; voxels, boxes and hybrid draw
-    /// through the shared body pass (case 1179).
     fn uses_body_tenant(&self) -> bool {
         self.mode == BodyMode::Smooth
     }
@@ -45,9 +33,6 @@ impl isometer::SceneHost for SectionHost<'_> {
             .map(|settings| settings.with_light_step(self.bodies.light_step))
     }
 
-    /// Natively posed bodies hold live detail; cohort stand-ins and other
-    /// bodies without a native pose hold only a sprite (case 1171). Until
-    /// M4.8, the played body in a stand-in view therefore stays a sprite.
     fn hybrid_held(&self, subject: isometer::SubjectKey) -> isometer::hybrid::BodyDetail {
         match self.scene.body(subject.0) {
             Some(body) if body.physical.is_none() => isometer::hybrid::BodyDetail::Sprite,
@@ -55,8 +40,6 @@ impl isometer::SceneHost for SectionHost<'_> {
         }
     }
 
-    /// The sky's block scaled by `--body-light`, for the shared pass and
-    /// its images (cases 472, 1170).
     fn body_light(&self) -> Option<isometer::LightBlock> {
         Some(super::light::scaled(
             self.tenant.block(),
@@ -64,8 +47,6 @@ impl isometer::SceneHost for SectionHost<'_> {
         ))
     }
 
-    /// The pack's style for the body's declared tag, resolved at projection
-    /// (1182), else the host's `--body-display` default.
     fn body_display(&self, subject: isometer::SubjectKey) -> isometer::BodyDisplay {
         self.scene
             .body(subject.0)
@@ -129,7 +110,6 @@ mod tests {
         assert!(examined(Some(1), &set, 9), "selected part's body");
         assert!(!examined(Some(1), &set, 2), "an ordinary subject");
         assert!(!examined(None, &[], 1), "nothing examined");
-        // Followed without dev: no focus or selection, still examined.
         assert!(examined(
             Some(1),
             &examined_subjects(Some(7), None, None),

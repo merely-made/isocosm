@@ -8,64 +8,28 @@ description = "The wing's GUI layer: the shared stylesheet, palette derivation a
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-# Its own workspace, like `shared/isometer` and the other `shared/` path
-# crates, and excluded from the Isocosm root workspace beside them, so each
-# product resolves its own graph. The root is on the same mere revision this
-# crate is, which is what lets `isocosm-genet` name the host types at all; an
-# earlier note here claimed otherwise and was wrong (corrected 2026-09-15).
 [workspace]
 
 [features]
 default = []
-# M4's host assembly. Off by default: `cambium-desktop` drags wgpu,
-# netrender and winit in, and `isocosm-views` / `mesocosm-views` consume this
-# crate only to emit elements. The three hosts turn it on; the view crates
-# never pay for a renderer.
 host = ["dep:cambium-desktop", "dep:cambium-rootstock", "dep:mandrake"]
 
 [dependencies]
-# The widget vocabulary the panels are written in. M0 uses none of it, but the
-# crate's whole reason to exist is the tiers above the sheet, and the family
-# revision is fixed here once rather than per milestone.
 cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
-# Perceptual seed-to-palette derivation. The sheet's colours are `Seeds` a
-# product hand-picked plus the states tinct fills.
 tinct = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 
-# M4: the host assembly's substrate. The seven hooks, the producer registry and
-# the frame readback are the winit host's; `RootView` and the context types are
-# rootstock's, which the winit host uses privately rather than re-exports;
-# `mandrake` is the scenario lane wired into two of the seven hooks, and its
-# `write_png` is the wing's one PNG encoder. All three behind `host`.
 cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
 cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
 mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
 
-# Deliberately nothing from `shared/isometer`: isomere never names a voxel and
-# never names a scene. A viewport card holds a leaf key, not a body.
-
-# `[patch]` applies only from a workspace root and is not inherited through a
-# path dependency, so this crate restates what its consumers already declare in
-# order to build standalone. Consumed by path from a product workspace, the
-# product's own identical patch table is the one that applies.
 [patch.crates-io]
 document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 netrender-vello = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-encoding = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-shaders = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-# No parley or fontique row: genet published its forks as `genet-parley` and
-# `genet-fontique` at 5ae30cad, so genet.git answers to neither name.
-# No taffy row: Livery and Buckram select the published genet-taffy 0.16, as
-# mere's manifest says at the pinned rev.
 
 [workspace.package]
 rust-version = "1.97.1"
-
-# Root patches are not inherited from the imported Murm suppliers.
-# Keep canonical Eidetic and Gemot requests on the selected supplier commits;
-# the www URL spellings refer to the same repositories under separate keys.
-# Keep the actor and apparatus-core on one published Armillary source
-# identity when the Mere graph requests the canonical GitHub URL.
 
 [workspace.lints.clippy]
 missing_errors_doc = "warn"

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H18's rubble cap measurement (the hunks plan; brief §16): a site's
-//! rubble at the cap drawn by the march, each piece its own content, on
-//! whatever adapter the machine has. A release measurement left out of the
-//! default run.
-
 use super::tests::{device, shoot};
 use super::*;
 use crate::camera::Camera;
@@ -13,8 +5,6 @@ use isometer_core::VolumeRef;
 use isometer_mesh::{BodyMesh, Volume};
 use std::time::Instant;
 
-/// Drawn rubble: a 3 a side block with one to four cells knocked out,
-/// under the rubble threshold.
 fn rubble(i: u32) -> Volume {
     let mut v = Volume::solid([3, 3, 3], 1 + (i % 5) as u8);
     for k in 0..=(i % 4) {

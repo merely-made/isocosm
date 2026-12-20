@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Protocol guards for inherited numeric life histories. The aligned food
-//! declarations may differ; the clocks and founded adult stocks may not.
-
 use super::*;
 use cosmograph::rules::{Binding, Query};
 
@@ -11,8 +5,6 @@ use cosmograph::rules::{Binding, Query};
 fn the_aligned_fixture_keeps_the_preceding_world_time_rates() {
     let s = native_world();
     let g = s.sim.genesis();
-    // The fixture repeats the five existing founding roles twice. Values are
-    // the measured preceding contract, not values derived from current code.
     let adult = [60, 12, 8, 15, 12];
     let upkeep = [1440, 1680, 720, 2160, 2400];
     let feed = [0, 720, 240, 1440, 720];

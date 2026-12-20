@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Room and body as triangles, and where the camera stands.
-//!
-//! The bricks the walker collides against are the bricks that get drawn:
-//! `mesh_volume` over `Ground::brick_materials`, exactly as isometer-mesh's
-//! own ground-projection receipt builds them. The body is drawn as the
-//! volume it actually occupies, one voxel by `WALKER_HEIGHT`, so what you
-//! see is what `stands` was asked about.
-
 use glam::{Mat4, Vec3};
 use eponym_play::walking::WALKER_HEIGHT;
 use isometer::core::VolumeRef;
@@ -21,17 +7,9 @@ use isometer::mesh::{BodyMesh, Volume};
 use isometer::render::geometry::{SceneItem, Vertex, build_scene_vertices};
 use netrender::Scene;
 
-/// How far around the room to mesh, in voxels.
 pub const MESH_REACH: i32 = 20;
-/// The body's colour. Warm against the room's cold rock, so the second
-/// person has something to be beside.
 const BODY_COLOUR: [f32; 3] = [0.92, 0.62, 0.28];
 
-/// A brick's materials as a mesh volume.
-///
-/// The brick is y-major (y, z, x) and `Volume` indexes x + y*sx + z*sx*sy,
-/// so this walks the brick in the volume's order rather than assuming the
-/// two layouts agree.
 fn volume_of(ground: &Ground, key: [i16; 3]) -> Option<(Volume, [i32; 3])> {
     let (brick, origin) = ground.brick_materials(key)?;
     let side = BRICK as u32;
@@ -48,7 +26,6 @@ fn volume_of(ground: &Ground, key: [i16; 3]) -> Option<(Volume, [i32; 3])> {
         .map(|volume| (volume, origin))
 }
 
-/// The room's rock, as triangles in world voxel space.
 pub fn room_vertices(room: &crate::Room) -> Vec<Vertex> {
     let placed: Vec<(BodyMesh, [i32; 3])> = room
         .nearby_bricks(MESH_REACH)
@@ -67,30 +44,23 @@ pub fn room_vertices(room: &crate::Room) -> Vec<Vertex> {
     build_scene_vertices(&items)
 }
 
-/// The body, as the volume `stands` reasons about.
 pub fn body_vertices(at: [i32; 3]) -> Vec<Vertex> {
     let volume = Volume::solid([1, WALKER_HEIGHT as u32, 1], 1);
     let mesh = BodyMesh::single(VolumeRef::from_tag(2), &volume);
     build_scene_vertices(&[SceneItem::creature(&mesh, at, 1.0, false, BODY_COLOUR, 1.0)])
 }
 
-/// Where the camera stands, and what it can see from there.
 #[derive(Clone, Copy, Debug)]
 pub struct Camera {
     pub projection: Mat4,
     pub view: Mat4,
-    /// The eye in world voxels. Doubles as the torch position.
     pub eye: Vec3,
-    /// The Eponym-owned focus point. The DDA profile consumes this policy;
-    /// it does not derive or replace it.
     pub target: Vec3,
-    /// The projection's planes, which the body tenant's shadows read.
     pub near: f32,
     pub far: f32,
 }
 
 impl Camera {
-    /// The body tenant's camera; its `clip_from_world` is the tracer's too.
     pub fn tenant(&self) -> tenant::Camera {
         tenant::Camera {
             view: self.view.to_cols_array_2d(),
@@ -113,15 +83,6 @@ impl Camera {
     }
 }
 
-/// A close camera that keeps its back to the room and its eye on the body.
-///
-/// An over-the-shoulder rig fails in a nine-voxel chamber: put the body in a
-/// corner and the shoulder camera is inside the wall, framing rock. So the
-/// eye backs off *toward the middle of the room* instead of straight behind
-/// the heading, which keeps it inside, keeps it close, and always looks
-/// across the chamber rather than into it. Second person wants the body in
-/// frame; the Barony/Delver reference wants the walls in frame; this gets
-/// both.
 pub fn camera(room: &crate::Room, at: [i32; 3], heading: [i32; 2], aspect: f32) -> Camera {
     let head = Vec3::new(at[0] as f32 + 0.5, at[1] as f32 + 1.4, at[2] as f32 + 0.5);
     let aim = Vec3::new(heading[0] as f32, 0.0, heading[1] as f32);
@@ -160,27 +121,17 @@ pub fn camera(room: &crate::Room, at: [i32; 3], heading: [i32; 2], aspect: f32) 
     }
 }
 
-/// The D1 pillars' colour. Cyan, because nothing else in the room is:
-/// terrain is brown and grey, the body warm orange, fog near-black blue,
-/// so a cyan-dominant pixel in the receipt can only be a pillar.
 #[cfg(feature = "d1-proof")]
 pub const PILLAR_COLOUR: [f32; 3] = [0.10, 0.85, 0.95];
 
-/// One raster occlusion witness for D1: a voxel-aligned box.
 #[cfg(feature = "d1-proof")]
 #[derive(Clone, Copy, Debug)]
 pub struct Pillar {
-    /// Why this pillar is in the picture, for the receipt.
     pub role: &'static str,
-    /// Lowest voxel corner, world coordinates.
     pub min: [i32; 3],
-    /// Extent in voxels.
     pub extent: [i32; 3],
 }
 
-/// Read the actual floor at each column. A spherical carve has steps:
-/// the centre's floor height only describes the centre. Keep the two
-/// exposed west faces on opposite sides of the walker's path.
 #[cfg(feature = "d1-proof")]
 pub fn d1_pillars(room: &crate::Room) -> [Pillar; 3] {
     let [cx, cy, cz] = room.centre;
@@ -192,7 +143,6 @@ pub fn d1_pillars(room: &crate::Room) -> [Pillar; 3] {
         let base = floor - buried;
         for y in base..base + height {
             assert_eq!(room.ground.solid([x, y, z]), y < floor);
-            // A buried face flush with a step is visible from the west.
             assert_eq!(room.ground.solid([x - 1, y, z]), y < floor);
         }
         [x, base, z]
@@ -216,8 +166,6 @@ pub fn d1_pillars(room: &crate::Room) -> [Pillar; 3] {
     ]
 }
 
-/// The pillars as raster geometry. Render-only witnesses: the trace
-/// never collides with them and the world never learns about them.
 #[cfg(feature = "d1-proof")]
 pub fn pillar_vertices(pillars: &[Pillar]) -> Vec<Vertex> {
     let items: Vec<(BodyMesh, [i32; 3])> = pillars
@@ -242,7 +190,6 @@ pub fn pillar_vertices(pillars: &[Pillar]) -> Vec<Vertex> {
     build_scene_vertices(&items)
 }
 
-/// The same played body as a presentation-only SDF for the DDA profile.
 pub fn body_pose(at: [i32; 3]) -> CritterPose {
     let centre = [at[0] as f32 + 0.5, at[1] as f32, at[2] as f32 + 0.5];
     CritterPose::from_capsules(
@@ -260,19 +207,10 @@ pub fn body_pose(at: [i32; 3]) -> CritterPose {
     )
 }
 
-/// How far the torch carries, in voxels. Underground, an unlit greedy-meshed
-/// wall is one flat colour across its whole quad; falloff from the eye is
-/// what turns that back into a surface with a near side and a far side.
 pub const TORCH_REACH: f32 = 13.0;
-/// How dark the far side of the torch's reach gets: the ambient floor.
 pub const TORCH_FLOOR: f32 = 0.14;
-/// The torch's strength. Untuned against the CPU falloff it replaced; the
-/// testing pass after the push (wing ruling 732) sets it from the receipts.
 pub const TORCH_INTENSITY: f32 = 1.0;
 
-/// The torch as the stack's light block: a point light riding the eye over
-/// an ambient floor. `ambient` in `0..=1` lifts the floor toward full light
-/// (the crossing's fixture policy); non-finite reads as zero.
 pub fn torch(eye: Vec3, ambient: f32) -> tenant::LightBlock {
     let ambient = if ambient.is_finite() {
         ambient.clamp(0.0, 1.0)
@@ -290,20 +228,16 @@ pub fn torch(eye: Vec3, ambient: f32) -> tenant::LightBlock {
             color: [1.0; 3],
             intensity: TORCH_INTENSITY,
             radius: TORCH_REACH,
-            // At the eye, all it would shadow is already hidden from it.
             casts_shadows: false,
         }],
     }
 }
 
-/// The chrome bar netrender paints over the tenant's frame: the vello half
-/// of the composed master, and the proof that both halves land in one image.
 pub fn chrome(size: [u32; 2], tick: usize, ticks: usize) -> Scene {
     let (width, height) = (size[0] as f32, size[1] as f32);
     let mut scene = Scene::new(size[0], size[1]);
 
     scene.push_rect(0.0, 0.0, width, 40.0, [0.03, 0.04, 0.06, 0.86]);
-    // A trace-progress bar, so the chrome carries a fact rather than a shape.
     let done = (tick as f32 / ticks.max(1) as f32).clamp(0.0, 1.0);
     scene.push_rect(
         16.0,
@@ -357,8 +291,6 @@ mod tests {
                     camera.eye
                 );
             }
-            // The eye must also be the view's own translation, or the torch
-            // would be lighting from somewhere the picture is not.
             let from_view = camera.view.inverse().w_axis.truncate();
             assert!((from_view - camera.eye).length() < 1e-3);
             if !probe.advance() {

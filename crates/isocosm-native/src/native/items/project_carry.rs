@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::projects::ProjectId;
 use std::collections::{BTreeMap,BTreeSet};
@@ -53,7 +50,6 @@ pub fn submit_project_carry_config(session:&Session,game:Vec<u8>,access:Ordinary
     if input.expected_game!=cosmograph::digest(&game) {return Err("project carry configuration has a stale game cut".into());}
     let mut next=GameBindings::decode(&game)?;
     next.validate(session)?;
-    // Opaque legacy payloads are authenticated before their first wrapper is added.
     configure_rows(session,&mut next,access.participant.0,input)?;
     next.validate(session)?;
     next.encode()

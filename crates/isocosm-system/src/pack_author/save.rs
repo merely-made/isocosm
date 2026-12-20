@@ -1,4 +1,3 @@
-//! Sequential CLI ownership serializes local edits/saves; leases cover cooperating processes.
 use super::lease::Lease;
 use super::*;
 use std::{fs, io::Write, path::Path};
@@ -13,7 +12,6 @@ impl Drop for Files {
         }
     }
 }
-/// Test-only interruptions between syncing the temporary file and replacing the target.
 #[cfg_attr(not(test), allow(dead_code))]
 pub(super) enum Inject {
     Nothing,
@@ -73,8 +71,6 @@ impl Session {
         }
         check_disk(&self.path, &self.disk_fingerprint)?;
         check_manifest_set(&self.path)?;
-        // An old-named manifest is written under its current name, and the old
-        // file goes only once the new one is in place (case 1040).
         let target = GeneratorPack::current_manifest_path(&self.path);
         fs::rename(&temporary, &target).map_err(|e| format!("replace manifest: {e}"))?;
         files.temporary = None;

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Exact current graft inputs over an existing normative native body process.
-
 use cosmograph::{Command, Session, graft::{Carry, Prepared}, projects::DebitSelection,
     schema::{Id, Key, Tick}};
 use cosmograph_overlay::{EntityHandle, OrdinaryAccess};

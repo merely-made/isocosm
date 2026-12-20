@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Conversions of a computed amount (checkpoint 6): a meal digested, soil
-//! synthesized and matter mineralized by `Convert`, a share of each account
-//! taken in proportion, and rent spent into the world's matter at once.
-
 use cosmograph::{
     Execution, Founding, Session, Simulation,
     flows::Holder,
@@ -24,9 +17,6 @@ fn ledger(entries: &[(&str, u64)]) -> Ledger {
     entries.iter().map(|(k, v)| (k.to_string(), *v)).collect()
 }
 
-/// One site holding `site`, its world body (0), and a member of lineage 0
-/// (1) holding `own`; lineage 0 keeps a reserve and tissue, lineage 1
-/// tissue.
 fn world(own: &[(&str, u64)], site: &[(&str, u64)], processes: Vec<Process>) -> Genesis {
     let mut g = Founding {
         seed: 6,
@@ -113,9 +103,6 @@ fn held(sim: &Simulation, id: Id) -> Ledger {
 
 #[test]
 fn a_conversion_takes_up_to_its_amount_in_proportion() {
-    // A meal of 6 and 2 of two lineages' tissue, digested 4 at a time:
-    // shares of 3 and 1. Synthesis of soil in hand into the reserve, and
-    // more asked than held takes what there is.
     let digest = convert(
         Binding::Actor,
         &[PREY, TISSUE],
@@ -163,8 +150,6 @@ fn a_site_mineralizes_a_dose_of_its_living_matter() {
         Outcome::Accepted
     );
     assert_eq!(sim.matter(), before);
-    // Shares of 1.5 and 2.5: the unit left over goes to the larger
-    // remainder, tied here, so to the first key.
     let site = &sim.state().sites[&0].accounts;
     assert_eq!(
         (site[TISSUE], site[PREY], site[SOIL]),
@@ -252,7 +237,6 @@ fn rules_and_acts_refuse_what_a_conversion_cannot_do() {
     };
     assert!(refused(spend(PREY)), "spent into another's living matter");
     assert!(!refused(spend(SOIL)), "the control, into the world's");
-    // A synthesis into another lineage's matter is refused when it acts.
     let theirs = convert(a, &[SOIL], PREY, 1, Conversion::Synthesis);
     let g = world(
         &[(SOIL, 2)],

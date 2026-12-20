@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Kept v2 whole-state postcard layout; events retain numeric site preimages.
 use super::{event::Events, *};
 use crate::simulation;
 

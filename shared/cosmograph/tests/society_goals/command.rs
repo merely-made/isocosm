@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An explicit goal record names an actual accepted event of the recording actor.
 use super::*;
 use cosmograph::goals::{Change, Ending};
 
@@ -41,7 +37,6 @@ fn only_a_body_that_knows_the_adoption_serves_anothers_goal() {
     s.advance(1).unwrap();
     let serve = |actor, event: &str| record(Change::Participate { actor, event: event.into(),
         goals: BTreeSet::from([HEARTH.to_string()]) });
-    // c lives at the other site and never learned of the adoption; b stood beside it.
     let far = perform(&mut s, c, IDLE);
     let why = refused(&mut s, serve(c, &far.id));
     assert!(why.contains("know"), "{why}");

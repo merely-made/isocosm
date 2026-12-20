@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Hamlet, town and city (case 1025), read off living residents (1027)
-//! against the thresholds the tiers datasheet holds.
-
 use super::*;
 use std::sync::OnceLock;
 
@@ -26,7 +20,6 @@ impl Tier {
     }
 }
 
-/// The living residents at or above which a place reads as each tier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tiers {
     pub hamlet: u64,
@@ -57,7 +50,6 @@ fn parse(text: &str) -> Result<(Tiers, String)> {
     Ok((t, sheet.status))
 }
 
-/// The datasheet's thresholds and status, parsed once.
 pub fn tiers() -> &'static (Tiers, String) {
     static TIERS: OnceLock<(Tiers, String)> = OnceLock::new();
     TIERS.get_or_init(|| parse(SHEET).expect("the embedded tiers datasheet parses"))

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H7's geometric half over seeded draws (the hunks plan): a settled hunk
-//! rests on the grid, clear and supported, the same on every run; a snap
-//! with no clear candidate inside the radius is refused; the speed bound
-//! admits exactly the displacements within it. Each beside a control.
-
 use super::*;
 use crate::draw;
 use crate::fixture::Grid;
@@ -21,7 +13,6 @@ fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     draw(seed, domain, values) % n
 }
 
-/// The top solid cell of column (x, z) of `site`, and whether air is above.
 fn ground(grid: &Grid, site: SiteId, x: i64, z: i64) -> i64 {
     let b = Baseline::of(grid, site).unwrap();
     let m = grid.materials().unwrap();
@@ -36,8 +27,6 @@ fn solid(seed: u64, i: u64) -> HunkContent {
     HunkContent::from_fn(size, |_| 3)
 }
 
-/// A free placement near drawn cube rotation `turn`: its quat nudged and
-/// its position off the cells by a drawn fraction.
 fn loose(seed: u64, turn: CubeRotation, at: [i64; 3]) -> Placement {
     let q = turn.quat().parts();
     let nudge = |k: u64| (r(seed, "nudge", &[k], 1 << 24) as i64) - (1 << 23);
@@ -101,20 +90,16 @@ fn a_settled_hunk_rests_on_the_grid_clear_and_supported() {
                 .unwrap()
                 .is_some()
         );
-        // One cell lower is not clear: it lies on what holds it.
         let mut lower = settled.clone();
         lower.placement.at[1] -= MOTION_SCALE;
         assert!(
             admit(&grid, 0, &stores, &tables, &lower, &content).is_err(),
             "seed {seed}"
         );
-        // The same on every run.
         assert_eq!(
             settle(&grid, 0, &stores, &tables, &hunk, &content, &settings).unwrap(),
             Some(settled)
         );
-        // Control: high in the air, a snap that needs support finds none
-        // inside its radius.
         assert_eq!(
             snap(&grid, 0, &stores, &tables, &hunk, &content, &settings, true).unwrap(),
             None
@@ -148,7 +133,6 @@ fn a_snap_with_no_clear_candidate_is_refused() {
             settle(&grid, 0, &stores, &tables, &hunk, &content, &tight).unwrap(),
             None
         );
-        // Control: a radius that reaches the air above finds a clear place.
         let wide = Settings {
             snap_radius: 20,
             ..Settings::default()
@@ -193,8 +177,6 @@ fn a_cut_under_a_resting_stack_releases_it_and_a_cut_beside_it_does_not() {
             16 + r(seed, "z", &[], 32) as i64,
         ];
         let high = ground(&grid, 0, x, z) + 12;
-        // Two drawn boxes of one width dropped in turn on the same columns:
-        // the second lands on the first.
         let lower = solid(seed, 0);
         let [w, _, d] = lower.size;
         let upper = HunkContent::from_fn([w, 1 + r(seed, "tall", &[], 4) as u32, d], |_| 3);
@@ -233,7 +215,6 @@ fn a_cut_under_a_resting_stack_releases_it_and_a_cut_beside_it_does_not() {
         let cells = first.footprint(&content).unwrap();
         let bottom = cells.iter().map(|(c, _)| c[1]).min().unwrap();
         let m = grid.materials().unwrap();
-        // Control: a cut well beside the stack releases nothing.
         let far = if x < 32 { x + 12 } else { x - 12 };
         let beside: BTreeMap<[i64; 3], u8> =
             (1..=3).map(|d| ([far, bottom - d, z], m.air)).collect();
@@ -244,7 +225,6 @@ fn a_cut_under_a_resting_stack_releases_it_and_a_cut_beside_it_does_not() {
                 .is_empty(),
             "seed {seed}"
         );
-        // The cells under the lower box, cut three deep.
         let under: BTreeMap<[i64; 3], u8> = cells
             .iter()
             .flat_map(|(c, _)| (1..=3).map(move |d| [c[0], bottom - d, c[2]]))

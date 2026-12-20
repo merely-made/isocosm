@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Terrain-grounded paid chains. Root and soles are admitted native state;
-//! occupied bounds and the renderer use the same integer chain geometry.
 use super::*;
 use isometer_core::{
     PartId,
@@ -139,8 +135,6 @@ pub(super) fn ground(
             g.walking.map_or(0, |r| i64::from(r.foot_search)))?);
     }
     let soles: BTreeMap<_, _> = options.iter().map(|(id, ps)| (*id, ps[0])).collect();
-    // Search root height from body clearance upward, bounded by paid reach.
-    // The first valid posture is crouched rather than balanced on a trunk edge.
     let reach = chains
         .iter()
         .map(|l| (l.lengths[0] + l.lengths[1]) / UNIT)

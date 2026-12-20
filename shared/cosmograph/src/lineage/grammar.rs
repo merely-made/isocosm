@@ -1,28 +1,13 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Rule edits at the review (cases 1202, 1206): a line with a growth grammar
-//! may tune one number of one rule, or add a rule that differentiates its
-//! last run to a kind it has learned. Each offer is a development whose
-//! tagmata unfold afresh from the edited grammar.
-
 use crate::rules::{Development, Rule, regrown, unfold};
 use crate::schema::*;
 use std::collections::BTreeSet;
 
-/// The numbers a rule holds, in the order they are tuned.
 const KNOBS: [&str; 6] = ["by", "every", "depth", "taper", "at", "total"];
 
-/// The developments `d` could take by one edit to its grammar, named, at
-/// most `most`: each number of each rule moved up and down by one, then a
-/// differentiation of the last run to each learned kind the body lacks. None
-/// without a grammar.
 pub fn rules(d: &Development, most: usize) -> Vec<(Key, Development)> {
     candidates(d, None).into_iter().take(most).collect()
 }
 
-/// Every such edit, the additions only of the kinds in `only` when given
-/// (case 1200); not yet held to the world's rules.
 pub(super) fn candidates(d: &Development, only: Option<&BTreeSet<Key>>) -> Vec<(Key, Development)> {
     let Some(grammar) = &d.grammar else {
         return vec![];
@@ -48,12 +33,6 @@ pub(super) fn candidates(d: &Development, only: Option<&BTreeSet<Key>>) -> Vec<(
         .collect()
 }
 
-/// The developments `d` could take by one further growth rule (case 1206):
-/// for each operator its kingdom weighs, a rule of it on a run drawn by
-/// `seed`, placed before the closing budget. The operators and their bounds
-/// are the ones its founders drew from (`bodied::catalogue::growth`), so a
-/// line goes on generating its body after founding by the same means; not
-/// yet held to the world's rules.
 pub(super) fn additions(d: &Development, kingdom: &str, seed: u64) -> Vec<(Key, Development)> {
     let (Some(grammar), Some(weights)) = (&d.grammar, crate::catalog::catalog().kingdom(kingdom)) else {
         return vec![];
@@ -82,9 +61,6 @@ pub(super) fn additions(d: &Development, kingdom: &str, seed: u64) -> Vec<(Key, 
         .collect()
 }
 
-/// The edits differentiating the last run of `d`'s grammar to each of `kinds`
-/// its body does not name, a kind outside the lexicon joining it (the
-/// repertoire's, D37); not yet held to the world's rules.
 pub(super) fn differentiations<'k>(d: &Development, kinds: impl Iterator<Item = &'k Key>) -> Vec<(Key, Development)> {
     let mut out = vec![];
     let Some(grammar) = &d.grammar else { return out };
@@ -112,8 +88,6 @@ pub(super) fn differentiations<'k>(d: &Development, kinds: impl Iterator<Item = 
         .collect()
 }
 
-/// `rule` with its number `knob` moved by one, where it has the number and
-/// the move leaves it valid.
 fn moved(rule: &Rule, knob: &str, up: bool) -> Option<Rule> {
     let step = |n: u8| if up { n.checked_add(1) } else { n.checked_sub(1) };
     let mut r = rule.clone();

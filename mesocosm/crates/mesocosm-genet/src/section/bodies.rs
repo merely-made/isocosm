@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's half of the body layer.
-//!
-//! The projection, the instance draw, the cull and the part queries are
-//! `isometer`'s. What stays here is what needs the scene to mean anything:
-//! which body is played, its tint, and the capsule stand-in a body falls back
-//! to when its voxels will not project.
-
 use std::num::NonZeroU64;
 
 use isometer::hybrid::{HybridPolicy, HybridSettings};
@@ -26,7 +16,6 @@ pub enum BodyMode {
     Capsules,
     Boxes,
     Voxels,
-    /// Shared voxel shading for live and baked images.
     Hybrid,
 }
 
@@ -52,7 +41,6 @@ impl BodyMode {
         }
     }
 
-    /// Mesocosm's hybrid quality (9e31bce4's values), opt-in (case 1175).
     pub(super) fn hybrid_settings(self) -> Option<HybridSettings> {
         if self != Self::Hybrid {
             return None;
@@ -68,21 +56,14 @@ impl BodyMode {
 
 pub const DEFAULT_BODY_BUDGET: usize = MAX_ROSTER + 1;
 
-/// The quantum the hybrid rung's sun is rounded to (cases 1170, 1177).
 pub const DEFAULT_LIGHT_STEP: f32 = 1.0 / 32.0;
 
 pub(super) struct HostBodies {
-    /// Body scale, applied to every drawn anatomy.
     pub scale: f32,
-    /// Capsule stand-ins for bodies whose voxels would not project.
     pub fallback: Vec<CritterPose>,
     pub played_fallback: Option<CritterPose>,
-    /// Subjects examination keeps live besides the played one; see
-    /// [`super::host::examined_subjects`].
     pub examined: Vec<u64>,
-    /// See [`DEFAULT_LIGHT_STEP`].
     pub light_step: f32,
-    /// How the shared pass encodes lit bodies (case 1176).
     pub display: isometer::BodyDisplay,
 }
 
@@ -98,7 +79,6 @@ impl HostBodies {
         }
     }
 
-    /// One placed body with the native close-up's function allocations.
     pub fn scene_body<'a>(&self, body: &'a PlacedBody, played: Option<u64>) -> SceneBody<'a> {
         SceneBody {
             subject: SubjectKey(body.id),
@@ -119,8 +99,6 @@ impl HostBodies {
         }
     }
 
-    /// The capsule stand-in: the scene reports a projection failure and this
-    /// decides what the frame shows instead.
     pub fn add_fallback(&mut self, body: &SceneBody<'_>, stats: &mut BodyFrameStats) {
         let at = body.origin();
         let played = body.always_visible;
@@ -160,18 +138,14 @@ impl HostBodies {
 }
 
 impl super::Section {
-    /// The hybrid sun's quantum; zero keeps the light exact.
     pub fn set_light_step(&mut self, step: f32) {
         self.host_bodies.light_step = step;
     }
 
-    /// The shared pass's display encoding for lit bodies (case 1176).
     pub fn set_body_display(&mut self, display: isometer::BodyDisplay) {
         self.host_bodies.display = display;
     }
 
-    /// One frame's bodies in scene order; the scene culls and orders them.
-    /// Each body's skin colour table, registered against its subject.
     pub(super) fn register_palettes(&mut self, scene: &SiteScene) {
         let layer = self.scene.bodies_mut();
         for body in &scene.bodies {
@@ -189,8 +163,6 @@ impl super::Section {
             .map(|body| {
                 let mut body = self.host_bodies.scene_body(body, scene.played);
                 if self.body_mode == BodyMode::Hybrid {
-                    // Shared voxel face shading is fixed. The same product
-                    // intensity reaches the live draw and the sprite key.
                     body.tint = body.tint.map(|channel| channel * self.body_tenant.light());
                 }
                 body

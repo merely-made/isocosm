@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A round for a participant who holds a lineage (cases 1216, 1217, 1224,
-//! 1226). With no critter to play, the clock runs the round's pace and the
-//! round says what happened to what is held: a surface's reaches, losses,
-//! brims and meetings and its end, and what the world's conditions raised
-//! for the holder of a world-class lineage. A participant who also plays a
-//! critter has that round, and these events follow it.
-
 use super::{BorrowedInterim, Candidate, Happening, Score};
 use crate::{
     Result, Session,
@@ -19,11 +9,6 @@ use crate::{
 use std::collections::BTreeSet;
 
 impl BorrowedInterim<'_> {
-    /// One round: a played critter's own round, with a held lineage's
-    /// events after it; or, with no critter, the held lineages' round.
-    ///
-    /// # Errors
-    /// Nobody is played and nothing is held, or a tick is refused.
     pub fn round(&mut self,
         candidates: &dyn Fn(&Session, &str) -> Vec<Candidate>,
         advance: &mut dyn FnMut(&mut Session) -> Result<Vec<crate::flows::Flow>>,
@@ -49,8 +34,6 @@ impl BorrowedInterim<'_> {
     }
 }
 
-/// What befell the lineages `held` between `before` and `after`: a surface's
-/// events and its end, then what the world raised if one is world-class.
 pub(super) fn happenings(before: &Simulation, after: &Simulation, held: &[Key]) -> Vec<Happening> {
     let (was, now) = (before.state(), after.state());
     let surfaces: BTreeSet<Key> = held.iter().filter(|key| after.is_surface(key)).cloned().collect();

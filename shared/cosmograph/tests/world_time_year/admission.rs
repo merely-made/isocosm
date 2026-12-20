@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Structural admission of the actual native founders, not an ecology result.
-
 use cosmograph::{
     anatomy,
     ecology::{Rates, Web},

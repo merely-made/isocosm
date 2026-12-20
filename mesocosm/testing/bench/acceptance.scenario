@@ -1,6 +1,3 @@
-# Native Bench B acceptance. Run --bench --dev --size 1280x900 --frames 1800
-# with this --scenario and explicit --receipt/--capture artifact paths.
-# Every click goes through the native host's retained DOM and pointer routing.
 wait 1200
 assert snap ready == yes
 assert snap selected == no
@@ -10,7 +7,6 @@ assert text Parts examiner
 capture opened
 remember original
 
-# Both the viewport and the same-identity DOM control must select a real part.
 click role:img Specimen
 settle 2
 assert snap selected == yes
@@ -26,7 +22,6 @@ assert snap selected-part == 0
 capture examined
 same original hash mesh-bytes
 
-# Appearance changes must touch instances and pixels while meshes stay cached.
 remember appearance
 click role:button Warm
 settle 2
@@ -54,7 +49,6 @@ capture decorated
 captures-differ warm decorated
 viewport-pixels-same warm decorated
 
-# Document opacity changes the composed image without repainting the producer.
 remember opaque
 opacity 0.45
 settle 2
@@ -68,7 +62,6 @@ same opaque renders mesh-bytes instance-bytes hash
 capture opaque
 viewport-pixels-same decorated opaque
 
-# Transform the actual padded/bordered viewport and prove overlay input wins.
 click role:button Transform
 settle 2
 assert snap transformed == yes
@@ -82,7 +75,6 @@ assert snap selected == yes
 capture transformed
 same original hash mesh-bytes
 
-# Removal must retire the image/query source; return must redraw current state.
 click role:button Hide / show
 settle 2
 assert snap visible == no
@@ -120,7 +112,6 @@ same original hash
 zoom 1
 settle 3
 
-# Replacing the candidate expires the examiner even when local part IDs recur.
 click role:button Part 0
 settle 2
 assert snap selected-part == 0

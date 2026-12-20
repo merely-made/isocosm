@@ -1,42 +1,17 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Greedy meshing of one part's volume.
-//!
-//! Two reductions, in order. Hidden faces between solid voxels are culled,
-//! then coplanar runs of the same material are merged into rectangles. A solid
-//! box of any size becomes six quads.
-//!
-//! Meshing is per part, which is the rendering posture the body pipeline plan
-//! chose: parts are rigid and transformed individually, so a part's mesh
-//! depends only on its volume and can be built once and reused wherever that
-//! part appears. Faces are therefore never merged across a joint, which is
-//! correct rather than a shortcut. Merging across parts would weld a body into
-//! one mesh and lose the ability to move a limb.
-
 use serde::{Deserialize, Serialize};
 
 use crate::volume::Volume;
 
-/// One merged rectangle of voxel faces, in part-local voxel coordinates.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Quad {
-    /// Lowest corner of the rectangle, on the face plane.
     pub origin: [i32; 3],
-    /// Which axis the face is perpendicular to: 0 = x, 1 = y, 2 = z.
     pub axis: u8,
-    /// Facing along the axis (`true`) or against it (`false`).
     pub positive: bool,
-    /// Extent along the two in-plane axes, in that axis order.
     pub size: [u32; 2],
     pub material: u8,
 }
 
 impl Quad {
-    /// The two in-plane axes, in the order `size` uses.
     pub fn plane_axes(&self) -> [usize; 2] {
         match self.axis {
             0 => [1, 2],
@@ -45,7 +20,6 @@ impl Quad {
         }
     }
 
-    /// The rectangle's four corners, counter-clockwise seen from outside.
     pub fn corners(&self) -> [[i32; 3]; 4] {
         let [u, v] = self.plane_axes();
         let a = self.origin;
@@ -68,12 +42,9 @@ impl Quad {
     }
 }
 
-/// The geometry of one part, in its own voxel space.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PartMesh {
     pub quads: Vec<Quad>,
-    /// The voxels it was meshed from, which the march walks in place of the
-    /// quads (the hunks plan's H9). Not saved: a loaded mesh has none.
     #[serde(skip)]
     pub voxels: Option<std::sync::Arc<Volume>>,
 }
@@ -87,17 +58,11 @@ impl PartMesh {
         self.quads.len()
     }
 
-    /// Total voxel faces covered. Equals the culled face count whether or not
-    /// merging ran, which is what makes merging safe to assert against.
     pub fn covered_area(&self) -> u32 {
         self.quads.iter().map(|q| q.area()).sum()
     }
 }
 
-/// Meshes a volume, culling hidden faces and merging coplanar runs.
-///
-/// Output order is fixed by the axis, direction, and slice loops, so the same
-/// volume always produces byte-identical geometry.
 pub fn mesh_volume(volume: &Volume) -> PartMesh {
     let mut quads = Vec::new();
     for axis in 0..3usize {
@@ -108,8 +73,6 @@ pub fn mesh_volume(volume: &Volume) -> PartMesh {
     PartMesh { quads, voxels: Some(std::sync::Arc::new(volume.clone())) }
 }
 
-/// Meshes without merging. Kept because it is the honest baseline the merged
-/// output is compared against in tests.
 pub fn mesh_volume_naive(volume: &Volume) -> PartMesh {
     let mut quads = Vec::new();
     for axis in 0..3usize {
@@ -152,8 +115,6 @@ fn plane_of(axis: usize) -> (usize, usize) {
     }
 }
 
-/// The material of a face if it is exposed, or `None` if it is hidden or the
-/// voxel is empty.
 fn visible_face(volume: &Volume, coord: [u32; 3], axis: usize, positive: bool) -> Option<u8> {
     let material = volume.get(coord[0], coord[1], coord[2]);
     if material == 0 {
@@ -179,7 +140,6 @@ fn mesh_axis(volume: &Volume, axis: usize, positive: bool, out: &mut Vec<Quad>) 
     let mut mask = vec![0u8; width * height];
 
     for slice in 0..volume.size[axis] {
-        // Build the visibility mask for this slice.
         for vv in 0..height {
             for uu in 0..width {
                 let mut coord = [0u32; 3];
@@ -190,7 +150,6 @@ fn mesh_axis(volume: &Volume, axis: usize, positive: bool, out: &mut Vec<Quad>) 
             }
         }
 
-        // Merge rectangles out of the mask, consuming as we go.
         for vv in 0..height {
             let mut uu = 0;
             while uu < width {
@@ -200,13 +159,11 @@ fn mesh_axis(volume: &Volume, axis: usize, positive: bool, out: &mut Vec<Quad>) 
                     continue;
                 }
 
-                // Extend along u while the material matches.
                 let mut run = 1;
                 while uu + run < width && mask[vv * width + uu + run] == material {
                     run += 1;
                 }
 
-                // Extend along v while the whole run matches.
                 let mut span = 1;
                 'grow: while vv + span < height {
                     for offset in 0..run {
@@ -257,7 +214,6 @@ mod tests {
     fn a_solid_box_merges_to_six_quads() {
         let mesh = mesh_volume(&Volume::solid([4, 5, 6], 3));
         assert_eq!(mesh.len(), 6, "each face of a box is one rectangle");
-        // Two faces per axis pair: 4*5, 4*6, 5*6, doubled.
         assert_eq!(mesh.covered_area(), 2 * (4 * 5 + 4 * 6 + 5 * 6));
     }
 
@@ -268,7 +224,6 @@ mod tests {
 
     #[test]
     fn interior_faces_are_culled() {
-        // A 3x3x3 block has 27 voxels but only the shell is visible.
         let mesh = mesh_volume(&Volume::solid([3, 3, 3], 1));
         assert_eq!(mesh.covered_area(), 6 * 9);
     }
@@ -297,8 +252,6 @@ mod tests {
         let mut volume = Volume::solid([2, 1, 1], 1);
         volume.set(1, 0, 0, 2);
         let mesh = mesh_volume(&volume);
-        // The +y face spans two voxels of different materials, so it cannot
-        // merge into one quad.
         let top: Vec<_> = mesh
             .quads
             .iter()

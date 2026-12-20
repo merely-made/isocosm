@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The repertoire with the categories rule (`ecology::categories`): parts
-//! that need the rule lower only where it is set, grinding mouths lower with
-//! a tolerance of tough plant matter and class mouths with their classes, and
-//! a grinding mouth a line takes eats tough tissue unharmed.
-
 use super::*;
 use crate::{ecology::Categories, process::DeadClass};
 
@@ -27,7 +19,6 @@ fn parts_that_need_the_rule_lower_only_where_it_is_set() {
     for kind in [GRINDER, LITTER, WOOD] {
         assert!(b.contains(kind) && !a.contains(kind), "{kind}");
     }
-    // Every part that needs the rule is absent where it is unset, and the world has no dung mouth.
     for part in catalog().parts().iter().filter(|p| needs_categories(p)) {
         assert!(!a.contains(&kind_key(&part.key)), "{}", part.key);
     }
@@ -47,13 +38,11 @@ fn the_lowered_ports_carry_the_rules_words() {
     assert!(litter.admits_deadstock() && litter.takes(DeadClass::Litter) && !litter.takes(DeadClass::Wood) && !litter.takes(DeadClass::Carrion));
     let wood = port(WOOD);
     assert!(wood.takes(DeadClass::Wood) && !wood.takes(DeadClass::Litter) && wood.tolerates(Tolerance::ToughPlant));
-    // Without the rule's words a dead mouth takes every class and nothing grinds.
     let plain = founding(all(), false).generate().unwrap();
     assert!(plain.rules.kinds.values().filter_map(|t| t.port).all(|p| p.class_bits() == 0 && !p.tolerates(Tolerance::ToughPlant)));
     assert!(g.rules.validate().is_ok());
 }
 
-/// Lineage 3, the grazer of lineage 0, grown with `kind` as its mouth, lineage 0's matter all in tough parts.
 fn grazing(kind: Option<&str>) -> (u64, Vec<crate::flows::Harm>, bool) {
     let mut g = both().generate().unwrap();
     if let Some(kind) = kind {
@@ -103,7 +92,6 @@ fn a_grinding_mouth_a_line_takes_eats_tough_matter_unharmed() {
     assert!(meals > 0, "the grinding mouth ate the plant");
     assert!(harms.is_empty(), "and was not harmed: {} harms", harms.len());
     assert!(closed);
-    // The founded plant mouth, on the same tissue, is.
     let (meals, harms, closed) = grazing(None);
     assert!(meals > 0 && !harms.is_empty() && harms.iter().all(|h| h.tough));
     assert!(closed);

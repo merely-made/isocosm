@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Amendment and dissolution run the authored deciding process and keep the polity's identity.
 use super::*;
 use cosmograph::institutions::Request;
 
@@ -35,7 +31,6 @@ fn an_amendment_changes_only_what_the_deciding_process_applies() {
     assert_eq!(applied.act.process, DECIDE);
     assert_eq!(constitution(&s, id).focus, BTreeSet::from(["focus:hearth".to_string()]));
     assert_eq!(constitution(&s, id).members, was.members);
-    // A proposal made under the old constitution cannot proceed after it changed.
     refused(&mut s, approve("p:old", p[1], b));
     refused(&mut s, apply("p:old", p[0], a));
     decided(s.command(propose("p:fresh", p[0], a, id, request("op:feast"))));

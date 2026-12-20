@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 890: the generator gives producers a real capture path. A default
-//! generated ecology, bare or bodied, passes the 875 joint witness's four
-//! roles on one trajectory, and the capture role is detected: a world whose
-//! producers capture nothing does not.
-
 use cosmograph::{
     Execution, Founding,
     bodied::Bodies,
@@ -23,8 +15,6 @@ fn selection(process: &str, actor: u32, target: Option<u32>) -> Selection {
     }
 }
 
-/// The default ecology's four roles: producers capture light, return soil at
-/// their upkeep, are born; consumers' meals debit their prey.
 fn spec(horizon: Tick) -> JointSpec {
     JointSpec {
         version: 1,
@@ -77,8 +67,6 @@ fn witness(g: &Genesis, horizon: Tick) -> cosmograph::Result<JointWitness> {
 
 #[test]
 fn default_generated_worlds_pass_the_joint_witness_with_real_capture() {
-    // Bare worlds and bodied worlds (which graze by default, 905) pass all
-    // four roles.
     for (label, bodies) in [("bare", None), ("bodied", Some(Bodies::default()))] {
         for seed in 0..4 {
             let g = world_with(seed, bodies.clone(), 60);
@@ -91,9 +79,6 @@ fn default_generated_worlds_pass_the_joint_witness_with_real_capture() {
 
 #[test]
 fn a_jawed_bodied_world_still_captures_though_its_consumers_eat_themselves() {
-    // Capture is 890's claim. With grazing off (a saved world's meaning), a
-    // jawed consumer eats its own lineage, so the counterplay role against the
-    // producers can be missing; the capture role never is.
     let off = Bodies { grazing: false, ..Bodies::default() };
     for seed in 0..8 {
         let g = world_with(seed, Some(off.clone()), 60);
@@ -105,7 +90,6 @@ fn a_jawed_bodied_world_still_captures_though_its_consumers_eat_themselves() {
 
 #[test]
 fn a_world_whose_producers_capture_nothing_fails_the_capture_role() {
-    // The planted fault: the producer's light is never taken from the site.
     let mut g = world(1, false, 60);
     let produce = g.rules.processes.get_mut("ecology:produce-0").unwrap();
     produce.effects.retain(|e| match e {

@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A window of a site realized as voxels in `Ground` (rulings 696 and 733):
-//! the lifted baseline with the site store's deviations over it (case
-//! 1312). Its revision and dirty bricks are what places re-derive from.
-//!
-//! Ground's columns run `-extent..=extent` from `y = 0`, so the window is
-//! offset into them and lifted by a datum: everything below the datum reads
-//! as rock, the bedrock `Ground` already assumes there.
-
 use crate::edit::{Edit, SiteRule, reaching, touched, written};
 use crate::lift::Materials;
 use crate::store::{Baseline, SiteStore, deviating};
@@ -19,14 +8,11 @@ pub mod chart;
 mod paged;
 use paged::Paged;
 
-/// A realized window of one site's base cells.
 #[derive(Clone, Debug)]
 pub struct Volume {
     pub site: SiteId,
-    /// Base columns from `min` up to but excluding `max`, in `(x, z)`.
     pub min: [i64; 2],
     pub max: [i64; 2],
-    /// The height, in base units, that `Ground` holds at `y = 0`.
     pub datum: i64,
     pub materials: Materials,
     extent: i32,
@@ -35,7 +21,6 @@ pub struct Volume {
     pub chart: Option<Arc<chart::Chart>>,
 }
 
-/// The window's columns as `Ground::grow_with` reads them.
 struct Columns<'a> {
     rule: &'a SiteRule,
     tops: Vec<i64>,
@@ -66,16 +51,11 @@ impl Terrain for Columns<'_> {
     }
 }
 
-// The top-exclusive frame of the brick containing the highest stored cell.
 fn brick_ceiling(datum: i64, top_brick: i64) -> i64 {
     datum + (top_brick + 1) * i64::from(BRICK)
 }
 
 impl Volume {
-    /// Base columns `min..max` of `site` with `edits` replayed, holding
-    /// `depth` cells of rock under the window's lowest soil. The sim reads
-    /// its sites through [`Volume::stored`]; replaying is the check it is
-    /// held to.
     pub fn lift<A: Atlas + ?Sized>(
         a: &A,
         site: SiteId,
@@ -92,9 +72,6 @@ impl Volume {
         Ok(volume)
     }
 
-    /// Base columns `min..max` of `site` as `store` holds them (case 1312):
-    /// the baseline grown, then every stored cell that differs from it.
-    /// Nothing is replayed.
     pub fn stored<A: Atlas + ?Sized>(
         a: &A,
         site: SiteId,
@@ -116,7 +93,6 @@ impl Volume {
         Ok(volume)
     }
 
-    /// The unedited window, grown from the column rule.
     fn grown<A: Atlas + ?Sized>(
         a: &A,
         site: SiteId,
@@ -170,8 +146,6 @@ impl Volume {
         })
     }
 
-    /// Applies one edit made in `made_in`, read across a border when that is
-    /// a neighbour. Returns how many cells changed.
     pub fn apply<A: Atlas + ?Sized>(&mut self, a: &A, made_in: SiteId, edit: &Edit) -> Result<u32> {
         let mut cells = Vec::new();
         for copy in reaching(a, self.site, &[(made_in, edit.clone())]) {
@@ -188,11 +162,6 @@ impl Volume {
         self.write(cells)
     }
 
-    /// Lays `cells` over the window, each with its material: written into
-    /// `Ground` where the volume is realized, which marks their bricks
-    /// dirty, and laid over the stored runs where it is paged. Cells outside
-    /// the window's columns are skipped. What the occupancy view composes
-    /// over the store (destructible volumes brief §6.4).
     pub(crate) fn lay(&mut self, cells: Vec<([i64; 3], u8)>) -> Result<()> {
         let cells: Vec<_> = cells.into_iter().filter(|(at, _)| self.holds(at[0], at[2])).collect();
         match &mut self.columns {
@@ -212,7 +181,6 @@ impl Volume {
             .map_err(|_| "an edit reaching below the window's datum".to_string())
     }
 
-    /// Where base cell `[x, y, z]` sits in the window's `Ground`.
     pub fn to_ground(&self, [x, y, z]: [i64; 3]) -> [i32; 3] {
         let e = i64::from(self.extent);
         [
@@ -222,13 +190,10 @@ impl Volume {
         ]
     }
 
-    /// Whether base column `(x, z)` lies in the window.
     pub fn holds(&self, x: i64, z: i64) -> bool {
         (self.min[0]..self.max[0]).contains(&x) && (self.min[1]..self.max[1]).contains(&z)
     }
 
-    /// The material of a base cell, `None` outside the window's columns.
-    /// Below the datum is rock.
     pub fn material(&self, at: [i64; 3]) -> Option<u8> {
         if !self.holds(at[0], at[2]) {
             return None;
@@ -237,9 +202,6 @@ impl Volume {
         Some(self.ground.material(self.to_ground(at)).unwrap_or(self.materials.rock))
     }
 
-    /// Column `(x, z)` over `[lo, hi)` as runs `[y0, y1)` of one material,
-    /// lowest first: the column rule with its edits laid over it where the
-    /// volume is paged, read cell by cell where it is realized.
     pub(crate) fn column(&self, x: i64, z: i64, [lo, hi]: [i64; 2]) -> Vec<([i64; 2], u8)> {
         if let Some(p) = &self.columns { return p.column(x, z, [lo, hi]); }
         let mut out: Vec<([i64; 2], u8)> = Vec::new();
@@ -253,8 +215,6 @@ impl Volume {
         out
     }
 
-    /// Exclusive top of the window's highest terrain brick. This includes
-    /// the air above its last occupied cell up to the next brick boundary.
     pub fn ceiling(&self) -> i64 {
         if let Some(p) = &self.columns { return p.ceiling; }
         let top = self.ground.keys().map(|k| i64::from(k[1])).max().unwrap_or(0);
@@ -269,7 +229,6 @@ impl Volume {
         self.ground.revision()
     }
 
-    /// The boxes of base cells changed since the last drain, `[lo, hi)`.
     pub fn drain_dirty(&mut self) -> Vec<[[i64; 3]; 2]> {
         let e = i64::from(self.extent);
         let b = i64::from(BRICK);
@@ -287,8 +246,6 @@ impl Volume {
             .collect()
     }
 
-    /// Whether two volumes hold the same cells, whatever revisions brought
-    /// them there.
     pub fn same_cells(&self, other: &Volume) -> bool {
         let frame = |v: &Volume| (v.site, v.min, v.max, v.datum, v.extent);
         if frame(self) != frame(other) {

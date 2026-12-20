@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One drawn world, run tick by tick through the host API and timed.
-
 use super::heap;
 use cosmograph::{Execution, Founding, Session, schema::Method, simulation::Work};
 use serde::Serialize;
@@ -98,7 +93,6 @@ fn median(values: &mut [u64]) -> u64 {
     values.get(values.len() / 2).copied().unwrap_or(0)
 }
 
-/// Runs one drawn world tick by tick through the host API and times each tick.
 pub(super) fn point(
     run: &'static str,
     founding: Founding,
@@ -136,7 +130,6 @@ pub(super) fn point(
         .map(|g| &g.entity)
         .collect::<BTreeSet<_>>()
         .len();
-    // The fields the generated families' processes read: no visits or arrival.
     let distinct_read_states = groups
         .values()
         .map(|g| {

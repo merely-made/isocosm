@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 pub type Color = [u8; 4];
@@ -10,9 +7,7 @@ pub type Color = [u8; 4];
 pub struct ViewSettings {
     pub biomes: bool,
     pub factions: bool,
-    /// Absent inherits the world's explicitly supplied backdrop availability.
     pub thumbnails: Option<bool>,
-    /// An exact retained disclosure entry; absent reads all accepted disclosures.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub disclosure: Option<Key>,
 }
@@ -36,7 +31,6 @@ pub struct Presentation {
     pub key: Key,
     pub bounds: [u32; 2],
     pub cells: Vec<Cell>,
-    /// Explicit display anchors, never native poses or patch coordinates.
     pub anchors: BTreeMap<Id, [u32; 2]>,
     pub biomes: Vec<Biome>,
     pub factions: BTreeMap<Id, Color>,

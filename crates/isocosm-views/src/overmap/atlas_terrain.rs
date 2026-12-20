@@ -1,5 +1,3 @@
-//! Cached cartographic marks derived from the region's terrain vocabulary.
-
 use super::AtlasTerrainCell;
 use cambium::GraphCanvasAtlasPaint;
 use sceno::{Footprint, Size2, Vec2};
@@ -27,8 +25,6 @@ pub(super) fn terrain_paint(cells: &[AtlasTerrainCell]) -> Vec<GraphCanvasAtlasP
             stroke_width: 0.0,
         });
         if matches!(cell.kind.as_str(), "forest-floor" | "forest") {
-            // Map symbols describe a forest cell, not individual tactical trees.
-            // Fixed cell arithmetic keeps regenerated marks deterministic.
             let jitter = ((cell.col * 17 + cell.row * 31) % 7) as f32 * 0.015;
             for (dx, dy) in [(-0.20, 0.10), (0.20, -0.06)] {
                 paint.push(GraphCanvasAtlasPaint {

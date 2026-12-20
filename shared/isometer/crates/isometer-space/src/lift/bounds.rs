@@ -1,13 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Exact surface extrema of a procedural window without materializing its columns.
 use super::{Lattice, SPANS};
 
 impl Lattice {
     pub(crate) fn window_heights(&self, min: [i64; 2], max: [i64; 2]) -> [i64; 2] {
-        // Within a lattice cell the unstepped terrain is bilinear. Separate the
-        // knot itself because a cliff span excludes both ends.
         let cuts = |axis: usize| {
             let mut cuts = vec![min[axis]];
             for i in 0..=i64::from(SPANS) {
@@ -31,9 +25,6 @@ impl Lattice {
                 let max = [x[1] - 1, z[1] - 1];
                 let ends = |axis: usize| {
                     let mut ends = vec![min[axis], max[axis]];
-                    // Each active cliff drops monotonically along its inward axis.
-                    // The first and last coordinate of each constant integer drop
-                    // delimit rectangles on which the extrema are at corners.
                     for cliff in &self.cliffs {
                         let at = |v| {
                             let mut p = min;

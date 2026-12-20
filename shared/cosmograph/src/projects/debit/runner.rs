@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{rules::Process, simulation::Receipt};
 
@@ -38,7 +35,6 @@ impl Simulation {
         self.owned_report = Report::default();
         self.owned_planning = false;
     }
-    /// Reads the same pass frame as the native choice, without publishing any writes.
     pub(crate) fn owned_process_ready(&self, actor:Id, target:Option<Id>, process:&Process) -> bool {
         if self.owned_planning || self.state.projects.ownership.is_empty() { return true; }
         let mut candidate = self.clone();

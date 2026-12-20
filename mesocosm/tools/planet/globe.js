@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 const TAU = 2 * Math.PI
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -191,7 +188,6 @@ export class PlanetView {
   orbit(marker, label, sites, trail, groundTrack) {
     const { ctx, cx, cy, radius: r } = this
     const [right, up, front] = this.basis()
-    // Cache the terrain layer while the observer or the clock changes.
     const diameter = this.dragging
       ? Math.min(300, Math.ceil(2 * r))
       : Math.ceil(2 * r * Math.min(1.35, devicePixelRatio || 1))
@@ -277,8 +273,6 @@ export class PlanetView {
       arc((t) => unit(a.map((v, j) => v + (b[j] - v) * t)))
     }
     if (groundTrack) {
-      // Physical positions have a site and an x/z coordinate inside its oriented face.
-      // A missing segment (including an unposed border journey) leaves a gap.
       for (const { site, points } of groundTrack.tracks) {
         ctx.beginPath()
         let visible = false
@@ -349,7 +343,6 @@ export class PlanetView {
       const next = (d + 1) % 4
       const a = cross(sides[d], next),
         b = cross(sides[next], d)
-      // Three faces meet at a cube vertex. Leave that corner of the chart open.
       if (a.id === b.id && a.turn === b.turn) region.push(a)
     }
     return region
@@ -460,7 +453,6 @@ export class PlanetView {
 
   body(blocks) {
     if (!blocks?.length) return
-    // Project the actual attached parts. World Y is up in the body document.
     const project = ([x, y, z]) => [0.88 * x - 0.72 * z, 0.38 * x + 0.46 * z - y]
     const blocks3d = blocks
       .map(([center, half, role, held]) => {

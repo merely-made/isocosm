@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A jaw that bites what it does not tolerate is harmed, and the meal still
-//! happens with the budget closed; one that tolerates it is not; without the
-//! rule the same meal is refused. The played A1 world founds no jaw, so the
-//! tests give lineage 3 (the predator of a web of diets), and the played lineage 1, a participant, is no prey for it,
-//! so the dead are lineage 4 one.
-
 use super::spoilage_tests::founding;
 use super::*;
 use crate::{
@@ -18,8 +9,6 @@ use crate::{
 
 const RULE: Spoilage = Spoilage { aged_after: 1, toxic_after: 2, harm: 2, decomposer_flesh_toxic: true };
 
-/// Lineage 3 with a jaw (living animal matter) tolerating `extra`, and the
-/// lineage `dead` (if any) lying dead since tick 0. Lineage 3 eats only the `prey` lines.
 fn world(rule: Option<Spoilage>, extra: &[Tolerance], dead: Option<&str>, prey: &[&str]) -> Genesis {
     let mut g = founding(rule).generate().unwrap();
     for group in g.population.groups.values_mut() {
@@ -43,8 +32,6 @@ fn world(rule: Option<Spoilage>, extra: &[Tolerance], dead: Option<&str>, prey: 
         }
     }
     spoilage::refeed(&mut g).unwrap();
-    // Narrowed to the one line under test, if the mouth admits it, so the
-    // jaw's choice is not left to what else lives at its site.
     let feed = g.rules.processes.get_mut("ecology:feed-3").unwrap();
     if let Some(crate::rules::PortFeeding { sources: crate::rules::FeedingSources::Only(lines), .. }) = &mut feed.port_feeding {
         lines.retain(|l| prey.contains(&l.as_str()));
@@ -52,7 +39,6 @@ fn world(rule: Option<Spoilage>, extra: &[Tolerance], dead: Option<&str>, prey: 
     g
 }
 
-/// Everything of `lines` living at one site, so the jaw meets what it eats.
 fn gather(mut g: Genesis, lines: &[&str]) -> Genesis {
     let site = *g.sites.keys().next().unwrap();
     for group in g.population.groups.values_mut() {
@@ -64,7 +50,6 @@ fn gather(mut g: Genesis, lines: &[&str]) -> Genesis {
 }
 
 struct Eaten {
-    /// Matter lineage 3's meals took from each lineage, by flesh.
     meals: u64,
     harms: Vec<crate::flows::Harm>,
     closed: bool,
@@ -124,11 +109,9 @@ fn a_harmed_eater_loses_cells() {
 fn a_jaw_eating_a_living_decomposer_is_harmed_unless_it_tolerates_it() {
     let harmed = run(gather(world(Some(RULE), &[], None, &["lineage:2", "lineage:4"]), &["lineage:2", "lineage:3"]), "lineage:2", 100);
     assert!(harmed.meals > 0, "the predator bit a living decomposer");
-    // Mostly the living; a decomposer that died in the run is toxic flesh too.
     assert!(harmed.harms.iter().any(|h| h.flesh == Flesh::Fresh), "the living were bitten and paid for it");
     assert!(harmed.closed);
     let freely = run(gather(world(Some(RULE), &[Tolerance::DecomposerFlesh], None, &["lineage:2", "lineage:4"]), &["lineage:2", "lineage:3"]), "lineage:2", 100);
-    // Tolerating the living flesh is not tolerating the toxic flesh of the dead.
     assert!(freely.meals > 0 && freely.harms.iter().all(|h| h.flesh == Flesh::Toxic));
     assert!(freely.closed);
 }

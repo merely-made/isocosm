@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored route duration and exact native stock costs (860).
-
 use super::*;
 use crate::Result;
 
@@ -18,7 +13,6 @@ pub enum PaceDuration {
     RouteScale { numerator: u64, denominator: u64 },
 }
 
-/// Ordered actor stocks paid through the existing native Spend meaning.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PaceCost {
     pub from: Vec<Key>,
@@ -28,7 +22,6 @@ pub struct PaceCost {
 }
 
 impl PaceProfile {
-    /// Native ticks are exact integers; an authored fraction is never rounded.
     pub fn duration(&self, route_travel: Tick) -> Result<Tick> {
         if route_travel == 0 { return Err("route travel must be positive".into()); }
         let ticks = match self.duration {
@@ -93,12 +86,9 @@ impl PaceCost {
 }
 
 impl Rules {
-    /// A finite adapter may select one direct authored route, not a branch or
-    /// risk outcome. Actual process requirements and debit admission still run.
     pub fn paced_movement(&self, process: &str, destination: Id) -> Result<(&Key, &PaceProfile)> {
         self.paced_route(process, destination).map(|(name, profile, _)| (name, profile))
     }
-    /// The same selection, with the side its route leaves by (1057).
     pub fn paced_route(&self, process: &str, destination: Id) -> Result<(&Key, &PaceProfile, Option<u8>)> {
         fn moves(effect: &Effect) -> bool {
             matches!(effect, Effect::Move { .. } | Effect::MovePaced { .. })

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 pub(super) struct OuterTerrain {
     pub(super) tracer: BrickTracer,
@@ -64,8 +61,6 @@ impl Scene {
             .tracer
             .encode_with_depth(encoder, &self.traced_view, &self.bodies.depth_view, input)
             .map_err(|e| e.to_string())?;
-        // The outer terrain has neither a body roster nor a leased atlas.
-        // Add its real uploads and draw to the one presented frame receipt.
         if let Some(total) = &mut self.terrain_diagnostics {
             total.cpu_prepare_us += outer.cpu_prepare_us;
             total.brick_upload_bytes += outer.brick_upload_bytes;

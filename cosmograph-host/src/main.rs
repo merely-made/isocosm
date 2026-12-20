@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph_host::{save, world};
 
 fn main() -> Result<(), String> {
@@ -20,9 +17,6 @@ fn main() -> Result<(), String> {
         "[--save PATH]; the endpoint needs the `endpoint` feature").into())
 }
 
-/// Serve the inspection endpoint over stdio (ruling 901): `--endpoint --bench
-/// SEED POPULATION SITES LINEAGES` founds a bench world (897), `--endpoint
-/// SAVE` resumes one; `--save PATH` names where the save intent writes.
 #[cfg(feature = "endpoint")]
 fn endpoint(args: &[std::ffi::OsString]) -> Result<(), String> {
     use cosmograph_host::{endpoint::SimEndpoint, founding::{Purpose, found}};

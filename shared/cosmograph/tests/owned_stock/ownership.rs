@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ownership names exact quantity lots; reservation selects them whole (843, 845).
 use super::*;
 
 #[test]

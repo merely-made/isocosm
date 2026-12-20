@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The probe's bodies as recipes (rulings 510, 513 and 528 to 531): a
-//! producer is a frond, a grazer a lump bearing its limb or pair of limbs
-//! with an eye before it, and each root gives reproduce its cells. A world
-//! draws the kinds' extents, each recipe's variance and absence odds, the
-//! grazers' clutch and each lineage's tissue domain. With no reproduce cell,
-//! no variance and no absences, the recipes develop checkpoint 7's bodies:
-//! 513's control.
-
 use super::BodyFounding;
 use crate::{anatomy, rules::*, schema::*};
 use std::collections::BTreeMap;
@@ -22,8 +11,6 @@ fn capacity(half_extent: [i32; 3]) -> u32 {
     anatomy::capacity(half_extent)
 }
 
-/// A kind of `half_extent` whose cells go to these functions; its name is
-/// what its box reads (494).
 fn template(half_extent: [i32; 3], cells: &[(&str, u32)]) -> Template {
     Template {
         half_extent,
@@ -57,9 +44,6 @@ fn segment(kind: &str, facing: Facing) -> Tagma {
 }
 
 impl BodyFounding {
-    /// The kinds: a frond that fixes and a lump that takes in and stores,
-    /// each giving reproduce the cells drawn for it, a limb that contracts
-    /// and an eye that senses. The limb's reach is one per world.
     pub(super) fn kinds(&self) -> BTreeMap<Key, Template> {
         let extent = |axis| self.pick("body-frond", axis, self.frond.map(|h| h as u64)) as i32;
         let frond = [extent(0), extent(1), 1];
@@ -103,9 +87,6 @@ impl BodyFounding {
         kinds
     }
 
-    /// Each lineage's development: its recipe with the variance and absence
-    /// odds drawn for it, its policy bilateral where it bears a pair, its
-    /// tissue domain and, for the grazers, its clutch.
     pub(super) fn developments(&self, affinity: &Affinity) -> [Development; 2] {
         let limbs = self.pick("body-limbs", 0, self.limbs);
         let grazer = vec![

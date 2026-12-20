@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Same-line bodies differ only through the parts a native meal retains.
 use super::*;
 
 fn scruples(s: &Session, id: Id) -> BTreeMap<PartId, Ledger> {

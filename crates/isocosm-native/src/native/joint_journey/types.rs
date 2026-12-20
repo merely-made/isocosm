@@ -1,11 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::projects::{DebitRequest, DebitSelection, LotQuantity, StockSource};
 
-/// Actual stock quantities approved by the player. Native transient request
-/// identities are obtained again at Apply, never supplied or waived here.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DebitTerm {
@@ -25,8 +20,6 @@ impl DebitTerm {
     }
 }
 
-/// Every identity and choice is explicit. No faction position, generated
-/// process, guessed cost or default stock allocation supplies a departure.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DepartureInput {
@@ -54,7 +47,6 @@ pub struct Witness { pub entry: Key, pub event_key: Key, pub event: EventHandle,
 #[serde(deny_unknown_fields)]
 pub struct Departure {
     pub input: DepartureInput, pub kind: DepartureKind,
-    /// A native route/profile quote. For Goal this is not a promised departure.
     pub journey: cosmograph::schema::Journey,
 }
 

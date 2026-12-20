@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, schema::*};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -18,8 +15,6 @@ pub struct Reach {
 }
 
 impl Reach {
-    /// Earliest arrival, then strongest route, then lowest predecessor id.
-    /// Positive travel times make the predecessor graph acyclic.
     pub fn seed(&mut self, event: &Event, sites: &BTreeMap<Id, Site>) -> Result<()> {
         let Some(place) = event.place.site() else { return Ok(()); };
         if !sites.contains_key(&place) {
@@ -107,8 +102,6 @@ impl Reach {
         }
         path
     }
-    /// Integrated integer exposure over [from, until), capped at certainty.
-    /// Closed-form arithmetic avoids iterating through unobserved lifetimes.
     pub fn exposure(
         &self,
         event: &Event,

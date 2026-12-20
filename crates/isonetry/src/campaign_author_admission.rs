@@ -1,6 +1,3 @@
-//! The signed Gemot authority for campaign editing. Recognition claims and
-//! endorsements remain independent and are evaluated by the voting policy.
-
 use std::collections::BTreeMap;
 
 use gemot::moot::{MootAccessLevel, MootGroupStore};
@@ -34,9 +31,6 @@ pub enum CampaignAuthorScope {
     },
 }
 
-/// Local binding configuration, not remotely mutable campaign content. Peers
-/// authenticate the selected signed group independently. A narrower explicit
-/// binding takes precedence; a denied member cannot fall back to a wider one.
 #[derive(Clone)]
 pub struct CampaignAuthorAdmission<B> {
     campaign: [u8; 32],

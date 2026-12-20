@@ -1,16 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Canonical fixed-point motion over the generated world's exact occupancy.
-//! One voxel is 65536 quanta. Position is the feet centre; cell genesis centres
-//! x/z in the column. Velocity is quanta/second. Every accepted step is 1/60 s.
-//! The step itself is solved on the game side (rulings 233 and 597): the sim
-//! admits what the solver it is handed returns, and never links one.
-
 use isometer_core::ground::Ground;
 use serde::{Deserialize, Serialize};
 
-/// Defined in isometer-core beside hunk placements (case 1314).
 pub use isometer_core::hunk::MOTION_SCALE;
 const S: i64 = MOTION_SCALE;
 
@@ -67,7 +57,6 @@ pub struct MotionInput {
     pub move_x: i16,
     pub move_z: i16,
 }
-/// One held input over consecutive fixed steps (cases 1117, 1120).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MotionRun {
@@ -75,12 +64,9 @@ pub struct MotionRun {
     pub steps: u32,
 }
 
-/// A round's minute holds at most this many fixed 1/60 s steps.
 pub const STEPS_PER_MINUTE: u64 = 60 * 60;
 
 impl MotionRun {
-    /// The fixed steps' inputs in order, or `None` for an empty run or a
-    /// batch outside 1 to `STEPS_PER_MINUTE` steps.
     pub fn inputs(runs: &[Self]) -> Option<impl Iterator<Item = MotionInput> + '_> {
         let total = runs.iter().try_fold(0u64, |n, r| (r.steps > 0).then(|| n + u64::from(r.steps)))?;
         (1..=STEPS_PER_MINUTE).contains(&total)
@@ -145,7 +131,6 @@ pub enum MotionError {
     Physics,
     InvalidProfile,
     MissingEnvelopeAnchor(isometer_core::PartId),
-    /// No solver was handed the state, so no step can be solved.
     NoSolver,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -154,13 +139,9 @@ pub struct MotionOutcome {
     pub landed_distance: Option<i32>,
 }
 
-/// One fixed step over the world's ground, as a game solves it.
 pub type Solve =
     fn(&Ground, MotionPose, MotionInput, MotionRules) -> Result<MotionOutcome, MotionError>;
 
-/// The game's motion solver, held beside the state and never saved, compared
-/// or replayed as state. A host hands its own; replaying a save with motion
-/// in it needs the same one.
 #[derive(Clone, Copy)]
 pub struct MotionSolver(Solve);
 
@@ -168,10 +149,7 @@ impl MotionSolver {
     pub const fn new(solve: Solve) -> Self {
         Self(solve)
     }
-    /// No solver: every motion step is refused by name.
     pub const NONE: Self = Self(|_, _, _, _| Err(MotionError::NoSolver));
-    /// A step admitted without moving, for runs that need motion recorded
-    /// but not solved.
     pub const STILL: Self = Self(still);
 
     pub(crate) fn advance(
@@ -204,7 +182,6 @@ impl Default for MotionSolver {
     }
 }
 
-/// A solver is not state: two states differ only in what they hold.
 impl PartialEq for MotionSolver {
     fn eq(&self, _: &Self) -> bool {
         true

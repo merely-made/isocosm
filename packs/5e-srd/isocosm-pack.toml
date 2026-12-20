@@ -1,6 +1,3 @@
-# D&D SRD 5.1 as an edition pack (cases 1064, 1067). The 5e adapter's rules
-# stay compiled; it reads these records. Equipment, bestiary and spells were
-# transformed from 5e-database; the effect procedures are original fields.
 format = 1
 id = "5e-srd"
 name = "D&D SRD 5.1"

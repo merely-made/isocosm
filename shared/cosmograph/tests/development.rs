@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 8, step 8b: a body developed from its recipe (rulings 478,
-//! 510, 511 and 531). A child's soma is drawn by its seed within its
-//! recipe's variance and absence odds, never lacking a kind that feeds, and
-//! develops into parts set flush, a borne kind mirrored on a bilateral
-//! plan; the same seed develops the same body.
-
 use cosmograph::{
     anatomy,
     development::{develop, soma},
@@ -86,8 +77,6 @@ fn development(tagmata: Vec<Tagma>, variance: u8, absence: [u32; 2]) -> Developm
     }
 }
 
-/// Pairs of parts whose boxes overlap, touching not counted (isometer's
-/// test), each placed where isometer places its pivot.
 fn overlaps(body: &Body) -> Vec<(PartId, PartId)> {
     let d = &body.doc;
     let mut out = vec![];
@@ -114,7 +103,6 @@ fn the_same_seed_develops_the_same_body_and_variance_makes_siblings_differ() {
     }
     let differ = (0..20).map(body).collect::<BTreeSet<_>>().len();
     assert!(differ > 1, "siblings are clones");
-    // The control: without variance or absence every seed develops alike.
     let fixed = development(vec![tagma(4, Some("kind:limb"), 1)], 0, [0, 1]);
     let alike = (0..20)
         .map(|s| develop(&r, &fixed, &soma(&r, &fixed.recipe, s)).unwrap())
@@ -134,7 +122,6 @@ fn drift_stays_within_the_variance_and_covers_it() {
         }
     }
     assert_eq!(seen[0], BTreeSet::from([3, 4, 5]));
-    // A single segment never drifts to none.
     assert_eq!(seen[1], BTreeSet::from([1, 2]));
 }
 
@@ -150,16 +137,13 @@ fn absence_follows_the_odds_and_never_takes_a_kind_that_feeds() {
     let mut lacking = 0;
     for seed in 0..200 {
         let s = soma(&r, &certain.recipe, seed);
-        // Every limb tagma lacks one segment's limbs; the mouth never.
         assert_eq!(s.absent.len(), 1, "seed {seed}");
         assert_eq!(s.absent[0].0, 0);
         assert!(s.absent[0].1 < 3);
         assert!(soma(&r, &never.recipe, seed).absent.is_empty());
         lacking += soma(&r, &some.recipe, seed).absent.len();
     }
-    // About a quarter of 200 draws at odds of 1 in 4.
     assert!((30..=70).contains(&lacking), "{lacking}");
-    // An absent segment's limbs do not develop; the segment does.
     let s = soma(&r, &certain.recipe, 0);
     let body = develop(&r, &certain, &s).unwrap();
     let parts = &body.parts;
@@ -188,24 +172,20 @@ fn parts_sit_flush_their_borne_kinds_mirrored() {
         offsets,
         [
             (None, [0, 0, 0]),
-            // The limbs: flush right and left of the lump, 2 + 3 out.
             (Some(0), [5, 0, 0]),
             (Some(0), [-5, 0, 0]),
-            // The next segment flush behind, 2 + 2 back, and its limbs.
             (Some(0), [0, 0, 4]),
             (Some(3), [5, 0, 0]),
             (Some(3), [-5, 0, 0]),
         ]
     );
     assert!(overlaps(&body).is_empty(), "{:?}", overlaps(&body));
-    // Each part is its kind's template, read as its box reads.
     let names: Vec<_> = (0..6)
         .map(|id| anatomy::name(&tagged(&body), PartId(id)).unwrap())
         .collect();
     assert_eq!(names[0], "part-shape:lump");
     assert_eq!(names[1], "part-shape:rod");
     assert_eq!(body.parts[&PartId(0)].cells["function:intake"], 6);
-    // The control: borne behind, a limb runs into the next segment.
     let mut back = d.clone();
     back.recipe.tagmata[0].socket = Facing::Back;
     let collide = develop(&r, &back, &soma(&r, &back.recipe, 7)).unwrap();

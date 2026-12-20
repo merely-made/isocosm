@@ -1,21 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The headed room probe.
-//!
-//! A winit window presenting netrender's composed master: the body-tenant
-//! room underneath, a vello chrome bar over it. With `ROOM_TRACE=1` the run
-//! drives itself from the fixed trace, writes the screenshot receipt, prints
-//! the hashes and the frame spans, and exits. Without it the window stays up
-//! after the trace ends so a human can look at the room.
-//! `PAREDROS_RG3_HEADED_PROBE=awaited|optimistic` injects one scoped validation
-//! failure and records actual surface acquisition and presentation calls.
-//! `PAREDROS_RG3_REBUILD_PROBE=1` latches a synthetic shared fault and proves
-//! that every device client rebuilds before the preserved surface presents.
-
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
@@ -41,8 +23,6 @@ mod report;
 use probes::{HeadedValidationProbe, RebuildProbe};
 use report::{ReportEvidence, report, report_spans};
 
-/// Where the receipt lands. The screenshots layout is per-repo under
-/// `Code/testing/<repo>/`.
 const CAPTURE: &str = r"C:\Users\mark_\Code\testing\paredros\s0_room.png";
 const RG3B_AWAITED_RECEIPT: &str = r"C:\Users\mark_\Code\testing\paredros\rg3b_awaited_headed.json";
 const RG3B_OPTIMISTIC_RECEIPT: &str =
@@ -110,7 +90,6 @@ struct Live {
     surface: wgpu::Surface<'static>,
     format: wgpu::TextureFormat,
     device: wgpu::Device,
-    // wgpu 30 presents through the queue rather than the surface texture.
     queue: wgpu::Queue,
     tenant: Tenant,
     #[cfg(feature = "r1-proof")]
@@ -197,9 +176,6 @@ impl ApplicationHandler for RoomApp {
 
 impl RoomApp {
     fn build_live(&mut self, window: Arc<Window>, surface: wgpu::Surface<'static>) -> Live {
-        // One device for both tenants, chosen against the surface the window
-        // actually got, so the picture and the presentation cannot end up on
-        // different adapters. Initial boot and rebuild share this exact path.
         let handles = gpu::boot(&self.instance, Some(&surface));
         self.device_generation += 1;
         let device_generation = self.device_generation;
@@ -223,8 +199,6 @@ impl RoomApp {
         let device = handles.device.clone();
         let queue = handles.queue.clone();
         let capabilities = surface.get_capabilities(&handles.adapter);
-        // Prefer a linear format: the master is already encoded, and letting
-        // the swapchain apply a second srgb transfer washes the room out.
         let format = capabilities
             .formats
             .iter()
@@ -244,8 +218,6 @@ impl RoomApp {
             "room mesh: {} triangles (device generation {device_generation})",
             room.len() / 3
         );
-        // The room is meshed once; only the torch, which rides the eye,
-        // changes per frame.
         tenant.set_room(&room);
         #[cfg(feature = "r1-proof")]
         let adapter = handles.adapter.get_info().name;
@@ -346,8 +318,6 @@ impl RoomApp {
         }
         let began = Instant::now();
 
-        // One tick of the fixed trace per frame. The trace is the input;
-        // there is no other.
         self.probe.advance();
 
         let size = live.window.inner_size();
@@ -421,9 +391,6 @@ impl RoomApp {
             match decision {
                 FrameDecision::Proceed => {},
                 FrameDecision::Suppress => {
-                    // Netrender's internal master bookkeeping has already
-                    // run; this gate promises only native surface
-                    // suppression, not a transactional rollback of it.
                     if let Some(probe) = self.headed_validation_probe.as_mut() {
                         probe.record_suppressed(frame_number);
                     }
@@ -544,8 +511,6 @@ fn configure(live: &mut Live) {
             width: size.width.max(1),
             height: size.height.max(1),
             present_mode: wgpu::PresentMode::AutoVsync,
-            // wgpu 30 made surface color space explicit; Auto keeps the
-            // pre-30 platform-chosen behavior.
             color_space: wgpu::SurfaceColorSpace::Auto,
             desired_maximum_frame_latency: 2,
             alpha_mode: wgpu::CompositeAlphaMode::Auto,

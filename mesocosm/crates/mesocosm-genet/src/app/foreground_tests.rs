@@ -1,17 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! E10 step 5: a world founded with `--foreground-walks` steps its foreground
-//! each world minute with no window, hands the poses back, and the round
-//! replays to its hash (D51, D52). The founding path is the one the binary
-//! takes (`startup::configured`).
-
 use super::*;
 use mesocosm_runtime::world_rules::WorldRules;
 use cosmograph_host::drive::{Pace, Pacer, Speed};
 
 const SEED: u64 = 18_181_373_014_846_284_518;
-/// Real time each speed runs, in microseconds: one minute.
 const REAL_US: u64 = 60_000_000;
 
 fn found(rules: WorldRules) -> Runtime {
@@ -75,15 +66,12 @@ fn windowed(speed: Speed) -> Host {
     Host::new(config)
 }
 
-/// A window's frames, as the frame loop takes them.
 const FRAME_US: u64 = 16_667;
-/// World minutes the window runs below.
 const MINUTES: u64 = 3;
 
 #[test]
 fn the_walks_the_window_draws_are_the_handbacks_the_clock_takes() {
     let mut runtime = found(WorldRules { foreground_walks: true, ..WorldRules::generated() });
-    // What a window does before it draws minute 0 (D70).
     runtime.attach_foreground();
     let participant = runtime.interim().participant;
     let (mut walked, mut expected) = (0, Vec::new());
@@ -133,8 +121,6 @@ fn a_cold_draw_returns_native_positions_before_the_plan_is_ready() {
     assert!(host.drawn_handbacks().is_none(),
         "the first draw completed the seeded route search inline in {:?}", started.elapsed());
 
-    // Start the authoritative round while the preview is in flight. Polling
-    // the ready plan must not itself advance the clock.
     host.pace_foreground(REAL_US);
     let handbacks = wait_for_drawing(&mut host);
     assert!(!handbacks.is_empty());
@@ -152,7 +138,6 @@ fn a_cold_draw_returns_native_positions_before_the_plan_is_ready() {
 fn wait_for_drawing(host: &mut Host) -> Vec<cosmograph::spatial::Handback> {
     let started = std::time::Instant::now();
     while !host.foreground_became_ready() {
-        // The previous frame may already have adopted the matching plan.
         if let Some(walks) = host.drawn_handbacks() { return walks; }
         assert!(started.elapsed() < std::time::Duration::from_secs(180), "preview stalled");
         std::thread::sleep(std::time::Duration::from_millis(2));
@@ -184,12 +169,10 @@ fn closing_the_frame_removes_its_walks_from_the_same_tick_drawing() {
 fn a_windowed_round_draws_each_step_and_replays_to_the_headless_hash() {
     let mut host = windowed(Speed::X8);
     let (mut moved, mut still_at_start) = (0, 0);
-    // The last pose drawn of each walking body this minute.
     let mut last: std::collections::BTreeMap<u64, [i64; 3]> = Default::default();
     let mut tick = 0;
     let mut drawn = std::collections::BTreeMap::new();
     let frames = MINUTES * 7_500_000 / FRAME_US + 10;
-    // Then wait out the minutes on their worker, still drawing.
     for frame in 0..frames + 20_000 {
         if frame < frames {
             host.advance_by(FRAME_US);
@@ -201,7 +184,6 @@ fn a_windowed_round_draws_each_step_and_replays_to_the_headless_hash() {
         host.refresh_scene();
         let now = host.runtime.sim().state().tick;
         if now != tick {
-            // The minute's last drawn stance is where the sim now has the body.
             for (id, at) in std::mem::take(&mut last) {
                 let sim = host.runtime.sim().state().spatial_poses.get(&id).map(|p| p.pose.at);
                 assert_eq!(sim, Some(at), "body {id} is where the minute drew it: no jump at the minute");
@@ -233,7 +215,6 @@ fn a_windowed_round_draws_each_step_and_replays_to_the_headless_hash() {
     let mut headless = found(WorldRules { foreground_walks: true, ..WorldRules::generated() });
     headless.step(MINUTES);
     assert_eq!(headless.sim().state_hash(), hash, "a windowed round and a headless one end alike");
-    // What the window drew a minute from is what the clock was handed, from minute 0.
     let records = &host.runtime.spatial().driver.as_ref().unwrap().records;
     assert_eq!(records.len() as u64, MINUTES);
     for (minute, record) in records.iter().enumerate() {

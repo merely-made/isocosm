@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, geometry::Body, schema::*};
 use std::collections::BTreeMap;
 
@@ -67,8 +64,6 @@ pub(crate) fn detach(e: &mut Entity, part: PartId, tick: Tick, alive: bool) -> R
         let mut copied = p.clone();
         copied.matter = std::mem::take(&mut p.matter);
         body.parts.insert(*new, copied);
-        // The fragment keeps its cells; its parent's tombstone regrows
-        // new cells only by recording and paying for these losses.
         super::take(p, half, u32::MAX);
     }
     e.body.as_mut().unwrap().sever(part);

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Holding, steering a surface and turning a cycle (cases 1216, 1217, 1221,
-//! 1223, 1226). The world is a small flora ecology: lineage 0 is the critters
-//! (taken, never held), the strain is a surface cut from it, and the world's
-//! own lineage is world-class.
-
 use crate::{
     Execution, Founding, Session,
     ecology::world_time::DETRITUS,
@@ -26,8 +18,6 @@ pub(crate) fn strain() -> Identity { Identity::Surface(STRAIN.into()) }
 
 pub(crate) fn keys(of: &[&str]) -> BTreeSet<Key> { of.iter().map(|k| (*k).into()).collect() }
 
-/// The world with a strain on site 0 and in host 12, a climate whose cycles
-/// may be turned by `turn` degrees, and the hosting rule where `hosting`.
 pub(crate) fn genesis(genes: &[&str], hosting: Option<Hosting>, turn: Option<i32>) -> Genesis {
     let mut g = Founding { seed: 17, sites: 3, population: 12, lineages: 1,
         cohort_size: 3, ecology: true, ..Default::default() }.generate().unwrap();
@@ -58,7 +48,6 @@ pub(crate) fn hosting() -> Option<Hosting> { Some(Hosting { period: 2, ..Hosting
 
 pub(crate) fn start(g: Genesis) -> Session { Session::new(g, Execution::Individuals).unwrap() }
 
-/// A joined participant of `s`.
 pub(crate) fn join(s: &mut Session) -> Id {
     s.command(Command::Join).unwrap().strip_prefix("participant:").unwrap().parse().unwrap()
 }
@@ -90,7 +79,6 @@ fn a_world_where_nobody_holds_and_no_shift_is_set_hashes_as_before() {
     join(&mut a);
     let state = serde_json::to_string(a.sim.state()).unwrap();
     assert!(!state.contains("\"held\"") && !state.contains("\"turn\""));
-    // Holding then letting go, and a turn of nought, leave nothing behind.
     let mut b = start(genesis(&GENES, None, Some(5)));
     let q = join(&mut b);
     let clean = b.sim.state_hash();
@@ -206,11 +194,9 @@ fn a_turn_moves_the_strain_read_from_temperature() {
     let (state, rules) = (sim.state(), &sim.genesis().rules);
     let body = state.population.get(12).unwrap();
     let at = (body.place, &state.sites[&body.place]);
-    // Long enough for a degree's slow strain to add up to a whole unit of matter.
     let owed = |turn: i64| (0..600).map(|t| crate::climate::owed_shifted(rules, 17,
         &state.lineages, body, at, t, turn)).sum::<u64>();
     assert_eq!(owed(0), (0..600).map(|t| crate::climate::owed(rules, 17, &state.lineages, body, at, t)).sum::<u64>());
-    // The flat equator sits at the band's top edge: five degrees hotter is five outside it.
     assert!(owed(5) > owed(0), "{} against {}", owed(5), owed(0));
     turn(&mut s, p, 5).unwrap();
     assert_eq!(s.sim.state().turn, 5);
@@ -241,7 +227,6 @@ fn a_session_of_holds_steers_turns_and_rounds_replays_and_reloads_to_one_hash() 
         assert_eq!(loaded.sim.state().turn, -4);
         assert_eq!(loaded.entries, s.entries);
     }
-    // The saved middle carries on to the same place.
     let mut carried = mid;
     carried.advance(4).unwrap();
     steer(&mut carried, p, &["gene:leak"], &["gene:rot"]).unwrap();

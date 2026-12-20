@@ -1,6 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-"""Measure a plant family from a saved field survey and its native parentage."""
 import argparse
 from bisect import bisect_left
 from collections import Counter
@@ -11,6 +8,8 @@ import sqlite3
 import subprocess
 
 from field_server import FieldTrip, saved_checkpoint
+
+CLI_DESCRIPTION = """Measure a plant family from a saved field survey and its native parentage."""
 
 
 def reopened(binary, save, ancestor):
@@ -26,8 +25,6 @@ def plant_lineage(founding, db, ancestor, end):
     for first, group in founding["population"]["groups"].items():
         if int(first) <= ancestor < int(first) + group["count"]:
             return group["entity"]["lineage"]
-    # A later-born ancestor has a recorded provision under its parent's
-    # cycle, even if the newborn immediately left the site.
     for (raw,) in db.execute("SELECT data FROM frames WHERE tick<=? ORDER BY tick", (end,)):
         for patch in json.loads(raw)["sites"]:
             for flow in patch["flows"]:
@@ -37,8 +34,6 @@ def plant_lineage(founding, db, ancestor, end):
 
 
 def inspect(directory, binary, ancestor=174, site=1):
-    # Frames are append-only. Read the committed head once and bound every
-    # query to it so a slow native replay never holds the viewer's write lock.
     database = (directory / "field.sqlite3").as_uri() + "?mode=ro"
     with closing(sqlite3.connect(database, uri=True)) as db:
         end, save = db.execute("SELECT tick,save FROM head WHERE id=1").fetchone()
@@ -72,7 +67,6 @@ def inspect(directory, binary, ancestor=174, site=1):
             frame = json.loads(data)
             if tick != expected or frame["tick"] != tick:
                 raise ValueError("Gap in field observations")
-            # Collect births before reading the newborn's first census.
             for i, patch in enumerate(frame["sites"]):
                 for flow in patch["flows"]:
                     src, dest = flow["from"], flow["to"]
@@ -124,13 +118,9 @@ def inspect(directory, binary, ancestor=174, site=1):
         for m in rows.values():
             if m["parent"] is not None and m["birth"] is None:
                 raise ValueError(f"No provision receipt for child {m['id']}")
-            # A travelling body is absent from every resident list, but its
-            # living state and journey are authoritative in the reopened head.
             if m["alive"] and m["birth"] and not m["dormant"] and end - m["birth"][0] >= interval and m["established"] is None:
                 m["established"] = [end, m["site"]]
             seen = end if m["alive"] else m["lastSeen"][0] if m["lastSeen"] else -1
-            # Animal ports can also take carrion. Keep transfers only where
-            # this same plant is evidenced alive at or after the meal.
             m["bites"] = [bite for bite in m["bites"] if bite[0] <= seen]
             m["survivedBite"] = any(bite[0] < seen for bite in m["bites"])
         daughters = [m for m in rows.values() if m["parent"] == ancestor]
@@ -146,7 +136,7 @@ def inspect(directory, binary, ancestor=174, site=1):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("binary", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--ancestor", type=int, default=174)

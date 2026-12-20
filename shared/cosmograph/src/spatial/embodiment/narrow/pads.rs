@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! A turning sole against voxel columns, using integer separating axes.
 use isometer_core::legs::{Bounds, Point, Rotation, UNIT};
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

@@ -1,43 +1,26 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A hunk's voxels: the same 8³ bricks `Ground` keeps, with its material
-//! ids, content-addressed in house brick order (y-major, then z, then x).
-//! Content is immutable; a change makes new content.
-
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::VolumeRef;
 use crate::ground::{AIR, BRICK, Brick, MAX_MATERIAL};
 
-/// A hunk's voxels, bricked as `Ground` bricks them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HunkContent {
-    /// Cells per axis; each at most the world's size cap.
     pub size: [u32; 3],
-    /// The `ceil(size / 8)` brick grid, y-major, then z, then x. Cells past
-    /// `size` in an edge brick are air.
     pub bricks: Vec<Brick>,
 }
 
-/// Why content does not hold together.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ContentError {
-    /// An axis of no cells, or past the cap.
     Size,
-    /// The brick list is not the grid `size` asks for.
     Bricks,
-    /// A cell past `size` is not air.
     Padding,
-    /// A material past the palette.
     Material,
 }
 
 const SIDE: u32 = BRICK as u32;
 
 impl HunkContent {
-    /// Air of this size.
     pub fn empty(size: [u32; 3]) -> Self {
         let grid = Self::grid_of(size);
         let n = grid.iter().map(|g| *g as usize).product();
@@ -47,8 +30,6 @@ impl HunkContent {
         }
     }
 
-    /// Content of this size whose cell `v` holds `material(v)`. Materials
-    /// past the palette are clamped to it, as `Ground::write` clamps.
     pub fn from_fn(size: [u32; 3], mut material: impl FnMut([u32; 3]) -> u8) -> Self {
         let grid = Self::grid_of(size);
         let mut bricks = Vec::with_capacity(grid.iter().map(|g| *g as usize).product());
@@ -78,12 +59,10 @@ impl HunkContent {
         size.map(|s| s.div_ceil(SIDE))
     }
 
-    /// Bricks per axis.
     pub fn grid(&self) -> [u32; 3] {
         Self::grid_of(self.size)
     }
 
-    /// The material at cell `v`; air outside the content.
     pub fn get(&self, v: [u32; 3]) -> u8 {
         if (0..3).any(|k| v[k] >= self.size[k]) {
             return AIR;
@@ -95,8 +74,6 @@ impl HunkContent {
         self.bricks.get(at).map_or(AIR, |brick| brick.get(local))
     }
 
-    /// Every cell that is not air, with its material, in house order: by
-    /// `y`, then `z`, then `x`.
     pub fn solid(&self) -> impl Iterator<Item = ([u32; 3], u8)> + '_ {
         let [sx, sy, sz] = self.size;
         (0..sy).flat_map(move |y| {
@@ -109,12 +86,6 @@ impl HunkContent {
         })
     }
 
-    /// Refuses content that does not hold together under the world's size
-    /// cap, so a hash is only ever taken of canonical bytes.
-    ///
-    /// # Errors
-    ///
-    /// The first [`ContentError`] found.
     pub fn check(&self, cap: u32) -> Result<(), ContentError> {
         if self.size.iter().any(|s| *s == 0 || *s > cap) {
             return Err(ContentError::Size);
@@ -151,9 +122,6 @@ impl HunkContent {
         Ok(())
     }
 
-    /// The content address: SHA-256 over a domain tag, the size, and each
-    /// brick's 512 material bytes in house brick order. The same on every
-    /// target, since nothing in it depends on the machine.
     pub fn volume_ref(&self) -> VolumeRef {
         let mut hash = Sha256::new();
         hash.update(b"isometer.hunk.content.v1");

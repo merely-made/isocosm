@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's actual Section, supplied by one admitted native mode window.
-//! The handle carries derived picture inputs; it never owns a Session.
-
 #[cfg(test)]
 mod presentation_tests;
 pub mod producer;
@@ -33,7 +27,6 @@ pub struct Snapshot {
     pub(crate) quarter_turn: u8,
     pub(crate) presentation: Option<Presentation>,
     pub(crate) revision: Option<u64>,
-    /// Where the played body sees from, when a perspective view asked.
     pub(crate) eye: Option<[f32; 3]>,
     presentation_key: Option<String>,
     source_scene: Option<Rc<SiteScene>>,
@@ -49,24 +42,18 @@ pub(crate) struct Presentation {
     pub bodies: section::BodyMode,
     pub budget: usize,
     pub light: f32,
-    /// How much enclosed ground darkens, 0 for none to 1.
     pub ambient_occlusion: f32,
-    /// The sky at the presented tick, from the sim (971).
     pub sky: isometer::LightBlock,
     pub terrain: section::TerrainStyle,
     pub terrain_y: f32,
     pub focus: Option<Id>,
-    /// The camera's body, dev or not: one of the subjects examination keeps
-    /// live in the hybrid rung.
     pub followed: Option<Id>,
-    /// The hybrid rung's sun quantum (1170).
     pub light_step: f32,
     pub body_display: isometer::BodyDisplay,
     pub selection: Option<section::BodySelection>,
     pub looking: section::perspective::Looking,
 }
 
-/// Rotate the default camera around world up, keeping its pitch.
 pub fn forward(quarter_turn: u8) -> [f32; 3] {
     let [x, y, z] = CameraMode::default().forward();
     match quarter_turn % 4 {
@@ -92,8 +79,6 @@ impl SceneHandle {
     pub fn last_error(&self) -> Option<String> {
         self.error.borrow().clone()
     }
-    /// Exact native owner, active token, native awareness and local region
-    /// are checked before lowering. A refusal withdraws previous input.
     pub fn update(
         &self,
         session: &Session,
@@ -106,8 +91,6 @@ impl SceneHandle {
         self.update_geometry(session, participant, window, mode, site, quarter_turn, None)
     }
 
-    /// The same owned-window admission, refined by actual caller geometry.
-    /// Native patch membership and Journey absence remain authoritative.
     pub fn update_sighted(
         &self,
         session: &Session,
@@ -129,8 +112,6 @@ impl SceneHandle {
         )
     }
 
-    /// An actual close-up lowers ONLY saved physical poses inside the same
-    /// admitted native window and awareness cut. No advisory layout is used.
     pub fn update_spatial(
         &self,
         session: &Session,
@@ -189,8 +170,6 @@ impl SceneHandle {
             } else if mode == Mode::Survival {
                 return Err("played member has no actual saved close-up geometry".into());
             } else {
-                // A creative lens's native window frames the picture only;
-                // it still supplies no missing body position or control.
                 mesocosm_runtime::runtime::placing::lift(&session.sim, site)?
             };
             let mut bodies = scene::placed_physical(&session.sim, site, &volume, &visible, game)?;
@@ -236,9 +215,6 @@ impl SceneHandle {
         result
     }
 
-    /// A product validates its own saved root bindings against this same
-    /// borrowed Session. The picture then uses the admitted local region's
-    /// current native body documents, and gives missing roots no layout pose.
     pub fn update_roots(
         &self,
         session: &Session,
@@ -439,8 +415,6 @@ fn lower(
     quarter_turn: u8,
     geometry: Option<(&InSite, &Sight)>,
 ) -> Result<Snapshot, String> {
-    // Use the explicitly watched site. The standalone first-site fallback
-    // is deliberately not a host admission or an access grant.
     let volume = match geometry {
         Some((space, _)) => space.volume().clone(),
         None => scene::lift(&session.sim, region.site)?,
@@ -462,8 +436,6 @@ fn lower(
         {
             return Err("native close-up body changed before lowering".into());
         }
-        // This advisory path has no authenticated saved root. Resident
-        // remains are rendered by update_spatial/update_roots instead.
         if !body.alive {
             continue;
         }
@@ -474,8 +446,6 @@ fn lower(
                 } else {
                     sight.targets.get(&body.id).copied()
                 };
-                // A truth/debug view can contain bodies without supplied geometry;
-                // the geometric scene omits them rather than inventing positions.
                 let Some(cell) = cell else {
                     continue;
                 };

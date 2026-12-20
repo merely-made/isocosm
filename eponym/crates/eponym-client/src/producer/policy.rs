@@ -1,36 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's presentation policy over the shared slab.
-//!
-//! The camera arithmetic itself is `isometer`'s [`SlabCamera`]: one
-//! orthographic slab between two world-vertical walls, one `clip_from_world`
-//! for the terrain rays and the body raster alike. What is Eponym's own is
-//! the *preset* — which way the section looks, how much world it shows, how
-//! deep it cuts, where it is panned — and how a subject is coloured and
-//! scaled. None of it reaches an intent.
-
 use std::num::NonZeroU64;
 
 use isometer::hybrid::{HybridPolicy, HybridSettings};
 use isometer::{SceneHost, SlabCamera, SubjectKey};
 
-/// The material every part is drawn in. 245 is the core's flat white tone, so
-/// the colour a pixel carries is the body's tint times a face shade and
-/// nothing else. Configurable, because the palette is presentation.
 pub const BODY_MATERIAL: u8 = 245;
 
-/// Body-document voxel units per world voxel. The anatomy's units are its own:
-/// the fixture's root is four units tall inside a two-voxel motion envelope, so
-/// a quarter puts a body at roughly the height the solver collides at.
 pub const BODY_SCALE: f32 = 0.25;
 
-/// Image settings for the session viewport. Contact and inspection continue
-/// to use the current anatomy in either mode. Projected sizes count scene
-/// render pixels before nearest-neighbour upscaling.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BodyQuality {
     #[default]
@@ -88,25 +64,17 @@ impl SceneHost for BodyPresentation {
     }
 }
 
-/// Presentation policy the host owns. None of it reaches an intent.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CameraPolicy {
-    /// Which way the section looks. Any direction with a horizontal component;
-    /// straight down has no wall to stand a slab on and is refused.
     pub forward: [f32; 3],
-    /// Half the world height the frame shows, in voxels.
     pub half_height: f32,
-    /// How much world the slab keeps between its two vertical cuts.
     pub depth: f32,
-    /// Added to the follow centre, in world voxels.
     pub pan: [f32; 3],
 }
 
 impl Default for CameraPolicy {
     fn default() -> Self {
         Self {
-            // A shallow oblique: enough lean to read relief, shallow enough
-            // that a standing body keeps its height.
             forward: [0.70, -0.28, 0.70],
             half_height: 10.0,
             depth: 48.0,
@@ -116,13 +84,6 @@ impl Default for CameraPolicy {
 }
 
 impl CameraPolicy {
-    /// This preset as one shared slab camera, or `None` when the numbers
-    /// cannot frame anything.
-    ///
-    /// The forward vector is normalized here rather than handed over raw:
-    /// [`SlabCamera`] takes a host's vector exactly as supplied, and its reach
-    /// is read off a wall built from that vector, so an unnormalized preset
-    /// would cut the slab at a different depth than this policy declares.
     pub fn camera(self, centre: [f32; 3], aspect: f32) -> Option<SlabCamera> {
         let centre = [0, 1, 2].map(|i| centre[i] + self.pan[i]);
         SlabCamera::new(
@@ -135,16 +96,11 @@ impl CameraPolicy {
     }
 }
 
-/// Which camera the scene is seen through, and the perspective presets
-/// (cases 1131, 1140): the shared views, `isometer`'s.
 pub use isometer::{PerspectivePolicy, View};
 
-/// How a subject is coloured. Identity, not decoration: the tests read it back.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Appearance {
-    /// The played subject.
     pub played: [f32; 3],
-    /// Everyone else.
     pub other: [f32; 3],
     pub material: u8,
     pub scale: f32,
@@ -180,8 +136,6 @@ mod tests {
             .unwrap()
     }
 
-    /// Every view keeps its ground within the first terrain residency band,
-    /// the one the atlas budget holds (cases 1131, 1140).
     #[cfg(feature = "r1-proof")]
     #[test]
     fn every_view_frames_ground_the_residency_budget_holds() {

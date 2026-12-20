@@ -1,6 +1,3 @@
-//! VTT content proposals, maps, private stores and derived campaign readings.
-//! Native nouns, accepted history, knowing and polity acts belong to Cosmograph.
-
 mod collaboration;
 mod content;
 pub use content::*;
@@ -12,9 +9,6 @@ pub use store::CampaignStore;
 use isocosm_core::{Facing, MapDocument, SheetData, Token, TokenId};
 use serde::{Deserialize, Serialize};
 
-/// A generated or authored map retained in the campaign registry. The active
-/// board remains `GameSnapshot::map`; this record carries scale and traversal
-/// metadata that the substrate itself does not interpret.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CampaignMap {
     pub id: String,
@@ -28,8 +22,6 @@ pub struct CampaignMap {
     pub encounter_anchors: Vec<EncounterAnchor>,
 }
 
-/// Lower a portable map proposal, interning its authored string vocabulary
-/// into a `MapDocument`.
 pub trait LowerMap {
     fn lower(&self, scale: MapScale) -> Result<CampaignMap, MapProposalError>;
 }
@@ -68,14 +60,11 @@ impl LowerMap for LocalMapProposal {
     }
 }
 
-/// Lower a campaign draft's map with its inhabitants as tokens and sheets.
 pub trait LowerDraftMap {
     fn lower(&self) -> Result<CampaignMap, MapProposalError>;
 }
 
 impl LowerDraftMap for DraftMap {
-    /// Inhabitants are validated before any is installed, so a bad generated
-    /// person cannot escape as a partial map.
     fn lower(&self) -> Result<CampaignMap, MapProposalError> {
         self.validate()?;
         let mut lowered = self.map.lower(self.scale)?;
@@ -85,9 +74,6 @@ impl LowerDraftMap for DraftMap {
             for (key, value) in &inhabitant.stats {
                 sheet.set_int(key, *value);
             }
-            // A sheet's display name is ordinary text data. Keep it separate
-            // from the generated numeric vocabulary even if a generator chose
-            // the same key in its number map.
             sheet.set_text("name", &inhabitant.name);
             lowered.document.tokens.push(Token {
                 id,

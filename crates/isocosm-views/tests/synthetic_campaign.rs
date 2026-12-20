@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cosmograph::asserted::Assertion;
 use isocosm_views::{synth_world, SYNTH_PARTY};
 

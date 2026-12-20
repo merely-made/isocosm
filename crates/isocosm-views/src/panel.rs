@@ -1,8 +1,3 @@
-//! The side panel: map facts, edit modes, the tile-kind palette, and
-//! undo/redo/save/load. Every control is a clickable div; the palette
-//! swatches take their color from the same `tile-<kind>` classes the
-//! board uses, so the palette can never drift from the tileset.
-
 use cambium::{
     TextInput, caret_text_field, clickable, disclosure_with, el, lens, request_focus,
     segmented_control, text,
@@ -18,16 +13,11 @@ fn next_template_kind(k: TemplateKind) -> TemplateKind {
     TemplateKind::ALL[(i + 1) % TemplateKind::ALL.len()]
 }
 
-/// Messages: the whisper composer (start typing, cycle target) and the
-/// message log.
 fn messages_section(ui: &UiState) -> UiChild {
     let target = ui
         .whisper_target
         .clone()
         .unwrap_or_else(|| "table".to_owned());
-    // The composer is the catalog field, the way the `>` line is: opening the
-    // lane requests the caret, and the host's text seam then owns the caret,
-    // the selection and IME. Closed, the row is the hint it always was.
     let draft: UiChild = if ui.composing {
         let field: UiChild = Box::new(lens(
             |draft: &mut TextInput| request_focus(caret_text_field(draft, &[]), true),
@@ -75,11 +65,6 @@ fn messages_section(ui: &UiState) -> UiChild {
     )
 }
 
-/// Measure controls: template shape toggle, size stepper, and the
-/// distance readout (from the clicked anchor to the hovered tile).
-///
-/// Rides half the panel's width beside the dice, so the two short sections
-/// cost one heading between them rather than one each.
 fn measure_controls(ui: &UiState) -> UiChild {
     let dist = match ui.measured_distance() {
         Some(d) => format!("size {} · dist {d}", ui.template_size),
@@ -137,8 +122,6 @@ fn sprite_swatch(ui: &UiState, sprite: &'static str) -> UiChild {
     ))
 }
 
-/// One turn-list row: click selects the token, the trailing toggle
-/// moves it in or out of the turn order (out = free movement).
 fn turn_row(ui: &UiState, id: TokenId) -> UiChild {
     let token = ui.map.token(id).expect("row for a live token");
     let listed = ui.turns.contains(id);
@@ -208,7 +191,6 @@ fn dice_button(label: &'static str, expr: &'static str) -> UiChild {
     ))
 }
 
-/// Initiative controls: a mode toggle (individual / side) and a roll.
 fn init_controls(ui: &UiState) -> UiChild {
     Box::new(
         el(
@@ -236,9 +218,6 @@ fn action_button(label: &'static str, enabled: bool, act: fn(&mut UiState)) -> U
     styled_action_button("btn", label, enabled, act)
 }
 
-/// A Map-row verb. Narrower than [`action_button`] because Undo, Redo, Save,
-/// Load and the pixel-grid toggle share one 200px line; at the full button
-/// scale the toggle wrapped to a second row, which is the panel diet's §3.2.
 fn map_button(label: &'static str, enabled: bool, act: fn(&mut UiState)) -> UiChild {
     styled_action_button("btn btn-mini", label, enabled, act)
 }
@@ -260,18 +239,6 @@ fn styled_action_button(
     ))
 }
 
-/// The board's pixel-grid setting, kept beside the Map controls.
-///
-/// There is no settings umbrella. The terrain memory preference added on
-/// 2026-09-27 has its own row below these verbs; pixel rounding still lasts
-/// for this session. This toggle sits with the other Map verbs, and it is
-/// keyboard-free on purpose: the single-letter vocabulary is small and spent.
-/// `px-grid` is the class the harness receipt targets it by.
-///
-/// The label is `px` rather than `px grid: on` because the five Map verbs have
-/// to share one 200px line (the panel diet's §3.2); the state it used to spell
-/// out is carried by `btn-active`, which is how the row's other toggles read
-/// anyway.
 fn pixel_grid_button(ui: &UiState) -> UiChild {
     let on = ui.integer_pixel_rounding;
     let class = if on {
@@ -285,10 +252,6 @@ fn pixel_grid_button(ui: &UiState) -> UiChild {
     ))
 }
 
-/// The `>` command line: the live draft while active, then the last `>find`
-/// result list. Distinct from the whisper composer (which shares the `>`
-/// display prefix) by its own `cmd-*` classes. Renders nothing when idle and
-/// empty, so it costs a table that never opens it exactly one empty div.
 fn command_line(ui: &UiState) -> UiChild {
     let mut rows: Vec<UiChild> = Vec::new();
     if ui.command_active {
@@ -308,39 +271,8 @@ fn command_line(ui: &UiState) -> UiChild {
     Box::new(el("div", rows).attr("class", "cmd-box"))
 }
 
-/// Turns, behind the catalog `disclosure` — the panel diet's cut 5.
-///
-/// The whole section rides in the panel: the round-and-time line, the
-/// initiative list, the turn verbs, the initiative controls, and the row of
-/// overlay verbs that has always sat with them. At 258 logical px it was the
-/// panel's largest section and the diet's last cut, and
-/// `design_docs/2026-09-03_side_panel_diet_plan.md` stopped it on the catalog
-/// boundary: cambium's `disclosure` was `View<DisclosureState, ()>`, so a row
-/// calling `ui.select_token(id)` could not live in its panel, and neither
-/// `lens` nor `map_state` projects *up* from the child state to reach one.
-///
-/// It is state-generic now (mere `crates/cambium/cambium/src/disclosure.rs`):
-/// the [`cambium::DisclosureState`] is an input the caller owns and the toggle
-/// comes back through `on_toggle`, so the rows below stay ordinary views over
-/// [`UiState`] and the cut lands with every control still calling its own verb.
-///
-/// Expanded by default, so nothing moved for a table that never touches the
-/// trigger; the room is there for one that does. `disclosure_with` rather than
-/// `disclosure` because the trigger carries its own open/closed marker as
-/// text — the catalog draws that marker with a `::before`, and a glyph the
-/// application emits is one less thing riding on the sheet.
-///
-/// The marker is `[-]` / `[+]` rather than the catalog's `▾` / `▸` because the
-/// headed capture of 2026-09-04 rendered those two as tofu: this stack's font
-/// fallback resolves Latin-1 (the panel's own `·` in `Dice · Measure` paints)
-/// but not Geometric Shapes. ASCII is what is proven to render here, and the
-/// bracketed pair says expand/collapse without borrowing `>`, which already
-/// means "whose turn" one row below and "command line" three sections up.
 fn turns_section(ui: &UiState) -> UiChild {
     let rows: Vec<UiChild> = vec![
-        // The location's time: round from the turn order, ticks from the clock.
-        // Only meaningful once a campaign map is active; a bare board keeps no
-        // clock, so this line stays quiet there.
         Box::new(
             el(
                 "div",
@@ -378,9 +310,6 @@ fn turns_section(ui: &UiState) -> UiChild {
                 "div",
                 (
                     action_button("End turn", true, |ui| ui.end_turn()),
-                    // The downtime verb: rounds tick the clock by themselves;
-                    // these are for the stretches no turn order measures. DM
-                    // controls, like the other authoring buttons.
                     action_button("+1 time", ui.can_edit_inventory, |ui| ui.pass_time(1)),
                     action_button("+10 time", ui.can_edit_inventory, |ui| ui.pass_time(10)),
                 ),
@@ -420,15 +349,6 @@ fn turns_section(ui: &UiState) -> UiChild {
 }
 
 pub fn side_panel(ui: &UiState) -> UiChild {
-    // The mode row is a one-of-N choice, so it is the catalog's
-    // `segmented_control`. It writes only `mode_selection`; the host's
-    // `pump_selection_rows` sees the divergence from `ui.mode` and commits it,
-    // the same bridge the pace and stance rows use.
-    //
-    // `mode-grid` lays the same nine verbs two to a row (see `theme`): stacked
-    // they cost 144 of the design's 820 logical pixels, which is what the panel
-    // diet's §3.1 went after first. The chips keep their verbs, their order and
-    // their click path; only the sheet changed.
     let mode_items = crate::state::mode_items();
     let modes: UiChild = Box::new(lens(
         move |sel: &mut cambium::SelectionState| segmented_control(sel, &mode_items),
@@ -501,10 +421,6 @@ pub fn side_panel(ui: &UiState) -> UiChild {
         ),
         turns_section(ui),
         crate::native_events::panel(ui),
-        // Dice and Measure share one heading and one line of the panel's width
-        // (the diet's §3.3): two short sections stacked cost two headings and
-        // the gap between them, and neither one fills 200px on its own. Every
-        // button is where it was, one click away, in the same order.
         Box::new(el("div", text("Dice · Measure")).attr("class", "side-heading")),
         Box::new(
             el(
@@ -543,17 +459,7 @@ pub fn side_panel(ui: &UiState) -> UiChild {
         messages_section(ui),
         Box::new(el("div", text(ui.status.clone())).attr("class", "side-status")),
     ];
-    // The key hints are a crib for the one state where a key does something
-    // other than what the buttons above already say: a target pick is armed and
-    // Escape has to be findable. Standing there always, they cost the panel two
-    // wrapped lines it does not have (the diet's §3.4). Not while composing:
-    // a text field holds the keyboard then, so pan, face and end-turn are not
-    // what the arrows and Enter do, and the status line already reads
-    // `whisper (enter send, esc cancel)` (Mark, 2026-09-03).
     if ui.picking_target() {
-        // Read off the one declared keymap the host dispatches through (M3 of
-        // the isomere plan), so the crib cannot outlive a binding across the
-        // crate boundary between this panel and `key_intercept`.
         children.push(Box::new(
             el("div", text(crate::keymap::key_hint())).attr("class", "side-hint"),
         ));

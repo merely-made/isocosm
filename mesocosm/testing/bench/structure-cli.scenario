@@ -1,5 +1,3 @@
-# --start from generate-start: seed 1, radial, feelers, 6 stretches, length 3,
-# consumer. Literal hash observed independently through the bench controls.
 wait 1200
 assert snap ready == yes
 assert snap structure-layout == radial

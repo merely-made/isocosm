@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A subject's acts as native commands: arriving, naming, walking, seeing,
-//! carrying, eating, rest and the exertion each costs (767), admitting its
-//! anatomy and wearing an item.
-
 use cosmograph::history::Command;
 use cosmograph_overlay::eponym::{EponymHandoff, EponymIntent, PlayerAct, PlayerActKind};
 use cosmograph_overlay::{EntityHandle, Pointable};
@@ -171,7 +164,6 @@ impl GameState {
                     self.act(subject, Some(item.0), SPENT)?;
                 }
                 self.act(subject, None, RESTS)?;
-                // Healing waits for checkpoint 10 (712): nothing recovers yet.
                 let revision = self.records[&subject].revision;
                 let fatigue = self.need(subject, ENERGY);
                 let event = GameEvent::Rested {
@@ -218,7 +210,6 @@ impl GameState {
                     return Err(AnatomyError::SeveredPart(*part).into());
                 }
                 let (_, died, mut events) = self.harm(tick, subject, 0, &[*part])?;
-                // The debug injury it replaces was a fall; its cause stays.
                 if died {
                     events.push(GameEvent::Died { tick, subject, cause: DeathCause::Fall });
                 }
@@ -367,8 +358,6 @@ impl GameState {
         })
     }
 
-    /// An outsider arrives standing at `at`, its profile drawn from its
-    /// seed, holding full reserve and energy (235).
     fn generate(
         &mut self,
         tick: Tick,
@@ -447,7 +436,6 @@ impl GameState {
             .ok_or(MovementError::MissingSubject(subject))?)
     }
 
-    /// How far `subject` is below full in `account`.
     pub(super) fn need(&self, subject: SubjectId, account: &str) -> u16 {
         let Some(e) = self
             .entity(subject)
@@ -459,8 +447,6 @@ impl GameState {
         want.map_or(0, |w| w.deficit().min(100) as u16)
     }
 
-    /// What an act costs: `hunger` spent from the reserve, `fatigue` from
-    /// energy, a unit a process (767).
     pub(super) fn exert(
         &mut self,
         subject: SubjectId,
@@ -478,7 +464,6 @@ impl GameState {
         Ok(events)
     }
 
-    /// Items worn on `lost` parts fall where their wearer stands.
     pub(super) fn release_worn(
         &mut self,
         subject: SubjectId,

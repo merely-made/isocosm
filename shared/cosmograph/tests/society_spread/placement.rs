@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Placing owned site stock into an identity retains or closes exact claims (846, 849, 850).
 use super::*;
 
 #[test]

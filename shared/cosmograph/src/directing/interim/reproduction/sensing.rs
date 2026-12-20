@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1071 under A1's three-epoch measurement and qualification predicate:
-//! the played and bodied candidate forms with every form sensing and without.
-//! Only `Bodies::sensing` changes; site-grain ecology, no receipts written.
-//! On 2026-11-01 each draw's save failed its replay on main before 1071
-//! (the take-up refusal in the sim execution plan's Findings); measured with replay
-//! set aside, all 40 pairs ran identical histories.
 use super::*;
 
 #[test]
@@ -39,7 +30,6 @@ fn sensing_keeps_the_a1_gate() {
             totals.push((form, sensing, qualified));
         }
     }
-    // Sensing may not cost a form a draw that qualifies without it.
     for pair in totals.chunks(2) {
         let [(form, _, off), (_, _, on)] = [pair[0], pair[1]];
         assert!(on >= off, "A1 gate, form={}: {on}/20 sensing against {off}/20 without", form.name());

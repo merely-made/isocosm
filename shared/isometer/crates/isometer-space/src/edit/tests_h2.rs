@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H2's checks over seeded draws (hunks plan): edits by content, the
-//! oriented box and the wall, each beside a control that must fail.
-
 use super::tests::{SIDE, edits};
 use super::*;
 use crate::fixture::Grid;
@@ -13,8 +7,6 @@ use crate::{SiteId, draw};
 use isometer_core::ground::AIR;
 use std::collections::BTreeMap;
 
-/// `edits(71, Grid::drawn(23, 3, 2, 64, false), 48)` as postcard bytes,
-/// written by the code before `Stamp` and the three new shapes existed.
 const BEFORE: &str = include_str!("pre_stamp_edits.hex");
 
 fn hex(s: &str) -> Vec<u8> {
@@ -37,8 +29,6 @@ fn quat(seed: u64, i: u64) -> Quat {
     Quat::normalized(c).unwrap_or(Quat::IDENTITY)
 }
 
-/// Every cell `edit` writes over the columns it can touch, read with the
-/// content `a` holds.
 fn cells<A: Atlas + ?Sized>(a: &A, edit: &Edit, m: Materials) -> BTreeMap<[i64; 3], u8> {
     let [lo, hi] = edit.shape.extent(a).unwrap();
     let held = edit.shape.held(a).unwrap();
@@ -56,9 +46,6 @@ fn cells<A: Atlas + ?Sized>(a: &A, edit: &Edit, m: Materials) -> BTreeMap<[i64; 
     out
 }
 
-/// Content lifted from `v`'s solid cells (neither air nor water) under a
-/// box at `at` of `size`, laid out so that cell `v` sits at
-/// `at + rotation.cell(v)`.
 fn lifted(v: &Volume, at: [i64; 3], size: [u32; 3], rotation: CubeRotation) -> HunkContent {
     let m = v.materials;
     HunkContent::from_fn(size, |c| {
@@ -77,7 +64,6 @@ fn edits_serialized_before_this_phase_read_the_same() {
     let grid = Grid::drawn(23, 3, 2, SIDE, false);
     assert_eq!(read, edits(71, &grid, 48));
     assert_eq!(postcard::to_allocvec(&read).unwrap(), bytes);
-    // Control: a stamp is a new variant, not a renumbered old one.
     let stamp = postcard::to_allocvec(&Op::Stamp).unwrap();
     for old in [Op::Carve, Op::Fill(2)] {
         assert_ne!(postcard::to_allocvec(&old).unwrap()[0], stamp[0]);
@@ -127,11 +113,9 @@ fn a_carve_then_a_stamp_of_the_same_content_restores_the_ground() {
         assert!(replayed.same_cells(&bare), "draw {i}");
         let mut applied = bare.clone();
         applied.apply(&grid, site, &carve).unwrap();
-        // Control: the carve alone took something.
         assert!(!applied.same_cells(&bare), "draw {i}");
         applied.apply(&grid, site, &stamp).unwrap();
         assert!(applied.same_cells(&bare), "draw {i}");
-        // What the carve takes, the stamp gives back.
         let took = tally(&grid, site, &[], &carve).unwrap();
         let gave = tally(&grid, site, &both[..1], &stamp).unwrap();
         for (m, n) in &took {
@@ -157,8 +141,6 @@ fn an_oriented_box_at_a_cube_rotation_selects_the_box() {
         let turn = rotation(1402, i);
         let w = turn.matrix();
         let world = [0, 1, 2].map(|k| (max[k] - min[k]) as u64);
-        // Local half-extents: the world half along whichever axis each local
-        // axis turns onto.
         let half = [0, 1, 2].map(|j| world[(0..3).find(|&k| w[k][j] != 0).unwrap()]);
         let boxed = Edit {
             op: Op::Carve,
@@ -179,7 +161,6 @@ fn an_oriented_box_at_a_cube_rotation_selects_the_box() {
             cells(&grid, &boxed, m),
             "{oriented:?}"
         );
-        // Control: the same box at a free quat selects other cells.
         let free = Edit {
             op: Op::Carve,
             shape: Shape::OrientedBox {
@@ -193,7 +174,6 @@ fn an_oriented_box_at_a_cube_rotation_selects_the_box() {
     assert!(differs > 100);
 }
 
-/// The oracle for a box: the quat's own Q30 matrix, cell by cell.
 fn in_box(centre: [i64; 3], half: [u64; 3], q: Quat, p: [i64; 3]) -> bool {
     let m = q.matrix();
     let d = [0, 1, 2].map(|k| i128::from(2 * p[k] + 1 - centre[k]));
@@ -203,8 +183,6 @@ fn in_box(centre: [i64; 3], half: [u64; 3], q: Quat, p: [i64; 3]) -> bool {
     })
 }
 
-/// The oracle for a wall: nearest point on each segment by brute rational
-/// comparison over the column.
 fn in_wall(points: &[[i64; 3]], thickness: u64, height: u64, p: [i64; 3]) -> bool {
     let c = [2 * p[0] + 1, 2 * p[1] + 1, 2 * p[2] + 1].map(i128::from);
     let segs: Vec<_> = match points {
@@ -280,7 +258,6 @@ fn new_shapes_hold_exactly_the_cells_whose_centres_lie_inside() {
     assert!(seen > 1000, "the draws held almost nothing");
 }
 
-/// Every square border: each side meeting each side, either way round.
 fn borders() -> impl Iterator<Item = Border> {
     (0..4u8).flat_map(|side| {
         (0..4u8).flat_map(move |enters| {
@@ -348,7 +325,6 @@ fn new_shapes_read_across_any_border_hold_the_same_cells() {
                     mapped,
                     "shape {i} across {border:?}"
                 );
-                // Through and back is the shape it was, for content.
                 if let Shape::Content { flipped, .. } = read.shape {
                     mirrored +=
                         u32::from(flipped != matches!(shape, Shape::Content { flipped: true, .. }));

@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! S3's receipt: one sortie and return, the joint proof.
-//!
-//! The done-conditions, each as an assertion: the whole run replays to the
-//! same hash; a tag-in occurs mid-action under the pre-agreed pact; an
-//! injury persists as a body-revision fact; a post-sortie answer is
-//! explained by a deed from the sortie; and the canary holds, watched on a
-//! companion who refused and cannot be moved by anything.
-
 use eponym_sortie::scene;
 use eponym_sortie::sortie::SortieEvent;
 use eponym_play::identity::{BodyRevisionId, ControlIntent, Tick};
@@ -88,8 +74,6 @@ fn a_tag_in_occurs_mid_action_under_the_pact() {
         })
         .expect("the sortie never returned");
 
-    // Mid-action: after departure, before the return, and the rescue was a
-    // walk rather than a reach from where she stood.
     assert!(tick_of(invoked).0 > scene::DEPART.0);
     assert!(
         tagged_out.0 > tagged_in.0.0,
@@ -98,7 +82,6 @@ fn a_tag_in_occurs_mid_action_under_the_pact() {
     assert!(tagged_out.0 < returned.0);
     assert_eq!(tagged_in.1, SELA);
 
-    // The control log carries the same story, and control came home.
     assert!(
         sortie
             .control
@@ -109,8 +92,6 @@ fn a_tag_in_occurs_mid_action_under_the_pact() {
     assert_eq!(sortie.control.played(), AUD);
     assert!(!sortie.control.tagged_in());
 
-    // The tending exercised the pact's standing agreement and stood by the
-    // fallen: both deeds are in the log, done by Sela to Aud.
     let deeds = sortie.society.deeds();
     let (sela, aud) = (sortie.society.id(SELA), sortie.society.id(AUD));
     assert!(deeds.iter().any(|deed| deed.doer == sela
@@ -132,11 +113,8 @@ fn an_injury_persists_as_a_body_revision_fact() {
         .expect("the played body was never wounded");
     assert!(wound.fell > eponym_sortie::sortie::SAFE_FALL);
 
-    // The wound is the sim's: the body after the sortie is the one the
-    // wound left, a lost cell and no new revision (717).
     assert_eq!(BodyRevisionId(sortie.society.body_revision(AUD)), wound.revision);
 
-    // And the wound law is uniform: Bram took the same scarp, undowned.
     assert!(sortie.wounds.iter().any(|wound| wound.subject == BRAM));
     assert!(
         !sortie
@@ -149,15 +127,10 @@ fn an_injury_persists_as_a_body_revision_fact() {
 
 #[test]
 fn a_sortie_deed_explains_a_later_answer() {
-    // The ask S2 saw counteroffered: danger 4, one past the 3 Sela would
-    // carry. Before the sortie, the same answer again.
     let mut before = scene::settled_society();
     let asked = scene::ask_again(&mut before, scene::DEPART);
     assert!(matches!(asked.verdict, Verdict::Counteroffer(_)));
 
-    // After the sortie, the same ask is accepted, and the premises cite
-    // the share on the walk home: one deed from the sortie is exactly the
-    // margin between "not for anyone" and "for you".
     let (_, sortie) = scene::played_through();
     let mut society = sortie.society;
     let shared_at = sortie
@@ -185,9 +158,6 @@ fn a_sortie_deed_explains_a_later_answer() {
 
 #[test]
 fn a_refusal_stands_and_nobody_is_ordered() {
-    // The canary. Aud abandons Bram on the eve; Bram refuses the
-    // expedition; the sortie goes without a scout and nothing in the crate
-    // can put him on the march.
     let (answers, sortie) = scene::grudged();
 
     let bram = answers
@@ -201,18 +171,14 @@ fn a_refusal_stands_and_nobody_is_ordered() {
             .any(|premise| matches!(premise, Premise::TrustAsked { met: false, .. }))
     );
 
-    // He stood at home the whole run: every trail row holds him at the
-    // muster point.
     assert!(sortie.done(), "the sortie still comes home without a scout");
     let start = sortie.trail()[0].clone();
     for row in sortie.trail() {
         assert_eq!(row[1], start[1], "the refused companion moved");
     }
 
-    // The one who never marched is never wounded and never cited.
     assert!(sortie.wounds.iter().all(|wound| wound.subject != BRAM));
 
-    // And Odris, who holds no part at all, stands likewise.
     for row in sortie.trail() {
         assert_eq!(row[2], start[2], "a partless companion moved");
     }
@@ -223,7 +189,6 @@ fn a_refusal_stands_and_nobody_is_ordered() {
 fn the_negotiation_is_real_and_the_agreement_closes() {
     let (answers, sortie) = scene::played_through();
 
-    // Bram's part exists because he said yes, with premises.
     let bram = answers
         .iter()
         .find(|answer| answer.by == sortie.society.id(BRAM))
@@ -231,8 +196,6 @@ fn the_negotiation_is_real_and_the_agreement_closes() {
     assert_eq!(bram.verdict, Verdict::Accept);
     assert!(!bram.premises.is_empty());
 
-    // The expedition agreement was formed at departure and ended for
-    // WorkDone at the return: a whole bounded arrangement inside one run.
     let outing = sortie
         .society
         .agreements()

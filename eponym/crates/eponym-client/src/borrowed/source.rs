@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cambium_rootstock::{ProducedTexture,ProducerContext,TextureProducer};
 use isometer::{BodySignature,DeclaredExtentVolumes,FrameRequest,GroundTerrain,Scene,SceneBody,
@@ -138,9 +135,6 @@ impl SceneSource for Source {
     fn retire(&mut self) {self.scene=None;self.gpu=None;self.terrain=None;self.blank=None;self.presented=None;self.size=[0;2];}
 }
 
-/// MotionPose is the accepted feet centre. Rotate the document about its
-/// native root, then stand its rotated horizontal centre at those exact quanta.
-/// SceneBody's existing grounded lowering supplies the document's floor.
 fn feet_pose(body:&eponym_play::contract::mode::PictureBody,scale:f32)->isometer::Pose {
     use isometer::core::Yaw;
     let feet=body.pose.position.map(|n|n as f32/eponym_play::MOTION_SCALE as f32);

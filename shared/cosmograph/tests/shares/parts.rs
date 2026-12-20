@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Whole-prey quotas stay intact; coincident bites share their chosen part.
 use super::*;
 use cosmograph::{Session, anatomy, flows::Holder, geometry::{Body, Sketch}};
 
@@ -32,8 +28,6 @@ fn fixture(stock: [u64; 2], wants: [u64; 2], same_part: bool) -> Genesis {
         },
     ))));
     let of = ["test:a".to_string()];
-    // A bounded fixture search, then exact native draws in the real test.
-    // Neither the production draw nor the actors' planned action IDs change.
     let seed = (0..128).find(|seed| {
         let a = anatomy::bitten(prey, &of, cosmograph::draw(*seed, "bite", &[0]));
         let b = anatomy::bitten(prey, &of, cosmograph::draw(*seed, "bite", &[1]));

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::projects::{DecisionPolicy, DebitPreview};
 
@@ -55,8 +52,6 @@ impl Simulation {
             constitution:crate::digest(&proposal.constitution),process:process.into(),phase }
     }
 
-    /// Quote the actual scoped native body process. Exact current stock lots
-    /// remain selected by the caller and are checked by owned_act at admission.
     pub fn prepare_institution(&self, change: &Change) -> Result<DebitPreview> {
         let (participant,actor,key,process,target,cause,phase) = match change {
             Change::Approve { participant,actor,proposal,process:Some(process),target,cause,.. } =>

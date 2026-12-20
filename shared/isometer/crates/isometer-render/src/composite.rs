@@ -1,27 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Compositing a layer over a rendered frame.
-//!
-//! Vello overwrites its entire target (`ColorLoad::Load` is documented as
-//! clear-to-transparent), so HUD content cannot be rasterized straight onto
-//! the game's surface. It renders into its own transparent texture, and this
-//! pass blends that texture over the frame at a destination rectangle.
-//!
-//! Premultiplied-alpha blending, because that is what vello emits.
-//!
-//! **Named for the operation, not a position.** An earlier cut called this
-//! `Overlay`, which is cambium's word for anchored floating UI (`overlay_at`,
-//! `OverlaySurface`) and means a *thing*, not an act. `composite` is the
-//! stack's existing word for blending layers into a frame, matching
-//! netrender's `Compositor` and `paint_list_render::composite`.
-
 use wgpu::util::DeviceExt;
 
-/// The blit-with-blend pipeline. Built once per (device, surface format).
 pub struct Composite {
     pipeline: wgpu::RenderPipeline,
     layout: wgpu::BindGroupLayout,
@@ -31,7 +9,6 @@ pub struct Composite {
 const SHADER: &str = r#"
 @group(0) @binding(0) var content: texture_2d<f32>;
 @group(0) @binding(1) var content_sampler: sampler;
-// Destination corners in NDC: (left, top, right, bottom).
 @group(0) @binding(2) var<uniform> dest: vec4<f32>;
 
 struct VsOut {
@@ -119,7 +96,6 @@ impl Composite {
                 entry_point: Some("fs"),
                 targets: &[Some(wgpu::ColorTargetState {
                     format,
-                    // Premultiplied source over destination.
                     blend: Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING),
                     write_mask: wgpu::ColorWrites::ALL,
                 })],
@@ -144,10 +120,6 @@ impl Composite {
         }
     }
 
-    /// Blends `content` over `target` at a pixel rectangle of the frame.
-    ///
-    /// `dest` is `(x, y, width, height)` from the frame's top-left;
-    /// `frame` is the target's full pixel size.
     #[allow(clippy::too_many_arguments)]
     pub fn draw(
         &self,
@@ -161,16 +133,12 @@ impl Composite {
     ) {
         let (x, y, w, h) = dest;
         let (fw, fh) = (frame.0.max(1) as f32, frame.1.max(1) as f32);
-        // Pixel rect to NDC corners; y flips because NDC grows upward.
         let ndc = [
             x / fw * 2.0 - 1.0,
             1.0 - y / fh * 2.0,
             (x + w) / fw * 2.0 - 1.0,
             1.0 - (y + h) / fh * 2.0,
         ];
-        // Each encoded draw needs immutable rectangle data. Reusing one
-        // queue-written uniform here makes every draw in a command buffer see
-        // the final draw's rectangle when the GPU eventually executes it.
         let rect = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("composite dest"),
             contents: bytemuck::cast_slice(&ndc),
@@ -203,7 +171,6 @@ impl Composite {
                 depth_slice: None,
                 resolve_target: None,
                 ops: wgpu::Operations {
-                    // Blending over what the frame already holds.
                     load: wgpu::LoadOp::Load,
                     store: wgpu::StoreOp::Store,
                 },

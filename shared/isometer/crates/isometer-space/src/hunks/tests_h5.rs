@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H5's checks over seeded draws (the hunks plan): the point test agrees
-//! with the cell test at cell centres; splits are the same whatever order
-//! bricks are visited in and on every run; islands are the store's and not
-//! a window's; a flood at its budget anchors; a child over the cap divides
-//! into joined pieces; weld then lift returns the content; and voxels are
-//! conserved by material across every operation. Each beside a control.
-
 use super::split::components_visiting;
 use super::*;
 use crate::draw;
@@ -30,7 +20,6 @@ fn weight(m: u8) -> u64 {
     u64::from(m) + 1
 }
 
-/// Drawn content up to `most` a side, about two thirds solid.
 fn holed(seed: u64, i: u64, most: u64) -> HunkContent {
     let size = [0, 1, 2].map(|k| 1 + r(seed, "size", &[i, k], most) as u32);
     HunkContent::from_fn(size, |v| {
@@ -52,7 +41,6 @@ fn turn(seed: u64, i: u64) -> CubeRotation {
         .unwrap()
 }
 
-/// A hunk's world cells, from its placement whatever its rest.
 fn world(hunk: &Hunk, content: &HunkContent) -> BTreeSet<[i64; 3]> {
     let (r, origin) = hunk.placement.on_grid(hunk.pivot).unwrap();
     content
@@ -82,8 +70,6 @@ fn resting(id: HunkId, content: &HunkContent, rotation: CubeRotation, origin: [i
     }
 }
 
-/// Per material: solid store cells in the box `lo..hi` of `site`, and every
-/// hunk voxel of every table.
 fn tally(
     grid: &Grid,
     stores: &BTreeMap<SiteId, SiteStore<u8>>,
@@ -210,7 +196,6 @@ fn a_split_is_the_same_whatever_order_bricks_are_visited_and_on_every_run() {
             );
         }
         splits += u32::from(reference.len() > 1);
-        // The same carve on the same table twice gives the same table.
         let grid = Grid::drawn(seed, 1, 1, SIDE, false);
         let run = || {
             let mut grid = grid.clone();
@@ -247,9 +232,6 @@ fn a_split_is_the_same_whatever_order_bricks_are_visited_and_on_every_run() {
     assert!(splits > 0, "no drawn content had two components");
 }
 
-/// A 3 by 3 pillar of rock filled up from the ground at `[x, z]`, `tall`
-/// cells over the highest soil around it, with a gap carved `gap` cells
-/// over that soil: the part above the gap is an island.
 fn pillar(
     grid: &Grid,
     stores: &mut BTreeMap<SiteId, SiteStore<u8>>,
@@ -316,7 +298,6 @@ fn an_island_is_the_stores_and_a_flood_at_its_budget_anchors() {
         assert_eq!(found.len(), 1, "seed {seed}");
         let cells: BTreeSet<[i64; 3]> = found[0].iter().map(|(c, _)| *c).collect();
         assert_eq!(cells, expected);
-        // The seeds' order changes nothing.
         let mut shuffled = cut.clone();
         shuffled.sort_by_key(|c| draw(seed, "seed", &[c[0] as u64, c[1] as u64, c[2] as u64]));
         assert_eq!(
@@ -331,14 +312,12 @@ fn an_island_is_the_stores_and_a_flood_at_its_budget_anchors() {
             .unwrap(),
             found
         );
-        // At a budget below the island's size, it holds.
         let small = expected.len() as u64 - 1;
         assert!(
             islands(&grid, 0, &stores[&0], &cut, settings.connectivity, small)
                 .unwrap()
                 .is_empty()
         );
-        // Lifted, it reads the same through any window over it.
         let mut tables = BTreeMap::new();
         let opened = BTreeMap::from([(0, cut.iter().map(|c| (*c, 0)).collect::<Vec<_>>())]);
         let lifted = lift_islands(
@@ -361,7 +340,6 @@ fn an_island_is_the_stores_and_a_flood_at_its_budget_anchors() {
             let v = crate::volume::Volume::stored(&grid, 0, min, max, 16, &stores[&0]).unwrap();
             assert!(expected.iter().all(|c| v.material(*c) == Some(0)));
         }
-        // Control: with no gap carved the pillar is anchored.
         let mut whole = BTreeMap::new();
         let rule = SiteRule::of(&grid, 0).unwrap();
         let (low, top) = (rule.top(x, z).min(rule.top(x + 2, z + 2)), rule.top(x, z));
@@ -432,7 +410,6 @@ fn a_child_over_the_cap_divides_into_pieces_joined_fixed() {
             .sum();
         assert_eq!(voxels, content.solid().count());
         assert!(done.joints.iter().all(|j| j.kind == JointKind::Fixed));
-        // The joints connect every piece.
         let mut reached = BTreeSet::from([done.children[0].hunk.id]);
         loop {
             let before = reached.len();
@@ -449,13 +426,11 @@ fn a_child_over_the_cap_divides_into_pieces_joined_fixed() {
             }
         }
         assert_eq!(reached.len(), pieces);
-        // Every voxel keeps its world cell.
         let mut cells: BTreeSet<[i64; 3]> = BTreeSet::new();
         for c in &done.children {
             cells.extend(world(&c.hunk, &c.content));
         }
         assert_eq!(cells, world(&hunk, &content));
-        // Control: within the cap it stays whole.
         let wide = Settings {
             size_cap: 64,
             ..settings
@@ -527,7 +502,6 @@ fn weld_then_lift_returns_the_same_content_and_matter_is_conserved() {
         assert_eq!(lifted.made.len(), 1);
         let back = tables[&0].get(&grid, 0, lifted.made[0].1).unwrap().unwrap();
         assert_eq!(back.content, content.volume_ref(), "seed {seed}");
-        // A carve with heap conserves too; with the carver's share counted.
         let target = *world(&back, &content).iter().next().unwrap();
         let cut = Edit {
             op: Op::Carve,
@@ -567,7 +541,6 @@ fn weld_then_lift_returns_the_same_content_and_matter_is_conserved() {
             assert_eq!(now, start, "seed {seed} {to:?}");
             moved.insert(tag, (done, heaped, held));
         }
-        // Control: the carve cut something.
         assert!(
             !moved[&1].0.cut.is_empty(),
             "seed {seed}: the carve missed the hunk"

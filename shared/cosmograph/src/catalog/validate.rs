@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The catalog's consistency rules, each a problem string when broken.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::refs::{self, FLOWS, KINGDOMS, is_proposed, process_name};

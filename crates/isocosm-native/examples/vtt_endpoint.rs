@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The VTT endpoint at the DM's seat over stdio on the table world, taking no
-//! arguments, so Graphshell's `g4_sessions` receipt can mount it (H2).
-
 #[path = "../tests/support/table.rs"]
 mod table;
 

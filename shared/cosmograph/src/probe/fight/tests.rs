@@ -1,14 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{super::aggregate, *};
 use crate::{
     probe::{ProbeFounding, ProbeWorld},
     rules::Effect,
 };
 
-/// Two members of a drawn world fighting through the interpreter's
-/// meanings, as the crowd's copies do, without remembering.
 struct Plain<'a> {
     world: &'a ProbeWorld,
     states: [Entity; 2],
@@ -51,7 +46,6 @@ fn world(edit: impl Fn(&mut Competition, &mut Mind)) -> ProbeWorld {
     w
 }
 
-/// A member of kind 0 that contests, with the given reserve and strain.
 fn member(w: &ProbeWorld, reserve: u64, strain: u64) -> Entity {
     let c = &w.competitions()["world:food"];
     let group = w.genesis.population.groups.values();
@@ -102,7 +96,6 @@ fn fights_end_when_a_side_yields_or_is_spent() {
         let standing = |e, side| reserve(&w, e) as i64 + shift(side);
         let gap = standing(&a, 0).abs_diff(standing(&b, 1));
         assert!(spent || gap > c.margin, "seed {seed}: {f:?}");
-        // Both take every round; only the loser of an exchange spends.
         let rounds = |side: usize| f.acts[side].iter().filter(|a| **a == Act::Round).count();
         assert_eq!(rounds(0), rounds(1));
         for (side, e) in [&a, &b].into_iter().enumerate() {
@@ -114,8 +107,6 @@ fn fights_end_when_a_side_yields_or_is_spent() {
 
 #[test]
 fn neither_side_wins_automatically() {
-    // Equal reserves: either side can win. A reserve one below the other's
-    // still wins some fights, through upsets and breaks.
     let w = world(|c, m| {
         c.margin = 2;
         c.upset = 200;
@@ -150,7 +141,6 @@ fn without_upsets_or_breaks_the_higher_standing_wins() {
 
 #[test]
 fn a_break_moves_standing_and_decides_nothing() {
-    // Every mind is past its bearing after the first round.
     let past = |rise| {
         world(move |c, m| {
             c.margin = 3;
@@ -168,8 +158,6 @@ fn a_break_moves_standing_and_decides_nothing() {
         assert_eq!(f.breaks, [Some(true), Some(true)]);
         let (f, _) = run(&down, [4, 4], [0, 0], seed);
         assert_eq!(f.breaks, [Some(false), Some(false)]);
-        // Breaking both ways leaves the match as close as it was, so fights
-        // go on past the first round.
         longer += usize::from(f.acts[0].len() > 1);
     }
     assert!(longer > 50, "{longer}");
@@ -218,7 +206,6 @@ fn mood_is_read_from_needs_and_moves_the_way_a_break_goes() {
         };
         seen.mood().unwrap()
     };
-    // Content with a full reserve; each need met lowers mood further.
     assert_eq!(mood(100), 0);
     assert!(mood(1) < mood(100));
     let weights: i64 = mind.needs.iter().take(3).map(|n| n.weight).sum();

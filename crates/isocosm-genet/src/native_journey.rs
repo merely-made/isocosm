@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Actual endpoint identity stamps the party panel's journey request.
-
 use super::*;
 use isocosm_views::{JourneyRequest,JourneyQuote,PartyView};
 use isonetry::native_table::TableSender;

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Read-only subject/body and action presentation projection.
-//!
-//! This module owns labels and row shape only. `arrest_fall` evaluates
-//! availability; callers remain responsible for admitting the supplied facts.
-
 use crate::identity::{BodyRevisionId, SubjectId};
 use cosmograph::lineage::{LineageBody as BodyDocument, Provenance};
 use isometer_core::{Aabb, PartId};
@@ -16,7 +9,6 @@ use crate::{
     TechniqueInputs, TechniqueKnowledge, arrest_fall,
 };
 
-/// Caller-owned facts used to build a sheet. No field is changed by projection.
 pub struct SubjectSheetInput<'a> {
     pub subject: SubjectId,
     pub revision: BodyRevisionId,
@@ -24,9 +16,7 @@ pub struct SubjectSheetInput<'a> {
     pub body: &'a BodyDocument,
     pub knowledge: &'a TechniqueKnowledge,
     pub inputs: &'a TechniqueInputs,
-    /// Stable presentation names. Missing entries fall back to `part N`.
     pub part_names: &'a [(PartId, &'a str)],
-    /// Part selected by the host; selection is not world state.
     pub selected_part: Option<PartId>,
 }
 
@@ -35,10 +25,7 @@ pub struct PartRow {
     pub id: PartId,
     pub name: String,
     pub severed: bool,
-    /// Parent in the body graph. This remains present for severed parts so a
-    /// read-only inspection can explain where the part was attached.
     pub parent: Option<PartId>,
-    /// World/body-space bounds derived through `BodyDocument::place`.
     pub bounds: Option<Aabb>,
     pub provenance: Provenance,
     pub capabilities: Vec<CapabilityRow>,
@@ -90,7 +77,6 @@ pub struct SubjectSheet {
 }
 
 impl SubjectSheet {
-    /// Build a stable, owned projection without mutating any source.
     pub fn from_input(input: SubjectSheetInput<'_>) -> Self {
         let query = arrest_fall(
             input.knowledge,

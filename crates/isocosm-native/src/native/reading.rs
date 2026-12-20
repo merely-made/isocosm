@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cosmograph::{
     Execution, Session,
     history::Entry,
@@ -8,7 +5,6 @@ use cosmograph::{
     simulation::{Genesis, State},
 };
 
-/// Borrowed native nouns and history; reading grants no command or control authority.
 #[derive(Clone, Copy, Debug)]
 pub struct Reading<'a> {
     session: &'a Session,
@@ -60,7 +56,6 @@ impl<'a> Reading<'a> {
     pub fn authored_polity(&self, key: &str) -> Option<(Id, &'a Polity)> {
         self.session.sim.authored_polity(key)
     }
-    /// Native event knowing, including its entity/event refusals; no place disclosure inferred.
     pub fn knows(&self, entity: Id, event: &str) -> cosmograph::Result<bool> {
         self.session.sim.knows(entity, event)
     }

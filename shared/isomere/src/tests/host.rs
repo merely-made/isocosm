@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! M4's host assembly, as far as a windowless test can reach it.
-//!
-//! The seven hooks only run inside an event loop, so what is testable here is
-//! the assembly's *declarations*: that a product with nothing to say compiles
-//! and assembles, that the defaults are the ones the module claims, and that
-//! the shared producer-error wording is the sentence the bench and the session
-//! already wrote. The behaviour under a window is the products' own headed
-//! receipts, which is where M4's done-condition lives.
-
 use cambium::{AnyView, GenetCtx, GenetElement, el, text};
 
 use crate::host::{
@@ -17,7 +5,6 @@ use crate::host::{
 };
 use cambium_genet_winit_host::ProducerError;
 
-/// A product state with one error line and nothing else.
 #[derive(Default)]
 struct Quiet {
     published: Option<String>,
@@ -30,8 +17,6 @@ fn root(state: &Quiet) -> Child {
     Box::new(el("p", text(state.published.clone().unwrap_or_default())))
 }
 
-/// The smallest product the trait admits: three types, a prefix, and the two
-/// error accessors. Everything else defaults.
 struct Silent;
 
 impl Product for Silent {
@@ -51,8 +36,6 @@ impl Product for Silent {
     }
 }
 
-/// A lane that records nothing and wants no frames, so the assembly's
-/// "a live lane keeps frames coming" can be told from a product's own answer.
 struct Spent;
 
 impl ScenarioLane<Silent> for Spent {
@@ -72,9 +55,6 @@ fn the_shared_wording_is_the_sentence_both_sources_wrote() {
 
 #[test]
 fn a_product_that_says_nothing_still_assembles() {
-    // Nothing runs without an event loop; what this proves is that the seven
-    // closures typecheck over a product with no producer, no lane and no
-    // capture, which is the Isocosm shape.
     let _hooks = Assembly::new(Silent).hooks();
 }
 
@@ -99,8 +79,6 @@ fn the_error_accessors_are_the_products_own() {
         Silent::published_error(&state),
         Some("Viewport unavailable: InvalidTexture")
     );
-    // The root view reads it, so a published error is a DOM change and not a
-    // field nobody shows.
     let _ = root(&state);
 }
 
@@ -116,9 +94,6 @@ fn defaults_claim_no_leaf_and_no_close() {
     assert!(!Silent.profiling());
 }
 
-/// A product with nowhere to put the error line, which is Isocosm's shape:
-/// its scene board reports a producer refusal on stderr and its side panel has
-/// no error element.
 struct Mute;
 
 impl Product for Mute {
@@ -133,10 +108,7 @@ impl Product for Mute {
 
 #[test]
 fn a_product_publishes_the_error_line_unless_it_says_otherwise() {
-    // The default is to publish, because two of the three wing hosts do.
     assert!(Silent::PUBLISHES_ERROR);
-    // Opting out is what stops the assembly calling `runner.update` with
-    // nothing to write, once per frame, for as long as an error stands.
     assert!(!Mute::PUBLISHES_ERROR);
     let _hooks = Assembly::new(Mute).hooks();
 }

@@ -3,13 +3,6 @@ use serde::{Deserialize, Serialize};
 use crate::iso::TileCoord;
 use crate::map::{Facing, Layer, MapDocument, TileKindId, Token, TokenId};
 
-/// One entry in the session's ordered event log.
-///
-/// This is the replication unit for both editing and play: the host
-/// validates, applies, and rebroadcasts events; every peer applies the
-/// same log in the same order and stays convergent. Editor undo is the
-/// inverse event, derived from the `Option` returns of [`apply`]'s
-/// mutations (wired in I2).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SessionEvent {
     TilePlaced {
@@ -43,12 +36,6 @@ pub enum EventError {
     UnknownTileKind(TileKindId),
 }
 
-/// Apply one event to the map, or reject it unchanged. The host runs
-/// this as validation before broadcast; peers run it on receipt.
-///
-/// On success returns the **inverse event**: applying it restores the
-/// state from before this call. Editor undo is a stack of inverses;
-/// replication peers ignore the return value.
 pub fn apply(map: &mut MapDocument, event: &SessionEvent) -> Result<SessionEvent, EventError> {
     match event {
         SessionEvent::TilePlaced { layer, at, kind } => {

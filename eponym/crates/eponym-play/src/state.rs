@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The game's driving state over the sim (wing rulings 239, 671 and 755):
-//! a sapient player's subject acts through native commands, its body,
-//! needs, wounds, items and edits the sim's, while motion, admitted
-//! anatomy snapshots, timed actions and strike resolution stay the game's
-//! (597, 669). Each accepted intent is one tick of the sim's clock.
-
 use std::collections::BTreeMap;
 
 use cosmograph::history::Command;
@@ -56,20 +44,14 @@ pub struct GameState {
     records: BTreeMap<SubjectId, BodyRecord>,
     places: ItemPlaces,
     project_places: project_places::ProjectPlaces,
-    /// The player, a participant in the sim, who takes up the sophont it
-    /// drives through native `Take` (671, 779).
     participant: Option<Id>,
     intents: Vec<GameIntent>,
     events: Vec<GameEvent>,
-    /// Read from the sim after every accepted intent.
     bodies: Bodies,
     items: Items,
-    /// The game's motion solver (rulings 233 and 597): handed by the host,
-    /// never saved.
     motion: crate::MotionSolver,
 }
 
-/// Two states are one where they took the same intents to the same hash.
 impl PartialEq for GameState {
     fn eq(&self, other: &Self) -> bool {
         self.intents == other.intents && self.state_hash().ok() == other.state_hash().ok()
@@ -99,7 +81,6 @@ impl GameState {
         state
     }
 
-    /// This state, solving motion with `solver`.
     pub fn with_motion_solver(mut self, solver: crate::MotionSolver) -> Self {
         self.motion = solver;
         self
@@ -113,7 +94,6 @@ impl GameState {
     pub fn movement(&self) -> &Movement {
         &self.movement
     }
-    /// Exact accepted movement pose.
     pub fn pose(&self, subject: SubjectId) -> Option<crate::MotionPose> {
         self.movement.pose(subject)
     }
@@ -123,17 +103,13 @@ impl GameState {
     pub fn items(&self) -> &Items {
         &self.items
     }
-    /// Admitted snapshots, including ones made stale by a severing.
     pub fn anatomies(&self) -> &Anatomies {
         &self.anatomies
     }
-    /// The sim's entity for `subject`.
     pub fn entity(&self, subject: SubjectId) -> Option<Id> {
         self.world.entity(subject)
     }
 
-    /// The player takes up `subject` to drive it, joining the sim first if
-    /// it has not (779). Not an intent: a control cut between intents.
     pub fn take_up(&mut self, subject: SubjectId) -> Result<(), GameError> {
         let critter = self.entity_of(subject)?;
         let first = FirstLife {
@@ -148,7 +124,6 @@ impl GameState {
         Ok(())
     }
 
-    /// The subject the player drives, as the sim holds it.
     pub fn played(&self) -> Option<SubjectId> {
         let critter = self.world.sim().plays(self.participant?)?;
         self.world
@@ -157,7 +132,6 @@ impl GameState {
             .map(|(s, _)| s)
     }
 
-    /// Detailed anatomy may support a current action only at its admitted revision.
     pub fn current_anatomy(&self, subject: SubjectId) -> Result<&AnatomyRecord, GameError> {
         self.living(subject)?;
         let record = self
@@ -175,7 +149,6 @@ impl GameState {
         Ok(record)
     }
 
-    /// Latest declared locomotion roles.
     pub fn movement_profile(&self, subject: SubjectId) -> Option<&MovementProfile> {
         self.intents.iter().rev().find_map(|intent| match intent {
             GameIntent::ConfigureMovementProfile {
@@ -218,7 +191,6 @@ impl GameState {
         Tick(self.intents.len() as u64)
     }
 
-    /// The sim's hash beside the game's own record.
     pub fn state_hash(&self) -> Result<u64, GameError> {
         let record = (
             &self.movement,
@@ -257,7 +229,6 @@ impl GameState {
             .ok_or(BodyError::MissingSubject(subject).into())
     }
 
-    /// `subject` runs `process`, toward `target` where it names one.
     fn act(
         &mut self,
         subject: SubjectId,
@@ -304,7 +275,6 @@ impl GameState {
         Ok(())
     }
 
-    /// Reads bodies and items from the sim again.
     fn refresh(&mut self) {
         self.bodies = Bodies::read(&self.world, &self.records);
         self.items = Items::read(&self.world, &self.places);
@@ -320,7 +290,6 @@ impl GameState {
         }
         let mut next = self.clone();
         let events = next.admit(&intent)?;
-        // In a round the sim ticks only at the minute (case 1100).
         if !next.world.rounds() {
             next.world.tick()?;
         }
@@ -456,7 +425,6 @@ impl GameState {
         }
     }
 
-    /// Items the played site starts with, by its kind (legacy's layout).
     fn lay_items(&mut self) {
         if self.world.material_profile().is_some() {
             self.places.at.extend(self.world.material_items());

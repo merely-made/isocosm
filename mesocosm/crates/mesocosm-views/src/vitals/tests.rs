@@ -1,16 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The panel's wound and mood readings (the 2026-10-18 note to ruling 227).
-
 use super::*;
 use cosmograph::{Execution, Session, harm, history::Command, schema::PartId};
 use mesocosm_runtime::Founded;
 
-/// A generated world's played critter, in its session.
 fn played() -> (Session, Id) {
     let founded = Founded::generated(3, 60).unwrap();
     let s = Session::new(founded.genesis, Execution::Individuals).unwrap();
@@ -44,7 +35,6 @@ fn the_panel_states_wounds_and_mood_beside_what_the_critter_holds() {
     assert_eq!(row(&rows, "wounded"), Some("0 of 100"));
     assert!(row(&rows, "mood").is_some() && row(&rows, "holds").is_some());
 
-    // Cut its limbs down to a cell each until a quarter of its cells are gone.
     let e = s.sim.state().population.get(critter).unwrap();
     let limbs: Vec<PartId> = e.living().map(|(id, _)| id).filter(|id| e.parent_of(*id).is_some()).collect();
     for id in limbs {
@@ -69,7 +59,6 @@ fn the_panel_states_wounds_and_mood_beside_what_the_critter_holds() {
 #[test]
 fn a_dead_or_absent_critter_states_its_state_alone() {
     let (mut s, critter) = played();
-    // Losing every cell of the root kills a body.
     let e = s.sim.state().population.get(critter).unwrap();
     let root = e.living().map(|(id, _)| id).find(|id| e.parent_of(*id).is_none()).unwrap();
     let cells = cosmograph::anatomy::living_cells(e.extent(root), &e.parts[&root]);

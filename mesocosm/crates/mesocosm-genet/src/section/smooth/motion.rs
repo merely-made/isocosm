@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Interpolate only adjacent admitted roots with a native clearance witness.
 use super::super::{PlacedBody, SiteScene, Walk};
 use cosmograph::spatial::{Pose, embodiment};
 use isometer::{core::BodyDocument, render::implicit::Gait};
@@ -99,8 +96,6 @@ impl Motion {
                 .as_ref()
                 .zip(next.as_ref())
                 .and_then(|(from, to)| trail(&body.walks, from, to));
-            // Keep the admitted route, but clear each segment at presentation
-            // time. A later blocked climb must not erase an earlier clear step.
             if path
                 .as_ref()
                 .is_some_and(|p| self.pending.len() + p.len() <= 16)
@@ -158,8 +153,6 @@ impl Motion {
                 }
             }
         }
-        // Contacts refresh from current terrain even when the root did not
-        // change. An edit can withdraw a stance without generating a walk.
         self.contacts.clear();
         if let Some(pose) = &self.pose {
             if let Ok(contacts) = embodiment::contacts(&scene.window, &body.document, pose) {
@@ -339,8 +332,6 @@ fn cleared(
     clear.is_ok()
 }
 
-// Only stitch explicit admitted steps. A direct adjacent observation retains
-// the older bridge's conservative sweep; a distant observation needs history.
 fn trail(steps: &[Walk], from: &Pose, to: &Pose) -> Option<Vec<Walk>> {
     if from.feet.is_empty()
         && to.feet.is_empty()

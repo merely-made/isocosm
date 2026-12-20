@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl Snapshot {
@@ -52,7 +49,6 @@ impl Snapshot {
 }
 
 impl SceneHandle {
-    /// A product's validated picture inputs, published without a second world.
     pub(crate) fn present(
         &self,
         scene: &Rc<SiteScene>,
@@ -74,9 +70,6 @@ impl SceneHandle {
         {
             return Ok(());
         }
-        // Authority publication and picture publication have different scopes.
-        // A section-only update changes action admission while sharing the
-        // exact body storage and already presented image.
         let sequence = if same_picture {
             self.picture_sequence.get()
         } else {

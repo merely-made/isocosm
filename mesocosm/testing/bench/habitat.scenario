@@ -1,5 +1,3 @@
-# A separate fixture gate for the complete shared-depth scene between DOM siblings.
-# This intentionally fails if the chosen deterministic Request presents only one body.
 wait 1200
 assert snap ready == yes
 remember entry

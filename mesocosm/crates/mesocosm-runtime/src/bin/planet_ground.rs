@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Observe a physical sibling of a planet founding through the ordinary Mesocosm spatial clock.
 #[path = "planet_ground/departure.rs"]
 mod departure;
 #[path = "planet_ground/field.rs"]
@@ -228,8 +224,6 @@ impl Branch {
                 handbacks.push(h);
             }
         }
-        // Stage the animal's autonomous choice. A just-departing observed body
-        // can walk toward the chosen exit before the final biological round.
         let mut candidate = self.session.clone();
         let mut game = self.game.clone();
         let mut out = game.advance_clock_round(&mut candidate, &handbacks)?;
@@ -293,7 +287,6 @@ impl Branch {
                 .map(|(_, p)| p)
                 .collect::<Vec<_>>()
         );
-        // A native single-step choice can also have walked an edge during the minute.
         if let Some(entry) = self
             .session
             .entries

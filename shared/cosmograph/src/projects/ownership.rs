@@ -1,21 +1,15 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::rules::{AccountKind, Binding};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum StockSource {
     Entity(Id), Site(Id), Place(isometer_space::places::PlaceId), Transit(crate::spread::TransitId),
-    /// A hunk's books (destructible volumes brief §7.6, §11.6), by site and
-    /// the site's own id for it.
     Hunk(Id, isometer_core::hunk::HunkId),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Owner { Entity(Id), Polity(Id) }
 
-/// The claim names actual quantities; it holds no second physical ledger.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StockLot {
@@ -52,7 +46,6 @@ impl Simulation {
                 && held.lot.owners.iter().all(|owner| self.owner_exists(*owner).is_ok()))
             .map(|held| &held.lot)
     }
-    /// Completed output retains the original claim, at its current native holder.
     pub fn available_lots(&self) -> impl Iterator<Item = (StockSource, &StockLot)> {
         self.state.projects.ownership.values().filter_map(move |held| {
             let source = held.current_source()?;

@@ -1,19 +1,8 @@
-//! Tests for `play.rs`: spawning, and where a spawn lands.
-//!
-//! In a session a spawn is the authority's to make, and on a narrow map the
-//! fallback tile still has to be on the board.
-//!
-//! Split out of `tests.rs` on 2026-09-04; unchanged.
-
 use super::*;
 use isocosm_campaign::{EncounterAnchor, MapPoint, MapScale, MapTransition};
 
 #[test]
 fn spawn_in_a_session_routes_through_the_authority_not_the_local_map() {
-    // The bug the adversarial review caught: a hosted DM's `>spawn` mutated
-    // the local map directly, so the token never replicated and was wiped by
-    // the next snapshot mirror (leaving an orphan sheet). It must emit an
-    // authoritative TokenPlaced instead.
     let mut ui = UiState::new(demo_map());
     ui.net_mode = NetMode::Remote;
     ui.bestiary = vec![MonsterRow {
@@ -37,7 +26,6 @@ fn spawn_in_a_session_routes_through_the_authority_not_the_local_map() {
 
     ui.spawn_query("goblin");
 
-    // The local map is untouched; the placement is queued for the authority.
     assert_eq!(
         ui.map.tokens.len(),
         before,
@@ -48,14 +36,11 @@ fn spawn_in_a_session_routes_through_the_authority_not_the_local_map() {
         .iter()
         .any(|e| matches!(e, GameEvent::Map(SessionEvent::TokenPlaced(_))));
     assert!(placed, "the spawn must replicate as an authoritative event");
-    // And the stat-block bind is queued for the same id.
     assert!(ui.spawn_sheet_request.is_some());
 }
 
 #[test]
 fn a_spawn_tile_stays_on_the_board_on_a_narrow_map() {
-    // free_spawn_tile's outward scan could walk off a map narrower than its
-    // stride, yielding an off-board tile that fails placement. It must clamp.
     let mut ui = UiState::new(MapDocument::new("slot", 3, 3));
     let grass = ui.map.intern_tile_kind("grass");
     for row in 0..3 {
@@ -63,7 +48,6 @@ fn a_spawn_tile_stays_on_the_board_on_a_narrow_map() {
             ui.map.ground.set(col, row, grass);
         }
     }
-    // Pack the whole 3x3 but one cell, forcing the scan to the survivor.
     for row in 0..3 {
         for col in 0..3 {
             if (col, row) != (2, 2) {

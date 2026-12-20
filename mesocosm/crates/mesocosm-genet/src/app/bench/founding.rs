@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The native founding bench edits a Cosmograph recipe. Only an accepted
-//! founding becomes a projection. The selected site is a read-only lens.
 use super::{Bench, Child};
 use cambium::TextInput;
 use cosmograph::{Execution, Founding, Session, bodied::BodyMap, preset::Preset, rules::Rule};
@@ -59,7 +54,6 @@ pub(super) struct Panel {
     session: Session,
     original: Option<Session>,
     flows: Vec<cosmograph::flows::Flow>,
-    // Actual movements of matter during the displayed tick, by site and process.
     specimen_id: Option<u64>,
     part_id: Option<usize>,
     transfers: BTreeMap<u64, BTreeMap<String, u128>>,
@@ -243,7 +237,6 @@ impl Panel {
         }
         self.outlook.invalidate();
         self.flows = if let Some(original) = &self.original {
-            // Publish the pair only when both simulations reached the requested tick.
             let mut original = original.clone();
             let mut edited = self.session.clone();
             if tick < current {
@@ -435,8 +428,6 @@ impl Panel {
         Ok(())
     }
 
-    /// Give each visit its own save directory, including repeated entries at
-    /// the same seed and tick. Keep the template and exact unplayed checkpoint.
     fn save(session: &Session, base: &Path) -> Result<PathBuf, String> {
         let g = session.sim.genesis();
         let root = g.founding.as_ref().ok_or("world has no founding recipe")?;
@@ -478,7 +469,6 @@ impl Panel {
     }
 }
 
-/// Abilities supported by this specimen's living tissue now.
 fn organ_reading(port: cosmograph::process::IntakePort, goods: &[cosmograph::process::Good]) -> Vec<String> {
     use cosmograph::process::{NisKind, Trade};
     let mut words = Vec::new();
@@ -507,7 +497,6 @@ fn organ_reading(port: cosmograph::process::IntakePort, goods: &[cosmograph::pro
             words.push(label.into());
         }
     }
-    // What it gives off and takes up is whatever the world's table names.
     for (index, good) in goods.iter().enumerate() {
         if port.emitted() & (1 << index) != 0 {
             words.push(format!("Gives off {}", good.key));

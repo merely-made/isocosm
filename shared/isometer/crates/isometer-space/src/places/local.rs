@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Local re-derivation (ruling 14): after an edit, only the places its
-//! dirty region reaches are derived again. A cell's own column decides
-//! whether it is a stance, its headroom and its roof, so the region is the
-//! dirty columns and their neighbours. Membership is not local: a flood
-//! from the region can run into places it never touched, a filled cave
-//! mouth can seal a room far away, and a patch's cut depends on its whole
-//! component. So the affected set grows until no flood meets an untouched
-//! place, and every patch cut from an affected component comes with it.
-
 use super::cells::Cells;
 use super::{Kind, PlaceId, Places, flood};
 use crate::Result;
@@ -17,8 +5,6 @@ use crate::volume::Volume;
 use std::collections::BTreeSet;
 
 impl Places {
-    /// Re-derives the places `dirty` reaches, each box `[lo, hi)` of base
-    /// cells as `Volume::drain_dirty` gives them.
     pub fn rederive(&mut self, volume: &Volume, dirty: &[[[i64; 3]; 2]]) -> Result<()> {
         if volume.site != self.site {
             return Err("a volume of another site".into());

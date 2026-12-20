@@ -1,8 +1,4 @@
 #![cfg(feature = "endpoint")]
-//! Ars Magica at the table (cases 1063, 1068): a magus drafted through the
-//! sheet's buttons, a season of study from a covenant summa across consented
-//! native downtime, a formulaic cast through F11 under the native sky, and a
-//! Wound that wounds the native body; replay reaches the same world.
 use chirograph::{IntentInvocation, IntentResult};
 use cosmograph::Execution;
 use cosmograph_host::world::World;
@@ -34,7 +30,6 @@ fn founded(world: &World, edition: PackSet) {
     world.put_section("isocosm-native:campaign", bytes).unwrap();
 }
 
-/// Invoke `intent` on the card whose id passes `card`, in `projection`.
 fn click(endpoint: &mut VttEndpoint, projection: &str, card: impl Fn(&str) -> bool, intent: &str, payload: &[u8]) -> IntentResult {
     let offer = endpoint.describe().projections.into_iter().find(|o| o.request.session.0 == projection).unwrap();
     let snap = endpoint.snapshot(offer.request).unwrap();
@@ -51,8 +46,6 @@ fn state(host: &FamilyHost) -> State {
 
 #[test]
 fn a_magus_is_drafted_studies_a_season_casts_and_is_wounded() {
-    // Admitted characters live through a season; the bench fixture's
-    // founded population ages out within its first native day.
     let admitted::Admitted { world, dm, characters, .. } = admitted::admitted_table();
     founded(&world, PackSet::bundled("ars5").unwrap());
     let mut host = FamilyHost::new(SessionId([84; 16]), world).unwrap();
@@ -73,8 +66,6 @@ fn a_magus_is_drafted_studies_a_season_casts_and_is_wounded() {
     assert_eq!(sheet.system, "ars5");
     assert_eq!(sheet.int("ars:muto"), Some(10));
     let corpus_xp = sheet.int("ars:xp:corpus").unwrap();
-    // The birth is a dated native history line about the character, before
-    // the founding; the native body itself stays born at tick 0 (case 1069).
     let (time, subject, year) = host.read(|session, _| {
         let event = &session.sim.state().events[&format!("line:ars-birth-{body}")];
         (event.authored.as_ref().unwrap().time, event.subject,
@@ -89,8 +80,6 @@ fn a_magus_is_drafted_studies_a_season_casts_and_is_wounded() {
     assert_ne!(click(&mut gm, SHEETS, on, "vtt.ars-complete", &[]), ok, "the season has not passed");
     assert_eq!(click(&mut gm, TABLE, |c| c == "roster", "vtt.roster-empty", &[]), ok);
     assert_eq!(click(&mut gm, SHEETS, on, "vtt.ars-propose-season", &[]), ok);
-    // Preserve the real pre-advance window, including VTT care. Without
-    // the open seat there is no near/far transition to exercise (1366).
     let mut split = host.read(|session, _| session.clone()).unwrap();
     let season = isocosm_native::ruleset::ars::season_ticks(&split);
     assert_eq!(click(&mut gm, TABLE, |c| c.starts_with("proposal:"), "vtt.advance", &[]), ok);
@@ -98,8 +87,6 @@ fn a_magus_is_drafted_studies_a_season_casts_and_is_wounded() {
         assert_eq!(session.sim.state().tick, season);
         (session.entries[split.entries.len()..].to_vec(), session.sim.witness())
     }).unwrap();
-    // The GM records consented completion before advancing. Both clocks
-    // must see that same command, including its authored history line.
     assert!(!commands.is_empty());
     for entry in commands {
         assert_eq!(entry.tick, split.sim.state().tick);
@@ -211,8 +198,6 @@ fn the_gm_browses_selected_source_sections_without_editing_the_world() {
     assert_eq!(host.world().save().unwrap(), before);
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();
@@ -221,9 +206,6 @@ fn payload_cbor(json: &[u8]) -> Vec<u8> {
     chirograph::wire::encode(&value).expect("a JSON value encodes")
 }
 
-/// A cut used to take five foragers off the physical path before their
-/// tick-three choice. Compare each cut against actual single ticks, with
-/// the full season and family replay covered by the study test above.
 #[test]
 fn ars_window_keeps_the_same_foragers_across_clock_cuts() {
     let admitted::Admitted { world, dm, .. } = admitted::admitted_table();

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -19,8 +16,6 @@ pub struct InstitutionReading {
 }
 
 impl Simulation {
-    /// Trusted reading only. A consumer applies its native seat/knowing cut.
-    /// Member acts do not become institution acts merely by numeric identity.
     pub fn institution_reading(&self, id:PolityId) -> Result<InstitutionReading> {
         let polity = self.state.polities.get(&id.0).ok_or("unknown native institution")?;
         let proposals: Vec<_> = self.state.institutions.proposals.values().filter(|p| p.polity == id).cloned().collect();
@@ -52,8 +47,6 @@ impl Simulation {
         }
         for vote in body_votes.values().flat_map(|votes|votes.values()) {read(&vote.act)?;}
         for done in body_applied.values() {read(&done.act)?;}
-        // Derived founding points at an actual body event. The authored
-        // "assert:key" cause is retained as authored data, never invented as a body act.
         if let Some(event) = self.state.events.get(&polity.constitution.founded_by).filter(|e| e.authored.is_none()) {
             read(&ActWitness { polity:id,actor:event.subject,event:event.id.clone(),process:event.process.clone(),kind:ActKind::Foundation })?;
         }

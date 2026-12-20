@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The card-sized atlas: a tracer reports its device's limits under the
-//! default budget, and a brick in a slot past the old 2,047 cap draws.
-
 use modulus::MAX_BRICKS;
 
 use crate::{
@@ -14,7 +5,6 @@ use crate::{
     BrickTracer, Flight, Grade,
 };
 
-/// A 46 by 46 slab of bricks, 2,116 of them, whose last key is the target.
 const SIDE: i16 = 46;
 const TARGET: [i16; 3] = [SIDE - 1, 0, SIDE - 1];
 
@@ -24,8 +14,6 @@ fn slab() -> Vec<[i16; 3]> {
         .collect()
 }
 
-/// A card-sized map holding `selections` in turn, the target brick in its
-/// own material, and the slot the target ends in.
 fn map(tracer: &BrickTracer, selections: &[&[[i16; 3]]]) -> (BrickMap, u32) {
     let limits = tracer.atlas_limits();
     let (soil, target) = ([1u8; 512], [2u8; 512]);
@@ -58,7 +46,6 @@ fn map(tracer: &BrickTracer, selections: &[&[[i16; 3]]]) -> (BrickMap, u32) {
 
 fn picture(map: &BrickMap) -> Option<Vec<u8>> {
     let mut tracer = crate::test_gpu::tracer(32, 32)?;
-    // Straight down onto the target brick's top face.
     let camera = Flight {
         eye: [364.0, 20.0, 364.0],
         yaw: 0.0,
@@ -71,10 +58,6 @@ fn picture(map: &BrickMap) -> Option<Vec<u8>> {
     Some(tracer.capture(frame).expect("a frame").pixels)
 }
 
-/// The same slab loaded two ways: at once, which puts the target in slot
-/// 2,116, and target first, which puts it in slot 1. Both pictures are the
-/// same, and differ from the slab without the target, so the brick past the
-/// old cap is drawn rather than read as air.
 #[test]
 fn a_card_sized_atlas_draws_a_brick_past_the_old_cap() {
     let Some(tracer) = crate::test_gpu::tracer(32, 32) else {

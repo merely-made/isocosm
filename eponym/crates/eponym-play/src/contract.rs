@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym through its contract (wing rulings 686 and 794): every act of
-//! play, an `cosmograph_overlay::eponym` intent or handoff, becomes native
-//! commands here and nowhere else. The driven sophont's actuation (232,
-//! 233, 779), its asks, agreements, deeds and tellings, the player's acts,
-//! the checkpoint answers, and the harm the foreground settled (669).
-//! Founding, the host's arrivals, bodies and authored content, goes
-//! through [`World::found`].
-
 use cosmograph::harm::Wounded;
 use cosmograph::history::Command;
 use cosmograph::knowing::{Knowing, Proposition};
@@ -32,27 +21,19 @@ mod stock;
 pub mod mode;
 pub use borrowed::{Borrowed, Reading};
 
-/// The timed act that carves the ground at a region.
 pub const CARVE: &str = "eponym:carve";
-/// The term keys a proposal carries native work and terms by.
 pub const GRADE: &str = "grade";
 pub const DANGER: &str = "danger";
 pub const SHARE: &str = "share";
 pub const DANGER_CAP: &str = "danger-cap";
 
-/// What lowering came to.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Lowered {
-    /// Each command's outcome, in order.
     pub outcomes: Vec<String>,
-    /// What each wound did.
     pub wounded: Vec<Wounded>,
-    /// The participant a first life joined as.
     pub joined: Option<Id>,
 }
 
-/// A telling's claim as the sim reads its bytes: the claim reported and
-/// how it reads.
 #[derive(Deserialize)]
 struct AsTold {
     claim: Key,
@@ -60,8 +41,6 @@ struct AsTold {
 }
 
 impl Borrowed<'_> {
-    /// Lowers one intent. With a participant who plays a sophont, only that
-    /// sophont acts (152); with none, the host's scripted bodies do.
     pub fn submit(
         &mut self,
         participant: Option<Id>,
@@ -79,8 +58,6 @@ impl Borrowed<'_> {
         participant: Option<Id>,
         intent: &EponymIntent,
     ) -> Result<Lowered, WorldError> {
-        // Eponym plays one life at a time (its limit, case 1065): a participant
-        // that took a body beside another (TakeAlso) is not played here.
         if participant.is_some_and(|p| self.sim().played(p).len() > 1) {
             return Err(WorldError::NotPlayed);
         }
@@ -189,7 +166,6 @@ impl Borrowed<'_> {
             },
             EponymIntent::Tell(t) => {
                 check(t.from)?;
-                // The sim weighs no manner yet (241).
                 if t.manner != Manner::Plain {
                     return Err(WorldError::Unbuilt("a telling's manner"));
                 }
@@ -261,14 +237,12 @@ impl Borrowed<'_> {
                 self.answer(participant, played, c, &mut out)?;
                 return Ok(out);
             },
-            // Control is the game's until dramatis takes it (803).
             EponymIntent::Creative(_) => return Err(WorldError::Unbuilt("creative tag-in")),
         };
         out.outcomes.push(self.run(Command::Social(social))?);
         Ok(out)
     }
 
-    /// Lowers what the foreground settled about `subject` (232, 669).
     pub fn hand_back(
         &mut self,
         subject: Id,
@@ -304,8 +278,6 @@ impl Borrowed<'_> {
         Ok(out)
     }
 
-    /// The body's timed acts; its motion is the game's, in-site space being
-    /// isometer's and the sim site-grained (670).
     fn drive(&mut self, a: &Actuation, out: &mut Lowered) -> Result<(), WorldError> {
         let body = a.body.0;
         if let Some(motion) = a.motion {
@@ -339,7 +311,6 @@ impl Borrowed<'_> {
                         to: Default::default(),
                     })?
                 },
-                // An item the body uses up runs out itself.
                 Some(ActTarget::Thing(item)) if key == SPENT => self.act(item.0, None, SPENT)?,
                 Some(ActTarget::Thing(thing)) => self.act(body, Some(thing.0), key)?,
                 None => self.act(body, None, key)?,
@@ -350,9 +321,6 @@ impl Borrowed<'_> {
         Ok(())
     }
 
-    /// Harm as wounds: a severed part through every cell, and vigour
-    /// drained as cells lost from a part the sim draws, until the sim keeps
-    /// vigour of its own (checkpoint 10).
     fn harm(&mut self, entity: Id, harm: &Harm, out: &mut Lowered) -> Result<(), WorldError> {
         let mut wounds = Vec::new();
         for w in &harm.wounds {
@@ -379,7 +347,6 @@ impl Borrowed<'_> {
         Ok(())
     }
 
-    /// Takes up a life (779): the first joins the sim as a participant.
     fn answer(
         &mut self,
         participant: Option<Id>,
@@ -428,7 +395,6 @@ impl Borrowed<'_> {
         Ok(())
     }
 
-    /// `actor` runs `process`; refused unless the sim accepted it.
     fn act(&mut self, actor: Id, target: Option<Id>, process: &str) -> Result<String, WorldError> {
         let outcome = self.run(Command::Act {
             actor,
@@ -445,7 +411,6 @@ impl Borrowed<'_> {
     }
 }
 
-/// A native agreement act and who takes it.
 fn agreement(act: &AgreementAct) -> Result<(EntityHandle, Social), WorldError> {
     Ok(match act {
         AgreementAct::Form(p) => {
@@ -526,8 +491,6 @@ fn native_terms(t: &[Term]) -> social::Terms {
     )
 }
 
-/// A proposal's native offer: its work's grade and danger, and the share
-/// and danger cap, ride as terms by key.
 fn offer(p: &Proposal) -> Result<Offer, WorldError> {
     validate_terms(&p.terms, true)?;
     let work = social::Work::new(
@@ -547,8 +510,6 @@ fn native_end(why: EndReason) -> social::EndReason {
     }
 }
 
-/// A native offer as the contract's proposal, the inverse of lowering,
-/// for hosts that author in native terms.
 pub fn proposal(o: &Offer, under: Option<Id>) -> Proposal {
     Proposal {
         from: EntityHandle(o.asked_by),
@@ -559,7 +520,6 @@ pub fn proposal(o: &Offer, under: Option<Id>) -> Proposal {
     }
 }
 
-/// Native terms as the contract's, with a work's grade and danger.
 pub fn terms(t: &social::Terms, grade: u8, danger: u8) -> Vec<Term> {
     let mut terms = agreement_terms(t);
     terms.extend(
@@ -572,7 +532,6 @@ pub fn terms(t: &social::Terms, grade: u8, danger: u8) -> Vec<Term> {
     terms
 }
 
-/// An agreement's held terms without a work proposal.
 pub fn agreement_terms(t: &social::Terms) -> Vec<Term> {
     let term = |side, what: &str, count: u8| Term {
         side,
@@ -585,7 +544,6 @@ pub fn agreement_terms(t: &social::Terms) -> Vec<Term> {
     ]
 }
 
-/// A native end reason as the contract's.
 pub fn end_reason(why: social::EndReason) -> EndReason {
     match why {
         social::EndReason::Withdrawn => EndReason::Withdrawn,

@@ -1,12 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Result, rules::Rules, schema::Key, simulation::State};
 use std::collections::BTreeSet;
 
-/// An explicit native selected trait set, at a native host or place. No
-/// spontaneous mutation rate or generation trigger is inferred here (499).
 pub fn strain_key(seed: u64, parent: &str, at: Substrate, traits: &BTreeSet<Key>) -> Key {
     format!("lineage:strain:{}", crate::digest(&(seed, parent, at, traits)))
 }
@@ -41,12 +36,6 @@ fn fork_inner(state:&mut State, rules:&Rules, seed:u64, parent:&str, at:Substrat
     Ok(key)
 }
 
-/// Turn traits on and off on a surface lineage in place; no matter moves
-/// (case 1223).
-///
-/// # Errors
-/// The lineage is not a registered surface, a trait to turn on is unknown,
-/// the two sets overlap, or the switch changes nothing.
 pub fn switch(state: &mut State, rules: &Rules, lineage: &str, on: &BTreeSet<Key>,
     off: &BTreeSet<Key>) -> Result<String> {
     if !state.spreads.identities.contains(&Identity::Surface(lineage.into())) {

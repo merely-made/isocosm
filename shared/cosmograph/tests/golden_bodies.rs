@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Pinned before the growth grammar (lineage-rounds LR6): these bodies must
-//! not change. Each of Mesocosm's eight authored bodies, and each developed
-//! lineage of generated founding worlds for seeds 1 to 5, develops at its
-//! recipe's own segment counts and at drawn somas for seeds 1, 2 and 3; one
-//! digest per body, and one over them all.
-
 use cosmograph::{
     Founding, bodied,
     bodied::Bodies,
@@ -31,7 +22,6 @@ fn authored(recipe: Recipe) -> Development {
     }
 }
 
-/// Digests of `d`'s bodies at its recipe's counts and at drawn somas.
 fn bodies(out: &mut Vec<(String, String)>, label: &str, rules: &Rules, d: &Development) {
     let counts = Soma {
         segments: d.recipe.tagmata.iter().map(|t| t.segments).collect(),
@@ -48,8 +38,6 @@ fn bodies(out: &mut Vec<(String, String)>, label: &str, rules: &Rules, d: &Devel
     }
 }
 
-/// Each body's label and digest, in a fixed order, with kingdom weights set
-/// or not: weights change prices, never bodies (case 1232).
 fn digests(weighted: bool) -> Vec<(String, String)> {
     let kingdoms = || weighted.then(Kingdoms::default);
     let mut all = vec![];

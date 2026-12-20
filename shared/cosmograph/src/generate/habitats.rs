@@ -1,14 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A microbial surface owns local biomass. A world-class founder owns a
-//! connected footprint in the generated terrain. Overlapping footprints add.
 use super::FoundingForm;
 use crate::{Founding, Result, draw, simulation::Genesis, spread::Identity};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-/// Signed changes in terrain units at the core, tapering along site borders.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorldBody {
     pub reach: u8,
@@ -27,7 +21,6 @@ impl WorldBody {
         }
     }
 
-    /// Actual elevation, relief and water contributions at this point in the footprint.
     pub fn contribution(self, remaining: i64) -> [i64; 3] {
         let extent = i64::from(self.reach) + 1;
         [self.elevation as i64, self.relief as i64, self.water as i64]
@@ -96,7 +89,6 @@ fn recipes(seed: u64, kind: FoundingForm) -> Vec<u64> {
 }
 
 impl Founding {
-    /// World-class recipes and their numbered lineage keys as they appear in this draw.
     pub fn world_body_recipes(&self) -> Result<BTreeMap<String, WorldBody>> {
         let mut out = BTreeMap::new();
         let Some(rep) = &self.repertoire else {

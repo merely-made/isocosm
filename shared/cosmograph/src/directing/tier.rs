@@ -1,15 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The tier line (ruling 742, from legacy `places::near`): which mind runs
-//! an agent, embodied near the focus or statistical far from it, with
-//! hysteresis. At site grain its hops are along site routes.
-
 use crate::schema::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-/// Which mind runs an agent: embodied, or the statistical ecology.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Tier {
     #[default]
@@ -17,8 +9,6 @@ pub enum Tier {
     Far,
 }
 
-/// Promote within `promote_hops` of the focus; demote only past
-/// `demote_hops`. The band between is memory.
 #[derive(Clone, Copy, Debug)]
 pub struct TierLine {
     pub promote_hops: u32,
@@ -27,8 +17,6 @@ pub struct TierLine {
 
 impl Default for TierLine {
     fn default() -> Self {
-        // A 3x3 enclosure has diameter two, so three would leave the far
-        // tier unreachable; the outer ring is the demotion boundary.
         Self {
             promote_hops: 1,
             demote_hops: 2,
@@ -37,7 +25,6 @@ impl Default for TierLine {
 }
 
 impl TierLine {
-    /// The next tier, `hops` from the focus; none is out of reach.
     pub fn next(&self, current: Tier, hops: Option<u32>) -> Tier {
         let hops = hops.unwrap_or(u32::MAX);
         match current {
@@ -48,7 +35,6 @@ impl TierLine {
     }
 }
 
-/// Hops from one site to another along routes, if it can be reached.
 pub fn hops(sites: &BTreeMap<Id, Site>, from: Id, to: Id) -> Option<u32> {
     let mut seen = BTreeSet::from([from]);
     let mut queue = VecDeque::from([(from, 0u32)]);

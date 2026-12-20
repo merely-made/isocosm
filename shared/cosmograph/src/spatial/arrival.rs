@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Optional destination geometry never prevents the native journey clock landing.
-
 use super::*;
 
 impl Simulation {

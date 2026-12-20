@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 #[test]
@@ -15,10 +12,6 @@ fn actual_founded_predators_digest_other_predators_across_small_parts() {
         let tissue_start = held(&direct, eater, tissue);
         let waste_start = site_held(&direct, DETRITUS);
         assert_eq!((prey_start, tissue_start), (15, 15));
-        // Keep the ordinary generated mouth, body ledgers, bite and yield.
-        // Only the clock and population are controlled. Taking every unit
-        // of this natural predator must eventually digest five units, even
-        // where the chosen body parts contain less than three each.
         let mut bites = 0;
         while held(&direct, prey, food) > 0 {
             let before = held(&direct, prey, food);

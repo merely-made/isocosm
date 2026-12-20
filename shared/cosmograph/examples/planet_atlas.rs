@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Export a spherical founding and stream successive observations from its save.
-//! The viewer reads the same session for orbit, valley and individual views.
 #[path = "planet_atlas/observation.rs"]
 mod observation;
 use cosmograph::{Execution, Founding, Session};

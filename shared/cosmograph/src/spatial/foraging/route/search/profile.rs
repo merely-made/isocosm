@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! One bounded aggregate per physical query, not per graph visit.
 use super::*;
 pub(super) struct Work {
     actor: Id,

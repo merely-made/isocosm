@@ -1,9 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
-/// Historical source checks never renew a pose or supply current control.
 pub fn validate_records(session:&Session,records:&[PhysicalMapRecord]) -> Result<(),String> {
     let mut keys=BTreeSet::new();
     let mut used=BTreeSet::new();

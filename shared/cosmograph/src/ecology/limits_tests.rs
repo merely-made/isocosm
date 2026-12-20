@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The consumers' limits: what they lay, on whom, and what they do.
-
 use super::{limits::{CEILING, DECOMPOSER_CEILING, FULL}, *};
 use crate::{Execution, Session, bodied::Bodies, directing::Played};
 use std::collections::BTreeSet;
@@ -24,8 +19,6 @@ fn founding(limits: Option<Limits>) -> Founding {
     }
 }
 
-/// Whether lineage `i` is limited by default: every consumer and, since D27,
-/// the decomposer; the producer is not.
 fn consumer(i: u32) -> bool {
     let role = Role::of(Web::Diets, i);
     role.consumer() || role == Role::Decomposer
@@ -62,7 +55,6 @@ fn the_ceiling_is_a_ratio_of_the_founding_share() {
     assert_eq!(l(1, 1000).most(1), 1);
 }
 
-/// The requires a process holds that another does not.
 fn added(with: &Process, without: &Process) -> Vec<Query> {
     assert_eq!(with.requires[..without.requires.len()], without.requires[..], "only appended");
     with.requires[without.requires.len()..].to_vec()
@@ -92,7 +84,6 @@ fn the_limits_gate_the_feed_and_birth_of_every_consumer_decomposers_included_and
             _ => assert!(extra.is_empty(), "{id} gains {extra:?}"),
         }
     }
-    // Producers have neither gate; the three consumers and the decomposer both.
     assert!(!on.rules.processes.contains_key("ecology:feed-0"));
     for i in [1, 2, 3, 4] {
         assert_ne!(on.rules.processes[&format!("ecology:feed-{i}")].requires, off.rules.processes[&format!("ecology:feed-{i}")].requires);
@@ -144,8 +135,6 @@ fn the_ceiling_follows_each_lineages_founded_share() {
     }
 }
 
-/// Tissue held by the living of each consumer lineage after `ticks`, and the
-/// consumers born since the founding.
 fn after(limits: Limits, ticks: u64) -> (u64, usize) {
     let g = founding(Some(limits)).generate().unwrap();
     let mut s = Session::new(g, Execution::Individuals).unwrap();
@@ -165,25 +154,18 @@ fn after(limits: Limits, ticks: u64) -> (u64, usize) {
 
 #[test]
 fn a_full_consumer_does_not_feed_and_a_hungry_one_does() {
-    // A founded body holds 10. Below a fullness of 1 every consumer is full
-    // and none eats, so none holds more than it was founded with; with a
-    // fullness far above, some eat past it.
     let (full, _) = after(Limits { full: 1, ..big() }, 40);
     assert!(full <= 10, "no consumer ate: {full}");
     let (hungry, _) = after(big(), 40);
     assert!(hungry > 10, "some consumer ate: {hungry}");
-    // And no body is taken past the gate by more than one meal.
     let (held, _) = after(Limits { full: 12, ..big() }, 40);
     assert!(held < 12 + Rates::A1.meal(true), "held {held}");
 }
 
 #[test]
 fn births_stop_at_the_ceiling_and_resume_below_it() {
-    // A ceiling of one where none stand: no consumer is born. Raised, they are.
     let (_, none) = after(Limits { ceiling: [1, 1_000_000], decomposer_ceiling: Some([1, 1_000_000]), ..big() }, 80);
     let (_, some) = after(big(), 80);
-    // A body between sites counts no members where it is, so one birth can
-    // slip through a ceiling of one; a handful at most, against the many.
     assert!(none <= 1, "no consumer is born where none may stand: {none}");
     assert!(some > 4 * none.max(1), "consumers are born under a ceiling they never reach: {some} against {none}");
 }
@@ -200,7 +182,6 @@ fn the_limits_compose_with_the_mass_law() {
             let id = format!("ecology:{kind}-{i}");
             let (p, q) = (&on.rules.processes[&id], &off.rules.processes[&id]);
             assert_eq!(added(p, q).len(), 1, "{id}");
-            // The scaled meal, period and age stand as the mass law left them.
             assert_eq!((&p.effects, p.period), (&q.effects, q.period), "{id}");
         }
     }
@@ -222,7 +203,6 @@ fn the_limits_compose_with_flat_dormancy() {
             assert_eq!(added(&on.rules.processes[&id], &off.rules.processes[&id]).len(), 1, "{id}");
         }
     }
-    // The producers' dormant processes are the same, and gain nothing.
     for (id, p) in &on.rules.processes {
         if id.contains("dormant") || id.contains("wake") {
             assert_eq!(p, &off.rules.processes[id], "{id}");
@@ -297,7 +277,6 @@ fn stocking_is_optional_and_absent_from_the_wire_when_unset() {
     let wire = serde_json::to_string(&founding(Some(stocked.clone()))).unwrap();
     assert!(wire.contains("\"stocked\":4"));
     assert_eq!(serde_json::from_str::<Founding>(&wire).unwrap().limits, Some(stocked));
-    // Unset, the founded world is the one the ceiling alone founds.
     let plain = founding(Some(Limits::default())).generate().unwrap();
     let explicit = founding(Some(Limits { stocked: None, ..Limits::default() })).generate().unwrap();
     assert_eq!(crate::digest(&plain), crate::digest(&explicit));
@@ -325,7 +304,6 @@ fn stocking_lays_k_feeding_periods_of_demand_on_the_consumers_births() {
             assert!(extra.is_empty(), "{id}: {extra:?}");
         }
     }
-    // The played grazer decides every 2 ticks and eats 3: 4 periods ask 24.
     let birth = &on.rules.processes["ecology:birth-1"];
     assert!(birth.requires.iter().any(|q| matches!(q, Query::EdiblePerHead { at_least: 24, .. })));
 }
@@ -336,7 +314,6 @@ fn stocking_names_what_it_cannot_found() {
     assert!(e.to_string().contains("limits"), "{e}");
 }
 
-/// The history of state hashes over `ticks`, and the consumers born.
 fn history(limits: Limits, mode: Execution, ticks: u64) -> (Vec<u64>, usize) {
     let mut s = Session::new(founding(Some(limits)).generate().unwrap(), mode).unwrap();
     let mut hashes = vec![];
@@ -354,13 +331,11 @@ fn history(limits: Limits, mode: Execution, ticks: u64) -> (Vec<u64>, usize) {
 #[test]
 fn a_run_that_uses_the_stocked_query_is_the_same_in_both_executions() {
     let ticks = 90;
-    // Stocked enough to bite late and loosely: a demand the meadow can meet.
     let limits = Limits { stocked: Some(2), ..big() };
     let (individuals, born) = history(limits.clone(), Execution::Individuals, ticks);
     let (grouped, _) = history(limits.clone(), Execution::Grouped, ticks);
     assert_eq!(individuals, grouped);
     assert!(born > 0, "the gate lets a stocked world breed");
-    // And it is a gate: a demand no meadow meets stops every birth.
     let (_, none) = history(Limits { stocked: Some(1_000_000), ..big() }, Execution::Individuals, ticks);
     assert_eq!(none, 0);
     assert_ne!(individuals, history(big(), Execution::Individuals, ticks).0, "stocking changes the run");

@@ -1,17 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Execution, Founding, Session, ecology::Rates, population::Population};
 
 const PRODUCER: &str = "lineage:0";
 const GRAZER: &str = "lineage:1";
 
-/// Three world-time sites in a line, 0-1-2: producers everywhere, five
-/// grazers resident at 2 and one travelling from 2 to 1.
 fn line() -> Session {
     let has = |g: &crate::simulation::Genesis, a: Id, b: Id| g.sites[&a].routes.iter().any(|r| r.to == b);
-    // The first seed whose drawn routes hold the line both ways.
     let mut g = (1..64)
         .map(|seed| {
             Founding {
@@ -46,7 +40,6 @@ fn line() -> Session {
     g.population = pop;
     let started = g.started;
     let mut s = Session::new(g, Execution::Grouped).unwrap();
-    // Founders arrive at the start, so the traveller sets out afterwards.
     let journey = Journey { from: 2, to: 1, departed: started, arrives: started + 5, border: None };
     s.sim.state.population.lift(traveller).unwrap().journey = Some(journey);
     s
@@ -105,7 +98,6 @@ fn a_source_needs_living_residents_a_route_path_and_a_native_means() {
     assert_eq!(seeds.iter().map(|f| (f.site, f.hops)).collect::<Vec<_>>(), vec![(1, Some(1)), (2, Some(2))]);
     assert!(seeds.iter().all(|f| f.available()
         && f.means.iter().all(|m| matches!(m, Means::Scatter { process, strength: 100, .. } if process == "ecology:birth-0"))));
-    // Nothing outside the grazers' own site holds them as residents.
     assert!(sources(&s.sim, GRAZER, 2).unwrap().is_empty());
     s.sim.state.sites.get_mut(&1).unwrap().routes.clear();
     let cut = sources(&s.sim, GRAZER, 0).unwrap();

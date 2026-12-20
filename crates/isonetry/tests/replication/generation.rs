@@ -1,15 +1,5 @@
-//! W2 commit-result mode: peers store the host-selected typed output.
-//!
-//! They do not execute the pack script, a client cannot forge a generation
-//! record, the host refuses a malformed one before it enters history, and a
-//! generated map replicates as result data.
-//!
-//! Split out of `replication.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
-/// W2 commit-result mode: peers store the host-selected typed output but do
-/// not execute its pack script. A client cannot forge a generation record.
 #[test]
 fn committed_generation_replicates_without_client_authority() {
     let record = generation_record("generated.river-blade.1");

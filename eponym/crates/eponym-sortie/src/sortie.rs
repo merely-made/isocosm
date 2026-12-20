@@ -1,26 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! One sortie and return: the joint receipt's machine.
-//!
-//! Every tick moves the played body toward its goal and lets each companion
-//! move by their agreed part. There is no call that moves a companion
-//! directly: the drivers read agreements, positions, and the ground, never
-//! an order, which is the puppeteering canary held at the API as usual.
-//!
-//! The world itself is the hazard: a drop past a safe fall is a wound,
-//! uniformly, for anyone, handed to the sim as one cell lost. What downs a body is
-//! narrower: only the *played* body downs, because downing is a control
-//! fact — it is what the pact watches for — while a wound is a body fact
-//! and lands on whoever fell. Recorded as a finding; S4 may widen it.
-//!
-//! A wound is the sim's (wing rulings 705 to 717): the record names the
-//! body's revision after it, which a wound alone leaves where it was and a
-//! severing moves.
-
 use std::collections::BTreeMap;
 
 use eponym_play::identity::{BodyRevisionId, Control, ControlIntent, SubjectId, Tick};
@@ -35,31 +12,15 @@ use crate::march;
 use crate::party::{Pact, Part};
 use crate::society::Society;
 
-/// A fall this far is taken in stride; past it is a wound. Eponym's own
-/// ruling about bodies, not a mechanical import: it coincides with the
-/// near tier's `COMFORT_DROP` today (which that module keeps private), but
-/// falls would hurt here even if the walker's willingness to take them
-/// changed upstream.
 pub const SAFE_FALL: i32 = 4;
 
-/// How far ahead the scout ranges before holding for the others.
 pub const LEAD: i32 = 8;
-/// How close the healer keeps to the played body. Wide enough that a
-/// rescue is a walk rather than a reach from where she already stands.
 pub const TRAIL: i32 = 6;
-/// Tending reaches one column over and a cliff's height down: the healer
-/// works from the ledge rather than taking the same fall.
 pub const TEND_REACH: i32 = 1;
 pub const TEND_DROP: i32 = SAFE_FALL + 2;
-/// Ticks without progress before the played body starts digging. The
-/// grown terrain has pockets a one-voxel climb can never leave; the wing's
-/// own carve verb is how a party gets out, and the hewn rock comes home
-/// with them.
 pub const STUCK: u64 = 4;
-/// A sortie that has not come home in this many ticks has failed loudly.
 pub const MAX_TICKS: u64 = 512;
 
-/// A fall past comfort, and the body revision it created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Wound {
     pub subject: SubjectId,
@@ -68,15 +29,12 @@ pub struct Wound {
     pub revision: BodyRevisionId,
 }
 
-/// What came back. `what` is the hillside's rock; which rock is a later
-/// gate's question, and the position is the provenance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Salvage {
     pub what: u8,
     pub from: [i32; 3],
 }
 
-/// The sortie's own record, one entry per thing that happened.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SortieEvent {
     Departed {
@@ -112,7 +70,6 @@ pub enum SortieEvent {
     TaggedOut {
         at: Tick,
     },
-    /// The played body carved rock out of its way. `removed` is voxels.
     Dug {
         at: Tick,
         removed: u32,
@@ -140,24 +97,14 @@ pub struct Sortie {
     tend: Work,
     home: [i32; 3],
     site: [i32; 3],
-    /// The waypoints of the return, ending at home. A scarp descended on
-    /// the way out cannot be climbed back (the near tier lifts one voxel),
-    /// so the way home is routed, not retraced.
     way_home: Vec<[i32; 2]>,
     way_index: usize,
     downed: Option<SubjectId>,
-    /// Which way each walker last shouldered around an obstacle. Movement
-    /// memory, not history: the trail is the record.
     shoulders: BTreeMap<SubjectId, i8>,
-    /// The played body's best distance toward its goal, and how long since
-    /// it improved. When it stops improving for [`STUCK`] ticks, digging
-    /// starts.
     progress: (i32, u64),
     tick: u64,
     pub wounds: Vec<Wound>,
     pub carried: Option<Salvage>,
-    /// Voxels the played body hewed out of the world getting there and
-    /// back. Comes home with the salvage.
     pub hewn: u32,
     pub events: Vec<SortieEvent>,
     trail: Vec<Vec<[i32; 3]>>,
@@ -165,8 +112,6 @@ pub struct Sortie {
 }
 
 impl Sortie {
-    /// Musters at home. Everyone stands at the settlement whether or not
-    /// they march: a refused companion is still a person with a position.
     #[allow(clippy::too_many_arguments)]
     pub fn muster(
         society: Society,
@@ -243,7 +188,6 @@ impl Sortie {
         self.trail.push(row);
     }
 
-    /// A step taken, and the wound law applied to whoever took it.
     fn walk(&mut self, subject: SubjectId, goal: [i32; 2]) {
         let from = self.positions[&subject];
         let mut shoulder = self.shoulders.get(&subject).copied().unwrap_or(0);
@@ -261,10 +205,6 @@ impl Sortie {
                 dropped,
             });
             self.wound(subject);
-            // Only the home body downs. Downing is a control fact — it is
-            // what the pact watches for — and a tagged-in successor or a
-            // companion grits through the same wound, or the rescue could
-            // strand two bodies at the cliff base with nobody to answer.
             if subject == self.control.home() && self.downed.is_none() {
                 self.downed = Some(subject);
                 self.events.push(SortieEvent::Downed {
@@ -301,17 +241,12 @@ impl Sortie {
         });
     }
 
-    /// One tick of the march. The only input is time passing: the played
-    /// body walks toward the leg's goal, companions walk by their parts,
-    /// and the standing rules do the rest.
     pub fn advance(&mut self) -> bool {
         if self.done || self.tick - self.events_first_tick() >= MAX_TICKS {
             return false;
         }
         self.tick += 1;
 
-        // The pact watches for the played body going down. It fires only
-        // while its agreement stands, one tick after the fall.
         if let (Some(down), Some(pact)) = (self.downed, self.pact)
             && !self.control.tagged_in()
             && down == self.control.played()
@@ -336,9 +271,6 @@ impl Sortie {
             });
         }
 
-        // The played body moves first, toward the leg's goal, or toward the
-        // downed body while tagged in. The rescuer stops at reach: walking
-        // onto the fallen's column would take the same cliff.
         let played = self.control.played();
         if Some(played) != self.downed {
             match (self.control.tagged_in(), self.downed) {
@@ -370,7 +302,6 @@ impl Sortie {
             }
         }
 
-        // Tending: within reach of the downed, under a standing agreement.
         if let (true, Some(down)) = (self.control.tagged_in(), self.downed) {
             let healer = self.control.played();
             if self.in_tend_reach(healer, down) {
@@ -400,8 +331,6 @@ impl Sortie {
             }
         }
 
-        // Companions, by their parts, in id order. A companion with no part
-        // stands where they stand: nothing else can move them.
         let anchor = self.positions[&self.control.home()];
         let goal = self.goal();
         let movers: Vec<(SubjectId, Part)> = self.parts.clone();
@@ -411,10 +340,6 @@ impl Sortie {
             }
             match part {
                 Part::Scout { .. } => {
-                    // Holds only when more than a lead ahead on the route,
-                    // measured toward the goal. Held by plain distance he
-                    // would freeze forever the first time the party took a
-                    // drop he did not.
                     let mine = Self::distance_to(self.positions[&subject], goal);
                     let theirs = Self::distance_to(anchor, goal);
                     if mine + LEAD > theirs && !march::arrived(self.positions[&subject], goal) {
@@ -435,7 +360,6 @@ impl Sortie {
             }
         }
 
-        // The find, and the turn for home.
         let leader = self.positions[&self.control.home()];
         if self.carried.is_none() && march::arrived(leader, [self.site[0], self.site[2]]) {
             debug_assert!(self.society.world().ground().solid([leader[0], leader[1] - 1, leader[2]]));
@@ -451,7 +375,6 @@ impl Sortie {
             self.progress = (i32::MAX, 0);
         }
 
-        // Waypoints of the way home fall as the leader reaches them.
         while self.carried.is_some()
             && self.way_index + 1 < self.way_home.len()
             && march::arrived(
@@ -463,7 +386,6 @@ impl Sortie {
             self.progress = (i32::MAX, 0);
         }
 
-        // Home again: the share, the settled accounts, and the end.
         if self.carried.is_some()
             && !self.control.tagged_in()
             && self.downed.is_none()
@@ -497,14 +419,10 @@ impl Sortie {
         true
     }
 
-    /// Chebyshev distance from a body to a goal column.
     fn distance_to(at: [i32; 3], goal: [i32; 2]) -> i32 {
         (at[0] - goal[0]).abs().max((at[2] - goal[1]).abs())
     }
 
-    /// One carve toward the goal, at head height and one column ahead: the
-    /// notch the near tier's own one-voxel lift can climb into. Mesocosm's
-    /// verb, consumed; the hewn rock comes home with the party.
     fn dig(&mut self, subject: SubjectId, goal: [i32; 2]) {
         let at = self.positions[&subject];
         let heading = [(goal[0] - at[0]).signum(), (goal[1] - at[2]).signum()];
@@ -526,13 +444,10 @@ impl Sortie {
         }
     }
 
-    /// Runs to the end or to the loud failure of never getting there.
     pub fn run(&mut self) {
         while !self.done && self.advance() {}
     }
 
-    /// The replay witness: everything that happened, hashed. Two runs of
-    /// the same scene must agree on this number.
     pub fn hash(&self) -> u64 {
         let receipt = (
             &self.trail,

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The drift (case 1208; lineage-rounds D2, D9): at an epoch boundary a
-//! line's template moves to the average of what its members drew, each
-//! living member weighted one plus its offspring born in the epoch, as an
-//! evolution strategy moves its mean. A child draws afresh around the
-//! template, so a draw that worked leaves more young and pulls it along.
-//! Integer throughout; ties round toward the value now held.
-
 use crate::{
     Result, Session,
     development::may_lack,
@@ -19,8 +9,6 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-/// Each living group of `lineage`, by its first id: its count plus the
-/// offspring its members bore at or after `since`.
 pub fn weights(sim: &Simulation, lineage: &str, since: Tick) -> BTreeMap<Id, u64> {
     let state = sim.state();
     let mut out: BTreeMap<Id, u64> = state
@@ -42,8 +30,6 @@ pub fn weights(sim: &Simulation, lineage: &str, since: Tick) -> BTreeMap<Id, u64
     out
 }
 
-/// `sum / total` rounded to the nearest integer; an exact half goes to
-/// whichever neighbour is nearer `current`.
 fn mean(sum: i128, total: i128, current: i128) -> i128 {
     let (q, r) = (sum.div_euclid(total), sum.rem_euclid(total));
     match (2 * r).cmp(&total) {
@@ -54,7 +40,6 @@ fn mean(sum: i128, total: i128, current: i128) -> i128 {
     }
 }
 
-/// The members' weighted mean of one value each holds, or none if no one holds it.
 fn pooled(held: impl Iterator<Item = (u64, Option<i128>)>, current: i128) -> Option<i128> {
     let (sum, total) = held
         .filter_map(|(w, x)| Some((i128::from(w), x?)))
@@ -62,11 +47,6 @@ fn pooled(held: impl Iterator<Item = (u64, Option<i128>)>, current: i128) -> Opt
     (total > 0).then(|| mean(sum, total, current))
 }
 
-/// The recipe's absence odds moved to the weighted frequency its members
-/// drew: absences drawn over tagmata that could have drawn one, reduced.
-/// None if none could, the odds already say it, it will not fit, or no one
-/// in the world has recorded a draw (a world whose members were never
-/// recorded, so an empty record says nothing).
 fn absence(sim: &Simulation, recipe: &crate::rules::Recipe, weighed: &BTreeMap<Id, u64>) -> Option<[u32; 2]> {
     let rules = &sim.genesis().rules;
     let groups = &sim.state().population.groups;
@@ -93,16 +73,12 @@ fn absence(sim: &Simulation, recipe: &crate::rules::Recipe, weighed: &BTreeMap<I
     Some([u32::try_from(drawn / a).ok()?, u32::try_from(eligible / a).ok()?])
 }
 
-/// The line's development with each tagma's segments, and the recipe's
-/// absence odds, moved to its weighted members' mean; none if it has no development, nothing moved, or the
-/// world would refuse the result.
 pub fn development(sim: &Simulation, lineage: &str, since: Tick) -> Option<Development> {
     let had = sim.state().lineages.get(lineage)?.development.as_ref()?;
     let weighed = weights(sim, lineage, since);
     let groups = &sim.state().population.groups;
     let mut moved = had.clone();
     for (i, t) in moved.recipe.tagmata.iter_mut().enumerate() {
-        // The mean of two legal allocations can itself be an illegal allocation.
         if had.grammar.as_ref().is_some_and(|g| g.partition(i).is_some()) { continue; }
         let held = weighed.iter().map(|(id, &w)| {
             (w, groups[id].entity.soma.get(i).map(|&s| i128::from(s)))
@@ -114,8 +90,6 @@ pub fn development(sim: &Simulation, lineage: &str, since: Tick) -> Option<Devel
     if let Some(odds) = absence(sim, &moved.recipe, &weighed) {
         moved.recipe.absence = odds;
     }
-    // A grammar-backed body's region counts live in the grammar. Preserve
-    // measured mean for direct recipes and recipes that only repeat their seed.
     if sim.genesis.rules.inherited_variation != 0
         && let Some(grammar) = &mut moved.grammar
     {
@@ -132,8 +106,6 @@ pub fn development(sim: &Simulation, lineage: &str, since: Tick) -> Option<Devel
 pub(crate) mod pool;
 pub use pool::policy;
 
-/// What the drift commits for `lineage`: nothing unless the world's rules
-/// ask for it; then its development, then its policy, where they moved.
 pub fn commands(sim: &Simulation, lineage: &str, since: Tick) -> Vec<Command> {
     if !sim.genesis().rules.directing().drift {
         return vec![];
@@ -146,10 +118,6 @@ pub fn commands(sim: &Simulation, lineage: &str, since: Tick) -> Vec<Command> {
     revise.into_iter().chain(adopt).collect()
 }
 
-/// Sends `commands`, returning whether any was sent.
-///
-/// # Errors
-/// Fails if the world refuses a command.
 pub fn commit(session: &mut Session, lineage: &str, since: Tick) -> Result<bool> {
     let sent = commands(&session.sim, lineage, since);
     for command in &sent {

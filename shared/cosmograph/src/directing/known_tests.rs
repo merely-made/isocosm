@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Known lineages and regard (cases 1210, 1214; lineage-rounds LR5).
-
 use super::interim::{Happening, Interim, Pace, Start, no_candidates, regard::{dealings, regarded}};
 use super::readings::{self, Mode, known};
 use super::tests::{chosen_upkeep, founding, played};
@@ -36,12 +31,10 @@ fn interim(seed: u64, rule: bool) -> Interim {
     Interim::found(genesis(seed, rule), Start::default(), Mode::Creative, PACE, Execution::Individuals).unwrap()
 }
 
-/// The played critter's lineage.
 fn line(i: &Interim) -> Key {
     i.session.sim.state().population.get(i.critter().unwrap()).unwrap().lineage.clone()
 }
 
-/// The lineages the participant knows by a `directing:knows` relation.
 fn met(s: &Session, p: Id) -> BTreeSet<Key> {
     let pop = &s.sim.state().population;
     s.sim.state().relations.iter().filter(|r| r.subject == p && r.kind == KNOWS)
@@ -54,7 +47,6 @@ fn regards(s: &Session) -> usize {
 
 fn set(keys: &[&str]) -> BTreeSet<Key> { keys.iter().map(|k| k.to_string()).collect() }
 
-/// A move of `amount` a member for `count` members from one line's body to another's.
 fn flow(from: &str, to: &str, amount: u64, count: u64) -> Flow {
     let kind = |l: &str| Some(Kind { lineage: l.into(), kingdom: "kingdom:fauna".into() });
     Flow {
@@ -64,7 +56,6 @@ fn flow(from: &str, to: &str, amount: u64, count: u64) -> Flow {
     }
 }
 
-/// A round whose first tick also carries `planted` moves.
 fn round_with(i: &mut Interim, planted: Vec<Flow>) -> Vec<Happening> {
     let mut once = Some(planted);
     i.round_with_flows_using(&no_candidates, &mut |s| {
@@ -74,7 +65,6 @@ fn round_with(i: &mut Interim, planted: Vec<Flow>) -> Vec<Happening> {
     }).unwrap().0
 }
 
-/// A line that exists to be dealt with, holding no one.
 fn ally(i: &mut Interim) -> Key {
     let mut l = i.session.sim.state().lineages["lineage:0"].clone();
     l.parent = None;
@@ -110,14 +100,12 @@ fn playing_a_lineage_knows_it_and_a_fork_knows_its_kin() {
     assert_eq!(known(&s, p), set(&["lineage:1"]), "a played lineage, and nothing else");
     s.command(Command::Speciate { founder: kin, name: "split".into() }).unwrap();
     assert_eq!(known(&s, p), set(&["lineage:1", "lineage:split"]), "a descendant of a played one");
-    // A second participant plays only the fork and knows its ancestor.
     let q: Id = s.command(Command::Join).unwrap().strip_prefix("participant:").unwrap().parse().unwrap();
     s.command(Command::Take { participant: q, critter: kin }).unwrap();
     assert_eq!(known(&s, q), set(&["lineage:1", "lineage:split"]), "an ancestor of a played one");
     assert!(!known(&s, q).contains("lineage:0") && !known(&s, q).contains("lineage:2"));
 }
 
-/// Two living deliberative members of the first such cohort, for a fork and a player.
 fn pair(s: &Session) -> (Id, Id) {
     let (first, _) = s.sim.state().population.groups.iter()
         .find(|(_, g)| g.entity.alive && g.entity.method == Method::Deliberative && g.count >= 2).unwrap();
@@ -150,7 +138,6 @@ fn a_whole_meal_knows_the_donor_only_when_the_rule_is_set() {
     }
 }
 
-/// Moves every living body but the played line's to `far`, bar those named `stay` (by lineage, the first of each) to `here`.
 fn crowd(i: &mut Interim, far: Id, stay: &[(&str, Id)]) {
     let own = line(i);
     let mut placed = BTreeSet::new();
@@ -174,7 +161,6 @@ fn a_lineage_at_the_played_site_is_met_and_one_elsewhere_is_not() {
     let at = |i: &Interim, l: &str| i.session.sim.state().population.groups.values()
         .any(|g| g.entity.alive && g.entity.lineage == l && g.entity.resident_site() == Some(here));
     assert!(at(&i, "lineage:0") && !at(&i, "lineage:2"));
-    // Round without ticks, so nothing moves between planting and reading.
     i.pace = Pace { round: 0, ..PACE };
     round_with(&mut i, vec![]);
     assert_eq!(met(&i.session, i.participant), set(&["lineage:0"]));
@@ -235,8 +221,6 @@ fn matter_given_raises_regard_and_matter_taken_lowers_it_within_bounds() {
     assert!(!met(&i.session, p).contains(&l), "dealing alone is not knowing");
     let n = i.session.entries.len();
     round_with(&mut i, vec![flow(&own, &own, 99, 99), flow(&own, &l, 9, 1)]);
-    // The played member's own meals of other lines may be recorded now that
-    // upkeep no longer competes with feeding (D16); the planted ones may not.
     let recorded = |i: &Interim| i.session.entries[n..].iter().any(|e| matches!(&e.command,
         Command::Regard { regard, .. } if regard.iter().any(|(line, _)| *line == l)));
     assert!(!recorded(&i), "a move within a line, or below a unit, records nothing");
@@ -279,7 +263,6 @@ fn a_critter_taken_up_starts_from_its_lineages_regard_where_it_has_one() {
         s.command(Command::Take { participant: p, critter: c }).unwrap();
         assert_eq!(s.sim.bond(p, c), Some(700), "from the lineage's regard");
     }
-    // The rule unset ignores whatever regard a line holds.
     let mut s = Session::new(founding(3), Execution::Individuals).unwrap();
     let p: Id = s.command(Command::Join).unwrap().strip_prefix("participant:").unwrap().parse().unwrap();
     s.sim.state.lineages.get_mut(&line).unwrap().regard.insert(p, 700);

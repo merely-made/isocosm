@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Reuse native command replay between exact diagnostic cuts.
 use super::*;
 
 pub(super) struct Cursor<'a> {
@@ -24,8 +21,6 @@ impl<'a> Cursor<'a> {
         }
         let (next, cut) = self.cut.as_mut().ok_or("inspection cut absent")?;
         for previous in &self.source.entries[*next..index] {
-            // Older histories can include unlogged native clock intervals.
-            // The existing prefix reader owns that case too.
             if cut.sim.state().tick != previous.tick {
                 *cut = self.source.before_entry(&entry.id)?;
                 break;

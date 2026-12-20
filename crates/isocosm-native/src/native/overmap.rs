@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Presentation over retained disclosures; display cells confer no native reach.
-
 use cosmograph::{Session, schema::{Id, Key}};
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use serde::{Deserialize, Serialize};
@@ -27,7 +22,6 @@ pub fn validate_presentation(session: &Session, presentation: &Presentation) -> 
     Ok(())
 }
 
-/// The actual product candidate publishes these bytes; native facts stay unchanged.
 pub fn submit_presentation(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     input: &OvermapInput) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;

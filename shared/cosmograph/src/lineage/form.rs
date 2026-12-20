@@ -1,37 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The form genome (creature lineages brief §5.1, §5.3 and §11.2; cases
-//! 1298, 1303 and 1304; hunks D8): what decides how each of a lineage's
-//! parts looks inside its envelope. The recipe keeps topology; this keeps
-//! the genes `isometer_core::form::express` reads, by a schema from the
-//! world's catalogue. It sits on `schema::Lineage` and changes only by a
-//! logged `Command::Form`.
-//!
-//! A member expresses the lineage's template moved by its own draw (case
-//! 1304): each linkage group holds a count of levels and each gene a half
-//! step, and a member's value is `template + (2l + 1 − levels) · half`,
-//! `l` drawn once from `Entity::drawn` by the group. One level, or no
-//! draw, is the template. The world's `forms.shapes` bounds the product of
-//! levels over the groups one kind of part reads, which is that kind's
-//! distinct volumes per revision.
-//!
-//! Built here: the types, a genome's admission, a member's values, and the
-//! genes in a part's scope. Not built: drift and crossing of form genes
-//! (§5.3), and morph odds on choice and flag groups (§11.2), which is why
-//! those kinds take no step.
-
 use crate::schema::*;
 use crate::{Result, simulation::Simulation};
 use isometer_core::{PartId, Role, form::FORM_GRAMMAR_V2};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// One turn, and one whole, in a gene's fixed point.
 pub const GENE_UNIT: i32 = 4096;
 
-/// Which of a genome's four seeded streams a gene belongs to. Only the
-/// form stream's genes reach a part's voxels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Stream {
     Form,
@@ -40,61 +14,41 @@ pub enum Stream {
     Motion,
 }
 
-/// Which parts read a gene.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Scope {
-    /// Every part.
     Body,
-    /// Parts of this role, read from their half-extents.
     Role(Role),
-    /// Parts of this tagma, the first number of their situs.
     Tagma(u8),
-    /// Parts of this shape name, `part-shape:*`.
     Shape(Key),
 }
 
-/// What a gene's number is.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GeneKind {
-    /// A value at 1/`GENE_UNIT`, within `min..=max`.
     Scalar { min: i32, max: i32 },
-    /// A circular value, `GENE_UNIT` to the turn.
     Turn,
-    /// A whole number within `min..=max`.
     Count { min: u8, max: u8 },
-    /// An index into these choices.
     Choice(Vec<Key>),
-    /// Nought or one.
     Flag,
 }
 
-/// One gene of a schema.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GeneDef {
-    /// The key a shape block reads it by, `form:*`.
     pub key: Key,
-    /// Its linkage group: inherited whole, and drawn as one in a member.
     pub linkage: Key,
     pub stream: Stream,
     pub scope: Scope,
     pub kind: GeneKind,
-    /// Its mutation step, per mille of its range.
     pub sigma: u16,
 }
 
-/// A form schema: the genes a genome under it holds, in order.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FormSchema {
     pub genes: Vec<GeneDef>,
 }
 
-/// A world's form schemas and its budget of shapes (case 1304).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FormCatalogue {
     pub schemas: BTreeMap<Key, FormSchema>,
-    /// The most distinct volumes one kind of part may take per lineage
-    /// revision: the bound on the product of levels it reads. Nought is
-    /// one, every group locked.
     #[serde(default)]
     pub shapes: u32,
 }
@@ -105,37 +59,25 @@ impl FormCatalogue {
     }
 }
 
-/// A lineage's form genome.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FormGenome {
-    /// A `FormSchema` in the world's catalogue.
     pub schema: Key,
-    /// The schema's digest; gene-wise crossing needs equal prints.
     pub fingerprint: u64,
-    /// The form grammar it was written for.
     pub grammar: u16,
-    /// The seeds of its streams: form, color, pattern, motion.
     pub streams: [u64; 4],
-    /// The template, index-aligned with the schema.
     pub genes: Vec<i32>,
-    /// Levels by linkage group; a group absent has one, which locks it.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub levels: BTreeMap<Key, u8>,
-    /// The half step of each gene, index-aligned; empty, every step is
-    /// nought.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub steps: Vec<i32>,
 }
 
 impl FormSchema {
-    /// The schema's fingerprint: the first eight bytes of its digest.
     pub fn fingerprint(&self) -> u64 {
         let hex = crate::digest(self);
         u64::from_str_radix(&hex[..16], 16).unwrap_or(0)
     }
 
-    /// A genome holding each gene at the middle of its range, every group
-    /// locked: the schema's plain template.
     pub fn template(&self, schema: &str, streams: [u64; 4]) -> FormGenome {
         let genes = self
             .genes
@@ -157,7 +99,6 @@ impl FormSchema {
         }
     }
 
-    /// Whether the schema is one a genome can be held to.
     fn check(&self) -> Result<()> {
         let mut keys = BTreeSet::new();
         for g in &self.genes {
@@ -180,8 +121,6 @@ impl FormSchema {
         Ok(())
     }
 
-    /// The scopes a part of `role`, `tagma` and `shape` reads, widest
-    /// first: the order its genes are listed in, so the narrowest wins.
     fn rank(scope: &Scope, role: Role, tagma: Option<u8>, shape: &str) -> Option<u8> {
         match scope {
             Scope::Body => Some(0),
@@ -193,26 +132,15 @@ impl FormSchema {
     }
 }
 
-/// A shape name without its `part-shape:` prefix.
 fn bare(shape: &str) -> &str {
     shape.strip_prefix("part-shape:").unwrap_or(shape)
 }
 
 impl FormGenome {
-    /// The levels of linkage group `group`: at least one.
     pub fn levels_of(&self, group: &str) -> u8 {
         self.levels.get(group).copied().unwrap_or(1).max(1)
     }
 
-    /// Whether the genome is one `world` admits: its schema is the
-    /// catalogue's and its print the schema's, its grammar this build's,
-    /// every template value and every member's extreme inside its gene's
-    /// range, and no kind of part reading more shapes than the world's
-    /// budget.
-    ///
-    /// # Errors
-    ///
-    /// The first breach found, by name.
     pub fn check(&self, world: &WorldTraits) -> Result<()> {
         let schema = world
             .forms
@@ -258,14 +186,10 @@ impl FormGenome {
         Ok(())
     }
 
-    /// The half step of gene `i`.
     fn step(&self, i: usize) -> i32 {
         self.steps.get(i).copied().unwrap_or(0)
     }
 
-    /// The most distinct volumes one kind of part takes under this genome:
-    /// over every role, tagma and shape the schema scopes by, the product
-    /// of the levels of the groups whose form genes that kind reads.
     pub fn shapes(&self, schema: &FormSchema) -> u64 {
         let mut tagmas: BTreeSet<Option<u8>> = BTreeSet::from([None]);
         let mut names: BTreeSet<&str> = BTreeSet::from([""]);
@@ -297,9 +221,6 @@ impl FormGenome {
         most
     }
 
-    /// Gene `i`'s value in a member drawn `drawn`: the template moved by
-    /// the member's level in the gene's group; the template itself for a
-    /// member never drawn or a locked group.
     pub fn value(&self, schema: &FormSchema, i: usize, drawn: Option<u64>) -> i32 {
         let (Some(g), Some(template)) = (schema.genes.get(i), self.genes.get(i)) else {
             return 0;
@@ -318,8 +239,6 @@ impl FormGenome {
         }
     }
 
-    /// The form genes a part of `role`, `tagma` and `shape` reads in a
-    /// member drawn `drawn`, widest scope first, as `express` takes them.
     pub fn scoped(
         &self,
         schema: &FormSchema,
@@ -342,8 +261,6 @@ impl FormGenome {
     }
 }
 
-/// Whether a world's form catalogue and its founding lineages' genomes
-/// hold together.
 pub(crate) fn validate(world: &WorldTraits, lineages: &BTreeMap<Key, Lineage>) -> Result<()> {
     for schema in world.forms.schemas.values() {
         schema.check()?;
@@ -356,8 +273,6 @@ pub(crate) fn validate(world: &WorldTraits, lineages: &BTreeMap<Key, Lineage>) -
     Ok(())
 }
 
-/// What `express` is given for one part: its role, shape name,
-/// half-extents, scoped genes and form seed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PartForm {
     pub role: Role,
@@ -368,16 +283,12 @@ pub struct PartForm {
 }
 
 impl PartForm {
-    /// The part's primitives.
     pub fn express(&self) -> isometer_core::form::FormPart {
         isometer_core::form::express(self.role, &self.shape, self.half, &self.genes, self.seed)
     }
 }
 
 impl Simulation {
-    /// Commits `genome` as `lineage`'s form. Its living members keep their
-    /// draws; a cohort never drawn takes one by the world's seed and its
-    /// identity, as a policy's adoption gives one.
     pub(crate) fn adopt_form(&mut self, lineage: &str, genome: &FormGenome) -> Result<()> {
         genome.check(&self.genesis.world)?;
         let seed = self.genesis.dynamics_seed();
@@ -396,10 +307,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// What part `id` of `e` expresses: its role from its half-extents, the
-    /// name it declares or its box and place in the tree read (ruling 494),
-    /// and the genes its lineage's genome scopes to it in this member. A
-    /// lineage with no genome gives none, and the grammar's defaults stand.
     pub fn part_form(&self, e: &Entity, id: PartId) -> Option<PartForm> {
         let part = e.geo(id)?;
         let half = part.half_extent;

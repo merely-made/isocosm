@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 pub(super) fn settings(p: &Panel, out: &mut Vec<Child>) {
@@ -200,8 +197,6 @@ fn world_bodies(p: &Panel, out: &mut Vec<Child>) {
     out.push(row(edits));
 }
 
-/// The projected world's actual skeleton. On a planet the rows are the
-/// native six-face atlas. Selecting a cell moves only the observer.
 pub(super) fn atlas(p: &Panel, out: &mut Vec<Child>) {
     let g = p.session.sim.genesis();
     let Some(cosmograph::map::Layout::Grid(grid)) =

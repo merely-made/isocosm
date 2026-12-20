@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Recorded envelope traces. Recording drives a scripted scenario and keeps
-//! every action with what it came to; the check replays the actions on a
-//! fresh world and requires the same observations. The final hash is kept but
-//! not compared while the sim is wired: it moves with every phase, and comes
-//! back when validation of the whole is designed (sim-execution D44). Rerecord
-//! with `MESOCOSM_RECORD_TRACE=1` only when the sim's behaviour is meant to
-//! change, and say why in the commit.
-
 use cosmograph_overlay::{AttentionChange, EntityHandle, Intent, PlaceHandle,
     mesocosm::{DevIntent, MesocosmIntent, PlayerAct, PlayerActKind}};
 use mesocosm_runtime::{Occasion, Refusal, Runtime, runtime::Envelope};
@@ -19,7 +8,6 @@ use super::worlds::{envelope, keep_parent, nudge};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Action { Queue(Envelope), Step(u64), Advance(u64) }
 
-/// One action and what the runtime showed after it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Observed { pub action: Action, pub taken: Option<u64>, pub tick: u64, pub queued: usize, pub held: bool }
 
@@ -74,7 +62,6 @@ fn script(world: &str, mut runtime: Runtime) -> Recorded {
             log.push(act(&mut runtime, Action::Step(20)));
         },
         "held" => {
-            // Answer every birth by keeping the parent, short of the six-tick epoch's review.
             while runtime.tick() < 5 {
                 log.push(act(&mut runtime, Action::Step(1)));
                 if let Some(Occasion::Birth(birth)) = runtime.checkpoint().map(|c| c.occasion.clone()) {

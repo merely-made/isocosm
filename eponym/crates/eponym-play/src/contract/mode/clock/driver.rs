@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 fn preview(mode: &ModeState, state: &State, actions: &ActionState, sim: &Simulation,
@@ -13,8 +10,6 @@ fn preview(mode: &ModeState, state: &State, actions: &ActionState, sim: &Simulat
     Ok((mode, state, actions))
 }
 
-/// Exactly one native tick. Native preparation snapshots are borrowed views,
-/// not a second game runtime; only its Ready candidate can be published.
 pub fn advance(session: &mut Session, mode: &mut ModeState, actions: &mut ActionState) -> Result<String, String> {
     super::super::life::validate_native(session, &mode.life)?;
     let mut state = mode.clock.take().ok_or("Eponym clock has no authored provider")?;
@@ -85,7 +80,6 @@ fn advance_inner(session: &mut Session, mode: &mut ModeState, actions: &mut Acti
     }
 }
 
-/// Each bound subject's pose handed back for the minute, at cell grain.
 fn handbacks(session: &Session, mode: &ModeState, state: &State) -> Result<Vec<native::Handback>, String> {
     let t = session.sim.genesis().rules.spatial_templates.as_ref().ok_or("rounds need templates")?;
     let mut out = Vec::new();

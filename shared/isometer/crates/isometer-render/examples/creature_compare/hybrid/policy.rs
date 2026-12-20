@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Probe settings, not adopted product defaults or the complete L10 selector.
 use serde_json::{Value, json};
 use std::num::NonZeroU64;
 

@@ -1,5 +1,3 @@
-//! Opt-in desktop receipt for the bundled inhabited campaign.
-
 use super::*;
 
 impl App {
@@ -14,7 +12,6 @@ impl App {
             return;
         }
         self.watchtower_fired = true;
-        // This receipt is solo; network convergence has its own session tests.
         assert!(
             self.net.is_none(),
             "run watchtower receipt without --host/--join"

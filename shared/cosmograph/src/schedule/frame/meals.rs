@@ -1,14 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Every declared Eat has its own addressed pass quota. Whole-prey
-//! budgets precede selected-part budgets, including explicit graft takes.
-
 use super::*;
 use std::collections::{BTreeSet, VecDeque};
 
-/// The executed declaration and its resolved bite, not merely the next
-/// meal encountered. Branch sides are part of the structural address.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct MealSpec {
     pub(crate) actual_part: bool,
@@ -18,13 +10,10 @@ pub(crate) struct MealSpec {
     pub(crate) asked: u64,
     pub(crate) into: Key,
     pub(crate) of: Vec<Key>,
-    /// Actual food in the selected offering after native port admission.
-    /// Kept apart from the authored selector for replay-path matching.
     pub(crate) eligible: Vec<Key>,
     pub(crate) whole: bool,
 }
 
-/// An empty portion is still an explicit quota for this exact Eat.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct MealShare {
     pub(crate) spec: MealSpec,
@@ -37,8 +26,6 @@ pub(super) struct Allocated {
     pub(super) graft_parts: BTreeSet<Holder>,
 }
 
-/// Retain the original whole-prey rounding for a shared account selector.
-/// Different selectors share any overlapping accounts before part caps.
 pub(super) fn allocate(
     plans: &[Plan],
     wanted: &BTreeMap<(Holder, Key), u128>,
@@ -60,8 +47,6 @@ pub(super) fn allocate(
     }
     let mut portions = vec![Ledger::new(); specs.len()];
     for ((holder, of), group) in groups {
-        // These are explicit eligible keys: an empty set admits nothing,
-        // unlike an empty authored `of`, which names every matter account.
         let mut offered = if of.is_empty() {
             Ledger::new()
         } else {
@@ -84,8 +69,6 @@ pub(super) fn allocate(
             portions[i] = portion;
         }
     }
-    // Two selectors may name the same source account. Such an overlap
-    // cannot reserve that account's pass-start stock more than once.
     let mut by_account: BTreeMap<(Holder, Key), u128> = BTreeMap::new();
     for (spec, portion) in specs.iter().zip(&portions) {
         for (key, n) in portion {

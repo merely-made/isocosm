@@ -1,12 +1,5 @@
-//! The campaign world: its asserted entries and their fold, storylets, and
-//! the table's own state.
-//!
-//! Split out of `world.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
-/// The campaign's world: the asserted entries its session carries and
-/// their fold (768), beside the table's own state.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Carried", into = "Carried")]
 pub struct CampaignWorld {
@@ -21,7 +14,6 @@ pub struct CampaignWorld {
     pub party_resources: BTreeMap<String, BTreeMap<String, i64>>,
 }
 
-/// What a campaign world saves and replicates: the entries, not the fold.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 struct Carried {
     #[serde(default)]
@@ -76,12 +68,10 @@ impl From<CampaignWorld> for Carried {
 }
 
 impl CampaignWorld {
-    /// The asserted entries, in the order they were accepted.
     pub fn assertions(&self) -> &[Assertion] {
         &self.assertions
     }
 
-    /// Their fold.
     pub fn asserted(&self) -> &Asserted {
         &self.asserted
     }
@@ -106,13 +96,10 @@ impl CampaignWorld {
         &self.asserted.laws
     }
 
-    /// History lines in the table's time order.
     pub fn history(&self) -> &[HistoryLine] {
         &self.asserted.history
     }
 
-    /// Edits the entries and refolds them: a draft's edit before it is
-    /// committed. Refused, the world is left with what refolded.
     pub fn edit(&mut self, f: impl FnOnce(&mut Vec<Assertion>)) -> Result<(), WorldError> {
         let mut entries = std::mem::take(&mut self.assertions);
         f(&mut entries);
@@ -120,8 +107,6 @@ impl CampaignWorld {
         entries.into_iter().try_for_each(|entry| self.assert(entry))
     }
 
-    /// Asserts one entry: carried when it is new, nothing when it is held
-    /// already, refused when something else is held under its key.
     pub fn assert(&mut self, assertion: Assertion) -> Result<(), WorldError> {
         let new = self.asserted.apply(&assertion).map_err(|r| match r {
             Refused::Keyless => WorldError::MissingId,
@@ -137,10 +122,8 @@ impl CampaignWorld {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StoryletRequirements {
-    /// Every tag must be carried by at least one committed faction.
     #[serde(default)]
     pub faction_tags: Vec<String>,
-    /// IDs are checked against the host-private store, without exposing text.
     #[serde(default)]
     pub hidden_facts: Vec<String>,
     #[serde(default)]
@@ -162,8 +145,6 @@ pub enum StoryletEffect {
     LocalMap { map: LocalMapProposal },
 }
 
-// Storylets remain authored as tagged JSON. Their accepted proposals travel in
-// the public session history, where postcard needs an externally tagged enum.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(remote = "StoryletEffect", tag = "type", rename_all = "snake_case")]
 enum StoryletEffectJson {
@@ -208,8 +189,6 @@ impl<'de> Deserialize<'de> for StoryletEffect {
     }
 }
 
-/// A quality-based narrative opportunity. Matching and casting are pure;
-/// committing each effect remains an explicit host operation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StoryletProposal {
     pub key: String,

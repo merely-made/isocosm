@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 fn close_up(site: Id, pinned: &[Id]) -> WindowAttention {
@@ -116,5 +113,4 @@ fn active_window_union_roundtrips_as_native_values() {
     let restored: Windows = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(restored, windows);
     assert_eq!(restored.for_player(10, [20], care), windows.for_player(10, [20], care));
-    // A current value roundtrip is not a native Session replay or an old-save receipt.
 }

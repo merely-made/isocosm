@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Monthly native ledgers of registered rooted tissue. Cohort remainders
-//! stay explicit; they cannot be assigned to a representative body's root.
-
 use cosmograph::{Session, anatomy, schema::Key};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -18,7 +12,6 @@ pub struct Tissue {
     pub unassigned_cohort_pool: i128,
 }
 
-/// Outer key is the current lineage, inner key the tissue's saved provenance.
 pub fn read(s: &Session) -> BTreeMap<Key, BTreeMap<Key, Tissue>> {
     let rules = &s.sim.genesis().rules;
     let mut out: BTreeMap<Key, BTreeMap<Key, Tissue>> = BTreeMap::new();

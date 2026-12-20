@@ -1,36 +1,15 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A deposit (lineage-rounds D42, D47, D48): matter a body lays down at its
-//! place, a kind of it an account of its own that the place holds. The body
-//! pays it from its reserve at the rule's rate; the place lets it decay to
-//! the soil at the rule's rate. The grammar's `Rule::Deposit` names the
-//! account and the two rates; this lowers one to the two processes that move
-//! the matter, as the rot and the detritus rules lay theirs, so the budget
-//! stays closed and the flow record has its legs.
-
 use crate::{Result, generate::process, rules::*, simulation::Genesis};
 use std::collections::BTreeMap;
 
-/// The soil account decay returns matter to.
 const SOIL: &str = "world:soil";
 
-/// After the meals (priority 10 at most), as detritus's turns are.
 const AFTER_MEALS: i32 = 11;
 
-/// What lays a deposit down: the trait that marks its bodies and the reserve
-/// account they pay from.
 pub(crate) struct Payer<'a> {
     pub marked: &'a str,
     pub reserve: &'a str,
 }
 
-/// Lays a deposit of `account` on the world: the account, each site's empty
-/// stock, the payment by `payer` at `rate` a tick, and the decay at `decay`.
-///
-/// # Errors
-/// Fails if a rate is nought, the account is already some other kind, or the
-/// processes pass the world's limit.
 pub(crate) fn install(g: &mut Genesis, payer: &Payer, account: &str, rate: u64, decay: u64) -> Result<()> {
     if rate == 0 || decay == 0 {
         return Err("a deposit that pays or decays nothing".into());

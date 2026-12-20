@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A site's volume as stored (case 1312; destructible volumes brief §6.1):
-//! the baseline the lift derives, never stored, and the bricks that differ
-//! from it in a nisus [`SiteStore`] under one revision. An edit resolves to
-//! cells once, when it is written; a read takes a brick's deviation or else
-//! its baseline, and nothing is replayed. Undo writes a patch's previous
-//! values back, and a brick that comes to equal its baseline is dropped.
-//!
-//! Store bricks are `Ground`'s 8³ in the site's own frame: chunk `c` holds
-//! base cells `8c .. 8c + 8` on each axis, cells in house order (y, then z,
-//! then x).
-
 use std::collections::BTreeMap;
 
 pub use nisus::{SiteStore, VoxelChunkError, VoxelPatch};
@@ -23,22 +9,16 @@ use crate::edit::{Edit, SiteRule, written};
 use crate::{Atlas, Result, SiteId};
 use isometer_core::ground::BRICK;
 
-/// A store brick's cells a side.
 pub const EDGE: i64 = BRICK as i64;
 
-/// What a store's bricks hold: base cells, `Ground`'s brick a side.
 pub const EXTENT: [u32; 3] = [BRICK as u32; 3];
 
-/// One write's effect on one site: each touched brick and its patch.
 pub type Patches = Vec<([i64; 3], VoxelPatch<u8>)>;
 
-/// A store holding no deviation, keeping `retain` log entries.
 pub fn empty(retain: usize) -> SiteStore<u8> {
     SiteStore::new(EXTENT, retain).expect("Ground's brick is a store extent")
 }
 
-/// A site's unedited lift, cell by cell: what its store reads beneath the
-/// deviations.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Baseline {
     rule: SiteRule,
@@ -46,11 +26,6 @@ pub struct Baseline {
 }
 
 impl Baseline {
-    /// `site`'s baseline as `a` answers it now.
-    ///
-    /// # Errors
-    ///
-    /// `a` does not answer the site's skeleton or materials.
     pub fn of<A: Atlas + ?Sized>(a: &A, site: SiteId) -> Result<Self> {
         Ok(Self {
             rule: SiteRule::of(a, site)?,
@@ -58,18 +33,14 @@ impl Baseline {
         })
     }
 
-    /// Whether column `(x, z)` lies in the site.
     pub fn holds(&self, x: i64, z: i64) -> bool {
         (0..self.side).contains(&x) && (0..self.side).contains(&z)
     }
 
-    /// The highest solid base cell of column `(x, z)`, in the site.
     pub fn top(&self, x: i64, z: i64) -> i64 {
         self.rule.top(x, z)
     }
 
-    /// A cell's unedited material. A column outside the site reads as air:
-    /// no write reaches it, so it only fills a store brick out.
     pub fn material(&self, [x, y, z]: [i64; 3]) -> u8 {
         if !self.holds(x, z) {
             return self.rule.m.air;
@@ -77,7 +48,6 @@ impl Baseline {
         self.rule.rule(self.rule.top(x, z), y)
     }
 
-    /// A store brick's unedited cells, in house order.
     pub fn brick(&self, chunk: [i64; 3]) -> Vec<u8> {
         let base = chunk.map(|c| c * EDGE);
         let mut tops = [None; (EDGE * EDGE) as usize];
@@ -102,7 +72,6 @@ impl Baseline {
     }
 }
 
-/// A cell as stored: its brick's deviation, else its baseline.
 pub fn material(store: &SiteStore<u8>, baseline: &Baseline, cell: [i64; 3]) -> u8 {
     store
         .get(cell)
@@ -110,9 +79,6 @@ pub fn material(store: &SiteStore<u8>, baseline: &Baseline, cell: [i64; 3]) -> u
         .unwrap_or_else(|| baseline.material(cell))
 }
 
-/// The copies of `edit`, made in `made_in`, each in the frame of a site it
-/// reaches: its own first, then each neighbour's across their border, in
-/// side order (ruling 414).
 pub fn copies<A: Atlas + ?Sized>(a: &A, made_in: SiteId, edit: &Edit) -> Vec<(SiteId, Edit)> {
     let footprint = a.footprint();
     let mut out = vec![(made_in, edit.clone())];
@@ -124,13 +90,6 @@ pub fn copies<A: Atlas + ?Sized>(a: &A, made_in: SiteId, edit: &Edit) -> Vec<(Si
     out
 }
 
-/// The cells `edit`, made in `made_in`, writes in each site it reaches,
-/// each with the material it writes, the later copy deciding a cell two
-/// copies reach. Only cells in a site's own columns are kept.
-///
-/// # Errors
-///
-/// An edit by content `a` does not hold.
 pub fn cells<A: Atlas + ?Sized>(
     a: &A,
     made_in: SiteId,
@@ -139,13 +98,6 @@ pub fn cells<A: Atlas + ?Sized>(
     cells_holding(a, made_in, edit, None)
 }
 
-/// [`cells`], an edit by content reading `held` when it is given rather
-/// than asking `a`: a weld or a lift whose content no table holds yet, or
-/// any longer.
-///
-/// # Errors
-///
-/// An edit by content neither given nor held by `a`.
 pub fn cells_holding<A: Atlas + ?Sized>(
     a: &A,
     made_in: SiteId,
@@ -176,14 +128,6 @@ pub fn cells_holding<A: Atlas + ?Sized>(
     Ok(out)
 }
 
-/// Writes `edit`, made in `made_in`, into the store of every site it
-/// reaches, a store `retain` log entries long made for a site that has none.
-/// Returns each site's patches, which undo the write.
-///
-/// # Errors
-///
-/// An edit by content `a` does not hold, or a skeleton `a` does not answer;
-/// nothing is written then.
 pub fn write<A: Atlas + ?Sized>(
     a: &A,
     stores: &mut BTreeMap<SiteId, SiteStore<u8>>,
@@ -195,13 +139,6 @@ pub fn write<A: Atlas + ?Sized>(
     put(a, stores, resolved, retain)
 }
 
-/// Puts back the previous value of every cell `patches` changed. Undoing
-/// the newest write restores the volume it found; a brick that comes back
-/// to its baseline is dropped.
-///
-/// # Errors
-///
-/// A skeleton `a` does not answer; nothing is written then.
 pub fn undo<A: Atlas + ?Sized>(
     a: &A,
     stores: &mut BTreeMap<SiteId, SiteStore<u8>>,
@@ -221,15 +158,6 @@ pub fn undo<A: Atlas + ?Sized>(
     put(a, stores, resolved, retain)
 }
 
-/// Writes resolved cells into each site's store, every baseline taken
-/// before any store changes.
-/// Writes resolved cells, by site, into the stores, as [`write`] does once
-/// it has resolved an edit; a store `retain` log entries long is made for a
-/// site that has none. Returns each site's patches.
-///
-/// # Errors
-///
-/// A skeleton `a` does not answer; nothing is written then.
 pub fn put<A: Atlas + ?Sized>(
     a: &A,
     stores: &mut BTreeMap<SiteId, SiteStore<u8>>,
@@ -260,9 +188,6 @@ pub fn put<A: Atlas + ?Sized>(
     Ok(out)
 }
 
-/// Every cell of `store` that differs from `baseline` in columns
-/// `min..max`, as runs `[y0, y1)` of one material per column, lowest
-/// first.
 pub fn deviating(
     store: &SiteStore<u8>,
     baseline: &Baseline,
@@ -300,8 +225,6 @@ pub fn deviating(
             }
         }
     }
-    // Chunks come in (x, y, z) order, so a column's runs from different
-    // heights may arrive out of order: sort and join them.
     for runs in out.values_mut() {
         runs.sort_unstable_by_key(|(run, _)| run[0]);
         let mut joined: Vec<([i64; 2], u8)> = Vec::with_capacity(runs.len());

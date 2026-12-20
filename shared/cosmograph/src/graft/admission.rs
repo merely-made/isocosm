@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{history::Session, simulation::Simulation};
 
@@ -33,8 +30,6 @@ impl Simulation {
             &self.genesis.rules, &self.state.lineages)
     }
 
-    /// The same current cumulative allowance and root-cell mass that Carry
-    /// uses. Unknown old imported arrangements remain explicitly unreadable.
     pub fn graft_allowance(&self, actor: Id) -> Result<Option<crate::rules::GraftReceipt>> {
         let rules = &self.genesis.rules;
         if rules.compatibility.is_none() { return Ok(None); }
@@ -57,8 +52,6 @@ impl Simulation {
         if !admitted.receipt.accepted() {
             return Err(format!("graft act was not admitted: {:?}", admitted.receipt.outcome));
         }
-        // A conditional branch that did not carry anything cannot claim that
-        // this exact selected graft input was accepted.
         if !candidate.state.notes.iter().any(|note| note.core.kind == KIND
             && note.core.cause == admitted.receipt.id) {
             return Err("the accepted process did not perform the supplied graft".into());

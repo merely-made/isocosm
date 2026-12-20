@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit table geometry and native control, separate from authored fill.
-
 use super::RecipeBinding;
 use cosmograph::{Command, Session, schema::{Id, Key}};
 use isometer_space::places::{Cap, PlaceId, Places, Rules};
@@ -11,7 +6,6 @@ mod spatial;
 pub use spatial::{CharacterSpatialPlacement,SpatialSense};
 pub(crate) use spatial::{place_spatial_character,rotate};
 
-/// Exact authored base-cell window, not a camera or identity-cell fallback.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PlacementWindow { pub min: [i64; 2], pub max: [i64; 2], pub depth: i64 }
@@ -35,16 +29,12 @@ pub struct PositionBinding {
     pub entity: Id,
     pub placement: CharacterPlacement,
     pub patch_entry: Key,
-    /// Missing in older bindings: retain the record, but require explicit setup
-    /// before presenting a physical pose in a later or unknown visit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resident_since: Option<cosmograph::schema::Tick>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spatial: Option<SpatialSense>,
 }
 
-/// Join is explicit and always creates a new native participant. Existing
-/// participants keep their native identity; table owner metadata is unused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ParticipantInput { Existing(Id), Join }
 
@@ -61,8 +51,6 @@ pub struct ControlBinding {
     pub take_entry: Key,
 }
 
-/// Authored VTT windows are exact dense native volumes. Their admissible
-/// vertical bounds are part of the placement contract, including on old saves.
 pub(crate) struct PlacementGeometry {
     pub volume: isometer_space::volume::Volume,
     pub places: Places,
@@ -86,8 +74,6 @@ impl CharacterPlacement {
     pub(crate) fn geometry(&self, session: &Session) -> Result<std::rc::Rc<PlacementGeometry>, String> {
         let key = GeometryKey { site: self.site, window: self.window.clone(), places: self.places,
             terrain: session.sim.terrain_revision() };
-        // Hunk settlement can change line of sight without another terrain
-        // edit. Never reuse a cached volume across dynamic occupancy.
         let cacheable = session.sim.state().hunks.is_empty() && session.sim.state().stores.is_empty();
         if cacheable && let Some(hit) = GEOMETRY.with(|g| g.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
             return Ok(hit);
@@ -124,9 +110,6 @@ impl CharacterPlacement {
 }
 
 impl super::GameBindings {
-    /// Only an already current pose may survive an edition edit. Recheck
-    /// the same visit, root, patch, body and authored eye against the new
-    /// occupancy; a blocked or changed patch still requires placement.
     #[cfg(feature = "endpoint")]
     pub(crate) fn current_positions(&self, session: &Session) -> Vec<Key> {
         self.positions().iter().filter(|(_, p)| p.current(session).is_ok())
@@ -168,8 +151,6 @@ impl PositionBinding {
         Ok(())
     }
 
-    /// Current physical geometry includes a resident corpse (847). Admission
-    /// and moves still require a living actor; this read grants no control.
     pub fn current(&self, session: &Session) -> Result<[i64; 3], String> {
         self.placement.check(session, self.entity, true)?;
         let native = session.sim.state().population.get(self.entity).ok_or("position character is absent")?;
@@ -205,7 +186,6 @@ impl ControlBinding {
         Ok(())
     }
 
-    /// Native plays relations, not these historical bindings, own control.
     pub fn current(&self, session: &Session) -> bool {
         session.sim.plays_body(self.participant, self.entity)
     }
@@ -240,7 +220,6 @@ pub(crate) fn take_character(session: &mut Session, input: &CharacterControl,
         relation.kind == cosmograph::directing::PLAYS && relation.object == recipe.entity
             && relation.subject != dm)
     { return Err("the DM may take up only an unclaimed character".into()); }
-    // A participant who already plays a body takes this one beside it (1065).
     if session.sim.played(participant).is_empty() {
         session.command(Command::Take { participant, critter: recipe.entity })?;
     } else {

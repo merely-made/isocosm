@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Draw the same fixed-point paid links native clearance admitted.
 use super::{AnatomyStats, Gait, Primitive, Surface, anatomy::colour};
 use crate::LiveBody;
 use glam::{Quat, Vec3};
@@ -68,8 +65,6 @@ pub(super) fn pose(
             ),
         ]);
         let centre = point(sole);
-        // A rigid pad can touch a high voxel at its edge, away from its centre.
-        // Read actual supporting columns, as native foot admission does.
         let h = Vec3::from_array(leg.half.map(|v| v as f32 / UNIT as f32)) * body.scale;
         let extent = (rotation * Vec3::X).abs() * h.x + (rotation * Vec3::Z).abs() * h.z;
         let planted = (centre.x - extent.x).floor() as i32..(centre.x + extent.x).ceil() as i32;

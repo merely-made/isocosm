@@ -1,4 +1,3 @@
-//! Structure-aware commands: tree-computed edits, typed checks, shared receipts.
 use super::*;
 use isocosm_campaign::GeneratorLockPreset;
 use structure::{insert, publish, remove, replace as replace_preset, set_field};
@@ -54,7 +53,6 @@ fn insert_replace_and_remove_round_trip_through_shared_receipts() {
         ANNOTATED,
         "no implicit save"
     );
-    // A comment inside the block survives an in-place replacement.
     replace(&mut s, "key = \"quality\"", "key = \"quality\" # kept");
     let heirloom = preset("heirloom", "Heirloom");
     let plan = replace_preset(&s, "forge_item", "quality", &heirloom).unwrap();
@@ -85,7 +83,6 @@ fn insert_replace_and_remove_round_trip_through_shared_receipts() {
             .text
             .contains("fixtures = [\"fixtures/forge_item.json\"]\n\n[[generators]]")
     );
-    // Undo still restores through ordinary text publication.
     s.undo(7, 1).unwrap();
     assert_eq!(&*s.current.text, ANNOTATED);
 }
@@ -119,7 +116,6 @@ fn setting_fields_replaces_values_or_adds_entries() {
         "set",
     )
     .unwrap();
-    // Removing then setting default_args adds the entry after the generator's own entries.
     replace(
         &mut s,
         "default_args = { type = \"text\", value = \"river\" }\r\nscript = \"generators/forge_item.lua\"",
@@ -187,8 +183,6 @@ fn unprovable_or_invalid_structural_edits_refuse_without_publication() {
             .contains("stale")
     );
     assert!(!Arc::ptr_eq(&before, &s.current) && s.current.revision == 2);
-    // An inline preset array cannot be edited by block, but the generator's own
-    // fields still can; quoted headers and generator sub-tables refuse both.
     let inline = annotated(
         &f,
         &ANNOTATED.replace("[[generators.lock_presets]]\nkey = \"culture\"\nlabel = \"River-clan culture\"\nvalue = { type = \"text\", value = \"river-clans\" }\n", "")

@@ -1,4 +1,3 @@
-//! Inspect coverage and native process declarations. Never casts or edits a world.
 use cosmograph::{Founding, simulation::Genesis};
 use isocosm_system::effect_catalogue::{self, Correspondence};
 use serde::Serialize;

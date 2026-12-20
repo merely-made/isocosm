@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Publication gate for the biological continuity lanes.
 use cosmograph::{
     Execution, Founding, Session,
     lineage::continuity::BoundaryInput,
@@ -39,7 +35,6 @@ fn an_old_subclade_still_encodes_and_replays_the_original_v6_bytes() {
     s.advance(3).unwrap();
     let mut save = s.save();
     assert_eq!(save.version, 6);
-    // Captured from the pre-continuity library with the same seed and branch.
     assert_eq!(
         cosmograph::digest(&save),
         "2afa926a1451aa8507c6a8b06b78396e3f77b4bdecf60075d7de41d6310a362d"

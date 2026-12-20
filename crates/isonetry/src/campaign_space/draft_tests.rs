@@ -235,8 +235,6 @@ fn admitted_unbounded_deltas_count_once_and_survive_reopen() {
             let signed = space.author(author, &event, Vec::new()).await.unwrap();
             assert!(!space.insert(&signed).await.unwrap());
         }
-        // This fixture populates the already-admitted store. The transport
-        // tests exercise signed group admission before reaching it.
         assert_eq!(
             space
                 .publish_counters(&host)

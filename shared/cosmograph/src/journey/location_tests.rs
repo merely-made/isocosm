@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{*, tests::*};
 use crate::{Session, Execution, Command, rules::*, simulation::{Genesis, Receipt}};
 
@@ -127,7 +124,6 @@ fn a_selected_journey_process_stays_committed_with_its_explicit_nudge() {
         assert_eq!(s.sim.state().population.get(id).unwrap().resident_site(),None);
         assert!(!s.sim.state().population.get(id).unwrap().traits.contains("test:fallback"));
         assert_eq!(s.sim.state().nudges[0].act.as_deref(),Some("test:first"));
-        // The chosen process, not a fallback, is what can serve the bound nudge.
         let answer = s.sim.state().nudges[0].answer.as_ref().unwrap();
         assert_eq!(answer.site,crate::directing::PLACELESS,
             "a departure answer cannot claim the historical origin as residence");
@@ -159,8 +155,6 @@ fn an_unavailable_nudged_prey_does_not_credit_an_autonomous_meal() {
         let bond = s.sim.bond(participant,hunter);
         s.sim.watch("test:meal");
         s.advance(1).unwrap();
-        // The prey left before this tick's choice. The nudge cannot bind an
-        // infeasible target, and does not prohibit the critter's own meal.
         let meals = s.sim.take_watched();
         assert_eq!(meals.len(),1,"the critter chooses its available autonomous meal");
         assert_eq!((meals[0].actor,meals[0].target),(hunter,Some(spare)));
@@ -190,7 +184,6 @@ fn journey_events_have_no_site_reach_and_a_later_native_telling_is_explicit() {
     }
     assert!(s.sim.knows(id,&event.id).unwrap(), "actor remembers actual transit act");
     assert!(!s.sim.knows(listener,&event.id).unwrap());
-    // Add the telling definition to a fresh Genesis BEFORE replaying the same actions.
     let mut g = s.sim.genesis().clone();
     add(&mut g, "test:tell", Causation::Choice,
         vec![Effect::Tell { event:event.id.clone() }], None, 0);
@@ -246,7 +239,6 @@ fn typed_event_locations_roundtrip_json_and_binary_with_kept_site_preimages() {
             assert_eq!(serde_json::to_vec(&preimage).unwrap(),serde_json::to_vec(&event).unwrap());
         }
     }
-    // The existing placeless numeric identity remains a Site value on old JSON.
 }
 
 #[test]

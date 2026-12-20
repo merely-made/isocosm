@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl World {
@@ -25,7 +22,6 @@ impl World {
                 _ => return Err(WorldError::InvalidMaterialProfile),
             }
         } else { Self::generate_version(save.seed, save.config, save.generator_version)? };
-        // A rounds marker follows any profile marker (case 1102).
         let rounds = matches!(save.intents.get(usize::from(material)), Some(WorldIntent::Rounds));
         if rounds { world = world.in_rounds()?; }
         if save.base_hash != world.base_hash {

@@ -198,7 +198,6 @@ pub(super) fn apply(
                 },
                 &mut state.rng,
             )?;
-            // What the procedure did to matter lands with the cast.
             let by = EditBy::Effect { effect: world::use_id(session, state), caster: *actor };
             let world = world::emitted(session, sections, state, *actor, *actor, &receipt.world, by)?;
             format!(
@@ -292,7 +291,6 @@ pub(super) fn apply(
                 )?;
                 rolls.push(damage);
             }
-            // A hit that names a world record lands it where the target stands.
             let by = EditBy::Actor(*actor);
             extra.push_str(&world::emitted(session, sections, state, *actor, *target, &result.world, by)?);
             format!(

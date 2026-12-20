@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Call-scoped proof objects for a fresh native witness. They are deliberately
-//! not serializable; restored witnesses use the public replaying validators.
-
 use super::{Admission, JointWitness};
 use crate::Session;
 

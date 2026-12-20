@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! SP1 of the spatial spine (the place-graph engine plan's §A.5): world maps
-//! with geometry, skeletons and edge profiles, over grids drawn from ruling
-//! 399's space. Each check runs beside a control that must fail.
-
 use cosmograph::{
     Founding,
     map::{Grid, Layout, SHAPES},
@@ -14,8 +7,6 @@ use cosmograph::{
 };
 use isometer_space::{Atlas, CornerKey, EdgeProfile, SPANS, lift::check};
 
-/// Worlds drawn across every shape, kept as regression pins; the bench's
-/// `--map-draws` draws from a seed nobody chose.
 fn drawn() -> Vec<(Founding, Genesis)> {
     let mut worlds = Vec::new();
     for (s, shape) in SHAPES.iter().enumerate() {

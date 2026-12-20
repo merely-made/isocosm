@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Integer convex bearing polygons. Contact cells and mass remain caller-owned.
 pub type Point = [i64; 2];
 fn cross(a: Point, b: Point, c: Point) -> i128 {
     (i128::from(b[0]) - i128::from(a[0])) * (i128::from(c[1]) - i128::from(a[1]))
@@ -31,8 +28,6 @@ pub fn hull(mut points: Vec<Point>) -> Vec<Point> {
 pub fn contains(poly: &[Point], p: Point) -> bool {
     poly.len() >= 4 && poly.windows(2).all(|e| cross(e[0], e[1], p) >= 0)
 }
-/// Closest boundary point nudged toward the polygon's interior. An already
-/// supported centre stays put; the margin is a fixed-point distance.
 pub fn balance(poly: &[Point], p: Point, margin: i64) -> Option<Point> {
     if poly.len() < 4 {
         return None;

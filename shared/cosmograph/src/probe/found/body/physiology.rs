@@ -1,28 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The five natives as definitions (ruling 262): Mesocosm's physiology
-//! lowered into processes over a minimal body (rulings 446, 453 and 455),
-//! its numbers Mesocosm's own, written into the expressions as a world's
-//! rules carry them, its matter in parts since checkpoint 7 (rulings 459,
-//! 463, 464 and 504). Contract prices rent and the mouthful by its span;
-//! intake is the meal, its size read of intake's volume, routed by TD5 and
-//! paid for where the prey's gland is charged; fix draws its income from the
-//! site's soil by the area it presents (ruling 505), the two feeding by the
-//! body's systems since checkpoint 9 (feeding.rs); secrete is the gland the
-//! lowered script develops and the rent and dose it adds. Contract's reach,
-//! sense's perception, and fix's forage radius and crowding wait for places,
-//! so sense runs nothing yet.
-
 use crate::{generate::process, rules::*, schema::*};
 
-/// Mesocosm's reference body: 100 mg in a segment of 125 voxels.
 pub(super) const REFERENCE_MASS_MG: i64 = 100;
 const REFERENCE_SEGMENT_VOXELS: i64 = 125;
 const UPKEEP_BASE_MG: i64 = 1;
 const UPKEEP_SCALE: i64 = 62;
-/// TD5's horizon: a meal burns into the reserve while it holds fewer
-/// ticks of upkeep than this.
 const STARVED_UPKEEP_TICKS: i64 = 100;
 
 pub(super) const SOIL: &str = "world:soil";
@@ -41,7 +22,6 @@ pub(super) fn reserve(lineage: u32) -> Key {
     format!("reserve:{lineage}")
 }
 
-/// What a body's reproduce cells fill for a birth (ruling 518).
 pub(super) fn provision(lineage: u32) -> Key {
     format!("provision:{lineage}")
 }
@@ -89,14 +69,10 @@ pub(super) fn computed(e: Expr) -> Amount {
     Amount::Computed(e)
 }
 
-/// A body's adult mass (TD6, ruling 455): each living part's voxels priced
-/// at the reference mass a segment, floored and at least a milligram, and
-/// at least a milligram in all, as Mesocosm's build multiple reads it.
 pub(super) fn ceiling() -> Expr {
     ceiling_of(Binding::Actor)
 }
 
-/// The same of `who`.
 pub(super) fn ceiling_of(who: Binding) -> Expr {
     let voxels = Expr::Read(Reading::Voxels { who: Binding::Part });
     let priced = div(
@@ -107,7 +83,6 @@ pub(super) fn ceiling_of(who: Binding) -> Expr {
     most(vec![c(1), Expr::Parts { who, each }])
 }
 
-/// Mass to the three-quarter power, Mesocosm's integer way.
 fn three_quarter(mass: Expr) -> Expr {
     let m = || most(vec![c(1), mass.clone()]);
     Expr::Sqrt(Box::new(mul(vec![m(), Expr::Sqrt(Box::new(m()))])))
@@ -124,13 +99,10 @@ fn span_of(who: Binding) -> Expr {
     })
 }
 
-/// TD7's rent and PD2's gland: one milligram and the mass's share, priced
-/// by the actuators' swing and the gland's held mass per ceiling.
 fn upkeep(i: u32) -> Expr {
     upkeep_of(i, Binding::Actor)
 }
 
-/// The same of `who`.
 fn upkeep_of(i: u32, who: Binding) -> Expr {
     let m34 = three_quarter(held(who, &tissue(i)));
     let gland = Expr::Read(Reading::CellMass {
@@ -149,22 +121,16 @@ fn upkeep_of(i: u32, who: Binding) -> Expr {
     add(vec![c(UPKEEP_BASE_MG), share])
 }
 
-/// TD5's one rule: whether the reserve holds fewer ticks of upkeep than
-/// its horizon, the horizon capped by what its stores may hold, so that
-/// full stores count as fed (ruling 551).
 pub(super) fn hungry(i: u32) -> Expr {
     hungry_of(i, Binding::Actor)
 }
 
-/// The same of `who`, by its own upkeep.
 pub(super) fn hungry_of(i: u32, who: Binding) -> Expr {
     let horizon = mul(vec![upkeep_of(i, who), c(STARVED_UPKEEP_TICKS)]);
     let budget = least(vec![horizon, cells_mass_of(STORE, who)]);
     at_least(budget, add(vec![held(who, &reserve(i)), c(1)]))
 }
 
-/// What the body may hold (ruling 463): its ceiling in tissue, and in
-/// reserve its store cells' mass.
 fn bound(reserve: bool) -> Expr {
     match reserve {
         true => cells_mass(STORE),
@@ -172,8 +138,6 @@ fn bound(reserve: bool) -> Expr {
     }
 }
 
-/// The matter a body's cells of `function` may hold: its stores' reserve,
-/// its reproduce cells' provision.
 pub(super) fn cells_mass(function: &str) -> Expr {
     cells_mass_of(function, Binding::Actor)
 }
@@ -185,12 +149,10 @@ fn cells_mass_of(function: &str, who: Binding) -> Expr {
     })
 }
 
-/// How far an account is below what the body may hold of it.
 fn gap(key: &str, reserve: bool) -> Expr {
     most(vec![c(0), less(bound(reserve), held(Binding::Actor, key))])
 }
 
-/// How far the provision is from full (ruling 518).
 pub(super) fn provision_gap(i: u32) -> Expr {
     most(vec![
         c(0),
@@ -198,9 +160,6 @@ pub(super) fn provision_gap(i: u32) -> Expr {
     ])
 }
 
-/// What a body has room for (TD6): below its ceiling in tissue, its
-/// stores' mass in reserve and its reproduce cells' in provision, and the
-/// adult mass of what its recipe still grows (rulings 479 and 518).
 pub(super) fn room(i: u32) -> Expr {
     let lacking = Expr::Read(Reading::Lacking {
         who: Binding::Actor,
@@ -226,7 +185,6 @@ pub(super) fn room(i: u32) -> Expr {
     ])
 }
 
-/// A function's measurement (ruling 493), by its share of the cells.
 pub(super) fn measured(function: &str, measure: Measure) -> Expr {
     Expr::Read(Reading::Measured {
         who: Binding::Actor,
@@ -235,9 +193,6 @@ pub(super) fn measured(function: &str, measure: Measure) -> Expr {
     })
 }
 
-/// TD5's landing of what the act holds in hand of `hand`: into the reserve
-/// first when hungry and the tissue first otherwise, each up to its
-/// ceiling, then what will not fit back to the site (TD6).
 pub(super) fn landing(i: u32, hand: &str, conversion: Conversion) -> Vec<Effect> {
     let into = |to: Key, gap: Expr| Effect::Convert {
         who: Binding::Actor,
@@ -256,9 +211,6 @@ pub(super) fn landing(i: u32, hand: &str, conversion: Conversion) -> Vec<Effect>
     let tissue_in = || into(tissue(i), gap(&tissue(i), false));
     let reserve_in = || into(reserve(i), gap(&reserve(i), true));
     let healed = || Effect::Heal { into: SOIL.into(), rest: false };
-    // With the parts full, growth builds what the recipe lacks and then
-    // fills the provision, before the reserve: the probe's lineages grow
-    // their parts first and breed from income (520, 535).
     let grown = || {
         vec![
             Effect::Grow {
@@ -304,8 +256,6 @@ pub(super) fn due(id: &str, causation: Causation, effects: Vec<Effect>, priority
     p
 }
 
-/// Rent from the reserve before the tissue, returned to the site as soil
-/// at once, as Mesocosm returns it (ruling 446).
 fn upkept(i: u32) -> Process {
     let rent = Effect::Spend {
         from: vec![reserve(i), tissue(i)],
@@ -323,9 +273,6 @@ fn upkept(i: u32) -> Process {
     p
 }
 
-/// `gland.lua`, lowered (checkpoint 6's step 5d): once, four cells or five
-/// of the frond by a draw, one where the ground cannot charge that many at
-/// the frond's cell price, never more than the frond fixes with.
 pub(super) fn gland(i: u32) -> Process {
     let part = |r: Reading| Expr::Read(r);
     let appetite = || add(vec![c(4), Expr::Draw { below: 2, slot: 0 }]);
@@ -363,8 +310,6 @@ pub(super) fn gland(i: u32) -> Process {
     p
 }
 
-/// A body whose tissue and reserve cannot pay its rent dies (ruling 523),
-/// its reserve returned to the site as soil and its tissue kept as carrion.
 fn starve(i: u32) -> Process {
     let release = Effect::Spend {
         from: vec![reserve(i)],
@@ -390,8 +335,6 @@ fn starve(i: u32) -> Process {
     p
 }
 
-/// The site's mineralization rate (step 4): up to `dose` of the living
-/// matter on the ground returned as soil a tick, a share of each.
 pub(super) fn mineralize(lineages: u32, dose: u64) -> Process {
     let living = (0..lineages)
         .flat_map(|i| [tissue(i), reserve(i), provision(i)])
@@ -406,9 +349,6 @@ pub(super) fn mineralize(lineages: u32, dose: u64) -> Process {
     due("body:mineralize", Causation::Agentless, vec![effect], 5)
 }
 
-/// What lineage `i` of `n` does: keep its body and starve without it, feed
-/// by capability (569), develop its gland where a producer, and bear its
-/// young as its lineage does.
 pub(super) fn natives(
     i: u32,
     n: u32,

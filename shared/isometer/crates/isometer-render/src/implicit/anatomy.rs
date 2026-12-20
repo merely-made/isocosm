@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{Gait, Primitive, Surface};
 use crate::{LiveBody, material_colour};
 use glam::{Mat4, Quat, Vec3};
@@ -9,16 +6,12 @@ use isometer_core::{BodyDocument, Role};
 #[derive(Clone, Copy, Debug, Default)]
 pub struct AnatomyStats {
     pub joints: usize,
-    /// Reachable IK sole targets, distinct from an admitted rigid support.
     pub contacts: usize,
-    /// Part-box contacts retained in the softened skin.
     pub supports: usize,
     pub planted: usize,
     pub swinging: usize,
 }
 
-/// Two fixed-length links in the plane of the target and pole. Reach is
-/// clamped, including folded, coincident and overextended targets.
 pub fn two_bone(root: Vec3, target: Vec3, pole: Vec3, upper: f32, lower: f32) -> (Vec3, Vec3) {
     let delta = target - root;
     let direction = delta.try_normalize().unwrap_or(-Vec3::Y);
@@ -36,10 +29,6 @@ pub fn two_bone(root: Vec3, target: Vec3, pole: Vec3, upper: f32, lower: f32) ->
     )
 }
 
-/// A graph-derived rest stance. Long downward parts become two fixed-length
-/// presentation links within that declared limb, not new saved anatomy. The
-/// graph supplies attachments; the host supplies actual terrain contacts.
-/// There is deliberately no clock-driven idle motion or saved animation.
 pub fn from_anatomy(
     document: &BodyDocument,
     body: LiveBody<'_>,
@@ -48,9 +37,6 @@ pub fn from_anatomy(
     anatomy(document, body, &mut ground, None)
 }
 
-/// Contact witnesses come from the native physical placement. The disposable
-/// gait keeps their world anchors across admitted root movements. No witness
-/// is synthesized for a hanging limb or an unsupported part.
 pub fn walking_anatomy(
     document: &BodyDocument,
     body: LiveBody<'_>,
@@ -134,8 +120,6 @@ fn anatomy(
             };
         smallest = smallest.min(radius);
         let colour = colour(body, part.id);
-        // Generated native bodies also express supports as a terminal cube
-        // attached below its parent. Read that graph edge, not just aspect.
         let axis = if support {
             1
         } else {
@@ -154,12 +138,9 @@ fn anatomy(
         let contact_pose = if let Some((contacts, gait)) = walking.as_mut() {
             contacts.get(&part.id).map(|point| {
                 let [min, mut max] = gait.envelope(super::contacts::bounds(matrix, local_centre));
-                // A cell-centred native witness gives a pad half a cell of
-                // room. Its whole rounded end remains in the part envelope.
                 let pad_radius = (half.min_element() * 0.15).min(0.2 * body.scale);
                 let contact_radius = if articulated { radius } else { pad_radius };
                 if articulated {
-                    // Bound lift by the space available for fixed links to fold.
                     let reserve = half.min_element() - radius;
                     let minimum = 2. * (span * span - reserve * reserve).max(0.).sqrt();
                     let lift = (2. * span - minimum).max(0.) * 0.7;
@@ -182,9 +163,6 @@ fn anatomy(
             let mut posed = None;
             if let Some((point, _, _)) = contact_pose {
                 let planted_target = point + Vec3::Y * radius;
-                // Respect both fixed lengths and the admitted part envelope.
-                // Try the anatomy's bend plane in both directions, then its
-                // perpendicular, rather than pushing a knee through terrain.
                 let [min, max] = walking
                     .as_ref()
                     .unwrap()
@@ -213,8 +191,6 @@ fn anatomy(
                     }
                 }
             }
-            // Slightly folded rest links fit inside the limb's thickness.
-            // The foot is not lifted just to manufacture an idle pose.
             let (knee, foot) =
                 posed.unwrap_or_else(|| two_bone(top, target, bend_pole, link, link));
             if contact.is_some_and(|height| (foot.y - radius - height).abs() < 0.025) {
@@ -230,8 +206,6 @@ fn anatomy(
         } else if part.shape.is_empty() && matches!(role, Role::Plate | Role::Mass | Role::Sensor) {
             surface.parts.push(Primitive::ellipsoid(part.id, centre, half, rotation, colour));
         } else {
-            // Preserve broad mass and thin plates; soften the corners within
-            // each declared envelope rather than giving every part one blob.
             surface.parts.push(Primitive::rounded_box(
                 part.id, centre, half, rotation, radius, colour,
             ));
@@ -244,8 +218,6 @@ fn anatomy(
                 );
                 let parent_centre = parent_matrix
                     .transform_point3(Vec3::from_array(parent.half_extent.map(|v| v as f32)));
-                // Consecutive masses form a continuous trunk. Thin attachments
-                // keep a narrower neck so limbs remain distinct from the trunk.
                 let join = if !support
                     && role == Role::Mass
                     && isometer_core::classify(parent.half_extent) == Role::Mass

@@ -1,9 +1,3 @@
-# SPDX-License-Identifier: CC-BY-SA-4.0
-# Ars Magica Fifth Edition as an edition pack (cases 1063, 1064, 1067): the
-# first slice's creation records, learnable spells, play numbers and the three
-# F11 effect procedures. Source checked against the reviewed Definitive core,
-# blob f2e07311e5d5db317a79b3abdea50dd81e010998 in
-# OriginalMadman/Ars-Magica-Open-License; summaries and fields are original.
 format = 1
 id = "ars5"
 name = "Ars Magica Fifth Edition"

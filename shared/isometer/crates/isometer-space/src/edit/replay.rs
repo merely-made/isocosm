@@ -1,17 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Replaying edits: the edits that reach a site, read into its frame (ruling
-//! 414); the cells they leave changed (ruling 413); a chunk with those cells
-//! as exceptions (ruling 415); and what one edit moves, counted run by run
-//! against the column rule rather than cell by cell (ruling 412).
-
 use super::{Edit, Op, written};
 use crate::lift::{Chunk, Exception, Lattice, Materials, soil_depth};
 use crate::{Atlas, Result, SiteId};
 use std::collections::BTreeMap;
 
-/// One site's column rule at the base grain.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SiteRule {
     lattice: Lattice,
@@ -21,7 +12,6 @@ pub(crate) struct SiteRule {
 }
 
 impl SiteRule {
-    /// Exact unedited solid heights in these half-open columns.
     pub fn heights(&self, min: [i64; 2], max: [i64; 2]) -> [i64; 2] {
         self.lattice.window_heights(min, max)
     }
@@ -34,7 +24,6 @@ impl SiteRule {
         })
     }
 
-    /// The highest solid base cell of column `(x, z)`.
     pub fn top(&self, x: i64, z: i64) -> i64 {
         let exact = self.lattice.numerator(x as u64, z as u64);
         exact.div_euclid(self.lattice.denominator()) as i64
@@ -50,7 +39,6 @@ impl SiteRule {
         }
     }
 
-    /// How many cells of each material the rule puts in `[y0, y1)`.
     fn counts(&self, top: i64, [y0, y1]: [i64; 2]) -> [(u8, i64); 4] {
         let span = |lo: i64, hi: i64| (hi.min(y1) - lo.max(y0)).max(0);
         let wet = self.water.max(top);
@@ -64,7 +52,6 @@ impl SiteRule {
 }
 
 impl Op {
-    /// The one material the op writes; a stamp writes each voxel's own.
     pub(crate) fn material(self, m: Materials) -> Option<u8> {
         match self {
             Op::Carve => Some(m.air),
@@ -74,9 +61,6 @@ impl Op {
     }
 }
 
-/// Every edit reaching `site`, in order and in its frame: its own, and each
-/// a neighbour made read across their shared border (ruling 414). Derived,
-/// never stored.
 pub fn reaching<A: Atlas + ?Sized>(a: &A, site: SiteId, edits: &[(SiteId, Edit)]) -> Vec<Edit> {
     let footprint = a.footprint();
     let mut out = Vec::new();
@@ -95,14 +79,6 @@ pub fn reaching<A: Atlas + ?Sized>(a: &A, site: SiteId, edits: &[(SiteId, Edit)]
     out
 }
 
-/// The cells `edits` leave changed within base columns `min..max`, keyed
-/// by column and height, the last edit to touch a cell deciding it. Only
-/// cells whose coordinates are multiples of `step` are kept: a coarse lift
-/// point-samples each coarse cell's origin.
-///
-/// # Errors
-///
-/// An edit by content `a` does not hold.
 pub(crate) fn touched<A: Atlas + ?Sized>(
     a: &A,
     edits: &[Edit],
@@ -163,12 +139,8 @@ pub(crate) fn lift_edited<A: Atlas + ?Sized>(
     Ok(chunk)
 }
 
-/// What one edit moves, per material id: cells the volume lost less cells
-/// it gained, over every site it reaches. Air weighs nothing and is left out
-/// (ruling 412); a product turns cells into mass by its own densities.
 pub type Moved = BTreeMap<u8, i64>;
 
-/// The cells `edit`, made in `site` after `prior`, moves.
 pub fn tally<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,

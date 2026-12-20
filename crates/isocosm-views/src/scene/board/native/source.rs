@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use crate::scene::board::{BoardSource,BoardPick,BoardHost,BODY_BUDGET,board_grade};
 use isometer::{BodySignature,Cutaway,FrameRequest,GroundTerrain,Pick,SceneBody,
@@ -51,12 +48,8 @@ impl BoardSource {
             scene.set_terrain_map(map);
             self.native.terrain=Some(picture.fingerprint.clone());
         }
-        // A prior sim-off token's numeric key confers neither a native palette
-        // nor geometry. This same Scene now consumes actual native documents.
         self.ground=None;self.palette_revision=None;self.palettes.clear();self.world=None;self.placeholders=0;
         let p=&picture.input;
-        // The creature skin (case 1049): forms inside each declared extent,
-        // colour from matter through the packs' table, function marks.
         let rules=self.tokens.library().skin_rules();
         let skin=isometer::skin(picture.bodies.iter().map(|body|isometer::SkinBody {subject:SubjectKey(body.entity),
             document:&body.document,parts:&body.parts,seed:body.entity}),&rules).map_err(|e|format!("native skin: {e:?}"))?;
@@ -109,8 +102,6 @@ impl BoardSource {
                 let mut at=[0;3];
                 for axis in 0..3 {at[axis]=picture.origin[axis].checked_add(i64::from(hit.voxel[axis]))?;}
                 at[1]=at[1].checked_add(1)?;
-                // Only the exact authored clear cell above the picked surface
-                // maps to a table tile. No nearest tile or numeric-ID fallback.
                 picture.cells.iter().find(|cell|cell.at==at).map(|cell|BoardPick::Tile {
                     at:cell.tile,elevation:cell.elevation,top:true,
                 })
@@ -126,12 +117,10 @@ impl BoardSource {
     fn native_host(&self, picture: &Picture) -> BoardHost {
         let view = self.view.borrow();
         let selected = view.selected_token.and_then(|selected| {
-            // Only a mapping in the admitted picture can promote a native body.
             picture.tokens.iter().find_map(|(&entity, &token)| {
                 (token == selected).then_some(SubjectKey(entity))
             })
         });
-        // A native body takes its mapped token's class style (1190).
         let classes = picture.tokens.iter().filter_map(|(&entity, &token)| {
             let token = view.map.tokens.iter().find(|held| held.id == token)?;
             Some((SubjectKey(entity), token.sprite.as_str()))

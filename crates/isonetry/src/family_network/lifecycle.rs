@@ -1,10 +1,3 @@
-//! Family host and replica lifecycle composition.
-//!
-//! The application owns durable identity, invitations, admission policy, the
-//! transport, and the `!Send` product worlds. This module composes the already
-//! authenticated Graphshell resource and signed Stickleback log helpers; it
-//! does not create keys, infer participants, or replace admission policy.
-
 use super::{
     FamilyCheckpointDescriptor, FamilyCheckpointResource, FamilyRecordAccess, FamilyRecordBatch, FamilyRecordExt,
     FamilyRecordLane, read_stored_suffix, verify_checkpoint_resource,
@@ -20,12 +13,6 @@ use std::collections::VecDeque;
 
 pub const MAX_REPLICA_RECORD_QUEUE: usize = 64;
 
-/// Host-side ownership of one signed accepted-record lane.
-///
-/// The host key is supplied by the application and should be loaded from its
-/// protected persistent identity store. The family world stays with the
-/// application on its owner thread and is passed only to synchronous
-/// checkpoint creation.
 pub struct FamilyHostNetwork<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
@@ -36,8 +23,6 @@ where
     host_key: VerifyingKey,
     session: SessionId,
     limits: WireLimits,
-    // Serializes host-log writes with checkpoint-tail validation so a
-    // checkpoint cannot be signed from a World cut that races a publication.
     publication_gate: tokio::sync::Mutex<()>,
     _discarded_echoes: tokio::task::JoinHandle<()>,
 }
@@ -46,9 +31,6 @@ impl<B> FamilyHostNetwork<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
 {
-    /// Join the signed record lane using a caller-owned transport and store.
-    /// Incoming records are persisted and verified by `FamilyRecordLane`;
-    /// they are not applied to this host's authoritative world.
     pub async fn join(
         transport: &IrohOverlay,
         store: MunimentStore<B, super::FamilyRecordExt>,
@@ -92,12 +74,6 @@ where
         })
     }
 
-    /// Sign a fresh full-world checkpoint resource for an admitted Graphshell
-    /// projection session. The application must separately authorize full
-    /// replication before exposing this resource; projection access alone is
-    /// not sufficient. The checkpoint is checked against the signed lane's
-    /// exact tail before it can be advertised, preventing a stale or forked
-    /// World from being paired with this host identity.
     pub async fn signed_checkpoint(
         &self,
         checkpoint: Checkpoint,
@@ -165,12 +141,6 @@ where
         )
     }
 
-    /// Publish an ordered batch. Existing matching records are checked through
-    /// the verified stored-suffix reader, making a retry safe when `publish`
-    /// persisted a record before gossip reported an error. The result counts
-    /// records now durably present in the local signed log; it does not claim
-    /// that every connected replica has applied them. On failure, the caller
-    /// still owns the batch and can retry after lane reconciliation.
     pub async fn publish_batch(&self, batch: &FamilyRecordBatch) -> Result<usize, String> {
         let _publication = self.publication_gate.lock().await;
         if batch
@@ -226,8 +196,6 @@ where
         Ok(published)
     }
 
-    /// Reconcile stored host records with connected peers after reconnect or
-    /// after a publish error.
     pub async fn resync(&self) -> murm_sync::SyncRound {
         self.lane.resync().await
     }
@@ -236,7 +204,6 @@ where
         self.host_key
     }
 
-    /// Leave the accepted-record topic and wait for its replication task.
     pub async fn leave_and_wait(self) -> Result<(), JoinError> {
         let Self {
             lane,
@@ -250,7 +217,6 @@ where
     }
 }
 
-/// Replica-side signed record subscription and owner-thread delivery queue.
 pub struct FamilyReplicaNetwork<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
@@ -265,8 +231,6 @@ impl<B> FamilyReplicaNetwork<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
 {
-    /// Subscribe before fetching the bootstrap resource so records arriving
-    /// during that request remain queued behind the bounded receiver.
     pub async fn join(
         transport: &IrohOverlay,
         store: MunimentStore<B, super::FamilyRecordExt>,
@@ -303,8 +267,6 @@ where
         })
     }
 
-    /// Verify the full-world bootstrap resource against the invitation's
-    /// descriptor and pinned host before constructing a replica.
     pub fn install_checkpoint(
         response: &ResourceResponse,
         descriptor: &FamilyCheckpointDescriptor,
@@ -316,10 +278,6 @@ where
         FamilyReplica::install(checkpoint, &[], execution)
     }
 
-    /// Apply authenticated lane records on the replica's owner thread.
-    /// Already-covered prefix records are ignored after bootstrap. A gap or
-    /// failed native replay remains pending, and later records are not allowed
-    /// to jump over it.
     pub fn apply_ready(&mut self, replica: &mut FamilyReplica) -> Result<usize, String> {
         while self.pending.len() < self.pending_capacity {
             match self.records.try_recv() {
@@ -357,7 +315,6 @@ where
         self.lane.resync().await
     }
 
-    /// Leave the accepted-record topic and wait for its replication task.
     pub async fn leave_and_wait(self) -> Result<(), JoinError> {
         self.lane.leave_and_wait().await
     }

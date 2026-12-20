@@ -1,5 +1,3 @@
-//! Opt-in timing receipt through the real pointer and dispatch paths.
-
 use super::*;
 use std::time::Instant;
 

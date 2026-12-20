@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Nutrient axes at work: a producer fixes only as far as its scarcest
-//! nutrient allows, a producer short of one declines by upkeep and the
-//! existing death, what returns to the ground is sorted in the proportion it
-//! was drawn with the budget closed, mutualism and detritus keep working with
-//! the rule set, and both executions agree.
-
 use super::mutualism_flow_tests::{BOTH, equip, together};
 use super::nutrients_tests::founding;
 use super::*;
@@ -23,7 +14,6 @@ fn world(rule: Nutrients) -> Genesis {
     founding(Some(rule)).generate().unwrap()
 }
 
-/// Every site's nutrient `a` set to `amount`.
 fn set_all(mut g: Genesis, a: u32, amount: u64) -> Genesis {
     for site in g.sites.values_mut() {
         site.accounts.insert(axis(a), amount);
@@ -33,9 +23,7 @@ fn set_all(mut g: Genesis, a: u32, amount: u64) -> Genesis {
 
 #[derive(Default)]
 struct Seen {
-    /// What each producer line's acts took of each nutrient (light is not matter, so is not counted).
     drawn: BTreeMap<(String, String), u64>,
-    /// What the sorting moved into each other nutrient.
     sorted: BTreeMap<String, u64>,
     closed: bool,
 }
@@ -78,15 +66,12 @@ fn a_producer_fixes_only_as_far_as_its_scarcest_nutrient_allows() {
     let rich = Nutrients { spread: [100, 100], ..Nutrients::default() };
     let (plenty, _) = run(world(rich), 60, Execution::Individuals);
     assert!(plenty.fixed() > 0 && plenty.closed, "with both nutrients there is fixing");
-    // Each act takes its line's proportion: two to one for line 0, one to two for line 3.
     assert_eq!(plenty.took(0, 0), 2 * plenty.took(0, 1));
     assert_eq!(2 * plenty.took(3, 0), plenty.took(3, 1));
     assert!(plenty.took(0, 1) > 0 && plenty.took(3, 1) > 0, "both lines fix");
-    // The same world with the second nutrient gone: no act is possible for either line, whatever the soil holds.
     let (short, _) = run(set_all(world(rich), 1, 0), 60, Execution::Individuals);
     assert_eq!(short.fixed(), 0, "no nutrient, no fixing: {:?}", short.drawn);
     assert!(short.closed);
-    // A little of it bounds the acts to what it covers and what the sorting returns of it.
     let (little, _) = run(set_all(world(rich), 1, 6), 60, Execution::Individuals);
     let taken = little.took(0, 1) + little.took(3, 1);
     let returned = little.sorted.get("world:soil-1").copied().unwrap_or(0);
@@ -99,7 +84,6 @@ fn a_producer_fixes_only_as_far_as_its_scarcest_nutrient_allows() {
 fn a_producer_short_of_an_essential_nutrient_declines_by_upkeep_and_the_existing_death() {
     let rich = Nutrients { spread: [100, 100], ..Nutrients::default() };
     let plants = ["lineage:0", "lineage:3"];
-    // Old age and the hazard are taken away, so the only way out of life is the founded death below one unit.
     let mortal = |g: Genesis| {
         let mut g = g;
         g.rules.processes.retain(|k, _| !k.starts_with("ecology:age-") && !k.starts_with("ecology:hazard-"));
@@ -110,7 +94,6 @@ fn a_producer_short_of_an_essential_nutrient_declines_by_upkeep_and_the_existing
     assert!(alive(&fed, &plants) > 0, "fed plants live");
     assert_eq!(alive(&s, &plants), 0, "plants with no second nutrient are gone, by upkeep and the death below one unit");
     assert!(starved.closed && starved.fixed() == 0);
-    // No process of dying was added.
     let g = world(rich);
     assert!(!g.rules.processes.keys().any(|k| k.starts_with("nutrients:") && k.contains("death")));
 }
@@ -121,11 +104,9 @@ fn what_returns_is_sorted_in_the_proportion_it_was_drawn_and_the_budget_stays_cl
     assert!(seen.closed, "the budget stayed closed");
     let (drawn, sorted) = (seen.took(0, 1) + seen.took(3, 1), seen.sorted.get("world:soil-1").copied().unwrap_or(0));
     assert!(drawn > 0 && sorted > 0, "drawn {drawn}, sorted {sorted}");
-    // What the sites still owe is what was drawn and not yet sorted.
     let owed: i64 = s.sim.state().sites.values().map(|site| site.conditions.get("nutrients:owed-1").copied().unwrap_or(0)).sum();
     assert!(owed >= 0);
     assert_eq!(drawn, sorted + u64::try_from(owed).unwrap(), "sorted plus owed is drawn");
-    // And the total of all the nutrients is only what the ground and the bodies held.
     assert!(s.sim.state().sites.values().all(|site| site.accounts.keys().filter(|k| k.starts_with("world:soil")).count() == 2));
 }
 
@@ -133,7 +114,6 @@ fn what_returns_is_sorted_in_the_proportion_it_was_drawn_and_the_budget_stays_cl
 fn a_nutrient_a_line_needs_nought_of_does_not_limit_it() {
     let sole = Nutrients { base: 0, tilt: 2, spread: [100, 100], ..Nutrients::default() };
     let g = set_all(world(sole), 1, 0);
-    // Line 0 leads on the first nutrient and needs none of the second; line 3 needs the second only.
     let (seen, _) = run(g, 60, Execution::Individuals);
     assert!(seen.took(0, 0) > 0 && seen.took(0, 1) == 0, "line 0 fixes with no second nutrient");
     assert_eq!(seen.took(3, 0) + seen.took(3, 1), 0, "line 3 cannot");
@@ -180,7 +160,6 @@ fn sites(g: &Genesis) -> Vec<Id> {
 #[test]
 fn mutualism_carries_the_partners_need_and_works_with_the_rule_set() {
     let g = plants_and_fungi(Some(Nutrients::default()), true);
-    // The carry moves each nutrient the partner's line needs, a pair of transfers each.
     let carry = &g.rules.processes["mutualism:nutrient-2-0"];
     let moved: Vec<(String, u64)> = carry.effects.iter().filter_map(|e| match e {
         Effect::Transfer { account, amount, from: Binding::Place, .. } => Some((account.clone(), amount.resolved().unwrap())),
@@ -210,7 +189,6 @@ fn mutualism_carries_the_partners_need_and_works_with_the_rule_set() {
 
 #[test]
 fn mutualism_unset_or_set_the_unrelated_rule_changes_nothing_about_it() {
-    // Mutualism without the nutrient rule is the founded trade: the same turns, no second nutrient.
     let g = plants_and_fungi(None, true);
     assert!(g.rules.processes["mutualism:nutrient-2-0"].effects.iter().all(|e| !matches!(e, Effect::Transfer { account, .. } if account.starts_with("world:soil-"))));
     let hash = |mode| {
@@ -256,7 +234,6 @@ fn together_all(mut g: Genesis) -> Genesis {
 #[test]
 fn a_tuned_organ_draws_the_nutrient_the_site_holds_least_of_and_a_body_without_one_draws_none() {
     let rich = Nutrients { spread: [100, 100], ..Nutrients::default() };
-    // The first nutrient plentiful and the second short at every site, so the second is the scarcest.
     let tally = |organ: bool| {
         let g = set_all(set_all(world(rich), 0, 800), 1, 40);
         let g = if organ { equip(g, "lineage:0", &[Trade::Draws]) } else { g };

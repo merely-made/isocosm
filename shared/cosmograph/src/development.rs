@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A body developed from its lineage's recipe (rulings 478, 510, 511 and
-//! 531), as Mesocosm develops one. A child draws its soma by its seed: each
-//! tagma's segment count drifts within its variance, and a segment's borne
-//! kind may develop absent at the recipe's odds, never a kind that feeds,
-//! senses or fixes. The soma develops into parts: segments flush one behind
-//! another along their tagma's run, borne kinds flush on the segment at the
-//! tagma's socket, a lateral socket mirrored where the plan is bilateral.
-//! What the parts hold is the birth's to give.
-
 use crate::{
     Result,
     geometry::{Body, Frame},
@@ -18,19 +6,14 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
-/// What a child drew from its recipe: each tagma's segment count, and the
-/// segments, by tagma and index, whose borne kind is absent.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Soma {
     pub segments: Vec<u8>,
     pub absent: Vec<(u8, u8)>,
-    /// The seed it was drawn by, which the child's riff and its varied
-    /// cell draw by too (573, 578).
     #[serde(default)]
     pub seed: u64,
 }
 
-/// Kinds a child never lacks (531's reading): those that feed, sense or fix.
 const NEVER_ABSENT: [&str; 3] = ["function:intake", "function:sense", "function:fix"];
 
 fn present(t: &Template) -> bool {
@@ -39,9 +22,6 @@ fn present(t: &Template) -> bool {
         .any(|f| t.cells.get(*f).copied().unwrap_or(0) > 0)
 }
 
-/// Whether a tagma bears something its child may draw absent: it bears a
-/// kind that neither feeds, senses nor fixes, and no chain kind does
-/// (case 1208).
 pub(crate) fn may_lack(rules: &Rules, t: &Tagma) -> bool {
     let borne = t.bears.as_ref().and_then(|k| rules.kinds.get(k));
     t.per_segment != 0
@@ -49,13 +29,10 @@ pub(crate) fn may_lack(rules: &Rules, t: &Tagma) -> bool {
         && !t.chain.iter().any(|l| rules.kinds.get(&l.kind).is_some_and(present))
 }
 
-/// The absences a child records: those it drew, where the world's drift
-/// reads them, else none, so other worlds hash as before (case 1208).
 pub(crate) fn recorded(rules: &Rules, soma: &Soma) -> Vec<(u8, u8)> {
     if rules.directing().drift { soma.absent.clone() } else { vec![] }
 }
 
-/// The soma `seed` draws from `recipe`.
 pub fn soma(rules: &Rules, recipe: &Recipe, seed: u64) -> Soma {
     let draw = |domain: &str, i: usize| crate::draw(seed, domain, &[i as u64]);
     let mut segments = vec![];
@@ -84,7 +61,6 @@ pub fn soma(rules: &Rules, recipe: &Recipe, seed: u64) -> Soma {
     }
 }
 
-/// Draw only the alternative counts licensed by the developed lineage.
 pub fn lineage_soma(rules: &Rules, d: &Development, seed: u64) -> Soma {
     let mut drawn = soma(rules, &d.recipe, seed);
     if let Some(grammar) = &d.grammar {
@@ -97,8 +73,6 @@ pub fn lineage_soma(rules: &Rules, d: &Development, seed: u64) -> Soma {
     drawn
 }
 
-/// A part of `t` at `situs`, attached to `parent` at `offset`, holding
-/// nothing: its geometry and its physiology.
 fn part(t: &Template, situs: [u8; 3], parent: Option<PartId>, offset: [i32; 3]) -> (Frame, Part) {
     let cells: std::collections::BTreeMap<Key, u32> = t
         .cells
@@ -124,8 +98,6 @@ fn part(t: &Template, situs: [u8; 3], parent: Option<PartId>, offset: [i32; 3]) 
     (frame, part)
 }
 
-/// The pivot-to-pivot offset that sets a child of half-extent `child`
-/// flush against a parent of `parent` along `facing`.
 pub fn flush(parent: [i32; 3], child: [i32; 3], facing: Facing) -> [i32; 3] {
     let (axis, sign) = facing.axis();
     let mut offset = [0; 3];
@@ -133,22 +105,17 @@ pub fn flush(parent: [i32; 3], child: [i32; 3], facing: Facing) -> [i32; 3] {
     offset
 }
 
-/// The body `soma` develops into, root first, holding nothing.
 pub fn develop(rules: &Rules, d: &Development, soma: &Soma) -> Result<Body> {
     develop_of(&rules.kinds, d, soma)
 }
 
-/// As [`develop`], from the kinds alone: what a founding has before it has
-/// rules, so a founder can be grown and read while it is still being drawn.
 pub fn develop_of(kinds: &std::collections::BTreeMap<Key, Template>, d: &Development, soma: &Soma) -> Result<Body> {
     let recipe = &d.recipe;
     if soma.segments.len() != recipe.tagmata.len() {
         return Err("a soma drawn from another recipe".into());
     }
     let kind = |k: &Key| kinds.get(k).ok_or(format!("unknown kind {k}"));
-    // Each part in id order, its id its index.
     let mut parts: Vec<(Frame, Part)> = vec![];
-    // Each tagma's segments, by part id, for later tagmata to branch from.
     let mut spines: Vec<Vec<PartId>> = vec![];
     let mut last: Option<PartId> = None;
     let next = |parts: &Vec<(Frame, Part)>| PartId(parts.len() as u32);

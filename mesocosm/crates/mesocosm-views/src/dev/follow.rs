@@ -1,19 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The dev lane's follow tile over a native critter (DT2): who it is, where,
-//! what it holds, and its first few parts. The words are this crate's.
-
 use cosmograph::schema::Id;
 use cosmograph::simulation::Simulation;
 use isometer_core::{Role, classify};
 
-/// How many part rows the tile shows before it starts counting instead.
 pub const MAX_PART_ROWS: usize = 3;
-/// How many learned kinds the tile names before it counts.
 pub const MAX_DISCOVERY_NAMES: usize = 2;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -32,7 +21,6 @@ pub struct Follow {
     pub more_parts: usize,
 }
 
-/// The tile for `followed`, or `None` when it is gone.
 pub fn follow_of(sim: &Simulation, followed: Id) -> Option<Follow> {
     let e = sim.state().population.get(followed).filter(|e| e.alive)?;
     let ledger: u64 = e.accounts.values().sum();
@@ -86,7 +74,6 @@ pub fn role_word(role: Role) -> &'static str {
     }
 }
 
-/// A followed critter that stopped being one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Lost {
     pub id: Id,

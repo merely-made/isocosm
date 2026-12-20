@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The repertoire as a founding rule and a way for lines to reach the
-//! catalog (D37): unset it changes nothing; set it lowers parts with ports
-//! consistent with their rows; a review offer and a boundary candidate carry
-//! a lowered kind; a mouth grown that way bites flesh, and harms or not by
-//! its port; and no line is founded with one.
-
 use super::*;
 use crate::{
     Execution, Session,
@@ -110,7 +101,6 @@ fn the_world_declares_kinds_whose_ports_agree_with_their_rows() {
     let detox = g.rules.kinds[ORGAN].port.unwrap();
     assert!(!detox.has_live() && detox.tolerates(Tolerance::DecomposerFlesh) && detox.tolerates(Tolerance::ToxicFlesh));
     assert!(g.rules.validate().is_ok());
-    // No line is founded with one (D37).
     let lowered: BTreeSet<_> = lowered.kinds.keys().collect();
     assert!(g.lineages.values().filter_map(|l| l.development.as_ref()).all(|d| d.lexicon.iter().all(|k| !lowered.contains(k))));
     assert!(g.population.groups.values().flat_map(|g| g.entity.parts.values()).all(|p| p.port.is_none_or(|p| p.tolerance_bits() == 0)));
@@ -120,7 +110,6 @@ fn session(g: Genesis) -> Session {
     Session::new(g, Execution::Individuals).unwrap()
 }
 
-/// The revision of `lineage` named `name` that `g`'s world offers.
 fn offered(g: &Genesis, lineage: &str, name: &str) -> crate::rules::Development {
     let s = session(g.clone());
     let d = s.sim.state().lineages[lineage].development.clone().unwrap();
@@ -128,7 +117,6 @@ fn offered(g: &Genesis, lineage: &str, name: &str) -> crate::rules::Development 
     all.into_iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("{name} is not offered")).1
 }
 
-/// `g` with `lineage` developing from `d` and its founders grown anew from it.
 fn grown(mut g: Genesis, lineage: &str, d: crate::rules::Development) -> Genesis {
     let (rules, seed) = (g.rules.clone(), g.seed);
     g.lineages.get_mut(lineage).unwrap().development = Some(d.clone());
@@ -156,7 +144,6 @@ fn a_review_offer_grows_the_part_and_its_port_into_the_body() {
     let name = format!("revision:repertoire-mouth-{JAW}");
     let d = offered(&g, "lineage:3", &name);
     assert!(d.lexicon.contains(JAW) && d.recipe.kinds().contains(JAW));
-    // The edit commits as any revision, and the body regrown from it has the part and its port.
     let mut s = session(g.clone());
     s.command(Command::Revise { lineage: "lineage:3".into(), development: d.clone() }).unwrap();
     let rules = &g.rules;
@@ -164,7 +151,6 @@ fn a_review_offer_grows_the_part_and_its_port_into_the_body() {
     let jaws: Vec<_> = body.parts.values().filter(|p| p.port.is_some_and(|p| p.admits_live(NisKind::Consumer) && !p.admits_live(NisKind::Producer))).collect();
     assert_eq!(jaws.len(), 1, "one jaw, in place of the plant mouth");
     assert!(jaws[0].cells.contains_key("function:intake"));
-    // A tolerance organ is added behind the body, and a kind outside the world's repertoire is refused.
     let tail = offered(&g, "lineage:3", &format!("revision:repertoire-tail-{ORGAN}"));
     let body = develop(rules, &tail, &soma(rules, &tail.recipe, 7)).unwrap();
     assert!(body.parts.values().any(|p| p.port.is_some_and(|p| p.tolerates(Tolerance::DecomposerFlesh) && !p.has_live())));
@@ -172,7 +158,6 @@ fn a_review_offer_grows_the_part_and_its_port_into_the_body() {
     let other = rules.kinds.keys().find(|k| !d.lexicon.contains(*k)).unwrap().clone();
     stranger.lexicon.insert(other);
     assert!(s.sim.revisable("lineage:3", &stranger).is_err());
-    // Another kingdom's parts are not offered, unless the rule lets lines cross.
     let plant = revise::offered(&s, "lineage:0", &s.sim.state().lineages["lineage:0"].development.clone().unwrap(), usize::MAX);
     assert!(plant.iter().any(|(n, _)| n.ends_with("catalog-resprouting-tuber")));
     assert!(plant.iter().all(|(n, _)| !n.ends_with(ORGAN)), "the detox gut stays in its kingdom");
@@ -209,7 +194,6 @@ fn a_boundary_candidate_can_carry_a_lowered_kind_and_is_scored_like_the_others()
     assert!(turn.considered.iter().any(|(n, _)| n == "candidate:stay"));
 }
 
-/// Lineage 3 grown with `names` taken in turn, gathered with the decomposer at one site.
 fn world(spoil: bool, names: &[&str]) -> Genesis {
     let mut g = founding(all(), spoil).generate().unwrap();
     for name in names {
@@ -246,14 +230,12 @@ fn a_jaw_grown_by_edit_bites_a_decomposer_and_is_harmed_unless_it_tolerates_it()
     let (meals, harms) = bites(world(true, &[&jaw]));
     assert!(meals > 0, "the grown jaw bit a decomposer");
     assert!(!harms.is_empty() && harms.iter().all(|h| h.cells == 2), "and paid for it (D36)");
-    // The mouth that admits decomposers, and the jaw with an organ that tolerates them, do not.
     let specialist = format!("revision:repertoire-mouth-{SPECIALIST}");
     let (meals, harms) = bites(world(true, &[&specialist]));
     assert!(meals > 0 && harms.is_empty(), "the specialist mouth is not harmed");
     let organ = format!("revision:repertoire-tail-{ORGAN}");
     let (meals, harms) = bites(world(true, &[&jaw, &organ]));
     assert!(meals > 0 && harms.iter().all(|h| h.flesh != Flesh::Fresh), "the tolerance organ spares the jaw the living flesh");
-    // Without spoilage the same jaw is refused decomposers.
     let (meals, harms) = bites(world(false, &[&jaw]));
     assert_eq!((meals, harms.len()), (0, 0));
 }
@@ -305,7 +287,6 @@ fn the_wider_feeds_change_nothing_for_founded_bodies() {
     assert_eq!(counts(None), counts(all()));
 }
 
-/// Lineage 4 (the omnivore) revised to the mouth named `kind`, then played `ticks`.
 fn revised(mode: Execution, ticks: u64) -> Session {
     let g = founding(all(), true).generate().unwrap();
     let name = format!("revision:repertoire-mouth-{}", "kind:catalog-fauna-broad-mouth-eat-decomposer");

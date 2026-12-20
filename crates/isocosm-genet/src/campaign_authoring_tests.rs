@@ -182,8 +182,6 @@ updates = "membership-update.json"
         "reading drafts did not grant full replication"
     );
 
-    // Copy an actual Gemot-authorized membership update, not an unsigned
-    // app-side drop list. Both running windows observe it in their stores.
     config("admin");
     let admin = MootGroupFileStore::open(root.join("admin-group.redb"), group_id).unwrap();
     let records = runtime.block_on(async {

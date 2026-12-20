@@ -1,4 +1,3 @@
-# Paused real-panel capture for renderer replay; never advances the simulation.
 wait 1200
 assert snap ready == yes
 click role:button Simulation

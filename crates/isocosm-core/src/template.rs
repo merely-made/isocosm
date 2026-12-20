@@ -1,28 +1,12 @@
-//! Measurement and area templates: grid distance and the tile sets an
-//! area effect covers (burst, line, cone). Pure substrate geometry, like
-//! [`visibility`](crate::visibility) and movement. The rules layer
-//! decides what a template *does*; the substrate says which tiles it
-//! touches and how far apart two tiles are.
-
 use std::collections::HashSet;
 
 use crate::iso::TileCoord;
 use crate::map::MapDocument;
 
-/// Grid distance in tiles, Chebyshev (a diagonal step counts as one, the
-/// D&D-5e "every square is 5 ft" convention).
-/// The unit step away from `from` toward `to`: one of the eight compass
-/// directions, or `(0, 0)` when they share a tile.
-///
-/// This is what a shove needs and all it needs. The direction of force is a fact
-/// about where two tokens are standing, which every peer already agrees on, so it
-/// never has to be derived from an animation (which nobody agrees on).
 pub fn away(from: TileCoord, to: TileCoord) -> (i32, i32) {
     ((to.0 - from.0).signum(), (to.1 - from.1).signum())
 }
 
-/// Compass name of a unit step, for the beat vocabulary (`staggered-ne`).
-/// `None` for no direction at all.
 pub fn compass(step: (i32, i32)) -> Option<&'static str> {
     Some(match step {
         (0, -1) => "n",
@@ -37,13 +21,6 @@ pub fn compass(step: (i32, i32)) -> Option<&'static str> {
     })
 }
 
-/// Walk `tiles` steps from `at` along `step`, stopping at the last tile
-/// `passable` accepts. `None` when the very first step is blocked.
-///
-/// Used for **actual** forced movement (a shove, a thunderwave), so it must obey
-/// the board: a token cannot be pushed through a wall, off the map, or into
-/// somebody. A purely cosmetic stagger does not come through here, because it
-/// does not move anyone.
 pub fn push_path(
     at: TileCoord,
     step: (i32, i32),
@@ -70,14 +47,10 @@ pub fn distance(a: TileCoord, b: TileCoord) -> u32 {
     (a.0 - b.0).abs().max((a.1 - b.1).abs()) as u32
 }
 
-/// The shape of an area template.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TemplateKind {
-    /// A round area centered on the origin (fireball).
     Burst,
-    /// A straight line from the origin toward a target (lightning bolt).
     Line,
-    /// A wedge from the origin toward a target (dragon's breath).
     Cone,
 }
 
@@ -121,9 +94,6 @@ fn bresenham(a: TileCoord, b: TileCoord) -> Vec<TileCoord> {
     pts
 }
 
-/// The in-bounds tiles an area template covers. `origin` is the anchor;
-/// `toward` aims line and cone (ignored by burst); `size` is the radius /
-/// length in tiles.
 pub fn template_tiles(
     map: &MapDocument,
     origin: TileCoord,
@@ -178,10 +148,8 @@ pub fn template_tiles(
                             continue;
                         }
                         let dlen = ((dx * dx + dy * dy) as f64).sqrt();
-                        // cos of the angle between this tile and the aim.
                         let cos = (dx as f64 * ux + dy as f64 * uy) / dlen;
                         if cos >= std::f64::consts::FRAC_1_SQRT_2 {
-                            // within ~45 degrees of the aim => 90-degree cone
                             keep(&mut out, (origin.0 + dx, origin.1 + dy));
                         }
                     }
@@ -221,9 +189,8 @@ mod tests {
         assert!(t.contains(&(10, 10)));
         assert!(t.contains(&(12, 10)));
         assert!(t.contains(&(10, 8)));
-        assert!(!t.contains(&(13, 10))); // 3 out, radius 2
-        assert!(!t.contains(&(12, 12))); // corner outside the disc
-        // Clipping: a burst at the edge stays in bounds.
+        assert!(!t.contains(&(13, 10)));
+        assert!(!t.contains(&(12, 12)));
         let edge = template_tiles(&m, (0, 0), TemplateKind::Burst, 3, (0, 0));
         assert!(edge.iter().all(|&(x, y)| (0..20).contains(&x) && (0..20).contains(&y)));
     }
@@ -233,18 +200,17 @@ mod tests {
         let m = field(20, 20);
         let t = template_tiles(&m, (2, 2), TemplateKind::Line, 4, (10, 2));
         assert!(t.contains(&(2, 2)));
-        assert!(t.contains(&(6, 2))); // 4 east along the line
-        assert!(!t.contains(&(2, 6))); // nothing off-axis
+        assert!(t.contains(&(6, 2)));
+        assert!(!t.contains(&(2, 6)));
     }
 
     #[test]
     fn cone_opens_toward_the_target_only() {
         let m = field(20, 20);
-        // Aim east.
         let t = template_tiles(&m, (10, 10), TemplateKind::Cone, 4, (14, 10));
-        assert!(t.contains(&(12, 10))); // straight ahead
-        assert!(t.contains(&(12, 11))); // within the wedge
-        assert!(!t.contains(&(10, 14))); // behind/perpendicular, excluded
-        assert!(!t.contains(&(8, 10))); // directly behind
+        assert!(t.contains(&(12, 10)));
+        assert!(t.contains(&(12, 11)));
+        assert!(!t.contains(&(10, 14)));
+        assert!(!t.contains(&(8, 10)));
     }
 }

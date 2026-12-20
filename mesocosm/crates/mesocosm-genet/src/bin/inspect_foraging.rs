@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Verify a saved run's food steps at their exact native pass-start cuts.
 use cosmograph::{
     Command, Execution, Session,
     spatial::{Preparation, foraging::FoodDetection},

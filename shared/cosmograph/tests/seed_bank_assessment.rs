@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! SC3's measured assessment (sim plan S10.2, case 1189): where the
-//! producers' matter goes on the two-year bar's founding, month by month,
-//! read from every matter move the sim makes. Observation only: the run
-//! advances a tick at a time with its moves handed over, which changes no
-//! outcome. `SEED_BANK_SEED` (9), `SEED_BANK_MONTHS` (21) and an absolute
-//! `SEED_BANK_REPORT` path for the JSON.
-
 use cosmograph::{
     Execution, Founding, Session,
     anatomy::root_store,
@@ -32,24 +22,17 @@ fn env(key: &str, default: u64) -> u64 {
 #[derive(Default, Serialize)]
 struct Month {
     month: u64,
-    /// Matter moves touching a producer, by "process | from | to".
     moves: BTreeMap<String, u128>,
     producers: BTreeMap<Key, BTreeMap<&'static str, u128>>,
-    /// Matter still held by dead bodies, by diet and part class.
     dead: BTreeMap<String, u128>,
     sites: BTreeMap<Id, BTreeMap<Key, u64>>,
-    /// Per-process evaluations and acceptances this month, where summed.
     acts: BTreeMap<String, u128>,
-    /// Deaths this month by process and diet.
     deaths: BTreeMap<String, u64>,
 }
 
-/// What a holder is to a producer move: its root, its exposed tissue,
-/// another part, its ledger, a site account, or another body by diet.
 fn class(s: &Session, h: Holder, account: &str, own: Option<Id>) -> String {
     let state = s.sim.state();
     let rules = &s.sim.genesis().rules;
-    // A newborn landing at another site than its parent was scattered.
     let parent_site = own.and_then(|o| state.population.get(o)).map(|e| e.place);
     let other = |id: Id| {
         let e = state.population.get(id);

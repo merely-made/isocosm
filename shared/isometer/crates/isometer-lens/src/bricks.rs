@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's [`Ground`] adapter for the shared sparse-brick ABI.
-//!
-//! The platform crate owns pointer/atlas layout and traversal. This module
-//! owns the product-specific decision that a Ground brick's raw material
-//! bytes populate that presentation view. A terrain that makes its bricks on
-//! demand rather than holding a `Ground` retargets and refreshes through the
-//! `_with` forms, which take the bytes from any source.
-
 use std::collections::BTreeMap;
 use std::ops::Deref;
 use std::sync::Arc;
@@ -24,13 +10,9 @@ mod ray;
 pub use modulus::{AtlasLimits, BrickMapError, BrickProjectionRevision, RetargetDelta};
 pub use ray::{BrickRayError, BrickRayHit};
 
-/// A Ground-backed adapter over the product-neutral brick map.
 #[derive(Clone, Debug)]
 pub struct BrickMap(SharedBrickMap, BrickQueryVersion);
 
-/// Identity of the map payload since construction or the last possible write.
-/// Equal identities prove equal payloads, including across ordinary map clones.
-/// A different identity can still carry identical query data.
 #[derive(Clone, Debug)]
 pub struct BrickQueryVersion(Arc<()>);
 
@@ -53,8 +35,6 @@ impl BrickMap {
         Self::from_ground_keys(ground, BrickProjectionRevision(0), ground.keys())
     }
 
-    /// Builds a bounded presentation map at an explicit product projection
-    /// revision. Selection remains Eponym or Mesocosm policy.
     pub fn from_ground_keys(
         ground: &Ground,
         projection_revision: BrickProjectionRevision,
@@ -66,10 +46,6 @@ impl BrickMap {
         .map(Self::from)
     }
 
-    /// Builds a presentation-only cropped map without changing Ground.
-    ///
-    /// `keep` receives each material's world coordinate. Rejected materials
-    /// become air, and a brick that becomes all air has no shared-map slot.
     pub fn from_ground_filtered(
         ground: &Ground,
         projection_revision: BrickProjectionRevision,
@@ -102,7 +78,6 @@ impl BrickMap {
         .map(Self::from)
     }
 
-    /// Copies changed Ground bricks into their stable shared-ABI slots.
     pub fn refresh(
         &mut self,
         ground: &Ground,
@@ -113,9 +88,6 @@ impl BrickMap {
         })
     }
 
-    /// Copies changed bricks from any source into their stable slots; see
-    /// [`modulus::BrickMap::refresh`]. `brick` answers in the Ground's own
-    /// Y-Z-X order.
     pub fn refresh_with<'a>(
         &mut self,
         changed: impl IntoIterator<Item = [i16; 3]>,
@@ -128,8 +100,6 @@ impl BrickMap {
         Ok(slots)
     }
 
-    /// An empty capacity-fixed map whose extents never change; see
-    /// [`modulus::BrickMap::with_capacity`].
     pub fn with_capacity(
         projection_revision: BrickProjectionRevision,
         capacity_rows: u32,
@@ -139,8 +109,6 @@ impl BrickMap {
             .map(Self::from)
     }
 
-    /// An empty capacity-fixed map sized to the host's card, holding at least
-    /// `bricks` in whole atlas rows; see [`modulus::BrickMap::with_limits`].
     pub fn with_limits(
         projection_revision: BrickProjectionRevision,
         bricks: usize,
@@ -151,8 +119,6 @@ impl BrickMap {
             .map(Self::from)
     }
 
-    /// Replaces the selection from Ground while retained bricks keep their
-    /// slots; see [`modulus::BrickMap::retarget`].
     pub fn retarget(
         &mut self,
         ground: &Ground,
@@ -164,9 +130,6 @@ impl BrickMap {
         })
     }
 
-    /// Replaces the selection from any source while retained bricks keep
-    /// their slots; see [`modulus::BrickMap::retarget`]. `brick` is asked for
-    /// the loaded keys only.
     pub fn retarget_with<'a>(
         &mut self,
         projection_revision: BrickProjectionRevision,
@@ -184,8 +147,6 @@ impl BrickMap {
         &self.1
     }
 
-    /// Compares the payload and coordinate metadata consumed by CPU tracing.
-    /// The projection revision belongs to GPU upload bookkeeping.
     pub fn same_query_payload(&self, other: &Self) -> bool {
         self.1 == other.1
             || (self.origin() == other.origin()

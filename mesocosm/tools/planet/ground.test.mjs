@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import { readTrack } from './ground.js'

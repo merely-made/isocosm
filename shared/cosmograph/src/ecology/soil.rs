@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Fixed substrate positions for a rooted colony and a finite litter deposit.
-//! The same living part boxes drive contact and the soil cutaway.
 use crate::{
     Result, Simulation, growth,
     rules::{Development, Rules},
@@ -18,7 +13,6 @@ pub type Bounds = [[i64; 3]; 2];
 pub struct Bed {
     pub litter: Bounds,
     pub colonies: BTreeMap<Id, Pose>,
-    /// Local wind carries the provisioned seed across this bed in base units.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seed_rain: Option<SeedRain>,
 }
@@ -47,7 +41,6 @@ pub enum Contact {
     Root,
 }
 
-/// Shared faces conduct. Sharing just a corner or an edge does not.
 pub fn touching(a: Bounds, b: Bounds) -> bool {
     let overlap = [0, 1, 2].map(|i| a[1][i].min(b[1][i]).cmp(&a[0][i].max(b[0][i])));
     overlap.iter().all(|v| !v.is_lt()) && overlap.iter().filter(|v| v.is_gt()).count() >= 2
@@ -67,7 +60,6 @@ pub fn collar(e: &Entity, p: &Pose) -> Option<Bounds> {
     embodiment::part_boxes(d, p).ok()?.get(&d.root).copied()
 }
 
-/// Whether any living part occupies the deposit or contacts its face.
 pub fn reaches(e: &Entity, anchor: &Pose, bounds: Bounds) -> bool {
     e.body
         .as_ref()
@@ -111,8 +103,6 @@ pub(crate) fn test(
     }
     let yes = (|| {
         let bed = sim.genesis().rules.soil_beds.get(&site)?;
-        // A root requests phosphate from its connected fungus. Growth and
-        // litter recovery are acts of the colony itself.
         let colony = if kind == Contact::Root {
             target?
         } else {
@@ -147,8 +137,6 @@ pub(crate) fn test(
     }
 }
 
-/// Extend one connected part of the inherited map, moving a unit of basal
-/// tissue into it. Leave living stock in the collar for the next extension.
 pub(crate) fn extend(
     body: &mut Entity,
     rules: &Rules,

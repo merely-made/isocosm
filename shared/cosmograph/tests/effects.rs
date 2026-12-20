@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 6's X5, ordered take and X6: an effect applied only where its
-//! guard comes to something, upkeep paid from the reserve before the tissue
-//! (ruling 446), and the bound part's cells moved between its functions.
-
 use cosmograph::{
     Execution, Founding, Session, Simulation,
     flows::Holder,
@@ -18,8 +11,6 @@ const RESERVE: &str = "test:reserve";
 const TISSUE: &str = "test:tissue";
 const SOIL: &str = "world:soil";
 
-/// One critter, id 1, at site 0: a reserve of 3 and tissue of 10, and a
-/// sheet that fixes and secretes, its four cells all allotted.
 fn world() -> Genesis {
     let mut g = Founding {
         seed: 6,
@@ -158,9 +149,6 @@ fn a_guarded_effect_applies_only_where_its_guard_comes_to_something() {
 
 #[test]
 fn a_guard_is_read_once_for_both_its_branches() {
-    // Soil taken while the site holds eight or more, a skill practised
-    // otherwise: taking it leaves less than eight, yet the other branch
-    // does not then run, the guard having been read before either.
     let practise = Effect::Practice {
         key: "skill:test:else".into(),
         amount: 1.into(),
@@ -186,15 +174,12 @@ fn a_guard_is_read_once_for_both_its_branches() {
     );
     assert_eq!(run(&mut sim), Outcome::Accepted);
     assert_eq!((site(&sim, SOIL), skill(&sim)), (6, 0));
-    // The control: below eight, the other branch runs instead.
     assert_eq!(run(&mut sim), Outcome::Accepted);
     assert_eq!((site(&sim, SOIL), skill(&sim)), (6, 1));
 }
 
 #[test]
 fn a_kept_value_is_read_as_it_was_kept() {
-    // The site's soil kept, then two taken, then the kept value practised:
-    // ten, as it was kept, not the eight left.
     let soil = Expr::Read(Reading::Account {
         who: Binding::Place,
         key: SOIL.into(),
@@ -220,7 +205,6 @@ fn a_kept_value_is_read_as_it_was_kept() {
     );
     let body = sim.state().population.get(1).unwrap();
     assert_eq!((site(&sim, SOIL), body.skills["skill:test:kept"]), (8, 10));
-    // Read before it is kept, or kept within a guard: refused.
     let refused = |effects: Vec<Effect>| {
         let mut g = world();
         with(&mut g, act("test:x", vec![], effects));
@@ -253,7 +237,6 @@ fn upkeep_drains_the_reserve_before_the_tissue() {
     assert_eq!((held(&sim, RESERVE), held(&sim, TISSUE)), (0, 8));
     assert_eq!((site(&sim, RESERVE), site(&sim, TISSUE)), (3, 2));
     assert_eq!(r.matter_before, r.matter_after);
-    // Owing more than it holds, a body gives all it has and is not refused.
     let r = sim.execute(1, None, "test:starve", None);
     assert_eq!(r.outcome, Outcome::Accepted);
     assert_eq!((held(&sim, RESERVE), held(&sim, TISSUE)), (0, 0));
@@ -308,8 +291,6 @@ fn allocation_moves_the_bound_parts_cells_within_its_capacity() {
         to: "function:fix".into(),
         cells: cells.into(),
     };
-    // A bodied sheet of four cells (ruling 460), its tissue in it and no
-    // reserve, since it stores nothing (rulings 463 and 504).
     let mut g = world();
     let critter = g.population.lift(1).unwrap();
     critter.body.as_mut().unwrap().parts[0].half_extent = [3, 3, 1];
@@ -347,12 +328,9 @@ fn allocation_moves_the_bound_parts_cells_within_its_capacity() {
         sim.state().population.get(1).unwrap().body_revision,
         revision + 1
     );
-    // Every cell is allotted: none is free, and the act is refused whole.
     assert!(sim.execute(1, None, "test:free", None).outcome != Outcome::Accepted);
     assert_eq!(cells(&sim), expected);
-    // More cells than a function holds cannot move.
     assert!(sim.execute(1, None, "test:shift", None).outcome != Outcome::Accepted);
-    // Moving its last cell empties the function's entry.
     assert_eq!(
         sim.execute(1, None, "test:last", None).outcome,
         Outcome::Accepted

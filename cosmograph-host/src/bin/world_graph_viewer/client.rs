@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The viewer as a Graphshell client of the core's endpoint (Host 2): the
-//! endpoint is carried in process, every request round-trips the wire
-//! encoding, and what the viewer shows and offers is only what the world
-//! graph's snapshot disclosed.
-
 use std::collections::HashSet;
 
 use chirograph::{
@@ -24,13 +16,11 @@ fn no_resume(_: &mut SimEndpoint, _: ResumeRequest) -> Result<ResumeReply, Strin
     Err("the viewer does not resume".into())
 }
 
-/// One disclosed item as the viewer reads it.
 pub struct Shown {
     pub id: String,
     pub instance: InstanceId,
     pub card: PortableCardV1,
     pub actions: Vec<AdvertisedAction>,
-    /// Behind a fold's stand-in.
     pub hidden: bool,
 }
 
@@ -46,7 +36,6 @@ pub struct Client {
     state: ClientState,
     snapshot: Option<ProjectionSnapshot>,
     pub shown: Vec<Shown>,
-    /// The last refusal or failure, for the panel.
     pub notice: String,
 }
 
@@ -65,12 +54,10 @@ impl Client {
 
     pub fn mounted(&self) -> Option<&MountedScene> { self.state.mounted(&self.request.session) }
 
-    /// The acknowledged revision, which the board keys its resync on.
     pub fn revision(&self) -> Option<u64> { self.snapshot.as_ref().map(|s| s.scene.revision.0) }
 
     pub fn world(&self) -> Option<&Shown> { self.shown.iter().find(|s| s.id == "world") }
 
-    /// Takes a fresh snapshot and reads every disclosed card.
     pub fn refresh(&mut self) -> Result<(), String> {
         let CarrierResponseBody::Snapshot(snapshot) = self.carrier
             .request(CarrierRequestBody::Snapshot(self.request.clone())).map_err(|e| format!("{e:?}"))?
@@ -97,8 +84,6 @@ impl Client {
         Ok(())
     }
 
-    /// Invokes `intent` on the item `id` against the last snapshot, then
-    /// refreshes; a refusal is kept as the notice.
     pub fn invoke(&mut self, id: &str, intent: &str, payload: &[u8]) {
         let result = (|| {
             let snapshot = self.snapshot.as_ref().ok_or("no snapshot yet")?;

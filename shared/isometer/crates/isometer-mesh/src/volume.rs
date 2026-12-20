@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Voxel volumes and where they come from.
-//!
-//! The core carries [`VolumeRef`] content addresses and never the voxels
-//! themselves, so a projection resolves them through a [`VolumeSource`]. That
-//! keeps the portable body document free of the bytes a particular renderer
-//! wants, and it is what lets one part's mesh be built once and reused
-//! wherever that part appears.
-
 use std::collections::BTreeMap;
 
 use isometer_core::VolumeRef;
@@ -19,8 +5,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::voxel::Voxels;
 
-/// A part's occupancy grid. `0` is empty; any other value is a material id
-/// that a projection maps to a colour or palette entry.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Volume {
     pub size: [u32; 3],
@@ -29,7 +13,6 @@ pub struct Volume {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VolumeError {
-    /// `size` does not match the number of voxels supplied.
     SizeMismatch { expected: usize, got: usize },
 }
 
@@ -45,7 +28,6 @@ impl Volume {
         Ok(Self { size, voxels })
     }
 
-    /// A solid box of one material.
     pub fn solid(size: [u32; 3], material: u8) -> Self {
         let count = size.iter().map(|d| *d as usize).product::<usize>();
         Self {
@@ -58,30 +40,6 @@ impl Volume {
         Self::solid(size, 0)
     }
 
-    /// Builds a mesh-lane volume from a bake-lane [`Voxels`] grid.
-    ///
-    /// # The material offset
-    ///
-    /// The two grids disagree about zero, and that is the whole of this
-    /// function. A `Voxels` cell is `Option<u8>`: absent, or a **palette
-    /// index**, and index `0` is a real colour (the demo rig paints skin with
-    /// it). A `Volume` cell is a plain `u8` where `0` means empty. So palette
-    /// index `i` becomes **material `i + 1`**, and an absent cell stays `0`.
-    ///
-    /// The material is therefore the palette index, shifted by one: a
-    /// consumer that wants a token's colours maps materials to colours with
-    /// [`crate::token::material_colours`], never by reading
-    /// `Palette::color(material)` directly.
-    ///
-    /// Palette index `255` saturates onto material `255`, colliding with
-    /// `254`. A palette that large has no consumer here — the board's
-    /// recipes run to single digits — and losing the top entry is preferable
-    /// to silently emptying it.
-    ///
-    /// Axes and cell order are unchanged. Both grids are **Y-up** and both
-    /// index `x + y * dx + z * dx * dy`; `bake::body` states that agreement
-    /// for the profile side and it holds here, so this copies straight
-    /// across with no remap. (`.vox` needs one; these two do not.)
     pub fn from_voxels(voxels: &Voxels) -> Self {
         let size = [voxels.dx as u32, voxels.dy as u32, voxels.dz as u32];
         let mut volume = Self::empty(size);
@@ -96,11 +54,6 @@ impl Volume {
         volume
     }
 
-    /// This volume's content address: the same dimensions and the same cells
-    /// hash to the same [`VolumeRef`] on every machine.
-    ///
-    /// Domain-separated from the content pack's own `content_ref`, which
-    /// hashes a role and slot beside the cells, so the two never collide.
     pub fn content_ref(&self) -> VolumeRef {
         let mut hasher = blake3::Hasher::new();
         hasher.update(b"isometer.mesh.volume.v1");
@@ -111,15 +64,10 @@ impl Volume {
         VolumeRef(*hasher.finalize().as_bytes())
     }
 
-    /// Consumes the volume, yielding its cells in `x + y * sx + z * sx * sy`
-    /// order. Used by the interchange profile, which carries a flat array
-    /// rather than this type so a foreign reader needs none of this crate.
     pub fn into_voxels(self) -> Vec<u8> {
         self.voxels
     }
 
-    /// Number of stored cells, including empty cells. A deserialised volume
-    /// must still agree with its dimensions before a resolver can index it.
     pub fn voxel_count(&self) -> usize {
         self.voxels.len()
     }
@@ -143,8 +91,6 @@ impl Volume {
         self.voxels[i] = material;
     }
 
-    /// Reads by signed coordinate, treating anything outside as empty. The
-    /// mesher uses this so a face on the boundary is visible.
     pub fn get_signed(&self, coord: [i64; 3]) -> u8 {
         if coord.iter().any(|c| *c < 0) {
             return 0;
@@ -161,19 +107,14 @@ impl Volume {
     }
 }
 
-/// Resolves the volumes a body's parts refer to.
 pub trait VolumeSource {
     fn volume(&self, reference: VolumeRef) -> Option<&Volume>;
 
-    /// Resolve a part to immutable geometry and its actual cache address.
-    /// Authored volumes keep their address; declared-solid sources may resolve
-    /// an undrawn tag using the part's dimensions without changing the document.
     fn resolve_part(&self, part: &isometer_core::Part) -> Option<(VolumeRef, &Volume)> {
         self.volume(part.volume).map(|volume| (part.volume, volume))
     }
 }
 
-/// An in-memory source. Ordered so iteration never depends on hashing.
 #[derive(Clone, Debug, Default)]
 pub struct VolumeMap {
     volumes: BTreeMap<[u8; 32], Volume>,
@@ -237,9 +178,6 @@ mod tests {
 
     #[test]
     fn voxels_round_trip_into_a_volume_with_the_material_offset() {
-        // Palette index 0 is a real colour, so it must not land on the
-        // volume's empty cell. Every filled cell shifts by one; every hole
-        // stays 0.
         let mut voxels = Voxels::new(3, 4, 5);
         voxels.set(0, 0, 0, 0);
         voxels.set(2, 3, 4, 7);
@@ -262,7 +200,6 @@ mod tests {
         );
         assert_eq!(volume.get(0, 1, 0), 0, "an absent cell stays empty");
 
-        // Every filled cell, at its own coordinate, with the offset undone.
         for (x, y, z, palette_index) in voxels.iter() {
             assert_eq!(
                 volume.get(x as u32, y as u32, z as u32),
@@ -272,15 +209,12 @@ mod tests {
         }
     }
 
-    /// Y is up in both grids and neither transposes the other: a cell that is
-    /// tall in `Voxels` is tall in `Volume`, and the `x + y * dx + z * dx * dy`
-    /// order `bake::body` states for the profile holds here too.
     #[test]
     fn the_two_grids_agree_on_axes_and_cell_order() {
         let mut voxels = Voxels::new(2, 3, 4);
-        voxels.set(1, 0, 0, 0); // +x
-        voxels.set(0, 2, 0, 1); // +y, the up axis
-        voxels.set(0, 0, 3, 2); // +z
+        voxels.set(1, 0, 0, 0);
+        voxels.set(0, 2, 0, 1);
+        voxels.set(0, 0, 3, 2);
 
         let volume = Volume::from_voxels(&voxels);
 
@@ -288,7 +222,6 @@ mod tests {
         assert_eq!(volume.get(0, 2, 0), 2, "the tall cell stays tall");
         assert_eq!(volume.get(0, 0, 3), 3, "the deep cell stays deep");
 
-        // The flat order is the same, so a cell's linear index agrees.
         let [sx, sy, _] = volume.size;
         let cells = volume.into_voxels();
         assert_eq!(cells[(0 + 2 * sx + 0 * sx * sy) as usize], 2);

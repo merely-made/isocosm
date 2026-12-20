@@ -1,14 +1,14 @@
-"""Finite compiled C11 source faults. Root owns compilation and receipts.
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+CLI_DESCRIPTION = """Finite compiled C11 source faults. Root owns compilation and receipts.
 
 describe only reads. apply/restore require an exact current-file SHA, replace
 one declared byte span, and print the complete inverse and resulting hashes.
 This helper runs no subprocess and creates no directory or auxiliary file.
 """
-
-import argparse
-import hashlib
-import json
-from pathlib import Path
 
 CRATE = Path(__file__).resolve().parents[2]
 TRANSPORT = "src/probe/crowd/spreads/transport.rs"
@@ -94,7 +94,7 @@ def digest(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("action", choices=("describe", "apply", "restore"))
     parser.add_argument("fault", nargs="?", choices=FAULTS)
     parser.add_argument("--expected", help="mandatory exact current SHA for mutation")

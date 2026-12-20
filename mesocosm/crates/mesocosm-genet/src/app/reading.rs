@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One selected native subject captured for the inspector and scene accent.
-
 use super::Host;
 use crate::section::BodySelection;
 use cosmograph::simulation::Simulation;
@@ -17,9 +12,6 @@ pub(super) struct CommittedSubject {
 }
 
 impl CommittedSubject {
-    /// The caller holds the shared world's read guard across every reading
-    /// and both publications. BodySelection still carries the real renderer's
-    /// dependency token; this capture does not manufacture geometry evidence.
     pub fn capture(host: &Host, sim: &Simulation, native: NativeRevision, revision: u64) -> Self {
         let selection = host.inspection.selected;
         let inspection = host.inspection.open.then(|| {

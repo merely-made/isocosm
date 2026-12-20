@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One admitted bite plus only its real previous ingesta is digested.
-//! Processing may exceed storage capacity; the final residue may not.
-
 use super::*;
 
 impl Staged<'_> {

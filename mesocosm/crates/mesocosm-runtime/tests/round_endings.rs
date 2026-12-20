@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! How an epoch ends in the saved loop (lineage-rounds D7, D8; cases 1199,
-//! 1212, 1217): capped, waiting for a call, or continuous, with a condition
-//! (the forfeit is tested in `continuation::ending_tests`, which can answer a
-//! held loss the replay would refuse after a dev kill). Every question reached here is also validated after a save
-//! and restore (`Door::send`).
-
 #[path = "round_endings/door.rs"]
 mod door;
 
@@ -24,8 +15,6 @@ fn epoch_hold(door: &Door) -> bool {
     door.saved().checkpoint.as_ref().is_some_and(|c| matches!(c.occasion, Occasion::Epoch(_)))
 }
 
-/// Steps until `stop` holds or `ticks` rounds pass, settling births and
-/// losses; returns the boundaries seen and whether an epoch held the run.
 fn run(door: &mut Door, ticks: u64, mut stop: impl FnMut(&Door) -> bool) -> (usize, bool) {
     let mut seen = 0;
     for _ in 0..ticks {
@@ -128,7 +117,6 @@ fn a_condition_sets_the_par_on_the_first_step_and_it_survives_a_restore() {
     assert_eq!(d.reloaded().unwrap().continuation.unwrap().ending.par, par);
     run(&mut d, 3, |_| false);
     assert_eq!(d.saved().ending.par, par, "one par for the epoch");
-    // A default loop saves no ending at all.
     let mut plain = door();
     plain.configure(Rounds::Capped, false);
     plain.step();
@@ -153,7 +141,6 @@ fn with_the_draft_unset_an_epoch_review_is_as_before_in_both_modes() {
 
 #[test]
 fn the_sheet_rule_is_off_by_default_and_a_sheeted_review_survives_a_restore() {
-    // Unset, the reading carries no new keys.
     let mut plain = door();
     plain.configure(Rounds::Capped, false);
     let (_, held) = run(&mut plain, 2 * EPOCH + 2, |_| false);
@@ -162,19 +149,16 @@ fn the_sheet_rule_is_off_by_default_and_a_sheeted_review_survives_a_restore() {
     assert!(reading.sheet.is_none() && reading.offers.iter().all(|o| o.sheet.is_none() && o.cost.is_none()));
     let text = serde_json::to_string(&reading).unwrap();
     assert!(!text.contains("\"sheet\"") && !text.contains("\"cost\""), "{text}");
-    // Set, the review and the reading carry it, and it validates after a restore.
     let mut d = sheeted();
     d.configure(Rounds::Capped, false);
     let (_, held) = run(&mut d, 2 * EPOCH + 2, |_| false);
     assert!(held, "the sheeted world holds at an epoch");
     let review = d.saved().review.clone().expect("the hold carries its review");
-    // The fixture's lines have no recipe to grow, and a line with none has no sheet.
     assert!(review.sheet.is_none() && review.offers.iter().all(|o| o.sheet.is_none()));
     let reading = d.reading();
     assert_eq!(reading.sheet, review.sheet);
     assert!(reading.offers.iter().zip(&review.offers).all(|(r, o)| r.sheet == o.sheet && r.cost == o.cost));
     d.reloaded().expect("a saved review under the sheet rule validates after a restore");
-    // A sheet, where there is one, is carried on the reading and survives the wire.
     use cosmograph::{lineage::sheet::Sheet, process::FeedingMode};
     let sheet = Sheet { mass: 9, speed: None, reach: 1, clutch: 1, trophic: None, feeding: FeedingMode::Grazer,
         emits: Default::default(), admits: Default::default(), functions: Default::default(), systems: Default::default(), upkeep: None, comfort: None, water: None, light: None };
@@ -186,10 +170,6 @@ fn the_sheet_rule_is_off_by_default_and_a_sheeted_review_survives_a_restore() {
     assert_eq!(serde_json::from_str::<mesocosm_runtime::continuation::LoopReading>(&wire).unwrap(), carried);
 }
 
-/// An outsider of the played line arrives holding matter: a dev grant that
-/// makes the live world hold more than its unsteered copy, which the loop's
-/// own input door has no way to do in this static fixture. The saved native
-/// cut is resealed to it, as a dev edit between rounds must be.
 fn immigrate(d: &mut Door, amount: u64) {
     use cosmograph::{Command, arrival::Arrival, schema::Method};
     let played = d.session.sim.plays(d.participant).unwrap();
@@ -208,11 +188,6 @@ fn immigrate(d: &mut Door, amount: u64) {
     saved.native_tick = d.session.sim.state().tick;
 }
 
-/// A round ended by its condition, end to end (case 1212; lineage-rounds D8).
-/// The par is the real one, grown by the forward copy; it is beaten, not
-/// planted, by a dev grant to the live lineage after the par is set (lever
-/// (b): a dev `Arrive` of matter). The round waits with no call, so only the
-/// condition can end it.
 #[test]
 fn a_met_condition_ends_the_round_and_holds_the_epoch_for_its_review() {
     let mut d = door();

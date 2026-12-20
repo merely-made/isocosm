@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{
     Execution, Session,
     rules::{Causation, Query},
@@ -21,8 +18,6 @@ fn founded() -> Founded {
     bodies.hazard = [0; 2];
     bodies.wound = [0; 2];
     founded.genesis = domain.generate().unwrap();
-    // A small, provisioned native population keeps this acceptance control
-    // about physical transitions rather than a large ecological boom.
     for group in founded.genesis.population.groups.values_mut() {
         if group.entity.body.is_none() {
             continue;
@@ -46,8 +41,6 @@ fn founded() -> Founded {
             site.conditions.insert(key.into(), value);
         }
     }
-    // Native choice still chooses: this control makes other choices unavailable.
-    // Metabolism, natural reproduction and accepted spatial work remain native.
     for process in founded
         .genesis
         .rules
@@ -59,15 +52,11 @@ fn founded() -> Founded {
     }
     let mind = founded.genesis.rules.mind.clone();
     body::declare(&mut founded.genesis).unwrap();
-    // These checks walk by the game's steps, as a round's bodies do (1084).
     founded.genesis.rules.speed = None;
     founded.genesis.rules.mind = mind;
     let periods: std::collections::BTreeMap<_, _> = founded.genesis.rules.spatial_templates
         .as_ref().unwrap().foraging.iter().map(|(walk, f)|
             (walk.clone(), founded.genesis.rules.processes[&f.feed].period)).collect();
-    // This suite walks on the generated weight-transfer rules (version four,
-    // sim-execution D45) with undirected walks. Food-directed ordinary
-    // choices have their own acceptance suite.
     let templates = founded.genesis.rules.spatial_templates.as_mut().unwrap();
     templates.foraging.clear();
     for process in founded.genesis.rules.processes.values_mut().filter(|p| p.id.starts_with("body:walk:")) {
@@ -166,8 +155,6 @@ fn native_walking_and_actual_children_share_checked_poses_and_replay() {
         let _ = game.advance_clock(&mut session).unwrap();
         assert_placements(&session, &game);
     }
-    // A newborn's walk falls due a period after its own birth (1104), so
-    // run on, at most one walk period, until some newborn has stepped.
     let walk = session.sim.genesis().rules.processes.values()
         .filter(|p| p.id.starts_with("body:walk:")).filter_map(|p| p.period).max().unwrap();
     for _ in 0..walk {
@@ -310,8 +297,6 @@ fn a_refused_birth_keeps_its_biology_and_can_gain_a_pose_on_native_arrival() {
         .rules
         .processes
         .insert(movement.id.clone(), movement);
-    // Deliberately insufficient declared birth clearance: native biology must
-    // still happen, with no physical pose manufactured for the refused child.
     for profile in founded.genesis.rules.birth_profiles.values_mut() {
         profile.clearance = [[-1; 3], [1; 3]];
     }

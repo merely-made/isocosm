@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! `PAREDROS_SESSION_SMOKE=1`: the scripted volley, inside the real window.
-//!
-//! The same sequence the timed-action smoke runs, driven through this host's
-//! own action methods so the receipt is about this host and not a second copy
-//! of the rules. Then a readback of the presented document through
-//! `cambium_genet_winit_host::read_frame`, a non-trivial check over the
-//! viewport leaf's own painted rectangle, a capture PNG, a save file, one
-//! final line and an exit code.
-//!
-//! This is not the P3 scenario driver: no `taproot` scenario, no synthetic
-//! input, no receipt JSON. P3 owns those.
-
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -31,17 +16,12 @@ use super::{CHARGE_INTERVAL, SessionApp};
 
 type Context<'a> = AppCtx<'a, SessionApp, Logic, Child>;
 
-/// Frames the readback is given before the lane calls it lost.
 const READBACK_GRACE: u64 = 16;
-/// Minimum pixels inside the viewport that must differ from its modal colour.
 const MIN_VIEWPORT_DETAIL: usize = 256;
 
 enum Stage {
-    /// Let the document present once so the producer has a frame.
     Settle,
-    /// Run the volley, then wait for the frame that shows its consequences.
     Script,
-    /// Readback armed; waiting for the presented frame.
     Capture,
     Done,
 }
@@ -54,7 +34,6 @@ pub(super) struct Lane {
     armed: u64,
     presented: u64,
     readback: Rc<RefCell<Option<Result<Frame, String>>>>,
-    /// The readback the host queued, polled each frame until it lands.
     pending: Rc<RefCell<Option<CaptureFrame>>>,
     viewport: Option<([f32; 4], f32)>,
     notes: Vec<String>,
@@ -78,7 +57,6 @@ impl Lane {
         }
     }
 
-    /// A close arriving before the script finished is a failure, not an exit.
     pub(super) fn refuse(&mut self) {
         if !matches!(self.stage, Stage::Done) {
             self.errors
@@ -186,7 +164,6 @@ impl Lane {
         for y in 0..frame.height {
             for x in 0..frame.width {
                 let point = ((x as f32 + 0.5) / scale, (y as f32 + 0.5) / scale);
-                // Two logical pixels of the leaf edge are discarded as anti-aliasing.
                 if point.0 < rect[0] + 2.0
                     || point.0 >= rect[0] + rect[2] - 2.0
                     || point.1 < rect[1] + 2.0
@@ -244,7 +221,6 @@ impl Lane {
     }
 }
 
-/// The leaf's painted rectangle, in logical pixels, plus the physical scale.
 fn viewport(ctx: &Context<'_>) -> Option<([f32; 4], f32)> {
     let projection = ctx.a11y_projection()?;
     let dom = ctx.runner.dom();
@@ -266,8 +242,6 @@ fn viewport(ctx: &Context<'_>) -> Option<([f32; 4], f32)> {
     })
 }
 
-/// The volley, the injury, the pickup, the rest, and a save/load round trip —
-/// each through the host's own action path.
 fn script(state: &mut SessionApp, errors: &mut Vec<String>) {
     macro_rules! check {
         ($condition:expr, $why:expr) => {
@@ -382,7 +356,6 @@ fn script(state: &mut SessionApp, errors: &mut Vec<String>) {
         before.is_ok() && state.save_bytes() == before,
         "the save/load round trip did not restore the same bytes"
     );
-    // Frame the aftermath rather than the mid-volley pose.
     state.selected = state
         .scene
         .borrow()
@@ -405,10 +378,6 @@ fn write_png(path: &Path, frame: &Frame) -> Result<(), String> {
     writer.finish().map_err(|error| error.to_string())
 }
 
-/// The smoke lane as the shared assembly drives it (M4 of the isomere plan).
-///
-/// A close arriving before the script finished is a failure and not an exit,
-/// which is exactly what the shared lane's `request_close` means here.
 impl isomere::host::ScenarioLane<super::Session> for Lane {
     fn after_frame(&mut self, ctx: &mut Context<'_>) {
         self.tick(ctx);

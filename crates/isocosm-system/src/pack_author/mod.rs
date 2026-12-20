@@ -1,4 +1,3 @@
-//! App-local authoring session. No runtime catalogue or session mutation.
 mod cli;
 mod history;
 mod lease;
@@ -42,7 +41,6 @@ struct Snapshot {
     syntax: Option<taplo::parser::Parse>,
     index_note: Option<String>,
     validation: Option<String>,
-    /// Estimated retained bytes, charged against the history budget.
     bytes: usize,
 }
 impl Snapshot {
@@ -84,7 +82,6 @@ impl Snapshot {
         out
     }
 }
-// Same decoders/schema/validator as GeneratorPack::load; no DOM-based admission gate.
 fn decode(format: Format, text: &str) -> Result<ContentPackManifest, String> {
     let manifest: ContentPackManifest = match format {
         Format::Toml => toml::from_str(text).map_err(|e| e.to_string())?,
@@ -223,8 +220,6 @@ impl Session {
         let application = proposal
             .application(&stamp, &self.current.text)
             .map_err(edit_error)?;
-        // The host still parses, checks its limits and publishes atomically. The
-        // flat CLI receipt and save/undo ownership remain app-local.
         self.publish(application, operation)
     }
     fn undo(&mut self, base: u64, target: u64) -> Result<Receipt, String> {

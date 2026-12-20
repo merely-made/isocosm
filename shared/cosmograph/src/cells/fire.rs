@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Burning (brief §11.5): what the heat pass left burning spends its
-//! density, less its ash's, at its rate as its smoke, put into the first
-//! open cell beside it with room (up, the four sideways in the tick's
-//! order, down). With no such cell it is smothered and goes out. Ground
-//! burning gives its smoke from the ground into the total; a resting
-//! hunk's cell spends its hunk's books in its account. A cell that has
-//! spent its share burns out: carved, or stamped with its ash, with
-//! `MatterTo::Products`, under the act its region was lit by. A cell that
-//! catches takes the act of the first burning cell beside it, else of the
-//! first heat emitter over it, else the dev source's.
-
 use super::meet::around;
 use super::window::Laid;
 use super::{Burning, Physics};
@@ -21,7 +7,6 @@ use isometer_space::cells::{BRICK, OPEN};
 use isometer_space::{Atlas, Op};
 use std::collections::BTreeMap;
 
-/// A burnt-out cell: where, by whom, what it was and what it leaves.
 pub(super) struct Burnt {
     pub cell: [i64; 3],
     pub by: EditBy,
@@ -31,8 +16,6 @@ pub(super) struct Burnt {
 }
 
 impl Simulation {
-    /// Spends what burns at tick `t`. Returns the cells burning after it,
-    /// and those that burnt out.
     pub(super) fn burn(
         &mut self,
         p: &Physics,
@@ -124,7 +107,6 @@ impl Simulation {
         Ok((burning, burnt))
     }
 
-    /// The act a cell catching at `t` takes.
     fn lighter(
         &self,
         p: &Physics,
@@ -159,7 +141,6 @@ impl Simulation {
         Ok(by.map_or(EditBy::Dev, |e| e.by))
     }
 
-    /// Spends `n` of a burning hunk's books in material `m`'s account.
     fn spend_books(&mut self, p: &Physics, site: Id, id: HunkId, m: u8, n: u64) -> Result<()> {
         let account = p
             .account(m)
@@ -192,8 +173,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Burns out `burnt`, by each act: the cells with no ash carved, those
-    /// with ash stamped with it, a hunk's cell carved from it first.
     pub(super) fn burn_out(&mut self, site: Id, burnt: Vec<Burnt>) -> Result<()> {
         let mut by: BTreeMap<EditBy, (BTreeMap<[i64; 3], u8>, BTreeMap<[i64; 3], u8>)> =
             BTreeMap::new();
@@ -217,8 +196,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Stamps what conversions made, under the dev source: no hand moves
-    /// it, and the fluid it took already left the total.
     pub(super) fn stamp(&mut self, site: Id, stamps: BTreeMap<[i64; 3], u8>) -> Result<()> {
         if stamps.is_empty() {
             return Ok(());

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::tests::{grazer, part, rules};
 use super::*;
 use crate::rules::Role;
@@ -35,8 +32,6 @@ fn without_nerves_or_a_sense_nothing_joins() {
 
 #[test]
 fn the_joint_share_is_the_contracting_cells_the_senses_reach() {
-    // The second limb hangs from the lump through a joint that cannot
-    // carry, so the senses reach one limb of two.
     let mut e = grazer();
     let (frame, joint) = part(Some(0), [1, 1, 1], &[]);
     let joint = e.add_part(&frame, joint).unwrap();
@@ -46,7 +41,6 @@ fn the_joint_share_is_the_contracting_cells_the_senses_reach() {
     assert_eq!(capacity(e.extent(joint), &e.parts[&joint], &r), 0);
     let (reached, total) = joined(&e, &r, INTAKE, CONTRACT, None);
     assert_eq!((reached, total), (2, 4));
-    // With the joint able to carry, both are reached.
     e.part_mut(&joint)
         .unwrap()
         .cells

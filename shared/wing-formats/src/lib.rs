@@ -1,34 +1,15 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Primitive, versioned interchange records for the games wing.
-//!
-//! These records carry no game behavior. Products own their local validation,
-//! interpretation, and projection methods; this crate owns only the stable
-//! serde layouts, the raw header checked before positional decoding, and the
-//! migrations that carry an older chronicle forward.
-
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
-/// Magic plus a little-endian `u16` version.
 pub const HEADER_LEN: usize = 10;
 pub const BODY_SCHEMA: &str = "mesocosm.body/v0";
 pub const BODY_MAGIC: [u8; 8] = *b"MESOBODY";
 pub const BODY_VERSION: u16 = 0;
 pub const CHRONICLE_SCHEMA: &str = "mesocosm.chronicle/v2";
 pub const CHRONICLE_MAGIC: [u8; 8] = *b"MESOCHRN";
-/// v1 kept v0's layout and renamed the VTT's vessel (case 1040); v2 makes a
-/// deed's time signed, so a date before a world's founding is kept (1069).
 pub const CHRONICLE_VERSION: u16 = 2;
-/// The VTT's vessel name from v1 on.
 pub const VTT_VESSEL: &str = "isocosm";
-/// The VTT's vessel name in a v0 chronicle.
 pub const V0_VTT_VESSEL: &str = "isometry";
 
-/// Shared rejection reasons for framed v0 artifacts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WireError {
     TooShort { got: usize },
@@ -39,7 +20,6 @@ pub enum WireError {
     Encode,
 }
 
-/// Writes a postcard payload after its fixed schema header.
 pub fn frame<T: Serialize>(magic: [u8; 8], version: u16, value: &T) -> Result<Vec<u8>, WireError> {
     let payload = postcard::to_allocvec(value).map_err(|_| WireError::Encode)?;
     let mut bytes = Vec::with_capacity(HEADER_LEN + payload.len());
@@ -49,7 +29,6 @@ pub fn frame<T: Serialize>(magic: [u8; 8], version: u16, value: &T) -> Result<Ve
     Ok(bytes)
 }
 
-/// Reads a framed postcard payload, checking magic and version first.
 pub fn unframe<T: DeserializeOwned>(
     magic: [u8; 8],
     version: u16,
@@ -65,7 +44,6 @@ pub fn unframe<T: DeserializeOwned>(
     postcard::from_bytes(payload).map_err(|_| WireError::Malformed)
 }
 
-/// Reads a matching header without decoding its payload.
 pub fn peek(magic: [u8; 8], bytes: &[u8]) -> Result<u16, WireError> {
     split(magic, bytes).map(|(version, _)| version)
 }
@@ -87,7 +65,6 @@ fn split(magic: [u8; 8], bytes: &[u8]) -> Result<(u16, &[u8]), WireError> {
     ))
 }
 
-/// A part's origin, flat so foreign readers need no product enum.
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
 pub struct PartOrigin {
     pub from_species: Option<u32>,
@@ -101,8 +78,6 @@ impl PartOrigin {
     }
 }
 
-/// One opaque fact recorded by a product. `at` is the world tick it happened
-/// at, negative before the world's founding (v2).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 pub struct Deed {
     pub vessel: String,
@@ -111,7 +86,6 @@ pub struct Deed {
     pub detail: Vec<u8>,
 }
 
-/// v0 and v1's layout: an unsigned time, which postcard encodes differently.
 #[derive(Deserialize)]
 struct UnsignedDeed {
     vessel: String,
@@ -152,10 +126,6 @@ impl Deed {
     }
 }
 
-/// Primitive history record shared across products.
-///
-/// This is a raw DTO. A product applies [`validate_chronicle`] where its v0
-/// contract requires a body-bearing record.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
 pub struct Chronicle {
     pub species: u32,
@@ -163,10 +133,6 @@ pub struct Chronicle {
     pub deeds: Vec<Deed>,
 }
 
-/// A flattened voxel body and its per-voxel provenance.
-///
-/// This is a raw DTO. It can represent incoherent dimensions and grids until
-/// a boundary calls [`validate_body_profile`].
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 pub struct BodyProfile {
     pub species: u32,
@@ -177,7 +143,6 @@ pub struct BodyProfile {
     pub parts: Vec<PartOrigin>,
 }
 
-/// Ensures the parallel voxel and attribution grids describe the same body.
 pub fn validate_body_profile(profile: &BodyProfile) -> Result<(), WireError> {
     let cells = profile
         .size
@@ -196,10 +161,6 @@ pub fn validate_body_profile(profile: &BodyProfile) -> Result<(), WireError> {
     Ok(())
 }
 
-/// Reads a chronicle of any version this build knows, carried forward to the
-/// current one: v0 and v1 times become signed, and v0's VTT deeds are
-/// renamed. Writers always [`frame`] at [`CHRONICLE_VERSION`], so a migrated
-/// chronicle is written new (case 1040).
 pub fn read_chronicle(bytes: &[u8]) -> Result<Chronicle, WireError> {
     let version = peek(CHRONICLE_MAGIC, bytes)?;
     if version != 0 && version != 1 {
@@ -214,7 +175,6 @@ pub fn read_chronicle(bytes: &[u8]) -> Result<Chronicle, WireError> {
     Ok(Chronicle { species: old.species, parts: old.parts, deeds })
 }
 
-/// Ensures a chronicle still names at least one body part.
 pub fn validate_chronicle(chronicle: &Chronicle) -> Result<(), WireError> {
     if chronicle.parts.is_empty() {
         Err(WireError::Inconsistent)
@@ -230,7 +190,6 @@ mod tests {
     const MAGIC: [u8; 8] = *b"TESTWIRE";
     const OTHER: [u8; 8] = *b"OTHERSCH";
 
-    /// What a v0 or v1 writer framed: the same fields, an unsigned time.
     #[derive(Serialize)]
     struct OldDeed<'a>(&'a str, &'a str, u64, Vec<u8>);
     #[derive(Serialize)]
@@ -324,9 +283,6 @@ mod tests {
     fn v0_preserves_existing_postcard_trailing_byte_tolerance() {
         let mut bytes = frame(MAGIC, 0, &7u32).unwrap();
         bytes.push(0);
-        // Existing v0 readers use postcard::from_bytes, which decodes one
-        // value without requiring exhaustion. Tightening this is a separate
-        // format decision, not part of a byte-compatible extraction.
         assert_eq!(unframe::<u32>(MAGIC, 0, &bytes), Ok(7));
     }
 

@@ -1,10 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::ground::AIR;
 
-/// The digest the drawn fills hash to, pinned 2026-12-09.
 const PINNED: &str = "44c5eee3446e2ab383c8f06b01e3f157cab4b39b1ea8a682b7e1c19f425342cf";
 
 fn draw(seed: u64, k: u64, n: u64) -> u64 {
@@ -52,7 +48,6 @@ fn a_fill_is_the_same_in_any_primitive_order_and_a_lone_primitive_is_its_inside(
         let mut reversed = set.clone();
         reversed.reverse();
         assert_eq!(fill(size, &[reversed], k), forward, "seed {seed}");
-        // A lone primitive fills exactly the voxel centres inside it.
         let (one, m) = set[0];
         let lone = fill(size, &[vec![(one, m)]], k);
         let half = MOTION_SCALE / 2;
@@ -63,7 +58,6 @@ fn a_fill_is_the_same_in_any_primitive_order_and_a_lone_primitive_is_its_inside(
             let inside = one.distance(v.map(|c| i64::from(c) * MOTION_SCALE + half)) <= 0;
             assert_eq!(got != AIR, inside, "seed {seed} at {v:?}");
         }
-        // Control: blending only adds; the sum covers each lone fill.
         for (p, m) in &set {
             let single = fill(size, &[vec![(*p, *m)]], k);
             for (v, _) in single.solid() {
@@ -73,8 +67,6 @@ fn a_fill_is_the_same_in_any_primitive_order_and_a_lone_primitive_is_its_inside(
     }
 }
 
-/// Every target computes the same fill: the drawn boxes' contents hash
-/// to one pinned digest, and one voxel's change moves it.
 #[test]
 fn drawn_fills_hash_to_the_pinned_digest_on_every_target() {
     use sha2::{Digest, Sha256};
@@ -89,7 +81,6 @@ fn drawn_fills_hash_to_the_pinned_digest_on_every_target() {
     }
     let digest: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
     assert_eq!(digest, PINNED, "the integer fill moved");
-    // Control: one voxel changed changes the address the digest reads.
     let last = last.unwrap();
     let flip = if last.get([0, 0, 0]) == 9 { 8 } else { 9 };
     let changed = HunkContent::from_fn(
@@ -111,8 +102,6 @@ fn an_inscribed_part_is_one_connected_solid_inside_its_box() {
             content.check(64).is_ok(),
             "seed {seed}: one 6-connected component"
         );
-        // The centre voxel is solid and every corner voxel of a box
-        // wider than two in each axis is not.
         let mid = half.map(|h| h as u32);
         assert_ne!(content.get(mid), AIR);
         if half.iter().all(|h| *h >= 2) {
@@ -121,9 +110,6 @@ fn an_inscribed_part_is_one_connected_solid_inside_its_box() {
     }
 }
 
-/// A fill skips a primitive outside its reach, so nothing there may add:
-/// over drawn primitives and points, a point outside the box is at least
-/// the blend away, and the box is no wider than its slack allows.
 #[test]
 fn a_primitive_adds_nothing_outside_its_reach() {
     let s = MOTION_SCALE as u64;
@@ -135,7 +121,6 @@ fn a_primitive_adds_nothing_outside_its_reach() {
             let v: Vec<i64> = (0..3)
                 .map(|a| draw(seed, n * 3 + a, 3 * u64::from(size[a as usize]) * s) as i64)
                 .collect();
-            // Drawn across three boxes, so most points fall outside.
             [0, 1, 2].map(|a| v[a] - i64::from(size[a]) * MOTION_SCALE)
         };
         let prims = [
@@ -145,7 +130,6 @@ fn a_primitive_adds_nothing_outside_its_reach() {
                 p: [at(20), at(21), at(22)],
                 thick: draw(seed, 60, 3 * s) as i64,
             },
-            // A needle of an ellipsoid, where the scaled radius reaches far.
             Prim::Ellipsoid {
                 c: at(23),
                 r: [
@@ -171,7 +155,6 @@ fn a_primitive_adds_nothing_outside_its_reach() {
             }
         }
     }
-    // Control: the draws fall both ways, so the claim was put to the test.
     assert!(
         outside > 5_000 && inside > 5_000,
         "{outside} outside, {inside} inside"

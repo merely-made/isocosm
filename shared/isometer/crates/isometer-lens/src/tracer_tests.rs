@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
 use isometer_core::{fixtures, ground::Ground};
 
 use crate::{
@@ -229,10 +223,6 @@ fn a_nearer_sdf_body_composes_in_front_of_ground() {
     );
 }
 
-/// The depth join, proven without a raster engine: a caller-owned depth
-/// texture pre-cleared to a chosen plane stands in for a raster tenant's
-/// stored depth, and the traced pass must lose exactly where that plane is
-/// nearer than the traced surface's own clip depth.
 #[test]
 fn the_depth_join_settles_pixels_between_tracer_and_raster_depth() {
     let Some(crate::test_gpu::Gpu { device, queue, .. }) = crate::test_gpu::gpu() else {
@@ -277,7 +267,6 @@ fn the_depth_join_settles_pixels_between_tracer_and_raster_depth() {
     });
     let depth_view = depth.create_view(&Default::default());
 
-    // The stand-in raster: sentinel red everywhere, depth at a chosen value.
     let clear = |depth_value: f32| {
         let mut encoder =
             device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
@@ -356,13 +345,6 @@ fn the_depth_join_settles_pixels_between_tracer_and_raster_depth() {
         }
         sentinels
     };
-    // Depth as a world-z ramp: clip.z = (z - 4.6) / 1.2, clip.w = 1. The
-    // flight camera's rays leave eye z 4.5 and descend roughly 14 voxels
-    // with forward z slopes of 0.009 to 0.093, so hits land near z 4.6 at
-    // the frame's bottom and z 5.8 at its top. Against a raster plane at
-    // 0.5 the trace then wins below z 5.2 and loses above it, and the
-    // gentle ramp keeps both classes present under relief variation.
-    // Columns are WGSL mat4x4 columns.
     let z_plane = [
         [0.0, 0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0, 0.0],
@@ -383,8 +365,6 @@ fn the_depth_join_settles_pixels_between_tracer_and_raster_depth() {
     };
     let total = (width * height) as usize;
 
-    // A frame input without the matrix must refuse rather than write
-    // identity depth.
     let mut encoder =
         device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
     let refused = tracer.encode_with_depth(
@@ -396,8 +376,6 @@ fn the_depth_join_settles_pixels_between_tracer_and_raster_depth() {
     assert_eq!(refused, Err(BrickTraceError::MissingClipFromWorld));
     drop(encoder);
 
-    // Constant traced depth on either side of the raster plane first: the
-    // whole frame must change hands, both ways.
     let constant_depth = |depth: f32| {
         [
             [0.0, 0.0, 0.0, 0.0],
@@ -414,8 +392,6 @@ fn the_depth_join_settles_pixels_between_tracer_and_raster_depth() {
     trace(&mut tracer, constant_depth(1.0));
     assert_eq!(sentinel_pixels("farther trace"), total);
 
-    // Raster mid-plane: the trace wins exactly where its surface sits
-    // before world z 4.55, and only there.
     clear(0.5);
     trace(&mut tracer, z_plane);
     let split = sentinel_pixels("mid raster");

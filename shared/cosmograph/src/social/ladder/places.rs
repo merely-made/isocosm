@@ -1,26 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A place read off its dwellings, tenancies, work and institutions
-//! (doctrine World 10): a `Location` whose sites hold its dwellings (case
-//! 1027), its tier counting living residents, the factions and polities
-//! acting through them, and the record that explains it. Never stored.
-
 use super::*;
 
-/// A faction or polity with residents among its members: a group is a
-/// polity once its constitution names members, a faction otherwise (cases
-/// 1024 and 1032).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Group {
-    /// The group's native record, which every group has.
     pub id: Id,
     pub polity: bool,
     pub name: Option<String>,
     pub governance: Key,
-    /// Residents its constitution names.
     pub constitutional: Vec<Id>,
-    /// Residents related to it by membership alone.
     pub related: Vec<Id>,
     pub ended: bool,
 }
@@ -29,16 +15,11 @@ pub struct Group {
 pub struct PlaceReading {
     pub location: Id,
     pub sites: BTreeSet<Id>,
-    /// Polities the location names as claiming it.
     pub claims: BTreeSet<Id>,
     pub households: Vec<Household>,
-    /// Living members of its households (case 1027).
     pub residents: Vec<Id>,
-    /// Hamlet, town or city by residents; none below the first threshold.
     pub tier: Option<Tier>,
     pub groups: Vec<Group>,
-    /// What the record holds about it, earliest first: at its sites, under
-    /// its tenancies, by or toward its residents, or by its claimants.
     pub record: Vec<Event>,
 }
 
@@ -65,14 +46,12 @@ impl Simulation {
             || residents.contains(&e.subject) || e.object.is_some_and(|o| residents.contains(&o))
             || l.claims.contains(&e.subject);
         let mut record: Vec<Event> = self.state.events.values().filter(|e| touches(e)).cloned().collect();
-        // What came in by the founding door comes before what was done at its tick.
         let door = |e: &Event| !e.id.starts_with("founding:");
         record.sort_by(|a, b| (a.tick, door(a), &a.id).cmp(&(b.tick, door(b), &b.id)));
         Ok(PlaceReading { location, sites: l.sites.clone(), claims: l.claims.clone(), households,
             residents: residents.into_iter().collect(), tier, groups, record })
     }
 
-    /// Every location's reading, by id.
     pub fn place_readings(&self) -> Result<Vec<PlaceReading>> {
         crate::society()?;
         self.state.locations.keys().map(|id| self.place_reading(*id)).collect()

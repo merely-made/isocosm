@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored dry crossing. These boxes are both the contact input and the mesh;
-//! this is a playable fixture, not generated terrain or an Isocosm actor model.
-
 mod draw;
 
 pub use eponym_motion::{BodyId, BodyKind, ContactWorld, HeldInput, Input, TriggeredInput};
@@ -21,12 +15,10 @@ pub fn new_world(kind: BodyKind) -> (ContactWorld, BodyId) {
         bounds([12., -2., -7.3], [12.3, 2., 7.3]),
         bounds([-12., -2., -7.3], [12., 2., -7.]),
         bounds([-12., -2., 7.], [12., 2., 7.3]),
-        // A low overhead hold. Its underside clears both intact bodies.
         bounds([-2.2, 1.9, -2.2], [2.2, 2.2, -1.8]),
         bounds([-2.5, 0., -2.3], [-2.2, 2.2, -1.7]),
         bounds([2.2, 0., -2.3], [2.5, 2.2, -1.7]),
     ];
-    // Broad, shallow steps make an unsuccessful crossing recoverable by foot.
     for step in 0..7 {
         solids.push(bounds(
             [-1.3, -1.4, 2.8 + step as f32 * 0.6],
@@ -35,7 +27,6 @@ pub fn new_world(kind: BodyKind) -> (ContactWorld, BodyId) {
     }
     let mut world = ContactWorld::new(solids);
     let player = world.add_body(kind, [-6., 0., 0.]).expect("fixture player");
-    // A stationary practice body, not a inhabitant with social authority.
     world
         .add_body(BodyKind::Climber, [5., 0., 0.])
         .expect("practice body");
@@ -65,7 +56,6 @@ pub fn geometry(world: &ContactWorld) -> Vec<Vertex> {
         };
         draw::cuboid(&mut mesh, solid.min, solid.max, color);
     }
-    // Paint lies on the existing surface. It does not pretend to be a collider.
     for side in [-1., 1.] {
         for z in -6..=6 {
             let x = side * 1.48;
@@ -103,7 +93,6 @@ pub fn body_geometry(world: &ContactWorld) -> Vec<Vertex> {
             [p[0] + h[0], p[1] + 2. * h[1], p[2] + h[2]],
             color,
         );
-        // Heading marker stays within the body's occupied volume.
         let face = Vec3::from(p)
             + Vec3::new(0., h[1] * 1.5, 0.)
             + Vec3::from(body.heading) * (h[0].min(h[2]) * 0.85);
@@ -136,7 +125,6 @@ pub fn camera(
     let direction = Vec3::new(-yaw.cos(), 0.65, -yaw.sin()).normalize();
     let desired = distance.clamp(3., 12.);
     let mut clear = 0.5;
-    // Camera clearance is view-local and does not alter simulation authority.
     for step in 1..=120 {
         let d = desired * step as f32 / 120.;
         let p = target + direction * d;

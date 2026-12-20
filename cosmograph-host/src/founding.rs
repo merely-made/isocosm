@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Founding a world (sim host plan H1). A product builds its genesis and
-//! the core founds the world under 885 and 897: a head founds a generated
-//! genesis only with the joint witness (875) and admission (879) that bind
-//! it, while the bench, a dev instrument, and authored worlds need neither.
-
 use cosmograph::ecology::{Admission, AdmittedJointRun, JointWitness};
 use cosmograph::simulation::Genesis;
 use cosmograph::{Execution, Session};
@@ -13,14 +5,12 @@ use cosmograph::{Execution, Session};
 use crate::world::World;
 use crate::save::{WorldSave, FORMAT_VERSION};
 
-/// Who founds: a product head, or the dev bench.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
     Head,
     Bench,
 }
 
-/// The witness and admission a product ran over its generated candidate.
 #[derive(Clone, Copy)]
 pub struct Offered<'a> {
     pub witness: &'a JointWitness,
@@ -33,8 +23,6 @@ pub fn found(genesis: Genesis, execution: Execution, purpose: Purpose, offered: 
     Ok(World::new(Session::new(genesis, execution)?))
 }
 
-/// Continue the exact admitted witness trajectory, rather than resetting it
-/// to the candidate's tick zero. Product setup happens after this core load.
 pub fn from_admitted(execution: Execution, offered: Offered<'_>) -> Result<World, String> {
     validate_offered(&offered.witness.native.genesis, offered)?;
     if execution != offered.witness.execution {
@@ -44,9 +32,6 @@ pub fn from_admitted(execution: Execution, offered: Offered<'_>) -> Result<World
         sections: Default::default() }, execution)
 }
 
-/// Consume the exact run and admission produced in-process by the fresh
-/// native offer path. Decoded saves must continue through `from_admitted` and
-/// `World::resume`, which replay their saved native history.
 pub fn from_admitted_run(execution: Execution, run: AdmittedJointRun)
     -> Result<(World, JointWitness, Admission), String> {
     let (witness, admission, session) = run.into_parts();

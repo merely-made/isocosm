@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 fn burning(w: &World) -> usize {
@@ -109,7 +106,6 @@ fn a_snuff_puts_it_out_and_a_smothered_cell_goes_out() {
         w.sim.advance(1).unwrap();
         w.holds();
         assert!(burning(&w) > 0);
-        // The middle cell has no open cell beside it: it is smothered.
         let mid = [x + 1, w.top + 2, z + 1];
         let s = &w.sim.state.cells.sites[&w.site];
         let (b, i) = isometer_space::cells::brick_of(mid);

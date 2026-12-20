@@ -1,21 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Severed parts as hunks (destructible volumes brief §8, Bodies 13). When a
-//! part loses every cell its subtree is tombstoned as before, and each part
-//! of the fragment lies as a hunk where it stood, filled by case 1299's
-//! rule from the primitives the form grammar gives it (hunks D8): its
-//! role's or its name's shape block, read with the genes its lineage's
-//! form genome scopes to it in that member. The content is the part's own
-//! frame, turned as the part stood; each voxel is the material the world
-//! maps its tissue's dead class to. Neighbours are joined by `Ball` joints
-//! mirroring the attachments. The fragment
-//! entity stays (hunks D9): a hunk's books are its part's ledger, read in
-//! place, so rot and the dead-stock mouths go on reaching it; a carve
-//! debits that ledger. A part's hunk goes when its matter is gone, its
-//! fragment is gone, or a living fragment is placed as a seedling. A carve
-//! never meets a living part.
-
 use crate::{Result, schema::*, simulation::Simulation, spatial::embodiment::Box3, terrain::View};
 use isometer_core::form::FormPart;
 use isometer_core::hunk::{
@@ -25,16 +7,10 @@ use isometer_core::hunk::{Orientation, Placement, Rest};
 use isometer_space::hunks::HunkTable;
 use std::collections::BTreeMap;
 
-/// Severed parts lying as hunks, by site: the fragment and its part whose
-/// ledger is the hunk's books.
 pub type Parts = BTreeMap<Id, BTreeMap<HunkId, (Id, PartId)>>;
 
-/// The dead classes' keys a world's tissue map is keyed by.
 pub const TISSUES: [&str; 3] = ["dead:litter", "dead:wood", "dead:carrion"];
 
-/// A severed subtree's geometry, taken as it stood before the body let it
-/// go: each of the fragment's parts, and a `Ball` joint per attachment at
-/// the child's pivot, at 1/`MOTION_SCALE`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Laid {
     pub site: Id,
@@ -42,10 +18,6 @@ pub(crate) struct Laid {
     pub joints: Vec<(PartId, PartId, [i64; 3])>,
 }
 
-/// One part of a severed subtree: its id in the fragment, the box it
-/// stood in, the material its tissue maps to, its form in its own frame
-/// with the half-extents that frame spans, and how that frame stood
-/// turned in the site.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct LaidPart {
     pub id: PartId,
@@ -57,15 +29,11 @@ pub(crate) struct LaidPart {
 }
 
 impl LaidPart {
-    /// The part's content in its own frame, every voxel its material.
     pub(crate) fn content(&self) -> h::HunkContent {
         let material = self.material;
         isometer_core::form::content(&self.form, self.half, &move |_, _| material)
     }
 
-    /// The site cell of the content's centre: the middle of the box the
-    /// part stood in, moved to the whole cells the turned content spans
-    /// (an articulated part's box is its posed bounds, not its own).
     pub(crate) fn centre(&self) -> [i64; 3] {
         let [lo, hi] = self.bounds;
         let turned = self.turn.apply(self.half.map(i64::from)).map(i64::abs);
@@ -73,8 +41,6 @@ impl LaidPart {
     }
 }
 
-/// The dead class part `id` of `e` would be: wood or litter for a plant by
-/// its toughness, carrion for anything else (`ecology::categories`).
 fn class(e: &Entity, id: PartId) -> &'static str {
     match (e.kingdom.as_str(), crate::ecology::tough(e, id)) {
         ("kingdom:flora", true) => TISSUES[1],
@@ -83,8 +49,6 @@ fn class(e: &Entity, id: PartId) -> &'static str {
     }
 }
 
-/// Whether `link` names a part that still lies as a hunk: its fragment is
-/// present, holds matter in that part, and is not a placed living body.
 fn lies(sim: &Simulation, (fragment, part): (Id, PartId)) -> bool {
     let Some(e) = sim.state.population.get(fragment) else {
         return false;
@@ -97,10 +61,6 @@ fn lies(sim: &Simulation, (fragment, part): (Id, PartId)) -> bool {
 }
 
 impl Simulation {
-    /// What severing `part` from `entity`, standing as `e`, lays: `None`
-    /// where the world maps no tissue or the body stands at no pose in its
-    /// site. A part whose box passes the size cap, or whose class the world
-    /// does not map, lies as nothing.
     pub(crate) fn laid(&self, entity: Id, e: &Entity, part: PartId) -> Option<Laid> {
         let tissues = &self.genesis.world.tissues;
         if tissues.is_empty() {
@@ -171,8 +131,6 @@ impl Simulation {
         Some(laid)
     }
 
-    /// Lays `laid` as the hunks of `fragment`, each moving from the box it
-    /// stood in, its origin the fragment.
     pub(crate) fn lay(&mut self, fragment: Id, laid: &Laid) -> Result<()> {
         if laid.parts.is_empty() {
             return Ok(());
@@ -189,8 +147,6 @@ impl Simulation {
         {
             let a = View::over(&self.genesis, &self.state.sites)?;
             let table: &mut HunkTable = tables.entry(laid.site).or_default();
-            // Each laid part's hunk, with the site point of its content's
-            // centre and how it is turned, for the joints' local anchors.
             let mut put: BTreeMap<PartId, (HunkId, [i64; 3], &LaidPart)> = BTreeMap::new();
             for part in &laid.parts {
                 let content = part.content();
@@ -199,8 +155,6 @@ impl Simulation {
                 }
                 let pivot = isometer_space::hunks::centroid(&content, &weight);
                 let centre = part.centre().map(|c| c * MOTION_SCALE);
-                // A content point p stands at `at + turn · (p − pivot)`,
-                // and the content's own centre stands at `centre`.
                 let own = part.half.map(|v| i64::from(v) * MOTION_SCALE);
                 let off = part.turn.apply([0, 1, 2].map(|k| pivot[k] - own[k]));
                 let id = table.allocate()?;
@@ -228,8 +182,6 @@ impl Simulation {
                 let (Some(p), Some(c)) = (put.get(parent), put.get(child)) else {
                     continue;
                 };
-                // The joint's point in a hunk's content: back through its
-                // turn from the content's centre, held inside the content.
                 let local = |(id, centre, part): &(HunkId, [i64; 3], &LaidPart)| {
                     let own = part.half.map(|v| i64::from(v) * MOTION_SCALE);
                     let back = part
@@ -256,8 +208,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Takes away each severed part's hunk that no longer lies: its matter
-    /// gone, its fragment gone, or its living fragment placed.
     pub(crate) fn unlay_parts(&mut self) -> Result<()> {
         let gone: Vec<(Id, HunkId)> = self
             .state
@@ -298,7 +248,6 @@ impl Simulation {
     }
 }
 
-/// The books of a severed part's hunk: its part's ledger, read in place.
 pub(crate) fn ledger(state: &crate::simulation::State, (fragment, part): (Id, PartId)) -> Ledger {
     state
         .population

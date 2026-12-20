@@ -1,7 +1,3 @@
-//! Bounded handoff from Graphshell's admitted stream worker to a product's
-//! owner-thread endpoint. The endpoint adapter is `Send`; the product `World`
-//! and endpoint never leave their UI owner thread.
-
 use chirograph::{
     EndpointDescriptor, IntentInvocation, IntentResult, ProjectionRequest, ProjectionSnapshot,
     ResourceChunkRequest, ResourceChunkResponse, ResourceRequest, ResourceResponse, ResumeReply,
@@ -21,11 +17,6 @@ pub const MAX_ENDPOINT_BRIDGE_QUEUE: usize = 16;
 pub const MAX_ENDPOINT_MESSAGE_BYTES: usize = 1_048_576;
 pub const MAX_ENDPOINT_RESPONSE_TIMEOUT: Duration = Duration::from_secs(60);
 
-/// Authenticated transport identity retained from the admitted carrier.
-///
-/// This is the exact 32-byte `SessionFacts.authenticated_initiator` value,
-/// never a Notochord principal or a product participant ID. Create it from an
-/// admitted session; an absent carrier identity cannot open a peer endpoint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct AuthenticatedPeerKey([u8; 32]);
 
@@ -45,8 +36,6 @@ impl AuthenticatedPeerKey {
     }
 }
 
-/// The admitted carrier proved no stable peer key, so this bridge cannot
-/// route its requests to a native peer binding.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MissingAuthenticatedPeer;
 
@@ -58,14 +47,10 @@ impl std::fmt::Display for MissingAuthenticatedPeer {
 
 impl std::error::Error for MissingAuthenticatedPeer {}
 
-/// Limits for the synchronous Graphshell-to-owner handoff.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EndpointBridgeLimits {
-    /// Maximum queued requests waiting for the UI owner to pump them.
     pub queue_capacity: usize,
-    /// Maximum serialized size of one request or response crossing the bridge.
     pub max_message_bytes: usize,
-    /// Maximum time the carrier worker waits for the owner-thread reply.
     pub response_timeout: Duration,
 }
 
@@ -116,7 +101,6 @@ impl EndpointBridgeLimits {
     }
 }
 
-/// Fail-closed request or response bridge error.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EndpointBridgeError(pub String);
 
@@ -128,9 +112,6 @@ impl std::fmt::Display for EndpointBridgeError {
 
 impl std::error::Error for EndpointBridgeError {}
 
-/// A request dispatched on the owner thread. The owner must resolve
-/// `peer_key` through its explicit peer-to-participant table; this crate does
-/// not infer a participant from transport identity.
 #[derive(Debug, Serialize)]
 pub enum EndpointCall {
     Snapshot(ProjectionRequest),
@@ -140,7 +121,6 @@ pub enum EndpointCall {
     Resume(ResumeRequest),
 }
 
-/// Typed endpoint answer; its variant must correspond to the request.
 #[derive(Debug, Serialize)]
 pub enum EndpointAnswer {
     Snapshot(ProjectionSnapshot),
@@ -150,8 +130,6 @@ pub enum EndpointAnswer {
     Resume(ResumeReply),
 }
 
-/// One request for the owner-thread pump. Dropping it closes the response
-/// path; the waiting carrier receives a bounded failure.
 pub struct AdmittedEndpointRequest {
     pub peer_key: AuthenticatedPeerKey,
     pub call: EndpointCall,
@@ -171,16 +149,10 @@ impl std::fmt::Debug for AdmittedEndpointRequest {
 }
 
 impl AdmittedEndpointRequest {
-    /// Whether the carrier stopped waiting before the owner began dispatch.
-    /// The UI pump should discard canceled requests before calling a product
-    /// endpoint. A cancellation racing an already-running synchronous intent
-    /// cannot roll back product work; the endpoint's normal stale checks and
-    /// accepted-record journal remain authoritative.
     pub fn is_cancelled(&self) -> bool {
         self.cancelled.load(Ordering::Acquire)
     }
 
-    /// Return the actual product endpoint's answer to the admitted stream.
     pub fn respond(
         self,
         answer: Result<EndpointAnswer, String>,
@@ -198,9 +170,6 @@ impl AdmittedEndpointRequest {
     }
 }
 
-/// UI-thread side of the bridge. Poll `try_next` during normal owner-thread
-/// turns, dispatch each request to the already-open product endpoint, and
-/// respond before returning to the event loop. `try_next` never waits.
 pub struct AdmittedRequestPump {
     requests: Receiver<AdmittedEndpointRequest>,
     peer_key: AuthenticatedPeerKey,
@@ -213,13 +182,10 @@ pub struct AdmittedRequestPump {
 impl AdmittedRequestPump {
     pub fn peer_key(&self) -> AuthenticatedPeerKey { self.peer_key }
 
-    /// The retained carrier grant must still be live when the owner dispatches
-    /// queued work, even if the carrier checked it before enqueueing.
     pub fn grant_is_live(&self, now_ms: u64) -> bool {
         self.expires_at_ms.is_none_or(|end| now_ms <= end)
     }
 
-    /// Publish a coalesced bell only when a disclosed projection's own clock changes.
     pub fn update_notices(&self, sequence: u64,
         read: impl FnOnce() -> Result<Vec<chirograph::CarrierNotice>, String>) -> Result<(), String> {
         let mut observed = self.observed.borrow_mut();
@@ -233,7 +199,6 @@ impl AdmittedRequestPump {
         Ok(())
     }
 
-    /// Fetch one pending request without blocking the UI loop.
     pub fn try_next(&self) -> Result<Option<AdmittedEndpointRequest>, EndpointBridgeError> {
         match self.requests.try_recv() {
             Ok(request) => Ok(Some(request)),
@@ -244,14 +209,11 @@ impl AdmittedRequestPump {
         }
     }
 
-    /// Maximum serialized payload accepted by this bridge.
     pub const fn max_message_bytes(&self) -> usize {
         self.limits.max_message_bytes
     }
 }
 
-/// Graphshell-facing endpoint proxy. It contains no World or product endpoint
-/// and may be moved into the admitted carrier task.
 pub struct BridgeEndpoint {
     peer_key: AuthenticatedPeerKey,
     descriptor: EndpointDescriptor,
@@ -271,12 +233,6 @@ impl graphshell_endpoint::ProjectionNoticeSource for BridgeEndpoint {
 }
 
 impl BridgeEndpoint {
-    /// Bind one already-admitted, carrier-authenticated peer to a bounded
-    /// owner-thread request queue. Call only after Graphshell admission. The
-    /// Graphshell session loop remains responsible for retained authority,
-    /// expiry, revocation, and stream shutdown. Graphshell endpoint traits are
-    /// synchronous: serve this proxy on a carrier worker, not on the UI thread
-    /// or a current-thread executor that must also run UI/network progress.
     pub fn new(
         peer_key: AuthenticatedPeerKey,
         descriptor: EndpointDescriptor,
@@ -285,10 +241,6 @@ impl BridgeEndpoint {
         Self::new_with_wake_inner(peer_key, descriptor, limits, None)
     }
 
-    /// Like [`Self::new`], with an optional callback invoked after a request
-    /// successfully enters the bounded owner-thread queue. The callback is a
-    /// scheduling signal only: it receives no request data or authority and
-    /// should return promptly. Full or closed queues do not invoke it.
     pub fn new_with_wake(
         peer_key: AuthenticatedPeerKey,
         descriptor: EndpointDescriptor,
@@ -324,9 +276,6 @@ impl BridgeEndpoint {
         ))
     }
 
-    /// Construct the per-stream bridge from a Graphshell session that has
-    /// already cleared carrier admission. This is the narrow hook a transport
-    /// accept loop uses before calling `serve_admitted_session`.
     pub fn for_admitted_session<S>(
         session: &AdmittedSession<S>,
         descriptor: EndpointDescriptor,
@@ -335,9 +284,6 @@ impl BridgeEndpoint {
         Self::admitted(session, descriptor, limits, None)
     }
 
-    /// Construct an admitted-session bridge that wakes the owner after each
-    /// successful enqueue. Use the host's coalesced wake callback so a queued
-    /// request is serviced even when no unrelated input redraws the window.
     pub fn for_admitted_session_with_wake<S>(
         session: &AdmittedSession<S>,
         descriptor: EndpointDescriptor,
@@ -361,8 +307,6 @@ impl BridgeEndpoint {
         Ok((bridge, pump))
     }
 
-    /// Route a resume callback supplied to `serve_admitted_session` through
-    /// the same owner-thread pump.
     pub fn resume(&mut self, request: ResumeRequest) -> Result<ResumeReply, EndpointBridgeError> {
         match self.call(EndpointCall::Resume(request))? {
             EndpointAnswer::Resume(reply) => Ok(reply),

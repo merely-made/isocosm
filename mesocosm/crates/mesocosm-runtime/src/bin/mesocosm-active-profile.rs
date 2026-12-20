@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Reuse the saved-update control without building the library test harness.
 use mesocosm_runtime::{Runtime, runtime::MODE};
 #[path = "../profile.rs"]
 mod profile;
@@ -22,8 +18,6 @@ fn main() {
     }
 }
 
-/// A serialization/COW control over the real saved witness, without replaying
-/// or admitting it. Admission is exercised by the ordinary saved/head cases.
 fn seal() {
     use mesocosm_runtime::{spatial::{Game,ECOLOGY_VERSION,UNMARKED_VERSION},runtime::ecology::Seal};
     use std::{hint::black_box,time::Instant};
@@ -58,7 +52,6 @@ fn seal() {
     eprintln!("[seal-case] bytes={} cold_us={cold_us} warm_us={warm_us} exact=true cow=true unknown_refused=true",encoded.len());
 }
 
-/// Compare the exact public resolution with the same ordered cached digests.
 fn registry() {
     use cosmograph::process::{Process, Registry};
     use std::{hint::black_box, time::Instant};

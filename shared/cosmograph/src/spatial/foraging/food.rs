@@ -1,12 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl Simulation {
-    /// Edible resident identities for physical admission, including an actor
-    /// arriving at `site`. Reuse native meal/trait/stock queries; placement
-    /// ignores only the actor's current location and momentary appetite.
     pub fn placement_food(&self, actor: Id, site: Id) -> BTreeMap<Id, u64> {
         let Some(body) = self.body_at_start(actor) else {
             return BTreeMap::new();
@@ -61,17 +55,12 @@ impl Simulation {
             })
     }
 
-    /// A meal already in reach can wait for its feeding cadence. Only weaker
-    /// departures are suppressed; paid upkeep, healing and stronger nudges remain.
-    /// A far forager's reach is its site (D36): food its intake admits there
-    /// waits for the feed as a posed forager's does in reach.
     pub(crate) fn foraging_wait_score(&self, actor: Id) -> i64 {
         let posed = self.state.spatial_poses.contains_key(&actor);
         if !self.foraging_enabled() || !posed && self.far_food.is_none() {
             return 0;
         }
         let templates = self.genesis.rules.spatial_templates.as_ref().unwrap();
-        // The feed falls due on the forager's own clock (1104).
         let born = self.body_at_start(actor).map_or(0, |e| e.born);
         templates
             .foraging
@@ -105,8 +94,6 @@ impl Simulation {
         {
             return Vec::new();
         }
-        // Build at most one eye/terrain reading, only if an eligible remote
-        // meal needs it. Contact feeding and inedible residents need no rays.
         let sight = std::cell::OnceCell::new();
         let smell = std::cell::OnceCell::new();
         let radius = self.smell_radius(actor);
@@ -139,15 +126,12 @@ impl Simulation {
             .collect()
     }
 
-    /// Some(None) is a physical search with no eligible target. None keeps the
-    /// ordinary cohort-weighted selector for unplaced/coarse actors unchanged.
     pub(crate) fn foraging_target(&self, actor: Id, p: &Process) -> Option<Option<Id>> {
         if !self.foraging_enabled() {
             return None;
         }
         let t = self.genesis.rules.spatial_templates.as_ref()?;
         if let Some(f) = t.foraging.get(&p.id) {
-            // A member off the physical path forages at site grain (E5).
             if !self.state.spatial_poses.contains_key(&actor) {
                 return None;
             }
@@ -155,9 +139,6 @@ impl Simulation {
             if self.food_need_score(actor, feed) <= 0 || self.travelling(actor) {
                 return Some(None);
             }
-            // In a travelling world a body out of view travels to its meal;
-            // one in view is the foreground's when the world says so (D52,
-            // D57): the sim neither searches nor plans for it.
             if self.travels() {
                 if !self.in_view().contains(&actor) {
                     return Some(self.travel_target(actor, &p.id, f));
@@ -182,8 +163,6 @@ impl Simulation {
             );
         }
         let f = t.foraging.values().find(|f| f.feed == p.id);
-        // A far forager eats at site grain by an encounter rate on the prey
-        // its intake admits there (D35, D37); otherwise it finds nothing.
         if !self.state.spatial_poses.contains_key(&actor) {
             return match f {
                 Some(f) if !self.far_meal(actor, &f.feed) => Some(None),
@@ -200,8 +179,6 @@ impl Simulation {
         if !p.target.as_ref()?.weighted {
             return Some(food.first().copied());
         }
-        // Only the actual physically placed identities enter this draw. A
-        // representative's pose must never place all its cohort's other IDs.
         let weights: Vec<_> = food
             .into_iter()
             .map(|id| {

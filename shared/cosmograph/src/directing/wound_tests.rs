@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Wounds feed mood in played worlds (the 2026-10-18 note to ruling 227): the
-//! wound need, paid healing serving it where eating does not, and strain
-//! building while the mood stays low and easing as it recovers.
-
 use super::Played;
 use crate::{
     Execution, Founding, Session, bodied::Bodies, harm, harm::healing, history::Command, rules::*,
@@ -14,7 +7,6 @@ use std::collections::BTreeMap;
 
 const STRAIN: &str = "sim:strain";
 
-/// Mesocosm's bodies: the default with the probe's hazard (704), and rest.
 fn mesocosm() -> Bodies {
     Bodies {
         hazard: harm::hazard::RATE,
@@ -23,13 +15,10 @@ fn mesocosm() -> Bodies {
     }
 }
 
-/// Bodies nothing wounds.
 fn calm() -> Bodies {
     Bodies::default()
 }
 
-/// A played world, with `extra` processes, and with only its wound need
-/// where `only_wounds`, so that no hunger moves the mood.
 fn world(bodies: Bodies, extra: Vec<Process>, only_wounds: bool) -> (Session, Id) {
     let mut genesis = Founding {
         seed: 3,
@@ -92,8 +81,6 @@ fn share(s: &Session, c: Id) -> u64 {
     harm::wound_share(s.sim.state().population.get(c).unwrap())
 }
 
-/// Takes cells from the critter's limbs, never its root, until a quarter of
-/// its cells are lost.
 fn wound(s: &mut Session, c: Id) {
     let e = s.sim.state().population.get(c).unwrap();
     let limbs: Vec<PartId> = e.living().map(|(id, _)| id).filter(|id| e.parent_of(*id).is_some()).collect();
@@ -110,7 +97,6 @@ fn wound(s: &mut Session, c: Id) {
     assert!(share(s, c) >= 25, "the critter's limbs hold a quarter of its cells");
 }
 
-/// The critter's strain, worked out at the world's tick (E7).
 fn strain(s: &Session, c: Id) -> u64 {
     let e = s.sim.state().population.get(c).unwrap();
     crate::strain::at(e, &s.sim.genesis().rules, s.sim.state().tick)
@@ -127,7 +113,6 @@ fn a_played_world_has_a_wound_need_after_its_hunger_and_keeps_strain_as_a_rate()
     assert_eq!(wound.query, Query::Wounded { who: Binding::Actor, at_least: 25 });
     assert_eq!(rules.accounts[&mind.strain], AccountKind::Strain);
     assert_eq!(mind.strain, STRAIN);
-    // Every need reads the body, so strain is a rate, not two processes.
     assert!(mind.bodily() && mind.rate.is_some());
     assert!(!rules.processes.contains_key("mind:strain") && !rules.processes.contains_key("mind:relief"));
     assert!(rules.processes.contains_key(harm::hazard::ID), "the hazard joins the played world");
@@ -140,11 +125,9 @@ fn healing_serves_a_wound_and_a_meal_does_not() {
     wound(&mut s, c);
     assert_eq!(s.sim.mood(c), Some(-10), "only the wound presses");
     let options = s.sim.consider(c, false).options;
-    // The need's weight, 10, at low mood's 110 per cent, a hundred times.
     assert_eq!(options["test:mend"].0, 1100);
     assert_eq!(options["test:eat"].0, 0, "a meal does not heal a wound");
     assert_eq!(s.sim.choose(c).process.as_deref(), Some("test:mend"));
-    // Unwounded, nothing presses and neither act serves a need.
     let (s, c) = world(calm(), vec![mend(), eat()], true);
     let options = s.sim.consider(c, false).options;
     assert_eq!((options["test:mend"].0, options["test:eat"].0), (0, 0));
@@ -183,8 +166,6 @@ fn run(s: &mut Session, c: Id, process: &str) {
     s.command(Command::Act { actor: c, target: None, process: process.into(), cause: None }).unwrap();
 }
 
-/// What restoring the critter's next lost cell costs, in full and at rest:
-/// a quarter of it, or an eighth where its lineage heals.
 fn prices(s: &Session, c: Id) -> Option<(u64, u64)> {
     let e = s.sim.state().population.get(c).unwrap();
     let (id, _) = healing::next(e)?;
@@ -193,7 +174,6 @@ fn prices(s: &Session, c: Id) -> Option<(u64, u64)> {
     Some((mass, mass.div_ceil(if heals { 8 } else { 4 }).max(1)))
 }
 
-/// Gives or takes the critter's lineage the healing trait.
 fn heals(s: &mut Session, with: bool) {
     let traits = &mut s.sim.state.lineages.get_mut("lineage:1").unwrap().traits;
     if with {
@@ -211,7 +191,6 @@ fn rest_restores_the_nearest_cell_for_a_fraction_of_its_mass_and_serves_a_wound(
         heals(&mut s, with);
         wound(&mut s, c);
         assert_eq!(s.sim.mood(c), Some(-10), "only the wound presses");
-        // It serves the wound as paid healing does, and wins the slot.
         assert_eq!(s.sim.consider(c, false).options["body:rest"].0, 1100);
         assert_eq!(s.sim.choose(c).process.as_deref(), Some("body:rest"));
         let (id, cell) = healing::next(s.sim.state().population.get(c).unwrap()).unwrap();
@@ -222,7 +201,6 @@ fn rest_restores_the_nearest_cell_for_a_fraction_of_its_mass_and_serves_a_wound(
         assert!(!s.sim.state().population.get(c).unwrap().parts[&id].lost.contains(&cell), "the nearest recorded cell");
         assert_eq!((lost(&s, c), held(&s, c), soil(&s, c)), (before.0 - 1, before.1 - price, before.2 + price));
         assert_eq!(s.sim.matter(), matter, "the payment goes to the soil");
-        // It rests while it can pay for a cell, one a time, and no longer.
         let mut rests = 1;
         while s.sim.consider(c, false).options.contains_key("body:rest") {
             run(&mut s, c, "body:rest");
@@ -261,7 +239,6 @@ fn rest_needs_no_healing_trait_and_never_more_than_a_cell() {
 
 #[test]
 fn rest_never_takes_a_body_below_the_starving_line() {
-    // A body at nought dies (`ecology:death`), and 2 mg is the starving line: it needs the price and that.
     let line = 2;
     for (spare, rests) in [(line - 1, false), (line, true)] {
         let (mut s, c) = world(calm(), vec![harm::rest::process("world:soil")], true);
@@ -270,7 +247,6 @@ fn rest_never_takes_a_body_below_the_starving_line() {
         let rules = s.sim.genesis().rules.clone();
         let drop = held(&s, c) - (price + spare);
         crate::anatomy::take(s.sim.state.population.lift(c).unwrap(), &rules, "matter:1-0", drop).unwrap().unwrap();
-        // The matter goes to the soil, so the world's total stands.
         let site = s.sim.state().population.get(c).unwrap().place;
         *s.sim.state.sites.get_mut(&site).unwrap().accounts.entry("matter:1-0".into()).or_default() += drop;
         assert_eq!(held(&s, c), price + spare);

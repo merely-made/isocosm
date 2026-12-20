@@ -1,25 +1,7 @@
-//! Doorway crossings: ruled once, applied everywhere.
-//!
-//! Two halves of one law. [`resolve_transition`] is the authority's: it reads
-//! the door the traveler stands on and decides every consequence of walking
-//! through it. [`apply_transition`] is everybody's: it takes those decisions
-//! verbatim. Nothing below the resolver looks at a transition table, a spawn
-//! zone, an occupancy scan, or another map's ids, which is what makes a peer's
-//! copy of a crossing the host's crossing rather than a re-enactment of it.
-//!
-//! Split out of `apply.rs` at H1 (2026-08-08), where the derivation used to run
-//! inside `apply_game` on every peer.
-
 use super::apply::{require_token, sync_active_map};
 use super::*;
 use crate::protocol::TransitionResolved;
 
-/// Rule one doorway crossing: what walking through the door the traveler stands
-/// on actually does.
-///
-/// The authority's half, and the only place any of this is decided. The host's
-/// door sweep calls it, and so does solo play (which *is* the authority); a
-/// joined client never does, and its `TransitionResolved` intent is refused.
 pub fn resolve_transition(
     state: &GameSnapshot,
     token: TokenId,
@@ -34,7 +16,6 @@ pub fn resolve_transition(
         .active_map
         .clone()
         .ok_or_else(|| GameError::UnknownMap("<no active map>".to_owned()))?;
-    // The door is the tile the traveler stands on.
     let transition = state
         .maps
         .get(&from_map)
@@ -51,9 +32,6 @@ pub fn resolve_transition(
         .get(&to_map)
         .ok_or_else(|| GameError::UnknownMap(to_map.clone()))?;
 
-    // Landing: the target's named entry door, else its first spawn zone, else
-    // the origin corner; then the first free tile scanning outward, the same
-    // deterministic walk spawning already uses.
     let anchor: TileCoord = transition
         .target_entry
         .as_ref()
@@ -86,9 +64,6 @@ pub fn resolve_transition(
         }
     }
 
-    // Identity: ids are per-map, so an arrival can collide with a resident.
-    // Mint the next id above every token on every map (inventories key on
-    // TokenId globally, so global uniqueness is what keeps them sound).
     let arrival = if target.document.tokens.iter().any(|t| t.id == token) {
         let max = state
             .maps
@@ -103,18 +78,12 @@ pub fn resolve_transition(
     } else {
         token
     };
-    // A replaced identity strands whatever it was carrying, so the crossing
-    // names the re-key. Nothing to move means nothing to name.
     let inventory_remaps = if arrival != token && state.inventories.contains_key(&token) {
         vec![(token, arrival)]
     } else {
         Vec::new()
     };
 
-    // Clocks: nobody arrives before they left, so the destination catches up to
-    // the traveler's time. This is the whole of split-party reconciliation.
-    // While parties are apart their locations' clocks drift freely (simultaneity
-    // is presentation); the moment anyone crosses, the two timelines agree.
     let source_time = state.clocks.get(&from_map).copied().unwrap_or(0);
     let destination_clock = state
         .clocks
@@ -123,13 +92,9 @@ pub fn resolve_transition(
         .unwrap_or(0)
         .max(source_time);
 
-    // The board follows the last player out. Read here, with the traveler still
-    // standing on the near side, so "is anyone left" means anyone but it.
     let others_remain = state.map.tokens.iter().any(|t| {
         t.id != token
             && t.owner.as_deref().is_some_and(|owner| {
-                // Faction-owned residents are not a player party unless the
-                // campaign has assigned that faction to a player controller.
                 !state.world.factions().contains_key(owner)
                     || state.world.faction_controller(owner).is_some()
             })
@@ -149,20 +114,12 @@ pub fn resolve_transition(
     })
 }
 
-/// Rule a doorway crossing and, when its tactical result advances the whole
-/// board, carry one explicitly named party to the matching world place.
-///
-/// Doorways remain useful to a tactical-only session: a missing party, a party
-/// at another place, or an unclear destination still emits the resolved
-/// crossing. The overmap move is added only when both sides bind exactly.
 pub fn resolve_transition_for_party(
     state: &GameSnapshot,
     token: TokenId,
     request: RequestId,
     party: &str,
 ) -> Result<Vec<GameEvent>, GameError> {
-    // A replay must not re-rule a doorway after the stamped result has already
-    // entered this snapshot. This also keeps a replay from discovering again.
     if state.applied_actions.contains(&request) {
         return Ok(Vec::new());
     }
@@ -192,8 +149,6 @@ pub fn resolve_transition_for_party(
         }
     }
 
-    // A host commits the returned batch one event at a time. Check the entire
-    // sequence first so its crossing and world move are never only half valid.
     let mut preview = state.clone();
     for event in &events {
         apply_game(&mut preview, event)?;
@@ -201,15 +156,10 @@ pub fn resolve_transition_for_party(
     Ok(events)
 }
 
-/// Apply a ruled crossing. Every peer's half: no door is looked up, no landing
-/// searched for, no id minted, no clock compared, no activation inferred.
 pub(crate) fn apply_transition(
     state: &mut GameSnapshot,
     res: &TransitionResolved,
 ) -> Result<(), GameError> {
-    // The idempotency rule, by the identity the authority stamped: a
-    // retransmit, or a log replayed over a state that already holds the
-    // crossing, changes nothing.
     if state.applied_actions.contains(&res.request) {
         return Ok(());
     }
@@ -221,7 +171,6 @@ pub(crate) fn apply_transition(
         return Err(GameError::UnknownMap(res.to_map.clone()));
     }
 
-    // Depart: the traveler and everything it is leaves the active map.
     let Some(pos) = state.map.tokens.iter().position(|t| t.id == res.token) else {
         return Err(GameError::Core(EventError::UnknownToken(res.token)));
     };
@@ -233,7 +182,6 @@ pub(crate) fn apply_transition(
     state.turns.remove(res.token);
     sync_active_map(state);
 
-    // Arrive, under the id and on the tile the authority named.
     traveler.id = res.arrival;
     traveler.at = res.landing;
     let target = state

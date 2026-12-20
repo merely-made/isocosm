@@ -143,7 +143,6 @@ pub(super) fn charge(
             Ok(true)
         },
         Edition::Ars5 => {
-            // Ars's own words name its fields under `ars:` (case 1063).
             if sheet.fields.get("ars:stressful") == Some(&FieldValue::Bool(true))
                 || sheet.int("ars:mastery").unwrap_or(0) > 0
             {
@@ -162,8 +161,6 @@ pub(super) fn charge(
                     .int(&format!("ars:{key}"))
                     .ok_or_else(|| format!("casting statistic undeclared: ars:{key}"))
             };
-            // An Art in use adds its Puissant bonus; with a requisite the
-            // lower Art counts, the bonus deciding which is lower.
             let art = |key: &str| Ok::<_, String>(stat(key)? + sheet.int(&format!("ars:puissant:{key}")).unwrap_or(0));
             let form_name = def.form.as_deref().ok_or("formulaic Form missing")?;
             let mut form = art(form_name)?;
@@ -183,7 +180,6 @@ pub(super) fn charge(
             let mut total = score
                 .checked_add(i64::from(die))
                 .ok_or("casting total overflow")?;
-            // Deficient Form halves the totals its Form enters.
             if sheet.fields.get(&format!("ars:deficient:{form_name}")) == Some(&FieldValue::Bool(true)) {
                 total /= 2;
             }

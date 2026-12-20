@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! S10.4's paired producer comparison on the native protected-root path.
-//! The founding changes allocations and shortens the producer season. All
-//! subsequent matter moves use native processes. Run the ignored test in release.
-
 use cosmograph::{
     Command, Execution, Founding, Session, anatomy,
     bodied::Bodies,
@@ -178,9 +171,6 @@ fn found_with_player(
         .map(|(&id, _)| id)
         .unwrap();
 
-    // Give both lineages the same underlying plant recipe. The arms only
-    // change their exposed, stored and seed allocations. The same founder
-    // IDs draw the same somas in every arm.
     let mut development = g.lineages["lineage:0"].development.clone().unwrap();
     development.recipe.tagmata.last_mut().unwrap().variance = Some(1);
     for (line, allocation) in [0, 3].into_iter().zip(shares) {

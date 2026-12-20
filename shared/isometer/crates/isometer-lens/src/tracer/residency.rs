@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The tracer's GPU copies of a [`BrickMap`] and everything that fills them:
-//! texture creation, the bind group, CPU uploads, and the leased-atlas path.
-
 use modulus::{BrickMap, BrickProjectionRevision};
 
 use super::types::{BrickChange, BrickDiagnostics, BrickFrameInput, BrickRevision};
@@ -45,10 +36,6 @@ impl BrickTracer {
             return;
         }
         diagnostics.projection_replaced = projection_changed && !recreate;
-        // A leased atlas replaces the CPU upload for the voxels it covers: the
-        // producer already has them resident, so they move GPU-side. The
-        // pointer volume still uploads from the map, which is tiny and
-        // identifies slots rather than carrying material.
         let atlas_from_lease = if let Some(leased) = input.leased_atlas {
             if leased.revision != input.revision {
                 diagnostics.stale_lease_rejections += 1;
@@ -60,14 +47,9 @@ impl BrickTracer {
                 .expected_read_epoch
                 .is_some_and(|expected| leased.read_epoch != expected)
             {
-                // The frame stated the schedule epoch it trusts; a lease from
-                // any other epoch may hold bytes the producer has not yet made
-                // safe, or has already moved past.
                 diagnostics.epoch_lease_rejections += 1;
                 false
             } else if !leased.copyable_into(resident.atlas_extent) {
-                // An invalid strided range could copy a neighbouring
-                // allocation out of the producer's pool or cross the atlas.
                 diagnostics.misfit_lease_rejections += 1;
                 false
             } else if !lease_covers_change(
@@ -76,8 +58,6 @@ impl BrickTracer {
                 input.change,
                 recreate || (projection_changed && matches!(input.change, BrickChange::Full)),
             ) {
-                // A valid partial lease must not suppress uploads for changed
-                // slots it does not actually contain.
                 diagnostics.incomplete_lease_rejections += 1;
                 false
             } else {
@@ -90,13 +70,7 @@ impl BrickTracer {
             false
         };
 
-        // The CPU upload stands unless a lease actually took the atlas: a
-        // refused lease must not leave the atlas unwritten, or the frame shows
-        // whatever was there before.
         let atlas_from_cpu = !atlas_from_lease;
-        // A projection advance that declares its changed slots is a retarget
-        // over retained textures: the whole (kilobyte-scale) pointer volume
-        // moves, but only the declared slots' atlas bytes do.
         let full = recreate || matches!(input.change, BrickChange::Full);
         diagnostics.full_map_upload = full;
         if full {
@@ -245,12 +219,6 @@ fn lease_covers_change(
     })
 }
 
-/// Copy a producer's resident voxels into the atlas texture, GPU-side.
-///
-/// Buffer-to-texture copies require `COPY_BYTES_PER_ROW_ALIGNMENT`-byte rows
-/// and a brick row is eight bytes, so the leased rows are repacked into an
-/// aligned staging buffer first. That repack is device-local: the CPU still
-/// never sees a voxel.
 fn copy_leased_atlas(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -318,14 +286,6 @@ fn copy_leased_atlas(
     queue.submit([encoder.finish()]);
 }
 
-/// Upload the named slots' atlas texels as contiguous box writes.
-///
-/// Slot index `i` sits at atlas cell `(i % sx, i / (sx*sz), (i/sx) % sz)`
-/// (index 0 is the reserved air slot, so texture slots start at 1). A run of
-/// consecutive slot indices inside one x-row is one box; a run of whole x-rows
-/// inside one y-layer is one wider box. The data comes straight from the map's
-/// own atlas slice with the atlas's row and image strides, so nothing is
-/// gathered on the CPU. Returns the texel bytes uploaded.
 fn write_atlas_slot_boxes(
     queue: &wgpu::Queue,
     atlas: &wgpu::Texture,
@@ -378,8 +338,6 @@ fn write_atlas_slot_boxes(
         while runs.peek().is_some_and(|&&next| next == end + 1) {
             end = *runs.next().expect("peeked");
         }
-        // The run [start, end] of texture slot spots, split at row and layer
-        // boundaries into boxes.
         let mut at = start - 1;
         let last = end - 1;
         while at <= last {

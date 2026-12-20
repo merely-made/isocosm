@@ -1,7 +1,8 @@
-"""Compare the independent Cosmograph experiment with Mesocosm's paired observations."""
 import argparse
 import json
 from pathlib import Path
+
+CLI_DESCRIPTION = """Compare the independent Cosmograph experiment with Mesocosm's paired observations."""
 
 
 def read(path):
@@ -47,7 +48,7 @@ def check(oracle, pairs, nudged):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("oracle")
     parser.add_argument("product")
     parser.add_argument("choice", choices=["nudge", "alone"])

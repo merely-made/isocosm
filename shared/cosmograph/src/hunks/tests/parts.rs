@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H8 over drawn worlds, each beside a control: a severed
-//! subtree lies as hunks whose books are its parts' ledgers, joined by a
-//! ball per attachment; a world mapping no tissue lays none; a carve of a
-//! carcass debits its part's ledger while a living part is refused; a
-//! regrowing fragment lies as hunks until it is placed, and a dead part's
-//! hunk goes with its matter. And hunks D8: a part's voxels are its
-//! lineage's form, turned as it stood.
-
 use super::*;
 use crate::lineage::form::{FormGenome, FormSchema, GeneDef, GeneKind, Scope, Stream};
 use crate::spatial::{Pose, foraging::Resident};
@@ -16,7 +5,6 @@ use isometer_core::{PartId, Role, Yaw};
 
 const SCHEMA: &str = "form:test";
 
-/// A body's girth and a limb's taper, in one linkage group.
 fn schema() -> FormSchema {
     let gene = |key: &str, scope, min, max| GeneDef {
         key: key.into(),
@@ -34,7 +22,6 @@ fn schema() -> FormSchema {
     }
 }
 
-/// A slim build, two levels wide.
 fn genome() -> FormGenome {
     let mut g = schema().template(SCHEMA, [7, 0, 0, 0]);
     g.genes = vec![2048, 2000];
@@ -43,8 +30,6 @@ fn genome() -> FormGenome {
     g
 }
 
-/// A world whose dead flesh, litter and wood fill as rock, or one mapping
-/// no tissue.
 fn severable(seed: u64, mapped: bool) -> Fixture {
     let bodies = |f: &mut crate::Founding| f.bodies = Some(crate::bodied::Bodies::default());
     founded_with(seed, bodies, |g| {
@@ -64,9 +49,6 @@ fn severable(seed: u64, mapped: bool) -> Fixture {
     })
 }
 
-/// A living body standing in the fixture's site with a part that is not
-/// its root and parents another, posed on the surface: the body, the part
-/// and the cells that sever it.
 fn posed(f: &mut Fixture, seed: u64) -> Option<(Id, PartId, u32)> {
     let mut found = Vec::new();
     for (id, c) in &f.sim.state.population.groups {
@@ -112,7 +94,6 @@ fn posed(f: &mut Fixture, seed: u64) -> Option<(Id, PartId, u32)> {
     Some((id, part, cells))
 }
 
-/// The site's severed-part links to `fragment`, by hunk.
 fn links(f: &Fixture, fragment: Id) -> Vec<(HunkId, PartId)> {
     let held = f.sim.state.parts.get(&f.site).cloned().unwrap_or_default();
     held.into_iter()
@@ -121,7 +102,6 @@ fn links(f: &Fixture, fragment: Id) -> Vec<(HunkId, PartId)> {
         .collect()
 }
 
-/// Solid voxels across the site's hunks.
 fn solid(f: &Fixture) -> usize {
     let t = f.table();
     t.hunks
@@ -188,7 +168,6 @@ fn a_severed_subtree_lies_as_hunks_holding_its_parts_ledgers_and_an_unmapped_wor
             balls <= attached && (laid.len() < 2 || balls > 0),
             "seed {seed}"
         );
-        // Control: the same severing in a world mapping no tissue lays none.
         let w = control.sim.wound(body, Some(part), cells).unwrap();
         assert!(
             w.fragment.is_some()
@@ -251,7 +230,6 @@ fn a_carcass_is_carved_from_its_ledger_and_a_living_part_is_refused() {
             let (id, p) = links(fx, fragment)[0];
             let hunk = fx.table().hunks[&id].clone();
             let content = fx.table().contents[&hunk.content].0.clone();
-            // It is laid on whole cells; resting there, the carve meets it.
             let mut table = fx.table();
             let mut resting = hunk.clone();
             resting.rest = Rest::Resting {
@@ -338,7 +316,6 @@ fn a_regrowing_fragment_lies_until_placed_and_a_dead_part_goes_with_its_matter()
             .unwrap();
         let laid = links(&f, alive).len();
         assert!(laid > 0);
-        // Unplaced, it lies as hunks however often the sweep runs.
         f.sim.unlay_parts().unwrap();
         assert_eq!(links(&f, alive).len(), laid, "seed {seed}");
         let arrived = f.sim.state.population.get(alive).unwrap().arrived;
@@ -363,7 +340,6 @@ fn a_regrowing_fragment_lies_until_placed_and_a_dead_part_goes_with_its_matter()
         );
         f.holds();
 
-        // A dead part's hunk goes once its matter is gone, the others stay.
         let mut g = severable(seed, true);
         posed(&mut g, seed).unwrap();
         let dead = g
@@ -375,7 +351,6 @@ fn a_regrowing_fragment_lies_until_placed_and_a_dead_part_goes_with_its_matter()
         let before = links(&g, dead);
         let (gone, p) = before[0];
         let e = g.sim.state.population.lift(dead).unwrap();
-        // As rot or a dead-stock mouth leaves it.
         e.part_mut(&p).unwrap().matter.clear();
         g.sim.unlay_parts().unwrap();
         let after = links(&g, dead);
@@ -398,7 +373,6 @@ fn a_severed_part_fills_from_its_lineages_form_turned_as_it_stood() {
         posed(&mut plain, seed).unwrap();
         let e = f.sim.state.population.get(body).unwrap().clone();
         f.sim.adopt_form(&e.lineage, &genome()).unwrap();
-        // The standing body, drawn by the adoption, and where its parts stood.
         let e = f.sim.state.population.get(body).unwrap().clone();
         assert!(e.drawn.is_some());
         let doc = e.body.as_ref().unwrap();
@@ -452,7 +426,6 @@ fn a_severed_part_fills_from_its_lineages_form_turned_as_it_stood() {
             );
             let turn = CubeRotation::from_yaw(pose.yaw.compose(doc.world_yaw(old).unwrap()));
             assert_eq!(hunk.placement.orientation, Orientation::Cube(turn));
-            // Every voxel is one site cell inside the box the part stood in.
             assert_eq!(hunk.rest, Rest::Moving);
             let mut resting = hunk.clone();
             resting.rest = Rest::Resting {
@@ -465,8 +438,6 @@ fn a_severed_part_fills_from_its_lineages_form_turned_as_it_stood() {
                 assert!((0..3).all(|k| lo[k] <= c[k] && c[k] < hi[k]), "seed {seed}");
                 assert_eq!(*m, rock);
             }
-            // Control: the same part of a line with no genome takes the
-            // grammar's defaults.
             let defaults = isometer_core::form::express(role, &form.shape, form.half, &[], 0);
             let plainly = isometer_core::form::content(&defaults, form.half, &|_, _| rock);
             assert_eq!(control.hunks[&unformed[&p]].content, plainly.volume_ref());

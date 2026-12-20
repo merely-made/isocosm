@@ -1,4 +1,3 @@
-//! Character sheets rendered by the same endpoint as table time and party.
 use super::{Act, Built, Cx, VttEndpoint};
 use crate::ruleset::{self, Action, State};
 use chirograph::IntentEffect;
@@ -70,12 +69,10 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
         bodies.extend(native.population.groups.iter().filter(|(_,g)|cosmograph::directing::is_participant(&g.entity))
             .flat_map(|(id,_)|session.sim.played(*id)));
         bodies.extend(native.population.groups.iter().filter(|(_,g)|g.entity.authored.is_some() && g.entity.alive).map(|(id,_)|*id));
-        // A player sees every body its participant plays, wherever it is (1065).
         let mine=|id:u64|session.sim.plays_body(access.participant.0,id);
         bodies.retain(|id|cx.cut.visible.shows(*id) || mine(*id));
         let mut visible=bodies.clone();
         if marked {
-            // The window's selected physical eye governs targeting and initiative identities.
             visible.retain(|id| mine(*id) || game.positions().values().find(|p|p.entity==*id).is_some_and(|p|
                 Some(p.placement.site)==here && p.current(session).is_ok_and(|at|
                     eye.as_ref().is_some_and(|eye|eye.sees(at,Some(p.placement.patch)).unwrap_or(false)))));
@@ -86,7 +83,6 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
             let title=native.population.get(id).and_then(|b|b.authored.as_ref()).map_or_else(||format!("Character {id}"),|a|a.key.clone());
             let can_control=ruleset::controls(session,access,id);
             let dm=access.seat==Seat::Dm;
-            // A GM edits any living body's sheet; acting for it is control (case 1059).
             let can_edit=dm && native.population.get(id).is_some_and(|b|b.alive);
             if let Some(catalog) = &ars {
                 let alive=native.population.get(id).is_some_and(|b|b.alive);

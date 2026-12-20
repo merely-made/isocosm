@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! SP4 in the sim (ruling 696): an edit is an asserted fact in the state and
-//! the history, replayed by isometer; a run with one is assisted.
-
 use cosmograph::{
     Command, Execution, Founding, Session,
     map::{Grid, Layout},
@@ -92,8 +86,6 @@ fn edits_the_lift_cannot_read_are_refused() {
     assert!(unmapped.command(Command::Edit { site: 0, edit: flat, by: Default::default(), to: Default::default() }).is_err());
 }
 
-/// A mapped world whose voxel materials carry a density and move through
-/// a matter account of their own, `world:earth`, beside the edible soil.
 fn weighed(seed: u64) -> cosmograph::simulation::Genesis {
     let mut g = mapped(seed);
     let soil = g.rules.accounts["world:soil"].clone();
@@ -105,7 +97,6 @@ fn weighed(seed: u64) -> cosmograph::simulation::Genesis {
     g
 }
 
-/// A living member, and a carve at the surface of its own site.
 fn digger(sim: &cosmograph::Simulation) -> (u64, u64, Edit) {
     let (&id, cohort) = sim.state().population.groups.iter().find(|(_, c)| c.entity.alive).unwrap();
     let site = cohort.entity.place;
@@ -130,7 +121,6 @@ fn a_members_carve_credits_its_ledger_by_density_and_conserves() {
     assert_eq!(session.sim.matter(), matter + 3 * cells as u128);
     assert!(!session.assisted(), "a member's edit is no dev act");
     assert_eq!(session.sim.state().population.groups[&actor].count, 1);
-    // What it dug it can build with; more than it holds is refused whole.
     let top = session.sim.atlas().unwrap().lift(site, 0, [0, 0]).unwrap().surface[16 * 32 + 16];
     let wall = |h: i64| Edit {
         op: Op::Fill(3),

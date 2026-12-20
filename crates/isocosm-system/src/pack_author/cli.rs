@@ -56,7 +56,6 @@ fn state(session: &Session, text: bool) -> serde_json::Value {
         "diagnostics":session.current.diagnostics(),"retained_revisions":session.history.len(),
         "text":text.then_some(session.current.text.as_ref()),"admitted":false})
 }
-/// Plan a structural edit against the current revision, then publish it.
 fn structural(
     session: &mut Session,
     base: u64,

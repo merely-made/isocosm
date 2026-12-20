@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The window's foreground (E10 step 7, D50, D51). In a world founded with
-//! the foreground rule the frame loop drives the pacer: elapsed time becomes
-//! world minutes for the runtime and, between them, a step of the minute's
-//! stepper walks (`cosmograph_host::drive::Walk`) that the scene draws. The
-//! walks are the ones the clock's handbacks come from
-//! (`world_foreground_walks`), so what is drawn at the minute's last step is
-//! what is handed back. Presentation only: nothing here reaches the log.
-
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
@@ -18,15 +7,11 @@ use cosmograph_host::drive::{Pace, Pacer, STEPS_PER_MINUTE, Speed, Walk};
 use super::Host;
 use crate::section::{SiteScene, Walk as Trail};
 
-/// The pacer and the minute's walks.
 pub(super) struct Foreground {
     pacer: Pacer,
-    /// The plan that supplied the last drawing.
     walks: Option<Arc<[Walk]>>,
-    /// The sim tick the pacer began at, and the minutes it has authorised.
     base: u64,
     authorised: u64,
-    /// The scene as last drawn, and what it was drawn from.
     drawn: Option<(Rc<SiteScene>, u64, u32, Rc<SiteScene>)>,
 }
 
@@ -35,9 +20,6 @@ impl Foreground {
         Self { pacer: Pacer::new(Pace::Round { speed }), walks: None, base, authorised: 0, drawn: None }
     }
 
-    /// The step to draw at sim tick `tick`: the pacer's, or the minute's last
-    /// (what is handed back) while an authorised minute has not landed, so a
-    /// slow tick holds bodies at their end stance rather than restarting.
     fn step(&self, tick: u64) -> u32 {
         if tick < self.base + self.authorised {
             STEPS_PER_MINUTE
@@ -47,9 +29,6 @@ impl Foreground {
     }
 }
 
-/// `scene` with each walking body at the stance it has reached after `step`
-/// steps, and the edges walked to it as its trail. A body whose walk has not
-/// left its first stance, or has none, stands where the sim has it (D66).
 pub(super) fn at_step(scene: &SiteScene, walks: &[Walk], step: u32) -> Option<SiteScene> {
     let mut out = scene.clone();
     let mut moved = false;
@@ -75,7 +54,6 @@ pub(super) fn at_step(scene: &SiteScene, walks: &[Walk], step: u32) -> Option<Si
 }
 
 impl Host {
-    /// The foreground rule's pacer, for a world founded with it.
     pub(super) fn found_foreground(&mut self) {
         let (walks, tick) = {
             let sim = self.runtime.sim();
@@ -83,16 +61,11 @@ impl Host {
             (rules.foreground_walks && rules.speed.is_some(), sim.state().tick)
         };
         if walks {
-            // The round's first step would attach the frame; do it before minute 0 is drawn (D70).
             self.runtime.attach_foreground();
             self.foreground = Some(Foreground::new(self.config.round_speed, tick));
         }
     }
 
-    /// Authorises the minutes the pacer reaches in `elapsed_us` of real time;
-    /// the runtime runs each on its worker, one clock step apiece, so a slow
-    /// minute never stalls the frame. A held run answers its queue and banks
-    /// no time, as the clock's does.
     pub(super) fn pace_foreground(&mut self, elapsed_us: u64) -> u64 {
         let held = self.runtime.checkpoint().is_some() || self.runtime.review().is_some();
         let Some(fg) = self.foreground.as_mut().filter(|_| !held) else {
@@ -104,8 +77,6 @@ impl Host {
         self.runtime.advance(ticks * clock_step_us)
     }
 
-    /// Draw ready walks for this revision. While the preview is pending, or
-    /// when no body has stepped, the view uses its ordinary native scene.
     pub(super) fn foreground_scene(&mut self) -> Option<Rc<SiteScene>> {
         let source = self.scene.clone()?;
         let fg = self.foreground.as_mut()?;
@@ -140,15 +111,11 @@ impl Host {
         Some(scene)
     }
 
-    /// A held frame has a frozen pacer step, but its pending walks can
-    /// still arrive. Refresh once to adopt them at that step.
     pub(super) fn foreground_became_ready(&mut self) -> bool {
         self.scene.is_some() && self.foreground.as_ref().is_some_and(|fg| fg.walks.is_none())
             && self.runtime.poll_foreground_walks().is_ok_and(|walks| walks.is_some())
     }
 
-    /// The scene as drawn this frame: the foreground's when it has one
-    /// (so the camera follows a body as it is drawn), else the sim's.
     pub(super) fn drawn_scene(&self) -> Option<&Rc<SiteScene>> {
         let source = self.scene.as_ref()?;
         match self.foreground.as_ref().and_then(|fg| fg.drawn.as_ref()) {
@@ -157,7 +124,6 @@ impl Host {
         }
     }
 
-    /// The handbacks of the walks being drawn, at the minute's last step.
     #[cfg(test)]
     pub(super) fn drawn_handbacks(&self) -> Option<Vec<cosmograph::spatial::Handback>> {
         let sim = self.runtime.sim();
@@ -165,7 +131,6 @@ impl Host {
         Some(walks.iter().filter_map(|w| w.handback(&sim, STEPS_PER_MINUTE).unwrap()).collect())
     }
 
-    /// The step of the minute now drawn, for a capture's receipt.
     pub fn foreground_step(&self) -> Option<u32> {
         let tick = self.runtime.sim().state().tick;
         self.foreground.as_ref().map(|fg| fg.step(tick))

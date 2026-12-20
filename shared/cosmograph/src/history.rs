@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, schema::*, simulation::*};
 use serde::{Deserialize, Serialize};
 use state_witness::{Witness, first_divergence};
@@ -24,15 +21,9 @@ pub struct Entry {
     pub outcome: String,
 }
 
-/// Saves have their own version: `crate::VERSION` also gates every genesis.
-/// v5 records how the world's life history was founded (case 1073); v6
-/// witnesses the site stores (case 1312), which an older save's replayed
-/// edits build once at load.
 pub const SAVE_VERSION: u32 = 6;
-/// Only worlds using the new reducers need a new envelope.
 pub const CONTINUITY_SAVE_VERSION: u32 = 7;
 
-/// An epoch boundary's per-field entries (rulings 633 and 651).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Checkpoint {
     pub tick: Tick,
@@ -42,17 +33,15 @@ pub struct Checkpoint {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Saved {
     pub version: u32,
-    /// v4 records the exact movement semantics; absent only in genuine v3.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub movement: Option<Movement>,
-    #[serde(default, skip_serializing_if = "Option::is_none")] // v5 on (1073)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub life_history: Option<LifeHistory>,
     pub genesis: Genesis,
     pub genesis_digest: Key,
     pub branch: Key,
     pub entries: Vec<Entry>,
     pub tick: Tick,
-    /// The final entries' digest (ruling 652).
     pub state_hash: u64,
     pub witness: Witness,
     pub checkpoints: Vec<Checkpoint>,
@@ -64,7 +53,7 @@ pub struct Session {
     pub branch: Key,
     pub entries: Vec<Entry>,
     pub checkpoints: Vec<Checkpoint>,
-    pub life_history: LifeHistory, // kept when it saves again (1073)
+    pub life_history: LifeHistory,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -97,8 +86,6 @@ impl Session {
             .tick
             .checked_add(ticks)
             .ok_or("clock overflow")?;
-        // The world keeps what the advance changes and puts it back if any
-        // part is refused, as a copy of the whole session once did.
         let checkpoints = self.checkpoints.len();
         let outer = self.sim.begin();
         let work = self.epochs(end);
@@ -108,8 +95,6 @@ impl Session {
         }
         work
     }
-    /// Advances one tick at a time, handing `each` the world after each: the
-    /// per-tick traces the tools write on demand (rulings 610 and 653).
     pub fn advance_traced(
         &mut self,
         ticks: Tick,
@@ -127,8 +112,6 @@ impl Session {
         }
         Ok(work)
     }
-    /// Advances to `end` epoch by epoch, checkpointing each boundary; a rule
-    /// that ends epochs otherwise runs one unbounded epoch (ruling 451).
     fn epochs(&mut self, end: Tick) -> Result<Work> {
         let mut work = Work::default();
         let budget = self.sim.genesis.rules.epoch_budget();
@@ -144,7 +127,6 @@ impl Session {
             work.arrivals += next.arrivals;
             work.accepted += next.accepted;
             work.blocked += next.blocked;
-            // The budget counts members (ruling 285), the same in both modes.
             if work.represented > self.sim.genesis.rules.limits.events_per_advance as u64 {
                 return Err("advance exceeds configured operation budget".into());
             }
@@ -212,7 +194,6 @@ impl Session {
             _ => run(&mut self.sim, command),
         }
     }
-    /// The receipt the logged table act or undo `entry` kept.
     pub fn table_receipt(&self, entry: &str) -> Result<isometer_space::table::Receipt> {
         self.receipt(entry)
     }
@@ -227,8 +208,6 @@ impl Session {
         }
         serde_json::from_str(&e.outcome).map_err(|e| e.to_string())
     }
-    /// Whether a dev placed matter or edited a volume in this run: the run is assisted
-    /// (ruling 271), read from the history, which is the record (ruling 344).
     pub fn assisted(&self) -> bool {
         let placed = |e: &Entry| {
             matches!(
@@ -263,7 +242,6 @@ impl Session {
             checkpoints: self.checkpoints.clone(),
         }
     }
-    /// Loads a save of any version, read by its `version` field.
     pub fn load_json(json: &[u8], mode: Execution) -> Result<Self> {
         #[derive(Deserialize)]
         struct Version {
@@ -303,14 +281,10 @@ impl Session {
             &[],
             |_, _| Ok(()),
         )?;
-        // The earliest checkpoint that diverges names the first entry that
-        // did (rulings 609 and 610); then the final state.
         let ticks = |c: &[Checkpoint]| c.iter().map(|c| c.tick).collect::<Vec<_>>();
         if ticks(&session.checkpoints) != ticks(&saved.checkpoints) {
             return Err("checkpoint history mismatch".into());
         }
-        // Before v6 a witness held no site stores, hunks or books; the
-        // replay built them from the edits, and they are read past here.
         let read = |w: &Witness| match saved.version < 6 {
             true => ["stores", "hunks", "books"]
                 .iter()
@@ -333,8 +307,6 @@ impl Session {
         }
         Ok(Self { life_history, ..session })
     }
-    /// Replays a saved history to `tick`, calling `at` on reaching each of
-    /// `stops` (ascending), before any entry at that tick.
     fn replay(
         genesis: Genesis,
         branch: Key,
@@ -383,8 +355,6 @@ impl Session {
         }
         Ok(session)
     }
-    /// Replays the exact accepted prefix before an entry, including earlier
-    /// entries at its tick. This read does not create another played branch.
     pub fn before_entry(&self, key: &str) -> Result<Self> {
         let index = self.entries.iter().position(|entry| entry.id == key)
             .ok_or("history entry is absent")?;
@@ -392,8 +362,6 @@ impl Session {
             self.entries[..index].to_vec(), self.entries[index].tick,
             self.sim.mode, self.sim.state.movement, Some(&self.sim), &[], |_, _| Ok(()))
     }
-    /// Read an exact accepted prefix, excluding later entries at the same tick.
-    /// This authenticates a finite witness without creating a played branch.
     pub fn prefix(&self, entry_count: usize, tick: Tick) -> Result<Self> {
         if entry_count > self.entries.len() || tick > self.sim.state.tick {
             return Err("history prefix exceeds the accepted source".into());
@@ -415,8 +383,6 @@ impl Session {
             return Err("cannot fork an unplayed future".into());
         }
         let mut fork = Self::new(self.sim.genesis.as_ref().clone(), self.sim.mode)?;
-        // Replaying still authenticates every command. The derivative caches
-        // match exact terrain/physical inputs and re-read biology before use.
         fork.sim.spatial_geometry = self.sim.spatial_geometry.clone();
         fork.sim.foraging_routes = self.sim.foraging_routes.clone();
         fork.sim.state.movement = self.sim.state.movement;
@@ -437,8 +403,6 @@ impl Session {
         fork.replay_until(tick)?;
         Ok(fork)
     }
-    /// A proposal: never mutates either played branch. Includes changed accepted
-    /// receipts as well as refusals, because legal replay can change consequences.
     pub fn merge(&self, other: &Self) -> Result<Merge> {
         if self.sim.state.tick != other.sim.state.tick {
             return Err("different spans require realignment".into());

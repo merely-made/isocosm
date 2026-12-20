@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Starting a round at a picked site (case 1211, lineage-rounds D5).
-
 use super::*;
 use crate::Founding;
 use crate::directing::found::Played;
@@ -33,8 +28,6 @@ fn found(seed: u64, pick: Option<Id>) -> Result<Interim> {
     Interim::found(genesis(seed), start, Mode::Creative, PACE, Execution::Individuals)
 }
 
-/// Sites 0-1-2-3-4 in a line, with the lineage's living members planted at
-/// `places`, one member each (the rest of the lineage dead), each playable or not.
 fn line(places: &[(Id, Method)]) -> Session {
     let mut g = genesis(7);
     let template = g.sites[&0].routes[0].clone();
@@ -59,7 +52,6 @@ fn line(places: &[(Id, Method)]) -> Session {
     s
 }
 
-/// The lineage's members, one id each, lowest first.
 fn ids(s: &Session) -> Vec<Id> {
     s.sim.state().population.groups.iter()
         .filter(|(_, g)| g.entity.lineage == LINEAGE).flat_map(|(f, g)| *f..*f + g.count).collect()
@@ -68,15 +60,11 @@ fn ids(s: &Session) -> Vec<Id> {
 #[test]
 fn starts_list_the_range_then_the_fringe_with_the_nearest_body() {
     use Method::{Deliberative as D, Reactive as R};
-    // Range {1, 4}: site 1 holds an unplayable member before two playable ones.
     let s = line(&[(1, R), (1, D), (1, D), (4, D)]);
     let m = ids(&s);
     let all = starts(&s.sim, LINEAGE);
     let range = |site, critter| StartAt { site, critter, journey: false };
     let fringe = |site, critter| StartAt { site, critter, journey: true };
-    // The rules hold moves from site 1 to both neighbours and none from 4 to
-    // 3, so site 3 is beside the range and no fringe: its member cannot walk
-    // there and starts where it is.
     assert_eq!(all, vec![range(1, m[1]), range(4, m[3]), fringe(0, m[1]), fringe(2, m[1])]);
     let why = start_at(&s.sim, LINEAGE, 3).unwrap_err();
     assert!(why.contains("can walk to site 3"), "{why}");
@@ -147,8 +135,6 @@ fn a_picked_fringe_site_takes_the_nearest_body_and_nudges_it_there() {
 fn no_pick_takes_the_first_life_as_before() {
     for seed in [101u64, 202, 303] {
         let i = found(seed, None).unwrap();
-        // The old rule: the lowest living deliberative member at a habitable
-        // site, else the lowest anywhere.
         let sim = &i.session.sim;
         let homes = readings::habitable(sim, LINEAGE);
         let ours: Vec<_> = sim.state().population.groups.iter().filter(|(_, g)| {

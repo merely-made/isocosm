@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored capacity overflow shares the native act's unpublished candidate.
-
 use super::*;
 use std::collections::BTreeSet;
 use crate::simulation::State;
@@ -63,7 +58,6 @@ impl Simulation {
         self.unlay_parts()
     }
 
-    /// Clocked native arrival has already journaled its residency changes.
     pub(crate) fn overflow_resolved(&mut self, before: &State) -> Result<()> {
         if self.genesis.rules.spread_capacity.is_none() && self.genesis.rules.item_custody.is_none() { return Ok(()); }
         let mut candidate = self.clone();

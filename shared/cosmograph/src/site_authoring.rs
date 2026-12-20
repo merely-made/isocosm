@@ -1,12 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored place attachment admitted and replayed by the native Session.
-
 use crate::{Result, schema::{Id, Site}, asserted::Place, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 
-/// Explicit site identity or supplied native geometry, never a table cell conversion.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Attachment {
     Existing(Id),

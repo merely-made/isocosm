@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Explicit physical edits; the old table edit grammar remains metadata.
-
 use cosmograph::{Command, Session, schema::{Id, Key}};
 use cosmograph_overlay::{EntityHandle, OrdinaryAccess, Seat, vtt::{Assertion, CellEdit, MapEdit}};
 use isometer_space::{Edit, Op, edit::Shape};
@@ -59,7 +54,6 @@ fn quoted(session:&Session,input:&PhysicalMapInput,index:usize) -> Result<StepPr
         supplied,refusal:debits.refusal.clone(),debits })
 }
 
-/// Read-only native measurement; no missing quantity or owned selection is filled in.
 pub fn prepare_physical_map(session:&Session,game:&[u8],access:OrdinaryAccess,input:&PhysicalMapInput)
     -> Result<PhysicalMapPreview,String> {
     let mut bindings=check_access(session,game,access,input)?;
@@ -88,7 +82,6 @@ pub fn prepare_physical_map(session:&Session,game:&[u8],access:OrdinaryAccess,in
     Ok(preview)
 }
 
-/// Native commands and the explicit product marker accept as one candidate.
 pub fn submit_physical_map(session:&mut Session,game:Vec<u8>,access:OrdinaryAccess,input:&PhysicalMapInput)
     -> Result<(String,Vec<u8>),String> {
     let mut bindings=check_access(session,&game,access,input)?;

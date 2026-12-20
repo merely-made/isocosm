@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The played-turn endpoint against the sim-host core's fixture world.
-
 #![cfg(feature = "endpoint")]
 
 use chirograph::{IntentInvocation, IntentResult, PortableCardV1, ProjectionSnapshot, ResourceRequest};
@@ -18,7 +13,6 @@ fn snapshot(endpoint: &mut MesocosmEndpoint) -> ProjectionSnapshot {
     endpoint.snapshot(request).unwrap()
 }
 
-/// Each disclosed item's id, its card, and the intents it offers.
 fn items(endpoint: &mut MesocosmEndpoint, snapshot: &ProjectionSnapshot) -> Vec<(String, PortableCardV1, Vec<String>)> {
     snapshot.scene.active_items_in_order().into_iter().map(|(instance, item)| {
         let id = snapshot.scene.tables.sources[item.source.0 as usize].as_ref().unwrap().id.clone();
@@ -120,8 +114,6 @@ fn the_endpoint_survives_the_wire_encoding() {
     assert_eq!(result, IntentResult::Accepted);
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

@@ -1,10 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{SubjectKey, hybrid::HybridSettings};
 
-/// Fixed paired RGBA8 and Depth32Float image storage, independent of the
-/// terrain brick capacity. `None` means no image can be admitted.
 pub(in crate::scene) fn capacity(settings: HybridSettings, limits: &wgpu::Limits) -> Option<u32> {
     let edge = settings.resolution;
     if edge < 4 || edge > limits.max_texture_dimension_2d || settings.max_refreshes == 0 {
@@ -22,9 +17,6 @@ struct Slot {
     last_used: u64,
 }
 
-/// Slots already referenced by this frame cannot be overwritten by a later
-/// bake. Protect visible hits before admitting misses, then evict the least
-/// recently used unprotected slot. Ties go to the lowest slot index.
 pub(in crate::scene) struct Slots(Vec<Option<Slot>>);
 
 impl Slots {

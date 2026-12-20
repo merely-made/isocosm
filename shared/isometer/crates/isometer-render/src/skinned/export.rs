@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The glTF writer (Bodies 2, case 26): the skinned mesh, its joints at rest
-//! and its clips, from the same buffers the pass draws, as one binary glTF
-//! file. Nothing renders it here; it is the body's interchange form.
-
 use serde_json::{Value, json};
 
 use super::{Clip, JointPose, Skeleton, SkinError, SkinnedMesh};
@@ -24,7 +17,6 @@ struct Bin {
 }
 
 impl Bin {
-    /// Appends `data` as its own view, 4-aligned, and an accessor over it.
     fn push(&mut self, data: &[u8], target: Option<u32>, mut accessor: Value) -> usize {
         self.bytes.resize(self.bytes.len().next_multiple_of(4), 0);
         let mut view = json!({
@@ -75,9 +67,6 @@ fn node(pose: &JointPose, children: &[usize]) -> Value {
     node
 }
 
-/// Writes `mesh` over `skeleton`, with each named clip as an animation of a
-/// linear sampler per joint and path, as one binary glTF file. Node `i` is
-/// joint `i`; the node after the joints holds the mesh.
 pub fn glb(
     skeleton: &Skeleton,
     mesh: &SkinnedMesh,

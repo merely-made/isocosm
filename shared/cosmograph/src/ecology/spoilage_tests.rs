@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Spoilage as a founding rule: unset it changes nothing, set it round
-//! trips, bad values are named, a corpse ages by the tick it died, and a
-//! body's death is remembered only where the rule is set.
-
 use super::*;
 use crate::{Execution, Session, bodied::Bodies, directing::Played, process::{IntakePort, NisKind, Tolerance}};
 
@@ -53,10 +46,8 @@ fn spoilage_round_trips_and_gives_the_founded_mouths_their_tolerances() {
     assert_eq!(serde_json::from_str::<Spoilage>(&json).unwrap(), off);
     let g = f.generate().unwrap();
     assert_eq!(g.rules.spoilage, Some(Spoilage::default()));
-    // The bulk plant mouth keeps no tolerance: nothing in the played A1 world has a jaw or a root.
     let tolerant = g.population.groups.values().flat_map(|g| g.entity.parts.values()).filter_map(|p| p.port).filter(|p| p.tolerance_bits() != 0).count();
     assert_eq!(tolerant, 0);
-    // The founded jaw and root, by the rule.
     let rule = Spoilage::default();
     let jaw = rule.founded(IntakePort::live(NisKind::Consumer));
     assert!(jaw.tolerates(Tolerance::AgedFlesh) && !jaw.tolerates(Tolerance::ToxicFlesh) && !jaw.tolerates(Tolerance::DecomposerFlesh));
@@ -86,7 +77,6 @@ fn a_corpse_is_fresh_then_aged_then_toxic_at_the_configured_ticks() {
     assert_eq!((class(110), class(124)), (Flesh::Aged, Flesh::Aged));
     assert_eq!((class(125), class(10_000)), (Flesh::Toxic, Flesh::Toxic));
     assert_eq!(rule.class(None, 10_000), Flesh::Fresh, "an unknown death reads fresh");
-    // By a body: the living are fresh whatever their `died`.
     let g = founding(Some(rule)).generate().unwrap();
     let mut e = g.population.groups.values().next().unwrap().entity.as_ref().clone();
     assert_eq!(rule.of(&e, 500), Flesh::Fresh);

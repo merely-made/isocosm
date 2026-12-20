@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Resolve the local part of a voluntary border journey using the current body and terrain.
 use cosmograph::{
     Simulation,
     schema::{Id, Journey},
@@ -80,8 +76,6 @@ pub(super) fn walk(
     let mut best = 0;
     let mut checked = 0;
     let mut last_refusal = None;
-    // The body may have to step sideways before it makes progress toward the
-    // exit. Retain parents so dead ends never appear in the actual walk.
     while let Some(Reverse((_, index))) = frontier.pop() {
         if checked >= policy.nodes as usize {
             break;

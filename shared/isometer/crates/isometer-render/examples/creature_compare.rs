@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Generated anatomy JSON -> live articulated surface versus refreshed posed atlas.
-//! Release-only renderer probe. Simulation admission is exported separately.
 #[path = "token_compare/gpu.rs"]
 mod gpu;
 #[path = "creature_compare/hybrid.rs"]

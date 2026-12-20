@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A part cap precedes whole-part eligibility, preserving the native crossing.
 use super::*;
 use cosmograph::{flows::Flow, simulation::Work};
 

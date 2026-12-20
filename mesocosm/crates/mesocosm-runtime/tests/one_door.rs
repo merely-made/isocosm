@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One door (ruling 925): the owned runtime and the played-turn endpoint
-//! drive one core world and one game in its `mesocosm` section, each
-//! carrying on from the other's rounds.
-
 #![cfg(feature = "endpoint")]
 
 #[path = "runtime_pin/worlds.rs"]

@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! `mesocosm-core`'s stock arithmetic, ported (ruling 263): its four fixed
-//! material channels are four matter accounts of one ledger, their keys
-//! sorting in the channels' order, so its tie order is key order. Five of
-//! the six are here; refusing a partial removal belongs to an act, whose
-//! stage is dropped whole, and is in `tests/conversions.rs`.
-
 use super::*;
 use crate::Founding;
 
@@ -16,7 +7,6 @@ const CONSUMER: &str = "c:consumer";
 const DECOMPOSER: &str = "d:decomposer";
 const CHANNELS: [&str; 4] = [UNTYPED, PRODUCER, CONSUMER, DECOMPOSER];
 
-/// Rules declaring the four channels as matter.
 fn rules() -> Rules {
     let mut rules = Founding::default().generate().unwrap().rules;
     for key in CHANNELS {
@@ -30,7 +20,6 @@ fn rules() -> Rules {
     rules
 }
 
-/// A ledger from amounts in channel order, zeros included.
 fn stock(amounts: [u64; 4]) -> Ledger {
     CHANNELS
         .iter()
@@ -39,7 +28,6 @@ fn stock(amounts: [u64; 4]) -> Ledger {
         .collect()
 }
 
-/// What `ledger` keeps once `taken` is removed.
 fn left(ledger: &Ledger, taken: &Ledger) -> Ledger {
     let mut left = ledger.clone();
     for (key, amount) in taken {

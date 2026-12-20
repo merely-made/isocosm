@@ -37,23 +37,14 @@ p2panda-core = { package = "p2mere-core", version = ">=0.13.0" }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "macros", "io-util", "time"] }
 serde_json = "1"
 
-# Cosmograph's suite runs three times faster at opt-level 1, and every workspace
-# that builds it sets the same level so the shared build directory holds one
-# copy (wing design record, ruling 648).
 [profile.dev.package.cosmograph]
 opt-level = 1
 
 [workspace.package]
 rust-version = "1.97.1"
 
-# Restate the publication redirects needed by the isolated integration
-# workspace; patches in the repository's other Cargo workspaces do not cross
-# this workspace boundary.
 [patch.crates-io]
-# Lua: the family fork of piccolo, matching genet's script-engine-piccolo.
 didgeridoo = { git = "https://github.com/merely-made/didgeridoo", branch = "main" }
-# Promoted sources shared with immutable older Mere suppliers.
-# Canonical promoted families; keep registry and Git consumers type-identical.
 fieldbook = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 hodograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 periplus = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
@@ -65,20 +56,14 @@ insigne = { git = "https://github.com/merely-made/dramatis.git", branch = "main"
 muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 personae = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 stickleback = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-# Inker takes genet's git document-session-api and webcue the registry copy;
-# two copies are two `DocumentSession` traits, so the registry edge takes git.
 document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 # house patches --from https://github.com/merely-made/mere.git
-# Written by `house patches` (eidetic, crates/house) from the upstream's [patch.crates-io]; `house patches --check` fails when they drift.
 oxjsonld = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 oxrdf = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 oxrdfio = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 oxrdfxml = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 oxttl = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 # end house patches
-
-# Compatibility source keys for immutable suppliers published before the
-# repository rename. Targets and current direct dependencies use Murm.
 
 [patch."https://github.com/merely-made/retinue.git"]
 mere-transport = { git = "https://github.com/merely-made/murm.git", branch = "main" }
@@ -94,7 +79,6 @@ too_many_lines = "warn"
 [lints]
 workspace = true
 
-# Published custody clients share the selected host door types.
 [patch.crates-io.ostiary]
 version = "0.0.1"
 git = "https://github.com/merely-made/armillary.git"

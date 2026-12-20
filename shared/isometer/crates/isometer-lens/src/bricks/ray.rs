@@ -1,14 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! CPU queries of the presented material map, including its cutaway filtering.
-
 use super::BrickMap;
 
-/// A terrain sample from the same material atlas the tracer reads.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BrickRayHit {
     pub material: u8,
@@ -21,8 +12,6 @@ pub struct BrickRayHit {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BrickRayError {
     InvalidRay,
-    /// The shader's 1,024-cell traversal budget was exhausted. Do not treat
-    /// an unexamined interval as clear terrain when deciding what was hit.
     TraversalLimit,
 }
 
@@ -38,15 +27,6 @@ impl std::fmt::Display for BrickRayError {
 impl std::error::Error for BrickRayError {}
 
 impl BrickMap {
-    /// Nearest non-air sample in this presentation map. Direction is
-    /// normalized once; distance and `far` are world units. Feed the camera's
-    /// front-wall ray and far interval so hidden foreground never occludes.
-    ///
-    /// Calls modulus's shared CPU walk of `BRICK_DDA_WGSL`, including its
-    /// clamped start voxel and crossings measured from the ray origin.
-    /// This adapter validates and normalizes the ray, reports world-space
-    /// hit points, and makes budget exhaustion an error rather than a
-    /// clear-space claim.
     pub fn trace_ray(
         &self,
         origin: [f32; 3],

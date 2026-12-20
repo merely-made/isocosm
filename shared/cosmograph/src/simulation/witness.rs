@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The state's labelled entries, through mere's `state-witness`: one per
-//! field for saves (ruling 633), one per entity for traces (610, 649).
-
 use super::preimage;
 use super::*;
 use state_witness::{Witness, hash_value, label};
@@ -14,8 +8,6 @@ fn put<T: Serialize + ?Sized>(w: &mut Witness, label: impl Into<String>, value: 
 }
 
 impl Simulation {
-    /// One entry per field, the world's seed, revision and traits beside the
-    /// state's, so the digest covers what the whole-state hash did (652).
     pub fn witness(&self) -> Witness {
         let (seed, revision, world, s) = self.witnessed();
         let mut w = Witness::new();
@@ -73,8 +65,6 @@ impl Simulation {
         if !s.cells.is_empty() { put(&mut w, "cells", &s.cells); }
         w
     }
-    /// One entry per entity, every critter by id, its cohort's digest
-    /// computed once (649); notes by their append-only index.
     pub fn entity_witness(&self) -> Witness {
         let (seed, revision, world, s) = self.witnessed();
         let mut w = Witness::new();
@@ -184,8 +174,6 @@ impl Simulation {
     }
 }
 
-/// `w` without the entry `label`: what a witness read the same state as
-/// before that entry existed.
 pub(crate) fn without(w: &Witness, label: &str) -> Witness {
     let kept: Vec<_> = w.entries().iter().filter(|e| e.label != label).cloned().collect();
     serde_json::from_value(serde_json::to_value(kept).expect("entries encode"))

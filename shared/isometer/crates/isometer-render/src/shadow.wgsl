@@ -1,23 +1,12 @@
-// What stands between a surface and a light: a walk through the occlusion
-// volume, one bit a cell. `shadow_space` and `shadow_cells` are declared
-// ahead of this source, after the light block's.
-
 struct ShadowSpace {
-    // The volume's low cell, and 1 when there is a volume to walk.
     low: vec4<i32>,
-    // x cells a unit of the pass's positions; y the ambient occlusion's weight.
     scale: vec4<f32>,
 };
 
 const SHADOW_OFF: u32 = 0u;
-// The surface stands in the cell in front of it, which is clear of ground.
 const SHADOW_GROUND: u32 = 1u;
-// The surface is in the volume itself, so the walk first leaves the cells it
-// begins among.
 const SHADOW_BODY: u32 = 2u;
 
-// A cell's ground bit and its mover bit. A texel is 8 cells along x by 4
-// along y; outside the volume is clear.
 fn shadow_bits(cell: vec3<i32>) -> vec2<bool> {
     let texel = vec3<i32>(cell.x >> 3u, cell.y >> 2u, cell.z);
     if (any(texel < vec3<i32>(0)) || any(texel >= vec3<i32>(textureDimensions(shadow_cells)))) {
@@ -34,7 +23,6 @@ fn shadow_crossing(origin: f32, direction: f32, cell: i32) -> f32 {
     return 1e30;
 }
 
-// 1 where nothing stands within `reach` of `world` along `toward` (unit).
 fn shadow_lit(world: vec3<f32>, normal: vec3<f32>, toward: vec3<f32>, reach: f32, surface: u32) -> f32 {
     if (surface == SHADOW_OFF || shadow_space.low.w == 0) {
         return 1.0;
@@ -80,8 +68,6 @@ fn shadow_lit(world: vec3<f32>, normal: vec3<f32>, toward: vec3<f32>, reach: f32
     return 1.0;
 }
 
-// The sun and every point on a surface, each dark where it casts shadows and
-// something stands in its way.
 fn light_direct(block: LightBlock, world: vec3<f32>, normal: vec3<f32>, surface: u32) -> vec3<f32> {
     var sun = light_sun(block, normal);
     if (block.sun_direction.w > 0.5 && any(sun > vec3<f32>(0.0))) {
@@ -105,8 +91,6 @@ fn shadow_any(cell: vec3<i32>) -> f32 {
     return select(0.0, 1.0, any(shadow_bits(cell)));
 }
 
-// How open a ground face is, 1 for open: the eight cells around the one in
-// front of it, blended between the face's corners. `normal` is an axis.
 fn ambient_open(world: vec3<f32>, normal: vec3<f32>, surface: u32) -> f32 {
     if (surface != SHADOW_GROUND || shadow_space.low.w == 0 || shadow_space.scale.y <= 0.0) {
         return 1.0;

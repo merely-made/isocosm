@@ -1,11 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
-/// A mind keeps strain in a strain account, and reads its needs only from
-/// the member itself and its site's conditions, so a mood can never read a
-/// mood and every mood reads alike across a cohort.
 pub(super) fn mind(rules: &Rules) -> Result<()> {
     let Some(m) = &rules.mind else {
         return Ok(());
@@ -56,8 +50,6 @@ pub(super) fn mind(rules: &Rules) -> Result<()> {
                     ..
                 }
         );
-        // Capacity appetite is an actor-only, deterministic account reading.
-        // Other computed queries still cannot introduce target/action/mood reads.
         let capacity = matches!(need.query, Query::Computed(_))
             && crate::needs::account(&need.query).is_some();
         if capacity {

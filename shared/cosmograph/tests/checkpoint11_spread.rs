@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! C11's native site-grain contract, including the ruled capacity/route path.
-//! Values here are explicit test-world inputs, not production defaults.
-
 use cosmograph::{Command, Execution, Founding, Session, rules::{AccountKind, Binding, Causation, Effect, Expr, Process, Query, Reading},
     schema::{Id, Ledger, Method, Route}, simulation::{Genesis, Receipt}, spread::{self, CapacityLayer,
         CapacityModifier, CapacityRules, CapacitySource, Identity, PlaceLedger, Placement,
@@ -385,7 +379,6 @@ fn normative_direction_requires_exact_owned_quantities_and_retains_claims_throug
         assert!(!bad.receipt.accepted());
         assert_eq!(s.sim.state_hash(), before);
         assert!(s.sim.state().spreads.transit.is_empty());
-        // Refused entry identity is not a cost revision; quote the actual current state again.
         let preview = s.sim.prepare_owned_act(w.host, None, "c11:route-b", None).unwrap();
         let request = preview.requests[0].clone();
         let good = s.command(invoke(DebitSelection { request, lots: vec![LotQuantity {

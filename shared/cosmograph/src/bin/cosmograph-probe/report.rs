@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The receipt's shape, and the summaries drawn from the raw arms.
-
 use cosmograph::{
     probe::{
         BodyFounding, ProbeFounding, ProbeWorld,
@@ -33,19 +28,13 @@ pub struct Arm {
     pub represented: u64,
     pub accepted: u64,
     pub blocked: u64,
-    /// Exact: groups stored after the last collection. Crowd: bins.
     pub stored: usize,
     pub alive: u64,
     pub alive_states: usize,
-    /// Crowds only: hunting passes where the prey ran out part way through
-    /// hunters sharing one state, so that which of them ate changed nothing.
     #[serde(skip_serializing_if = "is_zero")]
     pub shortfalls: u64,
-    /// Why a crowd refused the draw, which then has no readings on this arm
-    /// and is left out of the comparisons the arm takes part in.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub refused: Option<String>,
-    /// Harm runs: whole-world native totals checked after every tick.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub matter: Option<super::conservation::Matter>,
     pub readings: Vec<u64>,
@@ -76,12 +65,10 @@ fn is_zero(n: &u64) -> bool {
     *n == 0
 }
 
-/// One contested thing as a drawn world holds it.
 #[derive(Serialize)]
 pub struct Contested {
     pub key: Key,
     pub ration: u64,
-    /// The first lineage's threshold of wanting it.
     pub want: u64,
     pub regrowth: u64,
 }
@@ -98,17 +85,13 @@ pub struct Draw {
     pub cost: u64,
     pub upset: u32,
     pub advantage: u64,
-    /// With predators: the hunters as drawn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub predation: Option<Predation>,
-    /// A world of bodies: each lineage's founders, by lineage.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bodies: Option<std::collections::BTreeMap<Key, u64>>,
     pub arms: Vec<Arm>,
 }
 
-/// A world's hunters: how many in all, what each eats at a time, and the
-/// body below which it hunts.
 #[derive(Serialize)]
 pub struct Predation {
     pub hunters: u64,
@@ -162,7 +145,6 @@ impl Draw {
             Query::Account { at_least, .. } => *at_least,
             _ => 0,
         };
-        // What regrows a thing is the agentless process that makes it.
         let regrowth = |key: &Key| {
             let makes = |p: &&Process| {
                 p.causation == Causation::Agentless
@@ -183,7 +165,6 @@ impl Draw {
                 regrowth: regrowth(key),
             })
             .collect();
-        // A world of bodies contests nothing; it is summed by lineage.
         let first = world.competitions().values().next();
         let bodies = first.is_none().then(|| {
             let mut by = std::collections::BTreeMap::new();
@@ -252,7 +233,6 @@ impl Spread {
     }
 }
 
-/// An arm a run left out reads as nothing done.
 static MISSING: Arm = Arm {
     arm: "missing",
     dynamics: 0,
@@ -285,8 +265,6 @@ pub struct Savings {
     pub exact_micros: u64,
     pub crowd_micros: u64,
     pub wall_ratio: f64,
-    /// With the approximate pairing draw: its crowd's evaluations and time,
-    /// and how much faster it ran than the exact runner and the exact crowd.
     pub approximate: Option<Approximate>,
 }
 
@@ -382,13 +360,9 @@ pub struct Verdicts {
     pub main_equivalent: bool,
     pub main_different: bool,
     pub positive_control_pass: bool,
-    /// Failing means a starvation reading was detected different, or could
-    /// not be certified within its bound. Detection is the stronger sign.
     pub negative_control_failed_starvation_check: bool,
     pub negative_control_detected_starvation_difference: bool,
     pub starvation_readings: Vec<Key>,
-    /// With predators: whether the check told the draw's control, prey
-    /// drawn by members alone, from the exact runner.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub draw_control_detected: Option<bool>,
 }
@@ -439,7 +413,6 @@ pub struct Checks {
 
 pub const NOTE: &str = "Worlds are drawn per k; each arm runs the same world under its own dynamics seed. The exact arms are the core's individual runner: every competition resolves member by member against the tick's start, fights on copies of the two states, and each member's takes settle through the interpreter at the tick's end. The crowd is the exact-state histogram with exact count draws; the approximate crowd, when run, takes each count in one step near its mean and variance; the averaged crowd replaces each lineage's reserves at a site by their average after every round. Readings are taken after the last tick. Evaluations count interpreter applications, and the act applications fights make on copies: per member in the exact arms, per state, and per distinct act on a state within a round, in the crowds. With predators, the exact arms draw each hunter's prey by the core's weighted draw from the pass's start (ruling 454); the crowds draw a prey state per hunting member, weighted by its members times what each holds, and the member it lands on uniformly, and the unweighted crowd, the draw's control, by its members alone. A world of bodies (checkpoint 6) contests nothing: its producers fix and grow glands and its grazers graze them by the same weighted draw, and the averaged crowd replaces each lineage's reserves at a site by their average after every tick.";
 
-/// The domain a run drew its worlds from.
 #[derive(Clone, Serialize)]
 #[serde(untagged)]
 pub enum Domain {
@@ -475,7 +448,6 @@ pub struct Receipt {
     pub savings: Savings,
     pub density: Density,
     pub checks: Checks,
-    /// The draws each crowd refused, by arm, when there were any.
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub refused: std::collections::BTreeMap<&'static str, Vec<u64>>,
     pub note: &'static str,

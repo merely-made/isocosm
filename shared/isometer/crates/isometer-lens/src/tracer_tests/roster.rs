@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The pose roster: many bodies in the slab, and the cap that bounds them.
-
 use crate::{
     BrickFrameInput, BrickMap, BrickRevision, BrickTracer, CritterPose, Grade, MAX_ROSTER,
     TraceCamera, critter::Capsule,
@@ -13,12 +5,6 @@ use crate::{
 
 use super::{flight, ground};
 
-/// TD3's whole claim: the section shows every body in the slab, not one.
-///
-/// A side-on orthographic slab like the terrarium's, two bodies apart along
-/// x, and each one has to win its own pixels. The single-pose path is left
-/// untouched beside them: an empty roster must trace exactly what it always
-/// did.
 #[test]
 fn a_roster_draws_every_body_in_the_slab_and_an_empty_one_changes_nothing() {
     let ground = ground();
@@ -41,8 +27,6 @@ fn a_roster_draws_every_body_in_the_slab_and_an_empty_one_changes_nothing() {
     let revision = BrickRevision(ground.revision());
     let frame = || BrickFrameInput::for_camera(&map, revision, camera, &grade);
     let body = |x: f32, tint: [f32; 3]| {
-        // Stand each body clear of the highest ground between it and the
-        // camera, so neither hides behind the relief.
         let top = (4..13)
             .map(|z| ground.surface(x as i32, z).unwrap_or(0))
             .max()
@@ -64,7 +48,6 @@ fn a_roster_draws_every_body_in_the_slab_and_an_empty_one_changes_nothing() {
     let terrain = tracer.capture(frame()).expect("terrain frame");
     assert_eq!(terrain.diagnostics.roster_members, 0);
 
-    // An empty roster is the single-pose path, byte for byte.
     let empty = tracer
         .capture(frame().with_roster(&[]))
         .expect("empty roster frame");
@@ -90,8 +73,6 @@ fn a_roster_draws_every_body_in_the_slab_and_an_empty_one_changes_nothing() {
         "the second body is drawn beside the first, not instead of it"
     );
 
-    // Both tints are on screen at once, which is what "every organism in
-    // view" means: the roster is not one body wearing two colours.
     let dominant = |pixels: &[u8], channel: usize| {
         pixels
             .chunks(4)
@@ -108,7 +89,6 @@ fn a_roster_draws_every_body_in_the_slab_and_an_empty_one_changes_nothing() {
     assert!(redder(&pair.pixels) > redder(&terrain.pixels));
 }
 
-/// The documented cap binds, and says so, rather than overrunning the uniform.
 #[test]
 fn a_roster_past_the_cap_is_truncated_and_counted() {
     let ground = ground();
@@ -146,9 +126,6 @@ fn a_roster_past_the_cap_is_truncated_and_counted() {
     assert_eq!(crowded.diagnostics.roster_capsules_dropped, 0);
 }
 
-/// DC-R1: a member over its capsule budget spends the budget on its
-/// silhouette. Document order is the axial chain, so the old rule kept the
-/// head end; the fat parts here are last on purpose.
 #[test]
 fn a_member_over_its_capsule_budget_keeps_its_widest_capsules() {
     let ground = ground();
@@ -158,7 +135,6 @@ fn a_member_over_its_capsule_budget_keeps_its_widest_capsules() {
         return;
     };
     let top = ground.surface(4, 4).expect("ground column") as f32;
-    // Twenty capsules: the first ten thin, the last ten fat.
     let capsules: Vec<Capsule> = (0..20)
         .map(|index| {
             let y = top + 3.0 + index as f32 * 0.2;
@@ -189,6 +165,4 @@ fn a_member_over_its_capsule_budget_keeps_its_widest_capsules() {
         frame.diagnostics.roster_capsules_dropped,
         20 - crate::MAX_ROSTER_CAPSULES as u32
     );
-    // Which capsules survive is asserted against the uniform itself, in
-    // `tracer::params`, where the layout is in scope.
 }

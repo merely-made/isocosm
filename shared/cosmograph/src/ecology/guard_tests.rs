@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Guard as a founding rule: unset it changes nothing, set it round trips,
-//! bad values are named, rent rides beside upkeep, and the readings (armour
-//! by the strength rule, spines, glands) say what the rule says.
-
 use super::*;
 use crate::{
     bodied::Bodies,
@@ -42,7 +35,6 @@ fn unset_founds_and_hashes_as_before() {
     assert!(a.rules.guard.is_none());
     assert!(!serde_json::to_string(&a.rules).unwrap().contains("guard"));
     assert!(!a.rules.processes.keys().any(|k| k.starts_with("guard:")));
-    // No part's port declares a strength, and none serializes one.
     assert!(a.population.groups.values().flat_map(|g| g.entity.parts.values()).all(|p| p.port.is_none_or(|p| p.strength().is_none())));
     assert!(!serde_json::to_string(&IntakePort::live(NisKind::Producer)).unwrap().contains("strength"));
 }
@@ -59,7 +51,6 @@ fn it_round_trips_and_adds_rent_beside_upkeep_and_nothing_else_to_a_founded_body
         assert_eq!((rent.period, rent.priority), (upkeep.period, upkeep.priority), "rent falls due with upkeep");
     }
     assert_eq!(g.rules.processes.len(), plain.rules.processes.len() + 5);
-    // The founded bodies are the same bodies: the rule gives nothing to them.
     assert_eq!(g.population, plain.population);
     assert!(g.rules.validate().is_ok());
 }
@@ -81,8 +72,6 @@ fn bad_values_and_worlds_are_refused_by_name() {
     assert!(no_ecology.generate().is_err());
 }
 
-/// A lineage 0 body whose first part holds `cells` of `function` (a
-/// function of the native registry, by name) under a port of `strength`.
 pub(super) fn organ(function: &str, cells: u32, strength: Strength) -> (Entity, crate::schema::PartId) {
     let g = founding(None).generate().unwrap();
     let mut e = g.population.groups.values().find(|g| g.entity.lineage == "lineage:0").unwrap().entity.as_ref().clone();
@@ -104,17 +93,12 @@ const PIERCE: fn(u8) -> Strength = |pierce| Strength { pierce, ..Strength::NONE 
 fn armour_resists_by_the_strength_rule_against_the_mouths_stronger_attack() {
     let rule = Guard::default();
     let (e, id) = organ("support", u32::MAX, Strength { crush: 6, pierce: 5, ..Strength::NONE });
-    // A founded mouth (crush 2) meets crush armour 6: four tenths resisted.
     assert_eq!(rule.resisted(&e, id, rule.attack(IntakePort::none())), 4);
-    // A jaw as strong as the armour, or stronger, is not resisted.
     assert_eq!(rule.resisted(&e, id, CRUSH(6)), 0);
     assert_eq!(rule.resisted(&e, id, CRUSH(9)), 0);
-    // A piercing mouth is met by the pierce armour, not the crush: the counter is by kind.
     assert_eq!(rule.resisted(&e, id, PIERCE(3)), 2);
     assert_eq!(rule.resisted(&e, id, PIERCE(5)), 0);
-    // Its stronger attack is the one that bites.
     assert_eq!(rule.resisted(&e, id, Strength { crush: 2, pierce: 3, ..Strength::NONE }), 2);
-    // Armour is capped at nine tenths: none is proof against a bite.
     let (strong, id) = organ("support", u32::MAX, Strength { crush: 10, ..Strength::NONE });
     assert_eq!(rule.resisted(&strong, id, CRUSH(0)), 9);
 }
@@ -127,12 +111,10 @@ fn a_wounded_part_has_less_armour_and_a_mouth_is_no_armour() {
     assert_eq!(rule.resisted(&whole, id, CRUSH(2)), 6);
     let (half, id) = organ("support", capacity / 2, Strength { crush: 8, ..Strength::NONE });
     assert_eq!(rule.resisted(&half, id, CRUSH(2)), 2, "half the tissue, half the armour");
-    // A mouth's strength is its attack: biting a jaw is not biting armour.
     let (mut jaw, id) = organ("intake", u32::MAX, CRUSH(8));
     let port = jaw.parts[&id].port.unwrap().with_live(NisKind::Consumer);
     jaw.part_mut(&id).unwrap().port = Some(port);
     assert_eq!(rule.resisted(&jaw, id, CRUSH(2)), 0);
-    // Armour whose tissue is gone is dormant.
     let (mut bare, id) = organ("support", u32::MAX, CRUSH(8));
     bare.part_mut(&id).unwrap().cells.clear();
     assert_eq!(rule.resisted(&bare, id, CRUSH(2)), 0);
@@ -164,12 +146,10 @@ fn a_gland_charges_its_eater_by_the_tissue_and_is_cleared_by_tolerance() {
     let (huge, _) = organ("secrete", 8, Strength { toxin: 10, ..Strength::NONE });
     assert_eq!(rule.toxic(&huge, none), 4, "capped");
     assert_eq!(Guard { toxin_cap: 2, ..rule }.toxic(&huge, none), 2);
-    // Secreting cells that declare no strength use the rule's.
     let (mut plain, id) = organ("secrete", 8, Strength::NONE);
     plain.part_mut(&id).unwrap().port = None;
     assert_eq!(rule.toxic(&plain, none), 1);
     assert_eq!(Guard { gland: 6, ..rule }.toxic(&plain, none), 3);
-    // No secreting tissue, no toxin.
     let (bare, _) = organ("support", 8, Strength { toxin: 9, ..Strength::NONE });
     assert_eq!(rule.toxic(&bare, none), 0);
 }
@@ -192,7 +172,6 @@ fn withholding_takes_tenths_off_every_account_whole_units_by_the_draw() {
     assert_eq!(bite, ledger());
     assert_eq!(Guard::withhold(&mut bite, 4, 0), 16);
     assert_eq!(bite, crate::schema::Ledger::from([("matter:0-0".into(), 18), ("matter:1-0".into(), 6)]));
-    // The draw rounds: a unit against four tenths is taken when the draw is 4 or more of ten, so six in ten.
     let taken = |luck| {
         let mut one = crate::schema::Ledger::from([("matter:0-0".into(), 1)]);
         Guard::withhold(&mut one, 4, luck);
@@ -200,10 +179,8 @@ fn withholding_takes_tenths_off_every_account_whole_units_by_the_draw() {
     };
     assert_eq!((0..10).map(taken).sum::<u64>(), 6);
     assert_eq!(taken(13), taken(3), "only the draw's last digit counts");
-    // The expectation is the tenths' worth, to the unit, over the ten draws.
     let total: u64 = (0..10).map(|luck| { let mut b = ledger(); Guard::withhold(&mut b, 3, luck); b.values().sum::<u64>() }).sum();
     assert_eq!(total, 10 * 40 * 7 / 10);
-    // An emptied account is not left in the bite.
     let mut none = crate::schema::Ledger::from([("matter:0-0".into(), 1)]);
     assert_eq!(Guard::withhold(&mut none, 9, 0), 1);
     assert!(none.is_empty());

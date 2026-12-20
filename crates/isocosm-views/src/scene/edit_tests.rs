@@ -1,33 +1,3 @@
-//! B4's edit and focus receipts, over real frames.
-//!
-//! An elevation edit must reach the next frame as **slots** rather than as a
-//! whole map: `Ground::drain_dirty` is the seam the slot upload reads, and
-//! `BoardGround` fills it by comparing the regrown bricks against the held
-//! ones. What these assert is the tracer's own receipt —
-//! `BrickDiagnostics::changed_slots_declared` and `brick_upload_bytes` — so
-//! the claim is what the GPU was actually asked to do, not what this crate
-//! believes it asked for.
-//!
-//! `a_board_past_the_old_cap_draws_its_own_ground` is the same claim about a
-//! change of board. It was a *refused* change until paging: a 96 by 96 map was
-//! past `modulus::MAX_BRICKS` and had to leave none of the previous map's
-//! terrain standing under its camera. Now it draws, and what it draws must be
-//! its own ground and not the board before it.
-//!
-//! They also *show* the thing B2 could not have known was wrong, rather than
-//! asserting it: `the_shared_ground_terrain_would_have_skipped_the_upload`
-//! drives the path B2 took — a regrown `Ground` bound through
-//! [`isometer::GroundTerrain`] — and reads `map_revision_unchanged` back off
-//! the tracer. A grown ground's own revision is zero for its whole life
-//! (growth is the world's starting fact, only `carve` bumps it), so the
-//! residency recognised the map it already held and uploaded nothing. That is
-//! the whole reason [`super::ground::BoardTerrain`] exists.
-//!
-//! Without an adapter every receipt here skips **loudly**.
-
-//! The fixture the receipts run on moved to [`super::harness`] when B5's cost
-//! receipts needed the same one; nothing about what they assert changed.
-
 use isometer::lens::{BrickMap, Grade};
 use isometer::{GroundTerrain, Scene, SceneFrame, SceneHost, SceneVolumes, VolumeMap};
 
@@ -38,7 +8,6 @@ use super::world::BoardWorld;
 use crate::demo::{demo_map, synth_map};
 use crate::state::UiState;
 
-/// One elevation edit uploads its own bricks and not the board's.
 #[test]
 fn an_elevation_edit_reaches_the_next_frame_as_slots() {
     let mut board = board_or_skip!("the incremental edit receipt");
@@ -81,8 +50,6 @@ fn an_elevation_edit_reaches_the_next_frame_as_slots() {
         edit.brick_upload_bytes
     );
 
-    // And the edit is on the board: the pick reads the drawn frame, so a tile
-    // that stood at height 0 now stands at 1.
     let raised = board
         .ui
         .map
@@ -92,8 +59,6 @@ fn an_elevation_edit_reaches_the_next_frame_as_slots() {
     assert_eq!(raised, Some(1));
 }
 
-/// An overlay is an edit of the same kind: selecting a tile repaints one
-/// tile's top voxel and uploads that tile's bricks.
 #[test]
 fn selecting_a_tile_uploads_only_the_bricks_it_tints() {
     let mut board = board_or_skip!("the overlay upload receipt");
@@ -115,8 +80,6 @@ fn selecting_a_tile_uploads_only_the_bricks_it_tints() {
     assert!(tinted.brick_upload_bytes * 4 < whole);
 }
 
-/// A frame nothing moved on costs no upload at all: the skip above it is the
-/// producer's, and this is the tracer's own.
 #[test]
 fn a_still_board_uploads_nothing() {
     let mut board = board_or_skip!("the still-frame receipt");
@@ -134,15 +97,11 @@ fn a_still_board_uploads_nothing() {
     assert_eq!(still.brick_upload_bytes, 0);
 }
 
-/// A focus elevation hides the layers above it: the ground is refiltered, the
-/// map is rebuilt whole, and no pixel of the drawn frame shows raised ground
-/// any more.
 #[test]
 fn a_focus_elevation_hides_the_layers_above_it() {
     let mut board = board_or_skip!("the focus receipt");
     board.draw();
 
-    // Probe the frame for pixels that show ground above height 0.
     let probes: Vec<(f32, f32)> = (0..48)
         .flat_map(|iy| {
             (0..48).map(move |ix| {
@@ -194,9 +153,6 @@ fn a_focus_elevation_hides_the_layers_above_it() {
     assert!(board.terrain().full_map_upload);
     assert_eq!(after, 0, "nothing above the focus reaches a pixel");
 
-    // The pieces are cut the same way, and *only* the ones above the focus:
-    // a token standing on the ground a focus keeps is drawn whole, which a
-    // plane laid on that ground would have sliced off at the ankles.
     let kept = pieces(&board);
     let above: Vec<u32> = board
         .ui
@@ -223,7 +179,6 @@ fn a_focus_elevation_hides_the_layers_above_it() {
         assert!(!kept.contains(id), "token {id} stands above the focus");
     }
 
-    // And stepping the focus back off restores the hill.
     board.ui.focus_elevation = None;
     board.draw();
     let restored = raised(&board);
@@ -234,8 +189,6 @@ fn a_focus_elevation_hides_the_layers_above_it() {
     assert_eq!(restored, before, "the whole board is back");
 }
 
-/// The focus cycle is its own way out: it walks the map's heights and then
-/// returns to the whole board, so the key that entered it leaves it.
 #[test]
 fn the_focus_cycle_returns_to_the_whole_board() {
     let mut ui = UiState::new(demo_map());
@@ -255,13 +208,6 @@ fn the_focus_cycle_returns_to_the_whole_board() {
     assert_eq!(ui.focus_elevation, None, "past the top is the whole board");
 }
 
-/// The path B2 took, shown rather than argued: a regrown ground bound through
-/// the shared [`GroundTerrain`] never reaches the tracer at all.
-///
-/// The positive control is in the same run: the first frame *does* upload, so
-/// the instrument works, and the second — over a ground grown from an edited
-/// map — is recognised as the map already resident. `Ground::revision()` is
-/// zero on both, because growing a ground is not editing one.
 #[test]
 fn the_shared_ground_terrain_would_have_skipped_the_upload() {
     let Some((device, queue)) = device() else {
@@ -315,7 +261,6 @@ fn the_shared_ground_terrain_would_have_skipped_the_upload() {
         "the control: a first frame really does upload its map"
     );
 
-    // B2's edit path: regrow the whole ground and bind the map it builds.
     let at = flat_tile(&UiState::new(map.clone()));
     map.elevation.set(at.0 as u32, at.1 as u32, 1);
     let edited = MapTerrain::new(&map).grow();
@@ -333,38 +278,23 @@ fn the_shared_ground_terrain_would_have_skipped_the_upload() {
     assert_eq!(second.brick_upload_bytes, 0);
 }
 
-/// A grid of pane pixels across the whole board area.
 fn probes() -> impl Iterator<Item = (f32, f32)> {
     (1..8).flat_map(|row| {
         (1..8).map(move |col| (PANE.0 * col as f32 / 8.0, PANE.1 * row as f32 / 8.0))
     })
 }
 
-/// How many probes land on something the last frame drew.
 fn hits(board: &Board) -> usize {
     probes()
         .filter(|(x, y)| board.pick(*x, *y).is_some())
         .count()
 }
 
-/// A board past the old cap draws its own ground, and the board before it
-/// comes back whole.
-///
-/// Until paging, a 96 by 96 map refused its brick map at 3,600 bricks, and
-/// the receipt here was about the ordering around that refusal: the demo
-/// board's terrain must not stand under the wide map's camera. The wide map
-/// now draws, so the same danger is asked directly. Every probe that lands on
-/// a top face must name the height the *wide* map has there; the demo map
-/// stands a hill where the wide one is flat, so its ground left behind would
-/// show as raised tops. The control is the demo board itself, in the same
-/// run: the same probes find those raised tops on it.
 #[test]
 fn a_board_past_the_old_cap_draws_its_own_ground() {
     let mut board = board_or_skip!("the wide-board receipt");
     board.draw();
     let before = hits(&board);
-    // A dense grid of its own: the hill is a few tiles, and the coarse grid
-    // above can step over it.
     let dense: Vec<(f32, f32)> = (0..32)
         .flat_map(|iy| (0..32).map(move |ix| ((ix as f32 + 0.5) * 20.0, (iy as f32 + 0.5) * 15.0)))
         .collect();
@@ -417,7 +347,6 @@ fn a_board_past_the_old_cap_draws_its_own_ground() {
         board.cost().line()
     );
 
-    // The board before it comes back and is drawn whole again.
     board.ui.map = demo_map();
     board.draw();
     assert_eq!(

@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use crate::VttCardValue;
 use isocosm_core::{
@@ -79,7 +77,6 @@ fn only_the_settled_cell_can_be_picked_even_during_the_ease() {
     assert_eq!(target.at, END);
     assert_eq!(target.id, Some(7));
     assert_eq!(p.pick(p.pixel(SOIL, 0.5).unwrap()).unwrap().at, SOIL);
-    // The centre ray to this cell intersects the settled object first.
     assert_eq!(p.pick(p.pixel(BEHIND, 0.5).unwrap()).unwrap().at, END);
     assert!(p.pick(p.pixel(START, 0.5).unwrap()).is_none());
     assert!(p.pick((-1., 20.)).is_none());
@@ -87,7 +84,6 @@ fn only_the_settled_cell_can_be_picked_even_during_the_ease() {
     assert!(ui.take_vtt_action_request().is_none());
     assert_eq!(ui.vtt_action_payload.text(), r#"{"to":[2,101,2]}"#);
 
-    // Replacement snapshots of the same motion do not restart it.
     ui.set_vtt_projections(vec![table(2, 11, Some(START))]);
     assert_eq!(
         ui.encounters.cards["A"].started.as_ref().unwrap().get(),
@@ -197,8 +193,6 @@ fn family_scene_traces_and_marches_then_parks_without_authority_updates() {
             assert_eq!(producer.source().native_error(), None);
             let scene = producer.source().family_scene();
             assert_eq!(scene.bodies().stats.marched, 1);
-            // Time the producer including GPU completion, not the readback
-            // or file write. The first frame includes scene construction.
             device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
             let elapsed = begin.elapsed();
             eprintln!(
@@ -232,8 +226,6 @@ fn family_scene_traces_and_marches_then_parks_without_authority_updates() {
         device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
         let mut source = producer.borrow_mut();
         assert_eq!(source.renders(), 3);
-        // Native compositing requires transactional staging, even when
-        // retaining a settled image. Preparing a new one is not a publish.
         assert!(source.render_scene_staged(&r).unwrap().is_none());
         assert!(source.source().staged_is_live());
         let candidate = source
@@ -254,8 +246,6 @@ fn family_scene_traces_and_marches_then_parks_without_authority_updates() {
     }
     assert_eq!(ui.vtt_projections, vec![projection]);
     assert!(ui.take_vtt_action_request().is_none());
-    // A fresh motion is held at the origin even if cold shader preparation
-    // outlasts the full interval. Only its first accepted image starts it.
     ui.set_vtt_projections(vec![table(2, 12, Some(START))]);
     let p = &ui.encounters.cards["A"];
     let clock = p.started.as_ref().unwrap();

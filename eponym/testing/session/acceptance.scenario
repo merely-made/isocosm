@@ -1,12 +1,3 @@
-# Eponym session acceptance (document-host plan P3b). Run from eponym/:
-#   cargo run -p eponym-client --bin session --target-dir target-contact -- \
-#     --scenario testing/session/acceptance.scenario \
-#     --receipt <out>/acceptance.json --capture <out>/acceptance.png \
-#     --frames 1800 --size 1240x820
-# Every click goes through the host's own retained DOM and pointer routing.
-# Everything with no DOM control of its own is an `act`, which is this host's
-# keyboard-only vocabulary by name. Every checkpoint verb is wing-scenario's:
-# `remember` takes one, and `same`/`differs`/`more`/`dropped` read it back.
 wait
 assert snap ready == yes
 assert snap error == none
@@ -18,9 +9,6 @@ assert text Status
 capture opened
 remember start
 
-# Movement is drawn at once and reaches the accepted world at the minute
-# (cases 1118, 1120): the drawn position moves, the world's hash waits for
-# the minute, which a scenario takes now rather than waiting one out.
 act move-right
 settle 3
 differs start position
@@ -32,8 +20,6 @@ settle 3
 assert event motion-advanced
 differs start hash
 
-# The charged volley: aim, join a limb, charge, release. The target loses the
-# authored limb it wears the dressing on.
 remember before-volley
 act aim-right
 settle 2
@@ -50,15 +36,10 @@ differs before-volley hash
 capture volleyed
 viewport-pixels-change opened volleyed
 
-# The acquisition journal reads the same accepted volley: a new glyph, named
-# in the panel, with the strike as its evidence.
 more before-volley glyphs
 assert snap glyph-last == paredros-fixture:strike
 assert text paredros-fixture:strike
 
-# Hagioglyph: the world publishes a newer correspondence. What the strike was
-# acquired under does not move; what it now means does. The act is a fixture
-# control with a fixed seed, not a product action.
 remember before-revision
 assert snap canon-revision == 1
 assert text paredros-fixture:reach
@@ -72,8 +53,6 @@ differs before-revision glyph-last-live-effect
 assert snap glyph-last-live-effect == paredros-fixture:fasten
 assert text paredros-fixture:reach
 
-# Treatment through the controls themselves. The injury debug has no button of
-# its own, so it is the one act between the two clicks.
 click role:button Take item 69
 settle 2
 act injure
@@ -86,18 +65,14 @@ assert event rested
 more before-rest glyphs
 assert snap glyph-last == paredros-fixture:mend
 assert text paredros-fixture:mend
-# A severed part's whole lattice stays in the wound share (the 2026-10-18
-# note to ruling 227; case 1132): one 3-cell limb of 40 cells reads 7.
 assert snap wound == 7
 assert snap lost-parts == 1
 
-# A part button in the sheet names the same identity a viewport pick does.
 click role:button gripping limb C
 settle 2
 assert snap selected-subject == 701
 assert snap selected-part == 3
 
-# Save and load round-trip the accepted world through one GameSave version.
 click role:button Save
 settle 2
 assert snap saves == 1

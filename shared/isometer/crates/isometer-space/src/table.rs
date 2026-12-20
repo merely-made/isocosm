@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The table's hand on a site's volume (destructible volumes brief §12.3):
-//! brushes, lift and weld, arranging, prefabs and removal, run alike by the
-//! sim and by a sim-off board (a brush is an edit, whose geometry is
-//! [`crate::hunks::apply`]). Every act is kept with a [`Receipt`] whose
-//! inverse is an exact write of what it changed, and is admitted against
-//! what its preview [`Seen`].
-
 use crate::edit::{Edit, Op, Shape};
 use crate::hunks::{
     self, Applied, Carved, HunkTable, MatterTo, admit, centroid, lift_islands, on_cells, settle,
@@ -27,13 +17,8 @@ mod seen;
 pub use receipt::undo;
 pub use seen::{Reach, reach, reach_edit};
 
-/// A table act on one site (brief §12.3). Pour and ignite are the sim's
-/// cell grain, not acts on the volume.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TableAct {
-    /// An edit over a shape: carve, fill, or stamp (a paint is a stamp of
-    /// the cells it recolours). `content` is a content shape's, which no
-    /// table holds; a carve's matter goes to `to`.
     Brush {
         edit: Edit,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -41,81 +26,48 @@ pub enum TableAct {
         #[serde(default)]
         to: MatterTo,
     },
-    /// Cuts the solid inside `shape` out of the ground into moving hunks
-    /// by component: the inverse of a weld.
     Lift { shape: Shape },
-    /// Stamps resting hunk `hunk` back into the ground.
     Weld { hunk: HunkId },
-    /// Puts hunk `hunk` to rest under `rotation` with its local origin at
-    /// cell `at`, dropping whole cells until something holds it.
     Arrange {
         hunk: HunkId,
         rotation: CubeRotation,
         at: [i64; 3],
     },
-    /// Makes a hunk of a prefab's `content`, put to rest as `Arrange` puts
-    /// one.
     Spawn {
         content: HunkContent,
         rotation: CubeRotation,
         at: [i64; 3],
     },
-    /// Takes hunk `hunk` out of the site.
     Remove { hunk: HunkId },
 }
 
-/// What a table act did to the hunks, beyond the store cells its receipt
-/// holds: what the sim books.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Acted {
-    /// A brush's geometry.
     pub applied: Option<Applied>,
-    /// Hunks made out of the ground: a lift's and the islands it left.
     pub lifted: Carved,
-    /// A spawned prefab's hunk.
     pub spawned: Option<(SiteId, HunkId)>,
-    /// A hunk taken out, welded or removed.
     pub taken: Option<(SiteId, HunkId)>,
-    /// The records kept, each made in its site: a brush's edit, a lift's
-    /// cut, the islands either left, and each weld's stamp.
     pub records: Vec<(SiteId, Edit)>,
 }
 
-/// One hunk an act changed: as it was, with its content (`None` when the
-/// act made it), and its revision after (`None` when the act took it).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Change {
     pub before: Option<(Hunk, HunkContent)>,
     pub after: Option<u64>,
 }
 
-/// What an act changed, kept so its inverse is an exact write (brief
-/// §6.1): the store patches with each cell's previous value, and each hunk
-/// it changed.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Receipt {
     pub patches: BTreeMap<SiteId, Patches>,
     pub hunks: BTreeMap<SiteId, BTreeMap<HunkId, Change>>,
 }
 
-/// What a preview read (brief §12.3): the store revision of each site and
-/// the revision of each hunk its act reached. A commit is refused as stale
-/// when a brick or hunk it reaches changed since.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Seen {
     pub stores: BTreeMap<SiteId, u64>,
     pub hunks: BTreeMap<SiteId, BTreeMap<HunkId, u64>>,
 }
 
-/// Does `act` on `site` on the stores and tables. `weight` is a material's
-/// mass for pivots and pieces; `act_id` the cause a moving hunk takes.
-///
-/// # Errors
-///
-/// No such hunk; a weld of one not resting or in a world that does not
-/// weld; a placement that overlaps, leaves the site or finds no support in
-/// the snap radius; a store refusal or a site counter run out. Callers work
-/// on copies.
 #[allow(clippy::too_many_arguments)]
 pub fn act<A: Atlas + ?Sized>(
     a: &A,
@@ -278,8 +230,6 @@ pub fn act<A: Atlas + ?Sized>(
     Ok(out)
 }
 
-/// `hunk` put to rest where it is placed, or dropped whole cells to the
-/// first support (the integer settle), with its footprint clear.
 fn rest<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -307,11 +257,8 @@ fn rest<A: Atlas + ?Sized>(
         .ok_or_else(|| "nothing holds it inside the snap radius".into())
 }
 
-/// Cells by site, each with its material.
 type SiteCells = BTreeMap<SiteId, Vec<([i64; 3], u8)>>;
 
-/// The store cells `edit` reaches that hold solid now, by site: what a
-/// lift will open.
 fn solid_in<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,

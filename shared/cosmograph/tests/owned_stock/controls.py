@@ -1,4 +1,9 @@
-"""Finite compiled society-layer source faults. Root owns compilation and receipts.
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+CLI_DESCRIPTION = """Finite compiled society-layer source faults. Root owns compilation and receipts.
 
 describe only reads. apply/restore require an exact current-file SHA, replace
 one declared byte span, and print the complete inverse and resulting hashes.
@@ -10,11 +15,6 @@ enforces twice (custody contact and capacity, a repeated vote or application, a 
 owner's ambiguous strategy, a placement's owned-account guard) have no single-span fault: removing either alone changes nothing.
 """
 
-import argparse
-import hashlib
-import json
-from pathlib import Path
-
 CRATE = Path(__file__).resolve().parents[2]
 OWNERSHIP = "src/projects/ownership.rs"
 CONSENT = "src/projects/consent.rs"
@@ -22,7 +22,6 @@ CAPTURE = "src/projects/debit/capture.rs"
 DISPOSITION = "src/projects/debit/disposition.rs"
 STAGED = "src/stage/staged/projects.rs"
 FEATURELESS = "--no-default-features"
-# Faults that only a build without the society feature can catch (rulings 886, 893).
 FLAGS = {name: FEATURELESS for name in ("gate-open", "command-ungated", "query-ungated", "directive-ungated")}
 FAULTS = {
     "claims-exceed-source": (
@@ -348,7 +347,7 @@ def digest(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("action", choices=("describe", "apply", "restore"))
     parser.add_argument("fault", nargs="?", choices=FAULTS)
     parser.add_argument("--expected", help="mandatory exact current SHA for mutation")

@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Bounded effect attachments on actual meshed part faces. These faces may be
-//! hidden by another part or terrain. The depth renderer owns that occlusion.
-
 use isometer_core::PartId;
 use isometer_mesh::{BodyDependencyRevision, BodyMesh};
 use isometer_render::live_body::{LiveBody, posed_quad};
@@ -20,18 +11,13 @@ pub struct GlyphAnchor {
     pub selection: PartAddress,
     pub part: PartId,
     pub centre: [f32; 3],
-    /// Orthonormal face axes. `right × up` points along `normal`.
     pub right: [f32; 3],
     pub up: [f32; 3],
     pub normal: [f32; 3],
-    /// Full width and height of the chosen meshed rectangle in world units.
     pub extent: [f32; 2],
 }
 
 impl BodyLayer {
-    /// Largest meshed face per living part, ordered by PartId and capped at
-    /// 32. An explicit selection must match this body's current mesh revision.
-    /// Uses the configured pose for the next draw, before cutaway/occlusion.
     pub fn glyph_anchors(
         &mut self,
         body: &SceneBody<'_>,
@@ -69,7 +55,6 @@ pub(crate) fn anchors(
         let part_mesh = mesh
             .mesh_for(placement.volume)
             .ok_or("missing glyph attachment mesh")?;
-        // Stable first-face tie-break: mesher axis/direction/slice order.
         let mut largest = None;
         for (index, quad) in part_mesh.quads.iter().enumerate() {
             let area = u64::from(quad.size[0]) * u64::from(quad.size[1]);
@@ -93,8 +78,6 @@ pub(crate) fn anchors(
         }
         let right = right_edge.map(|v| v / width);
         let mut up = up_edge.map(|v| v / height);
-        // Quad::corners has reversed y-face winding; axis and polarity remain
-        // authoritative, so do not infer an outward normal from that winding.
         if quad.positive == (quad.axis == 1) {
             up = up.map(|v| -v);
         }

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     DEFAULT_MAX_GLYPHS, DEFAULT_MAX_JSON_BYTES, DEFAULT_MAX_VARIANTS, SCHEMA_VERSION, bounded_text,
     identifier,
@@ -34,7 +31,6 @@ impl Default for CanonLimits {
 #[serde(deny_unknown_fields)]
 pub struct GlyphDefinition {
     pub id: GlyphId,
-    /// Opaque Unicode; neither normalized nor used as identity.
     pub display: String,
     pub effect: EffectId,
 }
@@ -45,7 +41,6 @@ pub struct VariantDefinition {
     pub id: GlyphId,
     pub display: String,
     pub base: GlyphId,
-    /// Opaque modifier references. This kernel does not execute modifiers.
     pub modifiers: Vec<ModifierId>,
 }
 
@@ -61,8 +56,6 @@ pub struct CanonSpec {
     pub limits: CanonLimits,
 }
 
-/// One base whose effect reference moved between two revisions of the same
-/// canon. Identity and display are unchanged; only the correspondence moved.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CorrespondenceMove {
     pub glyph: GlyphId,
@@ -168,8 +161,6 @@ impl Canon {
             .map(|&i| self.spec.glyphs[i].effect.as_str())
     }
 
-    /// A new revision; source identity and mapping remain immutable. Seeded
-    /// SplitMix64 + rejection-sampled Fisher-Yates is reproducible, not secure.
     pub fn shuffled(&self, seed: u64, revision: u64) -> Result<Self, String> {
         if revision <= self.spec.revision {
             return Err("shuffle requires a newer canon revision".into());
@@ -197,9 +188,6 @@ impl Canon {
         Self::new(spec)
     }
 
-    /// The bases whose effect moved between two revisions of one canon, in
-    /// this canon's glyph order. Same canon identity and same base set are
-    /// required: a different canon is not a revision of this one.
     pub fn correspondence_diff(&self, other: &Canon) -> Result<Vec<CorrespondenceMove>, String> {
         if self.spec.id != other.spec.id {
             return Err("correspondence diff requires one canon identity".into());

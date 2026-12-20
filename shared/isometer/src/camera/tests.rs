@@ -1,26 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The camera parity suite, carried over from Mesocosm's `section/camera.rs`
-//! and `section/view.rs` with the product's `CameraMode` replaced by the bare
-//! forward vectors those presets produce.
-
 use super::*;
 
-/// Mesocosm's shipped slice thickness, used here as a representative depth.
 const SLAB_DEPTH: f32 = 16.0;
 const OBLIQUE_DEGREES: f32 = 20.0;
 
-/// The forward `CameraMode::Side` produces.
 const SIDE: [f32; 3] = [0.0, 0.0, -1.0];
-/// The forward `CameraMode::Across` produces.
 const ACROSS: [f32; 3] = [-1.0, 0.0, 0.0];
 
-/// The forward `CameraMode::Oblique` produces: yawed off `-z`, then pitched
-/// down, both by the same angle.
 fn oblique() -> [f32; 3] {
     let (yaw, pitch) = (OBLIQUE_DEGREES.to_radians(), OBLIQUE_DEGREES.to_radians());
     [
@@ -30,8 +15,6 @@ fn oblique() -> [f32; 3] {
     ]
 }
 
-/// The four terrarium horizontals, in the order a quarter turn visits them:
-/// east looks across `-x`, then south, west, north.
 const HORIZONTALS: [[f32; 3]; 4] = [
     [-1.0, 0.0, 0.0],
     [0.0, 0.0, -1.0],
@@ -39,8 +22,6 @@ const HORIZONTALS: [[f32; 3]; 4] = [
     [0.0, 0.0, 1.0],
 ];
 
-/// A terrarium forward at an arbitrary pitch: the same vector
-/// `camera_basis(mode, Some(pitch))` hands this crate.
 fn pitched(horizontal: [f32; 3], degrees: f32) -> [f32; 3] {
     let pitch = degrees.to_radians();
     [
@@ -61,7 +42,6 @@ fn camera(forward: [f32; 3], centre: [f32; 3], half: f32, aspect: f32) -> SlabCa
     }
 }
 
-/// The forward `SlabCamera::dimetric_2_1` produces: the board's locked lens.
 fn dimetric_forward() -> [f32; 3] {
     SlabCamera::dimetric_2_1([0.0; 3], 28.0, 1.78, SLAB_DEPTH)
         .expect("the preset frames")
@@ -74,36 +54,26 @@ fn all_presets() -> Vec<[f32; 3]> {
     presets
 }
 
-/// The window is the camera's box, so `across` keeps what it can see and
-/// drops what it cannot — the exact inverse of `side` on the same world.
 #[test]
 fn the_cull_window_turns_with_the_camera() {
     let centre = [0.0, 30.0, 0.0];
     let side = camera(SIDE, centre, 28.0, 1.78).window();
     let across = camera(ACROSS, centre, 28.0, 1.78).window();
 
-    // Far along x, on the cut plane in z: in shot side-on, behind the
-    // camera's own slab across.
     let along_x = [40.0, 30.0, 0.0];
     assert!(side.holds(along_x));
     assert!(!across.holds(along_x));
 
-    // And the other way about.
     let along_z = [0.0, 30.0, 40.0];
     assert!(!side.holds(along_z));
     assert!(across.holds(along_z));
 
-    // Whoever is being followed is in shot under every preset, which is what
-    // makes the captures comparable at all.
     for forward in all_presets() {
         let window = camera(forward, centre, 28.0, 1.78).window();
         assert!(window.holds(centre), "{forward:?} lost the centre");
     }
 }
 
-/// `side` is the control arm and has to stay the shipped framing: the
-/// generalized window must agree with the axis-aligned box the tree culled
-/// against before this crate existed.
 #[test]
 fn the_side_window_is_the_axis_aligned_box_it_replaces() {
     let (centre, half_height, aspect) = ([3.0, 30.0, -5.0], 28.0, 1.78);
@@ -127,8 +97,6 @@ fn the_side_window_is_the_axis_aligned_box_it_replaces() {
     }
 }
 
-/// Every basis the crate hands out is orthonormal. The frame the cull window
-/// tests against has to be the frame the tracer marches.
 #[test]
 fn every_basis_is_orthonormal() {
     for forward in all_presets() {
@@ -148,9 +116,6 @@ fn every_basis_is_orthonormal() {
     }
 }
 
-/// A level camera reaches exactly half the depth, and a tilted one reaches
-/// past it. The same exactness `CameraMode::slab_reach` asserts on the
-/// product side, restated on the vector the product hands over.
 #[test]
 fn a_level_camera_reaches_exactly_the_half_depth_it_always_did() {
     for forward in [SIDE, ACROSS] {
@@ -170,10 +135,6 @@ fn a_level_camera_reaches_exactly_the_half_depth_it_always_did() {
     );
 }
 
-/// The bedrock clamp's floor: a level camera frames exactly its half-height,
-/// and a tilted one frames more because its depth leans into the vertical.
-/// Read at the widest aspect a host clamps with, which is where Mesocosm's
-/// aspect-free `CameraMode::vertical_half` meets this one.
 #[test]
 fn a_tilted_camera_declares_the_extra_height_it_frames() {
     assert_eq!(camera(SIDE, [0.0; 3], 28.0, 1.0).vertical_half(), 28.0);
@@ -185,7 +146,6 @@ fn a_tilted_camera_declares_the_extra_height_it_frames() {
     );
 }
 
-/// A camera that cannot frame anything says so rather than drawing a void.
 #[test]
 fn a_camera_with_no_horizontal_forward_is_refused() {
     assert!(SlabCamera::new([0.0; 3], [0.0, -1.0, 0.0], 28.0, 1.78, 16.0).is_none());
@@ -200,8 +160,6 @@ fn a_camera_with_no_horizontal_forward_is_refused() {
     );
 }
 
-/// A `Bounds` cutaway rides beside the camera's own slab; a `Plane` replaces
-/// its front wall. Neither touches the world-vertical normal's level-ness.
 #[test]
 fn a_cutaway_is_carried_into_the_body_cut() {
     let plain = camera(oblique(), [4.0, 20.0, 7.0], 28.0, 1.0);
@@ -224,8 +182,6 @@ fn a_cutaway_is_carried_into_the_body_cut() {
     assert_eq!(clip.bounds, None);
 }
 
-/// The cut plane is world-vertical under every preset, and its interval is
-/// exactly the declared depth.
 #[test]
 fn the_cut_plane_is_vertical_and_exactly_one_depth_thick() {
     for forward in all_presets() {
@@ -235,9 +191,6 @@ fn the_cut_plane_is_vertical_and_exactly_one_depth_thick() {
     }
 }
 
-/// Rays start on the front wall and end on the far wall, for every turn and
-/// every pitch, and both ends fit the raster depth interval. Carried from
-/// `section/view.rs`.
 #[test]
 fn pitched_rays_start_and_end_on_the_same_standing_walls_as_body_clipping() {
     for pitch in [12.0, 45.0] {
@@ -276,8 +229,6 @@ fn pitched_rays_start_and_end_on_the_same_standing_walls_as_body_clipping() {
     }
 }
 
-/// The raster matrix and the traced rays agree about where a world point
-/// lands, at every pitch, depth and turn. Carried from `section/view.rs`.
 #[test]
 fn variable_pitch_and_depth_match_traced_rays_after_every_turn() {
     for pitch in [0.0, 12.0, 45.0] {
@@ -313,13 +264,6 @@ fn variable_pitch_and_depth_match_traced_rays_after_every_turn() {
     }
 }
 
-/// The plane cutaway reaches the body cut, not just the `ClipSlab` struct.
-///
-/// The section 7.2 case the extraction plan owed: `Bounds` was the only
-/// cutaway anything exercised. A world plane six voxels behind the body drops
-/// it from the pick even though the camera's own slab holds it, and the same
-/// plane at the camera's own front wall changes nothing — so the cut is the
-/// plane's, in world coordinates, and not a restatement of the slab.
 #[test]
 fn a_plane_cutaway_drops_the_near_side_of_a_body_cut() {
     use isometer_core::VolumeRef;
@@ -362,9 +306,6 @@ fn a_plane_cutaway_drops_the_near_side_of_a_body_cut() {
     );
 }
 
-/// The screen pair is the raster matrix read forwards: the centre lands on
-/// the centre, the frame edges land on ±1, and the pixel convention is the
-/// one a pick inverts.
 #[test]
 fn a_world_point_lands_where_the_raster_matrix_puts_it() {
     for look in [SIDE, ACROSS, oblique()] {
@@ -380,7 +321,6 @@ fn a_world_point_lands_where_the_raster_matrix_puts_it() {
         let ndc = camera.ndc_of(camera.centre).unwrap();
         assert!(ndc[0].abs() < 1e-5 && ndc[1].abs() < 1e-5, "{ndc:?}");
 
-        // One half-height up and one half-width right are the frame corners.
         let corner = [0, 1, 2].map(|axis| {
             camera.centre[axis]
                 + right[axis] * camera.half_height * camera.aspect
@@ -392,7 +332,6 @@ fn a_world_point_lands_where_the_raster_matrix_puts_it() {
             "{ndc:?}"
         );
 
-        // Top-left pixel origin, pixel centres, and nothing outside the frame.
         assert_eq!(camera.pixel_of(camera.centre, [64, 32]), Some([32, 16]));
         assert_eq!(camera.pixel_of(corner, [64, 32]), None);
         let inside = [0, 1, 2]
@@ -403,18 +342,12 @@ fn a_world_point_lands_where_the_raster_matrix_puts_it() {
     }
 }
 
-/// Isocosm's shipped `IsoGeometry` defaults, restated rather than imported:
-/// `isocosm-core` is the host's crate and this one stays neutral.
 const TILE_W: f32 = 32.0;
 const TILE_H: f32 = 16.0;
 const ELEV_STEP: f32 = 8.0;
-/// One tile is one world unit along each board axis.
 const TILE_LEN: f32 = 1.0;
-/// Where the board sits in the world; nothing about the lens depends on it.
 const BOARD_ORIGIN: [f32; 3] = [-3.25, 11.5, 7.75];
 
-/// The host's placement: columns along `+x`, rows along `+z`, elevation up,
-/// one elevation step being the world height `dimetric_2_1` derives.
 fn board_world(col: i32, row: i32, elev: i32) -> [f32; 3] {
     let step = TILE_LEN * (ELEV_STEP / TILE_H) * (2.0f32 / 3.0).sqrt();
     [
@@ -424,7 +357,6 @@ fn board_world(col: i32, row: i32, elev: i32) -> [f32; 3] {
     ]
 }
 
-/// `IsoGeometry::tile_to_screen` with the shipped 32 / 16 / 8 defaults.
 fn board_screen(col: i32, row: i32, elev: i32) -> [f32; 2] {
     [
         (col - row) as f32 * TILE_W * 0.5,
@@ -432,15 +364,10 @@ fn board_screen(col: i32, row: i32, elev: i32) -> [f32; 2] {
     ]
 }
 
-/// Pixels per world unit: `pixel_of`'s scale on a square-pixelled target.
 fn world_to_pixels(size: [u32; 2], half_height: f32) -> f32 {
     size[1] as f32 / (2.0 * half_height)
 }
 
-/// The preset framed onto a target of `size`, at the aspect that makes its
-/// pixels square — the only aspect at which a 2:1 claim means anything — and
-/// nudged half a pixel so a board tile's exact position lands on a pixel
-/// centre rather than on `pixel_of`'s rounding knife-edge.
 fn dimetric(centre: [f32; 3], size: [u32; 2], half_height: f32) -> SlabCamera {
     let aspect = size[0] as f32 / size[1] as f32;
     let camera = SlabCamera::dimetric_2_1(centre, half_height, aspect, SLAB_DEPTH)
@@ -453,18 +380,11 @@ fn dimetric(centre: [f32; 3], size: [u32; 2], half_height: f32) -> SlabCamera {
     }
 }
 
-/// The board through the preset is the board: every cell of a 9 by 9 by 3 grid
-/// lands where `tile_to_screen` puts it, to one scale and one translation,
-/// within a pixel. First at the scale that makes a board screen unit a pixel —
-/// the shipped lens — then at another, since the preset owes the angle, not
-/// the zoom.
 #[test]
 fn the_dimetric_preset_lands_board_tiles_where_iso_geometry_puts_them() {
     let size = [384u32, 256];
     for half_height in [4.0 * std::f32::consts::SQRT_2, 4.0] {
         let camera = dimetric(board_world(4, 4, 1), size, half_height);
-        // One board screen unit in pixels: a world x unit lies `1 / sqrt 2`
-        // along the camera's right, and half a tile width on the board.
         let scale = world_to_pixels(size, half_height) / (TILE_W * 0.5 * std::f32::consts::SQRT_2);
         let anchor = camera
             .pixel_of(board_world(4, 4, 1), size)
@@ -491,10 +411,6 @@ fn the_dimetric_preset_lands_board_tiles_where_iso_geometry_puts_them() {
     }
 }
 
-/// The 2:1 claim itself, on the projection rather than on a rounded pixel: a
-/// column step runs down-right and a row step down-left, each twice as far
-/// across as it falls — at 30 degrees of pitch, not the 26.565 the slope of
-/// the tile edge suggests.
 #[test]
 fn the_dimetric_board_axes_project_exactly_two_to_one() {
     let size = [384u32, 256];
@@ -511,7 +427,6 @@ fn the_dimetric_board_axes_project_exactly_two_to_one() {
         "45 degrees of azimuth, looking down the x = z diagonal: {forward:?}"
     );
 
-    // Screen offset in pixels between two world points, off the projection.
     let offset = |from: [f32; 3], to: [f32; 3]| {
         let (a, b) = (camera.ndc_of(from).unwrap(), camera.ndc_of(to).unwrap());
         [
@@ -537,12 +452,9 @@ fn the_dimetric_board_axes_project_exactly_two_to_one() {
     }
 }
 
-/// Elevation is the board's too: a raised cell sits directly above its ground
-/// cell, `elev_step` pixels per step, at the lens's own scale.
 #[test]
 fn a_raised_board_cell_projects_straight_up_by_the_elevation_step() {
     let size = [384u32, 256];
-    // One board screen unit is one pixel at this half height.
     let half_height = TILE_LEN * size[1] as f32 / (TILE_W * std::f32::consts::SQRT_2);
     let camera = dimetric(board_world(4, 4, 1), size, half_height);
     for (col, row) in [(0, 0), (4, 4), (8, 0), (0, 8), (8, 8), (2, 7)] {
@@ -563,9 +475,6 @@ fn a_raised_board_cell_projects_straight_up_by_the_elevation_step() {
     }
 }
 
-/// The preset is a camera like any other: it frames, its rays start on the
-/// front standing wall and end on the far one, its raster depth holds them,
-/// and its window keeps what it draws.
 #[test]
 fn the_dimetric_preset_seeds_its_rays_on_the_standing_walls() {
     let view = camera(dimetric_forward(), [3.0, 200.0, -7.0], 5.0, 1.0);
@@ -594,7 +503,6 @@ fn the_dimetric_preset_seeds_its_rays_on_the_standing_walls() {
     );
     assert!(view.window().holds(view.centre));
     assert!(view.vertical_half() > view.half_height);
-    // And it refuses the numbers `new` refuses.
     assert!(SlabCamera::dimetric_2_1([0.0; 3], 0.0, 1.5, SLAB_DEPTH).is_none());
     assert!(SlabCamera::dimetric_2_1([f32::NAN; 3], 8.0, 1.5, SLAB_DEPTH).is_none());
 }

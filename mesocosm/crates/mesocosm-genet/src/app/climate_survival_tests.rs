@@ -1,27 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate (ruling D26): the climate's strain scale against
-//! founding and the played line's survival, through the real startup path
-//! (the 60-tick witness and the native admission) with the product defaults
-//! (the crowding brake and `Limits::default()`) and the climate on. Prints one
-//! `CLIMATE` row per scale and seed: whether it founded and, if not, what
-//! refused it; the four lineages' living counts at ticks 100, 300 and 600;
-//! each line's peak and minimum after tick 100 (a run stops once the played
-//! line is dead, and says at which tick, so the other lines' figures are then partial); and the matter each strain
-//! term charged each lineage, per individual and tick, before tick 150.
-//! Ignored; run explicitly, release:
-//!
-//! `cargo test --release -p mesocosm-genet --lib climate_survival -- --ignored --nocapture`
-//!
-//! Knobs: `CLIMATE_SCALES` (`off;1;1/10;1/50`, split by `;`: `off` is no climate,
-//! `n/d` multiplies the three strain rates of the first cut, so `1/30` is the default), `CLIMATE_SEEDS` (`0-39` or `3,5,9`),
-//! `CLIMATE_TICKS` (600), `CLIMATE_THREADS` (8).
-
 use super::*;
 use cosmograph::{climate, rules::Climate};
 
-/// The full sunlight credit the ecology stages (`ecology::LIGHT`, not public).
 const LIGHT: u64 = 500;
 use mesocosm_runtime::world_rules::{WorldRules, with_climate};
 use std::collections::BTreeMap;
@@ -29,9 +8,6 @@ use std::collections::BTreeMap;
 const MARKS: [u64; 3] = [100, 300, 600];
 const DIAG_TICKS: u64 = 150;
 
-/// A scale of the three strain rates over the first cut's (a tenth of a matter
-/// a degree, a twentieth a point of thirst, a 5,000th a point of shade), which
-/// is what scale 1 means whatever the default now is; the default is 1/30.
 fn scaled([n, d]: [u32; 2]) -> Climate {
     let by = |[a, b]: [u32; 2]| [a * n, b * d];
     Climate { strain: by([1, 10]), drought: by([1, 20]), dim: by([1, 5_000]), ..Climate::default() }
@@ -55,7 +31,6 @@ fn counts(runtime: &Runtime) -> [u64; 4] {
     row
 }
 
-/// Matter each strain term charges each lineage this tick, `[heat, water, light]`.
 fn charged(runtime: &Runtime, into: &mut BTreeMap<usize, ([f64; 3], u64)>) {
     let sim = runtime.sim();
     let rules = &sim.genesis().rules;
@@ -111,7 +86,6 @@ fn measure(scale: &str, seed: u64, ticks: u64, authored: &mesocosm_runtime::Auth
         crate::played::demo_step(&mut runtime, step);
         step += 1;
         let tick = runtime.sim().state().tick;
-        // A loop that takes no tick for many steps is waiting on a question the demo cannot answer.
         stalled = if tick == before { stalled + 1 } else { 0 };
         before = tick;
         if stalled > 300 {
@@ -121,7 +95,6 @@ fn measure(scale: &str, seed: u64, ticks: u64, authored: &mesocosm_runtime::Auth
         last = counts(&runtime);
         if tick > 100 { for k in 0..4 { peak[k] = peak[k].max(last[k]); low[k] = low[k].min(last[k]); } }
         while marks.peek().is_some_and(|m| **m <= tick) { at.push((*marks.next().unwrap(), last)); }
-        // A played line that has died stays dead: stop, and let the later marks read as it is.
         if last[1] == 0 {
             gone = Some(tick);
             low[1] = 0;
@@ -155,8 +128,6 @@ fn climate_survival_over_scales_and_seeds() {
     }); });
 }
 
-/// The measurement's scale of 1/30 is the climate a world gets, so a change to
-/// the default's rates is a change to what was measured.
 #[test]
 fn the_measurements_thirtieth_is_the_default_climate() {
     assert_eq!(scaled([1, 30]), Climate::default());

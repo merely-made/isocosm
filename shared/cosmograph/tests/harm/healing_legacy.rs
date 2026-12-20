@@ -1,11 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use serde::Serialize;
 
-/// The exact Part field order before ruling 810's loss records. This is
-/// a hashing control, never a bypass of a stored save's verification.
 #[derive(Serialize)]
 struct PreviousPart<'a> {
     traits: &'a BTreeSet<Key>,
@@ -69,8 +64,6 @@ fn absent_loss_records_preserve_the_previous_json_and_postcard_preimages() {
             state_witness::hash_value(&old).unwrap(),
             state_witness::hash_value(&p).unwrap()
         );
-        // JSON is the native stored Part format; postcard is its witness
-        // preimage, not a native Part archive decoder.
         let loaded: Part = serde_json::from_slice(&serde_json::to_vec(&old).unwrap()).unwrap();
         assert_eq!(loaded, p);
     }

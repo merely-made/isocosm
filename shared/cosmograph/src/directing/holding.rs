@@ -1,34 +1,22 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A handle for a lineage that has no critter body (cases 1216, 1217, 1221,
-//! 1223, 1224, 1226): a participant holds a surface lineage or a world-class
-//! one, steers a surface by its gene switches, and turns the world's cycles
-//! within the bound the climate sets. A critter lineage is taken, never held.
-
 use super::WORLD;
 use crate::{Result, schema::*, simulation::Simulation, spread};
 use std::collections::BTreeSet;
 
 impl Simulation {
-    /// The lineages `participant` holds, in key order.
     pub fn holds(&self, participant: Id) -> Vec<Key> {
         let held = self.state.lineages.iter().filter(|(_, l)| l.held.contains(&participant));
         held.map(|(key, _)| key.clone()).collect()
     }
 
-    /// The participants that hold `lineage`, lowest first (case 1221).
     pub fn holders(&self, lineage: &str) -> Vec<Id> {
         let held = self.state.lineages.get(lineage).map(|l| l.held.iter().copied());
         held.into_iter().flatten().collect()
     }
 
-    /// Whether `lineage` is a registered surface.
     pub fn is_surface(&self, lineage: &str) -> bool {
         self.state.spreads.identities.contains(&spread::Identity::Surface(lineage.into()))
     }
 
-    /// `participant` holds `lineage`, beside whoever else does (case 1221).
     pub(crate) fn hold(&mut self, participant: Id, lineage: &str) -> Result<()> {
         self.participant(participant)?;
         let surface = self.is_surface(lineage);
@@ -45,7 +33,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// `participant` lets go of `lineage`.
     pub(crate) fn unhold(&mut self, participant: Id, lineage: &str) -> Result<()> {
         self.participant(participant)?;
         let line = self.state.lineages.get_mut(lineage).ok_or("the lineage is unknown")?;
@@ -64,8 +51,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// A holder's standing stance on a surface: the same switch an authored
-    /// `spread::Command::Switch` makes, conserved and checked as it is.
     pub(crate) fn steer(&mut self, participant: Id, lineage: &str,
         on: &BTreeSet<Key>, off: &BTreeSet<Key>) -> Result<String> {
         self.require_held(participant, lineage)?;
@@ -73,8 +58,6 @@ impl Simulation {
         self.spread(&switch)
     }
 
-    /// A holder of a world-class lineage shifts every temperature by `shift`
-    /// degrees, within the climate's bound; nought puts the cycles back.
     pub(crate) fn turn(&mut self, participant: Id, lineage: &str, shift: i32) -> Result<()> {
         self.require_held(participant, lineage)?;
         if self.state.lineages.get(lineage).is_none_or(|l| l.kingdom != WORLD) {

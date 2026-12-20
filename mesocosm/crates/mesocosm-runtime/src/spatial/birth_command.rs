@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Actual dev ForceBirth uses the same authored newborn geometry as the clock.
-
 use super::*;
 use cosmograph::{Command, spatial::{BirthPreparation, BirthResolution}};
 

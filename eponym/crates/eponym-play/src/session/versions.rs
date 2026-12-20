@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::*;
 
 pub(super) fn validate_game_version(save: &SessionSave) -> Result<(), SessionError> {

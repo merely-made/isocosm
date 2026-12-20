@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Presentation surfaces over declared anatomy. Drawing and picking share the
-//! same bounded field; none of these floating point values enters a body save.
 use crate::live_body::{BodyHit, BodyQueryError, ClipSlab};
 use bytemuck::{Pod, Zeroable};
 use glam::{Quat, Vec3};
@@ -20,8 +15,6 @@ pub use anatomy::{AnatomyStats, from_anatomy, two_bone, walking_anatomy};
 pub use gait::Gait;
 pub use gpu::{Frame, Renderer};
 
-/// GPU layout, also evaluated by the CPU picker. Kind 0 is a rounded box;
-/// kind 1 is a capsule. Quaternion maps local coordinates into world space.
 #[derive(Clone, Copy, Debug, Pod, Zeroable)]
 #[repr(C)]
 pub struct Primitive {
@@ -50,7 +43,6 @@ impl Primitive {
             meta: [0, part.0, 0, 0],
         }
     }
-    /// A curved skin inscribed in the part's three declared radii.
     pub fn ellipsoid(part: PartId, centre: Vec3, half: Vec3, rotation: Quat, colour: [f32; 3]) -> Self {
         let mut primitive = Self::rounded_box(part, centre, half, rotation, 0.0, colour);
         primitive.meta[0] = 2;
@@ -78,8 +70,6 @@ impl Primitive {
         if self.meta[0] == 2 {
             let unit = p / radii;
             let k = unit.length();
-            // Outside, the tangent plane at the radial surface point gives
-            // a conservative step. Inside, scale by the smallest radius.
             if k > 1.0 { return (k - 1.0) * k / (unit / radii).length(); }
             return (k - 1.0) * radii.min_element();
         }
@@ -131,8 +121,6 @@ impl Surface {
             min = min.min(a);
             max = max.max(b);
         }
-        // Repeated polynomial unions approach, but never exceed, k below
-        // the nearest constituent distance. Padding by k bounds every part count.
         let padding = self.blend;
         (!self.parts.is_empty()).then_some(((min - padding).to_array(), (max + padding).to_array()))
     }
@@ -148,8 +136,6 @@ impl Surface {
         };
         subset.bounds()
     }
-    /// Returns distance and the largest local contributor, using the same
-    /// stable order and tie policy as the shader.
     pub fn sample(&self, point: [f32; 3]) -> (f32, PartId) {
         let mut d = f32::INFINITY;
         let mut owner = PartId(0);

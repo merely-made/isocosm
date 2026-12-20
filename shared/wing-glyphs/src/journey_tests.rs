@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 use crate::{CanonSpec, GlyphDefinition, VariantDefinition};
 
@@ -300,7 +298,6 @@ fn a_grant_keeps_the_revision_it_was_accepted_under_and_refuses_an_older_one() {
         "grant revision precedes the founding canon"
     );
     assert_eq!(j.snapshot(), before);
-    // Eligibility and the ascension basis never read a revision.
     j.grant_at_revision("glyph:c", provenance("c"), 2, VariantPolicy::AcquireBase, 9)
         .unwrap();
     assert!(j.eligibility().can_ascend);

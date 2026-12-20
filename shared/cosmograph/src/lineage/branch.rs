@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ecological branches travel with a family (1338). An ecological region
-//! is re-derived from the sites; neither its name nor its current borders
-//! can assign ancestry. A founding can put members of the same lineage on
-//! different branches. Naming a species still takes Speciate.
-
 use crate::{
     Result, Simulation,
     schema::{Entity, Id, Key, Lineage, Method, Provenance, Tick, Varied},
@@ -16,7 +8,6 @@ use std::{collections::BTreeMap, sync::Arc};
 
 pub mod isolation;
 
-/// The original lineage scopes a branch name, even after speciation.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Branch {
@@ -25,7 +16,6 @@ pub struct Branch {
 }
 
 impl Entity {
-    /// The inherited branch, including while travelling or dormant.
     pub fn branch(&self) -> Option<&Branch> {
         match &self.provenance {
             Provenance::Branched { branch, .. } => Some(branch),
@@ -33,10 +23,7 @@ impl Entity {
         }
     }
 
-    /// Every birth path starts from the parent. Biological variation is
-    /// developed by the ordinary birth rules; only ancestry is copied here.
     pub(crate) fn inherit_birth(&mut self) {
-        // A clone of a parent never brings along its bills or spent routes.
         self.work = None;
         let born = self.lineage.clone();
         self.provenance = match &self.provenance {
@@ -67,13 +54,6 @@ pub(crate) fn validate(entity: &Entity, lines: &BTreeMap<Key, Lineage>) -> Resul
 }
 
 impl Genesis {
-    /// Assign a founder to an ecological branch of its line. Callers can
-    /// name the same branch on several founders with different trait draws.
-    /// Only the selected member leaves its founding cohort. This is part
-    /// of genesis, not an action that can rewrite a living world's descent.
-    ///
-    /// # Errors
-    /// Refuses an unknown or ineligible founder, invalid key or reassignment.
     pub fn found_branch(&mut self, member: Id, key: Key) -> Result<()> {
         crate::validation::key(&key)?;
         let e = self.population.get(member).ok_or("unknown branch founder")?;
@@ -92,8 +72,6 @@ impl Genesis {
     }
 }
 
-/// What a body realized at development, not the current state of its
-/// switches, food stores or learned habits. Keep correlated traits together.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Variant {
     pub segments: Vec<u8>,
@@ -102,9 +80,6 @@ pub struct Variant {
     pub drawn: Option<u64>,
 }
 
-/// The same living count and reproductive credit as drift, summed over
-/// members of this branch with this variant. Locations are a separate
-/// reading: crossing a border cannot score as a birth.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Evidence {
     pub living: u64,
@@ -112,10 +87,6 @@ pub struct Evidence {
     pub residents: BTreeMap<Id, u64>,
 }
 
-/// Selection evidence by inherited branch and expressed variant in a
-/// current lineage. Transit never removes a member from its branch.
-/// Unassigned members stay in ordinary lineage drift; a site is never
-/// substituted for a missing branch. This reading cannot create species.
 pub fn selection(sim: &Simulation, lineage: &str, since: Tick) -> BTreeMap<Branch, BTreeMap<Variant, Evidence>> {
     let mut by_branch = BTreeMap::<Branch, BTreeMap<Variant, Evidence>>::new();
     for (id, weight) in super::drift::weights(sim, lineage, since) {

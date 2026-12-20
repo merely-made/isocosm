@@ -1,5 +1,3 @@
-//! The look editor: cancel leaves the table, accept writes it, reopen reads it.
-
 use super::*;
 
 fn first_token(ui: &UiState) -> Token {
@@ -45,7 +43,6 @@ fn choosing_the_class_own_layer_clears_the_override() {
     ui.set_look_class("hero");
     ui.set_look_layer("hair", "hair:long");
     assert_eq!(ui.look.appearance.layers.len(), 1);
-    // hero's own hair: the slot follows the pack again.
     ui.set_look_layer("hair", "hair:short");
     assert!(ui.look.appearance.is_empty());
 }

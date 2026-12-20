@@ -1,6 +1,3 @@
-//! Moves planned at one revision and walked at another, and height in each
-//! edition's terms.
-
 use super::tests::{CPS, ROCK, boxed, flat, ground, lattice, window};
 use super::*;
 use isocosm_core::lattice::{Spot, Square};
@@ -16,7 +13,6 @@ fn spot(col: i32, row: i32, floor: i64) -> Spot {
     }
 }
 
-/// A straight path along a row from column 0 to column 7, all at `floor`.
 fn along(row: i32, floor: i64, revision: isocosm_core::lattice::OccupancyRevision) -> PlannedMove {
     PlannedMove {
         from: spot(0, row, floor),
@@ -44,11 +40,8 @@ fn a_stale_move_stops_at_the_last_spot_it_still_reaches() {
         let planned = along(row, g, readings.revision());
         let (x, z) = (i64::from(wall) * C, i64::from(row) * C);
         let mut edits = vec![match kind {
-            // Half the square walled: blocked.
             0 => boxed(Op::Fill(ROCK), [x, g, z], [x + C / 2, g + 10, z + C]),
-            // The whole square walled: its only spot is on top.
             1 => boxed(Op::Fill(ROCK), [x, g, z], [x + C, g + 10, z + C]),
-            // A slab three cells up: headroom under the band.
             _ => boxed(Op::Fill(ROCK), [x, g + 3, z], [x + C, g + 5, z + C]),
         }];
         if rubble > 0 {
@@ -67,7 +60,6 @@ fn a_stale_move_stops_at_the_last_spot_it_still_reaches() {
             Stop::Unreachable { square },
             Stop::Low { square },
         ][kind];
-        // The rubble before the wall is a step up: the walk stands on it.
         let expected = Walked {
             at: spot(wall - 1, row, g + rubble),
             steps: wall as usize - 1,
@@ -75,7 +67,6 @@ fn a_stale_move_stops_at_the_last_spot_it_still_reaches() {
         };
         assert_eq!(walked, expected, "seed {seed}");
         seen[kind] += 1;
-        // Control: the readings it was planned at walk it to the end.
         let unchanged = walk(&old, Edition::Pf2e, Size::Medium, &planned, spent);
         assert_eq!(
             unchanged,
@@ -98,7 +89,6 @@ fn a_body_whose_floor_is_carved_away_falls_by_the_edition() {
         (Edition::Pf2e, Damage::Flat(6)),
     ] {
         let g = ground(&window(&grid, &[]));
-        // A bridge over squares 2 to 5 of row 1, its floor ten cells up.
         let mut v = window(
             &grid,
             &[boxed(
@@ -119,7 +109,6 @@ fn a_body_whose_floor_is_carved_away_falls_by_the_edition() {
         v.apply(&grid, 0, &e).unwrap();
         let dirty = v.drain_dirty();
         readings.update(&v, &dirty);
-        // Standing on the carved span: it falls ten cells, twelve feet.
         let fell = Fall { feet: 12, damage };
         assert_eq!(
             drop(&readings, edition, spot(4, 1, g + 10)),
@@ -133,7 +122,6 @@ fn a_body_whose_floor_is_carved_away_falls_by_the_edition() {
                 stop: Some(Stop::Fell { fall: fell })
             }
         );
-        // Walking onto it from the start: the gap stops the walk.
         assert_eq!(
             walk(&readings, edition, Size::Medium, &planned, 0),
             Walked {
@@ -144,7 +132,6 @@ fn a_body_whose_floor_is_carved_away_falls_by_the_edition() {
                 })
             }
         );
-        // Control: the bridge standing, nobody falls and the walk ends.
         assert_eq!(drop(&old, edition, spot(4, 1, g + 10)), None);
         assert_eq!(
             walk(&old, edition, Size::Medium, &planned, 2),
@@ -164,14 +151,11 @@ fn steps_read_as_each_edition_states_them() {
     assert_eq!(Edition::from_pack("ars-magica"), None);
     let rule = Edition::Pf2e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
     assert_eq!(rule.step, 2);
-    // A rise within the step is a walk either way.
     for e in [Edition::Srd5e, Edition::Pf2e] {
         assert_eq!(step(e, &rule, CPS, 0, 2, false), Step::Walk);
         assert_eq!(step(e, &rule, CPS, 2, 0, false), Step::Walk);
         assert_eq!(step(e, &rule, CPS, 4, 0, false), Step::Refused);
     }
-    // A square's rise, five feet: 5e climbs at a foot a foot, PF2e's Stride
-    // climbs nothing; a climbing speed climbs at no extra cost.
     assert_eq!(
         step(Edition::Srd5e, &rule, CPS, 0, 4, false),
         Step::Climb { extra_feet: 5 }

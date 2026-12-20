@@ -1,20 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A pass visits the groups stored when it began. An act that splits one
-//! leaves pieces, so the pass keeps each split group's span and still
-//! visits it whole, as a scan over the groups it began with would.
-
 use crate::{population::Population, schema::*};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug)]
 pub(crate) struct Pass {
-    /// Identities from here on were born during the pass.
     pub(super) bound: Id,
     split: BTreeMap<Id, u64>,
     pub(crate) births: Option<BirthPass>,
-    /// Debug builds keep every span, to check each one the pass reads.
     #[cfg(debug_assertions)]
     began: BTreeMap<Id, u64>,
 }
@@ -46,8 +37,6 @@ impl Pass {
         (id < first + count).then_some((first, count))
     }
 
-    /// The original candidate span, including all pieces of a split group
-    /// once, and excluding members born during this pass.
     pub(crate) fn target_span(&self, population: &Population, id: Id) -> Option<(Id, u64)> {
         if id >= self.bound {
             return None;
@@ -59,8 +48,6 @@ impl Pass {
         (id < first + group.count).then_some((first, group.count.min(self.bound - first)))
     }
 
-    /// Keeps the span of the group holding `id`, before an act lifts `id`
-    /// out of it.
     pub(crate) fn lifting(&mut self, population: &Population, id: Id) {
         if id >= self.bound || self.span(id).is_some() {
             return;
@@ -73,7 +60,6 @@ impl Pass {
         }
     }
 
-    /// The span, when the pass began, of the group now starting at `first`.
     pub(super) fn origin(&self, population: &Population, first: Id) -> (Id, u64) {
         let span = self
             .span(first)

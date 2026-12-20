@@ -1,17 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! SP5's border clause: a crossing the profile says passes reads passable
-//! in the joined volumes, one it says climbs passes only a climber, and one
-//! it says stops passes nobody dry. Each beside a control that must fail.
-
 use super::*;
 use crate::border::{Span, across_cell, cells, cells_with, edge_cell, spans};
 use crate::fixture::Grid;
 use crate::{Atlas, SPANS};
 
 const SIDE: i64 = 64;
-/// A climb of nothing, so every step shows as a climb.
 const FLAT: Climb = Climb { rise: 0, run: 1 };
 
 fn rules() -> Rules {
@@ -30,7 +22,6 @@ fn body(climb: u32, wades: bool) -> Body {
     }
 }
 
-/// What the joined volumes say of one cell of site 0's east side.
 fn read(grid: &Grid, t: i64) -> Span {
     let (_, b) = grid.border(0, 1).unwrap();
     let [x, z] = edge_cell(1, t, SIDE);
@@ -62,7 +53,6 @@ fn every_border_cell_reads_in_the_volume_as_the_lift_classes_it() {
                 Span::Climbs { .. } => 1,
                 Span::Stops => 2,
             }] += 1;
-            // Control: a reading blind to water disagrees where it lies.
             blind += u32::from(unwet[t as usize] != volume);
         }
     }
@@ -119,7 +109,6 @@ fn a_route_runs_from_one_site_into_the_next() {
     let all = || pn.passages.values().chain(pf.passages.values()).chain(&joined);
     let walker = body(64, true);
     assert!(route_over(all(), from, to, |p| walker.fits(p).is_some()).is_some());
-    // Control: without the join the sites are islands.
     let apart = pn.passages.values().chain(pf.passages.values());
     assert!(route_over(apart, from, to, |p| walker.fits(p).is_some()).is_none());
 }

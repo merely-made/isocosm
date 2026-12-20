@@ -1,16 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A founding distribution. Kingdoms are drawn without replacement. Each
-//! kingdom independently draws its richness; no lineage has a founding parent.
 use crate::{Founding, Result, draw, ecology::Role};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-/// The founding mechanisms shipped by the sim. Kingdom identities in worlds
-/// and in the eligible pool remain namespaced keys.
 pub enum FoundingForm {
     Plant,
     Animal,
@@ -110,20 +103,11 @@ impl KingdomDraw {
     }
 }
 
-/// The ways of making a living a kingdom may weigh, with the role each
-/// founds: the paces the sim's ecology has.
 pub const LIVINGS: [&str; 5] = ["fix", "graze", "hunt", "forage", "rot"];
 const ROLES: [Role; 5] = [Role::Producer, Role::Grazer, Role::Predator, Role::Omnivore, Role::Decomposer];
 
-/// Of a world's bodied founders, the share that must fix, as a fraction:
-/// tissue enters a world only through fixing, so one drawn with too few
-/// fixers has nothing under what eats.
 const FIXERS: [usize; 2] = [2, 5];
 
-/// The living each of `forms` founds, by lineage index. Each is drawn by its
-/// kingdom's weights. Where fewer than [`FIXERS`] of them fix, founders are
-/// turned to fixing in a drawn order, those whose kingdom weighs fixing at
-/// all first, until enough do: a world of fungi alone gets its lichens.
 pub(crate) fn livings(seed: u64, forms: &[FoundingForm]) -> Vec<Role> {
     let catalog = crate::catalog::catalog();
     let weight = |form: FoundingForm, living: &str| {
@@ -153,8 +137,6 @@ pub(crate) fn livings(seed: u64, forms: &[FoundingForm]) -> Vec<Role> {
     for i in turn.into_iter().take(needed.saturating_sub(fixing)) {
         roles[i] = Role::Producer;
     }
-    // A mouth for living plant tissue has nothing to eat in a world drawn
-    // without plants: such a founder hunts what is there.
     if !forms.contains(&FoundingForm::Plant) {
         for role in roles.iter_mut().filter(|r| **r == Role::Grazer) {
             *role = Role::Predator;
@@ -164,8 +146,6 @@ pub(crate) fn livings(seed: u64, forms: &[FoundingForm]) -> Vec<Role> {
 }
 
 impl Founding {
-    /// Project an editor draft into a different draw without assigning an
-    /// authored plant map to a fungus that now has its old numeric key.
     pub fn carry_body_edits(&mut self, previous: &Founding) -> Result<()> {
         let slots = |f: &Founding| -> Result<Vec<String>> {
             let Some(draw) = f.repertoire.as_ref().and_then(|r| r.kingdom_draw.as_ref()) else {
@@ -248,8 +228,6 @@ impl Founding {
         }
         Ok(Some((f, roster)))
     }
-    /// The form each bodied lineage was drawn as, by lineage index; empty
-    /// where the founding draws no kingdoms.
     pub(crate) fn forms(&self) -> Vec<FoundingForm> {
         let Some(r) = &self.repertoire else { return Vec::new() };
         if !r.bodied_kingdoms.is_empty() {
@@ -260,17 +238,10 @@ impl Founding {
         bodied.flat_map(|(form, n)| std::iter::repeat_n(form, n as usize)).collect()
     }
 
-    /// The kingdom lineage `i` is of: the one it was drawn as, which is its
-    /// tissue and its weights and says nothing of how it lives (case 1219),
-    /// or, where the founding draws none, the one its role is generated in.
     pub(crate) fn kingdom_key(&self, i: u32) -> &'static str {
         self.forms().get(i as usize).map_or_else(|| self.role(i).kingdom(), |form| form.key())
     }
 
-    /// How lineage `i`'s founder makes its living. Where kingdoms are drawn
-    /// it is drawn too, by the weights its kingdom gives each way
-    /// (`catalog::Kingdom::living`), so any kingdom may found any living;
-    /// then held to what a world needs to run at all ([`livings`]).
     pub(crate) fn role(&self, i: u32) -> Role {
         let forms = self.forms();
         match forms.get(i as usize) {

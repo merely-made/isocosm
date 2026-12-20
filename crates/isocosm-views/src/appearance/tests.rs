@@ -22,8 +22,6 @@ fn look(slot: &str, layer: &str, index: u8, colour: Rgb) -> TokenAppearance {
 
 #[test]
 fn every_sprite_a_save_can_hold_is_a_core_class() {
-    // The names tokens were saved under before looks existed (ruling 1022: no
-    // save migration), and every one resolves.
     let library = Library::core();
     for sprite in ["knight", "hero", "scavenger", "traveler", "goblin", "orc", "skeleton", "wolf"] {
         let resolved = library.resolve(sprite, None, &[]).unwrap();
@@ -38,7 +36,6 @@ fn a_reskin_reaches_what_the_token_did_not_override() {
     let own = look("hair", "hair:long", 0, [1, 2, 3]);
     let before = library.resolve("hero", Some(&own), &[]).unwrap();
 
-    // A campaign pack redeclares the body layer and the default shirt.
     let reskin = r##"
         [palettes.default]
         colours = ["#000000", "#00ff00"]
@@ -49,10 +46,8 @@ fn a_reskin_reaches_what_the_token_did_not_override() {
     let after = library.resolve("hero", Some(&own), &[]).unwrap();
 
     assert_ne!(before.key, after.key);
-    // Not overridden: the shirt and the body come from the reskin.
     assert_eq!(after.palette.color(1), [0, 255, 0]);
     assert_eq!(after.voxels.filled(), 10 * 24 * 8, "the reskin's body fills the frame");
-    // Overridden: the token's own skin colour and its long hair stay.
     assert_eq!(after.palette.color(0), [1, 2, 3]);
     assert_eq!(library.slot_layer("hero", Some(&own), "hair"), Some("hair:long"));
 }
@@ -64,7 +59,6 @@ fn an_equipped_item_draws_its_bound_layer_over_the_class() {
     let armed = library.resolve("hero", None, &[item("srd5e:longsword", "main")]).unwrap();
     assert!(armed.voxels.filled() > bare.voxels.filled());
     assert_ne!(bare.key, armed.key);
-    // An item no pack binds a sort for changes nothing.
     let plain = library.resolve("hero", None, &[item("srd5e:torch", "main")]).unwrap();
     assert_eq!(plain.key, bare.key);
 }
@@ -74,7 +68,6 @@ fn a_missing_layer_is_an_error_not_a_hatless_token() {
     let library = Library::core();
     let own = look("hair", "hair:none-declared", 0, [0, 0, 0]);
     assert!(library.resolve("hero", Some(&own), &[]).is_err());
-    // An empty choice is nothing, and resolves.
     let bald = look("hair", "", 0, [0, 0, 0]);
     assert!(library.resolve("hero", Some(&bald), &[]).is_ok());
 }
@@ -109,7 +102,6 @@ fn the_core_packs_vox_layer_loads_and_draws() {
     let hooded = library.resolve("hero", Some(&look("hair", "hair:hood", 0, [9, 9, 9])), &[]).unwrap();
     let bare = library.resolve("hero", Some(&look("hair", "", 0, [9, 9, 9])), &[]).unwrap();
     assert!(hooded.voxels.filled() > bare.voxels.filled() + 40, "the hood's cloth is drawn");
-    // Colour slot 10 in the file is palette index 9, the hood's cloth.
     assert!(hooded.voxels.iter().any(|(_, _, _, index)| index == 9));
 }
 
@@ -127,7 +119,6 @@ fn material_make_and_condition_each_change_an_items_look() {
         assert_ne!(look.key, plain.key, "{what} changes the look");
         assert_eq!(look.voxels.filled() > 0, true);
     }
-    // An open key no pack maps falls back to the sort's own material.
     let unknown = ItemLook { material: Some("no-such-metal".into()), ..base.clone() };
     assert_eq!(library.resolve_item(&unknown).unwrap().key, plain.key);
 }
@@ -167,7 +158,6 @@ fn a_weapon_in_the_off_hand_is_mirrored_and_armour_wears_over_the_body() {
 
 #[test]
 fn every_core_class_carries_the_baseline_style() {
-    // Case 1190: a tag per class, resolving through the shared table.
     let library = Library::core();
     assert!(library.classes().count() > 0);
     for class in library.classes() {
@@ -188,14 +178,12 @@ fn a_class_tag_resolves_and_an_unknown_tag_is_refused() {
         )
         .unwrap();
     assert_eq!(library.style("wolf").display, film);
-    // A class with no tag, and a name no pack binds, take the baseline.
     assert_eq!(library.style("moth"), Style::default());
     assert_eq!(library.style("griffin"), Style::default());
 
     let before = library.fingerprint();
     let unknown = library.overlay("[classes.orc]\npalette = \"default\"\nstyle = \"fog\"\n", &no_files);
     assert!(unknown.unwrap_err().contains("undeclared style \"fog\""));
-    // Refused before anything is laid over.
     assert_eq!(library.fingerprint(), before);
     assert_eq!(library.style("orc"), Style::default());
     assert!(library.overlay("[styles.sepia]\ndisplay = \"sepia\"\n", &no_files).is_err());

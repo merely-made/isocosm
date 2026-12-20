@@ -1,22 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! G1's projection receipt: world bricks feed the same greedy mesher
-//! bodies do. One truth, two consumers, no conversion layer beyond a
-//! byte copy into `Volume`'s layout.
-
 use isometer_core::{
     fixtures,
     ground::{BRICK, Ground},
 };
 use isometer_mesh::{Volume, mesh_volume};
 
-/// A brick's materials as a mesh volume. The brick is y-major (y, z, x);
-/// `Volume::get(x, y, z)` indexes x + y*sx + z*sx*sy, so this walks the
-/// brick in the volume's order rather than assuming the layouts agree.
 fn volume_of(ground: &Ground, key: [i16; 3]) -> Option<Volume> {
     let (brick, _origin) = ground.brick_materials(key)?;
     let side = BRICK as u32;
@@ -70,7 +57,7 @@ fn a_carve_changes_exactly_its_bricks_meshes() {
         let now = mesh_volume(&volume_of(&ground, key).unwrap()).quads;
         let then = before.get(&key);
         if dirty.contains(&key) {
-            continue; // May differ; the point is the clean ones may not.
+            continue;
         }
         assert_eq!(Some(&now), then, "clean brick {key:?} changed its mesh");
     }

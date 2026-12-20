@@ -1,4 +1,3 @@
-//! Private terminal consumer for authored generator-pack manifests.
 #![deny(clippy::all)]
 #[path = "../pack_author/mod.rs"]
 mod author;

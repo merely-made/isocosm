@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native declarations and finite, recorded game geometry resolutions.
-
 use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use crate::{Result, Session, Command, schema::*, simulation::{Simulation, Work}};
@@ -14,7 +9,6 @@ pub use geometry::{Geometry, Window};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Change { Carve, Deposit { material: Key } }
 
-/// The native action, independent of the game's chosen edit shape.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Request {
     pub action: Key,
@@ -35,7 +29,6 @@ pub struct Request {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Resolution { pub request: Request, pub geometry: Geometry }
 
-/// A read-only native snapshot at the unresolved action, never a new owner.
 #[derive(Clone, Debug)]
 pub struct Pending { pub request: Request, pub sim: Box<Simulation> }
 
@@ -72,7 +65,6 @@ impl Resolutions {
 
 pub enum Preparation { Pending(Pending), Ready(Prepared) }
 
-/// Publication checks that the original native Session has not changed.
 pub struct Prepared { candidate: Session, source: Key, pub work: Work, flows: Vec<crate::flows::Flow> }
 
 pub(crate) fn source(session: &Session) -> Key {
@@ -91,7 +83,6 @@ impl Prepared {
 }
 
 impl Session {
-    /// Repeated preflight starts from this same source; nothing is spent here.
     pub fn prepare_geometry(&self, ticks: Tick, inputs: &[Resolution]) -> Result<Preparation> {
         let mut candidate = self.clone();
         let command = Command::AdvanceGeometry { ticks, resolutions: inputs.to_vec() };
@@ -128,7 +119,6 @@ impl Session {
         }
         candidate.sim.geometry_resolutions = Resolutions::default();
         candidate.sim.geometry_resolutions.work = Some(work);
-        // Work's evaluation count varies by execution mode; accepted time does not.
         let outcome = format!("geometry advanced {ticks}");
         *self = candidate;
         Ok(outcome)

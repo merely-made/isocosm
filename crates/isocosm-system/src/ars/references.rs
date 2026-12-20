@@ -1,4 +1,3 @@
-//! Browsable source sections from the campaign's selected books.
 use isocosm_campaign::EditionPack;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -20,7 +19,6 @@ pub struct Section {
     pub title: String,
     pub first: u32,
     pub last: u32,
-    /// Verbatim mechanics from this source section for browsing.
     pub parameters: Option<Parameters>,
 }
 
@@ -52,7 +50,6 @@ impl Section {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(from = "(Vec<ParameterLine>, ParameterLine)")]
 pub struct Parameters {
-    /// One compact source line, or the separate Arts and level headings from the core.
     pub arts_and_level: Vec<ParameterLine>,
     pub range_duration_target: ParameterLine,
 }

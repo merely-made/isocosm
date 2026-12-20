@@ -1,11 +1,3 @@
-//! Starting and pumping a table shared with invited peers (isocosm case 1060).
-//!
-//! `--host --handoff DIR` hosts the opened campaign: the owner's family card
-//! goes into DIR, and each guest contact file found there is invited.
-//! `--join DIR` joins as a guest from DIR. `--persona NAME` speaks as that
-//! custody persona; without it, the persona in use. Identities come only from
-//! the device's custodian (Djinn); no key is made here.
-
 use super::*;
 use crate::campaign_authoring::AuthoringOptions;
 use crate::family_guest::FamilyGuest;
@@ -14,7 +6,6 @@ use std::sync::Arc;
 #[path = "peer_custody.rs"]
 mod custody;
 
-/// `--handoff <dir>` and `--persona <name>` from the command line.
 fn arg(flag: &str) -> Option<String> {
     let args: Vec<String> = std::env::args().collect();
     args.iter().position(|a| a == flag).and_then(|i| args.get(i + 1)).cloned()
@@ -73,7 +64,6 @@ fn host_options(args: &[String]) -> Result<HostOptions, String> {
     Ok(HostOptions { player, replica, successor })
 }
 
-/// Begin hosting or joining, as the command line asked. The status says why not.
 pub(crate) fn start(app: &mut App, ui: &mut UiState) {
     let Some(intent) = app.net_intent.take() else { return };
     if matches!(intent, NetIntent::Join(_)) {
@@ -147,8 +137,6 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
             }
         },
     };
-    // Binding a prepared seat can advance the world during startup, before
-    // the first event-loop turn records its starting sequence.
     if let Some(table) = app.family_table.as_mut().filter(|t| Some(t.sequence()) != before) {
         match table.projections() {
             Ok(views) => ui.set_vtt_projections(views),
@@ -180,7 +168,6 @@ fn start_guest(dir: String, wake: Arc<dyn Fn() + Send + Sync>, authoring: Option
 }
 
 impl App {
-    /// The owner's hosting turn, ahead of the table's own request pumps.
     pub(crate) fn pump_peer_host(&mut self, ctx: &mut Ctx<'_>) {
         let (Some(host), Some(table), Some(wake)) = (self.family_host_net.as_mut(), self.family_table.as_mut(),
             self.family_wake.as_ref()) else { return };
@@ -205,8 +192,6 @@ impl App {
         }
     }
 
-    /// The guest's turn. Returns whether this process is a guest, which owns
-    /// the page in place of a local table.
     pub(crate) fn pump_peer_guest(&mut self, ctx: &mut Ctx<'_>) -> bool {
         let Some(guest) = self.family_guest.as_mut() else { return ctx.runner.state().invited_table };
         if ctx.runner.state().vtt_action_request.is_some() {

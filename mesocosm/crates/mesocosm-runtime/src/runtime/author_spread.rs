@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit author startup, separate from ordinary product packets.
-
 use super::{Founded, Runtime};
 use crate::spatial::Game;
 use cosmograph::{Command, Session, asserted::Assertion,
@@ -25,7 +20,6 @@ pub struct Setup {
 #[serde(deny_unknown_fields)]
 pub struct Ownership { pub identity: Identity, pub lot: StockLot }
 
-/// The author supplies every selected lot portion and unowned quantity.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub enum Step {
@@ -73,7 +67,6 @@ impl Setup {
         Ok(native)
     }
 
-    /// Read the exact candidate after assertions and admitted earlier selected steps.
     pub fn prepare_step(&self, session: &Session, index: usize) -> Result<SpreadPreview, String> {
         let step = self.steps.get(index).ok_or("authored spread step index is absent")?;
         let mut native = self.candidate(session)?;
@@ -81,7 +74,6 @@ impl Setup {
         native.prepare_owned_spread(&step.command().0)
     }
 
-    /// The shared host verifies this founding; it never replaces its native world.
     pub fn apply(&self, session: &mut Session, game: &mut Game) -> Result<Vec<String>, String> {
         game.validate(session)?;
         let mut native = self.candidate(session)?;
@@ -111,7 +103,6 @@ fn admit_step(native: &mut Session, step: &Step) -> Result<String, String> {
 }
 
 impl Runtime {
-    /// Founds from explicit native inputs and publishes only fully admitted startup.
     pub fn from_authored_spread(setup: &Setup, ticks_per_second: u32) -> Result<Self, String> {
         setup.check()?;
         let mut runtime = Self::new(setup.founded.clone(), ticks_per_second)?;

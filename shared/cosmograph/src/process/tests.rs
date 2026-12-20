@@ -1,18 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Reach, refusals, and the registry parity receipts.
-//!
-//! Split out of `process.rs` at the 600-line ceiling when PD1b's allocation
-//! half added process references and definition digests.
-
 use super::*;
 use isometer_core::{Attachment, VolumeRef, Yaw};
 
-/// A bulk root, with an optional long limb reaching out along +x.
 fn critter(limb: bool) -> (BodyDocument, Option<PartId>) {
     let mut body = BodyDocument::new(VolumeRef::from_tag(1), [2, 2, 2]);
     let root = body.root;
@@ -22,7 +10,6 @@ fn critter(limb: bool) -> (BodyDocument, Option<PartId>) {
     let arm = body
         .attach(
             VolumeRef::from_tag(2),
-            // Long in one axis only, so `classify` reads it as a limb.
             [6, 1, 1],
             Attachment {
                 parent: root,
@@ -63,8 +50,6 @@ fn a_body_without_an_actuator_reaches_only_its_own_bulk() {
 
 #[test]
 fn growing_a_limb_extends_reach() {
-    // The first embodied consequence. Two bodies, different reach, and no
-    // capability number was written anywhere.
     let (bare, _) = critter(false);
     let (limbed, _) = critter(true);
 
@@ -78,7 +63,6 @@ fn growing_a_limb_extends_reach() {
 
 #[test]
 fn severing_the_limb_takes_the_reach_with_it() {
-    // The other half: a capability that came from anatomy leaves with it.
     let (mut body, arm) = critter(true);
     let reached = body.reach();
 
@@ -127,8 +111,6 @@ fn a_longer_limb_reaches_further_than_a_short_one() {
 
 #[test]
 fn a_failure_says_which_requirement_was_unmet() {
-    // "No arm" and "arm too short" are different problems and a receipt
-    // has to be able to say which.
     let (bare, _) = critter(false);
     assert_eq!(
         bare.can_reach(50),
@@ -156,8 +138,6 @@ fn a_failure_says_which_requirement_was_unmet() {
 
 #[test]
 fn the_registry_and_the_native_view_agree() {
-    // PD1b slice 1's load-bearing receipt: expression is defined by
-    // registry data, and the enum fast-path may never drift from it.
     let registry = Registry::native();
     for role in Role::ALL {
         let via_registry: Vec<Process> =
@@ -168,8 +148,6 @@ fn the_registry_and_the_native_view_agree() {
             "{role:?} grows differently in data and in code"
         );
     }
-    // The binding is a bijection: every native resolves, and ids are
-    // qualified and distinct.
     let mut ids = std::collections::BTreeSet::new();
     for process in Process::ALL {
         let def = registry.of_native(process);
@@ -177,7 +155,6 @@ fn the_registry_and_the_native_view_agree() {
         assert!(ids.insert(def.id.clone()), "duplicate id {:?}", def.id);
         assert_eq!(def.id.namespace, "mesocosm");
     }
-    // The registry carries every catalogue function (759), the natives bound.
     assert_eq!(
         registry.all().count(),
         crate::rules::default_functions().len(),
@@ -189,10 +166,6 @@ fn the_registry_and_the_native_view_agree() {
 
 #[test]
 fn nothing_grows_a_gland() {
-    // PD2's first done-condition, as a property of the registry rather than a
-    // hope about worldgen: the acquired definition is admitted on a shape and
-    // seeded by none, so no body arrives with one and every body that has one
-    // was given it by a development that is on the record.
     let registry = Registry::native();
     let gland = registry.of_native(Process::Secrete);
     assert!(!gland.seeded(), "a gland is acquired, never grown");
@@ -208,8 +181,6 @@ fn nothing_grows_a_gland() {
             "{role:?} grows a gland"
         );
     }
-    // Every definition admits a plate (492); a plate grows the catalogue's
-    // grown functions that fit a sheet (759).
     let admitted = registry.all().filter(|def| def.admits(Role::Plate)).count();
     let grown = registry.seeds(Role::Plate).count();
     let catalogue = crate::rules::default_functions();
@@ -221,10 +192,6 @@ fn nothing_grows_a_gland() {
 
 #[test]
 fn a_reference_resolves_to_the_definition_it_addresses() {
-    // PD1b's identity claim, both ways: what a phenotype stores is a content
-    // address, it resolves to exactly the definition it came from, and an
-    // address this ruleset does not hold answers `None` rather than the
-    // nearest local process.
     let registry = Registry::native();
     for process in Process::ALL {
         let def = registry.of_native(process);
@@ -257,7 +224,6 @@ fn cached_addresses_match_fresh_definitions_after_admission() {
     }
     assert_eq!(registry.clone(), registry);
     assert!(registry.resolve(ProcessRef { definition: DefinitionDigest(0) }).is_none());
-    // The ruleset address remains the original sorted-digest fold.
     let mut digests: Vec<_> = registry.all().map(ProcessDef::digest).collect();
     digests.sort_unstable();
     let mut bytes = (digests.len() as u64).to_le_bytes().to_vec();
@@ -269,22 +235,16 @@ fn cached_addresses_match_fresh_definitions_after_admission() {
 fn a_rule_bearing_byte_changes_the_digest() {
     let registry = Registry::native();
     let contract = registry.of_native(Process::Contract);
-    // Same identity, different expression rule: a different definition.
     let tampered = ProcessDef {
         expressed_by: vec![Role::Limb, Role::Plate],
         ..contract.clone()
     };
     assert_ne!(contract.digest(), tampered.digest());
-    // And the PD2 byte is rule-bearing too: a world whose plates grew glands
-    // is a different world, so it cannot answer to the same address.
     let ungrown = ProcessDef {
         seeding: Seeding::Acquired,
         ..contract.clone()
     };
     assert_ne!(contract.digest(), ungrown.digest());
-    // And the ruleset digest is stable across constructions, moves when any
-    // one definition's rule-bearing bytes do, and does not move when the
-    // declaration order does. (PD3)
     assert_eq!(Registry::native().digest(), Registry::native().digest());
 
     let mut moved: Vec<ProcessDef> = registry.all().cloned().collect();
@@ -310,13 +270,10 @@ fn a_rule_bearing_byte_changes_the_digest() {
 
 #[test]
 fn a_plate_is_not_an_actuator() {
-    // Armour resists; it does not reach. Without this a body could grow
-    // reach by growing anything at all, and shape would stop mattering.
     let mut body = BodyDocument::new(VolumeRef::from_tag(1), [1, 1, 1]);
     let root = body.root;
     body.attach(
         VolumeRef::from_tag(2),
-        // Wide and flat: two long axes, one short.
         [4, 4, 1],
         Attachment {
             parent: root,
@@ -330,14 +287,11 @@ fn a_plate_is_not_an_actuator() {
     assert_eq!(classify([4, 4, 1]), Role::Plate);
     assert!(!body.performs(Process::Contract));
     assert_eq!(body.reach(), BULK_REACH + 1, "a plate bought no reach");
-    // It bought the other thing, which is the DC1.5 half: area against the
-    // world is what fixing is, and it is still not an arm.
     assert!(body.performs(Process::Fix), "and a plate fixes");
 }
 
 #[test]
 fn declaration_order_is_not_rule_bearing() {
-    // A manifest may list its files in any order and lower to one ruleset.
     let mut reversed: Vec<_> = Registry::native().all().cloned().collect();
     reversed.reverse();
     let admitted = Registry::admit(reversed).expect("no collision");

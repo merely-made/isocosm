@@ -1,17 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::ground::AIR;
 use std::collections::BTreeSet;
 
-/// Every name a block answers to.
 const SHAPES: [&str; 16] = [
     "lump", "rod", "sheet", "point", "branch", "joint", "tube", "shell", "snout", "jaw", "ear",
     "horn", "wing", "fin", "crest", "pincer",
 ];
 
-/// Every gene a block reads, with the range it clamps to.
 const GENES: [(&str, i32, i32); 36] = [
     ("form:blend", 256, 8192),
     ("form:girth", 1024, 4096),
@@ -59,12 +54,10 @@ fn draw(seed: u64, k: u64, n: u64) -> u64 {
     u64::from_le_bytes(h.finalize()[..8].try_into().unwrap()) % n
 }
 
-/// Drawn half-extents, 1 to `most` voxels an axis.
 fn half(seed: u64, most: u64) -> [i32; 3] {
     [0, 1, 2].map(|a| 1 + draw(seed, 10 + a, most) as i32)
 }
 
-/// A drawn value for every gene, inside its range.
 fn genes(seed: u64) -> Vec<(String, i32)> {
     GENES
         .iter()
@@ -79,7 +72,6 @@ fn genes(seed: u64) -> Vec<(String, i32)> {
         .collect()
 }
 
-/// The raw fill's solid count, before the largest component is kept.
 fn raw(part: &FormPart, half: [i32; 3]) -> usize {
     let size = half.map(|h| 2 * h as u32);
     let set: Vec<(Prim, u8)> = part.prims.iter().map(|(p, _, _)| (*p, 1)).collect();
@@ -95,7 +87,6 @@ fn every_block_at_its_defaults_fills_one_connected_solid_holding_its_joint_ball(
             assert!(!part.prims.is_empty(), "{shape}");
             let cells = solid(&part, half);
             assert!(!cells.is_empty(), "{shape} {half:?}");
-            // Nothing was dropped: the block is connected as written.
             assert_eq!(
                 cells.len(),
                 raw(&part, half),
@@ -104,7 +95,6 @@ fn every_block_at_its_defaults_fills_one_connected_solid_holding_its_joint_ball(
             if matches!(shape, "tube" | "shell") {
                 continue;
             }
-            // Every voxel centre inside the joint ball is solid.
             let held: BTreeSet<[u32; 3]> = cells.iter().map(|(v, _, _)| *v).collect();
             let j = i64::from(*half.iter().min().unwrap()) * MOTION_SCALE;
             let c = half.map(|h| i64::from(h) * MOTION_SCALE);
@@ -140,7 +130,6 @@ fn drawn_genes_keep_every_block_one_solid_inside_its_box_in_any_primitive_order(
             let mut turned = part.clone();
             turned.prims.reverse();
             assert!(solid(&turned, half) == cells, "{shape} seed {seed}");
-            // As content under a world's material it is canonical.
             let filled = content(&part, half, &|_, _| 5);
             assert!(filled.check(64).is_ok());
             assert_eq!(filled.solid().count(), cells.len());
@@ -168,8 +157,6 @@ fn an_unknown_name_reads_as_the_roles_block_and_a_prefix_is_dropped() {
     }
 }
 
-/// Each gene moves the voxels of the block that reads it; a key no block
-/// reads moves nothing, and the last of a repeated key is the one read.
 #[test]
 fn a_gene_moves_the_block_that_reads_it_and_no_other_key_does() {
     let half = [8, 6, 5];
@@ -215,14 +202,12 @@ fn a_gene_moves_the_block_that_reads_it_and_no_other_key_does() {
         let gene = vec![(key.to_string(), value)];
         let moved = express(Role::Mass, shape, half, &gene, 1);
         assert!(solid(&moved, half) != solid(&plain, half), "{shape} {key}");
-        // Control: a key the grammar does not read.
         let other = vec![("form:unread".to_string(), value)];
         assert_eq!(
             express(Role::Mass, shape, half, &other, 1),
             plain,
             "{shape}"
         );
-        // The last of a repeated key wins.
         let twice = vec![(key.to_string(), 1), (key.to_string(), value)];
         assert_eq!(
             express(Role::Mass, shape, half, &twice, 1),
@@ -230,7 +215,6 @@ fn a_gene_moves_the_block_that_reads_it_and_no_other_key_does() {
             "{shape} {key}"
         );
     }
-    // A lobe's size is read once there are lobes.
     let sized = |lobe: i32| {
         let g = vec![
             ("form:lobes".to_string(), 3),
@@ -239,8 +223,6 @@ fn a_gene_moves_the_block_that_reads_it_and_no_other_key_does() {
         solid(&express(Role::Mass, "lump", half, &g, 1), half)
     };
     assert!(sized(1024) != sized(3072));
-    // A lobed lump's swells take the feature domain, and the seed places
-    // them: two seeds differ where one seed agrees with itself.
     let lobed = vec![
         ("form:lobes".to_string(), 5),
         ("form:girth".to_string(), 3072),
@@ -262,7 +244,6 @@ fn a_tube_and_a_shell_are_hollow_where_their_box_leaves_room() {
             .collect()
     };
     let tube = held("tube", &[]);
-    // The bore runs the whole long axis, and the wall closes around it.
     for x in 0..20 {
         assert!(!tube.contains(&[x, 6, 6]), "bore at {x}");
     }
@@ -279,8 +260,6 @@ fn a_tube_and_a_shell_are_hollow_where_their_box_leaves_room() {
     let shell = held("shell", &[]);
     assert!(!shell.contains(&[10, 6, 6]) && !shell.contains(&[9, 5, 5]));
     for x in 0..20 {
-        // Closed: a walk along the long axis from the centre meets the wall
-        // both ways.
         if !(2..18).contains(&x) {
             assert!(
                 shell.contains(&[x, 6, 6]) || shell.contains(&[x, 5, 5]),
@@ -291,7 +270,6 @@ fn a_tube_and_a_shell_are_hollow_where_their_box_leaves_room() {
     let cup = held("shell", &[("form:open".to_string(), 1)]);
     assert!(cup.iter().all(|v| v[0] < 12), "the far half is left off");
     assert!(cup.len() < shell.len());
-    // A tube too slim for a bore fills.
     let slim = solid(&express(Role::Mass, "tube", [4, 1, 1], &[], 0), [4, 1, 1]);
     assert_eq!(slim.len(), 8 * 2 * 2);
 }
@@ -304,7 +282,6 @@ fn a_plates_distance_is_its_triangles_less_half_its_thickness() {
         let (t, thick) = ([pt(1), pt(2), pt(3)], draw(seed, 50, 3 * s as u64) as i64);
         let plate = Prim::Plate { p: t, thick };
         let p = pt(4);
-        // Brute force: the nearest of a fine barycentric lattice.
         let n = 96i64;
         let mut least = f64::MAX;
         for i in 0..=n {
@@ -320,17 +297,14 @@ fn a_plates_distance_is_its_triangles_less_half_its_thickness() {
         }
         let want = least - (thick / 2) as f64;
         let got = plate.distance(p) as f64;
-        // The lattice's spacing bounds its error: a longest edge over n.
         let slack = 21.0 * s as f64 / n as f64 + 2.0;
         assert!(
             got <= want + 2.0 && got >= want - slack,
             "seed {seed}: {got} against {want}"
         );
-        // On the triangle the distance is half the thickness, inside.
         for corner in t {
             assert_eq!(plate.distance(corner), -(thick / 2));
         }
-        // A triangle with no area reads as its edge.
         let flat = Prim::Plate {
             p: [t[0], t[1], t[1]],
             thick,
@@ -379,11 +353,8 @@ fn an_address_is_shared_exactly_by_parts_whose_scoped_genes_agree() {
     }
 }
 
-/// Every target fills the same voxels: each block over drawn boxes and
-/// drawn genes hashes to one pinned digest, and one gene's change moves it.
 #[test]
 fn drawn_forms_hash_to_the_pinned_digest_on_every_target() {
-    /// Pinned 2026-12-10 at `FORM_GRAMMAR_V2`.
     const PINNED: &str = "6d1de50c1110a8c8543829b48e86e5c6b7289624e065a6acf949dcdd83f12821";
     let run = |bump: i32| {
         let mut h = Sha256::new();
@@ -424,7 +395,6 @@ fn show_blocks() {
             part.prims.len(),
             cells.len()
         );
-        // Looking down the thin axis (z): x across, y up.
         for y in (0..12u32).rev() {
             let row: String = (0..20u32)
                 .map(|x| {

@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The guard rule at the meal: a grazer biting an armoured part takes less
-//! and what it does not take stays in the plant; one biting a spined part is
-//! wounded unless it tolerates or matches the spines; one eating a plant
-//! with glands is harmed by the tissue and spared by tolerance; the plant
-//! pays rent; the same meals with the rule unset are as before; the budget
-//! stays closed. The played A1 world founds none of these parts, so lineage
-//! 0's plants are given them, with all their matter in the one part, and
-//! lineage 3 (their grazer) shares their site.
-
 use super::guard_tests::founding;
 use super::*;
 use crate::{
@@ -22,8 +10,6 @@ use crate::{
 
 const SPINED: Strength = Strength { spine: 4, ..Strength::NONE };
 
-/// Lineage 0's every body with its matter all in its first part, and that
-/// part's tissue given by `organ` (a function and cells under a port).
 fn plants(mut g: Genesis, function: &str, cells: u32, strength: Strength) -> Genesis {
     let held = Registry::native().get(&ProcessId::new("mesocosm", function)).unwrap().reference();
     for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == "lineage:0") {
@@ -46,7 +32,6 @@ fn plants(mut g: Genesis, function: &str, cells: u32, strength: Strength) -> Gen
     g
 }
 
-/// Everything of lineages 0 and 3 at one site, so the grazer meets its food.
 fn together(mut g: Genesis) -> Genesis {
     let site = *g.sites.keys().next().unwrap();
     for group in g.population.groups.values_mut().filter(|g| ["lineage:0", "lineage:3"].contains(&g.entity.lineage.as_str())) {
@@ -55,7 +40,6 @@ fn together(mut g: Genesis) -> Genesis {
     g
 }
 
-/// Lineage 3's mouths changed by `port`.
 fn mouth(mut g: Genesis, port: impl Fn(IntakePort) -> IntakePort) -> Genesis {
     for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == "lineage:3") {
         let e: &mut Entity = group.entity_mut();
@@ -73,13 +57,9 @@ fn world(guard: Option<Guard>, function: &str, cells: u32, strength: Strength) -
 
 #[derive(Default)]
 struct Seen {
-    /// What each bite of lineage 0 took, per leg.
     legs: Vec<u64>,
-    /// Matter lineage 3's meals took from lineage 0.
     taken: u64,
-    /// Harm events by ward.
     wards: Vec<crate::flows::Harm>,
-    /// Matter the plants paid as rent.
     rent: u64,
     closed: bool,
 }
@@ -116,7 +96,6 @@ fn a_bite_on_armour_takes_less_than_on_a_bare_part_and_the_rest_stays() {
     let (bare, _) = run(world(rule, "fix", u32::MAX, Strength::NONE), 30);
     let (armoured, s) = run(world(rule, "support", u32::MAX, Strength { crush: 6, pierce: 5, ..Strength::NONE }), 30);
     assert!(!bare.legs.is_empty() && !armoured.legs.is_empty(), "both were eaten");
-    // A founded mouth bites at crush 2 against armour 6: four tenths resisted, so about six bites in ten are taken.
     let withheld = of(&armoured, Ward::Armour);
     let held: u64 = withheld.iter().map(|h| h.withheld).sum();
     assert!(!withheld.is_empty() && withheld.iter().all(|h| h.cells == 0 && h.withheld > 0));
@@ -124,7 +103,6 @@ fn a_bite_on_armour_takes_less_than_on_a_bare_part_and_the_rest_stays() {
     let share = armoured.taken * 100 / (armoured.taken + held);
     assert!((45..=75).contains(&share), "{share} percent of the bites were taken (six in ten expected)");
     assert!(bare.wards.is_empty(), "a bare part has no ward to record");
-    // The matter not taken is still the prey's, and no matter is made or lost.
     assert!(armoured.closed && bare.closed);
     let plant: u64 = s.sim.state().population.groups.values().filter(|g| g.entity.lineage == "lineage:0" && g.entity.alive)
         .map(|g| crate::anatomy::books(&g.entity).get("matter:0-0").copied().unwrap_or(0)).sum();
@@ -152,12 +130,10 @@ fn a_spined_part_wounds_the_eater_unless_tolerated_or_matched_and_the_meal_still
     assert!(spined.closed);
     let hurt = s.sim.state().population.groups.values().filter(|g| g.entity.lineage == "lineage:3").any(|g| crate::harm::wound_share(&g.entity) > 0 || !g.entity.alive);
     assert!(hurt, "the wound is on the eater");
-    // The matching tolerance, and the matching attack, spare it.
     let (tolerant, _) = run(mouth(world(rule, "support", 3, SPINED), |p| p.tolerating(Tolerance::Spines)), 30);
     assert!(tolerant.taken > 0 && of(&tolerant, Ward::Spines).is_empty());
     let (stylet, _) = run(mouth(world(rule, "support", 3, SPINED), |p| p.with_strength(Strength { pierce: 4, ..Strength::NONE })), 30);
     assert!(stylet.taken > 0 && of(&stylet, Ward::Spines).is_empty());
-    // A part with no spines costs nothing.
     let (bare, _) = run(world(rule, "support", 3, Strength::NONE), 30);
     assert!(bare.taken > 0 && bare.wards.is_empty());
 }

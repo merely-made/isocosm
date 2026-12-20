@@ -1,6 +1,3 @@
-//! Run with `cargo run -p isocosm-system --example cast_effects`.
-//! The JSON is an execution receipt for an authored VTT board, not a Mesocosm
-//! play capture or an assertion that the complete rulesets are ported.
 mod effect_demo;
 use effect_demo::*;
 use isocosm_campaign::ItemId;
@@ -20,8 +17,6 @@ fn main() -> Result<(), String> {
             .collect();
         for (index, def) in definitions.iter().enumerate() {
             let request = scene.request(&def.id, &format!("demo:{index}"));
-            // End each independent demonstration before the next one, so the
-            // two D&D concentration spells do not hide one another here.
             let receipt = scene.cast(&request, 0, false)?;
             let effect_id = receipt.effect.ok_or("demonstration did not activate")?;
             let target = if def.personal { CASTER } else { BEARER };
@@ -49,7 +44,6 @@ fn main() -> Result<(), String> {
             if scene.sheet(target) != sheet {
                 return Err("resume changed effect".into());
             }
-            // Each case uses its own fresh board; duration is the edition's.
             advance(&mut scene.map, clock(active.expires))?;
             output.push(json!({"procedure":def.id,"receipt":receipt,"active":active,
                 "sheet":sheet,"body_half_extent":geometry.parts[0].half_extent,

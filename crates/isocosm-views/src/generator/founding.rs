@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cambium::{TextInput, caret_text_field, clickable, el, lens, text};
 use isocosm_native::founding::{ArsRuleKind, ArsRuleOptions, target_label};
 use crate::{board::UiChild, state::UiState};
@@ -148,7 +145,6 @@ fn resolution_button(label: String, target: &str, resolution: Option<&str>, sele
         ui.choose_rule_resolution(&target, resolution.as_deref())))
 }
 
-/// Quick-start worlds (case 1023; Mark: "Picker + packs from disk"): each founds its world in one step.
 pub(super) fn quickstarts(ui: &UiState) -> Vec<UiChild> {
     if !ui.can_edit_inventory || ui.native.world.is_some() || ui.native.quickstarts.is_empty() {
         return Vec::new();

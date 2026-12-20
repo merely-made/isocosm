@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Lossless product records transferred from the consumed standalone owner.
-
 use super::*;
 use crate::{ItemId,ItemPlaces,NativeAnatomySource};
 use crate::timed_action::{TimedAction,TimedActionRules};
@@ -42,8 +37,6 @@ pub struct AnatomyLabel {
 #[serde(deny_unknown_fields)]
 pub struct ImportedState {
     pub products:ProductRecords,
-    /// Exact former Ground origin in native site coordinates. Historical item
-    /// and project cells retain their original meaning after a terrain change.
     pub site:Id, pub origin:[i64;3],
 }
 
@@ -73,8 +66,6 @@ impl ImportedState {
     }
 }
 
-/// Preflight borrows the original native owner. All bytes and product state
-/// are complete before the caller consumes/moves that owner.
 pub(crate) fn prepare(session:&Session, bytes:&[u8], config:&ActionConfig,
     played:SubjectId, network:&FunctionalNetwork, rules:&TimedActionRules, action:Option<&TimedAction>,
     imported:ImportedState) -> Result<Vec<u8>,String> {
@@ -114,8 +105,6 @@ pub(crate) fn prepare(session:&Session, bytes:&[u8], config:&ActionConfig,
         if !imported.products.items.at.contains_key(item) {
             return Err(format!("imported worn item {} lacks its original physical record",item.0));
         }
-        // Preserve historical attachment addresses. Their current usability is
-        // a native/anatomy reading, not a new ability or custody grant.
         let _ = part;
     }
     let mut projects = Vec::new();

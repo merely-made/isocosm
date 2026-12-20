@@ -1,29 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Bounded native-frame capture, promoted from Isocosm's `capture.rs`.
-//!
-//! A headed receipt wants one final image. Continuous readback and PNG
-//! encoding stall the render thread, so they stay opt-in. The policy is three
-//! facts — a directory, whether every frame counts, and whether one has
-//! already landed — and none of the three is about Isocosm; what was about
-//! Isocosm is the two environment variable names, the file name and the log
-//! prefix, so those are [`CaptureNames`] and the rest is here.
-//!
-//! **Not mandrake's capture.** `mandrake::Lane` captures on a scenario's say-so,
-//! at names the scenario chooses, with pixel comparison and a receipt behind
-//! it. This is the other lane: an unscripted headed run that wants one PNG
-//! when the host has stopped moving. A product with a scenario wants mandrake;
-//! a product with an environment variable wants this; Isocosm has both.
-//!
-//! The write is to a `.tmp` beside the target and then a rename, so a reader
-//! watching the directory never sees half a PNG. `mandrake::write_png` does
-//! the encoding — there is no second PNG encoder in the wing.
-//!
-//! The host queues the readback and hands back a job to poll; it lands a few
-//! frames later. Until it does, or until five seconds pass (mandrake's bound),
-//! [`Capture::arm`] reports it in flight so the host keeps presenting.
-
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -35,37 +9,25 @@ use cambium_genet_winit_host::CaptureFrame;
 
 use super::{Ctx, Product};
 
-/// What a product calls its capture policy: the two environment variables it
-/// reads, the file it writes, and the prefix on a failure line.
 #[derive(Clone, Copy, Debug)]
 pub struct CaptureNames {
-    /// The variable naming the output directory. Nothing is captured without
-    /// it.
     pub directory_var: &'static str,
-    /// The variable that turns every frame into a capture. `=1` arms it.
     pub every_frame_var: &'static str,
-    /// The file written inside the directory.
     pub file: &'static str,
-    /// The prefix on the failure line.
     pub log_prefix: &'static str,
 }
 
-/// Bounded capture policy.
 pub struct Capture {
     names: CaptureNames,
     directory: Option<PathBuf>,
     every_frame: bool,
-    /// Set once a capture has landed.
     saved: Arc<AtomicBool>,
-    /// The readback the host queued, with when it was armed; polled each frame.
     pending: Rc<RefCell<Option<(CaptureFrame, Instant)>>>,
 }
 
-/// How long a queued readback may take before it is given up (mandrake's).
 const READBACK_LIMIT: Duration = Duration::from_secs(5);
 
 impl Capture {
-    /// The policy this process's environment declares.
     pub fn from_env(names: CaptureNames) -> Self {
         Self {
             names,
@@ -76,19 +38,11 @@ impl Capture {
         }
     }
 
-    /// Whether this frame may be read back. A capture that has already landed
-    /// is not taken again unless every frame was asked for.
     fn should_arm(&self, ready: bool) -> bool {
         self.directory.is_some()
             && (self.every_frame || (ready && !self.saved.load(Ordering::Acquire)))
     }
 
-    /// Finish a queued readback, or request one for this presentation when
-    /// the policy allows it. A one-shot readback wakes the host once when
-    /// queued. Returning true keeps it presenting until that readback lands.
-    ///
-    /// A failed readback or write leaves `saved` clear, so a later natural
-    /// frame retries.
     pub fn arm<P: Product>(&self, ctx: &mut Ctx<'_, P>, ready: bool) -> bool {
         match self.finish() {
             Ok(true) => return true,
@@ -104,7 +58,6 @@ impl Capture {
         *ctx.capture = Some(Box::new(move |result| match result {
             Ok(job) => {
                 *slot.borrow_mut() = Some((job, Instant::now()));
-                // The final presentation can park before its readback gets a poll.
                 if let Some(wake) = wake { wake.wake(); }
             },
             Err(refusal) => eprintln!("[{prefix}] capture failed: {refusal}"),
@@ -112,8 +65,6 @@ impl Capture {
         false
     }
 
-    /// Polls the queued readback and writes it when it lands. True while it
-    /// is still in flight. On failure the next natural frame can try again.
     fn finish(&self) -> Result<bool, ()> {
         let mut slot = self.pending.borrow_mut();
         let Some((job, armed)) = slot.as_mut() else {

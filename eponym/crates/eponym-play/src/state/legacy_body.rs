@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Finite old Generate and admission grammar for authenticated pre-recipe worlds.
-
 use cosmograph::Command;
 use cosmograph::lineage::LineageBody;
 use crate::bodies::{BodyError, BodyProfile, BodyRecord};
@@ -52,7 +47,6 @@ impl GameState {
             .strip_prefix("entity:")
             .and_then(|s| s.parse().ok())
             .ok_or(GameError::Decode)?;
-        // A body of one part until its anatomy is admitted.
         let body =
             isometer_core::BodyDocument::new(isometer_core::VolumeRef::from_tag(0), [2, 4, 2]);
         self.world.found(Command::Embody { entity, body })?;

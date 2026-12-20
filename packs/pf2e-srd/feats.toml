@@ -1,8 +1,3 @@
-# Pathfinder 2e Player Core (Remaster): the slice's 1st-level ancestry feats
-# (human, dwarf). ORC-licensed mechanics checked against the foundryvtt/pf2e
-# Remaster ORC records (case 1016); summaries are original.
-# Pathfinder Player Core, Copyright 2023 Paizo Inc.; Open RPG Creative
-# License: https://paizo.com/orclicense
 version = 1
 
 [[feat]]

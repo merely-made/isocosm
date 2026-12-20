@@ -1,13 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! D54's proof: the cache answers exactly what a fresh search answers, for
-//! every sequence of other-body movements, near and far.
 use super::*;
 use crate::spatial::embodiment::{Box3, tests::terrain};
 
 const SEEDS: u64 = 6;
 const STEPS: usize = 14;
-/// The searching body stands here; its window is control_input's.
 const CENTRE: i64 = 384;
 const NEAR: i64 = 10;
 const WINDOW: [i64; 2] = [350, 418];
@@ -26,7 +21,6 @@ impl Rng {
         lo + (self.next() % (hi - lo) as u64) as i64
     }
 }
-/// A body-sized box with its corner in `[lo, hi)` on the ground plane.
 fn body(rng: &mut Rng, lo: i64, hi: i64) -> Box3 {
     let at = [rng.range(lo, hi), rng.range(0, HEIGHT / 2), rng.range(lo, hi)];
     let size = [rng.range(1, 7), rng.range(2, 14), rng.range(1, 7)];
@@ -76,7 +70,6 @@ fn the_cache_answers_what_a_fresh_search_answers_over_moving_bodies() {
             } else {
                 none += 1
             }
-            // Bodies arrive, leave, and move a little or a lot.
             let n = input.blocked.len();
             match (rng.next() % 5, n) {
                 (0, _) | (_, 0) => input.blocked.push(near(&mut rng)),
@@ -111,15 +104,12 @@ fn a_body_leaving_a_consulted_region_or_entering_an_empty_one_ends_the_entry() {
     let mut blocked = clear.clone();
     blocked.blocked.push([[360, 0, 360], [408, 64, 408]]);
     let cache = Cache::default();
-    // The blocker sits across the route: no route, and the region is recorded.
     let held = cache.find(blocked.clone()).unwrap();
     assert!(held.route.is_none());
-    // Leaving that region changes the answer, so the entry must not serve it.
     let freed = cache.find(clear.clone()).unwrap();
     assert!(freed.route.is_some());
     assert_eq!(freed, search::find(&clear).unwrap());
     assert_eq!(cache.0.lock().unwrap().len(), 2);
-    // A body entering a region the search read and found empty.
     let (_, asked) = search::find_watched(&clear).unwrap();
     let cell = asked.a_cell().expect("a search records cells");
     let mut entered = clear.clone();
@@ -130,7 +120,6 @@ fn a_body_leaving_a_consulted_region_or_entering_an_empty_one_ends_the_entry() {
         search::find(&entered).unwrap()
     );
     assert_eq!(cache.0.lock().unwrap().len(), 3);
-    // A body wholly outside every consulted region keeps the entry.
     let mut far = clear.clone();
     far.blocked.push([[WINDOW[1] - 3, 0, WINDOW[0]], [WINDOW[1] - 2, 8, WINDOW[0] + 1]]);
     assert!(cache.0.lock().unwrap()[1].asked.holds_for(&far.blocked));

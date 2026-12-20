@@ -1,15 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Components: rooms (air cut off from the sky), water bodies, and walkable
-//! patches cut by the cap. Each flood runs to its component's end, so the
-//! places found from any seed are the places a whole derivation finds.
-
 use super::cells::{Cell, Cells};
 use super::{Cover, Kind, Place, PlaceId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-/// A place and the cells it labels.
 pub(super) struct Found {
     pub place: Place,
     pub cells: Vec<[i64; 3]>,
@@ -28,7 +20,6 @@ fn add(a: [i64; 3], d: [i64; 3]) -> [i64; 3] {
     [a[0] + d[0], a[1] + d[1], a[2] + d[2]]
 }
 
-/// Every component reached from `seeds`, least id first.
 pub(super) fn components(c: &Cells<'_>, seeds: Vec<[i64; 3]>) -> Vec<Found> {
     let mut seen = BTreeSet::new();
     let mut sky = BTreeSet::new();
@@ -78,9 +69,6 @@ pub(super) fn components(c: &Cells<'_>, seeds: Vec<[i64; 3]>) -> Vec<Found> {
     found
 }
 
-/// A 6-connected flood over `inside` from `s`, with whether it touched
-/// `open`. It stops early once open: an open flood is the sky, which is no
-/// place and need not be walked whole.
 fn flood6(
     s: [i64; 3],
     seen: &mut BTreeSet<[i64; 3]>,
@@ -107,8 +95,6 @@ fn flood6(
     (cells, false)
 }
 
-/// The walkable component of stance `s`: stances joined by steps within the
-/// climb, through outdoor air, restricted by `keep`.
 pub(super) fn walk(
     c: &Cells<'_>,
     s: [i64; 3],
@@ -130,9 +116,6 @@ pub(super) fn walk(
     cells
 }
 
-/// A walkable component as patches: split at its necks (ruling 738), then
-/// each piece whole, or cut on the cap's grid when it is wider than the cap
-/// either way (ruling 417).
 fn cut(c: &Cells<'_>, component: Vec<[i64; 3]>) -> Vec<Found> {
     let least = *component.iter().min().expect("a component has its seed");
     let pieces = match c.rules.neck {

@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use crate::{LiveBody, implicit::*};
 use glam::Vec3;
 use isometer_core::{Attachment, BodyDocument, PartId, VolumeRef, Yaw};
@@ -127,8 +125,6 @@ fn graph_limbs_plant_fixed_length_links_and_queries_follow_the_posed_surface() {
         foot_of(&swing)[1] > foot_of(&first)[1] + 0.01,
         "the fixed links must lift the sole, not leave a static leg behind"
     );
-    // The old sole is outside the instantaneous rigid box after this move,
-    // but remains within the native-cleared union of the two adjacent poses.
     gait.set_envelope_offset([-0.9, 0., 0.], [0.1, 0., 0.]);
     moving.origin[0] = 0.9;
     let held = BTreeMap::from([(leg, Vec3::new(-0.5, 0., -0.5))]);

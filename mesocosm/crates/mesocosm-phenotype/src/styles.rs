@@ -1,23 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Pack-declared presentation styles (cases 1182, 1183): tags naming looks,
-//! in the shared [`StyleTable`] shape, and rules that give a body a tag by its
-//! kingdom, lineage or role. Display data only, like the term table: never a
-//! native registry, Genesis, saved session or rule digest.
-
 use isometer_core::{Style, StyleTable};
 use serde::{Deserialize, Serialize};
 
-/// A body's presentation role. A closed set, so a misspelt rule is refused
-/// rather than silently matching nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StyleRole {
-    /// The critter the player controls.
     Played,
-    /// A dead body still lying in the site.
     Carcass,
-    /// Any other living body.
     Member,
 }
 
@@ -32,11 +19,9 @@ impl StyleRole {
     }
 }
 
-/// One `[[style_rules]]` entry. An omitted key matches any body.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StyleRule {
-    /// The declared tag a matching body takes.
     pub style: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kingdom: Option<String>,
@@ -46,7 +31,6 @@ pub struct StyleRule {
     pub role: Option<String>,
 }
 
-/// What a rule reads of one body, at projection time.
 #[derive(Clone, Copy, Debug)]
 pub struct StyleSubject<'a> {
     pub kingdom: &'a str,
@@ -54,7 +38,6 @@ pub struct StyleSubject<'a> {
     pub role: StyleRole,
 }
 
-/// A pack's tags and the rules that hand them out.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct StyleSheet {
     pub styles: StyleTable,
@@ -62,8 +45,6 @@ pub struct StyleSheet {
 }
 
 impl StyleSheet {
-    /// Every rule names a declared tag, a qualified kingdom, a non-empty
-    /// lineage and a known role.
     pub fn validate(&self) -> Result<(), String> {
         self.styles.validate()?;
         for rule in &self.rules {
@@ -91,7 +72,6 @@ impl StyleSheet {
         Ok(())
     }
 
-    /// The first matching rule's look; `None` leaves the host's default.
     pub fn resolve(&self, subject: StyleSubject<'_>) -> Option<Style> {
         let rule = self.rules.iter().find(|rule| {
             rule.kingdom.as_deref().is_none_or(|k| k == subject.kingdom)
@@ -153,7 +133,6 @@ mod tests {
         assert_eq!(film.map(|s| s.display), Some(BodyDisplay::NeutralGamma22));
         let played = sheet.resolve(body("kingdom:fauna", StyleRole::Played));
         assert_eq!(played.map(|s| s.display), Some(BodyDisplay::Srgb));
-        // Control: a body no rule matches keeps the host's default.
         assert_eq!(
             sheet.resolve(body("kingdom:fauna", StyleRole::Member)),
             None

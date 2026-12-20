@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The camera a frame is seen through (cases 1131, 1140, 1143): the
-//! overview's slab, or a perspective on the played body from the eye the
-//! sim names, its most sensing part, posed as the frame will draw it.
-
 use eponym_play::MotionPose;
 use isometer::core::{BodyDocument, PartId};
 use isometer::{DeclaredExtentVolumes, SceneBody, SceneVolumes, SlabCamera, SubjectKey};
@@ -14,7 +7,6 @@ use super::policy::View;
 use super::source::{anatomy, scene_pose};
 
 impl SceneModel {
-    /// This frame's camera under the model's view.
     pub fn view_camera(&self, aspect: f32) -> Result<SlabCamera, String> {
         let centre = self.follow_centre().map_err(|error| format!("{error:?}"))?;
         let overview = self.camera.camera(centre, aspect).ok_or("invalid scene camera")?;
@@ -28,9 +20,6 @@ impl SceneModel {
             .ok_or_else(|| format!("invalid {} camera", self.view.name()))
     }
 
-    /// The played body as first person draws it: only its parts wholly
-    /// below the eye, so the body does not fill its own view and its limbs
-    /// show at the frame's edge. `None` in any other view.
     pub fn first_person_document(&self, document: &BodyDocument) -> Option<BodyDocument> {
         (self.view == View::FirstPerson).then_some(())?;
         let game = self.game();
@@ -40,8 +29,6 @@ impl SceneModel {
         Some(isometer::below_the_eye(document, part))
     }
 
-    /// Where the played body sees from: the top of its most sensing part,
-    /// else of its root, as the frame poses the body.
     pub fn eye(&self) -> Result<Option<[f32; 3]>, String> {
         let game = self.game();
         let played = self.played();

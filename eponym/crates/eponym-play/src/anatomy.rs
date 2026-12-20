@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Immutable, revision-addressed body snapshots admitted for Eponym.
-//!
-//! An admitted record is evidence about one body revision, not body authority.
-//! Injury can make it stale; a later transition must admit or reconcile the
-//! replacement revision. Admission deliberately has no UI, equipment, or body
-//! mutation powers.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::identity::{BodyRevisionId, SubjectId};
@@ -18,7 +8,6 @@ use serde::{Deserialize, Serialize};
 pub mod native;
 pub use native::NativeAnatomyRead;
 
-/// Unsaved geometry/revision view shared by native and portable readers.
 #[derive(Clone, Copy, Debug)]
 pub struct AnatomyView<'a> {
     pub subject: SubjectId,
@@ -26,16 +15,10 @@ pub struct AnatomyView<'a> {
     pub document: &'a isometer_core::BodyDocument,
 }
 
-/// A deliberately small bound: the authored three-lives fixture has seven
-/// parts, while 256 keeps validation and every parent walk bounded.
 pub const MAX_ANATOMY_PARTS: usize = 256;
-/// Per-field coordinate bound for an externally supplied body document.
 pub const MAX_ANATOMY_COORDINATE: i32 = 1_000_000;
-/// A root-to-leaf pivot may accumulate one bounded offset per admitted part.
 pub const MAX_ANATOMY_WORLD_COORDINATE: i32 = 256_000_000;
 
-/// Derive a part's body-space bounds through the core's pivot and attachment
-/// arithmetic. Consumers may translate this into an authoritative world pose.
 pub fn part_bounds(document: &isometer_core::BodyDocument, id: PartId) -> Option<Aabb> {
     let part = document.part(id)?;
     let extent = [
@@ -95,8 +78,6 @@ pub struct Anatomies {
     records: BTreeMap<SubjectId, AnatomyRecord>,
 }
 
-/// Rejections are intentionally coarse: callers can choose their presentation
-/// without depending on a deserialization detail of Mesocosm's body types.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AnatomyError {
     EmptyDocument,
@@ -136,9 +117,6 @@ impl Anatomies {
         self.records.get(&subject)
     }
 
-    /// Adds exactly one validated snapshot for a subject. Validation finishes
-    /// before the map changes, so a rejected document cannot leave a partial
-    /// record behind.
     pub(crate) fn admit(
         &mut self,
         subject: SubjectId,
@@ -179,11 +157,6 @@ impl Anatomies {
         Ok(())
     }
 
-    /// Carries an admitted anatomy forward through a summary-body injury.
-    ///
-    /// The detailed record is a tombstoned copy of the preceding revision:
-    /// this does not manufacture a location, volume, attachment, or origin
-    /// for any injury the summary did not identify.
     pub(crate) fn reconcile(
         &mut self,
         subject: SubjectId,

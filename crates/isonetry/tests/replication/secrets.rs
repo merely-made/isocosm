@@ -1,17 +1,5 @@
-//! W0: a GM-only fact stays host-side until it is revealed.
-//!
-//! A peer's snapshot bytes provably contain no unrevealed secret, a reveal
-//! publishes it to every journal as an ordinary logged event, and a restored
-//! host reconciles whatever was in flight.
-//!
-//! Split out of `replication.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
-/// The W0 done-condition (worldbuilding plan, decision 8): a GM-only
-/// fact lives host-side only, a peer's snapshot bytes provably contain
-/// no unrevealed secret, a reveal publishes it to every journal as an
-/// ordinary logged event, and a client cannot fabricate a fact.
 #[test]
 fn secrets_stay_host_side_until_revealed() {
     use isocosm_campaign::{RevealCondition, SecretFact};
@@ -19,7 +7,6 @@ fn secrets_stay_host_side_until_revealed() {
     const SECRET_TEXT: &str = "OATHBOUND-RIVER-SECRET";
 
     let mut host = HostSession::new(snapshot());
-    // The GM layer belongs to the host session, never inside its snapshot.
     host.campaign_mut().insert_secret(SecretFact {
         id: "sword-01.curse".to_owned(),
         text: SECRET_TEXT.to_owned(),
@@ -31,7 +18,6 @@ fn secrets_stay_host_side_until_revealed() {
     sim.connect(PeerId(10));
     sim.connect(PeerId(11));
 
-    // Unrevealed: no peer's replicated state carries the secret, byte-wise.
     let needle = SECRET_TEXT.as_bytes();
     for (peer, client) in &sim.clients {
         let bytes = postcard::to_allocvec(client.state().unwrap()).unwrap();
@@ -42,7 +28,6 @@ fn secrets_stay_host_side_until_revealed() {
         assert!(client.state().unwrap().journal.is_empty());
     }
 
-    // A client cannot make something true by proposing it.
     sim.client_intent(
         PeerId(10),
         GameEvent::Fact(isocosm_campaign::WorldFact {
@@ -55,8 +40,6 @@ fn secrets_stay_host_side_until_revealed() {
     assert!(sim.host.state().journal.is_empty());
     assert_converged(&sim);
 
-    // The DM reveals through the host transaction. The private record only
-    // finalizes after its public fact commits.
     sim.host_reveal_secret("sword-01.curse")
         .expect("secret exists");
     assert!(

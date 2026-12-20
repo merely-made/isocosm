@@ -1,11 +1,5 @@
-//! The collaboration and governance vocabulary: events, bindings, claims,
-//! proposals, and the errors each can raise.
-//!
-//! Split out of `campaign_space.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
-/// Signed campaign and branch addressing plus causal proposal dependencies.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CampaignExt {
     pub campaign_id: [u8; 32],
@@ -18,15 +12,12 @@ pub struct CampaignExt {
     pub author_revision: Option<CampaignAuthorRevision>,
 }
 
-/// The exact draft lane and signed Gemot revision observed during writing.
-/// Older unscoped collaboration records do not carry this field.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CampaignAuthorRevision {
     pub topic: [u8; 32],
     pub heads: Vec<[u8; 32]>,
 }
 
-/// A social record in campaign history.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CampaignCollaborationEvent {
     Proposed {
@@ -37,65 +28,47 @@ pub enum CampaignCollaborationEvent {
         subject: [u8; 32],
         at_ms: u64,
     },
-    /// Propose binding this campaign to one Moot and selecting the policy that
-    /// Moot will use for later campaign decisions.
     GovernanceProposed {
         binding: CampaignGovernanceBinding,
         at_ms: u64,
     },
-    /// Claim that the target Moot recognized a governance proposal under one
-    /// frozen Moot policy context.
     GovernanceClaimed {
         proposal: [u8; 32],
         context_hash: [u8; 32],
         at_ms: u64,
     },
-    /// Propose an explicit outcome for a set of competing, accepted campaign
-    /// governance bindings.
     GovernanceResolutionProposed {
         resolution: CampaignGovernanceResolution,
         at_ms: u64,
     },
-    /// Claim that the governing Moot recognized a resolution proposal under
-    /// one frozen policy context.
     GovernanceResolutionClaimed {
         proposal: [u8; 32],
         context_hash: [u8; 32],
         at_ms: u64,
     },
-    /// Claim the state head produced by applying a proposal under one frozen
-    /// recognition context. Materialization verifies the context and policy.
     RecognitionClaimed {
         proposal: [u8; 32],
         resulting_head: [u8; 32],
         context_hash: [u8; 32],
         at_ms: u64,
     },
-    /// Public authored text. Its signed operation id distinguishes competing
-    /// assertions even if they describe the same world object.
     FactAuthored {
         fact: isocosm_campaign::WorldFact,
         at_ms: u64,
     },
-    /// An author's withdrawal of their own fact. Another person's fact
-    /// requires a typed, recognized campaign proposal instead.
     FactRetracted {
         fact: [u8; 32],
         at_ms: u64,
     },
-    /// A working map cell or dialogue order, without live play authority.
     DraftProposed {
         change: CampaignDraftChange,
         at_ms: u64,
     },
-    /// Frictionless arithmetic only for explicitly unbounded collaborative counters.
     CounterChanged {
         counter: String,
         delta: i64,
         at_ms: u64,
     },
-    /// An accepted Gemot membership change commits this exact historical
-    /// cutoff; the working record carries the committed set to late readers.
     #[cfg(feature = "campaign-p2p-net")]
     AuthorRevoked {
         frontier: crate::campaign_sync::AuthorRevocationFrontier,
@@ -123,8 +96,6 @@ impl CampaignCollaborationEvent {
     }
 }
 
-/// A proposed campaign-to-Moot association and the policy that association
-/// installs for subsequent campaign decisions.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CampaignGovernanceBinding {
     pub moot_id: [u8; 32],
@@ -150,12 +121,9 @@ pub enum CampaignGovernanceError {
     Policy(RecognitionPolicyError),
 }
 
-/// The durable result proposed for a competing set of governance bindings.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GovernanceResolutionOutcome {
-    /// Continue this campaign branch under exactly one candidate binding.
     Adopt { selected: [u8; 32] },
-    /// Preserve every candidate as a separately addressable campaign branch.
     Branch {
         branches: BTreeMap<[u8; 32], [u8; 32]>,
     },
@@ -221,8 +189,6 @@ pub struct ProposalRecord {
     pub parents: Vec<[u8; 32]>,
 }
 
-/// A deterministic projection. Concurrent records survive rather than being
-/// collapsed by last-writer-wins rules.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CampaignSpaceView {
     pub proposals: BTreeMap<[u8; 32], ProposalRecord>,
@@ -293,8 +259,6 @@ pub struct CampaignRecognitionStatus {
     pub context_hash: [u8; 32],
     pub matching_claims: BTreeSet<RecognitionClaim>,
     pub stale_context_claims: BTreeSet<RecognitionClaim>,
-    /// Candidate heads are applicable only after policy acceptance. More than
-    /// one is an explicit application conflict for the UI to resolve.
     pub applicable_heads: BTreeSet<[u8; 32]>,
 }
 

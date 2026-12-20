@@ -1,5 +1,3 @@
-//! Local display settings and the last terrain report, separate from campaigns.
-
 pub const MIB: u64 = 1024 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -43,8 +41,6 @@ impl TerrainSettings {
             .clamp(1, self.max_mib());
     }
 
-    /// Reports device limits without turning a clamped default into a new
-    /// preference. The source bounds the requested bytes on that device.
     pub fn report(&mut self, device_budget: u64, omitted: usize) {
         self.device_budget = Some(device_budget);
         self.omitted = omitted;

@@ -1,5 +1,3 @@
-//! Campaign installation with an explicit, replicated party start.
-
 use super::*;
 
 fn campaign(start_places: usize) -> GenerationRecord {

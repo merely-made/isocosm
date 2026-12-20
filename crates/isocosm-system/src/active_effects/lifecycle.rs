@@ -33,8 +33,6 @@ pub fn advance(map: &mut MapDocument, clock: Clock) -> Result<Vec<u64>, String> 
     Ok(ended)
 }
 
-/// Voluntary removal is allowed for a concentrating caster. Other durations
-/// require their own edition procedure or an explicitly recorded GM ruling.
 pub fn dismiss(map: &mut MapDocument, id: u64, by: TokenId, clock: Clock) -> Result<(), String> {
     let mut records = Records::at(map, clock)?;
     let effect = records.effects.get(&id).ok_or("unknown active effect")?;
@@ -49,8 +47,6 @@ pub fn dismiss(map: &mut MapDocument, id: u64, by: TokenId, clock: Clock) -> Res
     records.store(map)
 }
 
-/// The product authorizes this adjudication. A dispel/counteract is not turned
-/// into a universal roll: its edition's completed ruling is retained by cause.
 pub fn interrupt(map: &mut MapDocument, id: u64, clock: Clock, reason: End) -> Result<(), String> {
     if !matches!(&reason, End::Dispelled { ruling } | End::Replaced { ruling } if !ruling.trim().is_empty())
         && !matches!(&reason, End::Concentration | End::Incapacitated)
@@ -69,8 +65,6 @@ pub fn interrupt(map: &mut MapDocument, id: u64, clock: Clock, reason: End) -> R
     records.store(map)
 }
 
-/// Multiple independent suppression sources coexist. Removing one cannot
-/// revive an expired/dispelled effect or lift another source's suppression.
 pub fn set_suppression(
     map: &mut MapDocument,
     id: u64,
@@ -97,9 +91,6 @@ pub fn set_suppression(
     records.store(map)
 }
 
-/// D&D's concentration check uses the existing dice stream and the supplied
-/// edition-native Constitution save total bonus. Failed checks end all of
-/// that caster's concentrating effects in one saved change.
 pub fn concentration_damage(
     map: &mut MapDocument,
     caster: TokenId,
@@ -118,7 +109,6 @@ pub struct ConcentrationCheck {
     pub bonus: i64,
 }
 
-/// The same procedure with its actual die faces retained for the table log.
 pub fn concentration_check(
     map: &mut MapDocument,
     caster: TokenId,

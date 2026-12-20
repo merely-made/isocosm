@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The decomposer line of the seed-9 A1 played world (Mesocosm's founding,
-//! as `played_world_decay` states it): upkeep runs on every body's own clock,
-//! so a decomposer must be fed from the dead matter that exists, not die all
-//! at once when its founding reserve runs out. The ignored tests print the
-//! diagnosis (release, `--ignored --nocapture`): `decomposer_diagnosis` per
-//! tick (knobs `DIAG_TICKS`, `DECAY_SEED`, `DECAY_DORMANT=1`, and the probes
-//! `BARE`, `NOPLAYED`, `NO_MOVES`, `NO_DIRECTING`, `DECIDES_ON`,
-//! `L2_DECIDES=none`), `decomposer_feed_attempts` (the food diagnostic's
-//! tallies), `decomposer_events` and `survival_table` (`DECAY_SEEDS=9,3`).
-
 use cosmograph::{
     Execution, Founding, Session,
     anatomy::books,
@@ -45,18 +32,11 @@ fn is(lineage: &str, i: u32) -> bool {
     lineage == format!("lineage:{i}")
 }
 
-/// Living members of lineage 2.
 fn decomposers_alive(s: &Session) -> u64 {
     s.sim.state().population.groups.values()
         .filter(|g| g.entity.alive && is(&g.entity.lineage, 2)).map(|g| g.count).sum()
 }
 
-/// The founding cohort (128 decomposers, one reserve of 10) paid upkeep on
-/// every body's own clock and died together at tick 50, before any dead
-/// matter existed and unable to feed: hungry, they moved before they ate (a move runs
-/// before a meal in the same decision, and a hungry body is always due to move).
-/// They must outlive that, feed, and still be there past the first hazard
-/// deaths and the first upkeep periods after them.
 #[test]
 #[ignore = "110 ticks: release build"]
 fn the_decomposer_line_outlives_its_founding_reserve() {
@@ -72,10 +52,6 @@ fn the_decomposer_line_outlives_its_founding_reserve() {
     assert!(born > 20, "decomposers fed to birth: {born}");
 }
 
-/// The short sibling, readable in a debug build: what the long run rests on.
-/// The founding reserve outlasts the time to the first hazard deaths (the
-/// first dead matter), a decomposer's meal is due at every decision, and a
-/// hungry decomposer's meal runs before the moves its mood sends it on.
 #[test]
 fn a_decomposer_can_last_to_its_first_dead_matter_and_eat_it() {
     let g = founding(9).generate().unwrap();
@@ -92,7 +68,6 @@ fn a_decomposer_can_last_to_its_first_dead_matter_and_eat_it() {
     }
 }
 
-/// Living members of lineage 2 and the tissue the dead hold, per tick.
 fn decomposers(s: &Session) -> (u64, u64, u64, Vec<u64>) {
     let (mut live, mut dead_tissue, mut reserve, mut dead_bodies) = (0, 0, 0, 0u64);
     let mut by_reserve = vec![0u64; 14];
@@ -168,8 +143,6 @@ fn decomposer_diagnosis() {
     }
 }
 
-/// Living members by lineage at the table's ticks: `DECAY_SEEDS=9,3`,
-/// `DECAY_DORMANT=1`, `DECAY_TICKS=600`.
 #[test]
 #[ignore = "diagnostic table"]
 fn survival_table() {

@@ -1,18 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Passages: every crossing between two places, gathered into runs side by
-//! side, each run's clearance the narrowest headroom and steepest step along
-//! it (ruling 418). A crossing is a step between stances in different
-//! places, or a stance beside water.
-
 use super::cells::{Cell, Cells, DIRECTIONS, HEADROOM};
 use super::flood::Found;
 use super::{Clearance, Kind, Passage, Place, PlaceId, Places};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// One crossing, from the lesser place's cell to the greater's, and the
-/// way it goes in the lesser place's frame.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct Crossing {
     pub cells: [[i64; 3]; 2],
@@ -21,11 +11,8 @@ pub(super) struct Crossing {
     pub step: u32,
 }
 
-/// Crossings gathered by the pair of places they join.
 pub(super) type Crossings = BTreeMap<[PlaceId; 2], BTreeSet<Crossing>>;
 
-/// Files a crossing from `a` in `p` to `b` in `q`, which goes `way` seen
-/// from `p`'s frame and `back` seen from `q`'s.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn file(
     into: &mut Crossings,
@@ -47,7 +34,6 @@ pub(super) fn file(
     });
 }
 
-/// The passages touching any of `found`, read against every labelled cell.
 pub(super) fn of(c: &Cells<'_>, places: &Places, found: &[Found]) -> Vec<Passage> {
     let mut crossings = Crossings::new();
     let mut cross = |p: PlaceId, q: PlaceId, a: [i64; 3], b: [i64; 3], height: i64, step: i64| {
@@ -58,7 +44,6 @@ pub(super) fn of(c: &Cells<'_>, places: &Places, found: &[Found]) -> Vec<Passage
         let id = f.place.id;
         for &a in &f.cells {
             if f.place.kind == Kind::Water {
-                // Stances level with this water, or above it over clear air.
                 let clear = (1 + c.headroom([a[0], a[1] + 1, a[2]])).min(HEADROOM);
                 for [dx, dz] in DIRECTIONS {
                     for dy in 0..clear {
@@ -79,8 +64,6 @@ pub(super) fn of(c: &Cells<'_>, places: &Places, found: &[Found]) -> Vec<Passage
                     cross(id, q, a, b, room.min(c.headroom(b)), rise);
                 }
             }
-            // Water level with this stance, or the first thing below it
-            // across clear air.
             for [dx, dz] in DIRECTIONS {
                 let mut w = [a[0] + dx, a[1], a[2] + dz];
                 while w[1] > c.floor && w[1] > a[1] - HEADROOM + 1 && c.air(w) {
@@ -97,7 +80,6 @@ pub(super) fn of(c: &Cells<'_>, places: &Places, found: &[Found]) -> Vec<Passage
     assemble(crossings, &places.places)
 }
 
-/// The passages of gathered crossings, measured between `places`' centres.
 pub(super) fn assemble(crossings: Crossings, places: &BTreeMap<PlaceId, Place>) -> Vec<Passage> {
     crossings
         .into_iter()
@@ -110,8 +92,6 @@ pub(super) fn assemble(crossings: Crossings, places: &BTreeMap<PlaceId, Place>) 
         .collect()
 }
 
-/// A passage from its crossings, its cost measured between `centres`
-/// given in one frame.
 pub(super) fn passage(
     between: [PlaceId; 2],
     set: BTreeSet<Crossing>,
@@ -119,7 +99,6 @@ pub(super) fn passage(
     wet: bool,
 ) -> Passage {
     let all: Vec<Crossing> = set.into_iter().collect();
-    // Runs: crossings the same way whose near cells sit side by side.
     let way = |x: &Crossing| x.way;
     let mut parent: Vec<usize> = (0..all.len()).collect();
     fn root(p: &mut [usize], i: usize) -> usize {

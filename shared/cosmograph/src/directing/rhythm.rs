@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Conditional imitation (case 1341). The host supplies the musical position,
-//! not a wall-clock timestamp or a second simulation clock. A phrase contains
-//! observable conditions, never target IDs or a copy of the demonstrator's
-//! perceptions. The game admits the resulting requests like any other input.
-
 use super::readings;
 use crate::{
     Result, Simulation,
@@ -14,16 +6,12 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The world's pulse grid and the length of a recorded phrase.
-/// An exact grid can express e.g. both two and three against one measure.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Meter {
     pub pulses_per_measure: u32,
     pub measures: u32,
 }
 
-/// A trait has `subdivisions` opportunities per `cycle` measures. Subdivisions
-/// within a cycle are equally spaced. Timing is a property of the trait.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rhythm {
     pub cycle: u32,
@@ -49,7 +37,6 @@ impl Meter {
     }
 }
 
-/// Inclusive bounds in a native sensory reading's own units.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Condition {
@@ -81,8 +68,6 @@ struct Cue {
     toggle: Toggle,
 }
 
-/// Copy a phrase, not the performer's on/off state. In particular an
-/// offspring starts with nothing switched on.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Phrase {
@@ -106,8 +91,6 @@ fn functions(sim: &Simulation, actor: Id) -> Result<BTreeSet<Key>> {
 }
 
 impl Phrase {
-    /// # Errors
-    /// Rejects an empty grid.
     pub fn new(meter: Meter) -> Result<Self> {
         meter.length()?;
         Ok(Self {
@@ -149,12 +132,6 @@ impl Phrase {
         Ok(intervals)
     }
 
-    /// Add a demonstrated transition at its position within one phrase.
-    /// The caller selects which sensed conditions matter, not their values.
-    ///
-    /// # Errors
-    /// Rejects impossible, unobserved, off-grid or conflicting demonstrations
-    /// without changing the previous phrase.
     pub fn record(&mut self, sim: &Simulation, actor: Id, at: u64, toggle: Toggle) -> Result<()> {
         if !functions(sim, actor)?.contains(&toggle.function)
             || !toggle.when.iter().all(|c| c.matches(sim, actor))
@@ -171,13 +148,6 @@ impl Phrase {
         Ok(())
     }
 
-    /// Read a single pulse against the descendant and its *accepted* active
-    /// traits. Refusal of a previous request never advances a shadow state.
-    /// A cycle that spans the phrase boundary continues in absolute pulses:
-    /// it is not restarted by an unrelated trait's repeat.
-    ///
-    /// # Errors
-    /// Refuses invalid saved phrases and absent or dead subjects.
     pub fn requests(
         &self,
         sim: &Simulation,
@@ -206,8 +176,6 @@ impl Phrase {
     }
 }
 
-/// A desired state, never a blind inversion. Does not pay upkeep or settle
-/// an action; those belong to admission in the receiving game.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Change {
     pub function: Key,

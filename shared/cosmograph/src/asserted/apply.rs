@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Writing each assertion onto its native noun (rulings 760 and 769).
-
 use super::*;
 use crate::schema::{
     Constitution, Entity, Event, Id, Key, Ledger, Method, Note, Polity, Provenance, Relation, Site,
@@ -12,7 +7,6 @@ use crate::{Result, simulation::Simulation};
 use std::collections::{BTreeMap, BTreeSet};
 
 impl Simulation {
-    /// The polity asserted under an authored key.
     pub fn authored_polity(&self, key: &str) -> Option<(Id, &Polity)> {
         let named = |p: &Polity| p.authored.as_ref().is_some_and(|a| a.key == key);
         let mut found = self.state.polities.iter().filter(|(_, p)| named(p));
@@ -41,8 +35,6 @@ impl Simulation {
         Ok(id)
     }
 
-    /// A fresh id from the entity id space, which polities and authored
-    /// sites share with entities.
     fn fresh_id(&mut self) -> Id {
         let id = self.state.population.next_id;
         self.state.population.next_id += 1;
@@ -89,14 +81,12 @@ impl Simulation {
         Ok(())
     }
 
-    /// The site asserted under an authored key.
     pub fn authored_site(&self, key: &str) -> Option<(Id, &Site)> {
         let named = |s: &Site| s.authored.as_ref().is_some_and(|a| a.key == key);
         let mut found = self.state.sites.iter().filter(|(_, s)| named(s));
         found.next().map(|(id, s)| (*id, s))
     }
 
-    /// The entity asserted under an authored key.
     pub fn authored_entity(&self, key: &str) -> Option<(Id, &Entity)> {
         let named = |e: &Entity| e.authored.as_ref().is_some_and(|a| a.key == key);
         let groups = self.state.population.groups.iter();
@@ -104,7 +94,6 @@ impl Simulation {
         found.next().map(|(id, g)| (*id, g.entity.as_ref()))
     }
 
-    /// The native id an authored key names: a polity, site or entity.
     pub fn authored_id(&self, key: &str) -> Option<Id> {
         let polity = self.authored_polity(key).map(|(id, _)| id);
         let site = || self.authored_site(key).map(|(id, _)| id);
@@ -131,8 +120,6 @@ impl Simulation {
         Ok(id)
     }
 
-    /// A route runs both ways between its places' sites, each side carrying
-    /// the authored route.
     pub(super) fn assert_route(&mut self, r: &Route) -> Result<()> {
         let routes = self.state.sites.values().flat_map(|s| &s.routes);
         let mut found = routes.filter_map(|x| x.authored.as_ref());
@@ -157,8 +144,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// A placeless entity carrying its fill; its faction, where asserted,
-    /// takes it in as a member relation (760).
     pub(super) fn assert_character(&mut self, c: &Character) -> Result<Id> {
         if let Some((id, was)) = self.authored_entity(&c.key) {
             return held(&was.authored, &Some(c.clone()), "character", &c.key).map(|_| id);
@@ -186,8 +171,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// An event at its place's site and about its first participant, where
-    /// those are asserted, placeless otherwise; it spreads nowhere.
     pub(super) fn assert_line(&mut self, h: &HistoryLine) -> Result<Key> {
         let id = h.event_key();
         if let Some(was) = self.state.events.get(&id) {
@@ -218,7 +201,6 @@ impl Simulation {
     }
 }
 
-/// A character's placeless entity, its lineage and kingdom placeholders.
 fn authored_entity(c: &Character, tick: Tick) -> Entity {
     Entity {
         drawn: None,

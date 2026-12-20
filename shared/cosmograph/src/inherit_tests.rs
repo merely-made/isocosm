@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Young grow from the line's recipe (D40): unset it changes nothing; a line
-//! whose recipe was revised bears young with the revised body while its parent
-//! keeps the old one, and without the rule the young copy their parent; the
-//! budget stays closed; and both executions hatch the same bodies.
-
 use crate::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -41,7 +33,6 @@ fn unset_founds_and_hashes_as_before() {
     assert!(!g.rules.inherit && !serde_json::to_string(&g.rules).unwrap().contains("\"inherit\":"));
     let bare: Founding = serde_json::from_str(&json).unwrap();
     assert_eq!(crate::digest(&bare.generate().unwrap()), crate::digest(&g));
-    // Set, it is written, reads back, and changes the world's rules.
     let set = founding(true);
     assert!(serde_json::to_string(&set).unwrap().contains("\"inherit\":true"));
     assert_eq!(serde_json::from_str::<Founding>(&serde_json::to_string(&set).unwrap()).unwrap(), set);
@@ -66,7 +57,6 @@ fn young_keep_the_parents_variation_where_it_fits() {
     let mut l = g.lineages[line].clone();
     crate::inherit::rebody(rules, Some(&l), &mut child).unwrap();
     assert_eq!(child.soma, drawn.segments, "a drawn soma that fits is kept");
-    // A count past the recipe's range is replaced, a tagma beyond the parent's is the recipe's own.
     parent.soma = vec![250];
     let mut far = parent.clone();
     crate::inherit::rebody(rules, Some(&l), &mut far).unwrap();
@@ -77,20 +67,17 @@ fn young_keep_the_parents_variation_where_it_fits() {
     assert_eq!(same.soma, parent.soma, "a line with no development keeps its parent's form");
 }
 
-/// The parts a body holds.
 fn size(e: &crate::schema::Entity) -> usize {
     e.parts.len()
 }
 
-/// `line`'s recipe given four more segments in its first tagma that has any, committed as a revision.
 fn lengthened(s: &mut Session, line: &str) {
     let mut d = s.sim.state().lineages[line].development.clone().unwrap();
     let t = d.recipe.tagmata.iter_mut().find(|t| t.segments > 1 && t.variance != Some(0)).expect("a tagma to lengthen");
-    t.segments += 4; // past any variance, so the parent's count no longer fits
+    t.segments += 4;
     s.command(Command::Revise { lineage: line.into(), development: d }).unwrap();
 }
 
-/// A world with every line's recipe lengthened by four segments in its first tagma, played `ticks`.
 fn played(mode: Execution, inherit: bool, ticks: u64) -> Session {
     let g = founding(inherit).generate().unwrap();
     let mut s = Session::new(g, mode).unwrap();
@@ -103,8 +90,6 @@ fn played(mode: Execution, inherit: bool, ticks: u64) -> Session {
     s
 }
 
-/// For each young (born after the start): the parts it has, the parts its own soma grows from its line's
-/// current recipe, and whether every tagma's segment count lies in the range that recipe could draw.
 fn young(s: &Session) -> Vec<(usize, usize, bool)> {
     let rules = &s.sim.genesis().rules;
     s.sim.state().population.groups.values().map(|g| &g.entity)
@@ -126,7 +111,6 @@ fn young_grow_the_revised_recipe_and_the_parent_keeps_its_old_body() {
     let kids = young(&s);
     assert!(kids.len() > 10, "{} young", kids.len());
     assert!(kids.iter().all(|(have, grown, fits)| have == grown && *fits), "each young body is its line's current recipe, within the range it could draw");
-    // The founders, never regrown, keep the body they had.
     let before = founding(true).generate().unwrap();
     let founder_sizes: Vec<usize> = before.population.groups.values().map(|g| size(&g.entity)).collect();
     let longer = s.sim.state().population.groups.values().map(|g| &g.entity)

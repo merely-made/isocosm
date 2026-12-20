@@ -1,22 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The text-first netrender surface this host draws its receipt on.
-//!
-//! Moved here from `eponym_client::body_sheet` when the body sheet was
-//! retired (M5 of the isomere plan). The body sheet was a second GUI toolkit
-//! drawn straight into a netrender scene; all of it went except these two
-//! pieces, which the timed-action host is the only remaining consumer of and
-//! which are not GUI machinery in the sense that died: a parley label and a
-//! list of lines on a panel. Nothing was rewritten — `Text` and `timed_scene`
-//! are the code that stood in `body_sheet/text.rs` and `body_sheet.rs`.
-//!
-//! This host presents through netrender directly rather than through the
-//! shared `isomere` host, which is why it keeps a font loader of its own. It
-//! is the text receipt until the session host covers everything it supports;
-//! when that happens this module retires with it, and the remaining loader in
-//! `crossing::draw` is the last one in the crate.
-
 use netrender::Scene;
 use netrender_text::parley::{
     Alignment, AlignmentOptions, FontContext, FontFamily, Layout, LayoutContext, StyleProperty,
@@ -95,7 +76,6 @@ impl Hud {
         Ok(Self { text: Text::new()? })
     }
 
-    /// The whole surface: a title and one line per reading, on one panel.
     pub(crate) fn timed_scene(&mut self, title: &str, lines: &[String]) -> Scene {
         let mut scene = Scene::new(LOGICAL_SIZE[0], LOGICAL_SIZE[1]);
         scene.push_rect(0., 0., 1280., 720., [0.035, 0.05, 0.065, 1.]);

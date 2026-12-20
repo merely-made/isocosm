@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Conserved native project custody with actual saved game positions (840).
-
 use super::*;
 use super::projects::ProjectOrigin;
 use cosmograph::schema::Method;

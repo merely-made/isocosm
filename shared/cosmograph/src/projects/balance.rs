@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::spread::{Identity, Substrate};
 
 impl Simulation {
-    /// Current physical stock, independent of pass-frame title snapshots.
     pub fn stock_balance(&self, source:StockSource, account:&str) -> Result<u64> {
         if let Some(identity) = self.state.spreads.identities.iter().find(|identity| identity.key() == account) {
             return self.spread_balance(source,identity);

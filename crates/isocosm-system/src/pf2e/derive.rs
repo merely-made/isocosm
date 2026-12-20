@@ -1,11 +1,6 @@
-//! Numbers derived from a build (VTT 5's derived display): never stored, so
-//! they cannot drift from the choices that produce them.
-
 use super::draft::Build;
 use super::records::{self, Records};
 
-/// A proficiency bonus: untrained adds nothing, otherwise twice the rank plus
-/// the level.
 pub fn proficiency(rank: u8, level: i64) -> i64 {
     if rank == 0 { 0 } else { 2 * i64::from(rank) + level }
 }

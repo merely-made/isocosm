@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use super::super::{GameBindings, AdmissionBatch, items, physical_map, submit_game_access};
 use isocosm_campaign::{StoryletProposal, StoryletResolution};
@@ -77,8 +74,6 @@ pub(super) fn map_site(session: &Session, public: &ComposedStoryletPublic, effec
     Ok(())
 }
 
-/// The trusted host attests public outputs after checking its own private conditions.
-/// This door validates operations and control; it never resolves private eligibility.
 pub fn readmit_composed(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     input: &ComposedStoryletInput, public: &ComposedStoryletPublic) -> Result<(String, Vec<u8>), String> {
     current_access(session, access)?;

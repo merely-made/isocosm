@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Capsule-shaped paid links against actual terrain voxels, after broad boxes.
 use super::*;
 use isometer_core::{
     PartId,
@@ -187,8 +184,6 @@ fn check_parts(
     Clearance::new(volume, 0).check_parts(parts, shapes)
 }
 
-/// Terrain-only component readings. Other bodies are checked by each caller
-/// before these results can be used; the borrowed volume cannot change.
 pub(super) struct Clearance<'a> {
     volume: &'a Volume,
     entries: Memo<(PartId, Box3, Option<Vec<Solid>>), Result<()>>,

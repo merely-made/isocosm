@@ -1,7 +1,5 @@
 use super::*;
 
-/// Feed the existing dice parser, preserving every later damage term. These
-/// fields are produced by the ruleset projection for its main-hand action.
 pub(crate) fn damage_expression(
     action: &str,
     sheet: &SheetData,

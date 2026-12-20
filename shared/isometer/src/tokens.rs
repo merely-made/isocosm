@@ -1,46 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Tokens as live bodies, reached through the facade.
-//!
-//! A host with a voxel recipe builds an [`isometer_mesh::TokenBody`] and hands
-//! this scene the document and the volumes, exactly as it would for any other
-//! body. This module is the one line of glue that saves it from naming the
-//! mesh crate's `VolumeMap` itself, plus where its colours come from.
-//!
-//! # Colour
-//!
-//! [`material_colours`] turns a bake [`Palette`](isometer_mesh::bake::Palette) into the table a token's
-//! materials index into — entry `i + 1` is palette index `i`, the offset
-//! [`Volume::from_voxels`](isometer_mesh::Volume::from_voxels) introduces so that palette index `0` is not mistaken
-//! for an empty cell.
-//!
-//! That table is what [`BodyLayer::set_palette`](crate::BodyLayer::set_palette)
-//! takes, so a token drawn live carries its recipe's own colours — I6, found
-//! by I4 and done in
-//! `isocosm/design_docs/2026-10-28_board_on_isometer_plan.md`:
-//!
-//! ```ignore
-//! scene.bodies_mut().set_palette(subject, Some(material_colours(&palette)));
-//! ```
-//!
-//! It stays distinct from [`isometer_render::PartMaterial`], the per-part
-//! material input the body layer takes, which is a tissue-channel *density*: a
-//! `PartId`, a channel below `TISSUE_CHANNELS` (five), and a fraction. That
-//! one carries no colour and the table does not touch it. A subject with no
-//! table registered still draws by the renderer's own `material_colour` hash,
-//! exactly as before there were tables.
-
 pub use isometer_mesh::token::{
     MissingLayer, Silhouette, TokenBody, material_colours, mesh_silhouette,
 };
 
 use crate::bodies::SceneVolumes;
 
-/// The token's volumes as a frame's volume source.
 pub fn scene_volumes(token: &TokenBody) -> SceneVolumes<'_> {
     SceneVolumes::Voxels(&token.volumes)
 }
@@ -58,7 +21,6 @@ mod tests {
     use crate::scene::{Scene, SceneFrame, SceneHost};
     use crate::{PaletteColour, SceneBody, SubjectKey};
 
-    /// The board's own stamp, as `isometer_mesh`'s token receipts use it.
     const BOARD: BakeParams = BakeParams {
         half_w: 2,
         cube_h: 2,
@@ -66,11 +28,7 @@ mod tests {
         margin: 2,
     };
     const SIZE: u32 = 64;
-    /// One code value per channel, as the renderer's own palette receipts
-    /// use: the comparison crosses a GPU's `pow` against this machine's and
-    /// an `Rgba8Unorm` quantisation.
     const TOLERANCE: i32 = 1;
-    /// Every face shade the live pass applies, from `face_shade`.
     const SHADES: [f32; 6] = [1.0, 0.45, 0.78, 0.66, 0.86, 0.58];
 
     #[test]
@@ -99,8 +57,6 @@ mod tests {
         assert!(mesh.drawn_quads() > 0);
     }
 
-    /// The colour table is correctly offset, and it is the table the body
-    /// layer is fed.
     #[test]
     fn the_material_colour_table_is_the_palette_shifted_by_one() {
         let (_, palette) = demo::hero();
@@ -122,7 +78,6 @@ mod tests {
     struct Host;
     impl SceneHost for Host {}
 
-    /// The shader's own sRGB encode, as bytes.
     fn encoded(linear: [f32; 3]) -> PaletteColour {
         linear.map(|channel| {
             let display = if channel <= 0.003_130_8 {
@@ -134,8 +89,6 @@ mod tests {
         })
     }
 
-    /// Undoes the bake's own display-space shading (1.06 top, 0.74 left, 0.55
-    /// right) to recover the palette entry a baked pixel was painted from.
     fn baked_bases(sheet: &Sheet, palette: &[PaletteColour]) -> BTreeSet<PaletteColour> {
         let mut bases = BTreeSet::new();
         for pixel in sheet.rgba.chunks_exact(4).filter(|pixel| pixel[3] > 0) {
@@ -153,7 +106,6 @@ mod tests {
         bases
     }
 
-    /// One frame of one token, read back as RGBA8.
     fn shoot(colours: Option<Vec<PaletteColour>>) -> (Vec<u8>, TokenBody, Vec<PaletteColour>) {
         let (device, queue) = device().expect("checked by the caller");
         let (hero, palette) = demo::hero();
@@ -202,15 +154,10 @@ mod tests {
             )
             .expect("a token frame encodes");
         scene.queue.submit([encoder.finish()]);
-        // Straight off the display texture rather than through
-        // `Scene::capture`, whose composite re-encodes into an sRGB target:
-        // nothing but the body pass belongs between the shader and this
-        // comparison.
         let pixels = read_back(&scene);
         (pixels, token, table)
     }
 
-    /// The display texture's RGBA8 rows, with the copy padding stripped.
     fn read_back(scene: &Scene) -> Vec<u8> {
         let texture = scene.display_texture();
         let unpadded = SIZE * 4;
@@ -257,7 +204,6 @@ mod tests {
         pixels
     }
 
-    /// Which palette entry, under which face shade, explains a drawn pixel.
     fn explain(pixel: [u8; 3], table: &[PaletteColour]) -> Option<PaletteColour> {
         table.iter().skip(1).copied().find(|entry| {
             SHADES.iter().any(|shade| {
@@ -270,19 +216,6 @@ mod tests {
         })
     }
 
-    /// I6's last clause: a token drawn through the scene under its recipe's
-    /// own table wears the baked sprite's colours.
-    ///
-    /// **What is compared, and why not pixel for pixel.** The two projections
-    /// do not frame alike — the bake's is the 2:1 iso stamp, this is the
-    /// scene's own orthographic slab — and they do not shade alike either:
-    /// the bake multiplies *display* bytes by 1.06, 0.74 and 0.55 per face,
-    /// while the live pass multiplies *linear* light by `face_shade`. So the
-    /// renderer's shading is factored out of both sides and what is compared
-    /// is the palette entry each pixel was painted from: every drawn pixel
-    /// must be one entry under one of the six face shades, and every entry
-    /// the live render shows must be one the baked sprite shows too. Aligning
-    /// the two rasters is the board's camera work (I5 and B2), not this.
     #[test]
     fn a_token_drawn_through_the_scene_wears_its_baked_colours() {
         if device().is_none() {
@@ -299,7 +232,7 @@ mod tests {
         for pixel in pixels.chunks_exact(4) {
             let pixel = [pixel[0], pixel[1], pixel[2]];
             if pixel == [0, 0, 0] {
-                continue; // the frame's cleared background
+                continue;
             }
             drawn += 1;
             let entry = explain(pixel, &table)
@@ -319,8 +252,6 @@ mod tests {
             "a one-colour agreement proves nothing, got {shown:?}"
         );
 
-        // The control: without the table, the same frame is the renderer's
-        // hashed colours, which are not the recipe's.
         let (bare, _, _) = shoot(None);
         let explained = bare
             .chunks_exact(4)

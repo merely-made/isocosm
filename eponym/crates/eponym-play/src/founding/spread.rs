@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A separate authored founding grammar; earlier material profiles stay exact.
-
 use super::materials::MaterialProfile;
 use cosmograph::{Result, material::Recipe, rules::AccountKind,
     schema::{Id, Key, Ledger, Lineage, Method}, simulation::Genesis,

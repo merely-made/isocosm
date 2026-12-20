@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::{directing::readings::View, schema::BodyDocument};
 use isometer_space::volume::Volume;
@@ -11,7 +8,6 @@ pub struct PictureBody {
     pub yaw: isometer_core::Yaw,
 }
 
-/// A derived snapshot for the GPU consumer, containing no runtime or ledger.
 pub struct Picture {
     pub site: Id, pub volume: Volume, pub bodies: Vec<PictureBody>,
     pub played: Option<Id>, pub presentation: Presentation, pub fingerprint: [u64;4],
@@ -34,7 +30,6 @@ impl<'a> BorrowedReading<'a> {
         }).collect()
     }
 
-    /// Actual native PLAYS is mapped explicitly; subject numbers infer nothing.
     pub fn played(&self, participant: Id) -> Result<Option<SubjectId>,String> {
         let Some(entity) = self.session.sim.plays(participant) else {return Ok(None);};
         self.state.bindings.iter().find(|binding| binding.entity == entity)

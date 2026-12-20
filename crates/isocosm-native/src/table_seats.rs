@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The table's seat cards (case 1059): who holds the GM grant, open claims
-//! and the yes each needs, and this window's claim, release or yes.
-
 use chirograph::IntentEffect;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use cosmograph_overlay::Seat;

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The graph drawn on the stack's canvas (case 1048): Graphshell's remote
-//! board over the mounted scene, its law reading the scene's relations so
-//! linked cards cluster, under a camera that zooms and pans over cards of a
-//! fixed size (mere stack-lift D3). The law is the panel's to choose.
-
 use cambium_genet_winit_host::SceneProducer;
 use cambium_rootstock::ProducerSemantics;
 use graphshell_host::board::RemoteBoard;
@@ -13,13 +5,8 @@ use cartography::canvas::{BoardFit, BoardText, PhysicsChoice, PhysicsLaw, Speed}
 
 use crate::client::Client;
 
-/// The leaf the board paints into.
 pub const LEAF: u64 = 1;
 const MARGIN: f32 = 24.0;
-/// The law a viewer opens with. Energy gathers linked cards hardest (mere's
-/// stack-lift findings, 2026-10-31: 116 within against 712 across), but at
-/// that spacing a card of fixed size overlaps its neighbours; Springs rests
-/// linked cards about 170 apart, wider than a node card (132).
 pub const DEFAULT_LAW: PhysicsLaw = PhysicsLaw::Springs;
 const ZOOMS: (f32, f32) = (0.1, 4.0);
 
@@ -27,13 +14,9 @@ pub struct Board {
     remote: RemoteBoard,
     text: BoardText,
     law: PhysicsLaw,
-    /// The person's zoom, over the base the view mode sets.
     zoom: f32,
     pan: (f32, f32),
-    /// Whether the base is one layout unit to one pixel, where cards keep
-    /// their spacing; otherwise the whole graph is fitted.
     actual: bool,
-    /// Advances whenever the drawn board can change.
     revision: u64,
 }
 
@@ -51,7 +34,6 @@ impl Board {
         choice.into_spec()
     }
 
-    /// Reconcile with the client's acknowledged scene, under the chosen law.
     pub fn sync(&mut self, client: &Client) {
         let stage = self.stage();
         self.remote.sync(client.mounted(), client.revision(), Some(&stage), Speed::REAL_TIME);
@@ -60,7 +42,6 @@ impl Board {
 
     pub fn law(&self) -> PhysicsLaw { self.law }
 
-    /// Runs `law` from now on; the board's refusal, if any, is returned.
     pub fn set_law(&mut self, law: PhysicsLaw) -> Result<(), String> {
         let previous = self.law;
         self.law = law;
@@ -73,7 +54,6 @@ impl Board {
         Ok(())
     }
 
-    /// Zoom by `factor` about the viewport's centre.
     pub fn zoom_by(&mut self, factor: f32) {
         let zoom = (self.zoom * factor).clamp(ZOOMS.0, ZOOMS.1);
         let applied = zoom / self.zoom;
@@ -85,14 +65,12 @@ impl Board {
         self.pan = (self.pan.0 + dx, self.pan.1 + dy);
         self.revision += 1;
     }
-    /// The whole graph in view, or one layout unit to a pixel.
     pub fn view(&mut self, actual: bool) {
         (self.zoom, self.pan, self.actual) = (1.0, (0.0, 0.0), actual);
         self.revision += 1;
     }
     pub fn zoom(&self) -> f32 { self.zoom }
 
-    /// One physics step; whether the board is still moving.
     pub fn step(&mut self) -> bool {
         let moving = self.remote.is_settling();
         if moving { self.revision += 1; }
@@ -102,8 +80,6 @@ impl Board {
     pub fn cards(&self) -> usize { self.remote.scene().cards.len() }
     pub fn edges(&self) -> usize { self.remote.scene().drawn_relations() }
 
-    /// The mean gap between linked cards against all cards' mean gap: below
-    /// one when linked cards sit closer than cards in general.
     pub fn cluster_ratio(&self) -> Option<f32> {
         let scene = self.remote.scene();
         let board = self.remote.board();
@@ -119,15 +95,12 @@ impl Board {
         Some(linked / all)
     }
 
-    /// The camera for a `width` × `height` viewport: the fit, at the base
-    /// the view mode sets, times the person's zoom.
     fn fit_now(&self, width: f32, height: f32) -> BoardFit {
         let fit = BoardFit::new(MARGIN, MARGIN, MARGIN, MARGIN).fixed_cards(1.0);
         let base = if self.actual { 1.0 / self.fitted_scale(width, height) } else { 1.0 };
         fit.camera(base * self.zoom, self.pan)
     }
 
-    /// The scale fitting the cards' held centres into the viewport.
     fn fitted_scale(&self, width: f32, height: f32) -> f32 {
         let scene = self.remote.scene();
         let held: Vec<(f32, f32)> = scene.cards.iter().map(|c| scene.position(c, self.remote.board())).collect();

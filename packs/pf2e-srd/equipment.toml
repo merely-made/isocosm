@@ -1,11 +1,3 @@
-# Pathfinder 2e Player Core (Remaster): the item-level-0 weapons, armour and
-# shields, and the Adventurer's Pack. ORC-licensed mechanics checked against the foundryvtt/pf2e
-# Remaster ORC records (case 1016); summaries are generated from these
-# fields, and no descriptive text is reproduced.
-# Pathfinder Player Core, Copyright 2023 Paizo Inc.; Open RPG Creative
-# License: https://paizo.com/orclicense
-#
-# Prices are in copper pieces. Bulk is "-", "L" or a whole number.
 version = 1
 
 [[item]]
@@ -1495,8 +1487,6 @@ damage_type = "slashing"
 hands = 1
 summary = "Martial flail weapon, 1d4 slashing, 1-handed; disarm, finesse, nonlethal, reach, trip. 1 sp, Bulk 1."
 
-# The Adventurer's Pack and the gear it holds (case 1034). Each checked
-# against its foundryvtt/pf2e Remaster ORC record; summaries are original.
 [[item]]
 id = "backpack"
 name = "Backpack"
@@ -1598,8 +1588,6 @@ rarity = "common"
 contents = [["backpack", 1], ["bedroll", 1], ["chalk", 10], ["flint-and-steel", 1], ["rope", 1], ["rations", 2], ["soap", 1], ["torch", 5], ["waterskin", 1]]
 summary = "A backpack holding a bedroll, 10 chalk, flint and steel, 50 feet of rope, two weeks' rations, soap, 5 torches and a waterskin. 15 sp."
 
-# Ammunition and the healer's toolkit (case 1050), each checked against its
-# foundryvtt/pf2e Remaster ORC record; summaries are original.
 [[item]]
 id = "arrows"
 name = "Arrows"

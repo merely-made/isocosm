@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Conservative integer capsule/voxel queries. Adaptive subdivision proves
-//! empty space; unresolved contacts within 1/32 voxel remain occupied.
 use super::{Bounds, Point};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

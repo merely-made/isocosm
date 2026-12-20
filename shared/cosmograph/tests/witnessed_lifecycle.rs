@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Command, Execution, Founding, Session,
     directing::{self, Played, interim::{Interim, Pace, Start}, readings::Mode},
     rules::{DeepTimeSpan, Effect, Query}, schema::Id, simulation::Genesis};
@@ -34,7 +31,6 @@ fn witnessed(mode: Execution, wait_for_habitat: bool) -> Session {
     let mut session = Session::new(genesis(wait_for_habitat), mode).unwrap();
     session.branch = "branch:actual-witness".into();
     clock(&mut session).unwrap();
-    // The read uses the actual saved native witness, not an advisory epoch/tick reconstruction.
     Session::load(session.save(), mode).unwrap()
 }
 

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored polity fill and actual member readings retain their sources (867).
-
 use crate::{Result, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -19,7 +14,6 @@ pub struct MemberReading {
     pub id: Id,
     pub constitutional: bool,
     pub relation: bool,
-    /// Missing member state stays unavailable, never inferred from a label.
     pub attributes: Option<MemberAttributes>,
     pub acts: Vec<Event>,
 }
@@ -34,14 +28,11 @@ pub struct PolityReading {
     pub constitution: Constitution,
     pub ended_by: Option<Key>,
     pub members: Vec<MemberReading>,
-    /// Exact living native members supporting each authored character tag.
     pub member_tags: BTreeMap<Key,BTreeSet<Id>>,
-    /// No members means no derived tag claim, rather than disagreement with emptiness.
     pub disagreement: Option<TagDisagreement>,
 }
 
 impl Simulation {
-    /// A trusted native read. Consumers must impose their own admitted knowledge cut.
     pub fn polity_reading(&self, id: Id) -> Result<PolityReading> {
         crate::society()?;
         let polity = self.state.polities.get(&id).ok_or("unknown native polity")?;

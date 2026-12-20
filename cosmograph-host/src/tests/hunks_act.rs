@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The settle step budget within an act (destructible volumes brief §9,
-//! §16; the hunks plan's H18): an act's hunks step at most the world's
-//! budget, beside a budget too small to settle them. And the collapsing
-//! wall the snap radius and the settle budget are measured on, a release
-//! measurement left out of the default run.
-
 use super::hunks::{heaped_with, played, rested};
 use super::*;
 use cosmograph::{hunks::Admitted, schema::EditBy};
@@ -20,7 +11,6 @@ fn an_act_steps_its_hunks_within_the_worlds_settle_budget() {
         let out = crate::drive::hunk_act(&mut session, &[participant]).unwrap();
         assert_eq!(out.len(), 1, "seed {seed}");
         rested(&session, site);
-        // Control: one step is too few to settle anything.
         let (mut short, participant, site) = heaped_with(seed, |g| g.world.hunks.settle_steps = 1);
         crate::drive::hunk_act(&mut short, &[participant]).unwrap();
         let (hunks, _) = short.sim.site_hunks(site).unwrap();
@@ -32,9 +22,6 @@ fn an_act_steps_its_hunks_within_the_worlds_settle_budget() {
     }
 }
 
-/// A span is the tick-by-tick stepping: a heap falling at its start is
-/// handed back tick by tick, and a span through which nothing moves is one
-/// advance. Two seats' views step what either sees.
 #[test]
 fn a_span_steps_every_tick_a_hunk_moves_and_takes_still_ticks_whole() {
     for seed in 40..43 {
@@ -56,8 +43,6 @@ fn a_span_steps_every_tick_a_hunk_moves_and_takes_still_ticks_whole() {
         );
         assert_eq!(spanned.entries, stepped.entries, "seed {seed}");
         assert_eq!(spanned.sim.state(), stepped.sim.state(), "seed {seed}");
-        // A replica replays the span: one advance to each entry's tick,
-        // then the entry, then one advance to the span's end.
         let mut replica = start.clone();
         for entry in &spanned.entries[start.entries.len()..] {
             let ticks = entry.tick - replica.sim.state().tick;
@@ -72,7 +57,6 @@ fn a_span_steps_every_tick_a_hunk_moves_and_takes_still_ticks_whole() {
         }
         assert_eq!(replica.save(), spanned.save(), "seed {seed}");
         rested(&spanned, site);
-        // Nothing moves now: a further span is one advance, and adds no entry.
         let mut whole = spanned.clone();
         whole.advance(ticks).unwrap();
         let before = spanned.entries.len();
@@ -83,8 +67,6 @@ fn a_span_steps_every_tick_a_hunk_moves_and_takes_still_ticks_whole() {
         );
         assert_eq!(spanned.entries.len(), before);
         assert_eq!(spanned.sim.state(), whole.sim.state(), "seed {seed}");
-        // A second seat that views nothing changes nothing; a span stepped
-        // for that seat alone settles the heap in integers instead.
         let mut seated = start.clone();
         let other: Id = seated
             .command(Command::Join)
@@ -117,10 +99,6 @@ fn a_span_steps_every_tick_a_hunk_moves_and_takes_still_ticks_whole() {
     }
 }
 
-/// A wall standing on the plane beside the played member, leaning over a
-/// trench dug along its front and divided by full-height slots, then cut
-/// free at its foot into rubble: its segments fall and topple into the
-/// trench.
 fn collapsing(seed: u64, radius: u32) -> (Session, Id, Id) {
     let (mut session, participant, site, top) =
         played(seed, |g| g.world.hunks.snap_radius = radius);
@@ -202,9 +180,6 @@ struct Measured {
     boundaries: usize,
 }
 
-/// Admits the wall's fall boundary by boundary until nothing moves, and
-/// measures each snap's distance from where the hunk was handed back, its
-/// refusals, and the steps the site took to sleep.
 fn measure(session: &mut Session, participant: Id, site: Id, into: &mut Measured) {
     let budget = crate::drive::hunk_steps(&session.sim);
     let (made, _) = session.sim.site_hunks(site).unwrap();

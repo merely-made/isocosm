@@ -1,6 +1,3 @@
-//! Clicking painted endpoint controls the way a person would: find the
-//! rendered node, scroll it into view, then press at its painted centre.
-//! Shared by the self-tests that drive endpoint cards.
 use super::*;
 use cambium_genet_winit_host::ScrollAlign;
 
@@ -55,8 +52,6 @@ impl Painted {
         let Some(label) = label else {
             return false;
         };
-        // A sheet action can have the same label on two bodies. Find its ordinal
-        // in the supplied card order, then the corresponding painted action.
         let all = ctx
             .runner
             .state()
@@ -123,8 +118,6 @@ impl Painted {
             self.scrolled = Some((node, presentation));
             return false;
         }
-        // Native pointer routing reads the accepted picture. The retained
-        // layout can already know where a control will appear on a later redraw.
         if ctx.window.is_some()
             && (presentation.is_none() || self.scrolled == Some((node, presentation)))
         {

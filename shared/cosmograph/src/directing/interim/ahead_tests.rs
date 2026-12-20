@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Time flow (case 1216): the world runs ahead, unwatched, mid-play.
-
 use super::*;
 use crate::Founding;
 use crate::directing::found::Played;
@@ -51,7 +46,6 @@ fn ahead_runs_whole_epochs_with_every_line_adapting_and_names_what_it_raised() {
     for seed in [101u64, 202] {
         let mut i = found(seed);
         let (start, before) = (tick(&i), i.session.sim.clone());
-        // The unattended path on a copy: the boundaries it would hold.
         let mut copy = i.session.clone();
         let (handover, held) = deep::run_deep_time_adapting(&mut copy,
             DeepTimeSpan { epochs: 3 }, PACE.scoring).unwrap();

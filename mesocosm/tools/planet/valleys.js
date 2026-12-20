@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-// Depth is fixed for this terrain. Only opposite neighbors form a valley.
 export function valleyDepths(sites) {
   return sites.map(({ elevation, neighbors }) => {
     const [n, e, s, w] = neighbors.map(([id]) => sites[id].elevation - elevation)
@@ -9,7 +5,6 @@ export function valleyDepths(sites) {
   })
 }
 
-// Occupancy and food are read from the displayed tick, including on rewind.
 export function inhabitedValleys(terrain, depth, counts) {
   const rank = (i) =>
     depth[i] + (terrain.sites[i].elevation >= terrain.water ? 90 : 0) + (counts[i][0] > 0 ? 35 : 0)

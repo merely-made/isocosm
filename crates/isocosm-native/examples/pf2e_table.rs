@@ -1,8 +1,3 @@
-//! Write a fresh Bench family ledger founded under Pathfinder 2e, for the
-//! desktop creation trial; `--inspect` reopens a saved one and prints what the
-//! family host replayed. `--ready` drafts both bodies as dwarf fighters;
-//! `--stride` does so over admitted, placed characters at 4 cells a square.
-//! `--board` seats both characters with the host for the single-window board trial.
 #[path = "../tests/native_founding/fixture.rs"]
 mod content_fixture;
 #[path = "../tests/support/table.rs"]
@@ -130,8 +125,6 @@ fn main() -> Result<(), String> {
     let mut endpoint = VttEndpoint::open(host.world(), dm, Seat::Dm)?;
     let mut player_endpoint = VttEndpoint::open(host.world(), player, Seat::Player)?;
     if admitted_mode {
-        // The physical bench supplied older bodies beside each admitted character.
-        // Leave those so a newly opened window looks through its character's eye.
         for (seat, participant) in [(&mut player_endpoint, player), (&mut endpoint, dm)] {
             for other in host.read(|session, _| session.sim.played(participant.0))? {
                 if !bodies.contains(&other) {
@@ -141,8 +134,6 @@ fn main() -> Result<(), String> {
         }
     }
     click(&mut endpoint, TABLE, "roster", "vtt.roster-empty")?;
-    // `--ready`: both bodies drafted as dwarf fighters through the same
-    // sheet buttons, with longsword, steel shield and scale mail readied.
     if mode.is_some() {
         for (n, body) in bodies.into_iter().enumerate() {
             let controller = if host.read(|session, _| session.sim.plays_body(player.0, body))? {
@@ -181,8 +172,6 @@ fn main() -> Result<(), String> {
     Ok(())
 }
 
-/// Reopen the real saved ledger after the headed writer has closed. Opening
-/// verifies the checkpoint and accepted suffix through the normal family host.
 fn inspect(path: &str) -> Result<(), String> {
     let host = FamilyHost::resume_file(
         path,
@@ -216,8 +205,6 @@ fn inspect(path: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Projects the authoritative parts graph into the Lens capsule vocabulary.
-//!
-//! The projection deliberately simplifies each living voxel part to one
-//! capsule. It retains the part address, content address, and origin tag beside
-//! that capsule, so the simplification never becomes a second body format.
-
 use std::collections::BTreeMap;
 
 use isometer_core::{
@@ -20,34 +8,25 @@ use serde::{Deserialize, Serialize};
 
 use crate::{CritterPose, MAX_CAPSULES, critter::Capsule};
 
-/// Content identity of the authoritative body used for one projection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BodyRevision(pub u64);
 
-/// Where body space is realized in the world presentation.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BodyPlacement {
-    /// World-space point beneath body-space `[0, min_y, 0]`.
     pub ground: [f32; 3],
-    /// World units per body voxel.
     pub scale: f32,
     pub tint: [f32; 3],
 }
 
-/// One capsule's exact ancestry back into the body document.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LensPart {
     pub part: PartId,
     pub volume: VolumeRef,
-    /// The part's origin tag, as its product wrote it (756).
     pub origin: Option<u64>,
     pub capsule: u16,
-    /// Hash of every fact this part's Lens realization reads, including its
-    /// resolved placement. A changed parent therefore changes descendants.
     pub dependency: u64,
 }
 
-/// A Lens pose plus the identity it intentionally omits from the GPU uniform.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct BodyLensProjection {
     pub revision: BodyRevision,
@@ -64,7 +43,6 @@ pub enum BodyProjectionError {
 }
 
 impl BodyLensProjection {
-    /// Simplifies every living part to one placed capsule.
     pub fn project(
         body: &BodyDocument,
         placement: BodyPlacement,
@@ -79,13 +57,6 @@ impl BodyLensProjection {
         Ok(Self::project_all(body, placement)?.0)
     }
 
-    /// The same projection, except that a body past [`MAX_CAPSULES`] is
-    /// **truncated rather than refused**: the widest capsules are kept, and the
-    /// count of the ones dropped is returned so a host can say so.
-    ///
-    /// A body that outgrew the budget used to vanish, because the only reading
-    /// of the refusal a host had was "no pose this frame". Losing detail is a
-    /// presentation cost; losing the player is a bug.
     pub fn project_truncated(
         body: &BodyDocument,
         placement: BodyPlacement,
@@ -93,7 +64,6 @@ impl BodyLensProjection {
         Self::project_all(body, placement)
     }
 
-    /// Every living part projected, then trimmed to the capsule budget.
     fn project_all(
         body: &BodyDocument,
         placement: BodyPlacement,
@@ -102,8 +72,6 @@ impl BodyLensProjection {
             return Err(BodyProjectionError::InvalidScale);
         }
         let living: Vec<_> = body.living().collect();
-        // The truncating path admits any budget overrun, but a part address is
-        // a u16 and that is a format limit rather than a policy one.
         if living.len() > u16::MAX as usize {
             return Err(BodyProjectionError::TooManyCapsules {
                 actual: living.len(),
@@ -141,9 +109,6 @@ impl BodyLensProjection {
                 placement.tint[1].to_bits(),
                 placement.tint[2].to_bits(),
             ];
-            // Hash exactly what this projection reads. In particular, body
-            // mass changes under upkeep but cannot alter a capsule, so mass
-            // must not churn presentation dependencies.
             let dependency_bytes = encode(&(
                 part.id,
                 part.volume,
@@ -185,7 +150,6 @@ impl BodyLensProjection {
         ))
     }
 
-    /// Parts whose Lens dependencies differ between two body projections.
     pub fn changed_parts(&self, previous: &Self) -> Vec<PartId> {
         let before: BTreeMap<_, _> = previous
             .parts
@@ -208,13 +172,6 @@ impl BodyLensProjection {
     }
 }
 
-/// Trims a projection to [`MAX_CAPSULES`], keeping the widest capsules, and
-/// says how many it dropped.
-///
-/// Document order is the axial chain from the root outward, so keeping the
-/// first N would keep a head end rather than a shape. Ties keep the earlier
-/// part, so the trim is deterministic. Parts that lost their capsule leave the
-/// part list with it — every capsule still points back to exactly one part.
 fn keep_widest(capsules: &mut Vec<Capsule>, parts: &mut Vec<LensPart>) -> usize {
     let dropped = capsules.len().saturating_sub(MAX_CAPSULES);
     if dropped == 0 {
@@ -251,12 +208,6 @@ fn capsule_for(
     let mut cross = (0..3)
         .filter(|other| *other != axis)
         .map(|other| half[other]);
-    // **The radius is the mean of the two cross half-extents, floored at half
-    // a voxel.** The old rule took the *smaller* of them and floored it at 1,
-    // which collapsed every thin-sectioned shape to the same fat capsule: a
-    // one-voxel speck drew as large as a working eye, and a `[2,2,1]` trunk as
-    // thin as a `[2,1,1]` leg. Half a voxel is a one-voxel ball, which is
-    // exactly what a one-voxel part is.
     let (first, second) = (cross.next().unwrap_or(0), cross.next().unwrap_or(0));
     let radius_voxels = ((first + second) as f32 / 2.0).max(0.5);
     let run = ((half[axis] as f32 - radius_voxels).max(0.0)).round() as i32;
@@ -411,8 +362,6 @@ mod tests {
         assert_eq!(after.changed_parts(&before), vec![PartId(0), PartId(1)]);
     }
 
-    /// One part per shape, projected, so the rule is read off the numbers
-    /// rather than off a capture. Before DC3 every one of these was radius 1.
     #[test]
     fn different_cross_sections_project_to_different_radii() {
         let radius = |half: [i32; 3]| {
@@ -423,7 +372,6 @@ mod tests {
                 .capsules[0]
                 .ra
         };
-        // Placement scale is 0.5, so a voxel of radius reads as 0.5 here.
         let speck = radius([0, 0, 0]);
         let plate = radius([2, 1, 0]);
         let eye = radius([1, 1, 1]);
@@ -434,19 +382,15 @@ mod tests {
         assert!(plate < leg, "a flat plate is thinner than a square limb");
         assert!(leg < trunk, "a trunk is fatter than a leg");
         assert!(trunk < block, "and the primitive block is fattest");
-        // Three radii over the archetype's six shapes, where there was one.
-        // A flat plate and a speck share a radius and differ by their run.
         assert_eq!(
             [speck, plate, eye, leg, trunk, block],
             [0.25, 0.25, 0.5, 0.5, 0.75, 1.0]
         );
     }
 
-    /// The vanish, retired: a body past the budget is smaller, never absent.
     #[test]
     fn a_body_past_the_capsule_budget_is_truncated_rather_than_refused() {
         let mut body = BodyDocument::new(VolumeRef::from_tag(1), [2, 2, 2]);
-        // Alternating fat and thin parts, so "widest kept" is testable.
         for index in 0..MAX_CAPSULES as i32 + 40 {
             let half = if index % 2 == 0 { [2, 2, 2] } else { [1, 1, 0] };
             body.attach(
@@ -470,12 +414,9 @@ mod tests {
         assert_eq!(projected.pose.capsules.len(), MAX_CAPSULES);
         assert_eq!(dropped, 41);
         assert_eq!(projected.parts.len(), MAX_CAPSULES);
-        // Every kept capsule still addresses its own part, renumbered.
         for (slot, part) in projected.parts.iter().enumerate() {
             assert_eq!(part.capsule as usize, slot);
         }
-        // The thin ones are what went: the fat half of the body is 149 parts,
-        // all of which fit, so nothing wide was dropped for something narrow.
         let widest = projected
             .pose
             .capsules

@@ -1,14 +1,6 @@
-//! Projecting the event log into a readable campaign-space view.
-//!
-//! Folding is pure, so every peer holding the same log renders the same view.
-//!
-//! Split out of `campaign_space.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl CampaignSpaceView {
-    /// Evaluate one proposal against a policy bound to a frozen Moot
-    /// electorate. Returns `None` when the proposal is unknown.
     pub fn recognition_status(
         &self,
         proposal: [u8; 32],
@@ -57,8 +49,6 @@ impl CampaignSpaceView {
         }))
     }
 
-    /// Evaluate an initial campaign association under the target Moot's own
-    /// admission context.
     pub fn governance_admission_status(
         &self,
         proposal: [u8; 32],
@@ -73,9 +63,6 @@ impl CampaignSpaceView {
         self.evaluate_governance(proposal, context)
     }
 
-    /// Evaluate a policy change or Moot migration under the campaign's current
-    /// binding. The candidate destination cannot authorize its own takeover.
-    /// Competing accepted changes remain separate statuses for explicit UI.
     pub fn governance_change_status(
         &self,
         proposal: [u8; 32],
@@ -91,9 +78,6 @@ impl CampaignSpaceView {
         self.evaluate_governance(proposal, context)
     }
 
-    /// Evaluate an initial same-Moot binding conflict under that Moot's
-    /// admission context. Initial bindings for unrelated Moots have no shared
-    /// electorate and cannot authorize one another through this path.
     pub fn governance_resolution_admission_status(
         &self,
         proposal: [u8; 32],
@@ -113,8 +97,6 @@ impl CampaignSpaceView {
         self.evaluate_governance_resolution(proposal, context)
     }
 
-    /// Evaluate a conflict among proposed policy changes or Moot migrations
-    /// under the campaign's current binding.
     pub fn governance_resolution_change_status(
         &self,
         proposal: [u8; 32],

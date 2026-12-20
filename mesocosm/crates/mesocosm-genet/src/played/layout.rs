@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Display positions for cohort representatives with no in-site pose.
-
 use crate::section::PlacedBody;
 use isometer::core::{Aabb, BodyDocument};
 use isometer::space::volume::Volume;
@@ -16,8 +11,6 @@ struct Floor {
 }
 
 impl Floor {
-    // Occupied bins approximate spacing only. Placement and resting height use
-    // native voxel coordinates even for bodies smaller than a bin.
     fn bins(&self, at: [i32; 2], bounds: Aabb) -> (u16, std::ops::RangeInclusive<usize>) {
         let bin = |v: i32, axis: usize| {
             ((v - self.lo[axis]) * BINS as i32 / (self.hi[axis] - self.lo[axis]))
@@ -38,8 +31,6 @@ impl Floor {
     }
 
     fn spot(&self, id: u64, bounds: Aabb) -> [i32; 2] {
-        // Give each representative a repeatable preferred spot, biased away
-        // from the rim. Resolve crowding before proximity to that spot.
         let hash = id.wrapping_mul(0x9e3779b97f4a7c15);
         let preferred = [hash >> 32, hash >> 48].map(|v| 3 + (v % 11) as i32);
         let anchor = |bin: i32, axis: usize, body_axis: usize| {
@@ -69,8 +60,6 @@ impl Floor {
     }
 }
 
-// Quarter turns keep the boxes axis aligned. Use the drawn corners, including
-// custom pivots, to find the occupied columns and the underside of each part.
 fn boxes(document: &BodyDocument) -> impl Iterator<Item = Aabb> + '_ {
     document.living().filter_map(|part| {
         let a = document.place(part.id, [0; 3])?;

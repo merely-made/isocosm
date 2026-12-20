@@ -1,18 +1,6 @@
-//! The typed-surface lanes: the command line, the compendium, the composer.
-//!
-//! `ISOCOSM_CMD_SELFTEST`, `ISOCOSM_COMPENDIUM_SELFTEST` and
-//! `ISOCOSM_WHISPER_SELFTEST`. All three send their letters down the
-//! shipping key path, so the field's own `TextInput` is what edits the text;
-//! nothing here appends a character.
-//!
-//! Split out of `selftest.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
 impl App {
-    /// `ISOCOSM_TURNS_SELFTEST=1`: collapse the Turns disclosure through the
-    /// same laid-out trigger and host pointer route as a person's click, then
-    /// leave the short panel standing for the headed capture.
     pub(crate) fn maybe_turns_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.turns_selftest || self.turns_fired {
             return;
@@ -44,8 +32,6 @@ impl App {
         eprintln!("[isocosm] turns selftest: clicked disclosure trigger at ({x:.1}, {y:.1})");
     }
 
-    /// `ISOCOSM_CMD_SELFTEST=1` (pair with `ISOCOSM_GEN_SEED` for a fixed
-    /// NPC): drive the whole `>` command surface once, focus-free.
     pub(crate) fn maybe_cmd_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.cmd_selftest || self.cmd_fired {
             return;
@@ -61,14 +47,12 @@ impl App {
             .map(|r| r.state().map.tokens.len())
             .unwrap_or(0);
 
-        // >spawn: a statted goblin, resolved from a free-text query.
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| ui.spawn_query("gobl"));
         }
-        self.pump_sheets(ctx); // binds the stat block
+        self.pump_sheets(ctx);
 
-        // >find: a unified compendium search.
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| ui.find_query("sword"));
@@ -79,8 +63,6 @@ impl App {
             );
         }
 
-        // The receipt path only selects an existing declaration; the following
-        // two pumps reuse the normal preview call. Its result stays host-local.
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| {
@@ -91,8 +73,8 @@ impl App {
                 )
             });
         }
-        self.pump_generators(ctx); // receipt -> selected declaration -> Generate
-        self.pump_generators(ctx); // Generate -> preview
+        self.pump_generators(ctx);
+        self.pump_generators(ctx);
         eprintln!(
             "[isocosm] cmd selftest: receipt selection = {:?}",
             self.last_generator_selection
@@ -104,19 +86,18 @@ impl App {
             runner.update(|ui| ui.discard_generation_preview());
         }
 
-        // >gen npc: open the generator, generate a preview, commit it.
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| ui.start_generator("npc"));
         }
-        self.pump_generators(ctx); // Generate -> preview
+        self.pump_generators(ctx);
         let previewed = Some(&*ctx.runner).and_then(|r| r.state().generator_preview.clone());
         eprintln!("[isocosm] cmd selftest: gen npc preview = {previewed:?}");
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| ui.commit_generation_preview());
         }
-        self.pump_generators(ctx); // Commit -> lower into a statted token
+        self.pump_generators(ctx);
         self.pump_sheets(ctx);
 
         {
@@ -139,18 +120,6 @@ impl App {
         }
     }
 
-    /// `ISOCOSM_COMPENDIUM_SELFTEST=1`: open the compendium and type "gob"
-    /// into its filter, then leave the surface open for the capture.
-    ///
-    /// M3 turned that filter into a `TextInput` under `caret_text_field`, and
-    /// the harness receipt for it can only assert that the field has a non-zero
-    /// box. This is the half a windowless test cannot reach: whether the lane
-    /// actually *draws* — chrome, caret, the typed query, and an index narrowed
-    /// to what the query matched — in a frame that was really presented.
-    ///
-    /// The letters ride the shipping key path, so the field's own `TextInput`
-    /// is what edits the query; nothing here appends a character, and the
-    /// per-character `search_char` this replaced is gone rather than shimmed.
     pub(crate) fn maybe_compendium_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.compendium_selftest || self.compendium_fired {
             return;
@@ -167,9 +136,6 @@ impl App {
             let runner = &mut *ctx.runner;
             runner.update(|ui| ui.open_compendium());
         }
-        // Opening the index requests the caret, so the filter is focused before
-        // a single letter is sent. Printed first: without it the row counts
-        // below would be a receipt for keys that went nowhere.
         let seam = hooks::focused_text(&*ctx.runner).is_some();
         let lane = caret_lane(&*ctx.runner);
         let (before, _) = compendium_index(&*ctx.runner);
@@ -187,15 +153,6 @@ impl App {
         );
     }
 
-    /// `ISOCOSM_WHISPER_SELFTEST=1`: open the whisper composer with `w`, type
-    /// a draft into it, and leave it open — unsent, with the caret in it — for
-    /// the capture.
-    ///
-    /// The composer is the other M3 lane, and the same gap applies: the harness
-    /// proves the keys land in the draft, and only a headed frame can show that
-    /// the field is legible with the caret sitting at the end of what was
-    /// typed. Enter is deliberately never pressed: sending would close the lane
-    /// and the capture would be of an empty panel row.
     pub(crate) fn maybe_whisper_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.whisper_selftest || self.whisper_fired {
             return;
@@ -211,9 +168,6 @@ impl App {
         const DRAFT: &str = "meet me at the gate";
         {
             let runner = &mut *ctx.runner;
-            // `w` is the verb that opens the lane, and it goes through the same
-            // intercept a real press does — so the receipt covers the open as
-            // well as the typing.
             deliver_key(runner, &KeyPress::new(Key::Character("w".to_owned())));
         }
         let opened = ctx.runner.state().composing;
@@ -225,14 +179,6 @@ impl App {
             type_text(runner, DRAFT);
         }
 
-        // The composer sits near the foot of the side panel, so this is also the
-        // headed receipt for Z5's fit: the layout height is what decides whether
-        // it is on screen at all, and it is `surface / zoom` rather than the
-        // window's own height. `AppCtx` carries no laid-out geometry, so the
-        // painted bottom edge of the panel's last elements is measured in the
-        // harness instead (`host_zoom.rs`) at this same surface — the same
-        // layout, since layout runs in CSS pixels and the device scale is not
-        // in it.
         let (logical_w, logical_h) = ctx.logical_size;
         let zoom = ctx.ui_zoom;
         let runner = &*ctx.runner;

@@ -1,24 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The one light block terrain and bodies read (rulings 472, 971): the
-//! stack's `LightBlock`, made once from the sim's sun and handed to the
-//! scene's terrain and, scaled by `--body-light`, to its bodies. Both read
-//! the same block, so they cannot disagree.
-
 use cosmograph::light::Light;
 use tenant::{Ambient, LightBlock, Sun};
 
-/// The sun's weight in the terrain's Lambert term at full strength: the
-/// tracer's literal 0.62 (ruling 970); ambient is the light's own.
 const SUN_WEIGHT: f32 = 0.62;
 
-/// Ruling 970's fixed sun, the tracer's own: the bench default.
 pub fn fixed() -> LightBlock {
     isometer::lens::fixed_light()
 }
 
-/// The sim's light (971): its sun at [`SUN_WEIGHT`], white ambient.
 pub fn from_sim(light: Light) -> LightBlock {
     LightBlock {
         sun: light.sun.map(|sun| Sun {
@@ -32,8 +20,6 @@ pub fn from_sim(light: Light) -> LightBlock {
     }
 }
 
-/// `block` with every term scaled by `scale`, as `--body-light` scales the
-/// bodies' (1 matches the terrain, 0 is dark).
 pub fn scaled(block: &LightBlock, scale: f32) -> LightBlock {
     LightBlock {
         sun: block.sun.map(|sun| Sun { intensity: sun.intensity * scale, ..sun }),
@@ -46,7 +32,6 @@ pub fn scaled(block: &LightBlock, scale: f32) -> LightBlock {
     }
 }
 
-/// `block` with its sun stopped by whatever stands in its way, or not.
 pub fn shadowed(mut block: LightBlock, on: bool) -> LightBlock {
     if let Some(sun) = &mut block.sun {
         sun.casts_shadows = on;
@@ -54,8 +39,6 @@ pub fn shadowed(mut block: LightBlock, on: bool) -> LightBlock {
     block
 }
 
-/// How bright the sky reads, 0 at night to 1 by mid-morning: the sun's
-/// strongest channel times its height, over half the tracer's full sun.
 pub fn daylight(block: &LightBlock) -> f32 {
     block.sun.map_or(0.0, |sun| {
         let strongest = sun.color.into_iter().fold(0.0, f32::max) * sun.intensity;
@@ -63,8 +46,6 @@ pub fn daylight(block: &LightBlock) -> f32 {
     })
 }
 
-/// Where the sky comes from: the sim at the presented tick, the sim at a
-/// named tick (a bench's dawn, noon, dusk or night), or ruling 970's fixed sun.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SunSource {
     Sim,
@@ -105,7 +86,6 @@ mod tests {
         v.map(|c| c / len)
     }
 
-    /// The sim's tidal lock reproduces ruling 970's fixed sun, the tracer's.
     #[test]
     fn the_fixed_block_is_the_tracers_default() {
         let fixed = fixed();
@@ -119,8 +99,6 @@ mod tests {
         assert!(weight(sun).iter().zip(weight(want)).all(|(a, b)| (a - b).abs() < 1e-6));
     }
 
-    /// The CPU control (972): across a day and a season the block is valid
-    /// and the sun's weight is the sim's at [`SUN_WEIGHT`].
     #[test]
     fn the_block_carries_the_sims_sun_across_a_day_and_a_season() {
         for preset in [None, Some(Preset::HeavyDeep), Some(Preset::LongYear)] {
@@ -162,7 +140,6 @@ mod tests {
         assert_eq!(dark.sun.expect("sun").intensity, 0.0);
         assert_eq!(dark.points[0].intensity, 0.0);
         assert_eq!(scaled(&torchlit, 1.0), torchlit);
-        // The fixed sun is full daylight (0.62 at height 0.8, over 0.5).
         assert!((daylight(&fixed()) - 0.992).abs() < 1e-6);
     }
 }

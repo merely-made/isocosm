@@ -1,20 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The clock's due processes (ruling 256), run in order of due tick,
-//! priority and identity, each over the stored groups as they stood when its
-//! pass began. A process visits only the groups ready for it: carrying the
-//! traits it requires of its actor (ruling 258), and passing its thresholds
-//! on the actor's own accounts and age, a group's age coming due on a timer
-//! (ruling 286), a live part expressing any function it requires (ruling
-//! 338), and for a timed move, residing where one of its routes starts,
-//! unless it is a deliberative member's to choose. Any other group would be
-//! blocked, so passing it by changes nothing but the count. The operation budget counts only the evaluations
-//! that run (ruling 259), by the members each stands for (ruling 285).
-//! Every act of a pass reads the world as the pass began, and a pass whose
-//! acts take from ground they share is planned first, so that ground running
-//! short is shared out among them (ruling 454).
-
 mod filed;
 mod frame;
 mod births;
@@ -35,9 +18,6 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Whether an act of `p`'s pass could read what another act of it writes:
-/// a target, a take of shared ground, or a site it both reads and writes.
-/// A Choice implicitly scores every due option, including its targets.
 fn framed(p: &Process) -> bool {
     let at_site = |x: &Expr| x.reads().iter().any(|u| u.body() == Binding::Place);
     let computes = |e: &Effect| {
@@ -90,8 +70,6 @@ fn framed(p: &Process) -> bool {
                 | Effect::When { .. }
         )
     });
-    // A count of members reads the bodies its pass may bear, move or kill.
-    // So does a sense reading (1071): its crowding, gradient or activity.
     let counts = p.requires.iter()
         .any(|q| matches!(q, Query::Members { .. } | Query::MembersBelow { .. } | Query::MembersPer { .. }
             | Query::MembersPerHead { .. } | Query::FoodPerHead { .. } | Query::EdiblePerHead { .. } | Query::Sensed { .. }));
@@ -106,8 +84,6 @@ fn framed(p: &Process) -> bool {
 
 impl Simulation {
     pub(crate) fn advance_to(&mut self, end: Tick) -> Result<Work> {
-        // D41: paced cohorts choose by their first identity; counted births
-        // can change the due queue. Both regroup on every native tick.
         let every_tick = self.genesis.rules.cohort_births
             || (self.mode == Execution::Grouped && self.paced());
         let mut work = Work::default();
@@ -123,7 +99,6 @@ impl Simulation {
         }
     }
 
-    /// Settle one span, returning whether a frame needs another tick.
     fn advance_span(&mut self, end: Tick, settle_next: bool, turns: &Turns, work: &mut Work) -> Result<bool> {
         let _span = crate::profile::Span::new("schedule.total");
         self.refresh_attention();
@@ -139,8 +114,6 @@ impl Simulation {
             let due = if period == 1 || p.causation == Causation::Agentless {
                 self.next_due(p, now)
             } else {
-                // Body clocks with the same period have the same first due
-                // tick. The actor gates are applied later, inside each pass.
                 *body_clocks.entry(period).or_insert_with(|| {
                     if end - now == 1 {
                         let phase = end % period;
@@ -166,8 +139,6 @@ impl Simulation {
             self.targets = Some(crate::targets::Targets::new(&self.state.population));
         }
         self.far_food = self.far_food_table();
-        // The index is kept across advances (E1c): reconciled with the world
-        // as this advance finds it, or built afresh where it no longer answers.
         match &mut self.filed {
             Some(f) if f.answers(&self.genesis, &self.state) => f.reconcile(&self.state, &self.genesis.rules),
             _ => self.filed = Filed::build(&self.genesis, &self.state),
@@ -203,9 +174,6 @@ impl Simulation {
             }
         }
         drop(settle);
-        // Outside the near tier, members leave the physical path (E5) and
-        // fold into bands (E4); posed members whose matter moved them off
-        // balance re-settle (D38).
         { let _s = crate::profile::Span::new("spatial.arrive"); self.arrive_travellers(); }
         self.unplace_far();
         let retry = { let _s = crate::profile::Span::new("spatial.draw"); self.draw_into_frames() };
@@ -214,7 +182,6 @@ impl Simulation {
         Ok(retry)
     }
 
-    /// Runs every due process in order of due tick, priority, turn and identity.
     fn scheduled(
         &mut self,
         mut queue: BTreeSet<(Tick, i32, u64, Key)>,
@@ -233,8 +200,6 @@ impl Simulation {
                 break;
             }
             let Some((due, priority, _, id)) = queue.pop_first() else { break; };
-            // The cell grain stands at every tick between events, after
-            // that tick's (destructible volumes brief §11.5).
             if due > self.state.tick {
                 self.cells_through(due - 1)?;
             }
@@ -254,8 +219,6 @@ impl Simulation {
             pass.births = self.birth_pass(process);
             let bound = pass.bound;
             self.pass = Some(pass);
-            // A pass keeps its start only where one act could read what
-            // another writes (ruling 454).
             self.frame = framed(process).then(|| Frame::starting(self.state.notes.len()));
             self.chosen.begin_pass();
             self.diagnostic_birth_opportunities(process, |born| self.due_for(process, born));
@@ -295,8 +258,6 @@ impl Simulation {
         Ok(counted_births)
     }
 
-    /// Plans every act of the pass against the world as it began, nothing
-    /// written, and shares out the ground they would take (ruling 454).
     fn plan(&mut self, process: &Process, id: &str, gates: Option<&Gates>, bound: Id) {
         let mut plans = Vec::new();
         let mut act = self.state.next_action;
@@ -353,17 +314,10 @@ impl Simulation {
         self.frame = Some(frame);
     }
 
-    /// Whether any lineage decides less often than every tick (D15).
     fn paced(&self) -> bool {
         self.state.lineages.values().any(|l| l.decides.is_some_and(|p| p > 1))
     }
 
-    /// Which of a group's members decide this tick (D15, D16, case 1076):
-    /// a choice or a move runs for a member only every `decides` ticks of its
-    /// lineage, offset by the member's own identity, so a kind's decisions
-    /// spread across the ticks and the execution mode never changes who
-    /// chooses. A paced group is evaluated member by member, only those due:
-    /// the first offset, the stride, the calls and what each stands for.
     fn due(&self, process: &Process, first: Id, calls: u64, multiplicity: u64, count: u64)
         -> (u64, usize, u64, u64) {
         if process.causation != Causation::Choice {
@@ -378,10 +332,6 @@ impl Simulation {
         (start, usize::try_from(period).unwrap_or(usize::MAX), count, 1)
     }
 
-    /// Whether `p` falls due at this tick for a body born at `born` (1104):
-    /// a body's periodic processes run on its own clock, offset by its birth,
-    /// so members do not pulse together. The world's own processes keep the
-    /// world's clock.
     pub(crate) fn due_for(&self, p: &Process, born: Tick) -> bool {
         let tick = self.state.tick;
         match p.period {
@@ -391,8 +341,6 @@ impl Simulation {
         }
     }
 
-    /// The first tick after `after` at which `p` falls due for some living
-    /// body, by each body's own clock (1104).
     fn next_due(&self, p: &Process, after: Tick) -> Option<Tick> {
         let period = p.period?.max(1);
         if period == 1 || p.causation == Causation::Agentless {
@@ -406,8 +354,6 @@ impl Simulation {
         after.checked_add(1 + wait)
     }
 
-    /// How a group is evaluated: the calls, each standing for some members,
-    /// or none when the process passes it by whole.
     fn calls(&self, process: &Process, first: Id, count: u64) -> Option<(u64, u64)> {
         let entity = self.body_at_start(first)?;
         if !entity.alive || !self.due_for(process, entity.born) {
@@ -433,10 +379,6 @@ impl Simulation {
         Some(if bulk { (1, count) } else { (count, 1) })
     }
 
-    /// The least stored group from `from` on that could match: any group,
-    /// for a process without gates, or else one filed as ready for it. An
-    /// agentless process acts only for world bodies (`calls`), whose kingdom
-    /// no act changes, so it goes past every other group (EX4).
     fn next_group(&self, process: &Process, gated: bool, from: Id) -> Option<Id> {
         if gated {
             let filed = self.filed.as_ref().expect("groups filed for the advance");
@@ -449,9 +391,6 @@ impl Simulation {
         groups.next().map(|(&f, _)| f)
     }
 
-    /// Debug builds check the filing against a scan: none of the groups a
-    /// pass went past, from `from` up to `until`, was due for it, nor for
-    /// an agentless pass a world body.
     fn passed_by(&self, process: &Process, gates: Option<&Gates>, from: Id, until: Id) {
         #[cfg(debug_assertions)]
         for (first, g) in self.state.population.groups.range(from..until.max(from)) {
@@ -466,9 +405,6 @@ impl Simulation {
         let _ = (process, gates, from, until);
     }
 
-    /// One group of the pass, as a scan visits it: its gates read at its
-    /// first member, then each member, or the whole cohort at once, and a
-    /// member its process's gates keep out is not evaluated.
     fn visit(
         &mut self,
         process: &Process,
@@ -489,21 +425,16 @@ impl Simulation {
             if gates.is_some_and(|g| !g.open(entity, &World::of(&self.state, &self.genesis.rules))) {
                 continue;
             }
-            // A deliberative critter takes only the act it chose (683).
             let deliberated = self.deliberate(actor, process);
             if matches!(deliberated, Deliberated::Foregone) {
                 continue;
             }
-            // The budget counts the members an evaluation stands for (ruling
-            // 285), so a budget means the same grouped and individually.
             let limit = self.genesis.rules.limits.events_per_advance as u64;
             if work.represented.saturating_add(multiplicity) > limit {
                 return Err(
                     "advance exceeds configured operation budget; use shorter advances".into(),
                 );
             }
-            // A planned pass acts as it planned; an act it found blocked
-            // stays blocked, the world it reads being the same.
             let answering = match &deliberated {
                 Deliberated::Chosen { answers, .. } if !answers.is_empty() => Some(answers),
                 _ => None,
@@ -533,7 +464,6 @@ impl Simulation {
             if let (Some(answers), Some(before)) = (answering, before) {
                 self.answered(actor, id, answers, before, accepted);
             }
-            // A member's own delta learns from every act its policy chose (M3.6).
             if let (true, Some(before)) = (learning, before) {
                 let served = self.served_by(actor, before, accepted);
                 let bettered = self.bettered_by(actor, before, accepted);
@@ -543,7 +473,6 @@ impl Simulation {
             work.represented += multiplicity;
             if accepted {
                 work.accepted += multiplicity;
-                // The matter the target held as the pass began.
                 if let Some(target_matter) = self.watching(id, target) {
                     self.watched(crate::watch::Watched {
                         tick: self.state.tick,

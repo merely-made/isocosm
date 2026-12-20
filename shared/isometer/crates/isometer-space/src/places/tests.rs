@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! SP5's checks over seeded draws, each beside a control that must fail.
-
 use super::*;
 use crate::edit::{Edit, Op, Shape};
 use crate::fixture::Grid;
@@ -20,7 +15,6 @@ fn window(grid: &Grid, edits: &[(SiteId, Edit)]) -> Volume {
     Volume::lift(grid, 0, [0, 0], [SIDE, SIDE], 12, edits).unwrap()
 }
 
-/// A flat site at height 20, its water ten below.
 fn flat() -> Grid {
     let mut grid = Grid::drawn(1, 1, 1, 64, false);
     grid.skeleton = vec![[20, 0, 10]];
@@ -54,7 +48,6 @@ fn a_whole_derivation_is_the_same_twice_and_names_every_stance() {
     }
 }
 
-/// Spheres carved and filled about the surface of a drawn site.
 fn edits(seed: u64, grid: &Grid, n: u64) -> Vec<(SiteId, Edit)> {
     let rule = crate::edit::SiteRule::of(grid, 0).unwrap();
     (0..n)
@@ -91,7 +84,6 @@ fn local_rederivation_equals_whole_after_every_edit() {
             local.rederive(&v, &dirty).unwrap();
             let whole = Places::derive(&v, rules).unwrap();
             assert_eq!(local, whole, "{cover:?} after {e:?}");
-            // Control: a stale dirty region misses what the edit moved.
             stale.rederive(&v, &[]).unwrap();
             caught += u32::from(stale != whole);
             stale = whole;
@@ -117,7 +109,6 @@ fn a_cliff_splits_patches_and_only_a_climber_crosses_it() {
 #[test]
 fn water_is_a_place_and_only_a_wader_enters_it() {
     let grid = flat();
-    // A basin below the water line, filled with the world's water.
     let basin = [
         (0, edit(Op::Carve, [8, 15, 8], [24, 21, 24])),
         (0, edit(Op::Fill(1), [8, 15, 8], [24, 21, 24])),
@@ -140,8 +131,6 @@ fn a_body_wider_or_taller_than_a_doorway_is_refused() {
         (0, edit(Op::Carve, [16, 21, 10], [17, 23, 11])),
     ];
     let v = window(&grid, &wall);
-    // Clearance lives on passages between places, so the cap cuts at the
-    // wall: a gap inside one patch is no passage (ruling 418).
     for cover in [Cover::Sealed, Cover::Roofed] {
         let rules = Rules {
             cap: Cap::Own([16, 32]),
@@ -154,7 +143,6 @@ fn a_body_wider_or_taller_than_a_doorway_is_refused() {
         let tall = Body { height: 3, ..BODY };
         assert!(places.route(west, east, &wide).is_none(), "{cover:?}");
         assert!(places.route(west, east, &tall).is_none(), "{cover:?}");
-        // Control: a filter that forgets width lets the wide body through.
         let broken = |p: &Passage| p.clearances.iter().any(|c| c.height >= wide.height && c.step <= wide.climb);
         assert!(places.route_by(west, east, broken).is_some(), "{cover:?}");
         let walk = places.walk([4, 21, 4], [28, 21, 4], &BODY).unwrap();
@@ -200,7 +188,6 @@ fn rooms_are_roofed_and_necks_two_by_default() {
 #[test]
 fn a_patch_splits_at_a_neck_narrower_than_the_world_rule() {
     let grid = flat();
-    // A wall with an open gap one wide: no lintel, so no room.
     let wall = [
         (0, edit(Op::Fill(3), [16, 21, 0], [17, 30, SIDE])),
         (0, edit(Op::Carve, [16, 21, 10], [17, 30, 11])),
@@ -213,8 +200,6 @@ fn a_patch_splits_at_a_neck_narrower_than_the_world_rule() {
     assert_ne!(west, east);
     assert!(necked.route(west, east, &BODY).is_some());
     assert!(necked.route(west, east, &wide).is_none());
-    // Control: without the rule the gap sits inside one patch and the wide
-    // body passes.
     let open = Places::derive(&v, Rules { neck: None, ..Rules::default() }).unwrap();
     assert_eq!(place(&open, w), place(&open, e));
 }
@@ -231,10 +216,8 @@ fn sight_is_a_clear_ray_to_a_candidate_place() {
     let open = window(&grid, &[]);
     let field = Places::derive(&open, Rules::default()).unwrap();
     assert!(field.sees(&open, eye, beyond, 32));
-    // Control: out of range, the ray is clear but no place is a candidate.
     assert!(ray(&open, eye, beyond));
     assert!(!field.sees(&open, eye, beyond, 8));
-    // Candidates are the places near the eye, not every place.
     let cut = Rules { cap: Cap::Own([8, 8]), ..Rules::default() };
     let tiles = Places::derive(&open, cut).unwrap();
     let near = tiles.candidates(eye, 4);

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The heirs of a lost critter: its lineage's other living deliberative
-//! members in the order the player is offered them (cases 1204, 1217). A
-//! pure function of the state, never kept.
-
 use super::scopes::route_steps;
 use crate::{schema::*, simulation::Simulation};
 use std::collections::{BTreeMap, VecDeque};
@@ -12,10 +5,6 @@ use std::collections::{BTreeMap, VecDeque};
 const CHILD: &str = "sim:child";
 const PARENT: &str = "sim:parent";
 
-/// Who takes up from `lost`, first to last: its descendants by generation,
-/// then the rest by route steps from the site it resided at (members at
-/// unreachable sites last), ties by fewer steps to a common ancestor
-/// (unrelated last), then by id. The first is the default; any may be taken.
 pub fn heirs(sim: &Simulation, lost: Id) -> Vec<Id> {
     let state = sim.state();
     let pop = &state.population;
@@ -59,7 +48,6 @@ pub fn heirs(sim: &Simulation, lost: Id) -> Vec<Id> {
     found.into_iter().map(|key| key.6).collect()
 }
 
-/// Steps from `start` to every id reachable along `edges`, itself at 0.
 fn walk(edges: &BTreeMap<Id, Vec<Id>>, start: Id) -> BTreeMap<Id, u32> {
     let mut steps = BTreeMap::from([(start, 0)]);
     let mut queue = VecDeque::from([start]);

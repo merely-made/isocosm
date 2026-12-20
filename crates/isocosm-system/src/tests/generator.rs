@@ -1,11 +1,3 @@
-//! The sandboxed generator runtime: determinism, fuel, and declared assets.
-//!
-//! `sys/generator.rs`'s side of the lane. A generator is a pack script the
-//! host runs under a fuel cap and a declared asset list, and what comes back
-//! is a typed proposal plus the entropy trace that produced it.
-//!
-//! Split out of `tests.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
 fn generator_request() -> GeneratorRequest {
@@ -271,8 +263,6 @@ fn the_npc_generator_yields_a_bestiary_backed_creature_that_can_be_statted() {
         }
     };
 
-    // The proposal's key is a real bestiary slug, so it lowers to a stat
-    // block: this is the bridge `>gen npc` relies on.
     let npc = gen(1);
     let bestiary: Vec<_> = srd_bestiary().into_iter().map(|m| m.key).collect();
     assert!(
@@ -281,14 +271,12 @@ fn the_npc_generator_yields_a_bestiary_backed_creature_that_can_be_statted() {
         npc.key
     );
     assert!(!npc.name.is_empty(), "an NPC needs a name");
-    // And that creature really does stat up.
     let monster = srd_bestiary().into_iter().find(|m| m.key == npc.key).unwrap();
     let mut sheet = monster_sheet(&monster);
     sheet.set_text("name", npc.name.clone());
     assert!(sheet.int("hp_current").unwrap() > 0);
     assert_eq!(sheet.text("name"), Some(npc.name.as_str()));
 
-    // Deterministic per seed; a different draw (reroll) can change the pick.
     assert_eq!(gen(1), gen(1), "same seed, same NPC");
     let differs = (1..8).any(|s| gen(s) != npc);
     assert!(differs, "reroll should be able to produce a different NPC");

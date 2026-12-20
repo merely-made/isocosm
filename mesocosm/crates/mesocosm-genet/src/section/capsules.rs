@@ -1,19 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The capsule comparison mode's poses, over the placed bodies of a scene.
-
 use super::{PlacedBody, SiteScene, SlabWindow};
 use isometer::lens::{BodyLensProjection, BodyPlacement, CritterPose, MAX_ROSTER};
 
-/// The played body's pose and how many of its parts the capsule budget
-/// dropped.
 pub fn pose_of(scene: &SiteScene, scale: f32) -> Option<(CritterPose, u32)> {
     let body = scene.body(scene.played?)?;
     pose_at(body, scale)
 }
 
-/// Everything else living in the slab window, capped at the lens's roster.
 pub fn roster_of(scene: &SiteScene, window: SlabWindow, scale: f32) -> Vec<CritterPose> {
     scene
         .bodies
@@ -52,7 +44,6 @@ pub(super) fn yaw_radians(yaw: isometer::core::Yaw) -> f32 {
     turns as f32 * std::f32::consts::FRAC_PI_2
 }
 
-/// The capsule tier follows the same root-pivot yaw as the voxel body.
 pub(super) fn rotate_pose(pose: &mut CritterPose, root: [f32; 3], yaw: f32) {
     if yaw == 0.0 { return; }
     let (sin, cos) = yaw.sin_cos();

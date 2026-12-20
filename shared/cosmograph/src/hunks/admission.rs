@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Admission (destructible volumes brief §5, §9): at a tick boundary, or
-//! when an act resolves in held turns, the host hands back each moved hunk
-//! quantized. The sim checks it against its own state: the hunk's revision,
-//! the speed bound, and at rest the snap with clearance and support. An
-//! accepted placement is a fact; a refused one leaves the hunk at its last
-//! admitted placement and the refusal is recorded, and a refused snap
-//! settles from there in integers. A hunk still moving is admitted as
-//! `Moving` and stays out of the view. Out of view nothing steps: a site's
-//! moving hunks take the integer settle, in id order.
-
 use super::work::Worked;
 use crate::{Result, rules::MINUTE_MICROSECONDS, schema::*, simulation::Simulation, terrain::View};
 use isometer_core::hunk::{CubeRotation, HunkId, Orientation, Placement, Rest};
@@ -18,8 +5,6 @@ use isometer_space::hunks::{self, HunkTable};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// One hunk's end of a physics step, quantized: the revision it moved
-/// from, where it is, and whether conatus has it asleep.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Moved {
     pub id: HunkId,
@@ -28,8 +13,6 @@ pub struct Moved {
     pub asleep: bool,
 }
 
-/// What admission made of one hunk: the rest it was admitted at, and the
-/// refusal, if any, recorded beside it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Admitted {
     pub id: HunkId,
@@ -39,8 +22,6 @@ pub struct Admitted {
 }
 
 impl Simulation {
-    /// The speed bound in whole cells: free fall over one tick, plus two
-    /// cells of margin (brief §16).
     pub fn speed_bound(&self) -> u64 {
         let t = u128::from(
             self.genesis
@@ -49,12 +30,10 @@ impl Simulation {
                 .unwrap_or(MINUTE_MICROSECONDS),
         );
         let unit = u128::from(self.genesis.world.base_unit_micrometres.max(1));
-        // g t² / 2 in micrometres, with g = 9.80665 m/s² and t in µs.
         let fall = 9_806_650u128.saturating_mul(t).saturating_mul(t) / 2_000_000_000_000;
         u64::try_from(fall / unit + 2).unwrap_or(u64::MAX)
     }
 
-    /// Admits a step's moved hunks of `site`, in id order.
     pub fn admit_hunks(&mut self, site: Id, moved: &[Moved]) -> Result<Vec<Admitted>> {
         let mut seen = BTreeSet::new();
         if !moved.iter().all(|m| seen.insert(m.id)) {
@@ -156,8 +135,6 @@ impl Simulation {
         })
     }
 
-    /// Takes the integer settle for every moving hunk of `site`, in id
-    /// order: what a site leaving view does (brief §9).
     pub fn settle_hunks(&mut self, site: Id) -> Result<Vec<Admitted>> {
         let a = View::over(&self.genesis, &self.state.sites)?;
         let settings = &self.genesis.world.hunks;
@@ -214,16 +191,12 @@ impl Simulation {
         Ok(out)
     }
 
-    /// Keeps admitted tables, then holds `site` to its rubble cap, since
-    /// rubble that came to rest may now weld.
     fn keep_admitted(&mut self, tables: BTreeMap<Id, HunkTable>, site: Id) -> Result<()> {
         let a = View::over(&self.genesis, &self.state.sites)?;
         let mut w = Worked::empty(self);
         w.tables = tables;
         self.rubble(&mut w, &a, site)?;
         self.keep(w, EditBy::Dev)?;
-        // A host's step applied the site's waiting pushes, or the integer
-        // settle passed them by.
         self.state.pushes.retain(|p| p.site != site);
         Ok(())
     }

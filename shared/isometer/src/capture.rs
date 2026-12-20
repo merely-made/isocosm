@@ -1,22 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Reading a completed frame back as bytes, with the host's chrome over it.
-
 use isometer_render::composite::Composite;
 
 use crate::scene::{CAPTURE_FORMAT, Scene, target};
 
 impl Scene {
-    /// Reads the most recently traced frame back as RGBA8, with `overlay`
-    /// given the chance to composite chrome over it first.
-    ///
-    /// The last frame rather than a fresh trace: the capture is meant to be
-    /// the picture the player was looking at, and re-tracing would show a
-    /// world one frame further on than the receipt's own hash.
     pub fn capture(
         &self,
         overlay: impl FnOnce(&mut wgpu::CommandEncoder, &wgpu::TextureView, wgpu::TextureFormat),
@@ -24,9 +10,6 @@ impl Scene {
         self.capture_from(self.display_texture(), overlay)
     }
 
-    /// Reads a completed frame master back as RGBA8, with `overlay` given the
-    /// chance to composite chrome over it first. A host uses this route so its
-    /// evidence crosses the same imported-tenant master as the live window.
     pub fn capture_from(
         &self,
         master: &wgpu::Texture,
@@ -63,8 +46,6 @@ impl Scene {
         mut encoder: wgpu::CommandEncoder,
         colour: &wgpu::Texture,
     ) -> Option<Vec<u8>> {
-        // Copy rows must be aligned, so the staging buffer is padded and the
-        // padding is stripped after mapping.
         let unpadded = self.width * 4;
         let align = wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
         let padded = unpadded.div_ceil(align) * align;

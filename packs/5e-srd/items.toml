@@ -1,5 +1,3 @@
-# The SRD 5.1 equipment list, transformed from 5e-database (P2b). CC-BY-4.0;
-# the pack manifest carries the credit.
 [[items]]
 key = "club"
 name = "Club"

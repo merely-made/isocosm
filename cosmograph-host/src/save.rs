@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use std::collections::BTreeMap;
 
 use cosmograph::history::Saved as NativeSaved;
@@ -8,8 +5,6 @@ use serde::{Deserialize, Serialize};
 
 pub const FORMAT_VERSION: u32 = 1;
 
-/// A product validates its old save and lowers it to opaque section bytes.
-/// The core never depends on the product's schema or crate.
 pub trait ImportSave {
     fn into_world_save(self) -> Result<WorldSave, String>;
 }
@@ -18,7 +13,6 @@ pub trait ImportSave {
 pub struct WorldSave {
     pub format: u32,
     pub native: NativeSaved,
-    // Unknown modes are carried as bytes, never parsed as JSON or native facts.
     pub sections: BTreeMap<String, Vec<u8>>,
 }
 

@@ -1,14 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Enter an admitted, already-evolved world without founding it a second time.
-
 use super::{Ending, Interim, Mode, Pace, Start, OnCollapse, deep::{Handover, run_deep_time_using}, readings};
 use crate::{Result, Session, Command, rules::DeepTimeSpan};
 
 impl Interim {
-    /// Consumes the assessment's actual native owner. Saved controllers use
-    /// resume_as instead; the declared lifecycle and new control run once here.
     pub fn begin_using(mut session: Session, start: Start, mode: Mode, pace: Pace,
         advance: &mut dyn FnMut(&mut Session) -> Result<()>) -> Result<Self> {
         if pace.round == 0 || pace.scoring == 0 {
@@ -41,7 +34,6 @@ impl Interim {
             super::super::is_participant(&group.entity)) {
             return Err("begin lifecycle created an existing controller".into());
         }
-        // The actual admitted receipt supplies the controller's native identity.
         let joined = session.command(Command::Join)?;
         let participant = joined.strip_prefix("participant:").and_then(|id| id.parse().ok())
             .ok_or("a join names its participant")?;
@@ -51,10 +43,6 @@ impl Interim {
         Ok(interim)
     }
 
-    /// Takes the first life: the picked start's body (case 1211, lineage-rounds
-    /// D5), else `first_life`. A fringe start takes the nearest body and
-    /// nudges it to attend the site: the nudge is the only directive, so
-    /// whether it sets out is its own choice (Mesocosm 2).
     pub(super) fn take_first_life(&mut self, lineage: &str, start: Start) -> Result<()> {
         let Some(site) = start.pick else {
             let critter = self.first_life(lineage).ok_or("the played lineage has no living member")?;

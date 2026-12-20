@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Part shapes and the function catalogue (rulings 276, 338 to 341), and the
-//! process's causal kind that gave up the name `Shape` for them (ruling 340).
-
 use cosmograph::{
     Execution, Founding, Session, Simulation,
     geometry::{Body, Sketch},
@@ -14,21 +8,16 @@ use cosmograph::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// A session saved by the core before ruling 340, its processes' causal
-/// kinds written under the old name.
 const PRE_CAUSATION: &str = include_str!("data/pre-causation-world.json");
 
 #[test]
 fn a_world_saved_before_the_rename_still_loads() {
     for mode in [Execution::Individuals, Execution::Grouped] {
-        // A v1 save: loading checks the genesis digest, replays every command
-        // and advance, and compares the SHA-256 hashes it carries (608).
         let session = Session::load_json(PRE_CAUSATION.as_bytes(), mode).unwrap();
         let rules = &session.sim.genesis().rules;
         let causation = |id: &str| rules.processes[id].causation;
         assert_eq!(causation("sim:remember"), Causation::Choice);
         assert_eq!(causation("ecology:death-0"), Causation::Transition);
-        // Saved again, it writes v2 and the field under its old name.
         let saved = session.save();
         assert_eq!(saved.version, SAVE_VERSION);
         let json = serde_json::to_string(&saved).unwrap();
@@ -37,8 +26,6 @@ fn a_world_saved_before_the_rename_still_loads() {
     }
 }
 
-/// Every non-empty set of the eight shapes, grown and acquired: the 510
-/// functions ruling 338 asks the catalogue to admit.
 fn every_function() -> BTreeMap<Key, Function> {
     let mut all = BTreeMap::new();
     for mask in 1u32..256 {
@@ -57,8 +44,6 @@ fn every_function() -> BTreeMap<Key, Function> {
     all
 }
 
-/// A generated world of one member, 1, adopting the eight shapes and the
-/// five functions in use.
 fn adopted() -> Genesis {
     let mut g = Founding {
         seed: 338,
@@ -86,7 +71,6 @@ fn part(shape: &str, functions: &[&str]) -> Sketch {
     }
 }
 
-/// `e` with `s` sketched in as part `id`, its other parts kept.
 fn put(e: &mut Entity, id: u32, s: Sketch) {
     let mut all: BTreeMap<u32, Sketch> = e
         .parts
@@ -150,7 +134,6 @@ fn the_defaults_are_the_eight_shapes_and_the_fifteen_functions() {
     assert_eq!(names, BTreeSet::from(ruled));
     let shapes = |f: &str| rules.functions[f].shapes.clone();
     let seeding = |f: &str| rules.functions[f].seeding;
-    // Ruling 466's table: each function's fits.
     let fits = |names: &[&str]| -> BTreeSet<Key> {
         names.iter().map(|n| format!("part-shape:{n}")).collect()
     };
@@ -185,8 +168,6 @@ fn the_defaults_are_the_eight_shapes_and_the_fifteen_functions() {
         .map(|(f, _)| f)
         .collect();
     assert_eq!(acquired, vec!["function:secrete"]);
-    // A sheet grows what fits it and is grown; secreting fits it too, but
-    // only a development places it.
     let names = |set: BTreeSet<Key>| -> Vec<String> { set.into_iter().collect() };
     assert_eq!(
         names(rules.grown("part-shape:sheet")),
@@ -195,7 +176,6 @@ fn the_defaults_are_the_eight_shapes_and_the_fifteen_functions() {
     assert!(rules.fits("part-shape:sheet", "function:secrete"));
     assert!(!rules.fits("part-shape:rod", "function:secrete"));
     assert_eq!(rules.grown("part-shape:tube").len(), 5);
-    // A generated world adopts neither; it serializes as it did before.
     let generated = Founding::default().generate().unwrap();
     let json = serde_json::to_string(&generated.rules).unwrap();
     assert!(!json.contains(r#""shapes""#) && !json.contains(r#""functions""#));
@@ -208,14 +188,12 @@ fn every_one_of_the_510_functions_is_admitted() {
     let mut g = adopted();
     let all = every_function();
     assert_eq!(all.len(), 510);
-    // Each is a distinct set of shapes and seeding.
     let distinct: BTreeSet<(Vec<&Key>, Seeding)> = all
         .values()
         .map(|f| (f.shapes.iter().collect(), f.seeding))
         .collect();
     assert_eq!(distinct.len(), 510);
     g.rules.functions = all.clone();
-    // A process needs each; a part of each shape expresses all it admits.
     for f in all.keys() {
         let p = process(&format!("test:{f}"), vec![expresses(f)], vec![]);
         g.rules.processes.insert(p.id.clone(), p);
@@ -229,9 +207,6 @@ fn every_one_of_the_510_functions_is_admitted() {
     });
     body.embody(Body::sketch(sketched));
     g.validate().unwrap();
-    // Each binds the lowest-numbered part expressing it: part i is the i-th
-    // shape, so the lowest shape in the function's set, and the act's
-    // receipt reads that part's address.
     let mut sim = Simulation::new(g, Execution::Individuals).unwrap();
     for (mask, name) in (1u32..256).flat_map(|m| [(m, "grown"), (m, "acquired")]) {
         let f = format!("function:{mask}-{name}");
@@ -282,7 +257,6 @@ fn a_function_is_its_set_of_shapes_and_its_seeding() {
     assert_eq!(a, b);
     assert_eq!(revision(a.clone()), revision(b));
     assert_ne!(revision(a), revision(c));
-    // A part's functions are a set too.
     let json = r#"{"parent":null,"traits":[],"severed":false,"shape":"part-shape:sheet",
         "functions":["function:secrete","function:fix","function:secrete"]}"#;
     let p: Part = serde_json::from_str(json).unwrap();
@@ -418,14 +392,11 @@ fn bad_shapes_functions_and_bindings_are_refused() {
         let refusal = g.validate().unwrap_err();
         assert!(refusal.contains(why), "{why}: {refusal}");
     }
-    // A need may ask whether its member expresses a function, which reads
-    // only the member.
     let mut g = adopted();
     with_mind(&mut g, expresses("function:sense"));
     g.validate().unwrap();
 }
 
-/// A mind with one need, reading `query`.
 fn with_mind(g: &mut Genesis, query: Query) {
     g.rules
         .accounts
@@ -446,8 +417,6 @@ fn with_mind(g: &mut Genesis, query: Query) {
     });
 }
 
-/// No shape gates a function (ruling 492): a rod may fix, and a part from
-/// before shapes may contract; the fits only guide the generator.
 #[test]
 fn any_part_may_express_any_function() {
     for p in [

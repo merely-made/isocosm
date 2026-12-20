@@ -1,37 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Orthographic isometric bake: a voxel volume becomes a pixel sprite.
-//!
-//! This is the **2D mode** producer in the lens ladder: it renders the model
-//! at the locked isometric angle for each token facing and emits a
-//! transparent RGBA sheet, ready to bind through the CSS tileset vocabulary.
-//! The 2.5D / 3D modes render the same voxel truth live at an adjustable
-//! camera; that is a later, wgpu concern.
-//!
-//! Technique (verified soulful in the 2026-07-08 CPU spike): rotate the model
-//! about vertical in 90-degree steps (the four diagonal facings), project each
-//! voxel's top vertex into a 2:1 iso grid, and splat a precomputed cube stamp
-//! (top / left / right faces, three-tone shaded) with a z-buffer.
-
 use crate::bake::recipe::Palette;
 use crate::voxel::{Rgb, Voxels};
 
-/// Bake geometry. Defaults match the spike (small, cute voxels).
 #[derive(Clone, Copy, Debug)]
 pub struct BakeParams {
-    /// Half-width of a voxel's top rhombus, in px. The rhombus is `2*half_w`
-    /// wide and `half_w` tall (the 2:1 iso ratio).
     pub half_w: i32,
-    /// Height of a voxel's side faces, in px.
     pub cube_h: i32,
-    /// Number of facings to bake. Only 4 (the diagonal 90-degree steps) is
-    /// supported today; 8 needs 45-degree resampling (open fork: facing count).
     pub facings: u8,
-    /// Transparent border around each facing, in px.
     pub margin: i32,
 }
 
@@ -46,7 +20,6 @@ impl Default for BakeParams {
     }
 }
 
-/// A baked sprite: RGBA8, row-major, top-down, background fully transparent.
 #[derive(Clone, Debug)]
 pub struct Sheet {
     pub w: i32,
@@ -62,19 +35,14 @@ impl Sheet {
             rgba: vec![0; (w * h * 4) as usize],
         }
     }
-    /// Count of non-transparent pixels (test/repro helper).
     pub fn opaque_pixels(&self) -> usize {
         self.rgba.chunks_exact(4).filter(|p| p[3] > 0).count()
     }
-    /// The alpha silhouette as a bitmask (test helper: recolouring must leave
-    /// this unchanged).
     pub fn alpha_mask(&self) -> Vec<bool> {
         self.rgba.chunks_exact(4).map(|p| p[3] > 0).collect()
     }
 }
 
-// One voxel's screen footprint, tagged by face: 0=top, 1=left, 2=right.
-// Reference point (0,0) is the top vertex of the cube.
 pub(crate) fn build_stamp(half_w: i32, cube_h: i32) -> Vec<(i32, i32, u8)> {
     let s = half_w as f32;
     let e = cube_h as f32;
@@ -103,7 +71,6 @@ pub(crate) fn build_stamp(half_w: i32, cube_h: i32) -> Vec<(i32, i32, u8)> {
         !(neg && pos)
     };
 
-    // Sides first, top last, so the up-face wins on shared edges.
     let quads: [([(f32, f32); 4], u8); 3] =
         [([l, b, bd, ld], 1), ([b, r, rd, bd], 2), ([t, r, b, l], 0)];
     for (q, face) in quads {
@@ -131,16 +98,14 @@ pub(crate) fn build_stamp(half_w: i32, cube_h: i32) -> Vec<(i32, i32, u8)> {
 
 fn shade(c: Rgb, face: u8) -> Rgb {
     let f = match face {
-        0 => 1.06, // top, slight lift
-        1 => 0.74, // left
-        _ => 0.55, // right
+        0 => 1.06,
+        1 => 0.74,
+        _ => 0.55,
     };
     let m = |v: u8| ((v as f32 * f).round()).clamp(0.0, 255.0) as u8;
     [m(c[0]), m(c[1]), m(c[2])]
 }
 
-// Four diagonal facings = 90-degree yaw steps about the model centre, done as
-// exact integer coordinate swaps so 90 degrees stays pixel-crisp.
 fn rot(x: f32, z: f32, facing: u8) -> (f32, f32) {
     match facing & 3 {
         0 => (x, z),
@@ -150,18 +115,10 @@ fn rot(x: f32, z: f32, facing: u8) -> (f32, f32) {
     }
 }
 
-/// The model centre a facing turns about: the projection's own origin, so a
-/// second projection of the same volume lands on the same pixels.
 pub(crate) fn model_centre(dx: i32, dz: i32) -> (f32, f32) {
     ((dx - 1) as f32 / 2.0, (dz - 1) as f32 / 2.0)
 }
 
-/// One voxel's screen position and depth at the locked iso angle.
-///
-/// The arithmetic the sprite bake runs per voxel, named so the mesh lane can
-/// project the same truth the same way rather than keeping a second copy that
-/// drifts. Returns `(sx, sy, depth)`, where `(sx, sy)` is the cube's **top
-/// vertex** — the stamp from [`build_stamp`] hangs off it.
 pub(crate) fn project_voxel(
     coord: (i32, i32, i32),
     centre: (f32, f32),
@@ -178,10 +135,6 @@ pub(crate) fn project_voxel(
     (sx, sy, depth)
 }
 
-/// The sheet's size and origin for a set of projected top vertices.
-///
-/// Shared with the mesh lane so a silhouette computed there lands in the same
-/// frame as the bake's, which is what makes the two masks comparable.
 pub(crate) fn sheet_frame(
     minx: f32,
     maxx: f32,
@@ -196,11 +149,9 @@ pub(crate) fn sheet_frame(
     (w, h, ox, oy)
 }
 
-/// Bake one facing of `model` under `palette` at the locked iso angle.
 pub fn bake_facing(model: &Voxels, palette: &Palette, facing: u8, p: &BakeParams) -> Sheet {
     let centre = model_centre(model.dx, model.dz);
 
-    // Project every voxel; gather (sx, sy, depth, palette index) and bounds.
     let mut pts: Vec<(f32, f32, f32, u8)> = Vec::new();
     let (mut minx, mut maxx, mut miny, mut maxy) = (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
     for (x, y, z, idx) in model.iter() {
@@ -245,7 +196,6 @@ pub fn bake_facing(model: &Voxels, palette: &Palette, facing: u8, p: &BakeParams
     sheet
 }
 
-/// Bake every facing side by side into one strip (a simple sprite sheet).
 pub fn bake_strip(model: &Voxels, palette: &Palette, p: &BakeParams) -> Sheet {
     let faces: Vec<Sheet> = (0..p.facings)
         .map(|f| bake_facing(model, palette, f, p))

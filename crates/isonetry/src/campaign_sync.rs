@@ -1,5 +1,3 @@
-//! Host composition of campaign storage with murm space sync.
-
 use muniment::Backend;
 use murm_replication::{DropRecord, JoinError, lane_id};
 use murm_sync::{IrohOverlay, JoinedSpace, SyncHooksList, SyncStatus};
@@ -34,11 +32,8 @@ mod publication;
 #[path = "campaign_revocation.rs"]
 mod revocation;
 
-/// The campaign lane's kind, scoped to the campaign id by [`lane_id`].
 pub const CAMPAIGN_LANE: &str = "isocosm/campaign/v1";
 
-/// A signed working record for an admitted draft view, not an accepted live
-/// world action.
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct ScopedAuthorRecord {
     pub id: [u8; 32],
@@ -60,8 +55,6 @@ impl From<JoinError> for CampaignSyncError {
     }
 }
 
-/// One joined campaign branch. The host owns this pump; campaign semantics
-/// remain in [`CampaignSpace`], and endpoint mechanics remain in transport.
 pub struct CampaignSyncSession<B>
 where
     B: Backend + Clone + Send + Sync + 'static,
@@ -91,9 +84,6 @@ where
         Self::join_lane(transport, space, authors, campaign, None).await
     }
 
-    /// Open one disclosed authoring scope on an existing overlay. The same
-    /// signed author group supplies the live door and per-operation writer
-    /// checks. This lane never exports a broader campaign corpus or votes.
     pub async fn join_scoped(
         transport: &IrohOverlay,
         space: CampaignSpace<B>,
@@ -148,9 +138,6 @@ where
         let incoming = append_gate.clone();
         let accepted_frontier = Arc::new(tokio::sync::Notify::new());
         let history = accepted_frontier.clone();
-        // JoinedSpace delivers operations decoded from their signed wire
-        // header. CampaignSpace applies its own branch and event checks;
-        // a connected peer is not thereby in the campaign's electorate.
         let accept = move |operation: Operation<CampaignExt>| {
             let space = receiving_space.clone();
             let authors = receiving_authors.clone();
@@ -228,8 +215,6 @@ where
         })
     }
 
-    /// Import the selected scope's signed membership drop without leaving
-    /// its previous readers connected to a newly changed store.
     pub async fn import_author_membership(
         &self,
         records: &[DropRecord],
@@ -262,7 +247,6 @@ where
         Ok(operation)
     }
 
-    /// Author under the stable Personae identity without exporting its key.
     pub async fn author_as(
         &self,
         identity: std::sync::Arc<dyn personae::IdentityProvider>,
@@ -330,8 +314,6 @@ where
         Ok(operation)
     }
 
-    /// Project local state only for a reader of this exact working scope.
-    /// Closing a sync connection does not erase copies already retained.
     pub async fn drafts_as(
         &self,
         identity: &dyn personae::IdentityProvider,
@@ -426,12 +408,10 @@ where
         Ok(admitted)
     }
 
-    /// Sync activity on the campaign lane.
     pub fn sync_status(&self) -> SyncStatus {
         self.joined.sync_status()
     }
 
-    /// Close the lane and wait until its sessions and store handles are gone.
     pub async fn leave_and_wait(self) -> Result<(), CampaignSyncError> {
         if let Some(follower) = self.follower {
             follower.abort();

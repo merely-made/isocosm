@@ -1,4 +1,3 @@
-//! The GM's source books and the exact source sections kept in the campaign.
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Act, Built, VttEndpoint, game};

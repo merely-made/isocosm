@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Life input through the existing borrowed native publication cut.
-
 use cosmograph::Session;
 pub use eponym_play::contract::mode::life::{Input, Record, KIND, prepare, previous_take, death_choices};
 use cosmograph_overlay::OrdinaryAccess;

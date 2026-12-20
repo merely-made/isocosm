@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Authored body-relative eye and orientation; cameras supply neither.
-
 use super::*;
 use cosmograph::custody::{MountPose,Yaw};
 
@@ -10,7 +5,6 @@ use cosmograph::custody::{MountPose,Yaw};
 #[serde(deny_unknown_fields)]
 pub struct SpatialSense {
     pub yaw:Yaw,
-    /// Exact root-local base-cell vector, rotated with the authored body yaw.
     pub eye_offset:[i64;3],
     pub range:u64,
 }
@@ -60,7 +54,6 @@ impl SpatialSense {
 }
 
 impl PositionBinding {
-    /// Older unmarked bindings explicitly retain their original zero yaw.
     pub fn current_pose(&self,session:&Session)->Result<MountPose,String> {
         Ok(MountPose {at:self.current(session)?,yaw:self.spatial.as_ref().map_or(Yaw::Zero,|spatial|spatial.yaw)})
     }

@@ -1,25 +1,15 @@
-"""Writes hood.vox, the core pack's one .vox layer (original content).
-
-The layer is authored here as box fills in the pack's own frame (x right,
-y up, z depth, front at z = 0) and written as a MagicaVoxel file, whose axes
-are x right, y depth, z up. Colour slot 10 draws palette index 9 (the
-hood's cloth): a .vox's colour slot n draws palette index n - 1.
-
-Run: python make_hood.py   (writes hood.vox beside this script)
-"""
 import os
 import struct
 
-CLOTH = 9 + 1  # palette index 9, as a .vox colour slot
+CLOTH = 9 + 1
 
-# [x0, x1, y0, y1, z0, z1] half-open, in the pack frame.
 FILLS = [
-    (2, 8, 22, 24, 2, 7),   # crown
-    (2, 3, 16, 22, 2, 7),   # left side
-    (7, 8, 16, 22, 2, 7),   # right side
-    (3, 7, 14, 22, 6, 7),   # back fall
-    (1, 9, 15, 17, 4, 7),   # draped over the shoulders
-    (3, 7, 22, 23, 1, 2),   # brim over the brow
+    (2, 8, 22, 24, 2, 7),
+    (2, 3, 16, 22, 2, 7),
+    (7, 8, 16, 22, 2, 7),
+    (3, 7, 14, 22, 6, 7),
+    (1, 9, 15, 17, 4, 7),
+    (3, 7, 22, 23, 1, 2),
 ]
 
 
@@ -39,7 +29,7 @@ def chunk(name, content, children=b""):
 
 def write(path):
     cells = voxels()
-    size = struct.pack("<iii", 10, 8, 24)  # MagicaVoxel x, y (depth), z (up)
+    size = struct.pack("<iii", 10, 8, 24)
     body = struct.pack("<i", len(cells))
     for (x, y, z), slot in sorted(cells.items()):
         body += struct.pack("<BBBB", x, z, y, slot)

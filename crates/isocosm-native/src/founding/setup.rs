@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::{Campaign, Content, FoundingError, Prepared, table_genesis};
 use isocosm_campaign::CampaignStore;
 use crate::native::{Replay, ReplayError, Phase};
@@ -14,7 +11,6 @@ use std::collections::{BTreeMap, BTreeSet};
 mod materials;
 pub use materials::MaterialProfile;
 
-/// Named operator configuration. Execution belongs to the configured host runtime.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Setup {
@@ -22,24 +18,18 @@ pub struct Setup {
     pub founding: Founding,
     pub execution: Execution,
     pub attachments: BTreeMap<String, Attachment>,
-    /// Explicit handle -> declared membership kind. No generated/default party.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub party_relations: BTreeMap<String, String>,
-    /// Named native durations and costs supplied by this profile's author.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub pace_profiles: BTreeMap<String, PaceProfile>,
-    /// Complete authored native processes; generated processes are not replaced.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub paced_processes: BTreeMap<String, Process>,
-    /// Complete caller-authored processes under new keys, never generated replacements.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub authored_processes: BTreeMap<String, Process>,
-    /// Goal and other note vocabulary is explicit; old profiles add nothing.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub authored_note_kinds: BTreeSet<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub institutions: BTreeMap<String, cosmograph::institutions::Definition>,
-    /// Explicit additional native material/work declarations for fresh worlds.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub material_profile: Option<MaterialProfile>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -107,7 +97,6 @@ impl Setup {
 }
 
 impl Campaign {
-    /// Inspect the selected profile and every attachment before publishing any state.
     pub fn from_setup(setup: &Setup, record: &GenerationRecord, depth: usize)
         -> Result<Prepared, FoundingError> {
         Self::from_setup_for(setup, record, depth, Purpose::Head, None)

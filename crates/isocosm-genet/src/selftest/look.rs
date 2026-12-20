@@ -1,11 +1,3 @@
-//! `ISOCOSM_LOOK_SELFTEST=preview|board`: a headed look-editor run.
-//!
-//! Equips the first token with a sword, opens its look editor (the menu row's
-//! own call), then picks a class and the hood (the core pack's .vox layer)
-//! through the painted buttons, a shirt colour, and one quarter turn.
-//! `preview` stops there, editor open; `board` saves, faces the token the way
-//! the preview was turned, and closes, so the two runs' captures are the
-//! creator's preview and the same token on the board.
 use super::*;
 use cambium_genet_winit_host::ScrollAlign;
 use isocosm_campaign::EquipmentSlot;
@@ -45,8 +37,6 @@ impl LookSelftest {
                 ctx.runner.update(|ui| {
                     let id = ui.map.tokens[0].id;
                     let inventory = ui.inventories.entry(id).or_default();
-                    // PF2e level-0 arms with the open keys of case 1043: a
-                    // fine bronze longsword, worn; a wooden shield; mail.
                     for (n, template, kind, slot, material, grade, condition) in [
                         ("sword", "pf2e:longsword", "weapon", EquipmentSlot::MainHand, Some("bronze"), Some("fine"), Some("worn")),
                         ("shield", "pf2e:wooden-shield", "shield", EquipmentSlot::OffHand, None, Some("common"), None),
@@ -81,7 +71,6 @@ impl LookSelftest {
                 true
             },
             4 => {
-                // `ISOCOSM_LOOK_TURNS` quarter turns (one by default).
                 let turns: usize = std::env::var("ISOCOSM_LOOK_TURNS")
                     .ok()
                     .and_then(|value| value.parse().ok())
@@ -97,8 +86,6 @@ impl LookSelftest {
             },
             5 => {
                 if self.save && self.click(ctx, "save") {
-                    // Face the token the way the preview was turned, as a
-                    // player would after saving, so the pair compares.
                     ctx.runner.update(|ui| {
                         let facing = ui.look.facing;
                         let id = ui.map.tokens[0].id;
@@ -126,8 +113,6 @@ impl LookSelftest {
         if advanced {
             self.step += 1;
         }
-        // The board parks when still; ask for the frame the next step (or the
-        // capture, once done) needs.
         if let Some(window) = ctx.window {
             window.request_redraw();
         }

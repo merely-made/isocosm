@@ -1,21 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Growth with the parts full grows the parts a body lacks (rulings 479
-//! and 510): one at a time, nearest the root first, each paying PD2's price
-//! (weighed by its kingdom, case 1232) from the reserve and then the tissue into the ground, and then filled by
-//! what the act holds in hand, given to the parts by their room (464).
-
 use super::{Parties, convert, spend};
 use crate::{Result, anatomy, growth, pooling, rules::*, schema::*, switching};
 
-/// What growth moved: what each account paid toward the prices, and what
-/// of the hand each conversion took.
 #[derive(Default)]
 pub(crate) struct Grown {
     pub paid: Ledger,
     pub taken: Vec<(Ledger, Key, u64)>,
-    /// What parts taken back (D49) gave the ground, by the account it left.
     pub spilled: Vec<(Key, u64)>,
 }
 
@@ -37,9 +26,6 @@ pub(crate) fn grow(
         return Err(format!("{lineage} has no tissue to grow"));
     };
     if development.grammar.is_some() {
-        // The switches are read when the body would next grow (D49); parts
-        // the stage now lacks go to the reserve as far as it has room, the
-        // rest to the ground, as rent does.
         let (now, crowd) = (p.tick(), p.crowd(&lineage));
         let body = p.body(Binding::Actor)?;
         let shown = switching::situation(rules, body, now, crowd, reserve.as_ref());
@@ -61,7 +47,6 @@ pub(crate) fn grow(
         }
     }
     if let (true, Some(r)) = (development.grammar.is_some(), &reserve) {
-        // Fused runs hold their reserve as one (D50).
         let body = p.body(Binding::Actor)?;
         let stage = switching::staged(&development, body).into_owned();
         pooling::share(rules, &stage, body, r);
@@ -73,7 +58,6 @@ pub(crate) fn grow(
             break;
         }
         let body = p.body(Binding::Actor)?;
-        // Only growth that finds no room left in the parts grows a part.
         if anatomy::room(body, rules, &tissue) > 0 {
             break;
         }

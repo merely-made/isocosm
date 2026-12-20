@@ -11,12 +11,6 @@ keywords = ["game", "rpg", "companions", "simulation", "generated"]
 categories = ["games"]
 exclude = ["design_docs/"]
 
-# Own workspace root. The reservation package plus the crates that have split
-# out so far.
-#
-# Game and application crates use MPL-2.0. A promoted reusable library also
-# stays MPL-2.0 (ruled 2026-09-03, retiring the 2026-07-31 clause that let a
-# proven boundary take MIT OR Apache-2.0): see LICENSES.md.
 [workspace]
 members = [
     "crates/eponym-client",
@@ -26,58 +20,26 @@ members = [
 ]
 
 [patch.crates-io]
-# The renderer graph may resolve vello from crates.io, and
-# upstream vello 0.10 still requires wgpu 29. Without this the graph carries
-# two wgpu majors and netrender's vello rasterizer stops type-checking
-# against this workspace's wgpu 30. Retires when a wgpu-30 vello ships.
 netrender-vello = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-encoding = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
 netrender-vello-shaders = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-# Webcue (wgpu-cue) takes the document session seam through crates.io while
-# cambium, inker and genet-render take genet's git copy; two copies are two
-# `DocumentSession` traits, so the registry edge takes the same git source
-# (as the Isocosm root does).
 document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
-# Genet's vendored layout. `[patch]` does not inherit through a git dep, so a
-# consumer of genet-livery restates it at the same genet revision the
-# workspace dependencies pin (plan P0). No parley or fontique row: genet
-# published its forks as `genet-parley` and `genet-fontique` at 5ae30cad, so
-# genet.git answers to neither name and such a row would fail resolution;
-# genet-livery reaches the fork by path inside the git checkout. No
-# ipc-channel row since genet 1b62fd0b: nothing here reaches it.
-# No taffy row: Livery and Buckram select the published genet-taffy 0.16, as
-# mere's manifest says at the pinned rev.
 
-# The probe builds a lot of shader and rasterizer code. Unoptimized debug
-# builds render a frame slowly enough to misread as a hang.
 [profile.dev]
 opt-level = 1
 
-# Renderer source is selected once for this product; use the same immutable
-# family revision as the other games and their Mere/Genet host dependencies.
 [workspace.dependencies]
 conatus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
 modulus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
-# The stack's plain render data (Seiche's tenant, cases 1313 and 1314),
-# without its kiss3d wrapper.
 tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main", default-features = false }
 netrender = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
 netrender_text = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
 
-# The document-host lane (P0 of the genet document host plan). Every row
-# below matches Mesocosm's revision for its git family, so the graph holds
-# one identity per family: cargo keys a git source by URL plus reference,
-# and a second reference would be a second crate identity of one commit.
 cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 sprigging = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
-# Named `genet-probe` until genet 7baa554c (2026-09-14).
 taproot = { git = "https://github.com/merely-made/genet.git", branch = "main" }
-# The scenario lane the session acceptance run is built on. It was this
-# repository's `shared/wing-scenario` until mere took it into the cambium
-# family as `mandrake` (mere 3675a352, 2026-09-14), so it is a mere.git pin at
-# the family rev like every other cambium row above.
 mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 genet-livery = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 genet-scripted-dom = { git = "https://github.com/merely-made/genet.git", branch = "main" }
@@ -88,12 +50,6 @@ paint_list_render = { git = "https://github.com/merely-made/netrender.git", bran
 
 [workspace.package]
 rust-version = "1.97.1"
-
-# Root patches are not inherited from the imported Murm suppliers.
-# Keep canonical Eidetic and Gemot requests on the selected supplier commits;
-# the www URL spellings refer to the same repositories under separate keys.
-# Keep the actor and apparatus-core on one published Armillary source
-# identity when the Mere graph requests the canonical GitHub URL.
 
 [workspace.lints.clippy]
 missing_errors_doc = "warn"

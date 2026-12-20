@@ -1,57 +1,24 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A part's voxels in authority (destructible volumes brief §8; the hunks
-//! plan's H8). A severed part's content is hashed into state, so its fill
-//! runs here, integer and device-free, by case 1299's rule: within a blend
-//! set each primitive at signed distance `d` from a voxel's centre adds
-//! `clamp(k − d, 0, 2k)` and the voxel is solid where the sum reaches `k`;
-//! between sets the union is hard. A sum commutes, so the bytes do not
-//! depend on primitive order, and a lone primitive is solid exactly where
-//! `d ≤ 0`. Distances are at 1/`MOTION_SCALE` of a voxel, with an integer
-//! square root.
-//!
-//! A voxel's material is that of the primitive adding most to it in the
-//! set that fills it, ties to the lower material; across sets, the set
-//! whose sum exceeds `k` by most, ties to the earlier set.
-
 use super::{HunkContent, MOTION_SCALE};
 use crate::guarded::{div_round, isqrt_round};
 use crate::{BodyDocument, PartId};
 use serde::{Deserialize, Serialize};
 
-/// One primitive of a part's form, in part-local voxels at
-/// 1/`MOTION_SCALE`: voxel `v` spans `[v, v + 1)` on each axis.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Prim {
-    /// Centre and radii along the axes.
     Ellipsoid { c: [i64; 3], r: [i64; 3] },
-    /// A rounded cone from `a` to `b`, radius `ra` at `a` and `rb` at `b`.
     Cone {
         a: [i64; 3],
         b: [i64; 3],
         ra: i64,
         rb: i64,
     },
-    /// A triangle of points thickened by `thick`, half to each side, its
-    /// rim rounded: a membrane, fin or wall facet.
     Plate { p: [[i64; 3]; 3], thick: i64 },
 }
 
-/// Half a voxel's diagonal, √3 / 2 at 1/`MOTION_SCALE`, rounded up: 56 756.
-/// A primitive whose every radius is at least this fills each voxel its
-/// axis touches, so a thin form stays 6-connected (creature lineages brief
-/// §5.1).
 pub const THIN: i64 = (MOTION_SCALE * 866_026 + 999_999) / 1_000_000;
 
-/// The widest coordinate a plate's distance reads, 256 voxels: past it a
-/// point is clamped, so the triangle test's products stay inside `i128`.
 const REACH: i64 = 256 * MOTION_SCALE;
 
-/// The point of triangle `t` nearest `p`, by the Voronoi regions of its
-/// corners, edges and face. Region tests are exact; a weight along an edge
-/// or across the face rounds at 1/`MOTION_SCALE`. A triangle with no area
-/// reads as its edges.
 fn nearest_on(t: [[i128; 3]; 3], p: [i128; 3]) -> [i128; 3] {
     let s = i128::from(MOTION_SCALE);
     let sub = |a: [i128; 3], b: [i128; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -100,16 +67,9 @@ fn nearest_on(t: [[i128; 3]; 3], p: [i128; 3]) -> [i128; 3] {
     [0, 1, 2].map(|k| a[k] + div_round(ab[k] * v + ac[k] * w, s))
 }
 
-/// What a distance's rounding may add to a primitive's reach: a plate's
-/// nearest point rounds a weight at 1/`MOTION_SCALE` along an edge of up to
-/// `REACH`, 128 units, and the roots and quotients a few more.
 const SLACK: i64 = 512;
 
 impl Prim {
-    /// A box outside which the primitive adds nothing at blend `k`: past
-    /// it on any axis, `distance` is at least `k`. Its extent grown by
-    /// `k` and the distance's rounding, so a fill may skip it there and
-    /// change no voxel.
     pub fn reach(&self, k: i64) -> [[i64; 3]; 2] {
         let k = k.max(0);
         let around = |lo: [i64; 3], hi: [i64; 3], by: [i64; 3]| {
@@ -122,9 +82,6 @@ impl Prim {
             Prim::Ellipsoid { c, r } => {
                 let r = r.map(|v| v.max(1));
                 let least = i128::from(r.iter().copied().min().unwrap_or(1));
-                // The distance is the normalized radius less one, scaled by
-                // the least radius: under `k` only within each radius
-                // grown by `(k + 1) / least` of itself.
                 let by = r.map(|ri| {
                     let grown = (i128::from(ri) * i128::from(k + 1) + least - 1) / least;
                     let all = i128::from(ri) + grown + i128::from(SLACK);
@@ -152,16 +109,10 @@ impl Prim {
         }
     }
 
-    /// Whether `p` lies in the box [`Prim::reach`] gave.
     pub fn reaches(bounds: &[[i64; 3]; 2], p: [i64; 3]) -> bool {
         (0..3).all(|a| bounds[0][a] <= p[a] && p[a] <= bounds[1][a])
     }
 
-    /// Signed distance from `p` to the surface, negative inside, at
-    /// 1/`MOTION_SCALE`. Exact for a sphere and a cylinder-capped cone's
-    /// axis; an ellipsoid's is its normalized radius scaled by its smallest
-    /// radius, which is exact at the surface and keeps the sign everywhere.
-    /// A plate's is the distance to its triangle less half its thickness.
     pub fn distance(&self, p: [i64; 3]) -> i64 {
         let s = i128::from(MOTION_SCALE);
         match *self {
@@ -181,7 +132,6 @@ impl Prim {
                 let ab = [0, 1, 2].map(|k| i128::from(b[k]) - i128::from(a[k]));
                 let ap = [0, 1, 2].map(|k| i128::from(p[k]) - i128::from(a[k]));
                 let len2: i128 = ab.iter().map(|v| v * v).sum();
-                // t along the axis, at 1/MOTION_SCALE, clamped to the segment.
                 let t = if len2 == 0 {
                     0
                 } else {
@@ -205,13 +155,9 @@ impl Prim {
     }
 }
 
-/// Fills a content of `size` voxels from `sets` of primitives, each with
-/// its voxel material, by case 1299's additive rule at blend `k` (at
-/// 1/`MOTION_SCALE`, at least one unit).
 pub fn fill(size: [u32; 3], sets: &[Vec<(Prim, u8)>], k: i64) -> HunkContent {
     let k = k.max(1);
     let half = MOTION_SCALE / 2;
-    // Where each primitive can add at all: outside it the sum is unmoved.
     let reach: Vec<Vec<[[i64; 3]; 2]>> = sets
         .iter()
         .map(|set| set.iter().map(|(prim, _)| prim.reach(k)).collect())
@@ -243,10 +189,6 @@ pub fn fill(size: [u32; 3], sets: &[Vec<(Prim, u8)>], k: i64) -> HunkContent {
     })
 }
 
-/// The form a part fills from while no form grammar gives it primitives:
-/// the ellipsoid inscribed in its half-extent box, the implicit rung's own
-/// reading of the part's three declared radii (case 1299). `None` for a
-/// part the document lacks or one with no extent.
 pub fn inscribed(doc: &BodyDocument, part: PartId) -> Option<([u32; 3], Prim)> {
     let p = doc.part(part)?;
     if p.half_extent.iter().any(|h| *h <= 0) {
@@ -256,9 +198,6 @@ pub fn inscribed(doc: &BodyDocument, part: PartId) -> Option<([u32; 3], Prim)> {
     Some((size, boxed(size)))
 }
 
-/// The ellipsoid inscribed in a box of `size` cells from the content's
-/// origin, each radius held to half a voxel's diagonal so a thin part stays
-/// 6-connected.
 pub fn boxed(size: [u32; 3]) -> Prim {
     let c = size.map(|n| i64::from(n) * MOTION_SCALE / 2);
     Prim::Ellipsoid {

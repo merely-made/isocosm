@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Requests about a picked body or site. Cosmograph supplies the creature's acts.
-
 use super::Host;
 use cosmograph::schema::Id;
 use cosmograph_overlay::{ActKey, EntityHandle, PlaceHandle, mesocosm::{MesocosmIntent, Nudge, NudgeMeaning, NudgeTarget}};

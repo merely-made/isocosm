@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A host over the simulation. Rendering and controls never mutate its world directly.
 use super::{Bench, Child};
 use cambium::{TextInput, clickable, el, focusable, lens, text, caret_text_field};
 use cosmograph::{
@@ -169,7 +165,6 @@ impl Bench {
             if std::fs::metadata(path).map_err(|e| e.to_string())?.len() > 64 * 1024 * 1024 {
                 return Err("Save exceeds 64 MiB.".into());
             }
-            // Either save version; a v1 save is checked by its own hashes (608).
             let json = std::fs::read(path).map_err(|e| e.to_string())?;
             Session::load_json(&json, Execution::Grouped)
         })();

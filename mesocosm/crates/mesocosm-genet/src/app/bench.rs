@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bench: a cambium document over a native Cosmograph session. Found a
-//! world, step it, inspect sites and individuals, save, load, branch and
-//! merge. The legacy specimen bench went with the legacy world.
-
 use std::sync::LazyLock;
 use std::{cell::Cell, rc::Rc};
 
@@ -22,7 +15,6 @@ mod sim;
 pub(super) type Child = Box<dyn AnyView<Bench, (), GenetCtx, GenetElement>>;
 pub(super) type Logic = fn(&Bench) -> Child;
 
-/// The bench's state: the sim panel and what a scenario drains.
 pub(super) struct Bench {
     window_commands: isomere::host::WindowCommands,
     sim: sim::Panel,
@@ -33,7 +25,6 @@ pub(super) struct Bench {
     world_directory: Option<std::path::PathBuf>,
 }
 
-/// Runs the bench until its window closes; the `i32` is the exit code.
 pub fn run(config: HostConfig, founding_editor: bool) -> Result<i32, Box<dyn std::error::Error>> {
     let scenario = match config.scenario.as_deref().map(taproot::Scenario::parse) {
         Some(Ok(scenario)) => Some(scenario),
@@ -149,7 +140,6 @@ pub fn run(config: HostConfig, founding_editor: bool) -> Result<i32, Box<dyn std
     Ok(exit_code.get())
 }
 
-/// The bench palette, handed to isomere as seeds (M0 of the isomere plan).
 fn seeds() -> Seeds {
     let hex = |s: &str| isomere::color_from_hex(s).expect("bench seed hex");
     Seeds {
@@ -184,7 +174,6 @@ const SIZES: Sizes = Sizes {
     ..Sizes::DEFAULT
 };
 
-/// The bench's own rules, after isomere's shared ones.
 const RULES: &str = r#"
 .bench { padding:24px; min-height:100vh; background:var(--isomere-background); color:var(--isomere-ink); font:var(--isomere-font-size) sans-serif; }
 .generation-input { width:145px; padding:6px; border:1px solid var(--isomere-button-border); background:white; }

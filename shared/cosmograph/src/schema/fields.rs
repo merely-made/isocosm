@@ -1,24 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A world's declared fields and what its materials do at the cell grain
-//! (field substrate brief §4 to §6; destructible volumes brief §11.5).
-//! Channels bind a plane to a native key, so a field never invents a
-//! quantity; materials declare how they flow and burn, and the world the
-//! conversions where they meet. All of it is admitted with the world.
-
 use super::{Key, Material, WorldTraits};
 use crate::{Result, rules::Rules};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-/// The condition a cell's heat channel names.
 pub const HEAT: &str = "cell:heat";
-/// The condition a cell's burning channel names.
 pub const BURNING: &str = "cell:burning";
 
-/// The world's declared fields. Admission order is plane order. Empty, the
-/// world runs no field, and serializes and hashes as before.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FieldSchema {
     pub channels: Vec<Channel>,
@@ -29,7 +16,6 @@ impl FieldSchema {
         self.channels.is_empty()
     }
 
-    /// The cell-grain channel naming condition `condition`.
     pub fn condition(&self, condition: &str) -> Option<&Channel> {
         self.channels.iter().find(|c| {
             c.grain == Grain::Cells
@@ -37,7 +23,6 @@ impl FieldSchema {
         })
     }
 
-    /// Whether a cell-grain channel holds `account`.
     pub fn holds_account(&self, account: &str) -> bool {
         self.channels.iter().any(|c| {
             c.grain == Grain::Cells
@@ -46,7 +31,6 @@ impl FieldSchema {
     }
 }
 
-/// One channel: its key, what it means, its grain and its class.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Channel {
     pub key: Key,
@@ -55,14 +39,9 @@ pub struct Channel {
     pub class: Class,
 }
 
-/// The native key a channel binds. The field brief's other meanings
-/// (members, biomass, readings, pressures, forecasts) belong to grains
-/// not yet built.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Meaning {
-    /// Matter in a ledger account.
     Account { account: Key },
-    /// A stored condition of the environment (case 1311).
     Condition { condition: Key },
 }
 
@@ -74,8 +53,6 @@ pub enum Grain {
     Cells,
 }
 
-/// Who may read a channel and how its values reach state; `Stored` is case
-/// 1311's fourth class, named by case 1315.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Class {
     Conserved,
@@ -84,36 +61,23 @@ pub enum Class {
     Stored,
 }
 
-/// How a material flows as cell amounts: a liquid falls, a gas rises, and
-/// both level sideways. Its amounts are its account's own unit, full at its
-/// density.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Flow {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub gas: bool,
 }
 
-/// How a solid material burns. A burning cell spends its density, less its
-/// ash's, as `smoke` at `rate` a tick, then becomes its ash, or air.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Burn {
-    /// The heat at which it may catch.
     pub ignition: u8,
-    /// Mass a burning cell spends a tick, in its account's unit.
     pub rate: u64,
-    /// Heat a burning cell adds to itself a tick.
     pub heat: u8,
-    /// The solid a burnt-out cell leaves; none leaves air.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ash: Option<Key>,
-    /// The gas what burns becomes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub smoke: Option<Key>,
 }
 
-/// Where a full cell of `fluid` meets a cell of `meets`, the `meets` cell
-/// becomes `makes` and the fluid cell empties (Processes 15): water on lava
-/// makes stone. Checked: the masses balance.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Conversion {
     pub fluid: Key,
@@ -137,11 +101,6 @@ fn mass(m: &Material) -> Result<u64> {
     }
 }
 
-/// Admits the world's fields, flows, burns and conversions: the field
-/// brief's rules 1, 5 and 6 (the other grains refused as unbuilt), a flow
-/// or burn only on a material with a density and account, each flowing
-/// account its fluid's alone, ash and smoke of the right kinds, masses
-/// that balance, and the channels the declared physics reads.
 pub(crate) fn validate(world: &WorldTraits, rules: &Rules) -> Result<()> {
     let materials = &world.materials;
     let mut flowing = BTreeSet::new();

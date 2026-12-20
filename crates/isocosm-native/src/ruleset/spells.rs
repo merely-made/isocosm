@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Instantaneous 5e spells. Grants live on the edition sheet; spell rolls
-//! use the edition stream, and impacts use the native world's section rules.
-
 use super::*;
 use cosmograph::{hunks::WorldEffect, schema::EditBy};
 use isocosm_system::world_effects::{Emission, Instancing};
@@ -33,8 +27,6 @@ impl Spell {
     }
 }
 
-/// A cell within an object, a point of origin, or a creature's identity.
-/// A hit on a creature can never implicitly select the surface under it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SpellTarget {
     Creature(u64),
@@ -83,8 +75,6 @@ pub fn grant(sheet: &SheetData, spell: Spell) -> Option<Grant> {
     })
 }
 
-/// Live spell attack modifier and save DC. Overrides replace their own
-/// value, not the underlying ability or the other derived value.
 pub fn stats(sheet: &SheetData, grant: &Grant) -> Result<(i64, i64), String> {
     if !matches!(
         grant.ability.as_str(),
@@ -310,8 +300,6 @@ pub(super) fn cast(
     };
     let mut out = world::Admitted::default();
     for mut effect in effects {
-        // The generic GM aim is a square. A targeted bolt instead selects
-        // the single object section under the chosen solid cell.
         let origin = match (&mut effect, spell) {
             (WorldEffect::Strike { shape, .. }, Spell::FireBolt) => {
                 *shape = aim::cell(to)?;
@@ -367,7 +355,6 @@ pub(super) fn cast(
             &mut out,
         )?;
     }
-    // A direct section strike need not emit any additional world effects.
     if out.effects == 0 && out.struck > 0 {
         note.push_str(&format!(
             "; {} sections struck, {} emptied",

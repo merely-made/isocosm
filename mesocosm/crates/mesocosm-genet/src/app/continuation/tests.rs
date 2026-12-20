@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 
 fn reading(label: &str) -> LoopReading {
@@ -79,7 +77,6 @@ fn the_round_keys_send_their_answers_and_a_refusal_shows() {
     let sim = host.runtime.sim().clone();
     assert_eq!(host.round_state(&sim).0.as_deref(), Some("capped, extended"));
     drop(sim);
-    // A second extension, and a call in a capped round, are refused: shown, not swallowed.
     assert!(press(&mut host, "A"));
     assert!(host.round_notice(host.runtime.tick()).is_some());
     host.round_notice = None;
@@ -87,7 +84,6 @@ fn the_round_keys_send_their_answers_and_a_refusal_shows() {
     assert!(host.round_notice(host.runtime.tick()).is_some());
     assert!(!host.runtime.interim().ending.call);
     assert!(host.events.iter().any(|event| event.starts_with("refused")));
-    // Nobody is dead, so there is nothing to forfeit.
     host.round_notice = None;
     assert!(press(&mut host, "h"));
     assert!(host.round_notice(host.runtime.tick()).is_some());
@@ -171,7 +167,6 @@ fn the_cursor_reaches_a_start_and_confirming_it_goes_through_the_door() {
     assert_eq!(host.continuation.selected, Some(start("lineage:2", 5)));
     host.move_continuation_cursor(true);
     assert_eq!(host.continuation.selected, Some(start("lineage:2", 4)));
-    // The bench world is not in a loop phase, so the door refuses it: nothing is sent.
     host.submit_selected_continuation();
     assert!(host.events.is_empty());
 }

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{
     super::{Crowd, ProbeFounding, ProbeWorld, Variant, exact::run_ordered, readings},
     *,
@@ -19,9 +16,6 @@ fn two(seed: u64) -> ProbeWorld {
     .unwrap()
 }
 
-/// Two identical contesters alone at one site, with one ration of food and
-/// one of water between them and no regrowth: each competition is one fight,
-/// which ends when the loser of the first exchange spends all it has.
 fn duel(seed: u64) -> ProbeWorld {
     let mut w = ProbeFounding {
         seed,
@@ -88,11 +82,9 @@ fn settlement_sums_every_competition_and_caps_the_reserve_at_what_is_held() {
         ),
     ]);
     let mut expected = vec![food.round.clone(), food.round.clone(), water.round.clone()];
-    // Four units spent, three held: three paid.
     expected.extend(std::iter::repeat_n(kind.spend.clone(), 3));
     expected.push(water.kinds[0].eat.clone());
     assert_eq!(settlement(comps, &member, &takes), expected);
-    // Nothing taken, nothing settled.
     assert!(settlement(comps, &member, &BTreeMap::new()).is_empty());
 }
 
@@ -127,9 +119,6 @@ fn competitions_settle_alike_whatever_order_they_run_in() {
 
 #[test]
 fn a_member_fighting_twice_pays_both_costs_but_never_more_than_it_holds() {
-    // After upkeep each holds 3 body and no water. Each fight's loser spends
-    // its 3; the winner takes the ration. One losing both pays 6 against the
-    // 3 it held, so it pays 3; the other eats on its untouched 3.
     let (mut twice, mut split) = (0, 0);
     for seed in 0..40 {
         let w = duel(seed);
@@ -153,7 +142,6 @@ fn a_member_fighting_twice_pays_both_costs_but_never_more_than_it_holds() {
             assert_eq!(held, [(0, water), (food, 0)], "seed {seed}");
             split += 1;
         }
-        // The crowd settles the same two ways.
         let crowd = Crowd::new(&w, seed, Variant::Histogram)
             .unwrap()
             .run()
@@ -186,8 +174,6 @@ fn without_shortage_two_competitions_settle_alike_in_both_runners() {
         };
         founding.regrowth = [5000, 5000];
         let w = founding.generate().unwrap();
-        // Nothing is random without shortage but the one member an
-        // inspection draws, so every other reading must agree exactly.
         let derived: Vec<_> = readings::derive(&w)
             .into_iter()
             .filter(|r| !matches!(r.probe, Probe::Inspect { .. }))

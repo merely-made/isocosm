@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A table whose two characters came in through native recipe admission,
-//! placement and control (case 1042): each has the table position binding a
-//! native cell batch moves. Built over the physical table fixture, placed on
-//! the clear cells its residents already stand in.
-
 #![allow(dead_code)]
 
 use super::table;
@@ -28,7 +20,6 @@ pub struct Admitted {
     pub world: World,
     pub dm: ParticipantHandle,
     pub player: ParticipantHandle,
-    /// The admitted characters in Arden, Brisa order.
     pub characters: [Id; 2],
 }
 
@@ -36,14 +27,10 @@ pub fn admitted_table() -> Admitted {
     admitted_table_controlled([true, false])
 }
 
-/// The bench with each admitted character controlled by the player (`true`)
-/// or the DM, beside the body each already plays (case 1065).
 pub fn admitted_table_controlled(by_player: [bool; 2]) -> Admitted {
     placed_table(by_player, None)
 }
 
-/// A table with an explicitly admitted physical eye for each player character.
-/// Both use the same native window so their geometry shares one patch reading.
 pub fn sighted_table(by_player: [bool; 2], range: u64) -> Admitted {
     placed_table(by_player, Some(range))
 }
@@ -163,7 +150,6 @@ pub fn place_characters(table: table::Table, by_player: [bool; 2], sight: Option
             let places = isometer_space::places::Places::derive(&volume, template.places).unwrap();
             let [x, _, z] = stand.pose.at;
             let at = if sight.is_some() {
-                // The marked table starts on the surface rather than at its window ceiling.
                 let floor = volume.surface(x, z).expect("grounded stand column");
                 let at = [x, floor + 1, z];
                 assert!(
@@ -174,7 +160,6 @@ pub fn place_characters(table: table::Table, by_player: [bool; 2], sight: Option
                 assert_eq!(volume.material(at), Some(volume.materials.air));
                 at
             } else {
-                // Existing unmarked fixtures and saves may occupy any admitted clear cell.
                 (volume.datum..volume.ceiling())
                     .rev()
                     .map(|y| [x, y, z])

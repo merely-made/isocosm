@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What later processes read (ruling 113), taken mechanically from the
-//! definitions. Each threshold a process, a need or the competition asks of
-//! a member counts the members of its kind that meet it, alive or dead; each
-//! asked of a site counts the sites; each competing kind counts its living,
-//! and its living whose strain has passed the bearing its fights read. An
-//! inspection shows one member drawn uniformly, field by field, for every
-//! field an effect can write or the founding sets.
-
 use super::{
     Crowd, ExactRun, MealLog, ProbeWorld,
     aggregate::{self, Seen},
@@ -32,7 +21,6 @@ pub enum Field {
     Alive,
     Born,
     Account(Key),
-    /// The cells a member's living parts hold for a function.
     Cells(Key),
     LivingCells,
     LostCells,
@@ -51,15 +39,12 @@ pub enum Probe {
     Sites {
         query: Query,
     },
-    /// Members of a kind whose kept strain has passed their bearing.
     PastBearing {
         identity: Key,
     },
     Inspect {
         field: Field,
     },
-    /// The matter a hunt's prey held as each meal began, on average, in
-    /// hundredths: where the hunt's draw took its meals (ruling 287).
     Meals {
         process: Key,
     },
@@ -70,7 +55,6 @@ pub struct Reading {
     pub key: Key,
     pub source: Key,
     pub probe: Probe,
-    /// Read from a process whose effect is death: the starvation check.
     pub starvation: bool,
 }
 
@@ -88,7 +72,6 @@ fn name(field: &Field) -> String {
     }
 }
 
-/// Every effect a world's processes hold, a guard's branches included.
 fn effects(world: &ProbeWorld) -> Vec<&Effect> {
     let top = world
         .genesis
@@ -150,7 +133,6 @@ fn inspected(world: &ProbeWorld) -> Vec<Field> {
         fields.extend([Field::LivingCells, Field::LostCells, Field::Severed]);
     }
     fields.extend(accounts.into_iter().map(Field::Account));
-    // A part's cells, for each function a development moves them between.
     let mut functions = BTreeSet::new();
     for e in &effects {
         if let Effect::Allocate { from, to, .. } = e {
@@ -167,8 +149,6 @@ fn inspected(world: &ProbeWorld) -> Vec<Field> {
     fields
 }
 
-/// The count a threshold yields: of members of the selected kind for what
-/// a member shows, of sites for what a site shows.
 fn threshold(selector: &[Key], q: &Query) -> Option<Probe> {
     Some(match q {
         Query::Account {
@@ -202,8 +182,6 @@ fn threshold(selector: &[Key], q: &Query) -> Option<Probe> {
             ..
         }
         | Query::Condition { .. } => Probe::Sites { query: q.clone() },
-        // A computed requirement of a member's own state, such as room for
-        // a mouthful, counts the members of its kind it holds for.
         Query::Computed(x) if x.reads().iter().all(|u| matches!(u.body(), Binding::Actor)) => {
             Probe::Members {
                 selector: selector.to_vec(),
@@ -218,9 +196,6 @@ pub fn derive(world: &ProbeWorld) -> Vec<Reading> {
     let competitions = world.competitions();
     let kinds = world.kinds();
     let mut out: Vec<Reading> = Vec::new();
-    // One reading per threshold of each definition. Thresholds that happen to
-    // coincide in one drawn world stay apart, so every world of a domain
-    // yields the same readings.
     let mut push = |key: String, source: &str, probe: Probe, starvation: bool| {
         if !out.iter().any(|r| r.source == source && r.probe == probe) {
             out.push(Reading {
@@ -242,8 +217,6 @@ pub fn derive(world: &ProbeWorld) -> Vec<Reading> {
             false,
         );
     }
-    // A world without competitions counts each living lineage's members by
-    // the identity its members carry.
     if competitions.is_empty() {
         let living = world.genesis.lineages.values();
         let mut identities: Vec<Key> = living
@@ -255,7 +228,6 @@ pub fn derive(world: &ProbeWorld) -> Vec<Reading> {
             .filter(|key| world.genesis.rules.traits.contains(*key))
             .map(Key::from)
             .collect();
-        // A declared optional trait reads zero when no lineage draws it.
         if !optional.is_empty() {
             identities.extend(optional);
             identities.sort();
@@ -330,8 +302,6 @@ pub fn derive(world: &ProbeWorld) -> Vec<Reading> {
     out
 }
 
-/// What the rules read of a member or a site; the crowd keys its bins by
-/// these and by whatever an inspection shows.
 pub fn read_set(world: &ProbeWorld) -> BTreeSet<String> {
     let rules = &world.genesis.rules;
     let needs = rules.mind.iter().flat_map(|m| &m.needs);
@@ -348,7 +318,6 @@ pub fn read_set(world: &ProbeWorld) -> BTreeSet<String> {
         .chain(needs.clone().map(|n| &n.query));
     let mut read: BTreeSet<String> = queries
         .map(|q| match q {
-            // Whatever reads a part reads the parts a member keeps.
             Query::Alive(Binding::Part)
             | Query::Trait {
                 who: Binding::Part, ..
@@ -389,8 +358,6 @@ pub fn read_set(world: &ProbeWorld) -> BTreeSet<String> {
         })
         .collect();
     read.extend(needs.flat_map(|n| &n.traits).map(|t| format!("trait:{t}")));
-    // A selector reads its target's place, life and lineage, and a drawn
-    // one what the target holds (ruling 287).
     for t in rules.processes.values().filter_map(|p| p.target.as_ref()) {
         let reads = [
             (t.same_place, "place"),
@@ -400,10 +367,6 @@ pub fn read_set(world: &ProbeWorld) -> BTreeSet<String> {
         ];
         read.extend(reads.iter().filter(|r| r.0).map(|r| r.1.to_string()));
     }
-    // A competition pairs within a site, reads the leaning and sizes up by
-    // body, and rations what the site holds of what it contests; its fights
-    // read strain against bearing, and the traits that set bearing and the
-    // way a break goes.
     for (contested, c) in &rules.competitions {
         read.insert("place".into());
         read.insert(format!("trait:{}", c.contest));
@@ -433,7 +396,6 @@ pub fn exact_members(run: &ExactRun) -> Vec<(&Entity, u64)> {
         .collect()
 }
 
-/// The crowd's members: its counts, and its kin one by one (554).
 pub fn crowd_members<'a>(crowd: &'a Crowd) -> Vec<(&'a Entity, u64)> {
     let kin = crowd.kin.values().map(|e| (e, &1));
     crowd
@@ -445,8 +407,6 @@ pub fn crowd_members<'a>(crowd: &'a Crowd) -> Vec<(&'a Entity, u64)> {
         .collect()
 }
 
-/// Living members, and how many distinct states they hold once zero
-/// ledger entries are dropped: members per state is the crowd's density.
 pub fn alive_states(members: &[(&Entity, u64)]) -> (u64, usize) {
     let alive: Vec<_> = members.iter().filter(|(e, _)| e.alive).collect();
     let states: BTreeSet<Entity> = alive
@@ -456,7 +416,6 @@ pub fn alive_states(members: &[(&Entity, u64)]) -> (u64, usize) {
     (alive.iter().map(|(_, n)| n).sum(), states.len())
 }
 
-/// One member drawn uniformly: what a single inspection shows.
 pub fn inspect<'a>(members: &[(&'a Entity, u64)], seed: u64) -> Option<&'a Entity> {
     let total: u64 = members.iter().map(|m| m.1).sum();
     if total == 0 {

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! GameSave anatomy decoding selects its actual founding wire, not a guessed
-//! current document. This is a codec only: all restore/hash guards still run.
-
 mod body;
 mod intents;
 

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Paid restoration of recorded allocations (810), keeping a tombstone's
-//! identity and geometry (719). Unknown prior allocations are never guessed.
-
 use crate::{
     Result, anatomy, growth,
     mosaic::{CellId, Tract},
@@ -12,8 +6,6 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-/// The next known lost cell, nearest the root first. A tombstone must
-/// have a living parent and its original box must still be free.
 pub(crate) fn next(e: &Entity) -> Option<(PartId, CellId)> {
     if !e.alive || !e.parts.values().any(|p| p.lost.iter().any(|c| p.losses.contains_key(c))) {
         return None;
@@ -39,8 +31,6 @@ pub(crate) fn next(e: &Entity) -> Option<(PartId, CellId)> {
     None
 }
 
-/// What a landing asks for healing, with descendant revival attributed
-/// to the closest living parent that the carriage can reach.
 pub(crate) fn asks(e: &Entity, rules: &Rules, lands: &[Key]) -> BTreeMap<PartId, u64> {
     let mut asks = BTreeMap::<PartId, u64>::new();
     let mut planned = e.clone();
@@ -76,7 +66,6 @@ pub(crate) fn asks(e: &Entity, rules: &Rules, lands: &[Key]) -> BTreeMap<PartId,
     asks
 }
 
-/// Restores one cell exactly as recorded; a free cell stays free.
 pub(crate) fn restore(e: &mut Entity, id: PartId, cell: CellId) -> Result<()> {
     let half = e.extent(id);
     let reviving = !e.lives(id);

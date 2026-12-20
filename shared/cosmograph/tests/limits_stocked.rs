@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: edible matter beside headcount on the played A1
-//! founding (see `limits_measure`), and the `stocked` limit that breeds only
-//! on a stocked meadow. Ignored; prints lines. In release:
-//!
-//! `cargo test --release --test limits_stocked -- --ignored --nocapture stocked_trace`
-//! `cargo test --release --test limits_stocked -- --ignored --nocapture stocked_arms`
-//!
-//! Knobs: `STOCK_SEEDS` ("3,5,9,11,17"), `STOCK_TICKS` (600), `STOCK_TRACE_SEED`
-//! (9), `STOCK_TRACE_TICKS` (250), `STOCK_TRACE_ARM` (an arm name; "none"), `STOCK_ARMS` (a comma list of arm names to
-//! run, default all), `STOCK_DORMANT` ("0"; "1" runs flat dormancy),
-//! `STOCK_WORKERS` (8).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -47,7 +32,6 @@ fn founding(seed: u64, limits: Option<Limits>, dormant: bool) -> Founding {
     }
 }
 
-/// The lineages the grazer's feed draws on, by index: its intake's admitted sources.
 fn producers(g: &cosmograph::simulation::Genesis) -> Vec<usize> {
     use cosmograph::rules::FeedingSources;
     match g.rules.processes["ecology:feed-1"].port_feeding.as_ref().map(|f| &f.sources) {
@@ -60,7 +44,6 @@ fn lineage(key: &str) -> Option<usize> {
     key.strip_prefix("lineage:").and_then(|i| i.parse().ok())
 }
 
-/// The first tick after the peak at which `series` is under a quarter of it.
 fn crash(series: &[u64]) -> Option<usize> {
     let (at, &peak) = series.iter().enumerate().max_by_key(|(i, v)| (**v, std::cmp::Reverse(*i)))?;
     (at..series.len()).find(|&t| series[t] * 4 < peak).map(|t| t + 1)
@@ -78,7 +61,7 @@ struct Sample {
 
 fn sample(s: &Session, tick: u64, prey: &[usize]) -> Sample {
     let state = s.sim.state();
-    let mut at_site: BTreeMap<u64, (u64, u64)> = BTreeMap::new(); // site -> (grazers, first grazer id)
+    let mut at_site: BTreeMap<u64, (u64, u64)> = BTreeMap::new();
     let (mut grazers, mut births) = (0, 0);
     for (&id, g) in state.population.groups.iter().filter(|(_, g)| g.entity.alive && lineage(&g.entity.lineage) == Some(1)) {
         grazers += g.count;
@@ -144,8 +127,6 @@ fn stocked_trace() {
     println!("TRACE crash producers={pc:?} grazers={gc:?} peak producers {prey:?} = {} grazers={}",
         plants.iter().max().unwrap(), grazers.iter().max().unwrap());
     for k in [4.0, 2.0, 1.0] {
-        // The first sample under `k` periods after one at or above it: the
-        // founding's bare ground is not a decline.
         let mut risen = false;
         let trip = rows.iter().find(|r| {
             let periods = if r.demand == 0 { 0.0 } else { r.matter / r.demand as f64 };
@@ -160,10 +141,8 @@ fn stocked_trace() {
     }
 }
 
-/// The arms: a name and its limits, none for no limits at all.
 fn arms() -> Vec<(&'static str, Option<Limits>)> {
     let off = |k| Limits { full: u64::MAX, ceiling: [u64::MAX / 2, 1], stocked: Some(k), spare_decomposers: true, ..Default::default() };
-    // Decomposers spared: these arms were measured before D27 laid limits on them.
     let on = |k| Limits { stocked: Some(k), spare_decomposers: true, ..Limits::default() };
     vec![
         ("none", None),

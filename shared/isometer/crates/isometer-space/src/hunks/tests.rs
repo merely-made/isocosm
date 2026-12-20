@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H4's checks over seeded draws (the hunks plan): a resting hunk is
-//! standable and blocks sight; a move re-derives only the dirty places and
-//! equals a whole derivation; a derived hunk keeps no bytes until it is
-//! disturbed and none once returned; overlapping footprints are refused,
-//! across a border too. Each beside a control that must fail.
-
 use super::occupancy::cells_in;
 use super::*;
 use crate::draw;
@@ -25,7 +16,6 @@ fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     draw(seed, domain, values) % n
 }
 
-/// A drawn solid block up to 5 a side, rock with soil through it.
 fn block(seed: u64, i: u64) -> HunkContent {
     let size = [0, 1, 2].map(|k| 1 + r(seed, "block", &[i, k], 5) as u32);
     HunkContent::from_fn(size, |v| {
@@ -49,9 +39,6 @@ fn rotation(seed: u64, i: u64) -> CubeRotation {
         .unwrap()
 }
 
-/// `content` at `rotation`, resting on the baseline over column `[x, z]` of
-/// `site`: its origin raised until every cell it lands on, in its own site
-/// and across each border it reaches, is above that column's soil.
 fn resting(
     grid: &Grid,
     site: SiteId,
@@ -101,7 +88,6 @@ fn view(
     Occupancy::over(grid, volume, &store, tables, &()).unwrap()
 }
 
-/// Puts an allocated hunk of drawn content in `site`'s table.
 fn allocate(
     grid: &mut Grid,
     tables: &mut BTreeMap<SiteId, HunkTable>,
@@ -135,8 +121,6 @@ fn a_resting_hunk_is_standable_and_blocks_the_sight_ray() {
             assert_eq!(composed.volume().material(*cell), Some(*material));
             assert_eq!(composed.hunk_at(*cell), Some(hunk.id));
         }
-        // The cell over each column's highest voxel is a stance; without the
-        // hunk it is air over air.
         let mut tops = BTreeMap::new();
         for ([x, y, z], _) in &cells {
             let top = tops.entry([*x, *z]).or_insert(*y);
@@ -150,7 +134,6 @@ fn a_resting_hunk_is_standable_and_blocks_the_sight_ray() {
             );
             stands += 1;
         }
-        // A ray through a footprint cell, clear without the hunk, is blocked.
         for (i, ([x, y, z], _)) in cells.iter().enumerate().take(8) {
             let axis = r(seed, "axis", &[i as u64], 2) as usize * 2;
             let mut from = [*x, *y, *z];
@@ -218,7 +201,6 @@ fn a_move_rederives_only_the_dirty_places_and_equals_a_whole_derivation() {
             );
             let whole = Places::derive(fresh.volume(), rules).unwrap();
             assert_eq!(local, whole, "seed {seed} step {step}");
-            // Control: a stale dirty region misses what the move changed.
             stale.rederive(moving.volume(), &[]).unwrap();
             caught += u32::from(stale != whole);
             stale = whole;
@@ -267,7 +249,6 @@ fn a_derived_hunk_keeps_no_bytes_until_disturbed_and_none_once_returned() {
         for (cell, _) in first.footprint(&content).unwrap() {
             assert_eq!(composed.hunk_at(cell), Some(first.id));
         }
-        // Disturbed: a deviation and its content are stored.
         let mut away = first.clone();
         away.placement.at[1] += 3 * MOTION_SCALE;
         table.put(&grid, 0, away, content.clone()).unwrap();
@@ -278,12 +259,10 @@ fn a_derived_hunk_keeps_no_bytes_until_disturbed_and_none_once_returned() {
             "seed {seed}: the control stores nothing"
         );
         assert_eq!(table.get(&grid, 0, first.id).unwrap().unwrap().revision, 1);
-        // Returned: nothing stored again.
         table.put(&grid, 0, first.clone(), content.clone()).unwrap();
         assert!(table.is_bare(), "seed {seed}");
         assert_eq!(postcard::to_allocvec(&table).unwrap(), bare(&table));
         assert_eq!(table.all(&grid, 0).unwrap()[&first.id], *first);
-        // Removed: marked gone, not stored.
         table.remove(&grid, 0, derived[1].id).unwrap();
         assert!(!table.all(&grid, 0).unwrap().contains_key(&derived[1].id));
         assert!(
@@ -305,21 +284,17 @@ fn overlapping_resting_footprints_are_refused_across_a_border_too() {
     for seed in 60..66 {
         let mut grid = Grid::drawn(seed, 2, 1, SIDE, false);
         let mut tables = BTreeMap::new();
-        // Near the east border of site 0, so it reaches site 1.
         let east = [SIDE as i64 - 2, 20 + r(seed, "z", &[], 20) as i64];
         let a = allocate(&mut grid, &mut tables, 0, seed, 0, east);
         let content = grid.contents[&a.content].clone();
         let stores: BTreeMap<SiteId, SiteStore<u8>> = BTreeMap::new();
-        // The same content on the same cells, as a second hunk.
         let mut b = a.clone();
         b.id = tables.get_mut(&0).unwrap().allocate().unwrap();
         assert!(admit(&grid, 0, &stores, &tables, &b, &content).is_err());
-        // Sunk into the ground.
         let mut sunk = b.clone();
         sunk.placement.at[1] -= 2 * MOTION_SCALE
             + i64::from(content.size.iter().max().copied().unwrap()) * MOTION_SCALE;
         assert!(admit(&grid, 0, &stores, &tables, &sunk, &content).is_err());
-        // Site 1's own hunk on the cells `a` reaches across the border.
         let copies = reaching(&grid, 1, &[(0, footprint(&a).unwrap())]);
         if let Some(Edit {
             shape: Shape::Content { at, rotation, .. },
@@ -346,7 +321,6 @@ fn overlapping_resting_footprints_are_refused_across_a_border_too() {
                 refused += 1;
             }
         }
-        // Control: the second hunk somewhere clear is admitted.
         let clear = resting(&grid, 0, b.id, &content, rotation(seed, 0), [12, 12]);
         admit(&grid, 0, &stores, &tables, &clear, &content).unwrap();
     }

@@ -1,15 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The selected-recipe door for an asserted character (834). Identity and
-//! authored fill survive native Arrival and Develop; no control is inferred.
-
 use cosmograph::{Command, Session, arrival::Arrival, schema::{Id, Key, Ledger, Method}};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// All arrival inputs are authored. The selected lineage must already have
-/// a native recipe; stocks are admitted by Arrival, never priced by the VTT.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CharacterAdmission {
@@ -24,8 +16,6 @@ pub struct CharacterAdmission {
     pub disposition: [i16; 5],
 }
 
-/// Product binding and the historical recipe choice, not another saved body.
-/// Native entry references retain the authoritative stocks/site and commands.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecipeBinding {
@@ -63,8 +53,6 @@ impl RecipeBinding {
     }
 }
 
-/// The borrowed Session publishes only after both native operations accept.
-/// Table owner/cell, patch placement, Join and Take are separate operations.
 pub fn admit_character(session: &mut Session, input: &CharacterAdmission) -> Result<RecipeBinding, String> {
     let (entity, held) = session.sim.authored_entity(&input.character)
         .ok_or("character must be asserted before recipe admission")?;

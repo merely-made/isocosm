@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The occlusion volume's cache where compute exists (brief §10): one
-//! CubeCL dispatch composes a frame's dirty bricks on the device, a thread a
-//! word, in the definition's own integer steps ([`super::word`]), so its
-//! words equal [`Packed::compose`] bit for bit. The words stay resident for
-//! the passes that march them.
-//!
-//! A host registers its wgpu device with CubeCL once
-//! (`cubecl::wgpu::init_device`, as Seiche's resident client does) and hands
-//! the registered device here, so the cache shares the frame's device.
-
 use cubecl::client::Client;
 use cubecl::prelude::*;
 use cubecl::server::Handle;
@@ -18,10 +5,8 @@ use cubecl::wgpu::WgpuDevice;
 
 use super::{Packed, RECORD, SUB, TURN, WORDS};
 
-/// Threads a cube.
 const CUBE: u32 = 64;
 
-/// Word `ABSOLUTE_POS` of the bricks' composed bits: as [`super::word`].
 #[cube(launch_unchecked)]
 fn compose_words(
     bricks: &[i32],
@@ -82,28 +67,23 @@ fn compose_words(
     }
 }
 
-/// The volume's device cache: a CubeCL client on the host's device.
 #[derive(Clone)]
 pub struct Cache {
     client: Client,
 }
 
 impl Cache {
-    /// A cache on a device the host registered with CubeCL.
     pub fn new(device: WgpuDevice) -> Self {
         Self {
             client: cubecl::Device::from(device).client(),
         }
     }
 
-    /// The composed words of `packed`'s bricks, [`WORDS`] a brick, left on
-    /// the device. `None` for no bricks.
     pub fn compose(&self, packed: &Packed) -> Option<Handle> {
         let words = packed.bricks.len() * WORDS;
         if words == 0 {
             return None;
         }
-        // The kernel spells the layout out; keep them one.
         const _: () = assert!(RECORD == 24 && SUB == 16 && TURN == 1 << 14 && WORDS == 16);
         let count = packed.movers.len() / RECORD;
         let movers = if packed.movers.is_empty() {
@@ -139,7 +119,6 @@ impl Cache {
         Some(out)
     }
 
-    /// Reads composed words back: diagnostics and the draw, not the frame.
     pub fn read(&self, handle: Handle) -> Vec<u32> {
         let bytes = self.client.read_one(handle).expect("occlusion readback");
         bytemuck::cast_slice(&bytes).to_vec()

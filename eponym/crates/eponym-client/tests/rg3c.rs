@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, you can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Opt-in RG3c receipt over the fixed Eponym room tenant.
-
 use eponym_client::gpu::{self, Composer, SIZE, Tenant};
 use eponym_client::room::SEED;
 use eponym_client::{Probe, TICKS, scene};

@@ -1,21 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Holding is custody (destructible volumes brief §8): a hunk whose origin
-//! tag names an item is that item's geometry. Custody's relations say who
-//! holds it; `Rest::Held` is that state read geometrically, set and cleared
-//! only here. A held hunk has no footprint, and its bounds, taken
-//! conservatively as whole cells, join its holder's body as a rigid part at
-//! the custody provider's first mount, so what it carries blocks its path.
-
 use crate::{Result, schema::*, simulation::Simulation};
 use isometer_core::hunk::{BodyKey, Rest};
 use isometer_core::{Attachment, BodyDocument, Part, PartId, Yaw};
 use std::borrow::Cow;
 
 impl Simulation {
-    /// The part of `carrier` that holds `item`: the first mount of the
-    /// provider whose relation links them.
     fn holding_part(&self, carrier: Id, item: Id) -> Option<PartId> {
         let catalogue = self.genesis.rules.item_custody.as_ref()?;
         catalogue
@@ -31,9 +19,6 @@ impl Simulation {
             .map(|m| m.parent)
     }
 
-    /// Sets each item hunk's rest from custody: held by its carrier at the
-    /// holding part, or moving once dropped, to settle where physics puts
-    /// it (the hunks plan's H7).
     pub(crate) fn hold_hunks(&mut self) -> Result<()> {
         let links = self.custody_links()?;
         let mut tables = self.state.hunks.clone();
@@ -79,9 +64,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// `id`'s body as its path checks read it: with each hunk it holds as a
-    /// rigid part on the holding part, its bounds rounded out to whole
-    /// cells and centred on the grip.
     pub(crate) fn walking_body(&self, id: Id) -> Option<Cow<'_, BodyDocument>> {
         let body = self.state.population.get(id)?.body.as_ref()?;
         let mut held = Vec::new();

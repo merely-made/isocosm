@@ -1,22 +1,13 @@
-//! Campaign proposal lifecycle shared by local review and p2p replication.
-
 use serde::{Deserialize, Serialize};
 
-/// How an accepted proposal relates to campaign history.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CampaignProposalMode {
-    /// Establish a new campaign root.
     Create { campaign_id: String },
-    /// Apply content against one known campaign revision.
     Apply { base: [u8; 32] },
-    /// Fork one known revision under a new branch name.
     Branch { base: [u8; 32], branch: String },
-    /// Remove one authored fact from the active campaign view.
     RetractFact { fact: [u8; 32] },
 }
 
-// Keep proposal files' tagged JSON stable while letting binary replication use
-// an enum representation postcard can decode.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(
     remote = "CampaignProposalMode",
@@ -65,9 +56,6 @@ impl<'de> Deserialize<'de> for CampaignProposalMode {
     }
 }
 
-/// An inspectable proposal envelope. The full draft or patch is immutable
-/// content addressed by `content_hash`; replication can move it through any
-/// blob carrier without reinterpreting campaign state.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CampaignProposal {
     pub id: String,

@@ -1,14 +1,3 @@
-//! Hosting the table for invited peers (isocosm case 1060).
-//!
-//! The transport is this device's carrier under the table's label, and the
-//! record key signs in the owner's custody (dramatis persona document D92,
-//! D94). The owner publishes a family card into a handoff folder; a guest's
-//! contact file dropped there is invited (one accepted record joins and
-//! binds its participant) and its invitation written back beside it, so the
-//! files can be carried to another machine. Admitted sessions are served
-//! through the owner thread's request pump. A separately selected replica
-//! contact may also receive the signed full-world checkpoint and record log.
-
 use super::*;
 use crate::campaign_authoring::{AuthoringOptions, AuthoringPort};
 use super::invite::{RECORD_SALT, REPLICA_TERMS, ReplicaOffer, TERMS, now_ms};
@@ -32,7 +21,6 @@ const INVITATION_SUFFIX: &str = ".invitation.json";
 pub(crate) const INVITATION_LIFETIME_MS: u64 = 7 * 24 * 60 * 60 * 1000;
 const MAX_HANDOFF_BYTES: u64 = 65_536;
 
-/// The owner's hosting of one table.
 pub(crate) struct HostNet {
     runtime: tokio::runtime::Runtime,
     signer: Arc<dyn Signer + Send + Sync>,
@@ -77,8 +65,6 @@ pub(crate) fn read_json<T: serde::de::DeserializeOwned>(path: &std::path::Path) 
 }
 
 impl FamilyTable {
-    /// Publish the seat card and begin admission. An explicitly selected contact
-    /// additionally receives its own signed replica offer and authenticated log lane.
     pub(crate) fn host_peers(&mut self, signer: Arc<dyn Signer + Send + Sync>, handoff: PathBuf,
         replica_contact: Option<Contact>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<HostNet, String> {
         self.host_peers_with_authoring(signer, handoff, replica_contact, wake, None)
@@ -152,17 +138,12 @@ impl FamilyTable {
         Ok(network)
     }
 
-    /// Keep the named replica's already bound carrier when becoming host.
-    /// The old owner still issues invitations; becoming the sequencer is not
-    /// permission to issue grants or automatically keep a full-record lane.
     pub(crate) fn successor_peers(&mut self, runtime: tokio::runtime::Runtime,
         signer: Arc<dyn Signer + Send + Sync>, transport: Arc<murm_sync::IrohOverlay>, handoff: PathBuf,
         card: Card, wake: Arc<dyn Fn() + Send + Sync>) -> Result<HostNet, String> {
         self.open_admission(runtime, signer, transport, handoff, card, None, None, false, wake)
     }
 
-    /// Reopen the successor's own ledger with the original seat and the
-    /// exact retained lease. The old owner's file remains frozen.
     pub(crate) fn resume_successor(path: &Path, signer: Arc<dyn Signer + Send + Sync>,
         handoff: PathBuf, wake: Arc<dyn Fn() + Send + Sync>, authoring: Option<AuthoringOptions>) -> Result<(Self, HostNet), String> {
         let host = FamilyHost::resume_file(path, Execution::Grouped, FamilyLimits::default(), FamilyLedgerLimits::default())?;
@@ -193,8 +174,6 @@ impl FamilyTable {
         let owner = self.owner_root(&*signer)?;
         let session = self.invitation_session();
         write_json(&handoff.join(CARD_FILE), &card)?;
-        // External handoffs can arrive while the window is asleep. All local writers
-        // atomically replace files, and copied files can also change in place.
         let handoff_dirty = Arc::new(std::sync::atomic::AtomicBool::new(true));
         let dirty = handoff_dirty.clone();
         let watched = handoff.clone();
@@ -254,7 +233,6 @@ impl FamilyTable {
             published_handoff: None, transfer_to: None, can_invite, authoring: None })
     }
 
-    /// The signed checkpoint, served to an admitted peer that asks for exactly it.
     pub(crate) fn checkpoint_answer(&self, peer: [u8; 32], call: &EndpointCall) -> Option<Result<EndpointAnswer, String>> {
         let (access, resource) = self.checkpoint.as_ref()?;
         if !access.permits(peer, now_ms()) { return None; }
@@ -301,9 +279,6 @@ impl HostNet {
         let editor = self.authoring.as_mut().ok_or("This window has no authoring scope.")?;
         self.runtime.block_on(editor.publish(&table.host, request))
     }
-    /// The owner thread's turn: invite new contacts, serve newly admitted
-    /// sessions, and hand accepted records to the publisher. Returns the new
-    /// sessions' request pumps and anything worth showing.
     pub(crate) fn tick(&mut self, table: &mut FamilyTable, wake: Arc<dyn Fn() + Send + Sync>)
     -> (Vec<AdmittedRequestPump>, Vec<String>) {
         let mut notes = Vec::new();
@@ -355,7 +330,6 @@ impl HostNet {
         if let Some(outbox) = self.outbox.as_ref().filter(|_| self.record_topic.is_some_and(|(_, access)| access.is_live(now_ms()))) {
             if let Err(error) = outbox.try_forward(&table.host) { notes.push(error); }
         } else {
-            // Projection-only hosting consumes accepted publications locally. Durable history remains on the host.
             table.host.drain_records();
         }
         if let Some(port) = &mut self.authoring {

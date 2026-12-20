@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Titles stay with the exact stock they name when its holder travels (845, 846, 850).
 use super::*;
 use cosmograph::custody::Action;
 use cosmograph::projects::{DebitSelection, LotQuantity};

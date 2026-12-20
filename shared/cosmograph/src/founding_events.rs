@@ -1,15 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What enters by the founding door leaves a world event where the world's
-//! rules ask for it (case 1032), so every product reads why a place exists
-//! from the record. Each event is keyed by its act and what it named, so a
-//! held, repeated assertion leaves none twice.
-
 use crate::{Result, history::Command, schema::*, simulation::Simulation};
 
 impl Simulation {
-    /// Records `outcome`, what `command` produced, as a founding event.
     pub(crate) fn founding_event(&mut self, command: &Command, outcome: String) -> Result<String> {
         if !self.genesis.rules.founding_events {
             return Ok(outcome);

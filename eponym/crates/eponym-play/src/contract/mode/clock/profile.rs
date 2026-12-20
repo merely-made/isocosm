@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl Profile {
@@ -51,8 +48,6 @@ impl Profile {
                     return Err("clock birth parent lineage is absent".into()),
                 _ => {},
             }
-            // A process may be named by several profiles, but two selectors
-            // applicable to the same actual parent are never given precedence.
             for other in &self.births {
                 if std::ptr::eq(input, other) { continue; }
                 let same = sim.genesis().rules.birth_profiles[&input.profile].process
@@ -98,7 +93,6 @@ impl Profile {
             }
             for slot in &input.slots {
                 if !subjects.insert(slot.subject) { return Err("authored newborn subject labels are ambiguous".into()); }
-                // Validate supplied motion policy using the same existing game rules.
                 if let Some(policy) = &slot.motion { policy.rules.validate().map_err(debug)?; }
                 if let Some(policy) = &slot.combat {
                     policy.rules.validate().map_err(debug)?; policy.timed.validate().map_err(debug)?;
@@ -140,8 +134,6 @@ impl State {
         Ok(())
     }
 
-    /// Native replay is the host's. Product records point to its real commands;
-    /// this validator never constructs another Session or replays a world.
     pub fn validate_native(&self, session: &Session) -> Result<(), String> {
         let mut last = None;
         for record in &self.records {

@@ -1,12 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit ordinal-slot inputs acquire only an actual reported biological child ID.
-
 use super::*;
 use cosmograph::spatial::{BirthReport, BirthRequest};
 
-/// Destination data has no guessed actor. Birth admission supplies that identity.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ArrivalTemplate {
@@ -24,7 +18,6 @@ pub struct BirthTemplates {
     pub steps: BTreeMap<String, StepInput>, pub arrivals: Vec<ArrivalTemplate>,
 }
 
-/// Product input provenance only. Native choice, Journey and control stay native.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChildInputs {
@@ -97,8 +90,6 @@ impl Driver {
 
 impl Game {
     pub(super) fn register_birth_inputs(&mut self, report: &BirthReport, sim: &Simulation) -> Result<(), String> {
-        // Reports originate after native biological insertion even when placement
-        // is refused or the child shares a journey. No pose or child ID is guessed.
         let Ok((_, slot)) = self.birth_slot(&report.request, sim) else { return Ok(()); };
         let Some(inputs) = &slot.inputs else { return Ok(()); };
         let child = ChildInputs { birth: report.request.clone(), inputs: inputs.clone(), sight_range: slot.sight_range };

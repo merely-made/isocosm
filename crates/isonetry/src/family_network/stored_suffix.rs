@@ -1,5 +1,3 @@
-//! Bounded recovery reads for records persisted before owner-thread delivery.
-
 use super::{FamilyRecordExt, acceptance::verify_parent_link, verify_host_record};
 use crate::family::{AcceptedRecord, SessionId, WireLimits};
 use muniment::Backend;
@@ -7,22 +5,13 @@ use murm_replication::MunimentStore;
 
 const MAX_BATCH_RECORDS: usize = 256;
 
-/// One verified page of a host's stored accepted-record log.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StoredSuffix {
-    /// Decoded accepted records in ascending host log order.
     pub records: Vec<AcceptedRecord>,
-    /// Last included host log sequence, suitable as the next exclusive cursor.
     pub through_sequence: Option<u32>,
-    /// Whether records remain after this page.
     pub has_more: bool,
 }
 
-/// Read and verify at most one bounded page after `after_sequence`.
-///
-/// `None` starts at host log sequence zero. A cursor is exclusive. The stored
-/// predecessor is checked so the first returned record must backlink to it.
-/// Both operation count and encoded header/body bytes are bounded.
 pub async fn read_stored_suffix<B>(
     store: &MunimentStore<B, FamilyRecordExt>,
     session: SessionId,

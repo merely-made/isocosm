@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Bundle the built desktop and its Pathfinder table utility with their packs and Djinn grants."""
 import argparse
 import json
 from pathlib import Path
 import subprocess
 import tomllib
 
+CLI_DESCRIPTION = """Bundle the built desktop and its Pathfinder table utility with their packs and Djinn grants."""
+
 root = Path(__file__).resolve().parents[1]
 crate = root / "crates" / "isocosm-genet"
-parser = argparse.ArgumentParser(description=__doc__)
+parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
 parser.add_argument("desktop", type=Path, help="built isocosm-genet executable")
 parser.add_argument("table", type=Path, help="built pf2e_table example")
 parser.add_argument("output", type=Path, help="directory for Isocosm.app")

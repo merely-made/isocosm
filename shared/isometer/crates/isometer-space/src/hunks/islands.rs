@@ -1,26 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Islands in the ground (destructible volumes brief §7, "Islands in
-//! `Ground`"): after a carve of store solid, a flood over solid from the
-//! cells bordering the cut finds the components that reach neither
-//! anchored ground nor the site's lateral bounds. The flood reads the store
-//! alone, so its answer is the site's and never a window's, a view's or a
-//! device's. A flood that reaches its budget counts as anchored, so a
-//! search limit never makes a collapse.
-//!
-//! **Anchored ground.** A solid cell below every deviation brick of its
-//! column of bricks is the baseline's, which is solid from its column's top
-//! down without end: the flood stops anchored on reaching one. This is the
-//! site's datum layer, read column by column, so undisturbed ground anchors
-//! at once and a deep mine elsewhere costs nothing.
-
 use super::split::neighbours;
 use crate::store::{self, Baseline, EDGE, SiteStore};
 use crate::{Atlas, Result, SiteId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-/// The lowest deviation brick of each column of bricks, by `[x, z]` brick.
 fn lowest(store: &SiteStore<u8>) -> BTreeMap<[i64; 2], i64> {
     let mut out: BTreeMap<[i64; 2], i64> = BTreeMap::new();
     for (chunk, _) in store.deviations() {
@@ -30,14 +12,6 @@ fn lowest(store: &SiteStore<u8>) -> BTreeMap<[i64; 2], i64> {
     out
 }
 
-/// The islands `cut` left in `site`'s store: each a component of store
-/// solid bordering a cut cell that reaches no anchored ground and no edge
-/// column of the site under `budget` cells, as its cells with their materials
-/// in house order. Islands run by their first cell in house order.
-///
-/// # Errors
-///
-/// `a` does not answer the site.
 pub fn islands<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -53,8 +27,6 @@ pub fn islands<A: Atlas + ?Sized>(
     let read = |at: [i64; 3]| store::material(store, &baseline, at);
     let solid = |x: u8| x != m.air && x != m.water;
     let anchored = |at: [i64; 3]| {
-        // A cell on the site's edge columns may hold on through the
-        // neighbour's ground: the lateral bound anchors.
         if at[0] <= 0 || at[2] <= 0 || at[0] >= side - 1 || at[2] >= side - 1 {
             return true;
         }

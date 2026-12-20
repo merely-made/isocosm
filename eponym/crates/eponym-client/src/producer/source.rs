@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! One played `GameState` as an [`isometer::SceneSource`].
-//!
-//! Everything device-side — the tracer, the body raster, the shared depth
-//! attachment, the skip, the queries — is the shared crate's. What lives here
-//! is the translation: which subjects are drawn, where their anatomies stand,
-//! how the camera preset becomes a [`SlabCamera`], and where the terrain comes
-//! from.
-
 use eponym_play::identity::SubjectId;
 use eponym_play::{AnatomyRecord, GameState, MOTION_SCALE, MotionPose};
 #[cfg(not(feature = "r1-proof"))]
@@ -28,16 +14,9 @@ use super::handle::{SceneHandle, SceneModel};
 #[cfg(feature = "r1-proof")]
 use crate::residency::StableResidency;
 
-/// Palette depth of the retro grade the terrain is shaded with.
 pub(crate) const PALETTE: u32 = 3;
-/// Bodies one frame may project. The fixture worlds draw a handful; the cap
-/// exists so a populated settlement degrades by omission rather than by cost.
 pub(crate) const BODY_BUDGET: usize = 256;
 
-/// The shared session handle as a scene source.
-///
-/// Cheap to clone and always the same session: the model behind it is the one
-/// the DOM panels and the keyboard path read.
 pub struct SceneModelSource {
     handle: SceneHandle,
 }
@@ -51,8 +30,6 @@ impl SceneModelSource {
         &self.handle
     }
 
-    /// The last draw's body receipts, including whether static geometry
-    /// uploaded.
     pub fn body_stats(&self) -> BodyFrameStats {
         self.handle
             .borrow()
@@ -62,7 +39,6 @@ impl SceneModelSource {
             .unwrap_or_default()
     }
 
-    /// Image residency and refresh work of the last completed frame.
     pub fn hybrid_stats(&self) -> isometer::hybrid::HybridStats {
         self.handle
             .borrow()
@@ -71,7 +47,6 @@ impl SceneModelSource {
             .map_or_else(Default::default, Scene::hybrid_stats)
     }
 
-    /// Intact parts of a subject's current anatomy, in document order.
     pub fn drawn_parts(&self, subject: SubjectId) -> Vec<PartId> {
         let model = self.handle.borrow();
         anatomy(model.game(), subject)
@@ -79,8 +54,6 @@ impl SceneModelSource {
             .unwrap_or_default()
     }
 
-    /// World bounds of one drawn part, posed exactly as the last frame posed
-    /// it.
     pub fn part_bounds(&self, subject: SubjectId, part: PartId) -> Option<([f32; 3], [f32; 3])> {
         self.handle
             .borrow()
@@ -89,8 +62,6 @@ impl SceneModelSource {
             .part_bounds(SubjectKey(subject.0), part)
     }
 
-    /// World bounds of every drawn part of one subject. `None` when the last
-    /// frame did not draw it.
     pub fn body_bounds(&self, subject: SubjectId) -> Option<([f32; 3], [f32; 3])> {
         let mut bounds: Option<([f32; 3], [f32; 3])> = None;
         for part in self.drawn_parts(subject) {
@@ -108,19 +79,12 @@ impl SceneModelSource {
         bounds
     }
 
-    /// Nearest drawn body surface along the ray through `ndc`.
-    ///
-    /// Unlike the retired `pick_body_ignoring_terrain`, the shared query does
-    /// consult the terrain when the frame drew any: a body standing behind a
-    /// ridge is no longer picked through it.
     pub fn pick_body(&self, ndc: [f32; 2]) -> Option<(SubjectId, PartId)> {
         let model = self.handle.borrow();
         let pick = model.scene.as_ref()?.pick_ndc(ndc).ok().flatten()?;
         Some((SubjectId(pick.address.subject.0), pick.address.part))
     }
 
-    /// The last completed frame read back as RGBA8, for a caller asserting on
-    /// pixels.
     pub fn capture(&self) -> Option<(u32, u32, Vec<u8>)> {
         self.handle.borrow().scene.as_ref()?.capture(|_, _, _| {})
     }
@@ -151,11 +115,8 @@ impl SceneSource for SceneModelSource {
             .map_or(0, Scene::cached_bodies)
     }
 
-    /// Suspension keeps the scene, and with it the projected geometry: the
-    /// producer's own banked signature is what makes the next request redraw.
     fn suspend(&mut self) {}
 
-    /// Retirement is this host's whole GPU release.
     fn retire(&mut self) {
         let mut model = self.handle.borrow_mut();
         model.scene = None;
@@ -167,17 +128,12 @@ impl SceneSource for SceneModelSource {
     }
 }
 
-/// The anatomy a frame draws: the current one, falling back to the last
-/// admitted record when injury has made it stale. An out-of-date body is a
-/// truer picture than a missing one.
 pub(super) fn anatomy(game: &GameState, subject: SubjectId) -> Option<&AnatomyRecord> {
     game.current_anatomy(subject)
         .ok()
         .or_else(|| game.anatomies().get(subject))
 }
 
-/// Every living subject that has both an anatomy and a place to stand, at
-/// the pose the model draws it (case 1118).
 fn drawable<'a>(game: &'a GameState, round: Option<&crate::round::Round>)
     -> Vec<(SubjectId, &'a AnatomyRecord, MotionPose)> {
     let subjects: Vec<_> = game
@@ -203,13 +159,6 @@ fn drawable<'a>(game: &'a GameState, round: Option<&crate::round::Round>)
     out
 }
 
-/// Where a document's boxes stand for one motion pose.
-///
-/// The declared boxes are stood on the pose's feet and centred on its column,
-/// so the picture sits where the solver put the body. The vertical half of that
-/// is `grounded` on the [`SceneBody`], which stands the document's own floor on
-/// `position[1]`; the horizontal centring has no shared spelling and is applied
-/// to the position itself.
 pub(crate) fn scene_pose(document: &BodyDocument, pose: MotionPose, scale: f32) -> Pose {
     let feet = [0, 1, 2].map(|i| pose.position[i] as f32 / MOTION_SCALE as f32);
     let aabb = document.aabb();
@@ -221,7 +170,6 @@ pub(crate) fn scene_pose(document: &BodyDocument, pose: MotionPose, scale: f32) 
 }
 
 impl SceneModel {
-    /// The tint one subject is drawn in.
     fn tint(&self, subject: SubjectId) -> [f32; 3] {
         if subject == self.played() {
             self.appearance.played
@@ -230,8 +178,6 @@ impl SceneModel {
         }
     }
 
-    /// Everything the frame this request would draw depends on. No projection
-    /// and no device work: the walk is the same one [`Self::frame`] makes.
     pub(super) fn inputs(&self, request: &FrameRequest<'_>) -> Result<SceneSignature, String> {
         let camera = self.view_camera(request.aspect)?;
         let game = self.game();
@@ -248,8 +194,6 @@ impl SceneModel {
                 always_visible: subject == self.played(),
             })
             .collect();
-        // The camera is already part of the signature. A zoom or pan asks for
-        // another frame even when the native ground revision stayed put.
         let terrain_revision = self.terrain.then(|| game.world().ground().revision());
         let mut host = vec![self.played().0, u64::from(self.appearance.material)];
         host.push(self.terrain_generation);
@@ -264,8 +208,6 @@ impl SceneModel {
         })
     }
 
-    /// Encodes one frame into the scene's own targets and answers the view to
-    /// present.
     pub(super) fn frame(
         &mut self,
         request: &FrameRequest<'_>,
@@ -277,7 +219,6 @@ impl SceneModel {
         let played = self.played();
         let mut body_presentation = self.body_presentation;
         let tints = (self.appearance.played, self.appearance.other);
-        // First person draws only what lies below the played body's eye.
         let first_person = anatomy(self.game(), played)
             .and_then(|record| self.first_person_document(record.document.doc()));
         self.ensure_scene(request)?;
@@ -369,12 +310,9 @@ impl SceneModel {
             );
         }
         request.queue.submit(Some(encoder.finish()));
-        // The encoded twin, not the sRGB-tagged one: the leaf declares
-        // `SCENE_ENCODING`, so the compositor samples these bytes directly.
         Ok(Some(scene.encoded_view().clone()))
     }
 
-    /// Builds the scene on the first frame and resizes it afterwards.
     fn ensure_scene(&mut self, request: &FrameRequest<'_>) -> Result<(), String> {
         let size = [request.size[0].max(1), request.size[1].max(1)];
         match &mut self.scene {

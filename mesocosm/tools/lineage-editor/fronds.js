@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 import {drawBody, svg} from "./drawing.js";
 
 const $ = id => document.getElementById(id);

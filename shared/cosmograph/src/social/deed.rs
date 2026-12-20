@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Deeds (rulings 51 and 56): who did what toward whom, each an act of a
-//! deed process that leaves a world event, its object the other party, so
-//! a deed spreads by the reach field like any event and its doer holds a
-//! note of its own act. Standing is folded from them, never kept. What
-//! deeds a world has, and what each does to standing, are its rules pack's
-//! keys (778); the asks and agreements name the seven they record.
-
 use crate::{
     Result,
     rules::{Causation, Process, Rules},
@@ -24,7 +14,6 @@ pub const AGREEMENT_FORMED: &str = "deed:agreement-formed";
 pub const PERFORMED: &str = "deed:performed-under-agreement";
 pub const RENEGOTIATED: &str = "deed:agreement-renegotiated";
 pub const AGREEMENT_ENDED: &str = "deed:agreement-ended";
-/// The deeds asks and agreements record, which a vocabulary declares.
 pub const RECORDED: [&str; 7] = [
     OFFER_ACCEPTED,
     OFFER_REFUSED,
@@ -35,8 +24,6 @@ pub const RECORDED: [&str; 7] = [
     AGREEMENT_ENDED,
 ];
 
-/// What one deed does to the standing of whoever it was toward, and how
-/// it is said.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeedRule {
     pub trust: i16,
@@ -44,8 +31,6 @@ pub struct DeedRule {
     pub phrase: String,
 }
 
-/// A world's social vocabulary (778): the crafts its peers hold, each kept
-/// as the skill of its key, and its deeds by key.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Vocabulary {
     pub crafts: BTreeSet<Key>,
@@ -53,7 +38,6 @@ pub struct Vocabulary {
 }
 
 impl Vocabulary {
-    /// Keys namespaced, and every recorded deed declared.
     pub(crate) fn validate(&self, key: fn(&str) -> Result<()>) -> Result<()> {
         for k in self.crafts.iter().chain(self.deeds.keys()) {
             key(k)?;
@@ -63,7 +47,6 @@ impl Vocabulary {
             None => Ok(()),
         }
     }
-    /// What `deed` does to standing: trust, then liking.
     pub fn weight(&self, deed: &str) -> (i16, i16) {
         self.deeds
             .get(deed)
@@ -74,7 +57,6 @@ impl Vocabulary {
     }
 }
 
-/// The world's vocabulary, empty where it declares none.
 pub fn vocabulary(rules: &Rules) -> std::borrow::Cow<'_, Vocabulary> {
     match &rules.social {
         Some(v) => std::borrow::Cow::Borrowed(v),
@@ -82,7 +64,6 @@ pub fn vocabulary(rules: &Rules) -> std::borrow::Cow<'_, Vocabulary> {
     }
 }
 
-/// What a deed was: its key and the agreement its event names (808).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct DeedKind {
     pub key: Key,
@@ -107,7 +88,6 @@ impl DeedKind {
     }
 }
 
-/// A deed as read from its event.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Deed {
     pub id: Key,
@@ -117,8 +97,6 @@ pub struct Deed {
     pub kind: DeedKind,
 }
 
-/// The deed processes `vocabulary` declares: no effects, each leaving its
-/// event.
 pub fn processes(vocabulary: &Vocabulary) -> BTreeMap<Key, Process> {
     vocabulary
         .deeds
@@ -132,7 +110,6 @@ pub fn processes(vocabulary: &Vocabulary) -> BTreeMap<Key, Process> {
 }
 
 impl Simulation {
-    /// Records a deed the world declares; returns its event's key.
     pub(crate) fn record_deed(
         &mut self,
         doer: Id,
@@ -148,7 +125,6 @@ impl Simulation {
         self.do_deed(doer, toward, kind)
     }
 
-    /// The formation event precedes the new agreement, both in one social act.
     pub(super) fn record_formation(&mut self, doer: Id, toward: Id, agreement: Id) -> Result<Key> {
         self.do_deed(
             doer,
@@ -187,7 +163,6 @@ impl Simulation {
         }
     }
 
-    /// Every deed, in the order done.
     pub fn deeds(&self) -> Vec<Deed> {
         let v = vocabulary(&self.genesis.rules);
         let mut deeds: Vec<Deed> = self
@@ -220,13 +195,10 @@ impl Simulation {
         self.deeds().into_iter().find(|d| d.id == id)
     }
 
-    /// What `deed` does to standing in this world.
     pub fn weight(&self, deed: &DeedKind) -> (i16, i16) {
         vocabulary(&self.genesis.rules).weight(&deed.key)
     }
 
-    /// Each event's place in the doers' own notes of their acts, which are
-    /// kept in the order done.
     fn deed_order(&self) -> BTreeMap<&str, usize> {
         let acts = self.state.notes.iter().filter(|n| n.core.kind == "sim:act");
         acts.enumerate()

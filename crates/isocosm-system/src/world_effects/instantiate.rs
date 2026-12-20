@@ -1,5 +1,3 @@
-//! Templates into world effects.
-
 use super::areas::{cells, corner, shapes};
 use super::{Aim, Area, At, Effect, Instancing, Matter, Mode, Template, Way};
 use cosmograph::hunks::{FillMode, WorldEffect};
@@ -8,12 +6,8 @@ use isometer_core::hunk::MOTION_SCALE;
 use isometer_space::hunks::MatterTo;
 use isometer_space::{Edit, Op, Shape};
 
-/// The emitter channel an ignition stands on, for one tick: a world that
-/// burns declares its heat channel under this key (the hunks plan's H15).
 pub const FIRE: &str = "fire";
 
-/// An ignition's heat for its one tick, the sim's (the table ignites with it
-/// too).
 pub const IGNITES: i64 = cosmograph::cells::IGNITES;
 
 fn area(t: &Template) -> Option<&Area> {
@@ -31,9 +25,6 @@ fn area(t: &Template) -> Option<&Area> {
     }
 }
 
-/// The world effects of one effect of a record, each with the spot its
-/// line of effect runs from: the caster for an area that leaves the caster
-/// (a cone, a line, anything standing on them), else the area's own point.
 pub(super) fn effect(
     e: &Effect,
     damage: u64,
@@ -46,7 +37,6 @@ pub(super) fn effect(
     );
     let anchors: Vec<Spot> = match e.at {
         At::Caster => vec![aim.from],
-        // A wall stands once and takes the further points as its path.
         At::Point if walls => vec![aim.to],
         At::Point => std::iter::once(aim.to)
             .chain(aim.points.iter().copied())
@@ -81,8 +71,6 @@ fn material(ctx: &Instancing, name: &str) -> Result<(String, u8), String> {
         .ok_or_else(|| format!("the world names no material for {name}"))
 }
 
-/// Ledger units in `gallons`: 231 cubic inches each, over a cell of
-/// `60 / cells_per_square` inches a side, at least one unit.
 fn units(ctx: &Instancing, gallons: u64) -> u64 {
     let cps = u128::from(ctx.lattice.cells_per_square.max(1));
     let feet = u128::from(ctx.edition.feet_per_square().max(1));
@@ -212,8 +200,6 @@ fn one(
     })
 }
 
-/// A push's change of velocity, `feet` a second away from the caster,
-/// toward it, or up, in 1/`MOTION_SCALE` cells a second.
 fn impulse(ctx: &Instancing, aim: &Aim, anchor: Spot, feet: u32, way: Way) -> [i64; 3] {
     let speed = cells(ctx, feet) * MOTION_SCALE;
     let step = [
@@ -228,7 +214,6 @@ fn impulse(ctx: &Instancing, aim: &Aim, anchor: Spot, feet: u32, way: Way) -> [i
     }
 }
 
-/// A pour at the anchor's corner, or a drain over the area.
 fn fluid(
     t: &Template,
     at: At,

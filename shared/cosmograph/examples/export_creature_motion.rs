@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Native generated anatomy and an admitted step for the renderer comparison.
-//! JSON is the boundary: the product-neutral renderer does not depend on Cosmograph.
 use cosmograph::{Execution, Founding, simulation::Simulation, spatial::embodiment as body};
 use isometer_core::{
     Yaw,
@@ -32,7 +28,6 @@ fn main() -> Result<(), String> {
         ..Default::default()
     }
     .generate()?;
-    // A disclosed flat diagnostic pad removes terrain selection from this render probe.
     let terrain = Founding {
         seed: 7,
         sites: 4,

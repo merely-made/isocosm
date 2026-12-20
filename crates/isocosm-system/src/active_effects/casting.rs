@@ -218,7 +218,7 @@ pub fn cast(
     }
     success &= !request.resisted;
     if def.edition == Edition::Pathfinder2 && def.kind == Kind::Size {
-        let limit = if request.rank >= 4 { 4 } else { 3 }; // Tiny=0, Small=1, Medium=2, Large=3, Huge=4.
+        let limit = if request.rank >= 4 { 4 } else { 3 };
         success &= target_sheet
             .int("size_category")
             .ok_or("target size category is undeclared")?

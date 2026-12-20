@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Seats as grants (case 1059): any number of GMs or none, a GM who also
-//! plays, and the GM grant taken only with the yes of those it asks.
-
 use chirograph::{IntentInvocation, IntentResult, PortableCardV1, ProjectionSnapshot, ResourceRequest};
 use graphshell_endpoint::{IntentSink, PresentationSource, ProjectionCatalog, ProjectionSource};
 use cosmograph::Command;
@@ -42,7 +36,6 @@ fn field(card: &Card, label: &str) -> String {
     card.1.values.iter().find(|v| v.label == label).map(|v| v.value.clone()).unwrap()
 }
 
-/// Invoke `intent` on card `id`, which must offer it.
 fn act(endpoint: &mut VttEndpoint, id: &str, intent: &str) {
     let snapshot = snapshot(endpoint).unwrap();
     let target = snapshot.scene.active_items_in_order().into_iter().find(|(_, item)|
@@ -80,7 +73,6 @@ fn a_second_gm_is_seated_by_the_first_gms_yes_and_both_may_release_to_none() {
     act(&mut first, &claim, "vtt.seat-consent");
     assert_eq!(gms(&mut first), format!("{}, {}", t.dm.0, t.player.0));
 
-    // The new GM opens a GM window beside its player window and sees the truth there.
     let mut second = VttEndpoint::open(&t.world, t.player, Seat::Dm).unwrap();
     assert_eq!(offers(&mut second, "seats"), ["vtt.seat-release"]);
     act(&mut first, "seats", "vtt.seat-release");
@@ -91,8 +83,6 @@ fn a_second_gm_is_seated_by_the_first_gms_yes_and_both_may_release_to_none() {
 
 #[test]
 fn at_a_table_with_no_gm_every_bound_player_says_yes_and_a_roster_change_stales_the_claim() {
-    // Mark (case 1030): "eight to all be players relying on a prewritten
-    // campaign, with one choosing to become a gm when needed".
     let t = table();
     let mut host = VttEndpoint::open(&t.world, t.dm, Seat::Dm).unwrap();
     act(&mut host, "seats", "vtt.seats-configure");
@@ -117,7 +107,6 @@ fn at_a_table_with_no_gm_every_bound_player_says_yes_and_a_roster_change_stales_
     act(&mut players[7], &claim, "vtt.seat-consent");
     assert_eq!(gms(&mut players[0]), claimant.0.to_string());
 
-    // The new GM unbinds a player; a later claim made before it is stale.
     let mut gm = VttEndpoint::open(&t.world, claimant, Seat::Dm).unwrap();
     act(&mut players[5], "seats", "vtt.seat-claim");
     let late = format!("claim:{}", everyone[5].0);
@@ -128,7 +117,6 @@ fn at_a_table_with_no_gm_every_bound_player_says_yes_and_a_roster_change_stales_
 
 #[test]
 fn six_gms_are_seated_one_claim_at_a_time_each_asking_every_gm_seated() {
-    // Mark (case 1030): "it should even be possible for six people to all be gm".
     let t = table();
     let mut first = VttEndpoint::open(&t.world, t.dm, Seat::Dm).unwrap();
     act(&mut first, "seats", "vtt.seats-configure");

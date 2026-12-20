@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The interim boundary (ruling 684): a lineage's candidate is worth what a
-//! copy of the world grows with it committed, scored over `Session::fork_at`
-//! as legacy `adapt_round` scored over a copied world; never by a formula,
-//! and the world itself untouched. Lines take their turns from the most
-//! metabolically complex down, committing at once, the played line skipped (its turn is
-//! the review).
-
 use crate::{Result, Session, schema::*};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -15,8 +5,6 @@ use std::collections::BTreeSet;
 mod source;
 pub use source::ScoringSource;
 
-/// Distinct catalogue functions expressed and carried systems realized by
-/// living members. Each name counts once across the lineage (797, 806).
 pub fn complexity(session: &Session, lineage: &str) -> usize {
     let catalogue = &session.sim.genesis().rules.functions;
     let mut functions = BTreeSet::new();
@@ -41,7 +29,6 @@ pub fn complexity(session: &Session, lineage: &str) -> usize {
     functions.len() + systems.len()
 }
 
-/// What a copy grew to: the line's living matter and members after `ticks`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Score {
     pub held: u128,
@@ -50,32 +37,26 @@ pub struct Score {
 }
 
 impl Score {
-    /// Whether this score beats `other`: more matter held, then more members.
     pub fn beats(&self, other: &Score) -> bool {
         (self.held, self.members) > (other.held, other.members)
     }
 }
 
-/// A change a line could commit, as the commands that make it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Candidate {
     pub name: Key,
     pub commands: Vec<crate::history::Command>,
 }
 
-/// One line's turn: what it weighed and what it committed.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Turn {
     pub lineage: Key,
     pub considered: Vec<(Key, Score)>,
     pub committed: Option<Key>,
-    /// Whether its template drifted to its members' average first (case
-    /// 1208; lineage-rounds D9).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub drifted: bool,
 }
 
-/// The line's living matter and members now.
 pub fn standing(session: &Session, lineage: &str) -> (u128, u64) {
     let rules = &session.sim.genesis().rules;
     let living = session.sim.state().population.groups.values();
@@ -83,7 +64,6 @@ pub fn standing(session: &Session, lineage: &str) -> (u128, u64) {
         .filter(|g| g.entity.alive && g.entity.lineage == lineage && !rules.dormant(&g.entity))
         .fold((0, 0), |(held, n), g| {
             let mass = crate::meaning::mass(&crate::anatomy::books(&g.entity), rules);
-            // A band's pool holds what its members hold beyond the representative's.
             let pool: i128 = g.pool.iter().filter(|(k, _)| crate::meaning::matter(rules, k))
                 .map(|(_, v)| *v).sum();
             let banded = (mass * u128::from(g.count)).saturating_add_signed(pool);
@@ -91,8 +71,6 @@ pub fn standing(session: &Session, lineage: &str) -> (u128, u64) {
         })
 }
 
-/// Grows a copy of the world from now with `candidate` committed, nobody
-/// at the keyboard, and reads what `lineage` came to.
 pub fn score(
     session: &Session,
     lineage: &str,
@@ -104,7 +82,6 @@ pub fn score(
     })
 }
 
-/// Scores through the product's actual physical clock on a disposable fork.
 pub fn score_using(
     session: &Session, lineage: &str, candidate: &Candidate, ticks: Tick,
     advance: &mut dyn FnMut(&mut Session, Tick) -> Result<()>,
@@ -114,40 +91,21 @@ pub fn score_using(
     grow_score(copy, lineage, candidate, ticks, advance)
 }
 
-/// The most matter `lineage` holds at any tick of a copy grown `span` ticks
-/// from now, left to itself: the mark a played line must beat (lineage-rounds D8).
-///
-/// # Errors
-/// Fails if the copy cannot be forked or advanced.
 pub fn par(session: &Session, lineage: &str, span: Tick) -> Result<u128> {
     par_using(session, lineage, span, &mut |copy, ticks| copy.advance(ticks).map(|_| ()))
 }
 
-/// `par` through the product's actual physical clock on a disposable fork.
-///
-/// # Errors
-/// Fails if the copy cannot be forked or advanced.
 pub fn par_using(session: &Session, lineage: &str, span: Tick,
     advance: &mut dyn FnMut(&mut Session, Tick) -> Result<()>) -> Result<u128> {
     let now = session.sim.state().tick;
     grow_par(session.fork_at(now, "branch:par".into())?, lineage, span, advance)
 }
 
-/// `score_using` over a copy of a session this process computed itself, so
-/// its log is not replayed to prove it. A forecast grants nothing; anything
-/// read from outside still goes through `score_using` or `ScoringSource`.
-///
-/// # Errors
-/// Fails if a command is refused or the copy cannot be advanced.
 pub fn score_held(session: &Session, lineage: &str, candidate: &Candidate, ticks: Tick,
     advance: &mut dyn FnMut(&mut Session, Tick) -> Result<()>) -> Result<Score> {
     grow_score(held(session, format!("branch:score:{}", candidate.name)), lineage, candidate, ticks, advance)
 }
 
-/// `par_using` over a copy of a session this process computed itself.
-///
-/// # Errors
-/// Fails if the copy cannot be advanced.
 pub fn par_held(session: &Session, lineage: &str, span: Tick,
     advance: &mut dyn FnMut(&mut Session, Tick) -> Result<()>) -> Result<u128> {
     grow_par(held(session, "branch:par".into()), lineage, span, advance)
@@ -183,9 +141,6 @@ fn grow_score(mut copy: Session, lineage: &str, candidate: &Candidate, ticks: Ti
     })
 }
 
-/// One adaptation round: each living line but `played`, most complex
-/// first, weighs its candidates, the status quo among them, and commits
-/// the best at once, so later lines answer a world the earlier changed.
 pub fn adapt(
     session: &mut Session,
     played: Option<&str>,
@@ -195,7 +150,6 @@ pub fn adapt(
     adapt_using(session, played, candidates, ticks, &mut score)
 }
 
-/// Adaptation uses the same scoring door as the played line's review.
 pub fn adapt_using(
     session: &mut Session, played: Option<&str>,
     candidates: &dyn Fn(&Session, &str) -> Vec<Candidate>, ticks: Tick,
@@ -206,12 +160,6 @@ pub fn adapt_using(
     adapt_since_using(session, played, since, candidates, ticks, score)
 }
 
-/// `adapt_using` for an epoch that began at `since`: each line's template
-/// first drifts to its members' average, before its candidates are
-/// gathered and scored (case 1208; lineage-rounds D9).
-///
-/// # Errors
-/// Fails if a copy cannot be scored or a commit is refused.
 pub fn adapt_since_using(
     session: &mut Session, played: Option<&str>, since: Tick,
     candidates: &dyn Fn(&Session, &str) -> Vec<Candidate>, ticks: Tick,
@@ -231,7 +179,6 @@ pub fn adapt_since_using(
     for (_, lineage) in lines {
         let drifted = super::drift::commit(session, &lineage, since)?;
         let offered = candidates(session, &lineage);
-        // A line with nothing but what it has takes no turn.
         if offered.is_empty() {
             if drifted {
                 turns.push(Turn { lineage, considered: vec![], committed: None, drifted });

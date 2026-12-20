@@ -1,33 +1,19 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What happened to a surface between two states (case 1224): a pure
-//! reading of the two states, never kept. Territories are entities and have
-//! their own events, so only surfaces are covered here.
-
 use super::*;
 use crate::{rules::Rules, schema::{Id, Key}, simulation::{Simulation, State}};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Bound::{Excluded, Unbounded};
 
-/// Something that happened to a surface between two states (case 1224).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Surfaced {
-    /// It holds matter at a substrate where it held none.
     Reached { identity: Identity, at: Substrate },
-    /// It left a substrate it held matter at.
     Left { identity: Identity, at: Substrate },
-    /// Its matter at a substrate met or passed its capacity there.
     Brimmed { identity: Identity, at: Substrate },
-    /// The host it holds matter in died.
     HostDied { identity: Identity, host: Id },
-    /// It shares a substrate with another surface it did not share it with before.
     Met { identity: Identity, other: Identity, at: Substrate },
 }
 
 impl Surfaced {
-    /// Identity key, substrate, kind, then the other party: the report order.
     fn order(&self) -> (Key, Substrate, u8, Key) {
         match self {
             Self::Reached { identity, at } => (identity.key(), *at, 0, Key::new()),
@@ -41,7 +27,6 @@ impl Surfaced {
 
 type Holdings = BTreeSet<(Substrate, Identity)>;
 
-/// Every surface stock a state holds: which identity holds matter where.
 fn holdings(state: &State) -> Holdings {
     transport::stocks(state).into_iter()
         .filter(|(_, identity)| matches!(identity, Identity::Surface(_))).collect()
@@ -61,9 +46,6 @@ fn gone(state: &State, host: Id) -> bool {
     state.population.get(host).is_none_or(|entity| !entity.alive)
 }
 
-/// What happened to every surface between `before` and `after`, in order of
-/// identity key, then substrate, then kind (case 1224). A host that died is
-/// reported as `HostDied`, whether its body is kept or gone, never as `Left`.
 pub fn happened(rules: &Rules, before: &State, after: &State) -> Vec<Surfaced> {
     let (was, is) = (holdings(before), holdings(after));
     let mut found = Vec::new();
@@ -103,7 +85,6 @@ pub fn happened(rules: &Rules, before: &State, after: &State) -> Vec<Surfaced> {
     found
 }
 
-/// `happened` over two simulations' current states (case 1224).
 pub fn surfaced(before: &Simulation, after: &Simulation) -> Vec<Surfaced> {
     happened(&after.genesis().rules, before.state(), after.state())
 }

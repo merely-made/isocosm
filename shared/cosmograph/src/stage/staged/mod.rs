@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Effects applied to a stage, read against the world it will be committed
-//! to: the individual runner's side of `meaning`'s shared effects, and the
-//! effects only it applies.
-
 use super::Stage;
 use crate::{
     Result,
@@ -33,7 +26,6 @@ mod graft;
 mod direction;
 mod exertion;
 
-/// A stage read against the world it will be committed to.
 pub(crate) struct Staged<'a> {
     pub sim: &'a Simulation,
     pub stage: &'a mut Stage,
@@ -58,7 +50,6 @@ impl Staged<'_> {
         }
         Ok(self.stage.site.as_mut().expect("copied above"))
     }
-    /// Who holds a binding's ledger in this act.
     fn holder(&self, who: Binding) -> Option<Holder> {
         match who {
             Binding::Actor => Some(Holder::Entity(self.stage.actor)),
@@ -88,9 +79,6 @@ impl Staged<'_> {
         Ok(())
     }
 
-    /// Computes against the stage as it stands what an amount or a guard
-    /// reads: each draw keyed by the act and its slot (X3), and a sum over a
-    /// body's parts reading each of its living parts (ruling 455).
     fn compute<T>(
         &mut self,
         f: impl FnOnce(&mut Read, &mut Draw, &mut PartsOf) -> Result<T>,
@@ -179,7 +167,6 @@ impl Staged<'_> {
         f(&mut read, &mut draw, &mut parts)
     }
 
-    /// The effect with its amounts resolved against the stage as it stands.
     fn resolve<'e>(&mut self, e: &'e Effect) -> Result<Cow<'e, Effect>> {
         if let Effect::Sunlight { who, account, full } = e {
             let credit = self.sim.sun.credit(&self.sim.genesis.rules, self.sim.state().tick, *full);
@@ -197,9 +184,6 @@ impl Staged<'_> {
         Ok(Cow::Owned(resolved))
     }
 
-    /// The effect's takes of ground the act shares (ruling 454): recorded
-    /// while its pass plans, held to the act's shares when it acts. A meal's
-    /// share is the matter it takes, which the meal reads itself.
     fn share_out<'e>(&mut self, e: Cow<'e, Effect>) -> Result<Cow<'e, Effect>> {
         let shared = |b: &Binding| matches!(b, Binding::Place | Binding::Target);
         let holder = |b: &Binding| self.holder(*b).ok_or("shared ground missing");
@@ -212,7 +196,6 @@ impl Staged<'_> {
             } if shared(from) => {
                 let (holder, asked) = (holder(from)?, amount.resolved()?);
                 let key = (holder, account.clone());
-                // A plan asks for the whole take and stages what is there.
                 let given = if let Some(d) = &mut self.stage.demands {
                     d.accounts.push((holder, account.clone(), asked));
                     asked.min(meaning::value(self.ledger(*from)?, account))
@@ -251,8 +234,6 @@ impl Staged<'_> {
         }
     }
 
-    /// Applies one effect to the stage, a guarded one by the branch its
-    /// guard chooses (X5). Returns whether it set a feat.
     pub(crate) fn effect(&mut self, e: &Effect, cause: &str) -> Result<bool> {
         let owns = self.begin_owned_operation()?;
         let prior_ecology = std::mem::take(&mut self.stage.ecology_debits);
@@ -282,7 +263,6 @@ impl Staged<'_> {
             return Ok(feat);
         }
         let resolved = self.resolve(e)?;
-        // 820 also covers authored upkeep that mineralizes directly into a place.
         let resolved = if self.stage.bodies[&self.stage.actor].journey.is_some()
             && matches!(resolved.as_ref(), Effect::Spend { to: Binding::Place, into: Some(k), .. }
                 if k == "world:soil")
@@ -294,20 +274,15 @@ impl Staged<'_> {
         let resolved = self.share_out(resolved)?;
         let e = resolved.as_ref();
         self.owned_transfer(e)?;
-        // 820: keep already produced soil in the actor's existing ledger.
-        // Other site operations remain unavailable; no flow is fabricated.
         if matches!(e, Effect::Transfer { from: Binding::Actor, to: Binding::Place, account, .. }
             if account == "world:soil") && self.stage.bodies[&self.stage.actor].journey.is_some()
         { return Ok(false); }
         let rules = &self.sim.genesis.rules;
-        // Moves are worked out only while a host keeps the flow record.
         let legs = match self.sim.flowing() {
             true => flows::moves(e, rules, |who| self.holder(who)),
             false => vec![],
         };
         let sim = self.sim;
-        // An ordered take and a conversion read the balances they take, so
-        // their moves are worked out as they are applied.
         match e {
             Effect::DirectOverflow { from, destinations } => {
                 self.direct_overflow(*from, destinations)?;
@@ -474,7 +449,6 @@ impl Staged<'_> {
                     crate::journey::depart(self.actor(), site, *destination, *via, tick, sim.state.movement.routed())?;
                     return Ok(false);
                 }
-                // Kept v3 action semantics, explicitly tagged and witnessed.
                 if !site.routes.iter().any(|r| r.to == *destination) {
                     return Err("no route to destination".into());
                 }
@@ -502,7 +476,6 @@ impl Staged<'_> {
                 self.add_note(actor, object, kind, text.clone(), expires, cause.into())?;
             },
             Effect::Bear { clutch, young } => self.bear(*clutch, young.as_ref())?,
-            // A semelparous budder dies as its bud severs (521).
             Effect::Bud { mark, once } => {
                 if self.bud(mark)? && *once {
                     self.effect(&Effect::Death, cause)?;
@@ -560,7 +533,6 @@ impl Staged<'_> {
                 let value = meaning::value(&self.stage.bodies[&actor].accounts, account);
                 let value =
                     i64::try_from(value).map_err(|_| "record reading exceeds signed range")?;
-                // Hagiograph's feat: beating a mark that stood before.
                 let standing = match self.stage.highs.get(axis) {
                     Some(high) => Some(*high),
                     None => sim.state.record.standing(axis).map(|m| m.high),
@@ -570,9 +542,6 @@ impl Staged<'_> {
                 self.stage.marks.push((axis.clone(), value));
                 return Ok(standing.is_some_and(|h| value > h));
             },
-            // Eating binds another body, so it is applied here; what a meal
-            // takes is `meaning::share`'s, of the accounts it names (ruling
-            // 456), or its share of a prey its pass shared out (ruling 454).
             Effect::Eat { from, amount, into, of, whole } => {
                 self.meal(*from, amount, into, of, *whole)?;
             },

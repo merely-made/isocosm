@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Cambium's graph canvas supplies painting, hit targets and pointer capture.
-//! The draft is an attachment diagram. Specimen nodes use Isometer's real
-//! joint positions and the same dimetric projection as the game.
 use super::{Bench, Child, Page, Panel};
 use cambium::{
     GraphCanvasEdge, GraphCanvasEvent, GraphCanvasNode, GraphCanvasSubgraph, GraphCanvasSwatch,

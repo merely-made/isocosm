@@ -1,30 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Solid or generated voxel forms resolved from declared part envelopes.
-//!
-//! An anatomy may address volumes by [`VolumeRef`] and carry no voxel data.
-//! Consumers choose a solid box or the existing version-one voxel grammar
-//! within each intact part's declared extent (`half_extent * 2`). Generated
-//! forms remain presentation; they do not add native anatomy or tissue law.
-//!
-//! Forms are addressed by their actual content. An unresolved tag may occur
-//! at several extents, so resolving a part reads its dimensions rather than
-//! treating the tag as a shared shape. The native document is never rewritten.
-//!
-//! Lifted from `eponym-client/src/producer/bodies.rs` as part of the
-//! isometer extraction; the producer keeps its own `BODY_MATERIAL` choice,
-//! because the palette is presentation.
-
 use std::collections::BTreeMap;
 
 use isometer_core::{BodyDocument, VolumeRef};
 use isometer_mesh::{ContentEntry, ContentError, Volume, VolumeMap, VolumeSource};
 
-/// One immutable form per distinct declared extent, shared across documents.
 #[derive(Clone, Debug, Default)]
 pub struct DeclaredExtentVolumes {
     volumes: VolumeMap,
@@ -32,10 +10,6 @@ pub struct DeclaredExtentVolumes {
 }
 
 impl DeclaredExtentVolumes {
-    /// Builds the fallback for every living part of every document supplied.
-    ///
-    /// A zero-thickness part resolves to empty geometry: it draws nothing but
-    /// remains a valid attachment point, rather than refusing the whole body.
     pub fn from_documents<'a>(
         docs: impl IntoIterator<Item = &'a BodyDocument>,
         material: u8,
@@ -47,8 +21,6 @@ impl DeclaredExtentVolumes {
         .unwrap_or_else(|never| match never {})
     }
 
-    /// Presentation-only anatomy from the existing version-one voxel grammar.
-    /// Declared envelopes, attachment frames and native documents stay intact.
     pub fn generated_from_documents<'a>(
         docs: impl IntoIterator<Item = &'a BodyDocument>,
     ) -> Result<Self, ContentError> {
@@ -82,7 +54,6 @@ impl DeclaredExtentVolumes {
         Ok(Self { volumes, extents })
     }
 
-    /// Distinct forms built, one per extent and selected construction.
     pub fn len(&self) -> usize {
         self.volumes.len()
     }
@@ -91,12 +62,10 @@ impl DeclaredExtentVolumes {
         self.volumes.is_empty()
     }
 
-    /// Hold a form under its own reference, for parts that name it.
     pub(crate) fn insert(&mut self, reference: VolumeRef, volume: Volume) {
         self.volumes.insert(reference, volume);
     }
 
-    /// The resolved map, for a consumer that wants the source by value.
     pub fn volumes(&self) -> &VolumeMap {
         &self.volumes
     }
@@ -107,8 +76,6 @@ impl VolumeSource for DeclaredExtentVolumes {
         self.volumes.volume(reference)
     }
 
-    /// A part whose own reference names a form held here (a skinned
-    /// presentation copy) takes that form; any other takes its extent's.
     fn resolve_part(&self, part: &isometer_core::Part) -> Option<(VolumeRef, &Volume)> {
         if let Some(volume) = self.volumes.volume(part.volume) {
             return Some((part.volume, volume));
@@ -250,7 +217,6 @@ mod tests {
         assert!(volumes.volume(VolumeRef::from_tag(9)).is_none());
     }
 
-    /// A flat attachment point must not force its whole body into fallback.
     #[test]
     fn a_shared_tag_is_one_box_and_a_flat_part_keeps_its_children_drawable() {
         let first = document(VolumeRef::from_tag(1), [1, 1, 1]);
@@ -304,7 +270,6 @@ mod tests {
         }
     }
 
-    /// An undrawn tag shared by different bodies must not alias their geometry.
     #[test]
     fn one_tag_at_two_extents_resolves_two_boxes() {
         let first = document(VolumeRef::from_tag(4), [1, 1, 1]);

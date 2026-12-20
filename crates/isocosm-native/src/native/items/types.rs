@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cosmograph::{projects::{Acted, DebitPreview, DebitSelection, Owner, ProjectId}, schema::{Id,Key,Ledger}};
 use isometer_space::places::{PlaceId,Rules};
 use serde::{Deserialize,Serialize};
@@ -91,7 +88,6 @@ pub struct ProjectCarryConfig {
 #[serde(deny_unknown_fields)]
 pub struct ProjectCustodyWitness {pub provider:Key,pub receipt:cosmograph::projects::Custody}
 
-/// A project's conserved ledger has a point, not an invented item body/mount.
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct ProjectLocation {
     pub project:ProjectId,pub site:Id,pub at:[i64;3],pub window:PlacementWindow,pub places:Rules,

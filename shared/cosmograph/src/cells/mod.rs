@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The cell grain in the sim (destructible volumes brief §11.5; cases
-//! 1311, 1315, 1316): heat, burning and fluid amounts are state, sparse by
-//! brick, inside the witness. Each tick the cells stand at runs between the
-//! events of that tick and the next ([`Simulation::cells_through`]): the
-//! awake bricks are laid into an `isometer_space::cells::Window` with the
-//! ground the store, the baseline and the resting hunks make, the CPU
-//! reference runs its passes, and what they did becomes state: amounts
-//! held water gave, what caught and what burns, conversions, burn-outs as
-//! edits with `MatterTo::Products`. A brick unchanged for the settle count
-//! sleeps; its full water goes to the store and wakes when it is laid
-//! again. The device kernels are a cache that equals these passes.
-
 mod fire;
 mod meet;
 mod pour;
@@ -25,12 +10,8 @@ mod tests;
 
 pub(crate) use rules::Physics;
 
-/// An ignition's heat for its one tick: the byte's top, so whatever burns
-/// in its shape catches (the cell grain's chance is certain past ignition
-/// by seven). The edition's ignite and the table's both emit it.
 pub const IGNITES: i64 = 255;
 
-/// A material's id by key.
 pub(crate) fn rules_id(g: &crate::simulation::Genesis, key: &str) -> Result<u8> {
     g.world
         .materials
@@ -45,23 +26,19 @@ use isometer_space::cells::BRICK;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// A burning cell: the act its region was lit by and the mass it has spent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Burning {
     pub by: EditBy,
     pub spent: u64,
 }
 
-/// One brick's cells, `x + 8 y + 64 z` within it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CellBrick {
     pub fluid: Vec<u8>,
     pub amount: Vec<u32>,
     pub heat: Vec<u8>,
-    /// The burning cells, by index.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub burning: BTreeMap<u16, Burning>,
-    /// Ticks the brick has stood unchanged; at the settle count it sleeps.
     #[serde(default)]
     pub still: u32,
 }
@@ -79,7 +56,6 @@ impl Default for CellBrick {
 }
 
 impl CellBrick {
-    /// Holds nothing the grain keeps.
     pub fn is_bare(&self) -> bool {
         self.burning.is_empty()
             && self.amount.iter().all(|a| *a == 0)
@@ -87,8 +63,6 @@ impl CellBrick {
     }
 }
 
-/// One site's bricks, saved as a list since a save's maps take string
-/// keys; and a revision that bumps whenever a fluid cell changes.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SiteCells {
     #[serde(with = "pairs")]
@@ -98,7 +72,6 @@ pub struct SiteCells {
 }
 
 impl SiteCells {
-    /// The fluid amounts the site's cells hold, by fluid.
     pub fn totals(&self) -> BTreeMap<u8, u64> {
         let mut out = BTreeMap::new();
         for b in self.bricks.values() {
@@ -111,7 +84,6 @@ impl SiteCells {
         out
     }
 
-    /// A cell's fluid and amount.
     pub fn fluid_at(&self, cell: [i64; 3]) -> Option<(u8, u32)> {
         let (b, i) = isometer_space::cells::brick_of(cell);
         let brick = self.bricks.get(&b)?;
@@ -119,8 +91,6 @@ impl SiteCells {
     }
 }
 
-/// The cell grain's state: each site's bricks, and the last tick it stood
-/// at. Absent from worlds that never held a cell.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cells {
     pub sites: BTreeMap<Id, SiteCells>,
@@ -154,8 +124,6 @@ mod pairs {
     }
 }
 
-/// The sim's fluid cells as the occupancy view reads them: a cell at or
-/// over the world's fluid depth reads as its fluid.
 pub(crate) struct FluidView<'a> {
     pub cells: &'a Cells,
     pub full: &'a [u32],
@@ -197,13 +165,10 @@ impl isometer_space::hunks::Fluids for FluidView<'_> {
 }
 
 impl Simulation {
-    /// Each site's cell grain.
     pub fn cells(&self) -> &Cells {
         &self.state.cells
     }
 
-    /// Whether the cell grain has a tick to run: an awake brick, or a heat
-    /// emitter standing past `now`.
     pub(crate) fn cells_due(&self, physics: &Physics) -> bool {
         let settle = physics.settle;
         let awake = self
@@ -220,8 +185,6 @@ impl Simulation {
             })
     }
 
-    /// Notes that the grain is about to have work at this tick: an idle
-    /// grain stands at the tick before, so this tick's step still runs.
     pub(crate) fn cells_waking(&mut self) {
         let now = self.state.tick.saturating_sub(1);
         if self.state.cells.stepped < now {
@@ -232,14 +195,10 @@ impl Simulation {
         }
     }
 
-    /// Runs the cell grain's ticks through `through`, each after its tick's
-    /// events, while it has work; idle, it only moves its clock.
     pub(crate) fn cells_through(&mut self, through: Tick) -> Result<()> {
         if self.state.cells.stepped >= through {
             return Ok(());
         }
-        // An empty grain is outside the witness, so its clock moves
-        // unkept; a rollback holds it to the tick it restores.
         if self.state.cells.is_empty() && self.state.emitters.is_empty() {
             self.state.cells.stepped = through;
             return Ok(());

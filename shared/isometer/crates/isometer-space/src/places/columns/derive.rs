@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The places: water and rooms as runs joined across their sides, patches
-//! as walks over the stance graph, split at necks and cut by the cap as
-//! `flood` splits and cuts them.
-
 use super::stances::Stances;
 use super::{Cell, Profile, crossings};
 use crate::Result;
@@ -13,7 +6,6 @@ use crate::places::{Cover, Kind, PlaceId, Places, Rules};
 use crate::volume::Volume;
 use std::collections::{BTreeMap, VecDeque};
 
-/// Every place of `volume`, derived from its columns.
 pub(in crate::places) fn derive(volume: &Volume, rules: Rules) -> Result<Places> {
     let p = Profile::new(volume, rules);
     let s = Stances::new(&p);
@@ -39,7 +31,6 @@ pub(in crate::places) fn derive(volume: &Volume, rules: Rules) -> Result<Places>
         }
         found.push(f);
     }
-    // Walkable seeds: open stances, or under `Sealed` those under the sky.
     let sky_stance = |i: usize| match rules.cover {
         Cover::Roofed => s.open[i],
         Cover::Sealed => {
@@ -88,8 +79,6 @@ fn column(p: &Profile<'_>, c: usize) -> [i64; 2] {
     [p.v.min[0] + c as i64 % wide, p.v.min[1] + c as i64 / wide]
 }
 
-/// Every water and room-air run, by column and index, sorted; and the
-/// bodies they join into, each with whether it reaches the sky.
 fn bodies(p: &Profile<'_>) -> (Vec<(usize, usize)>, Vec<(bool, Vec<usize>)>) {
     let class = |c: usize, k: usize| match p.columns[c][k].cell {
         Cell::Water => Some(0),
@@ -135,12 +124,10 @@ fn bodies(p: &Profile<'_>) -> (Vec<(usize, usize)>, Vec<(bool, Vec<usize>)>) {
     (runs, joined.into_values().collect())
 }
 
-/// Marks kept across a derivation's walks, each cleared by its walker.
 pub(super) struct Scratch {
     pub stood: Vec<bool>,
     pub inside: Vec<bool>,
     pub wide: Vec<bool>,
-    /// Which group a stance is kept in, `usize::MAX` for none.
     pub group: Vec<usize>,
 }
 
@@ -150,13 +137,10 @@ impl Scratch {
     }
 }
 
-/// Whether a step of `rise` across one unit is within the world's climb.
 pub(super) fn climbable(p: &Profile<'_>, rise: i64) -> bool {
     rise.unsigned_abs() * u64::from(p.rules.climb.run) <= u64::from(p.rules.climb.rise)
 }
 
-/// The walkable component of stance `from`: stances joined by climbable
-/// steps onto open stances, restricted by `keep`.
 pub(super) fn walk(
     p: &Profile<'_>,
     s: &Stances,
@@ -179,7 +163,6 @@ pub(super) fn walk(
     out
 }
 
-/// A walkable component as patches, each with its stances.
 fn cut(p: &Profile<'_>, s: &Stances, scratch: &mut Scratch, component: Vec<usize>) -> Vec<(Vec<usize>, Found)> {
     let least = component.iter().map(|&i| s.at[i]).min().expect("a component has its seed");
     let pieces = match p.rules.neck {

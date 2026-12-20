@@ -1,30 +1,17 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Graft compatibility, re-expressed from Mesocosm's (wing ruling 755): the
-//! bounded allowance for material a body keeps across a crossing its
-//! affinity refuses. Not [`super::Affinity`]'s answer about whether a part
-//! may cross; a world rule over what refused material a body may retain,
-//! and what that costs. Evaluating it changes nothing.
-
 use super::{Affinity, Verdict};
 use crate::schema::{Entity, Key, Lineage};
 use crate::{Result, rules::AccountKind, rules::Rules};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// The most conditions that may raise an allowance, as Mesocosm's rule.
 pub const RAISES: usize = 2;
 
-/// A held condition, by key, that raises the allowance by `additional_mg`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Raise {
     pub condition: Key,
     pub additional_mg: u64,
 }
 
-/// One recipient cell's worth plus `allowance_mg`, raised by the conditions
-/// held, each refused milligram priced at `penalty_per_mg`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Compatibility {
     pub allowance_cells: u32,
@@ -35,7 +22,6 @@ pub struct Compatibility {
 }
 
 impl Default for Compatibility {
-    /// Mesocosm's provisional rule: one recipient cell, charged one for one.
     fn default() -> Self {
         Self {
             allowance_cells: 1,
@@ -46,7 +32,6 @@ impl Default for Compatibility {
     }
 }
 
-/// What an evaluation found, to record beside the act it priced.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GraftReceipt {
     pub base_allowance_mg: u64,
@@ -58,9 +43,6 @@ pub struct GraftReceipt {
 }
 
 impl Compatibility {
-    /// Checks `incoming_mg` of refused material against the `retained_mg` a
-    /// body already keeps, a recipient cell weighing `cell_mg`; `holds`
-    /// answers whether a named condition holds, in declared order.
     pub fn evaluate(
         &self,
         incoming_mg: u64,
@@ -103,9 +85,6 @@ impl Compatibility {
     }
 }
 
-/// The matter `e`'s living parts keep whose lineage's tissue domain is
-/// refused into `into`: the retained material an allowance is weighed
-/// against. Matter of a lineage with no domain is not refused.
 pub fn retained(
     e: &Entity,
     rules: &Rules,

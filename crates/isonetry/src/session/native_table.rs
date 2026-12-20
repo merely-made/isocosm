@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use crate::native_table::{NativeTable, NativeTableAdmissionInput, NativeTableBindingInput, NativeTableResolved, NativeTokenMove,
     TableSender, table_digest};
@@ -45,8 +42,6 @@ fn validate_binding_change(state: &GameSnapshot, session: &cosmograph::Session,
         let b = isocosm_native::native::GameBindings::decode(&next.game)?;
         if old.boards == next.boards && a.characters() == b.characters()
             && a.positions() == b.positions() && a.controls() == b.controls() {
-            // Only metadata changes: departed/stale poses remain history.
-            // This grants no new placement or renewed physical availability.
             return next.validate_history(session);
         }
     }
@@ -156,15 +151,12 @@ impl HostSession {
         });
         table.game = game;
         preserve_time(self.state.native_table.as_ref(), &table, input.batch.project_carry.is_some())?;
-        // Existing authored mappings never silently follow a changed pose.
         validate_binding_change(&self.state, admitted.table_session(), self.state.native_table.as_ref(), &table)?;
         let result = NativeTableResolved { expected_table: input.expected_table.clone(),
             publication: NativePublication::update(world, &admitted)?, table, moves: vec![] };
         self.try_commit(GameEvent::NativeTableResolved(result))
     }
 
-    /// Trusted transport supplies the actual authenticated endpoint, not Hello.
-    /// A routing-hash collision must never inherit another endpoint's grant.
     pub fn on_authenticated_connect(&mut self, peer: PeerId, endpoint: [u8; 32]) -> Result<Vec<Outbound>, String> {
         self.begin_authenticated_connection(peer,endpoint).map(|(_,out)| out)
     }

@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 6's X2 and minimal body (rulings 446 and 453): native readings
-//! of a body's living parts, the part fields they read, and the reserve
-//! marked among a lineage's matter accounts; since checkpoint 7, cells and
-//! their mass read from extents (ruling 460) and measurements taken by a
-//! function's share of the cells (ruling 493).
-
 use cosmograph::{
     Execution, Founding, Simulation,
     geometry::{Body, Sketch},
@@ -28,14 +19,11 @@ fn shaped(shape: &str, functions: &[&str], half_extent: [i32; 3]) -> Sketch {
     }
 }
 
-/// `s` with these cells.
 fn celled(mut s: Sketch, cells: &[(&str, u32)]) -> Sketch {
     s.part.cells = cells.iter().map(|(f, n)| (f.to_string(), *n)).collect();
     s
 }
 
-/// One critter, id 1: a live contracting rod, a severed sheet that
-/// contracted, a sheet that fixes and secretes, and a sensing point.
 fn world() -> Genesis {
     let mut g = Founding {
         seed: 453,
@@ -49,7 +37,6 @@ fn world() -> Genesis {
     .unwrap();
     g.rules.shapes = default_shapes();
     g.rules.functions = default_functions();
-    // Four cells along the rod; nine in the sheet, each weighing 21 mg.
     let rod = celled(
         shaped("rod", &["function:contract"], [6, -1, 1]),
         &[("function:contract", 4)],
@@ -70,8 +57,6 @@ fn world() -> Genesis {
         (2, sheet),
         (3, point),
     ]));
-    // Its own matter lives in its parts now that they have bodies (ruling
-    // 504): all of it in the rod.
     let lineage = critter.lineage.clone();
     let own: Vec<Key> = critter
         .accounts
@@ -171,9 +156,6 @@ fn a_body_reads_the_sum_over_its_living_parts() {
             },
             3 * 21,
         ),
-        // Ruling 493: the sheet's largest face, 81, of which fix holds one
-        // cell in nine; its 243 voxels, of which secrete holds three; the
-        // rod's length, all of it contracting.
         (
             "area",
             Reading::Measured {
@@ -212,13 +194,10 @@ fn a_body_reads_the_sum_over_its_living_parts() {
         let r = sim.execute(1, None, &format!("test:{id}"), None);
         assert_eq!(r.outcome, Outcome::Accepted, "{id}");
         let skills = &sim.state().population.get(1).unwrap().skills;
-        // The severed sheet would add 4 to the span and 135 voxels.
         assert_eq!(skills[&format!("skill:{id}")], expected, "{id}");
     }
 }
 
-/// A body's ceiling as Mesocosm prices it: each living part's voxels at
-/// 100 mg a 125-voxel segment, floored and at least 1 mg (ruling 455).
 fn ceiling() -> Expr {
     let voxels = Expr::Read(Reading::Voxels { who: Binding::Part });
     let priced = Expr::Div(
@@ -233,8 +212,6 @@ fn ceiling() -> Expr {
 
 #[test]
 fn a_ceiling_floors_part_by_part_as_mesocosm_does() {
-    // A lump, two limbs and an eye of the primitive palette, a speck of one
-    // voxel and a severed lump: 100, 64, 64, 21 and 1 mg.
     let parts = [
         (shaped("lump", &["function:intake"], [2, 2, 2]), false),
         (shaped("rod", &["function:contract"], [4, 1, 1]), false),
@@ -290,7 +267,6 @@ fn a_ceiling_floors_part_by_part_as_mesocosm_does() {
         assert_eq!(r.outcome, Outcome::Accepted, "{id}");
     }
     let skills = &sim.state().population.get(1).unwrap().skills;
-    // The control: read over the whole body the floors fall once, 252.
     assert_eq!(
         (skills["skill:parts"], skills["skill:whole"]),
         (mesocosm, 252)
@@ -433,8 +409,6 @@ fn a_part_allots_only_its_own_cells_to_what_it_expresses() {
         change(g.population.lift(1).unwrap());
         g.validate().err().unwrap_or_default()
     };
-    // Extents of one cell by three by one hold three cells (ruling 460);
-    // the name is cleared so only the capacity can refuse it.
     let shrunk = refused(&|e| {
         let g = &mut e.body.as_mut().unwrap().parts[2];
         g.half_extent = [1, 4, 1];

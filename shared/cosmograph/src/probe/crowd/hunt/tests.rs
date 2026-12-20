@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     meaning::value,
     population::Population,
@@ -14,9 +11,6 @@ use std::collections::BTreeMap;
 const PREY: &str = "matter:0-0";
 const BODY: &str = "matter:2-0";
 
-/// One site with hungry hunters of lineage 2 holding `hunters`, biting
-/// `bite` at a time, and prey of lineage 0 holding `prey`, one member each;
-/// the hunt is the only process and nothing is contested.
 fn table(prey: &[u64], hunters: &[u64], bite: u64) -> ProbeWorld {
     let mut w = ProbeFounding {
         seed: 5,
@@ -58,8 +52,6 @@ fn table(prey: &[u64], hunters: &[u64], bite: u64) -> ProbeWorld {
     w
 }
 
-/// What each prey member holds after, most first, each hunter's body, and
-/// the hunt's meals.
 type Outcome = (Vec<u64>, Vec<u64>, Meals);
 
 fn outcome<'a>(members: impl Iterator<Item = (&'a Entity, u64)>, meals: &MealLog) -> Outcome {
@@ -98,10 +90,6 @@ fn meals(count: u64, held: u128) -> Meals {
 
 #[test]
 fn the_crowd_draws_prey_as_the_core_does() {
-    // Weights 3, 3 and 1, each hunter drawing from the pass's start (ruling
-    // 454): a three twice in 18/49, the two threes in 18/49, a three and
-    // the one in 12/49, and the one twice in 1/49, which two bites of one
-    // share out to nothing each, the one staying.
     let w = table(&[3, 3, 1], &[0, 0], 1);
     let want = [
         (vec![3, 1, 1], 18.0, vec![1, 1], meals(2, 6)),
@@ -132,9 +120,6 @@ fn the_crowd_draws_prey_as_the_core_does() {
 
 #[test]
 fn a_prey_too_small_for_its_hunters_is_shared_alike_in_both_runners() {
-    // One bite for two hunters: each gets half of it, floored, so neither
-    // eats, the prey keeps its one, and nothing is refused, whatever the
-    // hunters hold.
     for hunters in [[0, 0], [0, 1]] {
         let w = table(&[1, 0], &hunters, 1);
         let shared = (vec![1, 0], hunters.to_vec(), meals(2, 2));
@@ -143,13 +128,10 @@ fn a_prey_too_small_for_its_hunters_is_shared_alike_in_both_runners() {
         let counted = Crowd::new(&w, 1, Variant::Histogram).unwrap().run();
         assert_eq!(counted.unwrap().shortfalls, 1);
     }
-    // Two bites of two from a prey of three: three quarters each, floored,
-    // one each, the prey keeping one.
     let w = table(&[3], &[0, 0], 2);
     let shared = (vec![1], vec![1, 1], meals(2, 6));
     assert_eq!(exact(&w, 1), shared);
     assert_eq!(crowd(&w, 1).unwrap(), shared);
-    // Nothing to eat: no hunter eats, and none is short.
     let bare = table(&[0, 0], &[0, 1], 1);
     let none = (vec![0, 0], vec![0, 1], Meals::default());
     assert_eq!(exact(&bare, 1), none);
@@ -158,10 +140,6 @@ fn a_prey_too_small_for_its_hunters_is_shared_alike_in_both_runners() {
     assert_eq!(counted.unwrap().shortfalls, 0);
 }
 
-/// One producer of a single frond holding `held`, one grazer with its stores
-/// full and the graze the only process: its bite takes the frond whole where
-/// it would take all of it and the crossing allows (516), and bites it
-/// otherwise.
 fn grazing(seed: u64, held: u64) -> ProbeWorld {
     use crate::{
         development::{Soma, develop},
@@ -206,13 +184,9 @@ fn grazing(seed: u64, held: u64) -> ProbeWorld {
     w
 }
 
-/// Both runners graze a frond alike, taken whole or bitten: the same states
-/// and the same site, across worlds whose drawn domains let the frond land
-/// as it was, expressing nothing, or not at all.
 #[test]
 fn a_whole_meal_lands_alike_in_crowd_and_core() {
     use crate::probe::readings::{crowd_members, exact_members};
-    // Members per state, however each runner groups them.
     let states = |members: Vec<(&Entity, u64)>| {
         let mut v: std::collections::BTreeMap<Entity, u64> = Default::default();
         for (e, n) in members {
@@ -256,9 +230,6 @@ fn a_whole_meal_lands_alike_in_crowd_and_core() {
     assert!(whole > 0 && bitten > 0, "{whole} whole, {bitten} bitten");
 }
 
-/// One producer whose two fronds hold `held` each and `grazers` alike
-/// grazers, the graze the only process: bites coinciding on one frond share
-/// what it held as the pass began (454, 459).
 fn crowded(seed: u64, held: u64, grazers: u64) -> ProbeWorld {
     use crate::development::{Soma, develop};
     let mut w = grazing(seed, held);
@@ -285,8 +256,6 @@ fn crowded(seed: u64, held: u64, grazers: u64) -> ProbeWorld {
     w
 }
 
-/// Grazers coinciding on one frond are all fed in both runners, sharing the
-/// frond's shortfall rather than refusing the later bites.
 #[test]
 fn coincident_bites_share_their_part_as_the_core_does() {
     let mut coincident = 0;
@@ -324,13 +293,9 @@ fn bites_on_one_part_share_its_shortfall() {
         super::part_quotas(&prey, &mut bites);
         bites.into_iter().map(|(l, _)| value(&l, "a")).collect::<Vec<_>>()
     };
-    // Coincident one-unit part: both floor to nothing, neither wins first.
     assert_eq!(quotas(vec![bite(1, 0), bite(1, 0)]), [0, 0]);
-    // Separate parts keep their whole-prey grants.
     assert_eq!(quotas(vec![bite(1, 0), bite(4, 1)]), [1, 4]);
-    // An oversubscribed part gives each bite the same fraction, floored.
     assert_eq!(quotas(vec![bite(4, 1), bite(4, 1)]), [2, 2]);
-    // A prey without parts keeps its ledger bites whole.
     let mut ledger = vec![(BTreeMap::from([("a".to_string(), 9)]), None)];
     super::part_quotas(&prey, &mut ledger);
     assert_eq!(value(&ledger[0].0, "a"), 9);

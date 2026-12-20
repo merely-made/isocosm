@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a run of seeds founds and how each ecology fares: the lineages a
-//! seed draws, what each body does for a living, and who is left after a
-//! span of unattended ticks. Reads the ordinary starting recipe
-//! (`Founding::starter`), so it shows what New World would open on.
-//!
-//! `cargo run --release --example ecologies -- [first seed] [seeds] [ticks] [diagnose] [lineage]`
-//!
-//! With a fourth argument it also keeps the food diagnostic: each lineage's
-//! meals, refusals, births and deaths, what its neighbours offer it and how
-//! many of its mouths still work. With a fifth, a lineage's number, it prints
-//! that lineage tick by tick: members, how many are resident, tissue held.
-//! A reading for whoever tunes a world; nothing is asserted.
-
 use cosmograph::{
     Execution, Founding, Session,
     coarse::Region,
@@ -57,7 +41,6 @@ fn living(session: &Session) -> Result<BTreeMap<String, u64>, String> {
     Ok(out)
 }
 
-/// A requirement's name and the reading it failed on.
 fn brief(why: &str) -> String {
     let why = why.trim_start_matches("missing requirement: ");
     let name: String = why.chars().take_while(|c| c.is_alphanumeric()).collect();
@@ -65,8 +48,6 @@ fn brief(why: &str) -> String {
     format!("{name} {}", reading.chars().take(48).collect::<String>())
 }
 
-/// For one living member of each lineage, what stops each way of making a
-/// living it has a process for.
 fn idle(session: &Session) {
     let sim = &session.sim;
     let mut seen = BTreeSet::new();
@@ -161,7 +142,6 @@ fn found(seed: u64, ticks: u64) -> Result<(usize, usize), String> {
             }
         }
         if let Some(traced) = std::env::args().nth(5) {
-            // One lineage, tick by tick: who is where, what they hold, what they did.
             let sim = &session.sim;
             let line = format!("lineage:{traced}");
             let (mut members, mut resident, mut tissue) = (0u64, 0u64, 0u64);
@@ -184,7 +164,6 @@ fn found(seed: u64, ticks: u64) -> Result<(usize, usize), String> {
             idle(&session);
         }
         if diagnose && [8, 32, 96].contains(&tick) {
-            // Of each lineage founded with a mouth, the members whose mouth still works.
             let mut mouths: BTreeMap<&str, [u64; 3]> = BTreeMap::new();
             for group in session.sim.state().population.groups.values().filter(|g| g.entity.alive) {
                 let e = &group.entity;
@@ -196,7 +175,6 @@ fn found(seed: u64, ticks: u64) -> Result<(usize, usize), String> {
                 row[1] += group.count * u64::from(working);
                 row[2] += group.count * wounded;
             }
-            // What each neighbour offers one member of each feeding lineage.
             let sim = &session.sim;
             let mut asked = BTreeSet::new();
             for group in sim.state().population.groups.values().filter(|g| g.entity.alive) {
@@ -233,7 +211,6 @@ fn found(seed: u64, ticks: u64) -> Result<(usize, usize), String> {
         }
     }
     if let Some(report) = session.sim.end_food_diagnostic() {
-        // How each lineage's meals and lives went over the whole span.
         let mut meals: BTreeMap<(String, String), u64> = BTreeMap::new();
         for feed in &report.feeds {
             let how = if feed.accepted { "ate".to_owned() } else { feed.stage.clone() };
@@ -272,11 +249,6 @@ fn found(seed: u64, ticks: u64) -> Result<(usize, usize), String> {
     println!("  members · {}", census.join(" · "));
     let acts: Vec<_> = acts.iter().map(|(k, n)| format!("{k} {n}")).collect();
     println!("  moves · {}", acts.join(" · "));
-    // Of each lineage's choices, the moves taken toward something sensed
-    // and the choices its mind made that the written score would not have;
-    // then each mind as a reader weighs it: its drives in per mille of the
-    // written score's, and its lean toward each shape of act in per mille
-    // of a pressing need.
     let read = cosmograph::directing::policy::readout(&mut session);
     let minds: Vec<_> = read
         .iter()

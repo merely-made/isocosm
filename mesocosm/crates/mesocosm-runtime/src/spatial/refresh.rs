@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Rebind the SAME saved actual cells after native geometry changes.
-//! Invalid or departed positions remain historical, never relocated. Their
-//! stale binding refuses physical operations/rendering, not ordinary clocks.
-
 use super::{Game, Placement};
 use cosmograph::{Command, Session, schema::Id, Simulation};
 use isometer_space::places::Rules;
@@ -15,9 +8,6 @@ mod geometry_cache;
 pub(crate) use geometry_cache::GeometryCache;
 use geometry_cache::GeometryCache as LocalGeometryCache;
 
-/// Reuses one bounded geometry entry while checking placements against one
-/// immutable native simulation cut. Every call still performs actor, visit,
-/// pose, eye, patch, and revision validation.
 pub struct RealizedChecker<'a> {
     sim: &'a Simulation,
     geometry: GeometryCache,
@@ -52,8 +42,6 @@ impl Placement {
         }
         Ok(())
     }
-    /// Read current native body/terrain at this unchanged pose and eye.
-    /// Both cells must remain clear and belong to the same realized patch.
     pub(super) fn rebound(&self, sim: &Simulation) -> Result<Self, String> {
         self.rebound_with(sim, &mut LocalGeometryCache::default())
     }
@@ -88,8 +76,6 @@ impl Placement {
         Ok(next)
     }
 
-    /// The exact physical binding used for rendering, including a native
-    /// corpse if that native seat cut supplies it. This grants no awareness.
     pub fn realized(&self, sim: &Simulation) -> Result<(), String> {
         RealizedChecker::new(sim).check(self)
     }
@@ -105,9 +91,6 @@ impl Placement {
 }
 
 impl Game {
-    /// Update valid same-site bindings and log only a changed realized patch.
-    /// Dormant or obstructed history is retained for an explicitly selected
-    /// movement/arrival solver to resolve later, without invented coordinates.
     pub fn refresh(&mut self, session: &mut Session) -> Result<Refresh, String> {
         self.refresh_with(session, &mut LocalGeometryCache::default())
     }

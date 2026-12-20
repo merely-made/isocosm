@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Why a Choice process is not offered to a critter now (case 1233): the
-//! gates `consider` weighs it through, each with the reason it gives. The
-//! chooser reads them as a yes or no, so the two can never disagree.
-
 use super::choice::hunts;
 use crate::{
     rules::*,
@@ -14,9 +7,6 @@ use crate::{
 use std::borrow::Cow;
 
 impl Simulation {
-    /// The reason `p` is not feasible for `actor` at `place` on `target`,
-    /// in the order its gates are read; none where it is. Its text is what
-    /// the act path says where it has any (case 1233).
     pub(crate) fn infeasible(
         &self,
         actor: Id,
@@ -47,15 +37,12 @@ impl Simulation {
         let part = self.bind_part(actor, p);
         for q in &p.requires {
             if let Err(why) = self.process_query_guided(actor, target, place, part, p, q, guidance) {
-                // The act binds its intake organ before it reads a requirement.
                 return Some(self.bind_intake(actor, p).err().unwrap_or(why).into());
             }
         }
         None
     }
 
-    /// Whether `p` is a Choice process `actor` has no need of: its need
-    /// account is already met.
     pub(crate) fn satisfied(&self, actor: Id, p: &Process) -> bool {
         let rules = &self.genesis.rules;
         p.need_account.as_ref().is_some_and(|a| {
@@ -64,8 +51,6 @@ impl Simulation {
         })
     }
 
-    /// The target `actor` takes `p` on, and the one a live nudge names where
-    /// one does: a nudge to act on a thing names it, where it can be.
     pub(crate) fn aim(&self, actor: Id, p: &Process, live: &[usize], place: Id) -> (Option<Id>, Option<Id>) {
         let nudged = live.iter().find_map(|&i| {
             let n = &self.state.nudges[i];

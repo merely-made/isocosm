@@ -1,33 +1,23 @@
-//! Ars Magica creation as a saved draft (cases 1026, 1063): only the ordered
-//! choices are stored; walking them against the pack's records rebuilds the
-//! character and names the next decision, each option explained and each
-//! refused one with its reason. The draft and decision types are the ones
-//! Pathfinder's draft uses.
-
 use super::records::{Records, Trait};
 use super::rules::{ability_cap, ability_xp, art_xp, score, spend_for, with_affinity};
 pub use crate::pf2e::draft::{Choice, Draft, Made, Opt, Progress, Slot};
 use std::collections::BTreeMap;
 
-/// A Virtue or Flaw taken, with what it is taken for.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Taken {
     pub id: String,
     pub target: Option<String>,
-    /// Points it counts: 0 free, 1 Minor, 3 Major.
     pub points: u32,
     pub flaw: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Build {
-    /// `magus` or `grog`.
     pub kind: String,
     pub house: Option<String>,
     pub traits: Vec<Taken>,
     pub characteristics: BTreeMap<String, i64>,
     pub age: u32,
-    /// Experience by Ability or Art id.
     pub xp: BTreeMap<String, u32>,
     pub spells: Vec<String>,
 }
@@ -155,7 +145,6 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// Abilities this character may buy now; apprenticeship opens every type.
     fn learnable(&self, apprenticed: bool) -> Vec<String> {
         let opened: Vec<&str> = self.build.traits.iter()
             .filter_map(|t| self.r.trait_(&t.id).and_then(|t| t.opens.as_deref())).collect();
@@ -253,7 +242,6 @@ impl Walk<'_> {
         Ok(())
     }
 
-    /// Spend a pool one score at a time on `allowed`, until done or spent.
     fn spend(&mut self, id: &str, title: &str, pool: u32, allowed: &[String], arts_open: bool) -> Result<(), Stop> {
         let r = self.r;
         let kind: &'static str = match id { "childhood" => "childhood", "later-life" => "later-life",
@@ -340,7 +328,6 @@ pub fn walk(r: &Records, draft: &Draft) -> Result<Walked, String> {
     Ok(Walked { build: w.build, made: w.made, progress })
 }
 
-/// Answer the pending decision; refused options are refused here too.
 pub fn choose(r: &Records, draft: &mut Draft, slot: &str, value: &str) -> Result<Made, String> {
     let Progress::Pending(pending) = walk(r, draft)?.progress else {
         return Err("every choice is already made".into());

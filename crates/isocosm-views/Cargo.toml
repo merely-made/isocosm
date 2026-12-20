@@ -32,8 +32,6 @@ sprigging = { workspace = true }
 scenotime = { workspace = true }
 
 [dev-dependencies]
-# The parity gate is a real GPU frame, so the receipts — and only the
-# receipts — turn the backends on. The library above links none.
 wgpu = { version = "30.0.2", default-features = false, features = [
     "std",
     "wgsl",

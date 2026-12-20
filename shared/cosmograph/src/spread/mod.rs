@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native territory and surface stocks, conservative travel and local reads.
-//! Capacity reads authored trait mechanics and ordered modifier layers;
-//! route overflow divides excess equally before transmission. It never substitutes a part tree or a second ledger
-//! for matter already on a site, finer PlaceId, or host.
-
 pub use crate::schema::spread::{CapacityModifier, CapacitySource, Identity, PlaceLedger,
     Spreads, Substrate, Transfer, TransitId, TransitMark};
 

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use isometer_core::ground::{Ground, Terrain};
 use isometer_core::{BodyDocument, VolumeRef};
 use isometer_lens::{Grade, fixed_light};
@@ -39,7 +36,6 @@ fn flat() -> Ground {
     ground
 }
 
-/// A wall 5 high, across the sun.
 fn wall(material: u8) -> Vec<([i32; 3], u8)> {
     (4..9).flat_map(|y| (0..4).map(move |z| ([1, y, z], material))).collect()
 }
@@ -53,7 +49,6 @@ fn walled() -> Ground {
 fn sun(casts_shadows: bool) -> LightBlock {
     let mut light = fixed_light();
     let sun = light.sun.as_mut().unwrap();
-    // From behind the wall, so its shadow falls on the side the camera sees.
     (sun.direction, sun.casts_shadows) = ([0.7, -0.6, -0.2], casts_shadows);
     light
 }
@@ -77,8 +72,6 @@ fn scene() -> Scene {
     Scene::new(device, queue, VIEW, VIEW).unwrap()
 }
 
-/// One frame of `ground` lit by `terrain`, with a box body at each of `at`
-/// lit by `bodies`.
 fn frame(
     scene: &mut Scene,
     ground: &mut Ground,
@@ -127,7 +120,6 @@ fn frame(
     scene.capture(|_, _, _| {}).expect("a capture reads back").2
 }
 
-/// Pixels darker in `b` than in `a`; none may be brighter.
 fn darkened(a: &[u8], b: &[u8]) -> usize {
     let mut count = 0;
     for (a, b) in a.chunks_exact(4).zip(b.chunks_exact(4)) {
@@ -177,8 +169,6 @@ fn a_body_behind_a_wall_stands_in_its_shadow() {
     assert!(darkened(&before, &after) > 10, "the wall left the body lit");
 }
 
-/// The volume follows edits and moving bodies: one scene kept through them
-/// draws what a new one does.
 #[test]
 fn edits_and_movement_leave_no_stale_shadow() {
     let light = sun(true);

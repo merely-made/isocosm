@@ -1,30 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The catalog's parts reaching a line (lineage-rounds D37; `crate::
-//! repertoire`): the offers the played line weighs at its review and the
-//! candidates an unplayed line takes at a boundary are the same list, so the
-//! forked copy scores them as it scores any revision.
-//!
-//! A line of the kingdom a lowered kind was lowered for (or any, where the
-//! rule lets lines cross kingdoms) may be offered it in two ways:
-//!
-//! - a mouth, whose port rests on the function the line's own feed binds
-//!   (`ecology:feed-N`), takes the place of the mouth the line was founded
-//!   with: on the head's bearing where the mouth is borne below it, else, for
-//!   a line whose root is its mouth, the head segment (a root variant keeps
-//!   its cell of reproduce). A mouth on any other function would never be
-//!   bound by the line's feed, so none is offered;
-//! - any other lowered organ is added to the tail, as a tagma of one segment
-//!   of its kind, or, in a line with a grammar, as the grammar's own
-//!   differentiation of its last run (`grammar::differentiations`).
-//!
-//! A kind the edit names joins the line's lexicon, which `Simulation::
-//! revisable` allows only for the kinds the world lowered. At most
-//! `directing.variants` are offered at a time, from a window of the sorted
-//! list that moves with the line's revision (a draw keyed by the world's
-//! seed), so successive boundaries walk the catalog and none starves.
-
 use super::grammar;
 use crate::{
     Session,
@@ -32,7 +5,6 @@ use crate::{
     schema::*,
 };
 
-/// The head's mouth edited to `kind`, where the line has one.
 fn swapped(d: &Development, kind: &Key, root: Option<&Key>) -> Option<Development> {
     let mut v = d.clone();
     let head = match v.grammar.as_mut() {
@@ -54,7 +26,6 @@ fn swapped(d: &Development, kind: &Key, root: Option<&Key>) -> Option<Developmen
     }
 }
 
-/// `d` with a tagma of one segment of `kind` behind its body.
 fn tailed(d: &Development, kind: &Key) -> Development {
     let mut v = d.clone();
     v.recipe.tagmata.push(Tagma {
@@ -77,8 +48,6 @@ fn tailed(d: &Development, kind: &Key) -> Development {
     v
 }
 
-/// The repertoire's edits to `d`, named, in a window of at most `most`; none
-/// unless the world set the rule. Not yet held to the world's rules.
 pub(super) fn offers(session: &Session, lineage: &str, d: &Development, most: usize) -> Vec<(Key, Development)> {
     let sim = &session.sim;
     let rules = &sim.genesis().rules;

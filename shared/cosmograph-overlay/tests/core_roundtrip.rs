@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Byte round-trip coverage for the wing-level, game-neutral types (D18:
-//! every contract type round-trips through bytes). Uses `serde_json`, the
-//! format `shared/cosmograph` already serializes saves and receipts with
-//! (`serde_json::to_vec` / `from_slice`, `cosmograph::history::Session::save`).
-//!
-//! A small local payload stands in for a game's own intent and handoff
-//! vocabulary, so these tests exercise [`IntentEnvelope`] and
-//! [`HandoffEnvelope`] without reaching into [`cosmograph_overlay::mesocosm`] —
-//! that module has its own round-trip file.
-
 use std::collections::BTreeSet;
 
 use cosmograph_overlay::{
@@ -144,8 +131,6 @@ fn handoff_envelope_roundtrips_a_generic_outcome() {
     });
 }
 
-/// The shapes lifted from the game modules on 2026-09-26: a voxel point, an
-/// act key, and harm in the sim's terms (ruling 123).
 #[test]
 fn lifted_shapes_roundtrip() {
     roundtrips(&WorldPoint([i32::MIN, 0, i32::MAX]));

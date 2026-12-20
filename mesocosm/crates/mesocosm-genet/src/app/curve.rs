@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Headless ordinary runtime steps, with resumable native growth observations.
 use super::*;
 use cosmograph::{anatomy, profile_totals, spatial::embodiment::Balance};
 use serde_json::{Value, json};
@@ -65,9 +62,6 @@ pub fn run(config: &HostConfig, ticks: u64, every: u64) -> Result<(), String> {
         if let Some(start) = start {
             elapsed += start.elapsed();
         }
-        // The demo answers a question once; one it cannot answer (a lost
-        // line with no heir, say) holds the clock, and stepping on only
-        // repeats the same tick, so the run stops and says why.
         if runtime.sim().state().tick == before && runtime.checkpoint().is_some() {
             stalled += 1;
             if stalled >= 3 {

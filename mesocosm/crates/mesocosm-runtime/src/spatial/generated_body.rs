@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Generated inputs to the existing native spatial clock. Actual parent/child
-//! identities, chosen acts and publication order come from that clock.
-
 use super::*;
 use cosmograph::{
     Command,
@@ -13,8 +7,6 @@ use cosmograph::{
 pub(super) const UNPLACED_PARENT: &str = "biological parent has no physical pose";
 
 impl Game {
-    /// Current native part boxes, including growth, must clear other admitted
-    /// residents. Historical poses remain saved even when this check refuses.
     pub fn placement_unoccupied(&self, sim: &Simulation, actor: Id) -> Result<(), String> {
         if !self.generated_driver() {
             return Ok(());
@@ -193,8 +185,6 @@ impl Game {
             .chain(driver.children.keys())
             .copied()
             .collect();
-        // An unplaced founding cohort can become controlled at a death hold.
-        // Its actual native journey is also a source for later physical landing.
         ids.extend(
             session
                 .sim
@@ -213,7 +203,6 @@ impl Game {
             let Some(journey) = &member.journey else {
                 continue;
             };
-            // Far arrivals land off the physical path (E5).
             if member.body.is_some()
                 && journey.arrives >= session.sim.state().tick
                 && journey.arrives <= end
@@ -222,8 +211,6 @@ impl Game {
                 destinations.entry(journey.to).or_default().push(id);
             }
         }
-        // Each destination keeps one terrain and surface lookup for this cut.
-        // Actors retain their original id order within each destination.
         for (destination, ids) in destinations {
             let volume_span = crate::profile::Span::new("arrival.volume");
             let volume = session.sim.site_volume(destination, &t.window)?;
@@ -277,8 +264,6 @@ impl Game {
                 ) else {
                     continue;
                 };
-                // The terrain and search stay fixed, and reservations only grow.
-                // An identical shape already refused here cannot become feasible.
                 if !body::articulated(&session.sim) && refused.contains(&shape) {
                     continue;
                 }

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The DM's statement over actual consequential-goal threads (D31,191,866).
-
 use super::{GameBindings, movement::current_access};
 use cosmograph::{Command, Session, asserted::{Assertion,HistoryLine}, goals, schema::{Id,Key,Tick}};
 use cosmograph_overlay::{EventHandle, Intent, OrdinaryAccess, Seat, key_for_handle, key_handle,
@@ -66,7 +61,6 @@ fn selected(session: &Session, intent: &HookIntent, order: Option<u64>) -> Resul
     Ok(thread.clone())
 }
 
-/// Each displayed act remains within the actual native knowing cut.
 pub fn goal_hooks(session: &Session, observer: Id, mode: Mode) -> Result<Vec<GoalHook>, String> {
     let known = cosmograph::directing::readings::view(&session.sim,observer,mode);
     let mut hooks = Vec::new();
@@ -129,7 +123,6 @@ pub fn validate_bindings(session: &Session, records: &[HookRecord]) -> Result<()
     Ok(())
 }
 
-/// The actual host admits DM access, then publishes native+game bytes together.
 pub fn submit_hook(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     envelope: &VttIntentEnvelope) -> Result<(String,Vec<u8>), String> {
     current_access(session,access)?;
@@ -162,7 +155,6 @@ pub fn submit_hook(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     Ok((outcome,next))
 }
 
-/// Replicated hook publication can append only this exact typed decision.
 pub fn validate_transition(before: &Session, before_game: &[u8], after: &Session, after_game: &[u8]) -> Result<HookRecord,String> {
     let old = before.save();
     let next = after.save();

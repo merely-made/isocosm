@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Actual exposed, admitted part offerings. Role labels, appetite and
-//! process clocks do not participate in the food contract.
-
 use super::*;
 use crate::rules::{Binding, Query};
 
@@ -91,8 +85,6 @@ impl Process {
     }
 }
 
-/// A new meal contract also declares its inherited retained tissue. This
-/// keeps that tissue in parts after native Speciate changes holder lineage.
 pub(crate) fn retained(e: &Entity, rules: &Rules, key: &str) -> bool {
     rules.processes.values().any(|p| {
         p.port_feeding.as_ref().is_some_and(|f| f.meal.is_some())

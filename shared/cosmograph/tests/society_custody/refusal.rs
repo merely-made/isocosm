@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Custody needs native control, contact, a provider, a free item and room to carry.
 use super::*;
 use cosmograph::custody::Action;
 
@@ -41,7 +37,6 @@ fn burden_counts_every_carried_item_and_project_against_capacity() {
     let why = refused(&mut r.s, custody(change(r.players[0], a, two, Action::Carry)));
     assert!(why.contains("capacity"), "{why}");
     custody_acted(r.s.command(custody(change(r.players[0], a, one, Action::Drop))));
-    // A carried project's reserved matter is burden too, and keeps the next item out.
     grant(&mut r, &w, a);
     let carried = Command::Project(cosmograph::projects::Change::Carry {
         participant: r.players[0], actor: a, project: r.id, carried: true });

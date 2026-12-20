@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::geometry::{Body, Frame};
 use crate::rules::{Carriage, Rules, default_systems};
@@ -38,8 +35,6 @@ pub(super) fn part(
     (frame, part)
 }
 
-/// A grazer: a lump that takes in, stores and reproduces, a limb on it, a
-/// second limb on the first, and an eye.
 pub(super) fn grazer() -> Entity {
     let mut e = crate::probe::BodyFounding::default()
         .generate()
@@ -91,8 +86,6 @@ fn every_living_part_names_no_function() {
     let e = grazer();
     assert!(routes(&e, "function:intake", Role::Source));
     assert!(routes(&e, "function:contract", Role::Effect));
-    // The muscular system's sources are every living part, the lump with
-    // its intake cells among them, and still it routes no intake.
     assert!(!routes(&e, "function:intake", Role::Effect));
     assert!(!routes(&e, "function:fix", Role::Source));
 }
@@ -143,8 +136,6 @@ fn a_cut_route_carries_nothing_beyond_it() {
 
 #[test]
 fn parts_share_the_trunk_that_carries_to_them() {
-    // Each limb carries 2 cells' worth, 2 a tick: the second limb's 6 must
-    // pass the first, so the two take 2 between them.
     let (r, e) = (rules(1), grazer());
     let c = carry(
         &e,
@@ -189,11 +180,8 @@ fn nothing_is_carried_through_a_system_the_body_does_not_carry() {
 #[test]
 fn a_conduct_cell_carries_by_its_cross_section() {
     let r = rules(10);
-    // A lump's smallest face is 25 voxels, the reference segment's: a
-    // conduct cell there carries as any cell.
     let lump = part(None, [2, 2, 2], &[("conduct", 2), ("store", 2)]);
     assert_eq!(capacity(lump.0.half_extent, &lump.1, &r), 40);
-    // A rod's is 9: its conduct cells carry 9/25 of a cell's.
     let rod = part(None, [3, 1, 1], &[("conduct", 2)]);
     assert_eq!(capacity(rod.0.half_extent, &rod.1, &r), 2 * 10 * 9 / 25);
 }

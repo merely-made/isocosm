@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Actual production clocks resolve chosen steps; input never directly moves a body.
-
 use super::*;
 use cosmograph::spatial::{self as native, SpatialAdvance};
 use isometer_space::places::Places;
@@ -40,7 +35,6 @@ impl Game {
         let count = usize::try_from(r.cells).unwrap_or(usize::MAX).saturating_add(1);
         cells.truncate(count);
         let mut path: Vec<_> = cells.into_iter().map(|cell| native::Pose { at: cell, yaw: input.yaw , feet: Default::default() }).collect();
-        // The first root is the saved source pose, including its exact yaw.
         path.first_mut().ok_or("step route empty")?.yaw = at.pose.yaw;
         let last = path.last().ok_or("step route empty")?.at;
         let mut eye = last;
@@ -70,7 +64,6 @@ impl Game {
             after.eye = geometry.eye;
             after.body_revision = input.request.body_revision;
             after.terrain_revision = input.request.terrain_revision.clone();
-            // The final patch is re-derived from this same exact pose on refresh.
             changes.push(profile::Transition { actor: input.request.actor, before: Some(before), after: after.clone(),
                 admission: profile::Admission::Step { action: input.request.action.clone(),
                     geometry: (!geometry.strides.is_empty()).then(||Box::new(geometry.clone())) }, sight_range: None });
@@ -97,8 +90,6 @@ impl Game {
                     let report = reports.iter().find(|r| r.request.child == *child).ok_or("birth publication report absent")?;
                     changes.extend(self.apply_births(births, std::slice::from_ref(report), sim)?);
                 },
-                // The sim's tier line (E5, D32): a far member leaves the
-                // game's placements; one drawn into a frame joins them.
                 native::Publication::Unplaced(id) => { self.members.remove(id); },
                 native::Publication::Drawn { actor, site, pose, patch, arrived } => {
                     let t = sim.genesis().rules.spatial_templates.as_ref().ok_or("drawn member has no templates")?;
@@ -128,15 +119,11 @@ impl Game {
         Ok(game)
     }
 
-    /// Trusted owner clock. Ordinary played inputs use `advance` and its native access gate.
     pub fn advance_clock(&mut self, session: &mut Session)
         -> Result<cosmograph::flows::FlowResult<cosmograph::simulation::Work>, String> {
         self.advance_clock_with_geometry(session, &mut super::refresh::GeometryCache::default(), &[])
     }
 
-    /// The trusted clock for a round's minute: the foreground's handbacks
-    /// are checked by the sim before its passes run, recorded either way
-    /// (case 1080), and an accepted pose is drawn into the game.
     pub fn advance_clock_round(&mut self, session: &mut Session, handbacks: &[native::Handback])
         -> Result<cosmograph::flows::FlowResult<cosmograph::simulation::Work>, String> {
         self.advance_clock_with_geometry(session, &mut super::refresh::GeometryCache::default(), handbacks)
@@ -196,7 +183,6 @@ impl Game {
                     births.push(native::BirthResolution { request: pending.request, geometry: answer });
                 },
                 SpatialAdvance::Advanced(out) => {
-                    // Fallback refusals are ordinary explicit native receipts.
                     if let Some(cosmograph::history::Entry { command: cosmograph::Command::AdvanceBirthSpatial { births: recorded, .. }, .. })
                         = native_session.entries.last() { births = recorded.clone(); }
                     let accepted = native_session.sim.spatial_steps().clone();

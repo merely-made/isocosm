@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     Result, repertoire,
     rules::{Grammar, Recipe, Rule, Template},
@@ -10,22 +7,14 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// An authored body map for one generated lineage. The grammar's seed gives
-/// the attachments and kind positions. Named regions bind those positions to
-/// existing native kinds or to parts admitted by the world's repertoire.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BodyMap {
     pub grammar: Grammar,
-    /// Maximum seeded segment variation either way, unless a run sets its own.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub variance: u8,
-    /// Odds that a run omits an eligible segment's appendages.
-    /// Feeding, sensing and fixing appendages always grow.
     #[serde(default = "never", skip_serializing_if = "is_never")]
     pub absence: [u32; 2],
-    /// Region references in the grammar use the `region:` namespace.
-    /// A `part:` value expresses that catalogue part's mapped traits.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub regions: BTreeMap<Key, Key>,
 }
@@ -50,8 +39,6 @@ impl std::str::FromStr for BodyMap {
 }
 
 impl BodyMap {
-    /// Begin an authored map with one structural run. Founding installs the
-    /// same reproductive root and feeding organs as for any other mapped line.
     pub fn single_run() -> Self {
         Self {
             grammar: Grammar { seed: vec![super::bare(1, "block")], rules: Vec::new() },
@@ -59,7 +46,6 @@ impl BodyMap {
         }
     }
 
-    /// Attach a new seed run without renumbering existing rule addresses.
     pub fn branch_from(&mut self, parent: usize) -> Result<usize> {
         let next = self.grammar.seed.len();
         if parent >= next || next > usize::from(u8::MAX) {
@@ -72,8 +58,6 @@ impl BodyMap {
         Ok(next)
     }
 
-    /// Resolve the named anatomy in the seed and rules. The caller installs
-    /// the native root and feeding organs before expanding the grammar.
     pub(super) fn resolve(
         &self,
         kinds: &BTreeMap<Key, Template>,

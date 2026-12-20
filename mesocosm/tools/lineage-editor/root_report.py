@@ -1,14 +1,12 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-
-"""Render the native root_patch observations and link the matching fork saves."""
 import argparse
 import json
 from pathlib import Path
 
+CLI_DESCRIPTION = """Render the native root_patch observations and link the matching fork saves."""
+
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("directory", type=Path, help="output directory from root_patch")
     directory = parser.parse_args().directory
     runs = json.loads((directory / "trials.json").read_text())

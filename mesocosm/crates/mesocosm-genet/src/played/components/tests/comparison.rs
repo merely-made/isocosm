@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! CPU representation comparison, outside native scene admission/extraction.
-//! This does not measure rendering or claim that a store should be faster.
-
 use super::*;
 use serde_json::{Value, json};
 use std::{hint::black_box, time::Instant};
@@ -16,8 +10,6 @@ fn elapsed_ns(start: Instant) -> u64 {
     u64::try_from(start.elapsed().as_nanos()).unwrap_or(u64::MAX)
 }
 
-/// The same lightweight metadata traversal on both body vectors. Exact full
-/// body equivalence is checked separately, outside all timed regions.
 fn traverse(bodies: &[PlacedBody]) -> u64 {
     bodies.iter().fold(0u64, |mut sum, body| {
         let body = black_box(body);
@@ -99,7 +91,6 @@ fn optional_json(receipt: &Value) {
         Ok(())
     };
     if let Err(why) = write() {
-        // Output location is optional; a bad path must not change correctness.
         eprintln!("component comparison JSON {}: {why}", path.display());
     }
 }
@@ -112,7 +103,6 @@ fn component_scene_comparison() {
         let session = native_with_body_count(body_count);
         let saved = serde_json::to_vec(&session.save()).unwrap();
         let before_hash = session.sim.state_hash();
-        // Shared native extraction, skinning, terrain and all setup are excluded.
         let admitted = scene(&session);
         assert_eq!(admitted.bodies.len(), body_count as usize);
         let expected_traversal = traverse(&admitted.bodies);
@@ -125,8 +115,6 @@ fn component_scene_comparison() {
         }
         let mut timings = Timings::default();
         for sample in 0..SAMPLES {
-            // Alternate which representation runs first, retaining both outputs
-            // until after timing. Allocation is included, destruction excluded.
             let (copied, materialized) = if sample % 2 == 0 {
                 let copied = vector_sample(&admitted, &mut timings);
                 let materialized = component_sample(&admitted, &mut timings);

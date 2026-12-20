@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What peers draw over drawn collapses (the hunks plan's H17). A host's
-//! log of admissions, built as the host builds it (each tick's bodies from
-//! rest at their admitted placements, sleepers snapped and admitted
-//! resting), is fed to several peers: every peer holds the same admitted
-//! placements while a simulating peer's shown poses differ from a peer's
-//! with its simulation off; two peers alike draw alike; a peer with its
-//! simulation off shows only admitted placements and the ease between
-//! them; a late joiner holds the admitted state from its first entry and
-//! draws as the others do once a hunk rests and its ease ends. And neither
-//! `cosmograph` nor `isometer-space` reaches this crate.
-
 use super::*;
 use crate::tactile::hunk_tests::{STEP, drops, site};
 use crate::tactile::mass;
@@ -22,7 +8,6 @@ use isometer_space::hunks::snap;
 use isometer_space::store::SiteStore;
 use std::collections::BTreeMap;
 
-/// Physics steps in one tick of the host's foreground.
 const TICK_STEPS: usize = 60;
 
 type Entry = Vec<(Hunk, HunkContent)>;
@@ -31,8 +16,6 @@ fn weigh(h: &Hunk, c: &HunkContent) -> MassProperties {
     mass(c, h.pivot, |_| 1, c.solid().count() as f32).unwrap()
 }
 
-/// The host's log for a drawn drop: the drop, then each tick's admissions
-/// until every hunk rests.
 fn log(seed: u64) -> (Grid, Vec<Entry>) {
     let (grid, _) = site(seed);
     let (mut table, mut now) = drops(seed, &grid, 4);
@@ -136,7 +119,6 @@ fn peers_hold_one_admitted_state_and_draw_their_own_poses_between() {
             } else if let Some(joiner) = c.as_mut() {
                 feed(joiner, entry);
             }
-            // One admitted state on every peer.
             for (h, _) in entry {
                 let want = Some((h.placement, h.revision));
                 assert_eq!(a.admitted(h.id), want, "seed {seed} entry {e}");
@@ -159,7 +141,6 @@ fn peers_hold_one_admitted_state_and_draw_their_own_poses_between() {
                 let t = (frame + 1) as f32 * STEP;
                 for (h, _) in entry {
                     let (pa, pb) = (a.pose(h.id).unwrap(), b.pose(h.id).unwrap());
-                    // Alike peers draw alike.
                     assert_eq!(
                         twin.pose(h.id),
                         Some(pa),
@@ -167,8 +148,6 @@ fn peers_hold_one_admitted_state_and_draw_their_own_poses_between() {
                     );
                     apart = apart.max(distance(&pa, &pb));
                     flown = flown.max(distance(&pa, &ShownPose::of(&h.placement)));
-                    // With the simulation off: the admitted placement, or on
-                    // the ease toward it from where the admission found it.
                     let target = ShownPose::of(&h.placement);
                     if t >= ease {
                         assert_eq!(
@@ -183,7 +162,6 @@ fn peers_hold_one_admitted_state_and_draw_their_own_poses_between() {
                             "seed {seed} entry {e} frame {frame}: off the ease by {path}"
                         );
                     }
-                    // A resting hunk draws the same on every peer once eased.
                     if t >= ease && matches!(h.rest, Rest::Resting { .. }) {
                         assert_eq!(pa, target, "seed {seed} entry {e} frame {frame}");
                         if let Some(joiner) = &c {
@@ -197,7 +175,6 @@ fn peers_hold_one_admitted_state_and_draw_their_own_poses_between() {
                 }
             }
         }
-        // Control: simulating, a peer drew its own fall between admissions.
         assert!(
             apart > 0.5 && flown > 0.5,
             "seed {seed}: apart {apart}, flown {flown}"
@@ -213,7 +190,6 @@ fn a_late_joiner_starts_a_moving_hunk_at_its_admitted_placement() {
         let entry = &entries[1];
         let mut joiner = peer(seed, PeerSettings::default());
         feed(&mut joiner, entry);
-        // A body's pose reads back through conatus's f32 transform.
         for (h, _) in entry {
             let (got, want) = (joiner.pose(h.id).unwrap(), ShownPose::of(&h.placement));
             let turn: f32 = (0..4)
@@ -224,8 +200,6 @@ fn a_late_joiner_starts_a_moving_hunk_at_its_admitted_placement() {
                 "seed {seed}: {got:?} {want:?}"
             );
         }
-        // From rest, with no velocity from the log: gravity moves only what
-        // is moving, and a few steps move it little.
         joiner.advance(STEP * 6.0).unwrap();
         for (h, _) in entry {
             let moved = distance(&joiner.pose(h.id).unwrap(), &ShownPose::of(&h.placement));
@@ -237,8 +211,6 @@ fn a_late_joiner_starts_a_moving_hunk_at_its_admitted_placement() {
     }
 }
 
-/// The path dependencies a manifest's build reaches, by manifest
-/// directory, dev-dependencies left out.
 fn reached(dir: &std::path::Path, out: &mut BTreeSet<std::path::PathBuf>) {
     let Ok(dir) = dir.canonicalize() else { return };
     if !out.insert(dir.clone()) {
@@ -282,7 +254,6 @@ fn neither_the_sim_nor_the_space_reaches_the_shown_pose() {
         );
         assert!(!out.contains(&me), "{root} reaches isometer-tactile");
     }
-    // Control: a crate that does reach it is seen to.
     let mut out = BTreeSet::new();
     reached(&here.join("../../../../cosmograph-host"), &mut out);
     assert!(out.contains(&me));
@@ -293,7 +264,6 @@ fn a_waiting_push_wakes_a_resting_hunk_once_on_a_simulating_peer() {
     for seed in 10..12 {
         let (_, entries) = log(seed);
         let rest = entries.last().unwrap();
-        // The topmost, with nothing resting on it.
         let (h, c) = rest.iter().max_by_key(|(h, _)| h.placement.at[1]).unwrap();
         let books = c.solid().count() as f32;
         let push = (h.id, [3.0 * books, 4.0 * books, 0.0]);
@@ -318,7 +288,6 @@ fn a_waiting_push_wakes_a_resting_hunk_once_on_a_simulating_peer() {
             p.pose(h.id).unwrap()
         };
         let still = ShownPose::of(&h.placement);
-        // Still waiting in the next entry: applied once.
         let once = run(PeerSettings::default(), [&[push], &[push]]);
         let emptied = run(PeerSettings::default(), [&[push], &[]]);
         assert_eq!(once, emptied, "seed {seed}");
@@ -326,8 +295,6 @@ fn a_waiting_push_wakes_a_resting_hunk_once_on_a_simulating_peer() {
             distance(&once, &still) > 0.2,
             "seed {seed}: the push moved it"
         );
-        // Controls: a second push applies, and with the simulation off
-        // nothing moves before an admission.
         let twice = run(PeerSettings::default(), [&[push], &[push, push]]);
         assert!(distance(&twice, &once) > 0.05, "seed {seed}");
         let off = PeerSettings {

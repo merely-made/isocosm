@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     Execution, Founding, Result, Session,
     aggregate::{self, Comparison},
@@ -8,7 +5,6 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
-/// Record the bench's ordinary terminal inspection when entering a world.
 pub fn inspect_first_actor(session: &mut Session) -> Result<()> {
     let actor = session.sim.state().population.groups.iter()
         .find(|(_, group)| group.entity.method != crate::schema::Method::Inert)
@@ -28,8 +24,6 @@ pub struct Draws {
     pub refusal_checks: u64,
 }
 
-/// Receipts vary laws and topology, as well as initial populations. The domain
-/// is explicit; this does not certify unimplemented social/spatial reductions.
 pub fn draws(master_seed: u64, count: u64, ticks: u64) -> Result<Draws> {
     if count == 0 || count > 1024 || ticks > 1000 {
         return Err("bench draw budget exceeded".into());
@@ -80,7 +74,6 @@ pub fn draws(master_seed: u64, count: u64, ticks: u64) -> Result<Draws> {
     Ok(report)
 }
 
-/// One drawn world map and what SP1 checked on it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MapDraw {
     pub seed: u64,
@@ -98,9 +91,6 @@ pub struct MapDraws {
     pub draws: Vec<MapDraw>,
 }
 
-/// SP1's receipt (the spine plan, §A.5): drawn world maps whose borders read
-/// the same from both sides, whose corners agree, and which found the same
-/// world twice.
 pub fn map_draws(master_seed: u64, count: u64) -> Result<MapDraws> {
     use crate::terrain::View;
     use isometer_space::{Atlas, lift::check};
@@ -145,7 +135,6 @@ pub fn map_draws(master_seed: u64, count: u64) -> Result<MapDraws> {
     Ok(report)
 }
 
-/// The world a map seed founds, as both map receipts draw it.
 fn mapped(seed: u64) -> Result<crate::simulation::Genesis> {
     let grid = crate::map::Grid::drawn(seed);
     Founding {
@@ -157,8 +146,6 @@ fn mapped(seed: u64) -> Result<crate::simulation::Genesis> {
     .generate()
 }
 
-/// The chunks a lift receipt compares: the first and last chunk of `site`
-/// at the base grain, and every chunk three levels up.
 fn sample(view: &crate::terrain::View<'_>, site: u64) -> Result<Vec<isometer_space::Chunk>> {
     use isometer_space::Atlas;
     let last = view.chunks(0) - 1;
@@ -175,8 +162,6 @@ fn sample(view: &crate::terrain::View<'_>, site: u64) -> Result<Vec<isometer_spa
     Ok(chunks)
 }
 
-/// The digest of the sampled chunks of a map seed's first `sites` sites:
-/// what a second process must repeat (the spine plan's SP2).
 pub fn lift_digest(seed: u64, sites: u64) -> Result<String> {
     let genesis = mapped(seed)?;
     let view = crate::terrain::View::of(&genesis)?;
@@ -187,7 +172,6 @@ pub fn lift_digest(seed: u64, sites: u64) -> Result<String> {
     Ok(crate::digest(&chunks))
 }
 
-/// One drawn world's lift and what SP2 checked on it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LiftDraw {
     pub seed: u64,
@@ -207,10 +191,6 @@ pub struct LiftDraws {
     pub draws: Vec<LiftDraw>,
 }
 
-/// SP2's receipt: drawn worlds whose neighbours meet exactly at every
-/// base-grain border point, whose first and last sites' means are their
-/// elevations exactly, whose detail stays within relief, and whose sampled
-/// chunks lift the same bytes twice.
 pub fn lift_draws(master_seed: u64, count: u64) -> Result<LiftDraws> {
     use crate::terrain::View;
     use isometer_space::{Atlas, lift::check};

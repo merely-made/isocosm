@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An act's exertion, staged with it (case 1234; see `crate::exertion`).
-
 use super::Staged;
 use crate::{
     climate::upkeep_of,
@@ -11,10 +6,6 @@ use crate::{
 use std::sync::Arc;
 
 impl Staged<'_> {
-    /// Counts an act of `process` by the staged actor, and spends `cost`
-    /// where it is past the actor's ease. A no-op where the world has no
-    /// exertion, or the process is no chosen act: not a Choice, or a
-    /// lineage's upkeep.
     pub(crate) fn exert(&mut self, process: &Process, cause: &str) {
         let sim = self.sim;
         let rules = &sim.genesis().rules;
@@ -23,7 +14,6 @@ impl Staged<'_> {
             return;
         }
         let actor = self.stage.actor;
-        // The live count: acts of the pass before this one are already in it.
         let Some(live) = sim.state().population.get(actor) else { return };
         let span = sim.state().tick / exertion.span.max(1);
         let made = live.spent.filter(|(was, _)| *was == span).map_or(0, |(_, n)| n).saturating_add(1);
@@ -40,7 +30,6 @@ impl Staged<'_> {
             amount: Amount::Fixed(exertion.cost),
             into: Some(into),
         };
-        // Whatever the spend cannot land is left as it was: the act still happens.
         let kept = (Arc::clone(&self.stage.bodies[&actor]), self.stage.site.clone(), self.stage.legs.len());
         if self.effect(&spend, cause).is_err() {
             self.stage.bodies.insert(actor, kept.0);

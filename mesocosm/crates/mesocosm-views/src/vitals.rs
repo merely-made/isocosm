@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The vitals panel over the native world: what the played critter holds,
-//! the trophic reading its body makes (`trophic::of`), how it feeds, what its
-//! graft allowance leaves (`rules::Compatibility`), and the enclosure's
-//! windows. The core answers what is; this crate says it.
-
 use cambium::{AnyView, DetailRow, DetailSection, GenetCtx, GenetElement, detail_panel, el, text};
 use cosmograph::trophic::{self, Trophic};
 use cosmograph::mosaic::ports::feeding;
@@ -30,9 +19,6 @@ const BAR_WIDTH: f32 = 168.0;
 pub struct Vitals {
     pub energy_mg: Option<u64>,
     pub fullness: f32,
-    /// The share of its cells the critter has lost, out of a hundred, and
-    /// its mood: what the world's needs make of it (the 2026-10-18 note to
-    /// ruling 227). Mood is absent in a world with no mind.
     pub wound: Option<u64>,
     pub mood: Option<i64>,
     pub notice: Option<String>,
@@ -41,17 +27,11 @@ pub struct Vitals {
     pub trophic: Option<String>,
     pub feeding: Option<String>,
     pub graft: Option<String>,
-    /// What it has learned itself, when the world's members learn (M3.6).
     pub learned: Option<String>,
-    /// How the lines regard the player, when the world keeps regard (1214).
     pub regard: Option<String>,
-    /// How the round runs, when it is not capped and plain (lineage-rounds D7).
     pub round: Option<String>,
-    /// The condition's par, in mg to beat (D8).
     pub par: Option<String>,
-    /// The seeds the world banks, when it banks any (case 1193).
     pub banked: Option<String>,
-    /// What the minimap's marks of a held surface mean, in words.
     pub map_key: Option<String>,
 }
 
@@ -61,7 +41,6 @@ impl Vitals {
     }
 }
 
-/// What a body holds in all: its ledger and its parts' matter.
 pub fn held_mg(e: &Entity) -> u64 {
     let parts = e.parts.values().flat_map(|p| p.matter.values());
     e.accounts.values().chain(parts).fold(0, |a, b| a.saturating_add(*b))
@@ -75,7 +54,6 @@ pub fn trophic_word(trophic: Trophic) -> &'static str {
     }
 }
 
-/// The played critter's vitals; dead or absent reads as dead.
 pub fn vitals_of(
     sim: &Simulation,
     critter: Option<Id>,
@@ -118,9 +96,6 @@ pub fn vitals_of_with_terms(
     }
 }
 
-/// The round's state in short words: nothing while it is capped and plain.
-/// `passed` is whether the span has run, which only a waiting round states
-/// (lineage-rounds D7).
 pub fn round_words(rounds: Rounds, ending: &Ending, passed: bool) -> Option<String> {
     let call = if ending.call { ", call pending" } else { "" };
     match rounds {
@@ -130,12 +105,10 @@ pub fn round_words(rounds: Rounds, ending: &Ending, passed: bool) -> Option<Stri
     }
 }
 
-/// The condition's par, as the matter to beat (lineage-rounds D8).
 pub fn par_words(ending: &Ending) -> Option<String> {
     ending.par.map(|par| format!("{par} mg to beat"))
 }
 
-/// What the world's graft rule allows this body beyond what it keeps.
 fn allowance_words(sim: &Simulation, id: Id) -> Option<String> {
     match sim.graft_allowance(id) {
         Ok(None) => None,
@@ -163,7 +136,6 @@ pub fn warning_words(trend: &Trend) -> Option<String> {
     })
 }
 
-/// A refused envelope, in the panel's words.
 pub fn refusal_words(refusal: &Refusal) -> String {
     match refusal {
         Refusal::NotPlayed => "that is not who you play".into(),
@@ -173,14 +145,11 @@ pub fn refusal_words(refusal: &Refusal) -> String {
     }
 }
 
-/// The newest refusal among a run's applied envelopes, if any.
 pub fn notice_in<E>(applied: &[(E, Result<String, Refusal>)]) -> Option<String> {
     let mut newest = applied.iter().rev();
     newest.find_map(|(_, outcome)| outcome.as_ref().err().map(refusal_words))
 }
 
-/// The labelled facts the panel states, in order. A dead critter states its
-/// state alone; a living one its holdings, wounds and mood, and what it is.
 pub fn vital_rows(vitals: &Vitals) -> Vec<(&'static str, String)> {
     let mut rows = match vitals.energy_mg {
         Some(energy) => vec![("holds", format!("{energy} mg"))],
@@ -212,8 +181,6 @@ pub fn vital_rows(vitals: &Vitals) -> Vec<(&'static str, String)> {
 pub fn vitals_root(vitals: &Vitals) -> VitalsChild {
     let mut children: Vec<VitalsChild> = Vec::new();
 
-    // The catalog's labelled-facts component, which is exactly what a vital
-    // sign is: an inert key and its value. Not a hand-rolled row.
     let rows = vital_rows(vitals)
         .into_iter()
         .map(|(key, value)| DetailRow::new(key, value))
@@ -222,8 +189,6 @@ pub fn vitals_root(vitals: &Vitals) -> VitalsChild {
         "vitals", rows,
     )])));
 
-    // The bar is a box, not a drawing: its fill is a width, and the engine
-    // paints it. A dead critter has no bar at all.
     if !vitals.is_dead() {
         let fill = el::<_, Vitals, ()>("div", ())
             .attr("class", "vital-bar-fill")
@@ -242,8 +207,6 @@ pub fn vitals_root(vitals: &Vitals) -> VitalsChild {
         ));
     }
 
-    // Last, and only when it is true. A warning that is always on screen is a
-    // decoration.
     if let Some(words) = &vitals.warning {
         children.push(Box::new(
             el::<_, Vitals, ()>("div", text(words.clone())).attr("class", "vital-warning"),
@@ -253,14 +216,9 @@ pub fn vitals_root(vitals: &Vitals) -> VitalsChild {
     Box::new(el::<_, Vitals, ()>("div", children).attr("class", "vitals"))
 }
 
-/// The sheet the panel is styled by. Dark and translucent so the section
-/// reads through it, and plain: this is a status panel, not a flourish.
 pub fn vitals_css() -> &'static str {
     r#"
 .vitals {
-    /* The host's raster is 300 wide and this is a content box, so the twelve
-       pixels of padding on each side come out of it. Setting the two equal
-       clipped the last character off every line that reached the edge. */
     width: 276px;
     padding: 10px 12px;
     background-color: #10141aee;

@@ -1,17 +1,9 @@
-//! Typed generator proposals and deterministic host entropy.
-//!
-//! A generator returns a proposal, never a session mutation. The host validates
-//! and chooses which proposal to commit as ordinary public events. This keeps
-//! pack execution replayable and prevents a content script from writing into a
-//! campaign behind the table's back.
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::{CampaignDraft, LocalMapProposal, StoryletProposal, WorldFact};
 
-/// One typed value crossing the pack-generator ABI.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GenValue {
     Text { value: String },
@@ -26,11 +18,6 @@ pub enum GenValue {
     Campaign { campaign: CampaignDraft },
 }
 
-// Pack JSON is intentionally internally tagged: it is pleasant to author and
-// keeps the discriminator beside the value's fields. Compact binary formats
-// such as postcard cannot encode that map-shaped representation, though. The
-// session wire therefore uses the ordinary enum below while human-readable
-// formats retain the established pack ABI exactly.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(remote = "GenValue", tag = "type", rename_all = "snake_case")]
 enum GenValueJson {
@@ -88,9 +75,6 @@ impl<'de> Deserialize<'de> for GenValue {
 }
 
 impl GenValue {
-    /// Reject nesting that would make a generated proposal expensive or
-    /// surprising to inspect. The runtime applies this after decoding Lua's
-    /// JSON result; pack tools should apply it before presenting previews too.
     pub fn validate_depth(&self, max_depth: usize) -> Result<(), GenValueError> {
         self.validate_at_depth(0, max_depth)
     }
@@ -135,7 +119,6 @@ impl std::fmt::Display for GenValueError {
 
 impl std::error::Error for GenValueError {}
 
-/// A generated item before the host assigns its campaign instance id.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemProposal {
     pub template: String,
@@ -144,8 +127,6 @@ pub struct ItemProposal {
     pub tags: Vec<String>,
 }
 
-/// A generated NPC identity and pack-owned descriptive tags. Its eventual
-/// token, sheet, inventory, and dialogue state are separate host decisions.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NpcProposal {
     pub key: String,
@@ -154,8 +135,6 @@ pub struct NpcProposal {
     pub tags: Vec<String>,
 }
 
-/// An abstract map patch. `operations` deliberately stays pack vocabulary in
-/// W2; the voxel/map substrate will validate and lower it before a commit.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MapPatchProposal {
     pub target: String,
@@ -163,9 +142,6 @@ pub struct MapPatchProposal {
     pub operations: Vec<GenValue>,
 }
 
-/// The stable request passed to a pack's `call_gen(request_json, entropy,
-/// request)` Lua function. `request` is the host-marshaled table form of this
-/// value. Locked values are visible constraints, not hidden GM state.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GeneratorRequest {
     pub generator: String,
@@ -174,9 +150,6 @@ pub struct GeneratorRequest {
     pub locks: BTreeMap<String, GenValue>,
 }
 
-/// A pack-author fixture. The host runs the request from `seed` and compares
-/// both the typed proposal and the exact entropy draws, catching accidental
-/// changes to generator structure as well as output data.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GeneratorFixture {
     pub name: String,
@@ -187,23 +160,14 @@ pub struct GeneratorFixture {
     pub expected_draws: Vec<u64>,
 }
 
-/// A host-accepted generation result in commit-result mode. The record keeps
-/// the visible request, one host entropy draw, and the decoded proposal so a
-/// peer or restored campaign never needs to rerun pack code to know what was
-/// accepted. Lowering a proposal into an inventory, map, or story state is a
-/// separate, type-specific host operation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GenerationRecord {
-    /// Campaign-unique host-assigned id. It gives commit-result replay an
-    /// idempotency key independent of the pack's own proposal vocabulary.
     pub id: String,
     pub request: GeneratorRequest,
-    /// The exact host entropy draw recorded by the runtime for this result.
     pub entropy: u64,
     pub proposal: GenValue,
 }
 
-/// Validation failures for a public generation record.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GenerationRecordError {
     MissingId,
@@ -212,9 +176,6 @@ pub enum GenerationRecordError {
 }
 
 impl GenerationRecord {
-    /// Check the public envelope at the replication boundary. The runtime has
-    /// already imposed its host-selected output cap; this repeats the depth
-    /// check so a malformed local event cannot create an uninspectable record.
     pub fn validate(&self, max_depth: usize) -> Result<(), GenerationRecordError> {
         if self.id.trim().is_empty() {
             return Err(GenerationRecordError::MissingId);
@@ -249,9 +210,6 @@ impl std::fmt::Display for GenerationRecordError {
 
 impl std::error::Error for GenerationRecordError {}
 
-/// A deliberate cast request, separate from generic NPC generation. A pack
-/// can use the role and locks to propose a character without receiving an
-/// authority to create or place one.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CastRoleRequest {
     pub role: String,
@@ -261,10 +219,6 @@ pub struct CastRoleRequest {
     pub locks: BTreeMap<String, GenValue>,
 }
 
-/// Deterministic host-owned entropy for one generation sequence.
-///
-/// The draw log is persisted with the generator record by the host. Scripts
-/// receive a single draw per call and cannot source entropy themselves.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EntropyTape {
     pub seed: u64,
@@ -282,8 +236,6 @@ impl EntropyTape {
         }
     }
 
-    /// Record and return the next SplitMix64 draw. This is specified locally
-    /// rather than using a general RNG so generation replay remains stable.
     pub fn draw(&mut self) -> u64 {
         self.state = self.state.wrapping_add(0x9e37_79b9_7f4a_7c15);
         let mut value = self.state;

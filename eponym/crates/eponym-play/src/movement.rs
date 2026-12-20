@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Subject positions and the one movement transition.
-//!
-//! This system knows nothing about destinations, activities, or player
-//! control. It stores any number of subject positions. A caller presents an
-//! input and the separately owned world resolves it through the walker's
-//! step over isometer's in-site space. Navigation is a derived query in the adjacent module
-//! and never enters this save format.
-
 use std::collections::BTreeMap;
 
 use isometer_core::snapshot::{self, hash_bytes};
@@ -35,7 +21,6 @@ pub enum MovementIntent {
         subject: SubjectId,
         toward: [i32; 3],
     },
-    /// Exact pose resolved by the product-owned continuous-motion transition.
     ContactPose {
         tick: Tick,
         subject: SubjectId,
@@ -94,17 +79,13 @@ pub enum MovementError {
     WrongMotionStep { previous: u64, next: u64 },
     Motion(MotionError),
     WrongTick { expected: Tick, actual: Tick },
-    /// A minute's runs are empty or hold more than a minute of steps.
     MinuteRuns,
-    /// A minute's re-solved motion ends away from its claimed pose.
     MinuteEnd,
-    /// A minute's motion runs on past its body's fatal landing.
     MinuteAfterDeath,
     Encode,
     Decode,
 }
 
-/// Positions for every currently embodied subject in one world.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Movement {
     positions: BTreeMap<SubjectId, [i32; 3]>,
@@ -122,8 +103,6 @@ impl Movement {
         self.positions.get(&subject).copied()
     }
 
-    /// The accepted exact contact pose, or the legacy cell pose when this
-    /// subject has not yet entered continuous motion.
     pub fn pose(&self, subject: SubjectId) -> Option<MotionPose> {
         self.intents
             .iter()

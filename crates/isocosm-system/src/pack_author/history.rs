@@ -1,7 +1,3 @@
-//! Bounded revision history. `full` retains every revision's tree; `text`
-//! retains trees only for the current revision and snapshots still held by a
-//! reader, reparsing older text on demand; `cached` retains trees and parses
-//! through one document-scoped Rowan node cache.
 use super::*;
 use std::{
     collections::HashSet,
@@ -17,10 +13,6 @@ pub(super) enum Mode {
     Cached,
 }
 impl Mode {
-    /// Measured 2026-10-19 on the annotated pack: at 65 revisions `text` retains
-    /// 98,944 requested bytes against 537,240 (`cached`) and 849,544 (`full`),
-    /// with publication time within noise of `full`. No command reads an old
-    /// revision's tree; undo needs only its text.
     pub(super) const DEFAULT: Self = Self::Text;
 }
 impl std::str::FromStr for Mode {
@@ -37,9 +29,7 @@ impl std::str::FromStr for Mode {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Policy {
     pub(super) mode: Mode,
-    /// Count cap, including the current revision.
     pub(super) limit: usize,
-    /// Estimated retained bytes; the oldest revisions go first, never the current one.
     pub(super) budget: usize,
 }
 impl Policy {
@@ -90,8 +80,6 @@ impl History {
     pub(super) fn retained_bytes(&self) -> usize {
         self.entries.values().map(Retained::bytes).sum()
     }
-    /// The cache for the next parse. It never evicts, so it is replaced after
-    /// `limit` parses: it then holds at most two history windows' elements.
     pub(super) fn cache(&mut self) -> Option<&mut NodeCache> {
         if self.policy.mode != Mode::Cached {
             return None;
@@ -126,8 +114,6 @@ impl History {
             Retained::Text { text, .. } => text.clone(),
         })
     }
-    /// An old revision's tree: a reader's pinned snapshot, else a fresh parse.
-    /// No command reads old trees yet; undo needs only [`History::text`].
     #[cfg_attr(not(test), allow(dead_code))]
     pub(super) fn snapshot(&self, revision: u64, format: Format) -> Result<Arc<Snapshot>, String> {
         match self.entries.get(&revision) {
@@ -139,7 +125,6 @@ impl History {
             None => Err("revision no longer retained".into()),
         }
     }
-    /// Keep only the current revision and drop the node cache.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(super) fn release(&mut self, current: &Arc<Snapshot>) {
         self.entries.clear();
@@ -149,10 +134,6 @@ impl History {
         self.cached_parses = 0;
     }
 }
-/// Approximate heap bytes of a revision: its text plus Rowan's green layout
-/// (a 24-byte node head with 16 bytes per child; a 24-byte token head plus
-/// text). A parse interns tokens and nodes of up to three children, so those
-/// are counted once.
 pub(super) fn estimate(text: &str, syntax: Option<&taplo::parser::Parse>) -> usize {
     type Seen = HashSet<usize, BuildHasherDefault<Pointer>>;
     fn green(node: &GreenNodeData, seen: &mut Seen) -> usize {
@@ -174,7 +155,6 @@ pub(super) fn estimate(text: &str, syntax: Option<&taplo::parser::Parse>) -> usi
     }
     text.len() + syntax.map_or(0, |parse| green(&parse.green_node, &mut Seen::default()))
 }
-/// Hashes element addresses: drops the alignment zeros, spreads by a Fibonacci multiplier.
 #[derive(Default)]
 struct Pointer(u64);
 impl Hasher for Pointer {

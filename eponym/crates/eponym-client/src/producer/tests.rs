@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! P1's receipts, on a headless device, over the timed-action fixture world.
-//!
-//! Every claim is a coverage or region assertion over read-back pixels. No
-//! frame is ever compared byte for byte, and each occlusion receipt carries its
-//! own positive control in the same run: the body that must end up hidden is
-//! shown to be drawable under the same camera before terrain or a nearer body
-//! is allowed to hide it.
-//!
-//! World state only ever changes through recorded intents. `AdvanceMotion` is
-//! the session's controlled-subject path, so the moving body in these receipts
-//! is always the keeper.
-
 use isometer::SlabCamera;
 use isometer::core::PartId;
 use eponym_play::identity::SubjectId;
@@ -33,14 +18,6 @@ fn ndc_of_pixel(x: u32, y: u32) -> [f32; 2] {
     ]
 }
 
-/// Does this one body's own surface lie under this pixel, ignoring every other
-/// body? The same camera the frame drew with, over the same posed part bounds
-/// the scene reports, so the answer is comparable to the frame's own coverage.
-///
-/// Exact rather than approximate: a Eponym part is one solid declared box, so
-/// `Scene::part_bounds` — the world bounds of that part's meshed faces under
-/// the draw's own part matrix — *is* the surface, and a ray against it is the
-/// same intersection the renderer rasterized.
 fn covers(
     producer: &SceneProducer,
     subject: SubjectId,
@@ -51,7 +28,6 @@ fn covers(
     part_under(producer, subject, camera, x, y).is_some()
 }
 
-/// Which of that body's parts is nearest under this pixel.
 fn part_under(
     producer: &SceneProducer,
     subject: SubjectId,
@@ -77,8 +53,6 @@ fn part_under(
     nearest.map(|(_, part)| part)
 }
 
-/// Where a ray first meets a world box, within the slab's own reach. `None`
-/// when it misses or the box lies wholly behind the far wall.
 fn ray_box(
     origin: [f32; 3],
     direction: [f32; 3],
@@ -102,9 +76,6 @@ fn ray_box(
     (enter <= leave).then_some(enter)
 }
 
-/// How many corners of this world box have solid ground standing between them
-/// and the slab's near wall. The producer's own `Ground`, walked on the CPU, so
-/// a camera can be chosen without assuming what seed 7 grew.
 fn corners_behind_rock(
     handle: &SceneHandle,
     camera: SlabCamera,
@@ -148,9 +119,6 @@ fn the_nearer_body_owns_every_pixel_the_two_bodies_share() {
     let fixture = timed_action_world();
     let handle = fixture.scene();
     let mut producer = SceneProducer::new(SceneModelSource::new(handle.clone()));
-    // Two bodies only overlap on screen when the section looks along the line
-    // between them. Derive that yaw from where they actually stand, then lean a
-    // few degrees off it so the farther one is partly, not wholly, covered.
     harness::aim(&handle, [1.0, 0.0, 0.0], 6.0, false);
     harness::frame(&gpu, &mut producer, true);
     let separation = {
@@ -215,8 +183,6 @@ fn the_nearer_body_owns_every_pixel_the_two_bodies_share() {
     let (frame, shared, owned, stolen, far_alone, forward) =
         found.expect("a camera where the two fixture bodies overlap on screen");
     frame.write_png("bodies-overlap");
-    // The far body is genuinely drawn under this camera: its unshared pixels
-    // are its own colour. That is the positive control for the claim below.
     assert!(far_alone >= 40, "{forward:?}: far body must be drawn");
     assert!(
         owned as f32 >= shared as f32 * 0.95,
@@ -240,8 +206,6 @@ fn a_fractional_motion_step_moves_the_drawn_body_by_the_projected_fraction() {
     let fixture = timed_action_world();
     let handle = fixture.scene();
     let mut producer = SceneProducer::new(SceneModelSource::new(handle.clone()));
-    // The camera follows the played keeper, so a keeper step moves every other
-    // drawn body across the frame by the same projected vector, negated.
     let mut framing = None;
     for forward in harness::candidates() {
         harness::aim(&handle, forward, 14.0, false);
@@ -282,8 +246,6 @@ fn a_fractional_motion_step_moves_the_drawn_body_by_the_projected_fraction() {
         .position;
     let centroid_before = before.centroid(Ink::Other).expect("target pixels");
 
-    // Step across the frame, not into it: motion along the view axis would move
-    // no pixels at all and prove nothing about projection.
     let [right, _, _] = view.basis();
     let across = if right[0].abs() >= right[2].abs() {
         MotionInput {
@@ -315,8 +277,6 @@ fn a_fractional_motion_step_moves_the_drawn_body_by_the_projected_fraction() {
         moved != start && moved.iter().any(|value| value.rem_euclid(scale) != 0),
         "{forward:?}: the step must leave a fractional pose: {start:?} -> {moved:?}"
     );
-    // The keeper moved, so the frame's centre moved: a stationary body slides
-    // the other way by exactly the projected fraction.
     let delta = [0, 1, 2].map(|i| -((moved[i] - start[i]) as f32) / scale as f32);
     let [right, up, _] = view.basis();
     let expected = [
@@ -367,7 +327,6 @@ fn an_unchanged_frame_produces_nothing_and_a_suspension_keeps_the_geometry() {
     );
     assert_eq!(producer.renders(), first + 1, "a real render advances one");
 
-    // A moved pose is a changed picture even with needs_frame false.
     let mut session = handle.borrow().session().clone();
     advance_motion(
         &mut session,

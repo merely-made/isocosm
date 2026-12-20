@@ -1,13 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::Session;
 use cosmograph::directing::readings::{self, Mode, View};
 use cosmograph::schema::Id;
 use cosmograph_overlay::{EntityHandle, OrdinaryAccess, ParticipantHandle, Seat};
 
-/// The access a window holds: it views as `body`, one of the bodies its
-/// participant plays, or as its one or lowest played body (1065).
 pub fn resolve(
     session: &Session,
     participant: ParticipantHandle,
@@ -34,8 +29,6 @@ pub fn permitted(session: &Session, access: OrdinaryAccess) -> View {
     readings::view(&session.sim, subject, visibility)
 }
 
-/// Filter ordinary attention publication as well as the native View. The
-/// native union remains complete for replay, collection and foreground.
 pub fn filter_attention(session: &Session, access: OrdinaryAccess, visible: &View,
     attention: &mut cosmograph_overlay::PlayerAttention) {
     use cosmograph_overlay::{Pointable, key_for_handle};

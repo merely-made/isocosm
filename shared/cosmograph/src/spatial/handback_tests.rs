@@ -1,16 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An accepted handback ends the body's pending journey (E10, D52): the
-//! journey would otherwise land the body again at its due tick.
-
 use super::*;
 use crate::{Command, Execution, Founding, Session, attention::{Region, WindowAttention}, bodied::Bodies,
     directing::Played, map::{Grid, Layout}, schema::Method};
 use foraging::Travel;
 
-/// The foreground test world (`tests/foreground_1080.rs`) at walking speed:
-/// the session, the played critter and another body posed at its site.
 fn world(walks: bool) -> (Session, Id, Id) {
     let mut g = Founding {
         seed: 8, population: 256, sites: 6, ecology: true, bodies: Some(Bodies::default()),
@@ -36,7 +28,6 @@ fn world(walks: bool) -> (Session, Id, Id) {
     (s, critter, other)
 }
 
-/// Sends the critter on a journey to `other`, due next tick.
 fn depart(s: &mut Session, critter: Id, other: Id) {
     let at = s.sim.state().spatial_poses[&other].pose.at;
     let arrives = s.sim.state().tick + 1;
@@ -77,7 +68,6 @@ fn pose_of(s: &Session, id: Id) -> Pose { s.sim.state().spatial_poses[&id].pose.
 fn an_accepted_handback_ends_the_journey_a_refused_one_keeps_it() {
     for walks in [true, false] {
         let (base, critter, other) = world(walks);
-        // Control: with no handback the journey lands the body at its due tick.
         let mut control = base.clone();
         depart(&mut control, critter, other);
         let start = pose_of(&control, critter);
@@ -85,7 +75,6 @@ fn an_accepted_handback_ends_the_journey_a_refused_one_keeps_it() {
         assert!(control.sim.state().spatial_poses[&critter].travel.is_none(), "walks {walks}: the journey came due");
         assert_ne!(pose_of(&control, critter), start, "walks {walks}: the control body was landed by its journey");
 
-        // Accepted: the body keeps the handed pose and its journey is gone.
         let mut accepted = base.clone();
         depart(&mut accepted, critter, other);
         let h = moved(&accepted, critter);
@@ -96,7 +85,6 @@ fn an_accepted_handback_ends_the_journey_a_refused_one_keeps_it() {
         minute(&mut accepted, &[]);
         assert_eq!(pose_of(&accepted, critter), h.geometry.pose, "walks {walks}: still there a tick later");
 
-        // Refused: the journey stands as the sim had it, then lands.
         let mut refused = base.clone();
         depart(&mut refused, critter, other);
         let mut bad = moved(&refused, critter);
@@ -122,8 +110,6 @@ fn the_world_rule_is_absent_from_a_world_without_it() {
     assert_eq!(on.replace(",\"foreground_walks\":true", ""), off, "the rule adds only its field");
 }
 
-/// One minute with every step request refused, counting the requests made
-/// for bodies in view and for the rest.
 fn requests(s: &mut Session) -> (usize, usize) {
     let (mut births, mut steps, mut terrain) = (Vec::new(), Vec::new(), Vec::new());
     let seen = s.sim.in_view();

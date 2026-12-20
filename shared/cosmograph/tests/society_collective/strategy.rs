@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Each polity owner grants work under the strategy its lots author, never one inferred (844).
 use super::*;
 use cosmograph::projects::{Consented, DecisionPolicy};
 

@@ -1,18 +1,11 @@
-//! State transitions for the look editor: open on a token, edit a draft,
-//! then accept it into the table or cancel and leave the table as it was.
-
 use super::*;
 use crate::appearance::{LookDraft, LookInput};
 
 impl UiState {
-    /// Whether this peer may change `token`'s look (case 1030): the seat that
-    /// controls the token, as the authority's own ownership check reads it,
-    /// or GM authority, which this table holds as `can_edit_inventory`.
     pub fn may_edit_look(&self, token: &Token) -> bool {
         self.can_edit_inventory || self.commands(token.owner.as_deref())
     }
 
-    /// Open the editor on `id`'s look as the table holds it now.
     pub fn open_look(&mut self, id: TokenId) {
         let Some(token) = self.map.token(id).cloned() else {
             return;
@@ -34,13 +27,10 @@ impl UiState {
         self.context_menu = None;
     }
 
-    /// Close the editor; the table keeps the look it had.
     pub fn cancel_look(&mut self) {
         self.look_open = false;
     }
 
-    /// Write the draft into the table: locally, or as the event the authority
-    /// applies and replicates.
     pub fn accept_look(&mut self) {
         let Some(id) = self.look.token else {
             return;
@@ -60,7 +50,6 @@ impl UiState {
         self.look_open = false;
     }
 
-    /// Pick the draft's class. Its overrides stay: they are the token's own.
     pub fn set_look_class(&mut self, sprite: &str) {
         if self.appearance.has_class(sprite) {
             self.look.sprite = sprite.to_owned();
@@ -77,12 +66,10 @@ impl UiState {
         self.look.set_colour(&library, index, colour);
     }
 
-    /// Drop every override: the draft becomes its bare class.
     pub fn reset_look(&mut self) {
         self.look.appearance = TokenAppearance::default();
     }
 
-    /// Turn the preview a quarter.
     pub fn turn_look(&mut self) {
         self.look.turn();
     }

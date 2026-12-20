@@ -1,12 +1,7 @@
-//! Healing (case 1050): Battle Medicine as one encounter action; Treat
-//! Wounds (10 minutes) and rest (8 hours) begun at the table and completed
-//! once the table's consented native downtime has passed.
-
 use super::*;
 use isocosm_system::pf2e::play::{Activity, Immunity, medicine_dice};
 
 const TOOLKIT: &str = "healers-toolkit";
-/// The trained DC Player Core sets for Treat Wounds and Battle Medicine.
 const MEDICINE_DC: i64 = 15;
 
 fn toolkit(state: &State, id: TokenId) -> Result<(), String> {
@@ -33,8 +28,6 @@ fn immune(state: &State, kind: &str, healer: TokenId, target: TokenId, now: Elap
     }
 }
 
-/// Restore Hit Points: a dying creature stops dying (wounded rises), and
-/// one with Hit Points again wakes.
 fn restore(map: &mut MapDocument, r: &records::Records, build: &Build, id: TokenId, amount: i64) -> Result<String, String> {
     let max = pf2e::derive::derive(r, build).hp_max;
     let sheet = map.sheets.get_mut(&id).ok_or("no sheet")?;
@@ -55,7 +48,6 @@ fn restore(map: &mut MapDocument, r: &records::Records, build: &Build, id: Token
     Ok(note)
 }
 
-/// A Medicine check at DC 15 and its healing or harm.
 fn medicine(state: &mut State, map: &mut MapDocument, session: &mut Session, healer: TokenId, target: TokenId,
     rolls: &mut Vec<RollRecord>) -> Result<(String, Degree), String> {
     let hb = build(state, healer)?;

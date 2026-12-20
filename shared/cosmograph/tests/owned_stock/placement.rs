@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Interrupted work stays at creation; carrying is an explicit choice (840).
 use super::*;
 use cosmograph::projects::Custody;
 

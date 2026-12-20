@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{ecology::*, rules::*, schema::*, simulation::Genesis, Execution, Founding};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -22,8 +19,6 @@ fn declaration(process: &Process, name: &str, source: ScalarSource,
         consumer: process.id.clone(), cadence: process.period.unwrap(), conservation }
 }
 
-// One authored candidate, not a claim that the ordinary generator supplies capture.
-// Two actual residents supply conserved soil and a real same-lineage counter target.
 pub fn candidate(process_name: &str, extra_quantity: u64, account_alias: bool) -> Candidate {
     build(process_name, extra_quantity, account_alias, false)
 }
@@ -40,7 +35,6 @@ fn build(process_name: &str, extra_quantity: u64, account_alias: bool, played: b
     let basis = GeneratedBasis::new(&founding).unwrap();
     let mut genesis = founding.generate().unwrap();
     let original_id = if played {
-        // Native choice feeds its actual authored need, without a foreground Act.
         genesis.rules.processes.keys().filter(|key| key.starts_with("process:cycle-0-")).next_back().unwrap().clone()
     } else { "process:cycle-0-0".into() };
     let original = genesis.rules.processes[&original_id].clone();
@@ -111,8 +105,6 @@ fn build(process_name: &str, extra_quantity: u64, account_alias: bool, played: b
             stock("world:soil"), Conservation::NativeMatter),
         declaration(&process, "counter", ScalarSource::Amount(effect(4)), stock("world:soil"), Conservation::NativeMatter),
     ];
-    // A played world's witness runs to the critter's first paced choice, at
-    // tick 9 of its lineage's period of 10 (D19).
     let spec = JointSpec { version: 1, key: "test:joint-879".into(), horizon: if played { 10 } else { 1 },
         capture: CaptureRequirement { selection: selection.clone(), stock: CaptureStock::EnergyAccount("sim:energy".into()), at_least: 1 },
         returned: ReturnRequirement { selection: selection.clone(), account: "world:soil".into(), at_least: 1 },

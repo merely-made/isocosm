@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One native attention nudge, forked at a meadow weather change with its control.
 use super::*;
 use cosmograph::{
     directing::{Aim, Answer, Played, Toward, readings::unable},
@@ -31,7 +27,6 @@ struct Sample {
     tick: u64,
     alive: bool,
     grazer_site: Option<Id>,
-    // Minutes resident and food transferred to the focal animal since the fork.
     minutes: [u64; 2],
     eaten: [u64; 2],
     patches: [Reading; 2],
@@ -177,8 +172,6 @@ fn compare_at(start: u64) {
             region_sites: 2,
         }),
     );
-    // Only the meadow's inert ground can change the lean season. Creatures
-    // introduced by the played founding must never select a weather command.
     let keeper = "experiment:weather-keeper";
     g.rules.traits.insert(keeper.into());
     g.population
@@ -205,7 +198,6 @@ fn compare_at(start: u64) {
     s.advance(OPEN).unwrap();
     assert_eq!(s.sim.state().sites[&MEADOW].conditions[GROWTH], 0);
     weather(&mut s, ground, true);
-    // Choose by stable identity among residents before observing either outcome.
     let (&grazer, _) = s
         .sim
         .state()

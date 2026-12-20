@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Byte round-trip coverage for the VTT's overlay vocabulary (D18), in the
-//! same format as `core_roundtrip.rs` and `mesocosm_roundtrip.rs`.
-
 use cosmograph_overlay::vtt::{
     Assertion, Calibration, Cell, CellEdit, Condition, Fact, HookIntent, MapEdit, NewCharacter,
     Pace, RequestId, Resolved, RulesetKey, TableAct, TableActKind, TableBatch, TimeIntent,

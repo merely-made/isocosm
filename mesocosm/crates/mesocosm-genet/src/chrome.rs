@@ -1,25 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Compatibility raster adapter for the retained panel/GPU reference tests.
-//! The played head uses Assembly and its SectionProducer.
-//!
-//! One physical wgpu device and the blend passes for the
-//! frame master and host surface, shared by every chrome surface and the frame
-//! graph.
-//!
-//! Both lanes end the same way — a vello scene rasterized into a transparent
-//! texture on the game's own device, then blended over the frame. The minimap
-//! (painted lane) and the vitals panel (cambium lane) differ only in what
-//! builds the scene, so the device, the texture pair, and the composite live
-//! here once rather than twice.
-//!
-//! `Renderer::render_vello` takes `&self`, so the chrome surfaces and the RG3
-//! frame graph share one rasterizer and use separate targets.
-
 use isometer::render::composite::Composite;
 use netrender::{ColorLoad, Renderer as NetRenderer, Scene, WgpuHandles, create_netrender_instance};
 #[cfg(test)]
@@ -57,21 +35,12 @@ impl Compositor for MasterCapture {
 
 pub struct Chrome {
     net: NetRenderer,
-    /// Chrome lands in the graph's unorm master before presentation.
     master_composite: Composite,
-    /// Only the completed master crosses this surface-format pass.
     surface_composite: Composite,
     device: wgpu::Device,
     queue: wgpu::Queue,
 }
 
-/// A vello target and the sRGB-tagged twin it is sampled through.
-///
-/// Vello writes display-encoded values into a plain `Unorm` texture (its target
-/// must be, because it writes through a storage binding and sRGB formats
-/// cannot be). Sampling those bytes raw and writing to an sRGB target encodes
-/// twice and brightens everything, so each raster is byte-copied into this
-/// copy-compatible twin, whose decode-on-sample cancels the target's encode.
 pub struct Raster {
     texture: wgpu::Texture,
     view: wgpu::TextureView,
@@ -119,7 +88,6 @@ impl Raster {
         }
     }
 
-    /// What a composite samples.
     pub fn sample_view(&self) -> &wgpu::TextureView {
         &self.sample_view
     }
@@ -130,8 +98,6 @@ impl Raster {
 }
 
 impl Chrome {
-    /// Builds the chrome device. `None` if netrender declines it, in which case
-    /// the game runs chromeless rather than not at all.
     pub fn new(handles: WgpuHandles, format: wgpu::TextureFormat, tiles: u32) -> Option<Self> {
         let device = handles.device.clone();
         let queue = handles.queue.clone();
@@ -161,8 +127,6 @@ impl Chrome {
         &self.queue
     }
 
-    /// Records the terrain's opaque import, then layers lit bodies over it.
-    /// Returns the final master and the terrain import's own boundary receipt.
     #[cfg(test)]
     pub(crate) fn frame_master(
         &self,
@@ -192,10 +156,6 @@ impl Chrome {
         if let Some(bodies) = bodies {
             let terrain = section.create_view(&Default::default());
             let place = ExternalTexturePlacement::new([0.0, 0.0, frame.0 as f32, frame.1 as f32]);
-            // The opaque receipt covers the terrain import. The final master
-            // uses Netrender's ordered external layers, as Eponym's D1 does.
-            // Import the original terrain target, never sample Netrender's
-            // own retained master while it is also a render attachment.
             let layers = [
                 ExternalTextureComposite::new(&terrain, place).with_scene_op_boundary(0),
                 ExternalTextureComposite::new(bodies, place).with_scene_op_boundary(0),
@@ -216,7 +176,6 @@ impl Chrome {
         }
     }
 
-    /// Rasterizes `scene` into `raster` and refreshes its sRGB twin.
     pub fn raster(&self, raster: &Raster, scene: &Scene) {
         self.net.render_vello(
             scene,
@@ -240,7 +199,6 @@ impl Chrome {
         self.queue.submit(Some(encoder.finish()));
     }
 
-    /// Blends chrome `content` into the Netrender master at `dest`.
     pub fn draw(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -260,7 +218,6 @@ impl Chrome {
         );
     }
 
-    /// Blits the completed frame master to the host surface.
     pub fn draw_surface(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -279,8 +236,6 @@ impl Chrome {
         );
     }
 
-    /// The same blend into a capture frame, which uses the offscreen format
-    /// rather than the surface's.
     pub fn draw_as(
         &self,
         format: wgpu::TextureFormat,

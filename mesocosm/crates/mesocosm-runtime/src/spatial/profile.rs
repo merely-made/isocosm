@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit authored walking inputs and destination placements, never spawn defaults.
-
 use super::*;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -19,7 +14,6 @@ pub struct ArrivalInput {
     pub pose: Pose, pub eye: [i64; 3], pub window: Window,
     pub places: isometer_space::places::Rules,
     pub operations: BTreeMap<String, Operation>,
-    /// The route's border, telling parallel routes apart (1057).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub border: Option<Border>,
 }
@@ -38,7 +32,6 @@ pub struct Profile {
 #[serde(deny_unknown_fields)]
 pub struct Authored { pub placements: Vec<Placement>, pub profile: Profile }
 
-/// Legacy placement arrays retain their original meaning.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Setup { Placements(Vec<Placement>), Driver(Authored), Sighted(SightedSetup) }
@@ -47,7 +40,6 @@ pub enum Setup { Placements(Vec<Placement>), Driver(Authored), Sighted(SightedSe
 pub enum Admission {
     Step {
         action: String,
-        /// The exact accepted path and weight transfers in new walking worlds.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         geometry: Option<Box<cosmograph::spatial::Geometry>>,
     }, Arrival, Birth { action: String, parent: Id, ordinal: u64 }
@@ -56,7 +48,6 @@ pub enum Admission {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Transition {
     pub actor: Id, pub before: Option<Placement>, pub after: Placement, pub admission: Admission,
-    /// The selected birth slot's range installed with an accepted birth/arrival pose.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sight_range: Option<u64>,
 }
@@ -69,8 +60,6 @@ pub struct Record {
     pub births: Vec<cosmograph::spatial::BirthReport>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub order: Vec<cosmograph::spatial::Publication>,
-    /// A round's foreground handbacks for the minute and what the sim made
-    /// of each (case 1080); absent in a minute without them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handbacks: Vec<cosmograph::spatial::Handback>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -95,7 +84,6 @@ pub struct Driver {
 
 impl Profile {
     pub(super) fn generated(&self) -> bool { matches!(self.version, 5..=7) }
-    /// Whole-site drivers: 6, and 7 whose arrivals enter by their border (1057).
     pub(super) fn whole_site(&self) -> bool { matches!(self.version, 6 | 7) }
     pub(super) fn has_birth_sight(&self) -> bool {
         self.births.iter().any(|input| input.slots.iter().any(|slot| slot.sight_range.is_some()))
@@ -128,9 +116,6 @@ impl Profile {
             return Err("generated spatial driver needs whole-body templates without competing authored inputs".into());
         }
         for input in &self.births { input.validate(sim)?; }
-        // Reject already-applicable selector overlap instead of choosing
-        // entity versus lineage precedence. Future lineage changes are
-        // checked again on the actual native birth request.
         for (&id, group) in &sim.state().population.groups {
             let mut processes = BTreeSet::new();
             for input in self.births.iter().filter(|input| match &input.parent {
@@ -138,9 +123,6 @@ impl Profile {
                 BirthParent::Lineage(lineage) => lineage == &group.entity.lineage,
             }) {
                 let process = &sim.genesis().rules.birth_profiles[&input.profile].process;
-                // A lineage-wide selector conflicts with any matching
-                // entity selector in this group; two distinct entity
-                // identities do not select the same native parent.
                 let key = (process, match &input.parent { BirthParent::Entity(p) => Some(p.0), _ => None });
                 if processes.contains(&(process, None)) || key.1.is_none() && processes.iter().any(|(p, _)| *p == process)
                     || !processes.insert(key)

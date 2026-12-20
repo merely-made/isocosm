@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Drawn cliffs (ruling 744): the lower site steps down at least `CLIFF` at
-//! each cliff span, the two sites still meet exactly everywhere else, and
-//! every site's mean is still its elevation. Each beside a control.
-
 use super::*;
 use crate::fixture::Grid;
 use crate::{Atlas, border::edge_cell, border::far_cell, edit::SiteRule};
@@ -28,8 +21,6 @@ fn cliffs_step_the_lower_site_and_keep_borders_and_means_exact() {
                     assert!(here.abs_diff(there) >= CLIFF as u64, "seed {seed} site {site} side {side}");
                     assert_eq!(here < there, drops);
                     cliffs += 1;
-                    // Control: the shared line itself parts at a cliff, so a
-                    // check that does not set cliff spans aside fails.
                     let (ln, lf) = (grid.lattice(site).unwrap(), grid.lattice(to).unwrap());
                     let across = if b.flipped { t as u64 } else { 64 - t as u64 };
                     assert_ne!(ln.on_side(side, t as u64), lf.on_side(b.enters, across));

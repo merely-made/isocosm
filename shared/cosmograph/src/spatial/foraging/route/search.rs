@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Bounded multi-goal search over native grounded poses. Expensive full swings
-//! are checked on candidate paths, once per edge, before declaring reachability.
 use super::*;
 use crate::profile::Clock;
 mod profile;
@@ -59,7 +55,6 @@ struct Vertex {
 pub(super) fn find(input: &Input) -> Result<RouteSearch> {
     find_watched(input).map(|(found, _)| found)
 }
-/// The search and every answer the other bodies gave it (D54).
 pub(super) fn find_watched(input: &Input) -> Result<(RouteSearch, embodiment::Footprint)> {
     let log = std::cell::RefCell::new(embodiment::Footprint::default());
     let found = {

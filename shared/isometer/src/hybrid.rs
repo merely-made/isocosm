@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Shared R0/R1 body selection and resident local-pose images (case 1161).
-
 mod settings;
 mod sprites;
 #[cfg(test)]

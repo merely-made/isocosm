@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Diagnosis, not a gate: why the A1 played founding (seed 9, 6 sites, 4
-//! lineages, Mesocosm's `Founded::generated_with_affinity`) runs to total
-//! extinction as a plain unpiloted simulation. Every test is ignored and
-//! prints tables; none asserts a result. Run them all, in release:
-//!
-//! `cargo test --release --test played_world_decay -- --ignored --nocapture --test-threads=1`
-//!
-//! Knobs: `DECAY_TICKS` (600), `DECAY_SEED` (9), `DECAY_POP` (256),
-//! `DECAY_DORMANT` (0; 1 founds the flat rate set's dormancy, `Dormancy::flat()`).
-//! Observation only: a run advances a tick at a time with its matter moves
-//! handed over, which changes no outcome.
-
 use cosmograph::{
     Execution, Founding, Session,
     anatomy::books,
@@ -29,9 +14,6 @@ fn env(key: &str, default: u64) -> u64 {
     std::env::var(key).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
 }
 
-/// Mesocosm's founding (`Founded::generated_with_affinity` then
-/// `a1_setup_with`): 3x2 grid, wound and hazard at the probe's rates, the
-/// played lineage 1 in a region of 2 sites, ecology on, A1 rates.
 fn founding(seed: u64, population: u64) -> Founding {
     let grid = cosmograph::map::Grid { width: 3, height: 2, ..cosmograph::map::Grid::drawn(seed) };
     Founding {
@@ -61,11 +43,9 @@ fn index(lineage: &str) -> Option<u32> {
 }
 
 fn role(i: u32) -> &'static str {
-    // Web::Levels: [Producer, Grazer, Decomposer][i % 3]
     ["producer", "grazer", "decomposer"][i as usize % 3]
 }
 
-/// Living members by lineage.
 fn alive(s: &Session) -> BTreeMap<u32, u64> {
     let mut out = BTreeMap::new();
     for g in s.sim.state().population.groups.values() {
@@ -76,7 +56,6 @@ fn alive(s: &Session) -> BTreeMap<u32, u64> {
     out
 }
 
-/// Living members by (lineage, site).
 fn by_site(s: &Session) -> BTreeMap<(u32, Id), u64> {
     let mut out = BTreeMap::new();
     for g in s.sim.state().population.groups.values() {
@@ -87,8 +66,6 @@ fn by_site(s: &Session) -> BTreeMap<(u32, Id), u64> {
     out
 }
 
-/// World matter by holder class: living bodies per lineage (body matter and
-/// the soil inside them), dead bodies per lineage, site soil, other.
 fn matter_classes(s: &Session) -> BTreeMap<String, u128> {
     let mut out: BTreeMap<String, u128> = BTreeMap::new();
     let st = s.sim.state();
@@ -117,7 +94,6 @@ fn matter_classes(s: &Session) -> BTreeMap<String, u128> {
     out
 }
 
-/// What the entity a holder names is, now.
 fn class(s: &Session, h: Holder, account: &str) -> String {
     let short = if account == "world:soil" { "soil" } else if account.starts_with("matter:") { "tissue" } else { account };
     match h {
@@ -132,15 +108,10 @@ fn class(s: &Session, h: Holder, account: &str) -> String {
 
 #[derive(Default)]
 struct Trace {
-    /// Living by lineage at every tick (index = tick since start).
     counts: Vec<BTreeMap<u32, u64>>,
-    /// Per-site counts every 25 ticks.
     sites: Vec<(u64, BTreeMap<(u32, Id), u64>)>,
-    /// Matter classes every 50 ticks, with the world's own total.
     matter: Vec<(u64, BTreeMap<String, u128>, u128)>,
-    /// Matter moves per 50-tick window, by "process | from -> to".
     flows: BTreeMap<(u64, String), u128>,
-    /// Events by (window, process kind, lineage).
     events: BTreeMap<(u64, String, u32), u64>,
 }
 
@@ -194,7 +165,6 @@ fn total(m: &BTreeMap<u32, u64>) -> u64 {
     m.values().sum()
 }
 
-/// "ticks 0/100/200/300" style row for each lineage, and first-extinction ticks.
 fn members_table(label: &str, t: &Trace, lineages: &[u32], every: usize) {
     let last = t.counts.len() - 1;
     let ticks: Vec<usize> = (0..=last).step_by(every).collect();
@@ -226,10 +196,6 @@ fn mode_name(m: Execution) -> &'static str {
     if m == Execution::Individuals { "Individuals" } else { "Grouped" }
 }
 
-// ---------------------------------------------------------------------------
-
-/// Q1: the finding, reproduced on five seeds under both execution modes, and
-/// how long it is in world time.
 #[test]
 #[ignore = "diagnostic table"]
 fn q1_reproduce_across_seeds_and_modes() {
@@ -253,7 +219,6 @@ fn q1_reproduce_across_seeds_and_modes() {
     }
 }
 
-/// Q2: sequence and per-site counts.
 #[test]
 #[ignore = "diagnostic table"]
 fn q2_sequence_and_sites() {
@@ -277,7 +242,6 @@ fn q2_sequence_and_sites() {
     }
 }
 
-/// Q3 and Q4: where matter goes, and what killed what.
 #[test]
 #[ignore = "diagnostic table"]
 fn q3_q4_matter_deaths_and_flows() {
@@ -340,7 +304,6 @@ fn q3_q4_matter_deaths_and_flows() {
     }
 }
 
-/// Q5: the A1 rates as the genesis states them, per lineage.
 #[test]
 #[ignore = "diagnostic table"]
 fn q5_rate_budget() {
@@ -368,9 +331,6 @@ fn q5_rate_budget() {
         }
     }
 }
-
-// ---------------------------------------------------------------------------
-// Q6 probes.
 
 fn survivors(t: &Trace, lineages: &[u32], at: &[usize]) -> String {
     let mut s = String::new();
@@ -402,7 +362,6 @@ fn q6_probes() {
     };
 
     add("baseline A1 (L0 prod, L1 graz, L2 dec, L3 prod)", world(seed, 256), vec![0, 1, 2, 3]);
-    // (a) producers alone: one lineage, no played lineage.
     let only = |lineages: u32, played: Option<Played>, mass: Option<MassLaw>| {
         let mut f = founding(seed, 256);
         f.lineages = lineages;
@@ -411,11 +370,9 @@ fn q6_probes() {
         f.generate()
     };
     add("(a) producers alone (lineages=1, no played)", only(1, None, None).unwrap(), vec![0]);
-    // (b) producers + grazers.
     add("(b) producers+grazers (lineages=2, played L1)", only(2, Some(Played { lineage: 1, region_sites: 2 }), None).unwrap(), vec![0, 1]);
     add("(b2) producers+grazers, no played", only(2, None, None).unwrap(), vec![0, 1]);
     add("(b3) producers+grazers+decomposers (lineages=3)", only(3, Some(Played { lineage: 1, region_sites: 2 }), None).unwrap(), vec![0, 1, 2]);
-    // (c) upkeep periods doubled.
     let mut g = world(seed, 256);
     for (id, p) in g.rules.processes.iter_mut() {
         if id.starts_with("ecology:upkeep-") {
@@ -423,18 +380,15 @@ fn q6_probes() {
         }
     }
     add("(c) upkeep periods doubled (all lineages)", g, vec![0, 1, 2, 3]);
-    // (d) the played lineage removed.
     let mut g = world(seed, 256);
     g.population.groups.retain(|_, c| c.entity.lineage != "lineage:1");
     add("(d) lineage 1 (grazer, played) founders removed", g, vec![0, 2, 3]);
     let mut f = founding(seed, 256);
     f.played = None;
     add("(d2) no played lineage declared (L1 still a grazer)", f.generate().unwrap(), vec![0, 1, 2, 3]);
-    // (e) the mass law on.
     let mut f = founding(seed, 256);
     f.mass_law = Some(MassLaw::default());
     add("(e) mass law on", f.generate().unwrap(), vec![0, 1, 2, 3]);
-    // extra: more soil per site, more founders of producers, producer-heavy.
     let mut g = world(seed, 256);
     for site in g.sites.values_mut() {
         if let Some(soil) = site.accounts.get_mut("world:soil") {
@@ -459,7 +413,6 @@ fn q6_probes() {
     g.rules.processes.retain(|id, _| !(id.starts_with("ecology:hazard-") || id.starts_with("ecology:age-")) || id.ends_with("-0") || id.ends_with("-3"));
     add("(x5) consumers+decomposer immortal (no age/hazard for L1, L2)", g, vec![0, 1, 2, 3]);
 
-    // The played founding gives each role a decision period (D19): 10, 2, 5.
     let mut g = world(seed, 256);
     for l in g.lineages.values_mut() {
         l.decides = None;
@@ -482,10 +435,6 @@ fn q6_probes() {
         eprintln!("{name:<62}{}  all-extinct@{}", survivors(t, show, &at), dead.map_or("never".into(), |k| k.to_string()));
     }
 }
-
-// ---------------------------------------------------------------------------
-// Q5 measured: the per-member-tick budget the run actually shows, per window,
-// and how many bodies ever pay upkeep.
 
 fn parse_amount(t: &Trace, w: u64, pred: impl Fn(&str) -> bool) -> u128 {
     t.flows.iter().filter(|((fw, k), _)| *fw == w && pred(k)).map(|(_, v)| *v).sum()
@@ -549,7 +498,6 @@ fn q5_measured_budget_and_upkeep_participation() {
             }
             eprintln!();
         }
-        // Upkeep participation: bodies born in the first 20 ticks and alive at tick 100.
         eprintln!("-- upkeep payers: of the bodies founded at tick {start} (still the cohort members that exist at the end of the run, dead or alive, with a lifetime >= 60 ticks)");
         let st = s.sim.state();
         let mut by: BTreeMap<u32, (u64, u64, u64)> = BTreeMap::new();

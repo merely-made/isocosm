@@ -1,29 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: what the repertoire (`Founding.repertoire`,
-//! lineage-rounds D37) changes in the played A1 world with rot, 12
-//! decomposer bites and spoilage, as `tests/corpse_share.rs` and
-//! `tests/spoilage_share.rs` run it (flat dormancy, default limits, a tick at
-//! a time with the flow record handed over), but with boundaries: every
-//! `SHARE_SPAN` ticks the unplayed lines weigh their candidates, the status
-//! quo among them, by growing a copy `SHARE_SCORE` ticks (the played line
-//! takes no turn, no one is at the keyboard) and drift moves their templates
-//! (`directing.drift`), for `SHARE_BOUNDARIES` boundaries and one more span
-//! after. Per arm it prints the lines alive, each lineage's median count at
-//! the last tick, how many lines carry a catalog part at the end and which,
-//! the boundary turns that committed one, the harm events (bites that harmed
-//! their eater) per site per tick, and the decomposer matter eaten by other
-//! lineages. Ignored:
-//!
-//! `cargo test --release --test repertoire_share -- --ignored --nocapture`
-//!
-//! Knobs: `SHARE_SEEDS` ("0-19" or "3,5,9"), `SHARE_SPAN` (100),
-//! `SHARE_BOUNDARIES` (4), `SHARE_SCORE` (15), `SHARE_ARMS` (split by ";";
-//! words joined by "+": `plain` for rot, bites and spoilage, `rep` for the
-//! repertoire as well, `diets` for a web of diets). Default
-//! "plain;rep;plain+diets;rep+diets".
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -87,7 +61,6 @@ struct Run {
     last: Vec<u64>,
     harms: u64,
     eaten: u64,
-    /// Lines carrying a catalog part at the end, by part.
     parts: BTreeMap<String, u64>,
     carrying: u64,
     turns: u64,

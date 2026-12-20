@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Proportions are inherited native recipe choices, using the sheet's paid
-//! shapes and branches. Life history biases a choice; it never gates a
-//! function. Saved limb bounds use paid templates; leg counts remain fixed.
-
 use super::{CAPITAL, PROVISION_FIRST, kind};
 use crate::{
     rules::{Facing, Recipe},
@@ -12,8 +5,6 @@ use crate::{
 };
 use std::collections::BTreeSet;
 
-/// Clone the existing paid limb templates, using the same full contract-cell
-/// allocation as the native limb palette. Geometry and its bill stay native.
 pub(super) fn limbs(
     seed: u64,
     index: u64,
@@ -37,7 +28,6 @@ pub(super) fn limbs(
             continue;
         }
         let original = kinds.get(&link.kind).ok_or("limb template absent")?;
-        // Multi-function authored parts retain their explicit allocation.
         if original.cells.len() != 1 || !original.cells.contains_key("function:contract") {
             continue;
         }
@@ -66,8 +56,6 @@ pub(super) fn drawn(
     authored: &[(String, bool, Recipe)],
 ) -> Option<Recipe> {
     let r = |domain: &str, at: usize| crate::draw(seed, domain, &[index, at as u64]);
-    // Walking consumers keep the existing paid chains. A palette without
-    // chains retains its authored selection rather than inventing limbs.
     let choices: Vec<_> = authored
         .iter()
         .filter(|(_, role, recipe)| {
@@ -98,15 +86,12 @@ pub(super) fn drawn(
     let mut recipe = source.clone();
     if producer {
         if name.ends_with("producer_mat") {
-            // A low collecting patch, not thirteen repeated tiles in a row.
             recipe.tagmata[0].segments = 1;
             let leaves = &mut recipe.tagmata[1];
             leaves.segments = 2 + (r("body-patch-width", 0) % 3) as u8;
             leaves.segment = kind(if capital { "block" } else { "broad" });
             leaves.per_segment = 1;
         } else if name.ends_with("producer_stalk") {
-            // The old stalk predates branching. Its declared growth axis
-            // can now actually point up, with the same stem and leaf kinds.
             for t in &mut recipe.tagmata {
                 t.facing = Facing::Above;
             }
@@ -122,14 +107,12 @@ pub(super) fn drawn(
                 }
             }
         }
-        // Structural variance is only on stems, never on fixed leaf sites.
         for t in &mut recipe.tagmata {
             t.variance = Some(u8::from(t.bears.is_none() && t.segments > 1));
         }
     } else {
         for (i, t) in recipe.tagmata.iter_mut().enumerate() {
             if !t.chain.is_empty() {
-                // More capital gives a deeper thorax, paid at native volume.
                 t.segment = kind(if capital { "block" } else { "broad" });
             } else if t.socket == Facing::Right && t.bears.as_deref() == Some("kind:shell") {
                 t.segments = 3 + (r("body-shell-length", i) % 2) as u8;
@@ -139,12 +122,9 @@ pub(super) fn drawn(
                 } else if t.variance == Some(1) {
                     t.segments = 1 + (r("body-tail-length", i) % 3) as u8;
                 } else {
-                    // At least two slim segments separate foot stations:
-                    // shortening the trunk must not overlap paid foot pads.
                     t.segments = 2 + (r("body-backbone-length", i) % 2) as u8;
                 }
             }
-            // Fixed foot stations remain fixed across offspring soma draws.
             t.variance = Some(0);
         }
     }

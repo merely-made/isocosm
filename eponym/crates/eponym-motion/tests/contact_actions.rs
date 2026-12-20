@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use eponym_motion::{BodyKind, BoxCollider, ContactWorld, HeldInput, Input, TriggeredInput};
 
 fn attack(look_x: f32) -> Input {
@@ -127,8 +124,6 @@ fn airborne_release_needs_no_support_and_lands_without_tunnelling() {
     for _ in 0..120 {
         world.step(&[]).unwrap();
     }
-    // A released board may rest on its former holder. Walking out from under
-    // it must remove that support and let it settle onto the thin floor.
     assert!(world.board().unwrap().position[1] > 0.8);
     for _ in 0..90 {
         world

@@ -1,15 +1,5 @@
-# Experienced but not embodied: the effect pack's second visual state.
-#
-# The bench has no control that severs a part of the bound body, so the
-# removal here is the world's own: the bound consumer dies, and a dead body's
-# parts leave the embodied reading exactly as severed parts do, since both
-# gate on BodyPhenotype's living parts. One accepted carve is the whole
-# journey, so the post-death bearing is Journeyed rather than none, and this
-# bound body neither moves nor feeds, so the grant count never moves again.
 wait 1200
 assert snap ready == yes
-# The marks are a few pixels each at the default chrome and size, so the two
-# forms are given uptake-world's framing before anything is compared.
 zoom 0.75
 settle 3
 click role:button Generation controls
@@ -30,8 +20,6 @@ assert snap trial-marker-size == 2.8
 assert snap trial-active == true
 assert snap trial-steps == 0
 assert snap trial-grants == 0
-# Expression is visible from birth: the body bears the glyph before the
-# journey has earned anything.
 assert snap trial-borne-by == embodied
 click role:button Carve ground
 settle 3
@@ -86,9 +74,6 @@ click role:button Step world
 click role:button Step world
 click role:button Step world
 settle 5
-# Every expressing part is gone, the journey is untouched, and the pack's
-# Journeyed rule takes over: camera-facing emission at the recorded place,
-# with no face to anchor to.
 assert snap trial-embodied == []
 assert snap trial-expressing-parts == []
 assert snap trial-borne-by == journeyed
@@ -104,7 +89,6 @@ same embodied trial-grants
 remember journeyed
 capture journeyed
 viewport-pixels-change embodied journeyed
-# The journeyed marks are actually in the frame.
 click role:button Hide activity
 settle 3
 assert snap trial-visible-marks == 0
@@ -115,7 +99,6 @@ settle 3
 capture journeyed-restored
 viewport-pixels-same journeyed journeyed-restored
 same journeyed trial-visible-marks
-# Redrawing cannot grant, express or advance anything.
 click role:button Mark height
 click role:button Mark size
 settle 3

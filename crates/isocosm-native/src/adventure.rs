@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Adventures and current goals: the DM's pack, storylet and goal decisions
-//! on the shared world, with live place and polity readings beside them.
-
 use std::collections::BTreeSet;
 
 use chirograph::IntentEffect;

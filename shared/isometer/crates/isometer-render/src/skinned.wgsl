@@ -1,23 +1,14 @@
-// The skinned rung's vertex stage (hunks plan H11). `live_body.wgsl`'s
-// `VertexOut` and `fs_main` finish it, so a skinned body takes the same
-// tissue marks, light block, slab, sprite hand-off and style as rigid parts.
-// `SKIN_JOINTS` is prepended.
-
 struct Bone {
-    // Rows of the 3x4 skinning matrix, body space at rest to posed.
     x: vec4<f32>,
     y: vec4<f32>,
     z: vec4<f32>,
-    // The joint's part appearance, as rigid parts carry it per instance.
     tint: vec4<f32>,
     expression: vec4<f32>,
     expression_tail: vec4<f32>,
 };
 
 struct Skin {
-    // World from body space: origin, scale and the body's yaw.
     model: mat4x4<f32>,
-    // Sprite coverage, then the style lane.
     lanes: vec4<f32>,
     bones: array<Bone, SKIN_JOINTS>,
 };
@@ -25,7 +16,6 @@ struct Skin {
 @group(2) @binding(0)
 var<uniform> skin: Skin;
 
-// `material_colour` for every material, for a body with no table entry.
 @group(2) @binding(1)
 var<uniform> fallback: Palette;
 
@@ -41,8 +31,6 @@ fn bone_apply(bone: Bone, p: vec4<f32>) -> vec3<f32> {
     return vec3<f32>(dot(bone.x, p), dot(bone.y, p), dot(bone.z, p));
 }
 
-// `geometry::face_shade` at each axis, blended by the normal's squares
-// between them.
 fn fixed_shade(n: vec3<f32>) -> f32 {
     let q = n * n / max(dot(n, n), 1e-12);
     let x = select(0.66, 0.78, n.x > 0.0);

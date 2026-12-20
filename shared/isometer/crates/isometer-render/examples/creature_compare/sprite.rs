@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Experimental 64-pixel posed atlas sprites. Adapted from token_compare; no product integration.
 use super::gpu::{self, Gpu, Target};
 use bytemuck::{Pod, Zeroable};
 

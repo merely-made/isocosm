@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Compact replay recipes for the separately declared bodied-stock recovery.
-
 use super::*;
 use crate::{Session, history::Saved};
 use serde::{Deserialize, Serialize};

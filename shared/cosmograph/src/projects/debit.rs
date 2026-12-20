@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::simulation::State;
 
@@ -22,7 +19,6 @@ mod commands;
 mod runner;
 pub(crate) use runner::Report;
 
-/// A slot in the actual physical ledgers, rather than a rendered position.
 pub(crate) type Slot = (StockSource, Key);
 
 pub fn guard_debit(state: &State, source: StockSource, account: &str, amount: u64) -> Result<()> {

@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Place near native-edible bodies at their actual terrain contacts. This
-//! supplies geometry to the existing choice machinery, never a feeding act.
 use super::*;
 
 pub struct FoodStand {
@@ -78,8 +74,6 @@ impl Grounding<'_> {
                 facing = facing.compose(Yaw::Quarter);
             }
         }
-        // One shared budget across contacts, orientations and nearby offsets.
-        // Try exact anatomically aligned anchors first, then widen their rings.
         let mut seen = BTreeSet::new();
         for ring in (0..=SEARCH_REACH).step_by(SEARCH_STRIDE) {
             for &(anchor, facing) in &starts {

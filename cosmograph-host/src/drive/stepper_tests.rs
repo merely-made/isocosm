@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The foreground stepper against the sim (E10 step 3). A world is the
-//! foreground test world at walking speed (`cosmograph/tests/foreground_1080.rs`);
-//! a native minute answers the sim's step requests with its own provider,
-//! as a game does, so a body walks without a handback.
-
 use super::stepper::*;
 use cosmograph::{
     Command, Execution, Founding, Session,
@@ -40,8 +32,6 @@ fn world(seed: u64) -> Option<World> {
     Some(World { s, p, window, walk })
 }
 
-/// One minute with the sim's own steps answered by its provider, as a game's
-/// would be, and `handbacks` applied.
 pub(super) fn minute(s: &mut Session, handbacks: &[Handback]) {
     let (mut births, mut steps, mut terrain) = (Vec::new(), Vec::new(), Vec::new());
     loop {
@@ -66,8 +56,6 @@ pub(super) fn cells(a: [i64; 3], b: [i64; 3]) -> f64 {
 }
 
 
-/// A foreground body of the world with a walk, once the world has run up to
-/// `waits` minutes.
 fn hungry(w: &mut World, waits: u32) -> Option<(Id, Walk)> {
     for _ in 0..=waits {
         let played = w.s.sim.played(w.p);
@@ -87,23 +75,8 @@ fn median(v: &mut [f64]) -> f64 {
     v[v.len() / 2]
 }
 
-/// Minutes run for a journey to depart and land: a traveller leaves in the
-/// minute the sim decides its walk and lands at the end of the next one, so
-/// two minutes at least; four let a second decision or two come due.
 const MINUTES: u32 = 4;
 
-/// E10 step 3 over the seeds whose worlds put a hungry body with a route in
-/// the foreground. For each, from one starting state, the body is stepped and
-/// handed back each of `MINUTES` minutes, and the same state is run with the
-/// participant's window closed so the body travels out of view (D60).
-///
-/// A release run, a few minutes:
-/// `cargo test --release --lib stepper_tests -- --ignored --nocapture`
-///
-/// The stepped minutes are accepted and deterministic, and some traveller
-/// moves (the control's positive control). The two displacements do not agree
-/// within a cell and the test does not assert that they do: see the plan's
-/// Findings of 2026-11-18 for the two causes.
 #[test]
 #[ignore = "a release measurement over many founded worlds"]
 fn stepped_bodies_are_compared_with_out_of_view_travellers() {
@@ -120,7 +93,6 @@ fn stepped_bodies_are_compared_with_out_of_view_travellers() {
             (u128::from(rules.speed.unwrap().of(doc)) * u128::from(rules.tick_microseconds()) / 1_000_000_000) as f64 + 1.0
         };
 
-        // (c) the same inputs give the same handback, step by step and whole.
         let again = Walk::begin(&w.s.sim, id, &w.walk).unwrap().unwrap();
         let h = walk.handback(&w.s.sim, STEPS_PER_MINUTE).unwrap().expect("a walk that leaves its stance");
         assert_eq!(Some(&h), again.handback(&w.s.sim, STEPS_PER_MINUTE).unwrap().as_ref(), "seed {seed}");
@@ -133,7 +105,6 @@ fn stepped_bodies_are_compared_with_out_of_view_travellers() {
         assert_eq!(stepping.taken(), STEPS_PER_MINUTE);
         assert_eq!(stepping.stance(STEPS_PER_MINUTE), &h.geometry.pose);
 
-        // (a) stepped and handed back each minute: each handback accepted.
         let mut stepped = w.s.clone();
         for m in 0..MINUTES {
             let held = at(&stepped, id);
@@ -148,7 +119,6 @@ fn stepped_bodies_are_compared_with_out_of_view_travellers() {
             assert!(report.iter().any(|r| r.actor == id && r.patch.is_ok()), "seed {seed} minute {m}: {report:?}");
         }
 
-        // The control: the same state with no window, so the body travels.
         let mut away = w.s.clone();
         away.close_attention(w.p, w.window).unwrap();
         let mut meal = None;
@@ -156,7 +126,6 @@ fn stepped_bodies_are_compared_with_out_of_view_travellers() {
             minute(&mut away, &[]);
             meal = meal.or(away.sim.state().spatial_poses[&id].travel.as_ref().map(|t| t.target));
         }
-        // The sim's own in-view minute, no handback.
         let mut free = w.s.clone();
         minute(&mut free, &[]);
 

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! One actual request path for standalone/solo native table bindings and moves.
-
 use super::*;
 use isocosm_views::TableFileAction;
 use std::io::Write;
@@ -13,8 +8,6 @@ fn read_input<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, String> {
     serde_json::from_slice(&bytes).map_err(|error| format!("native table input: {error}"))
 }
 
-/// Read-only authoring context, including incomplete templates. A null
-/// participant is deliberately not an admitted Existing/Join input.
 fn export_context(ui: &UiState) -> Result<(), String> {
     let path = ui.native.export_path.text().trim();
     if path.is_empty() { return Err("choose an explicit authoring export file".into()); }

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A place read off its residents for the GM (doctrine World 10): the sim's
-//! reading, whose record carries the founding door's events (case 1032),
-//! with the names it mentions resolved.
-
 use cosmograph::{Session, schema::Id, social::ladder::PlaceReading};
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use serde::{Deserialize, Serialize};
@@ -13,7 +6,6 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlaceView {
     pub reading: PlaceReading,
-    /// The name of everyone and every group the reading mentions that has one.
     pub names: BTreeMap<Id, String>,
 }
 
@@ -29,9 +21,6 @@ fn view(session: &Session, reading: PlaceReading) -> PlaceView {
     PlaceView { reading, names }
 }
 
-/// Live place readings for a participant holding GM authority. Case 1030
-/// makes GM an authority people hold and share, and a table may have none
-/// or several; this table carries it as the DM seat, so the gate is that.
 pub fn place_readings(session: &Session, access: OrdinaryAccess) -> Result<Vec<PlaceView>, String> {
     super::super::movement::current_access(session, access)?;
     if access.seat != Seat::Dm { return Err("live place readings require GM authority".into()); }

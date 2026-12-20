@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Two disjoint bands of terrain bricks under one camera. Their boundary
-//! snaps to an outer brick edge so promotion never leaves overlapping cells.
 use super::{BrickSource, FramedBricks, coordinates, framed_bricks};
 use crate::SlabCamera;
 use isometer_space::volume::{Volume, chart::Tile};
@@ -28,7 +23,6 @@ pub struct BandStats {
 pub struct Band<'a> {
     world: &'a TerrainBands,
     cell: i64,
-    // x/z bounds of the fine square, half open, relative to the root centre.
     inner: [[i64; 2]; 2],
     fine: bool,
     bounds: Option<[[i16; 3]; 2]>,
@@ -83,8 +77,6 @@ impl TerrainBands {
         self.layers.get_mut().clear();
         Ok(())
     }
-    /// Finest useful grain and two independent slot budgets. Only increase
-    /// both grains when one of the two would omit visible bricks.
     pub fn frame(
         &mut self,
         camera: SlabCamera,
@@ -92,8 +84,6 @@ impl TerrainBands {
         capacity: [usize; 2],
     ) -> Result<([Band<'_>; 2], [FramedBricks; 2], BandStats), String> {
         self.prepare(camera, initial)?;
-        // A long pan inside one enormous site must not retain every sampled
-        // column. Keep at most a few frames of lookup work between evictions.
         if self.layers.get_mut().len() > 4 * (capacity[0] + capacity[1]).max(1) {
             self.layers.get_mut().clear();
         }
@@ -120,8 +110,6 @@ impl TerrainBands {
         loop {
             let outer = 2 * cell;
             let edge = 8 * outer;
-            // Snap the centre to the nearest outer-brick boundary. A square
-            // at least one brick wide follows even a very close camera.
             let centre = [camera.centre[0], camera.centre[2]]
                 .map(|v| (v / edge as f32).round() as i64 * edge);
             let radius = ((camera.half_height * 0.6 / edge as f32).ceil().max(1.) as i64) * edge;
@@ -175,7 +163,6 @@ impl TerrainBands {
             for (band, frame) in bands.iter().zip(&frames) {
                 let e = 8 * band.cell;
                 for key in &frame.keys {
-                    // Site edges need not coincide with brick edges.
                     for x in [0, e - band.cell] {
                         for z in [0, e - band.cell] {
                             if let Some((v, _)) =

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use crate::{Result, rules::Rules, schema::{Key, Ledger}, social::Work};
@@ -9,7 +6,6 @@ use crate::{Result, rules::Rules, schema::{Key, Ledger}, social::Work};
 #[serde(deny_unknown_fields)]
 pub struct Step { pub progress: u64, pub spend: Ledger }
 
-/// Every admitted work step and its stocks are authored, never interpolated.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Definition {

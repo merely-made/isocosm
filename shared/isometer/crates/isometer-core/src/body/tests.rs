@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Body-document unit tests. Split from `body.rs` at the 600-line ceiling,
-//! same module, a separate file, per the `places/bricks/tests.rs` precedent.
-
 use super::*;
 
 fn seed_body() -> BodyDocument {
@@ -16,8 +7,6 @@ fn seed_body() -> BodyDocument {
 #[test]
 fn root_sits_at_origin() {
     let body = seed_body();
-    // The root's *pivot* is the origin, so a body is centred on it rather
-    // than cornered at it, and the midline is genuinely zero.
     assert_eq!(body.world_pivot(body.root), Some([0, 0, 0]));
     assert_eq!(body.world_offset(body.root), Some([-2, -2, -2]));
 }
@@ -45,7 +34,6 @@ fn attaching_extends_the_collision_box() {
 #[test]
 fn attaching_moves_the_centre_of_mass() {
     let mut body = seed_body();
-    // A lone body's centre of mass is its pivot, which is the origin.
     let equal = |_| 1_000;
     assert_eq!(body.centre_of_mass(equal), [0, 0, 0]);
 
@@ -61,7 +49,6 @@ fn attaching_moves_the_centre_of_mass() {
     )
     .unwrap();
 
-    // Equal masses at [0,0,0] and [10,0,0]: halfway between.
     assert_eq!(body.centre_of_mass(equal), [5, 0, 0]);
 }
 
@@ -92,9 +79,6 @@ fn yaw_rotates_child_offsets_exactly() {
             None,
         )
         .unwrap();
-    // The hand's own offset is rotated by the arm's quarter turn. Pivots
-    // chain exactly as corners used to, but now a rotation swings a part
-    // about its own centre instead of flinging it off its corner.
     assert_eq!(body.world_pivot(hand), Some([4, 0, -4]));
 }
 
@@ -128,7 +112,6 @@ fn nested_yaw_accumulates_up_the_chain() {
 
     assert_eq!(body.world_yaw(body.root), Some(Yaw::Zero));
     assert_eq!(body.world_yaw(arm), Some(Yaw::Quarter));
-    // Quarter turn at the shoulder plus a half turn at the wrist.
     assert_eq!(body.world_yaw(hand), Some(Yaw::ThreeQuarter));
 }
 

@@ -1,13 +1,9 @@
-//! The probe's GPU arm: the scene's own picture of the headed board.
-
 use super::*;
 
-/// The scene's own picture of the board at `headroom`, drawn on the GPU.
 pub(super) fn render(ui: &UiState, camera: SlabCamera, headroom: u32) -> Option<Vec<u8>> {
     render_scene(ui, camera, Some(headroom))
 }
 
-/// The same frame with its terrain omitted, so the gate can detect it.
 pub(super) fn render_empty(ui: &UiState, camera: SlabCamera) -> Option<Vec<u8>> {
     render_scene(ui, camera, None)
 }

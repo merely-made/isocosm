@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 #[path = "runtime_pin/worlds.rs"]
 #[allow(dead_code)]
 mod worlds;
@@ -65,7 +62,6 @@ fn the_generated_spatial_clock_and_placements_survive_handoff_and_reopen() {
     let runtime = Runtime::bench_placed(founded, worlds::RATE).unwrap();
     let participant = runtime.interim().participant;
     runtime.world().command(cosmograph::Command::Take { participant, critter: actor }).unwrap();
-    // Refresh the fixture's saved continuation over the selected native binding.
     let saved = runtime.save_game().into_world_save().unwrap();
     let runtime = Runtime::resume_world(saved, worlds::RATE, None).unwrap();
     assert!(runtime.spatial().members.contains_key(&runtime.critter().unwrap()));
@@ -224,8 +220,6 @@ fn another_sections_publication_does_not_lose_pending_input() {
 fn saving_after_an_endpoint_turn_keeps_its_newer_section() {
     let runtime = worlds::offered();
     let world = runtime.world();
-    // The endpoint's section contains the whole saved loop. Changing it
-    // models another door publishing between this driver's calls.
     let mut game = runtime.save_game().spatial;
     game.continuation.as_mut().unwrap().fault = Some("endpoint refusal".into());
     let bytes = serde_json::to_vec(&game).unwrap();

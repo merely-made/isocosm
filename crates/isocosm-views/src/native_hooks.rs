@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Current DM goal and polity readings, separate from historical map facts.
-
 use cambium::{el,text,lens,clickable,caret_text_field,TextInput};
 use cosmograph_overlay::vtt::HookIntent;
 use isocosm_native::native::hooks::GoalHook;

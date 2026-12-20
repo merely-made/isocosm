@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Execution, directing::interim::{Interim, Pace, Start}, directing::readings::Mode};
 use cosmograph_overlay::{EntityHandle, Intent, IntentEnvelope, ParticipantHandle, Tick,
     mesocosm::{BirthAnswer, CheckpointAnswer, CheckpointAnswerKind, MesocosmIntent}};
@@ -16,8 +13,6 @@ const PACE: Pace = Pace { round: 1, scoring: 1 };
 fn held() -> Runtime {
     let mut candidate = native_fixture::candidate_with_played("test:offered-cycle", 1);
     candidate.genesis.rules.epoch_ticks = 6;
-    // The first round's birth needs a choice on the first tick (D19 paces
-    // played worlds).
     for l in candidate.genesis.lineages.values_mut() {
         l.decides = None;
     }
@@ -94,8 +89,6 @@ fn failed_publish_does_not_mark_world_revision_clean() {
     world.install_commit_gate(Rc::new(RejectPublication {
         rejected: rejected.clone(), calls: calls.clone(),
     })).unwrap();
-    // An identical section bypasses the gate. Change actual saved product
-    // state so the refusal exercises the publication path.
     runtime.borrow_mut().driver.product_mut().fault = Some("publication control".into());
     runtime.borrow_mut().publish();
     assert_eq!(calls.get(), 1);

@@ -1,12 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use isometer_mesh::PartMesh;
 use vertex::part_vertices;
 
-/// Keep uploads in encoder order so independent passes can share GPU draw
-/// buffers without a queue write changing a pass recorded earlier.
 pub(crate) fn upload_in_order(
     device: &wgpu::Device,
     encoder: &mut wgpu::CommandEncoder,

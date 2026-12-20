@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 6's X3: computed amounts as bounded expression trees (ruling
-//! 268), resolved by each act before it stages anything.
-
 use cosmograph::{
     Execution, Founding, Session, Simulation, rules::*, schema::Id, simulation::Outcome,
 };
@@ -132,7 +126,6 @@ fn an_act_moves_what_its_amount_comes_to_and_never_less_than_nothing() {
     let body = sim.state().population.get(actor).unwrap();
     assert_eq!(body.accounts["world:soil"], held + 5);
     assert_eq!(sim.state().sites[&place].accounts["world:soil"], 5);
-    // A negative amount resolves to nothing: accepted, nothing moves.
     let r = sim.execute(actor, None, "test:less", None);
     assert_eq!(r.outcome, Outcome::Accepted);
     assert_eq!(sim.state().sites[&place].accounts["world:soil"], 5);
@@ -184,7 +177,6 @@ fn draws_key_by_the_act_and_stay_in_range() {
             let body = sim.state().population.get(actor).unwrap();
             body.accounts.get("world:soil").copied().unwrap_or(0)
         };
-        // The members, after the world's own body at each of three sites.
         (3..27)
             .map(|actor| {
                 let before = held(&sim, actor);

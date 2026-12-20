@@ -1,17 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A process applied to every member of a state at once, the aggregate form
-//! of the sim plan's §3.1. What queries read and effects do is `meaning`'s,
-//! shared with the individual runner. What is the crowd's own: it refuses
-//! anything that depends on identity (risk, relations, noted events, and a
-//! target outside a meal), and a site ledger carries every member of the
-//! state. Every member reads its site as the pass began and as its own act
-//! has written it (ruling 454), binds its part as the core does (ruling
-//! 338), keeps its act's values, and reads the draws the crowd fixed for
-//! the members its act stands for. A pass's takes of a site are planned
-//! first and shared out where they would take more than it holds.
-
 use crate::{
     Result,
     meaning::{self, Named, Parties, Scene, credit, debit},
@@ -33,8 +19,6 @@ use crate::{
     schedule::edible,
 };
 
-/// A birth an act made, its children not yet drawn: a brood's or a
-/// clutch's shares, or a severed bud, of a parent as the birth left it.
 pub(in crate::probe) enum Pending {
     Hatch {
         lineal: Lineal,
@@ -54,16 +38,12 @@ pub(in crate::probe) enum Pending {
     },
 }
 
-/// What a meal took of its prey: a bite of the part it landed on, or of
-/// its ledger where it keeps no parts, or a part whole (516).
 #[derive(Clone, Debug)]
 pub(in crate::probe) enum Took {
     Bite(Ledger),
     Whole(PartId),
 }
 
-/// One state's members as an accepted act leaves them, with what its meal
-/// took and what its lineage learned.
 pub(in crate::probe) struct Acted {
     pub member: Entity,
     pub took: Option<Took>,
@@ -71,7 +51,6 @@ pub(in crate::probe) struct Acted {
     pub born: Vec<Pending>,
 }
 
-/// Zero entries dropped: no query and no inspection tells absent from zero.
 pub(super) fn normalize(mut e: Entity) -> Entity {
     e.accounts.retain(|_, v| *v != 0);
     e
@@ -81,10 +60,8 @@ fn no_relations(_: &Key) -> Result<bool> {
     Err("the crowd keeps no relations".into())
 }
 
-/// The lineages a crowd's bodies develop from, where they have bodies.
 pub(super) type Lineages<'a> = Option<&'a BTreeMap<Key, Lineage>>;
 
-/// What one member, or a site alone, shows a query.
 pub(super) struct Seen<'a> {
     pub member: Option<&'a Entity>,
     pub site: &'a Site,
@@ -109,7 +86,6 @@ impl Seen<'_> {
     pub(super) fn holds(&self, q: &Query) -> Result<bool> {
         Ok(meaning::read(q, &self.scene(None))?.0)
     }
-    /// As `holds`, with the part `p` binds in the member (ruling 338).
     pub(super) fn holds_for(&self, p: &Process, q: &Query) -> Result<bool> {
         let part = p.expresses().and_then(|f| expressing(self.member?, f));
         Ok(meaning::read(q, &self.scene(part))?.0)
@@ -119,22 +95,14 @@ impl Seen<'_> {
     }
 }
 
-/// One state's act: whom it stands for and what it reads beyond them.
 pub(super) struct Act<'a> {
-    /// The site as the pass began.
     pub start: &'a Site,
     pub count: u64,
     pub tick: Tick,
     pub rules: &'a Rules,
     pub lineages: Lineages<'a>,
-    /// Each slot's draw, fixed for the members the act stands for.
     pub draws: &'a BTreeMap<u8, u64>,
-    /// The genesis seed where the caller has it, which strain reads the
-    /// weather by (case 1215); without it a strain read is an error.
     pub seed: Option<u64>,
-    /// A meal's prey as the pass began, the matter the meal's share takes
-    /// of it (ruling 454), and the part the bite lands on where the prey
-    /// keeps its matter in parts (ruling 459).
     pub meal: Option<(&'a Entity, &'a Ledger, Option<PartId>)>,
 }
 
@@ -179,7 +147,6 @@ fn identity_bound(p: &Process, meal: bool) -> bool {
         })
 }
 
-/// Whether a query reads a target, which a hunt decides for its prey.
 pub(super) fn binds_target(q: &Query) -> bool {
     match q {
         Query::SoilContact(kind) => *kind == crate::ecology::soil::Contact::Root,
@@ -202,7 +169,6 @@ pub(super) fn binds_target(q: &Query) -> bool {
     }
 }
 
-/// A mood's needs may read the site's conditions, so it counts as a read.
 fn reads_site(q: &Query) -> bool {
     matches!(
         q,
@@ -221,8 +187,6 @@ fn reads_site(q: &Query) -> bool {
     )
 }
 
-/// Whether `p` reads nothing of the site and takes nothing from it, so what
-/// it makes of a member does not depend on the site.
 pub(super) fn site_free(p: &Process) -> bool {
     let takes = |e: &Effect| {
         matches!(
@@ -239,10 +203,6 @@ pub(super) fn site_free(p: &Process) -> bool {
     !p.requires.iter().any(reads_site) && !p.commitments.iter().chain(&p.effects).any(takes)
 }
 
-/// Applies `p` to `count` members sharing state `e` at `site`, reading the
-/// site as the pass began, `start`. `Ok(None)` is the core's blocked
-/// outcome and changes nothing; on success the site is updated and the
-/// members' new state returned.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply(
     p: &Process,
@@ -268,8 +228,6 @@ pub(super) fn apply(
     Ok(act(p, e, site, run, a)?.map(|done| done.member))
 }
 
-/// A feeding process's meal: its first effect, or the one bite both arms
-/// of a leading guard take, whole or not (516).
 pub(super) fn meal_of(p: &Process) -> Option<&Effect> {
     let first = p.effects.first()?;
     let Effect::When {
@@ -303,7 +261,6 @@ pub(super) fn meal_of(p: &Process) -> Option<&Effect> {
     }
 }
 
-/// Applies `p` as `apply` does, with the draws and the meal of `a`.
 pub(super) fn act(
     p: &Process,
     e: &Entity,
@@ -314,7 +271,6 @@ pub(super) fn act(
     if p.port_feeding.as_ref().is_some_and(|f| f.meal.is_some()) {
         return Err("partitioned intake requires the native individual/grouped runner".into());
     }
-    // This exact evaluator has no individual child IDs for drawing morphology.
     let varied_birth = |e: &Effect| matches!(e, Effect::Birth { .. });
     if identity_bound(p, a.meal.is_some())
         || (a.rules.inherited_variation != 0 && p.commitments.iter().chain(&p.effects)
@@ -332,8 +288,6 @@ pub(super) fn act(
         rules: a.rules,
         lineages: a.lineages,
     };
-    // A query of the prey is the hunt's, which chose it; a query that errs
-    // blocks, as it does in the core.
     for q in p.requires.iter().filter(|q| !binds_target(q)) {
         if !seen.holds_for(p, q).unwrap_or(false) {
             return Ok(None);
@@ -385,8 +339,6 @@ pub(super) fn act(
     }))
 }
 
-/// Whether every requirement of `p` holds for `e` on `target`, read with
-/// the target bound and its relation to `e` as `related` answers.
 pub(super) fn holds_on(
     p: &Process,
     (e, target): (&Entity, &Entity),
@@ -411,10 +363,6 @@ pub(super) fn holds_on(
         }))
 }
 
-/// A related act (ruling 554): `p` for one member `e` on `target`, a body
-/// it is related to as `related` answers, every requirement read with the
-/// target bound, as the core reads it. Returns the member and the target as
-/// the act leaves them, or `None` where it is blocked.
 pub(super) fn act_on(
     p: &Process,
     (e, target): (&Entity, &Entity),
@@ -476,8 +424,6 @@ pub(super) fn act_on(
     Ok(Some((acted, target)))
 }
 
-/// Each draw slot `p` reads and its bound; a slot read under two bounds is
-/// one the crowd cannot fix one draw for.
 pub(super) fn slots(p: &Process) -> Result<BTreeMap<u8, u64>> {
     fn walk(x: &Expr, slots: &mut BTreeMap<u8, u64>) -> Result<()> {
         if let Expr::Draw { below, slot } = x
@@ -502,8 +448,6 @@ pub(super) fn slots(p: &Process) -> Result<BTreeMap<u8, u64>> {
     Ok(slots)
 }
 
-/// What a hunt's meal, its first effect, asks of its prey for a hunter in
-/// state `e`, read of the hunter and its site as the pass began.
 pub(super) fn mouthful(
     p: &Process,
     e: &Entity,

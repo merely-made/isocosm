@@ -1,29 +1,18 @@
-//! Cover and line of effect, drawn the way each edition draws its lines
-//! through the occupancy view with `isometer-space`'s exact segment walk
-//! (World 6: the render side's occlusion volume is never read for rules).
-//!
-//! Points are in half cells: a body's space is its squares by its size's
-//! band of height, and its corners and centre fall on half-cell points.
-
 use super::{BoardView, Cell, Edition, Size, body_box};
 use isocosm_core::lattice::{Lattice, Spot};
 use isometer_space::places::segment;
 
-/// A body on the board: the spot its space's low corner square stands at,
-/// and its size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BodySpace {
     pub spot: Spot,
     pub size: Size,
 }
 
-/// 5e cover (SRD, Combat): the degree an obstacle gives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Cover5e {
     None,
     Half,
     ThreeQuarters,
-    /// Can't be targeted directly.
     Total,
 }
 
@@ -41,7 +30,6 @@ impl Cover5e {
         }
     }
 
-    /// The bonus to AC and Dexterity saving throws.
     pub fn bonus(self) -> i64 {
         match self {
             Cover5e::None | Cover5e::Total => 0,
@@ -51,8 +39,6 @@ impl Cover5e {
     }
 }
 
-/// PF2e cover (Player Core): lesser, standard and greater; `Total` when no
-/// line of effect remains.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum CoverPf2e {
     None,
@@ -77,8 +63,6 @@ impl CoverPf2e {
         }
     }
 
-    /// The circumstance bonus to AC (standard and greater also to Reflex
-    /// against areas and to Stealth).
     pub fn bonus(self) -> i64 {
         match self {
             CoverPf2e::None | CoverPf2e::Total => 0,
@@ -96,7 +80,6 @@ fn space(edition: Edition, lattice: &Lattice, body: BodySpace) -> Box3 {
     body_box(lattice, band, body.spot, body.size)
 }
 
-/// A box's eight corners in half cells.
 fn corners(b: Box3) -> [[i64; 3]; 8] {
     std::array::from_fn(|i| [0, 1, 2].map(|k| 2 * b[(i >> k) & 1][k]))
 }
@@ -105,9 +88,6 @@ fn centre(b: Box3) -> [i64; 3] {
     [0, 1, 2].map(|k| b[0][k] + b[1][k])
 }
 
-/// Cell centres of a box in half cells: every cell along an axis of up to
-/// four, else four spread from end to end, so a large body's line of
-/// effect costs at most 64 points a side.
 fn cell_centres(b: Box3) -> impl Iterator<Item = [i64; 3]> {
     let along = move |k: usize| -> Vec<i64> {
         let n = b[1][k] - b[0][k];
@@ -132,12 +112,9 @@ fn inside(b: &Box3, c: &[i64; 3]) -> bool {
     (0..3).all(|k| b[0][k] <= c[k] && c[k] < b[1][k])
 }
 
-/// Lines through the view between bodies, with what may stop them.
 struct Lines<'a, V: BoardView> {
     view: &'a V,
     others: Vec<(Box3, Size)>,
-    /// Terrain the attacker stands right behind (within a cell of its
-    /// space) shields nobody from it: PF2e's archer at an arrow slit.
     at_hand: Option<Box3>,
 }
 
@@ -149,12 +126,10 @@ impl<V: BoardView> Lines<'_, V> {
                 .is_some_and(|h| cells.iter().all(|c| inside(&h, c)))
     }
 
-    /// Whether terrain stops the line `a`..`b`.
     fn by_terrain(&self, a: [i64; 3], b: [i64; 3]) -> bool {
         !segment(a, b, 2, |cells| self.terrain(cells))
     }
 
-    /// The largest body the line `a`..`b` passes through, if any.
     fn by_body(&self, a: [i64; 3], b: [i64; 3]) -> Option<Size> {
         let mut largest = None;
         segment(a, b, 2, |cells| {
@@ -168,26 +143,11 @@ impl<V: BoardView> Lines<'_, V> {
         largest
     }
 
-    /// Line of effect: some clear line between a cell of one space and a
-    /// cell of the other.
     fn reach(&self, from: Box3, to: Box3) -> bool {
         cell_centres(from).any(|a| cell_centres(to).any(|b| !self.by_terrain(a, b)))
     }
 }
 
-/// The cover `target` has against `attacker`, as `edition`'s grade
-/// ([`Cover5e::grade`], [`CoverPf2e::grade`]), with `others` the bodies
-/// that may stand between.
-///
-/// 5e draws from a corner of the attacker's space, the attacker choosing
-/// the corner, to the eight corners of the target's: none blocked is no
-/// cover, up to half of them half cover, more than half three-quarters
-/// while a line of effect remains, else total; bodies alone give no more
-/// than half. PF2e draws one line from centre to centre: terrain on it is
-/// standard cover, a body lesser (standard when that body is two or more
-/// sizes larger than both); a target whose every corner is hidden from the
-/// attacker's centre while a line of effect remains has greater cover, and
-/// none remaining is total.
 pub fn cover(
     edition: Edition,
     view: &impl BoardView,
@@ -268,9 +228,6 @@ pub fn cover(
 }
 
 impl super::Readings {
-    /// [`cover`], kept in the target spot's memo by the attacker's spot
-    /// until the view changes or a body moves ([`super::Readings::clear_cover`]).
-    /// A target standing on no spot of the readings is read without a memo.
     pub fn cover(
         &mut self,
         edition: Edition,

@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's keymap (sim-host plan H4, rulings 954 and 955): what a press or
-//! a current pick asks of the world. The player directs and never drives
-//! (671, 679), so no key moves, eats or digs. E and Space nudge toward the
-//! focused thing or the played site, S speciates; while a question stands the
-//! keys narrow to its answers (Enter carries on, T takes the body on offer);
-//! at the trait board R commits the selected offer; with dev keys live, X ends
-//! the epoch, F forces a birth, K kills and G places matter. A primary click on
-//! a current pick nudges toward it. Keys that only move host state (camera,
-//! inspection, the dev clock, the board cursor, the hint menu) are the window's.
-
 use cosmograph::schema::Id;
 use cosmograph_host::drive::{Button, Context, Named, Pick, Press};
 use cosmograph_host::world::World;
@@ -23,11 +10,9 @@ use cosmograph_overlay::{CandidateHandle, EntityHandle, Intent, ParticipantHandl
 use super::{Envelope, Mesocosm, session};
 use crate::succession::{Checkpoint, Occasion};
 
-/// Matter a dev G key places at the played site, in milligrams.
 pub const DEV_PLACE_MG: u64 = 5_000;
 
 impl Mesocosm {
-    /// Stamps an intent for the world's current tick and the participant.
     pub(super) fn envelope(&self, world: &World, intent: MesocosmIntent) -> Envelope {
         Envelope {
             tick: Tick(session(world).sim.state().tick),
@@ -52,8 +37,6 @@ impl Mesocosm {
         }
         if let Some(checkpoint) = &self.checkpoint {
             let reading = self.question_reading(world, Vec::new()).ok()?;
-            // The heir is read from the list the player is shown, which the
-            // admission also uses: a kin out of sight is not on it.
             let shown = reading.checkpoint.as_ref().unwrap_or(checkpoint);
             return offered_answer(checkpoint, &reading, critter, press)
                 .map(|intent| heir_at(intent, shown, context.row));
@@ -92,7 +75,6 @@ impl Mesocosm {
     }
 }
 
-/// What a nudge is aimed at: the focused thing, else the played critter's site.
 pub fn nudge(critter: Id, site: Id, focus: Option<Id>, meaning: NudgeMeaning) -> MesocosmIntent {
     let target = match focus.filter(|thing| *thing != critter) {
         Some(thing) => NudgeTarget::Thing(EntityHandle(thing)),
@@ -101,9 +83,6 @@ pub fn nudge(critter: Id, site: Id, focus: Option<Id>, meaning: NudgeMeaning) ->
     MesocosmIntent::Nudge(Nudge { entity: EntityHandle(critter), target, meaning })
 }
 
-/// The answer a press gives while a checkpoint stands: Enter carries on (keep
-/// the parent, take the first heir, close the boundary), T takes the body on
-/// offer.
 fn answer(checkpoint: &Checkpoint, critter: Option<Id>, press: &Press) -> Option<MesocosmIntent> {
     let take = match press {
         Press::Named(Named::Enter) => false,
@@ -121,8 +100,6 @@ fn answer(checkpoint: &Checkpoint, critter: Option<Id>, press: &Press) -> Option
     Some(MesocosmIntent::Checkpoint(CheckpointAnswer { entity: EntityHandle(entity), kind }))
 }
 
-/// A loss's answer takes the heir the cursor is on, in the list's order
-/// (lineage-rounds D4); the first when the cursor is past the list.
 fn heir_at(intent: MesocosmIntent, checkpoint: &Checkpoint, row: usize) -> MesocosmIntent {
     match (intent, checkpoint.heirs.get(row)) {
         (MesocosmIntent::Checkpoint(CheckpointAnswer { entity, kind: CheckpointAnswerKind::Death(_) }), Some(heir)) =>
@@ -132,7 +109,6 @@ fn heir_at(intent: MesocosmIntent, checkpoint: &Checkpoint, row: usize) -> Mesoc
     }
 }
 
-/// Apply the same disclosure projection used by native checkpoint admission.
 fn offered_answer(saved: &Checkpoint, reading: &crate::continuation::LoopReading,
     critter: Option<Id>, press: &Press) -> Option<MesocosmIntent> {
     if let Some(checkpoint) = &reading.checkpoint { return answer(checkpoint, critter, press); }
@@ -143,7 +119,6 @@ fn offered_answer(saved: &Checkpoint, reading: &crate::continuation::LoopReading
     None
 }
 
-/// Offer `index` of the boundary's review as an answer; offer 0 is the status quo.
 pub fn revision(critter: Option<Id>, index: usize) -> MesocosmIntent {
     MesocosmIntent::Checkpoint(CheckpointAnswer {
         entity: EntityHandle(critter.unwrap_or_default()),

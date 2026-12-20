@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Inspect refusals without changing the recorded world or its budgets.
 use super::*;
 use cosmograph::spatial::{embodiment as body, foraging};
 

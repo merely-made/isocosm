@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! An explicit DM decision over a genuine native goal thread.
-
 use super::*;
 use crate::native_table::{NativeTable,table_digest};
 use cosmograph::Execution;
@@ -43,7 +38,6 @@ pub(crate) fn apply_native_hook(state:&mut GameSnapshot,result:&NativeHookResolv
 }
 
 impl HostSession {
-    /// This authoring door belongs to the actual host, never to a peer name.
     pub fn native_hook(&mut self,envelope:&VttIntentEnvelope)->Result<Vec<Outbound>,String> {
         let world=self.state.native.as_ref().ok_or("hook needs a native campaign")?;
         let table=self.state.native_table.as_ref().ok_or("hook needs an admitted native table")?;

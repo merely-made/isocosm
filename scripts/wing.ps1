@@ -1,13 +1,9 @@
-# Parse the positional product ourselves so Cargo flags such as -p cannot
-# bind to a PowerShell parameter abbreviation.
 $Product = if ($args.Count -gt 0) { $args[0] } else { '' }
 if ($Product -notin @('isocosm', 'mesocosm', 'eponym', 'formats', 'integration')) {
     throw 'Usage: wing.ps1 <isocosm|mesocosm|eponym|formats|integration> [cargo arguments]'
 }
 $CargoArguments = @($args | Select-Object -Skip 1)
 
-# Enter the selected workspace so Cargo discovers that product's config,
-# assets and lockfile. Tabletop-only local patches must not leak into children.
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $workspacePath = switch ($Product) {

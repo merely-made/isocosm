@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Same recipe, cached live meshes versus experimental colour+depth sprites.
-//! Run in release. Measures this renderer probe, not the full application.
 #[path = "token_compare/gpu.rs"]
 mod gpu;
 #[path = "token_compare/sprite.rs"]

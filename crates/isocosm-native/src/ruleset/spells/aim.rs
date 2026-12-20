@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Resolve against native occupancy before a strike removes any cover.
-
 use super::*;
 use cosmograph::hunks::SectionGrid;
 use isocosm_core::lattice::Lattice;
@@ -100,8 +95,6 @@ impl Site {
         world::standing(session, self.id, frame::point(session, sections, target)?)
     }
 
-    /// Use the edition's existing three-axis reach and straight section walk.
-    /// A solid at the endpoint is a legal object, not its own obstruction.
     pub(super) fn check(&self, session: &Session, to: Point, feet: u32) -> Result<(), String> {
         self.inside(to)?;
         let reach = u64::from(feet) * u64::from(self.scale.cells_per_square)
@@ -132,8 +125,6 @@ impl Site {
         Ok(true)
     }
 
-    /// A calibrated square must fit the native edit bounds. Check this
-    /// before walking a user-supplied vertical distance in that scale.
     pub(super) fn check_section(
         &self,
         session: &Session,
@@ -144,9 +135,6 @@ impl Site {
         self.check(session, at, feet)
     }
 
-    /// Resolve AC from the same entire section the hit will damage. Only the
-    /// selected material determines ignition. Held and moving items cannot
-    /// be selected through a ground cell: sections_in returns settled solids.
     pub(super) fn object(&self, session: &Session, at: Point) -> Result<(i64, bool), String> {
         self.check_section(session, at, 120)?;
         let found = session.sim.sections_in(self.id, self.grid, &cell(at)?)?;
@@ -176,8 +164,6 @@ impl Site {
         Ok((i64::from(stats.ac), burns))
     }
 
-    /// The pack stands a sphere at a grid corner. Use the actual centre for
-    /// range and cover, not merely the user's cell somewhere in its square.
     pub(super) fn centre(&self, session: &Session, shape: &Shape) -> Result<Point, String> {
         let Shape::Sphere { centre, .. } = shape else {
             return Err("Shatter requires a sphere".into());
@@ -191,9 +177,6 @@ impl Site {
         Ok(*centre)
     }
 
-    /// BTreeMap order fixes which save receives each die. A body outside
-    /// the edition, absent from this site or unplaced has no attackable
-    /// edition position. Never use the rules map's placeholder coordinates.
     pub(super) fn affected(
         &self,
         session: &Session,

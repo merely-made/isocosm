@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Command, Execution, Founding, Session};
 
@@ -33,7 +30,6 @@ fn an_authored_faction_is_a_polity_with_no_members_yet() {
     assert_eq!(id, next);
     assert!(polity.constitution.members.is_empty());
     assert_eq!(polity.authored.as_ref().unwrap().name, "The Eel Cult");
-    // Again is nothing new; otherwise is refused.
     assert_eq!(
         s.command(Command::Assert(Assertion::Faction(eels())))
             .unwrap(),

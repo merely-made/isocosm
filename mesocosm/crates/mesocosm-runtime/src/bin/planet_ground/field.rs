@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Observations for a site survey on one running world.
 use super::{Branch, Result, observation};
 use cosmograph::flows::{Flow, Holder, MadeBy};
 use serde_json::{Value, json};
@@ -78,8 +74,6 @@ pub(super) fn frame(branch: &Branch, flows: &[Flow], site: u64) -> Result<Value>
         for n in 0..flow.count {
             let from = flow.from.0.body().map(|id| id + n);
             let to = flow.to.0.body().map(|id| id + n);
-            // A resident can exchange or graze and then depart in this round.
-            // Its journey still names the ground where the transfer happened.
             let place = |id| {
                 let body = state.population.get(id)?;
                 body.resident_site().or_else(|| {

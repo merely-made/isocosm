@@ -1,28 +1,13 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The host's side of the handle on a lineage with no critter body (cases
-//! 1216, 1221, 1223, 1226): the held lines and what befell them in the
-//! continuation pane, and the keys that steer. 1 to 4 switch the first held
-//! surface's rot, feed, leak and enter genes; 9 and 0 lower and raise the
-//! shift of the held world-class lineage by a degree. `=` and `-` are the
-//! camera's zoom, so the shift takes the free digits beside the genes'.
-
 use super::Host;
 use mesocosm_runtime::continuation::{HeldLine, LoopAnswer, LoopReading};
 use cosmograph::directing::interim::Happening;
 use std::collections::BTreeSet;
 use winit::keyboard::Key;
 
-/// The gene each of keys 1 to 4 switches.
 pub(super) const GENE_KEYS: [(&str, &str); 4] =
     [("1", "gene:rot"), ("2", "gene:feed"), ("3", "gene:leak"), ("4", "gene:enter")];
-/// The keys that lower and raise a world-class lineage's shift.
 pub(super) const SHIFT_KEYS: [(&str, i32); 2] = [("9", -1), ("0", 1)];
 
-/// The answer a key gives of what `reading` holds, if it gives one: a gene
-/// switched on the first held surface, or the first held world-class
-/// lineage's shift moved a degree and kept within its bound.
 pub(super) fn key_answer(reading: &LoopReading, key: &str) -> Option<LoopAnswer> {
     if let Some((_, gene)) = GENE_KEYS.iter().find(|(name, _)| *name == key) {
         let HeldLine::Surface(held) = reading.held.iter().find(|line| matches!(line, HeldLine::Surface(_)))? else {
@@ -48,12 +33,10 @@ impl Host {
         self.runtime.sim().state().lineages.get(lineage).map(|line| line.kingdom.clone()).unwrap_or_default()
     }
 
-    /// The words of a hold answer, for the choice's row.
     pub(super) fn hold_label(&self, lineage: &str) -> String {
         format!("hold {} {}", mesocosm_views::kingdom_word(&self.kingdom_of(lineage)), mesocosm_views::short_key(lineage))
     }
 
-    /// The pane's facts about what is held and what befell it: a line each.
     pub(super) fn held_facts(&self, reading: &LoopReading) -> Vec<(String, String)> {
         let kingdom = |key: &str| self.kingdom_of(key);
         let mut facts: Vec<(String, String)> = reading.held.iter().map(|line| {
@@ -75,7 +58,6 @@ impl Host {
         facts
     }
 
-    /// Keys 1 to 4, 9 and 0, while the loop reads something they steer.
     pub(super) fn try_holding_key(&mut self, key: &Key) -> bool {
         let Key::Character(c) = key else { return false };
         if !GENE_KEYS.iter().any(|(name, _)| *name == c.as_str()) && !SHIFT_KEYS.iter().any(|(name, _)| *name == c.as_str()) {

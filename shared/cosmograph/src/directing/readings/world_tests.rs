@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::lineage::boundary;
 use crate::{Execution, Founding, Session, directing::found::Played, history::Command,
@@ -15,7 +12,6 @@ fn world(seed: u64) -> Session {
     Session::new(founding(seed).generate().unwrap(), Execution::Individuals).unwrap()
 }
 
-/// Ends every living body `doomed` names.
 fn kill(session: &mut Session, doomed: impl Fn(&Entity) -> bool) {
     for group in session.sim.state.population.groups.values_mut() {
         if group.entity.alive && doomed(&group.entity) { group.entity_mut().alive = false; }
@@ -50,7 +46,6 @@ fn a_lineage_with_no_living_members_left_is_extinct() {
     assert_eq!(only(&found, |r| matches!(r, Raised::Extinct { .. })),
         vec![&Raised::Extinct { lineage: lost.clone() }]);
     assert!(only(&found, |r| matches!(r, Raised::Bloomed { .. } | Raised::Turned { .. })).is_empty());
-    // What had no matter before cannot bloom, and nothing was extinct that was never alive.
     let back = raised(&after.sim, &before.sim);
     assert!(only(&back, |r| matches!(r, Raised::Bloomed { .. } | Raised::Extinct { .. }))
         .iter().all(|r| !matches!(r, Raised::Bloomed { lineage, .. } | Raised::Extinct { lineage } if *lineage == lost)));
@@ -88,7 +83,6 @@ fn a_region_that_stood_and_lost_every_body_has_fallen() {
     assert!(!fell.is_empty());
     let sites = regions(&after.sim).into_iter().find(|r| r.collapsed).unwrap().sites;
     assert_eq!(fell[0], &Raised::Fell { sites });
-    // A region already fallen is not a new fall.
     assert!(only(&raised(&after.sim, &after.sim), |r| matches!(r, Raised::Fell { .. })).is_empty());
     assert!(only(&raised(&after.sim, &after.clone().sim), |r| matches!(r, Raised::Fell { .. })).is_empty());
 }

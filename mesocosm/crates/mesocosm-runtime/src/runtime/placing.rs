@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Members placed in the lifted site by `Command::Patch` (ruling 783): the
-//! played site lifted in one bounded window, its patches derived by
-//! isometer, and each unplaced cohort's first member given one in turn.
-
 use cosmograph::history::Command;
 use cosmograph::schema::Id;
 use cosmograph::simulation::Simulation;
@@ -15,12 +8,9 @@ use cosmograph_host::world::World;
 
 use super::Mesocosm;
 
-/// Half the window lifted around a site's centre, in base columns.
 pub const WINDOW_HALF: i64 = 32;
-/// Rock cells held under the window's lowest soil.
 pub const DEPTH: i64 = 8;
 
-/// `site` lifted within the bounded window around its centre.
 pub fn lift(sim: &Simulation, site: Id) -> Result<Volume, String> {
     let w = window(sim)?;
     sim.volume(site, w.min, w.max, w.depth)
@@ -35,14 +25,11 @@ pub(crate) fn window(sim: &Simulation) -> Result<cosmograph::operations::Window,
     Ok(cosmograph::operations::Window { min, max, depth: DEPTH })
 }
 
-/// Source of the terrain lift, including weather/skeleton changes and edits
-/// reaching across borders. Body ledgers alone do not require another lift.
 pub fn terrain_key(sim: &Simulation) -> String {
     sim.terrain_revision()
 }
 
 impl Mesocosm {
-    /// Gives each living, unplaced cohort at the played site a patch.
     pub(super) fn place_members(&mut self, world: &World) {
         let assignments = {
             let session = super::session(world);
@@ -79,7 +66,6 @@ impl Mesocosm {
         };
         let _ = world.cut().and_then(|before| world.product(before, |session| {
             for (entity, patch) in assignments {
-                // A refusal leaves the member unplaced; the host draws it anyway.
                 let _ = session.command(Command::Patch { entity, patch: Some(patch) });
             }
             Ok(())

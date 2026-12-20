@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Character's JSON retains the non-table form; its current wire includes
-//! the optional field even when absent, so postcard can decode it (809).
-
 use super::Character;
 use serde::{Serialize, Serializer, ser::SerializeStruct};
 

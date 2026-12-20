@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl Staged<'_> {
@@ -17,8 +14,6 @@ impl Staged<'_> {
         let journey = crate::journey::departure(actor, site, to, via, sim.state.tick,
             profile.duration(route.travel)?, sim.state.movement.routed())?;
         for cost in &profile.costs {
-            // Spend is ordinarily an up-to take. A pace owes its full authored
-            // cost, checked against the stage after every preceding cost.
             let mut held = 0u128;
             for key in &cost.from {
                 held = held.checked_add(u128::from(Parties::held(self, Binding::Actor, key)?))
@@ -27,8 +22,6 @@ impl Staged<'_> {
             if held < u128::from(cost.amount) { return Err("insufficient stocks for authored pace".into()); }
             self.effect(&cost.effect(), cause)?;
         }
-        // All debits, anatomy routing, title admission and departure share the
-        // disposable native stage; any refusal publishes none of them.
         crate::journey::leave(self.actor(), journey);
         Ok(())
     }

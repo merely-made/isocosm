@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use std::cell::RefCell;
 use std::ops::Range;
 
@@ -81,7 +78,6 @@ fn current_and_byte_identical_dirty_refreshes_share_one_terrain_query_version() 
     assert_eq!(residency.borrow().overflow(), framed.overflow + 1);
     assert!(Arc::ptr_eq(&frozen, &capture(&cache, &map, false)));
 
-    // Residency still reports this upload; the query payload is unchanged.
     assert!(
         matches!(terrain.refresh(&mut map, &[HOME]).unwrap(), TerrainRefresh::Slots(slots) if slots.len() == 1)
     );
@@ -172,7 +168,6 @@ fn refused_refresh_and_retarget_keep_the_captured_terrain() {
     let frozen = capture(&cache, &map, true);
     let version = map.query_version().clone();
 
-    // Modulus validates the whole dirty set before writing the first brick.
     assert!(
         map.refresh_with([HOME, [1, 0, 0]], |_| Some(&EDITED[..]))
             .is_err()

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Temperature, the comfort band and strain (case 1215; lineage-rounds D13
-//! to D15).
-
 use crate::{
     Execution, Founding, Simulation,
     simulation::Genesis,
@@ -14,7 +8,6 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-/// Every driver nought, a flat 30 degrees, a band of 10..30 at the reference.
 pub(crate) fn flat() -> Climate {
     Climate {
         base: 30,
@@ -29,7 +22,6 @@ pub(crate) fn flat() -> Climate {
         reference: 100,
         doubling: 2,
         strain: [1, 1],
-        // Water and light cost nothing here; their own tests set a rate.
         thirst: 40,
         buffer: 30,
         drought: [0, 1],
@@ -78,13 +70,11 @@ fn unset_there_is_no_temperature_and_no_comfort() {
     assert_eq!(temperature(&g.rules, 7, 1, &site(Some(0), &[]), 5), None);
     let e = g.population.groups.values().next().unwrap().entity.as_ref();
     assert_eq!(comfort(&g.rules, e, &g.lineages), None);
-    // Nothing of it reaches the wire or the rules' identity.
     let json = serde_json::to_string(&g.rules).unwrap();
     assert!(!json.contains("climate"), "{json}");
     let mut set = g.rules.clone();
     set.climate = Some(flat());
     assert_ne!(set.revision(), g.rules.revision());
-    // Generating adds no strain process; a sim of it asks for no temperature.
     assert!(g.rules.processes.keys().all(|k| !k.starts_with("climate:")));
     let mut sim = Simulation::new(g.clone(), Execution::Individuals).unwrap();
     assert_eq!(sim.temperature(0), None);
@@ -111,7 +101,6 @@ fn temperature_is_pure_and_deterministic() {
     let want = temperature(&sim.genesis().rules, sim.genesis().seed, *id, found, now);
     assert_eq!(sim.temperature(*id), want);
     assert!(want.is_some());
-    // The seed matters only through the weather.
     let a = (0..200).map(|t| temperature(&rules, 1, 1, &site(None, &[]), t * 10_000)).collect::<Vec<_>>();
     let b = (0..200).map(|t| temperature(&rules, 2, 1, &site(None, &[]), t * 10_000)).collect::<Vec<_>>();
     assert_ne!(a, b);
@@ -127,7 +116,6 @@ fn it_falls_with_latitude_by_the_stated_amount() {
     assert_eq!(at(&rules, -4_500, 0), 30 - 25, "either hemisphere");
     assert_eq!(at(&rules, 9_000, 0), 30 - 50);
     assert_eq!(at(&rules, 1_800, 0), 30 - 10);
-    // A site with no latitude sits on the equator.
     assert_eq!(temperature(&rules, 7, 1, &site(None, &[]), 0), Some(30));
 }
 
@@ -145,7 +133,6 @@ fn it_falls_with_height_above_the_sea() {
         assert_eq!(t(&[("e", 768), ("w", 0)]), 12);
         assert_eq!(t(&[("e", 1_000), ("w", 744)]), 24, "height is above the sea, not above nought");
     }
-    // Without terrain there is no height.
     rules.skeleton = None;
     let bare = temperature(&rules, 7, 1, &site(Some(0), &[("e", 768), ("w", 0)]), 0);
     assert_eq!(bare, Some(30));
@@ -181,10 +168,8 @@ fn weather_stays_in_range_holds_for_a_spell_and_differs_across_spells() {
     }
     let kinds: std::collections::BTreeSet<_> = reads.iter().collect();
     assert!(kinds.len() > 3, "snaps and waves: {kinds:?}");
-    // Sites have weather of their own.
     let other = (0..100).map(|s| temperature(&rules, 7, s, &site(Some(0), &[]), 0).unwrap());
     assert!(other.collect::<std::collections::BTreeSet<_>>().len() > 1);
-    // No weather, no anomaly.
     let mut calm = flat();
     calm.spell = 25;
     let calm = with(calm);
@@ -218,7 +203,6 @@ fn strain_is_the_distance_beyond_the_nearer_edge() {
     assert_eq!(strain(b, i64::MAX), u64::try_from(i128::from(i64::MAX) - 30).unwrap());
 }
 
-/// What `e` holds of matter, in its accounts and its parts.
 pub(crate) fn held(rules: &Rules, e: &Entity) -> u128 {
     rules
         .accounts
@@ -228,13 +212,10 @@ pub(crate) fn held(rules: &Rules, e: &Entity) -> u128 {
         .sum()
 }
 
-/// The soil, summed over the sites.
 pub(crate) fn soil(sim: &Simulation) -> u128 {
     sim.state().sites.values().map(|s| u128::from(crate::meaning::value(&s.accounts, "world:soil"))).sum()
 }
 
-/// A world whose first living lineage sits `beyond` degrees above its band
-/// under a flat climate paying `rate`, and that lineage's first member.
 pub(crate) fn warm(g: &Genesis, beyond: i64, rate: [u32; 2]) -> (Genesis, Id) {
     let mut g = g.clone();
     let (first, e) = g.population.groups.iter()
@@ -250,7 +231,6 @@ pub(crate) fn warm(g: &Genesis, beyond: i64, rate: [u32; 2]) -> (Genesis, Id) {
     (g, first)
 }
 
-/// A flat-upkeep ecology world and a body-priced one.
 pub(crate) fn worlds() -> Vec<(&'static str, Genesis)> {
     let ecology = Founding { seed: 5, lineages: 3, ecology: true, ..Default::default() };
     let bodied = crate::probe::BodyFounding { seed: 3, ..Default::default() };
@@ -279,7 +259,6 @@ fn strain_is_paid_to_the_soil_and_matter_is_only_moved() {
         }
         let (paid, spared) = (soil(&paying), soil(&free));
         assert!(paid > spared, "{name}: the matter arrives in the soil");
-        // The soil gained what the bodies lost, entity by entity.
         let rules = &paying.genesis().rules;
         let lost: u128 = free.state().population.groups.iter()
             .map(|(id, g)| {
@@ -294,7 +273,6 @@ fn strain_is_paid_to_the_soil_and_matter_is_only_moved() {
 #[test]
 fn inside_the_band_nothing_extra_is_paid() {
     for (name, g) in worlds() {
-        // Centred on the band, and at its very edge.
         for beyond in [-10, 0] {
             let (a, _) = warm(&g, beyond, [1, 1]);
             let (b, _) = warm(&g, beyond, [0, 1]);
@@ -336,7 +314,6 @@ fn a_run_with_the_rule_set_replays_to_the_same_hash() {
             sim.state_hash()
         };
         assert_eq!(run(&g), run(&g), "{name}");
-        // Round-tripped through its own serialization.
         let again: Genesis = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
         assert_eq!(run(&again), run(&g), "{name}");
         let mut grouped = Simulation::new(g.clone(), Execution::Grouped).unwrap();

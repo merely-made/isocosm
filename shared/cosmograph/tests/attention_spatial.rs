@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 #[path = "attention/fixture.rs"]
 mod fixture;
 use cosmograph::{Session, Execution, attention::{Region, WindowAttention}, directing::readings::{self, Mode}};

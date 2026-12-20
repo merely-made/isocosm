@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Passages from the columns: the crossings `passages::of` finds cell by
-//! cell, found from each stance's steps and each water run's sides.
-
 use super::stances::Stances;
 use super::{Cell, HEADROOM, Profile};
 use crate::places::cells::DIRECTIONS;
@@ -11,16 +5,13 @@ use crate::places::passages::{Crossings, assemble, file};
 use crate::places::{Passage, Place, PlaceId};
 use std::collections::BTreeMap;
 
-/// Which place labels each run and each stance.
 pub(super) struct Labels<'a> {
-    /// Every water and room-air run by column and index, sorted.
     pub runs: &'a [(usize, usize)],
     pub run_place: &'a [Option<PlaceId>],
     pub stance_place: &'a [Option<PlaceId>],
 }
 
 impl Labels<'_> {
-    /// The place labelling exactly `at`.
     fn of(&self, p: &Profile<'_>, s: &Stances, at: [i64; 3]) -> Option<PlaceId> {
         if let Some(q) = s.id(p, at).and_then(|i| self.stance_place[i]) {
             return Some(q);
@@ -42,8 +33,6 @@ pub(super) fn of(
         let way = [b[0] - a[0], b[2] - a[2]];
         file(&mut crossings, pq, [a, b], [way, way.map(|v| -v)], height, step);
     };
-    // Stances level with water, or above it over clear air: below its top
-    // cell only level, from its top as high as the air over it allows.
     for (r, &(c, k)) in labels.runs.iter().enumerate() {
         let run = p.columns[c][k];
         let Some(id) = labels.run_place[r].filter(|_| run.cell == Cell::Water) else { continue };
@@ -67,8 +56,6 @@ pub(super) fn of(
                 cross([id, q], a, s.at[b], room.min(s.room[b]), rise);
             }
         }
-        // Water level with this stance, or the first thing below it across
-        // clear air.
         for [dx, dz] in DIRECTIONS {
             let mut w = [a[0] + dx, a[1], a[2] + dz];
             let limit = p.floor.max(a[1] - HEADROOM + 1);

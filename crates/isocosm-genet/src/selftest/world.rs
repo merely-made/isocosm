@@ -1,18 +1,7 @@
-//! The campaign-world lanes: storylets and the overmap.
-//!
-//! `ISOCOSM_STORYLET_SELFTEST` and `ISOCOSM_OVERMAP_SELFTEST`, the latter
-//! carrying `ISOCOSM_OVERMAP_SOURCE_TIME_SELFTEST` as its historical
-//! variant. Both seed a world, open the surface, and leave it open for the
-//! capture.
-//!
-//! Split out of `selftest.rs` on 2026-09-04; unchanged.
-
 use super::*;
 use cosmograph::asserted::{Assertion, Place, Route};
 
 impl App {
-    /// `ISOCOSM_STORYLET_SELFTEST=1`: seed a ready storylet and a locked one,
-    /// open the surface, play the ready one, and confirm its fact committed.
     pub(crate) fn maybe_storylet_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.storylet_selftest || self.storylet_fired {
             return;
@@ -28,8 +17,6 @@ impl App {
         use isocosm_campaign::{
             StoryletEffect, StoryletProposal, StoryletRequirements, WorldFact,
         };
-        // A ready storylet (no requirements, no roles) and a locked one (needs a
-        // faction that does not exist).
         let ready = StoryletProposal {
             key: "gate-greeting".to_owned(),
             entry: "A stranger greets you at the gate.".to_owned(),
@@ -68,7 +55,6 @@ impl App {
                 ui.open_storylets();
             });
         }
-        // Compute the rows.
         self.pump_storylets(ctx);
         {
             let runner = &*ctx.runner;
@@ -79,7 +65,6 @@ impl App {
                 );
             }
         }
-        // Select the ready one and play it.
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| {
@@ -102,9 +87,6 @@ impl App {
         );
     }
 
-    /// `ISOCOSM_OVERMAP_SELFTEST=1`: seed a small overmap (four places joined by
-    /// roads), stand the party at the village, reveal the map it would know, and
-    /// open the overmap surface. A focus-free proof the C8 render draws.
     pub(crate) fn maybe_overmap_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.overmap_selftest || self.overmap_fired {
             return;
@@ -121,8 +103,6 @@ impl App {
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| {
-                // Positions left unset (`None`): the overmap relaxes a
-                // force-directed layout from the routes, proving that path.
                 let place = |id: &str, name: &str| Place {
                     key: id.to_owned(),
                     name: name.to_owned(),
@@ -163,15 +143,9 @@ impl App {
                 ui.world
                     .party_node
                     .insert(party.clone(), "village".to_owned());
-                // The party knows only its own ground and the near woods. The keep
-                // is one route past the known (a frontier the "study map" read
-                // finds); the Sky Citadel is two routes out, unreachable by that
-                // read -- it is only learned from a *carried* map (below).
                 for node in ["village", "forest", "ruins"] {
                     ui.world.reveal(&party, node);
                 }
-                // A party token to carry the pack: knight 1, deeded to the party,
-                // holding a looted chart tagged with the place it depicts.
                 if let Some(token) = ui.map.tokens.iter_mut().find(|t| t.id == TokenId(1)) {
                     token.owner = Some(party.clone());
                 }
@@ -188,23 +162,11 @@ impl App {
                     },
                 );
                 ui.open_overmap();
-                // Study the map at once so the capture shows the outcome: the
-                // frontier read finds the keep, and the carried chart discloses
-                // the citadel two routes out that no frontier read could reach.
                 ui.request_map_read();
             });
         }
-        // The `request_map_read` above only arms a read; its pump normally runs
-        // on a window event, of which a headless selftest has none. Drive it once
-        // here so the seeded chart resolves and the capture shows the outcome.
         self.pump_overmap_read(ctx);
         if self.overmap_source_time_selftest {
-            // The C8 fixture is deliberately assembled directly so it can
-            // exercise discovery and a carried map without a content pack. For
-            // this receipt, make the finished public state the explicit origin,
-            // then append one real authority event through the normal host path.
-            // Selecting its empty prefix is consequently a truthful source
-            // projection, never a reconstruction from current state.
             let origin = Some(&*ctx.runner).map(|runner| self.snapshot_of(runner.state()));
             if let Some(origin) = origin {
                 self.history = Journal::new();

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{
     Execution, Founding, Simulation,
@@ -364,7 +361,6 @@ fn two_destinations_on_separate_bills_share_the_trunk_only_in_the_due_tick() {
     let legacy = systems::nutrients(&e, &g.rules, &ask(2, 6), &stock, 3).unwrap();
     assert!(legacy.routes.is_none());
     activate(&mut g);
-    // The first delivery charges the store, trunk and tip, not the other tip.
     let preview = systems::nutrients(&e, &g.rules, &ask(2, 1), &stock, 3).unwrap();
     let first = systems::nutrients(&e, &g.rules, &ask(2, 1), &stock, 3).unwrap();
     assert_eq!(first.routes, preview.routes);
@@ -392,7 +388,6 @@ fn two_destinations_on_separate_bills_share_the_trunk_only_in_the_due_tick() {
     e.work.as_mut().unwrap().routes = routes;
     let exhausted = systems::nutrients(&e, &g.rules, &ask(2, 6), &stock, 3).unwrap();
     assert!(exhausted.routes.is_none() && exhausted.debits.is_empty());
-    // Skipping two ticks grants a fresh 2, never 6.
     let next = systems::nutrients(&e, &g.rules, &ask(3, 6), &stock, 6).unwrap();
     assert_eq!(next.parts[&PartId(3)], 2);
     let routes = next.routes.unwrap();

@@ -10,7 +10,6 @@ pub(super) fn critter(s: &Session) -> Id {
     super::super::tests::critter(s)
 }
 
-/// A learning that never fades within a short run, bounded at three steps.
 pub(super) fn slow() -> Learning {
     Learning { bound: 12, span: 1_000_000, ..Learning::default() }
 }
@@ -52,9 +51,6 @@ fn unset_leaves_no_mention_and_no_difference() {
     let json = serde_json::to_string(&s.save()).unwrap();
     assert!(!json.contains("learn"), "learning leaked into a save with the rule unset");
     assert!(s.sim.state().population.groups.values().all(|g| g.entity.learned.is_none()));
-    // Set but with no policy founded, nothing is learned and nothing is
-    // different: the same state hash as the world that never had the rule.
-    // The hash reads the rules too, so what is compared is the world.
     let world = |learning| {
         let mut s = build(3, Setup { found: false, ..Setup::new(learning, 20) }, |_| {});
         s.advance(40).unwrap();
@@ -71,8 +67,6 @@ fn a_served_act_gains_weight_a_failed_one_loses_it_and_both_clamp() {
         s.advance(3).unwrap();
         assert_eq!(stored(&s, c), Some(want));
     }
-    // The same meal with a price above its worth: accepted, and it leaves
-    // the critter poorer.
     let costly = |g: &mut crate::simulation::Genesis| {
         g.rules.processes.get_mut("ecology:feed-1").unwrap().effects.push(Effect::Transform {
             who: crate::rules::Binding::Actor,
@@ -128,11 +122,9 @@ fn a_delta_fades_by_whole_spans_and_reading_it_changes_nothing() {
     let mut want = 32;
     for k in 0..8u64 {
         assert_eq!(read(&mut s, k * 100 + 99), vec![(HUNGER as usize, want)], "{k} spans and a part");
-        // Each span takes a quarter, the share's integer remainder kept off.
         want = want * 3 / 4;
         assert_eq!(read(&mut s, (k + 1) * 100), if want == 0 { vec![] } else { vec![(HUNGER as usize, want)] });
     }
-    // Read late, then early again: the same, since nothing was written.
     assert_eq!(read(&mut s, 300), vec![(HUNGER as usize, 13)]);
     assert_eq!(read(&mut s, 100), vec![(HUNGER as usize, 24)]);
     s.sim.state.tick = 0;
@@ -149,11 +141,9 @@ fn two_members_alike_but_for_their_deltas_choose_differently() {
     assert!(b.alive && b.lineage == a.lineage && b.place == a.place);
     let act = |s: &Session, id| s.sim.consider(id, false).process.unwrap();
     assert_eq!((act(&s, c), act(&s, d)), ("ecology:feed-1".into(), "ecology:feed-1".into()));
-    // Turned against feeding, one takes the act that competes with it.
     give(&mut s, c, learned(-12, 0));
     assert_eq!(act(&s, c), "ecology:upkeep-1");
     assert_eq!(act(&s, d), "ecology:feed-1");
-    // The rule unset, a delta is not read.
     let (_, mut off) = fed_seed(|seed| fixture(seed, None, 1000));
     let o = critter(&off);
     give(&mut off, o, learned(-12, 0));

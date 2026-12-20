@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, rules::AccountKind, simulation::Genesis};
 use std::collections::BTreeSet;
 
@@ -113,7 +110,6 @@ impl Genesis {
         }
         for group in self.population.groups.values() {
             let e = &group.entity;
-            // Founders arrive as the world starts; they may be born before it (1078).
             if e.born > self.started || e.arrived != self.started || !e.visits.is_empty() || e.journey.is_some() {
                 return Err("founding bodies must arrive as the world starts".into());
             }
@@ -138,11 +134,9 @@ impl Genesis {
                 }
                 crate::validation::part(&self.rules, e, id)?;
                 crate::graft::validate_origin(part, &self.rules, &self.lineages)?;
-                // Laid-out cells agree with the counts (766).
                 if !part.tracts.is_empty() {
                     crate::mosaic::agrees(part, e.extent(id))?;
                 }
-                // A body's own matter lives in its parts (ruling 504).
                 if e.bodied(id) {
                     let own = e.accounts.keys().find(|k| {
                         matches!(self.rules.accounts.get(*k),
@@ -152,8 +146,6 @@ impl Genesis {
                         return Err(format!("a body with parts holds {k} outside them"));
                     }
                 }
-                // A declared name cannot lie (ruling 494): a bodied part
-                // names a hollow or what its box and the tree read.
                 let declared = e.declared(id);
                 if e.bodied(id) && !declared.is_empty() {
                     let read = crate::anatomy::name(e, id);
@@ -161,8 +153,6 @@ impl Genesis {
                         return Err(format!("a part declared {declared} reads as {read:?}"));
                     }
                 }
-                // Its geometry is the document's (674), which isometer keeps
-                // acyclic; a part keyed outside it has none to read.
                 if e.body.as_ref().is_some_and(|d| d.part(id).is_none()) {
                     return Err("a part outside its body's document".into());
                 }

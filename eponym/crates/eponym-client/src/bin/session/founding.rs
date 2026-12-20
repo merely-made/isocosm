@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored material-world startup for the actual document host (835/836).
-//! The historical demonstration stays its own unchanged founding profile.
-
 use super::*;
 use eponym_play::{GameIntent, GameState, MaterialProfile, MotionRules, Session, World, WorldConfig};
 use eponym_play::glyphs::GlyphRules;
@@ -21,7 +15,6 @@ struct Input {
     seed: u64,
     config: WorldConfig,
     materials: MaterialProfile,
-    /// Existing admitted game vocabulary, with authored seeds/positions.
     initial_intents: Vec<GameIntent>,
     #[serde(default)]
     stock_ownership: Vec<cosmograph::projects::StockLot>,
@@ -45,8 +38,6 @@ pub(super) struct Start {
     pub glyphs: Option<GlyphReading>,
 }
 
-/// Whether new worlds are founded in rounds (case 1122): yes unless
-/// `EPONYM_ROUNDS` is `0`, `off` or `false`.
 pub(super) fn rounds() -> bool {
     std::env::var("EPONYM_ROUNDS").map_or(true, |v| !matches!(v.trim(), "0" | "off" | "false"))
 }
@@ -89,8 +80,6 @@ pub(super) fn start() -> Result<Start, String> {
     input.network.validate().map_err(|error| format!("startup network: {error:?}"))?;
     let glyphs = input.glyphs.map(|rules| GlyphReading::new(rules, &game)).transpose()
         .map_err(|error| format!("startup journal: {error}"))?;
-    // The caller-selected living subject crosses the ordinary native
-    // Session control door; recipe/material metadata grants no control.
     let session = Session::begin(game, input.played).map_err(|error| format!("startup control: {error:?}"))?;
     let action = TimedActionSession::begin(session, input.network.network, input.timed_rules)
         .map_err(|error| format!("startup action rules: {error:?}"))?;

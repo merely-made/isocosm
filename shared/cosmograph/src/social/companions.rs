@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored body-to-body succession eligibility (877). Control and directing
-//! bonds never supply this social fact, and missing policy proves no absence.
-
 use super::{AgreementState, EndReason, Standing};
 use crate::{Result, rules::Rules, schema::{Id, Key}, simulation::Simulation};
 use serde::{Deserialize, Serialize};
@@ -20,8 +14,6 @@ pub enum CompanionRule {
     All(Vec<CompanionRule>),
 }
 
-/// For agreements, left is asker and right holder. For standing, left is
-/// holder and right the person toward whom its actual deeds are folded.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Direction { CompanionToPredecessor, PredecessorToCompanion }
 
@@ -94,8 +86,6 @@ impl Simulation {
         Ok(proof)
     }
 
-    /// The caller chooses the admissible population (for example living
-    /// sophonts); eligibility itself is this world's explicit social predicate.
     pub fn companions<'a>(&self, predecessor: Id, candidates: impl IntoIterator<Item = &'a Id>)
         -> Result<Vec<CompanionProof>> {
         candidates.into_iter().filter(|id| **id != predecessor)
@@ -128,7 +118,6 @@ fn evaluate(sim: &Simulation, rule: &CompanionRule, predecessor: Id, companion: 
             let (holder, toward) = direction.pair(predecessor, companion);
             let Standing { trust, affinity, from_deeds } = sim.standing(holder, toward);
             proof.deeds.extend(from_deeds.iter().cloned());
-            // A stranger's implicit zero standing is not a body-to-body fact186.
             !from_deeds.is_empty()
                 && (predicate.trust.min..=predicate.trust.max).contains(&trust)
                 && (predicate.affinity.min..=predicate.affinity.max).contains(&affinity)

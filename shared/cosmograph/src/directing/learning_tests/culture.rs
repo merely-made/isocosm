@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Cases 1058, 1262, 1292, 1301, 1340. The gate here gives all members
-//! the same seeded policy so that a movement can only be due to practice.
-
 use super::{mechanics::critter, *};
 use crate::{directing::policy::LineagePolicy, lineage::drift, schema::Learned};
 use std::collections::BTreeMap;

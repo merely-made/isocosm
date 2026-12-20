@@ -1,5 +1,3 @@
-/* An emote: the same primitive as a combat beat, with no resolution behind it.
-   The `emote` label in the manifest is what makes it throwable. */
 @keyframes iso-cheer {
     0%   { transform: translate(0px, 0px); }
     25%  { transform: translate(0px, -7px); }

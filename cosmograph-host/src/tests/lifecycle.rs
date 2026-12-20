@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph_overlay::{AttentionChange, EntityHandle, PlaceHandle, Pointable, WindowHandle};
 
@@ -103,7 +100,6 @@ fn active_native_save_resume_preserves_opaque_sections_and_exact_named_window() 
     assert!(Window::restore(&resumed, f.participants[0], Seat::Player, handle, binding("eponym")).is_err());
     assert!(Window::restore(&resumed, f.participants[1], Seat::Player, handle, binding("vtt")).is_err());
     assert_eq!(resumed.save().unwrap(), saved);
-    // No fabricated stale identity: close a genuinely issued native window.
     let mut restored = restored;
     restored.close().unwrap();
     assert!(Window::restore(&resumed, f.participants[1], Seat::Player, WindowHandle(handle.0), binding("eponym")).is_err());

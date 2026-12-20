@@ -1,25 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The tier line's physical side (the execution plan's E5; D25, D26, D32).
-//! Where a world has attention windows, near is attention's roots (the
-//! played, pinned and cared-for, and every member posed in a camera's
-//! frame) and those still inside the collection buffer; a member that is
-//! neither gives up its pose and patch at the end of a tick, and from
-//! then forages at site grain. A world without windows keeps every pose.
-
 use crate::{Simulation, attention::Region, operations::Window, schema::*, spatial::{Pose, embodiment}};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Foragers per site and feed process (D35), read at the start of a tick.
 pub(crate) type FarFood = BTreeMap<(Id, Key), u64>;
 
 impl Simulation {
-    /// Case 1366: the next pass must see the same poses and food
-    /// competition as if the previous tick had ended a call. Reuse the
-    /// scheduler's due queue; between events only a timed release, arrival
-    /// or a frame retry can change the tier. A new call may follow a
-    /// command (for example, opening a window), so settle its first tick.
     pub(crate) fn spatial_boundary(&self, end: Tick, settle_next: bool, due: Option<Tick>) -> Tick {
         let now = self.state.tick;
         if end <= now.saturating_add(1) {
@@ -45,18 +29,11 @@ impl Simulation {
             .min().unwrap_or(end).min(end)
     }
 
-    /// Whether a member is near: every member is, in a world without
-    /// attention windows; otherwise a root or one still buffered.
     pub fn near(&self, id: Id) -> bool {
         let w = &self.state.attention;
         w.is_empty() || w.foreground(id, 1) || w.buffered(self.state.tick).contains(&id)
     }
 
-    /// The bodies a participant's round steps in the foreground (cases
-    /// 1080, 1082): the frame tier's set for that participant, its played
-    /// bodies and the near members posed in its camera frames, played first,
-    /// then nearest a frame's centre, then by identity, cut at the world's
-    /// cap. Computed from the world as it stands; nothing is stored.
     pub fn foreground(&self, participant: Id) -> Vec<Id> {
         let played: BTreeSet<Id> = self.played(participant).into_iter().collect();
         let frames = self.state.attention.frames_of(participant);
@@ -85,9 +62,6 @@ impl Simulation {
         chosen.into_iter().take(cap).map(|(_, _, id)| id).collect()
     }
 
-    /// Unplaces every posed member that is neither near nor buffered.
-    /// Whether this advance may move members on or off the physical path:
-    /// any but an older spatial command, whose record publishes no tier.
     pub(super) fn tiering(&self) -> bool {
         !self.spatial_resolutions.enabled || self.spatial_resolutions.birth_enabled
     }
@@ -125,13 +99,6 @@ impl Simulation {
         }
     }
 
-    /// Draws far members of a frame's site into the frame until it holds
-    /// its share of the site's members by area, each placed by the arrival
-    /// policy inside the frame (D32), or where no stance near its food is
-    /// free, by the search of a member with no food placed (D39); the draw
-    /// stops for the tick at its first member with no stance (D40).
-    /// A draw changes the next tick's roots. A failed draw may pick a
-    /// different member then. A full, unchanged frame can skip idle time.
     pub(crate) fn draw_into_frames(&mut self) -> bool {
         let Some(t) = self.genesis.rules.spatial_templates.clone() else {
             return false;
@@ -153,7 +120,6 @@ impl Simulation {
                 let e = &g.entity;
                 if e.alive && e.body.is_some() && e.journey.is_none() && e.resident_site() == Some(site)
                     && !crate::directing::is_participant(e) {
-                    // Anchored substrate bodies already have a soil position.
                     let bed = self.genesis.rules.soil_beds.get(&site);
                     members.extend((first..first + g.count).filter(|id| bed.is_none_or(|b| !b.colonies.contains_key(id) && (!b.rooted(e) || s.spatial_poses.contains_key(id)))));
                 }
@@ -174,9 +140,6 @@ impl Simulation {
             let within = Window { min, max, depth: t.window.depth };
             let mut drawn = Vec::new();
             let mut crowded = BTreeSet::new();
-            // The draw stops at its first member with no stance in the frame
-            // (D40): a frame on full ground fills over several ticks, not
-            // by searching for every far member each tick.
             for id in far {
                 if drawn.len() == want {
                     break;
@@ -213,8 +176,6 @@ impl Simulation {
         retry
     }
 
-    /// The far-food table, where a world has attention windows and
-    /// foraging: each feed's foragers, by site.
     pub(crate) fn far_food_table(&self) -> Option<FarFood> {
         let t = self.genesis.rules.spatial_templates.as_ref()?;
         if self.state.attention.is_empty() || t.foraging.is_empty() {
@@ -239,11 +200,6 @@ impl Simulation {
         Some(table)
     }
 
-    /// Whether a far forager finds food at this decision (D35): with chance
-    /// M / (M + K), M the prey matter its own intake admits at its site
-    /// (D37) shared among that feed's foragers there, K one meal's worth (its
-    /// meal times its decision period) times the policy's half-saturation
-    /// constant.
     pub(crate) fn far_meal(&self, actor: Id, feed: &str) -> bool {
         let Some(table) = &self.far_food else { return true };
         let Some(e) = self.state.population.get(actor) else { return false };
@@ -268,8 +224,6 @@ impl Simulation {
     }
 }
 
-/// A far forager's chance in a million to find food (D35): its share of the
-/// prey matter against that share plus K.
 pub(crate) fn encounter(share: u128, k: u128) -> u128 {
     share * 1_000_000 / (share + k.max(1))
 }

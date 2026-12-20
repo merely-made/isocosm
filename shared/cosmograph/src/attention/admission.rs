@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native admission for one active window's contribution (815).
-
 use super::*;
 use crate::{Result, Session, Command, simulation::Simulation, directing};
 
@@ -60,7 +55,6 @@ impl Simulation {
         Ok("attention-closed".into())
     }
 
-    /// The participant's window under `profile`, where one is attached.
     pub fn window_for(&self, participant: Id, profile: &str) -> Option<WindowId> {
         self.state.attention.active.iter()
             .find(|(_, c)| c.participant == participant && c.profile == profile)
@@ -77,7 +71,6 @@ impl Simulation {
 
     pub fn player_attention(&self, participant: Id) -> Result<PlayerAttention> {
         self.attention_participant(participant)?;
-        // Every admitted profile was checked. Derivation never accepts host care.
         let mut attention = self.state.attention.for_player(participant, self.played(participant), |_| {
             BTreeSet::new()
         });
@@ -89,8 +82,6 @@ impl Simulation {
 }
 
 impl Session {
-    /// Native issues a stable branch/intent-derived token. A collision refuses;
-    /// neither replay nor merge silently renumbers subsequent window commands.
     pub fn attach_window(&mut self, participant: Id, profile: Key,
         attention: WindowAttention) -> Result<WindowId> {
         let identity = crate::digest(&(&self.branch, self.sim.state().tick,

@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The material palette through the facade: a host names the table once and
-//! every frame after it traces its terrain through it, unchanged.
-
 use isometer_core::ground::{Ground, Terrain};
 use isometer_lens::{Grade, TerrainPalette};
 
@@ -15,17 +6,13 @@ use crate::bodies::SceneVolumes;
 use crate::camera::SlabCamera;
 use crate::volumes::DeclaredExtentVolumes;
 
-/// Odd, so the centre pixel is exactly NDC `[0, 0]`.
 const SIZE: u32 = 65;
 const EXTENT: i32 = 12;
-/// The board's own tile kind, as a brick material.
 const TURF: u8 = 7;
 
 struct Host;
 impl SceneHost for Host {}
 
-/// A flat field, so the centre pixel is a top face whose light term is the
-/// shader's fixed one and the colour read back is the table's entry.
 struct Flat;
 
 impl Terrain for Flat {
@@ -42,8 +29,6 @@ fn device() -> Option<(wgpu::Device, wgpu::Queue)> {
     crate::test_gpu::device()
 }
 
-/// One terrain-only frame under the board's own camera preset, with the grade
-/// that leaves a traced colour arithmetically exact: no fog, no quantiser.
 fn render(scene: &mut Scene, ground: &Ground) {
     let volumes = DeclaredExtentVolumes::from_documents(std::iter::empty(), 9);
     let terrain = GroundTerrain(ground);
@@ -77,15 +62,12 @@ fn centre(pixels: &[u8]) -> [u8; 3] {
     [pixels[at], pixels[at + 1], pixels[at + 2]]
 }
 
-/// The shader's top-face light: `0.38 + 0.62 * dot(normal, sun)` straight up.
 fn top_face_light() -> f32 {
     let sun = [0.4f32, 0.8, 0.3];
     let length = (sun[0] * sun[0] + sun[1] * sun[1] + sun[2] * sun[2]).sqrt();
     0.38 + 0.62 * (sun[1] / length)
 }
 
-/// I1's facade done-condition: a host that names a table sees its own colour
-/// on the cell, and taking the table away puts the fixed colours back.
 #[test]
 fn a_frame_with_a_palette_draws_a_fixture_cell_in_its_palette_colour() {
     let Some((device, queue)) = device() else {
@@ -95,8 +77,6 @@ fn a_frame_with_a_palette_draws_a_fixture_cell_in_its_palette_colour() {
     let ground = Ground::grow_with(&Flat, EXTENT, |_x, _z, _depth| TURF);
     let mut scene = Scene::new(device, queue, SIZE, SIZE).unwrap();
 
-    // Unknown, because the fixture's material is neither soil nor rock and no
-    // table has been named yet.
     render(&mut scene, &ground);
     let (_, _, unknown) = scene.capture(|_, _, _| {}).expect("a capture reads back");
     let light = top_face_light();
@@ -129,8 +109,6 @@ fn a_frame_with_a_palette_draws_a_fixture_cell_in_its_palette_colour() {
     let (_, _, painted) = scene.capture(|_, _, _| {}).expect("a capture reads back");
     near(centre(&painted), expected(turf), "the named tile kind");
 
-    // The table is host state, so taking it away is a full return to the
-    // tracer's own arithmetic rather than a frame-local override.
     scene.set_terrain_palette(None);
     render(&mut scene, &ground);
     let (_, _, cleared) = scene.capture(|_, _, _| {}).expect("a capture reads back");
@@ -173,9 +151,6 @@ fn coarse_terrain_keeps_native_projection_depth_and_query_distance() {
         hits.push(scene.terrain_ray([0.5,12.,0.5],[0.,-1.,0.],32.).unwrap().unwrap());
     }
     assert_eq!(images[0],images[1],"terrain grain must preserve its native depth projection");
-    // The shared DDA advances 0.0001 grid cells into its bounds. One map
-    // begins at that bound, the other traverses air first, so allow that
-    // sub-cell advance after conversion to native units.
     assert!((hits[0].distance-hits[1].distance).abs()<0.0005,"{hits:?}");
     for i in 0..3 {assert!((hits[0].point[i]-hits[1].point[i]).abs()<0.0005,"{hits:?}");}
     assert_eq!(hits[0].normal,hits[1].normal);

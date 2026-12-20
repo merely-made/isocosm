@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Producers that share ground take turns (a lineage's index must never
-//! decide who eats first). `ecology:produce-{i}` of a founding with more than
-//! one producer names one turn group; a lone producer names none, so its world
-//! is founded as it was. The controls run the seed-9 played A1 world, whose
-//! producers (lineages 0 and 3) share a site, without dormancy, and count the
-//! soil each captures there: the fast one over the first 20 ticks (debug runs are slow), the
-//! ignored one (release) to tick 200, when lineage 3 used to be starved out.
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -61,11 +50,9 @@ fn a_lone_producer_names_no_turn_and_is_founded_as_before() {
     let g = a1(9, 2).generate().unwrap();
     assert_eq!(turns(&g).len(), 1);
     assert!(g.rules.processes.values().all(|p| p.turn.is_none()));
-    // Nothing is saved for it, so the genesis serializes as it did.
     assert!(!serde_json::to_string(&g.rules.processes).unwrap().contains("\"turn\""));
 }
 
-/// Soil lineages 0 and 3 capture over `ticks`, with the turn group named or not.
 fn captured(ticks: u64, turned: bool) -> [u64; 2] {
     let mut g = a1(9, 4).generate().unwrap();
     if !turned {
@@ -86,9 +73,6 @@ fn captured(ticks: u64, turned: bool) -> [u64; 2] {
     soil
 }
 
-/// Neither producer takes less than a third of the other's soil, where the
-/// first by index used to take it all it could: lineage 3's share must also
-/// beat what it had with no turns.
 fn fair(ticks: u64, against_none: bool) {
     let [l0, l3] = captured(ticks, true);
     eprintln!("soil over {ticks} ticks: L0 {l0}, L3 {l3}");

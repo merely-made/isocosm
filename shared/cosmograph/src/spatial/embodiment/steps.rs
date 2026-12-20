@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 use crate::profile::Clock;
 use isometer_core::legs::Rotation;
@@ -40,8 +38,6 @@ pub(crate) fn articulated_neighbours(
     };
     let mut out = Vec::new();
     let turning = checks.grounding.walking.is_some_and(|r| r.turns);
-    // The axial graph's forward direction is -Z. Try facing the actual step,
-    // then retain an admitted sidestep if a whole-body turn cannot fit.
     let mut directions = vec![
         (0, -1, Yaw::Zero),
         (-1, 0, Yaw::Quarter),
@@ -100,7 +96,6 @@ pub(crate) fn articulated_neighbours(
                     continue;
                 }
             }
-            // Turning geometry is checked through its conservative body sweep.
             if yaw != pose.yaw
                 && !turning
                 && swing::turn_clear(checks.grounding.volume, document, pose, &next).is_err()

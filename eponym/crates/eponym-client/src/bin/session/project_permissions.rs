@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Every input owner supplies its own decision for the explicitly selected worker.
-
 use cambium::{el, text};
 use eponym_play::{GameEvent, GameIntent};
 use eponym_play::identity::SubjectId;

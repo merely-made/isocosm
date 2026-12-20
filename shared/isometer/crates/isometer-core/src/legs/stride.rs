@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! One explicit fixed-point trajectory for supported transfers, foot steps and turns.
 use super::{Point, UNIT};
 use crate::PartId;
 use serde::{Deserialize, Serialize};
@@ -11,11 +8,9 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct Stage {
     pub foot: PartId,
     pub root: Point,
-    /// Zero denotes a planted body transfer, permitted only in a turning stride.
     pub lift: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<Point>,
-    /// Body orientation reached before this foot lifts, relative to initial yaw.
     #[serde(default, skip_serializing_if = "zero")]
     pub turn: i64,
 }
@@ -25,7 +20,6 @@ pub struct Stride {
     pub stages: Vec<Stage>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub clearance: bool,
-    /// Signed quarter turn. Omission keeps the original ordinary stride format.
     #[serde(default, skip_serializing_if = "zero")]
     pub turn: i8,
 }

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Individual native downtime, persistent self-released holds, and explicit
-//! DM selection (246,851,852,855,856). Native history owns every accepted input.
-
 use super::GameBindings;
 use cosmograph::{Command, Session, asserted::{Assertion, HistoryLine}, schema::{Id, Key, Tick}};
 use cosmograph_overlay::{EventHandle, Intent, OrdinaryAccess, Seat,
@@ -23,8 +17,6 @@ pub(super) fn needs_downtime_clock(envelope: &VttIntentEnvelope) -> bool {
     )))
 }
 
-/// The trusted host supplies this authenticated roster, never request bytes or
-/// player names. Its preimage identifies the actual declared roster source.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Roster {
@@ -135,8 +127,6 @@ fn append(session: &mut Session, record: &Record) -> Result<Witness, String> {
     Ok(witness)
 }
 
-/// The host supplies actual access and the accepted saved-player roster.
-/// Only the DM's explicit Advance input selects a ready span to run.
 pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess, roster: &Roster,
     envelope: &VttIntentEnvelope) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;
@@ -221,7 +211,4 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     Ok((accepted, game))
 }
 
-/// The caller identity of the one typed change admitted beside native history.
-/// Transport/seat admission remains the host's responsibility, not an authored
-/// history label or a discovery pass over arbitrary assertions.
 pub struct Change { pub participant: Id, pub seat: Seat, pub roster: Roster }

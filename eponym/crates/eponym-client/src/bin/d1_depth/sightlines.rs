@@ -1,31 +1,13 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! D1's sightlines: the named world points it judges, whether a frame can
-//! judge each, and the projection and box geometry they rest on.
-
 use super::*;
 
-/// One judged sightline: a named world point on a witness surface and what
-/// the pixel it projects to must show. Never a hand-tuned pixel.
 pub(super) struct ProbeDef {
     pub(super) world: [f32; 3],
     pub(super) expect_cyan: bool,
     pub(super) why: &'static str,
-    /// Which pillar owns the probed surface; its box is not an obstacle.
     pub(super) owner: usize,
-    /// For a visible-face probe, the face rectangle around the point, so
-    /// framing can require the face to project large enough to hold the
-    /// sample window. Covered probes need no such guard: the floor around
-    /// them is what the window should see.
     pub(super) face: Option<[[f32; 3]; 4]>,
 }
 
-/// The four sightlines, off the witness table. West faces the eye's side
-/// of the room; the buried probes bracket the floor line on one face.
 pub(super) fn probe_defs(pillars: &[Pillar; 3]) -> [ProbeDef; 4] {
     let [front, buried, hidden] = pillars;
     let west = |pillar: &Pillar, y: f32| {
@@ -81,11 +63,6 @@ pub(super) fn probe_defs(pillars: &[Pillar; 3]) -> [ProbeDef; 4] {
 }
 
 impl ProbeDef {
-    /// Whether this frame's camera can judge the probe: the point projects
-    /// well inside the picture, the sightline from the eye crosses neither
-    /// other pillar nor the body, and a visible face projects large enough
-    /// to hold the sample window. The voxel steps of the chamber can
-    /// hide even a face in air. Check the actual rock along each ray.
     pub(super) fn frames_well(
         &self,
         clip: Mat4,
@@ -188,8 +165,6 @@ pub(super) fn body_box(at: [i32; 3]) -> ([f32; 3], [f32; 3]) {
     )
 }
 
-/// Whether the open segment from `from` toward `to` crosses the box before
-/// reaching `to`. The endpoint itself may lie on the box.
 pub(super) fn segment_hits_box(
     from: [f32; 3],
     to: [f32; 3],

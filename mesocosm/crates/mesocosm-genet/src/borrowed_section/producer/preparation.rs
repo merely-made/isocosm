@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Direct call scopes for candidate preparation, independent of publication.
-//! Cumulative counters share the producer Costs lifetime across GPU retirement.
-
 use serde::Serialize;
 use std::{
     collections::BTreeMap,
@@ -15,7 +9,6 @@ static NEXT_COST_EPOCH: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct PreparationCosts {
-    /// Diagnostic lifetime only; no world or presentation identity is allocated.
     pub cost_epoch: Option<u64>,
     pub scope: &'static str,
     pub stages: BTreeMap<&'static str, StageTotal>,
@@ -54,9 +47,7 @@ impl PreparationCosts {
 pub(crate) struct StageTotal {
     pub calls: u64,
     pub wall_ns: u64,
-    /// Available only while every call in this bucket supplied a valid delta.
     pub thread_cpu_ns: Option<u64>,
-    /// Sum of valid calls only; availability counts qualify interval deltas.
     pub observed_thread_cpu_ns: u64,
     pub thread_cpu_observed_calls: u64,
     pub thread_cpu_unavailable_calls: u64,

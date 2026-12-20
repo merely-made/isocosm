@@ -72,8 +72,6 @@ fn willing_replica_reuses_its_carrier_and_live_and_offline_players_rejoin() {
         &mut online_views,
         |_, _, views| !views.is_empty(),
     );
-    // Prepare an ordinary action both guest seats can still take after the
-    // old GM has stopped sequencing.
     let gm = table.projections().unwrap();
     assert_eq!(
         table.invoke(request(&gm, "vtt.seats-configure")).unwrap(),
@@ -102,8 +100,6 @@ fn willing_replica_reuses_its_carrier_and_live_and_offline_players_rejoin() {
     assert!(successor_path.is_file());
     assert_eq!(read_json::<Card>(&old_dir.join(CARD_FILE)).unwrap(), *card);
 
-    // The online player's folder is separate and receives no out-of-band
-    // update. Wait for the actual admitted projection stream to copy its card.
     turns(
         &mut table,
         &mut old,
@@ -126,7 +122,6 @@ fn willing_replica_reuses_its_carrier_and_live_and_offline_players_rejoin() {
     );
     assert!(online.replica().is_none());
 
-    // The offline folder receives only the signed successor, not table.card.
     std::fs::copy(
         old_dir.join(redirect::FILE),
         offline_dir.join(redirect::FILE),

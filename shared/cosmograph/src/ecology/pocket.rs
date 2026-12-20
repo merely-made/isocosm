@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A host can house an independent resident in an open, living exchange pocket.
-//! The contact is between two individuals. Sharing a lineage or site gives no contact.
 use crate::{
     Founding, Result,
     generate::process,
@@ -22,14 +17,11 @@ pub const TRADE: &str = "pocket:exchange";
 pub struct Pocket {
     pub host: u32,
     pub resident: u32,
-    /// Start the first compatible pair at each site in contact.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub settle_founders: bool,
-    /// Developmental run bearing the two exchange walls.
     pub run: u8,
 }
 
-/// The seat and its two opposing, tissue-backed exchange walls, in body space.
 pub fn opening(e: &Entity, run: u8) -> Option<[PartId; 3]> {
     let doc = e.body.as_ref()?;
     let (floor, _) = e
@@ -73,8 +65,6 @@ pub fn opening(e: &Entity, run: u8) -> Option<[PartId; 3]> {
         .find_map(|[left, right]| Some([floor, left?, right?]))
 }
 
-/// Founding can place an initial resident with a compatible host. Read the
-/// developed founders in identity order, once per stored group.
 pub(crate) fn founding_contacts(g: &Genesis) -> std::collections::BTreeSet<Relation> {
     let mut contacts = std::collections::BTreeSet::new();
     let Some(cfg) = g
@@ -221,8 +211,6 @@ pub(crate) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
     ]);
     trade.period = Some(minutes_ticks(rule.period, g.rules.tick_microseconds()));
     trade.priority = 1;
-    // Replace only this pair's site-wide gifts. The resident still fixes with
-    // received soil, and the host still has to digest the sugar it receives.
     for key in [
         format!("mutualism:nutrient-{h}-{r}"),
         format!("mutualism:sugar-{r}-{h}"),

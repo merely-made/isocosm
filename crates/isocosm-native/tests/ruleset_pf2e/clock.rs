@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::{DWARF_FIGHTER, click, founded, state, table};
 use chirograph::{IntentInvocation, IntentResult, ProjectionSnapshot};
 use cosmograph::{Execution, Session};

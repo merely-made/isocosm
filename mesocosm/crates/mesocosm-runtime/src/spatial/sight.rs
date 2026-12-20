@@ -1,20 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored ranges refine physical pictures from current admitted cells only.
-
 use super::*;
 use crate::perception::{InSite, Sight};
 use cosmograph::directing::readings::View;
 
-/// The range belongs to an explicitly named native observer. Its eye and
-/// window remain the actual saved Placement's; no rendering spot supplies them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SightConfig { pub version: u32, pub ranges: BTreeMap<Id, u64> }
 
-/// A new marked setup beside the original placement-array/driver grammar.
-/// Empty placements with no profile update only sight on existing bindings.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SightedSetup {
@@ -33,7 +24,6 @@ impl SightConfig {
 }
 
 impl Game {
-    /// Trusted authored setup only. This changes no native knowledge or clock.
     pub fn set_sight(&mut self, session: &Session, config: &SightConfig) -> Result<(), String> {
         self.version()?;
         config.validate()?;
@@ -62,10 +52,6 @@ impl Game {
         Ok(())
     }
 
-    /// None is only the old unmarked presentation path. A marked picture
-    /// requires this actual observer's complete range and current eye binding.
-    /// Targets use their current saved root cells, including resident corpses
-    /// in the supplied native cut. Unbound/departed bodies provide no ray cell.
     pub fn sight(&self, sim: &Simulation, observer: Id, visible: &View)
         -> Result<Option<(InSite, Sight)>, String> {
         self.version()?;

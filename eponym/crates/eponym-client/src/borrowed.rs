@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The existing Eponym renderer over a derived picture, never an owning Session.
-
 use std::{cell::{Cell, RefCell}, rc::Rc};
 use eponym_play::contract::mode::Picture;
 use isometer::SlabCamera;
@@ -46,7 +41,6 @@ impl SceneHandle {
         self.bodies.set(BodyPresentation { quality, ..self.bodies.get() });
     }
 
-    /// Pin one admitted native entity to the live body rung for inspection.
     pub fn set_examined_entity(&self, entity: Option<u64>) {
         self.bodies.set(BodyPresentation {
             examined: entity.map(isometer::SubjectKey),

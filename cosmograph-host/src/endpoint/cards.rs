@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The world's cards and links, read from native state.
-
 use chirograph::{CardValueV1, IntentEffect};
 use cosmograph::{Session, schema::Ledger};
 
@@ -13,7 +8,6 @@ fn ledger(values: &mut Vec<CardValueV1>, ledger: &Ledger) {
     values.extend(ledger.iter().filter(|(_, v)| **v != 0).map(|(k, v)| value(k.as_str(), v)));
 }
 
-/// The world item, a card per site, and the examined site's stored groups.
 pub(super) fn items(session: &Session, curation: Curation) -> Vec<Item> {
     let state = session.sim.state();
     let groups = &state.population.groups;
@@ -84,7 +78,6 @@ pub(super) fn items(session: &Session, curation: Curation) -> Vec<Item> {
     items
 }
 
-/// Routes link sites; residence links an examined site's groups to it.
 pub(super) fn links(session: &Session, curation: Curation) -> Vec<(String, String, &'static str)> {
     let state = session.sim.state();
     let mut links: Vec<_> = state.sites.iter().flat_map(|(site, at)| at.routes.iter()

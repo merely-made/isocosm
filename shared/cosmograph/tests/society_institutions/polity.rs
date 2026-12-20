@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A polity reading keeps its authored attributes and member-derived facts apart (867).
 use super::*;
 use cosmograph::asserted::{Authored, Faction};
 

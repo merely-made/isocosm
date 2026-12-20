@@ -1,6 +1,3 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! The Family board is a projection of the *seat's card*. It never reads
-//! the local campaign, a world, a journal, or a peer's physics state.
 use std::{cell::OnceCell, collections::BTreeMap, rc::Rc, time::Instant};
 
 use isocosm_core::encounter_board::{BADGE, EncounterBoard, HUNK_VALUE, HunkLayer, VALUE};
@@ -59,8 +56,6 @@ struct Picture {
     layer: HunkLayer,
     origin: Cell,
     camera: SlabCamera,
-    // None is a still frame. A moving picture waits for acceptance of its
-    // first draw, not decoding, device creation or a discarded candidate.
     started: Option<OnceCell<Instant>>,
 }
 
@@ -92,9 +87,6 @@ impl Picture {
             return Some(p.clone());
         }
 
-        // Subtract large native coordinates before converting to floats.
-        // Bound allocations even for a malformed card. The endpoint cuts a
-        // radius-16 cube; remote bodies stay in the legend, never the fit.
         let points = layer.terrain.iter().map(|c| c.at).chain(
             layer
                 .hunks
@@ -204,8 +196,6 @@ impl Picture {
         ))
     }
 
-    // The same slab rays as the renderer, intersected with *settled* cells.
-    // The shown pose is deliberately absent from both inputs and result.
     fn pick(&self, (x, y): (f32, f32)) -> Option<Target> {
         let ndc = [x * 2. / SIZE[0] as f32 - 1., 1. - y * 2. / SIZE[1] as f32];
         if !ndc.iter().all(|v| v.abs() <= 1.) {
@@ -218,7 +208,6 @@ impl Picture {
                 let mut near = 0f32;
                 let mut far = f32::INFINITY;
                 for i in 0..3 {
-                    // All three components of the dimetric forward are non-zero.
                     let a = (p[i] as f32 - o[i]) / d[i];
                     let b = (p[i] as f32 + 1. - o[i]) / d[i];
                     near = near.max(a.min(b));

@@ -1,12 +1,6 @@
-//! Area templates on the lattice, measured by the edition's diagonals. Each
-//! is a set of squares and nothing else: what stands in them, and whether a
-//! wall shields a square, is the rules layer's question.
-
 use super::{Diagonals, Lattice, Square};
 use serde::{Deserialize, Serialize};
 
-/// The eight directions a cone faces, along the lattice's x (`col`) and z
-/// (`row`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Facing8 {
     PlusX,
@@ -34,8 +28,6 @@ impl Facing8 {
     }
 }
 
-/// Squares counted from a grid corner to a square: the four squares around
-/// the corner are one away.
 fn from_corner(corner: [i32; 2], s: Square, d: Diagonals) -> u64 {
     let off = |c: i32, v: i32| {
         let (c, v) = (i64::from(c), i64::from(v));
@@ -57,16 +49,12 @@ fn around(corner: [i32; 2], radius: u64) -> impl Iterator<Item = Square> {
     cols.flat_map(move |col| rows.clone().map(move |row| Square { col, row }))
 }
 
-/// A burst (PF2e) or sphere (5e) from the grid corner at the low corner of
-/// square `corner`: every square within `radius` squares of it.
 pub fn burst(corner: [i32; 2], radius: u64, d: Diagonals) -> Vec<Square> {
     around(corner, radius)
         .filter(|s| from_corner(corner, *s, d) <= radius)
         .collect()
 }
 
-/// An emanation from a space: every square within `radius` of one of its
-/// squares, the space included.
 pub fn emanation(space: &[Square], radius: u64, d: Diagonals) -> Vec<Square> {
     let r = i32::try_from(radius).unwrap_or(i32::MAX / 4);
     let Some(min_col) = space.iter().map(|s| s.col).min() else {
@@ -87,12 +75,6 @@ pub fn emanation(space: &[Square], radius: u64, d: Diagonals) -> Vec<Square> {
     out
 }
 
-/// A cone from the grid corner at the low corner of square `corner`,
-/// facing `facing`, `length` squares long. A square is inside when its
-/// centre lies ahead of the corner with its sideways offset at most
-/// `spread.0 / spread.1` of its forward offset (5e's cone is as wide as it
-/// is long, a spread of 1/2; PF2e's is a quarter circle, 1/1), and it is
-/// within `length` by the corner count.
 pub fn cone(
     corner: [i32; 2],
     facing: Facing8,
@@ -103,7 +85,6 @@ pub fn cone(
     let [ux, uz] = facing.unit();
     around(corner, length)
         .filter(|s| {
-            // Centre offsets from the corner, doubled to stay integral.
             let cx = 2 * (i64::from(s.col) - i64::from(corner[0])) + 1;
             let cz = 2 * (i64::from(s.row) - i64::from(corner[1])) + 1;
             let ahead = cx * ux + cz * uz;
@@ -116,10 +97,6 @@ pub fn cone(
         .collect()
 }
 
-/// A line from the centre of `from` toward the centre of `toward`: the
-/// squares whose interiors it passes, `from` left out, out to `length`
-/// squares from `from`. Through a corner it passes none of the squares that
-/// only touch it.
 pub fn line(from: Square, toward: Square, length: u64, d: Diagonals) -> Vec<Square> {
     let delta = [
         i64::from(toward.col) - i64::from(from.col),
@@ -129,10 +106,8 @@ pub fn line(from: Square, toward: Square, length: u64, d: Diagonals) -> Vec<Squa
     if reach == 0 {
         return Vec::new();
     }
-    // Extend the segment past `toward` far enough to cover `length`.
     let scale = (length as i64).div_euclid(reach) + 1;
     let end = [delta[0] * scale, delta[1] * scale];
-    // Doubled coordinates: the start centre is (1, 1) in its own square.
     let p = [2 * i64::from(from.col) + 1, 2 * i64::from(from.row) + 1];
     let q = [p[0] + 2 * end[0], p[1] + 2 * end[1]];
     let mut out: Vec<Square> = Vec::new();
@@ -148,12 +123,8 @@ pub fn line(from: Square, toward: Square, length: u64, d: Diagonals) -> Vec<Squa
     out
 }
 
-/// The squares whose interiors the open segment `p`..`q` (doubled square
-/// coordinates) passes, in order.
 fn squares_on(p: [i64; 2], q: [i64; 2]) -> Vec<Square> {
     let d = [q[0] - p[0], q[1] - p[1]];
-    // Parameters where the segment crosses a square boundary (even doubled
-    // coordinate), as fractions n / m with m = |d|.
     let mut cuts: Vec<(i128, i128)> = vec![(0, 1), (1, 1)];
     for k in 0..2 {
         if d[k] == 0 {

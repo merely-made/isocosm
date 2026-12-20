@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Bounded FIFO storage for readings whose physical inputs are bound by owners.
 use std::collections::{BTreeMap, VecDeque};
 
 pub(super) struct Memo<K, V> {

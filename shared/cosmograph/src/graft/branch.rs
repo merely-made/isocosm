@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{anatomy, rules::{AccountKind, Rules}, schema::Lineage};
 use std::collections::BTreeMap;
@@ -88,8 +85,6 @@ pub(crate) fn prepare(
         reserve: reserve.clone(), soil: soil.clone(), expression_cost_mg, reserve_cost_mg })
 }
 
-/// Original documents remain in history; the donor keeps stable tombstones.
-/// Only grafted recipe sites are cleared, so they do not masquerade as growth.
 pub(crate) fn transplant_part(actor: &mut Entity, donor: &mut Entity, preview: &Preview,
     old: PartId, new: PartId) -> Result<()> {
     let ids: BTreeMap<_, _> = preview.mapping.iter().copied().collect();

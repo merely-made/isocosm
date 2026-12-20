@@ -1,6 +1,3 @@
-//! Authorized, signed deltas for collaborative unbounded counters. Live stock
-//! and other bounded quantities remain native host actions.
-
 use cosmograph_host::save::WorldSave;
 
 use super::*;
@@ -41,9 +38,6 @@ impl CounterCheckpoint {
 }
 
 impl<B: Backend> CampaignSpace<B> {
-    /// Fold the scoped authoring lane after its independent writer checks.
-    /// An electorate is not an author group. Previously counted work remains
-    /// accepted even after an author loses permission to submit new deltas.
     #[cfg(test)]
     pub(crate) async fn publish_counters(
         &self,

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's two transport tests, over a ledger's four accounts and over a
-//! stock's four material channels.
-
 use super::scalar_reference::ScalarSoil as Soil;
 use super::*;
 

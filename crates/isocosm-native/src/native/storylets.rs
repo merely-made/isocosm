@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Shared-host offers from explicitly installed or accepted native pack content.
-
 use super::{pack,reading::Reading,movement::current_access};
 use cosmograph::{Session,Command,asserted::{Assertion,Applied,Fact},schema::{Id,Tick}};
 use cosmograph_overlay::{OrdinaryAccess,Seat};

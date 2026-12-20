@@ -1,20 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The lineages a participant knows, and what each regards them (cases
-//! 1210, 1214): by playing one, by a fork of one played, by a whole meal of
-//! one's part by a played line, by meeting one or by outpacing one (the
-//! last two kept as `directing:knows` relations). A pure function of the
-//! world and its log, never kept. It reads the log, so it takes a
-//! `Session`, unlike its siblings.
-
 use crate::{
     directing::KNOWS, history::Command, lineage::tree, schema::*, simulation::Simulation, Session,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The lineages `participant` knows: those it holds, whatever the world's
-/// rules, and under the regard rule those it has played, met or outpaced.
 pub fn known(session: &Session, participant: Id) -> BTreeSet<Key> {
     let state = session.sim.state();
     let mut out: BTreeSet<Key> = session.sim.holds(participant).into_iter().collect();
@@ -39,7 +27,6 @@ pub fn known(session: &Session, participant: Id) -> BTreeSet<Key> {
     out
 }
 
-/// Each lineage's regard for `participant`, by lineage.
 pub fn regard(sim: &Simulation, participant: Id) -> BTreeMap<Key, i64> {
     sim.state().lineages.iter()
         .filter_map(|(k, l)| l.regard.get(&participant).map(|v| (k.clone(), *v))).collect()

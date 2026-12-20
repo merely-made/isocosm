@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Durable-session controls independent of the native revision token API.
-
 use super::*;
 use cosmograph::history::LifeHistory;
 

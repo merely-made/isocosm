@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What every Cosmograph endpoint shares: cards with actions become a solved
-//! scene, a portable-card manifest and disclosed resources; intents are
-//! checked against the revision and against what the last snapshot
-//! advertised. The core's world projection and each product's own use it.
-
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chirograph::{
@@ -22,7 +14,6 @@ use sceno::{
     ScoreItem, Size2, SourceRef, Spiral, StandIn,
 };
 
-/// One disclosed thing: its source id, its card and the actions it offers.
 pub struct Item {
     pub id: String,
     pub card: PortableCardV1,
@@ -38,7 +29,6 @@ pub fn card(title: impl Into<String>, values: Vec<CardValueV1>, badges: &[&str])
         media: Vec::new() }
 }
 
-/// A JSON schema for an action without a payload.
 pub const NULL: &str = r#"{"type":"null"}"#;
 
 pub fn action(intent: &str, label: &str, explanation: &str, schema: &str, effect: IntentEffect)
@@ -54,31 +44,25 @@ pub fn action(intent: &str, label: &str, explanation: &str, schema: &str, effect
     }
 }
 
-/// A portable card's footprint, the size Graphshell's own card endpoints use.
 pub const CARD: [f32; 2] = [260.0, 136.0];
 
 pub fn arrangement() -> Arrangement { Arrangement::Spiral(Spiral::default()) }
 
-/// The request an endpoint offers for `session`.
 pub fn request(session: &str) -> ProjectionRequest {
     ProjectionRequest { version: ProtocolVersion::V1, session: ProjectionSession(session.into()),
         score: Score::new(arrangement()) }
 }
 
-/// Several disclosed items drawn as one stand-in (a sceno fold): the
-/// stand-in's id, the others' ids, and the host's words for it.
 pub struct Folded {
     pub stand_in: String,
     pub members: Vec<String>,
     pub label: String,
 }
 
-/// The items' solved scene, with `links` (from, to, kind) as relations.
 pub fn scene(adapter: &str, items: &[Item], links: &[(String, String, &str)]) -> Scene {
     scene_folded(adapter, items, links, &[], CARD)
 }
 
-/// The items' solved scene with relations and folds, each card `card` in size.
 pub fn scene_folded(adapter: &str, items: &[Item], links: &[(String, String, &str)], folds: &[Folded],
     card: [f32; 2]) -> Scene {
     let mut score = Score::new(arrangement());
@@ -118,14 +102,10 @@ pub fn scene_folded(adapter: &str, items: &[Item], links: &[(String, String, &st
     scene
 }
 
-/// One session's disclosure state: the last snapshot, its resources and the
-/// revision. The revision also moves when the shared world does, through
-/// this endpoint or any other (ruling 910).
 pub struct Disclosure {
     session: String,
     world: World,
     revision: u64,
-    /// The world's revision the current revision reflects.
     seen: Option<u64>,
     snapshot: Option<ProjectionSnapshot>,
     resources: BTreeMap<ContentHash, Vec<u8>>,
@@ -137,7 +117,6 @@ impl Disclosure {
             resources: BTreeMap::new() }
     }
 
-    /// A new revision if the world moved since the revision last caught up.
     fn catch_up(&mut self) -> Result<(), String> {
         let now = self.world.revision()?;
         if self.seen.is_some_and(|seen| seen != now) { self.revision += 1; }
@@ -147,13 +126,11 @@ impl Disclosure {
 
     pub fn session(&self) -> &str { &self.session }
 
-    /// A fresh snapshot of `items` at the current revision.
     pub fn snapshot(&mut self, request: ProjectionRequest, adapter: &str, items: &[Item],
         links: &[(String, String, &str)]) -> Result<ProjectionSnapshot, String> {
         self.snapshot_folded(request, adapter, items, links, &[], CARD)
     }
 
-    /// A fresh snapshot whose scene also carries `folds`, its cards `card` in size.
     pub fn snapshot_folded(&mut self, request: ProjectionRequest, adapter: &str, items: &[Item],
         links: &[(String, String, &str)], folds: &[Folded], card: [f32; 2]) -> Result<ProjectionSnapshot, String> {
         if request.version.major != ProtocolVersion::V1.major {
@@ -211,27 +188,22 @@ impl Disclosure {
         Ok(ResourceResponse { session: request.session, resource: request.resource, bytes })
     }
 
-    /// Only the newest issued manifest authorizes a VTT seat's resource reads.
     pub fn retain_snapshot_resources(&mut self, snapshot: &ProjectionSnapshot) {
         let issued: BTreeSet<_> = snapshot.presentation.offers.values().flatten()
             .map(|offer| offer.resource).collect();
         self.resources.retain(|hash, _| issued.contains(hash));
     }
 
-    /// Notice the next scene clock without building or issuing its resources.
     pub fn notice(&mut self) -> Result<CarrierNotice, String> {
         self.catch_up()?;
         Ok(CarrierNotice { session: ProjectionSession(self.session.clone()),
             epoch: SceneEpoch(1), revision: Revision(self.revision) })
     }
 
-    /// The targeted item's source id, or the result that refuses the intent:
-    /// stale against the revision, or not advertised on its target.
     pub fn admit(&mut self, intent: &IntentInvocation) -> Result<Result<String, IntentResult>, String> {
         if self.snapshot.is_none() { return Err("intent arrived before a snapshot".into()); }
         self.catch_up()?;
         let snapshot = self.snapshot.as_ref().expect("checked above");
-        // A notice can name a new revision before its actions have been disclosed.
         if intent.observed_epoch != snapshot.scene.epoch
             || intent.observed_revision != snapshot.scene.revision
             || intent.observed_revision.0 != self.revision
@@ -247,7 +219,6 @@ impl Disclosure {
         Ok(advertised.ok_or_else(|| rejected("target or intent was not disclosed by this snapshot")))
     }
 
-    /// An accepted intent that changed what the next snapshot shows.
     pub fn accepted(&mut self) -> IntentResult {
         self.revision += 1;
         self.seen = self.world.revision().ok();

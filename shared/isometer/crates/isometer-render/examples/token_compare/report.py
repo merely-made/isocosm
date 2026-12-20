@@ -1,7 +1,3 @@
-"""Embed actual benchmark captures and metrics in the comparison viewer.
-
-PNG compression changes serialization only; pixel bytes stay unchanged.
-"""
 import base64
 import json
 import pathlib

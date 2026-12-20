@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Contact-driven stance and swing. Movement comes from admitted poses; an
-//! unchanged root never starts another step. State is disposable presentation.
 use glam::Vec3;
 use isometer_core::PartId;
 use std::collections::{BTreeMap, BTreeSet};
@@ -32,8 +28,6 @@ pub struct Gait {
 }
 
 impl Gait {
-    /// Already admitted, body-local fixed-point soles. Native planning owns
-    /// their sequence and clearance; presentation must not plan another gait.
     pub fn set_physical_feet(&mut self, feet: Option<BTreeMap<PartId, [i64; 3]>>) {
         self.physical = feet;
     }
@@ -55,7 +49,6 @@ impl Gait {
     pub fn start_step(&mut self) {
         self.pending_step = true;
     }
-    /// Extra room may only come from the caller's cleared physical sweep.
     pub fn set_envelope_offset(&mut self, min: [f32; 3], max: [f32; 3]) {
         let min = Vec3::from_array(min);
         let max = Vec3::from_array(max);
@@ -89,9 +82,6 @@ impl Gait {
         self.swinging = 0;
     }
 
-    /// The caller provides a real terrain witness and its admitted envelope.
-    /// Stance is stationary in world space. Swing follows a fixed endpoint
-    /// with a short lift arc; it cannot claim support or chase a moving goal.
     pub fn foot(
         &mut self,
         part: PartId,
@@ -119,8 +109,6 @@ impl Gait {
             phase: 1.,
         });
         let on_ground = ground(foot.at.to_array()).is_some_and(|h| (h - foot.at.y).abs() < 0.025);
-        // An edited column, changed envelope or unreachable previous contact
-        // withdraws the old witness. It cannot become an invisible support.
         if !valid(foot.at) || (foot.phase >= 1. && !on_ground) {
             *foot = Foot {
                 at: witness,

@@ -1,5 +1,3 @@
-//! Player controls for local scene quality and terrain memory.
-
 use super::*;
 use crate::scene::BoardBodyQuality;
 

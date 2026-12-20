@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mutualism as a founding rule: unset it changes nothing, set it round trips,
-//! bad values and worlds are named, and the organ readings say what they say.
-
 use super::*;
 use crate::{
     bodied::Bodies,
@@ -52,7 +46,6 @@ fn it_round_trips_and_adds_the_turns_and_counts_and_nothing_else_to_a_founded_bo
     assert_eq!(serde_json::from_str::<Founding>(&json).unwrap(), f);
     let (plain, g) = (founding(None).generate().unwrap(), f.generate().unwrap());
     assert_eq!(g.rules.mutualism, Some(Mutualism::default()));
-    // One producer (0) and one decomposer (2) in the five-line web: a grow, a nutrient turn, a sugar turn and a digestion.
     for id in ["mutualism:grow-0", "mutualism:nutrient-2-0", "mutualism:sugar-0-2", "mutualism:digest-2-0"] {
         assert!(g.rules.processes.contains_key(id), "{id}");
     }

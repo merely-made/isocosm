@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::{Command, Execution, Session, directing::readings::Mode, harm::Wounded};
 
@@ -28,8 +25,6 @@ fn hybrid_section_replaces_the_native_wounded_anatomy() {
                 .flatten()
         })
         .expect("generated fixture has an admitted peer with a limb");
-    // This truth view places bodies without native poses: cohort stand-ins
-    // that hold only a sprite (1171). Posing them lets examination promote.
     let isolate = |native: &crate::borrowed_section::Snapshot, posed: bool| {
         let mut scene = (*native.scene).clone();
         scene
@@ -64,7 +59,6 @@ fn hybrid_section_replaces_the_native_wounded_anatomy() {
         depth: Some(512.0),
         forward: camera.forward,
         centre,
-        // Fit the entire native bound well below the lowest refresh band.
         half_height: (longest * 16.0).max(100.0),
         bodies: BodyMode::Hybrid,
         budget: section::DEFAULT_BODY_BUDGET,
@@ -90,7 +84,6 @@ fn hybrid_section_replaces_the_native_wounded_anatomy() {
         render_scale: 1,
     };
     let before = session.save();
-    // Stand-ins: the played body and a followed one stay sprites until M4.8.
     view.followed = Some(target);
     handle.present(&stand_ins, 0, view.clone()).unwrap();
     assert!(producer.render_scene(&request).unwrap().is_some());
@@ -106,7 +99,6 @@ fn hybrid_section_replaces_the_native_wounded_anatomy() {
         section.body_stats(),
         producer.presented_camera()
     );
-    // Posed: the played body is examined and live; the actor's image holds.
     assert_eq!(section.hybrid_stats().sprite_bodies, 1);
     assert_eq!(section.hybrid_stats().refreshes, 0);
     let (_, _, pixels) = producer.source().capture().unwrap();
@@ -130,7 +122,6 @@ fn hybrid_section_replaces_the_native_wounded_anatomy() {
     view.selection = None;
     handle.present(&original, 0, view.clone()).unwrap();
     assert!(producer.render_scene(&request).unwrap().is_some());
-    // Following the actor, without dev focus, examines it: Mesocosm's hook.
     view.followed = Some(target);
     handle.present(&original, 0, view.clone()).unwrap();
     assert!(producer.render_scene(&request).unwrap().is_some());

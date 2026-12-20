@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::BTreeMap;
 use std::num::NonZeroU64;
 
@@ -12,8 +9,6 @@ use crate::appearance::Library;
 #[cfg(test)]
 mod tests;
 
-/// Local scene quality. Campaign input, visibility and picking use the same
-/// native data at either quality.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BoardBodyQuality {
     #[default]
@@ -24,7 +19,6 @@ pub enum BoardBodyQuality {
 pub(super) struct BoardHost {
     quality: BoardBodyQuality,
     examined: Option<SubjectKey>,
-    /// Each token's class style where it is not the baseline (case 1190).
     styles: BTreeMap<SubjectKey, BodyDisplay>,
 }
 
@@ -37,9 +31,6 @@ impl BoardHost {
         }
     }
 
-    /// Resolve each token's class style through the packs' shared style
-    /// table. Baseline tokens are left out, so a board of baseline classes
-    /// draws and signs exactly as before.
     pub(super) fn styled<'a>(
         mut self,
         library: &Library,
@@ -55,8 +46,6 @@ impl BoardHost {
 
     pub(super) fn append_inputs(&self, inputs: &mut Vec<u64>) {
         if self.quality == BoardBodyQuality::Hybrid {
-            // The tagged shape distinguishes live, hybrid without selection,
-            // and hybrid with any possible subject ID.
             inputs.push(1);
             inputs.extend(self.examined.map(|subject| subject.0));
         }

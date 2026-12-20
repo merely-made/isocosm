@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     rules::*,
     schedule::{Demands, Planned, Shares},
@@ -9,8 +6,6 @@ use crate::{
     stage::Staged,
 };
 
-/// How an act runs: written to the world, with the shares of shared ground
-/// its pass gave it, or planned and written nowhere (ruling 454).
 enum Run {
     Act,
     Scheduled(Option<Shares>),
@@ -50,15 +45,12 @@ impl Simulation {
         .0
     }
 
-    /// A planned act, with the target, number and shares its pass gave it.
     pub(crate) fn act(&mut self, actor: Id, process: &str, count: u64, plan: Planned) -> Receipt {
         let run = Run::Scheduled(Some(plan.shares));
         let at = (actor, plan.target);
         self.run(at, process, None, (count, plan.act), run).0
     }
 
-    /// What an act acting as number `act` would take of shared ground, if
-    /// it would be accepted; nothing is written.
     pub(crate) fn demands(
         &mut self,
         actor: Id,
@@ -79,7 +71,6 @@ impl Simulation {
         sequence: (u64, u64),
         run: Run,
     ) -> (Receipt, Option<Demands>) {
-        // Read from the shared genesis, never copied per act (EX4).
         let genesis = std::sync::Arc::clone(&self.genesis);
         let definition = genesis.rules.processes.get(process);
         let producer = definition.is_some_and(|p| {
@@ -103,7 +94,6 @@ impl Simulation {
         };
         let phase = match &run { Run::Plan => "plan", Run::Scheduled(_) => "scheduled", Run::Act => "direct" };
         let observed = self.diagnostic_begin(at.0, at.1, definition, sequence.0, phase);
-        // Capture lives for this disposable stage and is cleared on every exit.
         let _ = self.begin_process_debits(at.0, at.1, process, sequence.1);
         let result = self.run_inner(at, process, cause, sequence, run);
         self.diagnostic_finish(observed, &result.0);
@@ -149,8 +139,6 @@ impl Simulation {
             receipt.outcome = outcome;
             (receipt, None)
         };
-        // The definition is read from the shared genesis while the world is
-        // written.
         let genesis = std::sync::Arc::clone(&self.genesis);
         let Some(definition) = genesis.rules.processes.get(process) else {
             return refused(
@@ -158,11 +146,6 @@ impl Simulation {
                 Outcome::Refused(format!("unknown process {process}")),
             );
         };
-        // A risk that does not fall on a process that otherwise does nothing
-        // makes no act whatever the checks before it find (E7b), and its draw
-        // is keyed, not sequenced (D1); so an unobserved scheduled or planned
-        // act draws first and stops there (EX4). A direct act's receipt is
-        // read, so it takes every check.
         if !matches!(run, Run::Act)
             && !self.diagnostic_attached()
             && definition.effects.is_empty()
@@ -214,8 +197,6 @@ impl Simulation {
         {
             return refused(receipt, Outcome::Refused("unknown causal event".into()));
         }
-        // The part the act binds, read before any requirement so that each
-        // reads the same one (ruling 338).
         let part = self.bind_part(actor, definition);
         let intake = match self.bind_intake(actor, definition) {
             Ok(part) => part,
@@ -233,8 +214,6 @@ impl Simulation {
                 Err(why) => return refused(receipt, Outcome::Blocked(why)),
             }
         }
-        // Only a direct act's receipt is kept to be read (685); a scheduled
-        // or planned one is read only for whether it was accepted.
         if matches!(run, Run::Act) {
             receipt.foregone = genesis
                 .rules
@@ -256,8 +235,6 @@ impl Simulation {
         }
         self.diagnostic_stage("risk");
         let risky = self.risk_falls(definition, actor, &id);
-        // A risk that does not fall, on a process that otherwise does
-        // nothing, is no act: nothing is staged, numbered or written (E7b).
         if !risky
             && definition.risk.is_some()
             && definition.effects.is_empty()
@@ -265,8 +242,6 @@ impl Simulation {
         {
             return refused(receipt, Outcome::Blocked("the risk did not fall".into()));
         }
-        // Writes go to a stage of what the act binds, never to the world,
-        // until every check below has passed.
         self.diagnostic_stage("staging");
         let mut stage = match self.stage((actor, target), place, part, count, act) {
             Ok(stage) => stage,
@@ -328,9 +303,6 @@ impl Simulation {
         {
             return refused(receipt, Outcome::Blocked(why));
         }
-        // A geometry answer was consumed even if a later conservation,
-        // shared-ground or event check refuses the whole staged act.
-        // Only commit_step records actual physical acceptance.
         let step = stage.step.clone();
         self.capture_step(&step);
         let terrain = stage.terrain.clone();
@@ -341,14 +313,10 @@ impl Simulation {
                 Outcome::Blocked("scheduled meal path left an unused quota".into()),
             );
         }
-        // Only what the act bound can have changed, so weighing it alone
-        // decides whether the world's matter would change.
         if self.moves_matter(&stage) {
             let why = "matter invariant would be violated".into();
             return refused(receipt, Outcome::Refused(why));
         }
-        // What the act changed must land whole where the pass has written
-        // already, which its shares make so for shared ground (ruling 454).
         if !self.fits(&stage) {
             let why = "shared ground was taken by its pass".into();
             return refused(receipt, Outcome::Blocked(why));
@@ -420,11 +388,6 @@ impl Simulation {
         (receipt, None)
     }
 
-    /// Whether a scheduled act of `p` by `actor`, numbered as the next act,
-    /// is sure to make no act: `p` does nothing but a risk, its risk does not
-    /// fall, and nothing observes or decides through the act (E7b, EX4). A
-    /// blocked act leaves nothing a later act reads, so the pass need not
-    /// stage it.
     pub(crate) fn risk_misses(&self, actor: Id, p: &Process) -> bool {
         p.effects.is_empty()
             && p.commitments.is_empty()
@@ -435,10 +398,6 @@ impl Simulation {
             && !self.risk_falls(p, actor, &self.owned_action(actor, &p.id, self.state.next_action))
     }
 
-    /// Whether `p`'s risk falls on `actor` for the act named `id`: a keyed
-    /// draw against its odds; for a rising hazard its per-tick odds at the
-    /// actor's age (1077), or where that hazard is drawn once, whether the
-    /// tick it names has come (E7b).
     fn risk_falls(&self, p: &Process, actor: Id, id: &str) -> bool {
         let Some(risk) = &p.risk else { return false };
         let seed = self.genesis.dynamics_seed();

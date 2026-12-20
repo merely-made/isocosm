@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Reserve-funded upkeep (1339). The body still prices one bill. Its parts
-//! pay proportionally, drawing first on their own and fused stores, then on
-//! attached tissue's finite routes. A deficit weakens activity until the next
-//! payment and consumes only the tissue of the part that incurred it.
-
 use crate::{
     Result, anatomy,
     meaning::Parties,
@@ -16,8 +8,6 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// The last rent shortage, before the part paid the difference in tissue.
-/// Full provision is represented by absence, including in old worlds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Nourishment {
     pub due: u64,
@@ -31,8 +21,6 @@ impl Nourishment {
     }
 }
 
-/// Only two distinct accounts of the same lineage. A root holding some
-/// of the body's ordinary tissue is not a reserve account.
 pub(crate) fn backed(rules: &Rules, from: &[Key]) -> bool {
     let [reserve, tissue] = from else {
         return false;
@@ -101,8 +89,6 @@ fn bill(
         stocks.insert(id, crate::meaning::value(&p.matter, reserve));
         weights.push((id, crate::meaning::value(&p.matter, tissue)));
     }
-    // Distribute by tissue carried (464), retaining the total even if it
-    // exceeds the remaining tissue (reserve can cover the difference).
     let total: u128 = weights.iter().map(|(_, n)| u128::from(*n)).sum();
     if total == 0 {
         weights = stocks.iter().map(|(&id, &n)| (id, n)).collect();
@@ -147,9 +133,6 @@ fn bill(
     Ok(bill)
 }
 
-/// The same binding-level spend in both runners. Only reserve-backed
-/// body costs use this path. Each actual take and give goes through the
-/// runner so ownership, carried room, flow records and multiplicity stand.
 pub(crate) fn spend(
     p: &mut impl Parties,
     rules: &Rules,
@@ -171,8 +154,6 @@ pub(crate) fn spend(
     {
         return crate::meaning::spend(p, from, to, into, amount);
     }
-    // An account is not an organ (1342). A store emptied by hunger
-    // still needs refeeding; a body without storage uses tissue directly.
     let stores = actor.living().any(|(id, part)| {
         actor.bodied(id) && part.cells.get(anatomy::STORE).copied().unwrap_or(0) > 0
     });
@@ -206,8 +187,6 @@ pub(crate) fn spend(
         p.give(to, into.unwrap_or(key), n)?;
         paid.push((key.clone(), n));
     }
-    // Both Parties implementations stage their private actor. Nothing is
-    // charged on a preview or if any leg above is refused.
     if let Some(routes) = plan.routes {
         p.body(Binding::Actor)?
             .work

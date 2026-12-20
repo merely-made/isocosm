@@ -1,24 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Declared conversions (rulings 342 and 357), after Mesocosm's three. A
-//! transform declaring one moves matter only, of some amount. World matter,
-//! of a lineage of the world's kingdom (rulings 98 and 100), is synthesized
-//! into one living lineage's matter; living matter is digested into one
-//! living lineage's; and mineralization returns matter that includes living
-//! matter to the world's. Synthesis and digestion yield the body's own
-//! matter, which the act checks against the body it binds. Undeclared
-//! transforms pass as before.
-
 use super::matter;
 use crate::{Result, rules::*, schema::*};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The kingdom whose lineages are the world's own matter.
 const WORLD: &str = "kingdom:world";
 
-/// What the rules alone can check: matter only, some of it, and a body to
-/// synthesize or digest into.
 pub(super) fn declared(rules: &Rules, id: &str, e: &Effect) -> Result<()> {
     if let Effect::Convert {
         who, conversion, ..
@@ -54,10 +39,8 @@ pub(super) fn declared(rules: &Rules, id: &str, e: &Effect) -> Result<()> {
     Ok(())
 }
 
-/// What needs the lineages: which matter is the world's, and which living.
 pub(crate) fn kinds(rules: &Rules, lineages: &BTreeMap<Key, Lineage>) -> Result<()> {
     crate::rules::pace::validate_lineages(rules, lineages)?;
-    // The lineage an account's matter is of, and whether it is the world's.
     let of = |key: &Key| match rules.accounts.get(key) {
         Some(AccountKind::Matter { lineage, .. }) => {
             let world = lineages.get(lineage).is_some_and(|l| l.kingdom == WORLD);
@@ -91,8 +74,6 @@ pub(crate) fn kinds(rules: &Rules, lineages: &BTreeMap<Key, Lineage>) -> Result<
                     conversion,
                     ..
                 } => (*conversion, keys(from), keys(std::slice::from_ref(to))),
-                // Growth's hand fits its conversion, and its price returns
-                // living matter as the world's (479, 446).
                 Effect::Heal { into, .. } => {
                     if !keys(std::slice::from_ref(into)).iter().all(|(_, w)| *w) {
                         return Err(format!(
@@ -122,8 +103,6 @@ pub(crate) fn kinds(rules: &Rules, lineages: &BTreeMap<Key, Lineage>) -> Result<
                     }
                     continue;
                 },
-                // Spending into another account returns living matter as
-                // the world's (ruling 446).
                 Effect::Spend {
                     from,
                     into: Some(into),

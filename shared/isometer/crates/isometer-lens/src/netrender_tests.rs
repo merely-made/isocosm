@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! G2's tenant receipt: the DDA target enters netrender's frame on the same
-//! device. The browser example reuses this exact external-texture seam.
-
 use isometer_core::{fixtures, ground::Ground};
 use netrender::{
     Compositor, ExternalTextureComposite, ExternalTexturePlacement, PresentedFrame, Scene,

@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Headed first-encounter host for the damaged crossing.
-//!
-//! The fixture owns the world and its consequences. This binary only translates
-//! winit input, advances the fixed clock, and presents the shared GPU frame.
-
 use std::collections::HashSet;
 use std::env;
 use std::path::PathBuf;
@@ -139,13 +128,10 @@ impl App {
         let mut input = self.input.take();
         let practice_strike = self.input.practice_strike;
         self.input.practice_strike = false;
-        // Keyboard movement is camera-relative; the fixture receives world
-        // axes so replay remains independent of this presentation policy.
         let (x, z) = rotate_axes(input.held.move_x, input.held.move_z, self.yaw);
         input.held.move_x = x;
         input.held.move_z = z;
         if self.smoke {
-            // A short, deterministic walk, then the fixture verbs in order.
             input.held.move_x = if self.ticks < 75 { 1.0 } else { 0.0 };
             input.held.move_z = if (75..120).contains(&self.ticks) {
                 1.0

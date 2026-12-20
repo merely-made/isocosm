@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native reserved stocks and retained construction, independently resumed (837/838).
-
 use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use crate::{schema::*, simulation::Simulation, Result};
@@ -31,7 +26,6 @@ pub use debit::{ProducedOrigin, ProducedSpread, ProducedOperation, ProducedOutpu
     OutputReference, ProducedQuantity, ProducedClaim, ResolvedOutput, ClaimInput,
     ClaimQuantity, ReferencedOutputClaim, ReferencedRetainedOutput};
 
-/// The accepted action that reserved the project, in its own identity domain.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct ProjectId(pub u64);
 
@@ -43,7 +37,6 @@ pub struct Project {
     pub definition: Key,
     pub recipe: Key,
     pub maker: Id,
-    /// Legacy issuer metadata; current access uses joint input-owner consent.
     pub authority: Id,
     pub site: Id,
     pub reserved: Ledger,
@@ -70,10 +63,8 @@ pub struct Projects {
     pub bindings: BTreeMap<Id, ProjectId>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ownership: BTreeMap<Key, OwnedLot>,
-    /// Disposable admission evidence, excluded from every saved preimage.
     #[serde(skip)]
     pub(crate) debit_capture: debit::Capture,
-    /// Accepted producing operations for exact later authored references (863).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub produced: BTreeMap<Key, ProducedClaim>,
 }
@@ -105,7 +96,6 @@ impl Simulation {
         self.genesis.rules.projects.as_ref().and_then(|c| c.definitions.get(key))
             .ok_or_else(|| "project definition is absent".into())
     }
-    /// Fixed work stays at creation; custody follows an actual native residence.
     pub fn project_site(&self, project: &Project) -> Option<Id> {
         project.carrier.map_or(Some(project.site), |carrier|
             self.body_at_start(carrier).and_then(Entity::resident_site))

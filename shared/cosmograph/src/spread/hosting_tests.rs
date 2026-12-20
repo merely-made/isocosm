@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a surface does where it lives (cases 1223, 1225, 1226). The
-//! fixture's bodies are lineage 0 flora: host 12 stands on site 0, hosts 3
-//! and 9 on site 2, and body 0 is the world's.
-
 use super::tests::fixture;
 use super::*;
 use crate::{
@@ -25,8 +18,6 @@ const RESERVE: &str = "matter:0-1";
 
 fn strain() -> Identity { Identity::Surface(STRAIN.into()) }
 
-/// The fixture with a strain carrying `genes`, and the hosting rule set at a
-/// period of two ticks where `hosting`.
 fn world(genes: &[&str], hosting: bool) -> Genesis {
     let (mut g, ..) = fixture();
     g.rules.traits.extend(GENES.map(String::from));
@@ -61,14 +52,12 @@ fn read(s: &Session, at: Substrate, key: &str) -> u64 {
 
 fn start(g: Genesis) -> Session { Session::new(g, Execution::Individuals).unwrap() }
 
-/// Everything at a site's ledger and a host's, for comparing across a turn.
 fn ledgers(s: &Session) -> Vec<Ledger> {
     let state = s.sim.state();
     state.sites.values().map(|site| site.accounts.clone())
         .chain([3, 9, 12].map(|id| state.population.get(id).unwrap().accounts.clone())).collect()
 }
 
-/// A turn at tick 2, its moves handed over.
 fn turn_flows(s: &mut Session) -> Vec<Flow> {
     s.advance(1).unwrap();
     s.advance_tick_with_flows().unwrap().flows
@@ -138,12 +127,10 @@ fn rot_takes_its_share_from_detritus_then_soil_and_never_more_than_is_there() {
     s.advance(1).unwrap();
     assert_eq!(read(&s, Substrate::Site(0), STRAIN), 40, "no turn before the period");
     s.advance(1).unwrap();
-    // A tenth of 40 is 4: the 3 detritus, then 1 soil.
     assert_eq!(read(&s, Substrate::Site(0), STRAIN), 44);
     assert_eq!(read(&s, Substrate::Site(0), DETRITUS), 0);
     assert_eq!(read(&s, Substrate::Site(0), "world:soil"), 285);
     assert_eq!(s.sim.matter(), total);
-    // Where little is there, little is taken.
     let mut g = world(&["gene:rot"], true);
     put(&mut g, Substrate::Site(0), STRAIN, 40);
     put(&mut g, Substrate::Site(0), "world:soil", 2);
@@ -161,7 +148,6 @@ fn feed_takes_from_a_living_hosts_reserve_then_tissue() {
     let mut s = start(g);
     let total = s.sim.matter();
     s.advance(2).unwrap();
-    // Four taken: the 1 reserve, then 3 of the 10 tissue.
     assert_eq!(read(&s, Substrate::Host(12), STRAIN), 44);
     assert_eq!(read(&s, Substrate::Host(12), RESERVE), 0);
     assert_eq!(read(&s, Substrate::Host(12), TISSUE), 7);
@@ -176,7 +162,6 @@ fn leak_gives_to_the_hosts_reserve() {
     let mut s = start(g);
     let total = s.sim.matter();
     s.advance(2).unwrap();
-    // A twentieth of 40 is 2.
     assert_eq!(read(&s, Substrate::Host(12), STRAIN), 38);
     assert_eq!(read(&s, Substrate::Host(12), RESERVE), 2);
     assert_eq!(read(&s, Substrate::Host(12), TISSUE), 10);
@@ -190,14 +175,12 @@ fn enter_sends_into_each_resident_body_in_id_order_skipping_kin_participants_and
     let mut s = start(g);
     let total = s.sim.matter();
     s.advance(2).unwrap();
-    // Body 2 is the world's; 3 then 9 take a tenth of what is left each.
     assert_eq!(read(&s, Substrate::Host(3), STRAIN), 4);
     assert_eq!(read(&s, Substrate::Host(9), STRAIN), 3);
     assert_eq!(read(&s, Substrate::Host(2), STRAIN), 0);
     assert_eq!(read(&s, Substrate::Site(2), STRAIN), 33);
     assert_eq!(read(&s, Substrate::Host(4), STRAIN), 0, "a cohort enters as its first member");
     assert_eq!(s.sim.matter(), total);
-    // Not its own lineage: lineage 0 itself finds no host among its own.
     let mut g = world(&["gene:enter"], true);
     g.lineages.get_mut("lineage:0").unwrap().traits.insert("gene:enter".into());
     g.spreads.identities.insert(Identity::Surface("lineage:0".into()));
@@ -205,7 +188,6 @@ fn enter_sends_into_each_resident_body_in_id_order_skipping_kin_participants_and
     let mut s = start(g);
     s.advance(2).unwrap();
     assert_eq!(read(&s, Substrate::Site(2), "lineage:0"), 40);
-    // Nor a participant.
     let mut g = world(&["gene:enter"], true);
     put(&mut g, Substrate::Site(2), STRAIN, 40);
     g.population.lift(3).unwrap().kingdom = crate::directing::PARTICIPANT.into();
@@ -226,7 +208,6 @@ fn a_strain_with_no_gene_does_nothing_but_is_released() {
     let before = ledgers(&s);
     s.advance(2).unwrap();
     assert_eq!(ledgers(&s), before);
-    // The host dies; at the next turn its surface goes to its site.
     s.sim.state.population.lift(12).unwrap().alive = false;
     let total = s.sim.matter();
     s.advance(1).unwrap();
@@ -248,7 +229,6 @@ fn a_share_that_rounds_to_nought_is_one_and_nothing_held_is_nothing() {
     put(&mut g, Substrate::Site(2), STRAIN, 1);
     let mut s = start(g);
     s.advance(2).unwrap();
-    // 1 rotted in makes 2; 1 is sent to body 3, and 1 of what is left to body 9.
     assert_eq!([3, 9].map(|id| read(&s, Substrate::Host(id), STRAIN)), [1, 1]);
     assert_eq!(read(&s, Substrate::Site(2), STRAIN), 0);
     let g = world(&GENES, true);
@@ -293,7 +273,6 @@ fn feeding_and_leaking_are_flows_between_the_lineages_and_regard_reads_them() {
     assert_eq!(fed[0].to, (Holder::Entity(12), STRAIN.into()));
     assert_eq!((fed[0].from_kind.as_ref().unwrap().lineage.as_str(), fed[0].to_kind.as_ref().unwrap().lineage.as_str()),
         ("lineage:0", STRAIN));
-    // The played host line is what was fed on: matter it gave to the strain.
     assert_eq!(dealings(&flows, "lineage:0")[STRAIN], (4, 0));
     let mut g = world(&["gene:leak"], true);
     put(&mut g, Substrate::Host(12), STRAIN, 40);
@@ -305,9 +284,7 @@ fn feeding_and_leaking_are_flows_between_the_lineages_and_regard_reads_them() {
     assert_eq!(leaked[0].to, (Holder::Entity(12), RESERVE.into()));
     assert_eq!(leaked[0].from_kind.as_ref().unwrap().lineage, STRAIN);
     assert_eq!(leaked[0].to_kind.as_ref().unwrap().lineage, "lineage:0");
-    // The played host line took what the strain gave.
     assert_eq!(dealings(&flows, "lineage:0")[STRAIN], (0, 2));
-    // Rot, entering and release stay between a surface and a site or itself.
     let mut g = world(&["gene:rot", "gene:enter"], true);
     put(&mut g, Substrate::Site(0), STRAIN, 40);
     put(&mut g, Substrate::Site(2), STRAIN, 40);
@@ -329,7 +306,6 @@ fn a_surface_grown_past_its_capacity_spills_along_a_route() {
     let mut s = start(g);
     let total = s.sim.matter();
     s.advance(2).unwrap();
-    // 40 grew to 44 and 4 spilled, shared over the two routes.
     assert_eq!(read(&s, Substrate::Site(0), STRAIN) + s.sim.state().spreads.transit.iter()
         .filter(|t| t.identity == strain()).map(|t| t.amount).sum::<u64>(), 44);
     assert!(s.sim.state().spreads.transit.iter().any(|t| t.identity == strain()));
@@ -353,7 +329,6 @@ fn happened_reports_an_entry_and_a_release() {
     s.advance(2).unwrap();
     let found = happened(&rules, &before, s.sim.state());
     assert!(found.contains(&Surfaced::Reached { identity: strain(), at: Substrate::Host(3) }), "{found:?}");
-    // A dead host's matter is released to its site.
     let mut g = world(&[], true);
     put(&mut g, Substrate::Host(12), STRAIN, 8);
     let mut s = start(g);

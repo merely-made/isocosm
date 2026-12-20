@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{rules::AccountKind, schema::*, ecology::Selection};
 use serde::{Deserialize, Serialize};
 
@@ -8,7 +5,6 @@ use serde::{Deserialize, Serialize};
 pub enum NativeReference {
     Account(Key), Trait(Key), Condition(Key), Relation(Key), Shape(Key), Function(Key),
     Process(Key), Lineage(Key), Material(Key), Kind(Key), System(Key),
-    /// Unsupported functional extensions stay in coverage instead of disappearing.
     RuleField(Key), WorldField(Key),
 }
 
@@ -52,7 +48,6 @@ pub enum ScalarSource {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum ControlField { ConditionDelta, Cells }
 
-/// Exact top-level consumed fields; guarded/dynamic fields are refused in this slice.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct ScalarEffect { pub process: Key, pub commitment: bool, pub index: u32 }
 
@@ -80,7 +75,6 @@ pub struct IndependenceSpec { pub version: u32, pub extras: Vec<ExtraNoun>, pub 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum OperationFamily { Transfer, Transform, Spend, Eat, Convert, Birth, Condition, Wound, Allocate, Practice, Ease, Rot }
 
-/// An explicit correspondence token; native identities remain in the source references.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StockType {
     Matter { lineage: u32, world: bool, reserve: bool, provision: bool }, Energy, Attention, Time, Obligation, Strain,
@@ -96,7 +90,6 @@ pub struct MechanicalProjection {
     pub family: OperationFamily,
     pub inputs: Vec<StockPort>,
     pub outputs: Vec<StockPort>,
-    /// Actual non-stock controls, excluding display text and random keys/slots.
     pub controls: serde_json::Value,
 }
 

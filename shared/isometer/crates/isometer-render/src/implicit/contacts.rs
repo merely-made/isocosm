@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Preserve the support points of the admitted part box when rounding its skin.
 use super::{Primitive, Surface};
 use glam::{Mat4, Vec3};
 use isometer_core::PartId;
@@ -92,9 +89,6 @@ pub(super) fn preserve(
         return false;
     };
     if surface.sample(point.to_array()).0 > 0.015 {
-        // Both centres and the capsule radius fit in the admitted part box.
-        // A rounded corner may remove material from a real supporting cell;
-        // this short pad restores that contact under the same part identity.
         pad(surface, part, centre, point, radius, colour);
     }
     true

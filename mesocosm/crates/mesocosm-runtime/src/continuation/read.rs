@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::{Session, Simulation, directing::readings::{self, View}, schema::{Id, Method}};
 use cosmograph_overlay::{OrdinaryAccess, EntityHandle};
@@ -60,17 +57,12 @@ pub fn read_loop(session: &Session, game: &Game, access: OrdinaryAccess, visible
         Occasion::Epoch(_) => access.subject.is_some_and(|id| visible.shows(id.0)),
     });
     if let Some(checkpoint) = &mut out.checkpoint {
-        // A holder who lost the body keeps the heirs of its own line on the
-        // list though the dead eye sees none of them: otherwise a line whose
-        // kin all live out of sight leaves the question with no answer.
         let own_loss = matches!(&checkpoint.occasion, Occasion::Loss(loss) if origin == Some(loss.critter) || access.subject.map(|id| id.0) == Some(loss.critter));
         checkpoint.heirs.retain(|id| own_loss || visible.shows(*id));
-        // This is a visibility projection, never the authoritative saved hold.
         if let Occasion::Loss(loss) = &mut checkpoint.occasion {
             loss.next = loss.next.filter(|id| own_loss || visible.shows(*id));
         }
         if let Occasion::Epoch(boundary) = &mut checkpoint.occasion {
-            // The saved forecast is not a disclosure of unplayed lineages.
             boundary.turns.clear();
         }
     }
@@ -90,7 +82,6 @@ pub fn read_loop(session: &Session, game: &Game, access: OrdinaryAccess, visible
             if visible.shows(*critter) && next.is_none_or(|id| visible.shows(id)) => Some(h.clone()),
         cosmograph::directing::interim::Happening::Boundary { tick, .. } =>
             Some(cosmograph::directing::interim::Happening::Boundary { tick: *tick, turns: Vec::new() }),
-        // What befell what the participant holds (cases 1224, 1226).
         cosmograph::directing::interim::Happening::Surfaced(_) | cosmograph::directing::interim::Happening::Raised(_) => Some(h.clone()),
         cosmograph::directing::interim::Happening::LineageEnded { lineage } if session.sim.is_surface(lineage) => Some(h.clone()),
         cosmograph::directing::interim::Happening::LineageEnded { .. }
@@ -112,7 +103,6 @@ pub fn read_loop(session: &Session, game: &Game, access: OrdinaryAccess, visible
                 .copied().map(EntityHandle).collect();
             return Ok(out);
         }
-        // A known line is offered too, seen or not (case 1210); none is known unless the world sets regard.
         let known = readings::known(session, access.participant.0);
         out.lineages = session.sim.state().population.groups.iter().filter(|(first, group)| {
             let e = &group.entity;

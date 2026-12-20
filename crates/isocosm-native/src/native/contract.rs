@@ -1,12 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::Replay;
 use crate::contract::Refusal;
 use cosmograph_overlay::vtt::Assertion;
 use std::fmt;
 
-/// Where a table assertion failed to enter the native session.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ContractError {
     Lowering { index: usize, refusal: Refusal },
@@ -27,7 +23,6 @@ impl fmt::Display for ContractError {
 impl std::error::Error for ContractError {}
 
 impl Replay {
-    /// Admit a trusted caller's whole table batch through the contract.
     pub fn with_contract_assertions(&self, assertions: &[Assertion]) -> Result<Self, ContractError> {
         let mut session = self.session.clone();
         super::borrowed::submit_contract_assertions(&mut session, assertions)?;

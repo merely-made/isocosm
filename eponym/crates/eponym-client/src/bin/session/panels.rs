@@ -1,23 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What each panel reads out of the one `Session` inside `SceneModel`.
-//!
-//! Projections only: nothing here applies an intent or mutates the model, so a
-//! panel can be rebuilt any number of times per frame without touching the
-//! world. The subject sheet is `SubjectSheet::from_input` over the played
-//! subject's admitted anatomy.
-//!
-//! [`subject_sheet`] is the surviving copy of that projection. The body
-//! sheet's private `EquipmentSession` built the same one over its own Keeper
-//! fixture, and was retired with it (M5 of the isomere plan); its four
-//! projection claims — a geometry-preserving sheet with no invented
-//! abilities, a stale anatomy that stays inspectable and says so, a
-//! reconciled severance that shows, and a dead subject that says so — moved
-//! into this module's tests, against this session's own world. The world
-//! rules underneath them are proved where they are owned, in
-//! `eponym-world/tests/equipment.rs`.
-
 use isometer::core::PartId;
 use eponym_play::identity::SubjectId;
 use eponym_play::CanonRevisionCause;
@@ -30,12 +10,6 @@ use eponym_play::{
 
 use super::SessionApp;
 
-/// One subject's sheet: admitted anatomy, no invented abilities.
-///
-/// `actions` and `resources` are cleared because this fixture teaches no
-/// techniques, so an action row here would be a claim the world does not make.
-/// Staleness and death stay as blockers. `selected_part` is what the sheet
-/// highlights, and nothing else reaches the projection.
 pub(super) fn subject_sheet(
     game: &GameState,
     subject: SubjectId,
@@ -88,16 +62,13 @@ pub(super) fn subject_sheet(
     Some(sheet)
 }
 
-/// One carried or worn item, as the equipment panel lists it.
 pub(super) struct Carried {
     pub item: eponym_play::ItemId,
     pub kind: ItemKind,
-    /// The part it is attached to, when it is worn rather than carried.
     pub attached: Option<PartId>,
 }
 
 impl SessionApp {
-    /// The played subject's sheet, with this session's own selection.
     pub(super) fn sheet(&self) -> Option<SubjectSheet> {
         let model = self.model.borrow();
         let played = model.played();
@@ -109,7 +80,6 @@ impl SessionApp {
         )
     }
 
-    /// Everything the played subject carries or wears.
     pub(super) fn carried(&self) -> Vec<Carried> {
         let model = self.model.borrow();
         let played = model.game().played().unwrap_or(model.session().control().played());
@@ -128,8 +98,6 @@ impl SessionApp {
             .collect()
     }
 
-    /// Take and Drop use this same accepted logical position in GameState.
-    /// No pickup radius or placement coordinate is manufactured by the UI.
     pub(super) fn item_position(&self) -> Option<[i32; 3]> {
         let model = self.model.borrow();
         let game = model.game();
@@ -170,7 +138,6 @@ impl SessionApp {
         rows
     }
 
-    /// Parts an item may be attached to: intact, and not the root.
     pub(super) fn attachable_parts(&self) -> Vec<PartId> {
         let model = self.model.borrow();
         let played = model.played();
@@ -190,7 +157,6 @@ impl SessionApp {
             .unwrap_or_default()
     }
 
-    /// The same lines the timed-action host's text view prints.
     pub(super) fn status_lines(&self) -> Vec<String> {
         let model = self.model.borrow();
         let game = model.game();
@@ -301,7 +267,6 @@ impl SessionApp {
         ]
     }
 
-    /// The label under the viewport: who is framed, and what is selected.
     pub(super) fn selection_line(&self) -> String {
         match self.selected {
             Some((subject, part)) => format!("Selected subject {} part {}", subject.0, part.0),
@@ -322,25 +287,17 @@ fn item_source(source: &SourceLineage) -> String {
     }
 }
 
-/// One acquired glyph, as the acquisition journal lists it.
 pub(super) struct JournalRow {
     pub glyph: String,
-    /// The canon's display mark. Opaque text, never an identity.
     pub display: String,
-    /// What this glyph meant when it was acquired. This never moves.
     pub effect: String,
-    /// What it means under the live revision, when that is not the same, with
-    /// the cause the world published the revision for.
     pub live_effect: Option<String>,
     pub cause: Option<String>,
-    /// The accepted event kind that was the evidence.
     pub kind: String,
     pub tick: u64,
 }
 
 impl SessionApp {
-    /// The journal in first-acquisition order. A projection of the reading:
-    /// drawing it grants nothing and reads no world fact.
     pub(super) fn journal(&self) -> Vec<JournalRow> {
         let Some(reading) = self.glyphs.as_ref() else {
             return Vec::new();
@@ -378,7 +335,6 @@ impl SessionApp {
             .collect()
     }
 
-    /// How many of the canon's glyphs are held, and what that makes eligible.
     pub(super) fn journal_summary(&self) -> String {
         let Some(reading) = self.glyphs.as_ref() else {
             return "Acquisition journal unavailable.".to_owned();
@@ -398,18 +354,15 @@ impl SessionApp {
         )
     }
 
-    /// The live canon revision the reading answers from.
     pub(super) fn canon_revision(&self) -> Option<u64> {
         Some(self.glyphs.as_ref()?.live_canon().spec().revision)
     }
 
-    /// What the last acquired glyph means now, for `glyph-last-live-effect`.
     pub(super) fn last_live_effect(&self) -> Option<String> {
         let reading = self.glyphs.as_ref()?;
         reading.live_effect(&self.last_glyph()?).map(str::to_owned)
     }
 
-    /// The last glyph acquired, for the scenario's `glyph-last` reading.
     pub(super) fn last_glyph(&self) -> Option<String> {
         self.glyphs
             .as_ref()?
@@ -420,7 +373,6 @@ impl SessionApp {
     }
 }
 
-/// One published revision's cause, in the panel's own words.
 fn describe_cause(cause: &CanonRevisionCause) -> String {
     match cause {
         CanonRevisionCause::Period {
@@ -438,8 +390,6 @@ mod tests {
     use eponym_play::GameIntent;
     use eponym_play::fixtures::session as session_fixture;
 
-    /// The session's own world, detached from its `Session` so a test can
-    /// apply the world facts the projection has to survive.
     fn played_game() -> (GameState, SubjectId) {
         let fixture = session_fixture::timed_action_world_solving(eponym_motion::SOLVER);
         let played = fixture.keeper;
@@ -475,8 +425,6 @@ mod tests {
 
     #[test]
     fn a_reconciled_severance_shows_on_the_sheet_and_clears_the_blocker() {
-        // A native volley's cut reconciles the admitted anatomy itself (711,
-        // 717); an authored fall and reconciliation no longer severs.
         let mut fixture = session_fixture::timed_action_world_solving(eponym_motion::SOLVER);
         let severed = fixture.sever_target_limb();
         assert!(!severed.is_empty(), "the fixture volley severs a limb");

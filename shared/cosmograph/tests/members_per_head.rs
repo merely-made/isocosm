@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1145: local food per head, with the counts read at pass start.
-
 use cosmograph::{
     Command, Execution, Founding, Session,
     ecology::{Rates, Web},
@@ -42,8 +37,6 @@ fn member(prototype: &Entity, lineage: usize, place: Id) -> Entity {
     e
 }
 
-/// Exact counts in contiguous cohorts; no population-changing process runs
-/// unless the test explicitly adds one.
 fn world(food: u64, heads: u64, query: Query) -> (Genesis, Id) {
     let mut g = Founding {
         sites: 2,
@@ -185,8 +178,6 @@ fn a_fork_counts_its_own_heads_after_the_origin_dies_out() {
                 .values()
                 .any(|g| g.entity.alive && g.entity.lineage == "lineage:1")
         );
-        // The inherited process still requires the original ability, but
-        // its denominator follows the actor's actual lineage.
         assert!(
             s.sim
                 .state()
@@ -302,7 +293,6 @@ fn the_gate_round_trips_and_refuses_invalid_ratios() {
     let q = ratio(u64::MAX, u64::MAX);
     let bytes = postcard::to_allocvec(&q).unwrap();
     assert_eq!(postcard::from_bytes::<Query>(&bytes).unwrap(), q);
-    // Cross multiplication is wider than the population or threshold types.
     let (g, actor) = world(12, 12, q);
     assert!(act(g, actor, Execution::Individuals).accepted());
 

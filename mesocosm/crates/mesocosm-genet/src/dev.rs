@@ -1,55 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The dev lane, hosted. (DT1, DT2)
-//!
-//! Same arrangement as [`crate::vitals`] and [`crate::succession`]:
-//! [`mesocosm_views::dev_root`] diffed into a `ScriptedDom`, Livery resolving
-//! the sheet and laying the tree out, the paint list lowered through
-//! `paint_list_render`, [`crate::chrome`] rasterizing and blending it over the
-//! frame. No text rendering lives here or anywhere in this repo; words are
-//! Livery's and the sentences are `mesocosm-views`'.
-//!
-//! Live only while `--dev` is set — [`crate::app::Host`] gates every call
-//! into this module on that flag and never builds a [`Dev`] reading
-//! otherwise, so an ordinary build pays for an idle raster and nothing else.
-//!
-//! # Placement is a workbench tile's, not a hand-rolled corner
-//!
-//! Ruled 2026-09-02, dev tools plan §4.2: the dev lane's placement is
-//! whatever `workbench`'s split-and-tab tree gives, not the fixed-margin
-//! `placement()` every other lane in this crate hand-rolls. The tree DT1
-//! builds holds exactly one tile, so [`rect_of`] always hands that tile the
-//! whole of the reserved dock — but it is the honest walk of the tree's own
-//! splits and shares, not a shortcut that happens to agree with one for a
-//! single tile: a `Split` divides the dock by each child's fraction exactly
-//! as `workbench::TileBranch::fraction` documents it, and only a `Stack`
-//! bottoms out in a rect.
-//!
-//! What is genuinely missing from the stack, found doing this: `workbench`
-//! (the `genet` repo, `components/workbench`) is a host-owned tree and
-//! reducer only — there is no genet-side *surface* that renders a `TileTree`
-//! to pixels, draws its tab strip, or turns a drag into a `TileEvent`. DT1
-//! never needs one, because its tree never holds more than the one tile
-//! nothing ever drags. A second dev tile (DT2's follow-and-inspect panel,
-//! most likely) is what would make the split arithmetic below do real work
-//! for the first time; drawing an actual tab strip a player could click, or a
-//! divider they could drag, needs that missing surface piece and is out of
-//! this phase's reach for exactly that reason — reported here rather than
-//! built, per the plan's stop rule against a new stack widget.
-//!
-//! **DT2 stayed inside the one tile for exactly that reason**, and it is what
-//! moved the dock. DT1's dock was the top-left corner, which is 196 pixels tall
-//! before it reaches the vitals panel below it; an inspector with a dozen rows
-//! does not fit there and covering the vitals panel would not be an
-//! improvement. The dock is now the right column under the minimap — the other
-//! region no lane claims — and the tile still takes it through [`rect_of`]
-//! rather than a hardcoded rectangle. The corner was never a ruling: §4.2 rules
-//! that the placement is the tree's, and this is the same tree.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -66,20 +14,11 @@ use workbench::{ContentSource, SplitAxis, Tile, TileId, TileTree};
 
 use crate::chrome::{Chrome, Raster};
 
-/// The panel's box, in pixels, and the raster's size with it.
-///
-/// Sized for DT2's inspector rather than DT1's four rows: the tile carries the
-/// time section, nine fixed follow rows and up to
-/// [`MAX_PART_ROWS`](mesocosm_views::dev::MAX_PART_ROWS) part rows, at the
-/// smaller type the sheet sets. The width matches the vitals panel's so the
-/// two chrome surfaces read as one system.
 const WIDTH: u32 = 300;
 const HEIGHT: u32 = 332;
 
-/// Distance from the frame's corner, matching the other lanes' own margin.
 const MARGIN: f32 = 12.0;
 
-/// The one tile DT1's tree ever holds.
 const DEV_TILE: TileId = TileId(1);
 
 type Runner = GenetAppRunner<Dev, fn(&Dev) -> DevChild, DevChild>;
@@ -87,18 +26,11 @@ type Runner = GenetAppRunner<Dev, fn(&Dev) -> DevChild, DevChild>;
 pub struct DevChrome {
     runner: Runner,
     raster: Raster,
-    /// Livery's retained text shaping, reused across frames for the reason
-    /// every other lane reuses one: building a font context per frame is
-    /// what makes a panel expensive.
     text: TextSystem,
     style_set: StyleSet,
     device: Device,
     generation: u64,
-    /// The reading the raster currently holds. A frame whose dev state is
-    /// unchanged pays a comparison and no raster — which is most frames while
-    /// paused, and is why the inspector's dozen rows cost nothing to leave up.
     shown: Option<Dev>,
-    /// The workbench tree the lane's one tile lives in. See the module docs.
     tree: TileTree,
 }
 
@@ -121,8 +53,6 @@ impl DevChrome {
             tree: TileTree::single(Tile {
                 id: DEV_TILE,
                 title: "dev".into(),
-                // The open lane: this contract does not need to know what a
-                // dev strip is, only that a host does.
                 content: ContentSource::Open {
                     kind: "mesocosm.dev".into(),
                     id: "dev".into(),
@@ -132,7 +62,6 @@ impl DevChrome {
         }
     }
 
-    /// Takes the frame's reading and rasterizes it if it changed.
     pub fn refresh(&mut self, chrome: &Chrome, dev: &Dev) {
         if self.shown.as_ref() == Some(dev) {
             return;
@@ -142,7 +71,6 @@ impl DevChrome {
         self.raster_panel(chrome);
     }
 
-    /// Style, lay out, paint, lower, rasterize. The whole cambium frame.
     fn raster_panel(&mut self, chrome: &Chrome) {
         self.generation = self.generation.saturating_add(1);
         let dom = self.runner.dom();
@@ -165,8 +93,6 @@ impl DevChrome {
             &mut self.text,
             &HashMap::new(),
         ) else {
-            // A panel that will not lay out is not worth taking the game down
-            // for; the frame simply keeps the last raster.
             eprintln!("dev: the panel did not lay out");
             return;
         };
@@ -205,19 +131,8 @@ impl DevChrome {
         )
     }
 
-    /// The dev tile's rect, read off the workbench tree rather than a
-    /// hardcoded corner.
-    ///
-    /// The dock is the right column under the minimap — the region none of the
-    /// other lanes claims once DT2's inspector is too tall for the top-left
-    /// corner: the minimap sits above it, the vitals panel is bottom left, and
-    /// the checkpoint and board sit centre when either stands. Clamped so a
-    /// window shorter than the dock still puts the tile on screen, exactly as
-    /// the vitals panel clamps its own.
     fn placement(&self, frame: (u32, u32)) -> (f32, f32, f32, f32) {
         let x = frame.0 as f32 - WIDTH as f32 - MARGIN;
-        // Under the minimap, but never past the bottom of a short window: a
-        // tile drawn off the frame is worse than one crowding the map above.
         let under_the_minimap = MARGIN + crate::hud::SIDE as f32 + MARGIN;
         let lowest = (frame.1 as f32 - HEIGHT as f32 - MARGIN).max(0.0);
         let dock = (
@@ -229,8 +144,6 @@ impl DevChrome {
         rect_of(&self.tree, DEV_TILE, dock).unwrap_or(dock)
     }
 
-    /// This lane's retained DOM, its dock, and its sheet. See
-    /// [`crate::vitals::VitalsChrome::probe`]. (DT4)
     pub fn probe(&self, frame: (u32, u32)) -> (cambium::DomHandle, [f32; 4], &'static str) {
         let (x, y, w, h) = self.placement(frame);
         (self.runner.dom(), [x, y, w, h], mesocosm_views::dev_css())
@@ -253,13 +166,6 @@ impl DevChrome {
     }
 }
 
-/// Resolves `id`'s on-screen rect within `dock`, walking the tree the way
-/// `workbench` itself describes it: a split divides its rect along its axis
-/// by each child's fractional share ([`workbench::TileBranch::fraction`]),
-/// and a stack's own rect is whatever it was handed — the tab strip that
-/// would choose among several tiles is chrome this workspace does not draw
-/// yet (see the module docs), and DT1 never has more than the one tile to
-/// draw it for. `None` if `id` is not in the tree.
 fn rect_of(
     tree: &TileTree,
     id: TileId,
@@ -301,7 +207,6 @@ mod tests {
         }
     }
 
-    /// The exact shape DT1 ever builds: one tile, one stack, the whole dock.
     #[test]
     fn a_single_tile_stack_takes_the_whole_dock() {
         let tree = TileTree::single(tile(DEV_TILE));
@@ -309,8 +214,6 @@ mod tests {
         assert_eq!(rect_of(&tree, DEV_TILE, dock), Some(dock));
     }
 
-    /// The split arithmetic DT1 does not exercise today, proven correct ahead
-    /// of the tile that will.
     #[test]
     fn a_row_split_divides_the_dock_by_each_childs_fraction() {
         let left = TileId(1);
@@ -330,7 +233,6 @@ mod tests {
         );
     }
 
-    /// A column split divides the other axis instead.
     #[test]
     fn a_column_split_divides_height_instead_of_width() {
         let top = TileId(1);
@@ -350,8 +252,6 @@ mod tests {
         );
     }
 
-    /// A tile the tree does not hold resolves to nothing, rather than a
-    /// stale or default rect.
     #[test]
     fn an_id_not_in_the_tree_resolves_to_nothing() {
         let tree = TileTree::single(tile(DEV_TILE));

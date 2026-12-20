@@ -4,24 +4,15 @@ param(
     [ValidateSet('isocosm', 'mesocosm', 'eponym')]
     [string[]] $Scope,
 
-    # Use this with one explicit workspace-root manifest instead of -Scope. It is
-    # useful for a leaf workspace or a worktree whose layout differs here.
     [string] $ManifestPath,
 
-    # A metadata file is preferred for reproducible receipts.  With no file,
-    # cargo metadata resolves each selected manifest.
     [string[]] $MetadataPath,
 
-    # Make this an enforcing gate when desired. Cross-product differences
-    # remain informational unless -FailOnMismatch is supplied.
     [switch] $FailOnDuplicate,
     [switch] $FailOnMismatch,
 
-    # Extra Cargo configuration files for paired-development closures. They
-    # complement Cargo's normal per-workspace config discovery.
     [string[]] $CargoConfig,
 
-    # Include optional dependencies when resolving a fresh metadata graph.
     [switch] $AllFeatures
 )
 
@@ -75,14 +66,9 @@ if ($MetadataPath -and $MetadataPath.Count -ne $manifests.Count) {
 function Read-Metadata {
     param([string] $Manifest, [string] $JsonPath)
     if ($JsonPath) {
-        # Cargo feature maps can contain case-distinct keys (for example USB
-        # and usb). Preserve JSON key identity instead of building PSObjects.
         return (Get-Content -Raw -LiteralPath (Resolve-Path -LiteralPath $JsonPath).Path | ConvertFrom-Json -AsHashtable)
     }
 
-    # Cargo metadata only resolves and describes the graph. It does not
-    # compile workspace source. Resolution may update an ignored lockfile
-    # and fetch missing registry or git sources.
     $cargoArguments = @()
     if ($CargoConfig) {
         foreach ($config in $CargoConfig) {
@@ -195,9 +181,6 @@ foreach ($entry in $manifests.GetEnumerator()) {
     $metadata = Read-Metadata -Manifest $entry.Value -JsonPath $jsonPath
     Assert-MetadataIntegrity -Metadata $metadata -Manifest $entry.Value
     $metadataByConsumer[$entry.Key] = $metadata
-    # Include every resolved package from the three platform owners, even when
-    # it is not one of the critical names above. The fixed names also cover
-    # paired-development path overrides and registry paint/DOM patches.
     foreach ($package in @($metadata.packages)) {
         if ($package.source -match '^git\+https://github\.com/(merely-made|mark-ik)/(mere|genet|netrender)\.git(?:[?#]|$)') {
             [void]$familyNames.Add([string]$package.name)

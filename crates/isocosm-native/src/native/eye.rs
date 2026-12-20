@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! VTT sight refines native awareness using its saved physical eye, not a camera.
-
 use super::GameBindings;
 use cosmograph::{Session,schema::Id,directing::readings::{Mode,View}};
 use isometer_space::{places::{Places,PlaceId},volume::Volume};
@@ -18,7 +13,6 @@ fn cell(volume:&Volume,places:&Places,at:[i64;3],patch:Option<PlaceId>)->Result<
     Ok(true)
 }
 
-/// Physical sight of a particular admitted observer, including its exact source window.
 pub(crate) struct Eye {
     at: [i64; 3],
     range: u64,
@@ -50,9 +44,6 @@ pub(crate) fn current(session: &Session, game: &GameBindings, observer: Id, site
     Ok(Eye { at: eye, range, geometry })
 }
 
-/// None is the original wholly unmarked VTT sight path. A marked survival
-/// picture requires this actual observer's admitted current eye and range.
-/// Events and remembered remote subjects stay native knowledge; this adds none.
 pub fn refine(session:&Session,game:&GameBindings,observer:Id,mode:Mode,site:Id)
     ->Result<Option<View>,String> {
     if mode==Mode::Creative || !game.positions().values().any(|position|position.spatial.is_some()) {
@@ -76,8 +67,6 @@ pub fn refine(session:&Session,game:&GameBindings,observer:Id,mode:Mode,site:Id)
             .is_some_and(|body|body.resident_site()==Some(site)) {continue;}
         let pose=super::items::current_item(session,game,binding.entity)?;
         let patch=session.sim.state().population.get(binding.entity).and_then(|body|body.patch);
-        // Held items intentionally have no fixed patch. Their actual native
-        // custody/mount and clearance provide the supplied physical point.
         if cell(volume,places,pose.at,patch)? {
             if targets.get(&binding.entity).is_some_and(|at|at!=&pose.at) {
                 return Err("character and item sight points disagree on one native body".into());

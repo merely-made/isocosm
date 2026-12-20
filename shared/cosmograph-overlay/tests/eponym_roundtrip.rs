@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Byte round-trip coverage for Eponym's overlay vocabulary (D18), in the
-//! same format as `core_roundtrip.rs` and `mesocosm_roundtrip.rs`.
-
 use cosmograph_overlay::eponym::{
     ActTarget, Actuation, AgreementAct, AgreementHandle, Blow, Claim, CreativeIntent, Deed,
     DeedKey, EndReason, EponymHandoff, EponymHandoffEnvelope, EponymIntent, EponymIntentEnvelope,
@@ -273,8 +267,6 @@ fn eponym_intent_envelope_roundtrips() {
     roundtrips(&envelope);
 }
 
-/// Eponym's handoff is inhabited by ruling 232, so unlike Mesocosm's a value
-/// exists to round-trip: a blow with its harm in the sim's terms.
 #[test]
 fn eponym_handoff_roundtrips_a_blow_with_every_wound_severity() {
     roundtrips(&EponymHandoff::Blow(Blow {

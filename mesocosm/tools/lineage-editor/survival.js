@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 const $=id=>document.getElementById(id);
 const plural=(n, noun)=>n+" "+noun+(n===1?"":"s");
 

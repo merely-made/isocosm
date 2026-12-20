@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bench world and helpers shared by the owned-stock tests and the feature gate test.
 #![allow(dead_code)]
 
 pub use cosmograph::{Command, Execution, Founding, Session, asserted::Assertion,
@@ -20,7 +16,6 @@ pub const WORK: &str = "test:work";
 pub const HAUL: &str = "test:haul";
 pub const DROP: &str = "test:drop";
 pub const GO: &str = "test:go";
-/// One authored step's spend; three steps make the recipe.
 pub const STEP: u64 = 200;
 pub const RECIPE_MG: u64 = 3 * STEP;
 pub const SITE_MG: u64 = 1_000;
@@ -28,7 +23,6 @@ pub const BODY_MG: u64 = 300;
 pub const HAUL_MG: u64 = 150;
 pub const DROP_MG: u64 = 100;
 
-/// Bodies 0 and 1 live at `home`, body 2 at `away`; body 0 carries timber.
 pub struct World { pub genesis: Genesis, pub home: Id, pub away: Id, pub bodies: [Id; 3] }
 
 pub fn process(id: &str, requires: Vec<Query>, effects: Vec<Effect>) -> Process {
@@ -115,7 +109,6 @@ pub fn consent(participant: Id, actor: Id, project: ProjectId, worker: Id, grant
 
 pub fn acted(outcome: cosmograph::Result<String>) -> Acted { serde_json::from_str(&outcome.unwrap()).unwrap() }
 
-/// A refusal is an error that leaves every saved and project byte as it was.
 pub fn refused(session: &mut Session, command: Command) -> String {
     let (hash, projects) = (session.sim.state_hash(), session.sim.state().projects.clone());
     let why = session.command(command).expect_err("this native command must refuse");
@@ -124,8 +117,6 @@ pub fn refused(session: &mut Session, command: Command) -> String {
     why
 }
 
-/// Milligrams across every site, body, place, transit and project ledger,
-/// then a save replayed from genesis reaching the identical state hash.
 pub fn exact(session: &Session, mass: u128) {
     assert_eq!(session.sim.matter(), mass, "reserve, construction and output count once");
     let json = serde_json::to_vec(&session.save()).unwrap();
@@ -146,7 +137,6 @@ pub fn held(session: &Session, key: &str) -> (u64, LotAt) {
     (held.lot.amount, held.at)
 }
 
-/// Both owners of a fresh reservation, played, with the bench reserved by body 0.
 pub struct Reserved { pub s: Session, pub mass: u128, pub id: ProjectId, pub players: [Id; 3] }
 
 pub fn reserved(w: &World) -> Reserved {
@@ -160,7 +150,6 @@ pub fn reserved(w: &World) -> Reserved {
     Reserved { s, mass, id: out.project.unwrap(), players }
 }
 
-/// Both owners grant `worker`; the second decision completes the grant.
 pub fn grant(r: &mut Reserved, w: &World, worker: Id) {
     let [a, b, _] = w.bodies;
     r.s.command(consent(r.players[0], a, r.id, worker, true)).unwrap();

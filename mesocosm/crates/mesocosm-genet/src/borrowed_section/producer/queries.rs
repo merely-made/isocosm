@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 
 impl SectionProducer {
@@ -67,7 +65,6 @@ impl SectionProducer {
         self.pick_picture(local, size)
             .map(|(pick, revision, _site)| (pick, revision))
     }
-    /// Geometry, action revision and site all come from one accepted picture.
     pub(crate) fn pick_picture(
         &mut self,
         local: (f64, f64),

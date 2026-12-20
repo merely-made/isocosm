@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{State, view};
 use cambium_genet_winit_host::AppCtx;
 use taproot::ProbeSnapshot;
@@ -35,7 +32,6 @@ impl mandrake::Product for Probe {
         let body_stats = body_stats.unwrap_or_default();
         let hybrid_stats = s.producer.borrow_mut().hybrid_stats().unwrap_or_default();
         let terrain_stats = s.producer.borrow_mut().terrain_stats().unwrap_or_default();
-        // Cumulative, so `remember`/`more` read a phase's work as a delta.
         let preparation = s.producer.borrow().preparation_costs();
         let counter = |name: &str| preparation.counters.get(name).copied().unwrap_or(0).to_string();
         let draw_work_us = preparation.stages.get("draw_work").map_or(0, |s| s.wall_ns / 1_000);

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Standing orders (rulings 216, 59, 690): desire paths read from the
-//! logged nudges and how each was answered, never kept or set. Where the
-//! player's attention keeps leading and the critter thrives becomes its
-//! range and its home; what the player keeps pointing at rises among its
-//! priorities; places that went badly are avoided (215). *Reading, not
-//! ruled:* stances grow the same way, by the lineage of what it acted on.
-
 use super::super::{Aim, Nudge, Toward};
 use crate::{schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
@@ -15,17 +5,13 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Orders {
-    /// Sites attention led to, each with how it went there.
     pub range: BTreeMap<Id, i64>,
     pub home: Option<Id>,
-    /// Acts the player pointed at, by how they served.
     pub priorities: BTreeMap<Key, i64>,
-    /// Lineages acted on, by how it went.
     pub stances: BTreeMap<Key, i64>,
     pub avoid: BTreeSet<Id>,
 }
 
-/// The standing orders `participant`'s nudges have grown for `critter`.
 pub fn orders(sim: &Simulation, participant: Id, critter: Id) -> Orders {
     let s = sim.state();
     let mine = |n: &&Nudge| n.participant == participant && n.critter == critter;
@@ -65,8 +51,6 @@ pub fn orders(sim: &Simulation, participant: Id, critter: Id) -> Orders {
             o.range.insert(site, count + went);
         }
     }
-    // Home is where attention and thriving meet most, the lowest site
-    // among equals.
     let top = o
         .range
         .iter()

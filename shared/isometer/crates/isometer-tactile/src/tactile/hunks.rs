@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Hunks as conatus bodies (destructible volumes brief §9; the hunks plan's
-//! H7). Each content is one shared voxel shape, built once and named by
-//! every hunk holding it. A hunk's body sits at its pivot with the shape
-//! offset by the pivot, its mass and inertia from its books. The record
-//! decides each body's kind: a resting hunk is fixed at its grid placement,
-//! a moving one dynamic, a held one kinematic on its holder's pose. A
-//! step's dynamic bodies hand back quantized: positions at 1/`MOTION_SCALE`
-//! of a cell and free quats at Q30, for the sim to snap and admit.
-//!
-//! Buoyancy is a per-step force from the fluid cells under a hunk; it joins
-//! with the fluid rule (H15).
-
 use super::{TactileError, TactileWorld};
 use conatus::{
     BodyDesc, BodyId, BodyKind, BodyState, ColliderDesc, ColliderShape, JointDesc,
@@ -24,7 +9,6 @@ use isometer_core::hunk::{
     Quat, Rest,
 };
 
-/// A hunk as this world holds it.
 pub(super) struct Body {
     pub(super) body: BodyId,
     content: VolumeRef,
@@ -32,33 +16,12 @@ pub(super) struct Body {
     revision: u64,
 }
 
-/// Gravity in a tactile world: standard gravity, down `−y`, in cells per
-/// scaled second squared. Hunks step in scaled time, so a cell falls as a
-/// metre does whatever the world's base unit: uniform gravity with rigid
-/// contact and Coulomb friction is unchanged by `x → λx, t → √λ t`, and
-/// conatus's absolute tolerances (contact skin, sleep thresholds) then
-/// hold at every base unit as they hold at a metre a cell. At a millimetre
-/// a cell, real gravity stepped at sixty a real second falls through the
-/// ground.
 pub const GRAVITY: [f32; 3] = [0.0, -9.806_65, 0.0];
 
-/// Real seconds per scaled second for a world whose base cell is
-/// `base_unit_micrometres` across: `√(unit / 1 m)`. A host stepping
-/// [`GRAVITY`] at `n` steps per scaled second takes `n / time_scale` steps
-/// per real second.
 pub fn time_scale(base_unit_micrometres: u64) -> f64 {
     (base_unit_micrometres.max(1) as f64 / 1_000_000.0).sqrt()
 }
 
-/// Mass properties for a hunk of `content` turning about `pivot`, each
-/// voxel a unit cube weighted by its material (the sim's density), scaled
-/// so the whole is `total`: the hunk's books in the ledger's unit. Where no
-/// voxel's material is weighted, each voxel counts one.
-///
-/// # Errors
-///
-/// The content has no solid voxel, or `total` is not a positive finite
-/// mass.
 pub fn mass(
     content: &HunkContent,
     pivot: [i64; 3],
@@ -88,7 +51,6 @@ pub fn mass(
             centre[k] += w(*x) * p[k] / sum;
         }
     }
-    // Each unit cube about its own centre adds 1/6 of its mass to each axis.
     let mut i = [0.0f64; 6];
     for (p, x) in &cells {
         let m = w(*x);
@@ -110,14 +72,6 @@ pub fn mass(
 }
 
 impl TactileWorld {
-    /// Sets the site cell at this world's origin: the cell its ground
-    /// profile's `Ground` holds at `[0, 0, 0]`, which a window's volume
-    /// names as the inverse of its `to_ground`. Hunk placements are site
-    /// cells; bodies are posed relative to it.
-    ///
-    /// # Errors
-    ///
-    /// Hunks are already set against the old frame.
     pub fn set_frame(&mut self, frame: [i64; 3]) -> Result<(), TactileError> {
         if let Some(id) = self.hunks.keys().next() {
             return Err(TactileError::Hunk {
@@ -129,27 +83,10 @@ impl TactileWorld {
         Ok(())
     }
 
-    /// Sets gravity, in cells per scaled second squared ([`GRAVITY`]).
-    ///
-    /// # Errors
-    ///
-    /// Conatus refuses a non-finite vector.
     pub fn set_gravity(&mut self, gravity: [f32; 3]) -> Result<(), TactileError> {
         Ok(self.world.set_gravity(gravity)?)
     }
 
-    /// Presents `hunk` as the record holds it, with `content` its address
-    /// names and `mass` from its books. A moving hunk already running as a
-    /// dynamic body over the same content keeps its pose and velocity and
-    /// takes the new revision: the admitted placement is that pose
-    /// quantized. Otherwise its body is spawned anew at the placement, a
-    /// moving one with the velocity, at its own pivot, of the body `from`
-    /// names (its parent, at a split) or of its own earlier body.
-    ///
-    /// # Errors
-    ///
-    /// The content is not the hunk's address or has no solid voxel, or
-    /// conatus refuses the body.
     pub fn set_hunk(
         &mut self,
         hunk: &Hunk,
@@ -198,8 +135,6 @@ impl TactileWorld {
             translation: hunk.pivot.map(|c| (-(c as f64) / s) as f32),
             rotation: Transform::IDENTITY.rotation,
         };
-        // Continuous collision for what falls: a cell is small beside a
-        // fall's speed at the world's base unit.
         let desc = BodyDesc::new(kind)
             .with_ccd(true)
             .at(pose)
@@ -226,11 +161,6 @@ impl TactileWorld {
         Ok(())
     }
 
-    /// Removes a hunk's body, if it has one; its joints go with it.
-    ///
-    /// # Errors
-    ///
-    /// Conatus refuses the despawn.
     pub fn clear_hunk(&mut self, id: HunkId) -> Result<(), TactileError> {
         if let Some(b) = self.hunks.remove(&id) {
             self.world.despawn(b.body)?;
@@ -240,13 +170,6 @@ impl TactileWorld {
         Ok(())
     }
 
-    /// Replaces this world's joints with the site's. A ground anchor joins
-    /// the ground's own body; a hinge's axis is the site-frame image of `x`
-    /// under its cube rotation, at the poses the bodies hold now.
-    ///
-    /// # Errors
-    ///
-    /// A joint names a hunk this world does not hold, or conatus refuses it.
     pub fn set_joints(&mut self, joints: &[Joint]) -> Result<(), TactileError> {
         for id in std::mem::take(&mut self.joints) {
             if self.world.joint(id).is_some() {
@@ -279,24 +202,12 @@ impl TactileWorld {
         Ok(())
     }
 
-    /// Poses a held hunk on its holder for the next step, as a kinematic
-    /// target.
-    ///
-    /// # Errors
-    ///
-    /// The hunk has no body here, or conatus refuses the pose.
     pub fn hold(&mut self, id: HunkId, placement: &Placement) -> Result<(), TactileError> {
         let body = self.body(id)?;
         let pose = self.transform(placement);
         Ok(self.world.set_next_kinematic_transform(body, pose)?)
     }
 
-    /// A logged push: wakes a resting hunk's fixed body to dynamic and
-    /// applies `impulse`, in cell-masses per second.
-    ///
-    /// # Errors
-    ///
-    /// The hunk has no body here, or conatus refuses the impulse.
     pub fn push(&mut self, id: HunkId, impulse: [f32; 3]) -> Result<(), TactileError> {
         let body = self.body(id)?;
         if self
@@ -309,13 +220,6 @@ impl TactileWorld {
         Ok(self.world.apply_impulse(body, impulse)?)
     }
 
-    /// Re-seats a dynamic hunk's body at the placement `hunk` was admitted
-    /// at, keeping its velocity, and takes its revision: a peer's local
-    /// body carried on from each admitted fact (brief §9, peers).
-    ///
-    /// # Errors
-    ///
-    /// The hunk has no body here, or conatus refuses the pose.
     pub fn seat(&mut self, hunk: &Hunk) -> Result<(), TactileError> {
         let pose = self.transform(&hunk.placement);
         let b = self.hunks.get_mut(&hunk.id).ok_or(TactileError::Hunk {
@@ -329,19 +233,11 @@ impl TactileWorld {
         Ok(())
     }
 
-    /// Steps every body `dt` seconds.
-    ///
-    /// # Errors
-    ///
-    /// Conatus refuses the step.
     pub fn step(&mut self, dt: f32) -> Result<(), TactileError> {
         self.world.step(dt)?;
         Ok(())
     }
 
-    /// Each dynamic hunk quantized for handback, in id order: its id, the
-    /// revision it moved from, its placement, and whether conatus has it
-    /// asleep.
     pub fn moved(&self) -> Vec<(HunkId, u64, Placement, bool)> {
         self.hunks
             .iter()
@@ -361,7 +257,6 @@ impl TactileWorld {
             .collect()
     }
 
-    /// The pose of a placement in this world.
     pub(super) fn transform(&self, p: &Placement) -> Transform {
         let s = MOTION_SCALE as f64;
         Transform {
@@ -371,8 +266,6 @@ impl TactileWorld {
         }
     }
 
-    /// A pose quantized: the position rounded half away from zero to
-    /// 1/`MOTION_SCALE`, the rotation to a Q30 quat in canonical sign.
     fn placement(&self, t: &Transform) -> Option<Placement> {
         let s = MOTION_SCALE as f64;
         let at = [0, 1, 2].map(|k| {
@@ -402,7 +295,6 @@ impl TactileWorld {
             .map_or(Transform::IDENTITY.rotation, |s| s.transform.rotation)
     }
 
-    /// A joint end as a body and its frame in that body.
     fn anchor(&self, end: Anchor) -> Result<(BodyId, Transform), TactileError> {
         let s = MOTION_SCALE as f64;
         let (body, translation) = match end {
@@ -465,7 +357,6 @@ impl TactileWorld {
     }
 }
 
-/// A body's velocity carried to a point: `v + ω × (p − x)`.
 fn at_point(state: &BodyState, p: [f32; 3]) -> Velocity {
     let v = state.velocity;
     let x = state.transform.translation;
@@ -481,7 +372,6 @@ fn at_point(state: &BodyState, p: [f32; 3]) -> Velocity {
     }
 }
 
-/// A Q30 quat as conatus's `[x, y, z, w]`.
 pub(super) fn f32_quat(q: Quat) -> [f32; 4] {
     let [w, x, y, z] = q.parts().map(|c| (c as f64 / ONE as f64) as f32);
     [x, y, z, w]

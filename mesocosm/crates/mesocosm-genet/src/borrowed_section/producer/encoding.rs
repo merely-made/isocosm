@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl Source {
@@ -223,7 +220,6 @@ impl Source {
             Ok::<(), String>(())
         })();
         if let Err(why) = result {
-            // A failed encode cannot keep pixels from an earlier native cut.
             self.section = None;
             self.ground = None;
             self.presented = None;
@@ -249,8 +245,6 @@ impl Source {
     }
 }
 
-/// Bodies in both scenes whose native anatomy changed, the played one included:
-/// growth, incorporation or injury between two presented scenes.
 fn anatomy_changes(old: &section::SiteScene, new: &section::SiteScene) -> u64 {
     new.bodies
         .iter()

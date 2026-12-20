@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{Founding, FoundingForm, KingdomDraw};
 use crate::{Execution, Session, repertoire::Repertoire};
 use std::collections::{BTreeMap, BTreeSet};
@@ -191,7 +188,6 @@ fn founders_grow_by_drawn_rules_and_live_as_their_bodies_allow() {
         let world = found.generate().unwrap();
         let mut operators = std::collections::HashSet::new();
         for (key, map) in &maps {
-            // The editor's map and the founded world's grammar are one draw.
             let development = world.lineages[key].development.as_ref().unwrap();
             assert_eq!(unfold(development.grammar.as_ref().unwrap()).unwrap(), development.recipe.tagmata);
             assert!(development.recipe.tagmata.iter().map(|r| u32::from(r.segments)).sum::<u32>() <= 32);
@@ -204,10 +200,7 @@ fn founders_grow_by_drawn_rules_and_live_as_their_bodies_allow() {
                 }
             }
         }
-        // Eighteen founders reach well past repeat and the closing budget.
         assert!(operators.len() >= 6, "only {} operators drawn", operators.len());
-        // A kingdom is what a line was drawn as, never what it does: the
-        // three kingdoms are all still here, and enough of the world fixes.
         let kingdoms: BTreeSet<_> = (0..18).map(|i| world.lineages[&format!("lineage:{i}")].kingdom.as_str()).collect();
         assert_eq!(kingdoms.len(), 3);
         let fixers = (0..18).filter(|i| found.role(*i) == crate::ecology::Role::Producer).count();

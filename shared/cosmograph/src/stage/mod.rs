@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One act's writes, held apart from the world until the act is accepted.
-//! The interpreter once staged each act on a copy of the whole simulation.
-//! A stage copies only what the act binds, its actor's and target's bodies
-//! and its site, as its pass began (ruling 454), and lists what the act
-//! adds: children, relations, notes, polities, record marks and its event.
-//! Committing lands what the act changed of them; dropping the stage leaves
-//! the world as it was, identity grouping included.
-
 use crate::{
     Result,
     flows::{Holder, Leg, MadeBy},
@@ -33,21 +22,16 @@ pub(crate) use staged::Staged;
 
 pub(crate) struct Stage {
     pub(crate) process: Key,
-    /// Structural declaration path: phase/index, then branch side/index.
-    /// Transient only, used to match each Eat to its planned quota.
     pub(crate) effect_at: Vec<usize>,
     pub(crate) action: Key,
     pub(crate) scheduled: bool,
-    /// This scheduled single-birth stage does not publish a family identity.
     pub(crate) cohort_birth: bool,
     ecology_credits: Vec<crate::ecology::Credit>,
     ecology_debits: BTreeMap<(Holder, Key), u128>,
     pub(crate) birth_places: Vec<crate::spatial::BirthMark>,
-    /// Severed parts to lay as hunks, by their fragment's identity.
     pub(crate) severed: Vec<(Id, crate::hunks::Laid)>,
     pub(crate) terrain: Option<crate::operations::StagedTerrain>,
     pub(crate) step: Option<crate::spatial::StagedStep>,
-    /// A traveller's departure (case 1084).
     pub(crate) travel: Option<(Id, crate::spatial::foraging::Travel)>,
     pub(crate) direction: Option<crate::spread::Direction>,
     project_decision: Option<crate::projects::DecisionStamp>,
@@ -58,59 +42,33 @@ pub(crate) struct Stage {
     actor: Id,
     target: Option<Id>,
     place: Id,
-    /// The actor's part the act binds (ruling 338).
     part: Option<PartId>,
-    /// A declared meal binds its organ once, before any staged writes.
     pub(crate) intake: Option<PartId>,
     pub(crate) port_feeding: Option<crate::rules::PortFeeding>,
     graft: Option<crate::graft::Record>,
-    /// The members the actor stands for: one, or a whole bulk cohort.
     count: u64,
-    /// The bound bodies as the act leaves them, each sharing the body it
-    /// began with until its first write copies it (ruling 975). A target
-    /// that is the actor is the same body.
     bodies: BTreeMap<Id, Arc<Entity>>,
-    /// The site's ledger and conditions, copied on the first write.
     site: Option<Site>,
     births: Vec<Entity>,
-    /// Kinds lineages learned by what their bodies took in (ruling 468).
     lessons: Vec<(Key, Key, Key)>,
-    /// Inserted (`true`) and removed relations, in the order the act made
-    /// them.
     relations: Vec<(Relation, bool)>,
     notes: Vec<Note>,
     polities: Vec<(Id, Polity)>,
-    /// Record entries in order, and each axis's high as the act leaves it,
-    /// so a later entry is judged against an earlier one.
     marks: Vec<(Key, i64)>,
     highs: BTreeMap<Key, i64>,
     event: Option<(Event, Reach)>,
-    /// The act's matter moves, for the flow record (ruling 345).
     legs: Vec<Leg>,
-    /// The bites of the act that harmed their eater, for the flow record.
     harms: Vec<crate::flows::Harm>,
-    /// Where its takes and gives of a body's own matter went among the
-    /// body's parts (ruling 504), which split those legs.
     pub(crate) routed: Vec<crate::flows::Routed>,
-    /// The number the act acts as, which keys its draws.
     act: u64,
-    /// While a pass plans, what the act would take of shared ground.
     pub(crate) demands: Option<Demands>,
-    /// What the act may take of shared ground, as its pass shared it out.
     pub(crate) shares: Option<Shares>,
-    /// The values the act kept for its later effects.
     pub(crate) kept: BTreeMap<Key, i64>,
-    /// What a carriage lets each bound body's parts still take (581), and
-    /// the part the act's bite landed on.
     pub(crate) caps: BTreeMap<Id, crate::anatomy::Caps>,
     pub(crate) bitten: Option<PartId>,
 }
 
 impl Simulation {
-    /// A stage for one act by `actor`, standing for `count` members at
-    /// `place`, binding `part` of the actor, acting as number `act`. A named
-    /// target that does not exist fails here, as lifting it from a whole
-    /// copy would.
     pub(crate) fn stage(
         &self,
         (actor, target): (Id, Option<Id>),
@@ -119,7 +77,6 @@ impl Simulation {
         count: u64,
         act: u64,
     ) -> Result<Stage> {
-        // A cohort acts only through processes without targets.
         debug_assert!(count == 1 || target.is_none());
         let mut bodies = BTreeMap::new();
         let body = self.body_shared_at_start(actor).ok_or("unknown entity")?;
@@ -177,8 +134,6 @@ impl Simulation {
         })
     }
 
-    /// Whether what the act changed lands whole on bodies and a site that
-    /// earlier acts of its pass changed too.
     pub(crate) fn fits(&self, stage: &Stage) -> bool {
         if stage.institution_producer.as_ref().is_some_and(|input|!input.fits(self)) {return false;}
         if !stage.projects.fits(&self.state.projects) { return false; }
@@ -196,8 +151,6 @@ impl Simulation {
             let base = frame.body(*id).expect("a changed body was kept");
             let live = self.state.population.get(*id).expect("staged bodies exist");
             let part = |id: &PartId| {
-                // A part another act of the pass removed stays removed, so
-                // the act may not have changed it.
                 if base.parts.contains_key(id) && !live.parts.contains_key(id) {
                     return body.parts.get(id) == base.parts.get(id);
                 }
@@ -209,8 +162,6 @@ impl Simulation {
                 };
                 fits(&matter(live), &matter(base), &matter(body))
             };
-            // A part the act removed, to an eater or a child, takes its
-            // matter with it: it lands only as the pass found it.
             let same = |a: &Ledger, b: &Ledger| {
                 let held = |l: &Ledger| l.values().filter(|v| **v > 0).count();
                 held(a) == held(b) && a.iter().all(|(k, v)| b.get(k).copied().unwrap_or(0) == *v)
@@ -224,8 +175,6 @@ impl Simulation {
                         .get(id)
                         .is_some_and(|now| same(&now.matter, &was.matter))
                 });
-            // A document another act reshaped while this one did too does
-            // not land (674).
             let doc = live.body == base.body || body.body == base.body;
             fits(&live.accounts, &base.accounts, &body.accounts)
                 && body.parts.keys().all(part)
@@ -242,8 +191,6 @@ impl Simulation {
         bodies && site
     }
 
-    /// Whether the staged act would change the world's matter: the bodies
-    /// and site it binds, weighed before and after, and any children.
     pub(crate) fn moves_matter(&self, stage: &Stage) -> bool {
         let weigh = |e: &Entity| mass(&crate::anatomy::books(e), &self.genesis.rules);
         let (mut before, mut after) = (0u128, 0u128);
@@ -266,8 +213,6 @@ impl Simulation {
         !crate::operations::balanced(&stage.terrain, before, after)
     }
 
-    /// Adds the act's public event, seeding its reach, and the actor's note
-    /// of it. Nothing is written to the world until the commit.
     pub(crate) fn stage_event(&self, stage: &mut Stage, event: Event) -> Result<()> {
         let mut reach = Reach::default();
         reach.seed(&event, &self.state.sites)?;
@@ -278,14 +223,9 @@ impl Simulation {
         Ok(())
     }
 
-    /// The stored groups an act can change, by first identity: each lifted
-    /// member's group and the pieces lifting leaves, the cohort that acts as
-    /// one, and the children's new groups.
     fn reaches(&self, stage: &Stage) -> Vec<Id> {
         let groups = &self.state.population.groups;
         let mut firsts = vec![stage.actor];
-        // Lifting a member out of its group rewrites the group's first entry
-        // and adds entries for the member and for the rest of the group.
         let mut lifted = |id: Id| {
             if let Some((&first, group)) = groups.range(..=id).next_back() {
                 firsts.push(first);
@@ -308,10 +248,6 @@ impl Simulation {
         firsts
     }
 
-    /// Writes an accepted act of `process`, and its matter moves to the flow
-    /// record. Identities split as the whole copy split them before its
-    /// first write: the actor alone unless it acts for its cohort, then the
-    /// target.
     pub(crate) fn commit(&mut self, mut stage: Stage, next_action: u64, process: &str) {
         let legs = std::mem::take(&mut stage.legs);
         let legs = crate::flows::split(legs, std::mem::take(&mut stage.routed));
@@ -320,14 +256,10 @@ impl Simulation {
             pass.population += stage.births.len() as u64;
             pass.counted |= stage.cohort_birth;
         }
-        // A site whose conditions the act shifts has its residents filed
-        // again where a gate reads a condition it shifted (EX4).
         let place = stage.place;
         let shifted = self.filed.as_ref().is_some_and(|f| stage.site.as_ref().is_some_and(|site| {
             self.site_at_start(place).is_none_or(|was| f.reads_shift(&was.conditions, &site.conditions))
         }));
-        // What the act changed of each body it wrote, so filing reads again
-        // only the gates the change can move.
         let changes: BTreeMap<Id, crate::schedule::Changed> = match &self.filed {
             Some(_) => stage.bodies.iter().filter_map(|(id, body)| {
                 let base = self.body_shared_at_start(*id)?;
@@ -392,9 +324,6 @@ impl Simulation {
     }
 
     fn write(&mut self, stage: Stage, next_action: u64) {
-        // Under a frame, what each body and the site were as the pass
-        // began, which the act's changes are measured from and the rest of
-        // the pass reads; without one, the act's copies replace them.
         let (bases, site_base) = match &self.frame {
             Some(_) => {
                 let bases: Vec<std::sync::Arc<Entity>> = stage
@@ -438,10 +367,6 @@ impl Simulation {
         if let Some(target) = stage.target {
             s.population.lift_shared(target).expect("the target exists");
         }
-        // A body the act never wrote lands as nothing; one whose live body
-        // is still its base lands as the staged handle, copying nothing.
-        // Strain kept as a rate is settled by the live body as it stood
-        // before the write, then carried onto what the write left (E7).
         for (k, (id, body)) in stage.bodies.into_iter().enumerate() {
             let group = s.population.groups.get_mut(&id);
             let live = group.expect("staged bodies were lifted");

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Actual operator file action. The file supplies every identity, current
-//! revision, attachment and selected stock portion; this chooses none.
-
 use super::Host;
 use std::path::Path;
 use mesocosm_runtime::runtime::graft::GraftInput;

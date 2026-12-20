@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A table world: one authored party, a DM and a player, each playing one
-//! embodied subject. Shared by the endpoint tests and the receipt example.
-
 #![allow(dead_code)]
 
 use cosmograph::{
@@ -40,7 +34,6 @@ fn prepared_table(sites: u32, physical: bool) -> Table {
     configured_table(sites, physical, |_| {})
 }
 
-/// Configure the native rules before founding, keeping its receipt and replay valid.
 pub fn configured_table(sites: u32, physical: bool, configure: impl FnOnce(&mut cosmograph::simulation::Genesis)) -> Table {
     let mut genesis = Founding {
         seed: 11,
@@ -83,8 +76,6 @@ pub fn configured_table(sites: u32, physical: bool, configure: impl FnOnce(&mut 
         cosmograph_host::founding::found(genesis, Execution::Individuals, Purpose::Bench, None)
             .unwrap();
     if physical {
-        // A founding stand declares a pose; native Patch admits its residence,
-        // just as the Mesocosm runtime does when it first lifts the site.
         let placements: Vec<_> = world
             .read(|session| {
                 let template = session

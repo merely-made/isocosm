@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{HostConfig, State};
 use std::rc::Rc;
 
@@ -141,7 +138,6 @@ fn a_fresh_held_owner_with_reused_numeric_revision_refreshes_and_ends_the_old_li
     first.refresh();
     let prior = first.committed.as_ref().unwrap().native.clone();
     let picture = first.picture.snapshot().unwrap();
-    // Synthetic old route: this test checks owner revocation, not geometry.
     first.host.inspection.selected = Some(crate::section::BodySelection {
         organism: first.host.runtime.critter().unwrap(),
         part: cosmograph::schema::PartId(0),

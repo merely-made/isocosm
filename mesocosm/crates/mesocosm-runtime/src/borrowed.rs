@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Product operations over the host's named native Session; no owned world.
-
 use cosmograph::{Session, schema::Id, directing::readings::View};
 use cosmograph_overlay::{Intent, mesocosm::MesocosmIntentEnvelope};
 use crate::{Refusal, runtime::translate::direct};
@@ -20,8 +15,6 @@ impl<'a> Reading<'a> {
     pub fn events(&self) -> Vec<String> { self.visible.events.iter().cloned().collect() }
 }
 
-/// The host admits attention through its native window token, separately.
-/// Checkpoints require the existing runtime's active question and review.
 pub fn submit(session: &mut Session, participant: Id, round: u64,
     envelope: &MesocosmIntentEnvelope) -> Result<String, Refusal> {
     if envelope.participant.0 != participant || envelope.tick.0 != session.sim.state().tick {
@@ -36,7 +29,6 @@ pub fn submit(session: &mut Session, participant: Id, round: u64,
     Ok(accepted)
 }
 
-/// The shared host resolves operations against its named native Session.
 pub fn advance_geometry<R>(session: &mut Session, access: cosmograph_overlay::OrdinaryAccess,
     resolver: &mut R)
     -> Result<cosmograph::flows::FlowResult<cosmograph::simulation::Work>, Refusal>
@@ -46,7 +38,6 @@ where R: FnMut(&cosmograph::operations::Pending)
     crate::terrain::advance(session, access, resolver)
 }
 
-/// The caller publishes these native and product candidates together.
 pub fn submit_game(session: &mut Session, access: cosmograph_overlay::OrdinaryAccess,
     round: u64, input: &crate::spatial::Input, mut game: crate::spatial::Game)
     -> Result<(String, crate::spatial::Game), Refusal> {
@@ -106,7 +97,6 @@ pub fn submit_game(session: &mut Session, access: cosmograph_overlay::OrdinaryAc
                 if game.continuation.is_some() {
                     accepted.push(crate::continuation::advance_loop(&mut candidate, &mut game, access.participant.0)?);
                 } else {
-                    // This unmarked door has no flow reading; refusals still propagate.
                     let _flows = game.advance(&mut candidate, access)?;
                     accepted.push("advanced 1".into());
                 }

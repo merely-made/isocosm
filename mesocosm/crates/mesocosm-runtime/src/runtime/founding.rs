@@ -1,19 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Coarse instruments and generator-placed play share one native founding.
-
 use super::*;
 use cosmograph_host::founding::Purpose;
 
 impl Runtime {
-    /// Explicit dev instrument, retaining site-grain placement.
     pub fn bench(founded: Founded, ticks_per_second: u32) -> Result<Self, String> {
         Self::found_in_core(founded, ticks_per_second, Purpose::Bench, false)
     }
 
-    /// Play instrument using the generator's saved stands and spatial clock.
-    /// This does not supply the independent ecological admission witness.
     pub fn bench_placed(mut founded: Founded, ticks_per_second: u32) -> Result<Self, String> {
         cosmograph::spatial::embodiment::declare(&mut founded.genesis)?;
         Self::found_in_core(founded, ticks_per_second, Purpose::Bench, true)

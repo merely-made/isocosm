@@ -1,18 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The session host in rounds (cases 1096, 1118, 1121, 1122): each frame
-//! steps the played body locally and draws it there, minutes go to the
-//! model's worker, and a world act waits for the minute in flight. An act
-//! first hands in the drawn motion, so it reads the body where it is drawn.
-
 use std::time::Instant;
 
 use eponym_play::{MotionInput, MotionRules};
 
 use super::SessionApp;
 
-/// A world act waiting for the minute in flight.
 pub(super) type Queued = Box<dyn FnOnce(&mut SessionApp)>;
 
 impl SessionApp {
@@ -20,8 +11,6 @@ impl SessionApp {
         self.model.borrow().round().is_some()
     }
 
-    /// The rules the played body steps by: the world's authored ones, or the
-    /// demo profile's.
     pub(super) fn played_rules(&self) -> Option<MotionRules> {
         let model = self.model.borrow();
         let game = model.game();
@@ -34,7 +23,6 @@ impl SessionApp {
         }
     }
 
-    /// Runs a world act now, or after the minute in flight (case 1121).
     pub(super) fn world(&mut self, act: impl FnOnce(&mut SessionApp) + 'static) {
         let handed = self.model.borrow_mut().hand_in_motion();
         if let Err(why) = handed {
@@ -44,7 +32,6 @@ impl SessionApp {
             let polled = self.model.borrow_mut().poll_round();
             if let Ok(adopted) = polled { self.report(adopted); }
         }
-        // Earlier acts still waiting keep their order.
         let waiting = self.model.borrow().minute_pending() || !self.queued.is_empty();
         if waiting {
             self.queued.push(Box::new(act));
@@ -54,8 +41,6 @@ impl SessionApp {
         }
     }
 
-    /// One frame of a round: the latched direction stepped locally while the
-    /// body walks or falls, due minutes sent, answers taken.
     pub(super) fn tick_round(&mut self) {
         let now = Instant::now();
         let elapsed = now.saturating_duration_since(self.last_round).as_micros() as u64;
@@ -80,7 +65,6 @@ impl SessionApp {
         self.take_answers();
     }
 
-    /// One fixed step in `toward` outside the pacer.
     pub(super) fn step_round(&mut self, toward: [i32; 3]) {
         let Some(rules) = self.played_rules() else { return };
         let input = MotionInput { move_x: (toward[0] * 32767) as i16, move_z: (toward[2] * 32767) as i16 };
@@ -95,20 +79,17 @@ impl SessionApp {
         self.take_answers();
     }
 
-    /// The next camera view (case 1131); the overview's own framing is kept.
     pub(super) fn cycle_view(&mut self) {
         let mut model = self.model.borrow_mut();
         model.view = model.view.next();
         self.status = vec![format!("View: {}", model.view.name())];
     }
 
-    /// Sets the round's speed from now on (case 1097).
     pub(super) fn set_speed(&mut self, speed: cosmograph_host::drive::Speed) {
         let set = self.model.borrow_mut().round_mut().map(|round| round.set_speed(speed)).is_some();
         self.status = vec![if set { format!("Round speed {}x", speed.factor()) } else { "Not in a round".into() }];
     }
 
-    /// The panel's round line: speed, the world's minute, a minute in flight.
     pub(super) fn round_line(&self) -> Option<String> {
         let model = self.model.borrow();
         let round = model.round()?;
@@ -116,7 +97,6 @@ impl SessionApp {
             if round.in_flight() { "; next minute in flight" } else { "" }))
     }
 
-    /// The minute now, waited for: a scenario's fixture control.
     pub(super) fn minute_now(&mut self) {
         let sent = self.model.borrow_mut().minute_now();
         if let Err(why) = sent {
@@ -134,7 +114,6 @@ impl SessionApp {
         self.take_answers();
     }
 
-    /// The worker's answers, then the acts that waited for them.
     pub(super) fn take_answers(&mut self) {
         let polled = self.model.borrow_mut().poll_round();
         match polled {

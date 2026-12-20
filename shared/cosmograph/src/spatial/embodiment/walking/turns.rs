@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Smaller planted pivots joined by the existing paid foot-step planner.
 use super::*;
 
 pub(super) fn validate(
@@ -298,7 +295,6 @@ fn attempt(
         }
         let (entry, before, after) = accepted.ok_or(why)?;
         append(&mut stages, entry, &before, angle);
-        // Finish the admitted fixed-orientation root transfer before rotating.
         if stages.last().map_or(from.at.map(|v| v * UNIT), |s| s.root) != before.root {
             stages.push(body_stage(&before));
         }

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored material actions reach the same controlled Session as movement.
-
 use cambium::{el, text};
 use eponym_play::{GameEvent, GameIntent};
 use cosmograph::projects::{Phase, ProjectId, StockSource};

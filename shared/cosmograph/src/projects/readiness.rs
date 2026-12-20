@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::rules::{Binding, Query};
 
@@ -16,7 +13,6 @@ impl Simulation {
         candidate.project_inputs = Some((actor,lots.to_vec()));
         candidate.project_process_readiness(actor,target,process)
     }
-    /// Conservative until an actual target is supplied for target-bound inputs.
     pub fn project_readiness(&self, actor: Id, definition: &str, phase: Phase) -> Result<String> {
         let mut refusal = "no authored native project process".into();
         for process in self.genesis.rules.processes.values().filter(|p| p.requires.iter().any(|q|

@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::*;
 use wing_glyphs::{CanonSpec, EffectPack, GlyphDefinition};
 
@@ -53,8 +51,6 @@ fn an_unacquired_effect_paints_nothing_at_any_bearer_and_an_undeclared_one_has_n
                 effect: DEFAULT_EFFECT.into()
             })
         );
-        // Ownership is checked before the table, so an unowned unknown effect
-        // still refuses as unacquired rather than leaking the table's shape.
         assert_eq!(
             table.resolve(
                 "mesocosm:absent",
@@ -70,8 +66,6 @@ fn an_unacquired_effect_paints_nothing_at_any_bearer_and_an_undeclared_one_has_n
             })
         );
     }
-    // The borg tier is declared and deliberately unauthored: an owned glyph
-    // held as an item refuses rather than borrowing another bearer's form.
     assert_eq!(
         table.resolve(
             DEFAULT_EFFECT,
@@ -125,15 +119,11 @@ fn each_bearer_returns_its_authored_form_stroke_colour_cost_and_citation() {
         assert_eq!(mark.at, AT);
         assert_eq!(mark.scale_permille, BASE_SCALE_PERMILLE);
         assert_eq!(mark.lifetime_ticks, lifetime);
-        // Only a trail has an arrival; the others drop the caller's `to`.
         assert_eq!(
             mark.to,
             (form == MarkForm::PathTrail).then_some(TO),
             "{form:?}"
         );
-        // **Only a bearing part is anchored.** Experienced without a living
-        // bearer, there is no face to sit on, and the absent anchor is the
-        // whole of that distinction.
         assert_eq!(
             mark.anchor,
             (bearer == Bearer::Embodied).then_some(BEARER),
@@ -151,7 +141,6 @@ fn each_bearer_returns_its_authored_form_stroke_colour_cost_and_citation() {
             mark.explanation
         );
     }
-    // The two authored bearers are visibly different, which is the point.
     let forms: Vec<_> = table.rules().iter().map(|r| r.form).collect();
     assert_eq!(
         forms,
@@ -166,8 +155,6 @@ fn each_bearer_returns_its_authored_form_stroke_colour_cost_and_citation() {
         CostShape::WhileSustained { .. }
     ));
     assert!(table.rule(DEFAULT_EFFECT, Bearer::Held).is_none());
-    // An anchor offered for a bearer that is not a part is dropped rather
-    // than carried: a journeyed mark cannot be talked onto a face.
     assert_eq!(
         table
             .resolve(
@@ -221,8 +208,6 @@ fn the_amount_curve_is_monotone_saturating_and_exact_at_its_endpoints() {
         assert!((BASE_SCALE_PERMILLE..=top).contains(&scale));
         previous = scale;
     }
-    // A sustained emission's milligrams drive its size and its lifetime; a
-    // one-shot inscription keeps the fixed base life however large it is.
     let table = EffectPackTable::default_pack();
     let small = table
         .resolve(
@@ -278,7 +263,6 @@ fn validation_refuses_two_rules_on_one_effect_and_bearer_pair() {
         why.contains("duplicate pack rule") && why.contains("Embodied"),
         "{why}"
     );
-    // A different effect on the same bearer is a different pair, and admitted.
     rules.last_mut().unwrap().effect = "mesocosm:other-reference".into();
     assert!(EffectPackTable::new(rules).is_ok());
     assert!(EffectPackTable::new(Vec::new()).is_err());
@@ -301,8 +285,6 @@ fn the_default_declarations_cover_the_table_and_a_canon_built_on_it() {
             .id,
         VOXEL_UNIT
     );
-    // The demo canon carries a second, undeclared base, so `covers` refuses
-    // it: coverage is a claim about the canon, not about the table.
     assert!(pack.covers(&canon(DEFAULT_EFFECT)).is_err());
     let mut single = canon(DEFAULT_EFFECT).spec().clone();
     single.glyphs.truncate(1);
@@ -339,7 +321,6 @@ fn the_lookup_keys_on_the_current_canons_effect_not_the_one_at_acquisition() {
         )
         .unwrap();
     assert_eq!(before.form, MarkForm::SurfaceInscription);
-    // A variant resolves through its base's current effect, same as the base.
     assert_eq!(
         table
             .resolve_for_glyph(
@@ -355,9 +336,6 @@ fn the_lookup_keys_on_the_current_canons_effect_not_the_one_at_acquisition() {
             .unwrap(),
         before
     );
-    // Publish a later revision in which this base's effect moved away. The
-    // glyph is still owned and still borne; the live effect is not the
-    // table's, so the mark is withheld rather than drawn from the old one.
     let moved = (0..64)
         .find_map(|seed| {
             let candidate = founding.shuffled(seed, 2).ok()?;
@@ -381,7 +359,6 @@ fn the_lookup_keys_on_the_current_canons_effect_not_the_one_at_acquisition() {
             effect: "mesocosm:unclaimed-reference".into()
         })
     );
-    // The other base picked up the table's effect and now draws it.
     assert_eq!(moved.effect("mesocosm:other"), Some(DEFAULT_EFFECT));
     assert_eq!(
         table

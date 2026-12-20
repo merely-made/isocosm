@@ -1,16 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! M2: the examiner, as tests.
-
 use super::*;
 use crate::examiner::{
     ExaminerModel, ExaminerRow, FIELD_CLASS, FIELD_NAME_CLASS, FIELD_VALUE_CLASS, PART_CLASS,
     PARTS_CLASS, READING_CLASS, examiner, parts_palette, reading_column,
 };
 
-/// The session's palette as it stands on 2026-09-15: one intact part, one
-/// selected, one severed. A pinned fixture, like the cards above.
 fn session_rows() -> Vec<ExaminerRow<'static>> {
     vec![
         ExaminerRow::new(1, "torso (1)"),
@@ -25,8 +18,6 @@ fn session_rows() -> Vec<ExaminerRow<'static>> {
     ]
 }
 
-/// Every row reaches the palette as a button, in order, carrying the label the
-/// scenario clicks it by.
 #[test]
 fn every_row_is_a_button_with_its_label_in_order() {
     let rows = session_rows();
@@ -52,8 +43,6 @@ fn every_row_is_a_button_with_its_label_in_order() {
     assert_eq!(ids, [1, 3, 4], "the palette keeps the product's order");
 }
 
-/// Selection is published as `aria-pressed` on every chip, pressed or not —
-/// the bench already did this, the session did not, and the shared chip does.
 #[test]
 fn selection_is_published_as_aria_pressed() {
     let rows = session_rows();
@@ -68,9 +57,6 @@ fn selection_is_published_as_aria_pressed() {
     assert_eq!(pressed, ["false", "true", "false"]);
 }
 
-/// The classes are the ones the M0 sheet styles and the two panels wrote by
-/// hand: a bare chip, the selected chip, and a state class that reads over
-/// selection rather than joining it.
 #[test]
 fn the_chip_classes_are_the_sheets_own() {
     assert_eq!(ExaminerRow::new(0, "Part 0").class(), "part");
@@ -103,8 +89,6 @@ fn the_chip_classes_are_the_sheets_own() {
     assert!(shared().contains(FIELD_VALUE_CLASS));
 }
 
-/// Every reading reaches the column as a name over a value, in the order the
-/// product read them. The session's own seven rows are the fixture.
 #[test]
 fn every_reading_is_a_name_value_pair_in_order() {
     let readings: Vec<(String, String)> = [
@@ -141,8 +125,6 @@ fn every_reading_is_a_name_value_pair_in_order() {
     assert_eq!(names.last(), Some(&"Bounds"));
 }
 
-/// A disabled row is inert: no product sets it today, so this is the only
-/// place the branch is exercised.
 #[test]
 fn a_disabled_row_says_so() {
     let row = ExaminerRow {
@@ -159,8 +141,6 @@ fn a_disabled_row_says_so() {
     );
 }
 
-/// The model defaults to what everyone else does: no container class, no note,
-/// no schematic.
 #[test]
 fn the_model_defaults_to_the_shared_shape() {
     let model: ExaminerModel<'_, u32, ()> = ExaminerModel::new("Subject sheet");
@@ -171,10 +151,6 @@ fn the_model_defaults_to_the_shared_shape() {
     assert!(model.schematic.is_none());
 }
 
-/// The panel builds for a product with its own state and no action type, which
-/// is how both products' `Child` aliases are spelled, and the pieces build on
-/// their own for a product that arranges them itself. A compile-level check: if
-/// the generic parameters drift, this stops building.
 #[test]
 fn the_examiner_builds_for_a_products_own_state() {
     struct Product {

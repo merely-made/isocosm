@@ -1,24 +1,3 @@
-//! Paging's receipts over real frames (2026-09-26).
-//!
-//! The scene board holds only the bricks its frame shows. These draw boards
-//! past the old cap through the shipping path and ask the frame what it holds:
-//! that the generator's own 256 by 256 draws inside the atlas, that residency
-//! follows the view, that one view holds the same bricks however it was
-//! reached, and that an edit made while its bricks were away is on the board
-//! when they come back.
-//!
-//! Headroom (2026-09-26, Mark: "Reserve headroom"): the pointer volume keeps
-//! spare brick layers above the board's tallest tile, so raising a tile into
-//! them retargets and only raising one past them rebuilds the map whole.
-//!
-//! `paging_receipts_at_256` is the cost receipt the lane's summary is built
-//! from, and `paging_receipts_headroom` what each spare layer costs. Both are
-//! ignored by default, because the first's baseline raises a 256 by 256 ground
-//! the old way, which is a minute in the debug build. Run them with
-//! `--ignored`. The headed runner that ran them in both builds,
-//! `testing/scene-board-paging/`, was removed on 2026-11-13 (git keeps it,
-//! isocosm `d955c11c`).
-
 use std::collections::BTreeSet;
 use std::time::Instant;
 
@@ -43,15 +22,12 @@ fn sized_or_skip(map: isocosm_core::MapDocument, pane: (f32, f32), what: &str) -
     board
 }
 
-/// A grid of pane pixels across the whole pane.
 fn probes(pane: (f32, f32)) -> impl Iterator<Item = (f32, f32)> {
     (1..12).flat_map(move |row| {
         (1..12).map(move |col| (pane.0 * col as f32 / 12.0, pane.1 * row as f32 / 12.0))
     })
 }
 
-/// The scene holds exactly the bricks the board's rule frames for the camera
-/// it drew, never more than the atlas, and the frame shows terrain.
 fn assert_holds_its_frame(board: &Board, name: &str) -> BTreeSet<[i16; 3]> {
     let ground = board.ground();
     let bricks = ground.bricks();
@@ -98,9 +74,6 @@ fn a_256_board_draws_holding_what_its_frame_shows() {
     }
 }
 
-/// The atlas is the scene's card: the device's own texture edge under the
-/// tracer's 8 MiB. At B5's headed pane the relief board frames more bricks
-/// than the old 2,047, and the card holds every one of them.
 #[test]
 fn the_relief_board_holds_its_whole_headed_frame() {
     let Some(mut board) = sized_or_skip(relief_map(256), HEADED_PANE, "the card receipt") else {
@@ -132,9 +105,6 @@ fn the_relief_board_holds_its_whole_headed_frame() {
     assert_holds_its_frame(&board, "the relief board at the headed pane");
 }
 
-/// One view, reached directly and by a walk through five others, holds the
-/// same bricks and answers every probe the same. Each retarget in the walk is
-/// checked to the byte against the tracer.
 #[test]
 fn one_view_holds_the_same_bricks_however_it_was_reached() {
     let map = relief_map(256);
@@ -183,8 +153,6 @@ fn one_view_holds_the_same_bricks_however_it_was_reached() {
     }
 }
 
-/// An edit made while its tile's bricks are away touches nothing the scene
-/// holds, and is on the board when the view comes back to it.
 #[test]
 fn an_edit_made_away_is_on_the_board_when_its_bricks_return() {
     let Some(mut board) = sized_or_skip(synth_map(256, 256), PANE, "the return receipt") else {
@@ -204,9 +172,6 @@ fn an_edit_made_away_is_on_the_board_when_its_bricks_return() {
         "fifty tiles away, the tile's bricks are not held"
     );
 
-    // A new height inside the ground's lowest brick layer: an edit that lifts
-    // the board's tallest point into a new layer moves the pointer extent,
-    // and the map is rebuilt whole for it, which is not what this asks.
     let raised = if elevation < 3 { 3 } else { 0 };
     board
         .ui
@@ -246,8 +211,6 @@ fn an_edit_made_away_is_on_the_board_when_its_bricks_return() {
     }
 }
 
-/// What paging costs at the generator's edge, per click, per raise and per
-/// pan, beside the regrow it replaced; one JSON line per measurement.
 #[test]
 #[ignore = "the receipts script runs this in both builds"]
 fn paging_receipts_at_256() {
@@ -258,15 +221,11 @@ fn paging_receipts_at_256() {
     };
     let line = |value: serde_json::Value| println!("[paging-receipt] {value}");
     for (board_name, map) in [("flat", synth_map(256, 256)), ("relief", relief_map(256))] {
-        // The old path, once: raise the whole ground and compare it brick by
-        // brick, which is what every click paid before paging.
         let ui = UiState::new(map.clone());
         let overlays = Overlays::of(&ui);
         let started = Instant::now();
         let grown = MapTerrain::with_overlays(&ui.map, Some(&overlays)).grow();
         let grow = started.elapsed();
-        // B4's `compare`, as it ran: both key sets, then both brick copies per
-        // key. Against a clone, so every brick is read and none differs.
         let held = grown.clone();
         let started = Instant::now();
         let before: BTreeSet<_> = held.keys().collect();
@@ -347,10 +306,6 @@ fn paging_receipts_at_256() {
     }
 }
 
-/// Headroom over real frames: raising the tile at the pane's centre into the
-/// spare layer above the demo board's hill retargets, raising it past that
-/// layer rebuilds the map whole, and with no headroom the first raise already
-/// rebuilds, which is the control.
 #[test]
 fn a_raise_within_the_headroom_retargets_and_one_past_it_rebuilds() {
     for headroom in [1, 0] {
@@ -368,7 +323,6 @@ fn a_raise_within_the_headroom_retargets_and_one_past_it_rebuilds() {
             panic!("the pane's centre shows a tile");
         };
 
-        // Elevation 8 lays its top voxel at 17, in layer 2.
         board.ui.map.elevation.set(at.0 as u32, at.1 as u32, 8);
         board.draw();
         let raised = board.cost();
@@ -405,7 +359,6 @@ fn a_raise_within_the_headroom_retargets_and_one_past_it_rebuilds() {
             "the raised tile is drawn at its new height"
         );
 
-        // Elevation 12 lays its top voxel at 25, in layer 3: past the headroom.
         board.ui.map.elevation.set(at.0 as u32, at.1 as u32, 12);
         board.draw();
         let past = board.cost().residency;
@@ -419,9 +372,6 @@ fn a_raise_within_the_headroom_retargets_and_one_past_it_rebuilds() {
     }
 }
 
-/// What each spare layer of headroom costs the pointer volume, at the demo
-/// board and at 256 by 256, flat and with relief, in the harness pane and B5's
-/// headed pane: one line per board, pane and headroom.
 #[test]
 #[ignore = "the receipts script runs this"]
 fn paging_receipts_headroom() {
@@ -458,7 +408,6 @@ fn paging_receipts_headroom() {
                         .expect("a paged map");
                     (built.pointer_extent(), built.atlas().len())
                 };
-                // Taken as a frame would take it, so the reserve is on the cost.
                 ground.uploaded(std::time::Duration::ZERO);
                 let pointers: u64 = extent.iter().map(|axis| u64::from(*axis)).product();
                 println!(

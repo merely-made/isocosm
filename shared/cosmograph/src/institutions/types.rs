@@ -1,13 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::projects::{DecisionPolicy, DebitSelection, Owner};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct PolityId(pub Id);
 
-/// Each source is read independently. No aggregation or issuance supplies support.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Support { pub source: Owner, pub account: Key, pub minimum: u64 }
@@ -16,7 +12,6 @@ pub struct Support { pub source: Owner, pub account: Key, pub minimum: u64 }
 #[serde(deny_unknown_fields)]
 pub struct Operation { pub process: Key, pub decision: DecisionPolicy, pub support: Vec<Support> }
 
-/// The constitution names this authored method catalogue by its governance key.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Definition {

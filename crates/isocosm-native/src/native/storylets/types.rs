@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::StoryletInput;
 use isocosm_campaign::{ItemId, StoryletEffect};
 use crate::native::{CharacterPlacement,CharacterSpatialPlacement, items::ItemInput, physical_map::PhysicalMapInput};
@@ -26,13 +23,11 @@ pub enum StoryletStep {
     SpatialPlacement { expected_native: Key, expected_game: Key, placements: Vec<CharacterSpatialPlacement> },
 }
 
-/// Accepted public outputs, never private requirements or secret-store contents.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ComposedStoryletPublic {
     pub key: Key,
     pub source_digest: Key,
-    /// Disclosed cast only; an empty projection may omit the host-private cast.
     pub cast: BTreeMap<Key, Key>,
     pub effects: Vec<StoryletEffect>,
 }

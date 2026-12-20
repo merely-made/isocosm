@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A local table picture over admitted native positions. A player's live
-//! terrain comes from its current eye; legacy positions without an eye show
-//! the movement destinations the controlling seat's sheet already discloses.
 use super::{Act, Built, Cx, sheets_pf2e};
 use crate::native::{GameBindings, PositionBinding, eye};
 use crate::ruleset::{self, Action, State, pathfinder::play};
@@ -99,9 +93,6 @@ impl Board {
     }
 }
 
-/// Old ledgers already record the two bodies, roll and degree. Expose only the
-/// result of an encounter Strike involving this player’s currently visible bodies.
-/// Other combat details in the GM log can name allies outside the board.
 fn last_strike(state: &State, tokens: &[BoardToken], access: OrdinaryAccess) -> Option<String> {
     use isocosm_system::pf2e::play::Degree::{CriticalFailure, CriticalSuccess, Failure, Success};
 
@@ -117,8 +108,6 @@ fn last_strike(state: &State, tokens: &[BoardToken], access: OrdinaryAccess) -> 
         }
         let attacker = tokens.iter().find(|t| t.body == actor)?;
         let defender = tokens.iter().find(|t| t.body == target)?;
-        // The persisted Strike heading ends with its degree. Only established
-        // degree labels cross this boundary, including when reading older saves.
         let (_, name) = entry.note.split(';').next()?.rsplit_once(": ")?;
         let degree = [CriticalFailure, Failure, Success, CriticalSuccess]
             .into_iter().find(|degree| degree.name() == name)?;
@@ -159,8 +148,6 @@ pub(super) fn append(
             sites.entry(site).or_default().push(position);
         }
     }
-    // A native founding can supply a resident pose without an authored
-    // character binding. Never let such a pose bypass a player's eye.
     let mut residents = BTreeMap::<u64, Vec<BoardToken>>::new();
     if !pathfinder && access.seat == Seat::Dm {
         for id in state.sheets.keys().map(|id| u64::from(id.0)) {
@@ -185,8 +172,6 @@ pub(super) fn append(
     let marked = game.positions().values().any(|p| p.spatial.is_some());
     for (site, positions) in sites {
         let eye = if player && marked {
-            // A marked world requires this observer's actual admitted eye. A
-            // missing/stale eye withholds the board; the table remains usable.
             let Some(observer) = observer else { continue };
             match eye::current(session, game, observer, site) {
                 Ok(eye) => Some(eye),
@@ -238,8 +223,6 @@ pub(super) fn append(
             board.acts.push(edit);
         }
         let active_id = board.tokens.iter().find(|t| t.active).map(|t| t.body);
-        // Frame around the acting character for a truth seat, or the actual
-        // observer for a player. Keep remote knowledge out of local geometry.
         let origin = if player {
             observer
         } else {
@@ -294,8 +277,6 @@ pub(super) fn append(
                 let gear = play::gear(&state, token);
                 let speed = play::speed(&build, &gear) as u64;
                 let ruled = state.cells_per_square.is_none();
-                // The previous, unmarked player path contains no terrain eye.
-                // Retain just its established compass Strides in that case.
                 let choices: Vec<_> = if (player && eye.is_none()) || ruled {
                     sheets_pf2e::strides(&state, session, sections, actor, token, gm)
                         .into_iter()

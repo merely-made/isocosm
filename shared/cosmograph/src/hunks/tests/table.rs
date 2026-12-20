@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The table side in the sim (the hunks plan's H16), over seeded draws: the
-//! same table acts with the sim off make the same volume and the same
-//! receipts, while the sim books every hunk they make and keeps its total;
-//! the undo of any drawn act restores the volume it found; and of two GMs'
-//! commits previewed at one revision the later is refused as stale where
-//! they meet, in log order.
-
 use super::*;
 use crate::{Command, Execution, Session};
 use isometer_space::board::Board;
@@ -18,7 +8,6 @@ fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     crate::draw(seed, domain, values) % n
 }
 
-/// A drawn prefab of rock and soil, up to 4 a side.
 fn prefab(seed: u64, i: u64, f: &Fixture) -> HunkContent {
     let size = [0, 1, 2].map(|k| 1 + r(seed, "size", &[i, k], 4) as u32);
     HunkContent::from_fn(size, |v| {
@@ -41,8 +30,6 @@ fn turn(seed: u64, i: u64) -> CubeRotation {
         .unwrap()
 }
 
-/// The `i`th drawn act: brushes that carve to the hand or a heap or fill,
-/// lifts, prefabs, arrangements, welds and removals.
 fn drawn(seed: u64, i: u64, f: &Fixture, hunks: &[(HunkId, bool)]) -> TableAct {
     let (x, z) = (
         8 + r(seed, "x", &[i], 48) as i64,
@@ -187,8 +174,6 @@ fn the_same_table_acts_with_the_sim_off_make_the_same_volume() {
             );
             holds(&s.sim);
         }
-        // The sim booked every hunk the acts made, and a board's hunks are
-        // unbooked: switching on replays its acts, which books them.
         for (id, _) in hunks_of(&s.sim, f.site) {
             let content = {
                 let t = &s.sim.state.hunks[&f.site];
@@ -246,7 +231,6 @@ fn undo_of_any_drawn_act_restores_the_prior_volume() {
             holds(&trial.sim);
             undone += 1;
         }
-        // An undo is refused once what its act changed has changed.
         let [x, z] = [20, 20];
         let carve = TableAct::Brush {
             edit: Edit {

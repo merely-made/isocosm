@@ -1,18 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Contact witnesses and conservative sweeps over admitted native part boxes.
 use super::*;
 use isometer_core::PartId;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Contact {
     pub part: PartId,
-    /// Bottom face of the part, above this column's solid supporting cell.
     pub at: [i64; 3],
 }
 
-/// One deterministic contact per supported part. This reads the same terrain,
-/// half-open boxes and water policy as placement, including edited columns.
 pub fn contacts(volume: &Volume, document: &BodyDocument, pose: &Pose) -> Result<Vec<Contact>> {
     let occupied = boxes(document, pose)?;
     let pads = if pose.feet.is_empty() {
@@ -48,7 +42,6 @@ pub fn contacts(volume: &Volume, document: &BodyDocument, pose: &Pose) -> Result
                 ) {
                     continue;
                 }
-                // Doubled cell-centre distance, entirely integer and stable.
                 let dx = i128::from(x) * 2 + 1 - i128::from(lo[0]) - i128::from(hi[0]);
                 let dz = i128::from(z) * 2 + 1 - i128::from(lo[2]) - i128::from(hi[2]);
                 let candidate = (dx * dx + dz * dz, [x, lo[1], z]);
@@ -70,9 +63,6 @@ pub(super) fn supported(volume: &Volume, at: [i64; 3]) -> bool {
         .is_some_and(|m| m != volume.materials.air && m != volume.materials.water)
 }
 
-/// A deliberately conservative translation envelope. A visual interpolation
-/// may use it only after a native step was accepted; this admits no new step.
-/// The union box includes every fractional pose, including a one-cell climb.
 pub fn sweep_clear(
     volume: &Volume,
     document: &BodyDocument,

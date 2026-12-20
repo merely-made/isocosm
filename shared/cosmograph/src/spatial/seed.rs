@@ -1,10 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::ecology::soil::SeedRain;
 
-/// Land a seed on supported, unoccupied ground after the biological birth.
 impl Simulation {
     pub(crate) fn land_seed(
         &mut self,

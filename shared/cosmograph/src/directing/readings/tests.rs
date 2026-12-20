@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::directing::{Aim, Toward, found::Played, tests::played};
 use crate::{Execution, Founding, Session, history::Command};
@@ -10,8 +7,6 @@ fn world(seed: u64) -> Session {
     regional(seed, 2)
 }
 
-/// `world` with lineage 1's upkeep authored as a chosen act, so a played
-/// member has an act to answer a nudge to stay put with (D16, case 1076).
 fn chosen_world(seed: u64) -> Session {
     let g = crate::directing::tests::chosen_upkeep(regional(seed, 2).sim.genesis().clone());
     Session::new(g, Execution::Individuals).unwrap()
@@ -71,13 +66,11 @@ fn regions_merge_into_one_as_biomass_falls() {
 
 #[test]
 fn a_region_with_a_level_gone_has_collapsed() {
-    // A region that never held a level has not lost it (754).
     for seed in 1..8 {
         let s = world(seed);
         assert!(regions(&s.sim).iter().all(|r| !r.collapsed), "seed {seed}");
     }
     let s = world(3);
-    // Planted fault: every producer gone.
     let gone: BTreeMap<_, _> = regions::site_biomass(&s.sim)
         .into_iter()
         .map(|(site, mut levels)| {
@@ -162,7 +155,6 @@ fn survival_shows_no_more_than_creative() {
     assert!(known.sites.is_subset(&truth.sites) && known.events.is_subset(&truth.events));
     assert!(known.things.keys().all(|f| truth.shows(*f)));
     assert!(known.sites.len() < truth.sites.len() || e.visits.len() + 1 >= truth.sites.len());
-    // Planted fault: a suggestion aimed at a stranger elsewhere is filtered.
     let away = truth.things.keys().copied().find(|f| !known.shows(*f));
     if let Some(stranger) = away {
         let planted = Suggestion {

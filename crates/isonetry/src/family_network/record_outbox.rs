@@ -1,16 +1,8 @@
-//! Bounded owner-thread handoff for `FamilyHost` accepted records.
-//!
-//! Reserve one batch slot before draining the host journal. A full or closed
-//! queue therefore leaves every accepted record in `FamilyHost`'s bounded
-//! outbox. The receiver publishes each record through `FamilyRecordLane`;
-//! keep a received batch alive until publication or recovery is resolved.
-
 use crate::family::{AcceptedRecord, FamilyHost};
 
 pub const MAX_FAMILY_RECORD_BATCHES: usize = 16;
 pub const MAX_FAMILY_RECORD_BATCH_BYTES: usize = 16 * 1_048_576;
 
-/// One ordered, already-authenticated family journal batch.
 #[derive(Debug)]
 pub struct FamilyRecordBatch {
     records: Vec<AcceptedRecord>,
@@ -30,8 +22,6 @@ impl FamilyRecordBatch {
         self.records
     }
 
-    /// A restarted host's persisted suffix, for republishing on a fresh lane.
-    /// The records must be contiguous and fit the batch limit.
     pub fn persisted(records: Vec<AcceptedRecord>) -> Result<Self, String> {
         if records.windows(2).any(|pair| pair[1].sequence != pair[0].sequence + 1) {
             return Err("persisted family records are not contiguous".into());
@@ -47,9 +37,6 @@ impl FamilyRecordBatch {
     }
 }
 
-/// Owner-thread sender. Queue batch count and each batch's encoded bytes are
-/// bounded; worst-case queued bytes are `capacity * max_batch_bytes`, plus a
-/// batch currently being published by the receiver.
 pub struct FamilyRecordOutbox {
     sender: tokio::sync::mpsc::Sender<FamilyRecordBatch>,
     max_batch_bytes: usize,
@@ -83,9 +70,6 @@ impl FamilyRecordOutbox {
         ))
     }
 
-    /// Transfer the current accepted journal records to the transport worker.
-    /// This call is synchronous and nonblocking, so it is safe in the UI pump.
-    /// When the queue is full, no host records are drained.
     pub fn try_forward(&self, host: &FamilyHost) -> Result<usize, String> {
         let expected_bytes = host.outbox_bytes();
         if expected_bytes == 0 {

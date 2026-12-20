@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native registered digestion stores, separate from feeding throughput.
-//! Dead bodies and signed cohort pools remain explicit physical holdings.
-
 use cosmograph::{
     Session,
     schema::{Key, PartId},
@@ -21,7 +15,6 @@ pub struct Store {
     pub dead_entity_ledger_matter: u128,
     pub living_unassigned_cohort_pool: i128,
     pub dead_unassigned_cohort_pool: i128,
-    /// Part ids are local anatomy addresses, grouped here by current lineage.
     pub living_part_locations: BTreeMap<PartId, u128>,
     pub dead_part_locations: BTreeMap<PartId, u128>,
 }

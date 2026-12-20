@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 8, step 8h: the probe on recipes (rulings 513, 514, 517 and
-//! 527 to 531). Each root gives reproduce a cell and the recipes vary by
-//! the odds each world draws; with no reproduce cell, no variance and no
-//! absences they develop checkpoint 7's bodies, 513's control; the probe
-//! sets its own life history, semelparity drawn per cohort; and its run
-//! is long enough for every birth and for milk.
-
 use cosmograph::{
     Execution, Simulation, anatomy, draw,
     probe::BodyFounding,
@@ -33,11 +23,6 @@ fn cells(p: &Part, f: &str) -> u32 {
     p.cells.get(f).copied().unwrap_or(0)
 }
 
-/// Checkpoint 7's body plans for `f`, as it drew them: a frond all fixing;
-/// a lump split between intake and store, its limbs and an eye. Its one
-/// difference: checkpoint 7 drew each limb's reach, and a recipe's pair is
-/// one kind, so the reach is the first limb's.
-/// Each part's box, cells and parent, in part order.
 type Plan = Vec<([i32; 3], BTreeMap<String, u32>, Option<PartId>)>;
 
 fn checkpoint_7(f: &BodyFounding) -> [Plan; 2] {
@@ -91,8 +76,6 @@ fn the_control_founds_checkpoint_7s_bodies() {
                     .collect();
                 assert_eq!(&parts, plan, "seed {seed}, {lineage}");
                 assert!(e.soma.iter().all(|n| *n == 1));
-                // Its tissue one share of every part's adult mass, its
-                // reserve only where it stores, and no provision.
                 let tissue = format!("tissue:{i}");
                 let share = |m: u64| {
                     e.parts.iter().all(|(id, p)| {
@@ -207,7 +190,6 @@ fn the_probe_sets_its_own_life_history_and_draws_semelparity_by_cohort() {
     assert!(once > 0 && many > 0, "{once} once, {many} many");
 }
 
-/// Every birth and milk come within the probe's run (517), in the domain.
 #[test]
 fn every_birth_and_milk_come_within_the_run() {
     let watched = [

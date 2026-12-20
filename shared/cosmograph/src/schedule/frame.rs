@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a pass reads (ruling 454): the world as the pass began. Each site
-//! and body an act of the pass changes is kept as it began, so the acts after
-//! it read it there, and every act's writes land as what they changed. A
-//! pass whose acts take from ground they share is planned first; where they
-//! would take more of a site's or a prey's account than it holds, each taker
-//! gets the same fraction of its take, floored, and the remainder stays
-//! where it was. A prey's meals take one share of it between them.
-
 use crate::{
     flows::Holder,
     meaning::{self, share, value},
@@ -23,8 +12,6 @@ use std::{
 mod meals;
 pub(crate) use meals::{MealShare, MealSpec};
 
-/// Derivative pass-local view of a body's holdings. It is deliberately reset
-/// when a frame is cloned, since a clone may become a candidate world.
 #[derive(Debug, Default)]
 struct BooksCache(Mutex<BTreeMap<Id, Arc<Ledger>>>);
 
@@ -45,18 +32,12 @@ impl BooksCache {
         {
             return ledger;
         }
-        // Build outside the lock; callers never read a ledger while holding it.
         let built = Arc::new(make());
         let mut cache = self.0.lock().unwrap_or_else(|p| p.into_inner());
         cache.entry(id).or_insert_with(|| built.clone()).clone()
     }
 }
 
-/// Derivative pass-local plant readings (light, soil, crowding) by site,
-/// and the plant lineages they count. Every act of a pass reads the world as
-/// the pass began, so a site's readings are one set of numbers for the whole
-/// pass. Reset when a frame is cloned, since a clone may become a candidate
-/// world.
 #[derive(Debug, Default)]
 struct PlantCache(Mutex<PlantReadings>);
 
@@ -72,9 +53,6 @@ impl Clone for PlantCache {
     }
 }
 
-/// Derivative pass-local edible matter (`Simulation::edible_matter`) summed
-/// over every admitted holder at a site, by site, feed and the one thing it
-/// reads of the eater, its active intake port. Reset when a frame is cloned.
 #[derive(Debug, Default)]
 struct EdibleCache(Mutex<BTreeMap<EdibleKey, u128>>);
 
@@ -86,8 +64,6 @@ impl Clone for EdibleCache {
     }
 }
 
-/// The memberships a gate can read, by site and set of lineages, as the
-/// pass began. Reset on clone like the other derived readings.
 #[derive(Debug, Default)]
 struct MembersCache(Mutex<BTreeMap<Id, BTreeMap<BTreeSet<Key>, u64>>>);
 
@@ -113,18 +89,11 @@ pub(crate) struct Frame {
     project_bindings: BTreeMap<Id, Option<crate::projects::ProjectId>>,
     ownership: BTreeMap<Key, Option<crate::projects::OwnedLot>>,
     produced: BTreeMap<Key, Option<crate::projects::ProducedClaim>>,
-    /// Bodies as the pass began, by their span then: a member lifted out of
-    /// its group alone, a cohort written whole with its count.
     bodies: BTreeMap<Id, (u64, std::sync::Arc<Entity>)>,
-    /// Changed bodies filed where they began, so an indexed target search
-    /// can still find those the live index has moved elsewhere.
     pub(crate) targets: crate::targets::Targets,
-    /// The acts the pass planned, by actor; none for a pass that takes
-    /// nothing it shares.
     pub(crate) planned: Option<BTreeMap<Id, Planned>>,
 }
 
-/// One planned act: its target, the number it acts as, and its shares.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Planned {
     pub(crate) target: Option<Id>,
@@ -132,26 +101,19 @@ pub(crate) struct Planned {
     pub(crate) shares: Shares,
 }
 
-/// What one act may take of shared ground.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Shares {
-    /// Up to this much of each account a site or a target holds.
     pub(crate) accounts: BTreeMap<(Holder, Key), u64>,
-    /// Ordered quotas, including empty grants, for exact Eat declarations.
     pub(crate) meals: std::collections::VecDeque<MealShare>,
 }
 
-/// What one act would take of shared ground, as planned.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Demands {
     pub(crate) accounts: Vec<(Holder, Key, u64)>,
-    /// Only explicit carrying joins generic part takes with bitten meals.
     pub(crate) graft_parts: std::collections::BTreeSet<Holder>,
-    /// Every executed Eat, with its structural address and selected part.
     pub(crate) meals: Vec<MealSpec>,
 }
 
-/// One act the plan found, in pass order.
 pub(crate) struct Plan {
     pub(crate) actor: Id,
     pub(crate) target: Option<Id>,
@@ -159,8 +121,6 @@ pub(crate) struct Plan {
     pub(crate) demands: Demands,
 }
 
-/// What a taker asking `take` gets when `wanted` in all is asked of what
-/// holds `held`: all of it, or the same fraction as every taker, floored.
 fn fraction(take: u64, held: u64, wanted: u128) -> u64 {
     if wanted <= u128::from(held) {
         return take;
@@ -168,7 +128,6 @@ fn fraction(take: u64, held: u64, wanted: u128) -> u64 {
     (u128::from(take) * u128::from(held) / wanted) as u64
 }
 
-/// The matter a meal may take: the named accounts, or every matter one.
 pub(crate) fn edible(ledger: &Ledger, of: &[Key]) -> Ledger {
     match of {
         [] => ledger.clone(),
@@ -180,7 +139,6 @@ pub(crate) fn edible(ledger: &Ledger, of: &[Key]) -> Ledger {
 }
 
 impl Frame {
-    /// The plant lineages, made once for the pass.
     pub(crate) fn plant_lineages(
         &self,
         make: impl FnOnce() -> std::collections::BTreeSet<Key>,
@@ -188,22 +146,18 @@ impl Frame {
         let mut cache = self.plants.0.lock().unwrap_or_else(|p| p.into_inner());
         cache.lineages.get_or_insert_with(|| Arc::new(make())).clone()
     }
-    /// A site's `[light, soil, crowding]` as the pass began, made once.
     pub(crate) fn plant_readings(&self, site: Id, make: impl FnOnce() -> Option<[u64; 3]>) -> Option<[u64; 3]> {
         if let Some(r) = self.plants.0.lock().unwrap_or_else(|p| p.into_inner()).sites.get(&site) {
             return Some(*r);
         }
-        // Made outside the lock; nothing it reads holds this cache.
         let made = make()?;
         let mut cache = self.plants.0.lock().unwrap_or_else(|p| p.into_inner());
         Some(*cache.sites.entry(site).or_insert(made))
     }
-    /// A site's edible matter for one feed and intake, made once.
     pub(crate) fn edible(&self, key: EdibleKey, make: impl FnOnce() -> u128) -> u128 {
         if let Some(v) = self.edible.0.lock().unwrap_or_else(|p| p.into_inner()).get(&key) {
             return *v;
         }
-        // Made outside the lock; nothing it reads holds this cache.
         let made = make();
         *self.edible.0.lock().unwrap_or_else(|p| p.into_inner()).entry(key).or_insert(made)
     }
@@ -306,12 +260,10 @@ impl Frame {
         (id < first + count).then_some(e)
     }
 
-    /// Keeps a site as the pass began, before an act first changes it.
     pub(crate) fn keep_site(&mut self, id: Id, site: &Site) {
         self.sites.entry(id).or_insert_with(|| site.clone());
     }
 
-    /// Keeps a body as the pass began, over the span the act writes.
     pub(crate) fn keep_body(&mut self, id: Id, span: u64, e: std::sync::Arc<Entity>) {
         if self.body(id).is_none() {
             self.targets.keep(id, &e);
@@ -319,7 +271,6 @@ impl Frame {
         }
     }
 
-    /// Whether the pass has changed this body or site already.
     pub(crate) fn changed(&self, holder: Holder) -> bool {
         match holder {
             Holder::Site(id) => self.sites.contains_key(&id),
@@ -331,8 +282,6 @@ impl Frame {
         }
     }
 
-    /// Shares each planned act out of what the pass began with, `ground`
-    /// reading a holder's ledger then.
     pub(crate) fn share(
         &mut self,
         plans: Vec<Plan>,
@@ -340,7 +289,6 @@ impl Frame {
         rules: &Rules,
     ) {
         let mut wanted: BTreeMap<(Holder, Key), u128> = BTreeMap::new();
-        // Each taker's take of an account, all its demands of it together.
         let takes: Vec<BTreeMap<(Holder, Key), u64>> = plans
             .iter()
             .map(|p| {
@@ -368,8 +316,6 @@ impl Frame {
             let accounts = takes
                 .into_iter()
                 .map(|(k, take)| {
-                    // Explicit carrying asks exact part stocks. Bites and
-                    // grafts share that one pass-start part/account budget.
                     let meals = if graft_parts.contains(&k.0) {
                         bitten.get(&k).copied().unwrap_or(0)
                     } else {
@@ -397,9 +343,6 @@ impl Frame {
     }
 }
 
-/// Lands an act's change of `base` into `new` on `live`, which other acts
-/// of the pass may have changed since: accounts and skills by what the act
-/// added or took, anything else the act changed by its value.
 pub(crate) fn merge(live: &mut Entity, base: &Entity, new: Entity) {
     if *live == *base {
         *live = new;
@@ -445,10 +388,6 @@ pub(crate) fn merge(live: &mut Entity, base: &Entity, new: Entity) {
     );
 }
 
-/// Parts landed the same way (ruling 504): each part's matter by what the
-/// act added or took, anything else the act changed of it by its value. A
-/// part another act of the pass removed stays removed: the act left it as
-/// it found it, or it would not have fitted.
 fn merge_parts(
     live: &mut BTreeMap<PartId, Arc<Part>>,
     base: &BTreeMap<PartId, Arc<Part>>,
@@ -464,7 +403,6 @@ fn merge_parts(
             }
             continue;
         };
-        // A part the act left as it found it lands as nothing.
         if Arc::ptr_eq(&part, was) {
             continue;
         }
@@ -481,8 +419,6 @@ fn merge_parts(
     }
 }
 
-/// A site's change landed the same way: accounts and conditions by what
-/// the act added or took.
 pub(crate) fn merge_site(live: &mut Site, base: &Site, new: Site) {
     if *live == *base {
         *live = new;
@@ -502,7 +438,6 @@ pub(crate) fn merge_site(live: &mut Site, base: &Site, new: Site) {
     }
 }
 
-/// Every key either ledger holds, once.
 fn keys<'a>(base: &'a Ledger, new: &'a Ledger) -> impl Iterator<Item = &'a Key> {
     base.keys()
         .chain(new.keys().filter(|k| !base.contains_key(*k)))
@@ -520,8 +455,6 @@ fn delta(live: &mut Ledger, base: &Ledger, new: &Ledger) {
     }
 }
 
-/// Whether landing the change of `base` into `new` on `live` keeps every
-/// account whole.
 pub(crate) fn fits(live: &Ledger, base: &Ledger, new: &Ledger) -> bool {
     keys(base, new).all(|key| {
         let (was, now) = (value(base, key), value(new, key));

@@ -1,8 +1,3 @@
-//! Isocosm's adapters to the product-free Scenograph score contract.
-//!
-//! Campaign data and isometric paint stay local. These functions only choose
-//! portable arrangements, measured footprints, and opaque source references.
-
 use std::collections::BTreeSet;
 
 use isocosm_core::{MapDocument, TileCoord};
@@ -11,15 +6,10 @@ use sceno::{
     ScoreItem, Size2, SourceRef, Transform2, Vec2,
 };
 
-/// Opaque source lane for tactical-board tiles.
 pub const ISOCOSM_TILE_BOARD_ADAPTER: &str = "isocosm.tile-board";
 
-/// Open face used for the authored board surface behind selectable tiles.
 pub const ISOCOSM_TILE_BOARD_BACKDROP: &str = "isocosm:tile-board";
 
-/// Score the authored ground tiles as a regular board. The isometric painter
-/// consumes the resulting scene for membership while retaining its own diamond
-/// geometry, elevation, fog, and interaction rules.
 pub fn tile_board_score(map: &MapDocument) -> Score {
     let mut score = Score::new(Arrangement::Grid(Grid {
         origin: Vec2::ZERO,
@@ -47,9 +37,6 @@ pub fn tile_board_score(map: &MapDocument) -> Score {
             },
             layer: 0,
             visible: true,
-            // Placement here is authored or ordinal, never derived from a
-            // producer-side coordinate, so sceno's three optional placement
-            // hints (added 0.0.4) stay unset.
             axis: None,
             embedding: None,
             weight: None,
@@ -58,7 +45,6 @@ pub fn tile_board_score(map: &MapDocument) -> Score {
     score
 }
 
-/// Realize the board through the same score-to-scene path as the overmap.
 pub fn tile_board_scene(map: &MapDocument) -> Scene {
     let mut scene = scenomise::solve(&tile_board_score(map));
     let board_size = Size2::new(
@@ -86,9 +72,6 @@ pub fn tile_board_scene(map: &MapDocument) -> Scene {
     scene
 }
 
-/// Extract the ground members the board renderer should paint. The solver owns
-/// which score instances become scene items; board-specific paint owns how a
-/// tile is drawn.
 pub fn tile_board_cells(map: &MapDocument) -> BTreeSet<TileCoord> {
     let scene = tile_board_scene(map);
     scene

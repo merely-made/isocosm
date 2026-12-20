@@ -1,30 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The trait board's lane: the fourth chrome surface. (PE3b)
-//!
-//! Same arrangement as [`crate::vitals`] and [`crate::succession`] —
-//! [`mesocosm_views::board_root`] diffed into a `ScriptedDom`, Livery styling
-//! and laying it out, the paint list lowered and rasterized,
-//! [`crate::chrome`] blending it over the frame.
-//!
-//! # Why a fourth lane rather than the checkpoint widened
-//!
-//! The checkpoint panel is **four facts, two answers, out**, and a
-//! `mesocosm-views` test asserts in so many words that it never mentions a
-//! program, a trait, a budget, an epoch, a revision or a founder. Widening it
-//! to carry a candidate table would delete that claim and make the individual
-//! checkpoint into the editor PE1's stop rule forbids it from becoming. The two
-//! surfaces also change on different clocks — a checkpoint is fixed once shown,
-//! a board re-reads after every commit — and want different boxes. So: two
-//! lanes, and at a lineage checkpoint the board is the one that draws.
-//!
-//! No text rendering lives here. Words are Livery's, and the sentences are
-//! `mesocosm-views`'.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -41,19 +14,11 @@ use paint_list_api::{DeviceIntSize, PaintList as _};
 
 use crate::chrome::{Chrome, Raster};
 
-/// The panel's box, in pixels, and the raster's size with it.
-///
-/// Sized for the boundary this game actually reaches: the four headline facts,
-/// a handful of noted readings, and a table of the status quo plus what one
-/// played line has come to. Wider than the checkpoint because the rows carry
-/// three figures each and wrapping a row of numbers makes a table unreadable.
 const WIDTH: u32 = 620;
 const HEIGHT: u32 = 420;
 
 type Runner = GenetAppRunner<Board, fn(&Board) -> BoardChild, BoardChild>;
 
-/// Reads the boundary's review into the words a player sees; every sentence
-/// belongs to `mesocosm-views`, and this supplies numbers and the cursor.
 pub fn board_of(
     review: &Review,
     proposed: &[mesocosm_runtime::Proposed],
@@ -87,8 +52,6 @@ pub fn board_of(
             row
         })
         .collect();
-    // Only an offer the world would admit gets a commit line, so the panel and
-    // the R key cannot disagree.
     board.commit = review
         .offers
         .get(selected)
@@ -103,9 +66,6 @@ pub struct BoardChrome {
     style_set: StyleSet,
     device: Device,
     generation: u64,
-    /// The board the raster currently holds. A frame whose review and cursor
-    /// are unchanged — which, since the world is stopped, is nearly all of
-    /// them — pays a comparison and no raster.
     shown: Option<Board>,
 }
 
@@ -128,8 +88,6 @@ impl BoardChrome {
         }
     }
 
-    /// Takes the frame's review and rasterizes it if it changed. `None` clears
-    /// the surface, which is what "play resumes" looks like.
     pub fn refresh(
         &mut self,
         chrome: &Chrome,
@@ -151,13 +109,10 @@ impl BoardChrome {
         }
     }
 
-    /// Whether there is anything to draw.
     pub fn standing(&self) -> bool {
         self.shown.is_some()
     }
 
-    /// This lane's retained DOM, its box, and its sheet. See
-    /// [`crate::vitals::VitalsChrome::probe`]. (DT4)
     pub fn probe(&self, frame: (u32, u32)) -> (cambium::DomHandle, [f32; 4], &'static str) {
         let (x, y, w, h) = Self::placement(frame);
         (self.runner.dom(), [x, y, w, h], mesocosm_views::board_css())
@@ -223,8 +178,6 @@ impl BoardChrome {
         )
     }
 
-    /// Middle of the frame. The world behind it has stopped and this is the
-    /// thing being read, so it takes the centre rather than a corner.
     fn placement(frame: (u32, u32)) -> (f32, f32, f32, f32) {
         let x = (frame.0 as f32 - WIDTH as f32) / 2.0;
         let y = (frame.1 as f32 - HEIGHT as f32) / 2.0;

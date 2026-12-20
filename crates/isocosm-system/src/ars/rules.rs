@@ -1,36 +1,25 @@
-//! Ars Magica's arithmetic: experience to scores, study from a summa, and
-//! Wounds by Size. Numbers that vary come from the pack.
-
 use super::records::Records;
 
-/// Experience an Ability needs for `score`: 5 for 1, 15 for 2, 30 for 3.
 pub fn ability_xp(score: u32) -> u32 {
     5 * score * (score + 1) / 2
 }
 
-/// Experience an Art needs for `score`: 1, 3, 6, 10...
 pub fn art_xp(score: u32) -> u32 {
     score * (score + 1) / 2
 }
 
-/// The score `xp` reaches under `cost`.
 pub fn score(xp: u32, cost: fn(u32) -> u32) -> u32 {
     (0..).find(|n| cost(n + 1) > xp).unwrap_or(0)
 }
 
-/// Experience put in with an Affinity counts half again, rounded up.
 pub fn with_affinity(xp: u32, affinity: bool) -> u32 {
     if affinity { xp + xp.div_ceil(2) } else { xp }
 }
 
-/// The least experience to spend so that, with any Affinity, at least
-/// `needed` arrives.
 pub fn spend_for(needed: u32, affinity: bool) -> u32 {
     (0..=needed).find(|s| with_affinity(*s, affinity) >= needed).unwrap_or(needed)
 }
 
-/// One season with a summa: the experience gained, never past its Level.
-/// `None` when the summa cannot teach this character anything.
 pub fn summa_gain(xp: u32, level: u32, quality: u32, affinity: bool, cost: fn(u32) -> u32) -> Option<u32> {
     let cap = cost(level);
     if xp >= cap {
@@ -39,8 +28,6 @@ pub fn summa_gain(xp: u32, level: u32, quality: u32, affinity: bool, cost: fn(u3
     Some(with_affinity(quality, affinity).min(cap - xp))
 }
 
-/// The Wound a Damage Total past Soak inflicts at `size`, as an index into
-/// the pack's order (light up to dead); `None` when nothing gets through.
 pub fn wound(r: &Records, excess: i64, size: i64) -> Option<usize> {
     if excess <= 0 {
         return None;
@@ -50,7 +37,6 @@ pub fn wound(r: &Records, excess: i64, size: i64) -> Option<usize> {
     Some(level.min(r.wounds.order.len() - 1))
 }
 
-/// The highest Ability score allowed at creation for `age`.
 pub fn ability_cap(r: &Records, age: u32, affinity: bool) -> u32 {
     let cap = r.rules.ability_caps.iter().find(|[under, _]| age < *under).map_or(5, |[_, cap]| *cap);
     cap + if affinity { r.rules.affinity_cap_bonus } else { 0 }

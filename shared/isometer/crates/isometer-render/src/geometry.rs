@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Turning placed quads into vertices.
-//!
-//! This is where integers become floats, and it is the only direction that
-//! conversion runs. Geometry comes from the mesher in exact voxel units;
-//! nothing computed here ever goes back to the core.
-
 use bytemuck::{Pod, Zeroable};
 use isometer_mesh::{BodyMesh, place_point};
 
@@ -39,13 +27,9 @@ impl Vertex {
     };
 }
 
-/// White material for geometry whose colour comes entirely from its host tint.
 pub const NEUTRAL_MATERIAL: u8 = 245;
 
-/// Maps a material id to a base colour; neutral leaves a host tint unchanged.
 pub fn material_colour(material: u8) -> [f32; 3] {
-    // Generated surfaces carry structural contrast. The host's existing guise
-    // tint supplies organism colour; a plate does not assert active fixation.
     let tone = match material {
         240 => Some(0.85),
         241 => Some(0.65),
@@ -58,8 +42,6 @@ pub fn material_colour(material: u8) -> [f32; 3] {
     if let Some(tone) = tone {
         return [tone; 3];
     }
-    // Cheap integer hash spread across a pleasant range, so distinct materials
-    // are distinguishable without an authored palette.
     let h = material.wrapping_mul(97).wrapping_add(31);
     let r = 0.35 + ((h & 0b111) as f32 / 7.0) * 0.55;
     let g = 0.35 + (((h >> 3) & 0b111) as f32 / 7.0) * 0.55;
@@ -67,27 +49,14 @@ pub fn material_colour(material: u8) -> [f32; 3] {
     [r, g, b]
 }
 
-/// The colour of a way of making a living.
-///
-/// Colour by **guise**, never by trophic reading: a thing is drawn as what it
-/// presents as, so a simulacrum reads as the thing it is pretending to be. The
-/// picture is allowed to be lied to.
-///
-/// This replaces hashing the material id, which produced a legible *palette*
-/// and an illegible *world*. The simulation had plants, grazers, and corpses
-/// in it; the render had confetti.
 pub fn trophic_colour(guise: u8) -> [f32; 3] {
     match guise {
-        // Producer: green, the colour of something making its own living.
         0 => [0.42, 0.68, 0.34],
-        // Consumer: warm ochre, the colour of something that eats.
         1 => [0.78, 0.47, 0.28],
-        // Decomposer: pale violet, the colour of something working the dead.
         _ => [0.60, 0.52, 0.70],
     }
 }
 
-/// Drains a colour toward grey. Used for the dead.
 pub fn deadened(colour: [f32; 3]) -> [f32; 3] {
     let grey = (colour[0] + colour[1] + colour[2]) / 3.0 * 0.55;
     [
@@ -97,12 +66,6 @@ pub fn deadened(colour: [f32; 3]) -> [f32; 3] {
     ]
 }
 
-/// Shifts a colour toward a warning: hot, saturated, conspicuous.
-///
-/// A signal has to be *seen* to mean anything. This is the visual half of
-/// signalling and counter-signalling — and because a bluffer wears the same
-/// colours as something genuinely armed, the picture alone cannot tell you
-/// which is which. That is the point.
 pub fn warning_colour(base: [f32; 3]) -> [f32; 3] {
     [
         (base[0] * 0.4 + 0.85).min(1.0),
@@ -111,8 +74,6 @@ pub fn warning_colour(base: [f32; 3]) -> [f32; 3] {
     ]
 }
 
-/// How much a face is lit, by which way it points. Top bright, sides mid,
-/// bottom dark: the convention that makes untextured voxels read as solid.
 pub fn face_shade(axis: u8, positive: bool) -> f32 {
     match (axis, positive) {
         (1, true) => 1.0,
@@ -124,21 +85,13 @@ pub fn face_shade(axis: u8, positive: bool) -> f32 {
     }
 }
 
-/// One meshed body placed in world space.
 #[derive(Clone, Copy, Debug)]
 pub struct SceneItem<'a> {
     pub mesh: &'a BodyMesh,
-    /// Where this body's origin sits in the world, in voxel units.
     pub origin: [i32; 3],
-    /// Multiplies the body's colour. Used to dim things the critter cannot
-    /// reach, so reach reads without a UI element.
     pub tint: f32,
-    /// Whether this thing is advertising danger. A claim, not a fact.
     pub warns: bool,
-    /// Replaces fixture material colour. Generated structural tones multiply
-    /// this colour, matching the live body's guise-tinted presentation.
     pub recolour: Option<[f32; 3]>,
-    /// Scales the body about its own origin. Growth you can see.
     pub scale: f32,
 }
 
@@ -161,7 +114,6 @@ impl<'a> SceneItem<'a> {
         }
     }
 
-    /// A living thing, drawn as what it appears to be and how big it has got.
     pub fn creature(
         mesh: &'a BodyMesh,
         origin: [i32; 3],
@@ -181,7 +133,6 @@ impl<'a> SceneItem<'a> {
     }
 }
 
-/// Builds the triangle list for a whole scene: several bodies, each placed.
 pub fn build_scene_vertices(items: &[SceneItem]) -> Vec<Vertex> {
     let mut out = Vec::new();
     for item in items {
@@ -190,11 +141,6 @@ pub fn build_scene_vertices(items: &[SceneItem]) -> Vec<Vertex> {
     out
 }
 
-/// Builds the triangle list for a meshed body.
-///
-/// Two triangles per quad, wound so the mesher's outward-facing corner order
-/// survives. Returns an empty list for a body with no geometry, which the
-/// renderer draws as an empty frame rather than treating as an error.
 pub fn build_vertices(mesh: &BodyMesh) -> Vec<Vertex> {
     let mut out = Vec::new();
     append_body(&mut out, &SceneItem::new(mesh, [0, 0, 0]));

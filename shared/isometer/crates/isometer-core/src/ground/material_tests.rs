@@ -1,16 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The material sampler seam: a column's kind chosen per voxel, with the
-//! shipped soil-over-rock choice as one caller among others.
-
 use super::*;
 
-/// A flat plain, so every column has the same surface and the only thing a
-/// receipt can be reading is the sampler.
 struct Flat;
 
 impl Terrain for Flat {
@@ -29,8 +18,6 @@ fn material_at(ground: &Ground, at: [i32; 3]) -> u8 {
         .map_or(AIR, |(brick, _)| brick.get(local_of(at)))
 }
 
-/// The one receipt that keeps every existing brick byte where it was: the
-/// sampler `grow` passes is what `grow` always wrote inline.
 #[test]
 fn grow_with_the_soil_and_rock_sampler_is_exactly_grow() {
     let grown = Ground::grow(&Flat, 4);
@@ -45,8 +32,6 @@ fn grow_with_the_soil_and_rock_sampler_is_exactly_grow() {
     assert_eq!(material_at(&grown, [0, 4, 0]), ROCK);
 }
 
-/// A tile kind per column is the board's case, so a sampler that reads the
-/// column and not the depth has to reach every voxel of that column.
 #[test]
 fn a_column_parity_sampler_places_exactly_its_two_materials() {
     let ground = Ground::grow_with(&Flat, 4, |x, _z, _depth| if x % 2 == 0 { 7 } else { 9 });

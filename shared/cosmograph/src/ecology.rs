@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A second generated law family, using the ordinary interpreter. Places are
-//! explicitly well-mixed compartments here; no physical contact is inferred.
 use crate::{Founding, Result, generate::process, rules::*, simulation::Genesis};
 use std::collections::BTreeMap;
 
@@ -80,26 +75,13 @@ pub use validated_run::{AdmittedJointRun, ValidatedJointRun};
 pub(crate) use evidence::JointCapture;
 pub(crate) use admission::validate_material_provenance;
 
-/// The account a producer captures (890). Energy is not matter (879): tissue
-/// is never relabelled as fuel.
 const SUN: &str = "sim:energy";
-/// A site's light credit per tick at full sun, and the most it holds (rulings
-/// 982 and 983). The world's sunlight credit rule scales the credit by the
-/// sun's intensity at the tick. The store holds half a day of full credit,
-/// so producers can draw down a reserve at night. 500 is about the burst
-/// the seed-9 A1 producers drew at one site in
-/// one tick, so light limits when they crowd and not otherwise. In bodied
-/// ecologies the sun process's presence reseeds which part receives new
-/// tissue, so their trajectories differ (wing ruling 929).
 pub(crate) const LIGHT: u64 = 500;
 const STORE: u64 = 720 * LIGHT;
-/// The trophic levels and the kingdom each is generated in, by `Role::level`.
 const LEVELS: [&str; 3] = crate::directing::found::LEVELS;
-/// The turn group of the producers that draw on one soil.
 const SOIL_TURNS: &str = "turn:world:soil";
 const KINGDOMS: [&str; 3] = ["kingdom:flora", "kingdom:fauna", "kingdom:myco"];
 
-/// The sun: each site gains light while it holds less than its store.
 fn sunlight() -> Process {
     let mut sun = process(
         "ecology:sunlight",
@@ -143,7 +125,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             "world:soil".into(),
             supply + crate::draw(founding.seed, "soil", &[id]) % founding.stock_max,
         );
-        // A full store from the first tick: acts before the sun's first pass work.
         site.accounts.insert(SUN.into(), STORE);
     }
     g.rules.processes.insert("ecology:sunlight".into(), sunlight());
@@ -160,7 +141,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             .map_err(|e| e.to_string())?;
         e.accounts
             .retain(|id, _| id == &format!("matter:{i}-0") || id == "world:soil");
-        // Birth thresholds are above initial bodies, so reproduction must be fed.
         e.accounts
             .insert(format!("matter:{i}-0"), founding.stock_min + 2);
         let level = founding.role(i).level();
@@ -170,7 +150,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         g.rules.traits.insert(role.into());
     }
     let rates = founding.ecology_rates;
-    // Life history is stated in minutes and read at the world's unit (1072).
     let unit = g.rules.tick_microseconds();
     let minutes = |m: u64| crate::rules::minutes_ticks(m, unit);
     let body_driven = founding.composed();
@@ -183,10 +162,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         let body = format!("matter:{i}-0");
         let own = format!("ability:cycle-{i}");
         let lineage = format!("lineage:{i}");
-        // Upkeep and growth are rates, not choices (D16, case 1076): a played
-        // lineage's decision period paces what it chooses, while strain and
-        // growth run on the body's own clock for every body, so a body's
-        // birth tick and identity never decide whether it pays or grows.
         let mut upkeep = process(
             &format!("ecology:upkeep-{i}"),
             Causation::Transition,
@@ -209,8 +184,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             who: Binding::Actor,
             key: own.clone(),
         });
-        // A predator pays upkeep twice as often as a grazer and breeds at
-        // half its pace: the cost of a meal that runs.
         let predator = role == Role::Predator;
         let upkeep_every = rates.upkeep_period(role);
         upkeep.period = Some(if predator { (upkeep_every / 2).max(1) } else { upkeep_every });
@@ -254,10 +227,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         age.period = Some(1);
         age.priority = 31;
         age.note = true;
-        // An individual's life is its own (906): from maturity a hazard can take
-        // it, and the lineage's drawn lifespan stays the ceiling. Where the
-        // ceiling is not above maturity the hazard could never act, so it is
-        // not declared.
         if lifespan > rates::MATURE {
             let mut hazard = age.clone();
             hazard.id = format!("ecology:hazard-{i}");
@@ -305,8 +274,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
                 &format!("ecology:produce-{i}"),
                 Causation::Transition,
                 vec![
-                    // Capture (890): the producer takes the site's light, then
-                    // spends it with the soil it synthesizes into tissue.
                     Effect::Transfer {
                         from: Binding::Place,
                         to: Binding::Actor,
@@ -325,8 +292,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
                         give: BTreeMap::from([(body.clone(), 2)]),
                         conversion: None,
                     },
-                    // The light is spent in the synthesis, in an effect of
-                    // its own so the matter transform stays matter-only.
                     Effect::Transform {
                         who: Binding::Actor,
                         take: BTreeMap::from([(SUN.into(), 1)]),
@@ -348,9 +313,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             let canopy = canopy_requirement(founding, i, minutes(2));
             grow.requires.extend(canopy.or_else(|| body_driven.then_some(Query::FixingCanopy)));
             if sensing {
-                // A plant grows on what it senses (1071): its share of its
-                // site's light and soil, crowded by the plants beside it,
-                // must cover what one act captures and synthesizes.
                 grow.requires.extend([
                     Query::Sensed { reading: "sense:light-share".into(), at_least: 1 },
                     Query::Sensed { reading: "sense:soil-share".into(), at_least: 2 },
@@ -358,18 +320,12 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             }
             grow.period = Some(minutes(2));
             grow.priority = 0;
-            // Producers that share ground take turns at it: no lineage's
-            // index decides who eats first. A lone producer has none to share with.
             if producers > 1 || (body_driven && founding.lineages > 1) {
                 grow.turn = Some(SOIL_TURNS.into());
             }
             g.rules.processes.insert(grow.id.clone(), grow);
         }
         if role != Role::Producer {
-            // One feeding process per consumer (ruling 287), choosing among
-            // its prey by a draw weighted by what each holds: consumers eat
-            // the living of the roles their diet admits, decomposers the dead
-            // of every other lineage.
             let prey = (0..founding.lineages)
                 .filter(|&j| i != j && role.eats(founding.role(j)))
                 .map(|j| format!("lineage:{j}"))
@@ -402,15 +358,7 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
                 among: prey,
                 weighted: true,
             });
-            // And its meal is due at each decision, so a hungry one leaves
-            // only where there is nothing for it: between meals it would
-            // otherwise spend its hunger in transit, where nothing eats.
             feed.period = Some(rates.feed_period(if body_driven { Role::Decomposer } else { role }));
-            // Where a site has several ways out, some move is due at nearly
-            // every decision, and a move runs before a meal at its ordinary
-            // place in the tick: a hungry animal standing on food would leave
-            // it, as A1's decomposers once did. In a composed world every
-            // feeder eats first and moves when there is nothing to eat.
             feed.priority = if body_driven { rates.feed_priority(Role::Decomposer) } else { rates.feed_priority(role) };
             g.rules.processes.insert(feed.id.clone(), feed);
         }
@@ -427,14 +375,6 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
     Ok(())
 }
 
-/// What lays over the configured and embodied ecology: the mass law, then
-/// the flat rate sets' dormancy, which copies the scaled active rates, then
-/// the consumers' limits, which gate the feed and birth processes as scaled,
-/// then rot, whose processes gate nothing and copy nothing, then spoilage,
-/// which reads the mouths the rest founded, then the categories, which read
-/// the parts a body has, then the guard, whose rent rides beside upkeep, then mutualism, whose turns read
-/// the organs the repertoire lowers, then the detritus web, whose dung turns read mouths, then the nutrients, which retune the producers' fixing and the mutualism turns the rules before laid, then the repertoire, which
-/// lowers catalog parts into kinds beside them.
 pub(crate) fn finish(founding: &Founding, g: &mut Genesis) -> Result<()> {
     mass_law::apply(founding, g)?;
     if founding.ecology_rates != Rates::WorldTime {
@@ -450,7 +390,6 @@ pub(crate) fn finish(founding: &Founding, g: &mut Genesis) -> Result<()> {
     nutrients::apply(founding, g)?;
     pocket::apply(founding, g)?;
     crate::repertoire::apply(founding, g)?;
-    // Other ecologies may clone a growth process and retime it during founding.
     if founding.bodies.as_ref().is_some_and(|b| b.fixing_budget > 0) {
         for p in g.rules.processes.values_mut() {
             for q in &mut p.requires {

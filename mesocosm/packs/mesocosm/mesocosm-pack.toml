@@ -26,7 +26,6 @@ fixtures = [
     "fixtures/gland_lean_ground.json",
 ]
 
-# Display forms only. These never enter the native rules or world digest.
 [terms."kingdom:flora"]
 label = "plant"
 indefinite = "a plant"
@@ -64,18 +63,7 @@ verb = "eats what it finds"
 [terms."feeding:scavenger"]
 verb = "scavenges"
 
-# Presentation styles (cases 1178, 1182). Display only, like the terms above:
-# never native rules, a save or the world digest. A tag names what it changes
-# from the baseline; `display` is "srgb" (the baseline) or "neutral".
 [styles.baseline]
 display = "srgb"
 [styles.film]
 display = "neutral"
-
-# Rules give a body a tag by kingdom, lineage or role (played, carcass or
-# member); the first match wins, an omitted key matches any body, and a body
-# no rule matches takes the host's --body-display default. None are active,
-# so the shipped look is unchanged. For example:
-# [[style_rules]]
-# style = "film"
-# kingdom = "kingdom:myco"

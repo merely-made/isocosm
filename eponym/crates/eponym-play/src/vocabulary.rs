@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's social vocabulary, declared in its rules pack (wing ruling 778):
-//! the crafts its peers hold and the deeds that move standing, each with
-//! its weight on trust and liking and how it is said. The sim names only
-//! the seven deeds asks and agreements record; Eponym weighs them too.
-
 use cosmograph::social::{self, DeedRule, Vocabulary};
 
 pub const SCOUTING: &str = "craft:scouting";
@@ -19,7 +11,6 @@ pub const ABANDONED: &str = "deed:abandoned";
 pub const SHARED: &str = "deed:shared";
 pub const TOOK: &str = "deed:took";
 
-/// Eponym's crafts and deeds.
 pub fn vocabulary() -> Vocabulary {
     let deeds = [
         (STOOD_BY, 3, 2, "stood by me"),

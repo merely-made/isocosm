@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Generator-1 anatomy wire, before geometry and lineal matter separated.
-//! Decoding preserves every old part fact; it does not authenticate a save.
-
 use cosmograph::lineage::{LineageBody, Provenance, SpeciesId};
 use isometer_core::{Attachment, PartId, VolumeRef};
 use serde::{Deserialize, Serialize};
@@ -39,8 +33,6 @@ impl Body {
         }
         let first = &self.parts[0];
         let mut body = LineageBody::new(self.species, first.volume, first.mass_mg, first.half_extent);
-        // Allocate the lineal rows through their owner, then replace the complete
-        // geometry with the original facts. Admission validates the actual tree.
         for part in self.parts.iter().skip(1) {
             body.attach(part.volume, part.mass_mg, part.half_extent,
                 Attachment { parent:PartId(0), offset:[0;3], yaw:isometer_core::Yaw::Zero },

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-// A vertical slice through the selected collar. Both axes use the field's
-// physical scale. Only body boxes crossing the slice appear in section.
 export function sectionColony(frame, site, selected, z) {
   const soil = frame.sites[site].soil
   const local = frame.poses.filter((p) => p.soil && p.site === site)

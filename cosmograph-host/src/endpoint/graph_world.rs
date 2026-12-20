@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The world-graph projection's session (sim host plan H9): the graph of
-//! the viewed state, a world card that carries the timeline's actions, and
-//! the intents. Opening, closing, filtering, scrubbing and switching lines
-//! are curation; stepping, branching and a change inside a branch are
-//! domain truth for the line they touch.
-
 use chirograph::{
     AdvertisedAction, IntentEffect, IntentInvocation, IntentResult, ProjectionRequest,
     ProjectionSnapshot, ResourceRequest, ResourceResponse,
@@ -28,8 +19,6 @@ pub const FILTER: &str = "cosmograph.filter";
 pub const DEATH: &str = "cosmograph.death";
 pub const BIRTH: &str = "cosmograph.birth";
 const ADAPTER: &str = "cosmograph.graph";
-/// A graph node's footprint: one line of title, narrower than the force
-/// law's resting spacing (about 140 to 170), so a settled graph reads.
 const NODE: [f32; 2] = [132.0, 30.0];
 
 pub struct GraphSession {
@@ -38,7 +27,6 @@ pub struct GraphSession {
     timeline: Timeline,
 }
 
-/// A payload's one named number.
 fn number(payload: &[u8], key: &str) -> Result<u64, String> {
     let value: Value = chirograph::wire::decode(payload).map_err(|e| e.to_string())?;
     value.get(key).and_then(Value::as_u64).ok_or_else(|| format!("this intent names a {key}"))
@@ -82,7 +70,6 @@ impl GraphSession {
         actions
     }
 
-    /// The acts offered on a group: inside a branch, at its head (case 1048).
     fn acts(&self) -> Vec<AdvertisedAction> {
         if self.timeline.line() == 0 || !self.timeline.at_head() { return Vec::new(); }
         vec![action(DEATH, "Death", "A death inside this branch.", NULL, IntentEffect::DomainTruth),

@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The questions the run holds at, read from the interim loop's
-//! happenings (ruling 762): a birth to the played critter (183), its death
-//! with the cohort as further lives (61), and the boundary's review (57).
-//! The hold is the driver's; the world never learns anybody stopped.
-
 use cosmograph::directing::interim::{Happening, Interim, Turn};
 use cosmograph::schema::Id;
 use cosmograph::Session;
@@ -27,7 +16,6 @@ pub struct Birth {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Loss {
     pub critter: Id,
-    /// The life the loop took up already, if any.
     pub next: Option<Id>,
 }
 
@@ -35,7 +23,6 @@ pub struct Loss {
 pub struct Boundary {
     pub tick: u64,
     pub lineage: String,
-    /// The unplayed lines' turns, in initiative order.
     pub turns: Vec<Turn>,
 }
 
@@ -50,7 +37,6 @@ pub enum Occasion {
 pub struct Checkpoint {
     pub tick: u64,
     pub occasion: Occasion,
-    /// The lives a player may take up here.
     pub heirs: Vec<Id>,
 }
 
@@ -59,7 +45,6 @@ impl Checkpoint {
         self.heirs.first().copied()
     }
 
-    /// Whether `envelope` answers this question.
     pub fn answers(&self, envelope: &Envelope) -> bool {
         let Intent::Game(MesocosmIntent::Checkpoint(answer)) = &envelope.intent else {
             return false;
@@ -73,8 +58,6 @@ impl Checkpoint {
     }
 }
 
-/// The question a round opened, if any: a loss first, then a birth, then
-/// the boundary.
 pub(crate) fn opened(interim: &Interim, happenings: &[Happening]) -> Option<Checkpoint> {
     opened_for(&interim.session, interim.participant, happenings)
 }
@@ -130,9 +113,6 @@ fn played_lineage(session: &Session, participant: Id) -> Option<String> {
     pop.get(critter).map(|e| e.lineage.clone())
 }
 
-/// The cohort as further lives: the life already taken up first, then the
-/// lost critter's living deliberative kin in the order cosmograph reads
-/// them (cases 1204, 1217).
 pub(crate) fn heirs(session: &Session, lost: Id, next: Option<Id>) -> Vec<Id> {
     let mut heirs: Vec<Id> = next.into_iter().collect();
     heirs.extend(cosmograph::directing::readings::heirs(&session.sim, lost).into_iter().filter(|h| Some(*h) != next));

@@ -1,24 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: what the spoilage rule (`Founding.spoilage`)
-//! changes in the played A1 world with rot and 12 decomposer bites, as
-//! `tests/corpse_share.rs` runs it: seeds 0 to 19, 600 ticks, flat
-//! dormancy, default limits, a tick at a time with the flow record handed
-//! over. Per arm it prints the lines alive, each lineage's median count at
-//! the last tick, the harm events (bites that harmed their eater, from
-//! `Simulation::harms`) per site per tick, and the decomposer matter eaten by
-//! other lineages. The founded A1 bodies have bulk mouths only, so a world
-//! of levels or diets founds no mouth that can bite what it does not admit:
-//! harm is nought there unless a lineage is given a jaw. Ignored:
-//!
-//! `cargo test --release --test spoilage_share -- --ignored --nocapture`
-//!
-//! Knobs: `SPOIL_SEEDS` ("0-19" or "3,5,9"), `SPOIL_TICKS` (600),
-//! `SPOIL_ARMS` (split by ";"; words joined by "+": `plain` for rot and
-//! bites only, `spoil` for spoilage as well, `diets` for a web of diets).
-//! Default "plain;spoil;plain+diets;spoil+diets".
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,

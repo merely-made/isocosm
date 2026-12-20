@@ -1,11 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl TimedActionSession {
-    /// Applies injury and reconciliation intents atomically, then repairs the
-    /// open action against the accepted anatomy.
     pub fn apply_game_batch(
         &mut self,
         intents: &[GameIntent],
@@ -28,8 +23,6 @@ impl TimedActionSession {
         Ok(events)
     }
 
-    /// Applies one recorded world-sourced volley atomically and repairs the
-    /// open action only after the native result has been accepted.
     pub(crate) fn apply_external_volley(
         &mut self,
         actor: crate::identity::SubjectId,

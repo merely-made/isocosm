@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-"""Inspect actual GPU frames; package their unchanged pixels as a WebP preview."""
 import argparse
 import collections
 import hashlib
@@ -10,6 +7,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
+CLI_DESCRIPTION = """Inspect actual GPU frames; package their unchanged pixels as a WebP preview."""
+
 
 def overlap(a, b):
     return any(all(lo[k] < bh[k] and bl[k] < hi[k] for k in range(3))
@@ -17,7 +16,7 @@ def overlap(a, b):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("frames", type=Path, help="fresh recorder directory containing frames.json")
     parser.add_argument("--preview", required=True, type=Path)
     parser.add_argument("--summary", required=True, type=Path)

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Rot: what it lays, where the matter goes, and that a decomposer still eats.
-
 use super::*;
 use crate::{Execution, Session, bodied::Bodies, directing::Played, flows::{Holder, MadeBy}};
 
@@ -22,7 +17,6 @@ fn founding(rot: Option<Rot>) -> Founding {
     }
 }
 
-/// The founded world with every member of lineage 0 dead where it stands.
 fn corpses(rot: Option<Rot>) -> Session {
     let mut g = founding(rot).generate().unwrap();
     for group in g.population.groups.values_mut().filter(|c| c.entity.lineage == "lineage:0") {
@@ -51,7 +45,6 @@ fn rot_round_trips_and_lays_one_process_per_lineage() {
     let g = f.generate().unwrap();
     let laid: Vec<_> = g.rules.processes.keys().filter(|id| id.starts_with("ecology:rot-")).collect();
     assert_eq!(laid.len(), f.lineages as usize);
-    // Every other process is as it was founded without rot.
     let off = founding(None).generate().unwrap();
     for (id, p) in &off.rules.processes {
         assert_eq!(g.rules.processes.get(id), Some(p), "{id} unchanged");
@@ -73,7 +66,6 @@ fn decomposer_bites_lay_more_feedings_for_decomposers_alone() {
     let g = f.generate().unwrap();
     let plain = founding(Some(Rot::default())).generate().unwrap();
     assert!(!serde_json::to_string(&Rot::default()).unwrap().contains("bites"), "unset is absent from the wire");
-    // Lineage 2 is the decomposer of the three levels: it gets two more feedings, copies of its first.
     for n in 1..3 {
         let more = &g.rules.processes[&format!("ecology:feed-2-{n}")];
         let first = &g.rules.processes["ecology:feed-2"];

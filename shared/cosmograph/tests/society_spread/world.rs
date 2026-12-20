@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bench world with one spread identity and owned site timber to place into it.
 use super::*;
 use cosmograph::{projects::{DebitSelection, Destination, Disposition, DispositionRule, LotQuantity, OperationRule,
     OutputClaim, DirectOperation, SpreadOutput, RetainedOutput, StockRules},
@@ -11,7 +7,6 @@ pub const PLACED_MG: u64 = 100;
 
 pub struct Spread { pub w: World, pub identity: Identity }
 
-/// `rules` is the authored stock disposition for a placement, absent for none.
 pub fn spread_world(seed: u64, disposition: Option<Disposition>) -> Spread {
     let mut w = world(seed);
     let lineage = w.genesis.population.groups[&w.bodies[0]].entity.lineage.clone();
@@ -33,7 +28,6 @@ pub fn owned_place(command: Command, selections: Vec<DebitSelection>) -> Command
     Command::Owned { command: Box::new(command), selections }
 }
 
-/// The placement retaining `kept` of the selected claim as the identity and closing `closed`.
 pub fn retaining(kept: u64, closed: u64) -> Disposition {
     Disposition::Outputs { outputs: vec![RetainedOutput { input: "lot:site".into(), amount: kept,
         output: SpreadOutput::Placement }],

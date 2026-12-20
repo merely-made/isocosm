@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ordinary saved-world continuation through the same presses as the window.
 use mesocosm_runtime::{Runtime, Context, Press, Named, Occasion};
 
 pub fn run() {
@@ -16,7 +12,6 @@ pub fn run() {
         let reading = r.loop_reading().unwrap();
         use mesocosm_runtime::continuation::{self, LoopPhase, LoopInput, LoopAction, LoopAnswer};
         if matches!(reading.phase, LoopPhase::LineageEnded | LoopPhase::WorldEnded) {
-            // This is the same ordinary Watch choice as the host's lifecycle pane.
             let input = LoopInput { kind: continuation::KIND.into(), version: continuation::VERSION,
                 participant: cosmograph_overlay::ParticipantHandle(r.interim().participant),
                 tick: cosmograph_overlay::Tick(r.tick()), expected: reading.cut,
@@ -57,8 +52,6 @@ pub fn run() {
             depths.insert(id, depth);
         }
     }
-    // Native control can change automatically before the loss confirmation.
-    // Count actual recorded takes, rather than just answer-time changes.
     let (mut handovers, mut offspring_handovers, mut cohort_handovers) = (0, 0, 0);
     let mut previous = initial;
     let participant = r.interim().participant;

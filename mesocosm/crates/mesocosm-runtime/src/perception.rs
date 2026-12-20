@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! In-site sight over accepted native placement and edited terrain (740, 741).
-//! Hosts supply actual cells and range. A patch's identity cell and a render
-//! spot are never substituted for an eye or body position.
-
 use std::collections::{BTreeMap, BTreeSet};
 use cosmograph::{Session, schema::Id, simulation::Simulation,
     directing::readings::{Mode, View}};
@@ -12,14 +5,11 @@ use isometer_space::{places::{Places, Rules}, volume::Volume};
 use std::sync::Arc;
 use cosmograph::{operations::Window, spatial::{SiteGeometry, embodiment}};
 
-/// One current native site's derived geometry. No second edit or placement log.
 pub struct InSite {
     state_hash: u64,
     geometry: Arc<SiteGeometry>,
 }
 
-/// Exact caller geometry for a single observation, in base cells of its site.
-/// This is a picture/query input, never new simulation position authority.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct Sight {
     pub observer: Id,
@@ -29,7 +19,6 @@ pub struct Sight {
 }
 
 impl InSite {
-    /// Rebuild from admitted edits and native facts after any accepted command.
     pub fn read(session: &Session, site: Id, min: [i64; 2], max: [i64; 2],
         depth: i64, rules: Rules) -> Result<Self, String> {
         Self::cached(&session.sim, site, &Window { min, max, depth }, rules)
@@ -59,8 +48,6 @@ impl InSite {
             return Err("sight member has no native residence at this site".into());
         }
         let patch = e.patch.ok_or("sight needs an admitted native patch")?;
-        // Whole-site patch ids are local to the member's canonical window.
-        // Validate there before casting through the observer's geometry.
         let owned = sim.genesis().rules.spatial_templates.as_ref().filter(|t| t.version >= 3);
         let admitted = if let Some(t) = owned {
             let resident = sim.state().spatial_poses.get(&id).ok_or("sight member has no native pose")?;
@@ -84,8 +71,6 @@ impl InSite {
         Ok(())
     }
 
-    /// Place-scoped rays for the supplied geometry. All identities/cells are
-    /// checked, even hidden candidates; malformed geometry grants no access.
     pub fn seen(&self, sim: &Simulation, sight: &Sight) -> Result<BTreeSet<Id>, String> {
         self.current(sim)?;
         if sight.range > i64::MAX as u64 { return Err("sight range exceeds base-cell bounds".into()); }
@@ -112,9 +97,6 @@ impl InSite {
         Ok(seen)
     }
 
-    /// Refine same-site bodies only. Events, visited sites and remembered
-    /// remote subjects remain the native knowledge reading; no fact is added.
-    /// Creative keeps native truth. Survival cannot invent missing body cells.
     pub fn refine(&self, sim: &Simulation, mode: Mode, sight: &Sight) -> Result<View, String> {
         let seen = self.seen(sim, sight)?;
         let mut view = cosmograph::directing::readings::view(sim, sight.observer, mode);
@@ -124,7 +106,6 @@ impl InSite {
             let e = sim.state().population.get(first).ok_or("view names an absent member")?;
             if e.resident_site() != Some(self.site()) { things.insert(first, count); continue; }
             let end = first.checked_add(count).ok_or("view identity interval overflow")?;
-            // Geometry is per actual identity, not automatically the whole cohort.
             for id in seen.range(first..end) { things.insert(*id, 1); }
         }
         view.things = things;

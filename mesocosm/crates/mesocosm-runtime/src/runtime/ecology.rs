@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit generated-world offer gate. Structural generation is only a candidate.
-
 use super::{Founded, Runtime};
 use crate::spatial::{Game, Setup as SpatialSetup};
 use cosmograph::{Execution, directing::is_participant, ecology::{
@@ -28,9 +23,6 @@ fn has_living_role(genesis: &cosmograph::simulation::Genesis, lineage: &str, rol
 #[derive(Debug)]
 pub enum GeneratedSetupError {
     MissingViableConsumerFood, MissingPlayedPlacement,
-    /// The 60-tick joint witness ran and lacked a role, or the played line
-    /// had no habitable start after it (a world whose rules kill its
-    /// producers or its lineage does this); another candidate may not.
     WitnessIncomplete(String),
     Invalid(String),
 }
@@ -57,7 +49,6 @@ fn generated_specification(genesis: &cosmograph::simulation::Genesis) -> Result<
         let Some(feed) = genesis.rules.processes.get(&format!("ecology:feed-{consumer}")) else {
             continue;
         };
-        // Living or either: the repertoire's feeds take both.
         let Some(target) = feed.target.as_ref().filter(|target| target.alive != Some(false)) else {
             continue;
         };
@@ -103,8 +94,6 @@ fn generated_specification(genesis: &cosmograph::simulation::Genesis) -> Result<
                 at_least: 1,
             },
         },
-        // The candidate is compared with a fresh basis from the same founding;
-        // no extra native definition is being claimed.
         independence: Some(IndependenceSpec {
             version: 1,
             extras: vec![],
@@ -119,20 +108,12 @@ fn is_false(value: &bool) -> bool { !*value }
 #[serde(deny_unknown_fields)]
 pub struct Setup {
     pub version: u32,
-    /// Exact generated candidate, including authored role declarations and lifecycle settings.
     pub founded: Founded,
     pub specification: JointSpec,
     pub execution: Execution,
-    /// Explicit physical inputs; absent retains the authored fixture's historical site-grain mode.
     pub spatial: Option<SpatialSetup>,
-    /// Realize generator-owned templates. Older setup files omit this field
-    /// and retain their historical site-grain meaning.
     #[serde(default, skip_serializing_if = "is_false")]
     pub generated_templates: bool,
-    /// The world rules laid over the generated basis as well as the
-    /// candidate, so they are the world's baseline and not added definitions
-    /// the admission would ask evidence for (case 875). Older setup files
-    /// omit this and declare none.
     #[serde(default, skip_serializing_if = "crate::world_rules::WorldRules::is_off")]
     pub rules: crate::world_rules::WorldRules,
 }
@@ -144,9 +125,6 @@ pub struct Assessment {
 }
 
 impl Setup {
-    /// The product's bounded generator-authored 875 witness. The 60-tick
-    /// horizon is the existing native 890 qualification horizon, not an
-    /// inference from Mesocosm's much longer epoch length.
     pub fn generated(founded: Founded, execution: Execution) -> Result<Self, String> {
         Self::generated_classified(founded, execution).map_err(|error| match error {
             GeneratedSetupError::MissingViableConsumerFood => "default generated ecology offer needs a living producer and a living consumer whose native feed targets it".into(),
@@ -185,8 +163,6 @@ impl Setup {
         Ok(())
     }
 
-    /// Runs the actual supplied clock provider over one native trajectory.
-    /// The same trajectory supplies the native evidence required before admission.
     pub fn assess(&self) -> Result<Assessment, String> {
         let (run, spatial) = self.assess_validated(&mut |_, _| {})?;
         let (witness, _) = run.into_parts();
@@ -205,8 +181,6 @@ impl Setup {
                     game.setup(session, setup)?;
                     physical = true;
                 } else if self.generated_templates {
-                    // Ruling 889's generator-owned stands and routes provide
-                    // the default physical source; no coordinates are chosen here.
                     if !game.found_generated(session)? {
                         return Err("default generated ecology offer requires generator-declared physical templates".into());
                     }
@@ -227,13 +201,9 @@ impl Setup {
         self.offer_with_progress(ticks_per_second, &mut |_, _| {})
     }
 
-    /// Reports completed live clocks. The final clock precedes native replay
-    /// validation; returning successfully still requires the full admission.
     pub fn offer_with_progress(&self, ticks_per_second: u32,
         progress: &mut dyn FnMut(u64, u64)) -> Result<Runtime, String> {
         let founding=self.founded.genesis.founding.as_ref().ok_or("generated candidate has no founding")?;
-        // This producer captures its real basis; authored JSON cannot replace it.
-        // The world rules the player chose are laid over it, as over the candidate.
         let basis=cosmograph::ecology::GeneratedBasis::declared(founding, |genesis| self.rules.apply(genesis))?;
         let criterion=self.specification.independence.as_ref()
             .ok_or("generated-world offer needs explicit native mechanical-effect declarations879")?;
@@ -243,7 +213,6 @@ impl Setup {
     }
 }
 
-/// An absent marker is compatible for saved loads, but not a fresh generated offer.
 pub(super) fn fresh_offer(founded: &Founded) -> Result<(), String> {
     if founded.genesis.founding.is_some() {
         return Err(if founded.genesis.rules.ecology_witness.is_none() {

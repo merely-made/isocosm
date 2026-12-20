@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Support-guided transfers. The accepted explicit plan, not a second display
-//! planner, determines body position, foot order and clearance.
 use super::*;
 use isometer_core::{
     PartId,
@@ -19,25 +15,17 @@ use checks::{BALANCED, FOOTHOLDS, PIVOT_FRAMES};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Walking {
-    /// Native part matter at the currently solved limb centres. Historical
-    /// policies omit this and retain their rest-volume balance law.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub balance: bool,
-    /// Admit supported pivots; omission preserves earlier walking semantics.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub turns: bool,
-    /// Supported arrival stances retained per neighbour; omission keeps the canonical stand.
     #[serde(default, skip_serializing_if = "zero")]
     pub stances: u8,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub clearance: bool,
-    /// Maximum root deviation around the two admitted endpoint roots, in cells.
     pub shift: u8,
-    /// Radius searched around an anatomical sole, in cells.
     pub foot_search: u8,
-    /// Maximum sole lift above the higher endpoint, in cells.
     pub lift: u8,
-    /// Bounded candidate postures per grounding or planned step.
     pub postures: u16,
 }
 impl Default for Walking {
@@ -247,8 +235,6 @@ fn validate(
     Ok(())
 }
 
-/// Find transfers using the real support polygon, then validate the complete
-/// explicit trajectory at every phase the renderer can display.
 pub fn plan_stride(
     volume: &Volume,
     document: &BodyDocument,

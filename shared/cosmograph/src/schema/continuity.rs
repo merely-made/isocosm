@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Durable biological evidence. No derived population or network caches here.
-//! An absent record retains both the old wire and the old reducer.
 use super::*;
 use crate::directing::policy::LineagePolicy;
 pub use crate::lineage::branch::Branch as Subclade;
@@ -41,7 +36,6 @@ impl Continuity {
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct DescentScope {
     pub lineage: Key,
-    /// None identifies unassigned members, never the union of scopes.
     pub subclade: Option<Subclade>,
 }
 
@@ -54,7 +48,6 @@ impl Entity {
     }
 }
 
-/// Birth orders are accepted child identities, not counts of siblings.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct BirthEvent {
     pub tick: Tick,
@@ -70,7 +63,6 @@ pub struct Ancestry {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Isolation {
     pub established: BTreeMap<Id, BirthEvent>,
-    /// Only breeding exchanges, sorted by the unordered pair of homes.
     pub exchanges: Vec<Exchange>,
 }
 
@@ -94,7 +86,6 @@ pub struct ScopedPolicy {
     pub specialized: BTreeSet<PolicyWeight>,
 }
 
-/// A stable address names a rule or recipe node, not an unfolded ordinal.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Parameter {
     Segments,
@@ -126,8 +117,6 @@ pub struct Local {
     pub isolation: Isolation,
 }
 
-/// Lineage.policy is the authored baseline. Unassigned members have their
-/// own Local, even when they are the only population at founding.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SubcladeRegistry {
     pub locals: Vec<Local>,

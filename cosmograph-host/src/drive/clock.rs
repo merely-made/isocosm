@@ -1,48 +1,17 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The core's fixed-step clock, moved from `mesocosm-runtime` (sim-host
-//! plan H3, ruling 927).
-//!
-//! A host measures elapsed wall time however it likes and hands it here. The
-//! clock converts it into a whole number of simulation steps and keeps the
-//! remainder, so the number of steps taken depends only on total elapsed time
-//! and never on how that time arrived.
-//!
-//! Time is integer microseconds. The core is integer-only for determinism, and
-//! a float accumulator here would put the host platform's rounding behaviour
-//! back into the step count.
-//!
-//! The accumulator is kept in *rational* form: elapsed microseconds are scaled
-//! by the tick rate and compared against one second, rather than divided by a
-//! precomputed interval. A precomputed interval would have to round (60 Hz is
-//! 16666.67 microseconds, and 1_000_000 is not divisible by 60), and the
-//! rounding error would accumulate as drift. This way every tick rate is
-//! exact and no rate is refused.
-
 use serde::{Deserialize, Serialize};
 
 const ONE_SECOND_US: u64 = 1_000_000;
 
-/// Converts elapsed wall time into fixed simulation steps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Clock {
     ticks_per_second: u64,
-    /// Scaled by `ticks_per_second`; one step is due per `ONE_SECOND_US`.
     scaled_remainder: u64,
-    /// Steps this clock has ever authorised. Monotonic.
     steps: u64,
 }
 
-/// What a single [`Clock::advance`] authorised.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Advance {
-    /// Steps to run now.
     pub steps: u64,
-    /// Steps deferred to a later call because they exceeded the cap.
     pub deferred: u64,
 }
 
@@ -60,8 +29,6 @@ impl Clock {
         self.ticks_per_second
     }
 
-    /// Nominal step length, rounded down. For a host that wants to pace
-    /// itself; the clock itself never uses it.
     pub fn nominal_interval_us(&self) -> u64 {
         ONE_SECOND_US / self.ticks_per_second
     }
@@ -70,14 +37,6 @@ impl Clock {
         self.steps
     }
 
-    /// Accepts elapsed microseconds and returns the steps to run.
-    ///
-    /// `max_steps` bounds how many steps one call may authorise, so a long
-    /// stall cannot produce an unbounded burst. Deferred steps stay in the
-    /// remainder and arrive on later calls, so **no step is ever dropped** and
-    /// the total for a given elapsed time is fixed. That is what makes the
-    /// simulation independent of frame delivery rather than merely tolerant of
-    /// it.
     pub fn advance(&mut self, elapsed_us: u64, max_steps: u64) -> Advance {
         let scaled =
             (elapsed_us as u128 * self.ticks_per_second as u128).min(u64::MAX as u128) as u64;
@@ -123,8 +82,6 @@ mod tests {
 
     #[test]
     fn sixty_hertz_does_not_drift() {
-        // The failure this design exists to avoid: a precomputed 16666 us
-        // interval runs fast and gains a step roughly every 25 seconds.
         let mut clock = Clock::new(60);
         for _ in 0..60 {
             clock.advance(ONE_SECOND_US, UNCAPPED);

@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 struct Frame {
     clip: mat4x4<f32>, inverse: mat4x4<f32>, slab: vec4<f32>, limits: vec4<f32>,
     bounds_min: vec4<f32>, bounds_max: vec4<f32>, light: LightBlock,
@@ -37,8 +35,6 @@ fn distance(p:vec3<f32>,part:Primitive)->f32 {
     let q=abs(local)-part.half.xyz+part.half.w;
     return length(max(q,vec3(0.)))+min(max(q.x,max(q.y,q.z)),0.)-part.half.w;
 }
-// Distance plus nearest contributor. The same order and tie rule is used by
-// Surface::sample on the CPU; colour blends locally with the distance field.
 struct Sample { d:f32, colour:vec3<f32> }
 fn field(p:vec3<f32>,body:Draw)->Sample {
     var d=1e20; var colour=vec3(0.);
@@ -66,8 +62,6 @@ struct Fragment { @location(0) colour:vec4<f32>, @builtin(frag_depth) depth:f32 
     var end=(frame.inverse*vec4(input.ndc,1.,1.)).xyz;
     let terrain_depth=textureLoad(terrain,vec2<i32>(input.position.xy),0);
     var reach=terrain_depth*length(end-origin)+0.0001;
-    // A perspective's clip has a w row: unproject by it, and read the terrain
-    // depth as the point it names, since depth is not linear along the ray.
     if frame.clip[0][3]!=0. || frame.clip[1][3]!=0. || frame.clip[2][3]!=0. {
         let near=frame.inverse*vec4(input.ndc,0.,1.);
         let far=frame.inverse*vec4(input.ndc,1.,1.);
@@ -121,7 +115,6 @@ struct Fragment { @location(0) colour:vec4<f32>, @builtin(frag_depth) depth:f32 
     let normal=normalize(vec3(field(p+vec3(e,0.,0.),body).d-field(p-vec3(e,0.,0.),body).d,
         field(p+vec3(0.,e,0.),body).d-field(p-vec3(0.,e,0.),body).d,
         field(p+vec3(0.,0.,e),body).d-field(p-vec3(0.,0.,e),body).d));
-    // Diffuse skylight reveals curvature even when direct sunlight is zero.
     let sky=0.82+0.48*normal.y;
     let lighting=light_ambient(frame.light)*sky+light_direct(frame.light,p,normal,SHADOW_BODY);
     return Fragment(vec4(sample.colour*lighting,1.),depth);

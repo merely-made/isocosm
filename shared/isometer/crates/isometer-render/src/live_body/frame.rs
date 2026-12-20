@@ -1,17 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The pass's per-frame uniform, with the light block it may light bodies by.
-
 use bytemuck::{Pod, Zeroable};
 
 use super::ClipSlab;
 use crate::light::LIGHT_LEN;
 
-/// A body's presentation style, from the shared style vocabulary (1178).
 pub use isometer_core::BodyDisplay;
 
-/// The instance lane value the shader reads for a style.
 pub(super) fn lane(display: BodyDisplay) -> f32 {
     match display {
         BodyDisplay::Srgb => 0.0,
@@ -27,7 +20,6 @@ pub(super) struct FrameUniform {
     slab_max_enabled: [f32; 4],
     bounds_min: [f32; 4],
     bounds_max: [f32; 4],
-    /// The packed light block; `slab_max_enabled[1]` is 1 when lit.
     light: [[f32; 4]; LIGHT_LEN],
 }
 

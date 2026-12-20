@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The table's hunks (destructible volumes brief §9, §11.7): a table edit
-//! that sets hunks moving settles them within the same admission, by the
-//! host's step for a site a seat views; a step budget too small leaves
-//! them moving, and the clock's next span steps them to rest. The control
-//! is the same command issued bare, which leaves its rubble moving.
-
 use cosmograph::{Command, Session, schema::Id};
 use cosmograph_overlay::{EntityHandle, OrdinaryAccess, ParticipantHandle, Seat};
 use isocosm_native::native::{
@@ -30,8 +21,6 @@ fn access(session: &Session, participant: ParticipantHandle, seat: Seat) -> Ordi
     }
 }
 
-/// A seated table in a world `configure` changed: the session, its game
-/// bytes, the GM's access, a body's site and the plane's top cell there.
 fn seated(
     configure: impl FnOnce(&mut cosmograph::simulation::Genesis),
 ) -> (Session, Vec<u8>, OrdinaryAccess, Id, i64) {
@@ -71,7 +60,6 @@ fn seated(
     (session, game, dm, site, top)
 }
 
-/// A carve of a seeded box out of the plane's top, its matter heaped.
 fn heap(seed: u64, top: i64) -> TableAct {
     let r = |domain: &str, n: u64| (cosmograph::draw(seed, domain, &[]) % n) as i64;
     let [x, z] = [8 + r("x", 40), 8 + r("z", 40)];
@@ -99,7 +87,6 @@ fn a_table_edit_settles_its_hunks_within_its_admission() {
     let (start, game, dm, site, top) = seated(|_| {});
     for seed in 50..53 {
         let act = heap(seed, top);
-        // Control: the bare command leaves its rubble moving.
         let mut bare = start.clone();
         bare.command(Command::Table {
             site,
@@ -130,7 +117,6 @@ fn a_table_edit_settles_its_hunks_within_its_admission() {
             "seed {seed}"
         );
         assert_eq!(after.len(), 2, "seed {seed}: one boundary settles one site");
-        // A replica replays the suffix and steps nothing.
         let mut replica = start.clone();
         for entry in &session.entries[before..] {
             replica.command(entry.command.clone()).unwrap();
@@ -154,7 +140,6 @@ fn a_span_steps_what_the_step_budget_left_moving() {
         hunks::advance(&mut session, 4).unwrap();
         assert_eq!(session.sim.state().tick, tick + 4);
         assert_eq!(moving(&session, site), 0, "seed {seed}");
-        // An input that edits nothing settles what still moves, too.
         let mut held = start.clone();
         submit_edit(&mut held, game.clone(), dm, &input, false).unwrap();
         let before = held.entries.len();

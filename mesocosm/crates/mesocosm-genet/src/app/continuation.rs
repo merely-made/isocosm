@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Explicit choices at the current saved native/product loop cut.
-
 use super::Host;
 use cambium::{DetailRow, DetailSection, detail_panel, el, text};
 use cosmograph_overlay::{ParticipantHandle, Tick};
@@ -11,15 +6,12 @@ use mesocosm_runtime::continuation::{self, LoopAction, LoopAnswer, LoopInput,
 use mesocosm_views::{Succession, SuccessionChild};
 use winit::keyboard::{Key, NamedKey};
 
-/// How many ticks a refused round key stays in the vitals notice.
 const ROUND_NOTICE_TICKS: u64 = 50;
 
 #[derive(Default)]
 pub(super) struct Pane {
     reading: Option<LoopReading>, presented: Option<LoopReading>,
     selected: Option<LoopAnswer>, notice: Option<String>,
-    /// The world revision the reading was taken at: an unchanged world keeps
-    /// it, since a loop reading can replay history and cost seconds.
     read_at: Option<u64>,
 }
 
@@ -27,8 +19,6 @@ fn active(phase: LoopPhase) -> bool {
     matches!(phase, LoopPhase::LineageEnded | LoopPhase::Watching | LoopPhase::NewWorldRequested | LoopPhase::WorldEnded)
 }
 
-/// A start's words: its lineage and site, a fringe start a journey
-/// (case 1211; lineage-rounds D5, D6).
 fn start_words(lineage: &str, site: u64, journey: bool) -> String {
     if journey { format!("{lineage} toward site {site} (a journey)") } else { format!("{lineage} at site {site}") }
 }
@@ -61,8 +51,6 @@ pub(super) fn root(state: &Succession) -> SuccessionChild {
 }
 
 impl Host {
-    /// View construction reads the already refreshed pane. Native submission
-    /// still obtains and checks the current complete loop cut below.
     pub(super) fn continuation_shown(&self) -> bool {
         self.continuation.reading.is_some()
     }
@@ -183,8 +171,6 @@ impl Host {
         let result = (|| {
             let shown = self.continuation.presented.as_ref().ok_or("The continuation pane has not been presented.")?;
             let current = self.runtime.loop_reading()?;
-            // The watch clock keeps running while a choice is on screen.
-            // A displayed body can be taken on the current cut if it is still offered.
             let live_pick = was_watching && matches!(answer, LoopAnswer::OtherLineage(_) | LoopAnswer::NewWorld)
                 && choices(shown).contains(&answer);
             if (!live_pick && shown.cut != current.cut) || shown.phase != current.phase {
@@ -220,21 +206,16 @@ impl Host {
         }
     }
 
-    /// The round's state words and the condition's par, from the loop's own
-    /// settings and ending: nothing read from history (lineage-rounds D7, D8).
     pub(super) fn round_state(&self, sim: &cosmograph::simulation::Simulation) -> (Option<String>, Option<String>) {
         let (ending, rounds) = (self.runtime.interim().ending, self.runtime.loop_settings().rounds);
         let passed = sim.state().tick.saturating_sub(ending.since) >= sim.genesis().rules.epoch_ticks;
         (mesocosm_views::round_words(rounds, &ending, passed), mesocosm_views::par_words(&ending))
     }
 
-    /// The newest refused round key, while it still shows.
     pub(super) fn round_notice(&self, tick: u64) -> Option<String> {
         self.round_notice.as_ref().filter(|(_, until)| tick < *until).map(|(words, _)| words.clone())
     }
 
-    /// Sends a round answer (call, extend, forfeit) on the loop's current cut;
-    /// a refusal is shown, as the other refused answers are.
     pub(super) fn answer_round(&mut self, answer: LoopAnswer) {
         let result = self.runtime.loop_reading().and_then(|current| {
             let input = LoopInput { kind: continuation::KIND.into(), version: continuation::VERSION,

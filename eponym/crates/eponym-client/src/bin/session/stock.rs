@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Quantities are chosen in the real controlled session, then admitted natively.
-
 use cambium::{el, text};
 use eponym_play::{GameIntent, ItemId, identity::{SubjectId, Tick}};
 use cosmograph::{projects::{DebitPreview, DebitSelection, LotQuantity}, rules::{Causation, Query}};

@@ -1,37 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! P2: one played Eponym session as a Cambium document.
-//!
-//! `session` is a working name. The real one is a naming round, not a session
-//! default; the plan's open decisions record it that way.
-//!
-//! The window is `cambium_genet_winit_host::run`. The root view is a viewport
-//! leaf whose producer is P1's [`SceneProducer`], plus a subject sheet, an
-//! equipment panel and a status panel, all projections of the one
-//! `eponym_play::Session` held inside [`SceneModel`]. Because
-//! `TimedActionSession` owns its session by value and exposes no mutable
-//! handle on it, the wrapper goes *inside* the model's slot
-//! (`SceneModel::timed`) rather than beside it — see `producer::Held`.
-//!
-//! # Declared limits
-//!
-//! - **No key releases.** `cambium_rootstock` routes presses only; the winit
-//!   event source keeps releases for exactly one thing (letting go of Tab).
-//!   So a held movement key is modelled as a *latch* refreshed by the
-//!   platform's auto-repeat: a fresh press holds [`LATCH_FIRST`] to outlast
-//!   the repeat delay, each repeat holds [`LATCH_REPEAT`]. Releasing a key
-//!   therefore coasts for up to `LATCH_REPEAT`, and a single tap walks for
-//!   `LATCH_FIRST`. Charging is a toggle for the same reason: Space begins it,
-//!   Space again releases the strike. The left mouse button *does* carry
-//!   press and release, so holding it over the scene is the faithful verb.
-//! - **No function keys.** `cambium_rootstock::NamedKey` has no `F5`/`F9`
-//!   case and `key_from_winit` lowers every unlisted named key to
-//!   `NamedKey::Other`, so the two arrive indistinguishable. Save and load are
-//!   bound to Ctrl+S and Ctrl+L here, and to the Save/Load buttons.
-//! - **Picking ignores terrain**, inherited from
-//!   [`SceneModelSource::pick_body`].
-
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -71,24 +37,13 @@ mod view;
 #[path = "founding.rs"]
 mod founding;
 
-/// The one custom-leaf key this document owns. "PARD".
 pub(crate) const LEAF_KEY: u64 = 0x5041_5244;
 
 pub(super) const MOTION_INTERVAL: Duration = Duration::from_nanos(16_666_667);
 pub(super) const CHARGE_INTERVAL: Duration = Duration::from_millis(100);
-/// How long a fresh movement press stays latched: long enough to outlast a
-/// platform auto-repeat delay, so a held key does not stutter.
 const LATCH_FIRST: Duration = Duration::from_millis(700);
-/// How long each auto-repeat extends the latch. Short, so a released key stops
-/// promptly once the repeats stop arriving.
 const LATCH_REPEAT: Duration = Duration::from_millis(150);
 
-/// One key press as the declaration below compares it: a character key,
-/// lower-cased, with its Ctrl state, or a named key.
-///
-/// The one normalization this host does. Named keys carry no Ctrl state
-/// because the handler never read one for them, and lowering happens here so
-/// the declaration is written the way a person would read it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Press {
     Char(String, bool),
@@ -96,18 +51,14 @@ pub(crate) enum Press {
 }
 
 impl Press {
-    /// A plain character key.
     fn character(key: &str) -> Self {
         Self::Char(key.to_owned(), false)
     }
 
-    /// The same key held with Ctrl.
     fn with_ctrl(key: &str) -> Self {
         Self::Char(key.to_owned(), true)
     }
 
-    /// What the platform reported, as the declaration compares it. `None` for
-    /// an unidentified or dead key, which claims nothing.
     fn of(key: &Key, ctrl: bool) -> Option<Self> {
         match key {
             Key::Character(character) => Some(Self::Char(character.to_ascii_lowercase(), ctrl)),
@@ -117,10 +68,8 @@ impl Press {
     }
 }
 
-/// What a press asks this session to do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Command {
-    /// W, S, A, D, by their latch index.
     Move(usize),
     Aim(Direction),
     Charge,
@@ -131,21 +80,11 @@ pub(crate) enum Command {
     Save,
     Load,
     Close,
-    /// A round's speed (case 1097): world time against real time.
     Speed(Speed),
-    /// The next camera: overview, over the shoulder, first person (case 1131).
     View,
     BodyQuality,
 }
 
-/// The session's keys, declared once (M3 of the isomere plan).
-///
-/// This list is both halves of what used to be two: [`SessionApp::key`]
-/// dispatches through [`Keymap::command`], and the header's control-help line
-/// is [`Keymap::help`] over the same entries. A binding cannot move without
-/// the sentence moving with it, and a key that is not here cannot be handled.
-/// The pointer verb is declared with no press of its own because the help line
-/// still has to name it; the handler for it is on the scene card.
 pub(crate) static KEYMAP: LazyLock<Keymap<'static, Press, Command>> = LazyLock::new(|| {
     Keymap::new(vec![
         Binding::group(
@@ -211,7 +150,6 @@ pub(crate) static KEYMAP: LazyLock<Keymap<'static, Press, Command>> = LazyLock::
 
 pub(crate) struct SessionApp {
     pub(super) window_commands: isomere::host::WindowCommands,
-    /// The one session, plus the presentation policy the producer reads.
     pub(crate) model: SceneHandle,
     pub(crate) scene: Rc<RefCell<SceneProducer>>,
     pub(crate) target: SubjectId,
@@ -222,35 +160,22 @@ pub(crate) struct SessionApp {
     pub(crate) combat_rules: CombatRules,
     pub(crate) direction: Direction,
     pub(crate) charging: bool,
-    /// W, S, A, D latch expiry. See the module's declared limits.
     pub(crate) latched: [Option<Instant>; 4],
     pub(crate) last_motion: Instant,
     pub(crate) last_charge: Instant,
-    /// When the last round frame was paced.
     pub(crate) last_round: Instant,
-    /// World acts waiting for the minute in flight (case 1121).
     pub(crate) queued: Vec<round::Queued>,
-    /// The opt-in acquisition journal. `None` when the rules were refused, so
-    /// a rejected canon costs the session nothing. Never in any save.
     pub(crate) glyphs: Option<GlyphReading>,
     pub(crate) status: Vec<String>,
     pub(crate) selected: Option<(SubjectId, PartId)>,
     pub(crate) published_error: Option<String>,
     pub(crate) save_path: PathBuf,
-    /// Completed saves and loads. The scenario's `save-loaded` reading.
     pub(crate) saves: u32,
     pub(crate) loads: u32,
     pub(crate) closing: bool,
 }
 
 impl SessionApp {
-    /// One key press. Returns `true` when this host consumed it, so ordinary
-    /// document keys (Tab, typing) still reach the tree.
-    ///
-    /// Every branch below answers a [`Command`] the declared [`KEYMAP`] handed
-    /// back, so an unclaimed key falls through untouched and a claimed one
-    /// that grew no arm here is a compile error rather than a dead binding in
-    /// the help line.
     fn key(&mut self, key: &Key, ctrl: bool, repeat: bool) -> bool {
         let Some(press) = Press::of(key, ctrl) else {
             return false;
@@ -259,7 +184,6 @@ impl SessionApp {
             return false;
         };
         match command {
-            // A held movement key refreshes the latch rather than repeating.
             Command::Move(index) => {
                 let hold = if repeat { LATCH_REPEAT } else { LATCH_FIRST };
                 if self.latched[index].is_none_or(|until| until <= Instant::now()) {
@@ -267,24 +191,18 @@ impl SessionApp {
                 }
                 actions::latch(&mut self.latched[index], hold);
             },
-            // Pacing, not a world act: it applies at once.
             Command::Speed(speed) => self.set_speed(speed),
-            // A camera, not a world act: it writes nothing and waits for nothing.
             Command::View => self.cycle_view(),
             Command::BodyQuality if repeat => {},
             Command::BodyQuality => self.cycle_body_quality(),
-            // Swallow the repeat: a held Space must not toggle sixty times.
             Command::Charge if repeat => {},
             Command::Close => self.closing = true,
-            // The four world verbs are one press, one deed: an auto-repeat
-            // falls through rather than queueing a dozen of them.
             Command::Take | Command::Rest | Command::Injure | Command::Join if repeat => return false,
             command => self.world(move |state| state.act(command)),
         }
         true
     }
 
-    /// A world command, run when no minute is in flight.
     fn act(&mut self, command: Command) {
         match command {
             Command::Charge => {
@@ -306,7 +224,6 @@ impl SessionApp {
         }
     }
 
-    /// Whether accepted events are waiting for the journal to read them.
     pub(crate) fn glyphs_pending(&self) -> bool {
         let model = self.model.borrow();
         self.glyphs
@@ -314,8 +231,6 @@ impl SessionApp {
             .is_some_and(|reading| reading.pending(model.game()))
     }
 
-    /// Reads whatever the world accepted this frame. The reading changes no
-    /// world fact, so this is safe to run after every dispatched intent.
     pub(crate) fn advance_glyphs(&mut self) {
         let Some(reading) = self.glyphs.as_mut() else {
             return;
@@ -323,9 +238,7 @@ impl SessionApp {
         reading.advance(self.model.borrow().game());
     }
 
-    /// True while a frame is still owed to an animation.
     fn animating(&self) -> bool {
-        // A round's minutes fall due whether or not anything moves.
         self.charging || self.motion_running() || self.in_rounds()
     }
 
@@ -337,15 +250,6 @@ impl SessionApp {
     }
 }
 
-/// This host's residue (M4 of the isomere plan).
-///
-/// [`isomere::host::Assembly`] fills the five things every wing host filled by
-/// hand — registering the viewport producer, ticking the scenario lanes,
-/// publishing the error line, arming captures, printing the frame profile.
-/// What is left below is what is about *this* host: which key the leaf is,
-/// where its scene error comes from, the two animations a frame owes, and the
-/// keymap dispatch. The lane adapter in `probe.rs` is the same division one
-/// tier down.
 struct Session {
     profiling: bool,
     last_presented: Option<Instant>,
@@ -367,9 +271,6 @@ impl Product for Session {
         Some(ctx.runner.state().scene.clone())
     }
 
-    /// The scene's own refusal outranks a producer error, because a scene that
-    /// declined to draw knows why and the registry only knows that nothing
-    /// arrived.
     fn product_error(&self, ctx: &Ctx<'_, Self>) -> Option<String> {
         ctx.runner
             .state()
@@ -404,8 +305,6 @@ impl Product for Session {
         ctx.runner.state().animating()
     }
 
-    /// A dispatched intent changes the world the producer draws, so the frame
-    /// that shows it has to be asked for.
     fn after_dispatch(&mut self, ctx: &mut Ctx<'_, Self>) {
         if let Some(window) = ctx.window {
             window.request_redraw();
@@ -449,7 +348,6 @@ impl Product for Session {
     }
 }
 
-/// Opens an explicitly authored material world or the historical demo profile.
 pub fn run() -> i32 {
     let Some(options) = probe::options() else {
         return 0;
@@ -459,8 +357,6 @@ pub fn run() -> i32 {
         Err(why) => { eprintln!("session: founding refused: {why}"); return 1; },
     };
     let smoking = std::env::var_os("PAREDROS_SESSION_SMOKE").is_some();
-    // A driven or smoke run takes its minutes in step, so a scenario reads the
-    // same world every run; play takes them on a worker (case 1121).
     let mode = if options.driven || smoking { TickMode::InStep } else { TickMode::Worker };
     model.borrow_mut().start_rounds(Speed::X1, mode);
     let mut scene = SceneProducer::new(SceneModelSource::new(model.clone()));
@@ -508,8 +404,6 @@ pub fn run() -> i32 {
             )
         }),
     );
-    // The smoke lane first and the driven lane second, the order the two
-    // `after_frame` calls were written in. They are mutually exclusive anyway.
     let host = Assembly::new(Session {
         profiling: std::env::var_os("EPONYM_PROFILE").is_some(),
         last_presented: None,

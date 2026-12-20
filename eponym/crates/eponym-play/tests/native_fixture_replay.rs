@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use eponym_play::*;
 use eponym_play::identity::{BodyRevisionId, SubjectId, Tick};
 use eponym_play::founding::{ENERGY, FULL, RESERVE, SOPHONT, TISSUE};

@@ -1,14 +1,8 @@
-//! The bounded first-character panel.
-//!
-//! It asks only for map-visible identity: name, look, and optional token
-//! owner. The host chooses the loaded system and mints its default sheet.
-
 use cambium::{TextInput, caret_text_field, clickable, el, lens, request_focus, text};
 
 use crate::board::UiChild;
 use crate::state::UiState;
 
-/// The creation overlay, omitted until a local author opens it.
 pub fn character_overlay(ui: &UiState) -> Option<UiChild> {
     if !ui.character_open {
         return None;

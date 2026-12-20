@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored defensive tissue laws, independent of a part's plate geometry.
-
 use super::{Binding, Expr, Reading, Rules};
 use crate::{Result, schema::Key, spread::Stacking};
 use serde::{Deserialize, Serialize};
@@ -11,9 +6,7 @@ use std::collections::BTreeSet;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Defence {
-    /// Explicit function allocations designate protected tissue, not Role::Plate.
     pub tissue: BTreeSet<Key>,
-    /// This result is available to the later authored modifier layers.
     pub key: Key,
     pub threshold: Expr,
     pub layers: Vec<DefenceLayer>,
@@ -25,9 +18,7 @@ pub struct DefenceLayer {
     pub key: Key,
     pub input: Key,
     pub stacking: Stacking,
-    /// Actual selected-part expressions, combined with the supplied stacking law.
     pub modifiers: Vec<Expr>,
-    /// Reads this layer's input and earlier outputs; no additive/override default.
     pub reading: Expr,
 }
 

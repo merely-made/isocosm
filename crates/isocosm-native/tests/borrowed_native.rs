@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cosmograph::{Execution, Founding, Session, asserted::{Assertion as Native, Place}};
 use cosmograph_overlay::{PlaceHandle, WorldPoint, vtt::{Assertion, Cell, NewCharacter}};
 use isocosm_native::native::{Replay, submit_contract_assertions};
 
-// The already declared campaign seed-7/site-2/pop-4/cohort-2 founding.
 fn base() -> Replay {
     let genesis = Founding { seed: 7, sites: 2, population: 4, lineages: 2, cohort_size: 2,
         ..Default::default() }.generate().unwrap();

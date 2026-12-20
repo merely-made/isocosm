@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Retained fragment-only rendering over [`modulus::BrickMap`].
-//!
-//! The tracer owns GPU copies, never voxel authority. A caller gives it a
-//! revision and the slots changed by a projection drain; it encodes into a
-//! caller-owned target just like [`crate::Lens`].
-
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
 #[cfg(target_arch = "wasm32")]
@@ -42,9 +30,6 @@ pub use types::{
     SlabWall, TraceCamera,
 };
 
-/// The bytes a tracer lets a capacity-fixed atlas take unless its host says
-/// otherwise: modulus's recommended 8 MiB, 64 rows or 16,383 bricks on any
-/// card whose 3D texture edge reaches 512 texels.
 pub const ATLAS_BUDGET_BYTES: u64 = 8 * 1024 * 1024;
 
 struct CaptureResources {
@@ -63,17 +48,12 @@ pub struct BrickTracer {
     width: u32,
     height: u32,
     pipeline: wgpu::RenderPipeline,
-    /// The depth-join variant: `fs_depth` against a caller-owned
-    /// `Depth32Float` attachment. Built on first use so plain tracing pays
-    /// nothing for it.
     depth_pipeline: Option<wgpu::RenderPipeline>,
     hits_only: bool,
     shader: wgpu::ShaderModule,
     pipeline_layout: wgpu::PipelineLayout,
     layout: wgpu::BindGroupLayout,
     params: wgpu::Buffer,
-    /// The pose roster beside `params`' single pose. Its own binding, so a
-    /// frame that names no roster uploads nothing here.
     roster: wgpu::Buffer,
     map: Option<ResidentMap>,
     capture: Option<CaptureResources>,
@@ -81,7 +61,6 @@ pub struct BrickTracer {
     last_diagnostics: Option<BrickDiagnostics>,
     last_params: Option<TraceParams>,
     last_roster: Vec<RosterPose>,
-    /// What later frames are shadowed by; `unshadowed` when none.
     shadows: wgpu::BindGroup,
     unshadowed: wgpu::BindGroup,
 }
@@ -97,17 +76,10 @@ impl BrickTracer {
         Some(Self::with_device(device, queue, width, height))
     }
 
-    /// The device this tracer renders on, so a resident producer can
-    /// allocate its lease against the same one. A lease from another
-    /// device cannot be copied into this tracer's atlas.
     pub fn device(&self) -> &wgpu::Device {
         &self.device
     }
 
-    /// How large a capacity-fixed atlas this tracer can hold: the 3D
-    /// texture edge its device enforces, which is not always its adapter's,
-    /// under [`ATLAS_BUDGET_BYTES`]. A host with its own budget replaces
-    /// `max_atlas_bytes`.
     pub fn atlas_limits(&self) -> AtlasLimits {
         AtlasLimits {
             max_texture_dimension_3d: self.device.limits().max_texture_dimension_3d,
@@ -150,9 +122,6 @@ impl BrickTracer {
             label: Some("brick tracer layout"),
             entries: &[texture(0), texture(1), uniform(2), uniform(3)],
         });
-        // The roster's array sizes and the terrain block's layout are the Rust
-        // caps, injected rather than written twice: a drift between the two
-        // layouts is a silent misread of the uniform.
         let shader_source = format!(
             "{BRICK_DDA_WGSL}\nconst ROSTER_MEMBERS = {MAX_ROSTER};\nconst ROSTER_PAIRS = {};\n\
              const TERRAIN_BASE = {TERRAIN_BASE}u;\nconst TERRAIN_ENTRIES = {TERRAIN_ENTRIES}u;\n{}{}{}",
@@ -204,7 +173,6 @@ impl BrickTracer {
             })
         };
         let params = uniform_buffer("brick tracer parameters", size_of::<TraceParams>() as u64);
-        // Zero-initialized, so an unwritten roster reads as no members.
         let roster = uniform_buffer("brick tracer roster", ROSTER_BUFFER_BYTES);
         let unshadowed = ShadowMap::off(&device).in_cells().clone();
         Self {
@@ -232,8 +200,6 @@ impl BrickTracer {
         }
     }
 
-    /// Shadows later frames by a volume in this tracer's cells; `None` leaves
-    /// every face lit.
     pub fn set_shadows(&mut self, shadows: Option<&wgpu::BindGroup>) {
         self.shadows = shadows.unwrap_or(&self.unshadowed).clone();
     }
@@ -282,17 +248,6 @@ impl BrickTracer {
         Ok(diagnostics)
     }
 
-    /// The depth join: trace into a raster tenant's colour target against
-    /// its stored `Depth32Float` depth, so the two occlude each other per
-    /// pixel.
-    ///
-    /// The caller renders its raster pass first with depth stored, then
-    /// this pass loads both attachments, writes `@builtin(frag_depth)` from
-    /// the frame's `clip_from_world`, and tests `LessEqual` with depth
-    /// write on. Standard-z is assumed, matching a depth cleared to 1.0
-    /// under a `Less` raster compare; `LessEqual` here lets the traced sky,
-    /// clamped to the far plane, replace the raster background while never
-    /// covering nearer geometry.
     pub fn encode_with_depth(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,
@@ -342,8 +297,6 @@ impl BrickTracer {
         Ok(diagnostics)
     }
 
-    /// Everything a trace pass needs before it begins: validation, resident
-    /// textures, and the two uniforms, shared by both encode paths.
     fn prepare_frame(
         &mut self,
         input: BrickFrameInput<'_>,
@@ -369,8 +322,6 @@ impl BrickTracer {
         Ok(diagnostics)
     }
 
-    /// Upload the roster's used prefix only, so a frame pays for the bodies
-    /// in view rather than for the cap.
     fn write_roster(&mut self, input: BrickFrameInput<'_>, diagnostics: &mut BrickDiagnostics) {
         let roster = params::roster_of(input);
         diagnostics.roster_members = roster.len() as u32;
@@ -396,7 +347,6 @@ impl BrickTracer {
         self.last_roster = roster;
     }
 
-    /// Composite an additional map onto depth and colour supplied by a first pass.
     pub fn hits_only(mut self) -> Self {
         self.hits_only = true;
         self.depth_pipeline = None;

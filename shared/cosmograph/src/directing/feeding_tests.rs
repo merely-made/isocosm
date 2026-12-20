@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A prey can move after the methodology chooses an act, before its feeding
-//! pass. Rule 454 binds automatic prey there; a Thing/Act nudge binds identity.
-
 use super::*;
 use crate::{Execution, Founding, Session, history::Command, rules::*, simulation::Genesis};
 
@@ -55,8 +49,6 @@ fn fixture() -> (Genesis, Id, Id) {
     for p in g.rules.processes.values_mut() {
         p.period = Some(1);
     }
-    // Upkeep is a rate in the ecology (D16, case 1076); the fixture authors
-    // it as the chosen act that feeding is scored against.
     g = super::tests::chosen_upkeep(g);
     let mut early = crate::generate::process(
         "test:early",

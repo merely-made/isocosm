@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::custody::{Action,MountPose,Yaw};
 
@@ -72,8 +69,6 @@ pub(super) fn from_records(session:&Session,records:&[PhysicalItemRecord],entity
     Err("item has no current admitted geometry".into())
 }
 
-/// Native bodies and current carrier placements supply the projection. Table
-/// anchors, declared inventory weight and historical visits supply none.
 pub fn current_item(session:&Session,game:&GameBindings,entity:Id)->Result<ItemPose,String> {
     from_records(session,game.item_records(),entity,&|actor|super::actor_position(session,game,actor))
 }

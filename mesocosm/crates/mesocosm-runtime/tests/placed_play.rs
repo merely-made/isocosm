@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use mesocosm_runtime::{Founded, Runtime};
 
 fn founded(seed: u64) -> Founded {

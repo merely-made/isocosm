@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The existing paid limb-action reducer over borrowed current anatomy.
-//! Its network/charge belongs to the product, never to another native runtime.
-
 use super::*;
 use crate::timed_action::{TimedAction,Contribution,ContributionState,LimbBinding,StrikeReceipt};
 use crate::anatomy::AnatomyView;
@@ -18,7 +12,6 @@ pub struct ChargeState {
 impl ChargeState {
     pub(super) fn validate(&self, policy:&CombatPolicy) -> Result<(),String> {
         self.network.validate().map_err(debug)?;
-        // Charge and gate state may vary; node identity, capacity and edges may not.
         if self.network.edges != policy.network.edges || self.network.nodes.len() != policy.network.nodes.len() {
             return Err("Eponym charged network differs from its authored topology".into());
         }

@@ -1,18 +1,12 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Derived posture work lives only as long as its immutable physical inputs.
 use super::*;
 use crate::profile::Clock;
 use std::cell::RefCell;
 
-/// Postures kept per search. The heaviest searches read about 116 thousand
-/// distinct postures, so a smaller store re-reads evicted ones.
 const CAPACITY: usize = 65536;
 const PIVOTS: usize = 8192;
 type Key = (Yaw, [i64; 3], i64, Vec<(PartId, [i64; 3])>, Vec<PartId>);
 type Pivot = Result<([i64; 3], [i64; 2])>;
 type Evaluation = Result<(Result<u64>, Result<()>)>;
-/// Slots of `times`: the posture work above, then the planners' own.
 const LAPS: usize = 12;
 pub(super) const ADMIT: usize = 7;
 pub(super) const FOOTHOLDS: usize = 8;
@@ -98,16 +92,13 @@ impl Body {
     }
 }
 impl<'a> Checks<'a> {
-    /// Records what is asked of the other bodies into `log`.
     pub(crate) fn watching(mut self, log: &'a RefCell<Footprint>, boxes: &'a [Box3]) -> Self {
         self.blocked = Blockers::watched(boxes, log);
         self
     }
-    /// The other bodies as this check reads them, watched or not.
     pub(crate) fn blockers(&self) -> Blockers<'a> {
         self.blocked
     }
-    /// Adds the time since `since` to planner slot `slot`.
     pub(super) fn lap(&mut self, slot: usize, since: Clock) {
         self.times[slot] += since.ns();
     }
@@ -246,8 +237,6 @@ impl<'a> Checks<'a> {
             neighbours_from_boxes(places, profile, local, pose, &mut self.grounding)
         }
     }
-    /// Arrival selection reads terrain alone. Residents remain a separate
-    /// route-node/stride check after the original stance truncation.
     pub(in crate::spatial::embodiment) fn admit(&mut self, pose: &Pose) -> Result<()> {
         let since = Clock::new();
         let result = self.admit_timed(pose);
@@ -274,8 +263,6 @@ impl<'a> Checks<'a> {
         result
     }
     fn admit_parts(&mut self, pose: &Pose) -> Result<()> {
-        // Retain native box/sole validation and its work bounds. Only the
-        // repeated narrow and support readings use the prepared components.
         let occupied = boxes(self.document, pose)?;
         if pose.feet.is_empty() {
             return check_occupied(self.volume, occupied);
@@ -353,8 +340,6 @@ impl<'a> Checks<'a> {
         }
         false
     }
-    /// The body position a planted frame balances at, and its centre: the
-    /// part of a pivot's balance that reads terrain, kept per posture.
     pub(super) fn balance_at(&mut self, frame: &StrideFrame, yaw: Yaw) -> Pivot {
         let key = posture_key(frame, yaw);
         if let Some(found) = self.pivots.get(&key) {
@@ -413,8 +398,6 @@ impl<'a> Checks<'a> {
         })();
         self.times[2] += pose_time.ns();
         let (rotation, occupied, skins) = posed?;
-        // Count every sampled box even on a cache hit. Reuse must never enlarge
-        // the cumulative swing work budget or alter its refusal precedence.
         let cells = occupied.iter().try_fold(0u64, |sum, [lo, hi]| {
             let n = (0..3)
                 .try_fold(1u64, |n, k| n.checked_mul(lo[k].abs_diff(hi[k])))

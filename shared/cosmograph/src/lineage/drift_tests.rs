@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The drift (case 1208; lineage-rounds D9).
-
 use super::tests::learned;
 use super::{boundary, drift, revise};
 use crate::directing::interim::{Happening, Interim, Pace, Start, no_candidates};
@@ -17,8 +12,6 @@ fn rule(s: &mut Session, on: bool) {
     g.rules.directing.get_or_insert_with(Directing::default).drift = on;
 }
 
-/// A developing line with the drift rule as given, and its template's
-/// first tagma's segments.
 fn world(on: bool) -> (Session, Key, u8) {
     let (mut s, line, _) = learned();
     rule(&mut s, on);
@@ -30,14 +23,12 @@ fn template(s: &Session, line: &str) -> Development {
     s.sim.state().lineages[line].development.clone().unwrap()
 }
 
-/// The line's living groups' first ids.
 fn ours(s: &Session, line: &str) -> Vec<Id> {
     let groups = &s.sim.state().population.groups;
     groups.iter().filter(|(_, g)| g.entity.alive && g.entity.lineage == line)
         .map(|(f, _)| *f).collect()
 }
 
-/// Every group draws as its own line's template says, none a policy draw.
 fn uniform(s: &mut Session) {
     let lines = s.sim.state().lineages.clone();
     for g in s.sim.state.population.groups.values_mut() {
@@ -50,14 +41,11 @@ fn uniform(s: &mut Session) {
     }
 }
 
-/// The group at `id` draws `segments` on tagma 0.
 fn draw(s: &mut Session, id: Id, segments: u8) {
     let g = s.sim.state.population.groups.get_mut(&id).unwrap();
     g.entity_mut().soma[0] = segments;
 }
 
-/// Plants `n` dead young of `parent`, born at `born`, as a birth writes
-/// them (`sim:child` and `sim:parent`).
 fn bear(s: &mut Session, parent: Id, born: Tick, n: u64) {
     let mut young = s.sim.state().population.get(parent).unwrap().clone();
     young.alive = false;
@@ -73,8 +61,6 @@ fn count(s: &Session, id: Id) -> u64 {
     s.sim.state().population.groups[&id].count
 }
 
-/// A line of two groups, the rest dead: the first drawing `segments`, the
-/// second `segments + 2`, each with the young given.
 fn pair(on: bool, young: [u64; 2]) -> (Session, Key, [Id; 2], u8) {
     let (mut s, line, segments) = world(on);
     uniform(&mut s);
@@ -90,7 +76,6 @@ fn pair(on: bool, young: [u64; 2]) -> (Session, Key, [Id; 2], u8) {
     (s, line, both, segments)
 }
 
-/// What weights `a` on `s` and `b` on `s + 2` average to, nearest.
 fn nearest(a: u64, b: u64, s: u8) -> u8 {
     let (a, b) = (u128::from(a), u128::from(b));
     let (q, r) = ((2 * b) / (a + b), (2 * b) % (a + b));
@@ -136,7 +121,6 @@ fn a_group_weighs_its_count_and_its_young_born_in_the_epoch() {
     let w = drift::weights(&s.sim, &line, SINCE);
     assert_eq!(w[&ids[0]], n + 4, "the young born before the epoch do not count");
     assert_eq!(w[&ids[1]], count(&s, ids[1]));
-    // A dead member has no weight, young or not.
     s.sim.state.population.groups.get_mut(&ids[0]).unwrap().entity_mut().alive = false;
     let w = drift::weights(&s.sim, &line, SINCE);
     assert!(!w.contains_key(&ids[0]));
@@ -156,7 +140,6 @@ fn a_variant_moves_the_template_in_proportion_to_its_weight() {
     assert_eq!(further.recipe.tagmata[0].segments, nearest(a, b, segments));
     assert!(further.recipe.tagmata[0].segments > moved.recipe.tagmata[0].segments);
     assert!(further.recipe.tagmata[0].segments <= segments + 2);
-    // The commands are the revision, and nothing for a line with no policy.
     let sent = drift::commands(&s.sim, &line, SINCE);
     assert_eq!(sent, vec![Command::Revise { lineage: line.clone(), development: moved }]);
 }
@@ -164,7 +147,6 @@ fn a_variant_moves_the_template_in_proportion_to_its_weight() {
 #[test]
 fn equal_pulls_either_way_leave_the_template_where_it_is() {
     let (mut s, line, ids, segments) = pair(true, [0, 0]);
-    // Equal weight on S-1 and S+1: the young make up the difference.
     draw(&mut s, ids[0], segments - 1);
     draw(&mut s, ids[1], segments + 1);
     let (a, b) = (count(&s, ids[0]), count(&s, ids[1]));
@@ -178,7 +160,6 @@ fn equal_pulls_either_way_leave_the_template_where_it_is() {
 
 #[test]
 fn an_exact_half_rounds_toward_the_value_now_held() {
-    // Equal weight on S and S+1: the mean is S plus a half.
     for held_high in [false, true] {
         let (mut s, line, ids, segments) = pair(true, [0, 0]);
         draw(&mut s, ids[1], segments + 1);
@@ -190,10 +171,8 @@ fn an_exact_half_rounds_toward_the_value_now_held() {
             d.recipe.tagmata[0].segments = segments + 1;
             s.command(Command::Revise { lineage: line.clone(), development: d }).unwrap();
         }
-        // Held at S it stays at S; held at S+1 it stays at S+1.
         assert_eq!(drift::development(&s.sim, &line, SINCE), None, "held high: {held_high}");
     }
-    // Held at S, the half between S+1 and S+2 goes to S+1, the nearer.
     let (mut s, line, ids, segments) = pair(true, [0, 0]);
     draw(&mut s, ids[0], segments + 1);
     draw(&mut s, ids[1], segments + 2);
@@ -204,7 +183,6 @@ fn an_exact_half_rounds_toward_the_value_now_held() {
     assert_eq!(moved.recipe.tagmata[0].segments, segments + 1);
 }
 
-/// A line with a policy, its members each with a draw of their own.
 fn minded() -> (Session, Key) {
     let mut g = Founding {
         seed: 11, sites: 4, population: 48, cohort_size: 4, lineages: 3, ecology: true,
@@ -236,7 +214,6 @@ fn drawn_members_with_young_pull_the_policy_to_their_expression() {
     let total: i128 = w.values().map(|&v| i128::from(v)).sum();
     let sum: i128 = w.iter().map(|(id, &v)| i128::from(v) * i128::from(express(id).priority)).sum();
     let moved = drift::policy(&s.sim, &line, SINCE).expect("the policy moves");
-    // Nearest to the weighted mean, whichever way a half goes.
     assert!((2 * (i128::from(moved.priority) * total - sum)).abs() <= total);
     let mut sums = vec![0i128; had.drives.len()];
     for (id, &v) in &w {
@@ -250,7 +227,6 @@ fn drawn_members_with_young_pull_the_policy_to_their_expression() {
     assert!(moved != had, "the members' draws pulled it");
     let sent = drift::commands(&s.sim, &line, SINCE);
     assert!(sent.contains(&Command::Policy { lineage: line.clone(), policy: moved }));
-    // With no draws there is nothing to average but the policy itself.
     for g in s.sim.state.population.groups.values_mut() {
         g.entity_mut().drawn = None;
     }
@@ -305,7 +281,6 @@ fn playing(seed: u64, on: bool) -> Interim {
     let start = Start { within: 0, epochs: 1, ..Start::default() };
     let mut i = Interim::found(g, start, Mode::Creative, PACE, Execution::Individuals).unwrap();
     i.ending.since = i.session.sim.state().tick;
-    // The played line founds a policy, each member drawing around it.
     let played = i.session.sim.plays(i.participant).unwrap();
     let line = i.session.sim.state().population.get(played).unwrap().lineage.clone();
     let found = policy::founding(&i.session, &line);
@@ -328,7 +303,6 @@ fn the_played_line_drifts_at_a_boundary_too() {
         }
         assert!(fired, "a boundary fired");
         let now = i.session.sim.state().lineages[&line].policy.clone().unwrap();
-        // Its members drew around the policy, so their average is not it.
         assert_eq!(now != had, on, "the played line's template drifted: {on}");
     }
 }
@@ -358,7 +332,6 @@ fn a_run_with_the_rule_on_replays_to_the_same_hash() {
     }
 }
 
-/// The group at `id` drew an absence at each of `n` segments of tagma 0.
 fn lack(s: &mut Session, id: Id, n: u8) {
     s.sim.state.population.groups.get_mut(&id).unwrap().entity_mut().absent = (0..n).map(|k| (0, k)).collect();
 }
@@ -371,8 +344,6 @@ fn odds(s: &Session, line: &str) -> [u32; 2] {
     template(s, line).recipe.absence
 }
 
-/// A world with the rule on, and a developing line whose tagmata could
-/// draw an absence, its first two groups alive with the young given.
 fn lacking(young: [u64; 2]) -> (Session, Key, [Id; 2]) {
     let (mut s, _, _) = world(true);
     uniform(&mut s);
@@ -391,20 +362,17 @@ fn lacking(young: [u64; 2]) -> (Session, Key, [Id; 2]) {
     (s, line, [ids[0], ids[1]])
 }
 
-/// How many tagmata of the line's recipe could draw an absence.
 fn eligible(s: &Session, line: &str) -> u128 {
     let rules = &s.sim.genesis().rules;
     template(s, line).recipe.tagmata.iter().filter(|t| crate::development::may_lack(rules, t)).count() as u128
 }
 
-/// A seed whose soma draws an absence from the line's recipe.
 fn lacking_seed(s: &Session, line: &str) -> u64 {
     let (rules, d) = (&s.sim.genesis().rules, template(s, line));
     (0..4000).find(|&seed| !crate::development::soma(rules, &d.recipe, seed).absent.is_empty())
         .expect("a seed that draws an absence")
 }
 
-/// A newborn's drawn absences, as developed on arrival, under the rule as given.
 fn arrive(on: bool) -> [Vec<(u8, u8)>; 2] {
     let (mut s, line, _) = lacking([0, 0]);
     rule(&mut s, on);

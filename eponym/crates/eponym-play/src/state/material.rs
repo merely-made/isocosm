@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native item custody with game-owned in-site placement (ruling 776).
-
 use crate::founding::{CARRIES, DROP};
 use crate::identity::{SubjectId, Tick};
 use crate::{GameError, GameEvent, ItemError, ItemId, ItemLocation, WorldError};
@@ -10,8 +5,6 @@ use crate::{GameError, GameEvent, ItemError, ItemId, ItemLocation, WorldError};
 use super::GameState;
 
 impl GameState {
-    /// Recipe-profile worlds price custody by accepted native matter. The
-    /// old profile keeps its original nominal carry rule and saved balance.
     pub(super) fn check_item_capacity(
         &self, subject: SubjectId, item: ItemId,
     ) -> Result<(), GameError> {

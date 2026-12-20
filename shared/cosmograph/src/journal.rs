@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What an advance changed, kept so a refused advance can put the world back
-//! as it was (ruling 237). An advance used to run on a copy of the whole
-//! simulation and keep the copy only on success; now it runs on the world
-//! itself and notes, before each first change, what stood there.
-
 use crate::{
     population::{Cohort, Population},
     schema::*,
@@ -13,9 +5,6 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The volume as the sim holds it: stores, hunk tables, books, the
-/// conjurations that expire, severed parts, section damage, emitters,
-/// waiting pushes and the cell grain.
 #[derive(Clone, Debug)]
 struct Space {
     stores: BTreeMap<Id, isometer_space::store::SiteStore<u8>>,
@@ -65,27 +54,20 @@ pub(crate) struct Journal {
     edits: usize,
     next_id: Id,
     notes: usize,
-    /// Each stored group as it stood before its first change, by first
-    /// identity; `None` where no group started.
     groups: BTreeMap<Id, Option<Cohort>>,
     sites: BTreeMap<Id, Site>,
-    /// Whether each relation held before its first change.
     relations: BTreeMap<Relation, bool>,
     polities: BTreeSet<Id>,
     changed_polities: BTreeMap<Id, Polity>,
     record: Option<hagiograph::Record<Key, Id>>,
     events: BTreeSet<Key>,
-    /// The nudges as they stood before an answer was written.
     nudges: Option<Vec<crate::directing::Nudge>>,
     attention: crate::attention::Windows,
     spreads: crate::spread::Spreads,
     projects: crate::projects::Projects,
     institutions: crate::institutions::Records,
     spatial_poses: BTreeMap<Id, crate::spatial::foraging::Resident>,
-    /// The site stores, hunk tables and books as they stood before the
-    /// advance's first edit.
     space: Option<Space>,
-    /// Debug builds keep the whole world too, to check each rollback.
     #[cfg(debug_assertions)]
     before: Box<State>,
 }
@@ -155,7 +137,6 @@ impl Journal {
         self.events.insert(id.clone());
     }
 
-    /// Puts back everything the advance changed.
     pub(crate) fn rollback(self, s: &mut State) {
         s.tick = self.tick;
         s.spatial_poses = self.spatial_poses;

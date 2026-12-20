@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Structural admission of the authored native affinity law. This does
-//! not certify ecological reachability or manufacture favoured crossings.
-
 use crate::{Result, rules::{Affinity, AccountKind}, simulation::Genesis};
 
 impl Affinity {
@@ -16,8 +10,6 @@ impl Affinity {
     }
 }
 
-/// Priced edits transfer this exact stock without conversion (403, 739).
-/// Its declared material lineage therefore cannot relabel that stock's nis.
 pub(crate) fn validate_material_provenance(g: &Genesis) -> Result<()> {
     for material in &g.world.materials {
         let (Some(_), Some(account)) = (&material.density, &material.account) else { continue; };

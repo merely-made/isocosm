@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The seed-7 timed-action fixture world: one home for every consumer.
-//!
-//! The producer tests, session host, timed-action host and glyph tests
-//! share this native founding. Its level practice lane is an accepted
-//! material edit; no body position or contact result is supplied by hand.
-
 use crate::identity::{BodyRevisionId, SubjectId, Tick};
 use cosmograph::lineage::SpeciesId;
 use isometer_core::PartId;
@@ -27,8 +18,6 @@ pub struct Fixture {
     pub action: TimedActionSession,
     pub keeper: SubjectId,
     pub target: SubjectId,
-    /// The dressing the target carries, then wears on part 2. A strike that
-    /// severs that part drops it at the target's feet.
     pub target_item: ItemId,
     pub combat_rules: CombatRules,
 }
@@ -44,12 +33,8 @@ fn lateral_radius(game: &GameState, subject: SubjectId) -> i32 {
 }
 
 impl Fixture {
-    /// The charged volley the binary's smoke sequence runs, which severs the
-    /// target's native limb. Returns the parts the target lost.
     pub fn sever_target_limb(&mut self) -> Vec<PartId> {
         self.action.prepare(Direction::Right).expect("prepare");
-        // Part 1 is the keeper's native +X limb. Part 2 extends toward -X,
-        // so a rightward sweep from it can stop short despite body clearance.
         self.action.join(PartId(2)).expect("join second limb; prepare already selected part 1");
         let start = self.action.action().expect("open action").last_tick;
         for step in 1..=4 {
@@ -175,14 +160,10 @@ pub fn timed_action_world() -> Fixture {
     build_timed_action_world(crate::MotionSolver::STILL, None, false)
 }
 
-/// The same world, its motion solved by `solver`; the plain fixture admits
-/// motion steps without moving, the sim linking no solver (ruling 597).
 pub fn timed_action_world_solving(solver: crate::MotionSolver) -> Fixture {
     build_timed_action_world(solver, None, false)
 }
 
-/// Opt-in variant for native external-volley tests. The default fixture stays
-/// exactly two bodies so its occlusion and severance controls remain stable.
 pub fn timed_action_world_solving_with_practice_striker(solver: crate::MotionSolver) -> Fixture {
     build_timed_action_world(solver, Some(false), false)
 }
@@ -191,19 +172,14 @@ pub fn timed_action_world_with_practice_striker() -> Fixture {
     build_timed_action_world(crate::MotionSolver::STILL, Some(false), false)
 }
 
-/// Opt-in practice actor founded at the non-played target for world-harm
-/// tests; ordinary shared fixture geometry remains unchanged.
 pub fn timed_action_world_with_practice_striker_at_target() -> Fixture {
     build_timed_action_world(crate::MotionSolver::STILL, Some(true), false)
 }
 
-/// The same world played in rounds (case 1102): the sim ticks only at a
-/// minute intent, and poses are handed back there.
 pub fn timed_action_world_in_rounds() -> Fixture {
     build_timed_action_world(crate::MotionSolver::STILL, None, true)
 }
 
-/// The rounds world with the host's solver.
 pub fn timed_action_world_in_rounds_solving(solver: crate::MotionSolver) -> Fixture {
     build_timed_action_world(solver, None, true)
 }
@@ -216,8 +192,6 @@ fn build_timed_action_world(
     build_timed_fixture(World::generate(7, WorldConfig::default()).unwrap(), solver, practice_at_target, rounds, |_| {})
 }
 
-/// Three separately playable subjects in an authored world. Without an actual
-/// deed of trust, a deceased player's successor is a free visible denizen.
 pub(super) fn cooperative_rounds() -> Fixture {
     use cosmograph::social::{CompanionPolicy, CompanionRule, Direction, Range, StandingRule};
     let config = WorldConfig::default();
@@ -231,7 +205,6 @@ pub(super) fn cooperative_rounds() -> Fixture {
     });
     let world = World::from_genesis(7, config, crate::world::GENERATOR_VERSION, genesis, cosmograph::schema::Movement::Journey, Vec::new()).unwrap();
     build_timed_fixture(world, crate::MotionSolver::STILL, Some(false), true, |game| {
-        // A player's native window needs the striker's initial patch as well as its authored pose.
         let striker = crate::fixtures::native_severing::STRIKER;
         let toward = game.movement().position(striker).unwrap();
         apply(game, |tick| GameIntent::Move { tick, subject: striker, toward });
@@ -244,10 +217,6 @@ fn build_timed_fixture(mut world: World, solver: crate::MotionSolver, practice_a
     if rounds {
         world = world.in_rounds().expect("a fresh world takes the rounds marker");
     }
-    // Keep the native bodies apart on a level practice lane. The generated
-    // dressing starts on a hill; widening the old spacing otherwise puts the
-    // target three cells below a horizontal strike. Author the actual Ground
-    // before arrivals, so items, stances, contact and replay agree.
     let top = world.ground().surface(0, 0).unwrap();
     let floor = (0..=40).filter_map(|x| world.ground().surface(x, 0)).min().unwrap() + 1;
     let edit = isometer_space::Edit {
@@ -390,8 +359,6 @@ fn apply(game: &mut GameState, intent: impl FnOnce(Tick) -> GameIntent) {
     game.apply(intent(tick)).expect("fixture intent");
 }
 
-/// The movement-rules revision the keeper's authored profile selects, as
-/// `bin/timed_action/support.rs` computes it.
 pub fn motion_rules(game: &GameState, subject: SubjectId) -> MotionRules {
     MotionRules {
         revision: if game.movement_profile(subject).is_some() {
@@ -403,8 +370,6 @@ pub fn motion_rules(game: &GameState, subject: SubjectId) -> MotionRules {
     }
 }
 
-/// One recorded fixed motion step for a subject, the same path the
-/// timed-action host's movement keys take.
 pub fn advance_motion(session: &mut Session, subject: SubjectId, input: crate::MotionInput) {
     let game = session.game();
     let pose = game.movement().pose(subject).expect("pose");
@@ -422,8 +387,6 @@ pub fn advance_motion(session: &mut Session, subject: SubjectId, input: crate::M
         .expect("recorded motion step");
 }
 
-/// One recorded minute of a subject's motion (case 1120): the runs stepped
-/// locally to their end pose, then recorded as one intent.
 pub fn advance_minute(session: &mut Session, subject: SubjectId, runs: Vec<crate::MotionRun>) {
     let game = session.game();
     let rules = MotionRules::default();
@@ -437,9 +400,6 @@ pub fn advance_minute(session: &mut Session, subject: SubjectId, runs: Vec<crate
         .expect("recorded minute of motion");
 }
 
-/// Publishes one canon revision into accepted history, the world fact a
-/// hagioglyph reading follows. The cause is the caller's: an authored label
-/// is a fixture control, while a promotion needs its condition receipt.
 pub fn revise_canon(session: &mut Session, revision: u64, seed: u64, cause: CanonRevisionCause) {
     let tick = session.game().next_tick();
     session
@@ -452,14 +412,6 @@ pub fn revise_canon(session: &mut Session, revision: u64, seed: u64, cause: Cano
         .expect("accepted canon revision");
 }
 
-/// The demonstration glyph canon the session host's acquisition journal reads
-/// against, and the rules that bind it to the played subject.
-///
-/// **This is a fixture, not a world canon.** Eponym has no authored glyph
-/// correspondence; these seven ids and effects are plain placeholder words
-/// chosen to make the journal legible in the window, and the effect ids are
-/// references the reading never executes. A real canon is a design decision
-/// this lane does not make.
 pub fn demonstration_canon() -> CanonSpec {
     let glyph = |id: &str, display: &str, effect: &str| GlyphDefinition {
         id: format!("paredros-fixture:{id}"),
@@ -484,7 +436,6 @@ pub fn demonstration_canon() -> CanonSpec {
     }
 }
 
-/// One grant per accepted event kind the played subject can produce here.
 pub fn demonstration_rules(subject: SubjectId) -> GlyphRules {
     let grant = |event, glyph: &str| EventGrant {
         event,

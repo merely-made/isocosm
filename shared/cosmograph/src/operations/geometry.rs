@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Actual cells, native placement and the ruled ray bound a returned edit.
-
 use serde::{Deserialize, Serialize};
 use isometer_space::{Atlas, Edit, Op, Shape, places::{Places, Rules, ray}};
 use crate::{Result, schema::Key, simulation::Simulation};

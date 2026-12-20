@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::app::reading::CommittedSubject;
 use cambium_rootstock::{PreparedPresentationObserver, PresentedFrame};
@@ -30,8 +27,6 @@ pub(super) fn profile_camera_key(key: &Key, phase: &str) {
     }
 }
 
-/// Product facts belong to the candidate's prepare cut. They are never read
-/// back out of mutable State when GPU validation completes later.
 pub(super) struct Facts {
     pub subject: Option<CommittedSubject>,
     pub picture: Option<Rc<crate::borrowed_section::Snapshot>>,
@@ -94,8 +89,6 @@ impl State {
         self.host.frames += 1;
         self.host
             .mark_continuation_presented(accepted.facts.continuation.clone());
-        // A newer desired selection stays pending; validation of A must not
-        // expire B merely because only A has reached the presentation boundary.
         let same_cut = self
             .committed
             .as_ref()

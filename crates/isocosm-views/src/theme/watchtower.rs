@@ -1,5 +1,3 @@
-//! Starter-campaign appearance, baked once and shared by rebuilt stylesheets.
-
 use std::sync::OnceLock;
 
 pub(super) fn css() -> &'static str {

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A round's foreground (cases 1080 to 1084): the set a participant's round
-//! steps, capped by a world rule, and the minute's handback, checked by the
-//! sim's invariants, published when accepted and recorded either way.
-
 use cosmograph::{
     Command, Execution, Founding, Session,
     attention::{Region, WindowAttention},
@@ -16,19 +9,14 @@ use cosmograph::{
 };
 use std::collections::BTreeMap;
 
-/// Seed 8's played world (seed 7's under case 1106's floor founds no posed
-/// deliberative critter) with whole-body stands (`embodiment::declare`),
-/// a posed deliberative founder taken up and its tile framed.
 fn framed(cap: Option<u32>) -> (Session, Id, Id) {
     framed_with(cap, false)
 }
 
-/// The same, on the whole-site habitat's stands where `habitat` (v6).
 fn framed_with(cap: Option<u32>, habitat: bool) -> (Session, Id, Id) {
     framed_ruled(cap, habitat, |_| {})
 }
 
-/// The same, its genesis rules then set by `rule`.
 fn framed_ruled(cap: Option<u32>, habitat: bool, rule: impl FnOnce(&mut cosmograph::simulation::Genesis)) -> (Session, Id, Id) {
     let mut g = Founding {
         seed: 8, population: 256, sites: 6, ecology: true, bodies: Some(Bodies::default()),
@@ -52,7 +40,6 @@ fn framed_ruled(cap: Option<u32>, habitat: bool, rule: impl FnOnce(&mut cosmogra
     (s, p, critter)
 }
 
-/// One spatial minute, refusing every birth placement it asks for.
 fn minute(s: &mut Session, handbacks: &[Handback]) {
     let mut births = Vec::new();
     loop {
@@ -64,7 +51,6 @@ fn minute(s: &mut Session, handbacks: &[Handback]) {
     }
 }
 
-/// The critter's handback to another supported stance in its site.
 fn moved(s: &Session, critter: Id) -> Handback {
     let sim = &s.sim;
     let t = sim.genesis().rules.spatial_templates.clone().unwrap();
@@ -116,7 +102,6 @@ fn a_refused_handback_leaves_the_source_unchanged_and_is_recorded() {
     let mut stale = moved(&s, critter);
     stale.body_revision += 1;
     let mut far = moved(&s, critter);
-    // The farthest other body posed at the critter's site.
     let site = s.sim.state().spatial_poses[&critter].site;
     let at = far.geometry.pose.at;
     let food = s.sim.state().spatial_poses.iter().filter(|(id, r)| **id != critter && r.site == site)
@@ -137,9 +122,6 @@ fn a_refused_handback_leaves_the_source_unchanged_and_is_recorded() {
     }
 }
 
-/// Twelve spatial minutes recorded before rounds existed (at `c8df9563`):
-/// the optional handback field leaves an older save's bytes and hash as
-/// they were.
 #[test]
 fn an_older_spatial_save_keeps_its_bytes_and_hash() {
     let bytes = include_bytes!("fixtures/spatial_minutes_before_1080.json");
@@ -151,12 +133,6 @@ fn an_older_spatial_save_keeps_its_bytes_and_hash() {
     assert_eq!(serde_json::to_vec(&s.save()).unwrap(), bytes.to_vec(), "saving again writes the same bytes");
 }
 
-/// The cost of one foreground step per body (case 1082), in release:
-/// `cargo test --release --offline --test foreground_1080 -- --ignored --nocapture step_cost`.
-/// A step here is what each body needs each sixtieth of a second: the
-/// stances a column offers (`places::steps`), the whole-body stance check on
-/// the next pose (`embodiment::check_member`) and its clearance from the
-/// other bodies posed beside it.
 #[test]
 #[ignore = "a release measurement; run explicitly"]
 fn step_cost() {
@@ -175,8 +151,6 @@ fn step_cost() {
         let others: Vec<_> = sim.state().spatial_poses.iter().filter(|(o, q)| **o != id && q.site == r.site)
             .filter_map(|(o, q)| embodiment::boxes(sim.state().population.get(*o)?.body.as_ref()?, &q.pose).ok())
             .flatten().collect();
-        // The held pose passes every check, so each check runs whole rather
-        // than stopping at an early refusal.
         assert!(embodiment::check_member(sim, &geometry.volume, e, &r.pose).is_ok(), "body {id} stands");
         for _ in 0..rounds {
             let next = r.pose.clone();
@@ -192,8 +166,6 @@ fn step_cost() {
             steps += 1;
         }
     }
-    // An upper bound for a step that must re-plant its feet: the nearest
-    // balanced stance by the search arrivals and settling use (D38).
     let mut planted = std::time::Duration::ZERO;
     for &id in &bodies {
         let r = &sim.state().spatial_poses[&id];
@@ -210,9 +182,6 @@ fn step_cost() {
         {:.0} bodies fill a 60 Hz frame", bodies.len(), per(columns), per(stances), per(clear), total, 1e6 / 60.0 / total);
 }
 
-/// Cases 1098 and 1099: in a world whose templates admit at cell grain, a
-/// body that holds a patch but no pose is posed by its first handback, on
-/// a clear root and eye inside one patch; without a patch it is refused.
 #[test]
 fn a_first_handback_poses_a_patched_body_at_cell_grain() {
     let g = Founding {
@@ -249,14 +218,11 @@ fn a_first_handback_poses_a_patched_body_at_cell_grain() {
     assert_eq!(restored.sim.state_hash(), s.sim.state_hash());
 }
 
-/// Case 1113: with world speeds a handback lands no farther from the held
-/// pose than the body walks in a tick; without them it keeps no such bound.
 #[test]
 fn a_handback_beyond_a_ticks_walk_is_refused() {
     let crawl = cosmograph::speed::Speed { baseline: 1, leg: 1, legless: 1 };
     let (mut slow, _, critter) = framed_ruled(None, false, |g| g.rules.speed = Some(crawl));
     let (mut free, _, _) = framed_ruled(None, false, |g| g.rules.speed = None);
-    // The same handback, moved to a stand of its site four or more cells off.
     let near = moved(&slow, critter);
     let held = slow.sim.state().spatial_poses[&critter].pose.at;
     let t = slow.sim.genesis().rules.spatial_templates.clone().unwrap();

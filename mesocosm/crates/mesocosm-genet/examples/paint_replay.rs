@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Replay a captured real document without laying out or shaping it again.
-//! Usage: paint_replay PACKET.paintlist CAPTURE.png REPLAY.png
-//! Prints a JSON receipt. An empty/invalid font palette, missing glyph face,
-//! changed positioned glyphs, or external GPU reference is an error.
-
 use paint_list_api::{PaintCmd, PaintEnvelope};
 use std::{collections::HashMap, error::Error, fs::File, io::BufReader, path::Path};
 
@@ -67,8 +59,6 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("paint packet failed lossless postcard round trip".into());
     }
     let (text_runs, glyph_count) = validate(&envelope)?;
-    // Positive control: a palette-free packet must be rejected before booting
-    // a GPU, even though all of its positioned glyph commands remain intact.
     let mut broken = envelope.clone();
     broken.fonts.clear();
     if validate(&broken).is_ok() {

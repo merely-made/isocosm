@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Retained GPU resources and the caller-encoded frame boundary.
-
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
 #[cfg(target_arch = "wasm32")]
@@ -89,8 +81,6 @@ struct CaptureResources {
     padded_bytes_per_row: u32,
 }
 
-/// The retained lens. It owns presentation resources, while its caller owns
-/// the simulation, frame encoder, target, and submission.
 pub struct Lens {
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -175,8 +165,6 @@ impl Lens {
             label: Some("lens grade layout"),
             entries: &[texture(0), sampling(1), texture(2), uniform(3)],
         });
-        // The pose array size is the Rust cap, injected rather than written
-        // twice: a drift between the two layouts is a silent misread.
         let heightfield_source = format!(
             "const POSE_PAIRS = {};\n{}",
             MAX_CAPSULES * 2,
@@ -283,8 +271,6 @@ impl Lens {
         self.grade_bind = None;
     }
 
-    /// Encode the heightfield pass and grade into a caller-owned target. The caller submits
-    /// the encoder, so this composes with netrender and other same-device work.
     pub fn encode(
         &mut self,
         encoder: &mut wgpu::CommandEncoder,
@@ -336,7 +322,6 @@ impl Lens {
         Ok(diagnostics)
     }
 
-    /// Capture a frame through the live encode path and read back RGBA bytes.
     pub fn capture(&mut self, input: FrameInput<'_>) -> Result<Capture, LensError> {
         if self.output_format != FRAME_FORMAT {
             return Err(LensError::CaptureFormat(self.output_format));
@@ -401,12 +386,10 @@ impl Lens {
         })
     }
 
-    /// Static-map compatibility wrapper retained for the existing receipts.
     pub fn render(&mut self, maps: &BiomeMaps, flight: &Flight, grade: &Grade) -> Vec<u8> {
         self.render_with(maps, flight, grade, None)
     }
 
-    /// Static-map compatibility wrapper retained for the existing receipts.
     pub fn render_with(
         &mut self,
         maps: &BiomeMaps,

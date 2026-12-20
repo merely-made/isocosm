@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Which traits express a glyph, per canon revision. Data only: nothing here
-//! reads a body, resolves a trait to a product type, draws a mark or grants
-//! anything. A product maps a trait id onto its own bearer and does the
-//! reading; this crate owns the table the claim is written in.
-
 use crate::{
     Canon, DEFAULT_MAX_EXPRESSIONS, DEFAULT_MAX_JSON_BYTES, DEFAULT_MAX_TRAITS_PER_GLYPH, GlyphId,
     SCHEMA_VERSION, identifier,
@@ -16,10 +8,6 @@ use std::{
     sync::Arc,
 };
 
-/// An opaque product trait identity, `namespace:local`. The kernel never
-/// resolves it; a product maps it to its own bearer type. Byte-compatible
-/// with a qualified process id by construction, so nothing is converted at
-/// the boundary.
 pub type TraitId = String;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,11 +25,6 @@ impl Default for ExpressionLimits {
     }
 }
 
-/// One base glyph and the traits that express it, in this canon revision.
-///
-/// **Disjunction.** Any one of these expressing the glyph is enough; a
-/// conjunction is an authored claim needing its own vocabulary and is not
-/// admitted here.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GlyphExpression {
@@ -54,17 +37,12 @@ pub struct GlyphExpression {
 pub struct ExpressionSpec {
     pub version: u32,
     pub id: String,
-    /// The canon revision this table was authored against. `covers` requires
-    /// the two to agree, so a table cannot be read against a canon it does
-    /// not describe.
     pub canon_revision: u64,
     pub entries: Vec<GlyphExpression>,
     #[serde(default)]
     pub limits: ExpressionLimits,
 }
 
-/// An admitted table: the immutable spec plus both indices, built exactly as
-/// [`Canon`] is built. Many-to-many in both directions.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "ExpressionSpec", into = "ExpressionSpec")]
 pub struct ExpressionTable {
@@ -89,9 +67,6 @@ impl ExpressionTable {
             if !glyphs.insert(entry.glyph.as_str()) {
                 return Err("duplicate glyph in expression table".into());
             }
-            // Empty is a refusal here, never a silent answer at `traits_of`:
-            // a glyph nothing expresses is an authoring mistake, not a glyph
-            // that happens to be unembodiable.
             if entry.traits.is_empty() || entry.traits.len() > spec.limits.traits_per_glyph {
                 return Err(format!(
                     "glyph {} requires 1..{} expressing traits",
@@ -128,8 +103,6 @@ impl ExpressionTable {
         &self.spec
     }
 
-    /// The traits that express this glyph. Empty only for a glyph the table
-    /// does not carry; an admitted entry always has at least one.
     pub fn traits_of(&self, glyph: &str) -> &[TraitId] {
         self.by_glyph
             .get(glyph)
@@ -137,8 +110,6 @@ impl ExpressionTable {
             .unwrap_or_default()
     }
 
-    /// The inverse: every glyph this trait expresses, in table order. One
-    /// trait expressing several glyphs is expected, not an error.
     pub fn glyphs_of(&self, trait_id: &str) -> &[GlyphId] {
         self.by_trait
             .get(trait_id)
@@ -146,9 +117,6 @@ impl ExpressionTable {
             .unwrap_or_default()
     }
 
-    /// Every base in `canon` has an expressing trait, and the revisions
-    /// agree. Pure validation, mirroring `EffectPack::covers`; it expresses
-    /// nothing and changes neither side.
     pub fn covers(&self, canon: &Canon) -> Result<(), String> {
         if canon.spec().revision != self.spec.canon_revision {
             return Err(format!(
@@ -165,15 +133,6 @@ impl ExpressionTable {
         Ok(())
     }
 
-    /// A new revision in which each glyph's trait set has moved to another
-    /// glyph.
-    ///
-    /// **Saved, never rerun.** A world permutes the authored table once and
-    /// pins the result into its own definition, exactly as the canon
-    /// correspondence is pinned; rerunning it on an inhabited world would
-    /// change what its bodies already embody. Seeded SplitMix64 plus
-    /// rejection-sampled Fisher-Yates, reproducible and not secure — the same
-    /// draw [`Canon::shuffled`] makes, so the two permutations are comparable.
     pub fn shuffled(&self, seed: u64, canon_revision: u64) -> Result<Self, String> {
         if canon_revision <= self.spec.canon_revision {
             return Err("shuffle requires a newer canon revision".into());

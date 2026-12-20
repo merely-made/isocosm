@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A founded world's sites, read across to isometer's lift. The world map,
-//! each site's skeleton and the material table stay the sim's; lifting a
-//! site into voxels is isometer's (ruling 701), through `Atlas`.
-
 use crate::{
     Result,
     rules::Skeleton,
@@ -14,7 +7,6 @@ use crate::{
 use isometer_space::{Atlas, Border, Materials};
 use std::collections::BTreeMap;
 
-/// A world's sites read as terrain.
 #[derive(Clone, Copy)]
 pub struct View<'a> {
     pub seed: u64,
@@ -22,19 +14,14 @@ pub struct View<'a> {
     pub footprint: Footprint,
     pub skeleton: &'a Skeleton,
     pub materials: &'a [Material],
-    /// The running state's hunk tables, whose content edits by content
-    /// and the occupancy view read; none for genesis alone.
     pub hunks: Option<&'a BTreeMap<Id, isometer_space::hunks::HunkTable>>,
 }
 
 impl<'a> View<'a> {
-    /// A founded world's terrain, when it has an outline and a skeleton.
     pub fn of(genesis: &'a Genesis) -> Result<Self> {
         Self::over(genesis, &genesis.sites)
     }
 
-    /// The same world with its sites as `sites` holds them, as a running
-    /// state does.
     pub fn over(genesis: &'a Genesis, sites: &'a BTreeMap<Id, Site>) -> Result<Self> {
         Ok(Self {
             seed: genesis.seed,
@@ -61,7 +48,6 @@ impl<'a> View<'a> {
             .ok_or_else(|| "a site without its skeleton".into())
     }
 
-    /// The id the world's material table gives `key`.
     fn material(&self, key: &str) -> Result<u8> {
         self.materials
             .iter()
@@ -126,8 +112,6 @@ impl Atlas for View<'_> {
         })
     }
 
-    /// Content any site's hunk table holds by `at`: an address names the
-    /// same voxels wherever it is read, across a border too.
     fn content(&self, at: isometer_core::VolumeRef) -> Option<&isometer_core::hunk::HunkContent> {
         self.hunks?.values().find_map(|t| t.contents.get(&at).map(|(c, _)| c))
     }
@@ -135,8 +119,6 @@ impl Atlas for View<'_> {
 
 #[cfg(test)]
 mod tests {
-    /// The lift kept its bytes when it moved only if isometer draws as the
-    /// sim does.
     #[test]
     fn the_lift_draws_as_the_sim_does() {
         for seed in [0, 7, u64::MAX] {

@@ -1,12 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Result, schema::Tick, simulation::State};
 use std::collections::BTreeSet;
 
-/// Explicitly offered overflow on one of the source site's authored routes.
-/// Automatic multi-route allocation remains separate from this admission.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Dispatch { pub route: usize, pub offered: u64 }
 
@@ -19,8 +14,6 @@ fn route_origin(state: &State, at: Substrate) -> Result<Option<u64>> {
     })
 }
 
-/// The independent explicit-offer kernel; native commands resolve their
-/// capacity and route shares from world rules instead of trusting these values.
 pub fn overflow(state: &mut State, identity: &Identity, from: u64, capacity_mg: u64,
     dispatch: &[Dispatch]) -> Result<u64> {
     overflow_at(state, identity, Substrate::Site(from), capacity_mg, dispatch)
@@ -64,8 +57,6 @@ pub fn overflow_at(state: &mut State, identity: &Identity, at: Substrate, capaci
     Ok(sent)
 }
 
-/// Native capacity feeds equal route offers; only transmitted whole
-/// milligrams leave. Division and transmission remainders remain at source.
 pub fn resolved_overflow(state: &mut State, rules: &crate::rules::Rules,
     identity: &Identity, from: u64) -> Result<u64> {
     resolved_overflow_at(state, rules, identity, Substrate::Site(from))
@@ -81,11 +72,8 @@ fn resolved_overflow_inner(state:&mut State, rules:&crate::rules::Rules, identit
     let limit = capacity(state, rules, at, identity)?;
     let excess = held(state, at, identity)?.saturating_sub(limit);
     if excess == 0 { return Ok(0); }
-    // A travelling host is not an origin resident. It keeps all excess until
-    // a real native arrival makes its outgoing site routes available.
     let Some(from) = route_origin(state, at)? else { return Ok(0); };
     let site = state.sites.get(&from).ok_or("unknown overflow source")?;
-    // 831: routes unable to transmit receive no share of the excess.
     let eligible: Vec<usize> = site.routes.iter().enumerate()
         .filter_map(|(index, route)| (route.transmission != 0).then_some(index)).collect();
     if eligible.is_empty() { return Ok(0); }
@@ -116,9 +104,6 @@ pub(crate) fn stocks(state: &State) -> Vec<(Substrate, Identity)> {
     sources.into_iter().collect()
 }
 
-/// Called on a candidate after native effects, before conservation and
-/// publication. Growth/arrival or a lower resolved capacity triggers spill;
-/// unrelated commands and advance partitioning do not repeatedly send stocks.
 pub fn dispatch_changed(before: &State, state: &mut State, rules: &crate::rules::Rules) -> Result<u64> {
     dispatch_changed_except(before, state, rules, &BTreeSet::new())
 }
@@ -158,8 +143,6 @@ pub(crate) fn dispatch_changed_except(before: &State, state: &mut State, rules: 
     Ok(sent)
 }
 
-/// Every due destination credit succeeds before any arrival is published.
-/// Failed credits retain the entire original queue and every source ledger.
 pub fn settle(state: &mut State, until: Tick) -> Result<u64> {
     let mut ids = BTreeSet::new();
     let mut indexes = BTreeSet::new();

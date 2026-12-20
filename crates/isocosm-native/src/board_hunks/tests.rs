@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::{Command, schema::EditBy};
 use cosmograph_overlay::EntityHandle;
@@ -81,8 +78,6 @@ fn release(session: &mut Session, site: u64) -> i64 {
     let atlas = session.sim.atlas().unwrap();
     let rock = atlas.materials().unwrap().rock;
     let top = store::Baseline::of(&atlas, site).unwrap().top(32, 32);
-    // Cut out the base of a five-cell pillar. Its upper end becomes a
-    // new loose piece with no prior board identity.
     edit(
         session,
         site,
@@ -133,7 +128,6 @@ fn viewed_site_uses_the_actual_host_handback_and_checks_its_end() {
 fn new_island_falls_in_one_admission_but_the_target_is_its_resting_cell() {
     let table = table::table_with_native_geometry();
     let mut session = table.world.read(Session::clone).unwrap();
-    // A site outside any participant's view takes the integer settle.
     let site = *session
         .sim
         .state()

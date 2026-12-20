@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The perspective projection answers as the slab does (cases 1131, 1140):
-//! the traced ray and the rastered pixel agree, the cull keeps what is in
-//! view and drops what is not, and the presets frame what they say.
-
 use super::*;
 use crate::bodies::placement::intersects;
 
@@ -42,9 +35,6 @@ fn the_matrix_and_the_ndc_query_agree_and_depth_spans_near_to_far() {
     assert_eq!(camera.ndc_of(ahead(camera, 0.0, 0.0, -1.0)), None, "behind the eye is nowhere on screen");
 }
 
-/// A voxel's traced hit and its rastered pixel are the same pixel: the ray
-/// through the pixel a point rasters to passes within that pixel's own
-/// footprint of the point.
 #[test]
 fn the_traced_ray_and_the_rastered_pixel_coincide() {
     for camera in [
@@ -61,7 +51,6 @@ fn the_traced_ray_and_the_rastered_pixel_coincide() {
             let to = [0, 1, 2].map(|i| point[i] - origin[i]);
             let along = dot(to, direction);
             let miss = [0, 1, 2].map(|i| to[i] - direction[i] * along);
-            // One pixel's width at the point's depth.
             let z = dot([0, 1, 2].map(|i| point[i] - camera.centre[i]), camera.basis()[2]);
             let pixel = 2.0 * frustum.tan[1] * z / SIZE[1] as f32;
             assert!(dot(miss, miss).sqrt() <= pixel, "{point:?}: ray misses by more than a pixel");
@@ -70,8 +59,6 @@ fn the_traced_ray_and_the_rastered_pixel_coincide() {
     }
 }
 
-/// A body just inside the frustum is kept and one just outside is culled,
-/// on every side, in the same frame.
 #[test]
 fn the_cull_keeps_what_is_in_view_and_drops_what_is_not() {
     let camera = eye_level();
@@ -91,7 +78,6 @@ fn the_cull_keeps_what_is_in_view_and_drops_what_is_not() {
         assert!(window.holds(inside) && intersects(cube(inside), window), "{inside:?} is in view");
         assert!(!window.holds(outside) && !intersects(cube(outside), window), "{outside:?} is out of view");
     }
-    // The enclosing box still holds the whole view, so residency frames it.
     let corner = ahead(camera, edge[0] * 3.0, edge[1] * 3.0, 60.0);
     let boxed = SlabWindow { frustum: None, ..window };
     assert!(boxed.holds(ahead(camera, frustum.tan[0] * 63.0, frustum.tan[1] * 63.0, 63.0)));
@@ -108,11 +94,8 @@ fn the_presets_frame_what_they_name() {
     let shoulder = SlabCamera::over_the_shoulder(target, [1.0, 0.0, 0.0], 5.0, 2.0, 1.0, 1.0, 0.05, 32.0).unwrap();
     assert!((shoulder.centre[0] - (target[0] - 5.0)).abs() < 1e-5 && (shoulder.centre[1] - 4.0).abs() < 1e-5);
     assert!(shoulder.ndc_of(target).unwrap().iter().all(|v| v.abs() < 1e-4), "the target is centred");
-    // What the slab refuses, the perspective refuses; and a near plane must
-    // be ahead of the far one.
     assert!(SlabCamera::perspective(eye, [0.0, -1.0, 0.0], 1.0, 1.0, 0.1, 10.0).is_none());
     assert!(SlabCamera::perspective(eye, [1.0, 0.0, 0.0], 1.0, 1.0, 12.0, 10.0).is_none());
     assert!(SlabCamera::perspective(eye, [1.0, 0.0, 0.0], 3.2, 1.0, 0.1, 10.0).is_none());
-    // The slab is untouched: a default camera is still a slab.
     assert_eq!(SlabCamera::new(eye, [1.0, -0.5, 0.0], 4.0, 1.0, 8.0).unwrap().projection, Projection::Slab);
 }

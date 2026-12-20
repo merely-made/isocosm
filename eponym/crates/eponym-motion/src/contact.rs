@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Small deterministic embodied-contact probe.
-//!
-//! This deliberately takes authored boxes rather than claiming ownership of
-//! generated terrain. It is a fixture-scale f32 world-unit simulation; the
-//! integer Mesocosm `Aabb` remains the durable anatomical/spatial document.
-
 mod board;
 mod math;
 mod mechanics;
@@ -21,7 +9,6 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub const FIXED_DT_SECONDS: f32 = 1.0 / 60.0;
-/// One twenty-minute fixture trace; callers save/rotate longer histories.
 pub const MAX_RECORDED_FRAMES: usize = 72_000;
 pub type Position = [f32; 3];
 
@@ -219,8 +206,6 @@ pub struct ContactSave {
 }
 
 impl ContactSave {
-    /// Encodes a record for durable storage. [`ContactWorld::restore`] remains
-    /// the admission boundary and rejects malformed decoded records.
     pub fn to_bytes(&self) -> Result<Vec<u8>, ContactError> {
         snapshot::encode(self).map_err(|_| ContactError::Decode)
     }
@@ -347,8 +332,6 @@ impl ContactWorld {
         Ok(())
     }
 
-    /// Advances exactly one 60 Hz tick. Inputs for unknown bodies are ignored,
-    /// and accepted inputs are recorded in body-id order for deterministic replay.
     pub fn step(&mut self, inputs: &[(BodyId, Input)]) -> Result<(), ContactError> {
         if !self.solids.iter().all(finite_box)
             || !self.bodies.values().all(|body| finite_body(*body))
@@ -431,8 +414,6 @@ impl ContactWorld {
         self.save_record().to_bytes()
     }
     pub fn restore(bytes: &[u8]) -> Result<Self, ContactError> {
-        // Postcard encodes the leading u8 directly. Reject old input grammars
-        // before attempting to decode their differently shaped frames.
         if let Some(&version) = bytes.first() {
             if version != 2 {
                 return Err(ContactError::UnsupportedVersion(version));

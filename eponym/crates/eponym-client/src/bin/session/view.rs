@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The document: one viewport leaf and three panels over the same session.
-
 use std::sync::LazyLock;
 
 use cambium::{AnyView, GenetCtx, GenetElement, PointerPhase, clickable, el, focusable, text};
@@ -20,7 +15,6 @@ pub(super) type Logic = fn(&SessionApp) -> Child;
 
 pub(super) fn button(label: String, class: &'static str, action: impl Fn(&mut SessionApp) + 'static) -> Child {
     let aria = label.clone();
-    // A click is a world act: it waits for a minute in flight (case 1121).
     let action = std::rc::Rc::new(action);
     Box::new(focusable(clickable(
         el("button", text(label))
@@ -33,9 +27,6 @@ pub(super) fn button(label: String, class: &'static str, action: impl Fn(&mut Se
     )))
 }
 
-/// The scene card: isomere's shared container and leaf, with the session's own
-/// key, label and selection description (M1 of the isomere plan). The card
-/// carries no overlay; the session's controls live under it, not over it.
 fn viewport(state: &SessionApp) -> Child {
     let description = state.selection_line();
     let card = ViewportCard {
@@ -48,8 +39,6 @@ fn viewport(state: &SessionApp) -> Child {
         None,
         Some(
             |state: &mut SessionApp, event: cambium::PointerEvent| match event.phase {
-                // A press both names what was clicked and begins the charge, so
-                // a mouse-only player has the same verb the keyboard has.
                 PointerPhase::Down => {
                     state.pick(event.local, event.size);
                     state.world(SessionApp::begin_charge);
@@ -77,9 +66,6 @@ fn sheet_panel(state: &SessionApp) -> Child {
         .parts
         .iter()
         .map(|part| ExaminerRow {
-            // A severed part still reads as severed while it is the selected
-            // one, which is what this panel has always done; isomere's chip
-            // keeps that and publishes the selection as `aria-pressed`.
             state_class: part.severed.then_some("severed"),
             selected: state.selected == Some((played, part.id)),
             ..ExaminerRow::new(
@@ -130,8 +116,6 @@ fn sheet_panel(state: &SessionApp) -> Child {
                 .unwrap_or_else(|| "not placed".into()),
         ));
     }
-    // isomere's shared examiner (M2 of the isomere plan). What crosses is the
-    // number this session's `PartId` wraps; the selection stays the session's.
     isomere::examiner(
         ExaminerModel {
             rows: parts,
@@ -143,20 +127,11 @@ fn sheet_panel(state: &SessionApp) -> Child {
     )
 }
 
-/// The acquisition journal, beside the subject sheet: what the played
-/// subject's accepted history has been read as, in first-acquisition order.
-///
-/// isomere's shared journal (M3 of the isomere plan). What crosses is the four
-/// pieces of text this panel already had in words; the canon, the reading and
-/// the revision stay the session's.
 fn journal_panel(state: &SessionApp) -> Child {
     let rows: Vec<JournalRow> = state
         .journal()
         .iter()
         .map(|row| JournalRow {
-            // The founding line always shows; the live line is always emitted
-            // and carries words only when the published revision moved this
-            // base, so a row cannot change height as one arrives.
             live: Some(match (&row.live_effect, &row.cause) {
                 (Some(live), Some(cause)) => format!("now {live} · {cause}"),
                 _ => String::new(),
@@ -170,8 +145,6 @@ fn journal_panel(state: &SessionApp) -> Child {
         .collect();
     isomere::journal(&JournalModel {
         rows,
-        // The summary leads: in a window this size the rows run past the fold,
-        // and the count and eligibility are the reading.
         summary: Some(("journal-summary", state.journal_summary())),
         note: Some("Nothing acquired yet. Move, strike, take, rest."),
         class: Some("panel"),
@@ -289,8 +262,6 @@ fn item_details(state: &SessionApp, id: ItemId) -> Child {
     Box::new(el("div", rows).attr("class", "reading"))
 }
 
-/// The status panel: isomere's shared stack of published lines (M3), over the
-/// same readings the timed-action host's text view prints.
 fn status_panel(state: &SessionApp) -> Child {
     isomere::status_panel(&StatusPanel {
         lines: state.status_lines(),
@@ -325,7 +296,6 @@ pub(super) fn root(state: &SessionApp) -> Child {
         el(
             "div",
             (
-                // The help line uses the keymap the session dispatches.
                 isomere::help_line("controls-help", super::KEYMAP.help()),
                 el(
                     "main",
@@ -361,10 +331,6 @@ pub(super) fn root(state: &SessionApp) -> Child {
     isomere::host::game_window("E", "Eponym · Session", &state.window_commands, body)
 }
 
-/// The hex the session sheet has carried since it was written, handed to
-/// isomere as seeds so the derived palette is this palette and the P12
-/// capture set holds byte for byte (M0 of the isomere plan, Mark's ruling of
-/// 2026-09-15). Anything left `None` in `picked` is isomere's to fill.
 fn seeds() -> Seeds {
     let hex = |s: &str| isomere::color_from_hex(s).expect("session seed hex");
     Seeds {
@@ -381,8 +347,6 @@ fn seeds() -> Seeds {
             border: Some(hex("#39424a")),
             card_border: Some(hex("#39424a")),
             button_border: Some(hex("#4a555e")),
-            // The session draws no frame on the viewport; the width below is
-            // zero, so this colour never reaches a pixel.
             viewport_border: Some(hex("#39424a")),
             button_bg: Some(hex("#2e343a")),
             button_ink: Some(hex("#e4e9ec")),
@@ -397,8 +361,6 @@ fn seeds() -> Seeds {
     }
 }
 
-/// The lengths the session reads at. Every one of them differed from the
-/// bench's, which is why they are properties rather than constants.
 const SIZES: Sizes = Sizes {
     font: "14px",
     line: "1.4",
@@ -431,10 +393,6 @@ const SIZES: Sizes = Sizes {
     help_font: "12px",
 };
 
-/// What is left once the shared sheet is subtracted: the session's own
-/// columns, its three panels, the glyph journal and the equipment list. Rule
-/// order is the order the sheet was written in, and these land after the
-/// shared rules so a product override still wins.
 const PAREDROS_RULES: &str = r#"
 .session { padding:16px; min-height:100%; background:var(--isomere-background); }
 .scene-column { flex:0 0 auto; min-width:240px; }
@@ -452,8 +410,5 @@ const PAREDROS_RULES: &str = r#"
 #selection { font-size:12px; color:#9fb0ba; }
 "#;
 
-/// The document's sheet: isomere's shared rules under this product's palette
-/// and lengths, then the rules above. Built once, and `&'static str` because
-/// that is what the scenario lane's `Product::sheet` asks for.
 pub(super) static SHEET: LazyLock<String> =
     LazyLock::new(|| isomere::host::game_window_sheet(isomere::sheet_with(&seeds(), &SIZES, PAREDROS_RULES)));

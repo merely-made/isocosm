@@ -1,15 +1,9 @@
-//! Player Core Remaster records for character creation. Each record names its
-//! source; the loader refuses any record that is not from a Remaster book
-//! under the ORC license (case 1016). Summaries are original; the fields are
-//! what the draft executes.
-
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 pub const ATTRIBUTES: [&str; 6] = ["str", "dex", "con", "int", "wis", "cha"];
 
-/// The sixteen skills and the attribute each one keys off.
 pub const SKILLS: [(&str, &str); 16] = [
     ("acrobatics", "dex"),
     ("arcana", "int"),
@@ -45,7 +39,6 @@ pub fn skill_attribute(skill: &str) -> Option<&'static str> {
     SKILLS.iter().find(|(s, _)| *s == skill).map(|(_, a)| *a)
 }
 
-/// Upper-cases the first letter of a key for display.
 pub fn title(key: &str) -> String {
     let mut chars = key.chars();
     chars
@@ -62,19 +55,15 @@ pub struct Source {
     pub remaster: bool,
 }
 
-/// What a record or a choice adds to the build.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Grant {
-    /// Trained in a skill; already trained, a free skill pick instead.
     Train(String),
-    /// Trained in `count` skills, from `from` (any untrained skill if empty).
     TrainChoice {
         count: u8,
         #[serde(default)]
         from: Vec<String>,
     },
-    /// Trained in a skill; already trained, the feat with that choice instead.
     TrainElseFeat {
         skill: String,
         feat: String,
@@ -82,58 +71,43 @@ pub enum Grant {
     },
     Lore(String),
     Feat(String),
-    /// A feat of a category, chosen.
     FeatChoice(String),
-    /// A named option, chosen from a list and recorded.
     Choice {
         key: String,
         options: Vec<String>,
     },
-    /// One of `options` (a save or perception) raised to `rank`.
     RankChoice {
         options: Vec<String>,
         rank: u8,
     },
-    /// A proficiency (perception, a save, an attack or defense category)
-    /// raised to at least `rank`.
     Rank {
         target: String,
         rank: u8,
     },
-    /// One of several named options, each with its own grants.
     Pick(BTreeMap<String, Vec<Grant>>),
-    /// A feat whose own choice is already made (Assurance with Athletics).
     FeatWith {
         feat: String,
         value: String,
     },
-    /// A skill the build is trained in, recorded for the granting feat.
     TrainedSkillChoice,
-    /// The next armour category the build is untrained in.
     ArmorStep,
-    /// Another ancestry from these records, chosen.
     OtherAncestry,
     Speed(i64),
     HitPointsPerLevel(i64),
     DyingMax(i64),
     RecoveryDc(i64),
     Initiative(i64),
-    /// Resistance equal to half the level, minimum 1.
     Resistance(String),
-    /// Learn this many more languages.
     Languages(u8),
 }
 
-/// A weapon, armour or shield. Fields the kind does not use are absent.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Item {
     pub id: String,
     pub name: String,
     pub source: Source,
-    /// weapon, armor or shield.
     pub kind: String,
-    /// In copper pieces.
     pub price: i64,
     pub bulk: String,
     pub rarity: String,
@@ -165,10 +139,8 @@ pub struct Item {
     pub hardness: Option<i64>,
     #[serde(default)]
     pub hp: Option<i64>,
-    /// How many come for one price (ammunition is sold by tens).
     #[serde(default)]
     pub per: Option<u32>,
-    /// What a kit holds: item ids with quantities.
     #[serde(default)]
     pub contents: Vec<(String, u32)>,
     pub summary: String,
@@ -190,17 +162,13 @@ pub struct Ancestry {
     pub size: String,
     pub speed: i64,
     pub vision: String,
-    /// One entry per boost; an empty entry is a free boost.
     pub boosts: Vec<Vec<String>>,
     pub flaws: Vec<String>,
     pub languages: Vec<String>,
-    /// Languages offered for extra picks; empty offers the common list.
     #[serde(default)]
     pub additional_languages: Vec<String>,
-    /// Extra language picks before Intelligence.
     #[serde(default)]
     pub extra_languages: i64,
-    /// Items every member starts with (a dwarf's clan dagger).
     #[serde(default)]
     pub items: Vec<String>,
     pub summary: String,
@@ -224,17 +192,14 @@ pub struct Background {
     pub id: String,
     pub name: String,
     pub source: Source,
-    /// The pair one boost must come from; the other boost is free.
     pub boosts: Vec<String>,
     #[serde(default)]
     pub skill: Option<String>,
-    /// The Lore it trains; with several, one is chosen.
     pub lore: Vec<String>,
     #[serde(default)]
     pub feat: Option<String>,
     #[serde(default)]
     pub grants: Vec<Grant>,
-    /// Out of this slice's reach, with the reason shown to the player.
     #[serde(default)]
     pub unavailable: Option<String>,
     pub summary: String,
@@ -248,16 +213,12 @@ pub struct Class {
     pub source: Source,
     pub hp: i64,
     pub key: Vec<String>,
-    /// Starting proficiency ranks: perception, saves, class DC, attacks,
-    /// defenses (0 untrained to 4 legendary).
     pub ranks: BTreeMap<String, u8>,
     #[serde(default)]
     pub skills: Vec<String>,
-    /// One trained skill chosen from these.
     #[serde(default)]
     pub skill_choice: Vec<String>,
     pub additional_skills: i64,
-    /// A group of class features of which one is chosen (the rogue's racket).
     #[serde(default)]
     pub option: Option<String>,
     pub skill_feat_at_first: bool,
@@ -275,17 +236,14 @@ pub enum Requirement {
     Attribute { key: String, at_least: i64 },
     #[serde(rename = "feat")]
     Feat(String),
-    /// Trained in a named Lore.
     #[serde(rename = "lore")]
     Lore(String),
     #[serde(rename = "any_lore")]
     AnyLore,
-    /// Trained in at least one of these skills (any skill if empty).
     #[serde(rename = "any_trained")]
     AnyTrained(Vec<String>),
     #[serde(rename = "any_of")]
     AnyOf(Vec<Requirement>),
-    /// Out of this slice's reach, with the reason shown to the player.
     #[serde(rename = "unavailable")]
     Unavailable(String),
 }
@@ -296,18 +254,13 @@ pub struct Feat {
     pub id: String,
     pub name: String,
     pub source: Source,
-    /// ancestry, class, general, skill, or feature (granted, never chosen).
     pub category: String,
-    /// The ancestry or class whose feat this is.
     #[serde(default)]
     pub owner: Option<String>,
-    /// The class option group this feature belongs to (a racket).
     #[serde(default)]
     pub option: Option<String>,
-    /// Extra key attributes this feature allows its class.
     #[serde(default)]
     pub key: Vec<String>,
-    /// May be taken more than once (with a different choice each time).
     #[serde(default)]
     pub repeatable: bool,
     #[serde(default)]
@@ -318,7 +271,6 @@ pub struct Feat {
 }
 
 impl Feat {
-    /// Skill feats are general feats as well.
     pub fn in_category(&self, category: &str) -> bool {
         self.category == category || (category == "general" && self.category == "skill")
     }
@@ -354,17 +306,12 @@ pub struct Records {
     pub classes: BTreeMap<String, Class>,
     pub feats: BTreeMap<String, Feat>,
     pub items: BTreeMap<String, Item>,
-    /// Languages any character may learn.
     pub common_languages: Vec<String>,
-    /// The explanation shown with each kind of step.
     pub steps: BTreeMap<String, String>,
 }
 
-/// The pack whose `creation` records this adapter reads (case 1064).
 pub const PACK: &str = "pf2e-srd";
 
-/// The share of a body's typical part a critical hit or going dying costs
-/// natively (cases 1020, 1069), from the pack's `play` records.
 pub fn wound_share_percent() -> Result<u64, String> {
     #[derive(serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -381,7 +328,6 @@ pub fn wound_share_percent() -> Result<u64, String> {
     }).clone()
 }
 
-/// The bundled slice, parsed and checked once.
 pub fn builtin() -> &'static Records {
     static RECORDS: OnceLock<Records> = OnceLock::new();
     RECORDS.get_or_init(|| {
@@ -447,7 +393,6 @@ impl Records {
         Ok(records)
     }
 
-    /// Every cross-reference resolves, so a draft never meets a dangling id.
     fn check(&self) -> Result<(), String> {
         let attribute = |a: &String| {
             ATTRIBUTES

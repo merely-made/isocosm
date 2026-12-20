@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The dev source (rulings 271, 344 and 358): matter a dev places at a site,
-//! into any matter account the rules declare, enters from outside the
-//! conserved total. The world then holds that matter and hashes as it does;
-//! what has been issued is kept beside the world, never in it, and
-//! recomputed on replay from the history, whose placing command is the
-//! record and labels the run assisted. A dev may also force a birth, its
-//! needs made up from the same source, or kill a member (ruling 782).
-
 use crate::{
     Result,
     flows::{Holder, Leg, MadeBy},
@@ -19,7 +8,6 @@ use crate::{
 };
 
 impl Simulation {
-    /// Places `amount` of the matter account `account` at `site`.
     pub fn place(&mut self, site: Id, account: &str, amount: u64) -> Result<()> {
         if !matches!(
             self.genesis.rules.accounts.get(account),
@@ -45,7 +33,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Issues `amount` of matter account `account` to `entity`'s ledger.
     fn issue(&mut self, entity: Id, account: &str, amount: u64) -> Result<()> {
         if !matches!(
             self.genesis.rules.accounts.get(account),
@@ -67,8 +54,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Forces `parent`'s birth: its lineage's birth process, the accounts
-    /// it requires made up by the dev source.
     pub fn force_birth(&mut self, parent: Id) -> Result<Receipt> {
         let pop = &self.state.population;
         let e = pop.get(parent).filter(|e| e.alive).cloned().ok_or("no living parent")?;
@@ -106,7 +91,6 @@ impl Simulation {
         Ok(self.execute(parent, None, &key, Some("dev:force-birth".into())))
     }
 
-    /// Kills `entity` where it stands, its body left as it was.
     pub fn kill(&mut self, entity: Id) -> Result<()> {
         let e = self.state.population.lift(entity)?;
         if !e.alive {
@@ -116,7 +100,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// The matter the dev source has issued into this run.
     pub fn issued(&self) -> u128 {
         self.issued
     }

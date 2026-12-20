@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Why not (case 1233) and what a body's parts let it do (cases 1233, 1243).
-
 use super::*;
 use crate::{
     Execution,
@@ -15,7 +10,6 @@ fn world(seed: u64) -> Genesis {
     crate::probe::BodyFounding { seed, ..Default::default() }.generate().unwrap().genesis
 }
 
-/// A feeding act that needs a part that fixes.
 fn with_fixing(mut g: Genesis) -> Genesis {
     let needs = Query::Expresses { function: "function:fix".into() };
     let mut p = crate::generate::process("test:fixing", Causation::Choice, vec![]);

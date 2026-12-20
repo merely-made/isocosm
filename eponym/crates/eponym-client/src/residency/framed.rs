@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The native scene's camera selection over Eponym's fixed terrain budget.
-
 use isometer::lens::BrickMap as SceneMap;
 use isometer::lens::bricks::BrickQueryVersion;
 use isometer::{GroundTerrain, SlabCamera, TerrainRefresh, TerrainSource, framed_bricks};
@@ -30,7 +25,6 @@ impl StableResidency {
             if self.ground_revision == Some(ground.revision()) && self.current_keys == keys {
                 None
             } else {
-                // Retarget checks capacity and pointer extent before changing the map.
                 let range = camera_visible_range(camera);
                 self.prepare_keys(ground, keys, range, range)?
             };
@@ -42,8 +36,6 @@ impl StableResidency {
     }
 }
 
-/// A frame's fixed-cache projection, with a slot delta relative to the
-/// immediately preceding map. The scene owns publication and retry.
 pub(crate) struct FramedTerrain<'a> {
     pub residency: &'a StableResidency,
     pub changed: Option<StableOutcome>,
@@ -63,8 +55,6 @@ impl TerrainSource for FramedTerrain<'_> {
         if map.query_version() == self.residency.map.query_version() {
             return Ok(TerrainRefresh::Current);
         }
-        // A retained-slot material edit changes the payload without changing
-        // the map's projection revision. Match the actual payload identity.
         let delta = self
             .changed
             .as_ref()

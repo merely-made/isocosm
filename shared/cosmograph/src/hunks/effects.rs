@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! World effects (destructible volumes brief §11.2): what edition
-//! procedures emit beside their sheet deltas, admitted through the edit
-//! path GM tools use, so a spell, an act and a brush land as one kind of
-//! event with its source. A strike's sections are read by the edition
-//! ([`Simulation::strike`]); a pour and a drain are the cell grain's.
-
 use super::sections::{content_of, identity};
 use crate::{Result, schema::*, simulation::Simulation, terrain::View};
 use isometer_core::hunk::{HunkContent, HunkId, MOTION_SCALE, Rest};
@@ -15,24 +6,16 @@ use isometer_space::{Atlas, Edit, Op, Shape, store};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Which cells of its shape a fill takes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FillMode {
-    /// Air only: whatever stands in the shape stays.
     #[default]
     AirOnly,
-    /// Air, and the cells of loose hunks (rubble and moving ones), which
-    /// are lifted clear of the fill and set moving.
     DisplaceLoose,
-    /// Air and fluid.
     ReplaceSoft,
 }
 
-/// An effect on the world an edition procedure emits.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WorldEffect {
-    /// An edit with where its matter goes. `limit` carves no more than that
-    /// many cells, the topmost first; `expires` is an effect's fill's end.
     Edit {
         edit: Edit,
         #[serde(default)]
@@ -44,10 +27,7 @@ pub enum WorldEffect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         expires: Option<Tick>,
     },
-    /// Moves matter: a carve of `from`'s ground whose cells become the fill
-    /// of `to`'s air, in order, as far as both reach. Nothing is conjured.
     Shift { from: Shape, to: Shape },
-    /// A field emitter over `shape` for the effect's duration.
     Emit {
         channel: Key,
         shape: Shape,
@@ -55,31 +35,24 @@ pub enum WorldEffect {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         expires: Option<Tick>,
     },
-    /// Fluid poured at a cell: an emitter of one tick.
     Pour {
         material: Key,
         at: [i64; 3],
         units: u64,
     },
-    /// Fluid taken from a shape, up to `units`.
     Drain {
         material: Key,
         shape: Shape,
         units: u64,
     },
-    /// Damage to the sections in a shape, rolled; the edition reads it into
-    /// section hits.
     Strike {
         shape: Shape,
         damage: u64,
         kind: Key,
     },
-    /// A change of velocity for every hunk in a shape, in 1/`MOTION_SCALE`
-    /// cells a second.
     Push { shape: Shape, impulse: [i64; 3] },
 }
 
-/// A field emitter an effect keeps in a site.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Emitter {
     pub site: Id,
@@ -91,7 +64,6 @@ pub struct Emitter {
     pub expires: Option<Tick>,
 }
 
-/// A push waiting for a host's step: the hunk and its change of velocity.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Pushed {
     pub site: Id,
@@ -100,7 +72,6 @@ pub struct Pushed {
 }
 
 impl Simulation {
-    /// Admits `effect` in `site` by `by`.
     pub fn world_effect(&mut self, site: Id, effect: &WorldEffect, by: EditBy) -> Result<()> {
         if !self.state.sites.contains_key(&site) {
             return Err("unknown site".into());
@@ -155,17 +126,14 @@ impl Simulation {
         }
     }
 
-    /// The emitters standing in `site`.
     pub fn emitters(&self, site: Id) -> impl Iterator<Item = &Emitter> {
         self.state.emitters.iter().filter(move |e| e.site == site)
     }
 
-    /// The pushes waiting in `site` for a host's step.
     pub fn pushes(&self, site: Id) -> impl Iterator<Item = &Pushed> {
         self.state.pushes.iter().filter(move |p| p.site == site)
     }
 
-    /// Drops emitters due by now.
     pub(crate) fn expire_emitters(&mut self) {
         let now = self.state.tick;
         if self
@@ -249,8 +217,6 @@ impl Simulation {
         }
     }
 
-    /// Holds `shape`'s ground open until `expires`: its cells carved to the
-    /// effect's source, and filled back from it at expiry where still open.
     fn open(&mut self, site: Id, shape: &Shape, expires: Tick, by: EditBy) -> Result<()> {
         let EditBy::Effect { effect, caster } = by else {
             return Err("only an effect's opening expires".into());
@@ -295,7 +261,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// The solid cells in `shape`: the ground's and resting hunks'.
     fn solid_in(&self, site: Id, shape: &Shape) -> Result<BTreeMap<[i64; 3], u8>> {
         let view = View::over(&self.genesis, &self.state.sites)?;
         let m = view.materials()?;
@@ -320,8 +285,6 @@ impl Simulation {
         Ok(out)
     }
 
-    /// The cells a fill of `edit` takes under `mode`, each with its
-    /// material: the fill's, or the stamped content's.
     fn fill_cells(&self, site: Id, edit: &Edit, mode: FillMode) -> Result<BTreeMap<[i64; 3], u8>> {
         let view = self.atlas()?;
         let m = view.materials()?;
@@ -355,8 +318,6 @@ impl Simulation {
         Ok(out)
     }
 
-    /// Lifts each loose hunk meeting `cells` clear of their top and sets
-    /// it moving, so it settles on what the fill leaves.
     fn displace(&mut self, site: Id, cells: &BTreeMap<[i64; 3], u8>) -> Result<()> {
         let top = cells.keys().map(|c| c[1]).max().unwrap_or(0);
         let a = View::over(&self.genesis, &self.state.sites)?;
@@ -387,8 +348,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Moves `from`'s ground into `to`'s air, cell for cell, the topmost
-    /// of `from` and the lowest of `to` first, as far as both reach.
     fn shift(&mut self, site: Id, from: &Shape, to: &Shape, by: EditBy) -> Result<()> {
         let view = View::over(&self.genesis, &self.state.sites)?;
         let m = view.materials()?;
@@ -456,8 +415,6 @@ impl Simulation {
         done
     }
 
-    /// Sets every hunk with a voxel in `shape` moving, its push waiting for
-    /// a host's step.
     fn push(&mut self, site: Id, shape: &Shape, impulse: [i64; 3], by: EditBy) -> Result<()> {
         self.hand(site, by)?;
         let a = View::over(&self.genesis, &self.state.sites)?;
@@ -497,7 +454,6 @@ impl Simulation {
     }
 }
 
-/// An edit by `content` unturned at `at`.
 pub(super) fn by_content(op: Op, content: &HunkContent, at: [i64; 3]) -> Edit {
     Edit {
         op,
@@ -510,7 +466,6 @@ pub(super) fn by_content(op: Op, content: &HunkContent, at: [i64; 3]) -> Edit {
     }
 }
 
-/// The cells from `lo` up to `hi`.
 fn cells(lo: [i64; 3], hi: [i64; 3]) -> impl Iterator<Item = [i64; 3]> {
     (lo[0]..hi[0])
         .flat_map(move |x| (lo[1]..hi[1]).flat_map(move |y| (lo[2]..hi[2]).map(move |z| [x, y, z])))

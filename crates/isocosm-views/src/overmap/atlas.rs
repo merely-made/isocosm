@@ -1,25 +1,14 @@
-//! Source-derived geographic projection for a campaign region.
-//!
-//! The region map is the authority for terrain and bounds. World-place
-//! coordinates and region transitions are the authority for site anchors;
-//! this adapter does not manufacture Voronoi geography from the discovered
-//! graph. Hosts can hand these owned records to the shared atlas canvas.
-
 use isocosm_campaign::{CampaignWorld, MapScale};
 use isocosm_campaign::CampaignMap;
 use sceno::{Footprint, Vec2};
 use std::collections::BTreeMap;
 
-/// A fixed map-space rectangle. Its origin is always `(0, 0)` and its extent
-/// is the complete retained region map, even when the party knows one site.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AtlasBounds {
     pub width: f32,
     pub height: f32,
 }
 
-/// One retained region cell, including the open tile vocabulary used by the
-/// campaign pack. Hosts choose its appearance; this projection stays neutral.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AtlasTerrainCell {
     pub col: u32,
@@ -27,8 +16,6 @@ pub struct AtlasTerrainCell {
     pub kind: String,
 }
 
-/// A geographic site area. The footprint is deliberately a source-bound cell
-/// footprint around a region transition, rather than a graph-layout hull.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AtlasSite {
     pub id: String,
@@ -38,8 +25,6 @@ pub struct AtlasSite {
     pub priority: u32,
 }
 
-/// A route in region coordinates. The route remains world-owned by its ids;
-/// this record only supplies endpoints for drawing.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AtlasRoute {
     pub id: String,
@@ -47,7 +32,6 @@ pub struct AtlasRoute {
     pub to: Vec2,
 }
 
-/// Complete source-derived atlas data for one selected region.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AtlasProjection {
     pub region_id: String,
@@ -55,16 +39,9 @@ pub struct AtlasProjection {
     pub terrain: Vec<AtlasTerrainCell>,
     pub sites: Vec<AtlasSite>,
     pub routes: Vec<AtlasRoute>,
-    /// Normalized home positions for the existing graph-node API. These use
-    /// the same fixed bounds as terrain and remain stable as discovery grows.
     pub positions: BTreeMap<String, (f32, f32)>,
 }
 
-/// Project a retained region map and campaign world into geographic atlas
-/// data. `party` is explicit so a generic adapter never assumes a watchtower
-/// id or a particular owner. `None` is the intentional graph fallback: callers
-/// can continue using the ordinary discovered overmap when no region is
-/// selected or its retained map is unavailable.
 pub fn atlas_projection(
     region: Option<&CampaignMap>,
     world: &CampaignWorld,
@@ -136,8 +113,6 @@ pub(crate) fn atlas_projection_with_terrain(
             priority: 2,
         });
     }
-    // The region itself is a place too. It has no transition to itself, so add
-    // it from the authored world coordinate when it is known.
     if let Some(place) = world
         .places()
         .values()

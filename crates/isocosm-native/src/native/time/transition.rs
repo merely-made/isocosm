@@ -1,10 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
-/// Bind exactly one authenticated input and its native tick result. Replay and
-/// hashes are already checked by the native World reader before this boundary.
 pub fn validate_transition(before: &Session, before_game: &[u8], after: &Session, after_game: &[u8])
     -> Result<Change, String> {
     let old = before.save();

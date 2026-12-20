@@ -1,16 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! A lineage's mind in words: its drive toward each need the world's sheet
-//! names, against the written score's, and what it leans toward doing when
-//! nothing presses. Every figure is read off the policy by the sim.
-
 use cosmograph::directing::policy::Leaning;
 
-/// The shapes of act a policy reads, in its order.
 const SHAPES: [&str; 4] = ["moving", "eating another body", "working the ground", "acting on another body"];
 
 fn percent(mille: i32) -> i32 {
@@ -21,7 +10,6 @@ fn need(key: &str) -> &str {
     key.trim_start_matches("need:")
 }
 
-/// The mind as it stands: each drive, then each lean that rounds to something.
 pub fn mind_words(leaning: &Leaning) -> String {
     let mut out: Vec<String> =
         leaning.drives.iter().map(|(key, mille)| format!("{} {}%", need(key), percent(*mille))).collect();
@@ -35,8 +23,6 @@ pub fn mind_words(leaning: &Leaning) -> String {
     out.join(" · ")
 }
 
-/// What `offered` would change of `had`, signed; empty where nothing would
-/// show.
 pub fn mind_change_words(had: &Leaning, offered: &Leaning) -> String {
     let signed = |name: &str, from: i32, to: i32| {
         let d = percent(to) - percent(from);

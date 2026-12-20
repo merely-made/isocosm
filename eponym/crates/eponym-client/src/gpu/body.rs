@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The body half: isometer's shared body pass drawing the room and the body
-//! into a texture netrender composites (wing rulings 471, 734 to 736, L7;
-//! case 1313). Each triangle list the scene builds is one mesh of the pass's
-//! skinned pipeline with a single joint at rest, lit by the stack's light
-//! block, so the pass draws it as it draws any body.
-
 use super::MeshVertex;
 use glam::Vec3;
 use isometer::core::PartId;
@@ -18,15 +9,10 @@ use isometer::render::skinned::{Bone, SkinnedMesh, SkinnedVertex};
 use netrender::WgpuHandles;
 use tenant::LightBlock;
 
-/// The producer path the frame-health and opaque-tenant receipts name.
 pub const PRODUCER_PATH: &str = "isometer::render::LiveBodyRenderer::draw (opaque)";
-/// The pass's colour target: it writes display-encoded values, as the
-/// tracer's target holds them.
 pub const TARGET_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
-/// Underground dark, not black: the room reads as a place with air in it.
 pub const ROOM_BACKGROUND: [f32; 4] = [0.03, 0.03, 0.045, 1.0];
 
-/// The pass's bound on distinct volumes; the room and body are meshes.
 const CACHE: usize = 16;
 const REST: Bone = [
     [1.0, 0.0, 0.0, 0.0],
@@ -34,8 +20,6 @@ const REST: Bone = [
     [0.0, 0.0, 1.0, 0.0],
 ];
 
-/// `geometry::face_shade` at each axis, blended by the normal's squares, as
-/// the skinned pipeline's fixed shade reads it.
 fn face_shade(n: Vec3) -> f32 {
     let q = n * n / n.length_squared().max(1e-12);
     let x = if n.x > 0.0 { 0.78 } else { 0.66 };
@@ -54,10 +38,6 @@ fn display(linear: f32) -> u8 {
     (encoded * 255.0).round() as u8
 }
 
-/// A triangle list as one single-joint mesh and its colour table. A
-/// vertex's colour carries its face shade, which the pass applies itself,
-/// so the table holds the colour without it; past 256 colours a vertex
-/// takes the nearest entry.
 fn mesh_of(vertices: &[MeshVertex]) -> (SkinnedMesh, Vec<PaletteColour>) {
     let mut palette: Vec<PaletteColour> = Vec::new();
     let mut out = Vec::with_capacity(vertices.len());
@@ -94,7 +74,6 @@ fn mesh_of(vertices: &[MeshVertex]) -> (SkinnedMesh, Vec<PaletteColour>) {
     (SkinnedMesh::new(out, indices, vec![PartId(0)]), palette)
 }
 
-/// The room and the body, drawn into a texture netrender will composite.
 pub struct Tenant {
     pub view: wgpu::TextureView,
     target: wgpu::Texture,
@@ -158,7 +137,6 @@ impl Tenant {
         self.size
     }
 
-    /// The physical colour target, borrowed by netrender's opaque tenant.
     pub fn target_texture(&self) -> &wgpu::Texture {
         &self.target
     }
@@ -171,7 +149,6 @@ impl Tenant {
         self.body = Some(mesh_of(vertices));
     }
 
-    /// Lights the next frames; the torch is `scene::torch`.
     pub fn light(&mut self, block: &LightBlock) {
         self.pass
             .set_light(Some(block))
@@ -186,14 +163,10 @@ impl Tenant {
         self.background = rgba;
     }
 
-    /// Starts each frame from a tracer's depth (D1), drawing into it, or
-    /// clears with `None`.
     pub fn set_depth_prepass(&mut self, depth: Option<&wgpu::Texture>) {
         self.prepass = depth.map(|d| d.create_view(&Default::default()));
     }
 
-    /// Draws one frame into the target, recorded into one encoder this
-    /// submits; the pass itself submits nothing.
     pub fn draw(&mut self) -> BodyDrawStats {
         let mut encoder = self
             .device

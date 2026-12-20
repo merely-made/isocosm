@@ -1,5 +1,3 @@
-//! The bounded connection between local doorways and overmap party position.
-
 use super::*;
 use cosmograph::asserted::{Assertion, Place};
 
@@ -15,7 +13,6 @@ fn place(id: &str, map: &str) -> Place {
 
 fn party_snapshot() -> GameSnapshot {
     let mut state = two_map_snapshot();
-    // Token 2 is furniture, leaving token 1 as the final player departure.
     state.map.tokens[0].at = (3, 3);
     state.map.tokens[1].owner = None;
     state.maps.get_mut("field").unwrap().document = state.map.clone();

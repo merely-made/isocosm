@@ -1,33 +1,23 @@
-//! Areas into shapes on the lattice. Feet become cells by the lattice's
-//! cells a square and the edition's feet a square; spheres and cylinders
-//! stand on a grid corner, cones and lines take the lattice's squares (the
-//! templates `isocosm_core::lattice` draws), each square a box from the
-//! caster's floor.
-
 use super::{Aim, Area, At, Instancing};
 use isocosm_core::lattice::{Spot, Square, cone, line};
 use isometer_space::Shape;
 
-/// Cells in `feet`, at least one when `feet` is not zero.
 pub(super) fn cells(ctx: &Instancing, feet: u32) -> i64 {
     let per_square = i64::from(ctx.lattice.cells_per_square.max(1));
     let n = i64::from(feet) * per_square / i64::from(ctx.edition.feet_per_square().max(1));
     if feet > 0 { n.max(1) } else { 0 }
 }
 
-/// Cells in `inches`, at least one.
 fn cells_in(ctx: &Instancing, inches: u32) -> i64 {
     let per_square = i64::from(ctx.lattice.cells_per_square.max(1));
     (i64::from(inches) * per_square / (12 * i64::from(ctx.edition.feet_per_square().max(1)))).max(1)
 }
 
-/// A spot's low grid corner, at its floor.
 pub(super) fn corner(ctx: &Instancing, s: Spot) -> [i64; 3] {
     let [[x0, _], [z0, _]] = ctx.lattice.columns(s.square);
     [x0, s.floor, z0]
 }
 
-/// The signs of the step from one square toward another.
 fn toward(from: Square, to: Square) -> [i64; 2] {
     [
         (i64::from(to.col) - i64::from(from.col)).signum(),
@@ -44,7 +34,6 @@ fn columns(ctx: &Instancing, s: Square, floor: i64, height: i64) -> Shape {
     boxed([x0, floor, z0], [x1, floor + height.max(1), z1])
 }
 
-/// The shapes `area` covers standing at `anchor`.
 pub(super) fn shapes(
     ctx: &Instancing,
     area: &Area,
@@ -142,8 +131,6 @@ pub(super) fn shapes(
     })
 }
 
-/// A cube of `s` cells from `p`, or from the caster's face toward the aim,
-/// centred across where the aim is square on.
 fn cube(p: [i64; 3], side: i64, s: i64, at: At, dir: [i64; 2]) -> Shape {
     let lo = match at {
         At::Point => p,
@@ -159,8 +146,6 @@ fn cube(p: [i64; 3], side: i64, s: i64, at: At, dir: [i64; 2]) -> Shape {
     boxed(lo, lo.map(|c| c + s))
 }
 
-/// A passage `[width, height, depth]` in feet from `p` along the larger
-/// step's axis, away from the caster.
 fn passage(
     ctx: &Instancing,
     p: [i64; 3],
@@ -185,8 +170,6 @@ fn passage(
     boxed(lo, hi)
 }
 
-/// The faces, one cell thick, of a cube of `s` cells centred on the square
-/// at `p`; the floor only when `floor`.
 fn shell(p: [i64; 3], side: i64, s: i64, floor: bool) -> Vec<Shape> {
     let lo = [p[0] + side / 2 - s / 2, p[1], p[2] + side / 2 - s / 2];
     let hi = lo.map(|c| c + s);
@@ -209,8 +192,6 @@ fn shell(p: [i64; 3], side: i64, s: i64, floor: bool) -> Vec<Shape> {
     faces
 }
 
-/// A wall along the aim's further points when it has them, else `length`
-/// across the aim's facing from `p`.
 fn wall(
     ctx: &Instancing,
     aim: &Aim,
@@ -221,13 +202,11 @@ fn wall(
     thickness: i64,
 ) -> Shape {
     let points = if aim.points.is_empty() {
-        // Across the facing: the facing turned a quarter.
         let across = if dir == [0, 0] {
             [0, 1]
         } else {
             [-dir[1], dir[0]]
         };
-        // On a diagonal each axis takes the length over the square root of two.
         let run = if across[0] != 0 && across[1] != 0 {
             length * 7_071 / 10_000
         } else {
@@ -260,7 +239,6 @@ fn facing(dir: [i64; 2]) -> isocosm_core::lattice::Facing8 {
     }
 }
 
-/// A drawn shape's cells, `[lo, hi)`; `None` for content.
 fn extent(s: &Shape) -> Option<[[i64; 3]; 2]> {
     let around = |p: [i64; 3], r: i64| [p.map(|c| c - r), p.map(|c| c + r + 1)];
     let hull = |points: &[[i64; 3]], r: i64, up: i64| {
@@ -288,7 +266,6 @@ fn extent(s: &Shape) -> Option<[[i64; 3]; 2]> {
             height,
         } => hull(points, thickness.div_ceil(2) as i64, *height as i64),
         Shape::OrientedBox { centre, half, .. } => {
-            // The halves' sum bounds the turned box's half-diagonal.
             let r = half.iter().sum::<u64>() as i64;
             Some([
                 centre.map(|c| (c - r).div_euclid(2) - 1),

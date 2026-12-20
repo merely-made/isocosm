@@ -1,8 +1,3 @@
-//! B1's receipts at the subdivided scale: the grown ground agrees with the map
-//! over every cell's whole `VOXELS_PER_TILE` footprint, an elevation step is
-//! `VOXELS_PER_STEP` voxels tall, and the material palette agrees with the
-//! stylesheet it was built from.
-
 use super::overlay::terrain_palette;
 use super::terrain::{
     MapTerrain, SEA_LEVEL, VOID_SURFACE, VOXELS_PER_STEP, VOXELS_PER_TILE, material_of, surface_of,
@@ -24,8 +19,6 @@ fn material_at(ground: &Ground, at: [i32; 3]) -> u8 {
     })
 }
 
-/// Every voxel of every painted cell's footprint stands at that cell's surface
-/// and carries that cell's kind. The whole map is inside the grown extent.
 fn check_every_cell(map: &MapDocument) {
     let terrain = MapTerrain::new(map);
     let ground = terrain.grow();
@@ -35,8 +28,6 @@ fn check_every_cell(map: &MapDocument) {
         let elevation = *map.elevation.get(col, row).unwrap() as i32;
         let top = surface_of(elevation);
         let expected = material_of(*kind);
-        // The whole footprint, not just its low corner: the subdivision's own
-        // claim is that a cell owns 5 by 5 columns of one material.
         for dz in 0..VOXELS_PER_TILE {
             for dx in 0..VOXELS_PER_TILE {
                 let (x, z) = (x0 + dx, z0 + dz);
@@ -67,19 +58,14 @@ fn check_every_cell(map: &MapDocument) {
     }
 }
 
-/// The ruled grid itself: a tile is five voxels across, a step two tall, and
-/// every other number here is derived from the pair.
 #[test]
 fn the_ruled_grid_is_five_voxels_to_a_tile_and_two_to_a_step() {
     assert_eq!((VOXELS_PER_TILE, VOXELS_PER_STEP), (5, 2));
     assert_eq!(surface_of(0), 1, "a flat cell is two voxels deep");
     assert_eq!(surface_of(3) - surface_of(2), VOXELS_PER_STEP);
-    // A step of ground is shorter than a tile is wide; that is the point.
     assert!(VOXELS_PER_STEP < VOXELS_PER_TILE);
 }
 
-/// A neighbouring cell one elevation step up stands exactly two voxels higher,
-/// so the cliff between them is a two-voxel face rather than a five-voxel one.
 #[test]
 fn one_elevation_step_is_two_voxels_of_cliff() {
     let mut map = MapDocument::new("step", 2, 1);
@@ -104,8 +90,6 @@ fn one_elevation_step_is_two_voxels_of_cliff() {
 fn the_demo_map_grows_a_ground_that_matches_it() {
     let map = demo_map();
     check_every_cell(&map);
-    // 24 tiles centred on 12 reach voxel columns -60 ..= 59, so the square
-    // bound is 60: five times the old extent of 12.
     assert_eq!(MapTerrain::new(&map).extent(), 60, "a 24x24 map centres");
 }
 
@@ -114,8 +98,6 @@ fn a_synthetic_board_grows_the_same_way() {
     check_every_cell(&synth_map(30, 30));
 }
 
-/// The stylesheet is the authority: the palette entry a kind's material reads
-/// is the colour the generated `.tile-<kind>` rule carries.
 #[test]
 fn the_palette_carries_the_stylesheets_colours() {
     let map = demo_map();
@@ -142,8 +124,6 @@ fn the_palette_carries_the_stylesheets_colours() {
                     "{kind} disagrees with its stylesheet rule {hex}"
                 );
             },
-            // `tree` is a prop kind: the stylesheet gives it no tile colour, so
-            // it reads as the unknown entry rather than as a plausible one.
             None => assert_eq!(entry, [0.0, 0.0, 0.0], "unstyled kind {kind}"),
         }
     }
@@ -154,8 +134,6 @@ fn the_palette_carries_the_stylesheets_colours() {
     );
 }
 
-/// Off the map and empty on it are one thing: a column below the water line
-/// with nothing laid in it.
 #[test]
 fn empty_and_off_map_columns_sit_below_sea_level() {
     let mut map = MapDocument::new("edge", 4, 4);
@@ -174,7 +152,6 @@ fn empty_and_off_map_columns_sit_below_sea_level() {
     assert_eq!(ground.surface(off, off), None, "and holds no voxel");
     assert_eq!(material_at(&ground, [off, 0, off]), 0);
 
-    // An empty cell inside the map is the same void, over its whole footprint.
     let (x, z) = terrain.column(0, 0);
     for dz in 0..VOXELS_PER_TILE {
         for dx in 0..VOXELS_PER_TILE {
@@ -182,7 +159,6 @@ fn empty_and_off_map_columns_sit_below_sea_level() {
         }
     }
 
-    // The one painted cell stands alone at its elevation, corner to corner.
     let (x, z) = terrain.column(1, 1);
     let top = surface_of(3);
     assert_eq!(ground.surface(x, z), Some(top));
@@ -195,7 +171,6 @@ fn empty_and_off_map_columns_sit_below_sea_level() {
     );
 }
 
-/// Props are counted here and adapted in a later lane.
 #[test]
 fn props_are_counted_not_grown() {
     let map = demo_map();

@@ -206,7 +206,6 @@ fn native_time_expires_the_spell_and_refusals_publish_no_prefix() {
         (host.sequence(), host.world().save().unwrap(), state(&host)),
         before
     );
-    // Advance through the existing table consent/advance path, not a spell clock.
     let empty = request(&mut endpoint, TABLE, "roster", "vtt.roster-empty");
     assert_eq!(endpoint.invoke(empty).unwrap(), IntentResult::Accepted);
     for _ in 0..6 {
@@ -259,7 +258,6 @@ fn a_player_can_cast_but_cannot_grant_slots_edit_sheets_or_override_reach() {
     } = table::table_with_sites(1);
     let host = FamilyHost::new(SessionId([74; 16]), world).unwrap();
     let mut dm_endpoint = VttEndpoint::open(host.world(), dm, Seat::Dm).unwrap();
-    // The GM edits the player's sheet; equipping is the player's own act (case 1059).
     let sheet = format!("sheet:{}", bodies[1]);
     for action in ["vtt.sheet-create", "vtt.sheet-learn", "vtt.sheet-give-longsword"] {
         click(&mut dm_endpoint, &sheet, action);

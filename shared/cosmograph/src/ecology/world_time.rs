@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The ecology in world time (cases 1077, 1078): each role's life history,
-//! metabolism, feeding and growth stated in world units and read at the
-//! world's own unit. Animals feed only while hungry; most of a bite is shed
-//! as detritus (1091), which decomposers turn to the soil producers grow
-//! from; producers are many bites large, so grazing wounds rather than
-//! kills, and a wounded producer regrows faster; births come of stored
-//! surplus, producers seeding once a season; founders are born before the
-//! world starts, their ages staggered; the founding is a biomass pyramid.
-//! Hazard rises with age past maturity (Gompertz).
-//!
-//! The numbers are candidates within the measured search space (1077's
-//! ranges), tuned against a year-long web; they are data, not rulings.
-
 use super::Role;
 use crate::{Founding, Result, generate::process, rules::*, schema::{Key, Tick}, simulation::Genesis};
 use std::collections::{BTreeMap, BTreeSet};
@@ -24,73 +8,41 @@ pub use plants::{Plants, reserve};
 
 const DAY: u64 = 1440;
 
-/// The media seeds and spores ride (1092): a lineage draws one.
 const AIR: &str = "world:air";
 pub(crate) const WATER: &str = "world:water";
 const MEDIA: [&str; 2] = [AIR, WATER];
-/// A medium's strength where neither the site's region or world (1103) nor
-/// a laid terrain gives one: a candidate pending its ruling.
 const UNLAID_STRENGTH: i64 = 100;
 
-/// The founded soil, as a multiple of the stock world's (1074: enough
-/// founded food).
 const SOIL_FACTOR: u64 = 3;
 
-/// The light one act of a producer's growth spends.
 const LIGHT_PER_GROWTH: u64 = 3_000;
 
-/// What bodies shed and bites lose, until decomposers turn it to soil.
 pub const DETRITUS: &str = "world:detritus";
-/// Foreign, conserved food on a real intake part; never retained tissue.
 pub const INGESTA: &str = "world:ingesta";
 
-/// One role's life in world time. Minutes unless named otherwise; matter in
-/// the body's own account.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RoleTime {
-    /// Age at first breeding, in days.
     pub maturity_days: u64,
-    /// The yearly chance of dying just past maturity, in millionths, and
-    /// the years it takes to double.
     pub hazard_per_million: u32,
     pub doubling_years: u32,
-    /// One matter of upkeep per this many minutes, shed as detritus.
     pub upkeep: u64,
-    /// The body an adult keeps, and what a birth gives the young.
     pub adult: u64,
     pub child: u64,
-    /// How often a hungry animal eats, a bite's size, and how much of it
-    /// builds body; the rest is shed (an animal's as dung, a decomposer's
-    /// straight to soil).
     pub feed: u64,
     pub bite: u64,
     pub kept: u64,
-    /// How often a producer grows two matter from the site's light and soil,
-    /// and how often again while it is below adult size.
     pub grow: u64,
     pub regrow: u64,
-    /// How often a ready body breeds, if its store affords it: a producer
-    /// seeds once a season, an animal at its own spacing.
     pub breed: u64,
-    /// Its share of a founding, which with `adult` makes the pyramid.
     pub founders: u64,
-    /// Founders' ages are drawn from zero to this many days.
     pub founding_age_days: u64,
-    /// Whether its young ride a medium to a neighbouring site (1092), and
-    /// the range its lineage draws a scatter propensity from, in millionths
-    /// of births (1093). A walker's young wait on walking speed (1085).
     pub spreads: bool,
     pub scatter: (u32, u32),
-    /// A walker's crowding (1111): where at least `crowd` of its lineage
-    /// live at a site, each adult leaves along each route with this chance
-    /// a day, in millionths; and it breeds only where at least `prey` of
-    /// what it eats live for each member of its lineage there (1145).
     pub crowd: u64,
     pub leave: u32,
     pub prey: u64,
 }
 
-/// The candidate values by role.
 pub(crate) fn role_time(role: Role) -> RoleTime {
     match role {
         Role::Producer => RoleTime { maturity_days: 30, hazard_per_million: 100_000, doubling_years: 3,
@@ -116,15 +68,12 @@ pub(crate) fn role_time(role: Role) -> RoleTime {
     }
 }
 
-/// `amount` of `body` put onto the site's `account`.
 fn shed(body: &str, account: &str, amount: u64) -> Vec<Effect> {
     vec![Effect::Transform { who: Binding::Actor, take: BTreeMap::from([(body.into(), amount)]),
             give: BTreeMap::from([(account.into(), amount)]), conversion: None },
         Effect::Transfer { from: Binding::Actor, to: Binding::Place, account: account.into(), amount: amount.into() }]
 }
 
-/// The processes and bodies of a world-time ecology; the stock world's
-/// sunlight, soil and kingdoms are already laid by `super::configure`.
 pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
     let experimental = founding.experimental_food_contract;
     let rooted = experimental && founding.bodies.is_some();
@@ -134,8 +83,6 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
     let unit = g.rules.tick_microseconds();
     let minutes = |m: u64| minutes_ticks(m, unit);
     let year = year_ticks(unit);
-    // Founders are born before the world starts, their ages staggered over
-    // each role's span; the start is a whole number of years.
     let oldest = (0..founding.lineages).map(|i| role_time(founding.role(i)).founding_age_days)
         .max().unwrap_or(0);
     let mut dormancy = dormant::declare(founding, g)?;
@@ -162,7 +109,6 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         let role = founding.role(i);
         let mut time = role_time(role);
         if experimental {
-            // Keep the trial's measured inputs separate from the upstream retune.
             match role {
                 Role::Grazer | Role::Omnivore => {
                     (time.feed, time.bite, time.kept, time.prey) = (720, 6, 2, 30);
@@ -172,8 +118,6 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             }
         }
         if rooted && role == Role::Grazer {
-            // 1114 adopts a bite of three; retain the meal's one-third
-            // extraction (1078, 1091), with the rest shed as dung.
             time.bite = 3;
             time.kept = 1;
         }
@@ -191,7 +135,6 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         }
         let own = format!("ability:cycle-{i}");
         let trait_of = || Query::Trait { who: Binding::Actor, key: own.clone() };
-        // No ceiling: lifespan is the tail of the rising hazard (1077).
         g.rules.processes.remove(&format!("ecology:age-{i}"));
         if let Some(upkeep) = g.rules.processes.get_mut(&format!("ecology:upkeep-{i}")) {
             upkeep.period = Some(minutes(time.upkeep));
@@ -206,19 +149,13 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         hazard.priority = 32;
         hazard.note = true;
         g.rules.processes.insert(hazard.id.clone(), hazard);
-        // A birth is what the store affords: an adult's body and the young's.
         let mut birth = process(&format!("ecology:birth-{i}"), Causation::Transition, vec![Effect::Birth {
             provision: BTreeMap::from([(body.clone(), time.child)]), scatter: None }]);
         birth.requires.extend([trait_of(), Query::Age { at_least: maturity },
             Query::Account { who: Binding::Actor, key: body.clone(), at_least: time.adult + time.child }]);
         birth.period = Some(minutes(time.breed));
-        // After feeding and before upkeep, so a full body's birth tick is
-        // not lost to the upkeep that falls on the same tick.
         birth.priority = 15;
         birth.note = true;
-        // Some births land next door (1089): the lineage's drawn propensity
-        // picks a birth to scatter, and the medium's strength at the parent's
-        // site whether it goes.
         if time.spreads {
             let medium = MEDIA[(crate::draw(founding.seed, "medium", &[u64::from(i)]) % 2) as usize];
             let (low, high) = time.scatter;
@@ -228,7 +165,6 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
                 provision: BTreeMap::from([(body.clone(), time.child)]), scatter: Some(medium.into()) }] });
         }
         if time.prey > 0 {
-            // Breeding slows where food is scarce (1111), read per head (1145).
             let among = (0..founding.lineages).filter(|&j| role.eats(founding.role(j)))
                 .map(|j| format!("lineage:{j}")).collect();
             let food = if experimental {
@@ -245,8 +181,6 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         if role == Role::Producer {
             if let Some(grow) = g.rules.processes.get_mut(&format!("ecology:produce-{i}")) {
                 grow.period = Some(minutes(time.grow));
-                // Light limits a crowded site: an act of growth spends what a
-                // day's sun gives a site only a few hundred times.
                 for effect in &mut grow.effects {
                     match effect {
                         Effect::Transfer { account, amount, .. } if account == "sim:energy" =>
@@ -268,19 +202,13 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
                         }
                     }
                 }
-                // A producer grows to what a seeding needs, then holds; a
-                // wounded one, below adult size, grows again besides.
                 let mut regrow = grow.clone();
                 grow.requires.push(Query::Below { who: Binding::Actor, key: body.clone(), amount: time.adult + time.child });
                 regrow.id = format!("ecology:regrow-{i}");
                 regrow.period = Some(minutes(time.regrow));
                 if rooted {
-                    // Regrowth redistributes the store, independently of
-                    // light and soil. The native effect reads the actual
-                    // exposed deficit, even while surplus fills the root.
                     regrow.effects = vec![Effect::Regrow { account: body.clone(), amount: 2.into() }];
                     regrow.requires = vec![Query::Alive(Binding::Actor), trait_of()];
-                    // It takes no soil, so it has no turn to take.
                     regrow.turn = None;
                 } else {
                     regrow.requires.push(Query::Below { who: Binding::Actor, key: body.clone(), amount: time.adult });
@@ -297,14 +225,7 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             continue;
         }
         let Some(feed) = g.rules.processes.get_mut(&format!("ecology:feed-{i}")) else { continue };
-        // Eat only while hungry, below what a birth needs. An animal sheds the
-        // lost share as dung; a decomposer turns it straight to soil. The
-        // lost share is eaten in its own right and put down whole, so a bite
-        // that finds less than it read (two eaters at one carcass in a tick)
-        // fails as a whole rather than costing the eater its body.
         let lost = if role == Role::Decomposer { "world:soil" } else { DETRITUS };
-        // An animal's bite takes tissue, never a plant's root store (1114);
-        // a decomposer takes all a carcass holds.
         let of: Vec<Key> = if experimental || role == Role::Decomposer {
             vec![]
         } else {
@@ -318,15 +239,9 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         feed.requires = vec![Query::Alive(Binding::Actor), trait_of(),
             Query::Below { who: Binding::Actor, key: body.clone(), amount: time.adult + time.child },
             Query::Holds { who: Binding::Target, at_least: time.bite }];
-        // Each lineage feeds on a clock a minute apart from the next, so
-        // when food is short no lineage always comes first by its index.
         let feed_every = minutes(time.feed + u64::from(i));
         feed.period = Some(feed_every);
         if role == Role::Decomposer {
-            // Decomposers also eat the site's detritus, turning most
-            // of it to soil for the producers (1078).
-            // A metabolic transition, not a choice: the mind's needs stay
-            // as they are (LineagePolicy), and it eats no body.
             let mut detritus = process(&format!("ecology:detritus-{i}"), Causation::Transition, vec![
                 Effect::Transfer { from: Binding::Place, to: Binding::Actor, account: DETRITUS.into(),
                     amount: time.bite.into() },
@@ -348,16 +263,10 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
     Ok(())
 }
 
-/// A world-time founding's lineage shares: the role's founders.
 pub(crate) fn founders(role: Role) -> u64 {
     role_time(role).founders
 }
 
-/// Each site's air and water strength for scattering (1103), out of a
-/// hundred: what its region or world sets controls; otherwise it is read
-/// from the laid terrain, water from how far the site stands above the sea
-/// and air from its exposure, its height and relief within the world's.
-/// The readings are candidates.
 fn media(g: &mut Genesis) {
     g.rules.conditions.extend(MEDIA.map(Into::into));
     let Some(skeleton) = g.rules.skeleton.clone() else {
@@ -382,11 +291,6 @@ fn media(g: &mut Genesis) {
     }
 }
 
-/// A crowded walker's adults leave along routes (1111): a move per route,
-/// within the world's journeys (Processes 16), open to an adult of lineage
-/// `i` at the route's site while at least `crowd` of its lineage live there,
-/// each day taken with the lineage's chance. A site names itself by the
-/// condition `site:<id>`, as migration's moves read it (753).
 fn leaving(g: &mut Genesis, i: u32, maturity: Tick, day: Tick, time: RoleTime) -> Result<()> {
     let lineage = format!("lineage:{i}");
     let mut moves = Vec::new();

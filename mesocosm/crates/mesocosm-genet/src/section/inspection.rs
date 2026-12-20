@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's half of the presentation queries.
-//!
-//! The queries themselves (the frame receipt and the part walk) are
-//! [`isometer::Scene`]'s. What stays here is the product's address, a
-//! [`BodySelection`] keyed on the native entity id, and the scene lookup an
-//! adapter does before the scene sees a body.
-
 use isometer::core::PartId;
 use isometer::mesh::BodyDependencyRevision;
 use isometer::{PartAddress, SceneVolumes, SubjectKey};
@@ -92,8 +82,6 @@ impl Section {
         )
     }
 
-    /// Mesocosm's examination for the hybrid rung, in addition to the played
-    /// critter: the followed body and the dev inspection focus.
     pub fn set_examined(
         &mut self,
         followed: Option<u64>,

@@ -1,20 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Edits as shape operations (the place-graph plan's SP4, rulings 412 to
-//! 416). An edit carves to air, fills with a named material, or stamps a
-//! hunk's own voxels, over a sphere, a box, a route, a hunk's content, an
-//! oriented box or a wall, in base units in the frame of the site it was
-//! made in (destructible volumes brief §6.2). The product keeps each one as
-//! an asserted fact, in order (ruling 696); this module replays them onto
-//! chunks and counts what each one moves.
-//!
-//! A cell is inside a shape when its centre is, so every test is exact in
-//! doubled integer coordinates and a shape read across a border through the
-//! frame relation (ruling 414) holds exactly the cells it held at home. The
-//! one exception is an oriented box read across a border that turns a
-//! quarter: its quat is turned with a rounding (hunks D2).
-
 mod content;
 mod oriented;
 mod point;
@@ -38,50 +21,29 @@ use isometer_core::VolumeRef;
 use isometer_core::hunk::{CubeRotation, HunkContent, Quat};
 use serde::{Deserialize, Serialize};
 
-/// What an edit does to the cells inside its shape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Op {
-    /// To air.
     Carve,
-    /// With the product's material id.
     Fill(u8),
-    /// Each solid voxel of the shape's content with its own material.
-    /// Valid only with [`Shape::Content`].
     Stamp,
 }
 
-/// A region of cells, in base units in its site's frame.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Shape {
-    /// The cells whose centres lie within `radius` of `centre`.
     Sphere { centre: [i64; 3], radius: u64 },
-    /// The cells from `min` up to but excluding `max`.
     Box { min: [i64; 3], max: [i64; 3] },
-    /// The cells within `radius` of the path through `points`, in order.
     Route { points: Vec<[i64; 3]>, radius: u64 },
-    /// The solid voxels of `content`, its local origin at `at`: content cell
-    /// `v` is the world cell `at + rotation.cell(v')`, where `v'` is `v`
-    /// mirrored in `x` (`-1 - v.x`) when `flipped`. A shape made at home is
-    /// never flipped; one read across a flipped border is.
     Content {
         content: VolumeRef,
         at: [i64; 3],
         rotation: CubeRotation,
         flipped: bool,
     },
-    /// A box at any orientation: centre and half-extents in doubled base
-    /// cells, so a box may centre on a cell or a corner. A cell is inside
-    /// when its centre, turned into the box's frame by the quat's Q30
-    /// matrix, lies within the half-extents.
     OrientedBox {
         centre: [i64; 3],
         half: [u64; 3],
         orientation: Quat,
     },
-    /// A polyline extruded to a thickness and a height (an edition's wall):
-    /// the cells whose centres lie within `thickness / 2` of the path
-    /// through `points` across the ground, and from the path's height at the
-    /// nearest point up to `height` cells above it.
     Wall {
         points: Vec<[i64; 3]>,
         thickness: u64,
@@ -89,22 +51,15 @@ pub enum Shape {
     },
 }
 
-/// One edit: an operation over a shape.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Edit {
     pub op: Op,
     pub shape: Shape,
 }
 
-/// The most points a route may carry.
 pub const ROUTE_POINTS: usize = 256;
 
 impl Shape {
-    /// The cells it can touch, from `lo` up to but excluding `hi`.
-    ///
-    /// # Errors
-    ///
-    /// A content shape whose content `a` does not hold.
     pub fn extent<A: Atlas + ?Sized>(&self, a: &A) -> Result<[[i64; 3]; 2]> {
         let around = |p: [i64; 3], r: u64| {
             let r = r as i64;
@@ -145,12 +100,6 @@ impl Shape {
         })
     }
 
-    /// [`Shape::extent`], a content shape reading `held` when it is given
-    /// rather than asking `a`.
-    ///
-    /// # Errors
-    ///
-    /// A content shape whose content is neither given nor held by `a`.
     pub(crate) fn extent_holding<A: Atlas + ?Sized>(
         &self,
         a: &A,
@@ -170,11 +119,6 @@ impl Shape {
         }
     }
 
-    /// The content a content shape names, `None` for any other shape.
-    ///
-    /// # Errors
-    ///
-    /// Content `a` does not hold.
     pub(crate) fn held<'a, A: Atlas + ?Sized>(&self, a: &'a A) -> Result<Option<&'a HunkContent>> {
         match self {
             Shape::Content { content, .. } => Self::resolve(a, content).map(Some),
@@ -182,11 +126,6 @@ impl Shape {
         }
     }
 
-    /// The content a content shape names, from `a`.
-    ///
-    /// # Errors
-    ///
-    /// Content `a` does not hold.
     pub(crate) fn resolve<'a, A: Atlas + ?Sized>(
         a: &'a A,
         content: &VolumeRef,
@@ -195,8 +134,6 @@ impl Shape {
             .ok_or_else(|| "an edit by content the site does not hold".into())
     }
 
-    /// The same cells read in the neighbour's frame across `border`, the
-    /// border's length `side` (squares only, ruling 395).
     pub fn across(&self, border: Border, side: u64) -> Shape {
         let map = |p: [i64; 3]| across(p, border, side as i64);
         match self {
@@ -257,15 +194,6 @@ impl Shape {
 }
 
 impl Edit {
-    /// Refuses an edit the lift cannot read: an empty route or wall or one
-    /// with too many points, a box turned inside out, a stamp of anything
-    /// but content, content the site does not hold, an oriented box whose
-    /// quat is not a canonical unit, or a shape spanning a whole site side,
-    /// which would reach past its immediate neighbours.
-    ///
-    /// # Errors
-    ///
-    /// The first reason found.
     pub fn check<A: Atlas + ?Sized>(&self, a: &A) -> Result<()> {
         let footprint = a.footprint();
         if footprint.sides != 4 {
@@ -308,8 +236,6 @@ impl Edit {
     }
 }
 
-/// The linear part of the frame relation across `border`: a signed
-/// permutation of `(x, z)` with `y` kept, `m[row][col]`.
 pub(crate) fn linear(border: Border, side: u64) -> [[i8; 3]; 3] {
     let side = side as i64;
     let o = across([0; 3], border, side);
@@ -325,8 +251,6 @@ pub(crate) fn linear(border: Border, side: u64) -> [[i8; 3]; 3] {
     m
 }
 
-/// Where each side of a square starts, which way it runs, and which way is
-/// inward, in `(x, z)`.
 pub(crate) fn frame(k: u8, side: i64) -> ([i64; 2], [i64; 2], [i64; 2]) {
     match k % 4 {
         0 => ([0, 0], [1, 0], [0, 1]),
@@ -336,9 +260,6 @@ pub(crate) fn frame(k: u8, side: i64) -> ([i64; 2], [i64; 2], [i64; 2]) {
     }
 }
 
-/// A point of one site's frame in its neighbour's, across `border`: as far
-/// along the shared side, run the other way unless flipped, and as far past
-/// it as it was inside.
 pub(crate) fn across(p: [i64; 3], border: Border, side: i64) -> [i64; 3] {
     let (c, d, n) = frame(border.side, side);
     let rel = [p[0] - c[0], p[2] - c[1]];

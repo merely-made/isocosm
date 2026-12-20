@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native owned stock and projects (rulings 837 to 850), under the stock/title
-//! plan. Values are explicit test-world inputs, not production defaults.
-//! `owned_stock/controls.py` plants the source faults these tests must catch.
-
 #![cfg(feature = "society")]
 
 #[path = "owned_stock/fixture.rs"]

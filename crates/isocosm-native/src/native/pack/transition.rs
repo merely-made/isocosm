@@ -1,14 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::asserted::Assertion;
 use cosmograph_overlay::{EntityHandle, ParticipantHandle};
 
 pub struct Change { pub participant: Id, pub activated: Option<Key> }
 
-/// Public replicas verify the exact host-authored input and native successor.
-/// Only the already witnessed required private IDs cross, never secret text.
 pub fn validate_transition(before: &Session, before_game: &[u8], after: &Session, after_game: &[u8])
     -> Result<Change, String> {
     let (old,next) = (before.save(),after.save());

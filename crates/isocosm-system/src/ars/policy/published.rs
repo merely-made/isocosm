@@ -1,6 +1,3 @@
-//! Optional rulings whose mechanics remain at the table. Each is found in the
-//! actual selected source book, so a rules update does not replace old pack bytes.
-
 use super::super::references::{Book, Section};
 use super::{BTreeMap, EditionPack, Rule, RuleKind, insert_rule};
 

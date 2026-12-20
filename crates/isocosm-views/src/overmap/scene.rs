@@ -1,19 +1,5 @@
-//! Scoring the pointcrawl, and fitting the solved scene into the viewport.
-//!
-//! `overmap_score` states the arrangement in Scenograph's portable terms;
-//! Scenomise solves it and optionally relaxes it; the final unit-box fit
-//! stays on this side because it is a property of Cambium's swatch viewport,
-//! not of the score or the scene.
-//!
-//! Split out of `overmap.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
-/// Adapt a pointcrawl to the shared score contract.
-///
-/// Authored coordinates choose the geographic arrangement. Uniform default
-/// coordinates instead choose the generic spiral: the campaign owns the choice
-/// of whether locations were authored, while Scenomise owns the analytic layout.
 pub fn overmap_score(overmap: &Overmap) -> Score {
     let authored = overmap
         .nodes
@@ -44,9 +30,6 @@ pub fn overmap_score(overmap: &Overmap) -> Score {
             },
             layer: 0,
             visible: true,
-            // Placement here is authored or ordinal, never derived from a
-            // producer-side coordinate, so sceno's three optional placement
-            // hints (added 0.0.4) stay unset.
             axis: None,
             embedding: None,
             weight: None,
@@ -55,20 +38,10 @@ pub fn overmap_score(overmap: &Overmap) -> Score {
     score
 }
 
-/// Realize an overmap score, then fit the scene's product-neutral coordinates
-/// into Cambium's normalized swatch viewport. This is deliberately a view
-/// adapter, replacing the old `Overmap::layout` solver rather than relocating it
-/// into the campaign model.
 pub fn overmap_positions(overmap: &Overmap) -> BTreeMap<String, (f32, f32)> {
     overmap_positions_relaxed(overmap, None)
 }
 
-/// The same overmap, optionally loosened by the shared relaxation before it is
-/// normalized: sites push apart, routes pull toward their rest length, and the
-/// arrangement keeps drawing them back toward the slots it chose. Physics is a
-/// capability of any graph surface, not of the one canvas that owns a rigid-body
-/// world — a swatch gets the same reading at swatch cost, and `None` keeps the
-/// purely analytic placement.
 pub fn overmap_positions_relaxed(
     overmap: &Overmap,
     relaxation: Option<scenomise::Relaxation>,
@@ -128,9 +101,6 @@ mod relax_tests {
         }
     }
 
-    /// A swatch can run physics. The shared relaxation loosens the overmap in
-    /// place -- no rigid-body world at swatch scale -- and placement changes
-    /// while membership and the normalized viewport fit do not.
     #[test]
     fn a_relaxed_overmap_still_places_every_site() {
         let mut overmap = Overmap::new("shore");

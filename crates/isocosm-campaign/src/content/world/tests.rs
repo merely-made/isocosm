@@ -1,5 +1,3 @@
-//! Tests for this module, split out on 2026-07-24; unchanged.
-
 use super::*;
 use cosmograph::asserted::Authored;
 use crate::MapPoint;
@@ -221,7 +219,6 @@ fn route(id: &str, from: &str, to: &str, weight: u32) -> Assertion {
 #[test]
 fn the_overmap_projects_from_places_and_routes() {
     let mut world = CampaignWorld::default();
-    // The forest opens into a tactical map; the node carries it as its site.
     world.assert(place("village", "Village")).unwrap();
     let forest = Place {
         key: "forest".into(),
@@ -233,7 +230,6 @@ fn the_overmap_projects_from_places_and_routes() {
     world.assert(place("ruins", "Ruins")).unwrap();
     world.assert(route("r1", "village", "forest", 2)).unwrap();
     world.assert(route("r2", "forest", "ruins", 3)).unwrap();
-    // An unweighted route (weight 0) still costs 1 once projected.
     world.assert(route("r3", "village", "ruins", 0)).unwrap();
 
     let overmap = world.overmap();
@@ -243,8 +239,6 @@ fn the_overmap_projects_from_places_and_routes() {
         Some("forest-map"),
         "a place's tactical map becomes the node's site"
     );
-    // The direct village->ruins route projects to cost 1 (weight 0 -> 1),
-    // cheaper than through the forest (5). Pathfinding runs on the projection.
     let (path, cost) = overmap
         .route("village", "ruins")
         .expect("the ruins are reachable");
@@ -267,7 +261,6 @@ fn a_party_sits_on_an_overmap_node_and_travels() {
         })
         .unwrap();
     assert_eq!(world.party_at("A"), Some("village"));
-    // The projected overmap says the forest is reachable, so travel there.
     assert!(world.overmap().route("village", "forest").is_some());
     world
         .apply(&WorldEvent::PartyMoved {
@@ -289,12 +282,9 @@ fn pace_scales_the_travel_cost() {
     world.assert(place("forest", "Forest")).unwrap();
     world.assert(route("r1", "village", "forest", 4)).unwrap();
 
-    // Default pace is normal (100%): the cost is the route's weight.
     assert_eq!(world.pace("A"), 100);
     assert_eq!(world.travel_cost("A", "village", "forest"), Some(4));
 
-    // Fast (50%) halves the time; slow (200%) doubles it. Same edge, same
-    // party, different ticks.
     world
         .apply(&WorldEvent::PartyPaceSet {
             party: "A".into(),
@@ -318,7 +308,6 @@ fn pace_scales_the_travel_cost() {
         "slow is double"
     );
 
-    // A cost never rounds to zero, and an unreachable destination has none.
     assert_eq!(world.travel_cost("A", "village", "atlantis"), None);
 }
 
@@ -330,17 +319,13 @@ fn a_party_discovers_the_overmap_as_it_travels() {
     }
     world.assert(route("r1", "village", "forest", 2)).unwrap();
     world.assert(route("r2", "forest", "ruins", 2)).unwrap();
-    // The island has no route to it.
 
-    // A party that knows nothing sees an empty overmap.
     assert!(
         world.overmap_for("A").nodes.is_empty(),
         "the unfound map is dark"
     );
     assert!(!world.knows("A", "village"));
 
-    // Arriving at the village discovers it and its neighbour (the forest),
-    // but not what is two steps on (the ruins).
     world
         .apply(&WorldEvent::PartyMoved {
             party: "A".into(),
@@ -350,8 +335,6 @@ fn a_party_discovers_the_overmap_as_it_travels() {
     assert!(world.knows("A", "village"));
     assert!(world.knows("A", "forest"), "and one step on");
     assert!(!world.knows("A", "ruins"), "but not two steps on");
-    // The known overmap shows only what has been found, and refuses to route
-    // through the dark.
     let known = world.overmap_for("A");
     assert_eq!(known.nodes.len(), 2);
     assert!(
@@ -359,7 +342,6 @@ fn a_party_discovers_the_overmap_as_it_travels() {
         "cannot plot a course into the unknown"
     );
 
-    // Travel on to the forest, and the ruins come into view.
     world
         .apply(&WorldEvent::PartyMoved {
             party: "A".into(),
@@ -371,7 +353,6 @@ fn a_party_discovers_the_overmap_as_it_travels() {
         "arriving at the forest reveals the ruins"
     );
 
-    // A rumour reveals the island directly, though no road leads there.
     world
         .apply(&WorldEvent::NodeRevealed {
             party: "A".into(),

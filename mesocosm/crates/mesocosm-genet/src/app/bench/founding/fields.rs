@@ -1,12 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::app::bench::{Bench, Child, Logic};
 use cambium_genet_winit_host::{FocusedTextSlot, Runner};
 use layout_dom_api::{LayoutDom as _, LocalName, Namespace};
 
-/// Connect native clipboard, selection, caret and IME to the same TextInput
-/// that Cambium paints. Both template fields edit the currently selected path.
 pub(in crate::app::bench) fn focused(
     runner: &Runner<Bench, Logic, Child>,
 ) -> Option<FocusedTextSlot<Bench>> {

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! SP2 of the spatial spine (the place-graph engine plan's §A.5 and §A.9):
-//! the lift, over grids drawn from ruling 399's space. Each check runs beside
-//! a control that must fail.
-
 use cosmograph::{
     Founding,
     map::{Grid, Layout, SHAPES},
@@ -13,9 +6,6 @@ use cosmograph::{
 };
 use isometer_space::{Atlas, CHUNK, fading, lift::check};
 
-/// Worlds across every shape, with sites of `side` base units, kept as
-/// regression pins; the bench's `--lift-draws` draws from a seed nobody
-/// chose.
 fn drawn(side: u64) -> Vec<Genesis> {
     let mut worlds = Vec::new();
     for (s, shape) in SHAPES.iter().enumerate() {

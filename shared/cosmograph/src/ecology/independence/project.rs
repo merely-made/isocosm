@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Result, rules::{Amount, Binding, Effect, Process, Query}, simulation::Genesis};
 use references::References;
@@ -23,7 +20,6 @@ pub(super) fn constant(amount: &Amount) -> Result<u64> {
     match amount {
         Amount::Fixed(value) => Ok(*value),
         Amount::Computed(expr) => {
-            // Use the actual saturating evaluator, rather than equating different AST spellings.
             let value = expr.eval_in(&mut |_| Err("dynamic mechanical amount requires more evidence".into()),
                 &mut |_, _| Err("random draws cannot establish independence".into()),
                 &mut |_| Err("body-dependent mechanical amount requires more evidence".into()))?;

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! V1b receipt serialization and recovery measurements.
-
 use super::*;
 use serde::Serialize;
 use std::path::Path;
@@ -115,9 +107,6 @@ pub(super) fn report(
         .zip(allocator_after_last)
         .map(|(first, last)| last as i64 - first as i64);
     if let Some(growth) = allocator_growth_bytes {
-        // Driver-internal staging metadata moves by a few bytes between
-        // samples; a leaked page or texture would be half a megabyte. The
-        // tolerance is far below one brick slot.
         assert!(
             growth.abs() <= 4096,
             "the allocator moved {growth} bytes after the first frame; the cache is not stable"

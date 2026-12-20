@@ -1,11 +1,8 @@
-//! Cover against the editions' printed examples, on fixture windows.
-
 use super::tests::{CPS, ROCK, boxed, flat, ground, lattice, window};
 use super::*;
 use isocosm_core::lattice::{Spot, Square};
 use isometer_space::{Edit, Op, SiteId};
 
-/// Square side in cells.
 const C: i64 = CPS as i64;
 
 struct Scene {
@@ -39,9 +36,6 @@ impl Scene {
     }
 }
 
-/// The attacker at square (1, 3), the target four squares along x at
-/// (5, 3); obstacles stand between them in row 3, whose cells are
-/// `3 * C..4 * C` along z.
 const Z0: i64 = 3 * C;
 
 #[test]
@@ -60,7 +54,6 @@ fn in_the_open_nobody_has_cover() {
 
 #[test]
 fn a_low_wall_a_narrow_trunk_and_a_creature_give_5e_half_cover() {
-    // A wall half the band high just before the target, across its row.
     let low = Scene::new(|g| {
         vec![boxed(
             Op::Fill(ROCK),
@@ -68,7 +61,6 @@ fn a_low_wall_a_narrow_trunk_and_a_creature_give_5e_half_cover() {
             [5 * C, g + 2, Z0 + C + 2],
         )]
     });
-    // A trunk two cells wide midway, the full height.
     let trunk = Scene::new(|g| {
         vec![boxed(
             Op::Fill(ROCK),
@@ -90,7 +82,6 @@ fn a_low_wall_a_narrow_trunk_and_a_creature_give_5e_half_cover() {
         Cover5e::of(open.cover(Edition::Srd5e, a, t, &[between])),
         Cover5e::Half
     );
-    // A body of any size gives no more than half.
     let huge = open.body(2, 2, Size::Huge);
     assert_eq!(
         Cover5e::of(open.cover(Edition::Srd5e, a, t, &[huge])),
@@ -99,9 +90,6 @@ fn a_low_wall_a_narrow_trunk_and_a_creature_give_5e_half_cover() {
     assert_eq!(Cover5e::Half.bonus(), 2);
 }
 
-/// A wall one cell thick before the target, the full height and wider than
-/// its row, with a one-cell slit at mid-band height in the row's middle
-/// when `slit`.
 fn walled(slit: bool) -> Scene {
     Scene::new(move |g| {
         let mut e = vec![boxed(
@@ -144,8 +132,6 @@ fn an_arrow_slit_gives_three_quarters_and_a_solid_wall_total() {
 fn pf2e_reads_its_centre_line_and_its_arrow_slit() {
     let open = Scene::new(|_| vec![]);
     let (a, t) = (open.body(1, 3, Size::Medium), open.body(5, 3, Size::Medium));
-    // A creature on the line: lesser; one two sizes larger than both:
-    // standard.
     assert_eq!(
         CoverPf2e::of(open.cover(Edition::Pf2e, a, t, &[open.body(3, 3, Size::Medium)])),
         CoverPf2e::Lesser
@@ -158,7 +144,6 @@ fn pf2e_reads_its_centre_line_and_its_arrow_slit() {
         CoverPf2e::of(open.cover(Edition::Pf2e, a, t, &[open.body(2, 2, Size::Large)])),
         CoverPf2e::Lesser
     );
-    // Terrain on the line: standard.
     let trunk = Scene::new(|g| {
         vec![boxed(
             Op::Fill(ROCK),
@@ -174,8 +159,6 @@ fn pf2e_reads_its_centre_line_and_its_arrow_slit() {
         CoverPf2e::of(trunk.cover(Edition::Pf2e, a, t, &[])),
         CoverPf2e::Standard
     );
-    // Behind an arrow slit, against an archer far off: greater. The archer
-    // right at the slit shoots out without penalty.
     let slit = walled(true);
     let (far, behind) = (slit.body(1, 3, Size::Medium), slit.body(5, 3, Size::Medium));
     assert_eq!(

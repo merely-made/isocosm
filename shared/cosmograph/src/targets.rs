@@ -1,38 +1,17 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Where a scheduled act with a target finds it. By default, the first
-//! member in identity order the process's selector and requirements accept,
-//! one per stored group. A weighted selector, feeding's (ruling 287), draws
-//! instead among every member it would accept, seeded and keyed by the act,
-//! each weighted by the matter it holds, so abundant prey are eaten more.
-//! During an advance the groups are filed by place, lineage and life, so a
-//! selector that names any of them looks only where it could match instead
-//! of across the whole population (ruling 237), and the requirements that
-//! cannot read the prey are asked once per search. Every member is read as the
-//! pass under way began, so what earlier acts of the pass did to a member
-//! changes neither whether it is accepted nor what it weighs (ruling 454).
-
 use crate::{meaning::mass, population::Population, rules::*, schema::*, simulation::Simulation};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod edible;
 pub(crate) mod weighted;
 
-/// Where a group is filed: its place (none while travelling), its lineage,
-/// and whether it lives.
 type Filing = (Option<Id>, Key, bool);
 
-/// Stored groups by their first identity, filed by place, lineage and life.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Targets {
     filed: BTreeMap<Filing, BTreeSet<Id>>,
     at: BTreeMap<Id, Filing>,
 }
 
-/// Whether a requirement can read the prey: it binds the target, reads a
-/// relation to it, or is one whose reading the search does not know. The
-/// rest read the actor, its part, its site or the tick.
 pub(crate) fn reads_prey(q: &Query) -> bool {
     match q {
         Query::Alive(who)
@@ -67,8 +46,6 @@ pub(crate) fn reads_prey(q: &Query) -> bool {
 }
 
 impl Targets {
-    /// Files a lazily preserved body by its place, lineage and life at pass
-    /// start.
     pub(crate) fn keep(&mut self, first: Id, entity: &Entity) {
         let place = entity.journey.is_none().then_some(entity.place);
         let key = (place, entity.lineage.clone(), entity.alive);
@@ -85,8 +62,6 @@ impl Targets {
         t
     }
 
-    /// Files again every group that may start at one of `firsts`, after the
-    /// population changed there.
     pub(crate) fn touch(&mut self, population: &Population, firsts: impl IntoIterator<Item = Id>) {
         for first in firsts {
             if let Some(key) = self.at.remove(&first)
@@ -103,8 +78,6 @@ impl Targets {
         }
     }
 
-    /// The filed groups a selector could accept from `place`, each list in
-    /// identity order.
     pub(crate) fn lists<'a>(
         &'a self,
         selector: &'a Target,
@@ -134,8 +107,6 @@ impl Targets {
 }
 
 impl Simulation {
-    /// Resident food holders admitted by the named physical food contract.
-    /// Does not read appetite, due clocks, or role-labelled prey sets.
     pub fn available_food(&self, actor: Id, feed: &str) -> crate::Result<u64> {
         let body = self.body_at_start(actor).ok_or("food actor is missing")?;
         let Some(site) = body.resident_site().filter(|_| body.alive) else { return Ok(0) };
@@ -168,8 +139,6 @@ impl Simulation {
         }
     }
 
-    /// The live members of `among` resident at `site` as the pass began,
-    /// each group counted whole as `weighed` counts it.
     pub(crate) fn members_at(&self, site: Id, among: &BTreeSet<Key>) -> u64 {
         if let (Some(_), Some(frame)) = (&self.pass, &self.frame) {
             return frame.members(site, among, || self.count_members_at(site, among));
@@ -186,8 +155,6 @@ impl Simulation {
         firsts.filter_map(|first| self.target_span(first).map(|(_, count)| count)).sum()
     }
 
-    /// The matter the live members of `lineage` hold at `site` as the pass
-    /// began, each group counted whole (a territory's gradient, 1071).
     pub(crate) fn matter_at(&self, site: Id, lineage: &Key) -> u128 {
         let among = BTreeSet::from([lineage.clone()]);
         let selector = Target { same_place: true, alive: Some(true), lineage: None, among: among.clone(), weighted: false };
@@ -200,8 +167,6 @@ impl Simulation {
         }).fold(0u128, u128::saturating_add)
     }
 
-    /// Live index pieces and preserved bodies can name the same original
-    /// group. Recover its span once, with its original weight and order.
     fn target_firsts(&self, firsts: impl Iterator<Item = Id>) -> Vec<Id> {
         let mut firsts: Vec<_> = firsts
             .filter_map(|id| self.target_span(id).map(|(first, _)| first))
@@ -215,9 +180,6 @@ impl Simulation {
         if let Some(target)=self.institution_target(actor,p) {return target.ok().flatten();}
         if let Some(target) = self.foraging_target(actor, p) { return target; }
         let selector = p.target.as_ref()?;
-        // A required relationship names individuals. Equal bodies in a stored
-        // group can have different partners. The ordered relation index yields
-        // the exact candidates in the same identity order as an unweighted search.
         if !selector.weighted && let Some(kind) = p.requires.iter().find_map(|q| match q {
             Query::Related { kind } => Some(kind),
             _ => None,
@@ -256,13 +218,6 @@ impl Simulation {
         filed
     }
 
-    /// Whether an act of `p` by `actor` would find what it draws on at
-    /// `site`, as far as a body can tell of a place it may not stand on:
-    /// the site's accounts, conditions and sensed readings the act
-    /// requires, and, where it acts on another body, one there that its
-    /// selector and its requirements of a target accept. What the act
-    /// requires of the actor alone is the same wherever it stands, and is
-    /// not asked here.
     pub(crate) fn works_at(&self, actor: Id, p: &Process, site: Id) -> bool {
         let (Some(body), Some(there)) = (self.body_at_start(actor), self.site_at_start(site)) else {
             return false;
@@ -298,9 +253,6 @@ impl Simulation {
                 })
         })
     }
-    /// The prey matter an act of `p` by `actor` could draw from: the weight
-    /// the ordinary search shares among the groups it accepts, so read by the
-    /// actor's own intake (D35, D37).
     pub(crate) fn prey_matter(&self, actor: Id, p: &Process) -> u128 {
         let (Some(selector), Some((place, offered))) = (p.target.as_ref(), self.offering(actor, p)) else {
             return 0;
@@ -309,31 +261,18 @@ impl Simulation {
         self.weighed(actor, p, accepted).1
     }
 
-    /// Where `actor`'s search for `p` looks from, and the member each group
-    /// offers it, by the group's first member; None where the actor itself is
-    /// refused.
     fn offering<'a>(&'a self, actor: Id, p: &'a Process) -> Option<(Id, impl Fn(Id) -> Option<Id> + 'a)> {
         let selector = p.target.as_ref()?;
         let entity = self.body_at_start(actor)?;
-        // A traveller is colocated with no one, so a selector that wants its
-        // place accepts nothing; the index files it under its last site, whose
-        // whole population the search would otherwise read and refuse.
         if selector.same_place && !self.state.movement.immediate() && entity.resident_site().is_none() {
             return None;
         }
         let place = entity.place;
         let part = self.bind_part(actor, p);
-        // A requirement that cannot read the prey holds for every candidate
-        // or for none, so it is asked once, before the search; only the rest
-        // are asked of each candidate. Apply still checks every requirement.
         let (of_prey, of_actor): (Vec<&Query>, Vec<&Query>) = p.requires.iter().partition(|q| reads_prey(q));
         if !of_actor.iter().all(|q| self.process_query(actor, None, place, part, p, q).is_ok()) {
             return None;
         }
-        // A group offers its first member, or its second when the first is
-        // the actor; identities never reach the top of their range, so the
-        // second always has a number. Equal members read alike, so the
-        // requirements asked of one are asked for the group.
         let offered = move |first: Id| -> Option<Id> {
             let (_, count) = self.target_span(first)?;
             let candidate = if first == actor { first + 1 } else { first };
@@ -348,11 +287,8 @@ impl Simulation {
         Some((place, offered))
     }
 
-    /// The groups a search by `selector` from `place` reads, by first
-    /// member: the filed lists during an advance, every group otherwise.
     fn searched(&self, selector: &Target, place: Id) -> Vec<Id> {
         match &self.targets {
-            // Every group outside the lists fails the selector anyway.
             Some(t) => {
                 let kept = self
                     .frame
@@ -364,9 +300,6 @@ impl Simulation {
         }
     }
 
-    /// The accepting groups `firsts` weighed for a draw, in identity order:
-    /// each member but the actor by the matter it holds, so the same member
-    /// is drawn however its equals are grouped; and their total.
     fn weighed(&self, actor: Id, p: &Process, firsts: impl Iterator<Item = Id>) -> (Vec<(Id, bool, u128, u128)>, u128) {
         let body = self.body_at_start(actor).expect("actor exists");
         let mut eligible = Vec::new();
@@ -375,8 +308,6 @@ impl Simulation {
             let (_, count) = self.target_span(first).expect("original candidate span");
             let within = first <= actor && actor < first + count;
             let members = u128::from(count - u64::from(within));
-            // A group's members began the pass alike: an act lifts out the
-            // member it changes, or writes a cohort whole.
             let held = self.prey_weight(body, first, p);
             if members > 0 && held > 0 {
                 total += members * held;
@@ -396,8 +327,6 @@ impl Simulation {
         }
     }
 
-    /// The member drawn among the accepting groups `firsts`, each member
-    /// weighted by the matter it holds.
     fn drawn(&self, actor: Id, p: &Process, firsts: impl Iterator<Item = Id>) -> Option<Id> {
         let (eligible, total) = self.weighed(actor, p, firsts);
         if total == 0 {

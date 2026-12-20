@@ -1,85 +1,47 @@
-//! Public manifest data for content-pack generators.
-//!
-//! The manifest is pure, portable data. Filesystem loading belongs to the
-//! system host; this crate defines the stable IDs and containment rules that a
-//! pack can use equally from a local directory or a future P2P bundle.
-
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
 use crate::GenValue;
 
-/// The current JSON format for an Isocosm content-pack manifest.
 pub const CONTENT_PACK_FORMAT: u32 = 1;
 
-/// A content pack's declared generators. Other pack content will join this
-/// envelope without changing generator identity or record semantics.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ContentPackManifest {
     pub format: u32,
-    /// Stable namespace, for example `river-clans`.
     pub id: String,
     pub name: String,
     #[serde(default)]
     pub version: String,
-    /// The terms the pack's content is offered under, as an SPDX expression:
-    /// `CC-BY-SA-4.0`, `OGL-1.0a`, or a `LicenseRef-` for terms SPDX lacks.
-    /// Absent means the pack declares none, which a host shows as such.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub license: Option<String>,
-    /// The attribution its license asks to travel with the content, verbatim,
-    /// such as Atlas Games' line for Ars Magica's open text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub credit: Option<String>,
     #[serde(default)]
     pub generators: Vec<GeneratorEntry>,
-    /// The pack's **choreography**: what a beat looks like, and which beats a
-    /// player may throw for themselves.
-    ///
-    /// This is why it belongs to the pack rather than the app. A beat name like
-    /// `strike` or `cheer` is vocabulary the rules and the players speak; what it
-    /// *looks* like is art direction, and what a table is allowed to express is a
-    /// table's business. The app should not be the thing that decides you may
-    /// cheer but not spit.
     #[serde(default)]
     pub choreography: Vec<BeatEntry>,
-    /// Quick-start worlds the pack offers (case 1023; Mark: "Picker + packs from disk"): Cosmograph
-    /// quick-start datasheets, relative to the pack root, which the founding
-    /// panel lists beside the ones the sim carries.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub quickstarts: Vec<QuickstartEntry>,
-    /// An edition's records and the subsystems it declares (cases 1064, 1067).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edition: Option<crate::EditionSection>,
 }
 
-/// One quick-start world's datasheet, relative to the pack root.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QuickstartEntry {
     pub file: String,
 }
 
-/// One named beat: its stylesheet, and whether it can be thrown as an emote.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BeatEntry {
-    /// Beat name in the vocabulary (`strike`, `recoil`, `cheer`). The resolver
-    /// names beats by this; the view lowers it to the CSS class `beat-<name>`.
     pub name: String,
-    /// Menu label. Present makes the beat **emotable**: a player may throw it on
-    /// their own token. Absent means it is a beat the *rules* produce (a strike,
-    /// a fall), which no one gets to perform on demand.
     #[serde(default)]
     pub emote: Option<String>,
-    /// Stylesheet fragment, relative to the pack root: the `@keyframes` and the
-    /// `.beat-<name>` rule that plays them. Folders and stylesheets, as promised.
     pub style: String,
 }
 
-/// One Lua generator and its checked fixtures, relative to the pack root.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GeneratorEntry {
-    /// Local id within its pack, for example `forge_item`.
     pub id: String,
     #[serde(default)]
     pub name: String,
@@ -99,8 +61,6 @@ pub struct GeneratorLockPreset {
     pub value: GenValue,
 }
 
-/// Host-neutral row used by generator selectors. Paths and Lua runtimes stay
-/// in `isocosm-system`; views receive only declared authoring data.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GeneratorChoice {
     pub id: String,
@@ -115,21 +75,16 @@ pub enum ContentPackError {
     MissingPackId,
     InvalidPackId(String),
     MissingPackName,
-    /// A `license` or `credit` key present but blank: declared, yet saying
-    /// nothing, which reads as a mistake rather than as no terms.
     BlankTerms(&'static str),
     MissingGeneratorId,
     DuplicateGenerator(String),
     InvalidLockPreset(String),
     UnsafePath(String),
-    /// A beat with no name, or a name that would not survive being lowered to a
-    /// CSS class (the view builds `beat-<name>` from it).
     InvalidBeatName(String),
     DuplicateBeat(String),
 }
 
 impl ContentPackManifest {
-    /// Validate identity and asset references before a host opens any files.
     pub fn validate(&self) -> Result<(), ContentPackError> {
         if self.format != CONTENT_PACK_FORMAT {
             return Err(ContentPackError::UnsupportedFormat(self.format));
@@ -179,8 +134,6 @@ impl ContentPackManifest {
         }
         let mut beats = BTreeSet::new();
         for beat in &self.choreography {
-            // The name becomes a CSS class (`beat-<name>`), so it must be safe to
-            // paste into a stylesheet. A pack cannot smuggle a selector through it.
             if beat.name.trim().is_empty()
                 || !beat
                     .name
@@ -208,12 +161,10 @@ impl ContentPackManifest {
         Ok(())
     }
 
-    /// The stable fully-qualified id stored in generator requests and records.
     pub fn generator_id(&self, entry: &GeneratorEntry) -> String {
         format!("{}:{}", self.id, entry.id)
     }
 
-    /// Find a declared generator by its fully-qualified id.
     pub fn generator(&self, id: &str) -> Option<&GeneratorEntry> {
         self.generators
             .iter()
@@ -279,8 +230,6 @@ impl std::fmt::Display for ContentPackError {
 
 impl std::error::Error for ContentPackError {}
 
-/// Pack paths are always slash-separated relative paths. This avoids a host
-/// accepting different traversal spellings on Windows, Unix, or P2P bundles.
 fn is_pack_path(path: &str) -> bool {
     !path.is_empty()
         && !path.contains('\\')
@@ -304,9 +253,6 @@ mod tests {
 
     #[test]
     fn a_beat_name_cannot_smuggle_a_selector() {
-        // The name is pasted into a stylesheet as `.beat-<name>`, so a pack that
-        // could put punctuation in it could escape its own rule and restyle the
-        // whole app. Names are alphanumerics, '-' and '_', and nothing else.
         let mut m = manifest();
         m.choreography = vec![beat("cheer } .app { display: none; ", "beats/x.css")];
         assert!(matches!(
@@ -314,15 +260,12 @@ mod tests {
             Err(ContentPackError::InvalidBeatName(_))
         ));
 
-        // And a stylesheet cannot reach outside the pack.
         m.choreography = vec![beat("cheer", "../../../etc/passwd")];
         assert!(matches!(m.validate(), Err(ContentPackError::UnsafePath(_))));
 
-        // A plain one is fine.
         m.choreography = vec![beat("cheer", "beats/cheer.css"), beat("fall", "beats/f.css")];
         assert!(m.validate().is_ok());
 
-        // Declared twice in one pack is an authoring mistake, not an override.
         m.choreography = vec![beat("cheer", "beats/a.css"), beat("cheer", "beats/b.css")];
         assert!(matches!(
             m.validate(),
@@ -386,7 +329,6 @@ mod tests {
         assert_eq!(declared.license.as_deref(), Some("CC-BY-SA-4.0"));
         assert_eq!(declared.credit.as_deref(), Some("Based on the material for Ars Magica"));
 
-        // A pack without terms keeps the bytes it had before the fields existed.
         let plain = serde_json::to_string(&manifest()).unwrap();
         assert!(!plain.contains("license") && !plain.contains("credit"));
     }

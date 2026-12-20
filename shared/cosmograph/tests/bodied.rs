@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Checkpoint 8, step 8g: bodies for worlds that ask for them (rulings 511,
-//! 512, 525, 531 and 547 to 550). Flora draws as Mesocosm's producers and
-//! fauna as its consumers, myco and micro staying bodiless; every recipe
-//! reproduces in one cell of its root; life histories and recipes are drawn
-//! within the founding's bounds; the authored bodies are presets; founders
-//! develop with their matter in their parts; and the world runs alike
-//! grouped and individually.
-
 use cosmograph::{
     Execution, Founding, Simulation, anatomy,
     bodied::{self, Bodies},
@@ -66,7 +55,6 @@ fn flora_and_fauna_draw_recipes_that_reproduce_and_myco_and_micro_wait() {
         Facing::Below,
         "a mouth under the head"
     );
-    // Founders are developed, their own matter in their parts.
     let mut founders = 0;
     for c in g.population.groups.values() {
         let e = &c.entity;
@@ -144,7 +132,6 @@ fn draws_stay_within_the_bounds_and_cover_them() {
     let all: BTreeSet<String> = bodied::TRAITS.map(String::from).into();
     assert_eq!(traits, all, "every trait drawn somewhere");
     assert_eq!(lacking, all, "and lacked somewhere");
-    // The control: widened bounds draw past Mesocosm's.
     let wide = Bodies {
         variance: [0, 3],
         clutch: [1, 12],
@@ -186,7 +173,6 @@ fn the_authored_bodies_are_presets() {
             format!("{}-reproducing", of.tagmata[0].segment)
         );
     }
-    // Each authored body is a valid recipe over the default kinds.
     let kinds = bodied::default_kinds();
     for (name, _, r) in &authored {
         assert!(r.kinds().iter().all(|k| kinds.contains_key(k)), "{name}");

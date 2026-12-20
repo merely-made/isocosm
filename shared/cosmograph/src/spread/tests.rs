@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Founding, Session, Execution, schema::*, simulation::Genesis};
 use isometer_space::places::PlaceId;

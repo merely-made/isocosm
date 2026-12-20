@@ -1,19 +1,3 @@
-//! Writes the return fixture: a Mesocosm critter that came here, joined a
-//! faction, did some things, and is going home.
-//!
-//! This is the inbound half of the loop closing. Mesocosm's
-//! `tests/homecoming.rs` reads what this writes, keeps the history it cannot
-//! interpret, acts on the one verb it can, and founds the next generation.
-//!
-//! Regenerate with:
-//!
-//! ```text
-//! cargo run -p isocosm-campaign --example emit_return
-//! ```
-//!
-//! then copy `fixtures/campaign/returned.chronicle` into
-//! `shared/cosmograph/fixtures/campaign/` and `shared/cosmograph/fixtures/mesocosm/`.
-
 use std::{fs, path::PathBuf};
 
 use cosmograph::asserted::HistoryLine;
@@ -23,8 +7,6 @@ fn main() {
     let bytes = include_bytes!("../tests/campaign_fixtures/played.chronicle");
     let mut arrival = Arrival::read(bytes).expect("the fixture is a valid chronicle");
 
-    // A name makes a critter a borg; a faction makes a borg a character. Both
-    // are appended facts, which is why neither needed a new artifact kind.
     let mut character = arrival.character("mire-01", "Mire of the Ford");
     character.faction = Some("the-vale".into());
     character.place = Some("the-ford".into());
@@ -42,9 +24,6 @@ fn main() {
         arrival.record(&event);
     }
 
-    // And one fact in the SHARED vocabulary. Narrating a loss and claiming one
-    // in another game's anatomy are different acts; only this call makes the
-    // second, and only this call Mesocosm will act on.
     arrival.record_loss(1, 61);
 
     let out = PathBuf::from(env!("CARGO_MANIFEST_DIR"))

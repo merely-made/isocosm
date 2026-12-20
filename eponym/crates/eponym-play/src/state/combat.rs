@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::identity::{SubjectId, Tick};
 
 use crate::combat::{precision::resolve as resolve_precision, resolve as resolve_combat};
@@ -77,7 +74,6 @@ impl GameState {
                 revision: target_revision,
             }]);
         }
-        // The game resolved the blow; the sim takes its wounds (669).
         let (revision, died, reconciled) = self.blow(
             tick,
             actor,

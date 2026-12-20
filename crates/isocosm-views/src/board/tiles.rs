@@ -1,22 +1,7 @@
-//! The board's tile layers: ground, shroud, and props.
-//!
-//! Each pass returns the elements for one layer over the visible window,
-//! already culled and depth-keyed. Nothing here decides *where* a cell sits:
-//! `placed` and `standing_on` stay at the roof, because the tokens and the
-//! menu place things through exactly the same two helpers.
-//!
-//! Split out of `board.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
-/// The ground layer: explicit foreground cliff faces below an elevated tile,
-/// then its top diamond carrying the kind class. In Play mode the selected
-/// token's reach tints blue and the hovered path tints lighter still.
 pub(super) fn ground_tiles(ui: &UiState) -> Vec<UiChild> {
     let map = &ui.map;
-    // The portable board scene decides which authored tile instances are live;
-    // the local isometric painter keeps responsibility for elevation, fog, and
-    // DOM interaction.
     let projected_tiles = tile_board_cells(map);
     let playing = ui.mode == EditMode::Play;
     let path: HashSet<TileCoord> = if playing {
@@ -39,16 +24,13 @@ pub(super) fn ground_tiles(ui: &UiState) -> Vec<UiChild> {
             continue;
         }
         if !in_view(ui, at) {
-            continue; // outside the pane: windowing skips the emit
+            continue;
         }
         let fog = ui.fog_level(at);
         if fog == FogLevel::Hidden {
-            continue; // unexplored: the dark pane shows through
+            continue;
         }
         let elev = *map.elevation.get(col, row).unwrap_or(&0) as i32;
-        // The two neighbours deeper into the screen own the visible seam.
-        // Faces are emitted immediately before their roof at the same depth,
-        // so the roof caps them without depending on diamond raster seams.
         for face in visible_faces(map, at, elev) {
             out.push(face_el(ui, at, elev, face));
         }
@@ -69,7 +51,6 @@ pub(super) fn ground_tiles(ui: &UiState) -> Vec<UiChild> {
         if template.contains(&at) {
             class.push_str(" tile-template");
         }
-        // A transition point: walk onto it and you are on the other map.
         if doors.contains(&at) {
             class.push_str(" tile-door");
         }
@@ -85,15 +66,12 @@ pub(super) fn ground_tiles(ui: &UiState) -> Vec<UiChild> {
             .unwrap_or((None, None));
         out.push(tile_el(ui, at, elev, class, label, accessible_label));
         if fog == FogLevel::Dim {
-            out.push(shroud_el(ui, at, elev)); // remembered terrain, dimmed
+            out.push(shroud_el(ui, at, elev));
         }
     }
     out
 }
 
-/// A visible vertical side of an elevated tile. In this locked projection,
-/// `col + 1` is the lower-right neighbour and `row + 1` the lower-left one.
-/// Those are the two edges that can face the viewer.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum FaceSide {
     Left,
@@ -103,14 +81,9 @@ enum FaceSide {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct VisibleFace {
     side: FaceSide,
-    /// Height units exposed between this roof and the foreground neighbour.
     steps: i32,
 }
 
-/// Return exactly the exposed foreground faces for `at`. A flat seam produces
-/// no element, and a missing/empty neighbour is ground level. Keeping this
-/// structural rule separate from DOM emission makes it hard to drift back to
-/// the old stack-of-diamonds illusion.
 fn visible_faces(map: &MapDocument, at: TileCoord, elevation: i32) -> Vec<VisibleFace> {
     [(FaceSide::Right, (1, 0)), (FaceSide::Left, (0, 1))]
         .into_iter()
@@ -122,8 +95,6 @@ fn visible_faces(map: &MapDocument, at: TileCoord, elevation: i32) -> Vec<Visibl
         .collect()
 }
 
-/// The height visible at a neighbouring board cell. Authored elevation on an
-/// empty cell is not terrain, so it must not conceal a cliff face.
 fn tile_elevation(map: &MapDocument, (col, row): TileCoord) -> i32 {
     if col < 0 || row < 0 {
         return 0;
@@ -137,10 +108,6 @@ fn tile_elevation(map: &MapDocument, (col, row): TileCoord) -> i32 {
         .unwrap_or(0) as i32
 }
 
-/// One explicit trapezoid below a roof edge. Its upper edge is the roof edge;
-/// its lower edge lands exactly on the shorter foreground neighbour's roof.
-/// It shares the roof's painter key and is emitted first, which keeps tokens
-/// and foreground roofs on their established depth order.
 fn face_el(ui: &UiState, at: TileCoord, elevation: i32, face: VisibleFace) -> UiChild {
     let geo = &ui.geo;
     let (cx, cy) = geo.tile_to_screen(at, elevation);
@@ -183,7 +150,6 @@ fn face_el(ui: &UiState, at: TileCoord, elevation: i32, face: VisibleFace) -> Ui
     )
 }
 
-/// A dim overlay diamond over an explored-but-unseen tile.
 fn shroud_el(ui: &UiState, at: TileCoord, elev: i32) -> UiChild {
     let geo = &ui.geo;
     let (cx, cy) = geo.tile_to_screen(at, elev);
@@ -197,8 +163,6 @@ fn shroud_el(ui: &UiState, at: TileCoord, elev: i32) -> UiChild {
     )
 }
 
-/// Props stand on their tile: anchored bottom-center on the diamond,
-/// one depth step above the ground they occupy.
 pub(super) fn prop_tiles(ui: &UiState) -> Vec<UiChild> {
     let map = &ui.map;
     let geo = &ui.geo;
@@ -224,8 +188,6 @@ pub(super) fn prop_tiles(ui: &UiState) -> Vec<UiChild> {
         } else {
             PROP_BOX
         };
-        // Base at the diamond center. The anchor rides the board's
-        // own scale with the box, or a scaled prop would float off its tile.
         let s = ui.board_scale;
         let (x, y) = (cx - size.0 / 2.0 * s, cy - size.1 * s);
         out.push(standing_on(
@@ -291,7 +253,6 @@ mod tests {
         let grass = map.intern_tile_kind("grass");
         map.ground.set(0, 0, grass);
         map.elevation.set(0, 0, 3);
-        // A stale elevation value cannot turn an empty cell into terrain.
         map.elevation.set(1, 0, 9);
 
         assert_eq!(

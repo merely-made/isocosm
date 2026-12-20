@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Choice reads the current pass's start, independent of actor order (454).
-//! A later pass is a new start: empty choices can be reconsidered (813),
-//! while any selected process stays committed for the tick.
-
 use super::*;
 use crate::{
     Execution, Founding, Session, history::Command, population::Population, rules::*,
@@ -231,7 +224,6 @@ fn an_explicit_prey_nudge_stays_bound_after_a_same_pass_departure() {
 fn attending_to_a_thing_scores_its_pass_start_location() {
     for first_actor in [true, false] {
         let (mut g, actor, prey) = fixture(first_actor, false, false);
-        // Without hunger, the nudge's site can decide between feed and move.
         g.population
             .lift(actor)
             .unwrap()

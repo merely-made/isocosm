@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The interim loop borrows its one native owner, including its scoring clock.
-
 use super::{boundary, Candidate, Ending, Happening, Mode, OnCollapse, Pace, Score};
 use crate::{directing::readings, history::Command, schema::*, Result, Session};
 
@@ -12,7 +7,6 @@ pub struct BorrowedInterim<'a> {
     pub mode: Mode,
     pub pace: Pace,
     pub on_collapse: OnCollapse,
-    /// How the current epoch ends (cases 1199, 1212, 1217; lineage-rounds D7).
     pub ending: Ending,
 }
 
@@ -37,7 +31,6 @@ impl<'a> BorrowedInterim<'a> {
         readings::heirs(&self.session.sim, near).first().copied()
     }
 
-    /// The played critter's round; `round` adds what a held lineage met.
     pub(super) fn round_played(&mut self,
         candidates: &dyn Fn(&Session, &str) -> Vec<Candidate>,
         advance: &mut dyn FnMut(&mut Session) -> Result<Vec<crate::flows::Flow>>,
@@ -75,7 +68,6 @@ impl<'a> BorrowedInterim<'a> {
             if next.is_none() { out.push(Happening::LineageEnded { lineage: lineage.clone() }); }
         }
         let e = self.ending;
-        // Read only where a condition is set, so the default loop costs as before.
         let held = e.par.map(|_| boundary::standing(self.session, &lineage).0).unwrap_or_default();
         let met = e.par.is_some_and(|par| held > par);
         let due = e.due(from, now, epoch, held);
@@ -93,7 +85,6 @@ impl<'a> BorrowedInterim<'a> {
                 out.push(Happening::ConditionMet { tick: now, held, par: e.par.unwrap_or_default() });
             }
             let since = e.began(from, epoch);
-            // The played line takes its own turn in the review; its template drifts here.
             crate::lineage::drift::commit(self.session, &lineage, since)?;
             let turns = boundary::adapt_since_using(self.session, Some(&lineage), since,
                 candidates, self.pace.scoring, score)?;

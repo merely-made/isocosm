@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A round for a participant who holds a lineage and plays no critter
-//! (cases 1216, 1217, 1224, 1226).
-
 use super::*;
 use crate::{
     directing::{
@@ -18,7 +12,6 @@ const PACE: Pace = Pace { round: 2, scoring: 2 };
 
 fn leaking() -> Option<Hosting> { Some(Hosting { period: 2, give: [1, 1], ..Hosting::default() }) }
 
-/// A holder of `lineage` over `g`, playing nobody.
 fn holder(g: Genesis, lineage: &str) -> (Interim, Id) {
     let mut s = start(g);
     let p = join(&mut s);
@@ -120,7 +113,6 @@ fn matter_in_transit_is_not_an_end() {
     assert!(!readings::held(&i.session.sim, STRAIN).unwrap().ended);
 }
 
-/// A year of forty ticks, so that it turns within a few rounds.
 fn short_year(mut g: Genesis) -> Genesis {
     g.rules.tick_microseconds = Some(year_ticks(1) / 40);
     g

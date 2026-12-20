@@ -1,13 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use std::sync::Mutex;
 use crate::rules::{AccountKind, Binding, Rules};
 
 pub(crate) type Balances = BTreeMap<Slot, u64>;
 
-/// Every clone receives a distinct capture. Scratch is never state authority.
 #[derive(Debug, Default)]
 pub(crate) struct Capture(Mutex<Option<Context>>);
 impl Clone for Capture {
@@ -121,7 +117,6 @@ impl Context {
     fn record(&mut self, _state: &State, source: StockSource, account: &str, amount: u64, balance: u64) -> Result<bool> {
         if amount == 0 { return Ok(true); }
         if !self.matter.contains(account) { return Ok(false); }
-        // Unowned kernel spill still uses its original admission; titled spill refuses below.
         if !self.active { return Ok(false); }
         let request = DebitRequest {
             action: self.action.clone(), origin: self.origin.clone(), tick: self.tick, revision: self.revision.clone(),

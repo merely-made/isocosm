@@ -1,11 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::{GameSourceHistory, GameSourceTimeError};
 use cosmograph::{Execution, schema::Id};
 use isocosm_native::founding::{Campaign, NativeCursor, NativeWorld};
 
-/// One native site at an exact public history prefix, never the live world's geometry.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NativeSiteVersion {
     pub cursor: NativeCursor,
@@ -24,7 +20,6 @@ impl NativeSiteVersion {
 }
 
 impl GameSourceHistory {
-    /// Select an admitted source prefix. This method grants no participant disclosure.
     pub fn native_site_at(
         &self, cursor: u64, site: Id, mode: Execution,
     ) -> Result<NativeSiteVersion, GameSourceTimeError> {

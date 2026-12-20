@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Author actions are recorded game intents over actual native admission.
-
 use super::*;
 use crate::{ActorRef, HolderRef, IdentityRef, AuthorSupply, AuthorSpreadStep};
 use cosmograph::{asserted::Assertion, projects::{SpreadPreview, StockLot, StockSource},

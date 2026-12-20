@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Harm: a wound takes cells from one part (checkpoint 10's brief, wing
-//! rulings 704 to 719, built here as far as Eponym's world move needs it,
-//! 767). A wound is its own act, never a bite (705): it takes cells across
-//! every function and the free pool together (709), records their previous
-//! allocation for paid healing (810), and spills holdings over the lowered
-//! bound to the part's site in the part's own matter (708). A part with no
-//! cells left is severed by isometer's semantics, its subtree tombstoned
-//! with ids kept and its matter moved out, and a root with none dies (707,
-//! 710, 711). Severing bumps the body's revision; a wound alone does not
-//! (717). A game that resolves a blow hands it back as a wound (669).
-//! Detached matter stays in a fragment; parent tombstones hold none (470,
-//! 707, 715). The fragment keeps its wounded cells, with no free restoration.
-
 use crate::{
     Result,
     anatomy::{self, Half},
@@ -34,18 +18,13 @@ pub(crate) use fragments::{Fragment, detach};
 pub const HEAL: &str = "growth:heal";
 pub const FRAGMENT: &str = "growth:fragment";
 
-/// The free pool's place among a part's functions when a wound shares out.
 const FREE: &str = "";
 
-/// What one wound did.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Wounded {
     pub part: PartId,
-    /// Cells taken, by function, the free pool under the empty key.
     pub lost: BTreeMap<Key, u32>,
-    /// Matter spilled to the site, by account.
     pub spilled: Ledger,
-    /// Parts tombstoned, the wounded part first.
     pub severed: Vec<PartId>,
     pub died: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -58,8 +37,6 @@ pub(crate) struct Hit {
 }
 
 impl Simulation {
-    /// Wounds `entity`: `cells` cells from `part`, or from a part drawn by
-    /// its living cells where none is named (716).
     pub(crate) fn wound(
         &mut self,
         entity: Id,
@@ -143,14 +120,10 @@ impl Simulation {
         Ok(hit.wounded)
     }
 
-    /// Whether a living fragment searches for its arrival: the world
-    /// profiles a birth by the fragment trait's own process (Bodies 13).
     pub(crate) fn fragments_arrive(&self) -> bool {
         self.genesis.rules.birth_profiles.values().any(|p| p.process == FRAGMENT)
     }
 
-    /// The part a wound lands on, drawn by living cells, so bigger parts
-    /// are hit more often (716).
     fn drawn_part(&self, entity: Id, e: &Entity) -> Result<PartId> {
         let total = cells(e);
         if total == 0 {
@@ -168,9 +141,6 @@ pub(crate) fn cells(e: &Entity) -> u64 {
         .sum()
 }
 
-/// The share of a body's cells it has lost, out of a hundred: its lost cells
-/// and every severed part's whole lattice, over all its cells (the
-/// 2026-10-18 note to ruling 227). A body with no cells shows none.
 pub fn wound_share(e: &Entity) -> u64 {
     let (mut lost, mut all) = (0u64, 0u64);
     for (id, p) in &e.parts {
@@ -259,9 +229,6 @@ pub(crate) fn parentage(parent: Id, child: Id) -> [Relation; 2] {
     })
 }
 
-/// Takes up to `cells` living cells from `p` across its functions and free
-/// pool in proportion, largest remainders first in key order (709), and
-/// marks them lost.
 fn take(p: &mut Part, half: Half, cells: u32) -> BTreeMap<Key, u32> {
     let living = anatomy::living_cells(half, p);
     let used: u32 = p.cells.values().sum();
@@ -288,7 +255,6 @@ fn take(p: &mut Part, half: Half, cells: u32) -> BTreeMap<Key, u32> {
                 .map(|t| t.cells.iter().rev().take(*k as usize).copied().collect())
                 .unwrap_or_default(),
         };
-        // Counts with no tract laid lose cells from the lattice's end.
         let short = *k as usize - gone.len();
         let spare = order
             .iter()
@@ -322,8 +288,6 @@ fn take(p: &mut Part, half: Half, cells: u32) -> BTreeMap<Key, u32> {
     shares.into_iter().filter(|(_, k)| *k > 0).collect()
 }
 
-/// `n` shared over `pool` in proportion, largest remainders first in key
-/// order, none past what each holds.
 fn shares(pool: &BTreeMap<Key, u32>, n: u32) -> BTreeMap<Key, u32> {
     let total: u64 = pool.values().map(|v| u64::from(*v)).sum();
     if total == 0 {
@@ -350,8 +314,6 @@ fn shares(pool: &BTreeMap<Key, u32>, n: u32) -> BTreeMap<Key, u32> {
     out
 }
 
-/// Moves what each account of `p` holds over its bound out to `spilled`
-/// (708).
 fn spill(
     p: &mut Part,
     half: Half,

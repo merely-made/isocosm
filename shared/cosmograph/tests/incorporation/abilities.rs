@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A borrowed ability ends with its part (cases 1233 and 1243).
 use super::*;
 use cosmograph::directing::readings::{abilities, unable};
 
@@ -65,7 +61,6 @@ fn a_native_whole_part_lends_its_function_until_it_is_lost() {
     assert!(!barred(&s, eater), "the borrowed part lets it act");
     let own = abilities(&s.sim, eater).into_iter().filter(|a| a.function != "function:fix");
     assert!(own.into_iter().all(|a| !a.borrowed), "what it grew is its own");
-    // The part goes: severed from the body, its ability goes with it.
     g.population = s.sim.state().population.clone();
     g.sites = s.sim.state().sites.clone();
     let frond = *body(&s, eater)

@@ -1,5 +1,3 @@
-//! Native atlas integration through the real graph-canvas dispatch path.
-
 use super::*;
 
 #[test]

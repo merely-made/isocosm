@@ -1,17 +1,3 @@
-//! The VTT's content and table records; native state stays in Cosmograph.
-//!
-//! Two stores, by design: the **host-private campaign store** holds the
-//! GM layer (secret facts, hidden modifiers, unrevealed history), and the
-//! **shared log** carries only public projections. Session convergence is
-//! a rolling hash over byte-identical event logs, so a secret must never
-//! be serialized into a `GameSnapshot` or `GameEvent`; a reveal is an
-//! ordinary event that *publishes* a fact. This crate is pure data:
-//! no I/O, no net, no substrate geometry. The substrate stores and
-//! displays these objects; system plugins interpret them.
-//!
-//! `CampaignWorld` folds native assertions and carries table metadata.
-//! Faction acts are native polity processes, never an entropy-tape turn here.
-
 mod chronicle;
 mod construction;
 mod edition;

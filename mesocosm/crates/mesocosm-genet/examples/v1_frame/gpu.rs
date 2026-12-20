@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
 use std::sync::Arc;
 
 use isometer::lens::{
@@ -79,8 +73,6 @@ impl Gpu {
             width: size[0],
             height: size[1],
             present_mode: caps.present_modes[0],
-            // wgpu 30 made surface color space explicit; Auto keeps the pre-30
-            // platform-chosen behavior.
             color_space: wgpu::SurfaceColorSpace::Auto,
             alpha_mode: caps.alpha_modes[0],
             view_formats: vec![],
@@ -158,7 +150,6 @@ impl Gpu {
         };
         let surface_view = surface.texture.create_view(&Default::default());
         let rendered = self.render(&surface_view, frame);
-        // wgpu 30 moved presentation from SurfaceTexture to Queue.
         self.handles.queue.present(surface);
         rendered.map(Some)
     }

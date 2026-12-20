@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The handle on a lineage with no critter body through the saved loop
-//! (cases 1216, 1217, 1221, 1223, 1224, 1226): the seeded microbe, holding,
-//! steering, a holder with no living body, the turn, and replay.
-
 #[path = "round_endings/door.rs"]
 #[allow(dead_code)]
 mod door;
@@ -25,7 +18,6 @@ fn genesis(climate_turn: Option<i32>, hosting: bool) -> Genesis {
     g
 }
 
-/// A door over a hosting world whose microbe is seeded, and the seed's site.
 fn seeded() -> (Door, u64) {
     let mut d = Door::over(genesis(None, true));
     let site = *d.session.sim.state().sites.iter()
@@ -73,7 +65,6 @@ fn total(d: &Door) -> u64 {
     held.sites.total + held.hosts.total + held.places.total + held.transit
 }
 
-/// Rounds, settling births and losses and taking each epoch review's status quo.
 fn run(d: &mut Door, rounds: usize) -> usize {
     let mut surfaced = 0;
     for _ in 0..rounds {

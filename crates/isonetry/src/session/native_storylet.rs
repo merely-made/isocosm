@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Plain native Fact/History admission. Physical effects use complete composition.
-
 use super::*;
 use cosmograph::{Execution, asserted::{Applied, Assertion, Fact}};
 
@@ -53,8 +48,6 @@ impl HostSession {
         let mut candidate = Self::with_history(self.state.clone(), self.campaign.clone(), self.history.clone());
         let mut out = candidate.try_commit(GameEvent::NativePublished(publication))?;
         for fact in facts { out.extend(candidate.try_commit(GameEvent::Fact(fact))?); }
-        // Peer attribution, pending requests and private custody stay on this
-        // authority. Only a fully admitted public state/history is published.
         self.state = candidate.state;
         self.history = candidate.history;
         self.seq = candidate.seq;

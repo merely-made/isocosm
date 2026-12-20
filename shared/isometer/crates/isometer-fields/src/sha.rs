@@ -1,14 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! SHA-256 of an ignition draw's one block, on the device: the message
-//! `isometer_space::draw` hashes for domain `ignite` (seed, the domain's
-//! length and bytes, the cell's three coordinates and the tick, each
-//! little-endian), 54 bytes padded to 64.
-
 use cubecl::prelude::*;
 
-/// The round constants, uploaded once.
 pub(crate) const K: [u32; 64] = [
     0x428a_2f98,
     0x7137_4491,
@@ -81,7 +72,6 @@ fn rotr(x: u32, n: u32) -> u32 {
     (x >> n) | (x << (32u32 - n))
 }
 
-/// The upper word of a coordinate sign-extended to 64 bits.
 #[cube]
 fn high(x: i32) -> u32 {
     let mut h = 0u32;
@@ -91,8 +81,6 @@ fn high(x: i32) -> u32 {
     h
 }
 
-/// The first byte of the draw's digest: `isometer_space::draw(seed,
-/// "ignite", [x, y, z, tick]) & 0xff`.
 #[cube]
 pub(crate) fn ignition_byte(
     k: &[u32],
@@ -108,7 +96,6 @@ pub(crate) fn ignition_byte(
     for i in 0..64usize {
         b[i] = 0u32;
     }
-    // Eight little-endian u32 fields at their byte offsets.
     let mut fields = Array::<u32>::new(10usize);
     fields[0] = seed_lo;
     fields[1] = seed_hi;
@@ -141,7 +128,6 @@ pub(crate) fn ignition_byte(
         b[50 + j] = (tick_hi >> (j as u32 * 8u32)) & 255u32;
     }
     b[54] = 0x80u32;
-    // 432 bits.
     b[62] = 0x01u32;
     b[63] = 0xb0u32;
     let mut w = Array::<u32>::new(64usize);

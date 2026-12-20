@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An escalated fight between two contesters (rulings 221 to 223), written
-//! once for both runners. Each round is an exchange: the side standing lower
-//! loses it, unless an upset turns it. Both sides take the round's strain,
-//! and the loser spends reserve, which strains it further. A loser left with
-//! no reserve is spent. A side whose strain passes its bearing breaks, once
-//! in a fight, up or down by its traits, the moment and a draw; the break
-//! moves its standing for the rest of the fight and decides nothing. Then
-//! both size each other up again, and one outmatched by more than the margin
-//! yields.
-
 use super::{
     Competition, Competitor,
     aggregate::{self, Seen},
@@ -28,20 +15,13 @@ use std::{cmp::Ordering, collections::BTreeMap};
 #[cfg(test)]
 mod tests;
 
-/// A fight's two sides, held by whichever runner is fighting.
 pub(super) trait Sides {
-    /// Takes one act for one side through the interpreter's meanings.
     fn act(&mut self, side: usize, process: &str) -> Result<()>;
     fn member(&self, side: usize) -> &Entity;
 }
 
-/// What an act makes of a state, as far as a round has needed to know.
 pub(super) type Known = BTreeMap<(Entity, Key), Entity>;
 
-/// Two members fighting as copies of their states at the tick's start
-/// (ruling 240), whatever they take settled only at its end. The crowd
-/// remembers what each act makes of a state; the exact runner works each
-/// act out again.
 pub(super) struct Copies<'a> {
     pub states: [Entity; 2],
     pub known: Option<&'a mut Known>,
@@ -58,8 +38,6 @@ impl Sides for Copies<'_> {
             return Ok(());
         }
         let p = &self.rules.processes[process];
-        // Only an act whose meaning does not depend on the site can be
-        // taken apart from it.
         if !aggregate::site_free(p) {
             return Err(format!("{process} reads the site; a fight cannot take it"));
         }
@@ -99,13 +77,10 @@ pub enum Act {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fight {
     pub winner: usize,
-    /// Each side's acts, in the order it took them.
     pub acts: [Vec<Act>; 2],
-    /// Whether each side broke, and which way: `Some(true)` is up.
     pub breaks: [Option<bool>; 2],
 }
 
-/// What a mind can bear before it breaks (ruling 164), from its traits.
 pub fn bearing(mind: &Mind, e: &Entity) -> i64 {
     let traits: i64 = e
         .traits
@@ -115,14 +90,11 @@ pub fn bearing(mind: &Mind, e: &Entity) -> i64 {
     mind.bearing.saturating_add(traits)
 }
 
-/// Whether a mind's kept strain has passed its bearing.
 pub fn past_bearing(mind: &Mind, e: &Entity) -> bool {
     let strain = i64::try_from(value(&e.accounts, &mind.strain)).unwrap_or(i64::MAX);
     strain > bearing(mind, e)
 }
 
-/// Per mille, the chance a break goes up (ruling 163): what the traits give
-/// and what the moment adds, the moment read as the mood.
 pub fn rise(mind: &Mind, e: &Entity, mood: i64) -> u64 {
     let traits: i64 = e
         .traits
@@ -135,7 +107,6 @@ pub fn rise(mind: &Mind, e: &Entity, mood: i64) -> u64 {
         .clamp(0, 1000) as u64
 }
 
-/// The site as it stood when the round began, which both runners read.
 pub(super) struct Ground<'a> {
     pub site: &'a Site,
     pub tick: Tick,

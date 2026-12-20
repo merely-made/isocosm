@@ -1,31 +1,15 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Conversions (brief §11.5, Processes 15): where a full cell of a fluid
-//! meets a cell of what the world converts it on, the met cell becomes what
-//! the conversion makes and the fluid cell empties. A gather in two halves,
-//! so the order cells are read in never matters: each met cell names the
-//! first full fluid cell beside it (down, the four sideways in the tick's
-//! order, up), and each fluid cell goes to the first met cell naming it in
-//! that order. Held water never empties, so every cell naming it converts.
-//! A resting hunk's cell converts nothing. Each emptied fluid leaves the
-//! total into the ground with the solid it made.
-
 use super::Physics;
 use super::window::Laid;
 use crate::{Result, schema::*, simulation::Simulation};
 use isometer_space::cells::{HELD, OPEN, SOLID, order};
 use std::collections::BTreeMap;
 
-/// Down, the four sideways in tick `t`'s order, then up.
 pub(super) fn around(t: Tick) -> [usize; 6] {
     let s = order(t);
     [2, s[0], s[1], s[2], s[3], 3]
 }
 
 impl Simulation {
-    /// Runs the conversions of tick `t`. Returns the cells to stamp with
-    /// what they became.
     pub(super) fn meet(
         &mut self,
         p: &Physics,
@@ -38,7 +22,6 @@ impl Simulation {
         }
         let w = &laid.w;
         let dirs = around(t);
-        // A full fluid cell: its fluid, held cells as the held fluid.
         let full = |c: usize| -> Option<u8> {
             match w.ground[c] {
                 HELD if p.held => Some(p.cells.held),
@@ -46,7 +29,6 @@ impl Simulation {
                 _ => None,
             }
         };
-        // What a cell is to a conversion as the met side.
         let met = |c: usize| -> Option<u8> {
             if laid.hunk.contains_key(&c) {
                 return None;

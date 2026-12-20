@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A drawn grid of square sites, the tests' stand-in for a product's world.
-
 use crate::{Atlas, Border, Footprint, Materials, Result, SiteId};
 use isometer_core::VolumeRef;
 use isometer_core::hunk::{Hunk, HunkContent};
@@ -14,13 +9,9 @@ pub struct Grid {
     pub width: u64,
     pub height: u64,
     pub side: u64,
-    /// Opposite edges meet.
     pub torus: bool,
-    /// Each site's elevation, relief and water, by id.
     pub skeleton: Vec<[i64; 3]>,
-    /// Hunk content edits may name, by address.
     pub contents: BTreeMap<VolumeRef, HunkContent>,
-    /// The hunks each site's genesis places, by site.
     pub derived: BTreeMap<SiteId, Vec<Hunk>>,
 }
 

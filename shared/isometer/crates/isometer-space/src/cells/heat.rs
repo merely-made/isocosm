@@ -1,24 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Heat and ignition (brief §11.5): a cell's next heat is twice its own
-//! and its six neighbours' over eight, plus what it burns and what
-//! emitters add or take, held to a byte, less the world's cooling. A
-//! flammable solid at or past its ignition heat catches when its keyed
-//! draw passes a chance that grows with the heat past it; a burning cell
-//! burns while it stays a solid that burns at or past its ignition heat.
-//! Draws are SHA-256 keyed by the world seed, the cell and the tick.
-
 use super::{BRICK, CellRules, SOLID, Window, cell_of, step};
 
-/// The emit plane's zero: a cell's emitter heat is held offset by it, so
-/// an emitter may take heat (a snuff) as well as add it.
 pub const EMIT_ZERO: u16 = 255;
 
-/// The domain an ignition draw is keyed under.
 pub const IGNITE: &str = "ignite";
 
-/// Cell `cell`'s ignition draw at `tick`, a byte.
 pub fn ignition_draw(seed: u64, cell: [i64; 3], tick: u64) -> u8 {
     let v = crate::draw(
         seed,
@@ -28,13 +13,10 @@ pub fn ignition_draw(seed: u64, cell: [i64; 3], tick: u64) -> u8 {
     (v & 0xff) as u8
 }
 
-/// The chance, of 256, that a cell `past` its ignition heat catches.
 pub(crate) fn chance(past: u8) -> u32 {
     (32 + 32 * u32::from(past)).min(256)
 }
 
-/// Heat spreads a tick and flammable solids catch. Returns the cells that
-/// caught.
 pub fn spread(w: &mut Window, r: &CellRules, seed: u64, tick: u64) -> Vec<usize> {
     let n = w.heat.len();
     let mut heat = vec![0u8; n];

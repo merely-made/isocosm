@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 pub(super) fn add(at: [i64; 3], offset: [i64; 3]) -> Result<[i64; 3], String> {

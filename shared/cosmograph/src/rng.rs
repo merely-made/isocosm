@@ -1,16 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The seeded stream. Every random value in the simulation comes from here,
-//! so a world is reproducible from its seed and its inputs alone.
-
 use serde::{Deserialize, Serialize};
 
-/// SplitMix64. Chosen because it is a handful of integer operations with no
-/// platform-dependent behaviour, which is the only property the core needs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rng {
     state: u64,
@@ -29,8 +18,6 @@ impl Rng {
         z ^ (z >> 31)
     }
 
-    /// Uniform in `0..bound`, rejection-sampled so the result does not depend
-    /// on the modulo bias of any particular bound.
     pub fn below(&mut self, bound: u64) -> u64 {
         assert!(bound > 0, "bound must be non-zero");
         let zone = u64::MAX - (u64::MAX % bound);

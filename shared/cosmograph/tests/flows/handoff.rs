@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 371: each requested tick hands over its own moves. The same
-//! checks see honest records and deliberate cross-tick contamination.
-
 use super::*;
 
 fn only_tick<T>(record: &FlowResult<T>) -> bool {

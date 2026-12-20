@@ -1,8 +1,3 @@
-//! The catalog is whole (hunks plan H14): every record of both bundled
-//! packs is classified once, as editing no matter or with its effects,
-//! and every effect of every record, under each of its options,
-//! instantiates on a board.
-
 use super::*;
 use crate::active_effects::Definitions;
 use isocosm_core::lattice::Square;
@@ -21,7 +16,6 @@ fn effects(into: &mut BTreeSet<String>, id: &str) {
     }
 }
 
-/// Every record of the 5e pack: spells, monster actions, items, effects.
 fn ids_5e() -> BTreeSet<String> {
     let mut ids = BTreeSet::new();
     for s in crate::srd_spells() {
@@ -44,7 +38,6 @@ fn ids_5e() -> BTreeSet<String> {
     ids
 }
 
-/// Every record of the PF2e pack: creation records, items, effects.
 fn ids_pf2e() -> BTreeSet<String> {
     let r = crate::pf2e::records::builtin();
     let mut ids = BTreeSet::new();
@@ -100,12 +93,9 @@ fn every_record_of_both_packs_is_classified_once() {
         "the PF2e pack's record count moved; read the new ones"
     );
     whole(&pf2, &ids);
-    // The classification read the catalog, not a default: both lists hold.
     assert!(five.records.len() >= 60 && pf2.records.len() >= 2);
 }
 
-/// Every pack material name a fill, pour or drain uses, mapped to a world
-/// key and a voxel id.
 pub(super) fn materials(world: &WorldRecords) -> BTreeMap<String, (String, u8)> {
     let mut named = BTreeSet::new();
     for r in world.records.values() {
@@ -132,7 +122,6 @@ pub(super) fn materials(world: &WorldRecords) -> BTreeMap<String, (String, u8)> 
         .collect()
 }
 
-/// A seeded draw below `n` (splitmix64).
 pub(super) fn draw(seed: u64, salt: u64, n: u64) -> u64 {
     let mut z = seed
         .wrapping_mul(0x9E37_79B9_7F4A_7C15)
@@ -226,7 +215,6 @@ fn every_effect_instantiates_under_each_option() {
                     }
                 }
             }
-            // A record edits nothing listed as none emits nothing.
             let none = world.none.iter().next().expect("some");
             assert!(
                 world

@@ -1,36 +1,14 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Composing a whole body into one occupancy grid.
-//!
-//! The live renderer wants quads, one mesh per part, kept separate so limbs
-//! can move. A **sprite baker wants the opposite**: a single grid it can
-//! project voxel by voxel with depth sorting, because a baked sprite has no
-//! moving parts.
-//!
-//! Both derive from the same body document, which is the actual shared organ.
-//! An earlier note in the plan claimed the baker wanted the mesher's quads; it
-//! does not. [`bake_facing`](crate::bake::bake_facing) takes an occupancy grid,
-//! so this is the adapter that lane needs.
-
 use isometer_core::{BodyDocument, Yaw};
 
 use crate::{MeshError, Volume, VolumeSource, place_point};
 
-/// A body composed into one grid, plus where that grid sits in body space.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Flattened {
     pub volume: Volume,
-    /// Body-space coordinate of the grid's `(0, 0, 0)` cell. Body space has
-    /// negative coordinates; a grid does not.
     pub origin: [i32; 3],
 }
 
 impl Flattened {
-    /// Reads a cell by body-space coordinate.
     pub fn at(&self, body_space: [i32; 3]) -> u8 {
         let local = [
             body_space[0] - self.origin[0],
@@ -45,32 +23,14 @@ impl Flattened {
     }
 }
 
-/// Composes every part of a body into a single occupancy grid.
-///
-/// Parts are written in document order, so a later part overwrites an earlier
-/// one where they overlap. That is the right behaviour for a sprite: the grid
-/// records what is solid, and the baker decides what is visible.
 pub fn flatten(body: &BodyDocument, source: &impl VolumeSource) -> Result<Flattened, MeshError> {
     flatten_attributed(body, source).map(|(flattened, _)| flattened)
 }
 
-/// Flattens a body and also records **which part wrote each cell**.
-///
-/// The second grid is parallel to the first, in the same cell order, holding
-/// `part index + 1` with `0` for empty. It exists because flattening otherwise
-/// discards history: the occupancy grid records materials, and a reader that
-/// wants to tint a sprite by where a limb came from has no way back to the
-/// document without this map. See [`crate::profile`].
-///
-/// Overwrite order is shared with [`flatten`] by construction — the same loop
-/// writes both grids — so attribution can never disagree with occupancy about
-/// which part won a contested cell.
 pub fn flatten_attributed(
     body: &BodyDocument,
     source: &impl VolumeSource,
 ) -> Result<(Flattened, Vec<u16>), MeshError> {
-    // Two passes: find the extent, then fill. A body's parts can sit anywhere,
-    // and a grid sized to the union avoids both clipping and waste.
     let mut min = [i32::MAX; 3];
     let mut max = [i32::MIN; 3];
     let mut seen = false;
@@ -109,10 +69,6 @@ pub fn flatten_attributed(
     for part in body.living() {
         let slot = part.id.0 as usize;
         let (pivot_at, pivot, yaw, volume) = resolve(body, source, part.id)?;
-        // Slot + 1, so `0` can mean empty. A body with more parts than a u16
-        // can name is far outside anything growth produces, but the artifact
-        // this feeds is portable, so the ceiling is checked rather than
-        // assumed.
         let tag = u16::try_from(slot + 1).map_err(|_| MeshError::TooManyParts {
             parts: body.parts.len(),
         })?;
@@ -148,8 +104,6 @@ pub fn flatten_attributed(
     ))
 }
 
-/// A part resolved for flattening: where its pivot sits, the pivot itself,
-/// its orientation, and the voxels to write.
 type Placed<'a> = ([i32; 3], [i32; 3], Yaw, &'a Volume);
 
 fn resolve<'a>(
@@ -171,7 +125,6 @@ fn resolve<'a>(
     Ok((pivot_at, entry.pivot, yaw, volume))
 }
 
-/// The eight corners of a volume's occupied range, in local coordinates.
 fn volume_corners(volume: &Volume) -> [[i32; 3]; 8] {
     let hi = [
         volume.size[0].saturating_sub(1) as i32,
@@ -196,8 +149,6 @@ mod tests {
     use crate::VolumeMap;
     use isometer_core::{Attachment, PartId, VolumeRef};
 
-    /// Volumes sized to exactly twice their part's half-extent, so the picture
-    /// and the physics describe the same box.
     fn source() -> VolumeMap {
         let mut map = VolumeMap::new();
         map.insert(VolumeRef::from_tag(1), Volume::solid([4, 4, 4], 1));
@@ -232,7 +183,6 @@ mod tests {
     fn a_lone_body_is_centred_on_its_pivot() {
         let flat = flatten(&body(), &source()).unwrap();
         assert_eq!(flat.volume.size, [4, 4, 4]);
-        // A pivot is the centre, so the grid starts a half-extent below it.
         assert_eq!(flat.origin, [-2, -2, -2]);
         assert_eq!(flat.volume.solid_count(), 64);
         assert_eq!(flat.at([0, 0, 0]), 1, "the core covers the origin");
@@ -241,7 +191,6 @@ mod tests {
     #[test]
     fn an_attached_part_lands_where_its_pivot_says() {
         let flat = flatten(&with_arm([3, 0, 0], Yaw::Zero), &source()).unwrap();
-        // The arm's pivot sits at x=3, so its two voxels straddle it.
         assert_eq!(flat.at([2, 0, 0]), 7);
         assert_eq!(flat.at([3, 0, 0]), 7);
         assert_eq!(flat.at([0, 0, 0]), 1, "the core is still there");
@@ -259,14 +208,11 @@ mod tests {
         assert_eq!(flat.at([0, 0, 0]), 1);
     }
 
-    /// The pivot's whole point: a turned part stays joined instead of swinging
-    /// off its corner.
     #[test]
     fn yaw_turns_a_part_about_its_pivot() {
         let straight = flatten(&with_arm([3, 0, 0], Yaw::Zero), &source()).unwrap();
         let turned = flatten(&with_arm([3, 0, 0], Yaw::Quarter), &source()).unwrap();
 
-        // Same body, same joint, so the same amount of matter in the same box.
         assert_eq!(straight.volume.solid_count(), turned.volume.solid_count());
         assert_eq!(straight.volume.size, turned.volume.size);
         assert_eq!(straight.origin, turned.origin);

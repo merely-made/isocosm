@@ -1,21 +1,11 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Poses and clips. A pose moves each joint away from its rest frame; the
-//! bones a pass draws by are each joint's posed frame after its inverse bind.
-//! A clip is the motor sampled on the CPU at times the caller picks, read
-//! between samples the way glTF's linear sampler reads it.
-
 use glam::{Mat3, Mat4, Quat, Vec3};
 
 use super::skeleton::rigid_inverse;
 use super::{Skeleton, SkinError};
 
-/// One joint's motion away from rest, inside its rest frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct JointPose {
     pub translation: [f32; 3],
-    /// A unit quaternion: x, y, z, w.
     pub rotation: [f32; 4],
     pub scale: [f32; 3],
 }
@@ -57,15 +47,12 @@ impl JointPose {
     }
 }
 
-/// One joint's skinning matrix: three rows of an affine map from body space
-/// at rest to body space posed.
 pub type Bone = [[f32; 4]; 3];
 
 fn rows(m: Mat4) -> Bone {
     [0, 1, 2].map(|r| [m.x_axis[r], m.y_axis[r], m.z_axis[r], m.w_axis[r]])
 }
 
-/// Every joint's motion, in joint order.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Pose {
     pub joints: Vec<JointPose>,
@@ -85,8 +72,6 @@ impl Pose {
         Ok(())
     }
 
-    /// Each joint's posed frame in body space: its parent's frame, then its
-    /// rest offset, then this pose.
     pub fn frames(&self, skeleton: &Skeleton) -> Result<Vec<Mat4>, SkinError> {
         self.check(skeleton)?;
         let mut out: Vec<Mat4> = Vec::with_capacity(skeleton.len());
@@ -100,7 +85,6 @@ impl Pose {
         Ok(out)
     }
 
-    /// The bones the pass draws by; each is exactly the identity at rest.
     pub fn bones(&self, skeleton: &Skeleton) -> Result<Vec<Bone>, SkinError> {
         Ok(self
             .frames(skeleton)?
@@ -110,9 +94,6 @@ impl Pose {
             .collect())
     }
 
-    /// The pose that puts each joint's frame at `frames` in body space, as a
-    /// solve such as the legs' places parts. A sheared frame takes its
-    /// nearest scale, rotation and translation.
     pub fn from_frames(skeleton: &Skeleton, frames: &[Mat4]) -> Result<Self, SkinError> {
         if frames.len() != skeleton.len() || !frames.iter().all(|f| f.is_finite()) {
             return Err(SkinError::Pose);
@@ -131,8 +112,6 @@ impl Pose {
         Ok(pose)
     }
 
-    /// Each joint's node transform as glTF holds it: the rest offset, then
-    /// this pose, as one translation, rotation and scale.
     pub(super) fn nodes(&self, skeleton: &Skeleton) -> Vec<JointPose> {
         skeleton
             .joints
@@ -153,17 +132,13 @@ impl Pose {
     }
 }
 
-/// The motor sampled at chosen times.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Clip {
-    /// Seconds, finite and strictly increasing.
     pub times: Vec<f32>,
-    /// One pose per time, rotations normalized.
     pub poses: Vec<Pose>,
 }
 
 impl Clip {
-    /// Samples `motor` at each of `times`.
     pub fn sample(
         skeleton: &Skeleton,
         times: &[f32],
@@ -190,8 +165,6 @@ impl Clip {
         })
     }
 
-    /// The pose at `t` seconds: translation and scale linear between
-    /// samples, rotation spherical, each held past the first and last time.
     pub fn at(&self, t: f32) -> Pose {
         let last = self.times.len() - 1;
         let k = self.times.partition_point(|&s| s <= t);

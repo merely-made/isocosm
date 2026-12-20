@@ -1,10 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{LightBlock, PointLight};
 
-/// The tracer's fixed sun with its direction's x moved by `by`.
 fn moved(by: f32) -> LightBlock {
     let mut light = isometer_lens::fixed_light();
     if let Some(sun) = &mut light.sun {
@@ -31,7 +27,6 @@ fn lit(points: Vec<PointLight>) -> LightBlock {
     LightBlock { points, ..noon() }
 }
 
-/// A far sprite under `first`, then under `second`: (refreshes, hits, stamp changed).
 fn relight(step: f32, first: LightBlock, second: LightBlock) -> (u32, u32, bool) {
     let (device, queue) =
         crate::test_gpu::device().expect("GPU is required for the sprite receipt");
@@ -58,12 +53,9 @@ fn relight(step: f32, first: LightBlock, second: LightBlock) -> (u32, u32, bool)
 fn the_sun_rebakes_an_image_only_past_its_quantum() {
     assert_eq!(relight(1.0 / 16.0, noon(), moved(-0.01)), (0, 1, false));
     assert_eq!(relight(1.0 / 16.0, noon(), moved(0.2)), (1, 0, true));
-    // Control: an exact light rebakes on any movement.
     assert_eq!(relight(0.0, noon(), moved(-0.01)), (1, 0, true));
 }
 
-/// A point rebakes the images it reaches and no other: each image keys the
-/// light in its own frame, quantized there.
 #[test]
 fn a_point_rebakes_only_the_images_it_reaches() {
     let (device, queue) =
@@ -83,17 +75,13 @@ fn a_point_rebakes_only_the_images_it_reaches() {
         (stats.refreshes, stats.hits)
     };
     assert_eq!(frame(&mut host, lit(vec![torch([-6.0, 1.0, 0.5])])), (2, 0));
-    // The torch steps toward the first body: only its image rebakes.
     assert_eq!(frame(&mut host, lit(vec![torch([-5.5, 1.0, 0.5])])), (1, 1));
-    // Controls: a move inside the quantum, and a torch that reaches
-    // neither body, rebake nothing.
     assert_eq!(
         frame(&mut host, lit(vec![torch([-5.49, 1.0, 0.5])])),
         (0, 2)
     );
     let far = vec![torch([-5.5, 1.0, 0.5]), torch([40.0, 1.0, 0.5])];
     assert_eq!(frame(&mut host, lit(far)), (0, 2));
-    // A sun step rebakes both.
     let mut turned = lit(vec![torch([-5.5, 1.0, 0.5])]);
     turned.sun = moved(0.2).sun;
     assert_eq!(frame(&mut host, turned), (2, 0));
@@ -112,7 +100,6 @@ fn a_held_sprite_bound_keeps_an_examined_subject_a_sprite() {
     host.held_sprite = Some(near.subject);
     let held = render(&mut scene, camera(1.5), &[near], &volumes, &mut host);
     assert_eq!((held.sprite_bodies, held.refreshes), (1, 1));
-    // Control: once live detail is held, examination promotes at once.
     host.held_sprite = None;
     let live = render(&mut scene, camera(1.5), &[near], &volumes, &mut host);
     assert_eq!(live.sprite_bodies, 0);
@@ -131,17 +118,12 @@ fn a_style_change_rebakes_only_when_the_style_moves() {
     let mut refreshes =
         |host: &mut Host| render(&mut scene, camera(6.0), &bodies, &volumes, host).refreshes;
     assert_eq!(refreshes(&mut host), 1);
-    // Control: an unchanged style keeps the image.
     assert_eq!(refreshes(&mut host), 0);
     host.display = crate::BodyDisplay::NeutralGamma22;
     assert_eq!(refreshes(&mut host), 1);
     assert_eq!(refreshes(&mut host), 0);
 }
 
-/// The hunks plan's H10 draw: one torch over a drawn hunk and body half sunk
-/// in the ground brightens the traced terrain, the hunk and the body, each
-/// drawn alone and all together, and darkens nothing (light only adds).
-/// Control: a torch whose range reaches nothing in view changes no pixel.
 #[test]
 fn a_point_light_shades_terrain_bodies_and_hunks_alike() {
     use super::march::{Flat, at, near, shot_under, volume};

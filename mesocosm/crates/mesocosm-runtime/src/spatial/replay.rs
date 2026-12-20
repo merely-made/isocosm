@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Product pose transitions are authenticated by accepted native spatial entries.
-//! Native replay remains the sole world authority; this checks its saved game bytes.
-
 use super::*;
 use cosmograph::Command;
 
@@ -39,8 +33,6 @@ impl Game {
             return Err("spatial driver references another native prefix".into());
         }
         if replay {
-            // Only save/resume reconstructs the exact source through authentic
-            // Session replay. Ordinary borrowed reads never replay a runtime.
             let mut prefix = session.clone();
             prefix.entries.truncate(count);
             let source = prefix.fork_at(driver.native_tick, session.branch.clone())?;
@@ -53,8 +45,6 @@ impl Game {
         let mut folded = Game { version: self.version, members: driver.initial.clone(),
             driver: Some(driver.clone()), sight: self.sight.clone(), continuation: None, ecology: None };
         folded.version = folded.current_version();
-        // Generated child inputs are reconstructed from actual native birth
-        // reports, not trusted as a second initial source of actor identities.
         if let Some(source) = &mut folded.driver { source.children.clear(); }
         let mut records = driver.records.iter();
         for entry in session.entries.iter().skip(count) {

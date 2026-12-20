@@ -1,15 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! One 8³ brick, kept as its one material while every voxel shares it.
-//!
-//! The form is canonical: a brick whose voxels all hold one material within
-//! the palette is uniform, however it got there, so equal bricks compare and
-//! encode alike and the ground's hash witness holds across edit histories.
-
 use std::fmt;
 
 use serde::de::{self, Deserializer, SeqAccess, Visitor};
@@ -17,11 +5,8 @@ use serde::{Deserialize, Serialize, Serializer};
 
 use super::{AIR, BRICK, MAX_MATERIAL};
 
-/// Voxels in one brick.
 const CELLS: usize = (BRICK * BRICK * BRICK) as usize;
 
-/// Every palette material as a filled brick, so a uniform brick answers
-/// [`Brick::raw`] without storing its voxels.
 static FILLED: [[u8; CELLS]; MAX_MATERIAL as usize + 1] = {
     let mut rows = [[0; CELLS]; MAX_MATERIAL as usize + 1];
     let mut m = 0;
@@ -32,7 +17,6 @@ static FILLED: [[u8; CELLS]; MAX_MATERIAL as usize + 1] = {
     rows
 };
 
-/// One 8³ brick, y-major then z then x.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Brick(Form);
 
@@ -47,7 +31,6 @@ impl Brick {
         Self(Form::Uniform(AIR))
     }
 
-    /// A brick from all its voxels, uniform when they share a palette material.
     pub(crate) fn from_materials(materials: Vec<u8>) -> Self {
         let cells: Box<[u8; CELLS]> = materials
             .into_boxed_slice()
@@ -84,8 +67,6 @@ impl Brick {
             },
             Form::Dense(cells) => {
                 cells[at] = material;
-                // Only a write of the material at the first voxel can make
-                // the brick uniform, so most writes skip the pass.
                 if cells[0] == material
                     && material <= MAX_MATERIAL
                     && cells.iter().all(|m| *m == material)
@@ -100,7 +81,6 @@ impl Brick {
         self.uniform() == Some(AIR)
     }
 
-    /// The one material every voxel holds, if the brick is uniform.
     pub fn uniform(&self) -> Option<u8> {
         match self.0 {
             Form::Uniform(material) => Some(material),
@@ -108,7 +88,6 @@ impl Brick {
         }
     }
 
-    /// The brick as raw material bytes, for building a mesh-crate volume.
     pub fn raw(&self) -> &[u8] {
         match &self.0 {
             Form::Uniform(material) => &FILLED[*material as usize],
@@ -117,7 +96,6 @@ impl Brick {
     }
 }
 
-/// A uniform brick encodes as its material, a dense one as its voxel bytes.
 impl Serialize for Brick {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         struct Bytes<'a>(&'a [u8]);
@@ -150,13 +128,11 @@ impl<'de> Deserialize<'de> for Brick {
             Wire::Uniform(material) => Err(de::Error::custom(format_args!(
                 "uniform material {material} past the palette bound {MAX_MATERIAL}"
             ))),
-            // Settling keeps one ground one encoding, even from foreign bytes.
             Wire::Dense(Cells(cells)) => Ok(Self::settled(cells)),
         }
     }
 }
 
-/// A dense brick's voxel bytes, exactly 8³ of them.
 struct Cells(Box<[u8; CELLS]>);
 
 impl<'de> Deserialize<'de> for Cells {
@@ -212,7 +188,6 @@ mod tests {
             2
         }
 
-        // Gentle enough that buried bricks are all rock.
         fn surface(&self, _extent: i32, x: i32, z: i32) -> i32 {
             14 + (x / 5 + z / 7).rem_euclid(4)
         }
@@ -244,7 +219,6 @@ mod tests {
         let filled = Brick::from_materials(vec![SOIL; CELLS]);
         assert_eq!(filled.uniform(), Some(SOIL));
         assert_eq!(filled.raw(), &[SOIL; CELLS][..]);
-        // Past the palette there is no filled row to answer from.
         assert_eq!(Brick::from_materials(vec![200; CELLS]).uniform(), None);
     }
 
@@ -261,7 +235,6 @@ mod tests {
         );
 
         let mut edited = grown.clone();
-        // Dig into a buried uniform brick and a surface brick, then refill.
         let dug: Vec<_> = [[2, 3, 2], [2, 4, 2], [-7, 1, 5], [10, 20, -3]]
             .into_iter()
             .map(|at| (at, edited.material(at).unwrap()))
@@ -270,7 +243,6 @@ mod tests {
         assert_ne!(encode(&edited).unwrap(), encode(&grown).unwrap());
         edited.write(dug.iter().copied()).unwrap();
 
-        // Revisions differ by design; the bricks must not.
         assert_eq!(edited.revision(), 2);
         let a = Ground {
             revision: 0,
@@ -290,15 +262,12 @@ mod tests {
         let back: Ground = decode(&encode(&grown).unwrap()).unwrap();
         assert_eq!(back, grown);
 
-        // A dense encoding of a uniform brick decodes to the uniform form.
-        // Variant 1, then 512 as a varint, then the bytes.
         let mut wire = vec![1u8, 0x80, 0x04];
         wire.extend([SOIL; CELLS]);
         let brick: Brick = postcard::from_bytes(&wire).unwrap();
         assert_eq!(brick.uniform(), Some(SOIL));
         assert_eq!(postcard::to_allocvec(&brick).unwrap(), vec![0, SOIL]);
 
-        // Short dense bytes and an out-of-palette uniform are refused.
         assert!(postcard::from_bytes::<Brick>(&[1, 3, 1, 2, 3]).is_err());
         assert!(postcard::from_bytes::<Brick>(&[0, MAX_MATERIAL + 1]).is_err());
     }

@@ -1,15 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One native tick, retried only on private candidates with exact game answers.
-
 use super::*;
 use crate::{Session, Command, operations, simulation::Work, flows::{Flow, FlowResult}};
 
 pub enum Preparation { Terrain(operations::Pending), Step(Pending), Ready(Prepared), Birth(BirthPending) }
 
-/// One spatial clock attempt. Pending requests leave the supplied Session
-/// unchanged; Advanced publishes its private candidate synchronously.
 #[must_use]
 pub enum SpatialAdvance {
     Terrain(operations::Pending),
@@ -57,7 +50,6 @@ impl Session {
         self.prepare_round_spatial(ticks, terrain, steps, arrivals, births, &[])
     }
 
-    /// The guarded preparation with a round's handbacks (case 1080).
     pub fn prepare_round_spatial(&self, ticks: Tick, terrain: &[TerrainResolution],
         steps: &[Resolution], arrivals: &[ArrivalResolution], births: &[BirthResolution],
         handbacks: &[Handback]) -> Result<Preparation> {
@@ -68,17 +60,12 @@ impl Session {
         self.prepare_spatial_command(command)
     }
 
-    /// Prepares and publishes one owned spatial tick without hashing the
-    /// source Session: the exclusive borrow makes it impossible to change
-    /// between staging and publication. Pending requests do not mutate it.
     pub fn try_advance_birth_spatial_with_flows(&mut self, ticks: Tick,
         terrain: &[TerrainResolution], steps: &[Resolution], arrivals: &[ArrivalResolution],
         births: &[BirthResolution]) -> Result<SpatialAdvance> {
         self.try_advance_round_spatial(ticks, terrain, steps, arrivals, births, &[])
     }
 
-    /// The same tick with a round's foreground handbacks (case 1080),
-    /// checked and applied before the minute's passes run.
     pub fn try_advance_round_spatial(&mut self, ticks: Tick,
         terrain: &[TerrainResolution], steps: &[Resolution], arrivals: &[ArrivalResolution],
         births: &[BirthResolution], handbacks: &[Handback]) -> Result<SpatialAdvance> {
@@ -237,7 +224,6 @@ impl Session {
         let mut outcome = if births.is_some() {
             format!("birth spatial advanced {ticks}; answers {}", crate::digest(&(reports, accepted, born, order)))
         } else { format!("spatial advanced {ticks}; answers {}", crate::digest(&(reports, accepted))) };
-        // A minute without handbacks records exactly as before rounds.
         if !handed.is_empty() {
             outcome.push_str(&format!("; handbacks {}", crate::digest(&handed)));
         }

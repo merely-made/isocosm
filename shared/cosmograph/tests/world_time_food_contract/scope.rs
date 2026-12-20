@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::schema::{Method, Movement, Route};
 
@@ -22,8 +19,6 @@ fn offering_count(s: &Session, eater: Id, prey: Id) -> usize {
 fn a_participant_classified_holder_is_never_food_even_with_eligible_matter() {
     for mode in [Execution::Individuals, Execution::Grouped] {
         let (mut g, eater, prey) = controlled(3, 8);
-        // Deliberately retain the physical animal tissue: exclusion must
-        // come from native participant meaning, not from an empty ledger.
         let e = g.population.lift(prey).unwrap();
         e.kingdom = cosmograph::directing::PARTICIPANT.into();
         e.method = Method::Inert;

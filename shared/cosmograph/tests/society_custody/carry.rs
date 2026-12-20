@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A carried item follows its carrier's one journey and conserves its matter.
 use super::*;
 use cosmograph::custody::Action;
 
@@ -46,7 +42,6 @@ fn equip_and_unequip_keep_the_exclusive_custody() {
     let item = arrive_item(&mut s, &w, w.home, ITEM_MG);
     let mass = s.sim.matter();
     custody_acted(s.command(custody(change(players[0], a, item, Action::Carry))));
-    // Wearing spends the actor's own timber, so it needs no title and no selection here.
     let worn = custody_acted(s.command(custody(change(players[0], a, item, Action::Equip))));
     assert!(worn.carried);
     assert_eq!(s.sim.item_carrier(item).unwrap(), Some(a));

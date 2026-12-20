@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Body-part inspection (dev ground truth): `I` opens it, `J`/`L` walk the
-//! followed body's drawn parts, `U` clears.
-
 use winit::keyboard::Key;
 
 use crate::section::BodySelection;
@@ -19,7 +10,6 @@ pub(super) struct Inspection {
 }
 
 impl Inspection {
-    /// Shared key semantics for the legacy host and the Assembly head.
     pub(super) fn key(
         &mut self,
         key: &Key,
@@ -53,7 +43,6 @@ impl Inspection {
                 self.selected = None;
                 self.notice = "Selection cleared. J/L selects a drawn part.";
             },
-            // Time, follow and camera stay live while inspecting.
             "p" | "." | "," | "[" | "]" | "n" | "b" | "m" => return false,
             _ => {},
         }

@@ -1,6 +1,3 @@
-//! Explicit exporter for the H7 headed UI control. This is test-only Bench
-//! founding, never a shipping campaign preset or head-admission claim.
-
 use super::*;
 use cosmograph::{
     Command, Execution, Founding, Session,
@@ -31,8 +28,6 @@ pub(crate) fn native_table_fixture() -> (
     isocosm_native::founding::Content,
     Option<isocosm_native::founding::GenerationOrigin>,
 ) {
-    // Keep the seed, population, played lineage, relation and body-taking
-    // sequence aligned with the official shared VTT endpoint fixture.
     let mut genesis = Founding {
         seed: 11,
         sites: 3,
@@ -56,8 +51,6 @@ pub(crate) fn native_table_fixture() -> (
         .insert(BAND.into(), MEMBER.into());
     genesis.validate().unwrap();
 
-    // The official VTT campaign fixture supplies structurally validated
-    // content. Founding still uses the table fixture's actual seed-11 genesis.
     let prepared =
         Campaign::from_draft_bench(genesis, &campaign_content::draft(), Execution::Individuals)
             .unwrap();
@@ -126,8 +119,6 @@ fn game_snapshot(native: NativeWorld, table: NativeTable) -> GameSnapshot {
     }
 }
 
-/// Run with `ISOCOSM_H7_RECEIPT_DIR` set to the existing H7 receipt owner.
-/// The fixed stem is create-only: a prior fixture is never replaced.
 #[test]
 #[ignore = "explicit Bench-only H7 headed fixture exporter"]
 fn export_seed11_bench_table_for_headed_gate() {

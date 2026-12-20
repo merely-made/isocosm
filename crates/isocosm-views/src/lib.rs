@@ -1,11 +1,3 @@
-//! Isocosm's Cambium view layer.
-//!
-//! View functions project [`isocosm_core`] state into DOM-shaped views:
-//! every visible tile, prop, and token is an element positioned by the
-//! iso math, appearance bound through CSS class vocabulary so tilesets
-//! arrive as stylesheets. Host-agnostic: the desktop host and the later
-//! web host both drive [`board_root`].
-
 pub mod appearance;
 mod board;
 mod character;

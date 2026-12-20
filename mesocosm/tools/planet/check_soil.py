@@ -1,6 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-"""Verify the seed 9, site 1 litter trial using the actual field saves."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -8,6 +5,8 @@ from pathlib import Path
 import subprocess
 
 from field_server import FieldTrip
+
+CLI_DESCRIPTION = """Verify the seed 9, site 1 litter trial using the actual field saves."""
 
 
 def touching(first, second):
@@ -22,8 +21,6 @@ def check_buried(directory, bounds):
     side = terrain["side"]
     heights = ground["heights"]
     lo, hi = bounds
-    # Same fixed-point native relief samples used by the section. Check the
-    # entire top of this small deposit at the field's 1 mm resolution.
     for x in range(lo[0], hi[0] + 1):
         i, a = divmod(x * n, side)
         for z in range(lo[2], hi[2] + 1):
@@ -47,8 +44,6 @@ def verify(directory, binary, ticks, near):
     finally:
         trip.close()
 
-    # The uninterrupted run must reproduce geometry, transfers and the native
-    # state hash at every tick, including the first tick after the reopen.
     replay = subprocess.run([binary, "watch", directory / "founding.json"],
                             input="now\n" + "next\n" * ticks, encoding="utf-8",
                             capture_output=True, check=True)
@@ -97,8 +92,6 @@ def verify(directory, binary, ticks, near):
             assert give == pay and len(give) > 0
             delivered += sum(give.values())
             carbon += sum(pay.values())
-        # The tracked founders retain mobile phosphate or exchange it. This
-        # also catches an exchange hidden by a plant leaving in the same tick.
         for c in bed["colonies"]:
             ident = c["id"]
             received = sum(f["amount"] for f in local["flows"] if f["process"] == "ecology:recover-phosphate" and f["to"] == ident)
@@ -122,7 +115,7 @@ def verify(directory, binary, ticks, near):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("binary", type=Path)
     parser.add_argument("near", type=Path)
     parser.add_argument("far", type=Path)

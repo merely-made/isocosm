@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Exact held copies; later truth changes do not refresh a disclosure (871).
-
 use super::*;
 use crate::knowing::{statements, terrain};
 

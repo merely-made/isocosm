@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The final granted bite is compared with the selected prey part's law.
-
 use crate::{Result, rules::{Expr, Reading, Rules}, schema::{Entity, Key, PartId}, spread::Stacking};
 use std::collections::BTreeMap;
 

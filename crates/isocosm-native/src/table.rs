@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Table time and party: the saved roster, downtime proposals and holds,
-//! and the chosen party's members and shared map, at this window's seat.
-
 use chirograph::IntentEffect;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use cosmograph_overlay::{EntityHandle, Seat, vtt::{PartyAction, PartyIntent, TimeIntent, VttIntent}};
@@ -13,7 +7,6 @@ use super::{Act, Built, Cx, VttEndpoint};
 
 const DOMAIN: IntentEffect = IntentEffect::DomainTruth;
 
-/// The roster input that binds or unbinds `player`, or configures an empty roster.
 pub(crate) fn roster(endpoint: &VttEndpoint, player: Option<u64>) -> Result<Vec<u8>, String> {
     endpoint.read(|_, bytes| {
         let game = GameBindings::decode(bytes)?;
@@ -49,7 +42,6 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                     "Propose downtime for the table's consent.", NULL, DOMAIN));
                 time_acts.push(Act::Send(VttIntent::Time(TimeIntent::Downtime { ticks })));
             }
-            // Timeskips wait a span of the ladder as consented downtime (case 1075).
             use cosmograph::rules::{Rung, Span};
             let unit = session.sim.genesis().rules.tick_microseconds();
             for rung in [Rung::Day, Rung::Week, Rung::Month, Rung::Year] {
@@ -125,8 +117,6 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                 actions: vec![action("vtt.read-party", "Read this party", "Choose this party for this window.", NULL,
                     IntentEffect::Curation)] }, vec![Act::SelectParty(name.clone())]);
         }
-        // Each body this participant plays (1065): the window views as one,
-        // chosen here, and acts for any.
         let own: Vec<u64> = match &party {
             Some(party) => cosmograph::party::members(&session.sim, party)?.into_iter()
                 .filter(|m| m.participant == participant).map(|m| m.member).collect(),
@@ -197,10 +187,6 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     Ok(built)
 }
 
-/// "Tell [hearer] about [subject]" (case 1066): for each character at the
-/// teller's site, a card offering each place the teller knows, and each event
-/// it knows that the hearer does not, within the world's hops of what the
-/// hearer knows (`Simulation::tellable_events`), nearest first.
 fn tell_cards(built: &mut Built, session: &cosmograph::Session, teller: u64) {
     let state = session.sim.state();
     let Some(site) = state.population.get(teller).and_then(|e| e.resident_site()) else { return };

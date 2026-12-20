@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::attention::WindowId;
 use cosmograph::directing::readings::View;
 use cosmograph_overlay::{AttentionChange, IntentEnvelope, OrdinaryAccess, ParticipantHandle,
@@ -11,7 +8,6 @@ use crate::{access, binding::{self, Binding, BindingPlan}, native_attention,
 pub struct Window {
     world: World, participant: ParticipantHandle, seat: Seat, binding: Binding,
     active: Option<WindowId>, closed: bool,
-    /// The played body this window views as, chosen per window (1065).
     body: Option<cosmograph_overlay::EntityHandle>,
 }
 
@@ -26,8 +22,6 @@ pub struct PreparedBinding {
 }
 
 impl Window {
-    /// Read-only preview construction, retained for the prior core checkpoint.
-    /// An actual mode lifecycle uses attach or restores an admitted native ID.
     pub fn new(world: &World, participant: ParticipantHandle, seat: Seat, binding: Binding) -> Result<Self, String> {
         let binding = world.read(|session| {
             access::resolve(session, participant, seat, None)?;
@@ -42,8 +36,6 @@ impl Window {
         Ok(window)
     }
 
-    /// The trusted caller names the exact saved native window. Loading does
-    /// not guess a first participant or attach/close any replayed window.
     pub fn restore(world: &World, participant: ParticipantHandle, seat: Seat,
         handle: WindowHandle, binding: Binding) -> Result<Self, String> {
         let mut window = Self::new(world, participant, seat, binding)?;
@@ -61,8 +53,6 @@ impl Window {
 
     pub fn cut(&self) -> Result<Cut, String> { self.world.cut() }
 
-    /// View as `body`, one of the bodies this window's participant plays, or
-    /// as its one or lowest played body (`None`). Acting is not narrowed.
     pub fn view_as(&mut self, body: Option<cosmograph_overlay::EntityHandle>) -> Result<(), String> {
         self.world.read(|session| access::resolve(session, self.participant, self.seat, body))??;
         self.body = body;
@@ -96,8 +86,6 @@ impl Window {
         Ok(binding::plan(&self.binding, requested, self.participant, self.cut()?.tick))
     }
 
-    /// Publication has one success point: no local controls, mode, camera or
-    /// attention change can escape a refused candidate native Session.
     pub fn prepare_commit(&self, requested: Binding) -> Result<PreparedBinding, String> {
         let window = self.active.ok_or("window has no active native attachment")?;
         let requested = self.world.read(|session| canonical_binding(session, self.participant, requested))??;
@@ -144,7 +132,6 @@ impl Window {
             AttentionChange::Examine(place) => requested.attention.examined = Some(place),
             AttentionChange::StopExamining => requested.attention.examined = None,
         }
-        // Camera movement inside one region creates no native history entry.
         if requested == self.binding { return Ok(()); }
         let prepared = self.prepare_commit(requested)?;
         self.commit_binding(prepared)

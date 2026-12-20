@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Local placement of declared same-lineage matter, or unchanged spread stock.
-
 use super::*;
 use crate::{Result, rules::{AccountKind, Rules}, schema::{Id, Key}, simulation::State};
 use serde::{Deserialize, Serialize};

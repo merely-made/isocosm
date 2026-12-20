@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Real upper/lower/foot graph links. The saved boxes still own clearance;
-//! pose candidates must stay inside their union and its native-cleared sweep.
 use super::{
     AnatomyStats, Gait, Primitive, Surface,
     anatomy::{colour, two_bone},
@@ -99,8 +95,6 @@ pub(super) fn pose(
             let target = rest_ankle + delta;
             let pole = rest_knee - shoulder;
             let candidate = two_bone(shoulder, target, pole, upper_length, lower_length);
-            // Keep the foot a real rigid part. The two paid limb links bend
-            // with fixed lengths only where the existing native envelope permits.
             let fits = |a, b| segment_fits(a, b, &corridors, radius);
             let shifted = foot_centre + delta;
             let (_, rotation, _) = matrices[2].to_scale_rotation_translation();
@@ -161,8 +155,6 @@ pub(super) fn pose(
 #[cfg(test)]
 mod tests;
 
-// Rectangular corridors across overlapping or face-adjacent admitted boxes.
-// Each corridor is a subset of their union, including its shared face.
 fn corridors(boxes: &[[Vec3; 2]]) -> Vec<[Vec3; 2]> {
     let mut out = boxes.to_vec();
     for a in boxes { for b in boxes { for axis in 0..3 {
@@ -176,7 +168,6 @@ fn corridors(boxes: &[[Vec3; 2]]) -> Vec<[Vec3; 2]> {
     out
 }
 
-// Exact coverage of the entire capsule centreline by eroded clear boxes.
 fn segment_fits(a: Vec3, b: Vec3, boxes: &[[Vec3; 2]], radius: f32) -> bool {
     let delta = b - a;
     let mut spans = Vec::new();

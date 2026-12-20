@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym's world on Cosmograph (wing ruling 755): a native session founded by
-//! Eponym's pack, the one site it is played in lifted by isometer (670,
-//! 696), and Eponym's meanings over its sites. A carve is an edit the sim
-//! keeps, made through its carver's ledger; an inherited site a fact the
-//! sim keeps. Saves carry genesis facts and ordered intents; restore
-//! regrows the world and replays them.
-
 use std::collections::BTreeMap;
 
 use cosmograph::history::Command;
@@ -35,10 +22,8 @@ mod restoring;
 mod rounds;
 
 pub const GENERATOR_VERSION: u32 = 4;
-/// Rock held under the lifted window's lowest soil.
 const DEPTH: i64 = 8;
 
-/// `side` sites a side, each `2 * extent` cells across.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorldConfig {
     pub side: u16,
@@ -68,16 +53,10 @@ pub enum WorldIntent {
         kind: SiteKind,
         fact: HistoryFactId,
     },
-    /// Founding-only grammar appended after the original wire variants.
-    /// Exactly one first marker is required by the material generator tag.
     MaterialProfile { profile: Box<MaterialProfile> },
-    /// A distinct founding grammar preserves earlier material-profile bytes.
     OwnedMaterialProfile { profile: Box<MaterialProfile>, stock: cosmograph::projects::StockRules },
     SpreadMaterialProfile { profile: Box<crate::SpreadMaterialProfile> },
-    /// An authored native material edit, appended to preserve archive tags.
     MaterialEdit { tick: Tick, edit: Edit },
-    /// The world plays in rounds (case 1102): a founding marker after any
-    /// profile marker, appended to preserve archive tags.
     Rounds,
 }
 
@@ -138,15 +117,10 @@ pub enum WorldError {
         saved: u64,
         regrown: u64,
     },
-    /// The sim refused what was asked of it.
     Refused,
-    /// An intent named a sophont its participant does not play (152).
     NotPlayed,
-    /// The contract carried what native cannot take yet (794).
     Unbuilt(&'static str),
-    /// Play offered at the founding door, which takes none (794).
     NotFounding,
-    /// A fixture recipe was offered outside its declared founding profile.
     NotFixture,
     InvalidMaterialProfile,
     Encode,
@@ -163,7 +137,6 @@ pub struct World {
     site: Id,
     volume: Volume,
     map: WorldMap,
-    /// Each subject's entity in the sim.
     subjects: BTreeMap<SubjectId, Id>,
     intents: Vec<WorldIntent>,
     events: Vec<WorldEvent>,
@@ -171,7 +144,6 @@ pub struct World {
 }
 
 impl World {
-    /// Move the sole native owner out; the old world can no longer run.
     pub(crate) fn into_native(self) -> Session { self.session }
 
     pub fn generate(seed: u64, config: WorldConfig) -> Result<Self, WorldError> {
@@ -186,8 +158,6 @@ impl World {
         Self::generate_version(seed, config, version)
     }
 
-    /// A new material world requires its authored profile. Older generators
-    /// and saved pooled holdings are not reconstructed or reissued here.
     pub fn generate_materials(seed: u64, config: WorldConfig, profile: MaterialProfile)
         -> Result<Self, WorldError> {
         Self::generate_material_profile(seed, config, profile, None)
@@ -226,7 +196,6 @@ impl World {
         }
     }
 
-    /// Each selected recipe is tied to its actual founding Arrive receipt.
     pub(crate) fn material_items(&self) -> Vec<(crate::ItemId, [i32; 3])> {
         let Some(profile) = self.material_profile() else { return Vec::new(); };
         profile.items.iter().zip(&self.session.entries).filter_map(|(item, entry)| {
@@ -236,7 +205,6 @@ impl World {
         }).collect()
     }
 
-    /// The selected recipe, resolved from its genuine arrival or project output.
     pub fn material_recipe(&self, item: crate::ItemId) -> Option<&str> {
         let profile = self.material_profile()?;
         if let Some(index) = self.session.entries.iter().take(profile.items.len()).position(|entry|
@@ -251,7 +219,6 @@ impl World {
         self.material_profile()?.recipes.get(self.material_recipe(item)?)?.consume.as_deref()
     }
 
-    // Version 3 is an explicit source proposal, not a claimed released archive format.
     fn generate_version(seed: u64, config: WorldConfig, version: u32) -> Result<Self, WorldError> {
         let movement = match version {
             2 => cosmograph::schema::Movement::ImmediateV3,
@@ -340,18 +307,15 @@ impl World {
     pub(crate) fn borrowed_contract(&mut self) -> crate::contract::Borrowed<'_> {
         crate::contract::Borrowed::over_volume(&mut self.session, self.site, &self.volume)
     }
-    /// The native session the world runs in.
     pub fn session(&self) -> &Session {
         &self.session
     }
     pub fn sim(&self) -> &cosmograph::Simulation {
         &self.session.sim
     }
-    /// The site Eponym is played in.
     pub fn site(&self) -> Id {
         self.site
     }
-    /// The played site, lifted with every edit.
     pub fn volume(&self) -> &Volume {
         &self.volume
     }
@@ -367,7 +331,6 @@ impl World {
     pub fn events(&self) -> &[WorldEvent] {
         &self.events
     }
-    /// The sim's entity for `subject`.
     pub fn entity(&self, subject: SubjectId) -> Option<Id> {
         self.subjects.get(&subject).copied()
     }
@@ -378,16 +341,12 @@ impl World {
         self.subjects.insert(subject, entity);
     }
 
-    /// Runs `command` in the sim, logged in its session: the contract's
-    /// lowering and the founding door only.
     pub(crate) fn run(&mut self, command: Command) -> Result<String, WorldError> {
         self.session
             .command(command)
             .map_err(|_| WorldError::Refused)
     }
 
-    /// The host's founding door: arrivals, bodies admitted and authored
-    /// content, never play, which crosses the contract (794).
     pub fn found(&mut self, command: Command) -> Result<String, WorldError> {
         match command {
             Command::Arrive(_) | Command::Embody { .. } | Command::Develop { .. }
@@ -397,7 +356,6 @@ impl World {
         }
     }
 
-    /// The sim's clock moves one tick.
     pub fn tick(&mut self) -> Result<(), WorldError> {
         self.session
             .advance(1)
@@ -517,7 +475,6 @@ impl World {
         Ok(event)
     }
 
-    /// The sim's state hash beside the game's own record.
     pub fn state_hash(&self) -> Result<u64, WorldError> {
         let record = (self.base_hash, &self.subjects, &self.intents, &self.events);
         let game = snapshot::encode(&record).map_err(|_| WorldError::Encode)?;

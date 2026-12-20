@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Named terrain evidence from an actual game-owned native eye (741, 871).
-
 use crate::{Result, schema::*, simulation::Simulation, operations::Window};
 use isometer_space::places::{PlaceId, Places, Rules};
 use serde::{Deserialize, Serialize};
@@ -29,7 +24,6 @@ pub struct Cell { pub at: [i64; 3], pub material: Key }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Source {
     pub observer: Id, pub tick: Tick, pub state: u64, pub observation: Observation,
-    /// Omitted cells are unknown, including cells the existing place-scoped ray refuses.
     pub cells: Vec<Cell>,
 }
 

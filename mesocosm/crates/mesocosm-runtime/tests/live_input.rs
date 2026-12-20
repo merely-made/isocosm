@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Live input through the core, headless (sim-host plan H4): the head's play,
-//! checkpoint, board and dev keys and its clicks reach the session through
-//! the core's driver and Mesocosm's keymap, a stale pick is refused, and the
-//! backlog is capped.
-
 #[path = "runtime_pin/worlds.rs"]
 #[allow(dead_code)]
 mod worlds;
@@ -112,7 +104,6 @@ fn mashing_stops_at_the_backlog_cap_and_dev_keys_need_dev() {
     runtime.step(1);
     assert_eq!(runtime.press(&Press::char('g'), &context), Ok(false), "dev keys are off");
     let dev = Context { dev: true, ..context };
-    // X ends the epoch, which on this world's stock epoch is a long run: mapped, not applied.
     assert!(matches!(runtime.keyed(&Press::char('x'), &dev), Some(MesocosmIntent::Dev(DevIntent::EndEpoch))));
     assert_eq!(runtime.press(&Press::char('g'), &dev), Ok(true));
     assert_eq!(runtime.press(&Press::char('k'), &dev), Ok(true));

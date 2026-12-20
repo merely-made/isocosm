@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 889: a generated world declares spawn and arrival templates, derived
-//! from its realized terrain, and declares no walking, terrain or move process.
-
 use cosmograph::{Execution, Founding, Session, bodied::Bodies, digest, map::{Grid, Layout},
     rules::Effect, simulation::{Genesis, Simulation}, spatial::{STANDS_PER_SITE, Stand, Templates}};
 use isometer_space::places::Places;
@@ -59,8 +53,6 @@ fn every_crossing_follows_a_native_route_to_a_declared_stand() {
     assert!(!templates.crossings.is_empty());
     for crossing in &templates.crossings {
         assert!(world().sites[&crossing.from].routes.iter().any(|r| r.to == crossing.to && r.border == crossing.border));
-        // A bordered crossing stands at its entering edge (1057); one
-        // without geometry takes a declared stand.
         match crossing.border {
             Some(_) => assert!((0..2).all(|k| (templates.window.min[k]..templates.window.max[k]).contains(&crossing.stand.at[2 * k]))),
             None => assert!(templates.stands[&crossing.to].contains(&crossing.stand)),

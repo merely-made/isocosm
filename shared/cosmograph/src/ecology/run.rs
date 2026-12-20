@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One ordinary scheduled trajectory, with its genuine clock/geometry history.
-
 use super::*;
 use crate::{Command, Result, Session, flows::FlowResult,
     history::Saved, simulation::{Execution, Genesis, Work}};
@@ -24,16 +19,11 @@ fn declared(genesis: &Genesis, spec: &JointSpec) -> Result<()> {
     Ok(())
 }
 
-/// The callback is the actual physical driver, or the ordinary native one-tick clock.
-/// No actor is forced to perform a role; missing chosen acts remain missing evidence.
 pub fn run_joint(genesis: &Genesis, spec: &JointSpec, execution: Execution,
     advance: &mut dyn FnMut(&mut Session) -> Result<FlowResult<Work>>) -> Result<JointWitness> {
     Ok(run_joint_validated(genesis, spec, execution, advance)?.into_parts().0)
 }
 
-/// Runs and replays one trajectory, retaining its exact final Session for a
-/// trusted fresh-offer handoff. The returned capability cannot be decoded or
-/// mutated; callers with saved witness bytes must use `JointWitness::validate`.
 pub fn run_joint_validated(genesis: &Genesis, spec: &JointSpec, execution: Execution,
     advance: &mut dyn FnMut(&mut Session) -> Result<FlowResult<Work>>) -> Result<ValidatedJointRun> {
     declared(genesis, spec)?;
@@ -54,7 +44,6 @@ pub fn run_joint_validated(genesis: &Genesis, spec: &JointSpec, execution: Execu
         }
         Ok(())
     })();
-    // Scratch is withdrawn on either result and cannot become saved native authority.
     let acts = session.sim.end_ecology_witness();
     result?;
     let witness = JointWitness { version: 1, spec: spec.clone(), execution,
@@ -90,7 +79,6 @@ fn replay_acts(saved: &Saved, spec: &JointSpec, execution: Execution) -> Result<
 }
 
 impl JointWitness {
-    /// Replays this same trajectory and its accepted observations, never separate role trials.
     pub fn validate(&self) -> Result<()> {
         if self.version != 1 || self.native.tick != self.spec.horizon {
             return Err("joint witness version or authored horizon mismatch".into());

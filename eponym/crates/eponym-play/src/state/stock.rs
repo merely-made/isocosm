@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Actual controlled stock actions, with native preview and exact lot quantities.
-
 use super::GameState;
 use crate::identity::{SubjectId, Tick};
 use crate::{GameError, GameEvent, ItemError, ItemId, ItemKind, ItemLocation, WorldError};
@@ -10,7 +5,6 @@ use cosmograph::{projects::{DebitPreview, DebitSelection, OwnedActed}, schema::I
 use cosmograph_overlay::{ActKey, EntityHandle, eponym::{EponymIntent, StockAct}};
 
 impl GameState {
-    /// A read-only preview of the real native operation at the current cut.
     pub fn prepare_stock_act(&self, subject: SubjectId, process: &str, target: Option<Id>)
         -> Result<DebitPreview, GameError>
     {

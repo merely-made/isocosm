@@ -1,16 +1,3 @@
-//! The iroh QUIC transport: a pump that carries [`NetMessage`]s between
-//! machines and drives the same [`HostSession`] / [`ClientSession`] state
-//! machines the in-process [`sim`](crate::sim) does. Behind the `iroh`
-//! feature so the default build stays dep-light.
-//!
-//! Wire shape: one bidirectional QUIC stream per peer, length-prefixed
-//! postcard frames. The **host opens** the stream and writes the snapshot
-//! first, so the client's `accept_bi` resolves on that data (opening a
-//! stream is lazy in QUIC — whoever has something to send first must
-//! open). The client then sends its intents back on the same stream's
-//! reverse half. Turn-based play means this single ordered stream per
-//! peer is all the ordering guarantee the protocol needs.
-
 mod native;
 mod composed_storylet;
 mod peers;
@@ -32,24 +19,10 @@ use crate::session::{ClientSession, HostSession};
 use isocosm_campaign::CampaignStore;
 use muniment::Journal;
 
-/// The session ALPN. Bumping it is a protocol break (old clients can't
-/// dial a new host).
-///
-/// It moves with [`PROTOCOL_VERSION`], and the two do different jobs: the ALPN
-/// stops an incompatible peer from dialing at all, while the version is the
-/// in-session handshake that refuses one which got through anyway (a same-ALPN
-/// build with a changed message shape).
 pub const ALPN: &[u8] = b"isocosm/session/v26";
 
 type PeerMap = Arc<Mutex<HashMap<PeerId, mpsc::UnboundedSender<NetMessage>>>>;
 
-/// Derive a routing [`PeerId`] from the connection's remote endpoint id.
-///
-/// Clamped off both reserved ids: `PeerId::HOST` names the DM's own asks and
-/// `PeerId::UNATTRIBUTED` names one nobody has attributed yet, so a remote peer
-/// landing on either would let its request ids collide with theirs. One node id
-/// in 2^64 gets nudged, which is the same order of chance as the hash collision
-/// this routing already accepts.
 fn peer_of(conn: &Connection) -> PeerId {
     let hash = fnv1a(FNV_OFFSET, conn.remote_id().as_bytes());
     PeerId(hash.clamp(PeerId::HOST.0 + 1, PeerId::UNATTRIBUTED.0 - 1))
@@ -80,8 +53,6 @@ async fn read_frame(recv: &mut RecvStream) -> Result<NetMessage, String> {
     postcard::from_bytes(&body).map_err(|e| format!("decode: {e}"))
 }
 
-/// Route the session's outbound messages to peer channels. `Host` is a
-/// no-op on the host side (it never addresses itself).
 async fn dispatch(peers: &PeerMap, out: Vec<Outbound>) {
     if out.is_empty() {
         return;
@@ -104,9 +75,6 @@ async fn dispatch(peers: &PeerMap, out: Vec<Outbound>) {
     }
 }
 
-/// This endpoint's dialable address, waited for briefly so it carries LAN
-/// candidates, with a loopback rewrite so same-machine peers connect even
-/// with no network up (the mere transport pattern).
 async fn dialable_addr(endpoint: &Endpoint) -> EndpointAddr {
     let mut addr = endpoint.addr();
     for _ in 0..40 {
@@ -132,8 +100,6 @@ async fn dialable_addr(endpoint: &Endpoint) -> EndpointAddr {
     addr
 }
 
-/// The host endpoint: accepts joiners and replicates the authoritative
-/// session to them.
 pub struct HostNet {
     endpoint: Endpoint,
     session: Arc<Mutex<HostSession>>,
@@ -141,12 +107,10 @@ pub struct HostNet {
 }
 
 impl HostNet {
-    /// Bind the host endpoint over the authoritative `state`.
     pub async fn bind(state: GameSnapshot) -> Result<Self, String> {
         Self::bind_with_campaign(state, CampaignStore::new()).await
     }
 
-    /// Bind a host restored with its GM-private campaign state.
     pub async fn bind_with_campaign(
         state: GameSnapshot,
         campaign: CampaignStore,
@@ -154,7 +118,6 @@ impl HostNet {
         Self::bind_with_history(state, campaign, Journal::new()).await
     }
 
-    /// Bind a host restored from a checkpoint's complete ordered history.
     pub async fn bind_with_history(
         state: GameSnapshot,
         campaign: CampaignStore,
@@ -166,8 +129,6 @@ impl HostNet {
             .await
             .map_err(|e| format!("host bind: {e}"))?;
         let mut session = HostSession::with_history(state, campaign, history);
-        // A checkpoint may have landed between preparing and finalizing a
-        // reveal. Reconcile before any peer can receive the initial snapshot.
         session.reconcile_pending_reveals()?;
         Ok(Self {
             endpoint,
@@ -176,25 +137,20 @@ impl HostNet {
         })
     }
 
-    /// The shareable join ticket (a base32 string a player pastes).
     pub async fn ticket(&self) -> String {
         let addr = dialable_addr(&self.endpoint).await;
         EndpointTicket::from(addr).to_string()
     }
 
-    /// Spawn the accept loop. Each joiner gets the snapshot, then the
-    /// live `Applied` tail; its intents flow back into the host session.
     pub fn spawn_accept(&self) {
         peers::spawn_accept(self);
     }
 
-    /// The host's own move (the DM plays): validate, order, broadcast.
     pub async fn local_event(&self, event: GameEvent) {
         let out = self.session.lock().await.local_event(event);
         dispatch(&self.peers, out).await;
     }
 
-    /// The live desktop path observes a native refusal rather than dropping it.
     pub async fn submit_event(&self, event: GameEvent) -> Result<(), String> {
         let out = self.session.lock().await.try_local_event(event)?;
         dispatch(&self.peers, out).await;
@@ -215,7 +171,6 @@ impl HostNet {
         Ok(())
     }
 
-    /// Commit a campaign and seed the named party at its one starting place.
     pub async fn commit_campaign_for_party(
         &self,
         record: isocosm_campaign::GenerationRecord,
@@ -231,8 +186,6 @@ impl HostNet {
         Ok(())
     }
 
-    /// Rule and commit one doorway crossing while holding the authoritative
-    /// session lock, then broadcast both committed consequences in order.
     pub async fn commit_transition_for_party(
         &self,
         token: isocosm_core::TokenId,
@@ -248,7 +201,6 @@ impl HostNet {
         Ok(())
     }
 
-    /// Play a storylet: resolve and commit its effects, broadcasting each.
     pub async fn commit_storylet(
         &self,
         key: &str,
@@ -259,13 +211,11 @@ impl HostNet {
         Ok(())
     }
 
-    /// The DM whispers to a named player (directed, not broadcast).
     pub async fn whisper(&self, from: &str, to: &str, text: &str) {
         let out = self.session.lock().await.whisper(from, to, text);
         dispatch(&self.peers, out).await;
     }
 
-    /// Connected player names (whisper targets), from their `Hello`s.
     pub async fn player_names(&self) -> Vec<String> {
         self.session.lock().await.peer_names()
     }
@@ -274,20 +224,14 @@ impl HostNet {
         self.session.lock().await.state().clone()
     }
 
-    /// Drain client action requests awaiting adjudication. The host app resolves
-    /// each with its rules system and commits the outcome via `local_event`.
     pub async fn take_action_intents(&self) -> Vec<crate::protocol::ActionIntent> {
         self.session.lock().await.take_action_intents()
     }
 
-    /// A host-only copy for durable save. This never travels through a
-    /// public session stream or with a sequencer lease.
     pub async fn campaign(&self) -> CampaignStore {
         self.session.lock().await.campaign().clone()
     }
 
-    /// The authoritative append-only history for checkpoint persistence.
-    /// It never travels in a normal peer snapshot.
     pub async fn history(&self) -> Journal<GameEvent> {
         self.session.lock().await.history().clone()
     }
@@ -310,7 +254,6 @@ async fn writer_task(mut send: SendStream, mut rx: mpsc::UnboundedReceiver<NetMe
     let _ = send.finish();
 }
 
-/// A player's endpoint: dials a host ticket and replays its stream.
 pub struct ClientNet {
     session: Arc<Mutex<ClientSession>>,
     send: Arc<Mutex<SendStream>>,
@@ -319,8 +262,6 @@ pub struct ClientNet {
 }
 
 impl ClientNet {
-    /// Dial a host by ticket, announce `name`, receive the snapshot, and
-    /// start replaying.
     pub async fn join(ticket: &str, name: &str) -> Result<Self, String> {
         let endpoint = Endpoint::bind(presets::N0)
             .await
@@ -334,13 +275,11 @@ impl ClientNet {
             .connect(addr, ALPN)
             .await
             .map_err(|e| format!("connect: {e}"))?;
-        // The host opened the stream; accept it and read the snapshot.
         let (mut send, mut recv) = conn
             .accept_bi()
             .await
             .map_err(|e| format!("accept_bi: {e}"))?;
         let session = Arc::new(Mutex::new(ClientSession::new()));
-        // Announce our player name so the DM can whisper to us.
         let hello = session.lock().await.hello(name).1;
         let _ = write_frame(&mut send, &hello).await;
         let reader_session = session.clone();
@@ -362,7 +301,6 @@ impl ClientNet {
         })
     }
 
-    /// Propose an event to the host.
     pub async fn intent(&self, event: GameEvent) -> Result<(), String> {
         let (_, msg) = self.session.lock().await.intent(event);
         let mut send = self.send.lock().await;
@@ -387,7 +325,6 @@ impl ClientNet {
     pub fn endpoint_key(&self) -> [u8; 32] { *self._endpoint.id().as_bytes() }
     pub fn connection_closed(&self) -> bool { self._conn.close_reason().is_some() }
 
-    /// Ask the host to resolve an action. No verdict travels with it.
     pub async fn action(&self, intent: crate::protocol::ActionIntent) -> Result<(), String> {
         let (_, msg) = self.session.lock().await.action(intent);
         let mut send = self.send.lock().await;
@@ -406,7 +343,6 @@ impl ClientNet {
         self.session.lock().await.log_hash()
     }
 
-    /// Take and clear whispers received from the DM.
     pub async fn take_whispers(&self) -> Vec<(String, String)> {
         self.session.lock().await.drain_inbox()
     }
@@ -439,9 +375,6 @@ mod tests {
             at: (6, 6),
             facing: Facing::North,
             sprite: "goblin".to_owned(),
-            // The joining client announces itself as "tester", and a peer may
-            // only move what it commands, so this is the token it plays. The
-            // knight above stays DM furniture (`owner: None`).
             owner: Some("tester".to_owned()),
         });
         GameSnapshot {
@@ -488,10 +421,8 @@ mod tests {
         let client = ClientNet::join(&ticket, "tester")
             .await
             .expect("client join");
-        // Snapshot handshake arrives.
         wait_until("snapshot", || async { client.state().await.is_some() }).await;
 
-        // Host and client both play; the host orders the log.
         host.local_event(GameEvent::Map(SessionEvent::TokenMoved {
             id: TokenId(1),
             to: (2, 1),

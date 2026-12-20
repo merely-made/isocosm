@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The clock: due processes over the groups that could match them (rulings
-//! 258, 259, 285 and 286), advances limited by work and not ticks (284), and
-//! the unit a tick counts (rulings 256 and 257).
-
 use cosmograph::{
     Execution, Founding, Simulation, population::Population, rules::*, schema::*,
     simulation::Genesis,
@@ -13,9 +6,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const ROUSED: &str = "test:roused";
 
-/// One site, the world's body, then two cohorts of three: the first
-/// lineage's members roused, the second's not. The one due process lets a
-/// roused member rouse a member of the second lineage and practise.
 fn rousing() -> Genesis {
     let mut g = Founding {
         seed: 4,
@@ -99,14 +89,9 @@ fn a_member_that_gains_a_required_trait_during_a_pass_acts_from_the_next() {
     for mode in [Execution::Individuals, Execution::Grouped] {
         let mut sim = Simulation::new(rousing(), mode).unwrap();
         let work = sim.advance(1).unwrap();
-        // The first cohort each rouse member 4, the first of the second
-        // cohort as the pass began. A pass reads the world as it began
-        // (ruling 454), so member 4, roused part way, does not act in it.
         let skills: Vec<u64> = (1..=6).map(|id| practised(&sim, id)).collect();
         assert_eq!(skills, [1, 1, 1, 0, 0, 0], "{mode:?}");
         assert_eq!((work.evaluations, work.accepted), (3, 3), "{mode:?}");
-        // The next pass began with member 4 roused: it rouses member 5,
-        // passing over itself.
         let work = sim.advance(1).unwrap();
         let skills: Vec<u64> = (1..=6).map(|id| practised(&sim, id)).collect();
         assert_eq!(skills, [2, 2, 2, 1, 0, 0], "{mode:?}");
@@ -140,9 +125,6 @@ fn a_member_without_a_required_trait_is_not_evaluated() {
         }
         let mut sim = Simulation::new(g, mode).unwrap();
         let work = sim.advance(10).unwrap();
-        // Every lineage's process requires its ability, which nobody now
-        // carries, so only the weather runs: every third tick at each of
-        // the two sites' world bodies.
         assert_eq!((work.evaluations, work.accepted), (6, 6), "{mode:?}");
     }
 }
@@ -174,7 +156,6 @@ fn a_budget_counts_the_members_that_run_and_means_the_same_in_both_modes() {
         exact.rules.limits.events_per_advance = ran;
         let mut sim = Simulation::new(exact.clone(), mode).unwrap();
         sim.advance(3).unwrap();
-        // The same world, apart from the budget in its rules.
         assert!(sim.state() == first.state(), "{mode:?}");
         exact.rules.limits.events_per_advance = ran - 1;
         let mut short = Simulation::new(exact, mode).unwrap();
@@ -186,7 +167,6 @@ fn a_budget_counts_the_members_that_run_and_means_the_same_in_both_modes() {
 #[test]
 fn an_advance_spans_any_idle_time_its_work_allows() {
     let mut genesis = budgeted();
-    // Ruling 284 retired the tick limit; nothing reads it now.
     genesis.rules.limits.advance_ticks = 10;
     for mode in [Execution::Individuals, Execution::Grouped] {
         let mut long = Simulation::new(genesis.clone(), mode).unwrap();
@@ -204,12 +184,10 @@ fn the_clock_counts_a_minute_unless_the_world_states_its_unit() {
     let g = Founding::default().generate().unwrap();
     assert_eq!(g.rules.tick_microseconds, None);
     assert_eq!(g.rules.tick_microseconds(), 60_000_000);
-    // Worlds without a unit serialize, and so hash, as before it existed.
     let json = serde_json::to_string(&g.rules).unwrap();
     assert!(!json.contains("tick_microseconds"));
     let back: Rules = serde_json::from_str(&json).unwrap();
     assert_eq!(back.revision(), g.rules.revision());
-    // A stated unit keeps through bytes and is part of the rules' identity.
     let mut round = g.rules.clone();
     round.tick_microseconds = Some(6_000_000);
     let back: Rules = serde_json::from_str(&serde_json::to_string(&round).unwrap()).unwrap();
@@ -217,13 +195,10 @@ fn the_clock_counts_a_minute_unless_the_world_states_its_unit() {
     assert_eq!(back.tick_microseconds(), 6_000_000);
     assert_ne!(round.revision(), g.rules.revision());
     round.validate().unwrap();
-    // A tick of no time is refused.
     round.tick_microseconds = Some(0);
     assert!(round.validate().is_err());
 }
 
-/// One site, the world's body, then one cohort of three born at tick zero
-/// holding four of soil, with `processes` as the only due ones.
 fn cohort(processes: Vec<Process>) -> Genesis {
     let mut g = Founding {
         seed: 6,
@@ -285,7 +260,6 @@ fn a_group_is_visited_when_it_comes_of_age_and_not_before() {
     );
     for mode in [Execution::Individuals, Execution::Grouped] {
         let mut sim = Simulation::new(cohort(vec![grown.clone()]), mode).unwrap();
-        // Too young for four ticks: nothing is evaluated, not even blocked.
         assert_eq!(sim.advance(4).unwrap().represented, 0, "{mode:?}");
         let work = sim.advance(1).unwrap();
         assert_eq!((work.represented, work.accepted), (3, 3), "{mode:?}");
@@ -326,9 +300,6 @@ fn a_reserve_running_out_is_seen_in_the_same_tick() {
         let members: Vec<u64> = (0..6)
             .map(|_| sim.advance(1).unwrap().represented)
             .collect();
-        // Four ticks drain the soil, the fourth leaving none, when starving
-        // runs for the first time, after the drain in the same tick; from
-        // then on only starving runs.
         assert_eq!(members, [3, 3, 3, 6, 3, 3], "{mode:?}");
         assert!((1..=3).all(|id| skill(&sim, id, "skill:starved") == 3));
     }

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! How an epoch ends (cases 1199, 1212, 1217; lineage-rounds D7, D8).
-
 use super::*;
 use crate::Founding;
 use crate::directing::found::Played;
@@ -37,7 +32,6 @@ fn found(seed: u64) -> Interim {
 
 fn tick(i: &Interim) -> Tick { i.session.sim.state().tick }
 
-/// One round: the happenings and the tick it ended on.
 fn step(i: &mut Interim) -> (Vec<Happening>, Tick) {
     let out = i.round(&no_candidates).unwrap();
     (out, tick(i))

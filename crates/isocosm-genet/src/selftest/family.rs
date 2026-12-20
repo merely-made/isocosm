@@ -1,5 +1,3 @@
-//! The headed H7 table path, driven only through the rendered VTT page.
-
 use super::*;
 use cambium_genet_winit_host::ScrollAlign;
 use cosmograph_host::world::ReplicationSnapshot;
@@ -30,11 +28,6 @@ struct BeforeAction {
     checkpoint: Checkpoint,
 }
 
-/// Explicit, opt-in driver for a single headed Bench campaign fixture.
-///
-/// The driver discovers click targets from the endpoint projection model and
-/// then sends ordinary host pointer events at their painted DOM boxes. It does
-/// not invoke endpoint actions directly.
 pub(crate) struct FamilySelftest {
     phase: Phase,
     started: Option<Instant>,
@@ -132,9 +125,6 @@ impl FamilySelftest {
             .replication_snapshot()
             .expect("initial family snapshot is readable");
         let sequence = table.sequence();
-        // Opening the endpoint may commit its initial table-window record.
-        // Drain that startup prefix before measuring the user's displayed
-        // actions; it remains in the durable ledger and is outside this cut.
         let startup_records = table.drain_records();
         let checkpoint = table.checkpoint().expect("initial family checkpoint");
         let (native_hash, vtt_section) = saved_parts(&snapshot);

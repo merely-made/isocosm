@@ -1,17 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{
     population::Population,
     probe::{BodyFounding, Crowd, ProbeWorld, Variant, aggregate::normalize, readings, run_exact},
     schema::*,
 };
 
-/// One site of a producer, its parts and provision full, and two grazers,
-/// every provision full, one
-/// grazer's stores full and the other's empty, and only the births running;
-/// with no variance, absences, riffs or varied cells every child's soma and
-/// systems are its recipe's and its parent's.
 fn breeding(seed: u64) -> ProbeWorld {
     let mut w = BodyFounding {
         seed,
@@ -53,10 +45,8 @@ fn breeding(seed: u64) -> ProbeWorld {
     w
 }
 
-/// Both runners make the same children of a bud, a brood and a clutch.
 #[test]
 fn births_come_alike_in_crowd_and_core() {
-    // Members per state, however each runner groups them.
     let states = |members: Vec<(&Entity, u64)>| {
         let mut v: std::collections::BTreeMap<Entity, u64> = Default::default();
         for (e, n) in members {
@@ -90,10 +80,6 @@ fn births_come_alike_in_crowd_and_core() {
     );
 }
 
-/// One site of a producer of one frond holding plenty and two alike fed,
-/// iteroparous grazers, their tissue, stores and provision full: each
-/// broods, grazes its provision full again and nurses its own unweaned
-/// young, not the other's, who grazes too until weaned (554).
 fn nursing(seed: u64) -> ProbeWorld {
     use crate::development::{Soma, develop};
     let mut w = BodyFounding {
@@ -146,9 +132,6 @@ fn nursing(seed: u64) -> ProbeWorld {
     w
 }
 
-/// Both runners nurse alike: the crowd holds the parent and its unweaned
-/// young as kin, relation kept, and returns them to its counts once the
-/// young is weaned, ending in the same states as the core; milk flows.
 #[test]
 fn milk_flows_alike_in_crowd_and_core() {
     let states = |members: Vec<(&Entity, u64)>| {
@@ -178,9 +161,6 @@ fn milk_flows_alike_in_crowd_and_core() {
     assert!(milk > 0, "no milk flowed");
 }
 
-/// A crowd bite takes what its part held of its share (459): a share of
-/// 8 mg landing on a root frond holding 3, with a living frond beyond it so
-/// it cannot be taken whole, takes 3.
 #[test]
 fn a_crowd_bite_takes_what_its_part_held() {
     use crate::{

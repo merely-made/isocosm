@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cambium::GenetAppRunner;
 use cosmograph::schema::PartId;
@@ -18,9 +15,6 @@ fn state() -> State {
     })
 }
 
-/// Uses the production keyed aside and logical inspector key. Focusable
-/// descendants let the pinned runner expose the actual retained DOM identities
-/// without a second diff engine or a layout/selector test dependency.
 fn retained_panels(state: &State) -> Child {
     let row = |label: String| -> Child { Box::new(focusable(el("button", text(label)))) };
     let mut panels = vec![
@@ -126,8 +120,6 @@ fn root_build_uses_cached_tick_and_review_without_borrowing_native_world() {
     state.review_open = true;
     let world = state.host.runtime.world().share();
     let before = world.cut().unwrap();
-    // The exclusive publication borrow makes any accidental runtime/native
-    // read from view construction fail. The callback changes no native data.
     let html = world
         .product(before, |_| {
             let runner = GenetAppRunner::new(

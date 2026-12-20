@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cosmograph::{anatomy, schema::Method};
 use isometer_space::{Atlas,places::{Cap,Places}};

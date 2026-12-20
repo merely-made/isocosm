@@ -1,11 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use super::super::{items::PhysicalItemRecord, physical_map::PhysicalMapRecord};
 
-/// Existing child records prove native operations; product hashes remain live
-/// submission conditions. Private eligibility is never reconstructed here.
 pub fn validate_composed_records(session: &Session, records: &[ComposedStoryletRecord],
     maps: &[PhysicalMapRecord], items: &[PhysicalItemRecord]) -> Result<(), String> {
     let mut used = BTreeSet::new();

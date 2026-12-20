@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 936: observe the unchanged played seed 9, without tuning or a gate draw.
-
 use super::*;
 use std::collections::BTreeMap;
 

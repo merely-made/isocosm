@@ -1,8 +1,4 @@
 #![cfg(feature = "endpoint")]
-//! Ordinary combat over admitted, measured characters (cases 1047, 1050):
-//! ranged Strikes spend ammunition, a GM-ruled off-guard target takes Sneak
-//! Attack, a hit on a raised shield waits for Shield Block, and Battle
-//! Medicine heals once a day.
 use chirograph::{IntentInvocation, IntentResult};
 use cosmograph::Execution;
 use cosmograph_host::world::World;
@@ -144,7 +140,6 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
     assert!(sneak, "an off-guard target took Sneak Attack within {strikes} Strikes");
     assert!(blocked, "a hit on the raised shield waited for Shield Block");
     assert_eq!(arrows(&host, rogue), before - strikes, "each ranged Strike spent an arrow");
-    // Battle Medicine once a day: the second attempt on the same patient is refused.
     if current(&host) != rogue {
         assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
     }
@@ -160,8 +155,6 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
     assert_eq!(replica.snapshot().unwrap().save, host.world().save().unwrap());
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Opt-in glyph reading over the native journal (ruling 774): accepted acts
-//! of one bound critter, read from the session's log and its flows, granted
-//! through a caller's canon. It neither changes the world nor grants
-//! durable powers; the sim stays the authority for the act.
-
 use cosmograph::effects::{GlyphGrantOutcome, Journal, embodied};
 use cosmograph::flows::{Flow, Holder};
 use cosmograph::history::Command;
@@ -21,8 +13,6 @@ pub enum AcceptedKind {
     Carved,
     Moved,
     Fed,
-    /// Matter taken from a site, as a producer's feeding is: evidence for the
-    /// same glyph as feeding where a rule says so.
     Uptake,
 }
 
@@ -30,7 +20,6 @@ pub enum AcceptedKind {
 #[serde(deny_unknown_fields)]
 pub struct EventGrant {
     pub event: AcceptedKind,
-    /// A base identity from the supplied canon.
     pub glyph: String,
 }
 
@@ -39,10 +28,8 @@ pub struct EventGrant {
 pub struct GlyphRules {
     pub canon: CanonSpec,
     pub individual: String,
-    /// The critter whose acts are read.
     pub organism: Id,
     pub unlock_thresholds: Vec<u64>,
-    /// One rule per kind, one to four.
     pub grants: Vec<EventGrant>,
 }
 
@@ -59,7 +46,6 @@ pub struct GlyphReading {
     rules: GlyphRules,
     journal: Journal,
     records: Vec<GlyphEvidence>,
-    /// Log entries already read.
     seen: usize,
     place: Option<Id>,
 }
@@ -111,8 +97,6 @@ impl GlyphReading {
         &self.records
     }
 
-    /// Reads one round: the log's new entries, the critter's place and the
-    /// round's flows.
     pub fn absorb(&mut self, session: &Session, flows: &[Flow]) {
         let me = self.rules.organism;
         let tick = session.sim.state().tick;
@@ -163,14 +147,12 @@ impl GlyphReading {
         });
     }
 
-    /// Whether the journey owns a base bearing `effect`.
     pub fn owns_effect(&self, effect: &str) -> bool {
         let spec = self.journal.canon().spec();
         let bases = spec.glyphs.iter().filter(|g| g.effect == effect);
         bases.into_iter().any(|g| self.journal.journey().owns_base(&g.id))
     }
 
-    /// The glyphs the bound critter's living parts embody under `table`.
     pub fn embodied_glyphs(&self, sim: &Simulation, table: &ExpressionTable) -> BTreeSet<GlyphId> {
         let pop = &sim.state().population;
         let me = pop.get(self.rules.organism).filter(|e| e.alive);

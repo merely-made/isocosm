@@ -1,73 +1,28 @@
-//! Creatures arriving from Mesocosm, and the history this campaign adds to
-//! them.
-//!
-//! A sibling of `isometer_mesh::bake`'s body projection, and the other half
-//! of the same seam.
-//! A body profile carries what a creature *looks like*; a chronicle carries
-//! what it *is and did*. Appearance goes to the voxel lane, the record comes
-//! here, and neither needs the other.
-//!
-//! # The roster slot is the one we already had
-//!
-//! An arriving creature becomes a [`Character`] — the same struct an
-//! authored NPC uses, with the same fields, stored the same way. That is not a
-//! convenience; it is the point. The games wing's third law says player history
-//! *displaces* procedural content and never gates it, and the proof it demands
-//! is that the consuming game cannot tell a played creature from a generated
-//! one. A separate `ImportedCharacter` type would fail that test by existing.
-//!
-//! Note where the arrival lands: `Character` carries a `faction`. A
-//! creature that joins one becomes a character in the wing's exact sense — a
-//! faction-associated borg — so this seam is where that promotion happens.
-//!
-//! # Nothing here links Mesocosm
-//!
-//! The wing couples vessels through the product-free primitive layout in
-//! `wing-formats`. Postcard remains positional, so framing precedes decoding.
-//!
-//! # Appending, never editing
-//!
-//! [`Arrival::record`] is the only way this crate changes a chronicle. Deeds
-//! written by other games are carried out exactly as they came in, including
-//! payloads nothing here can parse. That is the keystone rule — additive facts,
-//! opaque preservation — and the reason a creature can cross three games
-//! without anybody's history being quietly dropped.
-
 use serde::{Deserialize, Serialize};
 pub use wing_formats::{Chronicle, Deed, PartOrigin};
 
 use cosmograph::asserted::{Character, HistoryLine};
 
-/// The schema this reads and writes.
 pub const CHRONICLE_SCHEMA: &str = wing_formats::CHRONICLE_SCHEMA;
 
-/// How this campaign names itself when it appends a fact.
 pub const VESSEL: &str = wing_formats::VTT_VESSEL;
 
-/// The one verb in the wing's shared vocabulary that this campaign writes.
-/// Shared means the payload is a contract, not a convenience: see
-/// [`Arrival::record_loss`].
 pub const LOST_PART: &str = "lost-part";
 
 const MAGIC: [u8; 8] = wing_formats::CHRONICLE_MAGIC;
 const VERSION: u16 = wing_formats::CHRONICLE_VERSION;
 
-/// Why a chronicle could not be read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ChronicleError {
     TooShort {
         got: usize,
     },
-    /// The magic names a different schema. A body profile read as a chronicle
-    /// lands here rather than as a confusing decode failure.
     WrongSchema,
-    /// This is a chronicle, from a writer we do not agree with.
     UnknownVersion {
         found: u16,
         expected: u16,
     },
     Malformed,
-    /// Decoded, but a creature with no parts was never a body.
     Inconsistent,
 }
 
@@ -85,10 +40,6 @@ fn chronicle_error(error: wing_formats::WireError) -> ChronicleError {
     }
 }
 
-/// What this campaign puts in a deed's `detail` when it records history.
-///
-/// Written as JSON so Isocosm can recover a whole [`HistoryLine`] on the way
-/// back, while every other game sees an opaque blob it is obliged to keep.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
 struct HistoryDetail {
     id: String,
@@ -101,20 +52,13 @@ struct HistoryDetail {
     tags: Vec<String>,
 }
 
-/// A creature that has arrived, and the record it arrived with.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Arrival {
     chronicle: Chronicle,
 }
 
 impl Arrival {
-    /// Reads a chronicle, refusing anything it cannot vouch for.
-    ///
-    /// Magic and version are checked before the payload is touched, so a
-    /// newer writer is diagnosed rather than mis-decoded into a creature that
-    /// looks plausible and is wrong.
     pub fn read(bytes: &[u8]) -> Result<Self, ChronicleError> {
-        // A v0 chronicle is carried forward here (case 1040).
         let chronicle = wing_formats::read_chronicle(bytes).map_err(chronicle_error)?;
         wing_formats::validate_chronicle(&chronicle).map_err(|_| ChronicleError::Inconsistent)?;
         Ok(Self { chronicle })
@@ -124,12 +68,10 @@ impl Arrival {
         &self.chronicle
     }
 
-    /// The lineage this creature belongs to.
     pub fn species(&self) -> u32 {
         self.chronicle.species
     }
 
-    /// How many of its parts it took off other organisms.
     pub fn incorporated_parts(&self) -> usize {
         self.chronicle
             .parts
@@ -138,11 +80,6 @@ impl Arrival {
             .count()
     }
 
-    /// The roster slot. An ordinary [`Character`], indistinguishable from
-    /// an authored one except by what the record says.
-    ///
-    /// Naming is the caller's: a critter becomes a borg by being named, and
-    /// this campaign is where that name gets attached.
     pub fn character(&self, id: impl Into<String>, name: impl Into<String>) -> Character {
         Character {
             key: id.into(),
@@ -154,10 +91,6 @@ impl Arrival {
         }
     }
 
-    /// Appends a fact in this campaign's vocabulary.
-    ///
-    /// The only mutation. Nothing here rewrites or removes a foreign deed,
-    /// which is what lets a creature cross three games with its history whole.
     pub fn record(&mut self, event: &HistoryLine) {
         let detail = HistoryDetail {
             id: event.key.clone(),
@@ -169,29 +102,11 @@ impl Arrival {
         self.chronicle.deeds.push(Deed {
             vessel: VESSEL.to_string(),
             verb: event.kind.clone(),
-            // Signed since chronicle v2: a date before the founding is kept (1069).
             at: event.time,
             detail: serde_json::to_vec(&detail).unwrap_or_default(),
         });
     }
 
-    /// Records that the creature lost a part, in the **shared** vocabulary.
-    ///
-    /// Distinct from [`record`](Self::record) on purpose, and the distinction
-    /// is the subtle half of the protocol. A game's own verbs are opaque to
-    /// everyone else, so their payload can be whatever suits — this campaign
-    /// writes JSON. But a verb *two games both act on* is a contract, and a
-    /// contract needs an agreed payload: Mesocosm reads a little-endian `u32`
-    /// part index here and will refuse anything else rather than guess.
-    ///
-    /// Writing a [`HistoryLine`] whose `kind` happens to be `"lost-part"`
-    /// through `record` does **not** do this, and should not: that is this
-    /// campaign narrating a loss, which Mesocosm correctly declines to act on.
-    /// Losing an arm in the fiction and losing a part in another game's anatomy
-    /// are different claims, and only this call makes the second one.
-    ///
-    /// The shared vocabulary is deliberately tiny. Every verb added to it is a
-    /// coupling between vessels that has to be kept in step forever.
     pub fn record_loss(&mut self, part: u32, at: i64) {
         self.chronicle.deeds.push(Deed {
             vessel: VESSEL.to_string(),
@@ -201,10 +116,6 @@ impl Arrival {
         });
     }
 
-    /// The history this campaign wrote, recovered from its own deeds.
-    ///
-    /// Only ours: another game's deeds are carried, not translated. Guessing
-    /// at a foreign vocabulary is how fact loss starts.
     pub fn history(&self) -> Vec<HistoryLine> {
         self.chronicle
             .deeds
@@ -225,7 +136,6 @@ impl Arrival {
             .collect()
     }
 
-    /// Deeds from other games, which this one keeps and does not interpret.
     pub fn foreign(&self) -> impl Iterator<Item = &Deed> {
         self.chronicle
             .deeds
@@ -233,7 +143,6 @@ impl Arrival {
             .filter(|deed| deed.vessel != VESSEL)
     }
 
-    /// Writes the chronicle back for the next game to read.
     pub fn to_bytes(&self) -> Result<Vec<u8>, ChronicleError> {
         wing_formats::frame(MAGIC, VERSION, &self.chronicle).map_err(chronicle_error)
     }
@@ -311,8 +220,6 @@ mod tests {
 
     #[test]
     fn a_date_before_the_founding_survives_the_chronicle() {
-        // Chronicle v2's deed time is signed, so a pre-founding birth keeps
-        // its date for every game that reads the chronicle.
         let mut arrival = Arrival::read(&creature()).unwrap();
         arrival.record(&event("born", "birth", -13_149_000));
         let back = Arrival::read(&arrival.to_bytes().unwrap()).unwrap();
@@ -321,8 +228,6 @@ mod tests {
 
     #[test]
     fn another_games_deeds_are_carried_untouched() {
-        // Opaque preservation. Mesocosm's deed means nothing here and must
-        // come back byte for byte, payload included.
         let mut arrival = Arrival::read(&creature()).unwrap();
         arrival.record(&event("h1", "held-the-ford", 40));
 

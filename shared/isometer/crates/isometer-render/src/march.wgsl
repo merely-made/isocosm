@@ -1,18 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-// The march (destructible volumes brief §10, the hunks plan's H9): an
-// instanced box per placed content, whose fragment stage walks the content's
-// pointer grid and bricks as modulus's `brick_dda` walks them, and writes the
-// hit's colour and depth. Concatenated after modulus's `BRICK_DDA_WGSL`
-// (group 0, bindings 0 and 1), the light block, `ordered_dither.wgsl` and
-// `body_shade.wgsl`.
-
 @group(0) @binding(2)
 var<uniform> frame: Frame;
 
-// Each material's own colour, `geometry::material_colour`, for bodies with
-// no table entry naming it.
 @group(0) @binding(3)
 var<uniform> defaults: Palette;
 
@@ -28,14 +16,9 @@ struct MarchIn {
     @location(6) tint: vec4<f32>,
     @location(7) expression: vec4<f32>,
     @location(8) expression_tail: vec4<f32>,
-    // The eye in the content's level-0 voxels, homogeneous: w = 0 is an
-    // orthographic camera's view ray.
     @location(9) view: vec4<f32>,
-    // The pointer page's texel origin; the damage seed.
     @location(10) base: vec4<u32>,
-    // The pointer grid in bricks; the mip level walked.
     @location(11) grid: vec4<u32>,
-    // The content's size in level-0 voxels; the hidden share's bits.
     @location(12) size: vec4<u32>,
 };
 
@@ -82,8 +65,6 @@ fn vs_march(input: MarchIn) -> MarchOut {
     );
 }
 
-// Whether the damage mask hides `voxel`: a seeded draw per voxel, under the
-// hidden share (brief §8).
 fn hidden(voxel: vec3<i32>, seed: u32, share: f32) -> bool {
     if (share <= 0.0) {
         return false;
@@ -95,8 +76,6 @@ fn hidden(voxel: vec3<i32>, seed: u32, share: f32) -> bool {
     return f32(h & 0xffffu) / 65536.0 < share;
 }
 
-// `brick_dda`'s walk, step for step, with the entry face as the first
-// voxel's normal and the damage mask read at each voxel.
 fn march(space: BrickTraceSpace, eye: vec3<f32>, direction: vec3<f32>, seed: u32, share: f32) -> BrickHit {
     let far = 1e30;
     let interval = brick_ray_box(space, far, eye, direction);
@@ -117,7 +96,6 @@ fn march(space: BrickTraceSpace, eye: vec3<f32>, direction: vec3<f32>, seed: u32
         brick_crossing(eye.y, direction.y, voxel.y),
         brick_crossing(eye.z, direction.z, voxel.z),
     );
-    // The box face the ray entered through.
     let lo = vec3<f32>(low);
     let hi = vec3<f32>(high + vec3(1));
     var normal = vec3(0.0, 1.0, 0.0);
@@ -164,7 +142,6 @@ fn march(space: BrickTraceSpace, eye: vec3<f32>, direction: vec3<f32>, seed: u32
     return BrickHit(0u, far, vec3(0.0, 1.0, 0.0), false);
 }
 
-// `geometry::face_shade` for the face a hit entered.
 fn entered_shade(normal: vec3<f32>) -> f32 {
     if (normal.y > 0.5) { return 1.0; }
     if (normal.y < -0.5) { return 0.45; }
@@ -182,16 +159,11 @@ fn fs_march(input: MarchOut) -> MarchFrag {
     let model = mat4x4<f32>(input.model_x, input.model_y, input.model_z, input.model_w);
     let level = input.grid.w;
     let unit = f32(1u << level);
-    // Each fragment's own ray from a perspective eye; one ray for all
-    // under an orthographic camera.
     var direction = input.view.xyz;
     if (input.view.w != 0.0) {
         direction = input.local_position - input.view.xyz / input.view.w;
     }
     direction = normalize(direction);
-    // Start at a perspective camera, so a camera inside the box walks from
-    // itself; an orthographic one starts behind the box, and the walk finds
-    // the entry from either face the raster reached.
     let reach = length(vec3<f32>(input.grid.xyz) * 8.0 * unit) + 1.0;
     var eye = (input.local_position - direction * reach) / unit;
     if (input.view.w != 0.0) {

@@ -1,11 +1,5 @@
-//! The probe's instruments: the traversal in f32 with a movable box, the
-//! same ray in f64 from no box, and the lockstep of the two.
-
 use super::*;
 
-/// `BrickMap::trace_ray`, step for step in f32, with the pointer box an
-/// argument and the ground's own materials: the same traversal with a box
-/// that can be moved on its own.
 pub(super) fn replica(
     origin: [f32; 3],
     direction: [f32; 3],
@@ -73,8 +67,6 @@ pub(super) fn replica(
     None
 }
 
-/// The ray of texel `(px, py)` in f64, from the trace camera's own f32
-/// fields, by the shader's own formula.
 pub(super) fn ray64(camera: &serde_json::Value, px: u32, py: u32) -> ([f64; 3], [f64; 3]) {
     let field = |name: &str| -> Vec<f64> {
         camera[name]
@@ -98,12 +90,6 @@ pub(super) fn ray64(camera: &serde_json::Value, px: u32, py: u32) -> ([f64; 3], 
     (origin, [f[0], f[1], f[2]])
 }
 
-/// The first solid voxel along an f64 ray, started where it comes down
-/// through `top`, above every voxel, so no pointer box enters into it. Each
-/// crossing is recomputed from the ray's origin rather than accumulated. Also
-/// the smallest gap met between the chosen crossing and the next axis's,
-/// relative to its distance: near zero, the ray runs along a voxel edge and
-/// either neighbour is the surface there.
 pub(super) fn truth(
     origin: [f64; 3],
     direction: [f64; 3],
@@ -143,15 +129,12 @@ pub(super) fn truth(
     (None, gap)
 }
 
-/// One step of a traversal: the voxel it stood in, the axis it left by, and
-/// the three crossing times it chose between.
 pub(super) struct Step {
     pub(super) voxel: [i32; 3],
     pub(super) axis: usize,
     pub(super) crossings: [f64; 3],
 }
 
-/// The replica's steps, as `replica` takes them in f32.
 pub(super) fn walk32(
     origin: [f32; 3],
     direction: [f32; 3],
@@ -208,8 +191,6 @@ pub(super) fn walk32(
     steps
 }
 
-/// The same f32 ray traversed exactly: every crossing recomputed in f64 from
-/// the ray's origin, from the same starting voxel as `walk32`.
 pub(super) fn walk64(
     origin: [f32; 3],
     direction: [f32; 3],
@@ -251,8 +232,6 @@ pub(super) fn walk64(
     steps
 }
 
-/// Where the f32 traversal of one texel first steps differently from the
-/// exact one, and by how far each f32 crossing has drifted by then.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn lockstep(
     px: u32,

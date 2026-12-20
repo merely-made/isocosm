@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 pub(super) fn inputs(session: &Session, mode: &ModeState, state: &State)
@@ -14,8 +11,6 @@ pub(super) fn inputs(session: &Session, mode: &ModeState, state: &State)
         if journey.from != input.from || journey.to != input.to || journey.arrives > end
             || journey.arrives < session.sim.state().tick { continue; }
         input.pose.validate().map_err(|e| format!("Eponym arrival pose: {e:?}"))?;
-        // Destination geometry is optional. An unavailable declared window
-        // withdraws the picture, not the conserved native journey/clock.
         let Ok(v) = session.sim.volume(input.to, input.window.min, input.window.max, input.window.depth) else { continue; };
         out.push(native::ArrivalResolution {
             request: native::ArrivalRequest { actor: binding.entity, from: journey.from, to: journey.to,

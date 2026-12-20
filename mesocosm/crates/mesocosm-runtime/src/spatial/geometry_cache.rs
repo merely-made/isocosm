@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Retains one native geometry entry across product publications.
 use cosmograph::{operations::Window, schema::Id, simulation::Simulation, spatial::SiteGeometry};
 use isometer_space::{places::{Places, Rules}, volume::Volume};
 use std::sync::Arc;
@@ -303,8 +299,6 @@ mod shared_tests {
         let mut changed = window.clone();
         changed.depth += 1;
         assert!(!Arc::ptr_eq(&native, &clone.site_geometry(site, &changed, t.places).unwrap()));
-        // Whole-site play retains 64 local windows. Vary depth to exercise
-        // eviction without assuming this fixture has room for 64 lateral shifts.
         for extra in 2..68 {
             let w = Window { depth:window.depth+extra,..window.clone() };
             clone.site_geometry(site, &w, t.places).unwrap();

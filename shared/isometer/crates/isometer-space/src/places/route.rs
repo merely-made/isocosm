@@ -1,17 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Routing and walking over places (ruling 702): a search over passages
-//! weighted by travel cost, keeping only those a body fits (ruling 418).
-//! Within a place a body moves freely; a walk is the crossings between.
-
 use super::{Clearance, Passage, PlaceId, Places};
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap};
 
-/// What a passage asks of a body: its width and height in base units, the
-/// step it can climb, and whether it goes into water.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Body {
     pub width: u32,
@@ -21,7 +12,6 @@ pub struct Body {
 }
 
 impl Body {
-    /// The clearance of `passage` this body fits, if any.
     pub fn fits<'p>(&self, passage: &'p Passage) -> Option<&'p Clearance> {
         if passage.wet && !self.wades {
             return None;
@@ -34,13 +24,10 @@ impl Body {
 }
 
 impl Places {
-    /// The cheapest route from `from` to `to` for `body`, with its cost.
     pub fn route(&self, from: PlaceId, to: PlaceId, body: &Body) -> Option<(u64, Vec<PlaceId>)> {
         self.route_by(from, to, |p| body.fits(p).is_some())
     }
 
-    /// The same search with a caller's filter, so a broken one can be shown
-    /// to let through what [`Body::fits`] refuses.
     pub fn route_by(
         &self,
         from: PlaceId,
@@ -51,8 +38,6 @@ impl Places {
     }
 }
 
-/// The cheapest route over any passages, a site's own or those joining
-/// sites, keeping only those `admit` lets through.
 pub fn route_over<'p>(
     passages: impl IntoIterator<Item = &'p Passage>,
     from: PlaceId,
@@ -91,8 +76,6 @@ pub fn route_over<'p>(
 }
 
 impl Places {
-    /// Waypoints from cell `from` to cell `to` for `body`: each crossing's
-    /// two cells along the cheapest route, then `to`.
     pub fn walk(&self, from: [i64; 3], to: [i64; 3], body: &Body) -> Option<Vec<[i64; 3]>> {
         let (a, b) = (self.place_at(from)?, self.place_at(to)?);
         let (_, path) = self.route(a, b, body)?;

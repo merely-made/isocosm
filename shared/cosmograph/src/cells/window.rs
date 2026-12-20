@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A site's awake bricks laid for the passes: each cell's ground from the
-//! resting hunks, the store and the baseline (held water where the
-//! baseline has water and water flows), its state from the site's bricks,
-//! and the heat emitters standing this tick. A flowing material's store
-//! voxel (settled water) wakes into a full cell; an amount the ground now
-//! fills is buried.
-
 use super::Physics;
 use crate::{Result, schema::*, simulation::Simulation};
 use isometer_core::hunk::HunkId;
@@ -16,7 +6,6 @@ use isometer_space::hunks::{HunkTable, resting_cells};
 use isometer_space::{Atlas, store};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The six face offsets in `Window::neighbours` order.
 pub(super) const FACES: [[i64; 3]; 6] = [
     [-1, 0, 0],
     [1, 0, 0],
@@ -26,40 +15,30 @@ pub(super) const FACES: [[i64; 3]; 6] = [
     [0, 0, 1],
 ];
 
-/// A laid window and what the sim reads beside its planes.
 pub(super) struct Laid {
     pub w: Window,
-    /// Each brick's place in the window.
     pub at: BTreeMap<[i64; 3], usize>,
-    /// The site's own resting hunk at a cell.
     pub hunk: BTreeMap<usize, HunkId>,
-    /// Store voxels woken into full cells, to write back as air.
     pub woken: Vec<usize>,
-    /// Amounts the ground now fills, by fluid: they leave the total.
     pub buried: BTreeMap<u8, u64>,
 }
 
 impl Laid {
-    /// The window index of a site cell.
     pub(super) fn index(&self, cell: [i64; 3]) -> Option<usize> {
         let (b, i) = brick_of(cell);
         self.at.get(&b).map(|k| k * BRICK + i)
     }
 
-    /// The site cell at a window index.
     pub(super) fn cell(&self, at: usize) -> [i64; 3] {
         cell_of(self.w.bricks[at / BRICK], at % BRICK)
     }
 
-    /// `at`'s neighbour across face `d`, in the window.
     pub(super) fn step(&self, at: usize, d: usize) -> Option<usize> {
         let c = self.cell(at);
         self.index([0, 1, 2].map(|k| c[k] + FACES[d][k]))
     }
 }
 
-/// The ground of one site cell outside any resting hunk: open, held, a
-/// flowing material's stored voxel, or solid.
 pub(super) enum Ground {
     Open,
     Held,
@@ -67,7 +46,6 @@ pub(super) enum Ground {
     Solid(u8),
 }
 
-/// Reads a cell's ground from the store and the baseline.
 pub(super) fn ground(
     p: &Physics,
     stored: &store::SiteStore<u8>,
@@ -88,7 +66,6 @@ pub(super) fn ground(
 }
 
 impl Simulation {
-    /// Lays `bricks` of `site` for tick `t`.
     pub(super) fn lay_cells(
         &self,
         p: &Physics,
@@ -126,7 +103,6 @@ impl Simulation {
                 let w = &mut laid.w;
                 if let Some((id, m)) = all.get(&c) {
                     w.ground[at] = SOLID;
-                    // A neighbour's hunk lies here as unburning matter.
                     w.material[at] = match mine.get(&c) {
                         Some(own) if own == &(*id, *m) => {
                             laid.hunk.insert(at, *id);
@@ -169,7 +145,6 @@ impl Simulation {
         Ok(laid)
     }
 
-    /// Lays the heat the site's emitters standing at `t` add or take.
     fn emit(&self, p: &Physics, site: Id, laid: &mut Laid, t: Tick) -> Result<()> {
         let Some(heat) = &p.heat else { return Ok(()) };
         let view = self.atlas()?;
@@ -197,7 +172,6 @@ impl Simulation {
     }
 }
 
-/// The window cells inside `shape`'s extent.
 pub(super) fn cells_of<A: Atlas + ?Sized>(
     a: &A,
     laid: &Laid,
@@ -220,7 +194,6 @@ pub(super) fn cells_of<A: Atlas + ?Sized>(
     Ok(out)
 }
 
-/// The bricks a shape's extent covers within a site's columns.
 pub(super) fn bricks_of<A: Atlas + ?Sized>(
     a: &A,
     shape: &isometer_space::Shape,

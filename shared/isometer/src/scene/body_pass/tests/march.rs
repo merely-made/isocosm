@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H9 scene draws: marched hunks, bodies and the traced
-//! terrain meet per pixel as the greedy mesh met them; and a body whose
-//! content the march cannot hold takes its sprite under hybrid settings.
-
 use super::*;
 use crate::bodies::{BodyGeometry, MarchSettings};
 use crate::scene::{GroundTerrain, TerrainSource};
@@ -13,7 +6,6 @@ use isometer_mesh::{Volume, VolumeMap};
 
 const SIDE: u32 = 129;
 
-/// A host whose bodies take `0` (or the fixed face shade).
 pub(super) struct Lit(pub(super) Option<crate::LightBlock>);
 impl SceneHost for Lit {
     fn body_light(&self) -> Option<crate::LightBlock> {
@@ -38,7 +30,6 @@ pub(super) fn draw(seed: u64, k: u64, n: u64) -> u64 {
     (z ^ (z >> 31)) % n.max(1)
 }
 
-/// `size` cells of material `base` with drawn holes and other materials.
 pub(super) fn volume(seed: u64, size: [u32; 3], base: u8) -> Volume {
     let mut v = Volume::solid(size, base);
     for x in 0..size[0] {
@@ -66,7 +57,6 @@ pub(super) fn at(subject: u64, document: &BodyDocument, position: [f32; 3]) -> S
     }
 }
 
-/// One frame's colour, RGBA8, under `geometry`, with or without the terrain.
 fn shot(
     geometry: BodyGeometry,
     bodies: &[SceneBody<'_>],
@@ -76,8 +66,6 @@ fn shot(
     shot_under(None, geometry, bodies, map, terrain)
 }
 
-/// As [`shot`], with terrain and bodies both lit by `light`, or the
-/// tracer's fixed sun and the fixed face shade.
 pub(super) fn shot_under(
     light: Option<&crate::LightBlock>,
     geometry: BodyGeometry,
@@ -125,10 +113,6 @@ pub(super) fn near(a: [u8; 4], b: [u8; 4]) -> bool {
     (0..3).all(|i| a[i].abs_diff(b[i]) <= 3)
 }
 
-/// A drawn hunk half sunk in the ground with a drawn body standing up
-/// through it: the march's frame equals the mesh's but for edge ties; each
-/// pixel is the terrain's or the bodies', and each of terrain, hunk and body
-/// wins somewhere over another (controls: each drawn alone).
 #[test]
 fn hunks_bodies_and_traced_terrain_occlude_each_other_per_pixel() {
     if crate::test_gpu::device().is_none() {
@@ -144,8 +128,6 @@ fn hunks_bodies_and_traced_terrain_occlude_each_other_per_pixel() {
         map.insert(body_ref, volume(seed + 1000, [4, 10, 4], 8));
         let hunk = BodyDocument::new(hunk_ref, [5, 3, 5]);
         let figure = BodyDocument::new(body_ref, [2, 5, 2]);
-        // Off the cell grid, so no face lies in the terrain's plane and no
-        // edge through a pixel centre: those ties may fall either way.
         let both = [
             at(1, &hunk, [-2.31, 4.37, -1.83]),
             at(2, &figure, [-1.83, 6.41, -2.29]),
@@ -162,8 +144,6 @@ fn hunks_bodies_and_traced_terrain_occlude_each_other_per_pixel() {
             differ * 200 <= marched.len(),
             "seed {seed}: {differ} pixels differ from the mesh"
         );
-        // A tie at an edge moves it by a pixel: each differing pixel shows
-        // what the mesh shows beside it.
         let side = SIDE as i64;
         for i in (0..marched.len()).filter(|i| !near(marched[*i], meshed[*i])) {
             let (x, y) = (i as i64 % side, i as i64 / side);
@@ -218,9 +198,6 @@ fn hunks_bodies_and_traced_terrain_occlude_each_other_per_pixel() {
     }
 }
 
-/// A body whose content no march level fits draws by its mesh that frame,
-/// then takes its sprite for the held frames and tries the march again.
-/// Control: with room, it stays live.
 #[test]
 fn a_starved_body_takes_its_sprite_until_the_hold_ends() {
     let (device, queue) =
@@ -256,8 +233,6 @@ fn a_starved_body_takes_its_sprite_until_the_hold_ends() {
             })
             .collect::<Vec<_>>()
     };
-    // Frame 1 draws live by its mesh; 2 and 3 hold the sprite; 4 releases
-    // it into the transition back, which starves again; 5 holds again.
     assert_eq!(
         run(true),
         [(0, 0, 1), (1, 1, 0), (1, 1, 0), (0, 1, 1), (1, 1, 0)]

@@ -1,11 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Execution, Founding, Session, history::Command, schema::*};
 
-/// A bodied world whose first developing line has learned a kind its
-/// recipe lacks, and a living member of that line.
 pub(super) fn learned() -> (Session, Key, Id) {
     let founding = Founding {
         seed: 31,
@@ -66,7 +61,6 @@ fn naming_a_founder_splits_its_line() {
     assert!(tree::descends_from(lines, &made, &line));
     assert!(!tree::descends_from(lines, &line, &made));
     assert_eq!(speciated_at(&s, &made), Some(0));
-    // Planted: a taken name and an unknown founder are refused.
     assert!(speciate(&mut s, founder, "a").is_err());
     assert!(speciate(&mut s, Id::MAX - 1, "b").is_err());
 }
@@ -91,7 +85,6 @@ fn a_fork_inherits_its_parents_program_up_to_the_split() {
     let inherited = program::program(&s, &made);
     assert_eq!(inherited.len(), 1);
     assert_eq!(inherited[0].lineage, line);
-    // The parent's later revision is not the fork's.
     let again = s.sim.state().lineages[&line].development.clone().unwrap();
     s.command(Command::Revise {
         lineage: line.clone(),
@@ -116,7 +109,6 @@ fn the_review_offers_the_status_quo_first_and_commits_a_revision() {
         after.command(c.clone()).unwrap();
     }
     assert_eq!(after.sim.state().lineages[&line].revision, before + 1);
-    // The reading took nothing from the world it read.
     assert_eq!(s.sim.state().lineages[&line].revision, before);
     assert_eq!(Review::of(&s, &line, 2).unwrap(), review);
 }
@@ -141,15 +133,11 @@ fn readings_are_never_of_nothing() {
     );
 }
 
-/// The line's living members, one id per group.
 fn living(s: &Session, line: &str) -> Vec<Id> {
     let groups = &s.sim.state().population.groups;
     groups.iter().filter(|(_, g)| g.entity.alive && g.entity.lineage == line).map(|(f, _)| *f).collect()
 }
 
-/// An edit changes the line's recipe, not a member, so after the played
-/// member's site is lost it lands on the line wherever it survives (case
-/// 1213).
 #[test]
 fn an_edit_after_local_loss_lands_on_the_line_where_it_survives() {
     let (mut s, line, member) = learned();
@@ -157,7 +145,6 @@ fn an_edit_after_local_loss_lands_on_the_line_where_it_survives() {
     let far = *s.sim.state().sites.keys().find(|site| **site != here).unwrap();
     let ours = living(&s, &line);
     let survivor = *ours.iter().find(|id| **id != member).expect("a second group of the line");
-    // Whole groups at once: lifting a member would leave its band alive.
     for (first, group) in &mut s.sim.state.population.groups {
         let e = group.entity_mut();
         if e.lineage != line { continue; }
@@ -174,8 +161,6 @@ fn an_edit_after_local_loss_lands_on_the_line_where_it_survives() {
     assert_eq!(s.sim.state().population.get(survivor).unwrap().lineage, line);
 }
 
-/// With no body of the line left anywhere the edit is refused, and says so
-/// (case 1213).
 #[test]
 fn an_edit_is_refused_when_no_body_of_the_line_is_left() {
     let (mut s, line, _) = learned();

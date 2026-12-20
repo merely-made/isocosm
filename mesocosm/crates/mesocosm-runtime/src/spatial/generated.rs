@@ -1,19 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A generated world's declared spawn and arrival templates, bound to its actual
-//! residents and saved through the ordinary authored provider (889). No cell is
-//! chosen here: each stand and crossing was declared by the generator.
-
 use super::*;
 use cosmograph::{Command, directing::is_participant};
 use isometer_space::places::Places;
 
 impl Game {
-    /// Seats the first living embodied member of each of a site's cohorts, in
-    /// id order, one per declared stand, and registers every declared crossing
-    /// for them. A cohort beyond the site's stands, and a site with none, stays
-    /// at site grain. Returns whether the world declares templates.
     pub fn found_generated(&mut self, session: &mut Session) -> Result<bool, String> {
         let Some(templates) = session.sim.genesis().rules.spatial_templates.clone() else { return Ok(false); };
         if self.driver.is_some() || !self.members.is_empty() {

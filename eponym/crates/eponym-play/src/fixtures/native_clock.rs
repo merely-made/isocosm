@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The borrowed mode with a configured clock, in rounds (cases 1095, 1102,
-//! 1107, 1108): the rounds timed-action world handed off with every subject
-//! bound, the keeper's actions configured, and the clock configured over its
-//! physical reading. Driven through the real envelopes, with a real
-//! `OrdinaryAccess` and the participant's native `View`.
-
 use crate::contract::mode::{
     self, Presentation, PoseBinding, SpatialBindingInput,
     actions::{self, Action, ActionConfig, ActionInput, CombatPolicy, FallPayment, MotionPolicy, Run, SubjectProfile, game_source},
@@ -23,28 +14,23 @@ use cosmograph_overlay::{EntityHandle, OrdinaryAccess, ParticipantHandle, Seat};
 use isometer_space::places::Places;
 use std::collections::BTreeMap;
 
-/// A world volume's depth, as Eponym's world lifts it.
 const DEPTH: i64 = 8;
 
-/// The handed-off native session and the borrowed mode's bytes.
 pub struct NativeClock {
     pub native: Session,
     pub game: Vec<u8>,
     pub keeper: SubjectId,
     pub entity: Id,
     pub participant: Id,
-    /// The host's solver; still unless a test hands it another.
     pub solver: MotionSolver,
 }
 
 impl NativeClock {
-    /// The keeper's player access, resolved as a window resolves it.
     pub fn access(&self) -> OrdinaryAccess {
         OrdinaryAccess { participant: ParticipantHandle(self.participant), seat: Seat::Player,
             subject: Some(EntityHandle(self.entity)) }
     }
 
-    /// What the keeper's player sees.
     pub fn view(&self) -> View {
         readings::view(&self.native.sim, self.entity, Mode::Survival)
     }
@@ -66,14 +52,12 @@ impl NativeClock {
         Ok(outcome)
     }
 
-    /// One fixed sixtieth-second motion step of the keeper.
     pub fn step(&mut self, input: MotionInput) -> Result<String, String> {
         let step = self.binding().pose.step + 1;
         self.submit(Action::Motion { step, input,
             payment: FallPayment { wounds: Vec::new(), hunger: Vec::new(), fatigue: Vec::new() } })
     }
 
-    /// The keeper's pose after `runs`, stepped locally as a host steps it.
     pub fn local(&self, runs: &[Run]) -> MotionPose {
         let b = self.binding();
         let volume = self.native.sim.volume(b.site, b.window.min, b.window.max, b.window.depth).unwrap();
@@ -83,36 +67,29 @@ impl NativeClock {
             .fold(b.pose, |pose, input| self.solver.advance(&ground, pose, input, rules).expect("a local step").pose)
     }
 
-    /// A round's minute of motion, its end pose stepped locally (case 1117).
     pub fn steps(&mut self, runs: Vec<Run>) -> Result<String, String> {
         let end = self.local(&runs);
         self.submit(Action::Steps { runs, end, falls: Vec::new() })
     }
 
-    /// Submits any action for the keeper.
     pub fn act(&mut self, action: Action) -> Result<String, String> {
         self.submit(action)
     }
 
-    /// The sim's minute, its handbacks taken by the configured clock.
     pub fn minute(&mut self) -> Result<String, String> {
         self.submit(Action::Advance { ticks: 1 })
     }
 }
 
-/// The rounds timed-action world, handed off and its clock configured.
 pub fn native_clock_in_rounds() -> NativeClock {
     clock_for(session::timed_action_world_in_rounds())
 }
 
-/// An ordinary two-player world with a third bound subject for succession.
 pub fn cooperative_lives_in_rounds() -> NativeClock {
     clock_for(session::cooperative_rounds())
 }
 
 fn clock_for(mut f: session::Fixture) -> NativeClock {
-    // The keeper tells the sim its patch once, with one still step (case
-    // 1102); only the played body steps.
     let subjects: Vec<_> = f.action.session().game().world().subjects().collect();
     for subject in [f.keeper] {
         let game = f.action.session().game();

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The hunks plan's H11 draws on the CPU, each beside a control: every
-//! vertex's weights sum to one, and the band reaches as far as it is set;
-//! at rest every bone is the identity; a pose read from frames gives the
-//! frames back; a clip reads its own samples; and a written file reads back,
-//! through another program's reader, with the same joints, weights and clip
-//! samples.
-
 use glam::{Mat4, Quat, Vec3};
 use isometer_core::{Attachment, BodyDocument, PartId, Yaw};
 use isometer_mesh::{BodyMesh, LiveBodyProjector, Volume, VolumeMap};
@@ -43,9 +33,6 @@ fn volume(seed: u64, k: u64, half: [i32; 3]) -> Volume {
     v
 }
 
-/// A drawn body: a root and two to six more parts, each flush against a
-/// drawn face of a drawn earlier part at a drawn yaw, each its own drawn
-/// volume.
 pub(crate) fn drawn(seed: u64) -> (BodyDocument, BodyMesh) {
     let half = |k: u64| [0, 1, 2].map(|a| 1 + draw(seed, k * 3 + a, 3) as i32);
     let mut volumes = VolumeMap::new();
@@ -89,8 +76,6 @@ pub(crate) fn drawn(seed: u64) -> (BodyDocument, BodyMesh) {
     (doc, mesh)
 }
 
-/// Each non-root joint swings about its own x and z as `t` runs; the root
-/// rises and turns.
 pub(crate) fn motor(skeleton: &Skeleton, t: f32) -> Pose {
     Pose {
         joints: (0..skeleton.len())
@@ -151,7 +136,6 @@ fn every_vertex_s_weights_sum_to_one_and_the_band_blends_across_joints() {
             blended += usize::from(v.weights[1] > 0.0);
             total += 1;
         }
-        // Control: with no band, every vertex follows its own part alone.
         let (_, rigid, _) = built(seed, SkinSettings { band: 0.0 });
         assert!(
             rigid
@@ -167,8 +151,6 @@ fn every_vertex_s_weights_sum_to_one_and_the_band_blends_across_joints() {
     );
 }
 
-/// A 4-cube root with a 2-cube child on top: a vertex at distance `d` from
-/// the child's box takes it at `1 - d / band` against its own 1.
 #[test]
 fn the_band_reaches_as_far_as_it_is_set() {
     let root = Volume::solid([4, 4, 4], 1);
@@ -190,8 +172,6 @@ fn the_band_reaches_as_far_as_it_is_set() {
     let skeleton = Skeleton::of(&doc, &mesh).unwrap();
     assert_eq!(skeleton.joints[1].parent, Some(0));
     let skinned = SkinnedMesh::build(&skeleton, &mesh, SkinSettings { band: 2.0 }).unwrap();
-    // The root spans -2..2 and its top face is y = 2; the child spans -1..1
-    // in x and z above it.
     let weight = |at: [f32; 3], joint: u16| -> f32 {
         let v = skinned
             .vertices
@@ -203,7 +183,6 @@ fn the_band_reaches_as_far_as_it_is_set() {
             .map(|k| v.weights[k])
             .sum()
     };
-    // Within a unit: the build rounds to whole units.
     let near = |a: f32, b: f32| (a - b).abs() <= 1.0 / WEIGHT_UNIT as f32;
     assert_eq!(weight([1.0, 2.0, 1.0], 1), 0.5, "at the joint, half each");
     assert!(
@@ -216,8 +195,6 @@ fn the_band_reaches_as_far_as_it_is_set() {
         near(weight([-2.0, 2.0, -2.0], 1), r / (1.0 + r)),
         "a corner out"
     );
-    // Control: the root's bottom face, two voxels past the band, does not
-    // follow the child.
     let bottom = skinned
         .vertices
         .iter()
@@ -225,7 +202,6 @@ fn the_band_reaches_as_far_as_it_is_set() {
         .collect::<Vec<_>>();
     assert!(!bottom.is_empty());
     assert!(bottom.iter().all(|v| v.weights == [1.0, 0.0, 0.0, 0.0]));
-    // The top face is cut where the band starts and ends, and at the faces.
     let xs: std::collections::BTreeSet<i32> = skinned
         .vertices
         .iter()
@@ -246,7 +222,6 @@ fn at_rest_every_bone_is_the_identity_and_the_skin_lands_on_the_rigid_parts() {
             [0.0, 0.0, 1.0, 0.0],
         ];
         assert!(bones.iter().all(|b| *b == identity), "seed {seed}");
-        // Skinning on the CPU as the shader does lands every vertex exactly.
         for v in &skinned.vertices {
             let mut at = [0f32; 3];
             for k in 0..4 {
@@ -261,7 +236,6 @@ fn at_rest_every_bone_is_the_identity_and_the_skin_lands_on_the_rigid_parts() {
             }
             assert_eq!(at, v.position, "seed {seed}");
         }
-        // The cut surface has the rigid quads' area, part by part.
         let area = |positions: [[f32; 3]; 3]| {
             let [a, b, c] = positions.map(Vec3::from_array);
             (b - a).cross(c - a).length() / 2.0
@@ -280,7 +254,6 @@ fn at_rest_every_bone_is_the_identity_and_the_skin_lands_on_the_rigid_parts() {
             (skinned_area - rigid_area as f32).abs() < 1e-3,
             "seed {seed}"
         );
-        // Control: a posed body's bones are not all the identity.
         let posed = motor(&skeleton, 0.9).bones(&skeleton).unwrap();
         assert!(posed.iter().any(|b| *b != identity));
     }
@@ -296,12 +269,10 @@ fn a_pose_read_from_frames_gives_the_frames_back() {
         for (a, b) in again.frames(&skeleton).unwrap().iter().zip(&frames) {
             assert!(a.abs_diff_eq(*b, 1e-4), "seed {seed}: {a} vs {b}");
         }
-        // The root joint's frame at rest is its bind.
         let rest = Pose::rest(&skeleton).frames(&skeleton).unwrap();
         for (frame, joint) in rest.iter().zip(&skeleton.joints) {
             assert_eq!(*frame, joint.bind);
         }
-        // Control: frames of another pose read as another pose.
         let other = motor(&skeleton, seed as f32 * 0.37 + 1.0)
             .frames(&skeleton)
             .unwrap();
@@ -325,7 +296,6 @@ fn a_clip_reads_its_own_samples_and_between_them_as_glTF_s_linear_sampler() {
     assert!((mid.joints[0].translation[1] - t).abs() < 1e-6);
     let q = Quat::from_array(a.rotation).slerp(Quat::from_array(b.rotation), 0.5);
     assert!(Quat::from_array(mid.joints[0].rotation).abs_diff_eq(q, 1e-6));
-    // Refusals: times out of order, empty, or a pose of the wrong length.
     assert_eq!(
         Clip::sample(&skeleton, &[0.0, 0.0], |t| motor(&skeleton, t)),
         Err(SkinError::Times)
@@ -369,7 +339,6 @@ fn a_written_file_reads_back_with_the_same_joints_weights_and_clip_samples() {
         for (read, want) in binds.iter().zip(skeleton.inverse_binds()) {
             assert_eq!(Mat4::from_cols_array_2d(read), want, "seed {seed}");
         }
-        // Each joint node's children are its skeleton children.
         let children = skeleton.children();
         for node in file.nodes().take(skeleton.len()) {
             let read: Vec<usize> = node.children().map(|c| c.index()).collect();
@@ -453,7 +422,6 @@ fn a_written_file_reads_back_with_the_same_joints_weights_and_clip_samples() {
                 }
             }
             assert_eq!(read, nodes, "seed {seed}: every sample as written");
-            // The samples, read back as a pose, give the clip's bones.
             for (k, pose) in clip.poses.iter().enumerate() {
                 let frames: Vec<Mat4> = {
                     let mut out: Vec<Mat4> = Vec::new();
@@ -469,7 +437,6 @@ fn a_written_file_reads_back_with_the_same_joints_weights_and_clip_samples() {
                 }
             }
         }
-        // Control: another body's file differs in its weights.
         let (_, other, _) = built(seed + 100, SkinSettings::default());
         assert_ne!(other.vertices, skinned.vertices);
     }

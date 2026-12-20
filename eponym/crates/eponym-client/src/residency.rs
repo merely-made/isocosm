@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! V1: the Eponym-owned residency policy pulled by continuous zoom.
-//!
-//! Isometer lifts exact `Ground` from Eponym's world on Cosmograph, and owns
-//! the brick-map allocation. Eponym owns
-//! which exact bricks its current camera needs and the budget that bounds that
-//! presentation working set.
-
 use std::{collections::BTreeSet, fmt};
 
 use eponym_play::walking::WALKER_HEIGHT;
@@ -27,26 +14,17 @@ use footprint::CameraFootprints;
 
 use crate::room::SEED;
 
-/// A region-sized world whose complete exact brick set does not fit the
-/// tracer atlas. The working set must therefore be selected, not accidental.
 pub const WORLD_EXTENT: i32 = 256;
 const WORLD_SIDE: u16 = 16;
-/// Close, leading, and planning working-set radii in world voxels.
 pub const PAGE_RANGES: [i32; 3] = [40, 88, 128];
-/// One MiB for exact terrain pointers and material atlas at the far profile.
 pub const RESIDENT_BUDGET_BYTES: u64 = 1_048_576;
-/// Accounting ceiling for CPU source-map buffers and cached view-key vectors.
-/// Temporary key sets and allocator metadata are outside this byte estimate.
 pub const CPU_SOURCE_MAP_BUDGET_BYTES: usize = 64 * 1024 * 1024;
-/// The deterministic headed zoom and recovery trace.
 pub const V1_FRAMES: u64 = 96;
 pub const CLOSE_DISTANCE: f32 = 8.0;
 pub const FAR_DISTANCE: f32 = 72.0;
 const FOV_Y: f32 = std::f32::consts::FRAC_PI_3;
 const CLOSE_ELEVATION: f32 = 50.0_f32.to_radians();
 const FAR_ELEVATION: f32 = 65.0_f32.to_radians();
-/// The camera targets the character's upper body. Residency covers the
-/// ground plane beneath it rather than only that target plane.
 const TARGET_ABOVE_GROUND: f32 = 1.1;
 
 pub struct ResidencyScene {
@@ -79,7 +57,6 @@ impl ResidencyScene {
         Self { ground, focus }
     }
 
-    /// Moves the camera/body focus to the surface at a horizontal offset.
     pub fn move_focus_x(&mut self, delta: i32) -> bool {
         let x = self.focus[0] + delta;
         let z = self.focus[2];
@@ -308,15 +285,6 @@ impl ResidencyPolicy {
     }
 }
 
-/// V1b: the stable residency policy over one capacity-fixed brick cache.
-///
-/// Where [`ResidencyPolicy`] builds a fresh map per selection,
-/// this owns one [`BrickMap`] whose pointer and atlas extents never change:
-/// band transitions and same-band travel retarget it in place, retained
-/// bricks keep their atlas slots, and the outcome names exactly the loaded
-/// slots a consumer must publish. The fixed allocation is sized under
-/// [`RESIDENT_BUDGET_BYTES`] at construction, so the budget bounds the
-/// cache rather than each page.
 pub struct StableResidency {
     map: SceneMap,
     current_range: Option<i32>,
@@ -340,8 +308,6 @@ impl StableResidency {
         Self::with_ground_limits(&scene.ground, AtlasLimits::DEFAULT)
     }
 
-    /// Uses the host's enforced texture limit and atlas ceiling, while the
-    /// pointer volume and atlas together still fit the V1 residency budget.
     pub fn with_limits(
         scene: &ResidencyScene,
         limits: AtlasLimits,
@@ -349,14 +315,10 @@ impl StableResidency {
         Self::with_ground_limits(&scene.ground, limits)
     }
 
-    /// Builds the same V1b fixed cache for a live product ground.
     pub fn with_ground_limits(
         ground: &Ground,
         mut limits: AtlasLimits,
     ) -> Result<Self, ResidencyError> {
-        // The fixed pointer box: the widest band's horizontal reach,
-        // clamped by the world, with the world's whole vertical brick span
-        // (selection never filters by height).
         let mut low = [i16::MAX; 3];
         let mut high = [i16::MIN; 3];
         for key in ground.keys() {
@@ -373,8 +335,6 @@ impl StableResidency {
             * u64::from(pointer_extent[1])
             * u64::from(pointer_extent[2])
             * 4;
-        // The atlas takes every whole row the combined budget leaves the
-        // pointer volume, bounded further by the host's atlas ceiling.
         limits.max_atlas_bytes = limits
             .max_atlas_bytes
             .min(RESIDENT_BUDGET_BYTES.saturating_sub(pointer_bytes));
@@ -412,14 +372,10 @@ impl StableResidency {
         self.projection_revision
     }
 
-    /// The fixed allocation the budget bounds: pointer volume plus atlas.
     pub const fn resident_bytes(&self) -> u64 {
         self.pointer_bytes + self.atlas_bytes
     }
 
-    /// Selects the band for the visible range and retargets the stable
-    /// cache when the selection changed. `None` means the resident page
-    /// already covers this frame.
     pub fn prepare(
         &mut self,
         scene: &ResidencyScene,
@@ -428,7 +384,6 @@ impl StableResidency {
         self.prepare_at(&scene.ground, scene.focus, visible_range)
     }
 
-    /// Retargets the fixed cache around a live ground and camera focus.
     pub fn prepare_at(
         &mut self,
         ground: &Ground,
@@ -487,8 +442,6 @@ impl StableResidency {
     }
 }
 
-/// The greatest horizontal radius of the camera's oriented draw window.
-/// This uses the same slab reach as terrain rays and body culling.
 pub fn camera_visible_range(camera: isometer::SlabCamera) -> i32 {
     let window = camera.window();
     [0, 2]

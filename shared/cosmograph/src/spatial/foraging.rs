@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native resident poses and opt-in food-directed steps. Older spatial worlds
-//! keep their site-grain feeding and game-owned root contract.
-
 use super::*;
 pub const FOOD_SEARCH: u64 = 32;
 use crate::{rules::Process, simulation::Genesis};
@@ -21,24 +15,14 @@ pub(crate) use senses::declare as declare_senses;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Foraging {
-    /// Existing feeding process whose selector, intake and needs walking serves.
     pub feed: Key,
-    /// Maximum occupied-box gap for feeding, in base cells.
     pub reach: u64,
-    /// Maximum food-search distance, in the same cells.
     pub search: u64,
-    /// Maximum supported root positions examined per route search.
     pub nodes: usize,
-    /// Remote food needs living sensory tissue and a clear terrain ray.
-    /// Absent in older recorded rules, which keep their original choices.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sight: bool,
-    /// Choose only meals with a completely supported, swept physical route.
-    /// Omitted recorded rules retain their original nearest-food selection.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub reachable: bool,
-    /// How many meals' worth of prey per forager halves a far forager's
-    /// chance to find food (D35); omitted, one.
     #[serde(default = "one_meal", skip_serializing_if = "is_one_meal")]
     pub far_half: u64,
 }
@@ -52,7 +36,6 @@ pub struct Resident {
     pub site: Id,
     pub arrived: Tick,
     pub pose: Pose,
-    /// Its way to a meal, out of view (case 1084); absent, it stands.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub travel: Option<Travel>,
 }
@@ -125,8 +108,6 @@ pub(crate) fn founding_poses(g: &Genesis) -> BTreeMap<Id, Resident> {
         .collect()
 }
 
-/// Manhattan gap between occupied native part boxes. Touching boxes have gap
-/// zero; negative coordinates and separated attachment parts retain their shape.
 pub fn gap(a: &[embodiment::Box3], b: &[embodiment::Box3]) -> u64 {
     a.iter()
         .flat_map(|[lo, hi]| {
@@ -190,7 +171,6 @@ impl Simulation {
         );
     }
 
-    /// The same immutable pass-start source as native body/target selection.
     pub(crate) fn spatial_pose_at_start(&self, id: Id) -> Option<&Resident> {
         let kept = self.frame.as_ref().and_then(|f| f.spatial_poses.get(&id));
         let at = match kept {
@@ -210,8 +190,6 @@ impl Simulation {
         embodiment::boxes(self.body_at_start(id)?.body.as_ref()?, &at.pose).ok()
     }
 
-    /// Collision admission reads positions already published by earlier actors,
-    /// while choosing a target continues to read the immutable pass start.
     pub(crate) fn current_placed_boxes(&self, id: Id, site: Id) -> Option<Vec<embodiment::Box3>> {
         let at = self.state.spatial_poses.get(&id)?;
         let member = self.state.population.get(id)?;

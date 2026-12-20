@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use super::super::{GameBindings,time::Roster};
 use cosmograph::asserted::Assertion;
@@ -8,8 +5,6 @@ use cosmograph_overlay::{EntityHandle,ParticipantHandle};
 
 pub struct Change { pub participant: Id, pub seat: Seat }
 
-/// Authenticate the finite input beside actual replayed native history. An
-/// arbitrary history text or replacement product payload is not an approval.
 pub fn validate_transition(before: &Session, before_game: &[u8], after: &Session, after_game: &[u8],
     roster: &Roster) -> Result<Change,String> {
     let (old,next) = (before.save(),after.save());

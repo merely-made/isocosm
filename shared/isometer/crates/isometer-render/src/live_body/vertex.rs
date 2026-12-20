@@ -1,19 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The live body pass's own vertex, split out of `live_body.rs` at the seam
-//! the cache already has: immutable per-volume geometry on one side, per-frame
-//! instance data on the other.
-//!
-//! `colour` is the finished fallback colour — `material_colour(material) *
-//! face_shade(..)`, the exact arithmetic the pass has always used — and
-//! `material` and `shade` are the same two numbers kept apart, so a body that
-//! carries a colour table can rebuild the product from a table entry instead.
-//! A body without a table never touches them and draws byte-identically.
-
 use bytemuck::{Pod, Zeroable};
 use isometer_mesh::PartMesh;
 
@@ -24,8 +8,6 @@ use crate::geometry::{face_shade, material_colour};
 pub(super) struct BodyVertex {
     pub(super) position: [f32; 3],
     pub(super) colour: [f32; 3],
-    /// The quad's material id, and how lit its face is. Kept as floats
-    /// because they ride the same vertex buffer as the position.
     pub(super) material_shade: [f32; 2],
 }
 
@@ -71,7 +53,6 @@ pub(super) fn part_vertices(mesh: &PartMesh) -> Vec<BodyVertex> {
     vertices
 }
 
-/// Per placement per frame: where the part goes and how it looks.
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable, PartialEq)]
 pub(super) struct Instance {

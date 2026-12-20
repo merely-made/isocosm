@@ -1,13 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Pack-authored display forms (TG7). This table never enters a native
-//! registry, Genesis, saved session or rule digest.
-
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// An exact id's named display forms. Missing forms disclose the id itself.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct TermTable(BTreeMap<String, BTreeMap<String, String>>);

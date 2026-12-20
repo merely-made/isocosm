@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Authored game geometry for one recorded native tick, over the borrowed owner.
-
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 use cosmograph::{Command, Simulation, spatial as native};
@@ -25,7 +20,6 @@ pub const KIND: &str = "eponym:clock";
 #[serde(deny_unknown_fields)]
 pub struct Physical {
     pub subject: SubjectId, pub yaw: Yaw, pub eye: [i64; 3], pub places: PlaceRules,
-    /// The real Ground frame in which the paired fixed-point pose was admitted.
     pub frame_origin: [i64; 3],
 }
 
@@ -39,7 +33,6 @@ pub struct TerrainInput {
 #[serde(deny_unknown_fields)]
 pub struct StepInput {
     pub target: Option<Id>,
-    /// An authored path relative to the current root. Its first offset is zero.
     pub path_from_root: Vec<[i64; 3]>, pub yaw: Yaw, pub eye_from_root: [i64; 3],
 }
 
@@ -54,7 +47,6 @@ pub struct ArrivalInput {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BirthParent { Entity(Id), Lineage(Key) }
 
-/// Every non-position motion field and subcell offset is explicitly authored.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BirthMotion {
@@ -100,24 +92,16 @@ pub struct Record {
     pub arrivals: Vec<native::ArrivalResolution>, pub births: Vec<native::BirthResolution>,
     pub arrival_reports: Vec<native::ArrivalReport>, pub birth_reports: Vec<native::BirthReport>,
     pub order: Vec<native::Publication>, pub changes: Vec<Change>, pub refresh_entries: Vec<Key>,
-    /// A round's minute handbacks and what the sim made of them (cases 1095,
-    /// 1102); absent before rounds.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handbacks: Vec<native::Handback>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handback_reports: Vec<native::HandbackReport>,
 }
 
-/// Whether this native world plays in rounds: an Eponym world founded with
-/// the rounds marker declares spatial templates (case 1102).
 pub(crate) fn rounds(session: &Session) -> bool {
     session.sim.genesis().rules.spatial_templates.is_some()
 }
 
-/// Whether the sim's patch for a bound body agrees with its binding. In a
-/// round the binding moves with the game between minutes and the sim holds
-/// the patch of the last handback, so any patch at the binding's site
-/// agrees (case 1107); otherwise the two are the same patch.
 pub(crate) fn patch_agrees(sim: &Simulation, held: Option<PlaceId>, binding: &PoseBinding) -> bool {
     match sim.genesis().rules.spatial_templates.is_some() {
         true => held.is_some_and(|p| p.site == binding.site),
@@ -170,8 +154,6 @@ pub fn configure(session: &Session, bytes: &[u8], input: &Config) -> Result<Vec<
     serde_json::to_vec(&mode).map_err(|e| e.to_string())
 }
 
-/// Only the host's unpublished native candidate is mutated. It publishes this
-/// candidate and returned product bytes together, or discards both on error.
 pub fn submit(session: &mut Session, bytes: Vec<u8>, input: &Input,
     access: OrdinaryAccess, visible: &View) -> Result<(String, Vec<u8>), String> {
     if input.kind != KIND { return Err("not an Eponym clock envelope".into()); }
@@ -202,8 +184,6 @@ pub use publication::{refresh, motion};
 impl State {
     pub fn physical(&self, subject: SubjectId) -> Option<&Physical> { self.physical.get(&subject) }
 
-    /// Read-only consumer geometry. The caller's native awareness cut remains
-    /// mandatory; this verifies a pose, not knowledge or control of its body.
     pub fn current(&self, session: &Session, binding: &PoseBinding) -> Result<&Physical, String> {
         let physical = self.physical(binding.subject).ok_or("Eponym clock physical reading is unavailable")?;
         geometry::current(&session.sim, binding, physical)?;

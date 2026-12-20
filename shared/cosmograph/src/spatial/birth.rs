@@ -1,15 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Physical placement follows an accepted biological birth, never material output (848).
-
 use super::*;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BirthProfile {
     pub process: Key, pub places: isometer_space::places::Rules,
-    /// Half-open root-local box, including explicitly authored clearance.
     pub clearance: [[i64; 3]; 2], pub medium: BirthMedium, pub support: BirthSupport,
 }
 
@@ -17,10 +11,8 @@ pub struct BirthProfile {
 pub enum BirthMedium { Air, Water, AirOrWater }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-/// Ground support is an authored child-root-local offset, rotated with its yaw.
 pub enum BirthSupport {
     Free, Ground { stance_offset: [i64; 3] },
-    /// Ground contact by an occupied part floor in a whole-body world.
     BodyGround,
 }
 
@@ -44,9 +36,7 @@ pub struct BirthRequest {
 pub struct BirthGeometry {
     pub profile: Key, pub parent_pose: Pose, pub parent_eye: [i64; 3],
     pub parent_window: Window, pub parent_places: isometer_space::places::Rules,
-    /// Relative to the parent's current yaw, not an invented world offset.
     pub offset_from_parent: [i64; 3], pub yaw_from_parent: Yaw,
-    /// Relative to the child's resulting yaw.
     pub eye_from_child: [i64; 3], pub window: Window,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub feet: BTreeMap<isometer_core::PartId, [i64; 3]>,
@@ -103,7 +93,6 @@ impl Simulation {
                 && self.genesis.rules.dormancy.as_ref().is_some_and(|d| d.seeds.contains_key(&mark.process))
                 && let Some(rain) = bed.seed_rain.clone()
             {
-                // A failed landing leaves its provision in an unplaced seed.
                 self.state.population.lift(mark.child).expect("accepted seed exists").patch = None;
                 let _ = self.land_seed(mark.parent, mark.child, site, &rain);
                 continue;
@@ -148,7 +137,6 @@ impl Simulation {
                     patch: Err("birth has no resident parent pose/profile; physical binding is unavailable".into()) });
                 self.spatial_resolutions.order.push(Publication::Birth(mark.child));
             } else if !self.near(mark.parent) {
-                // A far parent's child lands off the physical path (E5).
                 self.spatial_resolutions.birth_reports.push(BirthReport { request, profile: None,
                     patch: Err("a far parent's child lands off the physical path".into()) });
                 self.spatial_resolutions.order.push(Publication::Birth(mark.child));

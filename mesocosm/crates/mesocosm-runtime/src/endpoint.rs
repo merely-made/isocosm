@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's played-turn endpoint (rulings 900 and 903): the retired
-//! desktop shell's Mesocosm panel as a Graphshell projection over the core's
-//! world. One turn card (settings, phase, happenings), with configure and
-//! step where the loop allows them, and a card per answer the held turn
-//! offers. Every answer carries the reading's cut, so a stale answer is
-//! refused by the loop as well as by the revision. Only a player window
-//! answers; the saved game lives in the world's `mesocosm` section.
-
 use std::collections::BTreeMap;
 
 use chirograph::{
@@ -36,7 +25,6 @@ use crate::continuation::{LoopAction, LoopAnswer, LoopCut, LoopInput, LoopPhase,
 use crate::spatial::{Game, Input};
 
 pub const SESSION: &str = "mesocosm:played-turn";
-/// The world section that holds the saved game.
 pub const MODE: &str = crate::runtime::MODE;
 pub const CONFIGURE: &str = "mesocosm.configure";
 pub const STEP: &str = "mesocosm.step";
@@ -81,7 +69,6 @@ fn happening(happening: &Happening) -> String {
     }
 }
 
-/// The answers the held or ended turn offers, as the panel listed them.
 fn answers(reading: &LoopReading, subject: Option<EntityHandle>) -> (Vec<(String, LoopAnswer)>, Vec<String>) {
     let checkpoint = |entity: u64, kind| LoopAnswer::Checkpoint(CheckpointAnswer { entity: EntityHandle(entity), kind });
     let (mut offered, mut withheld) = (Vec::new(), Vec::new());
@@ -136,7 +123,6 @@ pub struct MesocosmEndpoint {
 }
 
 impl MesocosmEndpoint {
-    /// The played turn of `participant`, read and answered through a player window.
     pub fn open(world: &World, participant: ParticipantHandle) -> Result<Self, String> {
         let binding = Binding { mode: MODE.into(), controls: vec!["Played turn".into()],
             view_defaults: Vec::new(), attention: AttentionSet::default() };
@@ -192,7 +178,6 @@ impl MesocosmEndpoint {
         Ok(items)
     }
 
-    /// One loop input through the saved game, admitted with the native world.
     fn submit(&mut self, action: LoopAction) -> Result<IntentResult, String> {
         let expected = self.cut.clone().ok_or("no loop reading was disclosed")?;
         let access = self.window.projection()?.access;
@@ -209,7 +194,6 @@ impl MesocosmEndpoint {
         Ok(match result { Ok(()) => self.disclosure.accepted(), Err(why) => rejected(why) })
     }
 
-    /// One round of the played loop, by its trusted owner's player window.
     fn step(&mut self) -> Result<IntentResult, String> {
         let access = self.window.projection()?.access;
         let before = self.window.cut()?;

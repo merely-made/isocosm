@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Read the actual saved poses beside an exact native carry. A missing or
-//! stale binding remains unavailable; no attachment or root pose is chosen.
-
 use super::{Game, Placement};
 use cosmograph::{Session, schema::Id};
 use cosmograph_overlay::EntityHandle;
@@ -22,7 +16,6 @@ pub struct BodyReading { pub entity: EntityHandle, pub binding: Binding }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Reading { pub actor: BodyReading, pub donor: BodyReading }
 
-/// The same complete native source used by authored spatial admission.
 pub fn source(session: &Session) -> String { super::profile::native_source(session) }
 
 impl Reading {

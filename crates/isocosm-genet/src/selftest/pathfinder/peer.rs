@@ -1,6 +1,3 @@
-//! Window-local fixture for a real owner and invited player. The player reads
-//! only its rendered table, including on a second launch after rejoining.
-
 use super::*;
 
 enum Mode {

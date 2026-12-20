@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The owned driver uses the same saved loop as the borrowed product door.
-//! The core driver holds the queue, so the loop seals it only when the
-//! runtime publishes or saves.
-
 use super::{Envelope, Mesocosm, Refusal, Runtime, commit, session};
 use crate::{spatial::Game, continuation::{self, Continuation, LoopInput, LoopReading,
     LoopSettings, LoopPhase, LoopAction, LoopAnswer, SavedProposal, Origin}, succession::Occasion};
@@ -19,7 +12,6 @@ impl Mesocosm {
             rounds: kept.map(|s| s.rounds).unwrap_or_default(), condition: kept.is_some_and(|s| s.condition) }
     }
 
-    /// The game with its saved loop sealed against the world's session.
     pub(crate) fn loop_game(&self, world: &World, queued: Vec<Envelope>) -> Game {
         let _span = crate::profile::Span::new("loop_game.total");
         let mut game = self.spatial.clone();
@@ -73,8 +65,6 @@ impl Mesocosm {
         }
     }
 
-    /// The saved loop's settings and state, adopted. Its queue is the
-    /// driver's to restore; its fault is kept here and restored there.
     pub(crate) fn restore_loop(&mut self, world: &World) -> Result<(), String> {
         let _span = crate::profile::Span::new("restore_loop.total");
         let Some(saved) = &self.spatial.continuation else { return Ok(()); };
@@ -124,7 +114,6 @@ impl Mesocosm {
             seat: Seat::Player, subject: self.critter(world).map(EntityHandle) }
     }
 
-    /// A loop input through the saved loop's door, then its state adopted.
     fn loop_input(&mut self, world: &World, input: &LoopInput,
         door: fn(&mut cosmograph::Session, &mut Game, OrdinaryAccess, &LoopInput) -> Result<String, Refusal>)
         -> Result<String, Refusal> {
@@ -132,7 +121,6 @@ impl Mesocosm {
         let access = self.loop_access(world);
         let mut game = self.spatial.clone();
         let out = commit(world, |session| door(session, &mut game, access, input))?;
-        // A round prepared for the previous binding cannot land after a handoff.
         if matches!(&input.action, LoopAction::Answer(LoopAnswer::Watch | LoopAnswer::OtherLineage(_))) {
             self.pending = None;
             self.verified_question = None;
@@ -164,27 +152,20 @@ impl Mesocosm {
 }
 
 impl Runtime {
-    /// A presentation filter over this driver's last successful publication or
-    /// validated restore. A changed shared World requires the full reading.
     pub fn current_loop_phase(&self) -> Option<LoopPhase> {
         (self.seen == Some(self.revision().ok()?)).then_some(self.published_phase).flatten()
     }
 
     pub fn loop_settings(&self) -> LoopSettings { self.driver.product().loop_settings() }
 
-    /// The accepted site chosen by a watcher entering a founding.
     pub fn founding_site(&self) -> Option<cosmograph::schema::Id> {
         self.product().spatial.continuation.as_ref()?.founding_site
     }
 
-    /// The former subject whose site the player is watching.
     pub fn watched_critter(&self) -> Option<cosmograph::schema::Id> {
         self.product().spatial.continuation.as_ref()?.watched_critter
     }
 
-    /// Sets the round mode and condition on a new run, before play: the
-    /// saved loop keeps them from here (lineage-rounds D7, D8). A waiting
-    /// epoch counts its span from now.
     pub fn set_rounds(&mut self, rounds: continuation::Rounds, condition: bool) {
         self.with_product(|product, world| {
             product.sync_loop(world);

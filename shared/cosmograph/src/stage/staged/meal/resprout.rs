@@ -1,12 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl Staged<'_> {
-    /// Refill a partially grazed fixing organ from storage on the same living
-    /// body. The store received its share through ordinary tissue allocation.
-    /// Use only the amount, provenance and space actually lost in this bite.
     pub(super) fn resprout(
         &mut self,
         from: Binding,

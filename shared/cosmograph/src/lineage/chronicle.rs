@@ -1,13 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What a creature is when it is not a body: its lineage, what each part was
-//! made of, and the deeds other games appended (the record family, 673 and
-//! 770). Additive facts, opaque preservation, deferred interpretation: a
-//! deed this game cannot read is kept byte for byte, and re-entry reads the
-//! deeds it can. Moved from legacy Mesocosm with the world move; re-entry
-//! onto a native body is the after-pass's.
-
 use std::ops::{Deref, DerefMut};
 
 use isometer_core::{WireError, frame};
@@ -20,7 +10,6 @@ pub const CHRONICLE_SCHEMA: &str = wing_formats::CHRONICLE_SCHEMA;
 pub const CHRONICLE_MAGIC: [u8; 8] = wing_formats::CHRONICLE_MAGIC;
 pub const CHRONICLE_VERSION: u16 = wing_formats::CHRONICLE_VERSION;
 
-/// The verb this game appends when another game's play cost a part.
 pub const LOST_PART: &str = "lost-part";
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
@@ -40,7 +29,6 @@ impl DerefMut for Chronicle {
     }
 }
 
-/// What this game reads a deed as.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Consequence {
     LostPart { part: u32 },
@@ -60,7 +48,6 @@ impl Chronicle {
         })
     }
 
-    /// The only way to change a chronicle.
     pub fn append(&mut self, deed: Deed) {
         self.deeds.push(deed);
     }
@@ -90,7 +77,6 @@ impl Chronicle {
     }
 }
 
-/// A malformed detail under our own verb stays unread rather than guessed.
 fn interpret(deed: &Deed) -> Consequence {
     if deed.verb != LOST_PART {
         return Consequence::Unread;

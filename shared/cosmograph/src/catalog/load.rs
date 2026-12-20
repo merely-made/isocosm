@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Reads the embedded datasheets and assembles the catalog. Same format as
-//! the other datasheets in this crate (TOML, `schema = 1`, embedded with
-//! `include_str!`; `datasheet/mod.rs`, `social/ladder/tiers.rs`): pack
-//! files people write are TOML (data formats brief F1, ruling 624).
-
 use std::collections::BTreeSet;
 
 use serde::Deserialize;
@@ -41,7 +33,6 @@ const SHEETS: [(&str, &str); 14] = [
 #[serde(deny_unknown_fields)]
 struct Sheet {
     schema: u32,
-    // Header fields every datasheet carries; read by people, not the code.
     #[allow(dead_code)]
     owner: String,
     #[allow(dead_code)]
@@ -82,9 +73,6 @@ fn one_of(what: &str, key: &str, via: &[String], needs: &Option<String>) -> Resu
     }
 }
 
-/// A part's status, and every mechanic it waits on, from what it carries.
-/// Effects first in site order, then traits, so the status names the first
-/// thing in the order a build would meet it.
 pub(super) fn derive(part: &Part, traits: &[Trait], effects: &[Effect]) -> (Status, Vec<String>) {
     let mut seen = BTreeSet::new();
     let mut ordered = Vec::new();

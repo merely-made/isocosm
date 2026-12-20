@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Accepted in-site locations supplement native project custody (840).
-
 use std::collections::BTreeMap;
 use cosmograph::{projects::ProjectId, schema::Id};
 use serde::{Deserialize, Serialize};
@@ -33,7 +28,6 @@ impl ProjectLocation {
 pub(super) type ProjectPlaces = BTreeMap<ProjectId, ProjectPlace>;
 
 impl GameState {
-    /// An absent game binding or travelling/unbound carrier supplies no pose.
     pub fn project_location(&self, id: ProjectId) -> Result<ProjectLocation, GameError> {
         let sim = self.world.sim();
         let project = sim.state().projects.get(id).ok_or(WorldError::Refused)?;
@@ -70,7 +64,6 @@ impl GameState {
                 .ok_or_else(|| GameError::World(WorldError::Refused)))
     }
 
-    /// Whole current burden, with every native project stock counted once.
     pub(super) fn actual_burden(&self, subject: SubjectId) -> Result<u128, GameError> {
         self.items.carried_by(subject).try_fold(self.project_burden(subject)?, |total, item| {
             let mass = self.item_reading(item.id).map_err(|_| WorldError::Refused)?.matter_mass_mg;

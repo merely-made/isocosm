@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Bounded CPU source-map tracing for exact camera residency.
-
 use std::collections::{BTreeSet, VecDeque};
 
 use isometer::core::ground::{BRICK, Ground};
@@ -29,8 +21,6 @@ struct CachedView {
     bytes: usize,
 }
 
-/// The source map and exact view-key cache are CPU-only. The source map is
-/// independently capped from the GPU's one-MiB resident presentation map.
 #[derive(Default)]
 pub(super) struct CameraFootprints {
     ground_revision: Option<u64>,

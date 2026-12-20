@@ -1,21 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Young grow from the line's recipe (lineage-rounds D40, 2026-11-13), an
-//! optional founding rule: `Founding.inherit`, carried on `Rules.inherit`.
-//!
-//! A generic birth clones its parent (821), so a revision a line takes at a
-//! boundary, or the drift of its recipe, never reached the young of an A1
-//! line: the parent kept the new body and the young kept the old. Under the
-//! rule every generic birth of a line that has a development grows the young
-//! from the line's current recipe instead, so revisions and drift pass down.
-//! Young keep their parent's variation where it fits the recipe. A world
-//! with inherited variation can also change a body region at a birth, keyed
-//! by child identity. The child's tissue comes from its parent's provision.
-//! The repertoire rule implies it for the lines that took a lowered kind.
-//! Unset, the world founds, hashes and runs as before, and a save without it
-//! keeps copying.
-
 use crate::{
     Founding, Result, development::{self, Soma},
     rules::Rules,
@@ -23,11 +5,6 @@ use crate::{
     simulation::Genesis,
 };
 
-/// Lays the rule on the founded world's rules. Does nothing where the founding
-/// sets none.
-///
-/// # Errors
-/// Fails where the founding is no ecology.
 pub(crate) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
     if !founding.inherit {
         return Ok(());
@@ -40,8 +17,6 @@ pub(crate) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
     Ok(())
 }
 
-/// Keep parental counts within the current recipe's range. When a structural
-/// rule can renumber regions, start from that recipe's centre.
 fn kept(rules: &Rules, d: &crate::rules::Development, parent: &Entity) -> Soma {
     let recipe = &d.recipe;
     let same_layout = rules.inherited_variation == 0
@@ -71,13 +46,6 @@ fn kept(rules: &Rules, d: &crate::rules::Development, parent: &Entity) -> Soma {
     Soma { segments, absent, seed: 0 }
 }
 
-/// Grows `child` anew from its line's recipe where the world's rule is set,
-/// or the repertoire's is and the line has taken a lowered kind, keeping its
-/// parent's variation where it still fits ([`kept`]). The exact crowd probe
-/// only calls this for births that need no per-child variation.
-///
-/// # Errors
-/// Fails if the line's development cannot grow a body.
 pub(crate) fn rebody(rules: &Rules, line: Option<&Lineage>, child: &mut Entity) -> Result<()> {
     rebody_with(rules, line, child, None, None).map(|_| ())
 }
@@ -123,7 +91,6 @@ fn rebody_with(
     Ok(true)
 }
 
-/// Retain the parent's draw, changing one bounded step in each selected region.
 fn vary(rules: &Rules, development: &crate::rules::Development, soma: &mut Soma, seed: u64) {
     let recipe = &development.recipe;
     let chance = u64::from(rules.inherited_variation);
@@ -143,7 +110,6 @@ fn vary(rules: &Rules, development: &crate::rules::Development, soma: &mut Soma,
     soma.absent.retain(|&(region, at)| at < soma.segments[usize::from(region)]);
 }
 
-/// Treat the selected regions as the grammar seed and grow longer regions by repetition.
 pub(crate) fn grammar(recipe: &crate::rules::Recipe) -> crate::rules::Grammar {
     let mut seed = recipe.tagmata.clone();
     let mut rules = Vec::new();

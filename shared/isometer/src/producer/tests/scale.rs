@@ -1,17 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The render-scale tests (I3), split from the producer tests at the
-//! 600-line ceiling.
-
 use super::*;
 
-/// I3: scale 1 is the path that shipped. No presentation pass is built, the
-/// view the leaf receives is the scene's own, and the bytes are the bytes an
-/// unscaled producer draws.
 #[test]
 fn scale_one_takes_the_unscaled_path_byte_for_byte() {
     let Some((device, queue)) = device() else {
@@ -50,10 +38,6 @@ fn scale_one_takes_the_unscaled_path_byte_for_byte() {
     assert_eq!(declared.signature().render_scale, 1);
 }
 
-/// I3's done-condition: a scene requested at scale 4 draws a quarter-sized
-/// image, and the leaf receives a texture of its own size in which every 4 by
-/// 4 block is one colour — the scene pixel it came from, not a blend of its
-/// neighbours.
 #[test]
 fn a_scale_four_frame_presents_each_scene_pixel_as_one_block() {
     let Some((device, queue)) = device() else {
@@ -99,9 +83,6 @@ fn a_scale_four_frame_presents_each_scene_pixel_as_one_block() {
     }
 }
 
-/// A scale change with nothing else moved is a real frame, even where the
-/// scaled size floors to the same pixel and the signature's size cannot tell
-/// the two apart.
 #[test]
 fn a_changed_render_scale_alone_is_a_new_frame() {
     let Some((device, queue)) = device() else {
@@ -131,8 +112,6 @@ fn a_changed_render_scale_alone_is_a_new_frame() {
     assert_eq!(producer.signature().render_scale, 5);
 }
 
-/// The skip is the skip at every scale: an unchanged scaled frame re-encodes
-/// nothing and advances no generation.
 #[test]
 fn an_unchanged_scaled_frame_still_skips() {
     let Some((device, queue)) = device() else {

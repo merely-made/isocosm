@@ -1,14 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The effects both runners apply to bodies and ledgers: transfers, spends,
-//! conversions, marks, allocation, practice and conditions.
-
 use super::*;
 
-/// The effects both runners apply. The others write the world's records,
-/// relations, notes, births, polities and legend, which only the individual
-/// runner keeps; `None` hands those back to it.
 pub(crate) fn effect(p: &mut impl Parties, rules: &Rules, e: &Effect) -> Option<Result<()>> {
     Some(match e {
         Effect::Transfer {
@@ -33,7 +24,6 @@ pub(crate) fn effect(p: &mut impl Parties, rules: &Rules, e: &Effect) -> Option<
             present,
         } => p.part().and_then(|(b, id)| mark_part(b, id, key, *present)),
         Effect::Trait { who, key, present } => {
-            // A flat lineage's seed wakes to a life counted from waking (1195).
             let tick = p.tick();
             let renew = !present && rules.dormancy.as_ref().is_some_and(|d| d.renew && d.key == *key);
             p.body(*who).and_then(|b| {
@@ -46,7 +36,6 @@ pub(crate) fn effect(p: &mut impl Parties, rules: &Rules, e: &Effect) -> Option<
                 .and_then(|b| practice(b, key, amount))
         }),
         Effect::Death => {
-            // Where the world's flesh spoils, the body remembers when it died.
             let died = rules.spoilage.is_some().then(|| p.tick());
             p.body(Binding::Actor).map(|b| {
                 b.alive = false;
@@ -117,9 +106,6 @@ pub(crate) fn effect(p: &mut impl Parties, rules: &Rules, e: &Effect) -> Option<
     })
 }
 
-/// An ordered take (ruling 446): each of the actor's accounts in turn gives
-/// what it holds, up to what is still owed, arriving at `to` as itself or
-/// as `into`. Returns what each account paid.
 pub(crate) fn spend(
     p: &mut impl Parties,
     from: &[Key],
@@ -142,10 +128,6 @@ pub(crate) fn spend(
     Ok(paid)
 }
 
-/// A conversion of up to `amount` of a ledger's `from` accounts, a share of
-/// each in proportion as a meal takes (ruling 287), into `to`. A synthesis
-/// or digestion gives only the body's own lineage's matter (ruling 357).
-/// Returns what it took.
 pub(crate) fn convert(
     p: &mut impl Parties,
     rules: &Rules,
@@ -184,9 +166,6 @@ fn ease(e: &mut Entity, key: &str, amount: u64) {
     }
 }
 
-/// A transform takes and gives on one ledger. A declared synthesis or
-/// digestion gives only the body's own lineage's matter (ruling 357);
-/// admission has checked the rest of what each conversion takes and gives.
 fn transform(
     p: &mut impl Parties,
     rules: &Rules,
@@ -236,16 +215,12 @@ fn mark(e: &mut Entity, key: &str, present: bool) -> Result<()> {
     revise(e)
 }
 
-/// A part's trait changes its body, so the body's revision moves.
 fn mark_part(e: &mut Entity, part: PartId, key: &str, present: bool) -> Result<()> {
     let p = e.part_mut(&part).ok_or("bound part missing")?;
     set(&mut p.traits, key, present);
     revise(e)
 }
 
-/// X6: `cells` of the bound part moved to a function it expresses, from
-/// another's or from its free cells, the part's capacity never exceeded. A
-/// development places an acquired function its shape admits (ruling 338).
 fn allocate(
     rules: &Rules,
     e: &mut Entity,
@@ -290,7 +265,6 @@ fn allocate(
         let slot = p.cells.entry(to.into()).or_default();
         *slot = slot.checked_add(cells).ok_or("allocation overflow")?;
     }
-    // The moved cells keep their places where they can (766).
     crate::mosaic::sync(p, half);
     revise(e)
 }
@@ -301,7 +275,6 @@ fn practice(e: &mut Entity, key: &str, amount: u64) -> Result<()> {
     Ok(())
 }
 
-/// A condition moved by `delta`, `times` over.
 pub(crate) fn shift(
     conditions: &mut BTreeMap<Key, i64>,
     key: &str,

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Dev truth about one part of a native body: its shape, the functions its
-//! cells hold, its intake port and the body's feeding mode (766), whether it
-//! lives, and where it came from.
-
 use cosmograph::mosaic::ports::{active, feeding};
 use cosmograph::process::{FeedingMode, IntakePort, NisKind};
 use mesocosm_runtime::TermTable;
@@ -97,7 +90,6 @@ fn port_words(port: IntakePort, terms: &TermTable) -> String {
     admitted.join(", ")
 }
 
-/// The reading's identity, separate from a pack's display form.
 pub fn feeding_word(mode: FeedingMode) -> &'static str {
     match mode {
         FeedingMode::Producer => "feeding:producer",

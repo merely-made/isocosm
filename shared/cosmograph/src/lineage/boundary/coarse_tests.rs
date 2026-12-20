@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Case 1094's coarse copy, as grouped execution and bands make it today,
-//! beside the exact one: whether it picks the same candidates, and the time.
-
 use super::*;
 use crate::{Execution, Founding, band::Banding, directing::{Played, policy}, rules::PolicyVariation, ecology::{Rates, Web}};
 use std::time::{Duration, Instant};
@@ -32,18 +26,11 @@ fn played(seed: u64) -> Session {
 
 const BANDS: Banding = Banding { age_band: 20 };
 
-/// The copy made coarse by what exists today: grouped execution, which
-/// since case 1076 chooses as individuals do, and E4's bands folding what
-/// no one attends. Measured slower than the exact copy, so it stays here.
 fn coarsen(copy: &mut Session, banding: Banding) {
     copy.sim.set_mode(Execution::Grouped);
     std::sync::Arc::make_mut(&mut copy.sim.genesis).rules.banding = Some(banding);
 }
 
-/// The played line's policy candidates every 30 ticks to 150, scored
-/// exactly and coarsely over several horizons: how often the two pick the
-/// same, and the time. Unbodied lines offer no revisions, so the policy's
-/// are the candidates. `cargo test coarse_readout -- --ignored --nocapture`.
 #[test]
 #[ignore = "a readout, not a control"]
 fn coarse_readout() {
@@ -71,8 +58,6 @@ fn coarse_readout() {
                     }
                     best.unwrap().1
                 };
-                // One replayed source per turn, as Mesocosm's scorer keeps,
-                // so the times are the copies' own ticks.
                 let source = ScoringSource::new(&s).unwrap();
                 let t = Instant::now();
                 let exact = pick(&mut |c| source.score_using(lineage, c, horizon,

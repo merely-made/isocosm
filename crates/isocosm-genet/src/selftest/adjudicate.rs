@@ -1,17 +1,6 @@
-//! The adjudication lanes: a recruit, and a swing.
-//!
-//! `ISOCOSM_CONVINCE_SELFTEST` and `ISOCOSM_COMBAT_SELFTEST`. Both are
-//! focus-free, for the reason the combat lane's own doc comment gives.
-//!
-//! Split out of `selftest.rs` on 2026-09-04. The two doc comments below came
-//! with it: each had drifted one lane up the file, onto a neighbour it did
-//! not describe.
-
 use super::*;
 
 impl App {
-    /// `ISOCOSM_CONVINCE_SELFTEST=1`: a bard recruits a goblin, then meets the
-    /// party cap on the next. Focus-free.
     pub(crate) fn maybe_convince_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.convince_selftest || self.convince_fired {
             return;
@@ -27,8 +16,6 @@ impl App {
         let Some(system) = self.system.as_mut() else {
             return;
         };
-        // A silver-tongued bard: CHA 18 (+4) and proficiency, so the pitch is
-        // 1d20+6 against a goblin's low resolve.
         let mut bard = system.default_sheet();
         bard.set_text("name", "Bard");
         bard.set_int("cha", 18);
@@ -47,8 +34,6 @@ impl App {
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| {
-                // Knight 1 is player A's; make it the bard. Goblins 2 and 4 are
-                // the DM's furniture (owner None) standing in talking range.
                 ui.map.set_sheet(TokenId(1), bard.clone());
                 ui.map.set_sheet(TokenId(2), g1.clone());
                 ui.map.set_sheet(TokenId(4), g2.clone());
@@ -56,13 +41,9 @@ impl App {
                 for (id, dx) in [(TokenId(2), 2), (TokenId(4), 3)] {
                     if let Some(g) = ui.map.tokens.iter_mut().find(|t| t.id == id) {
                         g.at = (anchor.0 + dx, anchor.1);
-                        g.owner = None; // DM furniture, up for grabs
+                        g.owner = None;
                     }
                 }
-                // A owns knight 1 and knight 3 on this board, plus one companion
-                // stashed on a *stored* map (a split party, C3). The cap counts
-                // the whole campaign, so that third token matters: with cap 4, A
-                // can take exactly one goblin before the party fills.
                 let mut away = isocosm_core::MapDocument::new("waystation", 6, 6);
                 away.tokens.push(isocosm_core::Token {
                     id: TokenId(50),
@@ -93,7 +74,6 @@ impl App {
             });
         }
 
-        // First pitch: goblin 2 joins A (A goes 2 -> 3 tokens, at the cap).
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| {
@@ -101,7 +81,6 @@ impl App {
             });
         }
         self.pump_sheets(ctx);
-        // Second pitch: goblin 4 would make 4 > cap 3, so it fails to hold.
         {
             let runner = &mut *ctx.runner;
             runner.update(|ui| {
@@ -135,20 +114,10 @@ impl App {
         }
     }
 
-    /// `ISOCOSM_COMBAT_SELFTEST=1`: a focus-free proof of the adjudication
-    /// loop. It stats both duelists, stands the goblin in reach, and swings.
-    ///
-    /// The app drives itself rather than being driven by synthetic clicks,
-    /// because SendKeys loses the foreground race on a machine someone is
-    /// actually using and silently types into their editor. Same rationale as
-    /// `ISOCOSM_NET_SELFTEST`.
     pub(crate) fn maybe_combat_selftest(&mut self, ctx: &mut Ctx<'_>) {
         if !self.combat_selftest || (self.combat_swings == 0 && self.combat_emoted) {
             return;
         }
-        // Wait 2s for the first swing, then one per second: long enough for a
-        // 420ms beat to finish and be cleared, so the *next* swing has to
-        // genuinely restart the animation rather than find its class still set.
         let due = match self.last_swing {
             None => self
                 .started
@@ -161,8 +130,6 @@ impl App {
         let first = self.last_swing.is_none();
         self.last_swing = Some(Instant::now());
 
-        // The swings are spent: the winner celebrates. An emote is the same beat
-        // primitive, with no resolution behind it and nothing to adjudicate.
         if self.combat_swings == 0 {
             self.combat_emoted = true;
             {
@@ -183,8 +150,8 @@ impl App {
         };
         let mut knight = system.default_sheet();
         knight.set_text("name", "Knight");
-        knight.set_int("str", 18); // +4
-        knight.set_int("prof", 3); // so the swing is 1d20+7 against AC 15
+        knight.set_int("str", 18);
+        knight.set_int("prof", 3);
         let Some(goblin) = srd_bestiary()
             .iter()
             .find(|m| m.key == "goblin")
@@ -196,9 +163,6 @@ impl App {
         let runner = &mut *ctx.runner;
         runner.update(|ui| {
             if first {
-                // Stand the goblin within reach of the knight, and stat them
-                // both. After that the board carries its own state: each swing
-                // hits whatever hit points the last one left behind.
                 if let Some(at) = ui.map.token(TokenId(1)).map(|t| t.at) {
                     if let Some(g) = ui.map.tokens.iter_mut().find(|t| t.id == TokenId(2)) {
                         g.at = (at.0 + 1, at.1);
@@ -216,11 +180,6 @@ impl App {
                     ui.map.sheet(TokenId(2)).and_then(|s| s.int("ac")),
                 );
             }
-            // Trip first (a condition: prone halves speed, truth on every
-            // peer), then attacks. The prone goblin keeps its tile, unlike the
-            // shove run: a condition changes what it can DO, not where it is.
-            // The fixed tape rolls 11 then 22: the first swing misses whatever
-            // it is, so the trip goes second, where it connects.
             let action = if swings_left == 2 { "trip" } else { "attack" };
             ui.action_intent = Some((TokenId(1), TokenId(2), action.to_owned()));
         });

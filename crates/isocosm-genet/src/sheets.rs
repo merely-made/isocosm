@@ -1,19 +1,6 @@
-//! Character sheets and the compendium-driven spawn lane.
-//!
-//! `pump_sheets` is the host side of "a token gets stats": it binds stat blocks
-//! from the system's bestiary, answers `>spawn` queries, and keeps sheet edits
-//! flowing to the authority. Cheap flag checks come first, so an ordinary frame
-//! does no work here.
-//!
-//! Split out of `main.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl App {
-    /// Drain the UI's sheet requests (bind / edit / action) and evaluate
-    /// them through the game system: bind a default sheet, apply a field
-    /// edit, or roll an action; then recompute the open sheet's derived
-    /// stats. Cheap-checks first so a normal frame does no work.
     pub(crate) fn pump_sheets(&mut self, ctx: &mut Ctx<'_>) {
         if self.system.is_none() {
             let runner = &mut *ctx.runner;
@@ -70,7 +57,6 @@ impl App {
         let system = self.system.as_mut().expect("system present");
         let runner = &mut *ctx.runner;
 
-        // Bind a fresh default sheet.
         if let Some(tok) = bind {
             let sheet = system.default_sheet();
             runner.update(|ui| {
@@ -85,9 +71,6 @@ impl App {
             });
         }
 
-        // The UI supplies only map-visible identity. Mechanics remain in the
-        // installed system: this host mints its default sheet, then writes the
-        // chosen display name before the ordinary `SheetSet` event replicates.
         if let Some(request) = character_create {
             if !runner.state().can_edit_inventory {
                 runner.update(|ui| {
@@ -118,8 +101,6 @@ impl App {
                         token: request.token.clone(),
                         sheet: sheet.clone(),
                     });
-                    // The look's overrides follow as their own event, so a
-                    // character made with a bare class sends exactly as before.
                     if !request.appearance.is_empty() {
                         ui.net_outbox.push(GameEvent::AppearanceSet {
                             token: request.token.id,
@@ -128,9 +109,6 @@ impl App {
                         });
                     }
                 } else {
-                    // Validation above ensures this cannot fail. Keep the
-                    // placement and its system-default sheet in one host turn,
-                    // so a system refusal never leaves a sheetless token.
                     apply(
                         &mut ui.map,
                         &SessionEvent::TokenPlaced(request.token.clone()),
@@ -158,7 +136,6 @@ impl App {
             });
         }
 
-        // Apply a field edit (clamped non-negative), then replicate.
         if let Some((tok, key, delta)) = edit {
             let mut updated = None;
             runner.update(|ui| {
@@ -179,9 +156,6 @@ impl App {
             }
         }
 
-        // Item instances are minted and equipped on the host. The request only
-        // carries pack/template data; the authoritative inventory replacement
-        // is what enters the replicated log.
         if let Some(request) = inventory_request {
             let mut event = None;
             runner.update(|ui| {
@@ -282,7 +256,6 @@ impl App {
             }
         }
 
-        // Roll an action: evaluate its dice expression against the sheet.
         if let Some((tok, key)) = action {
             let (sheet, inventory) = {
                 let state = runner.state();
@@ -316,9 +289,6 @@ impl App {
             }
         }
 
-        // A spawned monster becomes statted: the compendium stat block reaches a
-        // real sheet, which is what makes it a thing that can be fought rather
-        // than a sprite standing on a diamond.
         if let Some((token, key)) = spawn_sheet {
             let sheet = srd_bestiary()
                 .iter()
@@ -337,9 +307,6 @@ impl App {
             });
         }
 
-        // Clear one condition: the ask half of standing up. The rules recompute
-        // what the token can do without it; if no condition remains, the
-        // mobility override clears entirely and the sheet's base numbers stand.
         if let Some((token, name)) = clear_condition {
             let (sheet, remaining) = {
                 let s = runner.state();
@@ -375,22 +342,10 @@ impl App {
             });
         }
 
-        // Where does an action get adjudicated? On the authority, always.
-        //
-        // A joined player *asks*: the intent goes over the wire as an
-        // `ActionIntent` carrying no roll and no verdict, and the host's rules
-        // system answers. If a client resolved its own swing it would be rolling
-        // its own dice and choosing its own damage, which is precisely what the
-        // host refuses elsewhere.
-        //
-        // Everyone else (the DM, and solo play) *is* the authority, so they fall
-        // through to the resolver below.
         let mut intent = intent;
         if let Some((actor, target, key)) = intent.clone() {
             if self.net.is_some() && !self.net_is_host {
                 if let Some(net) = self.net.as_ref() {
-                    // Unnumbered: the client session stamps the nonce on the way
-                    // out and the host stamps whose ask it was on the way in.
                     net.submit_action(ActionIntent::new(actor, target, key));
                 }
                 runner.update(|ui| {
@@ -401,16 +356,11 @@ impl App {
             }
         }
 
-        // This process's own ask (the DM's swing, or solo play) arrives over no
-        // connection, so nobody else can attribute it: number it here, against
-        // the reserved host identity.
         let own = intent.map(|(actor, target, key)| {
             self.own_requests += 1;
             (RequestId::host(self.own_requests), actor, target, key)
         });
 
-        // The host also adjudicates its players' requests, through this same
-        // path: one resolver, one entropy source, one set of rules, whoever asked.
         let mut queued: Vec<(RequestId, TokenId, TokenId, String)> = Vec::new();
         if self.net_is_host {
             if let Some(net) = self.net.as_mut() {
@@ -425,7 +375,6 @@ impl App {
             self.adjudicate(ctx, pending);
         }
 
-        // Recompute derived stats for the open sheet.
         let open = ctx.runner.state().open_sheet;
         let Some(system) = self.system.as_mut() else {
             return;

@@ -1,23 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: is the matter budget closed, or a flow-through?
-//! Runs the played A1 founding (see `limits_decomposers`) with flat
-//! dormancy and the default limits, over seeds, a tick at a time with the
-//! flow record handed over (which changes no outcome; checked on the first
-//! seed against a plain run). Every `LEDGER_SAMPLE` ticks it reads
-//! `Simulation::budget` and prints each reservoir, the world's total and,
-//! for the span since the last sample, each reservoir's change as matter
-//! flowed in, matter flowed out, and the rest: what changed class with no
-//! flow (a death, a waking, a birth's new body). The rest summed over every
-//! reservoir is matter that appeared or vanished with no flow; `issued`
-//! counts the dev source, the only declared way in. Ignored:
-//!
-//! `cargo test --release --test ledger_budget -- --ignored --nocapture`
-//!
-//! Knobs: `LEDGER_SEEDS` ("0-9" or "3,5,9"), `LEDGER_TICKS` (600),
-//! `LEDGER_SAMPLE` (50).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -67,7 +47,6 @@ fn session(seed: u64) -> Session {
     Session::new(founding(seed).generate().unwrap(), Execution::Individuals).unwrap()
 }
 
-/// A body's reservoir name, as `Budget::reservoirs` writes it.
 fn class_of(s: &Session, id: u64) -> Option<String> {
     let e = s.sim.state().population.get(id)?;
     let seed = s.sim.genesis().rules.dormancy.as_ref().is_some_and(|d| e.traits.contains(&d.key));
@@ -79,7 +58,6 @@ fn class_of(s: &Session, id: u64) -> Option<String> {
     Some(format!("{kind} {}", e.lineage))
 }
 
-/// Where each body stood when the tick began, by first identity.
 fn before(s: &Session) -> Vec<(u64, u64, String)> {
     let groups = &s.sim.state().population.groups;
     groups.iter().filter_map(|(&first, g)| Some((first, g.count, class_of(s, first)?))).collect()
@@ -110,7 +88,6 @@ fn tally(span: &mut Span, s: &Session, was: &[(u64, u64, String)], flows: &[Flow
     for f in flows.iter().filter(|f| !f.internal()) {
         let n = i128::from(f.amount) * i128::from(f.count);
         let (from, to) = (holder(s, was, f.from.0, &f.from.1), holder(s, was, f.to.0, &f.to.1));
-        // A newborn's matter is in its lineage's living reservoir at the tick's end.
         let (from, to) = (from.replace(" (born)", ""), to.replace(" (born)", ""));
         *span.outflow.entry(from).or_default() += n;
         *span.inflow.entry(to).or_default() += n;
@@ -121,7 +98,6 @@ fn map(b: &Budget) -> BTreeMap<String, i128> {
     b.reservoirs().into_iter().filter(|(_, v)| *v != 0).collect()
 }
 
-/// The kinds the share table groups reservoirs into.
 fn kind(name: &str) -> &'static str {
     match name.split(' ').next().unwrap() {
         "living" => "living",

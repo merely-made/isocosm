@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The section's native input at site grain (wing ruling 681): the played
-//! critter's site, lifted to a Ground, and the bodies of its living members.
-
 use cosmograph::directing::readings::View;
 use cosmograph::trophic::{self, Trophic};
 use cosmograph::schema::Id;
@@ -17,7 +8,6 @@ use crate::section::{PlacedBody, SiteScene, body_volumes};
 
 pub use mesocosm_runtime::runtime::placing::{DEPTH, WINDOW_HALF};
 
-/// The site `played` stands in, or the first site when nobody is played.
 pub fn site_of(sim: &Simulation, played: Option<Id>) -> Option<Id> {
     let pop = &sim.state().population;
     match played {
@@ -28,13 +18,10 @@ pub fn site_of(sim: &Simulation, played: Option<Id>) -> Option<Id> {
     }
 }
 
-/// Lifts `site` within the runtime's bounded window around its centre.
 pub fn lift(sim: &Simulation, site: Id) -> Result<isometer::space::volume::Volume, String> {
     mesocosm_runtime::runtime::placing::lift(sim, site)
 }
 
-/// The scene for `played`'s site: its lifted ground and its living bodies,
-/// each placed at a presentation spot ([`super::layout`]).
 pub fn site_scene(sim: &Simulation, played: Option<Id>) -> Result<SiteScene, String> {
     let site = site_of(sim, played).ok_or("a world with no sites")?;
     site_scene_at(sim, site, played, None)
@@ -45,8 +32,6 @@ pub(crate) fn site_scene_at(sim: &Simulation, site: Id, played: Option<Id>, visi
     in_volume(sim, site, played, visible, lift(sim, site)?)
 }
 
-/// The founded site's terrain is pageable across its full footprint. Its
-/// cohort representatives still use the ordinary native appearance and seat.
 pub(crate) fn watched_site(sim: &Simulation, site: Id, played: Option<Id>, visible: &View)
     -> Result<SiteScene, String> {
     let atlas = sim.atlas()?;
@@ -71,15 +56,12 @@ fn in_volume(sim: &Simulation, site: Id, played: Option<Id>, visible: Option<&Vi
     })
 }
 
-/// The same edited site with only the bodies admitted by the native view.
 pub fn site_scene_visible(sim: &Simulation, played: Option<Id>, visible: &View)
     -> Result<SiteScene, String> {
     let site = site_of(sim, played).ok_or("a world with no sites")?;
     site_scene_at(sim, site, played, Some(visible))
 }
 
-/// Explicit in-site geometry drives both rays and the corresponding picture.
-/// No patch identity anchor or arbitrary layout spot stands in for a sight cell.
 pub fn site_scene_sighted(runtime: &mesocosm_runtime::Runtime,
     site: &mesocosm_runtime::perception::InSite, sight: &mesocosm_runtime::perception::Sight)
     -> Result<SiteScene, String> {
@@ -117,8 +99,6 @@ pub fn placed_visible(sim: &Simulation, site: Id,
     placed(sim, site, volume).into_iter().filter(|b| visible.shows(b.id)).collect()
 }
 
-/// One body per living cohort in `site` that has one, in id order: at its
-/// patch where the runtime placed it (783), at a presentation spot otherwise.
 pub fn placed(
     sim: &Simulation,
     site: Id,
@@ -143,7 +123,6 @@ pub fn placed(
     bodies
 }
 
-/// A body's colour by the kingdom its body reads as.
 pub fn tint_of(trophic: Option<Trophic>) -> [f32; 3] {
     let index = match trophic {
         Some(Trophic::Producer) => 0,
@@ -153,20 +132,14 @@ pub fn tint_of(trophic: Option<Trophic>) -> [f32; 3] {
     trophic_colour(index)
 }
 
-/// The colour a body carrying a held surface's matter is drawn toward: the
-/// minimap's diamond for the same bodies.
 pub const CARRIER: [f32; 3] = [0.25, 0.85, 0.9];
 
-/// A tint drawn most of the way toward the carrier colour.
 pub fn carrier_tint(tint: [f32; 3]) -> [f32; 3] {
     let mut out = tint;
     for (channel, toward) in out.iter_mut().zip(CARRIER) { *channel = *channel * 0.35 + toward * 0.65; }
     out
 }
 
-/// Badges the bodies that carry matter of a held surface in their accounts,
-/// by tinting them toward [`CARRIER`]; the one mark a body takes here is its
-/// tint, which the renderers already read (the pack's styles resolve apart).
 pub fn badge_carriers(bodies: &mut [PlacedBody], sim: &Simulation, surfaces: &[cosmograph::schema::Key]) {
     if surfaces.is_empty() { return; }
     for body in bodies {
@@ -176,8 +149,6 @@ pub fn badge_carriers(bodies: &mut [PlacedBody], sim: &Simulation, surfaces: &[c
     }
 }
 
-/// Current actual saved poses through the supplied native seat cut. Bodies
-/// without physical input are omitted; neither layout nor eye is a root pose.
 pub fn placed_physical(sim: &Simulation, site: Id,
     volume: &isometer::space::volume::Volume, visible: &View,
     game: &mesocosm_runtime::spatial::Game) -> Result<Vec<PlacedBody>, String> {
@@ -210,8 +181,6 @@ pub fn placed_physical(sim: &Simulation, site: Id,
     Ok(bodies)
 }
 
-/// The admitted body window, or the generator's declared terrain window while
-/// the played body travels or lacks a supported pose. Only checked bodies draw.
 pub fn site_scene_physical(sim: &Simulation, played: Option<Id>, visible: &View,
     game: &mesocosm_runtime::spatial::Game) -> Result<SiteScene, String> {
     let admitted = played.and_then(|id| game.members.get(&id).filter(|held|
@@ -236,8 +205,6 @@ pub fn site_scene_physical(sim: &Simulation, played: Option<Id>, visible: &View,
 }
 
 
-/// Read the existing validated placement history; never infer a path between
-/// distant endpoints or replay another visit's steps.
 fn native_walks(game: &mesocosm_runtime::spatial::Game)
     -> std::collections::BTreeMap<Id, Vec<crate::section::Walk>> {
     let mut out = std::collections::BTreeMap::<Id, Vec<_>>::new();
@@ -265,8 +232,6 @@ fn native_walks(game: &mesocosm_runtime::spatial::Game)
     for steps in out.values_mut() { steps.reverse(); } out
 }
 
-/// Each body's pack style (1182), resolved at projection; the scene keeps
-/// only the resolved look. Role is the closed set the pack's rules name.
 pub fn style(
     bodies: &mut [PlacedBody],
     sim: &Simulation,

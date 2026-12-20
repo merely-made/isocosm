@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::hybrid::{HybridPolicy, HybridSettings, HybridStats};
 use crate::{DeclaredExtentVolumes, Pick, Pose, SceneBody, SceneVolumes, SlabCamera, SubjectKey};
@@ -16,7 +13,6 @@ mod march;
 struct Host {
     settings: HybridSettings,
     examined: Option<SubjectKey>,
-    /// A subject whose world holds only a sprite.
     held_sprite: Option<SubjectKey>,
     light: Option<crate::LightBlock>,
     display: crate::BodyDisplay,
@@ -235,7 +231,6 @@ fn resident_budget_caps_synchronized_refresh_and_keeps_current_pick() {
         .unwrap();
     let smaller = render(&mut scene, camera, &[c], &volumes, &mut host);
     assert_eq!(smaller.retained_bytes, 2 * 24 * 24 * 8);
-    // Let the ordered switch complete before comparing the images.
     for _ in 0..4 {
         render(&mut scene, camera, &[c], &volumes, &mut host);
     }

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Eponym-owned deterministic limb actions over the shared charge router.
-//! The router only says whether charge can reach a supplied part. This module
-//! owns elapsed ticks, anatomical bindings, interruption, and strike receipts.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use isometer_core::{PartId, snapshot};
@@ -156,9 +149,6 @@ impl From<EvaluationError> for TimedActionError {
     }
 }
 
-/// Owns one authoritative session and does not expose it mutably. Game changes
-/// go through `apply_game_batch`, so anatomy and action bindings reconcile at
-/// the same accepted cut.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TimedActionSession {
     session: Session,
@@ -195,8 +185,6 @@ impl TimedActionSession {
         self.action.as_ref()
     }
 
-    /// The only supported network mutation. Closing a gate invalidates release
-    /// only where that gate is still a route to the particular limb.
     pub fn set_gate(&mut self, node: NodeId, open: bool) -> Result<(), TimedActionError> {
         let Some(found) = self.network.nodes.get_mut(&node) else {
             return Err(TimedActionError::UnknownNode(node));
@@ -261,8 +249,6 @@ impl TimedActionSession {
         Ok(self.action.as_ref().expect("just installed"))
     }
 
-    /// Adds one explicitly selected current limb. A part can contribute once,
-    /// even if a malformed network names several effects for it.
     pub fn join(&mut self, part: PartId) -> Result<(), TimedActionError> {
         let action = self
             .action
@@ -379,7 +365,6 @@ impl TimedActionSession {
         Ok(outcomes)
     }
 
-    /// Emits the charge already paid during `charge`; it never evaluates or debits a route.
     pub fn release(&mut self, tick: Tick) -> Result<Vec<StrikeReceipt>, TimedActionError> {
         let mut candidate = self.clone();
         let strikes = candidate.release_inner(tick)?;
@@ -430,7 +415,6 @@ impl TimedActionSession {
     pub fn restore(bytes: &[u8]) -> Result<Self, TimedActionError> {
         Self::restore_solving(bytes, crate::MotionSolver::NONE)
     }
-    /// Restores, replaying the session's motion with `solver`.
     pub fn restore_solving(
         bytes: &[u8],
         solver: crate::MotionSolver,

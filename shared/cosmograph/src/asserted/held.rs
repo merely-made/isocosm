@@ -1,13 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The table's records beside the native nouns (795): a map edit held on
-//! its place, and a storylet applied or a pack forced, its assertions
-//! landing on their own nouns all together or not at all.
-
 use super::*;
 
-/// What a world holds of the table's map edits, storylets and packs.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Records {
@@ -26,8 +18,6 @@ impl Records {
 }
 
 impl Simulation {
-    /// The site a map names: an authored place, or a drawn site as
-    /// `site:<id>`.
     fn map_site(&self, place: &str) -> Option<Id> {
         let drawn = place.strip_prefix("site:").and_then(|s| s.parse().ok());
         let drawn = drawn.filter(|id| self.state.sites.contains_key(id));
@@ -45,8 +35,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Applies a storylet's or a forced pack's assertions, restoring the
-    /// state if any is refused.
     pub(super) fn assert_group(&mut self, a: &Applied, pack: bool) -> Result<String> {
         let kind = if pack { "pack" } else { "storylet" };
         let held_now = match pack {

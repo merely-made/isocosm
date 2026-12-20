@@ -1,6 +1,3 @@
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-"""Advance a matched nursery pair with the field camera elsewhere; reopen and measure it."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -10,6 +7,8 @@ import sqlite3
 from check_soil import touching
 from field_server import FieldTrip
 from recruitment import inspect
+
+CLI_DESCRIPTION = """Advance a matched nursery pair with the field camera elsewhere; reopen and measure it."""
 
 
 def matched(near, far, site):
@@ -118,7 +117,7 @@ def measure(directory, binary, site, watch, parent, nurse):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument("binary", type=Path)
     parser.add_argument("near", type=Path)
     parser.add_argument("far", type=Path)

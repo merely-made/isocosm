@@ -1,10 +1,3 @@
-//! The hardened action envelope (H0): protocol version, request identity,
-//! idempotency, and version refusal.
-//!
-//! These are the receipts for the three H0 done-conditions. They live apart
-//! from `replication.rs` because they prove properties of the envelope rather
-//! than of replication: what a peer refuses, and what it declines to do twice.
-
 use isocosm_core::{
     Beat, Facing, MapDocument, RollRecord, SheetData, SheetDelta, Token, TokenId, TurnList,
 };
@@ -14,8 +7,6 @@ use isonetry::{
     PeerId, Recipient, RequestId, PROTOCOL_VERSION,
 };
 
-/// A small board: A's knight and B's goblin, in reach of nothing in
-/// particular. The rules never run here; only resolved verdicts arrive.
 fn snapshot() -> GameSnapshot {
     let mut map = MapDocument::new("envelope", 4, 4);
     let grass = map.intern_tile_kind("grass");
@@ -92,7 +83,6 @@ fn character_created_round_trips_in_the_binary_envelope() {
     assert_eq!(postcard::from_bytes::<GameEvent>(&bytes).expect("event decodes"), event);
 }
 
-/// A hit answering `request`, shaped as the rules system produces it.
 fn strike(request: RequestId, damage: i64) -> GameEvent {
     GameEvent::ActionResolved(ActionResolved {
         request,
@@ -144,7 +134,6 @@ fn goblin_hp(state: &GameSnapshot) -> Option<i64> {
     state.map.sheet(TokenId(2)).and_then(|s| s.int("hp_current"))
 }
 
-/// H0 done-condition: applying the same resolution twice is a proven no-op.
 #[test]
 fn a_duplicate_resolution_is_a_no_op() {
     let mut sim = armed_sim();
@@ -155,10 +144,6 @@ fn a_duplicate_resolution_is_a_no_op() {
     assert_eq!(goblin_hp(&after_once), Some(7), "the blow landed");
     assert_eq!(after_once.roll_log.len(), 2, "an attack and a damage roll");
 
-    // The same verdict a second time. It names the same request, so it has
-    // already been answered and nothing about the state may move: not the hit
-    // points, not the shared roll log, not the beat sequence that decides
-    // whether the board plays the flourish again.
     sim.host_event(blow);
     assert_eq!(goblin_hp(sim.host.state()), Some(7), "the blow landed twice");
     assert_eq!(
@@ -177,15 +162,11 @@ fn a_duplicate_resolution_is_a_no_op() {
         "the whole state must be identical after the second apply"
     );
 
-    // Every peer took the duplicate the same way, so the log hashes still
-    // agree: a no-op that only one side performed would be a divergence.
     let client = &sim.clients[&PeerId(10)];
     assert_eq!(client.state(), Some(&after_once));
     assert_eq!(client.log_hash(), sim.host.log_hash());
 }
 
-/// The no-op is keyed on identity, not on content: two identical strikes are
-/// two verdicts, and both must land.
 #[test]
 fn two_identical_strikes_are_two_verdicts() {
     let mut sim = armed_sim();
@@ -201,12 +182,10 @@ fn two_identical_strikes_are_two_verdicts() {
     assert_eq!(sim.host.state().applied_actions.len(), 2);
 }
 
-/// Request identity is the authority's word. The asker numbers its own ask; the
-/// host says whose it was.
 #[test]
 fn the_host_attributes_an_ask_to_the_peer_it_arrived_on() {
     let mut sim = armed_sim();
-    sim.client_hello(PeerId(10), "A"); // token 1 is A's knight
+    sim.client_hello(PeerId(10), "A");
 
     sim.client_action(
         PeerId(10),
@@ -229,9 +208,6 @@ fn the_host_attributes_an_ask_to_the_peer_it_arrived_on() {
         "two asks are two requests, or the second answer would be swallowed"
     );
 
-    // A peer that stamps somebody else's identity on its ask is corrected, not
-    // believed: otherwise it could poison another player's request numbers and
-    // have their next verdict discarded as a duplicate.
     sim.host.on_message(
         PeerId(10),
         NetMessage::Action(ActionIntent {
@@ -252,8 +228,6 @@ fn the_host_attributes_an_ask_to_the_peer_it_arrived_on() {
     );
 }
 
-/// H0 done-condition: a version neither side can speak is refused legibly, with
-/// the offered and supported numbers, and nothing is applied.
 #[test]
 fn an_unsupported_version_is_refused_with_a_receipt() {
     assert_version_refused(PROTOCOL_VERSION + 1);
@@ -280,14 +254,12 @@ fn the_transport_alpn_matches_the_session_version() {
     );
 }
 
-// These are current message shapes stamped with an incompatible version.
 fn assert_version_refused(stranger: u16) {
     let receipt = NetMessage::VersionRefused {
         offered: stranger,
         supported: PROTOCOL_VERSION,
     };
 
-    // The host's side: a client announcing a dialect it cannot read.
     let peer = PeerId(10);
     let before = snapshot();
     let mut host = HostSession::new(before.clone());
@@ -309,8 +281,6 @@ fn assert_version_refused(stranger: u16) {
         "a refused peer never became a player"
     );
 
-    // It stays refused, and nothing it sends afterwards reaches the log, not
-    // even the one event this session accepts from anybody.
     assert_eq!(
         host.on_message(
             peer,
@@ -327,8 +297,6 @@ fn assert_version_refused(stranger: u16) {
     assert!(host.history().is_empty(), "a refused peer changed history");
     assert_eq!(host.log_hash(), host_hash);
 
-    // The client's side: a host whose snapshot speaks a dialect the client
-    // cannot read. It adopts no state at all rather than applying what parses.
     let mut client = ClientSession::new();
     let client_hash = client.log_hash();
     assert_eq!(
@@ -349,8 +317,6 @@ fn assert_version_refused(stranger: u16) {
     assert_eq!(client.applied(), 0);
     assert_eq!(client.log_hash(), client_hash);
 
-    // A refused session reads nothing further, so no later event can slip past
-    // the refusal on its own.
     assert!(client
         .on_message(NetMessage::Applied {
             seq: 1,
@@ -362,7 +328,6 @@ fn assert_version_refused(stranger: u16) {
     assert_eq!(client.log_hash(), client_hash);
 }
 
-/// The matching version passes, so the refusal is a gate and not a wall.
 #[test]
 fn the_supported_version_is_admitted() {
     let mut sim = armed_sim();

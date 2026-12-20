@@ -1,13 +1,8 @@
-//! The M3.6 tasks (delayed reward, player demonstration), cohorts, rows and
-//! replay.
-
 use super::mechanics::{critter, slow};
 use super::*;
 use crate::directing::{Aim, Toward};
 use crate::rules::{Binding, Query};
 
-/// Where `c` stood, tick by tick: its place, its matter, its stored delta
-/// and the tick of the journey it was on, if any.
 type Trail = Vec<(Id, u64, Option<i32>, Option<Tick>)>;
 
 fn follow(s: &mut Session, c: Id, ticks: u32) -> Trail {
@@ -20,13 +15,6 @@ fn follow(s: &mut Session, c: Id, ticks: u32) -> Trail {
         .collect()
 }
 
-/// The delayed-reward world (M3.6): the consumer's home has no producers; the
-/// first route out of it leads to the site that has them all, and the other
-/// routes lead elsewhere. A move is a journey a few ticks long and pays
-/// only when the critter has arrived and eats. To make it choose again and
-/// again, feeding needs a hunger (fewer than 14 matter), so a fed critter
-/// has nothing to eat and moves off, and goes home to choose once more.
-/// Returns the home and the paying site.
 fn travel(g: &mut crate::simulation::Genesis) -> (Id, Id) {
     for (id, p) in g.rules.processes.iter_mut() {
         if id.starts_with("move:") {
@@ -44,23 +32,12 @@ fn travel(g: &mut crate::simulation::Genesis) -> (Id, Id) {
     (home, pay)
 }
 
-/// How often `c` set out from its home for the paying site, and for any
-/// other, along a trail.
 fn departures(t: &Trail, home: Id, pay: Id) -> (usize, usize) {
     let leaves = t.windows(2).filter(|w| w[0].0 == home && w[1].0 != home);
     let (paid, other): (Vec<_>, Vec<_>) = leaves.partition(|w| w[1].0 == pay);
     (paid.len(), other.len())
 }
 
-/// The delayed-reward task (M3.6): the act that pays is the move to the
-/// site where producers feed it, and it pays only after the journey, on
-/// arrival, when the critter eats. The served reading is taken as the move
-/// ends, when nothing is better, so the move's own reading never credits
-/// it; the pending credit does, when the meal that follows serves the
-/// critter inside the horizon, and the weight on the move scores it, where
-/// the move has no need term of its own to move. A twin that does not learn,
-/// and one that learns with a horizon of nought, take the paying route and
-/// the others as chance and the tie-break give them.
 #[test]
 fn a_delayed_reward_is_credited_to_the_move_that_earned_it() {
     let run = |learning, seed| {
@@ -97,12 +74,6 @@ fn nudge_toward_prey(s: &mut Session, c: Id) {
     s.command(Command::Nudge { act: Some("ecology:feed-1".into()), participant: p, critter: c, aim: Aim::Act, toward: Toward::Thing(thing) }).unwrap();
 }
 
-/// The player-demonstration task (M3.6): feeding scores below the act that
-/// competes with it, so left alone a critter does not feed. A player nudges
-/// one toward feeding, which serves it; after the nudges end it feeds
-/// un-nudged, which a twin never nudged does not, and nor does one nudged
-/// as often but not learning. The act serves it at once here; a payoff that
-/// comes later is the delayed-reward task's.
 #[test]
 fn a_member_nudged_toward_an_act_that_serves_it_takes_it_up_unprompted() {
     let both = |g: &mut crate::simulation::Genesis| {

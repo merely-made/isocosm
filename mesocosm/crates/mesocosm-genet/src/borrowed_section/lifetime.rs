@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::SceneHandle;
 
 impl SceneHandle {
@@ -9,8 +7,6 @@ impl SceneHandle {
     pub(crate) fn is_lifetime(&self, lifetime: u64) -> bool {
         self.lifetime() == lifetime
     }
-    /// Source replacement revokes pending and accepted queries even if a new
-    /// world happens to reuse its numeric revision and subject identifiers.
     pub(crate) fn revoke_source(&self) {
         self.lifetime.set(
             self.lifetime()

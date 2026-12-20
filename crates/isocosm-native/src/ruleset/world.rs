@@ -1,23 +1,3 @@
-//! Edition world effects at the table (destructible volumes brief §11.2 to
-//! §11.4). An edition procedure emits by record id; this aims the emission
-//! on the user's site and admits what it instantiates as native commands:
-//! a strike read into section hits by the pack's section rules, every
-//! other effect through the edit path. What a use set moving settles with
-//! the action that made it ([`crate::native::hunks`]).
-//!
-//! The lattice a use is measured on is the site's own once a strike has
-//! fixed its section grid, and until then stands at the site's origin on
-//! the table's calibrated cells a square, or the world's physical measure
-//! of one where the table declared none.
-//!
-//! A body's pose is its root pivot; a use stands it on the first open cell
-//! over the solid under that pivot.
-//!
-//! A pack's material name reads as the world material the table mapped it
-//! to, else the one keyed by that name (`ice` as `world:ice`), else the
-//! first the pack's section rules read as that substance (`stone` for
-//! `world:rock`).
-
 use super::{Action, PackSet, State, clock, frame};
 use cosmograph::{
     Command, Session,
@@ -33,25 +13,18 @@ use isometer_space::{Atlas, Edit, Op, Shape};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 
-/// Where a use is aimed, in the cells of its user's site.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct UseAim {
-    /// The target or chosen point.
     pub to: [i64; 3],
-    /// Further points: more areas, more targets, a wall's path.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub points: Vec<[i64; 3]>,
-    /// The shape the user draws, for a record that moves matter.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drawn: Option<Shape>,
-    /// The record's mode chosen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub option: Option<String>,
 }
 
-/// A section is read in its entirety, even if only a single cell was
-/// selected. Guard its dimensions separately from the effect's bounds.
 pub(super) fn check_grid(grid: SectionGrid, side: u64) -> Result<(), String> {
     if u64::from(grid.cells_per_square) >= side {
         return Err("object section spans a whole site side; calibrate the table".into());
@@ -59,9 +32,6 @@ pub(super) fn check_grid(grid: SectionGrid, side: u64) -> Result<(), String> {
     Ok(())
 }
 
-/// The GM can name any point in this site. Reject malformed input before
-/// template arithmetic (including the drawn shape's own extent). Unit
-/// sections use i32 columns and levels, even for a coarser edition grid.
 fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
     let atlas = session.sim.atlas()?;
     let side = atlas.footprint().side;
@@ -105,10 +75,8 @@ fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
     Ok(())
 }
 
-/// Micrometres in a foot.
 const FOOT: u64 = 304_800;
 
-/// The world's records for the table's edition.
 pub(crate) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> {
     let edition = Edition::from_pack(&set.edition)
         .ok_or_else(|| format!("{} measures no board for world effects", set.edition))?;
@@ -116,7 +84,6 @@ pub(crate) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> 
     Ok((WorldRecords::from_pack(primary)?, edition))
 }
 
-/// The lattice `site` is measured on.
 pub(crate) fn lattice(state: &State, session: &Session, site: Id, edition: Edition) -> Lattice {
     if let Some(fixed) = session.sim.state().sections.get(&site) {
         return Lattice {
@@ -144,17 +111,12 @@ fn spot(lattice: &Lattice, at: [i64; 3]) -> Result<Spot, String> {
     })
 }
 
-/// The middle cell of a spot's square, half a level over its floor.
 fn middle(lattice: &Lattice, spot: Spot) -> [i64; 3] {
     let [[x0, x1], [z0, z1]] = lattice.columns(spot.square);
     let half = i64::from(lattice.cells_per_square.max(1)) / 2;
     [(x0 + x1 - 1) / 2, spot.floor + half, (z0 + z1 - 1) / 2]
 }
 
-/// Where a body stands: its pose is its root pivot, so its spot's floor is
-/// the first open cell over the solid under that pivot (ground or a
-/// resting hunk), searched a site's side down; the pivot's own height
-/// where nothing is under it.
 pub(super) fn standing(session: &Session, site: Id, at: [i64; 3]) -> Result<[i64; 3], String> {
     let atlas = session.sim.atlas()?;
     let side = i64::try_from(Atlas::footprint(&atlas).side).unwrap_or(i64::MAX);
@@ -177,7 +139,6 @@ pub(super) fn standing(session: &Session, site: Id, at: [i64; 3]) -> Result<[i64
     Ok([at[0], under.map_or(at[1], |y| y + 1), at[2]])
 }
 
-/// The world material a pack's material `name` reads as, with its voxel id.
 fn material(
     state: &State,
     session: &Session,
@@ -204,7 +165,6 @@ fn material(
     Some((materials[found].key.clone(), u8::try_from(found).ok()?))
 }
 
-/// The cells of the straight walk from `from` to `to`, both ends left out.
 pub(super) fn walk(from: [i64; 3], to: [i64; 3]) -> impl Iterator<Item = [i64; 3]> {
     let d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     let n = d.iter().map(|c| c.abs()).max().unwrap_or(0);
@@ -214,9 +174,6 @@ pub(super) fn walk(from: [i64; 3], to: [i64; 3]) -> impl Iterator<Item = [i64; 3
     })
 }
 
-/// A strike's sections with whether each is seen from `origin`: the walk
-/// from there to the section's nearest cell crosses no other section's
-/// solid (line of effect; brief §11.3).
 fn seen(origin: [i64; 3], sections: &[Section]) -> Vec<bool> {
     let mut solid: HashMap<[i64; 3], usize> = HashMap::new();
     for (i, s) in sections.iter().enumerate() {
@@ -238,7 +195,6 @@ fn seen(origin: [i64; 3], sections: &[Section]) -> Vec<bool> {
         .collect()
 }
 
-/// What a use did, for its note.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Admitted {
     pub effects: usize,
@@ -258,7 +214,6 @@ impl Admitted {
     }
 }
 
-/// `aim` from the cell `from`, in the lattice's spots.
 pub(super) fn aimed(lattice: &Lattice, from: [i64; 3], aim: &UseAim) -> Result<Aim, String> {
     Ok(Aim {
         from: spot(lattice, from)?,
@@ -273,14 +228,6 @@ pub(super) fn aimed(lattice: &Lattice, from: [i64; 3], aim: &UseAim) -> Result<A
     })
 }
 
-/// Aims `emissions` by `actor` at `aim` and admits what they make, by `by`.
-///
-/// # Errors
-///
-/// An edition with no world records, a body not standing in a site, an aim
-/// off the board, a record or option the pack does not classify, a
-/// material the world does not hold, or the sim's refusal of a command.
-/// The caller's session copy is dropped then.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn admit(
     session: &mut Session,
@@ -326,7 +273,6 @@ pub(super) fn admit(
             .filter_map(|n| material(state, session, &records, &n).map(|m| (n, m)))
             .collect();
         let world = &session.sim.genesis().world;
-        // A full cell of the record's fluid, in its ledger's units.
         let units_per_cell = named
             .values()
             .find_map(|(_, id)| {
@@ -358,8 +304,6 @@ pub(super) fn admit(
     Ok(out)
 }
 
-/// One instantiated record effect. Procedures and rulings share section
-/// resistance, line of effect and the same authoritative native commands.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn land(
     session: &mut Session,
@@ -378,8 +322,6 @@ pub(super) fn land(
         kind,
     } = &effect
     else {
-        // A shift enumerates both volumes before editing individual cells.
-        // Its source is pack-derived; the user draws the destination.
         if let WorldEffect::Shift { from, to } = &effect {
             let atlas = session.sim.atlas()?;
             for shape in [from, to] {
@@ -394,7 +336,6 @@ pub(super) fn land(
         out.effects += 1;
         return Ok(());
     };
-    // A strike reaches what an edit may: less than a site's side.
     let probe = Edit {
         op: Op::Carve,
         shape: shape.clone(),
@@ -430,13 +371,6 @@ pub(super) fn land(
     Ok(())
 }
 
-/// Admits what a built procedure emitted, aimed at `target`'s point (the
-/// user's own where the use has no other target), and words it for the
-/// action's note. Nothing for a procedure that emitted nothing.
-///
-/// # Errors
-///
-/// As [`admit`].
 #[allow(clippy::too_many_arguments)]
 pub(super) fn emitted(
     session: &mut Session,
@@ -473,7 +407,6 @@ pub(super) fn emitted(
     ))
 }
 
-/// The source a use's conjured matter is labelled with: one id a use.
 pub(super) fn use_id(session: &Session, state: &State) -> Id {
     cosmograph::draw(
         session.sim.genesis().seed,
@@ -482,15 +415,6 @@ pub(super) fn use_id(session: &Session, state: &State) -> Id {
     )
 }
 
-/// A GM seat's world rulings, ahead of the edition's own actions: a use of
-/// a world record no built procedure resolves, and the world material a
-/// pack's material name reads as. `None` for any other action.
-///
-/// # Errors
-///
-/// A seat that is no GM's, a record the pack does not classify, a strike
-/// with no dice to roll, a material key the world does not hold, or
-/// [`admit`]'s.
 pub(super) fn rule(
     set: &PackSet,
     state: &mut State,

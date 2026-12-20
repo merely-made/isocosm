@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The bench world with processes whose accepted acts adopt, serve and end goals.
 use super::*;
 use cosmograph::{goals::{self, Directive, Ending}, simulation::Receipt};
 
@@ -39,7 +35,6 @@ pub fn goal_world(seed: u64) -> World {
 
 pub fn receipt(result: cosmograph::Result<String>) -> Receipt { serde_json::from_str(&result.unwrap()).unwrap() }
 
-/// One native act by `actor`; its receipt id is the event a goal record names.
 pub fn perform(s: &mut Session, actor: Id, process: &str) -> Receipt {
     receipt(s.command(Command::Act { actor, target: None, process: process.into(), cause: None }))
 }

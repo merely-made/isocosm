@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Bounded R0/R1 presentation experiment, not a product LOD implementation.
 use super::*;
 #[path = "hybrid/composite.rs"]
 mod composite;
@@ -182,7 +179,6 @@ impl Probe {
             .map(|&i| {
                 let phase = (f + i) % 24;
                 let p = positions[i - 1];
-                // Cache only the local pose. World/root position is applied every display frame.
                 r.pose(
                     phase,
                     offset(world.cam, p[0], p[1], 1.0) - Vec3::from_array(r.roots[phase]),

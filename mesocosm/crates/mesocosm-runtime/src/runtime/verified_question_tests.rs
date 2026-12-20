@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph_overlay::{EntityHandle, Intent, IntentEnvelope, ParticipantHandle, Tick,
     mesocosm::{BirthAnswer, CheckpointAnswer, CheckpointAnswerKind, MesocosmIntent}};
@@ -12,8 +9,6 @@ mod native_fixture;
 fn held() -> Runtime {
     let mut candidate = native_fixture::candidate_with_played("test:verified-question", 1);
     candidate.genesis.rules.epoch_ticks = 6;
-    // The first round's birth needs a choice on the first tick (D19 paces
-    // played worlds).
     for l in candidate.genesis.lineages.values_mut() {
         l.decides = None;
     }
@@ -71,8 +66,6 @@ fn externally_changed_historical_source_cannot_reuse_a_receipt() {
     let before = runtime.session().save();
     let mut game = runtime.spatial().clone();
     game.continuation.as_mut().unwrap().round.as_mut().unwrap().native = "forged prefix".into();
-    // The current seal and the question still match; only historical replay
-    // catches this forged past, and the old process-local receipt must miss.
     game.validate(&runtime.session()).unwrap();
     runtime.world().put_section(MODE, serde_json::to_vec(&game).unwrap()).unwrap();
     queue_answer(&mut runtime);

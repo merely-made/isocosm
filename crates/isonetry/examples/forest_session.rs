@@ -1,15 +1,3 @@
-//! A bounded two-machine protocol-v4 receipt for a character arrival and a
-//! forest journey over real Iroh QUIC.
-//!
-//! Host:
-//! `cargo run -p isonetry --features iroh --example forest_session -- host --ticket-file host.ticket --receipt-file host.receipt`
-//!
-//! Client (after copying the `ticket=` value to the second machine):
-//! `cargo run -p isonetry --features iroh --example forest_session -- join --ticket TICKET --receipt-file client.receipt --release-file client.release`
-//!
-//! Both receipt files are line-oriented `key=value` records. The controller
-//! compares their `seq` and `hash` after both commands exit successfully.
-
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
@@ -315,8 +303,6 @@ async fn join(args: &[String]) -> Result<(), String> {
                 let seq = client.applied().await;
                 let hash = client.log_hash().await;
                 client
-                    // Mira remains on the active board; off-map actors cannot
-                    // send actions through the current session API.
                     .action(ActionIntent::new(TokenId(1), TokenId(1), "receipt-forest"))
                     .await?;
                 write_snapshot(&receipt_file, &state)?;

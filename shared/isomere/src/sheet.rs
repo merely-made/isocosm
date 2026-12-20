@@ -1,91 +1,39 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The rules the products' sheets already agree on, plus the sizes they do
-//! not.
-//!
-//! The 2026-09-15 inventory found the Mesocosm bench sheet and the Eponym
-//! session sheet to be the same sheet rule for rule and in the same order;
-//! only colours, four font sizes and three box numbers differed. [`shared`]
-//! is that sheet with every difference lifted into a custom property, and
-//! [`sheet`] is the whole document: the palette block, the size block, the
-//! shared rules, then whatever the product still has to say for itself.
-//!
-//! The class vocabulary is the one already in the two views, so promotion is a
-//! move and not a rename.
-
 use crate::palette::{Palette, Seeds, css_vars, derive};
 
-/// The lengths the two sheets disagreed on: four font sizes, the three box
-/// numbers, and the gaps that went with them.
-///
-/// Every field is a CSS length (or a bare number, for line heights), so a
-/// product can hand over `calc(100vh - 335px)` as easily as `440px`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sizes {
-    /// Root font size.
     pub font: &'static str,
-    /// Root line height for `p`.
     pub line: &'static str,
-    /// `header` bottom gap.
     pub header_gap: &'static str,
-    /// `h1` size.
     pub h1: &'static str,
-    /// `h2` size.
     pub h2: &'static str,
-    /// `h2` bottom gap.
     pub h2_gap: &'static str,
-    /// `p` vertical margin.
     pub p_gap: &'static str,
-    /// The gap between the scene column and the panel column.
     pub main_gap: &'static str,
-    /// `.scene-card` padding.
     pub card_pad: &'static str,
-    /// Box one: the viewport's height.
     pub viewport_height: &'static str,
-    /// `.viewport` padding.
     pub viewport_pad: &'static str,
-    /// `.viewport` frame width. `0` for a product with no frame.
     pub viewport_border_width: &'static str,
-    /// `.toolbar` gap between buttons.
     pub toolbar_gap: &'static str,
-    /// `.toolbar` top margin.
     pub toolbar_top: &'static str,
-    /// `button` padding.
     pub button_pad: &'static str,
-    /// `button` corner radius.
     pub button_radius: &'static str,
-    /// `button` font size.
     pub button_font: &'static str,
-    /// `.parts` gap between chips.
     pub parts_gap: &'static str,
-    /// Box two: the parts palette's height.
     pub parts_height: &'static str,
-    /// `.parts` bottom gap.
     pub parts_gap_bottom: &'static str,
-    /// Box three: the reading column's height.
     pub reading_height: &'static str,
-    /// `.field` bottom gap.
     pub field_gap: &'static str,
-    /// `.field-name` font size.
     pub field_name_font: &'static str,
-    /// `.field-name` bottom gap.
     pub field_name_gap: &'static str,
-    /// `.field-value` font size.
     pub field_value_font: &'static str,
-    /// `.field-value` line height.
     pub field_value_line: &'static str,
-    /// The error line's reserved height, so it cannot reflow the column.
     pub error_height: &'static str,
-    /// The error line's font size.
     pub error_font: &'static str,
-    /// The control-help line's font size.
     pub help_font: &'static str,
 }
 
 impl Sizes {
-    /// The defaults a product gets for saying nothing. Roughly the bench's
-    /// reading sizes, which are the larger of the two sources.
     pub const DEFAULT: Self = Self {
         font: "15px",
         line: "1.5",
@@ -125,8 +73,6 @@ impl Default for Sizes {
     }
 }
 
-/// The sizes as a `:root` block of `--isomere-*` custom properties, in a fixed
-/// order so the emitted sheet is stable byte for byte.
 pub fn css_sizes(sizes: &Sizes) -> String {
     let rows: [(&str, &str); 29] = [
         ("font-size", sizes.font),
@@ -171,12 +117,6 @@ pub fn css_sizes(sizes: &Sizes) -> String {
     out
 }
 
-/// The rules the bench and the session sheets agree on, with every colour and
-/// every disputed length as a custom property.
-///
-/// Rule order is the order both sheets were already written in, because a
-/// later product rule overriding an earlier shared one is the whole mechanism
-/// by which a product keeps its own look.
 pub fn shared() -> &'static str {
     SHARED
 }
@@ -206,20 +146,14 @@ button:focus { outline:2px solid var(--isomere-focus); outline-offset:2px; }
 #notice, #viewport-error, .error-line { min-height:var(--isomere-error-height); font-size:var(--isomere-error-font); color:var(--isomere-error); }
 "#;
 
-/// The whole sheet: the palette block, the size block, the shared rules, then
-/// the product's own. Uses [`Sizes::DEFAULT`]; a product with its own lengths
-/// calls [`sheet_with`].
 pub fn sheet(seeds: &Seeds, extra: &str) -> String {
     sheet_with(seeds, &Sizes::DEFAULT, extra)
 }
 
-/// [`sheet`] with an explicit size override.
 pub fn sheet_with(seeds: &Seeds, sizes: &Sizes, extra: &str) -> String {
     from_palette(&derive(seeds), sizes, extra)
 }
 
-/// [`sheet_with`] over an already-derived palette, for a product that wants to
-/// read or assert the palette before emitting it.
 pub fn from_palette(palette: &Palette, sizes: &Sizes, extra: &str) -> String {
     let mut out = String::with_capacity(4096);
     out.push('\n');

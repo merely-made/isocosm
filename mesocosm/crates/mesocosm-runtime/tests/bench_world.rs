@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 #[path = "runtime_pin/worlds.rs"]
 #[allow(dead_code)]
 mod worlds;

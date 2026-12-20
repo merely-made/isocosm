@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The shared direct lowering used by owned and borrowed Mesocosm drivers.
-
 use cosmograph::{Session, Command, directing::{Aim, Toward}, schema::Id};
 use cosmograph_overlay::mesocosm::{DevIntent, MesocosmIntent, NudgeMeaning,
     NudgeTarget, PlayerActKind};

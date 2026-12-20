@@ -1,7 +1,3 @@
-//! The signed successor card over the existing admitted projection stream.
-//! Its folder representation carries the same signatures, including ancestry
-//! for a guest that missed more than one handoff.
-
 use chirograph::{
     BoundsRelationship, CardValueV1, CarrierNotice, ContentHash, PortableCardV1,
     PresentationBinding, PresentationCapability, PresentationCodec, PresentationKey,

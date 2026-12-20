@@ -1,12 +1,3 @@
-//! Bakes the interchange fixture to a PNG strip, as a visual receipt that a
-//! Mesocosm critter arrives in Isocosm as a legible sprite.
-//!
-//! Run the committed fixture:
-//! `cargo run -p isometer-mesh --example critter_sprite -- [output.png]`
-//!
-//! Bake an arbitrary compatible crossing:
-//! `cargo run -p isometer-mesh --example critter_sprite -- --body critter.body --out output.png`
-
 use isometer_mesh::bake::{BakeParams, bake_strip};
 use isometer_mesh::{BodyProfile, PROFILE_SCHEMA};
 use serde::Serialize;

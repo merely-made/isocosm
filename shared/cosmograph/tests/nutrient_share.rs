@@ -1,44 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Measurement, not a gate: what the nutrient rule (`Founding.nutrients`: the
-//! ground holds several nutrients, a producer needs them in a fixed proportion
-//! that differs by line and fixes only as far as its scarcest allows;
-//! lineage-rounds D39 model 1, competition for limiting resources) changes in
-//! the played four-line world (producers 0 and 3, the played grazer 1, the
-//! decomposer 2) with the stacked rules `tests/mutualism_share.rs` uses (rot,
-//! 12 decomposer bites, spoilage, the repertoire, categories, inherit, flat
-//! dormancy, default limits; every `SHARE_SPAN` ticks the unplayed lines weigh
-//! candidates and drift moves their templates, for `SHARE_BOUNDARIES`
-//! boundaries and one more span after).
-//!
-//! Two questions. D39's test for competition: two producer lines limited by
-//! different nutrients should coexist more often than two limited by the same.
-//! Line 0 leads on the first nutrient and line 3 on the second, so their
-//! needs can differ: arm `same` gives both the same need (one of each), arm
-//! `diff` gives each only its own nutrient (two of one, none of the other), arm
-//! `rule` the default two to one and one to two; each act makes as much tissue
-//! as it takes, two in `same` and `diff`, three in `rule`. The number that
-//! answers it is the seeds in which both producer lines are alive at the end.
-//! The second, the reason the rule is built now: under scarcity, does
-//! mutualism's plant side gain? The mutualism rule is set on the arms with
-//! `mut`; a gain is the plant line with a working partner (`nboth`) doing
-//! better than the plants with the rules set and nothing planted (`nmut`),
-//! and the same under a scarcer ground (`s` arms, the second nutrient between a
-//! fifth and three fifths of the soil).
-//!
-//! The planted organs are those of `mutualism_share.rs`: a word `rev:<line>:<part>`
-//! revises a line at tick 0 to a lowered catalog part; `organ:<line>` gives a
-//! line's bodies the exchange organ at tick 0 (a decomposer line has no recipe
-//! to revise); `cheat` strips the planted plant organ's giving. Words for the
-//! rule: `nut`, `tilt:<n>`, `base:<n>`, `spread:<lo>-<hi>`, `mut`.
-//!
-//! `cargo test --release --test nutrient_share -- --ignored --nocapture`
-//!
-//! Knobs: `SHARE_SEEDS` ("0-19" or "3,5,9"), `SHARE_SPAN` (100),
-//! `SHARE_BOUNDARIES` (4), `SHARE_SCORE` (15), `SHARE_ARMS` (split by ";";
-//! an arm is `name=word+word`).
-
 use cosmograph::{
     Execution, Founding, Session,
     bodied::Bodies,
@@ -74,7 +33,6 @@ fn seeds() -> Vec<u64> {
         .collect()
 }
 
-/// The nutrient rule the words set, if `nut` is among them.
 fn nutrients(words: &[String]) -> Option<Nutrients> {
     let mut n = Nutrients::default();
     for w in words {
@@ -125,14 +83,11 @@ fn founding(seed: u64, words: &[String]) -> Founding {
 struct Run {
     last: Vec<u64>,
     matter: Vec<u64>,
-    /// Soil carried to plants (the decomposers' turns) and tissue paid (the plants').
     carried: u64,
     paid: u64,
-    /// What the producers drew of the second nutrient, what the sorting returned, and what tuned organs drew.
     drawn: u64,
     sorted: u64,
     tuned: u64,
-    /// At the last tick, the sites' second nutrient over their soil, in thousandths, and the sites short of it (below an act's need of the soil).
     ratio: u64,
     short: u64,
     refused: Vec<String>,
@@ -144,14 +99,10 @@ fn run(seed: u64, words: &[String], span: Tick, boundaries: u64, scoring: Tick) 
     let mut g = f.generate().unwrap();
     g.rules.directing.get_or_insert_with(Directing::default).drift = true;
     if words.iter().any(|w| w == "cheat") {
-        // The plant's organ takes and does not give.
         let kind = g.rules.kinds.get_mut("kind:catalog-flora-mycorrhizal-sheath-nutrient-for-sugar-swap").unwrap();
         let old = kind.port.unwrap();
         kind.port = old.support().map(|s| IntakePort::none().trading(Trade::Takes).supported_by(s));
     }
-    // A decomposer line carries no recipe in the played world (its lineage has no
-    // development), so it cannot be revised to a catalog part; its bodies are given
-    // the exchange organ at tick 0 instead, as the unit tests do, and its young copy them.
     for line in words.iter().filter_map(|w| w.strip_prefix("organ:")) {
         for group in g.population.groups.values_mut().filter(|g| g.entity.lineage == format!("lineage:{line}")) {
             let e = group.entity_mut();

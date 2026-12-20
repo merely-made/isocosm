@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What each query reads and what each effect does, written once (ruling
-//! 219). The individual runner applies them to one member at a time; the
-//! crowd applies them to every member of one state at once. Both call this
-//! code, so the two can only differ in who is chosen, never in meaning.
-
 use crate::{
     Result,
     anatomy::Half,
@@ -26,7 +18,6 @@ pub(crate) use grow::grow;
 mod heal;
 pub(crate) use heal::{REST_LEAVES, heal, price};
 
-/// The needs a world's minds read their mood from; none without a mind.
 pub(crate) fn needs(rules: &Rules) -> &[Need] {
     rules.mind.as_ref().map_or(&[], |m| &m.needs)
 }
@@ -35,8 +26,6 @@ pub(crate) fn value(ledger: &Ledger, key: &str) -> u64 {
     ledger.get(key).copied().unwrap_or(0)
 }
 
-/// X2's native readings of a body (ruling 453): each the sum, over its
-/// living parts, of what one part shows.
 pub(crate) fn body_reading(
     body: &Entity,
     r: &Reading,
@@ -52,9 +41,7 @@ pub(crate) fn body_reading(
             let lacking = d().map_or(0, |d| crate::growth::lacking_mass(rules, d, body));
             return i64::try_from(lacking).unwrap_or(i64::MAX);
         },
-        // Read outside an act, a carriage knows no bite and a room no bound.
         Reading::Carried { .. } => return carried(body, r, rules, d(), heals, None),
-        // What resting the next lost cell would cost, where it can be paid.
         Reading::Healing { rest: true, .. } => {
             let own = crate::anatomy::own(rules, &body.lineage);
             let funds = own
@@ -98,9 +85,6 @@ pub(crate) fn body_reading(
     i64::try_from(total).unwrap_or(i64::MAX)
 }
 
-/// What a body's systems carry, as `Reading::Carried` asks it, the part
-/// the act's bite landed on being `bitten`; nought where the carriage
-/// fails.
 pub(crate) fn carried(
     body: &Entity,
     r: &Reading,
@@ -126,13 +110,10 @@ pub(crate) fn carried(
     i64::try_from(total.unwrap_or(0)).unwrap_or(i64::MAX)
 }
 
-/// Whether the rules declare `key` matter, of whatever lineage.
 pub(crate) fn matter(rules: &Rules, key: &str) -> bool {
     matches!(rules.accounts.get(key), Some(AccountKind::Matter { .. }))
 }
 
-/// The matter a ledger holds: its entries in accounts the rules declare
-/// matter, whatever lineage they belong to.
 pub(crate) fn mass(ledger: &Ledger, rules: &Rules) -> u128 {
     ledger
         .iter()
@@ -157,26 +138,20 @@ pub(crate) fn credit(ledger: &mut Ledger, key: &str, amount: u64) -> Result<()> 
     Ok(())
 }
 
-/// A binding to the target, which a process may leave unnamed, or name and
-/// then find missing.
 pub(crate) enum Named<'a> {
     Unnamed,
     Missing,
     Found(&'a Entity),
 }
 
-/// What a query can see. Relations are answered by whoever keeps them.
 pub(crate) struct Scene<'a> {
     pub actor: Option<&'a Entity>,
     pub target: Named<'a>,
-    /// The actor's part the process binds, if it binds one.
     pub part: Option<PartId>,
     pub site: Option<&'a Site>,
     pub tick: Tick,
     pub related: &'a dyn Fn(&Key) -> Result<bool>,
     pub rules: &'a Rules,
-    /// The lineages a body's recipe is read from, where the runner keeps
-    /// them.
     pub lineages: Option<&'a BTreeMap<Key, Lineage>>,
 }
 
@@ -193,25 +168,20 @@ impl<'a> Scene<'a> {
             Binding::Part => Err("a part is not a body".into()),
         }
     }
-    /// The bound part, as the actor holds it.
     fn part(&self) -> Result<&'a Part> {
         let id = self.part.ok_or("no part is bound")?;
         let actor = self.body(Binding::Actor)?;
         Ok(actor.parts.get(&id).ok_or("bound part missing")?)
     }
-    /// The bound part's half-extents, its geometry the document's (674).
     fn half(&self) -> Result<crate::anatomy::Half> {
         let id = self.part.ok_or("no part is bound")?;
         Ok(self.body(Binding::Actor)?.extent(id))
     }
-    /// Whether the bound part lives.
     fn part_lives(&self) -> Result<bool> {
         let id = self.part.ok_or("no part is bound")?;
         self.part()?;
         Ok(self.body(Binding::Actor)?.lives(id))
     }
-    /// What a binding holds of `key`: a body's own matter through its parts
-    /// (ruling 504), the bound part's own ledger, or the site's.
     fn held(&self, b: Binding, key: &str) -> Result<u64> {
         match b {
             Binding::Place => Ok(value(&self.site.ok_or("site missing")?.accounts, key)),
@@ -225,7 +195,6 @@ impl<'a> Scene<'a> {
             },
         }
     }
-    /// The matter a binding holds in all, a body's parts' included.
     fn matter(&self, b: Binding) -> Result<u128> {
         match b {
             Binding::Place => Ok(mass(&self.site.ok_or("site missing")?.accounts, self.rules)),
@@ -235,7 +204,6 @@ impl<'a> Scene<'a> {
     }
 }
 
-/// Whether a query holds, and the reading a receipt records for it.
 pub(crate) fn read(q: &Query, s: &Scene) -> Result<(bool, String)> {
     Ok(match q {
         Query::Project { .. } | Query::ProjectDecision | Query::InstitutionDecision | Query::Institution {..} =>
@@ -368,7 +336,6 @@ pub(crate) fn read(q: &Query, s: &Scene) -> Result<(bool, String)> {
             let v = crate::ecology::takes(s.body(*who)?, *class);
             (v, v.to_string())
         },
-        // The address a receipt carries: which part, at which revision.
         Query::Expresses { function } => {
             let actor = s.body(Binding::Actor)?;
             match expressing(actor, function) {
@@ -382,8 +349,6 @@ pub(crate) fn read(q: &Query, s: &Scene) -> Result<(bool, String)> {
     })
 }
 
-/// An expression's value as a scene shows it, a sum over parts reading a
-/// body's living parts.
 fn computed(x: &crate::rules::Expr, s: &Scene) -> Result<i64> {
     let mut read = |r: &Reading| -> Result<i64> {
         match (r, r.who()) {
@@ -406,8 +371,6 @@ fn computed(x: &crate::rules::Expr, s: &Scene) -> Result<i64> {
     x.eval_in(&mut read, &mut draw, &mut parts)
 }
 
-/// The actor's mood, read and never kept: the weights of the needs that
-/// hold for it (ruling 227).
 pub(crate) fn mood(s: &Scene) -> Result<i64> {
     let actor = s.body(Binding::Actor)?;
     let mut total = 0i64;
@@ -419,9 +382,6 @@ pub(crate) fn mood(s: &Scene) -> Result<i64> {
     Ok(total)
 }
 
-/// What eating `amount` takes of a ledger's matter (ruling 287): each
-/// matter account's exact share floored, the units left over going to the
-/// largest remainders, ties in key order. Takes it all when it holds less.
 pub(crate) fn share(ledger: &Ledger, rules: &Rules, amount: u64) -> Ledger {
     let matter: Vec<(&Key, u64)> = ledger
         .iter()
@@ -444,7 +404,6 @@ pub(crate) fn share(ledger: &Ledger, rules: &Rules, amount: u64) -> Ledger {
         .collect();
     let assigned: u128 = taken.iter().map(|t| u128::from(t.1)).sum();
     let mut order: Vec<usize> = (0..taken.len()).collect();
-    // A stable sort keeps key order among equal remainders.
     order.sort_by(|a, b| taken[*b].2.cmp(&taken[*a].2));
     for &i in order.iter().take((wanted - assigned) as usize) {
         taken[i].1 += 1;
@@ -456,53 +415,34 @@ pub(crate) fn share(ledger: &Ledger, rules: &Rules, amount: u64) -> Ledger {
         .collect()
 }
 
-/// The states an effect writes. A crowd's parties stand for every member of
-/// one state at once: the members' shared state changes once for all, and
-/// a ledger they share with others, the site's, carries each of them.
 pub(crate) trait Parties {
-    /// Checks a binding resolves to a ledger, as a transform does before
-    /// it takes or gives anything.
     fn reach(&mut self, who: Binding) -> Result<()>;
-    /// What one member's share of a binding's ledger holds of `key`.
     fn held(&mut self, who: Binding, key: &str) -> Result<u64>;
     fn take(&mut self, who: Binding, key: &str, amount: u64) -> Result<()>;
-    /// Only upkeep reassesses the body's last rent shortfall.
     fn upkeep(&self) -> bool;
-    /// A body payment whose precise part debits a route already decided.
     fn take_parts(&mut self, key: &str, parts: Vec<(PartId, u64)>) -> Result<()>;
     fn give(&mut self, who: Binding, key: &str, amount: u64) -> Result<()>;
     fn body(&mut self, who: Binding) -> Result<&mut Entity>;
-    /// The tick the act is done at.
     fn tick(&self) -> Tick;
-    /// The actor's body and the part the process binds in it.
     fn part(&mut self) -> Result<(&mut Entity, PartId)>;
-    /// Moves a condition at the site.
     fn shift(&mut self, key: &str, delta: i64) -> Result<()>;
-    /// Effective development of this actor, including staged switches.
     fn effective(&self) -> Result<crate::lineage::continuity::EffectiveDevelopment>;
-    /// What a lineage's bodies develop from (ruling 478).
     fn development(&mut self, lineage: &str) -> Result<Development> {
         Err(format!("{lineage}'s bodies cannot grow here"))
     }
-    /// How many of `lineage`'s bodies share the actor's place.
     fn crowd(&self, _lineage: &str) -> u32 {
         0
     }
     fn lineage_trait(&self, _lineage: &str, _key: &str) -> bool {
         false
     }
-    /// A lineage's kingdom, empty where none is known (case 1232).
     fn kingdom(&self, _lineage: &str) -> Key {
         Key::new()
     }
-    /// The part the act's bite landed on, where it bit.
     fn bitten(&self) -> Option<PartId> {
         None
     }
-    /// Bounds what the act gives `who`'s parts from here on, part by part
-    /// (581).
     fn bound(&mut self, who: Binding, caps: crate::anatomy::Caps) -> Result<()>;
-    /// What `who` has room for of `key` within the act's bounds.
     fn room(&mut self, who: Binding, key: &str) -> Result<u64>;
 }
 

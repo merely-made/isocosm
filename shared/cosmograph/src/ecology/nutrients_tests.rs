@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Nutrient axes as a founding rule (D39 model 1): unset it changes nothing,
-//! set it round trips and adds exactly the accounts, sorting and retuned
-//! fixing the module doc names, bad values and worlds are named, and a line's
-//! need is a fixed proportion that differs by line.
-
 use super::*;
 use crate::{bodied::Bodies, directing::Played};
 
@@ -40,7 +32,6 @@ fn unset_founds_and_hashes_as_before() {
     assert!(!a.rules.accounts.contains_key("world:soil-1"));
     assert!(!a.rules.conditions.iter().any(|k| k.starts_with("nutrients:")));
     assert!(a.sites.values().all(|s| s.accounts.keys().all(|k| !k.starts_with("world:soil-"))));
-    // A producer's act is the founded one: two soil, to two tissue.
     let produce = &a.rules.processes["ecology:produce-0"];
     assert!(produce.effects.iter().any(|e| matches!(e, Effect::Transfer { account, amount, .. } if account == "world:soil" && amount == &Amount::Fixed(2))));
 }
@@ -52,7 +43,6 @@ fn it_round_trips_and_adds_the_nutrients_the_sorting_and_nothing_else() {
     assert_eq!(serde_json::from_str::<Founding>(&json).unwrap(), f);
     let (plain, g) = (founding(None).generate().unwrap(), f.generate().unwrap());
     assert_eq!(g.rules.nutrients, Some(Nutrients::default()));
-    // One further nutrient, sorted in three chunks; and a tuned draw of each nutrient for the three lines (two producers, a decomposer) that could bear the organ.
     assert_eq!(g.rules.processes.len(), plain.rules.processes.len() + 3 + 6);
     assert!(g.rules.processes.contains_key("nutrients:tuned-2-1") && !g.rules.processes.contains_key("nutrients:tuned-1-0"), "no grazer draws");
     for chunk in [64, 8, 1] {
@@ -60,7 +50,6 @@ fn it_round_trips_and_adds_the_nutrients_the_sorting_and_nothing_else() {
     }
     assert!(g.rules.accounts.contains_key("world:soil-1") && g.rules.conditions.contains("nutrients:owed-1"));
     for (id, site) in &g.sites {
-        // The soil is as it was founded and the other nutrient is a share of it.
         assert_eq!(site.accounts["world:soil"], plain.sites[id].accounts["world:soil"]);
         let (soil, other) = (site.accounts["world:soil"], site.accounts["world:soil-1"]);
         assert!(other * 100 >= soil * 30 && other * 100 <= soil * 170 + 99, "{other} of {soil}");
@@ -69,7 +58,6 @@ fn it_round_trips_and_adds_the_nutrients_the_sorting_and_nothing_else() {
     assert!(held.len() > 1, "sites differ in what they hold");
     assert_eq!(g.population, plain.population, "the rule gives no body anything");
     assert!(g.rules.validate().is_ok());
-    // Four lines: two producers (0 and 3), which need the nutrients two to one and one to two.
     let takes = |line: u32, account: &str| {
         let p = &g.rules.processes[&format!("ecology:produce-{line}")];
         p.effects.iter().find_map(|e| match e {

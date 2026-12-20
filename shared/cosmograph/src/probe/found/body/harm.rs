@@ -1,11 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::physiology::due;
 use super::*;
 
-/// Inclusive per-world draws. Hazard is a numerator over 64 ticks;
-/// cells and rot are amounts per accepted hit and rotting act.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HarmFounding {
     pub hazard: [u64; 2],

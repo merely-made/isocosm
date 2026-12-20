@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Product policy: native anatomy and actual Ground contacts into Isometer's
-//! shared implicit renderer. No derived pose is written back to the simulation.
 use super::{SiteScene, light};
 use isometer::LightBlock;
 use isometer::render::implicit::{self, Frame};

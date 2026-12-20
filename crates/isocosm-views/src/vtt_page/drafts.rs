@@ -1,5 +1,3 @@
-//! Draft review, separate from the replicated table's action cards.
-
 use cambium::{clickable, el, text};
 
 use crate::{

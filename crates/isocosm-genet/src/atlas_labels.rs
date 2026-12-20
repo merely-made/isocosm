@@ -1,10 +1,3 @@
-//! Cached font-outline preparation for retained atlas callouts.
-//!
-//! The shared atlas leaf deliberately paints only paths. This host adapter
-//! turns caller-supplied font bytes into closed
-//! polygon approximations once per `(text, size, font)` cache entry; motion
-//! then translates those paths in the retained leaf without rebuilding DOM.
-
 use std::sync::Arc;
 
 use ab_glyph::{Font, FontArc, OutlineCurve};
@@ -12,11 +5,6 @@ use cambium::{GraphCanvasAtlasCallout, GraphCanvasAtlasCompoundOutline, GraphCan
 use sceno::{Footprint, Vec2};
 use sprigging::ColorF;
 
-/// Convert simple left-to-right text from caller font bytes into a callout.
-/// It uses glyph lookup, advances and kerning, not full Unicode shaping.
-///
-/// `offset` is measured in leaf pixels from the moving graph node. The caller
-/// caches the returned value by its font-resource identity, text and size.
 pub fn atlas_label_from_font_bytes<Id>(
     id: Id,
     text: &str,
@@ -58,9 +46,6 @@ fn label_width(text: &str, font: &FontArc, scale: f32) -> f32 {
     width.max(1.0)
 }
 
-/// Resolve the platform face that Genet's default `sans-serif` route uses on
-/// the native Windows host, then prepare outlines. The cache belongs to App;
-/// this function performs no repeated IO when its result is retained there.
 pub fn atlas_label_from_default_host_font<Id: Clone>(
     id: Id,
     text: &str,
@@ -93,9 +78,6 @@ fn default_host_font_bytes() -> Result<Vec<u8>, String> {
         .ok_or_else(|| "default sans-serif font bytes unavailable".to_owned())
 }
 
-/// A visible, deliberately plain fallback plate. It preserves a target's
-/// moving presence when the platform font cannot be read; the native button
-/// still announces the complete label to assistive technology.
 fn fallback_callout<Id>(id: Id, text: &str, offset: Vec2) -> GraphCanvasAtlasCallout<Id> {
     let width = (text.chars().count() as f32 * 6.0 + 8.0).max(16.0);
     GraphCanvasAtlasCallout {

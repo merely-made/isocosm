@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::borrowed_section::{Presentation, tests::fixture};
 
@@ -132,7 +129,6 @@ fn viewport_pixels_match_the_original_section_and_refuse_an_unpresented_revision
         .expect("the presented played body has an exact part");
     assert!(leaf.validate_selection(selected));
 
-    // The original loop's Section, framing, pose and roster on the same device.
     let mut old = Section::new(
         &host,
         size[0],
@@ -182,7 +178,6 @@ fn viewport_pixels_match_the_original_section_and_refuse_an_unpresented_revision
     for y in (0..size[1]).step_by(3) {
         for x in (0..size[0]).step_by(3) {
             let mut expected = old.pick_at_pixel([x, y]).unwrap();
-            // Half-size logical leaf at 2x native scale, including pixel centres.
             let (picked, revision) = leaf
                 .pick(
                     ((x as f64 + 0.5) / 2.0, (y as f64 + 0.5) / 2.0),

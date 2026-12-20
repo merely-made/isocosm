@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Saved adventure proposals; native history owns registration and acceptance.
-
 use cosmograph::{Command, Session, schema::{Id, Key, Tick}};
 use cosmograph_overlay::{EventHandle, OrdinaryAccess, Seat};
 use serde::{Deserialize, Serialize};

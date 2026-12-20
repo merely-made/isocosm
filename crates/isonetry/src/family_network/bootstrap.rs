@@ -1,9 +1,3 @@
-//! Bounded, host-authenticated checkpoint delivery over Graphshell resources.
-//!
-//! A join invitation carries the bounded resource descriptor and pinned host
-//! identity. An admitted Graphshell resource request transfers the bytes; the
-//! client verifies the host signature before installing any family state.
-
 use chirograph::{ContentHash, ProjectionSession, ResourceRequest, ResourceResponse};
 use p2panda_core::{
     Body, Header, Operation, VerifyingKey, operation::validate_operation,
@@ -15,10 +9,6 @@ use crate::family::{Checkpoint, FAMILY_FORMAT_VERSION, SessionId, WireLimits};
 const SIGNED_MAGIC: &[u8] = b"ISOCOSM-FAMILY-SIGNED-CHECKPOINT-V1\0";
 const CHECKPOINT_MAGIC: &[u8] = b"ISOCOSM-FAMILY-CHECKPOINT-V1\0";
 
-/// Resource identity carried with the host pin and family session in a join
-/// invitation. It discloses no checkpoint bytes; those travel after admission.
-/// Its projection-session field is invitation metadata, not a field in the
-/// signed p2panda header.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FamilyCheckpointDescriptor {
     pub family_session: SessionId,
@@ -36,11 +26,6 @@ impl FamilyCheckpointDescriptor {
     }
 }
 
-/// A signed checkpoint resource bound to one Graphshell projection session.
-/// It contains the full World and all opaque sections. Expose it only to
-/// invited peers authorized for full World replication; permission to read
-/// one projection alone does not grant that access. The descriptor binds the
-/// delivery session; the signature binds the family checkpoint and host.
 #[derive(Clone, Debug)]
 pub struct FamilyCheckpointResource {
     descriptor: FamilyCheckpointDescriptor,
@@ -48,7 +33,6 @@ pub struct FamilyCheckpointResource {
 }
 
 impl FamilyCheckpointResource {
-    /// Sign and encode a checkpoint under the sole host's key.
     pub fn new(
         checkpoint: &Checkpoint,
         key: &dyn murm_replication::WriterKey,
@@ -103,8 +87,6 @@ impl FamilyCheckpointResource {
         &self.response
     }
 
-    /// Answer only the exact request named in the join descriptor. The caller
-    /// must enforce the full-replication authorization before serving it.
     pub fn respond(&self, request: &ResourceRequest) -> Option<ResourceResponse> {
         (request.session == self.descriptor.projection_session
             && request.resource == self.descriptor.resource)
@@ -112,7 +94,6 @@ impl FamilyCheckpointResource {
     }
 }
 
-/// Authenticate and validate a checkpoint resource before replica install.
 pub fn verify_checkpoint_resource(
     response: &ResourceResponse,
     descriptor: &FamilyCheckpointDescriptor,

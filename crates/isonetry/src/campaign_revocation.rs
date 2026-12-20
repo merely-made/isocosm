@@ -1,6 +1,3 @@
-//! A Gemot membership operation commits one group-wide cutoff assembled
-//! from separately held authoring scopes. Each scope discloses its own list.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use gemot::moot::{
@@ -12,9 +9,6 @@ use super::*;
 use author_journal::PreparedAuthorCut;
 
 impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
-    /// Save the manager's exact acknowledged cut for each bound lane. This
-    /// does not change membership. Gemot approves the returned request and
-    /// distributes its signed result over its normal membership lane.
     pub async fn stage_author_cut(
         &self,
         other_scopes: &[&Self],
@@ -99,8 +93,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
             ));
         }
 
-        // Match a consistent lock order across shared-group revocations. A
-        // working op cannot slip between the captured frontier and the cut.
         let mut guards = Vec::with_capacity(lanes.len());
         for (lane, _) in lanes.values() {
             guards.push(lane.append_gate.lock().await);
@@ -141,8 +133,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
                 frontier,
                 at_ms,
             );
-            // This is recovery data, not authority. Do not sign the actual
-            // membership change until all of its preimages are on disk.
             journal.stage(&cut)?;
             commitment = Some(cut.frontier.commitment(cut.campaign, cut.branch)?);
         }
@@ -155,9 +145,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> CampaignSyncSession<B> {
         })
     }
 
-    /// Retry a staged acknowledgement on the exact same draft lane. The
-    /// journal cannot authorize an edit without matching effective Gemot
-    /// history, and accepting it does not apply another membership change.
     pub async fn restore_author_cuts(
         &self,
         journal: &AuthorRevocationJournal,

@@ -1,5 +1,3 @@
-//! The authoring log's document door, independent of per-operation writes.
-
 use std::{
     collections::BTreeSet,
     sync::{Arc, RwLock, Weak},
@@ -57,9 +55,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> AuthorDoor<B> {
         self.gate.clone()
     }
 
-    /// The desktop imports signed Gemot drops into this store. Shut the
-    /// current streams before an import can commit, then admit only readers
-    /// of its verified result, including when a batch partially succeeds.
     pub(super) async fn import(
         &self,
         lane: &JoinedSpace<CampaignExt>,
@@ -113,8 +108,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> AuthorDoor<B> {
         Ok(*Hash::digest(bytes).as_bytes())
     }
 
-    /// No additional runtime. Once the signed membership cut changes, close
-    /// already-open sync sessions that fail the new cut as well as new dials.
     pub(super) fn follow(
         self: Arc<Self>,
         lane: Weak<JoinedSpace<CampaignExt>>,
@@ -135,11 +128,6 @@ impl<B: Backend + Clone + Send + Sync + 'static> AuthorDoor<B> {
                 let (next_heads, next) = self.read_cut().await;
                 let new_cut = *heads != next_heads && next_heads.is_some();
                 *heads = next_heads;
-                // JoinedSpace catches up when a session opens. Its resync()
-                // only waits for activity to settle; it cannot retry an edit
-                // received before the signed membership or acknowledgement.
-                // Reopen the authoring streams over the same endpoint so the
-                // new verified cut decides their backlog. Play stays joined.
                 if admitted_history || new_cut {
                     self.replace_readers(BTreeSet::new());
                     lane.rejudge();

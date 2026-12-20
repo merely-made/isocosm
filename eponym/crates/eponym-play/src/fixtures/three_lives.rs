@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Authored three-lives data for the borg-generation design receipt.
-//!
-//! This is deliberately fixture data. It is not a profession registry, a
-//! historical generator, or a second body store. The bodies use Mesocosm's
-//! stable `PartId` addresses and the lives use Eponym's continuing identity
-//! types; the binding query receives projections of these facts from callers.
-
 use crate::identity::{BodyRevisionId, SubjectId};
 use crate::{
     AdhesiveResource, AdhesiveSurface, ArrestFallEnvironment, EquipmentFunction,
@@ -383,8 +374,6 @@ pub const MANTLE: PartId = PartId(5);
 pub const FIBRE_GLAND: PartId = PartId(6);
 pub const ADHESIVE_SYMBIONT: PartId = PartId(7);
 
-/// Stable labels used by the native sheet inspector. This is fixture naming,
-/// not a production anatomy vocabulary.
 pub const PART_NAMES: &[(PartId, &str)] = &[
     (PartId(0), "body root"),
     (PartId(1), "gripping limb A"),

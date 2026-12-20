@@ -1,11 +1,3 @@
-//! The overmap surface (C8): travel, marching orders, and map reads.
-//!
-//! Clicking a place only *asks*; the host rolls the navigation, spends the
-//! time, and moves the party, so the view never decides a trip's outcome. Each
-//! pump reads its cheap request flags before touching the world.
-//!
-//! Split out of `main.rs` on 2026-07-24; behavior unchanged.
-
 use super::*;
 
 impl App {
@@ -26,15 +18,8 @@ impl App {
         true
     }
 
-    /// The overmap surface (C8). When the table clicks a place to travel to,
-    /// resolve the trip and move the party. Host-adjudicated, like an action:
-    /// the authority rolls the navigation (`resolve_travel`), spends the time,
-    /// and emits a `TravelResolved` verdict every peer applies. If the party is
-    /// not on the overmap yet, the first click simply places it there.
     pub(crate) fn pump_overmap(&mut self, ctx: &mut Ctx<'_>) {
         if self.refuse_unbound_native_geography(ctx) { return; }
-        // Cheap flag first: this pump runs after every dispatch, and cloning the
-        // world to then discover there is no request would tax every click.
         let (request, remote) = {
             let r = &*ctx.runner;
             let s = r.state();
@@ -54,8 +39,6 @@ impl App {
             let runner = &mut *ctx.runner;
             runner.update(|ui| ui.overmap_travel_request = None);
         }
-        // Only the authority resolves travel. A joined client's click is a look,
-        // not a verdict; routing its request as an ask is a later refinement.
         if remote && !self.net_is_host {
             {
                 let runner = &mut *ctx.runner;
@@ -72,7 +55,6 @@ impl App {
         let from = world.party_at(&party).map(str::to_owned);
 
         let event = match from {
-            // Not on the overmap yet: the first click places the party.
             None => GameEvent::World(WorldEvent::PartyMoved {
                 party: party.clone(),
                 node: to.clone(),
@@ -87,12 +69,6 @@ impl App {
                     return;
                 };
                 let pace = world.pace(&party);
-                // The navigator: a token of the party leads the way, else a bare
-                // sheet (a party with no statted member just travels at base).
-                // The party's navigator (its first token) leads the way, carrying
-                // its sheet and its exploration stance (E3), so Scouting or
-                // Searching colours the trip. A partyless-of-tokens party travels
-                // on a bare sheet at base.
                 let (nav_sheet, stance) = {
                     let s = ctx.runner.state();
                     let tok = s
@@ -146,9 +122,6 @@ impl App {
         self.emit_host_event(ctx, event);
     }
 
-    /// Drain the overmap's pace and stance choices (E1/E3): host-recorded state,
-    /// not a travel resolution. A pace sets the party's marching speed; a stance
-    /// is set on the party's lead token, which the travel rule then reads.
     pub(crate) fn pump_overmap_orders(&mut self, ctx: &mut Ctx<'_>) {
         if self.refuse_unbound_native_geography(ctx) { return; }
         let (pace_req, stance_req, remote) = {
@@ -203,12 +176,8 @@ impl App {
         }
     }
 
-    /// Study the party's maps (E6). Roll the lead token's literacy; on a pass,
-    /// reveal the places just beyond the known frontier, so a lettered party sees
-    /// further than it has walked and a dull-witted one learns nothing.
     pub(crate) fn pump_overmap_read(&mut self, ctx: &mut Ctx<'_>) {
         if self.refuse_unbound_native_geography(ctx) { return; }
-        // Cheap flag first; the world clone below is only for a live request.
         let (read_req, remote) = {
             let r = &*ctx.runner;
             let s = r.state();
@@ -242,7 +211,6 @@ impl App {
                 .find(|t| t.owner.as_deref() == Some(party.as_str()))
                 .and_then(|t| s.map.sheet(t.id).cloned())
         });
-        // Roll the read in a scope so the system borrow ends before emitting.
         let can_read = {
             let Some(system) = self.system.as_mut() else {
                 return;
@@ -266,15 +234,11 @@ impl App {
                 reveal.push(node.to_owned());
             }
         };
-        // The frontier: places one route beyond the ones the party knows.
         for node in &known {
             for (neighbour, _) in full.neighbours(node) {
                 push(neighbour, &mut reveal);
             }
         }
-        // Carried maps: a `map` item in the party's packs shows named places
-        // (`ItemInstance::revealed_places`). Reading one is how a bought or looted
-        // chart hands over somewhere far off the party has never been near.
         {
             let runner = &*ctx.runner;
             let s = runner.state();
@@ -298,8 +262,6 @@ impl App {
             }
             return;
         }
-        // One authority step for the whole read, not one per place: a chart that
-        // discloses a dozen sites should cost one fog recompute, not twelve.
         let count = reveal.len();
         self.emit_host_events(
             ctx,

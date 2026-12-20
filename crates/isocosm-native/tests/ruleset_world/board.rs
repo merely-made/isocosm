@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use chirograph::{IntentInvocation, IntentResult, PortableCardV1, ResourceRequest};
 use cosmograph_host::world::World;
@@ -165,7 +162,6 @@ fn catalog_is_edition_bound_and_gm_only() {
 }
 
 fn export(host: &FamilyHost, var: &str) {
-    // Optional host capture input. Never overwrite an existing campaign.
     if let Some(path) = std::env::var_os(var) {
         let world = host
             .read(|session, sections| World::with_sections(session.clone(), sections.clone()))
@@ -225,8 +221,6 @@ fn cast_at_structure(overhang: bool) {
             to: MatterTo::Carver,
         })
         .unwrap();
-    // A vertical cut can heap the broken cells directly below the
-    // remaining column. The overhang, in contrast, has free space below.
     let aim = if overhang {
         b.session
             .command(Command::Edit {

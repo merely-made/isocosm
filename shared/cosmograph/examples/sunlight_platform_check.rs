@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{Execution, Founding, Session, light::SunRules, rules::year_ticks};
 
 fn witness() -> u64 {

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What `--help` prints.
-
 pub const HELP: &str = "\
 mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
 

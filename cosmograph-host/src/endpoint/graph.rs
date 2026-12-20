@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The world as one graph (case 1038): regions and sites as clusters with
-//! route edges, opening into resident stored groups (the far aggregates,
-//! Processes 6), their kin and relations, and the locations and polities the
-//! ladder reads. A closed cluster is a sceno fold behind its own card; a
-//! filter narrows the graph by domain (Naming 3: "filter", never "lens").
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use chirograph::IntentEffect;
@@ -19,7 +10,6 @@ use super::disclosure::{Folded, Item, NULL, action, card, value};
 pub const OPEN: &str = "cosmograph.open";
 pub const CLOSE: &str = "cosmograph.close";
 
-/// The domains a filter keeps (case 1038).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Domain { Geography, Ecology, Society, Polities }
 
@@ -36,10 +26,8 @@ impl Domain {
     pub fn parse(word: &str) -> Option<Self> { Self::ALL.into_iter().find(|d| d.word() == word) }
 }
 
-/// The viewer's curation of the graph: what is opened and what is kept.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct View {
-    /// Opened clusters by id; regions start open, sites closed.
     pub opened: BTreeSet<String>,
     pub closed: BTreeSet<String>,
     pub domains: BTreeSet<Domain>,
@@ -60,7 +48,6 @@ impl View {
     fn keeps(&self, domain: Domain) -> bool { self.domains.contains(&domain) }
 }
 
-/// One graph: its items, edges (from, to, kind) and folds.
 #[derive(Default)]
 pub struct Graph {
     pub items: Vec<Item>,
@@ -76,20 +63,17 @@ fn toggle(view: &View, id: &str, what: &str) -> chirograph::AdvertisedAction {
     }
 }
 
-/// The stored group holding `entity`, by its first id.
 fn group_of(session: &Session, entity: Id) -> Option<Id> {
     let groups = &session.sim.state().population.groups;
     let (&first, group) = groups.range(..=entity).next_back()?;
     (entity - first < group.count).then_some(first)
 }
 
-/// The graph of `session` under `view`; `acts` are offered on each group.
 pub fn graph(session: &Session, view: &View, acts: &[chirograph::AdvertisedAction]) -> Graph {
     let sim = &session.sim;
     let state = sim.state();
     let mut g = Graph::default();
     let regions = regions(sim);
-    // Per site: its region and its resident groups' ids.
     let mut region_of = BTreeMap::new();
     for region in &regions {
         let id = format!("region:{}", region.sites.first().copied().unwrap_or_default());
@@ -101,7 +85,6 @@ pub fn graph(session: &Session, view: &View, acts: &[chirograph::AdvertisedActio
     }
     let shown_sites: BTreeSet<Id> = if view.keeps(Domain::Geography) { state.sites.keys().copied().collect() }
         else { BTreeSet::new() };
-    // Regions, each a cluster of sites.
     if view.keeps(Domain::Geography) {
         for region in &regions {
             let id = format!("region:{}", region.sites.first().copied().unwrap_or_default());
@@ -109,11 +92,9 @@ pub fn graph(session: &Session, view: &View, acts: &[chirograph::AdvertisedActio
             values.extend(region.biomass.iter().map(|(level, m)| value(level.as_str(), m)));
             g.items.push(Item { id: id.clone(), card: card(format!("Region {}", &id[7..]), values,
                 &["region"]), actions: vec![toggle(view, &id, "region")] });
-            // The world card holds its regions, so the force law keeps it with them.
             g.links.push(("world".into(), id.clone(), "holds"));
         }
     }
-    // Sites, with their routes and their region.
     for &site in &shown_sites {
         let at = &state.sites[&site];
         let id = format!("site:{site}");
@@ -129,7 +110,6 @@ pub fn graph(session: &Session, view: &View, acts: &[chirograph::AdvertisedActio
         }
         if let Some(region) = region_of.get(&site) { g.links.push((id, region.clone(), "in-region")); }
     }
-    // Resident stored groups: every group of a shown site's residents.
     let mut shown_groups = BTreeSet::new();
     if view.keeps(Domain::Ecology) {
         for (&site, firsts) in &residents {
@@ -137,7 +117,6 @@ pub fn graph(session: &Session, view: &View, acts: &[chirograph::AdvertisedActio
                 let group = &state.population.groups[&first];
                 let e = &group.entity;
                 let named = sim.name_of(first).filter(|_| group.count == 1);
-                // The lineage key's last part keeps a small card's title readable.
                 let short = e.lineage.rsplit(':').next().unwrap_or(&e.lineage);
                 let title = named.map(str::to_owned).unwrap_or_else(|| format!("{short} ×{}", group.count));
                 let badges: &[&str] = if named.is_some() { &["group", "denizen"] } else { &["group"] };
@@ -151,7 +130,6 @@ pub fn graph(session: &Session, view: &View, acts: &[chirograph::AdvertisedActio
             }
         }
     }
-    // Kin and relations between shown groups.
     if view.keeps(Domain::Society) {
         let mut seen = BTreeSet::new();
         for r in &state.relations {
@@ -172,7 +150,6 @@ pub fn graph(session: &Session, view: &View, acts: &[chirograph::AdvertisedActio
     g
 }
 
-/// Locations at their sites, and polities with their claims and members.
 fn society(session: &Session, view: &View, sites: &BTreeSet<Id>, groups: &BTreeSet<Id>, g: &mut Graph) {
     let state = session.sim.state();
     if view.keeps(Domain::Society) {
@@ -204,8 +181,6 @@ fn society(session: &Session, view: &View, sites: &BTreeSet<Id>, groups: &BTreeS
     }
 }
 
-/// Closed clusters fold behind their card: a closed region holds its sites
-/// and their residents; a closed site in an open region holds its residents.
 fn fold(view: &View, regions: &[cosmograph::directing::readings::Region], residents: &BTreeMap<Id, Vec<Id>>,
     g: &mut Graph) {
     let shown: BTreeSet<&str> = g.items.iter().map(|i| i.id.as_str()).collect();

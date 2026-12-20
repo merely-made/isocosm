@@ -1,25 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The minimap adapter: who holds where, disclosed as a score.
-//!
-//! # The cells are simulation truth
-//!
-//! `Places::at` assigns a position to its nearest site; `Arrangement::Hulls`
-//! partitions by the same rule. So the cells a solved minimap scene draws are
-//! **exactly** the regions the world itself reasons with, not a cartographer's
-//! approximation of them. A congruence test holds the two rules together.
-//!
-//! # Dominance is derived, never stored
-//!
-//! Which lineage holds a region is read off the living roster at projection
-//! time, the same discipline as capability, temperament, and the possibility
-//! space: a stored verdict drifts from the facts it was drawn from, and a
-//! derived one cannot.
-
 use std::collections::BTreeMap;
 
 use cosmograph::schema::{Id, Key};
@@ -32,12 +10,8 @@ use sprigging::ColorF;
 
 pub const MINIMAP_ADAPTER: &str = "mesocosm";
 
-/// The map's half extent, in its own units.
 const EXTENT: f32 = 64.0;
 
-/// Where each site sits on the map: its column and row where the founding
-/// laid a map (783), scaled into the map's extent; on a ring in site order
-/// otherwise.
 pub fn site_points(sim: &Simulation) -> BTreeMap<Id, Vec2> {
     let sites = &sim.state().sites;
     let laid: BTreeMap<Id, [u32; 2]> = sites
@@ -72,7 +46,6 @@ pub fn minimap_score(sim: &Simulation) -> Score {
     minimap_score_of(&site_points(sim).into_iter().collect::<Vec<_>>())
 }
 
-/// The score over sites already placed.
 pub fn minimap_score_of(points: &[(Id, Vec2)]) -> Score {
     let mut score = Score::new(Arrangement::Hulls(Hulls {
         origin: Vec2::ZERO,
@@ -101,7 +74,6 @@ pub fn minimap_scene(sim: &Simulation) -> Scene {
     scenomise::solve(&minimap_score(sim))
 }
 
-/// Each site's most numerous living lineage, ties to the lower key.
 pub fn dominant_lineages(sim: &Simulation) -> BTreeMap<Id, Option<Key>> {
     let s = sim.state();
     let mut count: BTreeMap<(Id, Key), u64> = BTreeMap::new();
@@ -144,17 +116,10 @@ fn hsl(h: f32, s: f32, l: f32) -> (f32, f32, f32) {
     (r + m, g + m, b + m)
 }
 
-/// The whole minimap, assembled: solved scene, resolved tints, player mark.
-///
-/// The one call a host makes per refresh. Tint resolution walks scene regions
-/// back through their member's source ref, so the leaf never learns what a
-/// place is.
 pub fn minimap_leaf(sim: &Simulation, played: Option<Id>) -> crate::leaf::MinimapLeaf {
     minimap_leaf_holding(sim, played, &[])
 }
 
-/// The marks a held surface leaves on the map: a ring at each site whose
-/// ground holds it, stronger for more, and a diamond where bodies carry it.
 pub fn hold_marks(sim: &Simulation, surfaces: &[Key]) -> Vec<crate::leaf::HoldMark> {
     let holds = crate::held_map::site_holds(sim, surfaces);
     let points = site_points(sim);
@@ -167,12 +132,6 @@ pub fn hold_marks(sim: &Simulation, surfaces: &[Key]) -> Vec<crate::leaf::HoldMa
     })).collect()
 }
 
-/// [`minimap_leaf`] with the marks of the surface lineages a participant
-/// holds. The player mark is simply absent for a holder with no body, and
-/// the map still shows: it asks nothing of a played critter.
-///
-/// # Panics
-/// A scene region names a source that is not a site, which the score cannot make.
 pub fn minimap_leaf_holding(sim: &Simulation, played: Option<Id>, surfaces: &[Key])
     -> crate::leaf::MinimapLeaf {
     let scene = minimap_scene(sim);

@@ -1,17 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What the played critter has learned and how the world's lines regard the
-//! player, in words. The sim answers both; this only names and ranks them.
-
 use cosmograph::directing::{policy::{Leaning, LineagePolicy, UNIT}, readings};
 use cosmograph::{rules::{Query, Rules}, schema::Id, simulation::Simulation};
 
-/// How many of each the panel names.
 const NAMED: usize = 3;
 
-/// `rows` strongest first, ties by name, each name once at its strongest, cut
-/// to what the panel names.
 fn strongest<N: Ord + Clone>(mut rows: Vec<(N, i64)>) -> Vec<(N, i64)> {
     rows.sort_by(|a, b| b.1.abs().cmp(&a.1.abs()).then_with(|| a.0.cmp(&b.0)));
     let mut named = std::collections::BTreeSet::new();
@@ -20,7 +11,6 @@ fn strongest<N: Ord + Clone>(mut rows: Vec<(N, i64)>) -> Vec<(N, i64)> {
     rows
 }
 
-/// An act's process key as a player reads it: `ecology:feed-1` is `feed`.
 fn act(key: &str) -> &str {
     let name = key.rsplit(':').next().unwrap_or(key);
     match name.rsplit_once('-') {
@@ -29,8 +19,6 @@ fn act(key: &str) -> &str {
     }
 }
 
-/// A need by what it measures: a founding grades hunger over several needs,
-/// and only the catalogue's own have keys.
 fn need(rules: &Rules, query: &Query, key: &str) -> String {
     match query {
         query if cosmograph::needs::hunger(rules, query) => "hunger".into(),
@@ -39,8 +27,6 @@ fn need(rules: &Rules, query: &Query, key: &str) -> String {
     }
 }
 
-/// What `critter`'s own experience has added to its line's mind, strongest
-/// first. None where the world keeps no learning.
 pub fn learned_words(sim: &Simulation, critter: Id) -> Option<String> {
     let delta = readings::learned::learned(sim, critter)?;
     let rules = &sim.genesis().rules;
@@ -60,8 +46,6 @@ pub fn learned_words(sim: &Simulation, critter: Id) -> Option<String> {
         .collect::<Vec<_>>().join(", "))
 }
 
-/// How the lines regard `participant`, strongest first. None where the world
-/// keeps no regard.
 pub fn regard_words(sim: &Simulation, participant: Id) -> Option<String> {
     sim.genesis().rules.directing_ref().regard?;
     let held = readings::known::regard(sim, participant);

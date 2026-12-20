@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! VTT admission metadata beside the mode's existing uninterpreted game data.
-//! Native history/body/control remain exclusively in the borrowed Session.
-
 use super::{CharacterAdmission, CharacterControl, CharacterPlacement, ControlBinding,
     PositionBinding, RecipeBinding, admit_character, submit_contract_assertions,
     placement::{place_character, take_character}};
@@ -31,8 +25,6 @@ const SPATIAL_VERSION: u32 = 15;
 const SEATS_VERSION: u32 = 16;
 const SPATIAL_ADMISSION_VERSION: u32 = 4;
 
-/// The actual host input after its DM/seat/current-subject checks. Assertions
-/// precede the character admissions, which name their existing authored keys.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AdmissionBatch {
@@ -49,8 +41,6 @@ pub struct AdmissionBatch {
     pub spatial: Vec<super::placement::CharacterSpatialPlacement>,
 }
 
-/// One game input. A table's bytes arrive as its JSON; an intent's payload as
-/// canonical CBOR, decoded by the endpoint (Mere engine split D237).
 #[derive(Serialize, Deserialize)]
 #[serde(untagged)]
 pub(crate) enum Input { Assertions(Vec<Assertion>), Admissions(AdmissionBatch), Play(VttIntentEnvelope),
@@ -70,11 +60,8 @@ pub struct GameBindings {
     characters: BTreeMap<Key, RecipeBinding>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     positions: BTreeMap<Key, PositionBinding>,
-    /// Keyed by the controlled body, since a participant may play several
-    /// (1065); earlier saves keyed it by participant and are re-keyed on read.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     controls: BTreeMap<Id, ControlBinding>,
-    /// The prior table/game payload stays byte-exact and grants no authority.
     payload: Vec<u8>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     downtime: BTreeMap<Key, super::time::Proposal>,
@@ -82,8 +69,6 @@ pub struct GameBindings {
     time_holds: Vec<super::time::Hold>,
     #[serde(default, skip_serializing_if = "is_zero")]
     roster_revision: u64,
-    /// Absent is unconfigured, including historical games. Explicitly empty
-    /// is an authored roster with no player holds, never a transient seat cut.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     shared_players: Option<BTreeSet<Id>>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -102,7 +87,6 @@ pub struct GameBindings {
     project_carry: BTreeMap<Key, super::items::ProjectCarryPolicy>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     composed_storylets: Vec<super::storylets::ComposedStoryletRecord>,
-    /// Absent is a table from before grants (case 1059).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     seats: Option<super::seats::Seats>,
 }
@@ -143,8 +127,6 @@ impl GameBindings {
             { return Err("unsupported VTT character binding version".into()); }
             Ok(game)
         } else {
-            // The previous product payload has no bindings owned by this
-            // format. Preserve it without guessing its schema or migration.
             Ok(Self { version:VERSION, characters:BTreeMap::new(), positions:BTreeMap::new(),
                 controls:BTreeMap::new(), payload:bytes.to_vec(), downtime:BTreeMap::new(),
                 time_holds:Vec::new(), roster_revision:0, shared_players:None, journeys:BTreeMap::new(),
@@ -331,16 +313,11 @@ impl GameBindings {
     }
 }
 
-/// Returns native accepted state plus product bytes for World::product_game.
-/// The caller publishes the pair atomically; failure changes neither input.
-/// Existing assertion arrays retain their old behavior and exact game bytes.
 pub fn submit_game(session: &mut Session, game: Vec<u8>, bytes: &[u8])
     -> Result<(String, Vec<u8>), String> {
     submit(session, game, bytes, None)
 }
 
-/// Actual DM access supplies its native participant identity; owner metadata
-/// is not a substitute. The shared host admits the seat before calling here.
 pub fn submit_game_as(session: &mut Session, game: Vec<u8>, bytes: &[u8], dm: Id)
     -> Result<(String, Vec<u8>), String> {
     if !session.sim.state().population.get(dm).is_some_and(cosmograph::directing::is_participant) {
@@ -349,22 +326,16 @@ pub fn submit_game_as(session: &mut Session, game: Vec<u8>, bytes: &[u8], dm: Id
     submit(session, game, bytes, Some(dm))
 }
 
-/// The actual shared host supplies its already admitted seat and native cut.
-/// Player play is separate from DM assertion/body/control authoring.
 pub fn submit_game_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: OrdinaryAccess)
     -> Result<(String, Vec<u8>), String> {
     submit_game_access_with_roster(session, game, bytes, access, None)
 }
 
-/// A time input requires an explicit host-authenticated roster. Other table
-/// inputs retain their existing access and byte-preservation behavior.
 pub fn submit_game_access_with_roster(session: &mut Session, game: Vec<u8>, bytes: &[u8],
     access: OrdinaryAccess, roster: Option<&super::time::Roster>) -> Result<(String, Vec<u8>), String> {
     submit_access(session, game, bytes, access, roster, roster.is_none())
 }
 
-/// Standalone table peers are the external authority. These inputs cannot
-/// author or fall back to the shared host's local roster metadata.
 pub fn submit_external_table_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: OrdinaryAccess)
     -> Result<(String, Vec<u8>), String> {
     submit_access(session, game, bytes, access, None, false)
@@ -376,12 +347,10 @@ fn submit_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: Ord
     super::seats::require_held(&game, access)?;
     let input: Input = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
     let accepted = dispatch(session, game, input, access, roster, shared)?;
-    // Whatever the input set moving (a dropped carry, an edit) settles now.
     super::hunks::settle(session)?;
     Ok(accepted)
 }
 
-/// Admit an input against the current shared table, including edition state.
 #[cfg(feature = "endpoint")]
 pub(crate) fn submit_game_input(session: &mut Session, sections: &BTreeMap<String, Vec<u8>>,
     input: Input, access: OrdinaryAccess)
@@ -409,8 +378,6 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
     match input {
         Input::Seat(input) if shared => super::seats::submit(session, game, access, &input),
         Input::Seat(_) => Err("standalone table seats are the external host's".into()),
-        // Where the caller cannot say whether an initiative runs, a
-        // player's own hand is held as in one: only granted rights.
         Input::Edit(input) => super::submit_edit(session, game, access, &input, true),
         Input::Location(input) => super::party::submit_location(session, game, access, &input),
         Input::Statement(input) => super::party::submit_statement_source(session, game, access, &input),

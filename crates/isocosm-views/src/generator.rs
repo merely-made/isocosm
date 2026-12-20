@@ -1,5 +1,3 @@
-//! Host-only preview surface for W2 generator records.
-
 use cambium::{clickable, el, text};
 use isocosm_campaign::GenValue;
 
@@ -101,9 +99,6 @@ fn proposal_details(value: &GenValue) -> Vec<String> {
     details
 }
 
-/// The first preview-table slice uses the bundled demo item generator. The
-/// panel is still record-driven: generator execution and commit live in the
-/// desktop host, and player clients never receive this draft state.
 pub fn generator_overlay(ui: &UiState) -> Option<UiChild> {
     if !ui.generator_open {
         return None;
@@ -112,7 +107,6 @@ pub fn generator_overlay(ui: &UiState) -> Option<UiChild> {
         return Some(crate::native_pack::overlay(ui));
     }
     let Some(choice) = ui.selected_generator() else {
-        // No generator pack: the panel still offers the quick-start worlds.
         let quickstarts = founding::quickstarts(ui);
         if quickstarts.is_empty() { return None; }
         let mut body = founding::edition_selection(ui);

@@ -1,9 +1,3 @@
-# Traits, part three: metabolism and behaviour.
-#
-# Prototype vocabulary from the Mesocosm lineage rounds plan (D37, D38).
-# Founding maps runnable traits onto body parts. A fixing organ's light_response
-# gives open and covered yield in quarters of an ordinary sunlit cell.
-
 schema = 1
 owner = "cosmograph catalog"
 consumer = "cosmograph::catalog and cosmograph::repertoire"

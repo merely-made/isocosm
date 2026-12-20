@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Which camera the played body is seen through (cases 1131, 1140, 1143):
-//! the overview, over the shoulder, or first person. Host state like the
-//! camera mode and the pan, never a world fact, so it reaches no queue and
-//! no hash.
-
 use isometer::core::PartId;
 use isometer::View;
 
@@ -16,7 +5,6 @@ use super::Host;
 use crate::section::perspective::{self, Looking};
 
 impl Host {
-    /// What the picture is asked to look through this frame.
     pub(super) fn looking(&self) -> Looking {
         if self.view == View::Overview {
             return Looking::overview();
@@ -24,7 +12,6 @@ impl Host {
         Looking { view: self.view, sensing: self.sensing(), heading: self.heading(), height: self.height() }
     }
 
-    /// How tall the played body stands, in cells.
     fn height(&self) -> f32 {
         self.scene.as_ref()
             .and_then(|scene| scene.body(scene.played?))
@@ -34,16 +21,12 @@ impl Host {
             })
     }
 
-    /// The played body's most sensing part, by the sim.
     fn sensing(&self) -> Option<PartId> {
         let sim = self.runtime.sim();
         let played = self.runtime.critter()?;
         cosmograph::anatomy::sensing_part(sim.state().population.get(played)?)
     }
 
-    /// What the perspective views face. A body with a saved physical root
-    /// faces its yaw; the coarse picture gives a body no facing, so it takes
-    /// the way the overview looks, which Z and V turn.
     fn heading(&self) -> [f32; 3] {
         let scene = self.scene.as_ref();
         if let Some(physical) = scene
@@ -72,9 +55,6 @@ mod tests {
         host
     }
 
-    /// The key cycles the three views and back, and the world does not
-    /// notice: the state hash, tick and revision are unchanged through a
-    /// full cycle, and the overview it returns to asks for what it left.
     #[test]
     fn the_view_key_cycles_three_views_and_writes_no_world_state() {
         let mut host = bench_host();
@@ -93,8 +73,6 @@ mod tests {
         assert_eq!(format!("{:?}", host.looking()), overview, "the overview is the one left");
     }
 
-    /// First person stands the eye on the played body and draws a copy of it
-    /// with parts at or above the eye severed; the world's body stays whole.
     #[test]
     fn first_person_draws_a_copy_of_the_body_below_its_eye() {
         let mut host = bench_host();

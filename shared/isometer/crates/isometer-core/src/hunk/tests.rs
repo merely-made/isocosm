@@ -1,13 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! H1's checks over seeded draws (hunks plan), each beside a control.
-
 use super::*;
 use crate::Yaw;
 use crate::ground::AIR;
 
-/// The sim's draw, byte for byte, so these tests draw as the lift does.
 fn draw(seed: u64, domain: &str, values: &[u64]) -> u64 {
     let mut hash = Sha256::new();
     hash.update(seed.to_le_bytes());
@@ -69,7 +63,6 @@ fn the_cube_rotations_close_and_invert() {
             }
         }
     }
-    // Control: a reflection is not among them.
     assert!(CubeRotation::from_matrix([[-1, 0, 0], [0, 1, 0], [0, 0, 1]]).is_none());
 }
 
@@ -92,9 +85,6 @@ fn every_yaw_maps_onto_a_cube_rotation_without_loss() {
     assert_ne!(CubeRotation::from_yaw(Yaw::Quarter), CubeRotation::IDENTITY);
 }
 
-/// The error of `ours` against the exact `p / |p|` in Q30, in units, as
-/// `(numerator, denominator)`: within `tol` units when `numerator <= tol *
-/// denominator` plus the floor of the reference's square root.
 fn within(ours: Quat, p: [i128; 4], tol: i128) -> bool {
     let sum: u128 = p.iter().map(|v| v.unsigned_abs().pow(2)).sum();
     let s = sum.isqrt() as i128;
@@ -124,12 +114,9 @@ fn quat_compose_and_rotate_match_an_exact_reference() {
             aw * by - ax * bz + ay * bw + az * bx,
             aw * bz + ax * by - ay * bx + az * bw,
         ];
-        // Two roundings: the shift, then the renormalization.
         assert!(within(a.compose(b), exact, 2), "{a:?} {b:?}");
-        // Control: the inner quat alone is not the product.
         nontrivial += u32::from(!within(b, exact, 2));
 
-        // Rotation: the exact rational R(q) v / |q|², R in homogeneous form.
         let v = drawn_vector(1303, i, 1 << 22);
         let n: i128 = a.parts().iter().map(|c| i128::from(*c).pow(2)).sum();
         let (w, x, y, z) = (aw, ax, ay, az);
@@ -177,7 +164,6 @@ fn the_canonical_sign_is_stable_under_a_round_trip() {
         assert_eq!(q.conjugate().conjugate(), q);
         let bytes = postcard::to_allocvec(&q).unwrap();
         assert_eq!(postcard::from_bytes::<Quat>(&bytes).unwrap(), q);
-        // Control: a negated quat is not itself canonical.
         assert!(!negated.is_canonical() || negated == q);
     }
     let half_turn = Quat {
@@ -203,12 +189,10 @@ fn each_cube_rotation_is_its_own_quats_nearest_and_ties_go_low() {
         let q = r.quat();
         assert!(q.is_canonical());
         assert_eq!(CubeRotation::nearest(q), r);
-        // The quat rotates as the permutation does, within a unit.
         let v = [1 << 20, -(3 << 18), 5 << 17];
         let (exact, near) = (r.apply(v), q.rotate(v).unwrap());
         assert!((0..3).all(|k| exact[k].abs_diff(near[k]) <= 1), "{r:?}");
     }
-    // Zero meets every rotation equally: the lowest index.
     assert_eq!(
         CubeRotation::nearest(Quat {
             w: 0,
@@ -218,7 +202,6 @@ fn each_cube_rotation_is_its_own_quats_nearest_and_ties_go_low() {
         }),
         CubeRotation::IDENTITY
     );
-    // (1, 1, 1, 0) is exactly as near the two thirds-turns (½, ½, ½, ±½).
     let h = (ONE / 2) as i32;
     let pair: Vec<_> = CubeRotation::all()
         .filter(|r| {
@@ -235,7 +218,6 @@ fn each_cube_rotation_is_its_own_quats_nearest_and_ties_go_low() {
     };
     assert_eq!(CubeRotation::nearest(tie), pair[0]);
     assert!(pair[0] < pair[1]);
-    // Over draws, nearest is the brute-force first maximum.
     for i in 0..200 {
         let q = drawn_quat(1305, i);
         let best = CubeRotation::all()
@@ -260,7 +242,6 @@ fn a_content_address_is_one_digest_on_every_target() {
         .map(|b| format!("{b:02x}"))
         .collect();
     assert_eq!(hex, RECORDED);
-    // Control: one cell changed is other content.
     let first = content.solid().next().unwrap().0;
     let changed = HunkContent::from_fn(
         content.size,
@@ -322,8 +303,6 @@ fn a_resting_footprint_is_its_voxels_mapped_cell_for_cell() {
             let v = local.map(|c| u32::try_from(c).unwrap());
             assert_eq!(content.get(v), *m);
         }
-        // Controls: a sub-cell origin breaks the resting rule, and a moving
-        // hunk has no footprint.
         hunk.placement.at[i as usize % 3] += 1;
         assert!(!hunk.keeps_rest() && hunk.footprint(&content).is_none());
         hunk.rest = Rest::Moving;

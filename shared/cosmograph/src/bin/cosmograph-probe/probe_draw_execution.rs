@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! One independent draw, with the original arm order and first-draw checks.
-
 use super::{Options, arm, report::*};
 use cosmograph::probe::{REFUSED, readings, run_exact, run_exact_traced};
 use std::collections::BTreeSet;

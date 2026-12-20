@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Mesocosm's product-owned adapter from authoritative [`Ground`] bricks to
-//! Nisus voxel mechanics (renamed from conatus-voxel 2026-08-28).
-//!
-//! `Ground` remains the serialized authority. This profile keeps disposable
-//! Conatus chunks beside it so spatial consumers can share patch, dirty-region,
-//! and occupancy lowering without placing a second voxel record in the world.
-
 use std::{
     collections::{BTreeMap, BTreeSet},
     error::Error,
@@ -64,8 +51,6 @@ impl GroundVoxelUpdate {
 pub struct GroundVoxelProfile {
     source_revision: u64,
     chunks: BTreeMap<GroundChunkKey, VoxelChunk<u8>>,
-    /// Materials read as unoccupied beside air: a world's fluids, which a
-    /// body floats in rather than stands on (destructible volumes brief §9).
     fluids: Vec<u8>,
 }
 
@@ -89,7 +74,6 @@ impl GroundVoxelProfile {
         })
     }
 
-    /// The same profile with `fluids` read as unoccupied, as air is.
     #[must_use]
     pub fn with_fluids(mut self, fluids: impl IntoIterator<Item = u8>) -> Self {
         self.fluids = fluids.into_iter().filter(|m| *m != AIR).collect();
@@ -98,7 +82,6 @@ impl GroundVoxelProfile {
         self
     }
 
-    /// Whether a cell of `material` is occupied: neither air nor a fluid.
     pub fn occupies(&self, material: u8) -> bool {
         material != AIR && self.fluids.binary_search(&material).is_err()
     }
@@ -111,19 +94,10 @@ impl GroundVoxelProfile {
         self.chunks.get(&key)
     }
 
-    /// Every resident chunk with its key, in key order, so a derived
-    /// consumer (the tactile projection) can lower the whole profile
-    /// without re-reading `Ground`.
     pub fn chunks(&self) -> impl ExactSizeIterator<Item = (GroundChunkKey, &VoxelChunk<u8>)> {
         self.chunks.iter().map(|(key, chunk)| (*key, chunk))
     }
 
-    /// Synchronize one already-accepted `Ground` revision into the disposable
-    /// Conatus view.
-    ///
-    /// `expected_source_revision` is the product authority gate. Conatus chunk
-    /// revisions remain local mechanics and may advance at a different rate
-    /// from the global `Ground` revision.
     pub fn sync(
         &mut self,
         expected_source_revision: u64,

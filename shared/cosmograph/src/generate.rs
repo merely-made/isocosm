@@ -1,16 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use crate::{Result, population::Population, rules::*, schema::*, simulation::Genesis};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The fewest members a generated world founds each lineage with (1090,
-/// 1106).
 pub const FOUNDING_FLOOR: u64 = 6;
 
-/// The declared, versioned generator domain, saved with every bench receipt.
-/// Generated topology, metabolic wiring, stocks and cadence all vary.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Founding {
     pub seed: u64,
@@ -23,103 +16,60 @@ pub struct Founding {
     pub period_max: u64,
     pub base_unit_micrometres: u64,
     pub ecology: bool,
-    /// The world map's geometry and skeleton (ruling 398). Absent in
-    /// foundings without one, which serialize and hash as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map: Option<crate::map::Layout>,
-    /// An authored world whose pressures every site takes at founding
-    /// (ruling 272). Absent in foundings without one, which serialize and
-    /// hash as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preset: Option<crate::preset::Preset>,
-    /// Bodies for flora and fauna, drawn within these bounds (rulings 525
-    /// and 550). Absent in foundings without them, which serialize and hash
-    /// as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bodies: Option<crate::bodied::Bodies>,
-    /// The lineage a player plays (rulings 682 and 683), which deliberates.
-    /// Absent in foundings without one, which serialize and hash as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub played: Option<crate::directing::Played>,
-    /// How this world's deliberative individuals weigh their own feeding and injury sites.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub place_memory: Option<crate::rules::PlaceMemory>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub affinity: Option<Affinity>,
-    /// The rates a generated ecology runs at (ruling 907). Stock unless a
-    /// preset is named; stock foundings serialize and hash as before.
     #[serde(default, skip_serializing_if = "crate::ecology::Rates::is_stock")]
     pub ecology_rates: crate::ecology::Rates,
-    /// The ways of living a generated ecology's lineages take; levels
-    /// unless named, which serialize and hash as before.
     #[serde(default, skip_serializing_if = "crate::ecology::Web::is_levels")]
     pub web: crate::ecology::Web,
-    /// Selects the protected-root and feeding-port experiment for a world-time ecology.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub experimental_food_contract: bool,
-    /// Producers' young lie dormant (cases 1192 to 1197), in a world-time
-    /// ecology of sensing bodies. Absent, which serializes and hashes as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dormancy: Option<crate::rules::Dormancy>,
-    /// Rates scaled by adult body mass (case 1148), in a bodied ecology.
-    /// Absent, which serializes and hashes as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mass_law: Option<crate::ecology::MassLaw>,
-    /// Limits on consumers of the living: fullness and a per-site ceiling,
-    /// in a bodied stock or A1 ecology. Absent, which serializes and hashes
-    /// as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limits: Option<crate::ecology::Limits>,
-    /// Dead bodies give their matter to the site's soil at a slow rate,
-    /// without a decomposer, in a stock or A1 ecology. Absent, which
-    /// serializes and hashes as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rot: Option<crate::ecology::Rot>,
-    /// Dead flesh ages to toxic and an untolerated bite harms instead of
-    /// being refused (`ecology::spoilage`). Absent, it hashes as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spoilage: Option<crate::ecology::Spoilage>,
-    /// Catalog parts lowered to kinds lines reach by edit and drift (D37), `repertoire`. Absent, it hashes as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repertoire: Option<crate::repertoire::Repertoire>,
-    /// Tough plant matter and dead matter in classes (`ecology::categories`). Absent, it hashes as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub categories: Option<crate::ecology::Categories>,
-    /// Armour, contact harm and glands, each at a cost (`ecology::guard`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guard: Option<crate::ecology::Guard>,
-    /// Young grow from the line's current recipe (D40, `inherit`). Unset, they copy their parent and it hashes as before.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub inherit: bool,
-    /// Percent chance of a bounded heritable change at each variable body region.
     #[serde(default, skip_serializing_if = "crate::schema::is_zero_u8")]
     pub inherited_variation: u8,
-    /// Opt in to local reserve upkeep (1339), in milligrams carried per cell
-    /// per tick. Requires a world with separate reserve and tissue accounts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub local_reserve: Option<u64>,
-    /// Cohort folding policy at founding.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub population_bands: Option<crate::band::Banding>,
-    /// Count routine far births in their parents' cohorts.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub cohort_births: bool,
-    /// Producer and decomposer trade soil for tissue, each paying while the other does (`ecology::mutualism`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mutualism: Option<crate::ecology::Mutualism>,
-    /// A mapped pocket supporting a distinct, removable resident.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pocket: Option<crate::ecology::pocket::Pocket>,
-    /// Animals leave dung that dung mouths and rot return (`ecology::detritus`, D39 model 4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detritus: Option<crate::ecology::Detritus>,
-    /// The ground holds several nutrients and a producer needs them in proportion (`ecology::nutrients`, D39 model 1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nutrients: Option<crate::ecology::Nutrients>,
-    /// Authored developmental maps, keyed by the generated lineage they fill.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub body_maps: BTreeMap<Key, crate::bodied::BodyMap>,
-    /// Leave these generated lineage slots empty, preserving all other founder draws and site stocks.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub unstocked_lineages: BTreeSet<u32>,
 }
@@ -319,7 +269,6 @@ impl Founding {
                 entities: 1_000_001 + u64::from(self.sites),
                 ..Limits::default()
             },
-            // A year (ruling 451), set below at the world's own unit.
             epoch_ticks: 1,
             collection_buffer: 16,
             competitions: BTreeMap::new(),
@@ -333,16 +282,12 @@ impl Founding {
             deep_time: Default::default(),
         };
         if !roster.is_empty() {
-            // The ecology declares three trade directions per plant/fungus pair,
-            // plus per-line processes and the routes between real sites.
             let richness = |k| roster.iter().find(|(kind,_)| *kind==k).map_or(0,|(_,n)|*n as usize);
             rules.limits.processes = rules.limits.processes.max(3*richness(FoundingForm::Plant)*richness(FoundingForm::Fungus)
                 + 32*self.lineages as usize + 8*self.sites as usize);
         }
-        // The epoch is a year at the world's own unit (case 1072).
         rules.epoch_ticks = crate::rules::year_ticks(rules.tick_microseconds());
         let mut sites = BTreeMap::new();
-        // A map lays its own sites below; without one, a ring and a chord.
         for i in 0..u64::from(if self.map.is_some() { 0 } else { self.sites }) {
             let mut neighbours = BTreeSet::new();
             if self.sites > 1 {
@@ -395,7 +340,6 @@ impl Founding {
             rules.sun = Some(preset.sun_rules());
         }
         let mut population = Population::default();
-        // The world has a body at each site for its agentless processes.
         for i in 0..u64::from(self.sites) {
             population.insert(
                 Entity {
@@ -440,8 +384,6 @@ impl Founding {
         }
         let mut remaining = if self.lineages == 0 { 0 } else { self.population };
         let mut group = 0;
-        // Every lineage is founded with at least six (1090, 1106), dealt in
-        // turn before the draw.
         let cohort = if roster.is_empty() || self.lineages == 0 { self.cohort_size }
             else { self.cohort_size.min(self.population / u64::from(self.lineages)) };
         let floor = u64::from(self.lineages) * FOUNDING_FLOOR.div_ceil(cohort.max(1));

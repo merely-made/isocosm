@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Edible matter beside headcount: the same admission, summed by the matter
-//! each exposed holder offers.
-
 use super::*;
 
 const FEED: &str = "ecology:feed-1";
@@ -28,7 +22,6 @@ fn edible_gate(g: &mut Genesis, at_least: u64, per_members: u64) -> String {
     key.into()
 }
 
-/// One grazer and `count` plants, each with `amount` in its exposed part.
 fn meadow(amount: u64, count: u64) -> (Genesis, Id, Id) {
     let (mut g, eater, prey) = controlled(1, 0);
     stripped_plant(&mut g, prey, amount);
@@ -64,7 +57,6 @@ fn grazed_down_prey_pass_the_headcount_and_fail_the_matter() {
         let mut s = Session::new(g, mode).unwrap();
         assert!(act(&mut s, eater, None, &heads).accepted(), "five holders for one head");
         assert!(!act(&mut s, eater, None, &matter).accepted(), "five units for ten wanted");
-        // The same meadow, ungrazed: fifteen units pass ten per head.
         let (mut g, eater, _) = meadow(3, 5);
         let matter = edible_gate(&mut g, 10, 1);
         let mut s = Session::new(g, mode).unwrap();

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Receipts for which bricks a camera frames, and the box a framing fits in.
-
 use super::*;
 
 #[test]
@@ -84,9 +76,6 @@ fn the_extent_holds_every_framing_as_the_camera_pans() {
     }
 }
 
-/// Under perspective (cases 1131, 1140) every brick the view can reach is
-/// framed, and a capacity the view overruns keeps to it and reports the
-/// bricks it dropped (Presentation 5).
 #[test]
 fn a_perspective_frames_what_it_sees_and_reports_what_it_omits() {
     let hills = Hills::new();
@@ -100,8 +89,6 @@ fn a_perspective_frames_what_it_sees_and_reports_what_it_omits() {
         for z in low[2]..=high[2] {
             for x in low[0]..=high[0] {
                 for y in hills.layers([x, z]) {
-                    // Seen when any of a grid of its points is in view: a
-                    // sound lower bound, unlike the cull's conservative test.
                     let origin = key_origin([x, y, z]).map(|v| v as f32);
                     let step = BRICK as f32 / 2.0;
                     let grid = (0..27).map(|n| [n % 3, n / 3 % 3, n / 9].map(|k| k as f32 * step));

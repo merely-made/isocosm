@@ -1,17 +1,3 @@
-"""Run the CP6 invited-seat test with its base-only guest on a Unix peer.
-
-On the guest, build the isocosm-genet test binary with cargo test --no-run.
-On the host set ISOCOSM_TEST_ARS_GUEST_SSH to the peer's SSH name and
-ISOCOSM_TEST_ARS_GUEST_EXE to the test executable on that peer. Set
-ISOCOSM_TEST_ARS_BASE to the peer's packs/ars5 directory. Then run
-cargo test -p isocosm-genet invited_seat_plays_selected_book -- --nocapture
-on the host. All peer paths are absolute or relative to its home directory.
-For a Unix host and local guest, set EXE and BASE as above (local paths),
-then run python scripts/ars-guest.py --host PEER PATH_TO_HOST_TEST_BINARY.
-Both checkouts must contain this script. Only the handoff and the child
-test result use SSH. Views, resources and actions use the real transport.
-"""
-
 import json
 import os
 from pathlib import Path

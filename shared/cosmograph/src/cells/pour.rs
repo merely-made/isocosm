@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Fluid in and out of the cells by hand (brief §11.2, §11.5), and what an
-//! edit does to them. A pour fills open cells from where it lands, a cell
-//! to full at a time, nearest first (up, down, then the four sideways),
-//! the actor paying from its ledger, any other hand (an effect conjures
-//! it) bringing it from outside the total. A drain takes a fluid's amounts in a shape, topmost
-//! first, to the actor's ledger or out of the total; held water gives a
-//! drain nothing. An edit that opens a cell beside held water, stored
-//! fluid or a fluid cell opens its brick; one that fills a fluid cell
-//! buries its amount.
-
 use super::window::{FACES, Ground, ground};
 use super::{CellBrick, Physics};
 use crate::{Result, schema::*, simulation::Simulation};
@@ -18,7 +5,6 @@ use isometer_space::cells::{BRICK, brick_of};
 use isometer_space::{Atlas, Shape, store};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-/// Up, down, then the four sideways.
 const POUR: [usize; 6] = [3, 2, 0, 1, 4, 5];
 
 fn moved(c: [i64; 3], d: usize) -> [i64; 3] {
@@ -30,8 +16,6 @@ impl Simulation {
         Physics::of(&self.genesis)?.ok_or_else(|| "this world runs no fluid or fire".into())
     }
 
-    /// Whether a site cell is open to fluid `f`: open ground no resting
-    /// hunk holds, empty or of `f`.
     fn open_to(&self, p: &Physics, site: Id, cell: [i64; 3], f: u8) -> Result<bool> {
         let view = self.atlas()?;
         let side = view.footprint().side as i64;
@@ -57,7 +41,6 @@ impl Simulation {
         Ok(resting.is_empty() && here.is_none_or(|(g, _)| g == f))
     }
 
-    /// Pours `units` of `material` at `at` in `site` by `by`.
     pub(crate) fn pour(
         &mut self,
         site: Id,
@@ -132,7 +115,6 @@ impl Simulation {
         self.held_g1(&p, site)
     }
 
-    /// Drains up to `units` of `material` from the cells in `shape`.
     pub(crate) fn drain(
         &mut self,
         site: Id,
@@ -202,8 +184,6 @@ impl Simulation {
         self.held_g1(&p, site)
     }
 
-    /// After an edit wrote `written`: wakes the bricks it touched, opens
-    /// those where it opened a cell beside fluid, and buries what it filled.
     pub(crate) fn cells_touched(
         &mut self,
         written: &BTreeMap<Id, BTreeMap<[i64; 3], u8>>,

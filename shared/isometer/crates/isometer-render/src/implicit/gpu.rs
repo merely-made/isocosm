@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::{Primitive, Surface};
 use crate::ClipSlab;
 use crate::light::{LIGHT_LEN, LightBlock};
@@ -33,12 +30,9 @@ struct Draw {
 pub struct Frame {
     pub clip_from_world: [[f32; 4]; 4],
     pub clip: ClipSlab,
-    /// Ambient (times the surface's sky term), the sun and each point.
     pub light: LightBlock,
 }
 
-/// One caller-owned encoder, the existing terrain depth, and a bounded batch
-/// of per-body ray rectangles. Static pipelines/buffers survive every frame.
 pub struct Renderer {
     pipeline: wgpu::RenderPipeline,
     layout: wgpu::BindGroupLayout,
@@ -46,13 +40,10 @@ pub struct Renderer {
     parts: wgpu::Buffer,
     draws: wgpu::Buffer,
     depth: wgpu::Texture,
-    /// What the next frames are shadowed by; `unshadowed` when none.
     shadows: wgpu::BindGroup,
     unshadowed: wgpu::BindGroup,
 }
 impl Renderer {
-    /// Retained body depth for downstream composition or a posed-image cache.
-    /// Replaced on resize and overwritten by the next `encode`.
     pub fn depth_texture(&self) -> &wgpu::Texture {
         &self.depth
     }
@@ -163,8 +154,6 @@ impl Renderer {
             depth: depth(device, size),
         }
     }
-    /// Shadows later frames by a volume in world units; `None` leaves every
-    /// surface lit.
     pub fn set_shadows(&mut self, shadows: Option<&wgpu::BindGroup>) {
         self.shadows = shadows.unwrap_or(&self.unshadowed).clone();
     }
@@ -201,8 +190,6 @@ impl Renderer {
             };
             let mut lo = Vec3::splat(f32::INFINITY);
             let mut hi = -lo;
-            // A perspective corner at or behind the eye has no screen place:
-            // the body then covers the whole frame.
             let mut wide = false;
             for x in [min[0], max[0]] {
                 for y in [min[1], max[1]] {

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use eponym_play::identity::{BodyRevisionId, SubjectId};
 use eponym_play::{
     GameEvent, GameIntent, GameState, MotionInput, MotionRules, Name, World, WorldConfig,
@@ -73,8 +70,6 @@ fn ledge(world: &World) -> ([i32; 3], MotionInput, i32) {
 fn game() -> (GameState, MotionInput, i32) {
     let mut world = World::generate(7, WorldConfig::default()).unwrap();
     let (at, input, drop) = ledge(&world);
-    // Deepen the lower column through the real recorded terrain-edit API.
-    // The natural relief alone sits at the safe-fall boundary.
     let lower = [
         at[0] + i32::from(input.move_x.signum()),
         at[1] - 1 - drop,

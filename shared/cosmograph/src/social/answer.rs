@@ -1,14 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Standing, folded from deeds, and the answers a peer gives with the
-//! premises behind each: refusal is an outcome, never an error.
-
 use super::{DeedKind, EndReason, Terms};
 use crate::schema::{Id, Key, Tick};
 use serde::{Deserialize, Serialize};
 
-/// Where one stands with another, and the deeds that put it there.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Standing {
     pub trust: i16,
@@ -45,7 +38,6 @@ impl Verdict {
     }
 }
 
-/// One reason behind an answer, pointable.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Premise {
     Deed {
@@ -108,7 +100,6 @@ impl Premise {
     }
 }
 
-/// The deeds `premises` cite, each once, in order.
 pub fn cited_deeds(premises: &[Premise]) -> Vec<Key> {
     let mut cited: Vec<Key> = Vec::new();
     for deed in premises.iter().flat_map(Premise::deeds) {
@@ -119,7 +110,6 @@ pub fn cited_deeds(premises: &[Premise]) -> Vec<Key> {
     cited
 }
 
-/// A peer's answer to an offer.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Response {
     pub by: Id,
@@ -158,7 +148,6 @@ impl RulingKind {
     }
 }
 
-/// What came of a step in an agreement's life.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Ruling {
     pub by: Id,

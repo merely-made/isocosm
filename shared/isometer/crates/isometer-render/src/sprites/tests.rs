@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{MaterialPalette, Renderer};
 use isometer_core::VolumeRef;
@@ -370,8 +367,6 @@ fn legacy_cpu_stamp_has_similar_coverage_and_different_shading() {
         palette: Some(MaterialPalette::new(&colours)),
         ..LiveBody::new(&mesh, [0.0; 3])
     };
-    // The legacy 2:1 stamp uses non-square projection. Recreate its pixel
-    // coordinates here, aligning its integer samples to the raster centres.
     let unit = params.half_w as f32 * 2.0 / WIDTH as f32;
     let anchor = (2 * params.half_w + params.margin) as f32 + 0.5;
     let offset = 2.0 * anchor / WIDTH as f32 - 1.0;

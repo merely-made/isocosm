@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use cosmograph::rules::{Amount, Binding, Effect, Expr, Query, Reading};
 
@@ -19,8 +16,6 @@ fn eat(amount: u64, into: &str, of: &[&str]) -> Effect {
     }
 }
 
-/// The scarcity controls deposit only what their admitted meal actually
-/// shed. Legacy compound meals can instead keep a fixed authored cost.
 fn deposit_actual_loss() -> Effect {
     Effect::Transfer {
         from: Binding::Actor,
@@ -68,9 +63,6 @@ fn separate_meals_keep_their_partial_and_zero_grants_without_fallback() {
         for mode in [Execution::Individuals, Execution::Grouped] {
             let (mut g, eaters, prey) = scarcity(stock);
             if stock == 3 {
-                // Each unshared path retains a positive food offering.
-                // Four one-unit demands against three units all floor to
-                // zero, so eligibility stays stable through replay.
                 g.rules.processes.get_mut(FEED).unwrap().effects = vec![
                     eat(1, BODY, &[]),
                     eat(1, DETRITUS, &[]),
@@ -144,15 +136,10 @@ fn a_changed_guard_cannot_lend_its_skipped_meal_quota_to_a_later_effect() {
             eat(1, BODY, &[]),
             deposit_actual_loss(),
         ];
-        // The authored path is admissible: the unshared first meal raises
-        // the body from twelve to fourteen and runs the guarded meal.
         let mut plain = Session::new(g.clone(), mode).unwrap();
         assert!(direct(&mut plain, eaters[0], prey).accepted());
         assert_eq!(held(&plain, eaters[0], BODY), 14);
 
-        // Planning asks seven per eater. Six shared units floor the three
-        // meals to zero, one, zero. The first zero changes the guard, so
-        // this plan must refuse rather than consume a different address.
         let mut s = Session::new(g.clone(), mode).unwrap();
         let total = s.sim.matter();
         let run = s.advance_tick_with_flows().unwrap();
@@ -165,12 +152,6 @@ fn a_changed_guard_cannot_lend_its_skipped_meal_quota_to_a_later_effect() {
     }
 }
 
-/// A controlled part-ledger founding leaves one exposed native part
-/// holding food. Six exceeds this seed's adult part share but fits its
-/// native geometric capacity; it qualifies coincident-part contention,
-/// while the separate fresh-founder controls qualify partitioned meals.
-/// Root geometry is unchanged; this fixture explicitly authors the old
-/// producer-only port and two-Eat meal to retain its compatibility coverage.
 fn rooted(exposed: u64, two_eaters: bool) -> (Genesis, Vec<Id>, Id) {
     let (mut g, eater, prey) = world_with_bodies(true);
     eligible::authored_compound_meal(&mut g, eater, FEED, 1, 2);

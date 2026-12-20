@@ -1,14 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Rooted tissue uses native part ledgers (1110, 1114). The allocation is
-//! saved world data; geometry decides bite exposure, never the store role.
-
 use super::*;
 use crate::rules::RootStore;
 use std::collections::BTreeMap;
 
-/// The adult shares of this actual body, with its dedicated store root.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Allocation {
     pub rule: RootStore,
@@ -24,8 +17,6 @@ pub(super) fn above(e: &Entity, id: PartId, ground_y: i32) -> bool {
     i64::from(pivot[1]) + i64::from(e.extent(id)[1].unsigned_abs()) > i64::from(ground_y)
 }
 
-/// A registered tissue's own root, also valid after its body speciates:
-/// tissue keeps its source provenance while the body gains a new lineage.
 pub fn contract<'r>(e: &Entity, rules: &'r Rules, key: &str) -> Option<(&'r RootStore, PartId)> {
     let rule = rules.root_stores.get(key)?;
     if !e.traits.contains(&rule.identity) {
@@ -53,8 +44,6 @@ pub fn allocation(e: &Entity, rules: &Rules, key: &str) -> Option<Allocation> {
     })
 }
 
-/// Whether the part reaches above the rooted body's saved ground plane.
-/// Bodies without a registered rooted allocation retain their old draw.
 pub fn exposed(e: &Entity, rules: &Rules, id: PartId) -> bool {
     ground(e, rules).is_none_or(|ground_y| above(e, id, ground_y))
 }
@@ -88,7 +77,6 @@ fn spaces(e: &Entity, rules: &Rules, key: &str, a: &Allocation) -> Vec<(PartId, 
             )
         })
         .collect();
-    // The most depleted exposed share fills first; part order breaks ties.
     spaces.sort_by(|x, y| y.1.cmp(&x.1).then_with(|| x.0.cmp(&y.0)));
     let p = &e.parts[&a.store];
     let room = a
@@ -148,8 +136,6 @@ pub(super) fn give(
     Some(apply(e, key, &split, credit).map(|()| split))
 }
 
-/// Internal draws spend the store. Grazing debits the geometrically
-/// selected part directly, so this never turns exposed tissue into food.
 pub(super) fn take(
     e: &mut Entity,
     rules: &Rules,
@@ -173,8 +159,6 @@ pub(super) fn take(
     Some(apply(e, key, &split, debit).map(|()| split))
 }
 
-/// Founder and seed allocation: the stored fraction is paid from the
-/// supplied tissue, with the rest filling exposed shares. No matter is made.
 pub(crate) fn initialize(
     e: &mut Entity,
     rules: &Rules,
@@ -206,8 +190,6 @@ pub(crate) fn initialize(
     }))
 }
 
-/// A propagule's matter (1197): all of it in the store, where the body's
-/// internal draws, its dormant upkeep among them, reach it. No matter is made.
 pub(crate) fn bank(
     e: &mut Entity,
     rules: &Rules,
@@ -225,8 +207,6 @@ pub(crate) fn bank(
     Some(apply(e, key, &split, credit).map(|()| split))
 }
 
-/// How much a conservative regrowth can move now, limited by the store
-/// and the actual body's exposed deficit rather than its total biomass.
 pub(crate) fn regrowth(e: &Entity, rules: &Rules, key: &str, amount: u64) -> Result<u64> {
     let a = allocation(e, rules, key).ok_or("regrowth needs a rooted body")?;
     let missing = spaces(e, rules, key, &a)

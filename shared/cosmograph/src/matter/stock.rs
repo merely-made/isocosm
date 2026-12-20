@@ -1,24 +1,9 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Fixed, exact material amounts.
-//!
-//! This is TG2a's accounting primitive. It deliberately has four fixed
-//! channels rather than a growable composition collection: untyped returned
-//! stock and the three living provenance kinds. World accounts decide where a
-//! stock belongs and when a living channel returns to untyped stock.
-
 use serde::{Deserialize, Serialize};
 
 use crate::process::NisKind;
 
-/// One fixed material channel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Material {
-    /// Matter without retained nis, including fully returned soil stock.
     Untyped,
     Producer,
     Consumer,
@@ -26,7 +11,6 @@ pub enum Material {
 }
 
 impl Material {
-    /// Every channel, in the deterministic tie order used by [`Stock::take`].
     pub const ALL: [Self; 4] = [
         Self::Untyped,
         Self::Producer,
@@ -34,7 +18,6 @@ impl Material {
         Self::Decomposer,
     ];
 
-    /// The channel's stable position in a [`Stock`].
     pub const fn index(self) -> usize {
         match self {
             Self::Untyped => 0,
@@ -44,7 +27,6 @@ impl Material {
         }
     }
 
-    /// The living provenance channel for this kind.
     pub const fn nis(kind: NisKind) -> Self {
         match kind {
             NisKind::Producer => Self::Producer,
@@ -54,12 +36,9 @@ impl Material {
     }
 }
 
-/// An arithmetic failure while combining exact material amounts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StockError {
-    /// Adding this channel would exceed a milligram counter.
     Overflow { material: Material },
-    /// Removing a stock asked for more of this channel than was present.
     Underflow {
         material: Material,
         available_mg: u64,
@@ -67,46 +46,34 @@ pub enum StockError {
     },
 }
 
-/// Four exact material amounts, one for each [`Material`] channel.
-///
-/// Its array is private so callers cannot create a stock with a missing or
-/// reordered channel. [`Self::amounts`] remains available for receipts and
-/// serialization uses the same fixed layout.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Stock([u64; 4]);
 
 impl Stock {
-    /// An empty stock in every channel.
     pub const EMPTY: Self = Self([0; 4]);
 
-    /// A stock from values in [`Material::ALL`] order.
     pub const fn from_amounts(amounts: [u64; 4]) -> Self {
         Self(amounts)
     }
 
-    /// A stock containing matter in exactly one channel.
     pub const fn single(material: Material, mg: u64) -> Self {
         let mut amounts = [0; 4];
         amounts[material.index()] = mg;
         Self(amounts)
     }
 
-    /// The exact amount held by one channel.
     pub const fn amount(self, material: Material) -> u64 {
         self.0[material.index()]
     }
 
-    /// The channel values in [`Material::ALL`] order.
     pub const fn amounts(self) -> [u64; 4] {
         self.0
     }
 
-    /// The total material, widened so all four `u64` channels can coexist.
     pub const fn total(self) -> u128 {
         self.0[0] as u128 + self.0[1] as u128 + self.0[2] as u128 + self.0[3] as u128
     }
 
-    /// Combines two stocks without silently wrapping any channel.
     pub fn checked_add(self, other: Self) -> Result<Self, StockError> {
         let mut amounts = [0; 4];
         for material in Material::ALL {
@@ -118,7 +85,6 @@ impl Stock {
         Ok(Self(amounts))
     }
 
-    /// Removes every channel in `other`, refusing a partial subtraction.
     pub fn checked_sub(self, other: Self) -> Result<Self, StockError> {
         let mut amounts = [0; 4];
         for material in Material::ALL {
@@ -135,12 +101,6 @@ impl Stock {
         Ok(Self(amounts))
     }
 
-    /// Takes up to `want_mg`, retaining each channel's share as closely as
-    /// whole milligrams allow.
-    ///
-    /// Floors each exact share first, then assigns the remaining milligrams to
-    /// the largest fractional remainders. Equal remainders use
-    /// [`Material::ALL`] order, keeping snapshots and replays deterministic.
     pub fn take(self, want_mg: u64) -> (Self, Self) {
         let total = self.total();
         let wanted = (want_mg as u128).min(total);
@@ -182,7 +142,6 @@ impl std::fmt::Display for Material {
     }
 }
 
-/// A stock column diffuses channel by channel.
 impl crate::diffusion::Holding for Stock {
     type Account = Material;
     fn held(&self) -> impl Iterator<Item = (Material, u64)> + '_ {

@@ -1,13 +1,3 @@
-//! The storylet surface (C6, "dialogue"): a DM-only menu of the campaign's
-//! narrative opportunities.
-//!
-//! A storylet is a quality-based scene — an entry line, requirements, cast
-//! roles, and effects. The host resolves each against the current world and its
-//! private secrets and hands the view [`StoryletRow`]s; this only *displays*
-//! them and lets the DM play a playable one. Committing its effects (facts,
-//! history, items, maps) is the host's, and they replicate like any other event.
-//! Player clients never receive this state, because matching reads secret facts.
-
 use cambium::{clickable, el, text};
 
 use crate::board::UiChild;
@@ -28,7 +18,6 @@ pub fn storylet_overlay(ui: &UiState) -> Option<UiChild> {
             el("div", text("no storylets in this campaign yet")).attr("class", "side-hint"),
         ));
     } else {
-        // The selector line: cycle through storylets, showing which is playable.
         let selected = ui.selected_storylet();
         let selector = selected
             .map(|row| {
@@ -36,7 +25,7 @@ pub fn storylet_overlay(ui: &UiState) -> Option<UiChild> {
                     "\u{2022}"
                 } else {
                     "\u{2013}"
-                }; // • / –
+                };
                 format!(
                     "Storylet {}: {mark} {}",
                     ui.storylet_selected + 1,
@@ -53,7 +42,6 @@ pub fn storylet_overlay(ui: &UiState) -> Option<UiChild> {
             body.push(Box::new(
                 el("div", text(row.entry.clone())).attr("class", "storylet-entry"),
             ));
-            // The cast: who fills each role.
             for (role, character) in &row.cast {
                 body.push(Box::new(
                     el("div", text(format!("{role}: {character}"))).attr("class", "side-line"),
@@ -65,7 +53,6 @@ pub fn storylet_overlay(ui: &UiState) -> Option<UiChild> {
                     |ui: &mut UiState, _| ui.play_storylet(),
                 )));
             } else {
-                // Why it is locked, so the DM knows what unlocks it.
                 body.push(Box::new(
                     el("div", text(format!("locked: {}", row.status))).attr("class", "side-hint"),
                 ));

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The world map's geometry: sites laid in the world's one shape, each side
-//! of a site meeting one side of a neighbour (rulings 72, 73, 395 and 397).
-
 mod grid;
 pub mod sphere;
 
@@ -18,16 +12,11 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// How a founding lays its world map (ruling 398). Square grids come first
-/// (ruling 395); polygon layouts join as further variants.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Layout {
     Grid(Grid),
 }
 
-/// What a layout lays: sites with their borders and skeletons, the
-/// conditions the skeleton declares, the world's outline and shape, and
-/// the materials its ground is made of.
 pub(crate) struct Laid {
     pub sites: BTreeMap<Id, Site>,
     pub conditions: BTreeSet<Key>,
@@ -38,7 +27,6 @@ pub(crate) struct Laid {
 }
 
 impl Layout {
-    /// Where `site` lies on the map: its column and row (ruling 783).
     pub fn at(&self, site: Id) -> Option<[u32; 2]> {
         match self {
             Layout::Grid(grid) => grid.at(site),
@@ -52,7 +40,6 @@ impl Layout {
     }
 }
 
-/// The skeleton's default condition keys (ruling 394).
 pub fn default_skeleton() -> Skeleton {
     Skeleton {
         elevation: "terrain:elevation".into(),
@@ -61,9 +48,6 @@ pub fn default_skeleton() -> Skeleton {
     }
 }
 
-/// The materials a laid world's ground starts with (ruling 403): air, water,
-/// soil and rock, all nis of the world itself. `world:soil` is the nis the
-/// ledger's soil account names.
 pub fn default_materials() -> Vec<Material> {
     ["world:air", "world:water", "world:soil", "world:rock"]
         .into_iter()
@@ -78,9 +62,6 @@ pub fn default_materials() -> Vec<Material> {
         .collect()
 }
 
-/// Borders only where the world has an outline, each within it, each side
-/// used once and each met by its reverse; skeletons declared and present;
-/// materials named once each, of lineages the world has.
 pub(crate) fn validate(g: &Genesis) -> Result<()> {
     validate_sites(g, &g.sites)
 }
@@ -166,7 +147,6 @@ pub(crate) fn validate_sites(g: &Genesis, sites: &BTreeMap<Id, Site>) -> Result<
     Ok(())
 }
 
-/// Where `site` lies on the world's map, when its founding laid one.
 pub fn position(genesis: &Genesis, site: Id) -> Option<[u32; 2]> {
     genesis.founding.as_ref()?.map.as_ref()?.at(site)
 }

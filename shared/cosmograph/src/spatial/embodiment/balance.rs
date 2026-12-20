@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Native matter at resolved part centres, never mass inferred from a picture.
 use super::*;
 use isometer_core::{
     PartId,
@@ -9,8 +6,6 @@ use isometer_core::{
 mod loads;
 pub use loads::{FootLoad, Load, stride_load};
 
-/// Biology chooses from pass-start reads; physical balance uses the actual
-/// matter present when geometry is requested. Old worlds keep their source.
 pub(crate) fn motion_member(sim: &Simulation, actor: Id) -> Result<&Entity> {
     if walking_rules(sim).is_some_and(|r| r.balance) {
         sim.state()
@@ -90,7 +85,6 @@ impl Balance {
                 .map(|(id, p)| (id, crate::meaning::mass(&p.matter, rules))),
         )
     }
-    /// Masses in native milligrams, keyed by the existing part identities.
     pub fn from_parts(
         doc: &BodyDocument,
         masses: impl IntoIterator<Item = (PartId, u128)>,
@@ -125,8 +119,6 @@ impl Balance {
     pub fn mass_mg(&self) -> u128 {
         self.mass
     }
-    /// Link capsules are symmetric about their midpoint; the foot uses its
-    /// rigid pad's centre. Other parts retain their graph-resolved pivots.
     pub(super) fn centre<'a>(
         &self,
         skins: impl Iterator<Item = (&'a Leg, &'a Skin)>,

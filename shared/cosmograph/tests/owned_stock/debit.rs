@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Owned debits select exact lot portions and author their disposition (846, 849, 850).
 use super::*;
 use cosmograph::projects::{DebitRequest, DebitSelection, Destination, Disposition, DispositionRule,
     LotQuantity, OperationRule, OutputClaim, OwnedActed, StockRules};
@@ -23,7 +19,6 @@ fn pick(request: &DebitRequest, lots: &[(&str, u64)], unowned: u64) -> DebitSele
         lots: lots.iter().map(|(key, amount)| LotQuantity { key: key.to_string(), amount: *amount }).collect() }
 }
 
-/// An owned command answers with its receipt; a refusal changes nothing.
 fn admit(s: &mut Session, command: Command) -> Option<OwnedActed> {
     let hash = s.sim.state_hash();
     let out: OwnedActed = serde_json::from_str(&s.command(command).unwrap()).unwrap();

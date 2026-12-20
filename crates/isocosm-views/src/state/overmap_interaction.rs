@@ -1,15 +1,9 @@
-//! Atlas-specific local label motion and its interaction receipts.
-
 use super::*;
 
 impl UiState {
-    /// Apply normalized controls to the shared, renderer-neutral motion state.
     pub fn sync_overmap_motion_settings(&mut self) {
         let mut settings = self.overmap_motion.settings();
         settings.strength = (self.overmap_return_strength.value * 36.0).clamp(0.0, 36.0);
-        // This is velocity retention, so label it as momentum rather than
-        // inviting the opposite intuition. Cap it below one so every finite
-        // strength return has a bounded settling path.
         settings.damping = self.overmap_return_damping.value.clamp(0.0, 0.995);
         self.overmap_motion.set_settings(settings);
     }
@@ -18,7 +12,6 @@ impl UiState {
         self.overmap_reduced_motion = !self.overmap_reduced_motion;
     }
 
-    /// Pin or release the currently selected local label placement.
     pub fn toggle_overmap_motion_pin(&mut self) {
         let Some(id) = self.overmap_motion_selected.clone() else {
             return;
@@ -30,9 +23,6 @@ impl UiState {
         }
     }
 
-    /// Handle captured Swatch gestures without changing geographic source data.
-    /// Returns whether the gesture crossed drag slop, so the atlas route can
-    /// translate a quiet release into its normal travel activation.
     pub fn drag_overmap_node(&mut self, event: cambium::GraphCanvasNodeDrag<String>) -> bool {
         const SLOP: f32 = 0.015;
         let atlas = crate::overmap::overmap_atlas(self).is_some();

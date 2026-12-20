@@ -1,17 +1,9 @@
-//! SRD spells as content, loaded from the bundled `5e-srd` edition pack.
-//!
-//! The bundled `5e-srd` pack's `spells` records are the SRD 5.1 spell list transformed from
-//! 5e-database (P2b), used under CC-BY-4.0 with attribution (bootstrap
-//! decision #7).
-
 use serde::{Deserialize, Serialize};
 
-/// A spell entry.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Spell {
     pub key: String,
     pub name: String,
-    /// 0 = cantrip.
     pub level: u8,
     pub school: String,
     pub casting_time: String,
@@ -22,7 +14,6 @@ pub struct Spell {
 }
 
 impl Spell {
-    /// Level as displayed ("Cantrip" or the number).
     pub fn level_label(&self) -> String {
         if self.level == 0 {
             "Cantrip".into()
@@ -32,7 +23,6 @@ impl Spell {
     }
 }
 
-/// The SRD spell list from the bundled `5e-srd` pack, transformed from 5e-database (SRD 5.1, CC-BY-4.0).
 pub fn srd_spells() -> Vec<Spell> {
     crate::items::srd_records("spells")
 }

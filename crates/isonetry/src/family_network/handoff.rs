@@ -1,7 +1,3 @@
-//! Signed sequencing-role transfers (cases 1325 and 1326). The signed route
-//! can redirect an admitted client; it is not itself an invitation to play,
-//! a replica voucher, or authorization to access a private save.
-
 use chirograph::ContentHash;
 use graphshell_native::invitation::{Card, Contact, Invitation, InvitationTerms, Signer};
 use insigne::delegation::{
@@ -14,7 +10,6 @@ use crate::family::{FamilyHost, FamilyLedgerLimits, FamilyLimits, FamilyReplica,
 
 const FORMAT: u16 = 1;
 
-/// Accepted record (not the live projection's local render revision).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HandoffHead {
@@ -22,10 +17,6 @@ pub struct HandoffHead {
     pub digest: String,
 }
 
-/// The one body signed by the previous lease holder and presented both on
-/// the admitted stream and in the handoff folder. A successor's Card names
-/// its own contact and transport, while the original seat invitation still
-/// names the campaign's grant issuer.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HandoffRoute {
@@ -42,9 +33,6 @@ pub struct SignedHandoff {
     pub signature: SignedDelegationCertificate,
 }
 
-/// Explicit willingness from the named replica's already-bound window. It
-/// grants neither an invitation nor write authority; the current host must
-/// independently select it and verify the replica has its own live grant.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HandoffRequest {
@@ -131,8 +119,6 @@ fn request_commitment(
 }
 
 impl SignedHandoff {
-    /// The frozen host advertises its accepted route, not a merely prepared
-    /// signature or a previous route from the active successor's ledger.
     pub fn frozen_route(host: &FamilyHost) -> Result<Option<Self>, String> {
         host.ensure_confirmed()?;
         host.frozen_handoff()?
@@ -140,9 +126,6 @@ impl SignedHandoff {
             .transpose()
     }
 
-    /// Sign a sequencing grant against the precise accepted head. Calling
-    /// this prepares the transfer; the caller must persist its frozen state
-    /// before advertising this card or handing over the record authority.
     pub fn issue(
         holder: &dyn Signer,
         terms: &InvitationTerms,
@@ -191,9 +174,6 @@ impl SignedHandoff {
             .map_err(|error| error.to_string())
     }
 
-    /// Commit the signed route on the current host and freeze its writer.
-    /// `replica` must be its existing separately admitted record grant for
-    /// this successor. Publishing a route cannot create or extend that grant.
     pub fn freeze_host(
         &self,
         terms: &InvitationTerms,
@@ -216,9 +196,6 @@ impl SignedHandoff {
         host.publish_handoff((head.sequence, &head.digest), encode(self)?)
     }
 
-    /// Activate only on the named holder's carrier and on an independently
-    /// verified replica of the ledger that accepted this signed transfer.
-    /// Causing a record to be signed does not export any private state.
     pub fn take_host(
         &self,
         terms: &InvitationTerms,
@@ -238,8 +215,6 @@ impl SignedHandoff {
         host.activate_verified_handoff(&encode(self)?)
     }
 
-    /// Save the independently verified replica as the new holder's durable
-    /// baseline. A cut that has not applied the transfer is not sufficient.
     pub fn save_successor(
         &self,
         terms: &InvitationTerms,
@@ -281,10 +256,6 @@ impl SignedHandoff {
         Ok(host)
     }
 
-    /// Verify a card from the old connection or the handoff folder. A seat
-    /// must still hold its original, live invitation; transfer alone gives no
-    /// access. `known_head` is the previous accepted head when the caller has
-    /// full records. Ordinary seats learn the cut from its authorized signer.
     pub fn check_seat(
         &self,
         terms: &InvitationTerms,

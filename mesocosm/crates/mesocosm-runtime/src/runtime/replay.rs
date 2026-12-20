@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A run's record is its session's log: saving it and loading it back
-//! replays every command and checks every witness on the way.
-
 use cosmograph::history::Saved;
 use cosmograph::{Execution, Session};
 use serde::{Deserialize, Serialize};
@@ -12,7 +6,6 @@ use super::{Founded, Runtime};
 use cosmograph::directing::interim::{Interim, OnCollapse, Pace, Start};
 use cosmograph::directing::readings::Mode;
 
-/// What a receipt says about a run.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Receipt {
     pub genesis: String,
@@ -20,18 +13,15 @@ pub struct Receipt {
     pub entries: u64,
     pub envelopes: u64,
     pub state_hash: u64,
-    /// A dev placed matter or edited a volume (271).
     pub assisted: bool,
     pub dev_intents: u64,
 }
 
-/// A run read back from its save.
 pub struct Replayed {
     pub session: Session,
     pub state_hash: u64,
 }
 
-/// The native record and its product-owned physical inputs share one save.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GameSave {
@@ -64,7 +54,6 @@ impl GameSave {
 }
 
 impl Runtime {
-    /// The run's save: its genesis and its log.
     pub fn save(&self) -> Saved {
         self.session().save()
     }
@@ -95,8 +84,6 @@ impl Runtime {
         Ok(runtime)
     }
 
-    /// A marked save restores its own controller, pace and outstanding hold.
-    /// Only an explicitly supplied mode overrides its presentation mode.
     pub fn resume_game_with_mode(saved: GameSave, ticks_per_second: u32,
         mode: Option<Mode>) -> Result<Self, String> {
         use cosmograph_host::save::ImportSave;
@@ -116,7 +103,6 @@ impl Runtime {
         }
     }
 
-    /// Replays a save, refusing one that does not replay to its witness.
     pub fn replayed(saved: Saved) -> Result<Replayed, String> {
         let session = Session::load(saved, Execution::Grouped)?;
         let state_hash = session.sim.state_hash();
@@ -126,19 +112,14 @@ impl Runtime {
         })
     }
 
-    /// Takes a saved run up where it stands, so a host can watch it go on
-    /// (786), under `mode` and `pace`.
     pub fn resume(saved: Saved, mode: Mode, pace: Pace, ticks_per_second: u32) -> Result<Self, String> {
         Self::resume_session(Session::load(saved, Execution::Grouped)?, mode, pace, ticks_per_second)
     }
 
-    /// Join an unplayed founding at its saved tick. The first new command is
-    /// Join. A watcher has no played body and starts at the normal roster.
     pub fn enter_founding(bytes: &[u8], ticks_per_second: u32, mode: Option<Mode>) -> Result<Self, String> {
         Self::enter_founding_at(bytes, ticks_per_second, mode, None)
     }
 
-    /// Start watching at the site selected in the projection.
     pub fn enter_founding_at(bytes: &[u8], ticks_per_second: u32, mode: Option<Mode>, site: Option<u64>) -> Result<Self, String> {
         let mut session = Session::load_json(bytes, Execution::Grouped)?;
         if session.sim.state().population.groups.values().any(|g| cosmograph::directing::is_participant(&g.entity)) {
@@ -172,7 +153,6 @@ impl Runtime {
         Ok(Self::over(interim, founded, ticks_per_second))
     }
 
-    /// The founding a run began from, beside its save.
     pub fn founding(&self) -> &Founded {
         self.founded()
     }

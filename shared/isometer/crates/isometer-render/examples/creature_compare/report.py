@@ -1,10 +1,8 @@
-"""Losslessly compress actual captures into the inline comparison."""
 import base64
 import json
 import pathlib
 import sys
 
-# Keep the previous report's standalone compressor without executing its CLI.
 source = pathlib.Path(__file__).parent.parent / "token_compare" / "report.py"
 namespace = {}
 exec(source.read_text().split("receipt, destination =")[0], namespace)

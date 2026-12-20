@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::graft;
 
@@ -22,8 +19,6 @@ impl Staged<'_> {
             let tagma = development.recipe.tagmata.get(usize::from(tagma))?;
             tagma.kind_at(s, slot)
         }).collect();
-        // A branch is indivisible. It asks every exact part/account and may
-        // land only when the pass grants all of them; shortfall stays put.
         for part in &preview.branch {
             for (account, amount) in &self.stage.bodies[&donor].parts[part].matter {
                 if *amount == 0 { continue; }
@@ -38,9 +33,6 @@ impl Staged<'_> {
                 }
             }
         }
-        // The preview requires the recipient's own pre-transfer funds.
-        // Pay before incoming retained titles could transiently look like
-        // unowned reserve within this operation's capture.
         self.sim.state.projects.debit_capture.with(|context| { context.preserve = None; Ok(()) })?;
         if preview.reserve_cost_mg > 0 {
             self.take(Binding::Actor,reserve,preview.reserve_cost_mg)?;
@@ -50,7 +42,6 @@ impl Staged<'_> {
                 to:(Holder::Site(self.stage.place),soil.clone()),amount:preview.reserve_cost_mg,
             }); }
         }
-        // Guards precede each real transfer, retaining same-account custody.
         for (old,new) in &preview.mapping {
             let holdings = self.stage.bodies[&donor].parts[old].matter.clone();
             for (account,amount) in holdings.into_iter().filter(|(_,n)| *n > 0) {
@@ -64,8 +55,6 @@ impl Staged<'_> {
                         to:(Holder::Part(actor,*new),account),amount });
                 }
             }
-            // Publish each part into the private stage before the next
-            // guard reads actual balances for another part of that account.
             let mut source = self.stage.bodies.remove(&donor).ok_or("graft donor disappeared")?;
             let transfer = graft::transplant_part(self.actor(),Arc::make_mut(&mut source),&preview,*old,*new);
             self.stage.bodies.insert(donor,source);

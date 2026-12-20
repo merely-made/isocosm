@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::Recipe;
 use crate::{
     Result,
@@ -10,11 +7,6 @@ use crate::{
 };
 
 impl Recipe {
-    /// Prepare one native inert output from an exact completed construction
-    /// ledger. This reads authority and returns a staged object only. The
-    /// accepting project stage must transfer the construction ledger into
-    /// this output once, clear its former holder, and admit population/flows
-    /// together. Neither `issued` nor the conserved total may increase.
     pub fn output(
         &self,
         rules: &Rules,

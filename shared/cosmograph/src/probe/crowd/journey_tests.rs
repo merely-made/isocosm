@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Command, Execution, Founding, Session, rules::*};
 
@@ -51,8 +48,6 @@ pub(super) fn states<'a>(members: impl IntoIterator<Item=(&'a Entity,u64)>) -> B
     out
 }
 
-/// Exact per-tick checks, not distributional certification. The native
-/// saved tape is replayed in both execution modes at each final boundary.
 pub(super) fn paired(w: &ProbeWorld, collect: bool,
     each: impl Fn(Tick,&Session,&Crowd)) {
     let mut g=w.genesis.clone(); g.dynamics=Some(7);

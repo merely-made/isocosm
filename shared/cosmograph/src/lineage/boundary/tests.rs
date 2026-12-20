@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Execution, Founding, rules::*};
 
@@ -28,7 +25,6 @@ fn session() -> Session {
             c.count = 1;
         }
     }
-    // Rebuild identities after shrinking the cohorts.
     let mut population = crate::population::Population::default();
     for c in g.population.groups.values() {
         population.insert(c.entity.as_ref().clone(), c.count).unwrap();

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Native attention values and active-window contribution ownership (815).
-//! Native history admits each lifecycle change before the shared union
-//! drives roots and foreground. The core adapter borrows that same Session.
-
 use crate::schema::{Id, Key, Tick};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,7 +14,6 @@ pub enum Change {
     Close { participant: Id, window: WindowId },
 }
 
-/// Issued by native admission; serialized values still require owner checks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct WindowId(u64);
 
@@ -31,7 +23,6 @@ impl WindowId {
     }
 }
 
-/// Resolved native namespaces; adapter handles are not interchangeable IDs.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Target {
     Entity(Id),
@@ -46,14 +37,10 @@ pub enum Target {
 pub enum Region {
     Site(Id),
     Location(Id),
-    /// The part of a site a camera shows (the execution plan's D32): its
-    /// horizontal voxel bounds, `min` inclusive and `max` exclusive, as a
-    /// terrain window's.
     Frame { site: Id, min: [i64; 2], max: [i64; 2] },
 }
 
 impl Region {
-    /// Whether a pose at `at` in `site` lies in a frame.
     pub(crate) fn frames(&self, site: Id, at: [i64; 3]) -> bool {
         match self {
             Region::Frame { site: s, min, max } => *s == site
@@ -63,14 +50,12 @@ impl Region {
     }
 }
 
-/// A close-up region is local to one active window, never a far camera.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WindowAttention {
     pub pinned: BTreeSet<Target>,
     pub examined: Option<Region>,
 }
 
-/// The single effective player set, with every active close-up region (815).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlayerAttention {
     pub played: BTreeSet<Id>,
@@ -83,13 +68,9 @@ pub struct PlayerAttention {
 struct Contribution {
     participant: Id,
     attention: WindowAttention,
-    // Admission resolves a registered native profile. Care is derived from
-    // current native facts rather than saved as caller-provided pin data.
     profile: Key,
 }
 
-/// Native-owned values for State, not an accepted host-side ledger.
-/// The crate-private mutators require native validation before admission.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Windows {
     next: u64,
@@ -134,18 +115,15 @@ impl Windows {
         self.released.iter().filter(|(_, until)| **until > tick).map(|(id, _)| *id).collect()
     }
 
-    /// Every camera frame an active window examines (D32).
     pub(crate) fn frames(&self) -> Vec<Region> {
         self.active.values().filter_map(|c| c.attention.examined.clone())
             .filter(|r| matches!(r, Region::Frame { .. })).collect()
     }
 
-    /// Every participant with an active window.
     pub(crate) fn participants(&self) -> BTreeSet<Id> {
         self.active.values().map(|c| c.participant).collect()
     }
 
-    /// The camera frames one participant's active windows examine.
     pub(crate) fn frames_of(&self, participant: Id) -> Vec<Region> {
         self.active.values().filter(|c| c.participant == participant)
             .filter_map(|c| c.attention.examined.clone())
@@ -192,8 +170,6 @@ impl Windows {
         Ok(contribution)
     }
 
-    /// Only the native reader supplies played identity and native profile
-    /// derivation. A game cannot add played or care through WindowAttention.
     pub(crate) fn for_player(
         &self,
         participant: Id,

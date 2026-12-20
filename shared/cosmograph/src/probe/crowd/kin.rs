@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Bonds as individuals (ruling 554). The crowd keeps counts of states and
-//! no identities, so whatever reads a relation runs member by member: a
-//! parent and its unweaned young are lifted out of the counts as kin, each
-//! with an identity and their relations kept, and act one by one. A process
-//! that reads a relation runs on kin alone, each finding its target as the
-//! core does: the first kin in identity order that the selector and the
-//! requirements accept. Once no young of theirs is unweaned, and no parent
-//! of theirs lives to nurse them, kin go back into the counts, their
-//! relations dropped: nothing reads a relation once its young is weaned.
-
 use super::{
     super::aggregate::{self, Pending},
     Crowd, Who,
@@ -25,7 +12,6 @@ use std::collections::BTreeMap;
 const CHILD: &str = "sim:child";
 const PARENT: &str = "sim:parent";
 
-/// Whether a process reads a relation, and so runs on kin alone.
 pub(super) fn relational(p: &Process) -> bool {
     p.requires
         .iter()
@@ -40,7 +26,6 @@ fn accepts(selector: &Target, actor: &Entity, e: &Entity) -> bool {
 }
 
 impl Crowd<'_> {
-    /// Lifts one member of the bin `e` out as kin; its identity.
     pub(super) fn lift(&mut self, e: &Entity) -> Id {
         let slot = self.bins.get_mut(e).expect("a lifted member's bin exists");
         *slot -= 1;
@@ -58,10 +43,6 @@ impl Crowd<'_> {
         id
     }
 
-    /// A birth's children, where they are born unweaned to a living parent:
-    /// kin of their parent, both ways related, each knowing what weans it.
-    /// `parent` is the bonded parent, lifted from its bin where it was not
-    /// kin already.
     pub(super) fn bond(&mut self, parent: (&Who, &Entity), young: &Key, children: Vec<Entity>) {
         let p = match parent.0 {
             Who::Kin(id) => *id,
@@ -75,8 +56,6 @@ impl Crowd<'_> {
         }
     }
 
-    /// Whether `born` bonds its children to their parent: they carry a
-    /// trait their weaning takes away, and the parent lives.
     pub(super) fn bonding(born: &Pending, after: &Entity) -> Option<Key> {
         match born {
             Pending::Hatch {
@@ -104,7 +83,6 @@ impl Crowd<'_> {
         }) && e.alive
     }
 
-    /// Returns to the counts every kin no longer in a bond.
     pub(super) fn release(&mut self) {
         let loose: Vec<Id> = self
             .kin
@@ -120,9 +98,6 @@ impl Crowd<'_> {
         }
     }
 
-    /// A process reading a relation, run on kin alone: each finds its
-    /// target as the core does and acts on it; members in the counts hold no
-    /// bonds, so theirs is blocked.
     pub(super) fn related(&mut self, p: &Process, acting: Vec<(Entity, u64, Who)>) -> Result<()> {
         let selector = p
             .target

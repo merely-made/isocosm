@@ -1,18 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Isometer's own fixtures (wing ruling 720): a seeded rolling ground and a
-//! few small bodies, so the family's suites need no simulation to stand on.
-//! Behind the `fixtures` feature; nothing a product links.
-
 use crate::body::{Attachment, BodyDocument, PartId, VolumeRef, Yaw};
 use crate::ground::{Cavity, Ground, SURFACE_BAND, Terrain};
 
-/// Rolling relief from a seed: two crossed integer waves plus a hashed
-/// jitter, a water line, and one sealed room under the middle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rolling {
     pub seed: u64,
@@ -25,7 +13,6 @@ fn mix(mut z: u64) -> u64 {
     z ^ (z >> 31)
 }
 
-/// A triangle wave of `period` voxels between 0 and `amp`.
 fn wave(at: i32, period: i32, amp: i32) -> i32 {
     let phase = at.rem_euclid(period);
     let half = period / 2;
@@ -53,12 +40,10 @@ impl Terrain for Rolling {
     }
 }
 
-/// The rolling fixture raised over `-extent..extent`.
 pub fn ground(seed: u64, extent: i32) -> Ground {
     Ground::grow(&Rolling { seed }, extent)
 }
 
-/// A limb hung off `parent` at `offset`, founding stock.
 pub fn limb(
     body: &mut BodyDocument,
     parent: PartId,
@@ -75,8 +60,6 @@ pub fn limb(
         .expect("a fixture limb attaches")
 }
 
-/// A small walker: a core, four legs below and a sensor in front, each
-/// part's volume tagged by its index plus one.
 pub fn walker() -> BodyDocument {
     let mut body = BodyDocument::new(VolumeRef::from_tag(1), [2, 2, 3]);
     let root = body.root;

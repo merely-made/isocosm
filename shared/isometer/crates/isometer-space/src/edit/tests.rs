@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! SP4's checks over seeded draws, each beside a control that must fail.
-
 use super::*;
 use crate::fixture::Grid;
 use crate::volume::Volume;
@@ -10,7 +5,6 @@ use crate::{Atlas, SiteId, draw};
 
 pub(super) const SIDE: u64 = 64;
 
-/// Edits drawn near the surface of the grid's sites, some across borders.
 pub(crate) fn edits(seed: u64, grid: &Grid, n: u64) -> Vec<(SiteId, Edit)> {
     let r = |k: u64, i: u64, m: u64| draw(seed, "edits", &[k, i]) % m;
     (0..n)
@@ -125,7 +119,6 @@ fn a_site_relifted_with_its_edits_equals_the_edited_site() {
             let at = [i64::from(e.column[0]), e.y, i64::from(e.column[1])];
             assert_eq!(relifted.material(at), Some(e.material));
         }
-        // Control: the site lifted as if nothing had been asserted.
         if !chunk.exceptions.is_empty() {
             let bare = Volume::lift(&grid, site, full.0, full.1, 16, &[]).unwrap();
             assert!(!bare.same_cells(&edited), "site {site}");
@@ -191,7 +184,6 @@ fn every_edit_conserves_matter_cell_for_cell() {
         for m in 1..4u8 {
             let lost = before.get(&m).copied().unwrap_or(0) - after.get(&m).copied().unwrap_or(0);
             assert_eq!(moved.get(&m).copied().unwrap_or(0), lost, "edit {i}, material {m}");
-            // Control: a tally crediting nobody reads zero here.
             uncredited += u32::from(lost != 0);
         }
         before = after;
@@ -207,7 +199,6 @@ fn stored_bytes_grow_with_edits_and_not_with_sites() {
     let few = edits(51, &small, 4);
     let many = edits(51, &small, 40);
     assert!(bytes(&many) > bytes(&few));
-    // Lifting a larger world stores nothing: the facts are the edits alone.
     let lifted = |g: &Grid| g.lift_edited(0, 0, [0, 0], &few).unwrap();
     assert_eq!(lifted(&small).site, lifted(&large).site);
 }

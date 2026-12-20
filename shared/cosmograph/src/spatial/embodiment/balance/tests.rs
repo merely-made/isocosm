@@ -1,5 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
 use super::super::articulation_tests::{quadruped, volume};
 use super::*;
 

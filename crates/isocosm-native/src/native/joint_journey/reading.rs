@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use super::super::{GameBindings,time::Roster};
 
@@ -10,8 +7,6 @@ pub struct JourneyView {
     pub ready_for_dm: bool, pub refusal: Option<String>,
 }
 
-/// Same admitted native Session and player-roster source as submission.
-/// Retained records grant neither geography knowing nor new body control.
 pub fn read_journeys(session: &Session, game: &[u8], access: OrdinaryAccess,
     roster: &Roster, party: &str) -> Result<Vec<JourneyView>,String> {
     super::super::party::read_party(session,access,party)?;

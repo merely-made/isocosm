@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -31,7 +28,6 @@ pub struct OvermapReading {
     pub locations: BTreeMap<Id, cosmograph::knowing::statements::LocationKnowledge>,
 }
 
-/// A shared disclosure view does not grant each member these native facts.
 pub fn read_overmap(session: &Session, game: &[u8], access: OrdinaryAccess, party: &str,
     settings: Option<ViewSettings>) -> Result<OvermapReading, String> {
     let map = super::super::party::read_party(session, access, party)?;

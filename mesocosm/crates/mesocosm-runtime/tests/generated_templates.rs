@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Ruling 889: a generated world's spawn and arrival templates reach the
-//! existing spatial provider and door. Every pose below is one the generator
-//! declared; a body with no declared template acquires none.
-
 use cosmograph::{Command, Execution, Session, schema::Id, spatial::Templates};
 use mesocosm_runtime::{Founded, spatial::Game};
 
@@ -37,7 +30,6 @@ fn spawn_poses_are_the_declared_stands_and_the_world_is_saved_with_them() {
     game.validate_replay(&session).unwrap();
     let saved: Game = serde_json::from_slice(&serde_json::to_vec(&game).unwrap()).unwrap();
     assert_eq!(saved, game);
-    // At most the declared stands per site are used, in id order.
     for site in templates.stands.keys() {
         let at_site: Vec<Id> = game.members.iter().filter(|(_, a)| a.site.0 == *site).map(|(id, _)| *id).collect();
         assert!(at_site.len() <= templates.stands[site].len());
@@ -59,12 +51,8 @@ fn an_arrival_takes_its_declared_stand_and_an_unseated_body_takes_none() {
     let founded = founded();
     let (probe, seats) = seated(&founded);
     let templates = templates(&probe);
-    // A seated member whose site has a declared crossing, and an unseated body
-    // of that site that takes the same route.
     let (traveller, crossing) = seats.members.iter().find_map(|(id, at)| templates.crossings.iter()
         .find(|c| c.from == at.site.0).map(|c| (*id, c.clone()))).expect("a seated member has a crossing");
-    // The played world's own move process per route (753) is mood-gated; the
-    // test forces the same effect, since the generator declares no other mover.
     let route = format!("move:{}-{}", crossing.from, crossing.to);
     let mut forced = probe.sim.genesis().rules.processes[&route].clone();
     forced.id = "test:forced-move".into();

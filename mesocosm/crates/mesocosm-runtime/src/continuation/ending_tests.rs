@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A forfeit end to end (case 1212). A lineage can end here only by a dev
-//! kill between rounds, which the historical replay of a held loss rightly
-//! refuses, so the answer is taken on the process-local receipt the live
-//! driver holds for a question it has just verified.
-
 use super::*;
 use cosmograph::{digest, directing::readings::Mode};
 
@@ -39,7 +31,6 @@ fn a_forfeit_moves_a_lost_lineage_to_watching_and_the_next_step_ends_the_epoch()
     assert!(matches!(send(&mut session, &mut game, LoopAction::Answer(LoopAnswer::Forfeit)), Err(Refusal::Unasked)),
         "a player with a living member cannot forfeit");
 
-    // The lineage ends: every member dies (a group a member at a time), and the loop is resealed to that cut.
     let played = session.sim.plays(participant).unwrap();
     let lineage = session.sim.state().population.get(played).unwrap().lineage.clone();
     while let Some(entity) = session.sim.state().population.groups.iter()
@@ -70,19 +61,14 @@ fn a_forfeit_moves_a_lost_lineage_to_watching_and_the_next_step_ends_the_epoch()
     assert!(!saved.ending.forfeit, "and the next epoch begins");
 }
 
-/// A world whose played lineage has just ended by a dev kill, the loop resealed
-/// and stepped to `LineageEnded`; the receipt for that verified question.
 fn lost(seed: u64) -> Option<(Session, u64, Game, VerifiedQuestion)> { lost_with(seed, false) }
 
-/// `lost`, with the world's regard rule set where `regard` (cases 1210, 1214).
 fn lost_with(seed: u64, regard: bool) -> Option<(Session, u64, Game, VerifiedQuestion)> {
     lost_in(seed, |genesis| if regard {
         genesis.rules.directing.get_or_insert_with(Default::default).regard = Some(Default::default());
     }, |_| {})
 }
 
-/// `lost`, over the genesis `tune` changes and the session `prepare` readies
-/// before the loop is configured.
 pub(super) fn lost_in(seed: u64, tune: impl FnOnce(&mut cosmograph::simulation::Genesis),
     prepare: impl FnOnce(&mut Session)) -> Option<(Session, u64, Game, VerifiedQuestion)> {
     let mut genesis = Founding { seed, sites: 4, population: 48, cohort_size: 4, lineages: 3, ecology: true,
@@ -107,8 +93,6 @@ pub(super) fn lost_in(seed: u64, tune: impl FnOnce(&mut cosmograph::simulation::
     while session.sim.state().tick % EPOCH != 2 { send(&mut session, &mut game, LoopAction::Step).unwrap(); }
     let played = session.sim.plays(participant).unwrap();
     let lineage = session.sim.state().population.get(played).unwrap().lineage.clone();
-    // Only the played lineage is deliberative here, so a body beside the
-    // player's splits off to found a line of its own, which outlives it.
     let place = session.sim.state().population.get(played).unwrap().place;
     let kin = session.sim.state().population.groups.iter()
         .find(|(first, g)| g.entity.alive && g.entity.lineage == lineage && g.entity.place == place
@@ -136,14 +120,10 @@ fn reading(session: &Session, participant: u64, game: &Game) -> LoopReading {
     read_loop(session, game, access, &view).unwrap()
 }
 
-/// The first world, by seed, in which the player who lost can see another
-/// lineage's body (they see only where their body fell) and `wanted` holds
-/// of the starts that sight offers.
 fn lost_where(wanted: impl Fn(&[LoopStart]) -> bool) -> Option<(Session, u64, Game, VerifiedQuestion)> {
     (1..60).filter_map(lost).find(|(s, p, g, _)| wanted(&reading(s, *p, g).starts))
 }
 
-/// Answers `answer` on the receipt for the held question.
 pub(super) fn take(session: &mut Session, participant: u64, game: &mut Game, proof: &VerifiedQuestion, answer: LoopAnswer)
     -> Result<String, Refusal> {
     let access = OrdinaryAccess { participant: ParticipantHandle(participant), seat: Seat::Player,
@@ -169,7 +149,6 @@ fn a_lost_lineage_is_offered_the_starts_of_the_others_and_a_default_reading_has_
     assert!(!serde_json::to_string(&quiet).unwrap().contains("\"starts\""), "no key when empty");
 }
 
-/// Starts by `journey`, in a world whose loser is offered both kinds.
 fn both_kinds() -> (Session, u64, Game, VerifiedQuestion) {
     lost_where(|starts| starts.iter().any(|s| s.journey) && starts.iter().any(|s| !s.journey))
         .expect("a seed offering a range and a fringe start")

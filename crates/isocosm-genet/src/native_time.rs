@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Typed requests use the real saved host or transport endpoint binding. The
-//! existing authority publishes native history and the table result atomically.
-
 use super::*;
 use cosmograph_overlay::{Intent, IntentEnvelope, ParticipantHandle, Tick,
     vtt::{TimeIntent, VttIntent, VttIntentEnvelope}};

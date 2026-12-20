@@ -12,8 +12,6 @@ use super::{AcceptedRecord, Checkpoint};
 const LEDGER_FORMAT: u16 = 1;
 pub const DEFAULT_MAX_LEDGER_BYTES: usize = 64 * 1_048_576;
 
-/// Bound the complete checkpoint and accepted-record history kept by a file
-/// host. Reaching the cap refuses the next World publication.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FamilyLedgerLimits {
     pub max_bytes: usize,
@@ -40,7 +38,6 @@ pub(super) struct LedgerSnapshot {
     pub records: Vec<AcceptedRecord>,
 }
 
-/// One atomically replaced ledger file and its process-lifetime writer lock.
 pub(super) struct FileLedger {
     path: PathBuf,
     _lock: File,

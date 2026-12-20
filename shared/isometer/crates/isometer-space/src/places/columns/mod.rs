@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Places from the column rule and its exceptions (the place-graph plan's
-//! PG7). Each column is read once, as runs of air, water and solid from
-//! the floor up: the rule's layers with the edits laid over them, never a
-//! voxel at a time. Rooms and water are runs joined where they overlap
-//! across a side, so rule air under the sky is never flooded and a room
-//! needs an exception to exist; the walking surface is a graph over each
-//! column's stances, the run starts with solid below. The places and
-//! passages are the cell-by-cell derivation's (`flood`, `passages`), which
-//! stays as the reference and serves local re-derivation.
-
 mod crossings;
 mod derive;
 mod necks;
@@ -24,25 +11,19 @@ use crate::volume::Volume;
 
 pub(super) use derive::derive;
 
-/// One run of a column: cells `y[0]..y[1]` alike.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Run {
     pub y: [i64; 2],
     pub cell: Cell,
 }
 
-/// A window's columns as runs.
 pub(super) struct Profile<'a> {
     pub v: &'a Volume,
     pub rules: Rules,
-    /// The lowest cell held; below is rock.
     pub floor: i64,
-    /// The open sky: every cell at or above it is air.
     pub top: i64,
     wide: i64,
-    /// Each column's runs from the floor, its last air reaching `i64::MAX`.
     pub columns: Vec<Vec<Run>>,
-    /// Each column's highest solid cell below the top.
     roofs: Vec<Option<i64>>,
 }
 
@@ -77,12 +58,10 @@ impl<'a> Profile<'a> {
         Self { v, rules, floor, top, wide, columns, roofs }
     }
 
-    /// Column `(x, z)`'s index, if the window holds it.
     pub fn index(&self, x: i64, z: i64) -> Option<usize> {
         self.v.holds(x, z).then(|| ((z - self.v.min[1]) * self.wide + x - self.v.min[0]) as usize)
     }
 
-    /// Column `c`'s run holding `y`, at or above the floor.
     pub fn run(&self, c: usize, y: i64) -> (usize, Run) {
         let runs = &self.columns[c];
         let k = runs.partition_point(|r| r.y[1] <= y);
@@ -101,7 +80,6 @@ impl<'a> Profile<'a> {
         self.cell(at) == Cell::Air
     }
 
-    /// Air cells from `at` up, `at` included, counted to [`HEADROOM`].
     pub fn headroom(&self, [x, y, z]: [i64; 3]) -> i64 {
         let Some(c) = self.index(x, z).filter(|_| y >= self.floor) else {
             return 0;
@@ -112,7 +90,6 @@ impl<'a> Profile<'a> {
         }
     }
 
-    /// Whether `at` is outdoors: under `Roofed`, nothing solid above it.
     pub fn open(&self, [x, y, z]: [i64; 3]) -> bool {
         match self.rules.cover {
             Cover::Sealed => true,
@@ -120,7 +97,6 @@ impl<'a> Profile<'a> {
         }
     }
 
-    /// Whether column `c`'s run `k` is air under its roof.
     pub fn roofed(&self, c: usize, k: usize) -> bool {
         let r = self.columns[c][k];
         r.cell == Cell::Air && self.roofs[c].is_some_and(|roof| r.y[1] <= roof)

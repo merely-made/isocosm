@@ -1,28 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! The trait board: the played line's own turn, on screen. (PE3b)
-//!
-//! The fourth cambium surface, and the second that appears because the world is
-//! **waiting**. Where `succession` asks one question about one critter, this
-//! asks the lineage's: the epoch is reckoned, every other line has already
-//! weighed what it could, and yours has not.
-//!
-//! **It is a table, not an editor.** Nothing here arranges tissue, names a
-//! cell, or prices anything: every number on it was read off the world by
-//! `World::offers` and the driver's review, and the only things a player can do
-//! are move the selection, commit the selected candidate, and leave. The
-//! candidate's own proposals are *shown* — the game's, and a pack's where one
-//! applies — because two proposal sources over one validator is a fact worth
-//! being able to see, not because a player picks between them.
-//!
-//! Host-agnostic like the panels beside it: this crate says what the surface is
-//! and what its words are, the host says where the raster lands, and the driver
-//! decides when there is anything to show.
-
 use cambium::{AnyView, DetailRow, DetailSection, GenetCtx, GenetElement, detail_panel, el, text};
 use cosmograph::lineage::{Offer, Reading, sheet::Sheet};
 use std::fmt::Debug;
@@ -31,7 +6,6 @@ use mesocosm_runtime::Trend;
 
 pub type BoardChild = Box<dyn AnyView<Board, (), GenetCtx, GenetElement>>;
 
-/// One candidate's row, already in words.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BoardRow {
     pub name: String,
@@ -55,7 +29,6 @@ pub struct Board {
 }
 
 impl Board {
-    /// The boundary's facts for the played line (lineage::Review, 762).
     pub fn of(tick: u64, lineage: &str, program: Option<&str>, trend: &Trend) -> Self {
         Self {
             headline: "the epoch is over".into(),
@@ -95,7 +68,6 @@ pub fn reading_words(reading: &Reading) -> String {
     )
 }
 
-/// The played line's readings, then how many other lines were read.
 pub fn evidence_words(readings: &[Reading], lineage: &str) -> Vec<String> {
     let mut words: Vec<String> = readings
         .iter()
@@ -123,10 +95,6 @@ fn offer_name(offer: &Offer) -> String {
     }
 }
 
-/// What a candidate's grown body would change against the line's own, as
-/// signed changes in a fixed order: mass, reach, speed, clutch, upkeep,
-/// comfort, water, light, cells by function, systems gained and lost, feeding, then how it lives
-/// (case 1215). Empty where nothing differs.
 pub fn sheet_words(had: &Sheet, offered: &Sheet) -> String {
     fn signed(from: i128, to: i128) -> Option<String> {
         (from != to).then(|| format!("{:+}", to - from))
@@ -188,14 +156,10 @@ pub fn sheet_words(had: &Sheet, offered: &Sheet) -> String {
     out.join(", ")
 }
 
-/// A row in words; `had` is the review's own sheet, which an offer's sheet
-/// is set beside for its preview (case 1215).
 pub fn row_words(offer: &Offer, selected: bool, had: Option<&Sheet>) -> BoardRow {
     row_words_of(offer, selected, had, None)
 }
 
-/// A row in words, with a draft offer's cost set against the review's
-/// `budget` in its price (cases 1203; lineage-rounds D11).
 pub fn row_words_of(offer: &Offer, selected: bool, had: Option<&Sheet>, budget: Option<u128>) -> BoardRow {
     let changes = match offer.commands.len() {
         0 => "nothing to change".to_string(),
@@ -219,7 +183,6 @@ pub fn row_words_of(offer: &Offer, selected: bool, had: Option<&Sheet>, budget: 
     }
 }
 
-/// What a pack's script made of an offer (781), in the row's words.
 pub fn authored_words(proposed: &mesocosm_runtime::Proposed) -> String {
     match &proposed.cells {
         Ok(cells) => format!("{} would change {cells} cells", proposed.script),
@@ -248,9 +211,6 @@ pub fn board_root(state: &Board) -> BoardChild {
         facts,
     )])));
 
-    // The evidence, and only when there is some. An epoch in which nothing was
-    // worth noting says nothing rather than printing a heading over an
-    // absence.
     if !state.readings.is_empty() {
         let readings = state
             .readings
@@ -267,8 +227,6 @@ pub fn board_root(state: &Board) -> BoardChild {
         children.push(row_view(row));
     }
 
-    // Three answers, one line each. Two of them are keys that send an intent;
-    // the third only moves a cursor, which is why it is stated last.
     if let Some(commit) = &state.commit {
         children.push(Box::new(
             el::<_, Board, ()>("div", text(format!("[R]  {commit}"))).attr("class", "board-answer"),
@@ -286,12 +244,6 @@ pub fn board_root(state: &Board) -> BoardChild {
     Box::new(el::<_, Board, ()>("div", children).attr("class", "board"))
 }
 
-/// The board's own class names for a journal row (M3 of the isomere plan).
-///
-/// The board is styled by [`board_css`] below and drawn into its own raster,
-/// not by isomere's shared sheet, so it keeps every name it had: the rows
-/// become the shared journal without one of its pixels moving. When the board
-/// joins the shared sheet these go.
 const BOARD_CLASSES: JournalClasses<'static> = JournalClasses {
     journal: None,
     row: Some("board-row"),
@@ -301,10 +253,6 @@ const BOARD_CLASSES: JournalClasses<'static> = JournalClasses {
     live: Some("board-row-reason"),
 };
 
-/// One candidate as the shared journal reads it: the name with its sources as
-/// the mark, the three figures as the founding line, and the reason as the
-/// live line — which is why a row that can be taken says nothing there rather
-/// than printing "nothing is wrong" where a player learns to stop reading.
 pub fn journal_row(row: &BoardRow) -> JournalRow {
     JournalRow {
         live: row.reason.clone(),
@@ -317,13 +265,10 @@ pub fn journal_row(row: &BoardRow) -> JournalRow {
     }
 }
 
-/// One row, as three lines: what it is, what it came to, and what stops it.
 fn row_view(row: &BoardRow) -> BoardChild {
     isomere::journal_row(&journal_row(row), &BOARD_CLASSES)
 }
 
-/// The sheet the board is styled by. Heavier than the vitals panel and darker
-/// than the checkpoint's, because this is the screen the world stopped for.
 pub fn board_css() -> &'static str {
     r#"
 .board {
@@ -396,7 +341,6 @@ mod tests {
     #[test]
     fn no_difference_says_nothing() {
         assert_eq!(sheet_words(&sheet(), &sheet()), "");
-        // A figure only one side has is no change.
         let mut b = sheet();
         b.speed = None;
         b.upkeep = None;
@@ -423,7 +367,6 @@ mod tests {
              gains system circulation, loses system respiration, feeds grazer -> omnivore, \
              lives consumer -> producer"
         );
-        // A function gained or lost whole is a change of its cells.
         let mut c = sheet();
         c.functions.remove("function:store");
         c.functions.insert("function:fix".into(), 3);
@@ -439,7 +382,6 @@ mod tests {
         b.comfort = Some([8, 28]);
         b.functions.insert("function:contract".into(), 20);
         assert_eq!(sheet_words(&had, &b), "+2 upkeep, comfort 10..30 -> 8..28, +contract 12");
-        // A band only one side has, or an unmoved one, is no change.
         b.comfort = had.comfort;
         b.upkeep = had.upkeep;
         b.functions = had.functions.clone();
@@ -463,7 +405,6 @@ mod tests {
             sheet_words(&had, &b),
             "comfort 10..30 -> 8..28, water 40 -> 31, light 0 -> 12, +contract 12"
         );
-        // A figure only one side has, or an unmoved one, is no change.
         b.comfort = had.comfort;
         b.functions = had.functions.clone();
         b.light = None;
@@ -492,7 +433,6 @@ mod tests {
         assert_eq!(row.price, "1 change, costs 120 of 500 mg");
         assert_eq!(row.preview, "+120 mg");
         assert!(journal_row(&row).founding.contains("1 change, costs 120 of 500 mg / +120 mg"), "{:?}", journal_row(&row).founding);
-        // No budget, no cost, or no sheet: the row reads as it did.
         assert_eq!(row_words_of(&offer(Some(120), None), false, None, None).price, "1 change, costs 120 mg");
         let plain = row_words(&offer(None, None), false, None);
         assert_eq!((plain.price.as_str(), plain.preview.as_str()), ("1 change", ""));

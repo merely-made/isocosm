@@ -1,18 +1,10 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
 use std::fmt;
 
 use crate::{CritterPose, Flight, Grade, maps::BiomeMaps};
 
-/// Caller-owned identity for one map revision.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct MapRevision(pub u64);
 
-/// One changed rectangle in map texels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DirtyRect {
     pub x: u32,
@@ -21,7 +13,6 @@ pub struct DirtyRect {
     pub height: u32,
 }
 
-/// How a new map revision differs from the one already resident.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MapChange {
     #[default]
@@ -29,7 +20,6 @@ pub enum MapChange {
     Region(DirtyRect),
 }
 
-/// Everything needed to encode one frame.
 #[derive(Clone, Copy)]
 pub struct FrameInput<'a> {
     pub maps: &'a BiomeMaps,
@@ -68,8 +58,6 @@ impl<'a> FrameInput<'a> {
     }
 }
 
-/// Per-call evidence. Counts describe CPU submissions and resource churn;
-/// V1 adds backend GPU timestamps beside netrender's spans.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FrameDiagnostics {
     pub cpu_prepare_us: u64,
@@ -84,7 +72,6 @@ pub struct FrameDiagnostics {
     pub readback_bytes: u64,
 }
 
-/// Pixel receipt produced by `Lens::capture`.
 #[derive(Clone, Debug)]
 pub struct Capture {
     pub width: u32,

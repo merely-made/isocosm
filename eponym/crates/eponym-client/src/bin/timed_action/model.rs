@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Native input receipt for Eponym's bounded timed limb action.
 use self::hud::Hud;
 use eponym_client::gpu::Composer;
 use eponym_play::fixtures::native_severing;
@@ -108,7 +105,6 @@ impl App {
     fn smoke_sequence(&mut self) {
         self.move_player([1, 0, 0]);
         assert!(self.action.prepare(self.attack_direction).is_ok());
-        // Prepare selects part 1; add the other native limb to the volley.
         assert!(self.action.join(isometer::core::PartId(2)).is_ok());
         let start = self.action.action().unwrap().last_tick;
         assert_eq!(self.action.charge(Tick(start.0 + 1)).unwrap().len(), 2);

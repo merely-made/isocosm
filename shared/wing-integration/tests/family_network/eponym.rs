@@ -88,8 +88,6 @@ fn an_occupied_first_life_is_refused_before_joining() {
     assert_eq!(seed.native.save(), before);
 }
 
-/// Address the body actually disclosed to this ordinary seat. A forged rest on
-/// a visible neighbour must reach the ordinary intent admission check.
 fn local_action(endpoint: &mut EponymEndpoint, body: u64, intent: &str) -> IntentResult {
     let req = endpoint.describe().projections.remove(0).request;
     let snap = endpoint.snapshot(req.clone()).unwrap();
@@ -213,8 +211,6 @@ async fn play_through_succession() {
         })
         .unwrap();
 
-    // An authored scenario transition supplies a native death, separately
-    // from the two players' ordinary actions.
     let death = authority
         .command(Command::Act {
             actor: keeper,

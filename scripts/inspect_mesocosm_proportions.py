@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-# Copyright 2026 Mark Alan Boykin
-# SPDX-License-Identifier: MPL-2.0
-"""Compare recorded GPU viewports and the native recipes that supplied them."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+CLI_DESCRIPTION = """Compare recorded GPU viewports and the native recipes that supplied them."""
 
 
 def inspect(prefix):
@@ -42,7 +41,7 @@ def inspect(prefix):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument('prefixes', nargs='+', type=Path)
     parser.add_argument('--sheet', required=True, type=Path)
     parser.add_argument('--summary', required=True, type=Path)

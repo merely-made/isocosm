@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use crate::{Founding, bodied::Bodies, directing::Played, rules::*};
 use std::sync::mpsc;
@@ -15,34 +12,9 @@ mod proportions;
 mod sensing;
 use profile::{Form, world};
 
-// The dated 936 diagnostics retain the exact pre-958 world. New candidate
-// draws use the generated policy and a different declared genesis digest.
-// Rerecorded 2026-10-17 under 982 to 984: the sunlight process became
-// `Effect::Sunlight`, so every ecology world's rules, and this digest, moved.
-// Rerecorded 2026-10-18 under the note to 227: Mesocosm's worlds gained the
-// hazard and rest, and a played world its wound need and its strain processes.
-// Rerecorded 2026-10-28 under the execution plan's D16 and D19: a played
-// world keeps strain as a rate, and its kinds decide at their own paces.
-// Rerecorded 2026-10-31 under case 1057: a map world's crossings carry their
-// route's border and stand at the edge it enters by.
-// Rerecorded 2026-11-01 under case 1071: a new founding senses, so its
-// animals draw smell radii and its plants grow on what they sense.
-// Rerecorded 2026-11-02 under case 1106: every generated world founds each
-// lineage with at least six.
-// Rerecorded 2026-11-11 under D16 (case 1076): upkeep and a producer's growth
-// became transitions, rates every body runs on its own clock, so the rules'
-// causation, and this digest, moved.
-// Rerecorded 2026-11-11: A1's decomposers pay upkeep every 10 ticks, feed at
-// every decision and meal before moves (period 3 -> 1, priority 10 -> -1), so
-// the founded A1 rules' decomposer processes, and this digest, moved.
-// Rerecorded 2026-11-11: producers that share ground take turns, so the two
-// producers' growth processes of the founded A1 world name a turn group.
-// Rerecorded 2026-11-15 under the execution plan's D48: a new generated
-// world's rules record the fixed-point sunlight credit rule.
 fn diagnosed_seed9() -> Genesis {
     let mut genesis = world(9, Form::Played, false);
     genesis.rules.directing.as_mut().unwrap().movement_ties = MovementTies::Identity;
-    // The recorded ecology predates spatial requests as a reason to travel.
     for process in genesis.rules.processes.values_mut() {
         for gate in &mut process.requires {
             if let Query::MigrationMotive { amount } = *gate {
@@ -92,7 +64,6 @@ struct Pilot {
     flows: Vec<crate::flows::Flow>,
     accepted: Vec<crate::watch::Watched>,
     happenings: Vec<String>,
-    /// Every fifth tick: living members by (lineage, site).
     census: Vec<(Tick, std::collections::BTreeMap<String, u64>)>,
 }
 
@@ -101,7 +72,6 @@ fn receipt_directory() -> std::path::PathBuf {
         std::env::var_os("COSMOGRAPH_REPRO_RECEIPT_DIR")
             .expect("set COSMOGRAPH_REPRO_RECEIPT_DIR to the existing receipt directory"),
     );
-    // The same owner on each machine: `~/Code/testing/isocosm/...` (883).
     let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"));
     let owner = std::path::PathBuf::from(home.expect("a home directory"))
         .join("Code/testing/isocosm/after-pass-2026-10-10/q3-reproduction");
@@ -149,8 +119,6 @@ fn played_named(g: Genesis, pilot: Option<String>) -> Outcome {
 fn played_recorded(g: Genesis, pilot_name: Option<String>, draw: Option<matrix::Draw>) -> Outcome {
     let observe = pilot_name.is_some();
     let mut record = draw.map(|draw| matrix::Record::begin(draw, &g));
-    // Generated founders also carry Born provenance. Identity, not that
-    // label, distinguishes births occurring during this played run.
     let first_birth = g.population.next_id;
     let genesis = crate::digest(&g);
     let mut i = Interim::found(
@@ -404,8 +372,6 @@ fn consumer_reproduction_profile_probe() {
             "candidate form={form:?}"
         );
     }
-    // Once a candidate qualifies in both forms, rerun its unchanged original
-    // rate controls on the same native implementation and declared seeds.
     for form in [Form::Bare, Form::Bodied] {
         for (seed, out) in sweep(form, true, None) {
             assert!(!out.qualifies(), "original form={form:?} seed={seed}");
@@ -505,8 +471,6 @@ fn arm() -> (Form, bool) {
     (form, match rate { "original" => true, "candidate" => false, _ => panic!("original or candidate") })
 }
 
-/// One declared arm of twenty draws. Candidate arms qualify on every draw;
-/// original arms are the negative control and end on every draw.
 #[test]
 #[ignore = "one declared A1 arm; COSMOGRAPH_REPRO_ARM names it"]
 fn consumer_reproduction_arm() {
@@ -522,7 +486,6 @@ fn consumer_reproduction_arm() {
     }
 }
 
-/// One seed-zero pilot of an arm, with full readings, before its twenty draws.
 #[test]
 #[ignore = "seed-0 pilot of one declared arm; COSMOGRAPH_REPRO_ARM names it"]
 fn consumer_reproduction_arm_pilot() {
@@ -537,9 +500,6 @@ fn consumer_reproduction_arm_pilot() {
     eprintln!("ARM PILOT completed: {out:?} qualifies={}", out.qualifies());
 }
 
-/// Exploratory selection pilots (declaration 2): seeds from
-/// `COSMOGRAPH_REPRO_SEEDS` ("100-107"), the tweak from `COSMOGRAPH_REPRO_TWEAK`.
-/// One line per seed; no per-draw receipts.
 #[test]
 #[ignore = "declared tuning battery; COSMOGRAPH_REPRO_ARM, _SEEDS, _TWEAK, _WORKERS"]
 fn consumer_reproduction_battery() {

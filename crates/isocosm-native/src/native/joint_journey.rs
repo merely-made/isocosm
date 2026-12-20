@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Each player signs their current body's explicit native departure (859/860).
-//! Native paced acts own costs and journeys; these records advance no clock.
-
 use cosmograph::{Session, Command, schema::{Id, Key, Tick}};
 use cosmograph_overlay::{EventHandle, OrdinaryAccess, Seat};
 use serde::{Deserialize, Serialize};

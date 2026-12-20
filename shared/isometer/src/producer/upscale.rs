@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-/// The nearest-neighbour presentation pass: one fullscreen triangle sampling
-/// the scene's image into a leaf-sized target. Deliberately its own small
-/// pipeline rather than `isometer_render::composite::Composite`, whose sampler
-/// is linear and would soften exactly the pixel edges a host asked for.
 pub(super) struct Upscale {
     pipeline: wgpu::RenderPipeline,
     layout: wgpu::BindGroupLayout,
@@ -22,7 +15,6 @@ struct VsOut {
 
 @vertex
 fn vs(@builtin(vertex_index) index: u32) -> VsOut {
-    // One oversized triangle: no vertex buffer and no seam down a diagonal.
     let uv = vec2(f32((index << 1u) & 2u), f32(index & 2u));
     var out: VsOut;
     out.pos = vec4(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0);
@@ -81,8 +73,6 @@ impl Upscale {
                 module: &shader,
                 entry_point: Some("fs"),
                 targets: &[Some(wgpu::ColorTargetState {
-                    // The scene's own colour, copied: no blend, no coverage
-                    // maths against whatever the target held.
                     format: crate::scene::CAPTURE_FORMAT,
                     blend: None,
                     write_mask: wgpu::ColorWrites::ALL,

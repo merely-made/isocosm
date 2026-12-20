@@ -1,12 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Deterministic, anatomy-shaped volley adjudication.
-//!
-//! A recorded strike receipt is a bounded simulation input. This module
-//! verifies its source against the current body and computes target contact
-//! from admitted anatomy, current positions, and exact Ground visibility.
-
 use std::collections::BTreeSet;
 
 use crate::identity::{BodyRevisionId, SubjectId};
@@ -19,15 +10,11 @@ use crate::timed_action::{Direction, StrikeReceipt};
 
 pub(crate) mod precision;
 
-/// Revision 2 resolves anatomy against each subject's accepted Q16.16 pose.
-/// Revision 1 remains the archived logical-cell grammar.
 pub const COMBAT_RULES_REVISION: u32 = 2;
 const LEGACY_COMBAT_RULES_REVISION: u32 = 1;
 pub const MAX_VOLLEY_STRIKES: usize = 32;
 pub const MAX_COMBAT_REACH: i32 = 64;
 
-/// Product policy recorded with each accepted volley. It is deliberately
-/// small and is not a universal combat-system profile.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CombatRules {
     pub revision: u32,
@@ -146,8 +133,6 @@ pub(crate) fn resolve(
     )
 }
 
-/// The original integer-cell resolver. Keep its instruction order intact so
-/// every revision-1 history retains its prior replay result.
 fn resolve_legacy(
     actor: SubjectId,
     actor_revision: BodyRevisionId,

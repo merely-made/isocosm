@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A window's realized volume and places, kept by terrain revision (case
-//! 1113). The revision digests the world, its sites and every edit, so a
-//! kept derivation is the one a fresh derivation would give.
-
 use cosmograph::{Simulation, operations::Window, schema::{Id, Key}};
 use isometer_space::{places::{Places, Rules}, volume::Volume};
 use std::cell::RefCell;
@@ -21,7 +14,6 @@ fn frame(sim: &Simulation, site: Id, w: &Window) -> Frame {
     (sim.terrain_revision(), site, w.min, w.max, w.depth)
 }
 
-/// The site's volume over `w`, as `Simulation::volume` realizes it.
 pub(crate) fn volume(sim: &Simulation, site: Id, w: &Window) -> Result<Rc<Volume>, String> {
     let key = frame(sim, site, w);
     if let Some(v) = VOLUME.with_borrow(|m| m.as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
@@ -32,7 +24,6 @@ pub(crate) fn volume(sim: &Simulation, site: Id, w: &Window) -> Result<Rc<Volume
     Ok(v)
 }
 
-/// The places `rules` derive over the site's volume over `w`.
 pub(crate) fn places(sim: &Simulation, site: Id, w: &Window, rules: Rules) -> Result<Rc<Places>, String> {
     let key = (frame(sim, site, w), rules);
     if let Some(p) = PLACES.with_borrow(|m| m.as_ref().filter(|(k, _)| *k == key).map(|(_, p)| p.clone())) {

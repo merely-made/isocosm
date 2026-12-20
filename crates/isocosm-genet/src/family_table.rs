@@ -1,9 +1,3 @@
-//! The shipping VTT table adapter over Cosmograph's single accepted FamilyHost.
-//!
-//! The FamilyHost and its Graphshell endpoint stay on the winit thread because
-//! the shared World is intentionally `!Send`. Only the projection card model
-//! and accepted records leave this module.
-
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -45,7 +39,6 @@ struct CampaignMetadata {
 struct TableAccess {
     host_participant: cosmograph::schema::Id,
     peers: Vec<isonetry::native_table::PeerParticipant>,
-    /// The owner's stored grants; admission rechecks them (case 1060).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     invitations: Vec<graphshell_host::invitation::Invitation>,
 }
@@ -59,7 +52,6 @@ pub(crate) mod host_net;
 #[path = "family_redirect.rs"]
 pub(crate) mod redirect;
 
-/// A local VTT host imported from the app's one-time native publication.
 pub(crate) struct FamilyTable {
     host: FamilyHost,
     endpoint: VttEndpoint,
@@ -71,16 +63,11 @@ pub(crate) struct FamilyTable {
     founded_here: bool,
     snapshots: BTreeMap<String, ProjectionSnapshot>,
     peer_endpoints: BTreeMap<[u8; 32], VttEndpoint>,
-    /// Schedule publication and seat revision bells following an owner-thread action.
     publication_wake: Option<Arc<dyn Fn() + Send + Sync>>,
-    /// The signed bootstrap checkpoint while hosting invited peers.
     checkpoint: Option<(isonetry::family_network::FamilyRecordAccess, isonetry::family_network::FamilyCheckpointResource)>,
 }
 
 impl FamilyTable {
-    /// Import an already accepted native publication exactly once. Existing
-    /// family ledgers resume as the authority and do not re-import the older
-    /// `GameSnapshot` copy.
     pub(crate) fn open(
         initial: Option<&NativeWorld>,
         native_table: Option<&isonetry::NativeTable>,
@@ -363,10 +350,6 @@ impl FamilyTable {
         self.durable
     }
 
-    /// Prepare the product endpoint for a session that the caller has already
-    /// admitted. The transport owner retains session lifetime and admission
-    /// policy; this only binds the authenticated carrier key to the owner
-    /// thread's bounded VTT request pump.
     pub(crate) fn admitted_endpoint<S>(
         &mut self,
         session: &AdmittedSession<S>,
@@ -375,8 +358,6 @@ impl FamilyTable {
         self.host.ensure_confirmed()?;
         let peer_key = AuthenticatedPeerKey::from_admitted_session(session)
             .map_err(|error| error.to_string())?;
-        // A pre-existing participant binding is not an invitation. The
-        // admitted claims must carry the stored, live grant for this key.
         if session.principal.subject != *peer_key.as_bytes() {
             return Err("the admitted subject is not the authenticated transport key".into());
         }
@@ -392,9 +373,6 @@ impl FamilyTable {
         .map_err(|error| error.to_string())
     }
 
-    /// Pump a bounded number of already-admitted Graphshell requests on the
-    /// owner thread. Transport identity is resolved only through saved native
-    /// peer bindings; unknown peers fail closed.
     pub(crate) fn pump_admitted_requests(
         &mut self,
         pump: &AdmittedRequestPump,
@@ -414,9 +392,6 @@ impl FamilyTable {
                 continue;
             }
             let answer = self.answer_admitted_request(&request);
-            // The carrier can time out while a synchronous owner-thread call
-            // is running. Its closed reply channel does not invalidate this
-            // stream's pump or any later request.
             let _ = request.respond(answer);
         }
         let sequence = self.sequence();
@@ -431,7 +406,6 @@ impl FamilyTable {
         Ok(consumed)
     }
 
-    /// Describe and serve a peer using the same attached native window across stream reconnects.
     fn peer_endpoint(&mut self, peer: [u8; 32], participant: cosmograph::schema::Id)
     -> Result<&mut VttEndpoint, String> {
         use std::collections::btree_map::Entry;

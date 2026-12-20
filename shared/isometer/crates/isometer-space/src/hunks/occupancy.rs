@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The occupancy view (destructible volumes brief §6.4): the store, the
-//! footprints of resting hunks and the fluid cells, composed into one
-//! volume that places, the sight ray and embodiment read where they read
-//! `Ground` before. A cell reads as air, solid of a material, or fluid of a
-//! material at an amount. Moving and held hunks are outside it.
-//!
-//! **Resting invariant.** Resting footprints are disjoint from each other
-//! and from store solid; composing a view that breaks it fails, and
-//! [`admit`] refuses a placement that would.
-
 use super::{HunkTable, around, footprint};
 use crate::edit::{Shape, content_cells, reaching};
 use crate::store::{self, Baseline, SiteStore};
@@ -19,15 +6,9 @@ use crate::{Atlas, Result, SiteId};
 use isometer_core::hunk::{Hunk, HunkContent, HunkId};
 use std::collections::BTreeMap;
 
-/// Fluid cells, which are the sim's state (case 1311): the view reads them
-/// through this as the lift reads `Atlas`. A board with the sim off holds
-/// none, and reads `()`.
 pub trait Fluids {
-    /// Bumps whenever a fluid cell changes.
     fn revision(&self) -> u64;
 
-    /// The fluid cells of `site` in base columns `min..max`, each with its
-    /// material and its amount in ledger units.
     fn cells(&self, site: SiteId, min: [i64; 2], max: [i64; 2]) -> Vec<([i64; 3], u8, u64)>;
 }
 
@@ -41,7 +22,6 @@ impl Fluids for () {
     }
 }
 
-/// What the view lays over a store cell.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Laid {
     Hunk(HunkId, u8),
@@ -56,7 +36,6 @@ impl Laid {
     }
 }
 
-/// A window's occupancy view.
 #[derive(Clone, Debug)]
 pub struct Occupancy {
     volume: Volume,
@@ -65,15 +44,6 @@ pub struct Occupancy {
 }
 
 impl Occupancy {
-    /// The view over `volume`, a window of `store`: the fluid cells and
-    /// every resting footprint reaching it, from its own site's hunks and
-    /// its neighbours' across their borders. The volume's dirty bricks are
-    /// drained, so places derive from the composed whole.
-    ///
-    /// # Errors
-    ///
-    /// The resting invariant does not hold, a hunk's content is not held, or
-    /// a laid cell lies below the window's datum.
     pub fn over<A: Atlas + ?Sized, F: Fluids + ?Sized>(
         a: &A,
         volume: Volume,
@@ -91,14 +61,6 @@ impl Occupancy {
         Ok(view)
     }
 
-    /// Lays the view again after its hunks or fluids changed: cells left
-    /// return to what the store holds, cells reached take their hunk's or
-    /// fluid's material, and only those are written, so the volume's dirty
-    /// bricks are the change's and places re-derive from them alone.
-    ///
-    /// # Errors
-    ///
-    /// As [`Occupancy::over`].
     pub fn update<A: Atlas + ?Sized, F: Fluids + ?Sized>(
         &mut self,
         a: &A,
@@ -153,7 +115,6 @@ impl Occupancy {
         Ok(())
     }
 
-    /// The composed volume, which places and the sight ray read.
     pub fn volume(&self) -> &Volume {
         &self.volume
     }
@@ -162,17 +123,14 @@ impl Occupancy {
         self.volume
     }
 
-    /// The bricks changed since the last drain, as `Volume::drain_dirty`.
     pub fn drain_dirty(&mut self) -> Vec<[[i64; 3]; 2]> {
         self.volume.drain_dirty()
     }
 
-    /// The view's revision: the store's, the hunk set's and the fluids'.
     pub fn revision(&self) -> [u64; 3] {
         self.revision
     }
 
-    /// The resting hunk occupying a cell.
     pub fn hunk_at(&self, at: [i64; 3]) -> Option<HunkId> {
         match self.laid.get(&at) {
             Some(Laid::Hunk(id, _)) => Some(*id),
@@ -180,7 +138,6 @@ impl Occupancy {
         }
     }
 
-    /// A fluid cell's material and amount.
     pub fn fluid_at(&self, at: [i64; 3]) -> Option<(u8, u64)> {
         match self.laid.get(&at) {
             Some(Laid::Fluid(m, amount)) => Some((*m, *amount)),
@@ -189,14 +146,6 @@ impl Occupancy {
     }
 }
 
-/// The cells of `site` that resting footprints occupy, each with its hunk
-/// and material, from the site's own hunks and its neighbours' read across
-/// their borders; only cells `within` accepts, and never those of `skip`,
-/// a hunk of the site it names (ids are a site's own).
-///
-/// # Errors
-///
-/// Two footprints overlap, or a hunk's content is not held.
 pub fn resting_cells<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -228,7 +177,6 @@ pub fn resting_cells<A: Atlas + ?Sized>(
     Ok(out)
 }
 
-/// The cells a footprint made in `made` lands on in `site`'s frame.
 pub(super) fn cells_in<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -250,15 +198,6 @@ pub(super) fn cells_in<A: Atlas + ?Sized>(
         .collect()
 }
 
-/// The geometric half of admitting `hunk` with `content` to `site`: a
-/// resting footprint must lie clear of store solid and of every other
-/// resting footprint, in its own site and in each neighbour it reaches
-/// across a border. A hunk that is not resting has no footprint and is
-/// admitted here. Support and the ledger are checked elsewhere.
-///
-/// # Errors
-///
-/// The hunk breaks the resting rule, or its footprint is not clear.
 pub fn admit<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,

@@ -1,16 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A lineage's policy (case 1051; mesocosm-overlay M3.5): a small integer
-//! net scoring the processes the deliberative chooser offers, from the
-//! chooser's own terms. A direct path carries the hand-written score, so a
-//! founding policy chooses as the methodology always has (D2); a hidden
-//! layer reads the same terms and each process's shape. A nudge's sway is
-//! added outside it (D3). It proposes among the acts the body and the world
-//! admit; the resolvers dispose. Each member chooses by its lineage's policy
-//! varied by its own draw (Ecology 1's reroll), and at a boundary the
-//! variants of members that prospered are weighed like any revision.
-
 use crate::{
     Result, Session,
     history::Command,
@@ -26,37 +13,22 @@ mod scoped;
 pub use scoped::{PolicyReceipt, ScopedReading, preview, scoped_candidates, scoped_readout};
 pub(crate) use scoped::{admit, local_edit, shared_edit};
 
-/// The direct path's weights are in 64ths: 64 carries a term unchanged.
 pub const UNIT: i16 = 64;
-/// The hidden layer's units.
 const HIDDEN: usize = 8;
-/// Its inputs: needs, mood, priority, the four shape flags, and a bias.
 const INPUTS: usize = 8;
-/// Inputs are quantized into `-LIMIT..=LIMIT`; units clamp into `0..=LIMIT`.
 const LIMIT: i64 = 32;
-/// How much need, in the hand-written score's units, one input step is.
 const NEED_STEP: i64 = 100;
 
-/// A lineage's policy: integer weights, so every peer replays it exactly.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LineagePolicy {
-    /// Each of the world's needs' weight on the direct path, in the world's
-    /// order, in 64ths: the lineage's drive toward serving it.
     pub drives: Vec<i16>,
-    /// Priority's weight on the direct path, in 64ths.
     pub priority: i16,
-    /// Each hidden unit's weights over the inputs, the last its bias.
     pub hidden: Vec<[i8; INPUTS]>,
-    /// Each hidden unit's weight on the score.
     pub out: Vec<i8>,
-    /// Process preferences adopted through culture, in the same 64ths
-    /// as a member's act weights. Absent before the first absorption.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub acts: BTreeMap<Key, i16>,
-    /// Fractional steps carried to the next boundary, never scored (1301).
     #[serde(default, skip_serializing_if = "Residue::is_empty")]
     pub residue: Residue,
-    /// Last batch of practice taken into this lineage (1340).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub absorption: Option<Absorption>,
 }
@@ -65,7 +37,6 @@ pub struct LineagePolicy {
 pub struct Residue {
     pub drives: BTreeMap<usize, i64>,
     pub priority: i64,
-    /// The flat position in the input matrix, in unit then input order.
     pub hidden: BTreeMap<usize, i64>,
     pub out: BTreeMap<usize, i64>,
     pub acts: BTreeMap<Key, i64>,
@@ -85,21 +56,15 @@ pub struct Absorption {
     pub evidence: String,
 }
 
-/// What the policy reads of one offered process: the hand-written score's
-/// own terms, and the process's shape.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Terms {
-    /// Each pressing need the process serves, by its place in the world's
-    /// list, at the hand-written weight: its pressure lifted by low mood.
     pub needs: Vec<(usize, i64)>,
     pub mood: i64,
     pub priority: i64,
-    /// Whether it moves, hunts, acts on the ground, and has a target.
     pub shape: [bool; 4],
 }
 
 impl LineagePolicy {
-    /// The policy that scores as the hand-written methodology does (D2).
     pub fn founding(needs: usize) -> Self {
         Self {
             drives: vec![UNIT; needs],
@@ -112,8 +77,6 @@ impl LineagePolicy {
         }
     }
 
-    /// `self` with every weight moved by up to `size` either way, drawn
-    /// from `seed`'s stream in a fixed order.
     pub fn varied(&self, seed: u64, size: i16) -> Self {
         if size == 0 {
             return self.clone();
@@ -135,8 +98,6 @@ impl LineagePolicy {
             residue: self.residue.clone(), absorption: self.absorption.clone() }
     }
 
-    /// What `t` scores: the direct path, divided once so a founding policy
-    /// reproduces the hand-written sum exactly, plus the hidden layer.
     pub fn score(&self, t: &Terms) -> i64 {
         let drive = |k: usize| i64::from(self.drives.get(k).copied().unwrap_or(UNIT));
         let direct: i64 = t.needs.iter().map(|&(k, v)| drive(k) * v).sum::<i64>()
@@ -172,22 +133,13 @@ impl LineagePolicy {
     }
 }
 
-/// A policy in terms a reader can weigh (case 1215's sheet, of a mind):
-/// how hard it drives toward each of the world's needs, and how far it
-/// leans toward an act for its shape alone.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Leaning {
-    /// Each need, by its catalogue key where it is one of the catalogue's
-    /// rows, with the drive toward it in per mille of the written score's.
     pub drives: Vec<(Key, i32)>,
-    /// What the policy adds to an act that moves, hunts, acts on the ground
-    /// or has a target, nothing pressing and mood even, in per mille of
-    /// what the world's strongest need presses.
     pub shapes: [i32; 4],
 }
 
 impl Leaning {
-    /// `policy` read under `rules`.
     pub fn of(rules: &crate::rules::Rules, policy: &LineagePolicy) -> Self {
         let needs = crate::meaning::needs(rules);
         let rows = crate::catalog::catalog().needs();
@@ -208,18 +160,13 @@ impl Leaning {
     }
 }
 
-/// How a lineage's choices went since a reader last took the count: how
-/// many a policy made, and how many the hand-written score would not have
-/// made, its best not among the chosen act's equals.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Tally {
     pub decisions: u64,
     pub otherwise: u64,
-    /// Moves chosen toward what the member sensed at the other end.
     pub led: u64,
 }
 
-/// One lineage at a reading: its tally, standing and drives.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Reading {
     pub lineage: Key,
@@ -230,7 +177,6 @@ pub struct Reading {
 }
 
 impl Simulation {
-    /// A missing local policy must not fall through to the authored baseline.
     pub(super) fn member_policy(&self, e: &Entity) -> Option<&LineagePolicy> {
         let line = self.state.lineages.get(&e.lineage)?;
         match line.registry.as_deref() {
@@ -239,8 +185,6 @@ impl Simulation {
         }
     }
 
-    /// The policy `actor` chooses by: its scope's, varied by its own draw
-    /// as far as the world's rules say, or none.
     pub(crate) fn expressed(&self, actor: Id, size: i16) -> Option<LineagePolicy> {
         let e = self.body_at_start(actor)?;
         let policy = self.member_policy(e)?;
@@ -248,7 +192,6 @@ impl Simulation {
             Some(drawn) => policy.varied(drawn, size),
             None => policy.clone(),
         };
-        // What the member has learned is added to its drives (M3.6).
         if let Some(delta) = self.learned_of(e) {
             for (&k, &w) in &delta.weights {
                 if let Some(d) = policy.drives.get_mut(k as usize) {
@@ -259,9 +202,6 @@ impl Simulation {
         Some(policy)
     }
 
-    /// Commits `policy` as `lineage`'s. Its living members keep their
-    /// draws; a cohort never drawn takes one by the world's seed and its
-    /// identity, its members sharing it as they share all else.
     pub(crate) fn adopt_policy(&mut self, lineage: &str, policy: &LineagePolicy) -> Result<()> {
         let needs = crate::meaning::needs(&self.genesis.rules).len();
         if policy.drives.len() != needs || policy.hidden.len() != policy.out.len() {
@@ -316,7 +256,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Counts a choice a policy made for `actor`'s lineage.
     pub(super) fn tally_choice(&mut self, actor: Id, otherwise: bool, led: bool) {
         let Some(e) = self.body_at_start(actor) else { return; };
         let lineage = e.lineage.clone();
@@ -333,8 +272,6 @@ impl Simulation {
     }
 }
 
-/// The command that founds `lineage`'s policy: the hand-written score,
-/// varied by the world's founding size and the lineage's own draw (D2).
 pub fn founding(session: &Session, lineage: &str) -> Command {
     let sim = &session.sim;
     let rules = &sim.genesis().rules;
@@ -347,9 +284,6 @@ pub fn founding(session: &Session, lineage: &str) -> Command {
     }
 }
 
-/// The boundary's policy candidates for `lineage`: the variants its living
-/// members express, those holding the most matter first, each distinct
-/// draw once, at most the world's count (M3.5).
 pub fn candidates(session: &Session, lineage: &str) -> Vec<Candidate> {
     let sim = &session.sim;
     let Some(line) = sim.state().lineages.get(lineage) else { return vec![] };
@@ -393,8 +327,6 @@ fn candidates_for(session: &Session, lineage: &str, local: Option<&DescentScope>
         .collect()
 }
 
-/// Each lineage with a policy: its tally since the last reading, which this
-/// takes, its standing and its drives.
 pub fn readout(session: &mut Session) -> Vec<Reading> {
     let tallies: BTreeMap<Key, Tally> = std::mem::take(&mut session.sim.chosen.tally);
     let lineages = session.sim.state().lineages.clone();

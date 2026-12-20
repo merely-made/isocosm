@@ -1,10 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! What an effect reference *declares*. Data only: nothing here runs an
-//! effect, draws a mark, grants a glyph or names a product noun. Products own
-//! execution; this crate owns the vocabulary the declaration is written in.
-
 use crate::{
     Canon, DEFAULT_MAX_DECLARATIONS, DEFAULT_MAX_JSON_BYTES, EffectId, SCHEMA_VERSION,
     bounded_text, identifier,
@@ -15,7 +8,6 @@ use std::{
     sync::Arc,
 };
 
-/// What form an effect asks a product to give it. The kernel draws nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BehaviourKind {
@@ -25,8 +17,6 @@ pub enum BehaviourKind {
     Enclose,
 }
 
-/// What class of thing an effect acts on. Products map these to their own
-/// nouns; the kernel knows no terrain, body or organism.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ReceiverClass {
@@ -36,8 +26,6 @@ pub enum ReceiverClass {
     None,
 }
 
-/// A named quantity a product must be able to meter. Kernel-opaque: this
-/// crate never reads, sums or spends one.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CostUnit {
@@ -66,13 +54,10 @@ impl CostShape {
 #[serde(deny_unknown_fields)]
 pub struct EffectDeclaration {
     pub effect: EffectId,
-    /// Opaque display text, as on `GlyphDefinition`. Not a stroke shape.
     pub display: String,
     pub behaviour: BehaviourKind,
     pub receiver: ReceiverClass,
     pub cost: CostShape,
-    /// Named holes a product fills: "{actor} inscribes {amount} {unit}".
-    /// The kernel neither formats nor executes it.
     pub explanation: String,
 }
 
@@ -100,8 +85,6 @@ pub struct EffectPackSpec {
     pub limits: PackLimits,
 }
 
-/// An admitted pack: the immutable spec plus an effect-id index, built exactly
-/// as `Canon` is built.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "EffectPackSpec", into = "EffectPackSpec")]
 pub struct EffectPack {
@@ -153,8 +136,6 @@ impl EffectPack {
             .map(|&i| &self.spec.declarations[i])
     }
 
-    /// Every base glyph's effect in `canon` has a declaration here. Pure
-    /// validation: it executes nothing and changes neither side.
     pub fn covers(&self, canon: &Canon) -> Result<(), String> {
         for glyph in &canon.spec().glyphs {
             if self.declaration(&glyph.effect).is_none() {

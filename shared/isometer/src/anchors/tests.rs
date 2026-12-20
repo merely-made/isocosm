@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use isometer_core::{VolumeRef, Yaw};
 use isometer_mesh::Volume;
@@ -136,9 +130,6 @@ fn selection_is_revision_checked_and_unselected_output_is_bounded_sorted() {
     );
 }
 
-/// A `SubjectKey` above `u32::MAX` survives the address round trip, so
-/// resolving the projector's identity question by narrowing to `OrganismId`
-/// would be caught here. Plan §7 condition 4.
 #[test]
 fn a_subject_key_beyond_u32_survives_an_anchor_address() {
     let wide = SubjectKey(u64::from(u32::MAX) + 7);

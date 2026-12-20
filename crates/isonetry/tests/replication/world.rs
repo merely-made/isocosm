@@ -1,11 +1,3 @@
-//! The campaign world over the wire: faction turns, discovery, overmap travel.
-//!
-//! Everything that moves the party between places rather than across a board.
-//! The clock, the discovery set, and the faction channel are all host
-//! verdicts, and every peer lives in the world they changed.
-//!
-//! Split out of `replication.rs` on 2026-09-04; unchanged.
-
 use super::*;
 
 #[test]
@@ -41,10 +33,7 @@ fn discovery_replicates_as_the_party_travels() {
     let mut sim = Sim::new(HostSession::new(snap));
     sim.connect(PeerId(10));
 
-    // Nobody knows the map yet.
     assert!(!sim.host.state().world.knows("A", "village"));
-    // The party sets out; arriving discovers the village and the forest one step
-    // on -- and the party's map is shared truth, so the client learns it too.
     sim.host_event(GameEvent::World(WorldEvent::PartyMoved {
         party: "A".into(),
         node: "village".into(),
@@ -61,7 +50,6 @@ fn discovery_replicates_as_the_party_travels() {
 #[test]
 fn a_party_travels_the_overmap_and_every_peer_agrees() {
     let mut snap = snapshot();
-    // A tiny overmap projected from two places joined by a route.
     snap.world
         .assert(Assertion::Place(Place {
             key: "village".into(),
@@ -92,7 +80,6 @@ fn a_party_travels_the_overmap_and_every_peer_agrees() {
     let mut sim = Sim::new(HostSession::new(snap));
     sim.connect(PeerId(10));
 
-    // The party sets out, then travels the edge to the forest.
     sim.host_event(GameEvent::World(WorldEvent::PartyMoved {
         party: "A".into(),
         node: "village".into(),
@@ -102,8 +89,6 @@ fn a_party_travels_the_overmap_and_every_peer_agrees() {
         node: "forest".into(),
     }));
 
-    // Where the party stands on the overmap is shared truth: every peer agrees,
-    // the way they agree on which tactical map is active.
     let at = |s: &GameSnapshot| s.world.party_at("A").map(str::to_owned);
     assert_eq!(at(sim.host.state()).as_deref(), Some("forest"));
     assert_eq!(
@@ -126,7 +111,6 @@ fn a_resolved_travel_moves_the_party_and_ticks_the_clock_on_every_peer() {
             position: None,
         }))
         .unwrap();
-    // The forest is a site (a tactical map), so arriving there advances its clock.
     snap.world
         .assert(Assertion::Place(Place {
             key: "forest".into(),
@@ -140,8 +124,6 @@ fn a_resolved_travel_moves_the_party_and_ticks_the_clock_on_every_peer() {
     let mut sim = Sim::new(HostSession::new(snap));
     sim.connect(PeerId(10));
 
-    // The host applies a travel verdict the system rolled: 5 ticks, lost the
-    // way, and the long leg tolled the party exhaustion 2 (token 1 is A's).
     sim.host_event(GameEvent::TravelResolved {
         party: "A".into(),
         to: "forest".into(),
@@ -211,7 +193,6 @@ fn a_resolved_travel_moves_the_party_and_ticks_the_clock_on_every_peer() {
 
 #[test]
 fn an_encounter_on_the_road_drops_the_party_onto_the_map() {
-    // two_map_snapshot registers the "field" and "hut" tactical maps.
     let mut snap = two_map_snapshot();
     snap.world
         .assert(Assertion::Place(Place {
@@ -244,8 +225,6 @@ fn an_encounter_on_the_road_drops_the_party_onto_the_map() {
     let mut sim = Sim::new(HostSession::new(snap));
     sim.connect(PeerId(10));
 
-    // The party travels to the hollow and the road throws a peril: it is dropped
-    // onto the hollow's map to fight rather than arriving in peace.
     sim.host_event(GameEvent::TravelResolved {
         party: "A".into(),
         to: "hollow".into(),
@@ -302,8 +281,6 @@ fn a_client_cannot_pronounce_its_own_travel() {
     sim.connect(PeerId(10));
     let seq = sim.host.seq();
 
-    // Proposing a travel verdict is forging one; the host refuses, and the party
-    // stays put.
     sim.client_intent(
         PeerId(10),
         GameEvent::TravelResolved {
@@ -338,7 +315,6 @@ fn a_client_cannot_pronounce_its_own_travel() {
 #[test]
 fn a_granted_player_plays_a_faction_and_a_stranger_may_not() {
     let mut snap = snapshot();
-    // The goblin (token 2) is the Tide Court's furniture, not any player's.
     snap.map.tokens[1].owner = Some("tide".to_owned());
     snap.world
         .assert(Assertion::Faction(Faction {
@@ -355,8 +331,6 @@ fn a_granted_player_plays_a_faction_and_a_stranger_may_not() {
     sim.connect(PeerId(10));
     sim.client_hello(PeerId(10), "B");
 
-    // Ungranted, B cannot even emote the faction's token: it is not B's, and no
-    // channel has been handed over.
     sim.client_intent(
         PeerId(10),
         GameEvent::Emoted {
@@ -369,8 +343,6 @@ fn a_granted_player_plays_a_faction_and_a_stranger_may_not() {
         "a stranger cannot command a faction's token"
     );
 
-    // The DM grants B the Tide Court's channel. Now B plays the faction: a
-    // faction is an owner name, and the grant is the per-channel permission.
     sim.host_event(GameEvent::World(WorldEvent::FactionControlSet {
         faction: "tide".to_owned(),
         player: Some("B".to_owned()),
@@ -388,8 +360,6 @@ fn a_granted_player_plays_a_faction_and_a_stranger_may_not() {
         "a granted player commands the faction's token as its own"
     );
 
-    // Revoke, and the faction returns to the DM: B is a stranger again, so a
-    // fresh emote is refused and the last beat is still the granted one.
     sim.host_event(GameEvent::World(WorldEvent::FactionControlSet {
         faction: "tide".to_owned(),
         player: None,

@@ -1,29 +1,16 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! A body's lineage beside isometer's document (wing rulings 721 and 756):
-//! the species, and each part's mass and provenance, keyed by `PartId`.
-//! Isometer keeps geometry and an opaque origin tag; mass is this ledger's
-//! reading, not the document's (699).
-
 use std::ops::{Deref, DerefMut};
 
 use isometer_core::{AttachError, Attachment, BodyDocument, PartId, PartOrigin, VolumeRef};
 use serde::{Deserialize, Serialize};
 
-/// Identifies a lineage. Provenance records which one a part came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct SpeciesId(pub u32);
 
-/// Where a part was before it became part of this body.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Origin {
-    /// Present when the lineage was founded.
     Founding,
-    /// Taken from another organism by incorporation.
     Incorporated {
         from_species: SpeciesId,
-        /// The part's identity in the body it came from.
         from_part: PartId,
     },
 }
@@ -31,7 +18,6 @@ pub enum Origin {
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Provenance {
     pub origin: Origin,
-    /// The epoch during which this part joined the body.
     pub epoch: u64,
 }
 
@@ -43,8 +29,6 @@ impl Provenance {
         }
     }
 
-    /// The opaque tag isometer carries for it: the donor species plus one
-    /// for a part taken in, none for the body's own.
     pub fn tag(&self) -> Option<u64> {
         match self.origin {
             Origin::Founding => None,
@@ -53,7 +37,6 @@ impl Provenance {
     }
 }
 
-/// The wire form: flat, `None` in both fields for a part there at founding.
 impl From<&Provenance> for PartOrigin {
     fn from(provenance: &Provenance) -> Self {
         match provenance.origin {
@@ -90,17 +73,12 @@ impl From<&PartOrigin> for Provenance {
     }
 }
 
-/// What the sim keeps of one part beside the document.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Lineal {
     pub mass_mg: u64,
     pub provenance: Provenance,
 }
 
-/// A body document with its lineage beside it: the species, and a
-/// [`Lineal`] for every part, index-aligned with the document's parts.
-/// Reads through to the document; writes that add parts go through here
-/// so the two stay aligned.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct LineageBody {
     doc: BodyDocument,
@@ -116,9 +94,6 @@ impl Deref for LineageBody {
     }
 }
 
-/// Reshaping in place (sever, revive, plan, extents) writes through; a new
-/// part comes through [`LineageBody::attach`], which keeps the lineage
-/// aligned.
 impl DerefMut for LineageBody {
     fn deref_mut(&mut self) -> &mut BodyDocument {
         &mut self.doc
@@ -126,7 +101,6 @@ impl DerefMut for LineageBody {
 }
 
 impl LineageBody {
-    /// A snapshot of native geometry and tissue mass; no geometry or stock writes.
     pub fn snapshot(
         species: SpeciesId, entity: &crate::schema::Entity, rules: &crate::rules::Rules,
     ) -> crate::Result<Self> {
@@ -147,7 +121,6 @@ impl LineageBody {
         Ok(Self { doc: doc.clone(), species, lineals })
     }
 
-    /// A body with a single founding root part.
     pub fn new(species: SpeciesId, volume: VolumeRef, mass_mg: u64, half_extent: [i32; 3]) -> Self {
         Self {
             doc: BodyDocument::new(volume, half_extent),
@@ -159,7 +132,6 @@ impl LineageBody {
         }
     }
 
-    /// Adds a part fixed to `attachment.parent`, returning its new id.
     pub fn attach(
         &mut self,
         volume: VolumeRef,
@@ -177,13 +149,10 @@ impl LineageBody {
         Ok(id)
     }
 
-    /// The document, for geometry.
     pub fn doc(&self) -> &BodyDocument {
         &self.doc
     }
 
-    /// The document to reshape: sever, revive, move. Adding parts goes
-    /// through [`Self::attach`].
     pub fn doc_mut(&mut self) -> &mut BodyDocument {
         &mut self.doc
     }
@@ -208,7 +177,6 @@ impl LineageBody {
         self.lineals.get_mut(id.0 as usize)
     }
 
-    /// A part's mass, nought for an id the body does not hold.
     pub fn mass_mg(&self, id: PartId) -> u64 {
         self.lineal(id).map_or(0, |l| l.mass_mg)
     }
@@ -223,7 +191,6 @@ impl LineageBody {
         self.lineal(id).map(|l| &l.provenance)
     }
 
-    /// Rewrites a part's provenance and the tag isometer carries for it.
     pub fn set_provenance(&mut self, id: PartId, provenance: Provenance) {
         if let Some(part) = self.doc.parts.get_mut(id.0 as usize) {
             part.origin = provenance.tag();
@@ -233,17 +200,14 @@ impl LineageBody {
         }
     }
 
-    /// Mass of what is still attached: severed parts weigh nothing here.
     pub fn total_mass_mg(&self) -> u64 {
         self.doc.living().map(|p| self.mass_mg(p.id)).sum()
     }
 
-    /// The mass-weighted centre, by this ledger's masses.
     pub fn centre_of_mass(&self) -> [i32; 3] {
         self.doc.centre_of_mass(|id| self.mass_mg(id))
     }
 
-    /// Every part taken from another organism, in id order.
     pub fn incorporated(&self) -> impl Iterator<Item = &isometer_core::Part> {
         self.doc.parts.iter().filter(move |p| {
             self.provenance(p.id)
@@ -251,7 +215,6 @@ impl LineageBody {
         })
     }
 
-    /// Each part's wire origin, for a profile or a chronicle.
     pub fn part_origin(&self, id: PartId) -> PartOrigin {
         self.provenance(id)
             .map(PartOrigin::from)

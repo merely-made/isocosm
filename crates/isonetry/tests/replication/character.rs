@@ -1,5 +1,3 @@
-//! Atomic character authoring receipts.
-
 use super::*;
 
 fn created() -> GameEvent {
@@ -56,8 +54,6 @@ fn refused_character_placement_does_not_attach_an_orphan_sheet() {
     assert_eq!(state, before);
 }
 
-/// The DM's character through the contract (795): every peer folds the
-/// native entry it was lowered to (768).
 #[test]
 fn a_contract_character_replicates_as_its_native_entry() {
     use cosmograph_overlay::vtt::{Assertion as Contract, Cell, NewCharacter};
@@ -84,7 +80,7 @@ fn a_contract_character_replicates_as_its_native_entry() {
         owner: Some(ParticipantHandle(10)),
     });
     sim.host_assertion(&mira).expect("the character commits");
-    sim.connect(PeerId(11)); // The late snapshot keeps metadata too.
+    sim.connect(PeerId(11));
     let expected = Some(cosmograph::asserted::CharacterTable {
         cell: [-7, 2, 13],
         owner: Some(10),

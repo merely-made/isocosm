@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 #[path = "attention/fixture.rs"]
 mod fixture;
 use fixture::fixture;
@@ -71,7 +68,6 @@ fn native_foreign_stale_profile_and_typed_target_refusals_are_atomic() {
 
 #[test]
 fn native_group_care_stays_crowd_but_a_logged_close_up_is_individual() {
-    // Reuses directing's declared seed-7, 48-member, four-site crowd fixture.
     let genesis = cosmograph::Founding { seed: 7, sites: 4, population: 48,
         cohort_size: 4, lineages: 3, ecology: true,
         played: Some(cosmograph::directing::Played { lineage: 1, region_sites: 2 }),

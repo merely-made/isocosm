@@ -1,17 +1,8 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Behavioral drift (1292, 1301, 1340). A member contributes its seeded
-//! draw on every boundary and only its new learning at the culture share.
-//! The command carries the weights, remainders and exact batch identity.
-
 use super::{BTreeMap, Key, LineagePolicy, Simulation, Tick, mean, weights};
 use crate::{directing::policy::Absorption, lineage::continuity::BoundaryInput, schema::Id};
 
 const SCALE: i128 = 1 << 32;
 
-/// Quantize the weighted shift in 2^-32 steps, preserving the low bits even
-/// for large populations whose numerator times SCALE would exceed i128.
 fn scaled(sum: i128, total: i128) -> i128 {
     if let Some(product) = sum.checked_mul(SCALE) {
         return mean(product, total, 0);
@@ -34,8 +25,6 @@ struct Pool {
 }
 
 impl Pool {
-    /// Round once after combining the seeded and acquired shifts. A tie
-    /// stays toward the held weight. A bound cannot bank surplus pressure.
     fn next(&self, held: i128, bound: i128, draws: i128, learned: i128, carry: &mut i64) -> i128 {
         let [n, d] = self.absorb.map(i128::from);
         let numerator = (draws - self.total * held) * d + learned * n;
@@ -50,8 +39,6 @@ impl Pool {
     }
 }
 
-/// The line's weighted policy, including fractional movement. A fresh
-/// batch is logged even when its positive and negative changes cancel.
 pub fn policy(sim: &Simulation, lineage: &str, since: Tick) -> Option<LineagePolicy> {
     let line = sim.state().lineages.get(lineage)?;
     if line.registry.is_some() { return None; }
@@ -60,8 +47,6 @@ pub fn policy(sim: &Simulation, lineage: &str, since: Tick) -> Option<LineagePol
     (moved != *had).then_some(moved)
 }
 
-/// The caller has checked that this input describes the current population.
-/// The same fixed-point arithmetic applies to inherited and practiced shifts.
 pub(crate) fn scoped(sim: &Simulation, input: &BoundaryInput, had: &LineagePolicy)
     -> crate::Result<(LineagePolicy, Vec<Id>)>
 {
@@ -145,7 +130,6 @@ fn reduce(
             count: had.absorption.as_ref().map_or(0, |b| b.count).checked_add(1)?,
             since,
             evidence: match input {
-                // This exact preimage is replay authority for older Policy commands.
                 None => crate::digest(&(lineage, sim.state().tick, absorb, &weighed, &evidence)),
                 Some(input) => crate::digest(&(
                     &input.scope, &input.source, had, since, input.tick, absorb, &weighed, &evidence,

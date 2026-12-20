@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Independent integer offers and counted transfer clock (498, 828, 831).
-
 use super::*;
 
 impl Model {
@@ -15,7 +10,6 @@ impl Model {
         }
     }
 
-    /// Per-member rounding precedes multiplication by a histogram count.
     fn offers(&self, identity:&Identity, from:Id, current:u64, limit:u64, count:u64)
         -> Result<(u64,Vec<Batch>)> {
         let site = self.sites.get(&from).ok_or("overflow site is absent")?;
@@ -27,7 +21,6 @@ impl Model {
         for route in routes {
             if route.travel == 0 || route.transmission > 1_000_000 || route.to == from
                 || !self.sites.contains_key(&route.to) { return Err("invalid authored overflow route".into()); }
-            // C11 planted-control anchor: transmission follows equal offers.
             let amount = (u128::from(offer) * u128::from(route.transmission) / 1_000_000) as u64;
             let arrives = self.tick.checked_add(route.travel).ok_or("spread arrival time overflows")?;
             sent = sent.checked_add(amount).ok_or("sent amount overflows")?;
@@ -53,7 +46,6 @@ impl Model {
         self.changed_except(before,rules,None)
     }
 
-    /// As `changed`, leaving out the stock a directed act just resolved.
     pub(super) fn changed_except(&mut self, before:&Self, rules:&Rules,
         handled:Option<&(Substrate,Identity)>) -> Result<()> {
         if rules.spread_capacity.is_none() { return Ok(()); }
@@ -86,8 +78,6 @@ impl Model {
             let arrived = before.origin(at).ok().flatten().is_none() && self.origin(at)?.is_some();
             if current > previous || lower || arrived { self.overflow(rules,&identity,at)?; }
         }
-        // Each host's own capacity and integer remainder, not capacity for
-        // the total bin. No source stock is copied into a parallel ledger.
         let bins:Vec<_> = self.bins.iter().map(|(e,n)| (e.clone(),*n)).collect();
         for (body,n) in bins {
             let mut next = body.clone();
@@ -118,7 +108,6 @@ impl Model {
         let mut pending = Vec::new();
         for batch in &self.details.transit {
             let transfer = &batch.transfer;
-            // C11 planted-control anchor: a departure is not an arrival.
             if transfer.arrives > tick { pending.push(batch.clone()); continue; }
             let amount = u128::from(transfer.amount) * u128::from(batch.count);
             let amount = u64::try_from(amount).map_err(|_| "destination spread credit overflows")?;
@@ -129,8 +118,6 @@ impl Model {
         Ok(())
     }
 
-    /// Arrivals settle before each due direction pass, as the native
-    /// scheduler lands every arrival up to a pass's tick first.
     pub(super) fn advance(&mut self, ticks:Tick, rules:&Rules) -> Result<()> {
         let until = self.tick.checked_add(ticks).ok_or("independent spread clock overflows")?;
         let mut done = self.tick;
@@ -155,7 +142,6 @@ impl Model {
             if tick < self.tick { return Err("independent arrival precedes the clock".into()); }
             let before = self.clone();
             self.tick = tick;
-            // Actual bodies land first at a tie, then conserved spread stock.
             self.land_bodies(tick)?;
             self.changed(&before,rules)?;
             let before_credit = self.clone();

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Independent former Character bytes, assembled into its native containers.
-//! These controls never encode a current Character or its witness projection.
-
 use super::*;
 use crate::{Command, Execution, Founding, Session};
 use state_witness::{hash_bytes, hash_value, label};
@@ -37,8 +31,6 @@ fn former_entity(entity: &crate::schema::Entity) -> Vec<u8> {
     bare.authored = None;
     let mut encoded = bytes(&bare);
     if let Some(c) = &entity.authored {
-        // Authored is the final Entity field; absent is omitted, present
-        // starts with the existing Option::Some marker, then the old fill.
         encoded.push(1);
         encoded.extend(former_character(c));
     }
@@ -46,7 +38,6 @@ fn former_entity(entity: &crate::schema::Entity) -> Vec<u8> {
 }
 
 fn former_population(pop: &population::Population) -> Vec<u8> {
-    // Native order: map length; each id/count/entity; next id.
     let mut encoded = bytes(&pop.groups.len());
     for (id, group) in &pop.groups {
         encoded.extend(bytes(id));
@@ -64,7 +55,6 @@ fn former_applied(a: &asserted::Applied) -> Vec<u8> {
     for assertion in &a.asserts {
         match assertion {
             asserted::Assertion::Character(c) => {
-                // These are the former native Assertion discriminants.
                 encoded.extend(bytes(&4u32));
                 encoded.extend(former_character(c));
             },

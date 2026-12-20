@@ -288,9 +288,6 @@ async fn admitted_graphshell_stream_and_host_signed_lane_converge_and_shutdown()
                 }],
                 None,
             );
-            // Keep both endpoints alive outside their one-shot session tasks.
-            // Dropping an open iroh endpoint aborts its QUIC connections and
-            // makes the peer observe a lost connection.
             let host_side = std::sync::Arc::new(owner_transport);
             let guest_side = std::sync::Arc::new(guest_transport);
             let accepting_host_side = std::sync::Arc::clone(&host_side);
@@ -483,9 +480,6 @@ async fn admitted_graphshell_stream_and_host_signed_lane_converge_and_shutdown()
                 family_host.borrow().revision().unwrap()
             );
 
-            // The replication callback persists before bounded local delivery.
-            // A restarted owner can page the verified stored suffix rather
-            // than silently losing records that were already persisted.
             let first_page = read_stored_suffix(
                 &guest_lane.store,
                 SESSION,

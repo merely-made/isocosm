@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The flow record (rulings 270, 345 and 359): every matter move an accepted
-//! act makes, from holder and account to holder and account, with what each
-//! member moved, the members the act stood for, and what made the move. A
-//! host asks for one tick or one command (ruling 371); its moves are handed
-//! over in that call's result, outside the world's state, hash and save.
-//! Recording never stays on between calls. An act that is not accepted
-//! leaves no flow, and a tick put back hands over no result.
-
 use crate::{
     Result,
     history::{Command, Session},
@@ -21,53 +10,36 @@ use serde::{Deserialize, Serialize};
 mod composition;
 pub use composition::{Composition, Conversion};
 
-/// Who holds an account a move leaves or reaches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Holder {
     Site(Id),
-    /// A member, and with a count above one the members after it.
     Entity(Id),
-    /// A member's part, holding its own ledger (ruling 504), counted as its
-    /// member is.
     Part(Id, crate::schema::PartId),
-    /// The dev source (ruling 344): outside the world, holding nothing.
     Dev,
     ProjectReservation(crate::projects::ProjectId),
     ProjectConstruction(crate::projects::ProjectId),
 }
 
-/// What made a move: an act of a process, or a host command, which is how
-/// the dev source's placements are marked.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MadeBy {
     Process(Key),
-    /// The command's name as the history writes it, `PlaceMatter`.
     Command(Key),
 }
 
-/// One matter move.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Flow {
     pub tick: Tick,
     pub made_by: MadeBy,
     pub from: (Holder, Key),
     pub to: (Holder, Key),
-    /// What each member moved.
     pub amount: u64,
-    /// The members the move stands for: an entity holder and those after
-    /// it, each moving `amount`; a site gives or takes `amount` for each.
     pub count: u64,
-    /// The lineage and kingdom of the body each side belongs to, as they
-    /// stood when it moved; absent where a side is no body.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from_kind: Option<Kind>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub to_kind: Option<Kind>,
-    /// The site and living state at acceptance for each body endpoint, in
-    /// source/destination order. Later moves in the same tick can change both.
     #[serde(default, skip_serializing_if = "no_body_locations")]
     pub body_locations: [Option<(Id, bool)>; 2],
-    /// What the move carried, by material, where its maker says.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub composition: Option<Composition>,
 }
@@ -81,7 +53,6 @@ fn location(population: &crate::population::Population, holder: Holder) -> Optio
     Some((e.place, e.alive))
 }
 
-/// A body's lineage and kingdom, by key.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Kind {
     pub lineage: Key,
@@ -89,7 +60,6 @@ pub struct Kind {
 }
 
 impl Holder {
-    /// The body this holder is, or holds a part of.
     pub fn body(self) -> Option<Id> {
         match self {
             Holder::Entity(id) | Holder::Part(id, _) => Some(id),
@@ -99,27 +69,20 @@ impl Holder {
 }
 
 impl Flow {
-    /// Whether the move stays inside one body.
     pub fn internal(&self) -> bool {
         matches!((self.from.0.body(), self.to.0.body()), (Some(a), Some(b)) if a == b)
     }
 
-    /// Whether a process of this key made it.
     pub fn by_process(&self, key: &str) -> bool {
         matches!(&self.made_by, MadeBy::Process(k) if k == key)
     }
 }
 
-/// What the dev source issued over `flows`: every move out of it.
 pub fn issued(flows: &[Flow]) -> u64 {
     let out = flows.iter().filter(|f| f.from.0 == Holder::Dev);
     out.map(|f| f.amount.saturating_mul(f.count)).sum()
 }
 
-/// One completed tick or command and every matter move it made. Commands
-/// remain at their current tick; an advance returns the tick it completed.
-/// The caller owns the moves: retaining this result cannot make a later
-/// result repeat them. An empty `flows` still identifies the completed tick.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[must_use]
 pub struct FlowResult<T> {
@@ -129,19 +92,10 @@ pub struct FlowResult<T> {
 }
 
 impl Session {
-    /// Advances exactly one tick and returns its matter moves, when asked.
-    /// The existing one-tick transaction and work budget apply: an error
-    /// rolls back the tick and returns no record. For several recorded ticks,
-    /// call again after handling each result; each call is its own transaction.
-    /// Ordinary `advance(ticks)` remains unrecorded and atomic over its span.
     pub fn advance_tick_with_flows(&mut self) -> Result<FlowResult<Work>> {
         self.with_flows(|session| session.advance(1))
     }
 
-    /// Runs a host command and hands over its moves at the current tick.
-    /// Several commands at one tick yield separate, non-overlapping results.
-    /// A refused act has an outcome but no moves; a failed command returns
-    /// its existing error. Neither recording nor moves survive the call.
     pub fn command_with_flows(&mut self, command: Command) -> Result<FlowResult<String>> {
         self.with_flows(|session| session.command(command))
     }
@@ -151,7 +105,6 @@ impl Session {
         self.sim.flows.harms.clear();
         let result = run(self);
         let taken = std::mem::take(&mut self.sim.flows);
-        // The harms stay readable, by `Simulation::harms`, until the next record.
         self.sim.flows.harms = taken.harms;
         let flows = taken.flows;
         result.map(|result| FlowResult {
@@ -162,7 +115,6 @@ impl Session {
     }
 }
 
-/// One move an act stages, before it is known to be accepted.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Leg {
     pub from: (Holder, Key),
@@ -170,15 +122,12 @@ pub(crate) struct Leg {
     pub amount: u64,
 }
 
-/// A surface's move and the kind each side stands for (cases 1223, 1225, 1226).
 pub(crate) struct Kinded {
     pub made_by: MadeBy,
     pub leg: Leg,
     pub kinds: [Option<Kind>; 2],
 }
 
-/// Where one take or give of a body's own matter went among its parts
-/// (ruling 504), in the order the act made it.
 #[derive(Clone, Debug)]
 pub(crate) struct Routed {
     pub body: Id,
@@ -187,9 +136,6 @@ pub(crate) struct Routed {
     pub parts: Vec<(crate::schema::PartId, u64)>,
 }
 
-/// An act's legs with each side that moved a body's own matter split among
-/// the parts it left or reached, in order; a side nothing routed keeps its
-/// holder.
 pub(crate) fn split(legs: Vec<Leg>, routed: Vec<Routed>) -> Vec<Leg> {
     use std::collections::{BTreeMap, VecDeque};
     if routed.is_empty() {
@@ -252,31 +198,18 @@ pub(crate) fn split(legs: Vec<Leg>, routed: Vec<Routed>) -> Vec<Leg> {
     out
 }
 
-/// A bite that harmed its eater (the spoilage rule, lineage-rounds D37):
-/// the meal happened and its matter moved, and the eater lost `cells` to a
-/// wound as a hazard's hit takes them. Handed over beside the flows, and
-/// like them outside the world's state, hash and save.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Harm {
     pub tick: Tick,
-    /// The process whose meal it was.
     pub made_by: Key,
     pub eater: Id,
     pub prey: Id,
-    /// The age of the prey's flesh when it was dead; fresh while it lived.
     pub flesh: crate::ecology::Flesh,
-    /// The matter that harmed, the prey's lineage.
     pub lineage: Key,
     pub cells: u32,
-    /// Whether the bite was of tough plant matter the mouth cannot grind
-    /// (the categories rule); else of flesh it did not tolerate.
     pub tough: bool,
-    /// The guard rule's ward that did it (`ecology::guard`), else none: spines
-    /// or toxin wounded the eater, or armour withheld part of the bite.
     pub ward: Option<crate::ecology::Ward>,
-    /// The matter armour left in the prey, nought unless `ward` is armour.
     pub withheld: u64,
-    /// The place it was eaten at.
     pub place: Id,
 }
 
@@ -284,7 +217,6 @@ pub struct Harm {
 pub(crate) struct Flows {
     keeping: bool,
     flows: Vec<Flow>,
-    /// The flows kept when the advance under way began.
     kept: usize,
     harms: Vec<Harm>,
     kept_harms: usize,
@@ -295,21 +227,17 @@ impl Simulation {
         self.flows.keeping
     }
 
-    /// The bites that harmed their eaters in the last recorded tick or
-    /// command (`advance_tick_with_flows`, `command_with_flows`).
     #[must_use]
     pub fn harms(&self) -> &[Harm] {
         &self.flows.harms
     }
 
-    /// Records an accepted act's harms.
     pub(crate) fn harmed(&mut self, harms: Vec<Harm>) {
         if self.flows.keeping {
             self.flows.harms.extend(harms);
         }
     }
 
-    /// Records an accepted act's moves, standing for `count` members.
     pub(crate) fn flowed(&mut self, made_by: MadeBy, legs: Vec<Leg>, count: u64) {
         if !self.flows.keeping {
             return;
@@ -339,8 +267,6 @@ impl Simulation {
         }));
     }
 
-    /// Records a surface's moves (cases 1223, 1225, 1226): its stock is no
-    /// body's, so each leg names the lineage and kingdom of each side itself.
     pub(crate) fn flowed_kinds(&mut self, moves: Vec<Kinded>) {
         if !self.flows.keeping {
             return;
@@ -361,7 +287,6 @@ impl Simulation {
         }));
     }
 
-    /// Marks where an advance begins, to put its moves back if it is refused.
     pub(crate) fn flows_from(&mut self) {
         self.flows.kept = self.flows.flows.len();
         self.flows.kept_harms = self.flows.harms.len();
@@ -373,8 +298,6 @@ impl Simulation {
     }
 }
 
-/// The matter moves a transfer or transform makes, read from its definition,
-/// `holder` naming who holds each binding's ledger in the act.
 pub(crate) fn moves(
     e: &Effect,
     rules: &Rules,
@@ -386,7 +309,6 @@ pub(crate) fn moves(
         moved.map(|(k, v)| (k.clone(), *v)).collect()
     };
     match e {
-        // An act resolves its amounts before its moves are worked out.
         Effect::Transfer {
             from,
             to,
@@ -407,9 +329,6 @@ pub(crate) fn moves(
     }
 }
 
-/// A transform's matter moves within one holder: what it takes poured into
-/// what it gives, both in key order. Admission balances the two, so every
-/// unit taken is given.
 pub(crate) fn poured(
     holder: Holder,
     take: impl IntoIterator<Item = (Key, u64)>,

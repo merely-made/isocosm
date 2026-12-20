@@ -1,5 +1,3 @@
-//! Window-local authoring review. These rows never go into a VTT seat projection.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 type DraftId = [u8; 32];
@@ -29,7 +27,6 @@ pub struct DraftReviewGroup {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DraftPane {
     pub scope: String,
-    /// Only the local publisher can review against the native host cut.
     pub publish_revision: Option<u64>,
     pub facts: Vec<DraftFactRow>,
     pub groups: Vec<DraftReviewGroup>,

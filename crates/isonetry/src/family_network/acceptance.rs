@@ -1,5 +1,3 @@
-//! Shared chain checks for received and locally signed host records.
-
 use std::sync::{
     Arc,
     atomic::{AtomicU64, Ordering},

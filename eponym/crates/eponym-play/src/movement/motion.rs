@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! The append-only continuous-pose receipt inside the legacy movement store.
-
 use super::*;
 
 impl Movement {

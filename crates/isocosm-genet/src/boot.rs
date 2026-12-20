@@ -1,35 +1,12 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Everything the command line and the environment decided, before a window
-//! exists.
-//!
-//! Split out of `main.rs` at the 600-line ceiling when M4 of the isomere plan
-//! added the product impl. The seam is the one the file already had: these are
-//! the functions that run once, from `App::boot`, with no window, no runner
-//! and no host in sight — the document-slug paths a dispatch resolves later,
-//! the pack roots, the three command-line parsers, and the constructor that
-//! reads the environment. Nothing per-frame is here; `hooks.rs` next door is
-//! what that is for.
-
 use super::*;
 
-/// Search the bundled `core` pack, a project-local pack root, and user-selected
-/// roots. Entries may be pack directories or directories containing packs.
-///
-/// (This doc had drifted two functions away from what it documents; the M4
-/// split put it back.)
 pub(crate) fn generator_pack_roots() -> Vec<std::path::PathBuf> {
-    // The `core` pack ships the default beat vocabulary (strike, recoil, fall,
-    // cheer...). It is a pack like any other, so a campaign overrides a beat
-    // simply by declaring the same name: the app owns no choreography.
     let resources = std::env::current_exe().ok().and_then(|exe| isocosm_campaign::bundle_resources(&exe));
     let core = resources.as_ref().map_or_else(|| example_pack("core"), |dir| dir.join("core"));
     let mut roots = vec![core];
     if let Some(resources) = resources {
         roots.push(resources.join("packs"));
     }
-    // `demo` and `watchtower` are fixtures: the host's tests and the watchtower
-    // self-test load them, a user's table does not.
     if cfg!(test) || std::env::var_os("ISOCOSM_WATCHTOWER_SELFTEST").is_some() {
         roots.extend(["demo", "watchtower"].map(example_pack));
     }
@@ -49,7 +26,6 @@ fn example_pack(name: &str) -> std::path::PathBuf {
         .join(name)
 }
 
-/// Parse original hosting, guest join or successor reopen from the command line.
 pub(crate) fn parse_net_intent() -> Option<NetIntent> {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--host") {
@@ -63,7 +39,6 @@ pub(crate) fn parse_net_intent() -> Option<NetIntent> {
     }
 }
 
-/// Parse `--as <player>` from the command line.
 pub(crate) fn parse_viewer() -> Option<String> {
     let args: Vec<String> = std::env::args().collect();
     args.iter()
@@ -72,8 +47,6 @@ pub(crate) fn parse_viewer() -> Option<String> {
         .cloned()
 }
 
-/// Parse `--campaign <name>` for checkpoint restore. The name shares the map
-/// slug convention, so `--campaign "Demo Skirmish"` resolves its paired store.
 pub(crate) fn parse_campaign() -> Option<String> {
     let args: Vec<String> = std::env::args().collect();
     args.iter()
@@ -89,36 +62,22 @@ pub(crate) fn document_slug(name: &str) -> String {
         .collect()
 }
 
-/// The public, reviewable map document.
 pub(crate) fn map_path(name: &str) -> std::path::PathBuf {
     std::path::PathBuf::from("maps").join(format!("{}.json", document_slug(name)))
 }
 
-/// The private GM store paired with a map. Muniment's redb backend makes the
-/// slot durable; it is intentionally outside the map's shareable JSON.
 pub(crate) fn campaign_path(name: &str) -> std::path::PathBuf {
     std::path::PathBuf::from("campaigns").join(format!("{}.redb", document_slug(name)))
 }
 
-/// Accepted native/session records live beside, but separately from, the
-/// private GM store and the legacy public checkpoint.
 pub(crate) fn family_path(name: &str) -> std::path::PathBuf {
     std::path::PathBuf::from("campaigns").join(format!("{}.family", document_slug(name)))
 }
 
 impl App {
-    /// Everything the command line and the environment decided, before a window
-    /// exists. The content packs are read here because the stylesheet the host
-    /// is handed in `init` is the app sheet plus whatever choreography they
-    /// declared.
     pub(crate) fn boot() -> Self {
         let roots = generator_pack_roots();
         let generator_catalog = GeneratorCatalog::discover(&roots);
-        // Choreography is pack data: the stylesheet the packs supply is appended
-        // to the app's, and the emote menu is built from whichever beats they
-        // marked emotable. A table with no packs still plays a correct game; it
-        // just plays it without flourishes, which is safe precisely because no
-        // rule may read a beat.
         let (pack_beats, beat_diagnostics) = generator_catalog.choreography();
         for diagnostic in &beat_diagnostics {
             eprintln!("[isocosm] choreography: {diagnostic}");
@@ -132,9 +91,6 @@ impl App {
             sheet.push('\n');
             sheet.push_str(&beat.css);
         }
-        // Looks are pack data too (doctrine VTT 7): the core pack's are built
-        // in, and every other pack's `appearance.toml` overlays them. The
-        // class rules are baked again only when a pack changed them.
         let (pack_appearance, overlaid) = pack_appearance(&roots);
         if overlaid {
             sheet.push('\n');
@@ -155,8 +111,6 @@ impl App {
             atlas_label_cache: HashMap::new(),
             overmap_frame_at: None,
             last_storylet_inputs: None,
-            // A fixed seed keeps a solo session reproducible and makes the headed
-            // verification deterministic. A real table seeds this per session.
             action_rng: Rng::new(0x15D_0BE),
             own_requests: 0,
             beat_until: None,
@@ -220,9 +174,6 @@ impl App {
             selftest_fired: false,
             system: None,
             last_sheet_open: None,
-            // `ISOCOSM_GEN_SEED` fixes the generator tape so `>gen` previews and
-            // rerolls are reproducible (headed verification, and a table that wants
-            // a deterministic session); otherwise the wall clock seeds it as before.
             generation_tape: EntropyTape::from_seed(
                 std::env::var("ISOCOSM_GEN_SEED")
                     .ok()
@@ -243,9 +194,6 @@ impl App {
     }
 }
 
-/// The core pack's looks with every other found pack's `appearance.toml`
-/// laid over them in root order, and whether any was. A pack that does not
-/// parse is reported and skipped, so one bad pack cannot blank the board.
 fn pack_appearance(roots: &[std::path::PathBuf]) -> (isocosm_views::appearance::Library, bool) {
     let mut library = isocosm_views::appearance::Library::core();
     let core = roots.first().and_then(|path| path.canonicalize().ok());

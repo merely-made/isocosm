@@ -1,7 +1,4 @@
 #![cfg(feature = "endpoint")]
-//! Stride (case 1042): an admitted, placed character spends one action and
-//! its native cell batch moves it in the same transaction, ruled by a GM seat
-//! with no scale, measured against Speed with one.
 use chirograph::{CardValueV1, IntentInvocation, IntentResult, PortableCardV1, ResourceRequest};
 use cosmograph::Execution;
 use cosmograph_host::world::World;
@@ -47,7 +44,6 @@ fn click(endpoint: &mut VttEndpoint, projection: &str, card: &str, intent: &str,
         observed_revision: snap.scene.revision, intent: intent.into(), payload: payload_cbor(payload) }).unwrap()
 }
 
-/// Read precisely the card and advertised intents available to this window.
 fn boards(endpoint: &mut VttEndpoint) -> Vec<(String, EncounterBoard, Vec<String>, Vec<CardValueV1>)> {
     let request = endpoint.describe().projections.into_iter().find(|p| p.request.session.0 == TABLE).unwrap().request;
     let snapshot = endpoint.snapshot(request).unwrap();
@@ -63,7 +59,6 @@ fn boards(endpoint: &mut VttEndpoint) -> Vec<(String, EncounterBoard, Vec<String
     }).collect()
 }
 
-/// Click the first Stride the card offers among the compass steps.
 fn stride(endpoint: &mut VttEndpoint, card: &str, steps: &[&str]) -> String {
     for step in steps {
         for way in ["east", "west", "south", "north"] {
@@ -110,7 +105,6 @@ fn stride_carries_the_native_move_ruled_then_measured() {
     assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.pf2e-start-encounter", &[]), IntentResult::Accepted);
     assert!(state(&host).encounter.is_none());
     assert_eq!(click(&mut gm, TABLE, &format!("pf2e-encounter-roster:{}", board.site), "vtt.pf2e-confirm-encounter", &[]), IntentResult::Accepted);
-    // Ruled: with no scale, the GM seat rules its own character's Stride.
     if state(&host).encounter.unwrap().current().unwrap().token == characters[0] as u32 {
         assert_eq!(click(&mut seat, TABLE, &site_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
     }
@@ -121,7 +115,6 @@ fn stride_carries_the_native_move_ruled_then_measured() {
     assert_eq!(state(&host).encounter.unwrap().current().unwrap().actions, 2);
     assert!(state(&host).log.last().unwrap().note.contains("GM ruled the move within Speed"));
     assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
-    // Measured: a scale set, the player Strides on their own turn.
     assert_eq!(click(&mut gm, AUTHORING, "ruleset-scale", "vtt.ruleset-scale", br#"{"cells_per_square":4}"#),
         IntentResult::Accepted);
     if state(&host).encounter.unwrap().current().unwrap().token != characters[0] as u32 {
@@ -132,8 +125,6 @@ fn stride_carries_the_native_move_ruled_then_measured() {
     assert_eq!(board.cells_per_square, 4);
     assert!(values.iter().any(|v| v.label == "Actions remaining" && v.value == "3"), "the turn starts with three actions on the board");
     assert!(board.tokens.iter().any(|t| t.body == characters[0] && t.at == before && t.active));
-    // The draft purchased scale mail but never readied it. This dwarf has
-    // the ancestry's 20-foot Speed; the legacy sheet offered a full Stride.
     let distance = |at| isocosm_system::pf2e::combat::feet(before, at, board.cells_per_square);
     let landings = board.cells.iter().filter(|cell| cell.stride.is_some());
     assert!(landings.clone().all(|cell| distance(cell.at) <= 20));
@@ -142,7 +133,6 @@ fn stride_carries_the_native_move_ruled_then_measured() {
     let stride = destination.stride.as_deref().unwrap();
     assert!(offers.iter().any(|offered| offered == stride));
     assert!(offers.iter().any(|id| id == "vtt.pf2e-end-turn"));
-    // Even a GM who sees this character does not play it.
     let (_, gm_board, gm_offers, _) = boards(&mut gm).pop().unwrap();
     assert!(gm_board.cells.iter().all(|cell| cell.stride.is_none()) && !gm_offers.iter().any(|id| id == stride));
     assert_ne!(click(&mut gm, TABLE, &card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
@@ -191,8 +181,6 @@ fn board_uses_the_selected_native_eye_for_tokens_and_terrain() {
     assert!(cut.cells[0].stride.is_none() && offers.is_empty());
 }
 
-/// A test's JSON payload as the canonical CBOR the endpoint reads (Mere
-/// engine split D231).
 fn payload_cbor(json: &[u8]) -> Vec<u8> {
     if json.is_empty() {
         return Vec::new();

@@ -1,7 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Selecting a site and reviewing its initiative roster is local to a GM window.
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Act, Built, Cx, VttEndpoint, game};

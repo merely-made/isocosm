@@ -1,8 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! Offer/save/replay certification for site-grain fixtures and generated physical worlds.
-
 #[path = "../../../../shared/cosmograph/tests/ecology_independence_879/fixture.rs"]
 mod native_fixture;
 
@@ -130,9 +125,6 @@ fn sealed_witness_source_or_execution_tampering_refuses_actual_restore() {
     let mut execution = saved;
     execution.spatial.ecology.as_mut().unwrap().witness.execution = Execution::Grouped;
     let error = Runtime::resume_game_with_mode(execution, 30, None).err().expect("execution seal must refuse");
-    // A resume replays the history in its seal's execution. Since case 1076
-    // a paced member chooses on its own identity in either mode, so the
-    // replay matches and the seals' comparison refuses it.
     assert!(error.contains("seals differ"), "{error}");
 }
 
@@ -181,7 +173,6 @@ fn generated_a1_offer_authors_and_replays_one_physical_joint_witness() {
         eprintln!("generated physical witness: {execution:?}, assessment complete");
         assessment.witness.require_roles().unwrap();
         assert_eq!(assessment.witness.spec.horizon, 60);
-        // Re-recorded under case 1106's founding floor (lineage 3 before).
         assert_eq!(assessment.witness.spec.capture.selection.actor_lineage, "lineage:0");
         assert_eq!(assessment.witness.spec.returned.selection.actor_lineage, "lineage:0");
         assert_eq!(assessment.witness.spec.reproduction.selection.actor_lineage, "lineage:0");
@@ -197,8 +188,6 @@ fn generated_a1_offer_authors_and_replays_one_physical_joint_witness() {
         assert!(saved.spatial.driver.is_some());
         let controlled = runtime.session().sim.plays(runtime.interim().participant)
             .expect("the admitted generated runtime controls a native body");
-        // Generated stands cover only their declared residents. Other native
-        // bodies remain at site grain, including newborns without a birth solver.
         let physical = saved.spatial.members.get(&controlled)
             .map(|placement| placement.realized(&runtime.session().sim));
         eprintln!("generated physical witness: {execution:?}, controlled={controlled}, physical binding={physical:?}");
@@ -215,8 +204,6 @@ fn generated_a1_offer_refuses_when_founders_have_no_viable_trophic_pair() {
     let mut founding = founded.genesis.founding.clone().unwrap();
     founding.ecology_rates = cosmograph::ecology::Rates::A1;
     founded.genesis = founding.generate().unwrap();
-    // Every lineage is founded (1106), so the missing pair is authored: no
-    // producer survives the founding.
     let g = &mut founded.genesis;
     let producers: Vec<u64> = g.population.groups.iter()
         .filter(|(_, group)| group.entity.traits.contains("life:producer")).map(|(id, _)| *id).collect();

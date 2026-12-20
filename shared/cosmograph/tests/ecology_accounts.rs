@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use cosmograph::{
     Execution, Founding, Session, anatomy,
     bodied::Bodies,
@@ -33,7 +30,6 @@ fn world() -> (Genesis, Id, Id) {
     for p in g.rules.processes.values_mut() {
         p.period = None;
     }
-    // This fixture covers unmarked Eat grammar, independent of generated ports.
     let feed = g.rules.processes.get_mut("ecology:feed-1").unwrap();
     feed.port_feeding = None;
     feed.target.as_mut().unwrap().among = BTreeSet::from(["lineage:0".into()]);

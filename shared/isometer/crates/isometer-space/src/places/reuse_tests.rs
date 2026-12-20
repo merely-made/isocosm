@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Compare the complete graph against the same terrain without step reuse.
 use super::*;
 use crate::{
     edit::{Edit, Op, Shape},

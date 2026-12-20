@@ -1,11 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
-//! An edit's work, done on copies of the stores, the hunk tables and the
-//! books, so a refusal anywhere leaves the world as it was (destructible
-//! volumes brief §7): hunks first, then the store, then the islands the
-//! cut left, each step's matter going where the edit names.
-
 use super::books::{self, Books, Counts};
 use crate::{Result, meaning::credit, schema::*, simulation::Simulation, terrain::View};
 use isometer_core::hunk::{ActId, HunkContent, HunkId};
@@ -14,39 +6,25 @@ use isometer_space::store::{Patches, SiteStore};
 use isometer_space::{Edit, Op, Shape};
 use std::collections::BTreeMap;
 
-/// An edit's work on copies, kept whole or not at all.
 pub(super) struct Worked {
     pub stores: BTreeMap<Id, SiteStore<u8>>,
     pub tables: BTreeMap<Id, HunkTable>,
     pub books: Books,
-    /// What the hand's body gains, and what it pays.
     pub gained: Ledger,
     pub paid: Ledger,
-    /// What each site's ledger gains: books of rubble pooled there.
     pub sites: BTreeMap<Id, Ledger>,
-    /// Mass that entered the conserved total from the ground, and that left
-    /// it to the dev source or a table hand.
     pub entered: u128,
     pub left: u128,
-    /// The records kept, each made in its site: the edit, then each
-    /// island's cut.
     pub records: Vec<(Id, Edit)>,
-    /// Each hunk whose books an edit took from.
     pub debited: Vec<Debit>,
-    /// Every cell moved through the ground, by material: cut out positive,
-    /// filled in negative.
     pub ground: BTreeMap<u8, i64>,
-    /// The cells the store write was given, by site, with what it wrote.
     pub written: BTreeMap<Id, BTreeMap<[i64; 3], u8>>,
-    /// Severed parts lying as hunks, and each part ledger a carve left.
     pub parts: super::Parts,
     pub ledgers: BTreeMap<(Id, PartId), Ledger>,
-    /// Section damage, carried across the carve's splits.
     pub sections: super::Sections,
 }
 
 impl Worked {
-    /// No work yet, on copies of `sim`'s stores, tables and books.
     pub(super) fn empty(sim: &Simulation) -> Self {
         Self {
             stores: sim.state.stores.clone(),
@@ -68,16 +46,12 @@ impl Worked {
     }
 }
 
-/// A hunk an edit took books from: its books before, and what a carve
-/// left of it, each child with its share of those books, the one keeping
-/// the id first. No child when the hunk was taken whole.
 pub(super) struct Debit {
     pub at: (Id, HunkId),
     pub before: Ledger,
     pub left: Vec<(HunkId, Ledger)>,
 }
 
-/// The content an edit by content names, from whichever table holds it.
 pub(super) fn held(
     tables: &BTreeMap<Id, HunkTable>,
     a: &View<'_>,
@@ -92,8 +66,6 @@ pub(super) fn held(
         .cloned()
 }
 
-/// Each cell `patches` changed, by material: what left the ground positive,
-/// what entered it negative, air left out.
 fn moved(patches: &BTreeMap<Id, Patches>, air: u8) -> BTreeMap<u8, i64> {
     let mut out: BTreeMap<u8, i64> = BTreeMap::new();
     for patch in patches.values().flatten().map(|(_, p)| p) {
@@ -111,10 +83,6 @@ impl Simulation {
         crate::spread::ledger_mass(ledger, &self.genesis.rules, &self.state.spreads)
     }
 
-    /// Does `edit`, made in `site` by `by`, its matter going to `to`, on
-    /// copies. With `priced` the ground's side was priced already (an act's
-    /// staged geometry), and only the hunks, books and islands are worked.
-    /// `content` is an edit by content's, where no table holds it.
     pub(super) fn work(
         &self,
         site: Id,
@@ -150,8 +118,6 @@ impl Simulation {
             act,
             to,
         )?;
-        // A conjuration's expiry cut only the store cells still holding
-        // what it wrote: hunks moved since were debited then.
         if edit.op == Op::Carve && to != MatterTo::Source {
             self.rebook(&mut w, &base, &applied.carved, by, to)?;
             super::sections::follow(&mut w.sections, &base, &w.tables, &applied.carved)?;
@@ -178,8 +144,6 @@ impl Simulation {
         Ok(w)
     }
 
-    /// Divides each carved hunk's books over what it left and what was cut,
-    /// the cut share going where the edit names.
     fn rebook(
         &self,
         w: &mut Worked,
@@ -303,9 +267,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Moves a carved severed part's link to the piece with the most voxels
-    /// (the lowest id of equals), whose share stays its part's ledger; the
-    /// other pieces' shares leave the part as books of their own.
     fn relink(
         &self,
         w: &mut Worked,
@@ -338,8 +299,6 @@ impl Simulation {
         }
     }
 
-    /// Refuses a hand in the fiction moving a material with no density,
-    /// which only the dev source edits (rulings 412 and 739).
     fn movable(&self, counts: &Counts) -> Result<()> {
         for m in counts.keys() {
             let material = &self.genesis.world.materials[usize::from(*m)];
@@ -353,10 +312,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// The ground's side of an edit: cells cut go to the carver's ledger
-    /// (or are heaped, below) and cells an actor fills it pays for. An
-    /// effect's fill is conjured from outside the total (brief §11.4), and
-    /// the dev source and a table hand move ground outside it.
     fn through_ground(&self, w: &mut Worked, by: EditBy, to: MatterTo) -> Result<()> {
         let materials = &self.genesis.world.materials;
         let (mut cut, mut filled) = (Counts::new(), Counts::new());
@@ -392,8 +347,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Books each hunk `carved` made out of the ground: its cells × density,
-    /// entering the conserved total.
     pub(super) fn book_ground(&self, w: &mut Worked, a: &View<'_>, carved: &Carved) -> Result<()> {
         for (site, id) in &carved.made {
             let table = w.tables.get(site).ok_or("a made hunk's site holds none")?;

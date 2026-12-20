@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 use isometer_core::{BodyDocument, Yaw};
 use std::collections::{BTreeMap, BTreeSet};
@@ -65,8 +62,6 @@ pub(super) fn check(actor: &Entity, donor: &Entity, carry: &Carry, mapping: &[(P
         if candidate.len() != new.0 as usize { return Err("graft mapping is not append-only".into()); }
         candidate.parts.push(part);
     }
-    // Existing donor internal geometry is preserved. New branch boxes must
-    // not overlap the recipient; touching is allowed as in growth::free.
     let existing: Vec<_> = actor.living().map(|(id,_)| bounds(&candidate,id)).collect::<Result<_>>()?;
     for (_,id) in mapping {
         let (a,b) = bounds(&candidate,*id)?;

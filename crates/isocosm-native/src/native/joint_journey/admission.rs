@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use super::super::{GameBindings, time::Roster};
 use cosmograph::{schema::Method, projects::{OwnedActed, DebitSelection}};
@@ -33,8 +30,6 @@ pub(super) fn identity(session: &Session, roster: &Roster, party: &str, input: &
     }
 }
 
-/// Real native debit requests for explicit author selection. The caller still
-/// supplies named-lot portions/unowned amounts; this read invents none.
 pub fn preview_departure(session: &Session, access: OrdinaryAccess, roster: &Roster,
     party: &str, input: &DepartureInput) -> Result<cosmograph::projects::DebitPreview,String> {
     super::super::movement::current_access(session,access)?;
@@ -92,8 +87,6 @@ fn admit(session: &mut Session, roster: &Roster, party: &str, departure: &Depart
     }
 }
 
-/// Read-only finite quote on a disposable candidate, including exact ordered
-/// native debit admission. No proposal, approval, stock spend or clock publishes.
 pub fn quote_departures(session: &Session, roster: &Roster, party: &str, inputs: &[DepartureInput])
     -> Result<Vec<Departure>, String> {
     roster.validate(session)?;
@@ -114,8 +107,6 @@ pub fn quote_departures(session: &Session, roster: &Roster, party: &str, inputs:
     Ok(departures)
 }
 
-/// Only actual host-authenticated seats supply access/roster. Native history
-/// and the mode bytes publish together after the entire private candidate accepts.
 pub fn submit_journey(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess, roster: &Roster,
     input: &JourneyEnvelope) -> Result<(String, Vec<u8>), String> {
     super::super::movement::current_access(session,access)?;

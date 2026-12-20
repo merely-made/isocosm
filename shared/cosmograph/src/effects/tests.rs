@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::embodiment::{bearing_by, embodied_by, traits_by};
 use super::*;
 use crate::geometry::{Body, Frame};
@@ -48,7 +45,6 @@ fn part(parent: Option<u32>, functions: &[&str]) -> (Frame, Part) {
     (frame, part)
 }
 
-/// A probe entity given a root that takes in and a frond that fixes.
 fn producer() -> Entity {
     let mut e = crate::probe::BodyFounding::default()
         .generate()
@@ -92,7 +88,6 @@ fn a_native_body_embodies_its_living_parts_functions() {
     );
     assert_eq!(bearing_parts(&e, &table, SUN), [PartId(1)]);
     assert_eq!(functions::live_parts(7, &e).len(), 2);
-    // A part the body no longer holds bears nothing.
     e.parts.remove(&PartId(1));
     assert_eq!(embodied(&e, &table), BTreeSet::from([EARTH.into()]));
     assert!(expressed_traits(&e).contains("function:intake"));

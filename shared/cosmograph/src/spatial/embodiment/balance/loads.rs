@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-//! Quasi-static measurements. No reaction split, gravity or strength constant.
 use super::*;
 
 #[derive(Clone, Debug, Serialize)]
@@ -16,7 +13,6 @@ pub struct Load {
     pub tissue_mg: u128,
     pub current_parts_capacity_mg: u128,
     pub age: Tick,
-    /// World coordinates in 1/1024 base cells, the gait's existing units.
     pub centre: [i64; 3],
     pub rest_volume_centre: [i64; 3],
     pub contact_cells: u64,
