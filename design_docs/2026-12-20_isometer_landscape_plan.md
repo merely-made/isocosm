@@ -30,8 +30,12 @@ that needs to change. A camera should change requests for detail, a shovel
 should change pages of matter and a fire should schedule work on its
 front. None should require visiting the rest of the world.
 
-Use **one sparse hierarchy of regions**, addressed in the world's native
-coordinates. At any instant three different subsets matter:
+Use a **sparse spatial index for discovery**, addressed in the world's
+native coordinates. Reject a universal tree of live regions. The page where
+a root is found does not determine which plant it feeds. Hydraulic openings,
+living connections, mobile contact islands, alliances and witness chains
+can all cross different boundaries. Keep those relations with their
+owners. At any instant three different sets matter:
 
 - **What has changed:** durable deviations from a versioned generator, plus
   actual state and history. Its size depends on what has happened.
@@ -41,7 +45,7 @@ coordinates. At any instant three different subsets matter:
   coarse to the horizon and exact on examined ground. Its cost depends on
   output resolution, visible complexity and the device budget.
 
-These sets share addresses, not lifetimes. A burnt forest can be asleep,
+These sets can share addresses without sharing partitions or lifetimes. A burnt forest can be asleep,
 unloaded and still burnt. A river can be moving outside every camera.
 Looking at the far shore does not wake its soil or create its inhabitants.
 
@@ -629,10 +633,16 @@ lichen mat, grass, roots and canopy may overlap at one ground address.
 The surface's condition, physical occupancy and the agent making a
 decision are different facts.
 
+[Living terrain](2026-12-14_cosmograph_simplification_plan.md#living-terrain-and-separate-lives)
+owns the independent-life test (1389), costs, propagation and competition.
+This section defines the projection's obligations. Do not recover biology
+from surface connectivity, material ID or a page key.
+
 **Proposed contract.** A patch names a lineage, substrate or host,
 occupied runs or fractional cover by layer, stores of matter, traits,
-last settled time, incoming changes and next due transition. An optional
-identity links distinct patches to a single tree, group or colony. A
+last settled time, incoming changes and next due transition. Link patches to their living source separately from any group or colony.
+For a viable split preserve common descent without treating the two lives
+as the same harvestable thing. A
 colony's shared decision state is not implied by the number of cells
 it covers. Keep an aligned movement, cover and harvesting description
 for meaningful structures even if all fine foliage is evicted.
@@ -747,6 +757,19 @@ light bake finishing after withdrawal is a required failure control.
 | [Eponym borrowed scene](../eponym/crates/eponym-client/src/borrowed/source.rs) and [residency](../eponym/crates/eponym-client/src/residency.rs) | Bridge the close `GroundTerrain` picture and moving view to the same pages. Check [E3/E4](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) overview, shoulder and eye views, rapid yaw, doorway clearance and contact. A distant silhouette cannot change a reach or collision answer. |
 | [Shared producer](../shared/isometer/src/producer.rs) and bench | Carry look, page readiness, disclosure and light generations in the frame signature. Use the host's device and targets. Exercise simultaneous main and overview cameras, resize, suspend, restart and branch restore. Document the settings, reset, quality limits and meaning of reduced coverage for players and pack authors. |
 
+### Boundaries with spatial work
+
+The [H21–H22 contract](2026-12-07_hunks_plan.md#h21-connected-work-and-local-change)
+supplies the accepted generations, occupancy and movement. Seiche's page
+and query lifetimes are specified in
+`seiche/design_docs/seiche_docs/implementation_strategy/2026-12-20_local_spatial_work_plan.md`.
+Use the same reader stamps across ground, living extent, cover and the
+legal pick, or re-read before acting. A render region may overlap thousands
+of dormant lives or several moving contact islands. It owns neither.
+Compare a long grazing ray, dense discontinuous foliage and one hidden
+moving target with the exact visible result. Charge for both resident and
+retiring pages including the mesh alternative's worst-case geometry.
+
 ### Acceptance across features
 
 1. Keep a comparison set of the same authored room, generated populated
@@ -807,3 +830,5 @@ light bake finishing after withdrawal is a required failure control.
   matter, edits, saves, residency and rendering. Implementation is open.
 - 2026-12-20: Recorded D3 and D4. Separated reactive terrain life from
   decision-making and the shared scene look from any particular aesthetic.
+- 2026-12-20: Limited the common hierarchy to spatial discovery and detail.
+  Linked H21–H22, independent lives and Seiche's page costs.

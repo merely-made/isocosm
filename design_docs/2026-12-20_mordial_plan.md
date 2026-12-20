@@ -1,0 +1,209 @@
+# Mordial: rhythm, territory and descendants
+
+**Status · 2026-12-20:** plan. Mordial is a working title, not an approved
+shipping name. The conditional phrase has a shared implementation. The
+played board, epoch, timing and founder contracts below are not implemented
+by that fact. This plan activates the decisions in the
+[November brief](2026-11-15_mordial_brief.md), including answer 12.
+The source answers and examples remain there. The product boundary is
+addressed separately below.
+
+## Decisions
+
+- **D1, the unit of tempo (2026-12-20), refines record.7; promoted to case 1390.** Mark:
+  "Count independently living members, including dormant ones. A 101-member colony counts 101 even when acting together."
+  A change in viable lives, not a change in representation, can change tempo.
+
+  Links: area Record and history · draws on 1390 · summary Count independent living members for tempo, including dormant ones and members sharing a self.
+
+Cases 1391–1394 promote the founding answers: one played body with succession, a common
+one-part start, total population with a cap, three adjustable epochs by
+default, meter attached to traits, real costs and audible cues, conditional
+copying, an earned grammar and a transferable founder. Cases and exact
+wording are linked in the [wing record](2026-09-18_wing_design_plan.md).
+Technical details below are proposed implementations unless attributed.
+
+## Feature targets
+
+### A. A board where life overlaps
+
+Retire exclusive ownership of a square as the model of life. Keep Go's
+pressure on access, escape and enclosure. Use
+[Cosmograph's living extents](2026-12-14_cosmograph_simplification_plan.md#living-terrain-and-separate-lives)
+for biomass and supply, and the shared Isometer scene and permitted picks
+for play. Read control from reachable, supportable, defendable habitat.
+A mat, roots, moving carrier and parasite can use the same address at
+different costs. No territory painter maintains a second stock. A lineage
+can lose control without every inhabitant dying.
+
+Every enabled trait must name its shared function and required living
+structure, eligible medium or host, upkeep, active debit, target or release,
+range, observations, audible signature and failure condition. Supply the
+entire set of play styles in the brief: light and mineral capture,
+absorption, engulfing, swimming, stinging, riding a host and all other
+catalogued combinations. A kingdom cannot be a move list. Use rules for
+active effects, not a matrix of hardcoded species matchups.
+
+Require distinct coordinated and uncoordinated forms: contiguous mat,
+filament, swarm gathering on a cue and dormant spore. A retained living
+partner is different from food. Pay maintenance, bind only the functions
+still available and interrupt the benefit if the partner dies or leaves.
+
+**Done when** a carrier can disperse a seed, a parasite can lose its
+host, a front can be cut underground, an occupied layer can be traversed
+above another, and a colony can keep a common strategy while its members
+face different dangers. Require both the affected account and a changed
+opportunity for another life. A mere change in tint or title fails.
+Change page and view boundaries without changing outcomes.
+
+### B. Time players can hear
+
+One world pulse grid drives scheduled opportunities. Each trait supplies
+a cycle in measures, subdivisions, phase and current toggle. Compile due
+phases from the shared definition; reject an inexpressible subdivision
+before play. Index only pending changes and relevant due opportunities.
+Group repeated conditions by equivalent context, retaining distinct
+decisions and payments. Never scan every cell per audio sample or replay
+a recording of successful outcomes.
+
+Separate four clocks: input timestamp, admitted pulse and tolerance,
+simulation tick, and output sample position. Convert input relative to the
+published tempo segment, with explicit latency compensation and the world's
+timing rules. Apply the result once. Keep pending changes on a musical
+boundary; do not retrospectively move an active hit window. Rendering a
+late frame must not turn a timely input into a miss. The audio backend
+may schedule sounds, but it may not admit actions. A world can change
+tempo without changing the number of sounds that are permitted to reach
+one listener.
+
+Start everyone from the same cell. A tutorial and separate movement board
+precede ready-up. Classify the opening four bars as the ruled one-or-fewer,
+two, four or eight-plus pace families. Silence still receives the slow
+family. Keep the pace the player actually demonstrated, not frame count
+or network delivery bursts. Preserve long reach versus frequent short
+acts. The exact treatment of uneven intermediate rates and assignment of
+traits belongs to the authored rules; expose it with the opening options.
+
+D1 counts live members across groups, named lives and travellers without
+double counting. Birth, viable division and death update one population
+balance. Waking, sleeping, rendering, delegation, crossing a page or joining
+a party cannot. At the configured cap, admit the shift once at the agreed
+boundary; apply each participant's committed acts due before it, checkpoint,
+reset tempo and expand scale. Protect against a repeated shift triggered by
+an old count. Report tempo and phase changes accessibly alongside sound.
+
+**Done when** the same opening inputs across frame rates, sample rates,
+clock corrections, late packets and reconnects produce the same accepted
+pulses under the selected timing policy. Test simultaneous unlike meters,
+a phrase crossing a tempo change, no opening gestures, dormant growth,
+births and losses together, and crossing the cap mid-bar. Split one
+101-member colony across many pages and compare with 101 individually
+expressed lives. The tempo agrees. Remove one life and check the underlying
+count even if the displayed tempo rounds to the same number.
+
+### C. Imitation, fighting and fog
+
+Use the [B4 phrase](2026-12-13_biological_continuity_plan.md#b4-a-demonstrated-phrase).
+Record what was toggled and under what perceived condition. On the due
+phase inspect the descendant's own senses, functioning anatomy, reachable
+target, reserves and competing demands. Record the actual choice or
+interruption. Counterplay is the fixed trait relation at admitted beats,
+not another combat mode. Pay ongoing upkeep even on a miss; charge each
+attempt once under the trait's cost rule. Keep missed opportunity and
+audible exposure distinct. Losing the played life hands control to a viable
+descendant under the succession rule, without granting new senses.
+
+Compute emission at the source and reception per listener. Trait-specific
+carry grows with playing rate. Basic hearing can cross sight fog. Sense
+extends the reading with direction and distance. Mix only authorized cues:
+a quieter real cue may disclose a nearby act but never a hidden identity,
+exact address or inaudible inventory. An equivalent visible aid must carry
+the same uncertainty. Distinguish a missed beat from choosing silence.
+
+**Done when** a successful parent phrase fails correctly in a descendant
+missing the sensory organ; two siblings facing different cues act differently;
+a weak but well-timed counter changes a contest; disabling a tell changes
+what an opponent can infer. Compare recordings, logs, accessible cues and
+spectators separately. An absent reading cannot pass a comparison with zero.
+
+### D. Territory becomes a body
+
+Remove outline tracing as the conversion algorithm. At an epoch boundary
+take a simultaneous snapshot of lineage occupation and actual exchanges,
+maintained contact and supply, bottlenecks, failed and successful techniques,
+reproduction, material and descent. Preserve deeds and their conditions.
+Map the demonstrated ways of living to eligible **growth operators** and
+traits. Repeated fronts, reliable exchanges, sustained support and defensive
+contacts can constrain repetition, transport, attachment and costly
+specialization. The deed earns the offer, not the material that pays for it.
+Allow a preview explaining the earned options and their price. Validate the
+resulting grammar with the same growth, transfer and placement rules as the
+receiving world. Record explicit transfers between scales, not free duplicate
+substrates. Form one successor per continuing lineage; a small line plays
+on small. Retain the difference between descent and the body's current owner.
+
+**Done when** identical outlines sustained by different strategies produce
+different justified offers. The same causal record, re-tiled and replayed,
+produces the same offers and balances. Reject an unaffordable, cyclic,
+unsupported or impossible development without spending its inputs. Check
+multiple surviving lineages, a single small survivor, simultaneous losses,
+a missing player and a restart during selection. Play through the configured
+epoch count, including the default cell, colony and body transitions.
+
+### E. A founder, not a screenshot
+
+Store a versioned record of founding seed, growth grammar and permitted
+bounds, lineage, trait meters, actual descent, deeds, choices and phrase
+conditions. Carry rules and catalogue versions with the run's provenance.
+Keep earned and edited copies distinguishable. Validate an edited record
+as designed, never merely as an earned record with a modified label.
+Respect an earned-only world's admission policy. Export a companion
+MagicaVoxel picture. The picture cannot supply missing biology or provenance.
+
+The receiving Mesocosm founder derives a kingdom reading from the grammar
+and functions when absent, subject to Bodies 6 and case 1232. A meter becomes
+a trait pace in the receiving clock, not a permanent rhythm minigame. Do
+not invent a spent resource, descendant or lived history to fill a missing
+field. Preserve choice of a normal Mesocosm founding without this import.
+
+**Done when** a run, designed copy and picture can be distinguished after
+transfer and reopening. Compare anatomy, feasible acts, pacing, inherited
+strategy and the shown provenance. Unknown versions or a missing catalogue
+entry get an actionable diagnosis. A forged earned label, empty picture,
+different host clock and missing sense are required controls.
+
+## Open design work
+
+**Product boundary, open.** The November brief chose a separate game.
+Case 1253 later consolidated Mesocosm and Eponym under Isocosm.
+Keeping the original distinct game and exchanging a validated founder
+is the recommendation. A separate Isocosm module could share the host and
+admit a founder into an existing campaign. Making this an optional era
+of a continuous world instead would have to preserve geography, dates,
+lineages and history through each scale transition; a founder alone would
+be insufficient. The feature contracts above do not authorize a new repo
+or decide this placement.
+
+Keep the authored trait table explicit: opening rate and reach,
+carry distance versus frequency, interaction precedence including
+simultaneous counters, viability and operator costs per trait. Check
+ties, uncovered combinations and totals across the whole catalogue.
+The brief supplies the families, not invented balance values. Keep the
+shipping name for the naming round. The game depends on the shared growth
+operators and [lineage work](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md);
+it does not acquire a second simulator or renderer.
+
+## Findings
+
+- **2026-12-20.** `shared/cosmograph/src/directing/rhythm.rs` validates a
+  pulse grid, live functions and observed conditions. `requests` evaluates
+  cues for an actor. It neither schedules a world of lives nor establishes
+  audible disclosure, a played opening or an epoch conversion.
+- **2026-12-20.** `shared/cosmograph/src/bodied/catalogue/growth.rs`
+  supplies operators and `meaning/mod.rs` allows absent classification.
+  This leaves the deed-to-grammar mapping and founder interpretation to build.
+
+## Progress
+
+- **2026-12-20.** Promoted the brief to feature targets with failure controls.
+  D1 settles the tempo unit. Runtime and game qualification remain open.

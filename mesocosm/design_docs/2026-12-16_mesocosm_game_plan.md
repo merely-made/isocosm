@@ -1,5 +1,7 @@
 # Mesocosm: what you do, and what must be on
 
+**Status · 2026-12-20:** The living-world checks below are part of ordinary New World, including offscreen consequences. They are planned, not a report that all settings now work.
+
 **Status:** 2026-12-16: in progress. The main loop is on by default in new
 worlds and the window shows what it does. Ground and creatures cast shadows.
 The remaining loose ends are listed under [What is still unconnected](#what-is-still-unconnected).
@@ -83,6 +85,39 @@ An ordinary New World, with no options given:
 Not built at all: trust for each kind of request, and goals offered for a
 round.
 
+## What a life changes
+
+**Replace the implicit equation of survival, a visible biography and
+inheritance.** Three views answer different questions. Do not give them the
+same success score. An animal may have eaten well and left no descendants;
+a dead parent may have founded the successful line; a sterile worker may
+have saved the nest; a lesson can outlive a teacher.
+
+| Question in play | Read from | What must change for the player |
+|---|---|---|
+| Why did it ignore me? | Perceived offer, current impediment, competing need, remembered outcome and regard at decision time | Show a reason the player could know. A hidden predator or private memory does not become public because the player asked. |
+| What changed here? | Living occupancy, resources and access, recent cause, departures and arrivals | A canopy gap alters capture, colonisation and later cover. Inspect a nearby patch and the range of the wider lineage separately. |
+| What survived this life? | Actual births and deaths, parent contributions, movements and transmissions by habitat and subclade | At review, distinguish inherited structure, an acquired habit, a teaching chain and an offered edit. A lost practice is not a mutation. |
+| What can I change? | Affordable operators, their dependencies, shared or local scope, next development and material cost | Preview the change against the branch that will receive it. Recheck on acceptance. Keep credit spent on an edit separate from matter paid during growth. |
+
+Use [biological continuity](../../design_docs/2026-12-13_biological_continuity_plan.md)
+for descent, copying, bills and branch scope. Stop using a snapshot of
+living groups plus offspring as evidence of which configurations actually
+reproduced. Compare survival, reproduction, aid and learned transmission
+independently. In a colony show the member, decision owner and reproductive
+line distinctly. Riding a worker cannot move the queen's inheritance to it.
+
+**Done when** the main window, lineage review and ordinary reopened world
+show these distinctions on the same admitted history. Test a founder dying
+before review, surviving specialists with an inviable average, a failed
+migration, an unrelated teacher, a worker sacrifice and a forked spreading
+organism. Change a rival canopy, not the seed, and follow light, recruitment,
+movement, contact and the next generation. Change only which site is watched:
+a biography may be retained differently but the mere act of drawing cannot
+give a lineage food or descendants. Test an offer refused after the underlying
+facts change. The old lineage, credits and common campaign must remain intact.
+Keep the seeded founding, review and ordinary settings obligations below.
+
 ## Done when
 
 - A New World founded with no options has every rule in the table, on seeds
@@ -94,6 +129,8 @@ round.
   (lineage-rounds LR4h).
 
 ## Findings
+
+- **2026-12-20.** `shared/cosmograph/src/lineage/drift.rs::weights` starts from living groups and their offspring. That statistic cannot by itself recover every parent who died before review. `lineage/continuity.rs` and `directing/choice.rs` are distinct sources for descent and choice. A visible learning panel alone cannot show the effect of a particular transmission.
 
 - 2026-12-16: the sim had readings for what a member has learned and for regard,
   and nothing in the window called either.
@@ -112,3 +149,5 @@ round.
   ground darkens. `--no-shadows` and `--ambient-occlusion 0` turn them off. The
   volume holds only ground the view has drawn, so a shadow gives away nothing
   undisclosed.
+
+- **2026-12-20.** Added player-facing continuity and comparison obligations. Natural selection and the review remain separate under cosmograph-simplification D7.

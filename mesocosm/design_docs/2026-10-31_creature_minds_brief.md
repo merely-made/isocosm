@@ -271,7 +271,7 @@ A1 world's ticks (the Mesocosm overlay plan's Findings, 2026-10-31).
    back to Mark as a question, not an optimisation." Putting a policy in the
    chooser is such a change.
 5. **Party control.** Mark's "you control a character or a party in isocosm"
-   sits beside VTT 3 ("A party is opt-in and grants no control") and case
+   sits beside VTT 2 (a party is opt-in and grants no control) and case
    152 ("Outside the world, a player directs only who they play"). It reads
    as one player playing several bodies, which VTT 2 allows; a question if
    it means more.

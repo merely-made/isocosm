@@ -1,11 +1,10 @@
 # A rhythm game of territory, before Mesocosm: research brief (2026-11-15)
 
-**Status, 2026-12-13:** research brief, opened by Mark on November 15.
-Cosmograph now has the phrase recording and conditional playback contract
-(case 1341, `directing::rhythm`). The game itself remains a proposal. "Mordial" is Mark's speculative
-name, not banked in the naming ledger and not checked anywhere; this brief
-uses it only as a working label. The answers below are in Mark's words and
-remain in the brief except where the wing record explicitly adopts them.
+**Status, 2026-12-20:** source brief for the [rhythm game plan](2026-12-20_mordial_plan.md).
+Its answers are carried into the wing record under answer 12. Case 1341
+governs copying; case 1394 refines Bodies 6. The paragraphs below describe
+what was proposed and open at the time. Use the plan for current obligations.
+Mordial remains a working label, not a shipping name.
 
 ## The idea
 

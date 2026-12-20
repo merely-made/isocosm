@@ -1,5 +1,7 @@
 # The family session layer
 
+**Status · 2026-12-20:** H7e replaces repeated state histories as the persistent representation. H7d, AU1–AU2, membership, sealed delivery and satellite authority still apply.
+
 **Status:** 2026-10-28: cut from `mesocosm/design_docs/archive_docs/2026-10-28/2026-10-14_sim_host_plan.md` (H7),
 `2026-08-08_stickleback_migration_plan.md`,
 `2026-07-09_shared_authority_and_collaborative_building_plan.md` and
@@ -320,6 +322,79 @@ the physical PF2e and Ars paths below.
 - Rulings: 1283, 1322
 - From: `archive_docs/2026-10-28/2026-08-08_stickleback_migration_plan.md:3-12`.
 
+### H7e. Save the change once
+
+**Retire** edition logs inside every published state, ID allocation from
+retained vector length, complete ledger rewrites on every append, and replay
+from genesis as the price of a normal load. Raising the 4,096-entry limit
+or the 64 MiB file budget moves the failure. Changing the encoding alone
+retains quadratic growth. Preserve genesis replay as the independent
+verification path and preserve real prior saves.
+
+**Authority and identity.** The current authority orders requests. Distinguish
+a retry key scoped to its author and branch from the accepted action identity.
+The latter survives compaction, presentation, and save/reload. Persist the
+next sequence and the original draw keys. A repeated request retrieves the
+original disposition, including rejection where retry semantics require it;
+a conflicting payload under that key is refused. A fork cites its parent
+root and cut; it cannot allocate a sibling's future ID. Keep published,
+private working and satellite records distinct. A satellite's provisional
+actions are not independent commitments on the parent.
+
+**Data boundaries, proposed.**
+
+| Owner | Write | Rebuild or derive |
+|---|---|---|
+| `isocosm-native` ruleset | Edition state changes, exact choices, rolls, outstanding effects and dispositions under the accepted ID | Paged history, summaries and narration; preserve edition and pack revisions |
+| Cosmograph history | Versioned founding and generator reference, spatial deviation roots, stocks, identities, action counters, in-flight transfers, deadlines, open causes, beliefs and obligations | Derived indices, scene, active solver caches. Put any consequential solver state in the admitted record first |
+| Isonetry Family | Branch head, previous accepted revision, immutable ordered segment, changed section references, checkpoint root and retained ranges | Verified suffix, rejoin material and filtered projections. A hash witness alone is not a resumable image |
+| Host and seat | Authorized checkpoint and cursor for this audience, accepted requests, pending rights changes | Reissue after policy change. A hidden action need not expose a sequence gap, private entity ID or material count |
+
+Use a versioned projection of the last accepted state with structural sharing,
+not a full materialization of all possible cells. The checkpoint identifies
+the exact ordered prefix it represents. Store history once per authority;
+rights-filtered copies are different disclosures. Counters and IDs stay
+integer-exact, including on the web. A browser reader must reject an unsafe
+number instead of silently identifying two actions as one.
+
+**Write and recover.** Stage and check changed pages and the new segment,
+make them durable, then publish a single head transition against the previous
+revision. A crash before publication leaves the old head readable. After
+publication the suffix is complete. Retry after a lost acknowledgement
+returns the same action. Bound work by changes, the maintained index and
+configured segment/checkpoint budgets. Account for checkpoint construction,
+temporary space and old readers. Rotate before admission would strand the
+next write. If retained data genuinely cannot fit, refuse before any debit,
+report which budget and retained roots block progress, and leave the last
+published save recoverable. Never silently erase a campaign to fit.
+
+Reachability includes active and retained branch heads, rejoin obligations,
+in-flight satellite agreements, permitted archival histories, legend and
+the retention requirements of AU1. Revoke future access and replace active
+reader baselines after retraction. A prior disclosure cannot be undone.
+After a reader falls behind the retained suffix, send a fresh permitted
+checkpoint, not the private authority image. Distinguish ordinary collection
+of simulation detail from erasure of the accepted record.
+
+**Existing saves.** Read a retained ledger at its declared version. Recover
+history only from verified prefixes, preserve discontinuities as branches or
+explicit conflicts, preserve historical roll keys, and validate each new
+root against the old replay. Write a new file, reopen it and compare before
+offering it as the active save. Keep the old file untouched. Retire the old
+writer and runtime projection once real fixture readers work. Do not keep two
+parallel authorities.
+
+**Done when** a continuing edition campaign crosses both former limits with
+rotation, a measured bound on normal replay, and linear retained bytes for
+fixed-size actions with fixed-size state changes. Count cumulative bytes
+written as well as retained bytes at doubled lengths. Include growing
+inventories separately. Interrupt each publish boundary, corrupt or omit a
+segment, retry across restart, fork and rejoin during rotation, retract,
+revoke, and return a satellite across a checkpoint. Compare permitted views
+for GM, invited seat and newly admitted seat; full replay and resume must
+agree on labelled state, exact rolls, IDs and outstanding work. Detect a
+changed past roll even if the present HP total happens to match.
+
 ### K0. `JoinedSpace` adoption
 `campaign_sync.rs` consumes `JoinedSpace`; direct `LogSync` and `SyncedSpace`
 assembly is deleted. K0 removes the direct assembly, not endpoint binding:
@@ -447,6 +522,8 @@ unanimity. A pack or Moot may suggest a rule; the campaign must still accept
 it. The signed governance binding retains the selected rule.
 
 ## Findings
+
+- **2026-12-20.** `crates/isocosm-native/src/ruleset.rs` refuses at 4,096 log rows. `crates/isonetry/src/family.rs::section_diff` replaces changed bytes wholesale. `family/ledger.rs` caps the file by default and `family/durable.rs` publishes by replacement. A retained PF2e file had prefix histories rather than independent additions. `shared/cosmograph/src/history.rs` checkpoints include verification data; normal replay reconstructs from genesis.
 - 2026-12-12: the same `.family` ledger format now confirms the staging and
   publication operations before reporting acceptance. `cosmograph-host/src/file_save.rs`
   uses same-directory write-through replacement on Windows, and confirms the
@@ -688,3 +765,5 @@ it. The signed governance binding retains the selected rule.
   and the iMac (the card's ticket carries direct addresses, no relay).
 - 2026-10-28: cut from the sim host plan's H7, the Stickleback migration plan,
   the shared-authority plan and the campaign retirement plan's H7 follow-on.
+
+- **2026-12-20.** H7e specifies the change of authority storage, restore and compatibility tests. No save format changed.

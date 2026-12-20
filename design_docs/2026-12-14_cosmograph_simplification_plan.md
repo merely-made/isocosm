@@ -1,5 +1,7 @@
 # Simplifying Cosmograph
 
+**Status · 2026-12-20:** D12 fixes the unit of independent life. Population questions 12–15 below are earlier question numbers, not decision keys. The execution target is [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model).
+
 **Status · 2026-12-14:** plan. Configuration boundaries, joint variation and role allocation remain open. D1–D11 govern the changed targets. No implementation yet. Paths relative to the Isocosm repository.
 
 ## Objective
@@ -54,6 +56,10 @@ The governing distinction is between an established fact, a consequence still du
 
   Links: area Processes and rules · draws on 207, 1163 · summary Count inherited configurations and represent continuous differences within them.
 
+- **D12, independently viable growth (2026-12-20), refines bodies.1 and applies record.2; promoted to case 1389.** Mark: "Each viable, independently sustained part gets its own life. Preserve common descent and allow a collective self where the lineage actually supports one."
+
+  Links: area Bodies and anatomy · draws on 1389 · summary Viable separated growth has distinct lives, common descent and only biologically supported collective agency.
+
 ## Ecosystem behavior
 
 **Reading, not ruled.** One set of process definitions. Each active site reads its environment, accessible food, competing demand, routes and the joint distribution of living traits and conditions. Resolve eligible activity, debit finite shared stocks once, transfer actual gains and waste, change condition and survival, and carry births and emigrants into their appropriate population or transit. The changed stocks, descendants and arrivals become inputs to subsequent decisions. Preserve actual process ordering and binding commitments. This describes dependencies, not a new clock.
@@ -70,6 +76,21 @@ Questions 12–15 concern which inherited changes split a configuration, how to 
 
 **Reading, not ruled.** Transfer offspring counts from actual birth outcomes into the appropriate descendant configurations. Retain variation conditional on the parents that reproduced. Recompute the population mix from those counts. A form that contributed zero offspring must not reappear among newborns just because it was common in the previous generation. New variation can independently produce that form. A child's opening stores come from actual transfers, not an inheritance of its parent's condition.
 
+**Alternatives for 12–13 (not ruled).** Split on inherited differences
+that change feasible outcomes, keep exact counts for rare viable combinations
+and approximate continuous variation within them (recommended). Exact latent
+combinations preserve more future options but can approach one state per
+member. A bounded sample per form limits work but can erase an unobserved
+minority. Test a rare immunity before and after a new toxin arrives, not only
+the marginal resistance histogram. Keep established members exact either way.
+
+**Alternatives for 14–15 (not ruled).** Allocate from current eligibility and
+identify a member for a distinguishing consequence (recommended). Assigning
+each job to a named member retains every interruption but costs one active
+identity per assignment. Stable specialist pools preserve collective practice
+but slow the shift between duties. Test five eligible members across two
+overlapping tasks, a sudden injury and a time-limited commitment.
+
 The answers must specify what is lost as well as what is retained. See [the sim plan](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory) and [execution E4–E6](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). The representative-body assumption in E4 and mapping every rendered subject to detailed simulation in E5 are superseded as targets. The bounded comparison remains useful in E6.
 
 ## Work by target
@@ -84,9 +105,75 @@ Owners: `shared/cosmograph/src/{population.rs,band.rs,simulation.rs,attention/,s
 
 ### Anatomy, material and ecology
 
-Owners: `schema.rs`, `bodied.rs`, `mosaic/`, `systems/`, `pooling/`, `ecology/`, `spread/`. Separate which anatomy can be generated from a recipe from which paid changes, injuries, cell arrangements or donor properties have independent consequences. Decide whether connected-tissue shortages and competition for internal transport are wanted outcomes. Keep distinct environmental nutrients separate from that question.
+Owners: `schema.rs`, `bodied.rs`, `mosaic/`, `systems/`, `pooling/`, `ecology/`, `spread/`. Separate which anatomy can be generated from a recipe from which paid changes, injuries, cell arrangements or donor properties have independent consequences. Honor the [biological continuity B6](2026-12-13_biological_continuity_plan.md) decisions on shortages, payment and finite internal transport. Keep distinct environmental nutrients separate from that question.
 
 **Done when:** the chosen body model preserves inherited variation, injury effects, provenance, growth costs and competition. A carcass or material stock accounts for each unit exactly once. Changing a lineage recipe cannot silently rebuild a previously established body.
+
+### Living terrain and separate lives
+
+Retire two shortcuts: treating a patch as a colour or a free resource,
+and treating every occupied cell as an individual with a decision loop.
+A patch can be alive without thinking. A life can be a member of a collective
+without being the whole collective. Separation is a biological event, not a
+consequence of storage.
+
+**Proposed records.** The names here describe fields, not new public types.
+
+- A living extent associates a substrate (site, finer place or host), occupied
+  runs or cover by vertical layer, lineage, form, stage, tissue and shares
+  of actual stocks. Key shares back to the existing territory or surface
+  accounts in `spread/`. A root, trunk, fruiting body and crown can occupy
+  different places on one account. Occupied space never mints material.
+- A supply connection carries the medium, direction, effective capacity,
+  condition and time of exchange. Distinguish living attachment, shared
+  access to soil and a host relationship. Adjacent crowns are not fused.
+  The above-ground halves of a plant can be connected below ground.
+- A life is an independently sustained unit with origin, inherited
+  configuration, current obligations and condition. Its count is real
+  even if it has no full personal record. Preserve a distinguishable
+  individual's established history according to Record 2. Keep descent,
+  resource access, ownership, coordination and the identity that chooses
+  separately addressable. A coordinator cannot draw on isolated stores
+  just because a signal reached both patches.
+- A decision owner, where present, reads senses, learned state, goals and
+  obligations. Distinguish one shared self from delegated action, a
+  negotiated group and many similar individuals. Keep local responses
+  working between decisions. Changing the player's focus between a colony
+  and a member does not duplicate choices, upkeep or eligibility.
+
+**Growth.** Intersect actual roots, uptake capacity and reachable stock.
+Apportion incoming light among competing surfaces, including ground and
+neighbouring crowns. Use the within-body sampler for its own contribution,
+not as a substitute for the competition. Apply capture once and carry shade,
+shelter, permeability, exposed fuel, soil change and physical clearance to
+their readers. Propagate from living margins as far as traits, support and
+cost allow. Integrate passive rates to the next environmental change or
+threshold. A stable stand may have a due season but no per-leaf work.
+Arrival of a spore, fire, harvest, host loss or new shade wakes only
+affected exchanges. Do not fast-forward through an earlier intervention.
+
+**Separation.** For a severed connection, determine remaining supply paths
+through all layers and across borders. Check autonomous maintenance,
+dormancy or viable propagation under that lineage's rules. A viable detached
+life counts independently. Assign stores, viable reproductive tissue,
+outstanding payments, wounds and any carried resources exactly once.
+Retain descent links to the common origin. Treat a fragment that can neither
+persist nor propagate as dead material or a detached resource. Distinguish
+uncertainty about survival from a proven death. A physical graft may reopen
+transport. It does not erase descent, commitments or establish a shared
+mind by itself. An unresolved claim must not be copied into two rights.
+
+**Done when** splitting one physical extent across many storage pages changes
+neither totals nor identities. Cut the root connection instead: count viable
+successors, isolate unreachable resources, preserve history and handle a
+dormant survivor. Cover reunion, harvest, carried seed, host death, fire,
+windfall, symbiosis, parasitism and a colony spanning the cut. Show an
+overgrown area suppressing a neighbour, its removal changing access and
+recruitment, and a viable root growing back. Alter only the displayed foliage
+or evict everything and reopen. The same wood, shelter, light and feasible
+actions must remain. [Isometer E](2026-12-20_isometer_landscape_plan.md#e-give-the-world-detail-without-creating-another-ecology)
+owns the visible reading. [Mordial](2026-12-20_mordial_plan.md) counts the
+resulting lives, not the pieces of terrain.
 
 ### Adaptation and deep time
 
@@ -114,6 +201,8 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 ## Findings
 
+- **2026-12-20.** `schema/spread.rs::Identity` distinguishes territory from lineage surface, and `spread/stock.rs` reads site, host and place ledgers. `trophic/canopy_light.rs::capture` takes one entity. Neither the account key nor the within-body light query answers the separate-life or neighbouring-canopy questions.
+
 - **2026-12-14.** At `31742cb0`, `population.rs::Cohort` requires a complete entity. `band.rs::fold_bands` can require complete equality. `Simulation::collect` merges compatible intervals rather than retiring a biography. These are separate from the population form already described in case 1163.
 - **2026-12-14.** `attention/care.rs::attention_roots` includes posed members within frames. `directing/mod.rs::live_nudges` limits active directions, while `band.rs::band_identities` protects every historical nudge target. Neither implementation by itself answers how long the world owes a personal history.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
@@ -124,3 +213,5 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 - **2026-12-14.** D5–D7 record answers 6–8. Pending: question 5, allocation of activity.
 - **2026-12-14.** D8–D9 settle activity and scarcity. Questions 10–11 remained open.
 - **2026-12-14.** D10–D11 settle inheritance and population representation. Questions 12–15 remain open.
+
+- **2026-12-20.** D12 distinguishes viable successors, shared descent and optional coordination. The linked plans specify consumers; the spatial exchanges remain to build.

@@ -1,5 +1,7 @@
 # The VTT over the sim
 
+**Status · 2026-12-20:** RS2 proposes a common outcome requirement across edition procedures without replacing their separate rules. The existing GM, hybrid and edition policies govern.
+
 **Status:** 2026-11-02: cut from `2026-10-28_vtt_overlay_plan.md`, which is archived whole in `archive_docs/2026-11-02/` (DOC_POLICY §8: its Findings and Progress had grown past its open work; the run evidence they held is appended to `archive_docs/receipts/2026-10-28_vtt_overlay_plan_receipts.md`). V0 (the profile ruled) and V1 (the contract's VTT side, `shared/cosmograph-overlay/src/vtt/`) are done. V2 is partly placed in code: native founding, journeys, items, disclosure and the session protocol exist, and since 2026-11-01 telling (case 1066), several bodies per participant (cases 1062, 1065) and the wait ladder (cases 1072, 1073, 1075). The sim-off `CampaignWorld` reading with `party_known`, the inline `TravelResolved` event and the sim-on lifted-site battlemap remain. V2 as a whole, V3 and V4 are open. RS has built Pathfinder 2e creation, GM review of the site roster (1272), shared six-second rounds (1267), Stride and ordinary combat, and Ars Magica's first slice (the `ars5` pack). F10 to F12 are built except F10c and F11c.
 
 **For:** the VTT as a game over the Cosmograph sim: V2 (a campaign over a drawn world), V3 (the table over the sim, calibrated handoff), V4 (the played loop, W5's done-condition for the VTT), the VTT's rulesets and their edition procedures (RS, F10c and F11c), and how a ruleset reads the sim's environment at a battlemap. The VTT side of the overlay contract (ruling 154) lives in `shared/cosmograph-overlay`.
@@ -147,6 +149,52 @@ Rulings 538 to 543 (2026-10-03): the VTT plays recognized editions faithfully as
 - Rulings: 538, 539, 540, 541, 522, 542, 543, 114, 1013, 1014, 1281, 1282, 1284
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:146-152` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:42-50`)
 
+### RS2. Account for the outcome
+
+Retire three substitutes for a result: a line of narration, an eligibility
+filter treated as a physical fact, and an activity on a character sheet
+treated as a reservation of the resource. Keep versioned rules, the GM's
+actual decisions and the separation of edition, native and display state.
+Apply this to authored, automated, manual and unattended procedures wherever
+their declared consequences cross records.
+
+**Proposed boundary.** A procedure reads its admitted branch, revision, actor,
+authority, applicable sources and enabled options, declared targets,
+exposure and live reservations. It returns the applied rule, choices and
+draws, affected identities, debits, dispositions, pending decisions and
+observer-safe descriptions. A manual fact needs an authority and an explicit
+result too. State changes refer to that canonical action. A message can omit
+a fact; it cannot make a missing fact true. Use
+[session H7e](2026-10-28_session_network_plan.md#h7e-save-the-change-once)
+for durable identity, retry and publication. Do not introduce a second
+independently advancing edition clock or a generic combat formula.
+
+| Pressure on the model | Required replacement |
+|---|---|
+| Pathfinder 2e: thrown item | Distinguish consumed ammunition, recoverable object, breakage, relocation and unresolved landing under actual rules. Retain the thrower's item identity, ownership, surviving properties, quantity and destination or reason pending. Determine any landing from the real attack and occupied space. A sentence cannot grant recovery. |
+| Ars Magica: seasons and copies | Index access by the actual copy or other scarce resource and overlapping interval, alongside the student. Let the procedure say whether simultaneous use is compatible. Account for loans, rights, interruption, replacement and loss; revalidate before granting learning. Keep jointly authorized study different from a second unauthorized use. |
+| D&D 5e: area effects | Establish actual exposure from the appropriate placement and line of effect, then classify eligible edition targets, affected native matter and unresolved crossings. Preserve one damage roll where required, a distinct correctly keyed save per eligible sheet and the GM's creature/object and inorganic decisions. One subject cannot be debited through both routes. |
+
+**Crossings.** A hybrid profile names which owner resolves each effect, the
+conversion inputs, source of discretion and handling of unresolved cases.
+Discovering a resident must not mint a sheet or save by accident. Use the
+current ruling for an unsheeted resident; do not infer a general immunity
+or a universal conversion from the current sheet-only test. An explicit
+GM decision is an action, not a rewrite of previous exposure. A hidden
+target cannot leak through dice, narration, pending counts or a player
+prompt naming a private obstruction. Keep plain-board sessions valid
+without an invented native world.
+
+**Done when** the catalogue of active procedures classifies every enduring
+change and its next reader. Include all three editions and a declared mixed
+encounter. Restore and rejoin as GM and player, pick up or fail to recover
+the thrown object, contest one copy with two students and interrupt between
+starts and settlement, repeat the same area with a target behind cover,
+a changed sheet binding and a private resident. Replay an ambiguous ruling
+and retry a lost acknowledgement. Check state, balances, permissions and
+the next legal choice. Delete the location while retaining the narration,
+or award credit despite missing access: the tests must reject both.
+
 ### F10c and F11c. Edition procedures still open
 Case 1290 extends the edition's saved effect instances across module boundaries.
 Bind a shared reference to the originating instance and expose it through
@@ -167,6 +215,14 @@ F10a, F10b, F11a, F11b and F12 are built, with their receipts in `archive_docs/r
 
 ## Questions for Mark
 
+- **RS2, unsheeted residents (VTT 5, open).** Resolve through an agreed
+  native crossing, otherwise require a GM or declared unattended policy
+  (recommended). Or require an edition profile per exposed eligible resident,
+  paying to derive and retain it. Or restrict direct effects to that
+  edition's roster and let changed terrain and explicit GM acts cross.
+  Test a living resident before and after binding a sheet. Distinguish
+  eligibility for an edition save from the physical reach of an effect.
+
 - **Overmap choices (still Mark's)**: faction tint against biome tint where both exist; whether a known cell's undiscovered edges clip hard or fade; whether baked map thumbnails are worth a backdrop. Bears on V2.5. From: `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:322-325`.
 - **Readings awaiting a ruling or confirmation**: (a) `ActionResolved`'s fields (request id, rolls, sheet deltas, beats, defeated, displaced, conditions) are the handoff's outcome, with dice and beats left at the table; (b) stances and emotes stay the table's; (c) the 23-variant `GameEvent` split: map token moves are per-tick batches; turn order, `Rolled`, `SheetSet`, `Emoted`, `StanceSet`, `MapStored`, `MapActivated` and `Generation` stay the table's; `Fact`, `CharacterCreated`, `ItemModifierRevealed` and `World` are assertions; `PartyMoved`, `PartyPaceSet`, `TransitionResolved` and `TravelResolved` travel; `NodeRevealed` is knowledge; `InventorySet` and `ItemTransfer` are exchange; `TimeAdvanced` is downtime (confirmed variant by variant in V1); (d) a sim-off campaign's downtime is the table's own. Rulings 154, 244, 247, 188. From: `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:156,167-190,371-373`.
 - **Grain of the field read at a battlemap (open, for V3)**: the cell, or the tile's five-voxel face (ruling 244's per-tick batches). From: `archive_docs/2026-10-28/2026-07-08_environmental_surfaces_plan.md:62-66`.
@@ -174,6 +230,8 @@ F10a, F10b, F11a, F11b and F12 are built, with their receipts in `archive_docs/r
 - **Wound cells scaled by body size**: a native Wound lands on one drawn part (the admitted body: 38 parts of 8 or 9 cells, 314 in all) and takes no more than it holds, so body-scaled counts sever a part at every Wound level; the provisional Ars 5/15/25/50 and Pathfinder 5 (cells over the living parts, at least one) stand. Case 1069. From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:282,285`.
 
 ## Findings
+
+- **2026-12-20.** `crates/isocosm-native/src/ruleset/pathfinder/play/strike.rs` spends the throw without recording the landing described by its text. `ruleset/ars.rs` tracks study by actor. `ruleset/spells/aim.rs` and `tests/ruleset_spells.rs` intentionally distinguish a resident before and after a sheet is attached. The issue is the missing disposition or crossing, not the existence of a sheet eligibility check.
 
 Findings of landed work stay in the archived plan (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:245-276`) and their numbers in the receipts file; these bear on what is open.
 
@@ -189,3 +247,5 @@ Findings of landed work stay in the archived plan (`archive_docs/2026-11-02/2026
 ## Progress
 
 - 2026-11-02: cut from `2026-10-28_vtt_overlay_plan.md`, archived whole as `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md`. Its landings to date, one line each, are in that file's Progress (lines 277-295); their run evidence is in `archive_docs/receipts/2026-10-28_vtt_overlay_plan_receipts.md`.
+
+- **2026-12-20.** RS2 sets the three edition contracts and their negative controls. No procedure or pack changed.

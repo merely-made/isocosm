@@ -11467,7 +11467,7 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       being members of the same native party, with GM-ruled off-guard for
       everything else.
 
-      Links: area The VTT · draws on 1034, 1047, vtt.2, vtt.3, vtt.5 · summary PF2e ammo is spent per ranged Strike; Shield Block pauses for the defender's seat; healing by toolkit, Battle Medicine, and consented time; flanking allies are party members.
+      Links: area The VTT · draws on 1034, 1047, vtt.2, vtt.5 · summary PF2e ammo is spent per ranged Strike; Shield Block pauses for the defender's seat; healing by toolkit, Battle Medicine, and consented time; flanking allies are party members.
 
 1057. **An arrival enters through the border it crossed.** Ruled by Mark on
       2026-10-31, after Mesocosm was found refusing to found a seeded torus
@@ -15665,6 +15665,48 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       Outcome: refines Bodies 5. A traveller holds excess on the part until settlement supplies a real destination.
 
       Links: area Bodies and anatomy · draws on 1375, 1379, bodies.5 · plans biological-continuity · summary A traveller holds excess on the part until settlement supplies a real destination.
+
+1388. **Debris fidelity follows possible consequences.**
+      2026-12-20. Mark: "Resolve hazards and possible contacts in detail. Allow simpler paths for isolated debris when landing, timing and downstream effects are bounded. Pay for detailed motion when unsure."
+      Outcome: refines Stack 15. The camera does not select the physics.
+
+      Links: area Stack and engine · draws on 1310, 1370, stack.7 · plans hunks · summary Solve hazards in detail; shortcuts require bounded physical consequences.
+
+1389. **Viable separated growth has distinct lives.**
+      2026-12-20. Mark: "Each viable, independently sustained part gets its own life. Preserve common descent and allow a collective self where the lineage actually supports one."
+      Outcome: refines Bodies 1, applies Record 2. Independence does not require a permanent full body.
+
+      Links: area Bodies and anatomy · draws on 1218, 1228, isometer-landscape D3, processes.6, record.2 · plans cosmograph-simplification · summary Living fragments retain descent; shared agency depends on lineage.
+
+1390. **Count living members for musical tempo.**
+      2026-12-20. Mark: "Count independently living members, including dormant ones. A 101-member colony counts 101 even when acting together."
+      Outcome: refines Record 7. The rhythm game uses this population for its epoch gate.
+
+      Links: area Record and history · draws on 1341, 1389, bodies.1, processes.6 · plans mordial · summary Independent members count, not visible cells or active decisions.
+
+1391. **Opening and control in the rhythm game.**
+      2026-12-20, promoting the 2026-11-15 brief, answers 2, 3, 12, 19, 22, 24, 26 and 30. Mark: "One body, progeny imitate", "Everybody beginning as the same one part cell or like smallest unit of life", "the way they move in the opening 4 bars grants a trait related to their played tempo?", "Four steps".
+      Outcome: applies Directing 8. After practice and ready-up, movement grants the opening pace. Even silence qualifies. Timing matters; on death continue as a descendant.
+
+      Links: area Directing and play · draws on 1341, directing.8 · plans mordial · summary Common start, four opening bars, a pace family and succession.
+
+1392. **Population drives a change in scale.**
+      2026-12-20, promoting answers 4, 6, 7, 10, 11 and 25. Mark: "an epoch shift, reset tempo to baseline, and zoom the map out", "Territory becomes your body", "Deeds offer, resources pay", "Play on, small", "Three, as a world setting", "Yes, deeds are rules".
+      Outcome: refines Record 7. Earn grammar through play; each continuing lineage becomes one body at the shift.
+
+      Links: area Record and history · draws on 1199, 1390, bodies.6 · plans mordial · summary The cap shifts the epoch. Deeds constrain affordable development; a small lineage continues small.
+
+1393. **Meter belongs to the trait.**
+      2026-12-20, promoting answers 5, 9, 13–15, 20–21 and 27–29. Mark: "Cosmograph's, plus a meter", "Traits decide, the beat delivers", "Everyone hears; Sense sharpens", "Set per trait, louder when faster", "It becomes the trait's pace", "Upkeep underneath, beats on top".
+      Outcome: refines Directing 8. Cycles and subdivisions govern active opportunities, audible tells and the imported pace. Copy conditions as in 1341.
+
+      Links: area Directing and play · draws on 1233, 1341, bodies.3 · plans mordial · summary An active trait announces itself. Reach, hearing, subdivisions and biological cost are distinct.
+
+1394. **The lineage record is the founder.**
+      2026-12-20, promoting answers 16–18 and 23. Mark: "Record, with a .vox beside it", "I would say traits more than rhythm!", "Accepted, marked as edited", "Mesocosm reads it from the record".
+      Outcome: refines Bodies 6. The receiving game reads a kingdom from grammar and functions. The picture supplies neither the biology nor the evidence of earning it.
+
+      Links: area Bodies and anatomy · draws on 1219, 1232, 1392, 1393 · plans mordial · summary Import the record with its provenance and read its playstyle from the grammar.
 
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance

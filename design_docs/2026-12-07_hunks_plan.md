@@ -1,5 +1,7 @@
 # Hunks and the destructible board: implementation plan
 
+**Status · 2026-12-20:** H21–H22 replace H7/H15/H19 scheduling and lifetime rules, not their accounting, snap or admission checks. H22 fidelity is ruled in D12. Both targets remain open.
+
 **Status:** 2026-12-13: H20 connects the 5e procedures and the Family
 board under cases 1367–1371. H1 to H19 are built and D1 to D11 are
 answered (Decisions); Seiche's S1 to S5 have landed (Progress). H19 is the
@@ -293,9 +295,9 @@ Needs H4, H6. The `Stored` class and the `Cells` grain in the field schema;
 heat, the burning flag and fluid amounts as sim state inside the witness,
 sparse by brick; the fire rule; the fluid rule in ledger units; baseline
 water as a level the site holds (case 1316); sleeping bricks and the join
-with store water; conversions; the basin solve at the active-cell cap; the
-per-cell reference run to quiescence when an exact world's site leaves
-view; cell-grain kernels equal to the CPU reference (brief §11.5).
+with store water; conversions; component-local transfer and sleeping (H21);
+cell-grain kernels equal to the CPU reference. H21 supersedes the cap and
+view-dependent timing in brief §11.5.
 
 Done when, over drawn sites, the sum of cell amounts equals the site's
 fluid account after every tick; a space dug below the water level floods to
@@ -350,8 +352,8 @@ nothing read an edition's emissions.
   input that leaves a hunk moving settles it within the world's step
   budget, and every clock advance steps its hunks at each tick: table
   edits, every other native input, edition actions, downtime spans,
-  encounter rounds and host command batches. A site any seat views steps
-  in the host's tactile world; every other site takes the integer settle.
+  encounter rounds and host command batches. H22 replaces the original viewed-site switch
+  with a contact and consequence test independent of seats.
   The placements are commands of the native suffix, so a replica steps
   nothing.
 - **Emissions** (brief §11.2 to §11.4). An emission is aimed on its user's
@@ -386,6 +388,93 @@ action leaves inspectable, targetable rubble at its admitted coordinates.
 Show the travel without a second simulation or a clock advance. Check
 hidden objects, misses, stale cuts, slots, replay and the other editions.
 Measure the display against the motion interval on the actual host.
+
+### H21. Connected work and local change
+
+**Replace the two site-wide switches.** Neither a busy site nor a camera
+determines the laws of motion. Spatial pages locate data. Connected water,
+a burning edge, a load path and a collision neighbourhood have different
+boundaries and can cross the same page. Borrow connectivity from the
+[Factorio fluids treatment](https://factorio.com/blog/post/fff-416), not
+instant equalization for a moving flood. Borrow separation margins and
+reconnection from [Folia](https://docs.papermc.io/folia/reference/region-logic/),
+not independent campaign times.
+
+**Cells.** In `cells/step.rs` replace the all-awake site window with
+component-local work. Index hydraulic openings and frontiers between bricks,
+including dry neighbours reachable on the next transfer. Join on a new
+opening; recheck connectivity at a closed cut, freeze the old generation
+while repartitioning, and invalidate both ends. Crossing a rotated border
+transforms direction and position, not the amount. Exchange each boundary
+flux once at its due tick. Read opening state; reserve the outgoing amount
+and receiving room; commit paired debits and credits in deterministic order.
+Keep case 1316's held level distinct from finite pours and finite resting
+water. An amount in transit belongs to neither spendable endpoint.
+
+Keep elapsed time and the next input or threshold with a sleeping component.
+A changed support, heat source, opening, upstream transfer or pending act
+wakes the affected neighbourhood. Fast-forward only across a proven quiet
+interval. Use a basin answer for equilibrium, not to erase travel time.
+Allow sparse fronts and dense sweeps to realize the same transfer law.
+Under pressure batch and defer work; never advance the committed frontier
+past an unresolved interaction. Expose blocked advance and outstanding
+work. A player changing a graphics setting cannot change the flood.
+
+**Invalidate what was read.** Replace the global terrain digest as the
+authority for the Eponym volume memo. A read records a consistent spatial
+root and scoped generations for shape, material, permeability, fluid, heat,
+support, light, cover or access as consumed. Include negative reads and
+neighbour margins. Cover removal and a threshold for wading have different
+dependants. Dirty both sides of a doorway, the old and new hunk footprints,
+and every affected coarse summary. Never reuse a generation after page
+eviction, branch or restore. Retain unchanged subtrees; a wide global version
+is a publication barrier, not a reason every reader must rebuild. Consumers
+refresh from the current root if they missed changes. See
+[Isometer B–D](2026-12-20_isometer_landscape_plan.md) for scene readers.
+
+**Done when** adding one isolated pour either side of the old active-cell
+limit changes neither another pool's arrival curve nor damage or eligibility
+downstream, at the default and altered budgets. Repeat with fire, multiple
+views and different worker counts. Check a dry breach, resealing, sleeping
+baseline, a changing border and an intervention while a transfer is due.
+Material changes force fresh volume/places, collision and pick results;
+unrelated distant changes do not. Intentionally omit the receiving debit
+or one changed generation; each fails even with visually similar water.
+Account for active bricks, incident faces, backlog, changed reads, GPU
+transfers and end-to-end committed work separately.
+
+### H22. Motion without spectator effects
+
+**Remove** `viewed_sites` as the branch between `AdmitHunks` and
+`SettleHunks` and the whole-site ground build in
+`cosmograph-host/src/drive/hunks.rs`. Preserve native admission and
+recorded outcomes. In collaboration with
+`seiche/design_docs/seiche_docs/implementation_strategy/2026-12-20_local_spatial_work_plan.md`,
+keep persistent Conatus islands covering swept bounds, joints, supports,
+moving terrain, attached loads, possible interactions and a margin until
+the next check. Apply integer topology transforms before local conversion.
+Rebuild dirty shapes, not the world. Merge before potential contact; split
+only after separation is known. A rebase preserves identities, velocities,
+sleep and contact continuity. Share this ownership with
+[Eponym J2](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md#j2-keep-a-collision-neighbourhood-alive).
+
+D12 permits a simpler path only with a conservative bound through the next
+event. Establish the unobstructed sweep, landing support and snap candidates,
+arrival interval and absence of consequential changes to heat, fluid,
+occupancy or exposure. If the interval straddles an action, the landing could
+change a support, an intervening contact is possible, or data is missing,
+extend coverage and solve in detail. Re-evaluate on an intervening edit.
+Make authority record what it admitted, not a peer's interpolated path.
+A rendering lease cannot pin an island into physical activity.
+
+**Done when** the same requests with zero, one and several spectators yield
+the same admitted records, including a viewer arriving during collapse.
+Check bridge, hidden victim, deflected rubble, unsupported tower, isolated
+fall, changing water, and a moving carrier on a flipped seam. Compare allowed
+shortcuts against detailed landing, time and effects; deliberately put an
+unseen obstruction in the swept margin to force refusal. Demand the same
+outcome on resume and replay. Count rebuilds, queries, bytes and retained
+contacts as active sites grow independently of total map area.
 
 ## Questions
 
@@ -523,7 +612,15 @@ over the stand-in; D9 confirms what H8 built.
 
   Links: area Naming · draws on 1314, naming.3 · summary The hunks build's provisional names stand as built.
 
+- **D12, unattended collapse (2026-12-20), refines stack.15; promoted to case 1388.** Mark:
+  "Resolve hazards and possible contacts in detail. Allow simpler paths for isolated debris when landing, timing and downstream effects are bounded. Pay for detailed motion when unsure."
+  A camera never selects the physical law.
+
+  Links: area Stack and engine · draws on 1388 · summary Fidelity follows possible contacts and bounded consequences, never a viewer.
+
 ## Findings
+
+- **2026-12-20.** `shared/cosmograph/src/cells/step.rs::step_site` chooses basin settling from the length of the laid amount plane. A remote disconnected pour can change local travel time with mass conserved. `operations.rs` and `eponym/crates/eponym-play/src/contract/mode/memo.rs` do not distinguish every material change after a pour. `cosmograph-host/src/drive/hunks.rs::hunk_boundary` selects by viewed sites; `ground` asks for the full footprint. The camera dependency is a code path, not a measured trajectory difference.
 
 - 2026-12-06: `conatus` accepts `ColliderShape::VoxelGrid` on
   `BodyKind::Dynamic`. A scratch probe at Seiche `552ee68` dropped a tilted
@@ -1681,3 +1778,5 @@ over the stand-in; D9 confirms what H8 built.
   `Action::{RuleUse, MapMaterial}` and `State::materials`, which reach
   saves in the edition state, and `WorldRecords::{emit_from, rolls,
   materials}`.
+
+- **2026-12-20.** H21 and H22 replace the site and spectator criteria. D12 records the motion requirement; solver work is open.

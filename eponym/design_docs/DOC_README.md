@@ -36,7 +36,7 @@ are its modules (1253, 1267, 1268 and 1285). The native Eponym client package is
 | --- | --- | --- |
 | [DOC_POLICY.md](DOC_POLICY.md) | A link to the repository's one documentation policy. | Since 2026-10-06 (ruling 615). |
 | [PROJECT_DESCRIPTION.md](PROJECT_DESCRIPTION.md) | Eponym's goals and pillars: one named life in a persistent generated world. | Maintainer-owned; revised 2026-08-13. |
-| [2026-10-28_eponym_overlay_plan.md](2026-10-28_eponym_overlay_plan.md) | Eponym's overlay (W5): driving a sophont on Cosmograph (E3), the played loop (E4), and the founding charter's open questions. | 2026-11-03: E3.4 adopts the shared live/sprite direction (1161), with product zoom/contact acceptance open. E0 to E2 done; E3 and headed E4 open. 2026-12-02: E3.1 carries the character seat and shared campaign clock. |
+| [2026-10-28_eponym_overlay_plan.md](2026-10-28_eponym_overlay_plan.md) | Eponym's overlay (W5): driving a sophont on Cosmograph (E3), the played loop (E4), and the founding charter's open questions. | 2026-12-20: B4/J2 require the struck part to survive admission and a retained collision neighbourhood across play modes. |
 
 ## Archive
 

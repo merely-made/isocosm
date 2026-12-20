@@ -5212,7 +5212,7 @@ title = "Pathfinder 2e combat: ammunition spent, Shield Block chosen by the defe
 source = "design_docs/2026-09-18_wing_design_plan.md"
 area = "The VTT"
 summary = "PF2e ammo is spent per ranged Strike; Shield Block pauses for the defender's seat; healing by toolkit, Battle Medicine, and consented time; flanking allies are party members."
-draws_on = ["1034", "1047", "vtt.2", "vtt.3", "vtt.5"]
+draws_on = ["1034", "1047", "vtt.2", "vtt.5"]
 
 [cases."1051"]
 title = "A lineage policy scores the chooser's terms; deliberative fauna carry one"
@@ -7706,6 +7706,62 @@ summary = "A traveller holds excess on the part until settlement supplies a real
 draws_on = ["1375", "1379", "bodies.5"]
 plans = ["biological-continuity"]
 
+[cases."1388"]
+title = "Debris fidelity follows possible consequences"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Solve hazards in detail; shortcuts require bounded physical consequences."
+draws_on = ["1310", "1370", "stack.7"]
+plans = ["hunks"]
+
+[cases."1389"]
+title = "Viable separated growth has distinct lives"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Living fragments retain descent; shared agency depends on lineage."
+draws_on = ["1218", "1228", "isometer-landscape D3", "processes.6", "record.2"]
+plans = ["cosmograph-simplification"]
+
+[cases."1390"]
+title = "Count living members for musical tempo"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Independent members count, not visible cells or active decisions."
+draws_on = ["1341", "1389", "bodies.1", "processes.6"]
+plans = ["mordial"]
+
+[cases."1391"]
+title = "Opening and control in the rhythm game"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Common start, four opening bars, a pace family and succession."
+draws_on = ["1341", "directing.8"]
+plans = ["mordial"]
+
+[cases."1392"]
+title = "Population drives a change in scale"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "The cap shifts the epoch. Deeds constrain affordable development; a small lineage continues small."
+draws_on = ["1199", "1390", "bodies.6"]
+plans = ["mordial"]
+
+[cases."1393"]
+title = "Meter belongs to the trait"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "An active trait announces itself. Reach, hearing, subdivisions and biological cost are distinct."
+draws_on = ["1233", "1341", "bodies.3"]
+plans = ["mordial"]
+
+[cases."1394"]
+title = "The lineage record is the founder"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Import the record with its provenance and read its playstyle from the grammar."
+draws_on = ["1219", "1232", "1392", "1393"]
+plans = ["mordial"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8014,6 +8070,13 @@ area = "Processes and rules"
 summary = "Count inherited configurations and represent continuous differences within them."
 draws_on = ["207", "1163"]
 
+[decisions."cosmograph-simplification D12"]
+title = "independently viable growth (2026-12-20), refines bodies.1 and applies record.2; promoted to case 1389"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Bodies and anatomy"
+summary = "Viable separated growth has distinct lives, common descent and only biologically supported collective agency."
+draws_on = ["1389"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8272,6 +8335,13 @@ source = "design_docs/2026-12-07_hunks_plan.md"
 area = "Naming"
 summary = "The hunks build's provisional names stand as built."
 draws_on = ["1314", "naming.3"]
+
+[decisions."hunks D12"]
+title = "unattended collapse (2026-12-20), refines stack.15; promoted to case 1388"
+source = "design_docs/2026-12-07_hunks_plan.md"
+area = "Stack and engine"
+summary = "Fidelity follows possible contacts and bounded consequences, never a viewer."
+draws_on = ["1388"]
 
 [decisions."isometer-landscape D1"]
 title = "the world is playable at scale (2026-12-20), refines world.1"
@@ -8833,6 +8903,13 @@ source = "mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md"
 area = "Directing and play"
 summary = "A nudge's sway stays outside the policy at a fixed weight; heritable heed is a candidate, toward domestication by effort."
 draws_on = ["1054", "mesocosm.2"]
+
+[decisions."mordial D1"]
+title = "the unit of tempo (2026-12-20), refines record.7; promoted to case 1390"
+source = "design_docs/2026-12-20_mordial_plan.md"
+area = "Record and history"
+summary = "Count independent living members for tempo, including dormant ones and members sharing a self."
+draws_on = ["1390"]
 
 [decisions."orthographic-voxel-presentation D1"]
 title = "surface camera (2026-10-21), applies 382"
@@ -9836,7 +9913,7 @@ title = "Forms"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
 summary = "Kingdoms are playstyles. Bodies, territories and living surfaces can use local trait rules; individual, group and collective decisions are distinct from spatial extent."
-draws_on = ["39", "58", "467", "480", "488", "497", "499", "500", "1201", "1207", "1209", "1216", "1218", "1219", "1222", "isometer-landscape D3"]
+draws_on = ["39", "58", "467", "480", "488", "497", "499", "500", "1201", "1207", "1209", "1216", "1218", "1219", "1222", "1389", "isometer-landscape D3"]
 
 [statements."bodies.2"]
 title = "Geometry is isometer's, physiology the sim's"
@@ -9871,7 +9948,7 @@ title = "Recipes and growth"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
 summary = "A shared grammar with branch specializations guides growth. Attachments fund missing parts. Whole parts land by affinity."
-draws_on = ["468", "478", "479", "511", "516", "531", "1202", "1206", "1219", "1232", "1353", "1355", "1356", "1384", "world.8"]
+draws_on = ["468", "478", "479", "511", "516", "531", "1202", "1206", "1219", "1232", "1353", "1355", "1356", "1384", "1394", "world.8"]
 
 [statements."bodies.7"]
 title = "Life-history traits"
@@ -10004,7 +10081,7 @@ title = "Imitating a rhythm"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
 summary = "Imitate a rhythm in context, limited by the descendant's own senses and traits."
-draws_on = ["1233", "1243", "1341", "processes.14"]
+draws_on = ["1233", "1243", "1341", "1391", "1393", "processes.14"]
 
 [statements."ecology.1"]
 title = "Two doors change a lineage"
@@ -10551,7 +10628,7 @@ title = "Epochs and deep time"
 source = "design_docs/doctrine.md"
 area = "Record and history"
 summary = "An epoch ends by a timed (a year by default), gated or player-called rule; unplayed deep time steps on epochs that lengthen with distance from play, to millions of years, over an ecological span in which lineages remake the world."
-draws_on = ["451", "452", "1199", "1212", "1246", "1250"]
+draws_on = ["451", "452", "1199", "1212", "1246", "1250", "1390", "1392"]
 
 [statements."schema.1"]
 title = "Authored content is native"
@@ -10726,7 +10803,7 @@ title = "Hunks over the world grid"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
 summary = "A hunk is immutable voxel content with an integer placement, a free quat while moving and a cube rotation on whole cells at rest, always; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter."
-draws_on = ["414", "670", "696", "1306", "1310", "1370", "1371", "stack.5", "stack.7", "world.7"]
+draws_on = ["414", "670", "696", "1306", "1310", "1370", "1371", "1388", "stack.5", "stack.7", "world.7"]
 stack = true
 
 [statements."vtt.1"]
@@ -10740,15 +10817,8 @@ draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "pro
 title = "Roles are traded seats; time at the table is consent"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "Seats share campaign rules and consent to downtime. An agreed span may end early on a declared observable event. A fresh proposal governs continuation."
-draws_on = ["156", "245", "246", "851", "852", "855", "856", "860", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "record.1"]
-
-[statements."vtt.3"]
-title = "A party is opt-in and grants no control"
-source = "design_docs/doctrine.md"
-area = "The VTT"
-summary = "Players opt their own bodies into parties; the party map is a shared, kept view of disclosures; joint departures need each player's approval."
-draws_on = ["853", "854", "857", "858", "859", "871"]
+summary = "Seats share campaign rules and consent to downtime. Party membership and disclosure are voluntary and never transfer control."
+draws_on = ["156", "245", "246", "851", "852", "853", "854", "855", "856", "857", "858", "859", "860", "871", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "record.1"]
 
 [statements."vtt.4"]
 title = "The sim offers; the DM decides"

@@ -1,5 +1,7 @@
 # The sim's execution model: speed, waking, parallel evaluation, near and far
 
+**Status · 2026-12-20:** E4–E6 now implement the population rulings rather than equating representation with visibility. Superseded comparison models are test instruments.
+
 **Status:** 2026-10-31: cut on 2026-10-28 from `2026-10-19_sim_execution_plan.md`, plus the speed items of `2026-10-14_sim_host_plan.md`, `2026-09-22_sim_plan.md`, `2026-09-11_orthographic_voxel_presentation_plan.md` and `2026-10-22_foot_placement_plan.md`, which are archived in
 `archive_docs/2026-10-28/`. Built and exact: stage bodies and parts by `Arc` (D5, D7), the narrower prey scan (D9a, D11), and the gate index's more-gates and re-filing parts (E1a, E1b); the index kept across advances (E1c); strain worked out when read (E7a); decision periods per lineage (E8) at 10 / 2 / 5 with meals scaled (D19, D20), a paced Grouped span run a tick at a time so saves replay (D41); the head at 10 ticks a second (D21); a hazard whose only outcome is death drawn once, its tick a due event (E7b, case 1181). Built in part: E4a (far members fold into bands with a pool, where a world declares banding) and E5: a camera frame roots its posed members, and elsewhere members leave the physical path once a world has attention windows (E5a-b); members are drawn into a frame by its share of the site (E5c); the runtime holds the critter's frame as attention, and far arrivals and births land without a pose (E5d). The frame is on in main since D36 to D38 (far foragers wait at site grain and read prey by their own intake; resting bodies re-settle); a crowded frame draws by the ordinary search (D39) and stops at its first failure (D40). Open: E4b (bands act once for all members, effects scaled by count), the record's stores per component (D42, E9), E1 as a whole, E2, E3, E6, the tier line's band and the speed bars. The Places fix D30 asks for is `place-graph-engine` PG7. From E7 on, phases are checked in isolation while the sim is wired (D18).
 
@@ -697,26 +699,84 @@ Evaluate a pass's members concurrently against pass-start state (454) and commit
 - From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:78-87`, `:132-134`, `:333-335`.
 
 ### E4. The population model
-Outside the rendered area each site and lineage runs as a population (D24), in bands of age and felt needs (D29), each a representative body with a count and a matter pool (D28), run by the scheduler with multiplicity (D27): counts by age band and condition (fed, hungry, wounded), its matter, and births, deaths, meals, upkeep and moves as rates read from the same process definitions (219), matter conserved every tick. The probe's exact-state crowd (`probe/crowd/`) is not the form: played worlds hold about 1.2 members per exact body state. Identity-bound processes and noted members stay individual (113, D2).
+Each habitat's population acts from counts of inherited configurations, stage,
+joint variation and explicit material. The actual subjects of commitments
+are retained as needed. A population can still act where its ground is
+rendered. This supersedes D27–D29's representative-body execution target,
+not the authored processes or the requirement to conserve matter.
 - Done when: a far site and lineage advances as a population, conserving matter, in a unit test (D18).
 - Needs: D23, D24
 - 2026-11-08, case 1163: the population model is the one sim's cohort form (counts by stage and condition, the heritable trait spread, pooled matter), advanced over a span by the mass law and mass-derived encounter terms, per the [coarse-step brief](2026-11-05_coarse_step_brief.md) §6; it waits on the mass law and the two-year bar (1166).
 - Rulings: 75, 113, 207, 219, 261, 266, 440, 1163, 1166, D2, D23, D24
 
 ### E5. Crossings and the tier line
-Wire the tier line into directing (742): near is the rendered area plus the attention roots and those they care for (D25); a member keeps its tier until out of its area for a band of ticks, a world rule (D26). Lifting draws a member's body from the lineage's recipe and recorded variation, its condition from the population's counts (435); folding back adds it to the counts, conserving matter; noted members never fold. Keyed on site, lineage and tick, never on a view event (D23). `TierLine` (`directing/tier.rs`) is hop-based and unwired today.
+Replace D25's automatic near-view promotion. Directing tracks actual care,
+explicit picks and consequences, not every rendered pose. Lifecycle,
+identity retention and display quality have separate decisions. When an
+act distinguishes one member, draw subject to prior constraints, reserve
+its share once and keep it traceable. When it returns, fold the eligible
+state once; retain bonds and named consequences without retaining every
+body. Apply D26's hysteresis to expensive representation, never to a
+debit, death or time of arrival. A camera crossing is not a draw key.
 - Done when: a member lifted and folded back conserves matter and keeps its identity in a unit test (D18).
 - Needs: E4; D25, D26
 - Rulings: 113, 293, 431, 435, 554, 742, D23, D25, D26
 - From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:139-141`, `:360-367`.
 
 ### E6. Rate models
-Calibration per rules digest (440), for shared resources where the crowd stops paying (261, 266); uncalibrated worlds stay on the exact crowd. The hybrid background (exact crowd where grouping pays, a certified rate model below the members-per-state bound, every switch receipted) has no rate model today: with bodies the crowd groups only slightly more than one member per state, so its evaluation savings are small. A century at a minute-tick is far past the default advance limit; evaluation, not ticks, is the budget (284).
+The production target is case 1163 below, not calibration per rules digest
+or exact-state grouping as the general fallback. A failed comparison
+identifies the process requiring refinement. Keep its unresolved interactions
+explicit and report the extra work. Count represented membership separately
+from evaluations and protect the world's advance limit.
 - 2026-11-08, case 1163 amends 440: nothing is fitted per rules digest. Interaction terms are derived from the processes' parameters after the field's models; a term is fitted per web shape, on the bench, only where 1165's checks fail. Certification is 1165's.
 - Done when: the cohort form passes 1165's checks against the unwatched fine sim; a term that fails is fitted per web shape and passes them; worlds whose form is uncertified stay exact.
 - Needs: E4; the bench (W4); `sim` S5 for the region run it serves
 - Rulings: 207, 261, 266, 284, 439, 440, 441, 1163, 1165
 - From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:142-143`; `archive_docs/2026-10-28/2026-09-22_sim_plan.md:727-745`, `:1713-1717`, `:1908-1912`.
+
+### E6a. Charge the work that actually happens
+
+**Replace** the representative as the general execution unit; keep
+`bulk_safe` only for its proven linear domain. Do not enlarge that predicate
+to multiply one successful hunt, one child's birth or one rumour. Harvest
+the counted encounter and payout logic in `probe/crowd/`, not its requirement
+that complete bodies match. Implement D1–D11 of
+[the population plan](../../design_docs/2026-12-14_cosmograph_simplification_plan.md)
+in ordinary `schedule/`, not a bench-only runner.
+
+For an active interval, read one opening state per intersecting habitat,
+eligibility and due process. Reserve named obligations and in-transit matter.
+Calculate eligible counts, activity and overlap; sample the choice-sensitive
+shares under stable keys. Allocate finite participants across mutually
+exclusive acts; allocate actual contested goods, prey and injuries across
+those acts. Apply payments, failed attempts, offspring and exits back to
+the **supplying** groups. Leave independently resolvable differences in
+the distributions. Report rejected work. A conditional sample substitutes
+for its represented share; it cannot also draw a rate-based meal.
+
+An interval ends before a season, input, arrival, shortage, birth, learned
+change or other threshold can invalidate a rate. Split there; re-evaluate
+affected readers before continuing. Keep stable choices under worker reorder
+and view changes. Coalesce administrative splits before sampling. Exact
+clock, transfer and already established history are non-statistical
+obligations, including on a statistically calibrated run.
+
+**Done when** the ordinary new-world ecological path reduces actual process
+evaluations at fixed opportunities when dormant membership grows. Measure
+decisions sampled, exact exceptions, active classes, candidate pairs, wakes,
+bytes, latency and represented acts. Vary diversity and membership separately.
+Hold groups fixed and increase membership, then hold membership fixed and
+separate diets or habitats. A fragmented population can legitimately cost
+more. Name which distinctions force the increase.
+
+Require ledger equality and deterministic replay of the accepted model.
+Demand identical results under exact regrouping. For a different statistical
+model apply the existing E6 bounds and correction family, including failed
+draws, extinction, shortage tails, dispersal, unusual survivors and repeated
+folds. Test opposed traits with equal margins, duplicated scarce prey and
+a deliberately biased comparison. Fewer groups or matching final biomass
+alone cannot satisfy E4. Keep the two-year and foreground latency bars.
 
 ### E7. Rates worked out when read
 E7a: `mind:strain` and `mind:relief` (`rules/mind.rs`, both every tick for every member) become one rated account: a value, the tick it was settled and a rate, building while mood is low and bleeding while not, never below nought; reads settle it, a commit that changes what mood reads re-derives the rate, the state preimage settles first, and a crossing of the bearing is a due event. Mood must change only at a commit: where a world's needs read anything but the actor's body, strain stays on its processes (Mesocosm's played needs read only the body, `directing/found.rs`). E7b: `ecology:hazard-{i}`'s risk draw each tick from maturity becomes one draw of the tick of death at maturity, at the same per-tick odds and keyed by actor, tick and process (D1), kept as a due event; age and starvation wake at their ticks (`ecology.rs`). Upkeep stays a process: its matter reaches a site's soil, which producers read. Removing strain's acts moves the act counter, so bite and amount draws move until E2.
@@ -922,6 +982,8 @@ Remembered per-part hashes make that proportional to what changed.
 
 ## Findings
 
+- **2026-12-20.** `shared/cosmograph/src/schedule/mod.rs::calls` and `rules/mod.rs::bulk_safe` exclude consequential targeted processes from ordinary multiplication. The paired ecology runs retained the full evaluation count despite fewer stored groups. `probe/crowd` shows a different unit of work; it does not establish equivalence of authored ecological processes.
+
 - The first window draw on a new native revision now uses the creatures’ accepted positions while a worker plans their walks. On the D84 seed with foreground walks enabled and no refusal limit, native camera turns and pans reached the screen at tick 0 while that first plan was pending. In the earlier release the window first appeared after the cold searches completed. The window and the clock still share the completed plan. A same-tick native fork invalidates an in-flight round even when the tick, entry count and state hash match.
 - On 2026-11-23 the Mesocosm window and round began sharing foreground walks for the same participant and accepted native revision. On the D84 seed (18181373014846284518, no refusal limit), the view computed 20 plans. The worker computed 20 before the change and one afterwards, when the demo nudge changed the world. Its route reads fell from 24 to 8. All 24 earlier reads hit the graph cache.
   Three matched 20-minute release runs per build on Intel macOS used the canonical Mesocosm lock `b933f69a`. Across minutes 2–20, the worker spent a median 1.04 ms and a p95 of 2.93 ms on foreground walks, down from 7.44 ms and 28.40 ms. The median whole minute took about 217 ms in both builds. The first view still took up to 16.65 s. The ordinary foreground view’s pooled p95 rose from 1.44 s to 1.59 s. Each of the three paired runs recorded a higher p95 after sharing, and the ranges overlapped.
@@ -1003,3 +1065,5 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-02: E10's round pacing built (`cosmograph-host/src/drive/round.rs`, beside the fixed-step `Clock` it reuses; cases 1080, 1081). `Pace` is a round at `Speed` 1, 2, 4 or 8 times real time or simming on the dial; a `Pacer` turns elapsed real time into foreground steps (60 a real second, each a sixtieth of a second of world time times the speed) and minute ticks (every 60/speed real seconds), integer and independent of how the time arrives. A `Ticker` runs each boundary's tick and queued handback off the frame thread by default, in order, one at a time, or in step as a setting. Tests: each speed's steps and ticks fall due on time; a worker frame loop with 200 ms ticks never took 50 ms a frame; worker and in-step end alike. Pace stays product state, logged with the product's inputs.
 - 2026-11-08: EX4 profiled and cut, outcomes unchanged (case 1174): conditions re-file only where a gate reads them, definitions read from the shared genesis, missed risk-only draws stop at the draw, agentless passes visit only world bodies; `COSMOGRAPH_PROFILE_ACTIVE=sum`; `WORLD_TIME_EXECUTION` in `tests/world_time_year.rs`.
 - 2026-11-08: E7b built as first planned (case 1181): death drawn once at maturity, filed as a due event (`death.rs`, `rules/aging.rs`, `Gates::ripe`), checked in distribution beside a doubled-odds control (`tests/death_drawn.rs`).
+
+- **2026-12-20.** Replaced the conflicting E4/E5 targets and per-digest calibration direction. E6a specifies ordinary execution, comparisons and refusal controls.

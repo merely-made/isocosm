@@ -1,5 +1,7 @@
 # Everyday lives: what an act means, and why do it again?
 
+**Status · 2026-12-20:** The evidence and local transaction obligations below apply to the open daily-life loops. D1–D10 still govern.
+
 **Status (2026-12-13):** design, cases 1343–1352. Cosmograph owns the
 common mechanism. Isocosm and Soothsayer supply their own practices,
 occupations and play. The [wing record](2026-09-18_wing_design_plan.md)
@@ -263,6 +265,57 @@ responsibility; one person's change of heart cannot adopt another's goal.
   result while permitting an honest mistake. Check a stale reason, a
   corrected account, duplicate delivery and a disclosure by inference.
 
+### Consequences, testimony and local work
+
+**Retire the completion label as evidence of the work.** A proposal can
+be declined. An accepted post can be held by someone incompetent. Work can
+happen without payment, payment without work, and reputation without either.
+Give the player access to those contradictions through play.
+
+| Question | Durable distinction | Consequence |
+|---|---|---|
+| Who may do it? | Claim, authority, terms, interval, holder and actual access | Losing a lease does not teleport a tenant or move the grain. |
+| What was done? | Performer, exercise, inputs, output, interruption, costs and recipient | An unattended completion reason alone cannot create goods, wages, practice or trust. |
+| What did someone learn? | Witness, topic, evidence, time, source, channel and uncertainty | A report can contradict observation. Remember each account without rewriting the act. |
+| What can they now do? | Belief adopted or doubted, skill demonstrated, debt, remedy, plan or refusal | Hearing an accusation can change tomorrow's hiring without changing yesterday's yield. |
+
+Use the same distinctions at polity scale. Title, occupation, supply,
+legitimacy and enforcement have different holders. A ruler's order to
+deliver grain is neither universal knowledge nor proof of dispatch.
+Represent an office separately from its current occupant. A vacancy, a
+rival claimant, coercion or a blocked route can interrupt execution.
+A story opportunity reads the resulting conditions. Introducing a new
+event is a declared exercise of authority, not a retrospective change
+to make a sentence true.
+
+**Replace whole-simulation candidates for local facts.** In
+`knowing/telling.rs` and `goals.rs` isolate the read set (speaker, hearer,
+topic, evidence, relevant group links and applicable gates) and the
+affected write set. Check their versions, disclosure and cost limits before
+publishing changes together. Schedule only readers whose inputs changed.
+Index expected absences too: a newly granted permission or first witness
+must wake the right goal. On conflict re-evaluate against current facts
+or refuse without partial testimony. Reuse a short-lived immutable root
+for a large inquiry rather than copying all sleeping settlements.
+Keep cause chains that justify outstanding obligations or legends; collect
+transient details under Record 2. Trust is scoped to a topic and evidence,
+not global popularity.
+
+**Done when** two players with different disclosures see different defensible
+accounts of the same disputed work. Revoke only the lease, then vary only
+who witnessed it. Compare occupation, production, payment, later decisions
+and available remedies through succession, save and return. Include a lie,
+a retelling loop, a corrected source, a lost witness and an absent speaker.
+A teller cannot multiply evidence by repeating the same origin. Scale
+unrelated sleeping households independently of recipients. Show actual
+records copied and readers visited. A fabricated completion label and a
+full-world candidate both fail.
+
+For the booth, use
+`soothsayer/design_docs/2026-12-20_whole_reading_plan.md`. A reading may
+give someone a new interpretation, not a lease, a past event or knowledge
+they could not possess. Apply D2 to guest copies, not a two-way save link.
+
 ## Decisions
 
 - **D1, everyday lives belong to cosmograph (2026-12-13), refines directing.7; promoted to case 1343.**
@@ -307,6 +360,8 @@ responsibility; one person's change of heart cannot adopt another's goal.
 
 ## Findings
 
+- **2026-12-20.** `social/terms.rs` uses provisional caution; `knowing/statements.rs` distinguishes assertion sources. `knowing/telling.rs` and `goals.rs` can clone state while preparing changes. These are broader than the records a single communication necessarily changes; the actual bytes shared versus copied must be measured.
+
 - 2026-12-13. [Mill Ford probes](archive_docs/receipts/2026-12-13_everyday_life_plan_receipts.md).
   The controlled milling refusals follow competence. Ending a tenancy
   need not change the resident site. `WorkDone` is an admitted explanation
@@ -339,3 +394,5 @@ responsibility; one person's change of heart cannot adopt another's goal.
   telling tests, controlled settlement runs and English lookup checked.
   Autonomous pursuit, inferred readings, language change and copying
   guests remain unimplemented.
+
+- **2026-12-20.** Added the replacement for label-driven success and global work on local testimony. The existing Mill Ford counterexample is a required negative control.

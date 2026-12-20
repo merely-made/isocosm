@@ -1,5 +1,7 @@
 # Eponym overlay: driving on Cosmograph and the played loop
 
+**Status · 2026-12-20:** B4 and J2 replace the current injury handoff and per-step world construction. Proposed engineering, not a new strike policy.
+
 **Status:** 2026-10-28: cut from `2026-09-25_eponym_overlay_plan.md` and
 `2026-07-30_paredros_founding_plan.md`, which are archived in `archive_docs/2026-10-28/`,
 and from the open items of `DOC_README.md`. Built: the Eponym side of the overlay contract
@@ -132,6 +134,72 @@ limb order. Mark picks the policy.
 - Needs: recorded contact cases; J1/S1
 - Rulings: 96, D27
 - From: `archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:319`.
+
+### B4. Keep the struck part
+
+Cases 123, 232 and 767 require a foreground blow with native consequences.
+Case 716 draws a part for a hazard. A resolved intersection is not that
+hazard. Remove the path from a located strike through a total and a partless
+wound. Do not keep it as an alternative for the borrowed mode.
+
+**Contact.** Under `eponym-play/src/combat/precision.rs` retain the attack
+identity and step, attacker's contributing part or item, target and its
+part identity, pose revisions, swept direction, contact time, obstruction,
+protection, quality and resolved force. A contact on worn armour is not
+direct contact with the organ beneath. Order by physical time and the
+established tie rule, not by array or packet order. Record a miss, block or
+interrupt as such. B3 still owns how uncertain success is decided. B4 owns
+where an established consequence goes. Keep the geometric evidence local
+to the foreground resolver. D1 still sends the choice and quality, not
+the swing geometry. Include the admitted location and consequences in
+the authorized result; peers must not redetermine the part from animation.
+
+**Admission.** In `contract/mode/actions/combat.rs` replace the total plus
+severed list with ordered contact results. Distinguish vigour spent, localized
+tissue damage and structural separation. Compute the debit in authority;
+payment selections cannot set damage. Use the target part in Cosmograph's
+native wound. Debit tissue actually available; excess cannot silently land
+on an unrelated part. Resolve a subsequent impact against the post-contact
+attachment tree. Reject stale or contradictory input atomically rather
+than rerolling a location. A glancing hit must not disappear because another
+hit in the volley severed a different part. Never also wound the cells
+already transferred to the fragment. Preserve the identity and accounts of
+equipment, the dropped item and any wound that was not severed.
+
+**Play.** In both the standalone client and borrowed seat, the actual
+remaining support, grasp, usable technique, reach and burden determine
+the next legal motion or ask. Apply the same constraints to a technique
+learned by imitation. A companion may remember its intention, but must
+find a viable replacement or refuse it. Show the player observable loss
+of function and why a technique is unavailable, within the seat's rights.
+Preserve the difference between losing the means to act and choosing not to.
+
+**Done when** two targets with the same living cell count and differently
+exposed parts receive the correct distinct persistent injuries. Include a
+nonsevering strike, multi-hit mixed volley, two hits at the same support,
+armour, a detached weapon, a truly unlocated hazard and duplicate requests.
+Reorder part storage; save, rejoin, change camera, fight autonomously and
+cross to the board. Compare the admitted part, balances, resulting options
+and visible attribution. A deliberately substituted equal-sized part fails
+even if total damage and silhouette still agree. Deducing location from
+a later animation does not count.
+
+### J2. Keep a collision neighbourhood alive
+
+Retire the mover's fresh `BodyWorld` and repeated fixed box of terrain
+lookups. Borrow the live host neighbourhood under
+[H22](../../design_docs/2026-12-07_hunks_plan.md#h22-motion-without-spectator-effects).
+One owner applies a fixed step; multiple queries cannot advance it.
+Predict swept bounds including accelerating supports, extended limbs, carried
+loads and joints. Refresh dirty matter and topology before any query, including
+a zero-time pick. Refuse or extend an uncovered sweep before committing it.
+Keep the sim free of Rapier and keep the existing handback authority.
+
+**Done when** a stair, doorway, collapse underfoot, cooperative carry and fast
+cross-border strike agree across rebases, split/merge, cold and retained
+queries. Include two viewers and independent actors in the same neighbourhood.
+Report new world constructions, changed colliders, substeps, contact
+continuity and total step cost. Unmodified terrain is not rebuilt per mover.
 
 ### T1 and T3. Material work
 T2 (one edit reaching collision, navigation and rendering at one revision) is the place graph's
@@ -320,6 +388,13 @@ Acceptance of the session host with a real keyboard and mouse.
 
 ## Questions for Mark
 
+- **Wound scale (B4, open).** A hit worth 5% of a 1,000-cell body asks for
+  50 cells even if its target has ten. Use force after protection against
+  local tissue resistance, with a further contact only on a real follow-through
+  (recommended). Relative injury per struck part instead normalizes force
+  across sizes. Keeping a whole-body budget with excess charged to vigour
+  favors wearing down a large target via small parts. These are different
+  fight economies, not choices about whether to remember the hit.
 - **Native vigour.** Until it exists the handoff's `vigour_drained` is calibrated to lost cells by
   the foreground, preserving 767's whole-body harm conversion; severing lowers to a wound through
   the whole part; minor, serious and crippling part wounds "refuse explicitly; their native
@@ -378,6 +453,8 @@ Acceptance of the session host with a real keyboard and mouse.
 
 ## Findings
 
+- **2026-12-20.** `eponym-play/src/combat/precision.rs` intersects visible parts, but `contract/mode/actions/combat.rs::injury` sees only total harm and severed IDs. Ordinary harm can call `shared/cosmograph/src/harm.rs::wound` without a part; any sever suppresses the generic branch. `eponym-motion/src/solver.rs` constructs `BodyWorld` inside movement and inspects 7 × 9 × 7 cells. These are source findings.
+
 - 2026-10-28: `eponym/crates/` holds `eponym-client`, `eponym-motion`, `eponym-play` and
   `eponym-sortie`; `eponym-world`, `eponym-social` and `eponym-identity` are gone, so the
   archived plan's module counts for them describe finished inventory. No Rust file under
@@ -403,3 +480,5 @@ Acceptance of the session host with a real keyboard and mouse.
 
 - 2026-10-28: cut from the Eponym overlay plan, the Paredros founding plan and DOC_README's
   open items.
+
+- **2026-12-20.** B4/J2 distinguish contact identity from strike policy and specify both player and autonomous consequences. Runtime open.

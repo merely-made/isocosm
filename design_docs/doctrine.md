@@ -790,9 +790,10 @@ A lineage keeps its lifestyle in its recipe. Kingdom bounds operators and
 parts (Bodies 6); trophic role follows actual living. Major transitions cross
 scales: multicellularity or aggregation up from microbe, accreting an ecology
 up to world-class, parasitism or symbiosis down. Body parts form a tree;
-a terrain-body has parts big enough to carry places. A mold or fungus is one
-territorial entity, its matter keyed by place. Micro life in a medium, host
-or substrate has lineage identity, forking strains under local selection.
+a terrain-body can carry places. A territorial life accounts by place.
+If a split leaves independently viable parts, each has its own life.
+Preserve common descent. Shared agency requires a supporting lineage.
+Micro life in a medium, host or substrate can fork under local selection.
 Territories and surfaces express functions scaled by local matter.
 Plants and other inhabitants may paint terrain, growing and changing its
 character by local trait rules. They can be dormant and reactive, retaining
@@ -804,9 +805,9 @@ space does not by itself require a decision-maker per cell or per member.
 between scales and coupled root and canopy dynamics. Stock ledgers already
 address sites, finer places and hosts. A ledger is not spatial competition.
 
-Links: draws on 39, 58, 467, 480, 488, 497, 499, 500, 1201, 1207, 1209, 1216, 1218, 1219, 1222, isometer-landscape D3 · summary Kingdoms are playstyles. Bodies, territories and living surfaces can use local trait rules; individual, group and collective decisions are distinct from spatial extent.
+Links: draws on 39, 58, 467, 480, 488, 497, 499, 500, 1201, 1207, 1209, 1216, 1218, 1219, 1222, isometer-landscape D3, 1389 · summary Kingdoms are playstyles. Bodies, territories and living surfaces can use local trait rules; individual, group and collective decisions are distinct from spatial extent.
 
-*Refined 2026-12-20, isometer-landscape D3. Mark: "some entities maybe inhabit/paint terrain, and behave more cheaply like cellular automata, following simple trait-based rules. Others make decisions as individuals or groups, or share a collective self."*
+*Refined 2026-12-20 from case 1389. Mark: "Each viable, independently sustained part gets its own life. Preserve common descent and allow a collective self where the lineage actually supports one."*
 
 
 ### Bodies 2. Geometry is isometer's, physiology the sim's
@@ -897,13 +898,14 @@ Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339
 A lineage carries a recipe and a placement policy. The recipe is a growth
 grammar whose rules come from one set of operators (repeat, branch,
 differentiate by position, symmetry, fuse, switch on a condition, accrete,
-allocate), weighted and bounded by kingdom, its subclasses presets; an
-ingredient adds a rule or tunes one at a step of growth. Today's recipe,
-tagmata of segment templates bearing kinds with counts, variance and absence
-odds, is the segmented animal preset. A kind is a part template, a box and
-its cells' functions, and the lexicon is the kinds it may express (World 8
-draws founded recipes). Each child draws its own soma by its seed, so
-siblings differ. A body whose parts are full grows the next part it lacks
+allocate). Kingdom supplies weights and bounds, not function gates.
+For an unclassified rhythm-game founder read the kingdom from its earned
+grammar and functions. An edited record is marked; a picture never founds.
+Subclasses are presets. Ingredients add or tune rules at a growth step.
+The segmented animal preset groups segment templates by tagma, with counts,
+variance and absence odds by kind. A kind is a box with cell functions;
+the lexicon names available kinds. World 8 draws recipes; each child
+draws its soma by seed. A full body grows its next missing part
 toward its branch's effective recipe, nearest the root first, in the order
 its life-history traits set (Bodies 7). The attachment parent funds the
 kingdom-weighted price of expressed cells (Bodies 5). A body not hungry whose
@@ -913,9 +915,9 @@ lineage the kind; affinity decides how it lands.
 A newborn varies a rule one step from its parent at the inherited variation
 chance, only within authored parameter bounds. General rule drift is owed.
 
-Links: draws on 468, 478, 479, 511, 516, 531, 1202, 1206, 1219, world.8, 1232, 1353, 1355, 1356, 1384 · summary A shared grammar with branch specializations guides growth. Attachments fund missing parts. Whole parts land by affinity.
+Links: draws on 468, 478, 479, 511, 516, 531, 1202, 1206, 1219, world.8, 1232, 1353, 1355, 1356, 1384, 1394 · summary A shared grammar with branch specializations guides growth. Attachments fund missing parts. Whole parts land by affinity.
 
-*Refined 2026-12-13 from case 1384. Mark: "Leave unbounded fields fixed."*
+*Refined 2026-12-20 from case 1394. Mark: "Mesocosm reads it from the record".*
 
 ### Bodies 7. Life-history traits
 
@@ -1256,14 +1258,16 @@ distance from play, thousands then millions of years, lineage boundaries read
 per step. Deep time is where lineages remake the world (algae, forests, a
 world-eater), reshuffling the board and the resources a line can reach, over
 an ecological span of billions of years.
+The rhythm game's gated epoch counts independently living members for
+tempo, including dormant members and members of a collective. At the cap,
+tempo resets and the scale expands. A lineage's deeds earn growth rules;
+its resources pay for the body it becomes. Small lineages continue small.
 
 *Not yet built:* the gated rule, which is named only; the lengthening rung.
 
-Links: draws on 451, 452, 1199, 1212, 1246, 1250 · summary An epoch ends by a timed (a year by default), gated or player-called rule; unplayed deep time steps on epochs that lengthen with distance from play, to millions of years, over an ecological span in which lineages remake the world.
+Links: draws on 451, 452, 1199, 1212, 1246, 1250, 1390, 1392 · summary An epoch ends by a timed (a year by default), gated or player-called rule; unplayed deep time steps on epochs that lengthen with distance from play, to millions of years, over an ecological span in which lineages remake the world.
 
-*Refined 2026-11-25 from cases 1246 and 1250 (Mark: "according to simearth,
-you got at least about 10 billion years or so to work with"; "Epochs
-lengthen (Recommended)"), rewritten at his word: "Yes, rewrite them".*
+*Refined 2026-12-20 from cases 1390 and 1392. Mark: "A 101-member colony counts 101 even when acting together."*
 
 ## World generation
 
@@ -1786,10 +1790,15 @@ Progeny copy a phrase and the observed conditions of each trait toggle.
 At that phase the descendant checks its own senses and living functions.
 An unavailable reading cannot satisfy a condition, even for zero. Copying
 a phrase does not confer the demonstrated anatomy or the player's knowledge.
+In the rhythm game the player steers one life and continues in a descendant.
+The opening four bars determine a pace family, silence included. Traits have
+cycles and subdivisions. A counter must fire on its beat. Upkeep remains.
+Sound travels past sight; Sense sharpens what a listener can learn. The
+meter becomes the trait's pace when the founder enters Mesocosm.
 
-Links: draws on 1233, 1243, 1341, processes.14 · summary Imitate a rhythm in context, limited by the descendant's own senses and traits.
+Links: draws on 1233, 1243, 1341, 1391, 1393, processes.14 · summary Imitate a rhythm in context, limited by the descendant's own senses and traits.
 
-*New 2026-12-13 from case 1341 (Mark: "4a").*
+*Refined 2026-12-20 from cases 1391 and 1393. Mark: "Traits decide, the beat delivers".*
 
 ## Presentation
 
@@ -2119,10 +2128,13 @@ proposes motion, the sim admits the quantized end state, peers replay it.
 The Family board and 3D renderer use the same seat-disclosed geometry.
 A bounded hint can show motion between visible endpoints for the current
 admission; inspection and aim use marked settled locations throughout.
+Resolve hazards and possible contacts in detail. Only isolated debris may
+take a simpler path with bounded landing, timing and downstream effects.
+Uncertainty requires detail. Spectators do not select the physical law.
 
-Links: draws on 414, 670, 696, 1306, 1310, 1370, 1371, stack.5, stack.7, world.7 · stack · summary A hunk is immutable voxel content with an integer placement, a free quat while moving and a cube rotation on whole cells at rest, always; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
+Links: draws on 414, 670, 696, 1306, 1310, 1370, 1371, 1388, stack.5, stack.7, world.7 · stack · summary A hunk is immutable voxel content with an integer placement, a free quat while moving and a cube rotation on whole cells at rest, always; its footprint joins the ground in one occupancy view; carves split it in a fixed order, conserving matter.
 
-*Refined 2026-12-13 from cases 1370–1371. Mark: "Inspect and aim at admitted objects".*
+*Refined 2026-12-20 from case 1388. Mark: "Pay for detailed motion when unsure."*
 
 ## Host and network
 
@@ -2479,41 +2491,27 @@ destructible environment".*
 
 ### VTT 2. Roles are traded seats; time at the table is consent
 
-GM, player and host are authorities over a shared world state that people
-hold, trade and share: any number may hold the GM seat or none, a GM may play
-characters beside the unclaimed, a participant may play several bodies at
-once, and the seat controlling a body drafts its character. A campaign chooses its edition, world configuration and persistent module
-rules at founding. Eligible seats may change views while those rules run.
-Downtime needs every bound player's consent, including disconnected players.
-Only the player may release their hold, which covers later proposals until retaken.
-A proposal binds its tick, roster, maximum span and any stops its seats can notice.
-The GM chooses a ready proposal. The earliest match ends the advance for everyone.
-Continuing or changing the terms requires a fresh proposal and consent (Record 1).
-Pace is an authored profile of duration and stock costs.
+People share and trade GM, player and host authority. Any number may GM or
+none. A GM may play alongside unclaimed bodies. A seat can play several
+bodies and drafts those it controls. Founding fixes edition, configuration
+and persistent module rules. Eligible seats change views, not those rules.
+Seated GMs consent to another; absent GMs, the table consents. Without a GM
+a declared policy chooses (default any bound player, hooks as proposals)
+with recognition by consent behind it.
+Downtime needs every bound player's consent, disconnected players included.
+Only that player releases a hold until retaken, across proposals. Each binds
+tick, roster, maximum span and observable stops. The GM chooses a ready one.
+The earliest match stops everyone; continuing or changing terms needs fresh
+consent (Record 1). Authored pace declares duration and stock costs.
+A party grants no control. Players opt in their current body, may leave or
+withdraw an old membership, and disclose only as the current body. Named
+map windows and snapshots keep their source revisions after departure;
+changes need new disclosure. Joint departures need each player's approval
+for their own body. The DM applies them together through native admission.
 
-With no GM seated, a declared decision policy chooses (by default any bound
-player, the sim's hooks arriving as proposals), a recognition vote standing
-behind it as gathered consent; claiming the GM seat needs the consent of the
-GMs seated, or of the table when none is.
+Links: draws on 156, 245, 246, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 871, 1029, 1030, 1059, 1062, 1268, 1285, 1293, record.1 · summary Seats share campaign rules and consent to downtime. Party membership and disclosure are voluntary and never transfer control.
 
-Links: draws on 156, 245, 246, 851, 852, 855, 856, 860, 1029, 1030, 1059, 1062, 1268, 1285, 1293, record.1 · summary Seats share campaign rules and consent to downtime. An agreed span may end early on a declared observable event. A fresh proposal governs continuation.
-
-*Refined 2026-12-03 from case 1293, Mark's "1a".*
-
-### VTT 3. A party is opt-in and grants no control
-
-Each player opts their played body into or out of a party, and may withdraw
-an earlier membership after changing bodies; new joins and disclosures name
-the body they play now. The party's map is a shared view of what members
-disclose (named terrain windows and snapshots, with their source revisions),
-kept after a member leaves; a change needs a new disclosure. A joint departure
-needs each player's approval for their own body, and the DM applies the
-approvals together through native admission.
-
-Links: draws on 853, 854, 857, 858, 859, 871 · summary Players opt their own bodies into parties; the party map is a shared, kept view of disclosures; joint departures need each player's approval.
-
-*Reviewed 2026-10-22, new; as drafted, beside VTT 2's change (Mark:
-"Downtime to Record 1").*
+*Consolidated 2026-12-20 with former VTT 3, applying the seat and party cases without changing them. Case 1293, Mark: "1a".*
 
 ### VTT 4. The sim offers; the DM decides
 
@@ -2582,29 +2580,22 @@ Links: draws on 1012, 1019, 1022, 1028, 1035, 1129 · summary A look is derived 
 
 ### VTT 8. Every fight runs the edition's turns, clocked or held
 
-Out of a fight a player directs their character by pointing, in real time,
-and deals with the map, its things and its people as at any table. In
-edition-led exploration a printed activity supplies its decisions, duration
-and costs. Other seats may act during it. A named profile declares any
-adaptation. Combat can run on its own or be held for directed tactical turns.
-A fight runs the edition's rules through one resolver, on the edition's grid
-read off the voxel volume (VTT 1), movement and acts following the ruleset and
-the sheet (VTT 5), at a pace: clocked, a turn advancing when its share of the
-round's wall-clock length runs out or its actions are spent, or held, a turn
-waiting on its controller. Each body is on habit, asked at its turn with a
-deadline, or directed: a habit turn is chosen by the body's policy and learned
-delta among the edition's legal actions, each mapped to a native process key,
-and an ask that times out falls to habit. The table's call rules (a trigger,
-the seats it asks, a deadline) hold the clock; clocking it again needs a yes
-from every seat controlling a body in the fight. When fights at different
-sites enter initiative, all participants in the live session share one
-order. A hunt runs in ecological time until someone calls for initiative
-under the same rules as any fight. The player nudges and the animal chooses
-in either pace (Mesocosm 2). In Pathfinder the GM confirms the local roster.
-Outside seats keep acting. Finishing a round advances the world once.
-Separate sessions can run their own initiative orders (Record 4). Other ways
-of fighting (a targeting pause, an autobattle, directional swings) are mods
-over it.
+Outside combat, direct by pointing in real time. In edition-led exploration,
+printed activities supply decisions, duration and costs. Other seats keep
+acting. A named profile declares any adaptation. Hunts stay ecological
+until initiative is called like any other fight. Players still nudge and
+animals still choose in either pace (Mesocosm 2).
+One resolver runs edition turns on the grid read from the voxel volume
+(VTT 1), with movement and actions from the ruleset and sheet (VTT 5).
+A clocked turn ends when its share of the round's real time or actions
+expires; a held turn waits for its controller. Bodies use habit, timed asks
+or direction. A timeout falls to habit: policy and learned delta choose
+among legal actions mapped to native process keys. Table calls (trigger,
+seats, deadline) hold the clock. Resuming it needs every fighting
+controller's yes. One live session shares initiative across sites. The
+Pathfinder GM confirms the local roster. Outside seats act; completing a
+round advances the world once. Separate sessions can have separate orders
+(Record 4). Targeting pauses, autobattle and directional swings are mods.
 
 *Not yet built:* the clocked pace, per-body modes and call rules (PF2e's
 `Encounter` is held only); pack-declared policy inputs; a wall-clock pace at
@@ -2613,11 +2604,6 @@ lifted from a site (the VTT overlay plan's V2.3) with an active outside seat;
 bodies posed on the board.
 
 Links: draws on 1253, 1254, 1265, 1267, 1270, 1272, 1277, 1280, mesocosm.2, vtt.1, vtt.5, host.4, processes.9, directing.4 · summary Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock; one live session shares initiative across its fights and keeps outside activities on the world clock.
-
-*Refined 2026-12-02 from case 1265, Mark's through-line ("Let routine fights
-play out in real time ... When a fight demands more control, enter
-initiative"), its reading drafted at his go. It was: tactical turn-based
-combat is the foundation, other fighting a mod.*
 
 *Refined 2026-12-03 from case 1280. Mark: "you're still nudging the animal either way".*
 

@@ -48,7 +48,7 @@ Each seat uses its grants. Windows keep their own view and attention on the
 shared world (1285, Host 4).
 
 - **Exploration, in real time.** An Eponym player drives one body on the map. The
-  party is opt-in and grants no control (VTT 3), so following a friend or
+  party is opt-in and grants no control (VTT 2), so following a friend or
   walking off is each player's own choice. A companion is asked, never
   commanded: go, hold, fight, carry, weighed by its own mind and refusable
   (Directing 1, Eponym 1). The world around them is alive: creatures feed,
@@ -89,7 +89,7 @@ mostly removes the product boundaries between statements that already agree.
 | --- | --- |
 | Out of battle, play is real time | Host 4: a window switches mode in place. Host 1: the minute tick runs off the frame thread, "the foreground walking on toward the last targets". Processes 7: anything finer than the tick is the foreground's |
 | You and your friends each do things | Eponym 1: "co-op is lives side by side, not a shared one". VTT 2: any number of seats, several bodies a seat |
-| Follow and help each other, or not | VTT 3: a party is opt-in and grants no control. Directing 1: an order is an in-world ask the companion weighs |
+| Follow and help each other, or not | VTT 2: a party is opt-in and grants no control. Directing 1: an order is an in-world ask the companion weighs |
 | Voxel characters not baked | Presentation 2: live parts nearest, baked sprites the next rung, "Stand-ins Sprite, posed Live" (case 1171). VTT 7: every product draws bodies through one look |
 | People form opinions of you | Directing 3: a sophont's directives are "weighed by opinion". Mesocosm 2: bond, and trust per kind of direction, learned from how following turned out |
 | They learn from you | Directing 3: "a driven creature learns from its player by imitation wherever driving is, and passes it on as culture" |

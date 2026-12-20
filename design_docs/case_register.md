@@ -152,7 +152,7 @@ three design docs that cite it. The record holds the words.
 | 268 | Computed amounts are bounded expression trees, with a default set of expressions easy to group and calibrate. | none |
 | 269 | Shared ground is scrambled for proportionally by members that cannot decide and competed for by those that can. | none |
 | 271 | Matter a dev places comes from a dev source outside the conserved total, creative mode only, and the run is labelled assisted. | [sim host](2026-11-12_sim_host_brief.md) |
-| 284 | An advance's limit guards work (evaluations), not ticks, so an advance may span any stretch of idle time. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
+| 284 | An advance's limit guards work (evaluations), not ticks, so an advance may span any stretch of idle time. | [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
 | 285 | The budget counts the members an evaluation stands for, so a budget means the same in grouped and individual modes. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 286 | Due events are kept per group; a group knows when its next threshold falls due and is scheduled then. | none |
 | 287 | Each consumer lineage has one feeding process, choosing among its prey, rather than one per predator-prey pair. | none |
@@ -240,7 +240,7 @@ three design docs that cite it. The record holds the words.
 | 1352 | Inference offers evidenced alternatives for a person. Only checked effects establish what happened. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1354 | Branch members set their own policy and cultural baseline. A practice change counts once. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1365 | Only deliberate changes to unspecialized inherited weights cross branch boundaries. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
-| 1366 | Spatial settlement and far-food competition follow native ticks, independent of advance cuts. | [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1366 | Spatial settlement and far-food competition follow native ticks, independent of advance cuts. | [hunks](2026-12-07_hunks_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## Ecology
 
@@ -457,7 +457,7 @@ three design docs that cite it. The record holds the words.
 | 713 | Regrowing from a fragment is a second trait drawn per lineage, separate from healing. | none |
 | 714 | A living fragment re-roots as a seedling does: its top part becomes part 0 at situs [0,0,0] and grows its recipe from there. | none |
 | 715 | A living fragment is a birth without provision, counted among births and the living with a parent relation, systems dormant where unrealizable. | none |
-| 716 | A hazard's wound lands on a part drawn by living cells, so bigger parts are hit more often. | none |
+| 716 | A hazard's wound lands on a part drawn by living cells, so bigger parts are hit more often. | [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 717 | Severing bumps the body's revision and re-resolves bindings; a wound does not. | none |
 | 719 | A regrown part revives its tombstone: healing clears the severed flag at that situs and gives it new cells. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 766 | Native parts gain cell identity: tracts as cell sets beside the counts, intake ports as part data. | none |
@@ -484,7 +484,7 @@ three design docs that cite it. The record holds the words.
 | 1206 | Recipes draw on one set of growth operators that each class weights and bounds; subclasses are presets. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1207 | Classes are playstyles: plant, animal and fungus at the middle scale, and micro and macro, scales that play the same verbs differently. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1209 | A lineage changes scale class at a boundary by a major transition: multicellularity up from micro, accreting its own ecology up to macro, parasitism down. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
-| 1232 | A kingdom makes some functions cheap and others dear but forbids none; crossing makes the dear ones cheap. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1232 | A kingdom makes some functions cheap and others dear but forbids none; crossing makes the dear ones cheap. | [mordial](2026-12-20_mordial_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1233 | An active move exists where the body's functions and systems can perform it; mimicking another lineage's ability is itself a heritable skill. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1234 | A body's ordinary activity is paid inside its upkeep; exertion beyond a threshold the body sets spends matter or energy, efficiency raising the threshold. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1235 | The lineage-rounds brief's kingdom kits are each kingdom's default preset, open to tuning. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
@@ -509,6 +509,8 @@ three design docs that cite it. The record holds the words.
 | 1383 | An infrequent bill uses the remaining capacity on its due tick. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1384 | Only parameters with authored bounds vary at birth, one step from the parent. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 1386 | A traveller holds excess on the part until settlement supplies a real destination. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1389 | Living fragments retain descent; shared agency depends on lineage. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1394 | Import the record with its provenance and read its playstyle from the grammar. | [mordial](2026-11-15_mordial_brief.md) |
 
 ## Record and history
 
@@ -549,10 +551,10 @@ three design docs that cite it. The record holds the words.
 | 1246 | Deep time develops lineages until they change the world, reshuffling the board and its resources; its span is ecological, billions of years. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1250 | Played rounds stay short; unplayed deep time steps on a coarser rung whose epoch grows with distance from play, to millions of years. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1269 | A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection. | [one product](2026-11-28_one_product_plan.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
-| 1278 | A campaign can host scoped satellite sessions with independent parties. Results return to the parent, with focused contradictions subject to reconciliation. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1278 | A campaign can host scoped satellite sessions with independent parties. Results return to the parent, with focused contradictions subject to reconciliation. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1279 | Prescribing satellite scope reserves dependencies by default. Both tables can agree at the split where play is provisional and reconciled on return. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1286 | After an export diverges through play, either version may travel with the habits it learned in its own history. | [one product](2026-11-28_one_product_plan.md) |
-| 1318 | Retraction issues a new active checkpoint baseline and retains the original log under its retention policy. | [session network](2026-10-28_session_network_plan.md), [DOC README](DOC_README.md) |
+| 1318 | Retraction issues a new active checkpoint baseline and retains the original log under its retention policy. | [session network](2026-10-28_session_network_plan.md) |
 | 1321 | Collaborative authors retract their own facts directly; another person's fact requires a recognized moderation proposal. | [session network](2026-10-28_session_network_plan.md) |
 | 1323 | Merge independent drafted cells; preserve alternatives on one cell until resolution against the reviewed revision. | [session network](2026-10-28_session_network_plan.md) |
 | 1324 | Stable option IDs survive reordering; preserve conflicting authored orders for explicit resolution. | [session network](2026-10-28_session_network_plan.md) |
@@ -564,6 +566,8 @@ three design docs that cite it. The record holds the words.
 | 1334 | Retain acknowledged work and enforce the signed exact author frontier on rejoin; refuse backdated edits outside it. | [session network](2026-10-28_session_network_plan.md) |
 | 1337 | Publish selected facts and exact reviewed resolutions through the host; retain private working scope and update published retractions. | [session network](2026-10-28_session_network_plan.md) |
 | 1344 | A guest copy brings selected history into a separate world without a return channel. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1390 | Independent members count, not visible cells or active decisions. | [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
+| 1392 | The cap shifts the epoch. Deeds constrain affordable development; a small lineage continues small. | none |
 
 ## World generation
 
@@ -653,7 +657,7 @@ three design docs that cite it. The record holds the words.
 | 1274 | A culture's understanding of its world's true cosmology is measured; each worldset chooses shown, read only or off, read only by default. | none |
 | 1275 | A world-changing hook moves fluid settings; each worldset marks which stay within bounds and which may realign the world, as a fork, into another worldset. | none |
 | 1276 | The selected catalog supplies faithful creatures at the chosen starting time. An evolved descendant gets a block derived by its edition from its expressed capabilities. | [content packs](2026-10-28_content_packs_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md), [one product](2026-11-28_one_product_plan.md) |
-| 1287 | Surface a chosen resident's editable connections and use edition and background choices to generate compatible circumstances that play can develop or displace. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
+| 1287 | Surface a chosen resident's editable connections and use edition and background choices to generate compatible circumstances that play can develop or displace. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1288 | An unresolved cause stays open for play to supply. The first action or clue that needs an answer settles it; the GM can prepare, regenerate and queue suggestions ahead of time. | none |
 | 1289 | A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play. | none |
 | 1294 | A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
@@ -730,6 +734,8 @@ three design docs that cite it. The record holds the words.
 | 1347 | A blocked route calls for reconsideration. It does not dictate a goal ending. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1349 | What happened, its costs, the person's changing appraisal and further acts stay distinct. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1350 | The world changes the available means. The actor revises intentions on their own evidence. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1391 | Common start, four opening bars, a pace family and succession. | [mordial](2026-12-20_mordial_plan.md) |
+| 1393 | An active trait announces itself. Reach, hearing, subdivisions and biological cost are distinct. | none |
 
 ## Presentation
 
@@ -865,13 +871,14 @@ three design docs that cite it. The record holds the words.
 | 1084 | The sim chooses at place grain; in view a game's foreground walks and hands back the arrival; out of view a body arrives after its route's travel time. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1162 | Ground keeps uniform bricks now; the move to nisus must keep the form and brick-wise fill. | [DOC README](DOC_README.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 1179 | Voxel mode's bodies move onto the shared body pass now, retiring the tenant for them; smooth mode keeps its path. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
-| 1291 | Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1291 | Regional travel reuses terrain-derived passage fit across movers with the same requirements while the underlying passage and fit inputs hold. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 1305 | Bodies and hunks are boxes rasterised under tenant whose fragment shader marches their voxels and writes depth, joining traced terrain; the kiss3d fork's remaining role is open. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1306 | Hunks are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 | 1310 | A resting hunk is a cube rotation on whole cells, one exact footprint, always weldable; free quats and sub-cell positions exist only on moving and held hunks; nothing rests leaning. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1312 | A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 1313 | The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1317 | Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
+| 1388 | Solve hazards in detail; shortcuts require bounded physical consequences. | [one product](2026-11-28_one_product_plan.md), [hunks](2026-12-07_hunks_plan.md) |
 
 ## Host and network
 
@@ -904,7 +911,7 @@ three design docs that cite it. The record holds the words.
 | 1048 | H9 runs on a bench-founded generated world; a branch diverges by an act; pictograph draws it, the scene mapping extracted into the stack. | [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 1081 | A round's minute tick runs on a worker by default and in step as a setting; replay is exact either way; the tick's cost is the performance concern. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1083 | The sim's workbench reads, analyses and edits worlds and their generation outside a game; each game embeds it limited by play; the adaptation phase lives there. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
-| 1283 | An ordinary guest downloads only seat-disclosed content under the host's authority. | [content packs](2026-10-28_content_packs_plan.md), [session network](2026-10-28_session_network_plan.md), [DOC README](DOC_README.md) |
+| 1283 | An ordinary guest downloads only seat-disclosed content under the host's authority. | [content packs](2026-10-28_content_packs_plan.md), [session network](2026-10-28_session_network_plan.md) |
 | 1319 | Keep explicit sequencer transfer and existing private saves; retire duplicate peer validation, private transfer and commit-reveal prototypes. | [session network](2026-10-28_session_network_plan.md) |
 | 1320 | Freeze a secret channel's Gemot readers and signed frontier, exclude Pull, and recheck on disclosure. | [session network](2026-10-28_session_network_plan.md) |
 | 1322 | Keep the .family file and confirm publication before advancing; if uncertain, freeze until verified reopen. | [session network](2026-10-28_session_network_plan.md) |
@@ -1101,14 +1108,14 @@ three design docs that cite it. The record holds the words.
 | 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1267 | Outside seats keep acting while the encounter sets the increments of the single world clock. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1270 | Edition-led exploration runs printed activities on the common clock, with explicit adaptations available by profile. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
-| 1272 | The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1272 | The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1277 | One live table orders initiative across sites. Separate sessions permit independent orders. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
-| 1280 | An animal-only hunt follows ecological time until the ordinary initiative call. The player still nudges and the animal still chooses its action. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1280 | An animal-only hunt follows ecological time until the ordinary initiative call. The player still nudges and the animal still chooses its action. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 1281 | Optional rules are individually enabled by the GM and saved by source-qualified identity. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
 | 1282 | The GM can save a choice or select a pinned reconciliation for competing amendments. | [content packs](2026-10-28_content_packs_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1285 | Founding selects persistent module rules and opens their play to eligible seats in the same campaign. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
-| 1290 | Ongoing effects have shared identities. Discovery follows the observer's capabilities and the originating rules resolve operations on an instance. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
-| 1293 | Downtime may run up to an agreed duration and stop the shared clock on the first declared event its seat can notice. Continuing requires fresh consent. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [DOC README](DOC_README.md) |
+| 1290 | Ongoing effects have shared identities. Discovery follows the observer's capabilities and the originating rules resolve operations on an instance. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1293 | Downtime may run up to an agreed duration and stop the shared clock on the first declared event its seat can notice. Continuing requires fresh consent. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1308 | A battlemap's squares are a fixed lattice over the volume; spells, acts and DM tools edit the volume through one path; destroying owned matter is a deed against its owners. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 | 1367 | Resolve Fire Bolt and Shatter as edition casts and offer GM rulings for the full catalog. | [hunks](2026-12-07_hunks_plan.md) |
 | 1368 | Derive spell numbers per grant and track the component independently. | none |
@@ -1141,7 +1148,7 @@ three design docs that cite it. The record holds the words.
 | 1218 | The five kingdoms are named plant, animal, fungus, microbe and world-class; the sim's keys are unchanged. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1219 | Kingdom is the word for a lineage's playstyle; the producer, consumer or decomposer reading gives the word up. | [mordial](2026-11-15_mordial_brief.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1222 | A body's producer, consumer or decomposer reading is its trophic reading; the kingdom type and colour are renamed trophic. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
-| 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1253 | One product, Isocosm: Mesocosm and Eponym are its modules, their own product goals shelved; play is interaction, exploration and combat. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
 | 1264 | Form genome, FormPart, pool, absorb and FORM_GRAMMAR_V2 are the names, kept from the creature lineages brief's working labels. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1303 | Blend set, gait row, unit mark, residue, socket class, fit and joint ball are names; form variant waits on the member-variation choice. | [hunks](2026-12-07_hunks_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1309 | A loose voxel volume is a hunk; orientation, cube rotation, quat, placement, footprint, occupancy view, rubble and weld are names; turn is not used. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |

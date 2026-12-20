@@ -1,5 +1,7 @@
 # One product: folding Mesocosm and Eponym into Isocosm
 
+**Status · 2026-12-20:** P9 is the cross-game replacement plan. The product scopes and clocks below still govern. This is a design change, not evidence of integration.
+
 **Status:** 2026-12-02. Cases 1267, 1268 and 1285 settle campaign module selection,
 the encounter clock, and creature and lineage seats. Cases 1269–1271 settle
 changes to persistent rules, edition-led exploration and personal standing.
@@ -385,6 +387,81 @@ and actions, survives a close-camera to board switch and returns through
 initiative with its identity, injuries and native clearance intact. The
 scene's detail setting must leave the accepted world history unchanged.
 
+### P9. Keep the consequence, drop the incidental work
+
+The old acceptance test was too weak. Passing byte-identical body data between
+products establishes that we can draw the same thing. It does not establish
+that the part a player struck is the one missing next season. Require continuity
+of the fact across the last reader that can act on it. The table, Mesocosm
+and Eponym share that obligation. Mordial's founder crosses by explicit export;
+Soothsayer's reading stays in its practice. These are not extra campaign seats.
+
+**Replacement map.** Each row names the plan responsible for removing a
+failure mode. The rows describe dependencies and acceptance, not a build order.
+Existing historical findings remain descriptions of the code they measured.
+
+| Retire as the production model | Replacement and owning plan | What must become possible |
+|---|---|---|
+| Whole-site physical modes and world rebuilds per motion | [Hunks H21–H22](2026-12-07_hunks_plan.md#h21-connected-work-and-local-change) and Seiche local spatial work | A remote pour, a spectator and an upload stall leave local arrival time unchanged. |
+| Representative characters as the unit of ecological work | [Population and living terrain](2026-12-14_cosmograph_simplification_plan.md), [execution E4–E6](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model) | Work follows active fronts, competing groups and consequential people. A forest need not think. |
+| An attractive projection as evidence of a functioning ecology | [Mesocosm](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) and [biological continuity](2026-12-13_biological_continuity_plan.md) | Explain an inherited change through actual reproductive contributions, pressure and transmission. |
+| Hit totals that erase the chosen target | [Eponym contact and injury](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md#b4-keep-the-struck-part) | A chosen limb, its equipment and whatever it can do next agree after handback and reload. |
+| Effects implied by narration, an omniscient relationship score | [Edition outcomes](2026-11-02_vtt_overlay_plan.md#rs2-account-for-the-outcome), [everyday life](2026-12-13_everyday_life_plan.md) | An item has one disposition; knowing, claiming, owing and doing diverge. |
+| Repeated whole logs and whole-world work per local change | [Session history](2026-10-28_session_network_plan.md#h7e-save-the-change-once) | Restore a branch with bounded replay and the right disclosures. |
+| Fixed bands as the scale model, camera-specific art and decorative substitutes for organisms | [Isometer A–G](2026-12-20_isometer_landscape_plan.md) | Interact throughout a playable 2³⁰-cell span. Protect examined ground and a coarse horizon. Retain one principal look across cameras. |
+| Territory as a bitmap and recorded gestures as intelligence | [Mordial](2026-12-20_mordial_plan.md) | A strategy can survive a different body and map without replaying its parent's successes. |
+
+**Reading, not ruled: connect facts, not runtimes.** Reuse the admitted action,
+its source and ordered changes. Do not create a second event authority, common
+gameplay language or central graph in the numerical loop.
+
+- The acting module supplies intent, authority, subject and expected versions.
+  The campaign resolves each request once on its branch at an admitted time.
+  Preserve action identity through retries, splits and changes of encoding.
+  Resolve concurrent claims on one thing against the version each saw.
+- Cosmograph owns accepted changes to living history and matter. A typed result
+  names the cause, affected identities, quantities and outstanding consequences.
+  Keep contacts, terms of a loan and a biological transfer in their own types.
+  Compact a physical batch as changed runs plus boundary transfers, not an
+  event per cell. One debit funds one credit, even across sleeping regions.
+- The host exposes only an observer's admitted reading at that revision.
+  Subscriptions name dependencies and an audience. Isometer and Isomere
+  consume those readings. A label, mesh, reflection, queued pick or sound is
+  never a source of authority. A menu change must not rebuild a scene.
+  Revalidate a delayed command against current rights and geometry.
+- Keep Mere and Sceno for querying permitted relationships and explaining
+  causality, Cambium and the Genet/Graphshell host for interaction and
+  composition, Isonetry and its carriers for delivery. The same device does
+  not guarantee zero copies. The same graph does not guarantee the same
+  knowledge. The product owns when and to whom a result becomes visible.
+- Other homes: `seiche/design_docs/seiche_docs/implementation_strategy/2026-12-20_local_spatial_work_plan.md`,
+  `soothsayer/design_docs/2026-12-20_whole_reading_plan.md`,
+  `cleromancy/design_docs/2026-11-11_fortune_teller_plan.md` and
+  `cleromancy/design_docs/2026-11-01_divination_mere_plan.md`.
+  Share applicable knowledge, phrasing and source references without
+  importing private sessions or forcing a common scoring system.
+
+**Done when** every row passes its owning plan in ordinary play and the
+following checks traverse real campaign, module and reload boundaries:
+
+1. Change only the choice the player made. Follow its identity through
+   admission, the next available action, authorized view, save, branch and
+   rejoin. Inspect each boundary with labelled comparisons as in the
+   [Balaur study](../mesocosm/design_docs/2026-10-06_balaur_wing_brief.md).
+   Drop the part, item, condition or witness deliberately. The first bad
+   boundary must fail, even if the two final pictures look alike.
+2. Hold the acts fixed. Change only an unrelated population, storage partition,
+   chart origin, device budget, bystander view or job completion order. Compare
+   the affected balances, travel times and rights. A genuine observation can
+   change knowledge; it cannot retroactively alter a physical result.
+3. Measure admission through publication and display, not just a kernel.
+   Vary **total** extent and **simultaneously active** work separately. Report
+   resident and peak bytes, work queued and retired, foreground latency,
+   elapsed simulation time per real second, save growth and rejoin cost.
+   Growing a dormant world with a fixed active neighbourhood must not introduce
+   a scan of that world. When real interactions grow, report the sustainable
+   load and backlog, never substitute a different rule to keep a frame rate.
+
 ## Shared effects, travel and lineage drift
 
 - **Effects (1290).** The VTT, Eponym and Mesocosm refer to the same ongoing
@@ -406,6 +483,36 @@ scene's detail setting must leave the accepted world history unchanged.
   follows Cosmograph's existing order.
 
 ## Questions
+
+### Replacement decisions (2026-12-20)
+
+**Settled.** Uncertain contacts require detailed motion (1388). A viable
+independent fragment gets a life, not necessarily a mind (1389). All
+living members count for the rhythm game's tempo (1390). The four
+[landscape decisions](2026-12-20_isometer_landscape_plan.md#decisions)
+remain binding. In particular a shared 3D look does not require imitating
+Bonsai.
+
+**Choices requiring a ruling.** The linked plans give the alternatives
+and costs. Recommendations are not defaults.
+
+| Decision | Why the answer matters | Owner |
+|---|---|---|
+| Does an available double meaning, one recognized now or one understood later count? Can I mark delivery or perform it live? | Determines what a player edits, how the customer can change their mind and whether the score can change. Spoken disclosure is separate. | `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` |
+| How does an edition effect cross to unsheeted life? | Determines what has to exist before a spell can resolve and who can resolve uncertainty. | [RS2](2026-11-02_vtt_overlay_plan.md#rs2-account-for-the-outcome) |
+| Does a located wound scale with impact, target part or whole body? | Preserving the hit is mandatory. The size law changes viable combat tactics. | [Eponym](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md#questions-for-mark) |
+| What crosses the boundary of a rhythm run? | A portable lineage, a module handoff and one continuous world have different save and continuity costs. | [Mordial](2026-12-20_mordial_plan.md#open-design-work) |
+| How much rare inherited variation survives grouping? When does labour need a specific person? | A hard bound on population work can erase the very minority that would survive. Per-job identities can cost most of the grouping gain. | [Population questions](2026-12-14_cosmograph_simplification_plan.md#open-configuration-boundaries-joint-variation-and-roles) |
+
+**Engineering comparison still due.** Changing Stack 8 to rasterize the far
+surface rather than trace it needs the equal-quality native comparison in
+[Isometer D](2026-12-20_isometer_landscape_plan.md). The shared look,
+horizon reserve and gameplay contract stand either way. Present measured
+frame cost, edit latency and transient residency together before adopting
+the competing implementation. Do not ask a player to pick a GPU algorithm
+on the strength of a screenshot.
+
+### Existing product questions
 
 The November brief's five questions are answered (1254, 1267, 1268, 1270,
 1271). The December round chose fresh edition-derived blocks for drifted
@@ -442,6 +549,8 @@ The earlier operational decisions follow.
   worth publishing". The 0.0.2 descriptions stay until then.
 
 ## Findings
+
+- **2026-12-20.** `shared/wing-integration/tests/interchange.rs::current_body_producer_reaches_tabletop_reader_and_every_facing` checks a real profile and attribution. `eponym/crates/eponym-play/src/contract/mode/actions/combat.rs` independently reduces the volley before admission. The first check cannot catch the second loss.
 
 - 2026-12-02: Pathfinder initiative and native travel use the same host transaction.
   In `crates/isocosm-native/tests/ruleset_pf2e_stride/outside.rs`, an outside
@@ -485,3 +594,5 @@ The earlier operational decisions follow.
   lifted-site battlemap (V2.3) and simultaneous encounters remain open.
 - 2026-12-13: Standalone Isomere now selects the same Genet source for
   `document-session-api` as the product workspace.
+
+- **2026-12-20.** P9 assigns replacement and cross-game checks. Implementation and measured capacity remain open.
