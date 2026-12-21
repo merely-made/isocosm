@@ -705,14 +705,18 @@ with immutable references to the exact page set, transforms and revisions
 used for the accepted image. A coarse hit returns a region and its precision,
 not a fabricated base cell. If authorized, refine for inspection and
 revalidate the exact action through the host at the current revision.
+Preserve the selected identity separately from the frame resource. Once
+translated, a gameplay request follows [H4](../mesocosm/design_docs/2026-10-28_sim_host_plan.md#h4-admit-the-action-the-player-chose)
+(1409). An unrelated page change is not a reason to repick or reject it.
 Selection of the landscape does not select every occupant. A marker for a
 known small passage is a separate PG decision.
 
 **Done when** CPU and device agree on the nearest displayed subject and
 page at seams, corners and ties. A staged frame that is discarded cannot
 change the active pick. The same aim through smoke, a cutaway or a water
-surface cannot acquire an undisclosed target. A stale edit, turn, device
-recreation and seat switch all invalidate the old answer. Disabling the
+surface cannot acquire an undisclosed target. A changed hit, turn, device recreation or
+seat switch invalidates the old frame query. Remeshing a distant page
+must not cancel a valid request already made. Disabling the
 page-generation check or treating a coarse hit as an exact target fails.
 
 ### E. Give the world detail without creating another ecology

@@ -47,18 +47,42 @@ module seats together on one world and clock (1267, 1268 and 1285).
 
   Links: area Stack and engine · draws on 597, 604 · plans sim-host · summary Physics may run on the GPU and proposes outcomes; the sim admits and records what is possible, whole-number kernels serve voxel and crowd effects, the host is trusted, and 604 narrows to the CPU fallback.
 
+- **D9, a live pick survives unrelated changes (2026-12-20), refines host.3 and record.1; promoted to case 1409.** Mark chose "Honor my click if the same plant, reach, cost and consequences still match. Ask again if anything relevant changed."
+
+  Links: area Host and network · draws on 1409 · summary Revalidate the requested action at admission. Do not retarget a pick or expire it for unrelated work.
+
 ## Constraints
 
 - The core is a library in `cosmograph-host` with no product crate in its graph; products depend on it, not the reverse (884, 892).
 - A head refuses a generated world without 875's witness; the bench, a dev instrument, founds its own worlds (885, 897). The witness comes from the generator's A1 lane (888 to 891).
 - The inspection shell is a Graphshell endpoint; bench worlds prove the head before 875's inputs; all three product hosts sit on isomere's `Assembly` (896 to 898). Product panels are product-owned endpoints (900 to 903).
-- The core owns the clock and an explicit step; the campaign host selects wall-clock or explicit pacing for that world (927, 1267). The core defines its own `Press` and a keymap hook; the window still picks, and the core refuses a pick stamped with a stale world revision (954 to 957).
+- The core owns the clock and an explicit step; the campaign host selects wall-clock or explicit pacing for that world (927, 1267). The core defines its own `Press` and a keymap hook; the window still picks, and the core rechecks the requested action (954 to 957, refined by D9).
 - The society layer is behind `cosmograph`'s feature `society`; `cosmograph-host` takes `cosmograph` with `default-features = false` and passes `society` through a feature of its own, so a Mesocosm crate that depends on the core keeps it off (893, 894).
 - Isomere's boundary (Mark, 2026-09-14): isometer never names a Cambium widget; isomere never names a voxel. Anything a second non-game consumer could want goes to mere's cambium family, not isomere. A product keeps a residue of "what is about this host", not zero.
 - One campaign host over one world save (1253, 1285): the product workspaces are to merge under the one-product plan; a window plays one mode over the open world and switches in place, and two modes over one world on one machine are two windows (443); the save holds the sim's history and a section per mode, and a build without a mode carries its section through unread and unchanged (444); a window's access follows its participant's seat, never its mode (445); each active window contributes to one player's attention set, taken as their union (815).
 - The shared default view is the 2:1 dimetric in quarter turns (382, 387); camera changes do not grant perception or select simulation fidelity.
 
 ## Phases
+
+### H4. Admit the action the player chose
+
+**Reading, not ruled.** Retain the original frame reference, world and
+branch, seat, actor, verb, chosen subject and part or exact site and cell,
+and the terms offered. Never pick again under the old mouse position.
+The host derives the relevant facts; a client cannot omit a blocker or
+assert that the cost is unchanged. A whole-world revision can give a fast
+path, but a mismatch requires a comparison. Check grants, timing, reach,
+line of action, cost and effects against the state about to commit, even
+if the request passed at enqueue. Compare the terms of a chance, not the
+outcome of an unmade roll. Do not reveal a hidden reason for refusal.
+
+**Done when** moving an unrelated stone while a harvest waits still yields
+one harvest and one debit, including a retried request. Harvest the plant
+elsewhere and regrow an identical one on the same cell before admission:
+the original click cannot harvest the replacement. Also change only reach,
+price or an effect. Require another choice while permitted, with no debit
+or random draw on refusal. Withdraw the grant and refuse without offering
+the private target again. Retain strict endpoint snapshot tests (910).
 
 ### H2 step 4. Live viewing of the endpoints
 When the capabilities being lifted out of Graphshell's reference host land (899), the core's and the products' endpoints adopt them for live viewing. No live viewer mounts an arbitrary endpoint today.
@@ -154,6 +178,12 @@ Cambium controls connected to the logged window-attention command, using the cur
 - **H6's measurement**: H6's done-condition says "frame pacing and pointer picking in the viewport leaf are measured against today's loop." "Today's loop" was the hand-rolled loop the head has since left, and no measurement is on record; the old plan gave no alternative. Is the measurement still wanted, and against what? From: `archive_docs/2026-10-28/2026-10-14_sim_host_plan.md` H6, lines 236-247.
 
 ## Findings
+
+- **2026-12-20.** `cosmograph-host/src/drive/input.rs::current` rejects
+  before product translation. `cosmograph-host/src/tests/input.rs` expects
+  rejection after any round. `mesocosm/crates/mesocosm-genet/src/app/assembly/mod.rs`
+  converts a selected body to a subject and terrain to a site. A choice
+  needing a specific part, plant or cell must retain that distinction.
 
 **Meadow and refuge, specimen bench.** The [paired trial](../testing/bench/README.md#meadow-and-refuge) exercises one small cut through the existing host boundary. The Mesocosm pack supplies a playable opening as a native save. The embeddable host opens it. Mesocosm supplies the place-attention intent, lean-season schedule and patch readings. The specimen bench supplies the controls and runs the comparison beside the user's open bench world. The window and headless Mesocosm runner consume the same observations. A separately founded Cosmograph experiment checks both histories independently.
 

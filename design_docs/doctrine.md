@@ -1135,11 +1135,11 @@ cases, doctrine (Recommended)".*
 
 ### Record 1. Consistency is chosen per domain
 
-Where order matters (the sim's world advance, live tactics, contested cells
-and resources), one sequencer accepts intents, each checked against the
-revision it was made from; stale intents are refused. A sequencing role,
-lease or turn can be handed off, separate from edit authority (two GMs
-may edit while one sequences) and from network roles (host, relay, peer).
+One sequencer checks intents against their source revision for world advance,
+live tactics and contested cells and resources. Refuse stale intents. For
+live picks check the facts the action depends on (Host 3). Hand off the
+sequencing role, lease or turn separately from edit authority (two GMs
+may edit while one sequences) and network roles (host, relay, peer).
 
 Where order does not matter (campaign authoring: facts, drafts, maps,
 packs), writers sign concurrent operations, and a type-specific materializer
@@ -1156,9 +1156,9 @@ Private channels stay scoped; retractions update the published baseline.
 
 An offline branch returns as a proposal against the trunk.
 
-Links: draws on 104, 105, 910, 956, 960, 1323, 1324, 1328, 1329, 1330, 1331, 1332, 1337 · summary Scoped signed authors draft; the host explicitly publishes reviewed selections; the campaign selects its separate voting rule.
+Links: draws on 104, 105, 910, 956, 960, 1323, 1324, 1328, 1329, 1330, 1331, 1332, 1337, 1409 · summary Sequence against the relevant facts for play. Scoped authors draft; the host publishes reviewed selections under campaign policy.
 
-*Refined 2026-12-13 from cases 1328–1331. Mark: "Confirm a rule at creation or binding. A pack or Moot can suggest it, but the campaign must accept it."*
+*Refined 2026-12-20 from case 1409. Mark: "Ask again if anything relevant changed."*
 
 ### Record 2. Three tiers of keeping
 
@@ -1200,13 +1200,21 @@ and its original are both played, each learns from its own lived history.
 Either version can travel with those habits under the receiving campaign's
 admission policy (1265).
 
+Each route is learned separately by travel, map, report or observation.
+Remember its source and age; a last account can be wrong. Knowing both
+places does not disclose the paths or their present condition.
+
+When one shared mind becomes two independent minds, each retains the whole
+experience the mind still held at separation. Learning and forgetting then
+diverge. Physical connection alone does not make several minds one.
+
 *Not yet built (sim plan, S4):* fading at the holder's memory rate (a note's
 lifetime is today a fixed count set by the process that writes it) and the
 four criteria for what a mind keeps.
 
-Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286 · summary Memory is local, graded and fades at the holder's rate unless renewed; a thing is of note while remembered or recorded.
+Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411 · summary Memory fades locally. Route knowledge has a source and age. Divided minds share the remembered past, then diverge.
 
-*Refined 2026-12-03 from case 1286. Mark chose "a".*
+*Refined 2026-12-20 from cases 1410–1411. Mark: "There is no “one route”" and "2 seems simpler for a connected, whole organism."*
 
 ### Record 4. Worlds fork and campaign sessions can branch
 
@@ -2194,12 +2202,16 @@ the place to see and do the adaptation phase").*
 
 World keys reach the core as a plain `Press`, through a keymap hook on the
 product trait; camera, inspection, dev clock and menus stay the window's. A
-pick carries its frame's revision, and a stale one is refused (Record 1).
+live pick carries its frame revision. At admission check permission and
+the same target, reach, cost and consequences. Honour it across unrelated
+changes. A relevant change requires a fresh choice; never substitute a
+target. Inspection snapshots retain Host 2's rule. The driver currently
+rejects every revision mismatch.
 Live input is capped (default 10, configurable); replays and scripts are not.
 
-Links: draws on 954, 955, 956, 957, record.1 · summary Only world keys go through the core; stale picks are refused; live input is capped, replays are not.
+Links: draws on 954, 955, 956, 957, 1409, record.1 · summary The core checks what a live pick means at admission. Only live input has a backlog cap.
 
-*Reviewed 2026-10-22, new. Mark: "All four as drafted"; checked against the code first, each is built.*
+*Refined 2026-12-20 from case 1409. Mark: "Honor my click if the same plant, reach, cost and consequences still match."*
 
 ### Host 4. A window plays one mode
 
@@ -2588,32 +2600,28 @@ Links: draws on 1012, 1019, 1022, 1028, 1035, 1129 · summary A look is derived 
 
 ### VTT 8. Every fight runs the edition's turns, clocked or held
 
-Outside combat, direct by pointing in real time. In edition-led exploration,
-printed activities supply decisions, duration and costs. Other seats keep
-acting. A named profile declares any adaptation. Hunts stay ecological
-until initiative is called like any other fight. Players still nudge and
-animals still choose in either pace (Mesocosm 2).
-One resolver runs edition turns on the grid read from the voxel volume
-(VTT 1), with movement and actions from the ruleset and sheet (VTT 5).
-A clocked turn ends when its share of the round's real time or actions
-expires; a held turn waits for its controller. Bodies use habit, timed asks
-or direction. A timeout falls to habit: policy and learned delta choose
-among legal actions mapped to native process keys. Table calls (trigger,
-seats, deadline) hold the clock. Resuming it needs every fighting
-controller's yes. One live session shares initiative across sites. The
-Pathfinder GM confirms the local roster. Outside seats act; completing a
-round advances the world once. Separate sessions can have separate orders
-(Record 4). Targeting pauses, autobattle and directional swings are mods.
+Point to direct in real time outside combat. Printed exploration activities
+set decisions, duration and costs unless a named profile adapts them. Hunts
+stay ecological until initiative; players still nudge and animals choose.
+One resolver runs edition turns over voxel ground (VTT 1, 5). A clocked
+turn ends on its real-time allowance or actions; a held turn waits for its
+controller. Bodies use habit, timed asks or direction. On timeout, habit
+uses policy and learned changes to choose legal acts by native process key.
+Table calls hold the clock; resuming needs every fighting controller's yes.
+One live session shares initiative across sites. Separate sessions can have
+separate orders (Record 4). The Pathfinder GM confirms the local roster.
+A timed combat event has a place in initiative, not a second within a turn.
+Other seats act. The round advances world time once, without dividing its
+duration among turns. Targeting pauses, autobattle and directional swings
+are mods.
 
-*Not yet built:* the clocked pace, per-body modes and call rules (PF2e's
-`Encounter` is held only); pack-declared policy inputs; a wall-clock pace at
-the table; cross-site additions to the active order; the sim-on battlemap
-lifted from a site (the VTT overlay plan's V2.3) with an active outside seat;
-bodies posed on the board.
+*Still due:* clocked pace, body modes, call rules, pack policy inputs,
+cross-site additions, event entries, table wall clock and posed bodies on
+the lifted battlemap with an active outside seat. PF2e is held only.
 
-Links: draws on 1253, 1254, 1265, 1267, 1270, 1272, 1277, 1280, mesocosm.2, vtt.1, vtt.5, host.4, processes.9, directing.4 · summary Out of a fight a player directs their character in real time; every fight runs the edition's turns through one resolver, clocked or held, each body on habit, asked or directed, call rules holding the clock; one live session shares initiative across its fights and keeps outside activities on the world clock.
+Links: draws on 1253, 1254, 1265, 1267, 1270, 1272, 1277, 1280, 1412, mesocosm.2, vtt.1, vtt.5, host.4, processes.9, directing.4 · summary One session shares initiative across fights. The round measures time. Timed combat events have places in the order.
 
-*Refined 2026-12-03 from case 1280. Mark: "you're still nudging the animal either way".*
+*Refined 2026-12-20 from case 1412. Mark: "I think the round is already the time mapping necessary"*
 
 ## Naming
 

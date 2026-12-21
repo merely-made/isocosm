@@ -243,7 +243,7 @@ three design docs that cite it. The record holds the words.
 | 1366 | Spatial settlement and far-food competition follow native ticks, independent of advance cuts. | [hunks](2026-12-07_hunks_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1397 | A played lineage reflects the actual round. Unplayed lineages keep consequential variation and distinguished individuals. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1398 | Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system. | [one product](2026-11-28_one_product_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
-| 1407 | A blocked group stops where it can actually be reached and can interact there while reconsidering its route. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
+| 1407 | A blocked group stops where it can actually be reached and can interact there while reconsidering its route. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 
 ## Ecology
 
@@ -345,7 +345,7 @@ three design docs that cite it. The record holds the words.
 | 1378 | Store bounded ancestry and sparse exchanges. Measure grouping, storage and trial cost. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1380 | Localize whole-part acquisition to the eater's subclade. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1381 | Resolve form and traits locally, keeping ownership and turn timing shared. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
-| 1399 | Reproduction transmits biological variation. What the player did determines available deliberate choices. | [biological continuity](2026-12-13_biological_continuity_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [DOC README](DOC_README.md) |
+| 1399 | Reproduction transmits biological variation. What the player did determines available deliberate choices. | [biological continuity](2026-12-13_biological_continuity_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 1402 | Each subclade can specialize its template. Mutation within a template need not create a branch. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1404 | A mixed child keeps both parents' ancestry but follows shared template edits and priorities until branching. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 
@@ -574,6 +574,8 @@ three design docs that cite it. The record holds the words.
 | 1344 | A guest copy brings selected history into a separate world without a return channel. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1390 | Independent members count, not visible cells or active decisions. | [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
 | 1392 | The cap shifts the epoch. Deeds constrain affordable development; a small lineage continues small. | none |
+| 1410 | Learn each route from evidence. Keep provenance and age independently of current conditions and other routes between the same places. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
+| 1411 | Both independent successors of one shared mind retain its remembered experience at separation, then learn and forget independently. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 
 ## World generation
 
@@ -648,7 +650,7 @@ three design docs that cite it. The record holds the words.
 | 1027 | A place's tier counts living residents; dwellings are places linked to map sites; thresholds in a datasheet; first dispute an agreement ended against standing. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1032 | Residents are tenants and their homeless kin; founding entries write sim events; kin come from births; a polity's constitution names members. | none |
 | 1041 | A picker founds carried or pack-folder quick-start worlds in one step; the sapient-lineage population slice waits on E4. | [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md) |
-| 1057 | A crossing is keyed by its route's border and an arrival enters through that edge; parallel routes are distinct crossings. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
+| 1057 | A crossing is keyed by its route's border and an arrival enters through that edge; parallel routes are distinct crossings. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
 | 1090 | Every founded lineage starts with at least six members. | [denizen](2026-11-02_denizen_plan.md) |
 | 1106 | Every generated world founds each lineage with at least six; pinned fixtures are re-recorded. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1115 | World-time plants are founded with one or two stretches of four to eight segments and one seed a seeding. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
@@ -905,7 +907,7 @@ three design docs that cite it. The record holds the words.
 | 900 | Every product panel moves to a product-owned endpoint within H2, and no new isometry- names are made (the prefix retires over time). | none |
 | 901 | The core's inspection endpoint sits in isocosm-host behind a feature; the binary becomes the stdio endpoint. | none |
 | 903 | Mesocosm's and Eponym's panels become feature-gated endpoint modules in mesocosm-runtime and eponym-play, not new crates. | none |
-| 910 | Each endpoint snapshot records tick, entry count and state hash and intents check it, so a change through any endpoint stales every endpoint. | none |
+| 910 | Each endpoint snapshot records tick, entry count and state hash and intents check it, so a change through any endpoint stales every endpoint. | [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 920 | isocosm-vtt's endpoint sits behind an endpoint feature, so the session lane and host take the game layer alone. | [campaign retirement](2026-10-28_campaign_retirement_plan.md) |
 | 923 | isonetry is remade, planned as a remake rather than kept for its job or just claimed. | [campaign retirement](2026-10-28_campaign_retirement_plan.md), [session network](2026-10-28_session_network_plan.md) |
 | 924 | isonetry becomes the Isocosm family's session layer: host-authority replication for the core World on the stack's transport; VTT-only parts move to isocosm-vtt. | [campaign retirement](2026-10-28_campaign_retirement_plan.md), [session network](2026-10-28_session_network_plan.md) |
@@ -932,6 +934,7 @@ three design docs that cite it. The record holds the words.
 | 1333 | Read, Write and Manage may see their scope's drafts; Pull is excluded and membership loss closes live sync. | [session network](2026-10-28_session_network_plan.md) |
 | 1335 | Bind the exact author cut to the signed Gemot removal or write-losing demotion, without exposing another scope's draft list. | [session network](2026-10-28_session_network_plan.md) |
 | 1336 | Isocosm stages scoped acknowledgement lists; the authorized Gemot manager approves and signs the exact revision. | [session network](2026-10-28_session_network_plan.md) |
+| 1409 | For a live click, recheck the same target and terms instead of expiring it on every world change. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
 
 ## Mesocosm
 
@@ -1076,15 +1079,15 @@ three design docs that cite it. The record holds the words.
 | 851 | Every saved bound table player, disconnected included, holds downtime unless they release their own hold. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 852 | A downtime proposal binds its original tick and player roster; a change makes it unavailable and requires a new proposal. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 853 | Each player opts their played native body into or out of a party; membership grants no control. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 854 | The overmap is a shared view combining party members' disclosed native knowledge; sharing grants no control or undisclosed knowledge. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 854 | The overmap is a shared view combining party members' disclosed native knowledge; sharing grants no control or undisclosed knowledge. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 855 | A self-released downtime hold covers current and future proposals until the player explicitly retakes it. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 856 | The DM explicitly chooses which ready downtime proposal advances; the earliest does not advance automatically. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 857 | Players may withdraw their own earlier party memberships after changing bodies; new joins and disclosures name the current body. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 858 | Disclosed map facts remain in the party's recorded map after the contributing member leaves. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 858 | Disclosed map facts remain in the party's recorded map after the contributing member leaves. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 859 | Each player approves their currently played body's departure and the DM applies approved departures together through native admission. | none |
 | 860 | Requested pace resolves to an explicitly authored native pace profile giving duration and stock costs; no default from the legacy percentage. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 865 | A compatible dormant adventure pack activates only when the DM previews and explicitly accepts it. | none |
-| 871 | Party map disclosures name explicit terrain windows and condition or claim snapshots the body knows, with source revisions; changes need a new disclosure. | none |
+| 871 | Party map disclosures name explicit terrain windows and condition or claim snapshots the body knows, with source revisions; changes need a new disclosure. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 913 | isometry-campaign retires, its contents becoming components; where each part lands comes back as questions. | [campaign retirement](2026-10-28_campaign_retirement_plan.md) |
 | 915 | isometry-campaign's components are owning homes, no new crates: world into the sim, game layer into isocosm-vtt, map lowering into isometry-core, store into isonetry. | [campaign retirement](2026-10-28_campaign_retirement_plan.md) |
 | 921 | isonetry holds the GM store and the proposal lifecycle until V2. | [campaign retirement](2026-10-28_campaign_retirement_plan.md) |
@@ -1135,6 +1138,7 @@ three design docs that cite it. The record holds the words.
 | 1370 | The Family board shows motion but targets admitted placements. | none |
 | 1371 | Bind the last motion hint to the admitted result and clip it to the seat. | none |
 | 1395 | A world binds its ruleset for every eligible subject; instantiating a sheet cannot change exposure. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
+| 1412 | The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
 
 ## Naming
 

@@ -74,6 +74,10 @@ The governing distinction is between an established fact, a consequence still du
 
   Links: area Processes and rules · draws on 1407 · summary Preserve where a journey was interrupted, end transit there and enable local life and rescue.
 
+- **D16, division of one mind (2026-12-20), refines record.3 and applies bodies.1; promoted to case 1411.** Mark: "1 suggests an information lag; 2 gets rid of it. 2 seems simpler for a connected, whole organism." Option 2: "Both inherit the shared mind's complete experience up to the split. Their memories diverge afterward."
+
+  Links: area Record and history · draws on 1411 · summary Preserve a shared mind's remembered experience in both independent successors at the split.
+
 ## Ecosystem behavior
 
 **Reading, not ruled.** One set of process definitions. Each active site reads its environment, accessible food, competing demand, routes and the joint distribution of living traits and conditions. Resolve eligible activity, debit finite shared stocks once, transfer actual gains and waste, change condition and survival, and carry births and emigrants into their appropriate population or transit. The changed stocks, descendants and arrivals become inputs to subsequent decisions. Preserve actual process ordering and binding commitments. This describes dependencies, not a new clock.
@@ -255,6 +259,23 @@ uncertainty about survival from a proven death. A physical graft may reopen
 transport. It does not erase descent, commitments or establish a shared
 mind by itself. An unresolved claim must not be copied into two rights.
 
+**One mind dividing (D16).** If there really was one decision maker and
+now there are two, both remember what that mind knew at separation,
+including mistaken beliefs. Do not simulate a race to copy knowledge
+through the organism. This is not ordinary reproduction, physical
+fragmentation without a mind, or communication among separate members.
+
+**Reading, not ruled.** Share an immutable memory history to the cut and
+keep subsequent changes per successor. Preserve age and strength without
+reviving forgotten facts or replaying old rewards. Remembering a debt,
+a meal or an agreement twice does not duplicate the claim, food or rights.
+A body may remember a skill it can no longer perform.
+
+**Done when** both successors avoid a spring learned to be poisonous just
+before separation. Only one learns it is safe again. Reopen and compare
+each one's choices. Repeat with two allied minds, only one informed, and
+with a mere storage split. Neither operation copies personal experience.
+
 **Done when** splitting one physical extent across many storage pages changes
 neither totals nor identities. Cut the root connection instead: count viable
 successors, isolate unreachable resources, preserve history and handle a
@@ -286,6 +307,10 @@ where a group is, which passage it has crossed or who can reach it.
 
 **Reading, not ruled: representation and scheduling.**
 
+- Separate the physical itinerary from each traveller's and party's
+  [accounts of possible routes](2026-11-02_vtt_overlay_plan.md#v25-the-overmaps-readings)
+  (1410). Parallel ways can have identical endpoints and costs. Index
+  affected journeys by the passages actually used, not by that pair.
 - Keep the intended destination separate from the current leg. Save the
   leg's identity and revision, ordered directed passages, last confirmed
   place and time, progress along the current stretch, pace and outstanding

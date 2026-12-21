@@ -13,6 +13,14 @@ Not here: the sim itself, which is `sim` (S1, S3, S5 are the phases V2 lands und
 
   Links: area The VTT · draws on 1395 · summary Bind the edition at load for every eligible subject, independently of a materialized sheet.
 
+- **D2, know each route separately (2026-12-20), refines record.3; promoted to case 1410.** Mark: "1; but multiple routes are possible between locations. There is no “one route”". Option 1: "Learn the route from a journey, map, report or observation. Keep the last account with its source and age, even when wrong."
+
+  Links: area Record and history · draws on 1410 · summary Knowledge of the endpoints does not supply route knowledge. Each route has its own dated accounts.
+
+- **D3, timed events in initiative (2026-12-20), refines vtt.8; promoted to case 1412.** Mark: "Initiative triggered events with places in the order are probably the way for timed events." "I think the round is already the time mapping necessary"
+
+  Links: area The VTT · draws on 1412 · summary Give a timed combat event an initiative position in its round without assigning seconds to turns.
+
 The old plan's eight decisions (its section 6) were all taken, the eighth by ruling 231 (2026-09-25) and the first to seventh by rulings 243 to 250 (2026-09-26); they stay in the archived copy (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:12-69`), their rulings are cases in the design record, and the Constraints below carry what still binds.
 
 **2026-12-02.** Founding supplies persistent module rules to the campaign.
@@ -66,6 +74,12 @@ Keep `MapTerrain` with the sim off. With it on, lift an isometer-space site (799
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:103-108` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:27-29,34-40,421-429`; `archive_docs/2026-10-28/2026-09-15_board_on_isometer_plan.md:5-12`)
 
 ### V2.4 Overmap travel resolves once
+Keep the selected way distinct from the intended destination (1057, 1410).
+Different ways can share bridges, borders and stretches. The walker uses
+the actual passage; the planner can reason only from available accounts.
+A remote closure cannot change a displayed estimate, remove a choice or
+silently select an open alternative before evidence reaches the traveller.
+
 For terrain fit the overmap uses the same passage check as an embodied
 mover. A result for the same requirements and current passage can be reused
 under case 1291. The host still resolves the journey and its other consequences.
@@ -77,6 +91,24 @@ under case 1291. The host still resolves the journey and its other consequences.
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:110-115` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:286-306`; `archive_docs/2026-10-28/2026-08-08_extracted_receipts.md:29-33`)
 
 ### V2.5 The overmap's readings
+**Reading, not ruled.** Key the route separately from its endpoints and
+travel time. Identify its ordered directed passages where known. Keep
+partial accounts partial. A report records the source, observation date
+where known, receipt date, described stretch, claimed conditions and cost.
+The route's physical revision belongs to the world. New evidence may
+correct a report; rebuilding the view cannot refresh it. Disclose only
+what a member shared, preserving differing accounts (854, 858, 871).
+Retain a legacy account lacking passage identity as such. Do not match
+it to an arbitrary current road.
+
+**Done when** a resident who knows two towns but neither road sees neither.
+Learn a ford, disclose it, then learn a bridge with the same endpoints and
+travel time. The party knows only the ford until the bridge is disclosed.
+Keep both at equal cost, reverse storage order and select each. Block one
+offscreen; the stored account remains unchanged through save and rejoin.
+A report of a washed-out bridge changes only the knowledge it supports.
+Physically recheck any shared stretch on approach (1407).
+
 The overmap shows territory around each site the party knows, tinted by meaning the VTT owns (faction control where a claim exists, biome otherwise), over a generated backdrop, with cells that select their site and answer hover with its facts, and never a cell for a site the party does not know. The watchtower atlas (fixed region backdrop, clickable polygon areas) changes its source to the sim's place graph and reach field. The drawing itself is `orthographic-voxel-presentation` L10 (the overmap as a second camera held at R4, the canvas renderer retired, ruling 437).
 - Done when: "Done when the sites and their discovery come from the sim through the contract, never from authored positions or `party_known`; the campaign shown is a draw under a seed nobody chose; and one capture shows the overmap from a past standpoint differing from the present on at least one site's version (the reach field's arrival entries: what was believed then, what the table knows now, what was retconned, which map version a character held)."
 - Needs: V2.1, V2.2; `orthographic-voxel-presentation` L10
@@ -84,6 +116,29 @@ The overmap shows territory around each site the party knows, tinted by meaning 
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:117-122` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:307-326`)
 
 ### V2.6 Table time and downtime consent
+**Timed events (1412).** An event due in combat resolves at its place
+in that round's order. The last fighter can pass the gate only if it is
+still open on that turn. Do not derive initiative from the fraction of the
+round elapsed, or elapsed world time from a turn's index. Preserve explicit
+edition rules for triggers, duration and reactions. An unrelated outside
+activity retains its deadline on the common clock.
+
+**Reading, not ruled.** Distinguish an actor's turn from an event entry.
+Keep the latter's cause, due round, order key under the encounter rules
+and disposition. A gate needs neither a character token nor actions. When
+the event comes up, check whether the mechanism can still close, post the
+consequence once and update passage fit for later actors. Retire or cancel
+the same pending cause on the world clock. Preserve outstanding causes if
+combat ends early. The save includes the order, cursor and resolved events.
+
+**Done when** two fighters can pass before the gate closes and two cannot
+afterward. Add a fifth actor from another site, wait on a held turn and
+resume from saves on either side of the event. Require the same relative
+order among the original entries, one closure and one round's time. Jam
+the gate before its entry: the later fighter can still pass. Check the
+unchanged deadline of an outside activity and that a hidden cause cannot
+be read off the public order.
+
 The VTT's own downtime logic in `crates/isocosm-views/src/downtime.rs`: every saved bound table player, disconnected included, holds downtime unless they release their own hold (851); a proposal binds its original tick and player roster, and a change needs a new proposal (852); a self-released hold covers current and future proposals until the player retakes it (855); the DM explicitly chooses which ready proposal advances (856). Pace (860) is native sim code outside the society layer and is not here. The sim's society plan does not test any of this; the tests belong here.
 Case 1293 allows a proposal to name a maximum duration and optional stopping
 conditions. Bind each condition to the seat whose knowledge or grants make
@@ -263,6 +318,19 @@ F10a, F10b, F11a, F11b and F12 are built, with their receipts in `archive_docs/r
 - **Wound cells scaled by body size**: a native Wound lands on one drawn part (the admitted body: 38 parts of 8 or 9 cells, 314 in all) and takes no more than it holds, so body-scaled counts sever a part at every Wound level; the provisional Ars 5/15/25/50 and Pathfinder 5 (cells over the living parts, at least one) stand. Case 1069. From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:282,285`.
 
 ## Findings
+
+- **2026-12-20.** `crates/isocosm-system/src/pf2e/play.rs` stores
+  `Encounter.order` as token turns. In `crates/isocosm-native/src/ruleset/`,
+  `pathfinder/play.rs` begins a turn by reading a character token. EndTurn
+  calls `elapsed.rs::advance_round` at wrap. The elapsed clock need not
+  subdivide turns to admit events. The order must distinguish them.
+
+- **2026-12-20.** `crates/isocosm-native/src/native/reading/disclosure.rs`
+  reads current routes between known sites. In `shared/cosmograph/src/`,
+  `journey.rs::route` can select a side but takes the first match without
+  one. `party.rs` projects routes to endpoints and travel time. An isolated
+  check of that projection and the party set merged two equal-cost parallel
+  crossings. Varying one cost retained both. Cost cannot supply identity.
 
 - **2026-12-20, D1.** In `crates/isocosm-native/src`, `ruleset.rs` resolves
   the edition but initializes an empty sheet map and narrows IDs in `token`.

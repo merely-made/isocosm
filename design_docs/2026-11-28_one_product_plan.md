@@ -241,7 +241,10 @@ acting. All seats, timed effects and the living world receive the same elapsed
 interval. When another site enters initiative, confirm its local roster
 and admit those bodies into the existing session order under the edition's
 initiative rules (1277). Preserve the current turn, actions already spent
-and elapsed round time. Return to exploration pace when initiative ends.
+and elapsed round time. Give a timed combat event its own position
+in initiative ([1412, V2.6](2026-11-02_vtt_overlay_plan.md#v26-table-time-and-downtime-consent)).
+The round is the time unit. A turn's position is not an elapsed fraction.
+Return to exploration pace when initiative ends.
 
 Done when an outside seat takes a timed action during a Pathfinder round
 while another seat uses Stride and Strike on the lifted site. Compare the
@@ -456,7 +459,7 @@ serialize the same data in every module.
 | Boundary | What survives it | Check at the receiving end |
 | --- | --- | --- |
 | Location | World and branch, native chart and address, a subject or passage where relevant, observation time, precision and the source revisions. | A change of page or camera cannot move a target. A coarse region is not a selected cell. Verify fit against current material and occupancy. |
-| Time | Accepted world time and finer offset, due interval, outstanding costs, and any clock hold. A round, pulse or turn also has its own identity. | Reopening halfway charges only the remainder. Compare the result across frame schedules, including an interruption inside a tick. |
+| Time | Accepted time and any native offset, due interval, outstanding costs and holds. Use finer offsets for movement and pulses where needed. Combat uses the round and order, never seconds per turn. | Reopening halfway charges only the remainder. Compare the result across frame schedules, including an interruption inside a tick. |
 | Life | Living member or count, ancestry, physical extent, decision maker, and the memories and obligations that still have a bearer. | A collective decision spends a member's stock once. A distinguished member cannot also be paid as part of a residual count. |
 | Change | Author's request key, expected facts, accepted identity, ordered domain changes, transfers and effects still due. | A retry cannot pay twice. Rebuild from the checkpoint and suffix and compare against independent replay. Reject admission if a prerequisite fails. |
 | Knowledge | Audience, source, subject, effective time, observation time, precision and disclosure rights. | Compare two worlds that differ only in a fact this seat cannot know. The seat's image, pick, sound and available explanations must not distinguish them until evidence arrives. |
@@ -465,8 +468,10 @@ Apply these checks together. For an interrupted crossing compare where the
 party can be rescued, when it could get there, which members and supplies
 are present, which old arrival was cancelled and who has learned of the
 interruption. Reload on either side of the break and retry the original
-departure. A second debit, duplicate party or instant map update without
-a source identifies a different failed boundary.
+departure. Return the recorded result without another debit or party.
+In a separate run, change only a parallel route while the click to depart
+is waiting. The chosen crossing must remain valid if its terms are
+unchanged (1409–1410). The map cannot update without evidence.
 
 **Done when** every row passes its owning plan in ordinary play and the
 following checks traverse real campaign, module and reload boundaries:
@@ -531,6 +536,10 @@ alternatives. Keep implementation readings separate from rulings.
 | Mordial (1396) | Same module standing as Mesocosm and Eponym. The rhythm run and optional founder remain distinct. | [Module boundary](2026-12-20_mordial_plan.md#module-boundary) |
 | Played and unplayed lineages (1397) | Preserve played contributions when sampling the rest. Unplayed life keeps rare consequential combinations and individuals who distinguish themselves. | [Population D13](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts) |
 | Managed individuals (1398) | Assign to a particular member and support configurable priorities. Remove the jobs roster from aggregate ecology. | [Population D14](2026-12-14_cosmograph_simplification_plan.md#what-to-preserve-and-who-acts) |
+| Live picks (1409) | Carry the exact target and terms to admission. Unrelated changes cannot expire the choice. | [Host D9](../mesocosm/design_docs/2026-10-28_sim_host_plan.md#h4-admit-the-action-the-player-chose) |
+| Routes (1410) | A journey, map, report or observation can establish one route without disclosing another between the same places. Keep the source and age of each account. | [Overmap D2](2026-11-02_vtt_overlay_plan.md#v25-the-overmaps-readings) |
+| Shared minds (1411) | Two successors of one mind remember its full experience at division. Later learning is independent. | [Population D16](2026-12-14_cosmograph_simplification_plan.md#living-terrain-and-separate-lives) |
+| Timed combat events (1412) | Give a closing gate a place in initiative. Completing the round advances world time once. | [Table time D3](2026-11-02_vtt_overlay_plan.md#v26-table-time-and-downtime-consent) |
 
 **Inheritance and authority (1399–1402).** Reproduction determines
 inheritance. What the player did earns choices at lineage review. A player

@@ -15792,6 +15792,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Presentation · draws on 382, 1131, directing.1, isometer-landscape D4 · plans isometer-landscape · summary A small moving cut keeps the followed creature visible in the overview without removing cover or revealing hidden information.
 
+1409. **Keep a live click valid across unrelated changes.**
+      2026-12-20. Does moving a distant stone invalidate my request to harvest a plant? Mark chose "Honor my click if the same plant, reach, cost and consequences still match. Ask again if anything relevant changed."
+      Outcome: refines Host 3 and Record 1. Keep the original pick and recheck authority. Neither a substitute target nor altered terms are the requested action. Case 910 still governs inspection snapshots.
+
+      Links: area Host and network · amends 956 · draws on 910, 957, record.1 · plans sim-host, one-product, isometer-landscape · summary For a live click, recheck the same target and terms instead of expiring it on every world change.
+
+1410. **Knowledge attaches to each route, not to its endpoints.**
+      2026-12-20. What does knowing both towns tell me about a road? Mark: "1; but multiple routes are possible between locations. There is no “one route”". Option 1: "Learn the route from a journey, map, report or observation. Keep the last account with its source and age, even when wrong."
+      Outcome: refines Record 3 and applies Directing 1. Keep parallel routes and their accounts distinct. Knowing both towns grants neither a connection nor a live reading of its condition. Sharing the party map still requires disclosure.
+
+      Links: area Record and history · draws on 854, 858, 871, 1057, 1407, directing.1 · plans vtt-overlay, cosmograph-simplification, one-product · summary Learn each route from evidence. Keep provenance and age independently of current conditions and other routes between the same places.
+
+1411. **Two minds can share one remembered past.**
+      2026-12-20. Who remembers a poisonous spring when one thinking organism becomes two independent minds? Mark: "1 suggests an information lag; 2 gets rid of it. 2 seems simpler for a connected, whole organism." Option 2: "Both inherit the shared mind's complete experience up to the split. Their memories diverge afterward."
+      Outcome: refines Record 3 and applies Bodies 1. A single mind need not distribute knowledge through its parts before division. Separate minds cooperating in a colony do not acquire one another's memories by this rule.
+
+      Links: area Record and history · draws on 1389, bodies.1, record.2 · plans cosmograph-simplification, one-product · summary Both independent successors of one shared mind retain its remembered experience at separation, then learn and forget independently.
+
+1412. **The round measures elapsed time; initiative orders timed events.**
+      2026-12-20. When does a gate close during a combat round? Mark: "Initiative triggered events with places in the order are probably the way for timed events. But splitting turn orders into seconds within a round sounds finicky. Does it need the mapping to a clock, or is a place in the initiative order fine enough within the context of the combat’s round? I think the round is already the time mapping necessary"
+      Outcome: refines VTT 8. For a timed event in combat, use its place in the order within the applicable round. Do not divide the round into seconds per turn. Completing the round advances the shared clock once. The edition's specific triggers still apply.
+
+      Links: area The VTT · draws on 1267, 1270, 1277 · plans vtt-overlay, one-product · summary The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
