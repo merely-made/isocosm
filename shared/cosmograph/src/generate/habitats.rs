@@ -55,7 +55,7 @@ impl WorldBody {
         let mut visited = BTreeSet::from([at]);
         let mut frontier = VecDeque::from([(at, 0)]);
         while let Some((id, distance)) = frontier.pop_front() {
-            let site = g.sites.get_mut(&id).unwrap();
+            let site = g.found_site(id)?;
             let share = extent - distance;
             site.conditions.insert(marker.clone(), share);
             for (key, n) in keys.into_iter().zip(self.contribution(share)) {
@@ -177,9 +177,7 @@ pub(super) fn found(f: &Founding, roster: &[(FoundingForm, u32)], g: &mut Genesi
                         }
                     }
                     g.spreads.identities.insert(Identity::Surface(key.clone()));
-                    g.sites
-                        .get_mut(&at)
-                        .unwrap()
+                    g.found_site(at)?
                         .accounts
                         .insert(key.clone(), f.stock_min + recipe % 13);
                 },

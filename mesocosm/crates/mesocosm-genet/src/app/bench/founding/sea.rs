@@ -16,7 +16,14 @@ pub(super) fn sea_height(session: &Session) -> i64 {
 
 pub(super) fn flooded(session: &Session) -> String {
     let genesis = session.sim.genesis();
-    match cosmograph::map::SeaArea::founding(genesis, 2048) {
+    let detail = if genesis.grid().is_some_and(|grid| {
+        u64::from(grid.width) * u64::from(grid.height) > genesis.sites.len() as u64
+    }) {
+        1
+    } else {
+        2048
+    };
+    match cosmograph::map::SeaArea::founding(genesis, detail) {
         Ok(area) => {
             let metres = genesis.world.base_unit_micrometres as f64 / 1_000_000.0;
             let show = |wet: u128| {

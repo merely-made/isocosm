@@ -29,7 +29,7 @@ pub use renderer::{
 };
 pub use scene::{LensScene, SceneCodecError};
 pub use tracer::{
-    ATLAS_BUDGET_BYTES, BrickCapture, BrickChange, BrickDiagnostics, BrickFrameInput,
+    ATLAS_BUDGET_BYTES, AtlasSource, BrickCapture, BrickChange, BrickDiagnostics, BrickFrameInput,
     BrickRevision, BrickTraceError, BrickTracer, LeasedAtlas, LightBlock, LightError, PointLight,
     SlabWall, TraceCamera, fixed_light,
 };

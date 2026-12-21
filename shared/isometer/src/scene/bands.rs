@@ -1,4 +1,4 @@
-use super::{BrickSource, FramedBricks, coordinates, framed_bricks};
+use super::{AtlasLimits, BRICK_BYTES, BrickSource, FramedBricks, coordinates, framed_bricks};
 use crate::SlabCamera;
 use isometer_space::volume::{Volume, chart::Tile};
 use std::{
@@ -11,12 +11,16 @@ pub struct TerrainBands {
     root: Volume,
     tiles: BTreeMap<[i64; 2], (Tile, Volume)>,
     window: Option<[[i64; 2]; 2]>,
+    grant: std::cell::Cell<[u64; 2]>,
     layers: RefCell<BTreeMap<(i64, [i16; 2]), Range<i16>>>,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct BandStats {
     pub cell: [i64; 2],
     pub bricks: [usize; 2],
+    pub atlas_bytes: [u64; 2],
+    pub examined_radius: i64,
+    pub examined_centre: [i64; 2],
     pub sites: usize,
     pub centre_site: Option<u64>,
 }
@@ -33,6 +37,7 @@ impl TerrainBands {
             root,
             tiles: BTreeMap::new(),
             window: None,
+            grant: Default::default(),
             layers: Default::default(),
         }
     }
@@ -81,10 +86,22 @@ impl TerrainBands {
         &mut self,
         camera: SlabCamera,
         initial: i64,
-        capacity: [usize; 2],
+        limits: AtlasLimits,
     ) -> Result<([Band<'_>; 2], [FramedBricks; 2], BandStats), String> {
-        self.prepare(camera, initial)?;
-        if self.layers.get_mut().len() > 4 * (capacity[0] + capacity[1]).max(1) {
+        let cell = initial.max(1);
+        if !cell.cast_unsigned().is_power_of_two() || cell > 1 << 30 {
+            return Err("invalid terrain grain".into());
+        }
+        let rows = u64::from(limits.max_rows());
+        let slots = if rows > 0 {
+            (limits.max_bricks() as u64 + 1) / rows
+        } else {
+            let defaults = AtlasLimits::DEFAULT;
+            (defaults.max_bricks() as u64 + 1) / u64::from(defaults.max_rows())
+        };
+        let row_bytes = slots * BRICK_BYTES as u64;
+        self.prepare(camera, cell)?;
+        if self.layers.get_mut().len() > 4 * limits.max_bricks().max(1) {
             self.layers.get_mut().clear();
         }
         let side = self.root.max[0];
@@ -106,13 +123,14 @@ impl TerrainBands {
                 high[i] = high[i].max(b[i]);
             }
         }
-        let mut cell = initial.max(1);
+        let mut outer = 2 * cell;
+        let mut rings = (camera.half_height * 0.6 / (16 * cell) as f32).ceil().max(1.) as i64;
+        let mut best = None;
         loop {
-            let outer = 2 * cell;
-            let edge = 8 * outer;
+            let edge = (16 * cell).max(outer);
             let centre = [camera.centre[0], camera.centre[2]]
                 .map(|v| (v / edge as f32).round() as i64 * edge);
-            let radius = ((camera.half_height * 0.6 / edge as f32).ceil().max(1.) as i64) * edge;
+            let radius = rings * edge;
             let inner = [centre.map(|v| v - radius), centre.map(|v| v + radius)];
             let bounds =
                 |cell: i64| [low, high].map(|p| p.map(|v| i16::try_from(v.div_euclid(8 * cell))));
@@ -122,8 +140,7 @@ impl TerrainBands {
                     .flatten()
                     .any(|k| k.is_err() || k == Ok(i16::MAX))
             {
-                cell *= 2;
-                continue;
+                return Err(format!("examined terrain at {:?} exceeds local brick coordinates at grain {cell}", camera.centre));
             }
             let bands = [true, false].map(|fine| {
                 let cell = if fine { cell } else { outer };
@@ -152,12 +169,37 @@ impl TerrainBands {
                     coordinates::camera(camera, bands[i].cell as f32),
                     8.0 / bands[i].cell as f32,
                     &bands[i],
-                    capacity[i],
+                    limits.max_bricks(),
                 )
             });
-            if frames.iter().any(|f| f.overflow > 0) && cell < side.max(1) {
-                cell *= 2;
-                continue;
+            let required = frames.each_ref().map(|f| {
+                (f.keys.len() as u64 + f.overflow as u64 + 1).div_ceil(slots)
+            });
+            let total = required[0] + required[1];
+            if total > rows {
+                if best.is_none_or(|(lowest, _, _)| total < lowest) {
+                    best = Some((total, required, outer));
+                }
+                if rings > 1 {
+                    rings = (rings + 1) / 2;
+                    continue;
+                }
+                if outer < side && outer < 16 * cell {
+                    outer *= 2;
+                    continue;
+                }
+                let (least, split, grain) = best.unwrap();
+                return Err(format!(
+                    "terrain at {:?}: examined ground (grain {cell}) needs {} bytes, horizon (grain {grain}) needs {} bytes, {} required together, {} available",
+                    camera.centre, split[0] * row_bytes, split[1] * row_bytes, least * row_bytes, rows * row_bytes
+                ));
+            }
+            let mut grant = self.grant.get();
+            if grant.iter().sum::<u64>() != rows * row_bytes
+                || grant.iter().zip(required).any(|(g, n)| *g < n * row_bytes)
+            {
+                let fine = required[0] + (rows - total) * required[0] / total;
+                grant = [fine * row_bytes, (rows - fine) * row_bytes];
             }
             let mut sites = BTreeSet::new();
             for (band, frame) in bands.iter().zip(&frames) {
@@ -174,8 +216,12 @@ impl TerrainBands {
                     }
                 }
             }
+            self.grant.set(grant);
             let stats = BandStats {
                 cell: [cell, outer],
+                atlas_bytes: grant,
+                examined_radius: radius,
+                examined_centre: centre,
                 bricks: frames.each_ref().map(|f| f.keys.len()),
                 sites: sites.len(),
                 centre_site: self
@@ -198,7 +244,8 @@ impl BrickSource for Band<'_> {
     }
     fn layers(&self, key: [i16; 2]) -> Range<i16> {
         let base = key.map(|v| i64::from(v) * 8 * self.cell);
-        if (0..2).all(|i| (self.inner[0][i]..self.inner[1][i]).contains(&base[i])) != self.fine {
+        let inside = (0..2).all(|i| base[i] >= self.inner[0][i] && base[i] + 8 * self.cell <= self.inner[1][i]);
+        if inside != self.fine {
             return 0..0;
         }
         if let Some(r) = self.world.layers.borrow().get(&(self.cell, key)) {
@@ -236,7 +283,11 @@ impl BrickSource for Band<'_> {
         let bottom = by + self.world.root.datum;
         for z in 0..8 {
             for x in 0..8 {
-                let Some((v, [sx, sz])) = self.world.locate(bx + x * self.cell, bz + z * self.cell)
+                let p = [bx + x * self.cell, bz + z * self.cell];
+                if !self.fine && (0..2).all(|i| (self.inner[0][i]..self.inner[1][i]).contains(&p[i])) {
+                    continue;
+                }
+                let Some((v, [sx, sz])) = self.world.locate(p[0], p[1])
                 else {
                     continue;
                 };

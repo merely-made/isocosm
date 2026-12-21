@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 #[derive(Clone, Copy)]
 pub struct View<'a> {
     pub seed: u64,
+    pub grid: Option<&'a crate::map::Grid>,
     pub sites: &'a BTreeMap<Id, Site>,
     pub footprint: Footprint,
     pub skeleton: &'a Skeleton,
@@ -25,6 +26,7 @@ impl<'a> View<'a> {
     pub fn over(genesis: &'a Genesis, sites: &'a BTreeMap<Id, Site>) -> Result<Self> {
         Ok(Self {
             seed: genesis.seed,
+            grid: genesis.regional_grid(),
             sites,
             footprint: genesis
                 .world
@@ -41,11 +43,20 @@ impl<'a> View<'a> {
     }
 
     fn condition(&self, site: Id, key: &Key) -> Result<i64> {
-        self.sites
-            .get(&site)
-            .and_then(|s| s.conditions.get(key))
-            .copied()
-            .ok_or_else(|| "a site without its skeleton".into())
+        if let Some(record) = self.sites.get(&site) {
+            return record.conditions.get(key).copied().ok_or_else(|| "a site without its skeleton".into());
+        }
+        let grid = self.grid.filter(|g| g.at(site).is_some()).ok_or("an absent site")?;
+        if key == &self.skeleton.elevation {
+            return Ok(grid.height_at(self.seed, site, "map:elevation", grid.elevation));
+        }
+        if key == &self.skeleton.relief {
+            return Ok(grid.height_at(self.seed, site, "map:relief", grid.relief));
+        }
+        match grid.sea {
+            crate::map::Sea::Height { sea_height } if key == &self.skeleton.water => Ok(sea_height),
+            _ => Err("an absent condition".into()),
+        }
     }
 
     fn material(&self, key: &str) -> Result<u8> {
@@ -74,7 +85,11 @@ impl Atlas for View<'_> {
     }
 
     fn terrain_seed(&self, site: Id) -> Result<u64> {
-        Ok(self.sites.get(&site).ok_or("an absent site")?.terrain_seed)
+        if let Some(s) = self.sites.get(&site) {
+            return Ok(s.terrain_seed);
+        }
+        self.grid.and_then(|g| g.at(site)).ok_or("an absent site")?;
+        Ok(crate::draw(self.seed, "terrain", &[site]))
     }
 
     fn elevation(&self, site: Id) -> Result<i64> {
@@ -90,7 +105,11 @@ impl Atlas for View<'_> {
     }
 
     fn border(&self, site: Id, side: u8) -> Option<(Id, Border)> {
-        self.sites.get(&site)?.routes.iter().find_map(|r| {
+        let Some(record) = self.sites.get(&site) else {
+            let (to, b) = self.grid?.border(site, side)?;
+            return Some((to, Border { side: b.side, enters: b.enters, flipped: b.flipped }));
+        };
+        record.routes.iter().find_map(|r| {
             let b = r.border.filter(|b| b.side == side)?;
             Some((
                 r.to,

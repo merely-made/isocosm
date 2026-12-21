@@ -147,7 +147,7 @@ pub(super) fn terms(rules: &Rules, served: &[usize], process: &Process, mood: i6
         needs,
         mood,
         priority: i64::from(process.priority),
-        shape: [!moves(process).is_empty(), hunts(process), binds_place(process), target.is_some()],
+        shape: [moves(process), hunts(process), binds_place(process), target.is_some()],
     }
 }
 
@@ -182,22 +182,18 @@ pub(crate) fn hunts(p: &Process) -> bool {
     p.commitments.iter().chain(&p.effects).any(meal)
 }
 
-pub(crate) fn moves(p: &Process) -> Vec<Id> {
-    let to = |e: &Effect| match e {
-        Effect::Move { destination, .. } | Effect::MovePaced { destination, .. } => Some(*destination),
-        _ => None,
-    };
-    p.commitments
-        .iter()
-        .chain(&p.effects)
-        .filter_map(to)
-        .collect()
+pub(crate) fn moves(p: &Process) -> bool {
+    p.commitments.iter().chain(&p.effects).any(Effect::travels)
+}
+
+pub(crate) fn destinations(p: &Process, site: &Site) -> Vec<Id> {
+    p.commitments.iter().chain(&p.effects).filter_map(|e| e.passage(site).map(|r| r.0)).collect()
 }
 
 fn movement_only(p: &Process) -> bool {
     fn movement(effect: &Effect) -> bool {
         match effect {
-            Effect::Move { .. } | Effect::MovePaced { .. } => true,
+            effect if effect.travels() => true,
             Effect::When { .. } => {
                 let branches: Vec<_> = effect.branches().collect();
                 !branches.is_empty() && branches.into_iter().all(movement)
@@ -341,7 +337,7 @@ impl Simulation {
             },
             Toward::Site(s) => s,
         };
-        let goes = moves(p);
+        let goes = self.site_at_start(place).map(|s| destinations(p, s)).unwrap_or_default();
         if crate::spread::directions(p).iter().any(|(_, destinations)| destinations.contains(&site)) {
             return true;
         }
@@ -362,7 +358,7 @@ impl Simulation {
 
     pub(crate) fn food_need_score(&self, actor: Id, process: &Process) -> i64 {
         let (mood, pressing) = self.choice_minded(actor);
-        need_score(&served(process, &pressing, &Elsewhere::new()), mood, &pressing)
+        need_score(&served(process, &pressing, &Elsewhere::new(), None), mood, &pressing)
     }
     pub(crate) fn consider(&self, actor: Id, due_only: bool) -> Choice {
         let tick = self.state.tick;
@@ -385,7 +381,15 @@ impl Simulation {
         let mut top = i64::MIN;
         let mut candidates = Vec::new();
         let born = self.body_at_start(actor).map_or(0, |e| e.born);
-        let due = |p: &&Process| p.period.is_some() && self.due_for(p, born);
+        let due = |p: &&Process| {
+            if p.period == Some(1) && let [effect @ Effect::Cross { .. }] = p.effects.as_slice() {
+                let Some(site) = standing else { return false };
+                let Some((to, via)) = effect.passage(site) else { return false };
+                let Some(route) = crate::journey::route(site, to, via) else { return false };
+                return route.travel == 1 || (tick > born && (tick - born).is_multiple_of(route.travel));
+            }
+            p.period.is_some() && self.due_for(p, born)
+        };
         let choices = rules
             .processes
             .values()
@@ -408,7 +412,7 @@ impl Simulation {
                 continue;
             }
             let serves = self.foraging_policy(&p.id).and_then(|f| rules.processes.get(&f.feed)).unwrap_or(p);
-            let offered = served(serves, &pressing, &elsewhere);
+            let offered = served(serves, &pressing, &elsewhere, standing);
             let needs = need_score(&offered, mood, &pressing);
             let mut answers: Vec<usize> = live
                 .iter()
@@ -463,7 +467,7 @@ impl Simulation {
             let draw = crate::draw(self.genesis.dynamics_seed(), "directing:movement-tie", &[actor, tick, set_key]);
             let (_, process, target, explicit_target, answers) = ties[(draw % ties.len() as u64) as usize];
             if best.process.as_ref() != Some(process) {
-                best_served = rules.processes.get(process).map(|p| served(p, &pressing, &elsewhere)).unwrap_or_default();
+                best_served = rules.processes.get(process).map(|p| served(p, &pressing, &elsewhere, standing)).unwrap_or_default();
             }
             best.process = Some(process.clone());
             best.target = *target;
@@ -480,7 +484,8 @@ impl Simulation {
             let chosen = best.process.as_ref().and_then(|p| written.get(p).copied());
             best.otherwise = Some(chosen.is_some_and(|c| most.is_some_and(|m| c < m)));
         }
-        let gone = best.process.as_ref().and_then(|p| rules.processes.get(p)).map(moves).unwrap_or_default();
+        let gone = best.process.as_ref().and_then(|p| rules.processes.get(p))
+            .zip(standing).map(|(p, site)| destinations(p, site)).unwrap_or_default();
         best.led = gone.iter().any(|to| elsewhere.contains_key(to));
         best
     }

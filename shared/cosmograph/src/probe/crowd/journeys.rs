@@ -96,10 +96,10 @@ impl Crowd<'_> {
 }
 
 pub(super) fn route_ready(p: &Process, e: &Entity, site_id: Id, site: &Site) -> bool {
-    let moves = p.commitments.iter().chain(&p.effects).filter_map(|effect| match effect {
-        crate::rules::Effect::Move { destination, via } => Some((*destination, *via)),
-        _ => None,
-    }).collect::<Vec<_>>();
-    moves.is_empty() || e.resident_site() == Some(site_id)
-        && moves.iter().all(|(to, via)| crate::journey::route_for(e, site, *to, *via).is_some())
+    p.departures().all(|effect| {
+        e.resident_site() == Some(site_id)
+            && effect.passage(site).is_some_and(|(to, via)| {
+                crate::journey::route_for(e, site, to, via).is_some()
+            })
+    })
 }

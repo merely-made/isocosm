@@ -1,5 +1,87 @@
 use super::*;
 
+#[cfg(feature = "resident-atlas")]
+#[test]
+fn a_row_split_between_resident_pages_matches_the_cpu_picture() {
+    use conatus::resident::{
+        ChunkBounds, PlaneClass, PlaneId, ReadEpoch, ResidentChunk, ResidentClient,
+    };
+
+    let Some(gpu) = crate::test_gpu::gpu() else {
+        eprintln!("adapter unavailable");
+        return;
+    };
+    let ground = ground();
+    let map = BrickMap::from_ground(&ground).unwrap();
+    let extent = map.atlas_extent();
+    let [width, height, depth] = extent.map(|n| n as usize);
+    let revision = BrickRevision(ground.revision());
+    let camera = flight(&ground);
+    let grade = Grade::clay();
+    let frame = || BrickFrameInput::new(&map, revision, &camera, &grade);
+    let client = ResidentClient::from_wgpu(
+        gpu.instance,
+        gpu.adapter,
+        gpu.device.clone(),
+        gpu.queue.clone(),
+    );
+    let mut chunk = ResidentChunk::new(
+        client,
+        "held",
+        ChunkBounds {
+            origin: [0; 3],
+            extent,
+        },
+        revision.0,
+        ReadEpoch::new(7),
+        vec![],
+    );
+    let id = PlaneId::new("atlas").unwrap();
+    let page_bytes = width * 8 - 4;
+    chunk
+        .insert_paged_plane(
+            id.clone(),
+            PlaneClass::Exact,
+            [depth, height, width],
+            map.atlas(),
+            page_bytes,
+        )
+        .unwrap();
+    let view = chunk.paged_view(&id).unwrap();
+    assert_eq!(
+        view.slices((7 * width) as u64, width as u64)
+            .unwrap()
+            .count(),
+        2
+    );
+    let lease =
+        LeasedAtlas::pages(&view, map.projection_revision(), [0; 3], [0; 3], extent).unwrap();
+    let capture = |frame| {
+        BrickTracer::with_device(gpu.device.clone(), gpu.queue.clone(), 96, 64)
+            .capture(frame)
+            .unwrap()
+    };
+    let cpu = capture(frame());
+    let paged = capture(frame().with_leased_atlas(lease).with_expected_read_epoch(7));
+    assert_eq!(
+        paged.diagnostics.leased_atlas_bytes,
+        map.atlas().len() as u64
+    );
+    assert_eq!(paged.pixels, cpu.pixels);
+    let forged = LeasedAtlas {
+        read_epoch: 8,
+        ..lease
+    };
+    let refused = capture(
+        frame()
+            .with_leased_atlas(forged)
+            .with_expected_read_epoch(8),
+    );
+    assert_eq!(refused.diagnostics.misfit_lease_rejections, 1);
+    assert_eq!(refused.diagnostics.leased_atlas_bytes, 0);
+    assert_eq!(refused.pixels, cpu.pixels);
+}
+
 #[test]
 fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
     use wgpu::util::DeviceExt;
@@ -37,7 +119,7 @@ fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
             usage: wgpu::BufferUsages::COPY_SRC,
         });
     let leased = LeasedAtlas {
-        buffer: &leased_buffer,
+        source: crate::AtlasSource::Buffer(&leased_buffer),
         offset: 0,
         size: voxels.len() as u64,
         source_origin: [edge, 0, 0],
@@ -50,6 +132,16 @@ fn a_leased_atlas_fills_the_tracer_without_a_cpu_upload() {
         read_epoch: 73,
     };
     let changed_slots = [1];
+    let extends_past_buffer = LeasedAtlas {
+        offset: 4,
+        ..leased
+    };
+    let overflow = LeasedAtlas {
+        offset: u64::MAX,
+        ..leased
+    };
+    assert!(!extends_past_buffer.copyable_into(map.atlas_extent()));
+    assert!(!overflow.copyable_into(map.atlas_extent()));
 
     let leased_frame = tracer
         .capture(
@@ -306,7 +398,7 @@ fn a_lease_at_the_wrong_epoch_is_refused() {
         read_epoch: u64,
     ) -> LeasedAtlas<'a> {
         LeasedAtlas {
-            buffer,
+            source: crate::AtlasSource::Buffer(buffer),
             offset: 0,
             size,
             source_origin: [0, 0, 0],

@@ -40,7 +40,7 @@ impl SiteRule {
     }
 
     fn counts(&self, top: i64, [y0, y1]: [i64; 2]) -> [(u8, i64); 4] {
-        let span = |lo: i64, hi: i64| (hi.min(y1) - lo.max(y0)).max(0);
+        let span = |lo: i64, hi: i64| hi.min(y1).saturating_sub(lo.max(y0)).max(0);
         let wet = self.water.max(top);
         [
             (self.m.rock, span(i64::MIN, top - self.soil + 1)),
@@ -61,7 +61,7 @@ impl Op {
     }
 }
 
-pub fn reaching<A: Atlas + ?Sized>(a: &A, site: SiteId, edits: &[(SiteId, Edit)]) -> Vec<Edit> {
+pub fn reaching<A: Atlas + ?Sized>(a: &A, site: SiteId, edits: &[(SiteId, Edit)]) -> Result<Vec<Edit>> {
     let footprint = a.footprint();
     let mut out = Vec::new();
     for (made, edit) in edits {
@@ -72,11 +72,11 @@ pub fn reaching<A: Atlas + ?Sized>(a: &A, site: SiteId, edits: &[(SiteId, Edit)]
             if let Some((to, b)) = a.border(*made, side)
                 && to == site
             {
-                out.push(edit.across(b, footprint.side));
+                out.push(edit.across(b, footprint.side)?);
             }
         }
     }
-    out
+    Ok(out)
 }
 
 pub(crate) fn touched<A: Atlas + ?Sized>(
@@ -87,7 +87,7 @@ pub(crate) fn touched<A: Atlas + ?Sized>(
     max: [i64; 2],
     step: i64,
 ) -> Result<BTreeMap<([i64; 2], i64), u8>> {
-    let up = |v: i64| v + (step - v.rem_euclid(step)) % step;
+    let up = |v: i64| v.saturating_add((step - v.rem_euclid(step)) % step);
     let mut out = BTreeMap::new();
     for edit in edits {
         let [lo, hi] = edit.shape.extent(a)?;
@@ -115,7 +115,7 @@ pub(crate) fn lift_edited<A: Atlas + ?Sized>(
     edits: &[(SiteId, Edit)],
 ) -> Result<Chunk> {
     let mut chunk = a.lift(site, level, at)?;
-    let reach = reaching(a, site, edits);
+    let reach = reaching(a, site, edits)?;
     if reach.is_empty() {
         return Ok(chunk);
     }
@@ -149,12 +149,7 @@ pub fn tally<A: Atlas + ?Sized>(
 ) -> Result<Moved> {
     let footprint = a.footprint();
     let side = footprint.side as i64;
-    let mut copies = vec![(site, edit.clone())];
-    for k in 0..footprint.sides {
-        if let Some((to, b)) = a.border(site, k) {
-            copies.push((to, edit.across(b, footprint.side)));
-        }
-    }
+    let copies = crate::store::copies(a, site, edit)?;
     let mut moved = Moved::new();
     for (at, copy) in copies {
         let rule = SiteRule::of(a, at)?;
@@ -163,7 +158,7 @@ pub fn tally<A: Atlas + ?Sized>(
         if min[0] >= max[0] || min[1] >= max[1] {
             continue;
         }
-        let before = touched(a, &reaching(a, at, prior), rule.m, min, max, 1)?;
+        let before = touched(a, &reaching(a, at, prior)?, rule.m, min, max, 1)?;
         let held = copy.shape.held(a)?;
         for x in min[0]..max[0] {
             for z in min[1]..max[1] {

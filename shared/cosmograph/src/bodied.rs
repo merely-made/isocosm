@@ -1,6 +1,6 @@
 use crate::{
     Result, anatomy,
-    development::{develop, lineage_soma},
+    development::lineage_soma,
     rules::*,
     schema::*,
     simulation::Genesis,

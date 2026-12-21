@@ -21,7 +21,7 @@ use params::{
 };
 use residency::ResidentMap;
 
-pub use lease::LeasedAtlas;
+pub use lease::{AtlasSource, LeasedAtlas};
 pub use light::{
     Ambient, LIGHT_BLOCK_WGSL, LightBlock, LightError, PointLight, Sun, fixed_light,
 };

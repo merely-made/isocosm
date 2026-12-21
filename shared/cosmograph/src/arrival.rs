@@ -26,7 +26,7 @@ pub struct Arrival {
 impl Simulation {
     pub(crate) fn arrive(&mut self, a: &Arrival) -> Result<Id> {
         let lineage = self.state.lineages.get(&a.lineage).ok_or("an arrival of no lineage")?;
-        if !self.state.sites.contains_key(&a.site) {
+        if !self.genesis.contains_site(a.site) && !self.state.sites.contains_key(&a.site) {
             return Err("an arrival at no site".into());
         }
         if self.state.population.count() >= self.genesis.rules.limits.entities {
@@ -93,6 +93,7 @@ impl Simulation {
                 id
             },
         };
+        self.retain_site(a.site)?;
         self.state.roots.insert(id);
         (self.conserved, self.issued) = (conserved, total);
         Ok(id)

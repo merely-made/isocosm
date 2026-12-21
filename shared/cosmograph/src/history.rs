@@ -104,7 +104,7 @@ impl Session {
         for _ in 0..ticks {
             let next = self.advance(1)?;
             work.evaluations += next.evaluations;
-            work.represented += next.represented;
+            work.represented = work.represented.checked_add(next.represented).ok_or("represented work overflow")?;
             work.arrivals += next.arrivals;
             work.accepted += next.accepted;
             work.blocked += next.blocked;
@@ -123,11 +123,11 @@ impl Session {
                 .min(end);
             let next = self.sim.advance(boundary - now)?;
             work.evaluations += next.evaluations;
-            work.represented += next.represented;
+            work.represented = work.represented.checked_add(next.represented).ok_or("represented work overflow")?;
             work.arrivals += next.arrivals;
             work.accepted += next.accepted;
             work.blocked += next.blocked;
-            if work.represented > self.sim.genesis.rules.limits.events_per_advance as u64 {
+            if work.evaluations > self.sim.genesis.rules.limits.events_per_advance as u64 {
                 return Err("advance exceeds configured operation budget".into());
             }
             if budget.is_some_and(|epoch| boundary.is_multiple_of(epoch)) {

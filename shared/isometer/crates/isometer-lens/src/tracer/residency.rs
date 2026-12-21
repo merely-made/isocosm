@@ -60,8 +60,10 @@ impl BrickTracer {
             ) {
                 diagnostics.incomplete_lease_rejections += 1;
                 false
+            } else if !copy_leased_atlas(&self.device, &self.queue, &resident.atlas, leased) {
+                diagnostics.misfit_lease_rejections += 1;
+                false
             } else {
-                copy_leased_atlas(&self.device, &self.queue, &resident.atlas, leased);
                 diagnostics.leased_atlas_bytes += leased.byte_len();
                 diagnostics.observed_read_epoch = Some(leased.read_epoch);
                 true
@@ -224,66 +226,50 @@ fn copy_leased_atlas(
     queue: &wgpu::Queue,
     atlas: &wgpu::Texture,
     leased: LeasedAtlas<'_>,
-) {
-    let [width, height, depth] = leased.extent;
-    if width == 0 || height == 0 || depth == 0 {
-        return;
-    }
-    let aligned_row = width.next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
-    let rows = height * depth;
+) -> bool {
+    let [_, height, depth] = leased.extent;
+    let [x0, y0, z0] = leased.slot_origin;
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
-        label: Some("leased atlas repack"),
-    });
-    let staging = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("leased atlas staging"),
-        size: (aligned_row * rows) as u64,
-        usage: wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
+        label: Some("leased atlas rows"),
     });
     for z in 0..depth {
         for y in 0..height {
-            let destination_row = z * height + y;
-            let source_row = (leased.source_origin[2] + z) * leased.source_rows_per_image
-                + leased.source_origin[1]
-                + y;
-            let source_offset = leased.offset
-                + u64::from(source_row) * u64::from(leased.source_bytes_per_row)
-                + u64::from(leased.source_origin[0]);
-            encoder.copy_buffer_to_buffer(
-                leased.buffer,
-                source_offset,
-                &staging,
-                (destination_row * aligned_row) as u64,
-                width as u64,
-            );
+            let mut x = x0;
+            if !leased.row(y, z, |piece| {
+                let width = piece.size() as u32;
+                encoder.copy_buffer_to_texture(
+                    wgpu::TexelCopyBufferInfo {
+                        buffer: piece.buffer(),
+                        layout: wgpu::TexelCopyBufferLayout {
+                            offset: piece.offset(),
+                            bytes_per_row: None,
+                            rows_per_image: None,
+                        },
+                    },
+                    wgpu::TexelCopyTextureInfo {
+                        texture: atlas,
+                        mip_level: 0,
+                        origin: wgpu::Origin3d {
+                            x,
+                            y: y0 + y,
+                            z: z0 + z,
+                        },
+                        aspect: wgpu::TextureAspect::All,
+                    },
+                    wgpu::Extent3d {
+                        width,
+                        height: 1,
+                        depth_or_array_layers: 1,
+                    },
+                );
+                x += width;
+            }) {
+                return false;
+            }
         }
     }
-    encoder.copy_buffer_to_texture(
-        wgpu::TexelCopyBufferInfo {
-            buffer: &staging,
-            layout: wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(aligned_row),
-                rows_per_image: Some(height),
-            },
-        },
-        wgpu::TexelCopyTextureInfo {
-            texture: atlas,
-            mip_level: 0,
-            origin: wgpu::Origin3d {
-                x: leased.slot_origin[0],
-                y: leased.slot_origin[1],
-                z: leased.slot_origin[2],
-            },
-            aspect: wgpu::TextureAspect::All,
-        },
-        wgpu::Extent3d {
-            width,
-            height,
-            depth_or_array_layers: depth,
-        },
-    );
     queue.submit([encoder.finish()]);
+    true
 }
 
 fn write_atlas_slot_boxes(

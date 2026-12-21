@@ -328,6 +328,7 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
     }
     match e {
         Effect::DirectOverflow { from, destinations } => direction::effect(rules, p, *from, destinations)?,
+        Effect::Cross { side } if *side >= 4 => return Err("crossing outside the grid sides".into()),
         Effect::MovePaced { profile, .. } => crate::rules::pace::validate_effect(rules, p, profile)?,
         Effect::Step { profile } => {
             let step = rules.step_profiles.get(profile).ok_or_else(||

@@ -146,8 +146,7 @@ impl Section {
             ResidencySettings::default(),
             scene.atlas_limits(),
         ));
-        let mut band_limits = scene.atlas_limits();
-        band_limits.max_atlas_bytes /= 2;
+        let band_limits = scene.atlas_limits();
         let outer_residency =
             std::cell::RefCell::new(Residency::new(ResidencySettings::default(), band_limits));
         scene.bodies_mut().preview_depth = SLAB_DEPTH;
@@ -335,12 +334,11 @@ impl Section {
             Vec::new()
         };
         let charted = frame.scene.window.chart.is_some();
-        let mut limits = self.scene.atlas_limits();
-        if charted {
-            limits.max_atlas_bytes /= 2;
+        let limits = self.scene.atlas_limits();
+        if !charted {
+            self.residency.borrow_mut().set_limits(limits);
         }
-        self.residency.borrow_mut().set_limits(limits);
-        let capacity = self.residency.borrow().capacity();
+        let capacity = limits.max_bricks();
         let both;
         let single;
         let (source, framed): (&dyn isometer::BrickSource, &isometer::FramedBricks);
@@ -352,10 +350,16 @@ impl Section {
             both = bands.frame(
                 camera,
                 terrain_cell(self.half_height),
-                [capacity, self.outer_residency.borrow().capacity()],
+                limits,
             )?;
+            for (pool, max_atlas_bytes) in [&self.residency, &self.outer_residency].into_iter().zip(both.2.atlas_bytes) {
+                pool.borrow_mut().set_limits(isometer::lens::AtlasLimits { max_atlas_bytes, ..limits });
+            }
             if both.2.cell != self.band_stats.cell {
                 self.residency.borrow_mut().rebuild();
+                self.outer_residency.borrow_mut().rebuild();
+            } else if (both.2.examined_radius, both.2.examined_centre)
+                != (self.band_stats.examined_radius, self.band_stats.examined_centre) {
                 self.outer_residency.borrow_mut().rebuild();
             }
             self.band_stats = both.2;

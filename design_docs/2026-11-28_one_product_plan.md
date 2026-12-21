@@ -645,6 +645,44 @@ and source inspection, not live table sessions.
 
 ## Progress
 
+- **2026-12-21 · replacement handoff.** P9 remains open. The rulings
+  below amend the December 20 handoff. Retire superseded decisions in
+  the owning path. Check the actual product call, save and failure control
+  rather than installing a second interpreter.
+  - [Landscape D1, D2, D8–9](2026-12-20_isometer_landscape_plan.md#progress):
+    “Require actual 2³⁰-cell playable worlds too.” “Protect examined
+    ground and reserve a coarse horizon.” Cases 1414, 1416–1419:
+    “Measure density per usable area, independent of site boundaries.”
+    “Derive habitat from particular inherited traits.” Address, chart,
+    journal, replay, compact crossings, atlas publication and the
+    density editor are exercised independently. Test a continuous
+    full-span campaign across unload, rescue and reload. Require
+    bounded changed-site storage and ongoing work, detailed physics
+    where contact is possible, cross-border effects, supported underwater
+    births, the shared look and the local cut with disclosure limits.
+  - [Population](2026-12-14_cosmograph_simplification_plan.md#progress):
+    case 259 “Count only what runs.” Grouped transformations can now
+    cross the old member-count ceiling. Qualify interaction cost, spatial
+    distribution, all living extents, selection of named exceptions,
+    player review, branches and learned priorities against the explicit
+    ecological history. A count and one representative place are
+    insufficient for that gate.
+  - [Mordial](2026-12-20_mordial_plan.md#progress), case 1415: “Both
+    are blocked. Each can still use other traits from where it ended up.”
+    Test the same-tap arbitration in the actual module with paid motion,
+    contact, playback, epoch crossing, succession and transferable founders.
+  - [Soothsayer](https://github.com/merely-made/soothsayer/commit/5c7816f3cdcd1c7a217822a060f2cc71654c6e6f),
+    [D75–76](https://github.com/merely-made/cleromancy/commit/342150b2a5780f407859dffcb52ebd794bfd9d65):
+    “A useful thought or prized turn of phrase earns a return from an
+    interested visitor.” The shared community supplies actual loans and
+    returns. “Look in your crystal ball on the table and see how it goes
+    for 'em” is a disclosed post-departure review, not a second decision.
+    The booth used Cosmograph 3bee8821. Broader deeds, language variety,
+    recovery of trust and guest exchange across games still need evidence.
+  - The mixed-seat, paid action, route interruption, edition-wide resident
+    rules and two-host injury checks below remain required. None is
+    implied by the map, GPU, phrase or booth results.
+
 - **2026-12-20 · replacement handoff.** P9 is not closed. The native
   route, split, event and physical tests below cover the named decisions,
   not the campaign test. The actual live offer in Mesocosm is attention,

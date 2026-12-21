@@ -27,6 +27,7 @@ pub(super) fn show(p: &Panel, out: &mut Vec<Child>) {
         ));
     }
     out.push(row(lines));
+    adaptations::show(p,out);
     if let Some(played) = p.draft.played
         && p.generated_maps.contains_key(&p.lineage)
         && let Some(index) = p.lineage.strip_prefix("lineage:").and_then(|s| s.parse::<u32>().ok())

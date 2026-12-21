@@ -156,17 +156,24 @@ impl Simulation {
             .checked_add(w.entered)
             .and_then(|n| n.checked_sub(w.left))
             .ok_or("matter underflow")?;
-        let lots = self.debit_lots(&w, by)?;
+        let mut ledgers = std::collections::BTreeMap::new();
         for (site, gained) in &w.sites {
-            let held = self.state.sites.get(site).ok_or("unknown site")?;
-            let mut accounts = held.accounts.clone();
+            let mut accounts = self.site(*site)?.accounts.clone();
             for (account, amount) in gained {
                 credit(&mut accounts, account, *amount)?;
             }
+            ledgers.insert(*site, accounts);
+        }
+        let lots = self.debit_lots(&w, by)?;
+        for &id in w.written.keys().chain(ledgers.keys()) {
+            self.retain_site(id)?;
+        }
+        for (site, accounts) in ledgers {
+            let held = self.state.sites.get_mut(&site).expect("retained above");
             if let Some(j) = self.journal.as_mut() {
-                j.site(*site, held);
+                j.site(site, held);
             }
-            self.state.sites.get_mut(site).expect("read above").accounts = accounts;
+            held.accounts = accounts;
         }
         if let Some(j) = self.journal.as_mut() {
             j.space(&self.state);

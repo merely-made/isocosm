@@ -25,9 +25,20 @@ impl SeaArea {
                 wet[i] = wet[i].checked_add(limits[i]).ok_or("sea area overflow")?;
             }
         }
-        let total = (side * side)
-            .checked_mul(view.sites.len() as u128)
-            .ok_or("founding area overflow")?;
+        let count = view.grid.map_or(view.sites.len() as u128, |g| u128::from(g.width) * u128::from(g.height));
+        let total = (side * side).checked_mul(count).ok_or("founding area overflow")?;
+        if let Some(grid) = view.grid {
+            let unknown = (count - view.sites.len() as u128) * side * side;
+            if grid.elevation[0] == grid.elevation[1] && grid.relief[1] == 0 && grid.shape == genesis.world.shape
+                && view.sites.keys().all(|&id| view.elevation(id) == Ok(grid.elevation[0]) && view.relief(id) == Ok(0))
+            {
+                if height > grid.elevation[0] {
+                    wet = wet.map(|n| n + unknown);
+                }
+            } else {
+                wet[1] += unknown;
+            }
+        }
         Ok(Self { height, wet, total })
     }
 }

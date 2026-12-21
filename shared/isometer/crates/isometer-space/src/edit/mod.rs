@@ -1,4 +1,7 @@
 mod content;
+mod bounds;
+#[cfg(test)]
+mod bounds_tests;
 mod oriented;
 mod point;
 mod replay;
@@ -60,65 +63,6 @@ pub struct Edit {
 pub const ROUTE_POINTS: usize = 256;
 
 impl Shape {
-    pub fn extent<A: Atlas + ?Sized>(&self, a: &A) -> Result<[[i64; 3]; 2]> {
-        let around = |p: [i64; 3], r: u64| {
-            let r = r as i64;
-            [p.map(|c| c - r), p.map(|c| c + r)]
-        };
-        let path = |points: &[[i64; 3]], r: u64, up: u64| {
-            let mut out = [[i64::MAX; 3], [i64::MIN; 3]];
-            for &p in points {
-                let [lo, hi] = around(p, r);
-                for k in 0..3 {
-                    out[0][k] = out[0][k].min(lo[k]);
-                    out[1][k] = out[1][k].max(hi[k]);
-                }
-            }
-            out[1][1] = out[1][1].saturating_add(up as i64);
-            out
-        };
-        Ok(match self {
-            Shape::Sphere { centre, radius } => around(*centre, *radius),
-            Shape::Box { min, max } => [*min, *max],
-            Shape::Route { points, radius } => path(points, *radius, 0),
-            Shape::Content {
-                content,
-                at,
-                rotation,
-                flipped,
-            } => content::extent(Self::resolve(a, content)?, *at, *rotation, *flipped),
-            Shape::OrientedBox {
-                centre,
-                half,
-                orientation,
-            } => oriented::extent(*centre, *half, *orientation),
-            Shape::Wall {
-                points,
-                thickness,
-                height,
-            } => path(points, thickness.div_ceil(2), *height),
-        })
-    }
-
-    pub(crate) fn extent_holding<A: Atlas + ?Sized>(
-        &self,
-        a: &A,
-        held: Option<&HunkContent>,
-    ) -> Result<[[i64; 3]; 2]> {
-        match (self, held) {
-            (
-                Shape::Content {
-                    at,
-                    rotation,
-                    flipped,
-                    ..
-                },
-                Some(c),
-            ) => Ok(content::extent(c, *at, *rotation, *flipped)),
-            _ => self.extent(a),
-        }
-    }
-
     pub(crate) fn held<'a, A: Atlas + ?Sized>(&self, a: &'a A) -> Result<Option<&'a HunkContent>> {
         match self {
             Shape::Content { content, .. } => Self::resolve(a, content).map(Some),
@@ -134,22 +78,30 @@ impl Shape {
             .ok_or_else(|| "an edit by content the site does not hold".into())
     }
 
-    pub fn across(&self, border: Border, side: u64) -> Shape {
-        let map = |p: [i64; 3]| across(p, border, side as i64);
-        match self {
+    pub fn across(&self, border: Border, side: u64) -> Result<Shape> {
+        let axes = linear(border, 1);
+        let shift = across([0; 3], border, 1);
+        let transform = |p: [i64; 3], scale: i128| {
+            bounds::narrow([0, 1, 2].map(|i| {
+                let v: i128 = (0..3).map(|j| i128::from(axes[i][j]) * i128::from(p[j])).sum();
+                v + i128::from(shift[i]) * i128::from(side) * scale
+            }))
+        };
+        let map = |p| transform(p, 1);
+        Ok(match self {
             Shape::Sphere { centre, radius } => Shape::Sphere {
-                centre: map(*centre),
+                centre: map(*centre)?,
                 radius: *radius,
             },
             Shape::Box { min, max } => {
-                let (a, b) = (map(*min), map(*max));
+                let (a, b) = (map(*min)?, map(*max)?);
                 Shape::Box {
                     min: [0, 1, 2].map(|k| a[k].min(b[k])),
                     max: [0, 1, 2].map(|k| a[k].max(b[k])),
                 }
             },
             Shape::Route { points, radius } => Shape::Route {
-                points: points.iter().map(|&p| map(p)).collect(),
+                points: points.iter().copied().map(map).collect::<Result<_>>()?,
                 radius: *radius,
             },
             Shape::Content {
@@ -158,10 +110,10 @@ impl Shape {
                 rotation,
                 flipped,
             } => {
-                let (rotation, flipped) = oriented::turn(linear(border, side), *rotation, *flipped);
+                let (rotation, flipped) = oriented::turn(axes, *rotation, *flipped);
                 Shape::Content {
                     content: *content,
-                    at: map(*at),
+                    at: map(*at)?,
                     rotation,
                     flipped,
                 }
@@ -171,13 +123,10 @@ impl Shape {
                 half,
                 orientation,
             } => {
-                let l = linear(border, side);
-                let shift = map([0; 3]);
-                let c = oriented::apply(l, *centre);
                 Shape::OrientedBox {
-                    centre: [0, 1, 2].map(|k| c[k] + 2 * shift[k]),
+                    centre: transform(*centre, 2)?,
                     half: *half,
-                    orientation: oriented::turn_quat(l, *orientation),
+                    orientation: oriented::turn_quat(axes, *orientation),
                 }
             },
             Shape::Wall {
@@ -185,11 +134,11 @@ impl Shape {
                 thickness,
                 height,
             } => Shape::Wall {
-                points: points.iter().map(|&p| map(p)).collect(),
+                points: points.iter().copied().map(map).collect::<Result<_>>()?,
                 thickness: *thickness,
                 height: *height,
             },
-        }
+        })
     }
 }
 
@@ -202,37 +151,28 @@ impl Edit {
         if self.op == Op::Stamp && !matches!(self.shape, Shape::Content { .. }) {
             return Err("a stamp of anything but content".into());
         }
-        match &self.shape {
-            Shape::Route { points, .. } | Shape::Wall { points, .. }
-                if points.is_empty() || points.len() > ROUTE_POINTS =>
-            {
-                return Err("a route of no points or too many".into());
-            },
-            Shape::Box { min, max } if (0..3).any(|k| min[k] > max[k]) => {
-                return Err("a box turned inside out".into());
-            },
-            Shape::Content { content, .. } => {
-                Shape::resolve(a, content)?
-                    .check(u32::MAX)
-                    .map_err(|e| format!("content that does not hold together: {e:?}"))?;
-            },
-            Shape::OrientedBox { orientation, .. } if !oriented::unit(*orientation) => {
-                return Err("an oriented box whose quat is not a canonical unit".into());
-            },
-            _ => {},
+        if let Shape::OrientedBox { orientation, .. } = &self.shape
+            && !oriented::unit(*orientation)
+        {
+            return Err("an oriented box whose quat is not a canonical unit".into());
+        }
+        if let Shape::Content { content, .. } = &self.shape {
+            Shape::resolve(a, content)?
+                .check(u32::MAX)
+                .map_err(|e| format!("content that does not hold together: {e:?}"))?;
         }
         let [lo, hi] = self.shape.extent(a)?;
-        if (0..3).any(|k| hi[k].saturating_sub(lo[k]) >= footprint.side as i64) {
+        if (0..3).any(|k| hi[k].abs_diff(lo[k]) >= footprint.side) {
             return Err("an edit spanning a whole site side".into());
         }
         Ok(())
     }
 
-    pub fn across(&self, border: Border, side: u64) -> Edit {
-        Edit {
+    pub fn across(&self, border: Border, side: u64) -> Result<Edit> {
+        Ok(Edit {
             op: self.op,
-            shape: self.shape.across(border, side),
-        }
+            shape: self.shape.across(border, side)?,
+        })
     }
 }
 

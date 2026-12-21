@@ -86,7 +86,9 @@ impl Paged {
             }
         }
         let brick = i64::from(BRICK);
-        Ok(brick_ceiling(datum, (high - datum).div_euclid(brick)))
+        let top = (i128::from(high) - i128::from(datum)).div_euclid(i128::from(brick));
+        i64::try_from(i128::from(datum) + (top + 1) * i128::from(brick))
+            .map_err(|_| "an edit above the last representable brick".into())
     }
 }
 
@@ -177,7 +179,7 @@ impl Volume {
                 (None, rule.heights(min, max))
             };
         let mut held = Vec::new();
-        for edit in reaching(a, site, edits) {
+        for edit in reaching(a, site, edits)? {
             let [lo, hi] = edit.shape.extent(a)?;
             if lo[0] < max[0] && hi[0] > min[0] && lo[2] < max[1] && hi[2] > min[1] {
                 let content = edit.shape.held(a)?.cloned();

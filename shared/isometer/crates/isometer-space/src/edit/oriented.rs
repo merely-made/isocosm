@@ -12,6 +12,7 @@ fn det(m: [[i8; 3]; 3]) -> i8 {
         + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
 }
 
+#[cfg(test)]
 pub(super) fn apply(l: [[i8; 3]; 3], v: [i64; 3]) -> [i64; 3] {
     [0, 1, 2].map(|i| (0..3).map(|j| i64::from(l[i][j]) * v[j]).sum())
 }
@@ -86,25 +87,41 @@ fn ceil_div(n: i128, d: i128) -> i128 {
     -floor_div(-n, d)
 }
 
-pub(super) fn extent(centre: [i64; 3], half: [u64; 3], q: Quat) -> [[i64; 3]; 2] {
-    let m = q.matrix();
-    let reach = [0, 1, 2].map(|i| {
-        let e: i128 = (0..3)
-            .map(|j| i128::from(m[i][j].unsigned_abs()) * i128::from(half[j]))
-            .sum();
-        i64::try_from(ceil_div(e, i128::from(ONE))).unwrap_or(i64::MAX / 4) + 1
+pub(super) fn extent(centre: [i64; 3], half: [u64; 3], q: Quat) -> crate::Result<[[i64; 3]; 2]> {
+    let m = q.matrix().map(|row| row.map(i128::from));
+    let cofactors = [0, 1, 2].map(|i| {
+        let (a, b) = (m[(i + 1) % 3], m[(i + 2) % 3]);
+        [0, 1, 2].map(|j| {
+            let (s, t) = ((j + 1) % 3, (j + 2) % 3);
+            a[s] * b[t] - a[t] * b[s]
+        })
     });
-    [
-        [0, 1, 2].map(|k| (centre[k] - reach[k]).div_euclid(2) - 1),
-        [0, 1, 2].map(|k| (centre[k] + reach[k]).div_euclid(2) + 1),
-    ]
+    let determinant = (0..3).map(|j| m[0][j] * cofactors[0][j]).sum::<i128>().abs();
+    if determinant == 0 {
+        return Err("an oriented box with a singular frame".into());
+    }
+    let scale = i128::from(ONE);
+    let mut reach = [0; 3];
+    for (i, row) in cofactors.into_iter().enumerate() {
+        let sum = (0..3).try_fold(0i128, |sum, j| {
+            sum.checked_add(row[j].abs().checked_mul(i128::from(half[j]))?)
+        }).ok_or("oriented extent overflow")?;
+        let whole = (sum / determinant).checked_mul(scale).ok_or("oriented extent overflow")?;
+        let part = (sum % determinant).checked_mul(scale).ok_or("oriented extent overflow")?;
+        let distance = whole.checked_add(part / determinant).ok_or("oriented extent overflow")?;
+        reach[i] = i128::from(u64::try_from(distance).map_err(|_| "oriented extent overflow")?);
+    }
+    super::bounds::bounds(
+        [0, 1, 2].map(|k| (i128::from(centre[k]) - reach[k]).div_euclid(2)),
+        [0, 1, 2].map(|k| ceil_div(i128::from(centre[k]) + reach[k], 2)),
+    )
 }
 
 pub(super) fn boxed(centre: [i64; 3], half: [u64; 3], q: Quat, x: i64, z: i64) -> Option<[i64; 2]> {
     let m = q.matrix().map(|row| row.map(i128::from));
     let (dx, dz) = (
-        i128::from(2 * x + 1 - centre[0]),
-        i128::from(2 * z + 1 - centre[2]),
+        2 * i128::from(x) + 1 - i128::from(centre[0]),
+        2 * i128::from(z) + 1 - i128::from(centre[2]),
     );
     let (mut lo, mut hi) = (i128::MIN, i128::MAX);
     for k in 0..3 {
@@ -141,7 +158,7 @@ pub(super) fn wall(
     x: i64,
     z: i64,
 ) -> Vec<[i64; 2]> {
-    let p = [2 * x + 1, 2 * z + 1].map(i128::from);
+    let p = [x, z].map(|c| 2 * i128::from(c) + 1);
     let t = i128::from(thickness);
     let pairs: Vec<([i64; 3], [i64; 3])> = match points {
         [] => vec![],
@@ -150,8 +167,8 @@ pub(super) fn wall(
     };
     let mut runs = Vec::new();
     for (a, b) in pairs {
-        let pa = [2 * a[0], 2 * a[2]].map(i128::from);
-        let d = [2 * (b[0] - a[0]), 2 * (b[2] - a[2])].map(i128::from);
+        let pa = [a[0], a[2]].map(|c| 2 * i128::from(c));
+        let d = [0, 2].map(|k| 2 * (i128::from(b[k]) - i128::from(a[k])));
         let (mut den, w) = (d[0] * d[0] + d[1] * d[1], [p[0] - pa[0], p[1] - pa[1]]);
         let tn = if den == 0 {
             den = 1;

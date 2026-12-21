@@ -5,11 +5,11 @@ impl super::Founding {
     pub(super) fn check_domain(&self, roster: &[(super::FoundingForm, u32)]) -> crate::Result<()> {
         if let Some(affinity) = &self.affinity { affinity.validate()?; }
         if self.sites == 0
-            || self.sites > 256
+            || (self.map.is_none() && self.sites > 256)
             || (self.lineages == 0 && roster.is_empty())
             || self.lineages > 256
             || self.population == 0
-            || self.population > 1_000_000
+            || (self.density.is_none() && self.population > 1_000_000)
             || self.cohort_size == 0
             || self.stock_min == 0
             || self.stock_max < self.stock_min

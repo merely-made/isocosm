@@ -56,7 +56,7 @@ impl ProbeWorld {
             .chain(p.risk.iter().flat_map(|r| &r.effects)).any(paced))
         { return Err("paced travel requires the native individual stock and title interpreter".into()); }
         fn moved(e: &crate::rules::Effect) -> bool {
-            matches!(e, crate::rules::Effect::Move { .. }) || e.branches().any(moved)
+            e.travels() || e.branches().any(moved)
         }
         let moving = self.genesis.rules.processes.values().filter(|p|
             p.commitments.iter().chain(&p.effects)

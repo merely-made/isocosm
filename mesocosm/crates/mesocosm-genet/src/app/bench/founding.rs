@@ -7,6 +7,7 @@ use std::{
 };
 
 mod comparison;
+mod extent;
 pub(super) mod diagram;
 pub(super) mod fields;
 mod outlook;
@@ -35,6 +36,8 @@ pub(super) struct Panel {
     habitats: BTreeMap<String, cosmograph::generate::WorldBody>,
     seed: TextInput,
     sea_height: TextInput,
+    columns: TextInput,
+    rows: TextInput,
     flooded: String,
     population: TextInput,
     cohort: TextInput,
@@ -48,6 +51,7 @@ pub(super) struct Panel {
     lineage_page: usize,
     world_body_slot: usize,
     show_atlas: bool,
+    site_number: TextInput,
     kingdom_min: TextInput,
     kingdom_max: TextInput,
     richness_min: TextInput,
@@ -112,10 +116,14 @@ impl Panel {
             .next()
             .ok_or("no founding sites")?;
         let distribution=draft.repertoire.as_ref().and_then(|r|r.kingdom_draw.as_ref()).cloned().unwrap_or_default();
+        let extent = session.sim.genesis().grid().map(|g| [g.width, g.height]).unwrap_or_default();
         Ok(Self {
+            columns: field(extent[0].into()),
+            rows: field(extent[1].into()),
             lineage_page: 0,
             world_body_slot: 0,
             show_atlas: false,
+            site_number: field(site),
             kingdom_min: field(distribution.kingdoms[0].into()),
             kingdom_max: field(distribution.kingdoms[1].into()),
             richness_min: field(distribution.per_kingdom[0].into()),
@@ -167,6 +175,7 @@ impl Panel {
         draft.cohort_size = number("Cohort size", &self.cohort)?;
         draft.stock_min = number("Minimum stock", &self.stock_min)?;
         draft.stock_max = number("Maximum stock", &self.stock_max)?;
+        self.read_extent(&mut draft)?;
         if let Some(dist)=draft.repertoire.as_mut().and_then(|r|r.kingdom_draw.as_mut()) {
             let bounds=|name,field| u32::try_from(number(name,field)?).map_err(|_|format!("{name} exceeds the founding range"));
             dist.kingdoms=[bounds("Minimum kingdoms",&self.kingdom_min)?,bounds("Maximum kingdoms",&self.kingdom_max)?];
@@ -212,6 +221,7 @@ impl Panel {
         self.habitats = draft.world_body_recipes()?;
         self.generated_maps = draft.catalogue_body_maps()?;
         self.draft = draft;
+        self.show_extent();
         if !session.sim.genesis().lineages.contains_key(&self.lineage) { self.lineage="lineage:0".into(); }
         self.lineage_page=0;
         self.run = self.map().map_or(0, |m| self.run.min(m.grammar.seed.len().saturating_sub(1)));
@@ -372,22 +382,6 @@ impl Panel {
         } else if more {
             rules.push(Rule::Repeat { tagma, by: 1 });
         }
-    }
-
-    fn change_outline(&mut self) {
-        let Some(cosmograph::map::Layout::Grid(grid)) = &mut self.draft.map else {
-            return;
-        };
-        if grid.shape == "shape:sphere" {
-            grid.shape = "shape:plane".into();
-            grid.width=grid.width.clamp(2,16); grid.height=grid.height.clamp(2,16);
-        } else {
-            let side = (grid.width / 3).clamp(2, 6);
-            grid.width = 3 * side;
-            grid.height = 2 * side;
-            grid.shape = "shape:sphere".into();
-        }
-        self.draft.sites = grid.width * grid.height;
     }
 
     fn next_preset(&mut self) {

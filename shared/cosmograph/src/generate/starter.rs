@@ -57,6 +57,10 @@ impl Founding {
         };
         let grid = Self::starter_grid(seed);
         draft.sites = grid.width * grid.height;
+        draft.density = Some(super::Density {
+            columns: grid.side * grid.side * u64::from(draft.sites),
+            ..Default::default()
+        });
         draft.map = Some(map::Layout::Grid(grid));
         let drawn = draft.repertoire.as_ref().and_then(|r| r.kingdom_draw.as_ref()).expect("set above");
         let roster = drawn.draw(seed).expect("valid default draw");

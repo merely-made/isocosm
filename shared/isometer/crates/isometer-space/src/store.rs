@@ -79,15 +79,15 @@ pub fn material(store: &SiteStore<u8>, baseline: &Baseline, cell: [i64; 3]) -> u
         .unwrap_or_else(|| baseline.material(cell))
 }
 
-pub fn copies<A: Atlas + ?Sized>(a: &A, made_in: SiteId, edit: &Edit) -> Vec<(SiteId, Edit)> {
+pub fn copies<A: Atlas + ?Sized>(a: &A, made_in: SiteId, edit: &Edit) -> Result<Vec<(SiteId, Edit)>> {
     let footprint = a.footprint();
     let mut out = vec![(made_in, edit.clone())];
     for k in 0..footprint.sides {
         if let Some((to, border)) = a.border(made_in, k) {
-            out.push((to, edit.across(border, footprint.side)));
+            out.push((to, edit.across(border, footprint.side)?));
         }
     }
-    out
+    Ok(out)
 }
 
 pub fn cells<A: Atlas + ?Sized>(
@@ -107,7 +107,7 @@ pub fn cells_holding<A: Atlas + ?Sized>(
     let side = a.footprint().side as i64;
     let materials = a.materials()?;
     let mut out: BTreeMap<SiteId, BTreeMap<[i64; 3], u8>> = BTreeMap::new();
-    for (site, copy) in copies(a, made_in, edit) {
+    for (site, copy) in copies(a, made_in, edit)? {
         let [lo, hi] = copy.shape.extent_holding(a, held)?;
         let held = match held {
             Some(c) if matches!(copy.shape, crate::Shape::Content { .. }) => Some(c),

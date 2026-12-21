@@ -10,7 +10,8 @@ publish = false
 
 [features]
 default = []
-resident-ground-receipt = ["dep:burn", "conatus/burn"]
+resident-atlas = ["conatus/resident"]
+resident-ground-receipt = ["resident-atlas", "dep:burn", "conatus/burn"]
 
 [dependencies]
 modulus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }

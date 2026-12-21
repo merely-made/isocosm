@@ -189,9 +189,25 @@ pub enum Effect {
         amount: Amount,
     },
     Extend { tissue: Key },
+    Cross { side: u8 },
 }
 
 impl Effect {
+    pub fn passage(&self, site: &crate::schema::Site) -> Option<(Id, Option<u8>)> {
+        match self {
+            Self::Move { destination, via } | Self::MovePaced { destination, via, .. } =>
+                Some((*destination, *via)),
+            Self::Cross { side } => site.routes.iter()
+                .find(|r| r.border.is_some_and(|b| b.side == *side))
+                .map(|r| (r.to, Some(*side))),
+            _ => None,
+        }
+    }
+
+    pub fn travels(&self) -> bool {
+        matches!(self, Self::Move { .. } | Self::MovePaced { .. } | Self::Cross { .. })
+    }
+
     pub fn amounts(&self) -> Vec<&Amount> {
         match self {
             Self::Transfer { amount, .. }

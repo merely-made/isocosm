@@ -24,8 +24,8 @@ pub(crate) struct Guidance {
     distances: BTreeMap<(Id, bool), BTreeMap<Id, u32>>,
 }
 
-fn movement(process: &Process) -> (Vec<Id>, bool) {
-    fn sequence<'a>(effects: impl Iterator<Item = &'a Effect>, sites: &mut Vec<Id>) -> bool {
+fn movement(process: &Process, here: Option<&crate::schema::Site>) -> (Vec<Id>, bool) {
+    fn sequence<'a>(effects: impl Iterator<Item = &'a Effect>, sites: &mut Vec<Id>, here: Option<&crate::schema::Site>) -> bool {
         let mut guaranteed = false;
         for effect in effects {
             match effect {
@@ -33,11 +33,17 @@ fn movement(process: &Process) -> (Vec<Id>, bool) {
                     sites.push(*destination);
                     guaranteed = true;
                 },
+                Effect::Cross { .. } => {
+                    if let Some((to, _)) = here.and_then(|s| effect.passage(s)) {
+                        sites.push(to);
+                        guaranteed = true;
+                    }
+                },
                 Effect::When {
                     then, otherwise, ..
                 } => {
-                    let first = sequence(then.iter(), sites);
-                    let second = sequence(otherwise.iter(), sites);
+                    let first = sequence(then.iter(), sites, here);
+                    let second = sequence(otherwise.iter(), sites, here);
                     guaranteed |= first && second;
                 },
                 _ => {},
@@ -48,7 +54,7 @@ fn movement(process: &Process) -> (Vec<Id>, bool) {
     let mut sites = Vec::new();
     let guaranteed = sequence(
         process.commitments.iter().chain(&process.effects),
-        &mut sites,
+        &mut sites, here,
     );
     (sites, !guaranteed)
 }
@@ -58,7 +64,8 @@ fn hops_from(sim: &Simulation, source: Id) -> BTreeMap<Id, u32> {
     let mut queue = VecDeque::from([source]);
     while let Some(site) = queue.pop_front() {
         let next = distances[&site] + 1;
-        for route in &sim.state().sites[&site].routes {
+        let Some(record) = sim.state().sites.get(&site) else { continue };
+        for route in &record.routes {
             if let std::collections::btree_map::Entry::Vacant(entry) = distances.entry(route.to) {
                 entry.insert(next);
                 queue.push_back(route.to);
@@ -156,7 +163,7 @@ impl Guidance {
         if self.is_empty() {
             return 0;
         }
-        let (destinations, can_stay) = movement(process);
+        let (destinations, can_stay) = movement(process, sim.site_at_start(place));
         let outcomes = || {
             destinations
                 .iter()
@@ -233,7 +240,7 @@ impl Simulation {
         if guidance.is_empty() {
             return false;
         }
-        let (destinations, can_stay) = movement(p);
+        let (destinations, can_stay) = movement(p, self.site_at_start(place));
         !can_stay
             && destinations
                 .into_iter()

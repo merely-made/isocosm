@@ -167,7 +167,7 @@ pub fn resting_cells<A: Atlas + ?Sized>(
             let content = table
                 .content(a, hunk.content)
                 .ok_or("a hunk whose content its site does not hold")?;
-            for (at, material) in cells_in(a, site, s, edit, content) {
+            for (at, material) in cells_in(a, site, s, edit, content)? {
                 if within(at) && out.insert(at, (hunk.id, material)).is_some() {
                     return Err("two resting footprints overlap".into());
                 }
@@ -183,19 +183,15 @@ pub(super) fn cells_in<A: Atlas + ?Sized>(
     made: SiteId,
     edit: crate::edit::Edit,
     content: &HunkContent,
-) -> Vec<([i64; 3], u8)> {
-    reaching(a, site, &[(made, edit)])
-        .into_iter()
-        .flat_map(|copy| match copy.shape {
-            Shape::Content {
-                at,
-                rotation,
-                flipped,
-                ..
-            } => content_cells(content, at, rotation, flipped),
-            _ => Vec::new(),
-        })
-        .collect()
+) -> Result<Vec<([i64; 3], u8)>> {
+    let mut cells = Vec::new();
+    for copy in reaching(a, site, &[(made, edit)])? {
+        if let Shape::Content { at, rotation, flipped, .. } = copy.shape {
+            copy.shape.extent_holding(a, Some(content))?;
+            cells.extend(content_cells(content, at, rotation, flipped));
+        }
+    }
+    Ok(cells)
 }
 
 pub fn admit<A: Atlas + ?Sized>(
@@ -217,7 +213,7 @@ pub fn admit<A: Atlas + ?Sized>(
     let empty = store::empty(0);
     let m = a.materials()?;
     for s in around(a, site) {
-        let cells: Vec<_> = cells_in(a, s, site, edit.clone(), content)
+        let cells: Vec<_> = cells_in(a, s, site, edit.clone(), content)?
             .into_iter()
             .filter(|(at, _)| inside(*at))
             .collect();

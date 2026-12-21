@@ -4,6 +4,7 @@ use super::*;
 fn the_first_unchosen_support_refusal_can_shift_its_body_during_a_paid_turn() {
     let f: Fixture = serde_json::from_str(include_str!("../fixtures/turn-balance.json")).unwrap();
     let atlas = crate::terrain::View {
+        grid: None,
         seed: f.seed,
         sites: &f.sites,
         footprint: f.footprint,

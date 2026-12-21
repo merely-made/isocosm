@@ -4,6 +4,7 @@ use super::*;
 fn retained_steep_pose_uses_paid_intermediate_stances() {
     let f: Fixture = serde_json::from_str(include_str!("../fixtures/steep.json")).unwrap();
     let atlas = crate::terrain::View {
+        grid: None,
         seed: f.seed,
         sites: &f.sites,
         footprint: f.footprint,

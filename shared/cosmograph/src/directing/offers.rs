@@ -1,12 +1,12 @@
-use super::choice::{moves, serves_need};
+use super::choice::{destinations, moves, serves_need};
 use crate::{rules::*, schema::*, simulation::Simulation};
 use std::collections::BTreeMap;
 
 pub(super) type Elsewhere = BTreeMap<Id, Vec<usize>>;
 
-pub(super) fn served(p: &Process, pressing: &[&Need], elsewhere: &Elsewhere) -> Vec<usize> {
+pub(super) fn served(p: &Process, pressing: &[&Need], elsewhere: &Elsewhere, here: Option<&Site>) -> Vec<usize> {
     let mut by: Vec<usize> = (0..pressing.len()).filter(|&k| serves_need(p, pressing[k])).collect();
-    for k in moves(p).iter().flat_map(|to| elsewhere.get(to).into_iter().flatten()) {
+    for k in here.into_iter().flat_map(|s| destinations(p, s)).flat_map(|to| elsewhere.get(&to).into_iter().flatten()) {
         if !by.contains(k) {
             by.push(*k);
         }
@@ -44,7 +44,7 @@ impl Simulation {
         };
         let own = |p: &&Process| {
             p.causation != Causation::Agentless
-                && moves(p).is_empty()
+                && !moves(p)
                 && pressing.iter().any(|n| serves_need(p, n))
                 && p.requires.iter().all(|q| match q {
                     Query::Trait { who: Binding::Actor, key } => body.traits.contains(key),

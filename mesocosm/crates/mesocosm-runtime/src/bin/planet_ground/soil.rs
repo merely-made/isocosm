@@ -375,7 +375,7 @@ fn seed_bed(
     for p in g.rules.processes.values_mut() {
         if p.effects
             .iter()
-            .any(|e| matches!(e, Effect::Move { .. } | Effect::MovePaced { .. }))
+            .any(|e| e.travels())
             && p.requires
                 .iter()
                 .any(|q| matches!(q, Query::Condition { key, .. } if key == &location))

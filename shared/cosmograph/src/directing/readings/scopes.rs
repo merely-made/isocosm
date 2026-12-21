@@ -216,11 +216,13 @@ pub fn sources(sim: &Simulation, lineage: &str, target: Id) -> crate::Result<Vec
             for (key, p) in rules.processes.iter().filter(|(_, p)| admits(p, &traits, here)) {
                 for e in effects(p) {
                     match e {
-                        Effect::Move { destination, via } | Effect::MovePaced { destination, via, .. }
-                            if next.contains(destination) =>
-                        {
-                            let travel = crate::journey::route(here, *destination, *via).map_or(0, |r| r.travel);
-                            means.push(Means::Walk { process: key.clone(), to: *destination, travel });
+                        effect if effect.travels() => {
+                            if let Some((to, via)) = effect.passage(here)
+                                && next.contains(&to)
+                                && let Some(route) = crate::journey::route(here, to, via)
+                            {
+                                means.push(Means::Walk { process: key.clone(), to, travel: route.travel });
+                            }
                         }
                         Effect::Birth { scatter: Some(medium), .. } if !next.is_empty() => {
                             let strength = here.conditions.get(medium).copied().unwrap_or(0);

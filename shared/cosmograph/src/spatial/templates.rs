@@ -77,7 +77,7 @@ impl Templates {
             }
             let routed = genesis.sites.get(&crossing.from).is_some_and(|site| site.routes.iter()
                 .any(|r| r.to == crossing.to && (crossing.border.is_none() || r.border == crossing.border)));
-            let stood = if crossing.border.is_some() { inside(&crossing.stand) && genesis.sites.contains_key(&crossing.to) }
+            let stood = if crossing.border.is_some() { inside(&crossing.stand) && genesis.contains_site(crossing.to) }
                 else { self.stands.get(&crossing.to).is_some_and(|stands| stands.contains(&crossing.stand)) };
             if !routed || !stood {
                 return Err("spatial template arrival names no native route or stand".into());
@@ -97,7 +97,7 @@ impl Templates {
         let window = Window { min: [(mid - half).max(0); 2], max: [(mid + half).min(side); 2], depth: DEPTH };
         let mut stands = BTreeMap::new();
         for &site in genesis.sites.keys() {
-            let volume = Volume::lift(&view, site, window.min, window.max, window.depth, &[])?;
+            let volume = Volume::paged(&view, site, window.min, window.max, window.depth, &[])?;
             stands.insert(site, stands_of(&volume, places, seed, site, [(volume.min[0] + volume.max[0]) / 2; 2], STANDS)?);
         }
         let mut crossings = Vec::new();
@@ -105,7 +105,7 @@ impl Templates {
             for r in &site.routes {
                 let stand = match r.border {
                     Some(b) => {
-                        let volume = Volume::lift(&view, r.to, window.min, window.max, window.depth, &[])?;
+                        let volume = Volume::paged(&view, r.to, window.min, window.max, window.depth, &[])?;
                         let at = entering(&window, b.enters, APART);
                         stands_of(&volume, places, seed, r.to, at, 1)?.into_iter().next()
                     }
@@ -126,7 +126,7 @@ fn stands_of(volume: &Volume, rules: PlaceRules, seed: u64, site: Id, centre: [i
     let clear = |cell: [i64; 3]| volume.holds(cell[0], cell[2]) && cell[1] >= volume.datum
         && cell[1] < volume.ceiling() && volume.material(cell).is_some_and(|c| c == m.air);
     let root_in = |x, z| -> Option<[i64; 3]> {
-        let top = (volume.datum..volume.ceiling()).rev().find(|&y| volume.material([x, y, z]) != Some(m.air))?;
+        let top = volume.surface(x,z)?;
         let ground = volume.material([x, top, z]).filter(|&c| c != m.water)?;
         (ground != m.air && top + 1 + EYE[1] < volume.ceiling()).then_some([x, top + 1, z])
     };

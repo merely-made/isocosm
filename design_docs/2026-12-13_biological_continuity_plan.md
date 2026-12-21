@@ -920,6 +920,15 @@ checks that adding a trait alone does not install a work process.
 
 ## Progress
 
+- **2026-12-21 · cases 1418–1419.** Gas exchange in air and water,
+  immersion tolerance and a requirement for buoyancy are inherited
+  traits. The [founding rule](../shared/cosmograph/src/generate/density.rs)
+  and the editor derive the usable media from them. A substrate can
+  support a rooted organism underwater; swimming alone confers no gas
+  exchange. The site budget does not certify a particular body's fit,
+  physiological survival, local support or a newborn pose. Generated
+  whole-body placement still asks for air and grounded support.
+
 - 2026-12-20: B1 and B4 carry mixed parentage and the scope of a played
   tap (1404–1405). These are design requirements.
 

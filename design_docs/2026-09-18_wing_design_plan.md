@@ -15822,6 +15822,42 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1403 · plans isometer-landscape · summary When no height is specified, suggest the smoothed elevation of a seed-chosen site.
 
+1414. **Keep density when enlarging a habitat.**
+      2026-12-21. How many lives found a larger map? Mark: "Keep the density of suitable habitat. More habitat supports more life; show the resulting population and let me adjust density."
+      Outcome: refines world.1 and applies isometer-landscape D1. Derive the number of lives from suitable habitat and the chosen density. Distant populations belong to the world before a visit. Count members rather than simulated groups or displayed bodies.
+
+      Links: area World generation · draws on 1389, 1390, 1413, isometer-landscape D1 · plans isometer-landscape, cosmograph-simplification · summary Set the density of suitable habitat at founding and show the resulting population.
+
+1415. **A tied swim leaves both swimmers in place.**
+      2026-12-21. What breaks a simultaneous tie for the last space in a passage? Mark: "Both are blocked. Each can still use other traits from where it ended up."
+      Outcome: refines 1406. If both hit the pulse and neither has a physical or trait advantage, neither takes the contested space. Resolve the other enabled traits from the resulting positions.
+
+      Links: area Directing and play · draws on 1405, 1406 · plans mordial · summary Equally matched swimmers tied for the last space both stay put. Their other traits remain available.
+
+1416. **Count area, not districts.**
+      2026-12-21. Six founders on suitable ground 256 cells across become how many at 512? Mark: "24 if it’s equally suitable. Measure density per usable area, independent of site boundaries."
+      Outcome: refines 1414. Partitioning the same habitat into different sites must not change its population budget. Round after combining the areas.
+
+      Links: area World generation · draws on 1414 · plans isometer-landscape, cosmograph-simplification · summary Population scales with usable area, not the number of sites.
+
+1417. **Each lineage follows its own habitat.**
+      2026-12-21. What changes when the sea covers three of four districts? Mark: "Each lineage follows its own habitat. Fewer walkers, more aquatic life where supported. A lineage with no habitat can be absent."
+      Outcome: refines 1414. Habitat is relative to the lineage. Do not preserve a fixed founding mix or force a refuge for the selected lineage.
+
+      Links: area World generation · draws on 1414, 1416 · plans isometer-landscape, cosmograph-simplification · summary Land and water change the mix of life through each lineage's own requirements. A lineage can have zero founders.
+
+1418. **The lineage carries its habitat requirements.**
+      2026-12-21. Mark: "Give each lineage an inherited habitat requirement. Generate it with its other traits, let me edit it, and keep it stable when I change the sea." Then: "Or maybe some particular traits?"
+      Outcome: refines 1417. Founding terrain is tested against the lineage, never the reverse. Editing the sea cannot rewrite a living type.
+
+      Links: area Bodies and anatomy · draws on 1417 · plans isometer-landscape, biological-continuity · summary Habitat requirements are generated, editable and inherited, independent of changes to the map.
+
+1419. **Derive habitat from the body's traits.**
+      2026-12-21. Mark: "Derive habitat from particular inherited traits. Edit how a body exchanges gases, takes support or tolerates immersion. Show land/water suitability as the result."
+      Outcome: refines 1418. A lineage does not get a separate habitat label. Being able to move through a medium need not mean the organism can live there.
+
+      Links: area Bodies and anatomy · draws on 1417, 1418 · plans isometer-landscape, biological-continuity · summary Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

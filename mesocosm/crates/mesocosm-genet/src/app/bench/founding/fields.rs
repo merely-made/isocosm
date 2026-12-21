@@ -27,7 +27,15 @@ pub(in crate::app::bench) fn focused(
             .find(|c| c.starts_with("sim-"))?
         {
             "sim-world-seed" => field!(seed),
-            "sim-starting-population" => field!(population),
+            "sim-starting-body-population" | "sim-founding-density" => field!(population),
+            "sim-site-number" => field!(site_number),
+            "sim-sites-across" => field!(columns),
+            "sim-sites-deep" => field!(rows),
+            "sim-sea-height" => field!(sea_height),
+            "sim-minimum-kingdoms" => field!(kingdom_min),
+            "sim-maximum-kingdoms" => field!(kingdom_max),
+            "sim-minimum-lineages-per-kingdom" => field!(richness_min),
+            "sim-maximum-lineages-per-kingdom" => field!(richness_max),
             "sim-founder-cohort-size" => field!(cohort),
             "sim-minimum-stock" => field!(stock_min),
             "sim-maximum-stock" => field!(stock_max),

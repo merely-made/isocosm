@@ -1,8 +1,13 @@
+mod address;
+mod passages;
 mod grid;
 pub mod sphere;
 
-pub use grid::{Grid, Sea, SHAPES};
+pub use address::CellAddress;
+pub use grid::{Grid, Sea, SHAPES, GRID_SIDE, SITE_SIDE, WORLD_SPAN};
 mod water;
+#[cfg(test)]
+mod regions;
 pub use water::SeaArea;
 
 use crate::{
@@ -121,11 +126,11 @@ pub(crate) fn validate_sites(g: &Genesis, sites: &BTreeMap<Id, Site>) -> Result<
                         enters: b.side,
                         flipped: b.flipped,
                     };
-                    let met = sites.get(&route.to).is_some_and(|to| {
-                        to.routes
-                            .iter()
-                            .any(|r| r.to == id && r.border == Some(reverse))
-                    });
+                    let met = match sites.get(&route.to) {
+                        Some(to) => to.routes.iter().any(|r| r.to == id && r.border == Some(reverse)),
+                        None => g.regional_grid().and_then(|grid| grid.border(route.to, b.enters))
+                            == Some((id, reverse)),
+                    };
                     if !met {
                         return Err("a border without its reverse".into());
                     }

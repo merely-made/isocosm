@@ -168,6 +168,11 @@ impl Staged<'_> {
     }
 
     fn resolve<'e>(&mut self, e: &'e Effect) -> Result<Cow<'e, Effect>> {
+        if let Effect::Cross { .. } = e {
+            let here = self.sim.site_at_start(self.stage.place).ok_or("departure site absent")?;
+            let (destination, via) = e.passage(here).ok_or("no passage through this side")?;
+            return Ok(Cow::Owned(Effect::Move { destination, via }));
+        }
         if let Effect::Sunlight { who, account, full } = e {
             let credit = self.sim.sun.credit(&self.sim.genesis.rules, self.sim.state().tick, *full);
             return Ok(Cow::Owned(Effect::Transform {

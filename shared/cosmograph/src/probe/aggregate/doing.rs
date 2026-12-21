@@ -327,8 +327,9 @@ impl Doing<'_> {
     fn one(&mut self, e: &Effect, rules: &Rules, how: &mut Run, left: &mut Ledger) -> Result<bool> {
         match e {
             Effect::DirectOverflow { .. } => Err("independent crowd has no place-owned territory direction or spread travel queue".into()),
-            Effect::Move { destination, via } => {
-                match crate::journey::depart(&mut self.member, &self.seen, *destination, *via, self.tick, true) {
+            Effect::Move { .. } | Effect::Cross { .. } => {
+                let Some((destination, via)) = e.passage(&self.seen) else { return Ok(false) };
+                match crate::journey::depart(&mut self.member, &self.seen, destination, via, self.tick, true) {
                     Ok(()) => Ok(true),
                     Err(_) => Ok(false),
                 }

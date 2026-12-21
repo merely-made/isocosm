@@ -217,11 +217,7 @@ pub(crate) fn embody_within(
             d,
             crate::draw(seed, "founder-soma", &[*first]),
         );
-        if rules.inherited_variation == 0 {
-            e.embody(develop(&rules, d, &drawn)?);
-        } else {
-            bodies.embody(&rules, (line.revision, d), &drawn, e)?;
-        }
+        bodies.embody(&rules, (line.revision, d), &drawn, e)?;
         let mapped = generated.contains_key(&e.lineage) || maps.is_some_and(|maps| maps.contains_key(&e.lineage));
         e.absent = if mapped { drawn.absent } else { crate::development::recorded(&rules, &drawn) };
         e.soma = drawn.segments;

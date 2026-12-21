@@ -1,6 +1,6 @@
 # Mordial: rhythm, territory and descendants
 
-**Status · 2026-12-20:** plan. Mordial is a working title, not an approved
+**Status · 2026-12-21:** in progress. Mordial is a working title, not an approved
 shipping name. The conditional phrase has a shared implementation. The
 played board, epoch, timing and founder contracts below are not implemented
 by that fact. This plan activates the decisions in the
@@ -27,6 +27,10 @@ Its rhythm and progression distinguish it, not a separate product or engine.
 - **D4, reach after movement (2026-12-20), refines directing.8; promoted to case 1406.** Mark chose "After everyone moves. I can lunge into range and an opponent can dodge out on the same beat."
 
   Links: area Directing and play · draws on 1406 · summary Check reach at the positions actually reached by all participants on the pulse.
+
+- **D5, equal contenders (2026-12-21), refines D4; promoted to case 1415.** If physical and trait claims for the last space tie, block both swimmers. Their other enabled traits still sound.
+
+  Links: area Directing and play · draws on 1415 · summary A tied swim leaves both contenders in place before checking other traits.
 
 Cases 1391–1394 promote the founding answers: one played body with succession, a common
 one-part start, total population with a cap, three adjustable epochs by
@@ -258,6 +262,14 @@ it does not acquire a second simulator or renderer.
 
 ## Findings
 
+- **2026-12-21.** The original [phrase](../shared/cosmograph/src/directing/rhythm.rs)
+  reported only changes to a toggle. A voice left on has no second change
+  when it comes due again. Resolve the available due voices from that
+  same meter after applying the changes. Keep the pulse cursor, accepted
+  meter and toggles together across resume. Test the common pulse against
+  a relinquished seat, a repeat, silence and a late input. Check reach on
+  the resulting simulation poses rather than a predicted destination.
+
 - **2026-12-20.** `shared/cosmograph/src/directing/rhythm.rs` validates a
   pulse grid, live functions and observed conditions. `requests` evaluates
   cues for an actor. It neither schedules a world of lives nor establishes
@@ -267,6 +279,20 @@ it does not acquire a second simulator or renderer.
   This leaves the deed-to-grammar mapping and founder interpretation to build.
 
 ## Progress
+
+- **2026-12-21 · D1 and D3–5.** [Performance](../shared/cosmograph/src/directing/rhythm/performance.rs)
+  retains seat, phrase, enabled voices, tempo, pending measure and pulse.
+  A saved pulse 12 sounded both the three- and four-pulse voices after
+  a single latency-corrected input at sample 105,600. The same input
+  could not sound it again. A missed beat did not clear a held toggle.
+  The [passage decision](../shared/cosmograph/src/directing/rhythm/passage.rs)
+  admits whole tied groups only when they fit, using supplied physical
+  strengths and available room. The losing swimmers retain other voices.
+  Reach reads the resulting native positions on the same simulation
+  tick. Grouping, seats and dormancy left 101 lives at 101; one death
+  made 100. The count still walks the groups. The caller still has to
+  derive movement claims, commit actual body motion and costs, order
+  contacts and run the epoch, sound, host save and succession path.
 
 - **2026-12-20.** Promoted the brief to feature targets with failure controls.
   D1 settles the tempo unit. Runtime and game qualification remain open.

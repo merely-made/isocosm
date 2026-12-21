@@ -67,7 +67,7 @@ impl Role {
         self.level() == 1
     }
 
-    fn founders(self) -> u64 {
+    pub(crate) fn founders(self) -> u64 {
         match self {
             Self::Producer => 5,
             Self::Grazer => 3,

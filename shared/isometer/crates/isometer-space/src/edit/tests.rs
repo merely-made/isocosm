@@ -208,7 +208,7 @@ fn a_coarse_lift_samples_each_edited_cell_at_its_origin() {
     let grid = Grid::drawn(19, 2, 2, SIDE, false);
     let edits = edits(61, &grid, 30);
     let fine = Volume::lift(&grid, 0, [0, 0], [SIDE as i64, SIDE as i64], 16, &edits).unwrap();
-    let reach = reaching(&grid, 0, &edits);
+    let reach = reaching(&grid, 0, &edits).unwrap();
     for level in 1..=2u8 {
         let step = 1i64 << level;
         let coarse = grid.lift_edited(0, level, [0, 0], &edits).unwrap();

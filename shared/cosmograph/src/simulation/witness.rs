@@ -22,6 +22,13 @@ impl Simulation {
             "population",
             &preimage::Population::from(&s.population),
         );
+        if let Some(grid) = self.genesis.regional_grid() {
+            put(&mut w, "site_recipe", &(
+                self.genesis.version, &grid.shape, grid.width, grid.height, grid.side,
+                grid.elevation, grid.relief, grid.sea,
+                self.genesis.founding.as_ref().and_then(|f| f.preset),
+            ));
+        }
         put(&mut w, "sites", &s.sites);
         put(&mut w, "lineages", &s.lineages);
         put(&mut w, "locations", &s.locations);

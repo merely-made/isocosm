@@ -34,6 +34,17 @@ impl Genesis {
         if self.spreads.transit.iter().any(|t| t.departed != 0) {
             return Err("founding spread transit must depart at tick zero".into());
         }
+        if let Some(grid) = self.regional_grid() {
+            let founding = self.founding.as_ref().ok_or("missing region recipe")?;
+            grid.validate(founding.sites)?;
+            if !matches!(grid.sea, crate::map::Sea::Height { .. })
+                || self.seed != founding.seed || self.world.shape != grid.shape
+                || self.world.footprint.is_none_or(|f| f.sides != 4 || f.side != grid.side)
+                || self.sites.keys().any(|id| grid.at(*id).is_none())
+            {
+                return Err("map and founding recipe disagree".into());
+            }
+        }
         if self.sites.is_empty()
             || self.sites.len() > self.rules.limits.sites
             || self.world.base_unit_micrometres == 0
@@ -89,7 +100,7 @@ impl Genesis {
         }
         for (id, site) in &self.sites {
             for route in &site.routes {
-                if !self.sites.contains_key(&route.to)
+                if !self.contains_site(route.to)
                     || route.to == *id
                     || route.travel == 0
                     || route.transmission > 1_000_000

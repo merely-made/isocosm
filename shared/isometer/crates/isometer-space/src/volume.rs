@@ -66,7 +66,7 @@ impl Volume {
     ) -> Result<Self> {
         let mut volume = Self::grown(a, site, min, max, depth)?;
         let m = volume.materials;
-        let cells = touched(a, &reaching(a, site, edits), m, min, max, 1)?;
+        let cells = touched(a, &reaching(a, site, edits)?, m, min, max, 1)?;
         volume.write(cells.into_iter().map(|(([x, z], y), m)| ([x, y, z], m)))?;
         volume.ground.drain_dirty();
         Ok(volume)
@@ -148,7 +148,7 @@ impl Volume {
 
     pub fn apply<A: Atlas + ?Sized>(&mut self, a: &A, made_in: SiteId, edit: &Edit) -> Result<u32> {
         let mut cells = Vec::new();
-        for copy in reaching(a, self.site, &[(made_in, edit.clone())]) {
+        for copy in reaching(a, self.site, &[(made_in, edit.clone())])? {
             let [lo, hi] = copy.shape.extent(a)?;
             let held = copy.shape.held(a)?;
             for x in lo[0].max(self.min[0])..hi[0].min(self.max[0]) {
@@ -175,10 +175,20 @@ impl Volume {
 
     fn write(&mut self, cells: impl IntoIterator<Item = ([i64; 3], u8)>) -> Result<u32> {
         if self.columns.is_some() { return Err("a paged volume is read-only; replay edits from its source".into()); }
-        let voxels: Vec<_> = cells.into_iter().map(|(at, m)| (self.to_ground(at), m)).collect();
+        let voxels = cells.into_iter().map(|(at, m)| {
+            if !self.dense_height(at[1]) {
+                return Err("edit outside the dense volume's brick range".to_owned());
+            }
+            Ok((self.to_ground(at), m))
+        }).collect::<Result<Vec<_>>>()?;
         self.ground
             .write(voxels)
             .map_err(|_| "an edit reaching below the window's datum".to_string())
+    }
+
+    fn dense_height(&self, y: i64) -> bool {
+        let height = i128::from(y) - i128::from(self.datum);
+        height >= 0 && i16::try_from(height / i128::from(BRICK)).is_ok()
     }
 
     pub fn to_ground(&self, [x, y, z]: [i64; 3]) -> [i32; 3] {
@@ -199,6 +209,9 @@ impl Volume {
             return None;
         }
         if let Some(p) = &self.columns { return Some(p.material(at)); }
+        if !self.dense_height(at[1]) {
+            return Some(if at[1] < self.datum { self.materials.rock } else { self.materials.air });
+        }
         Some(self.ground.material(self.to_ground(at)).unwrap_or(self.materials.rock))
     }
 

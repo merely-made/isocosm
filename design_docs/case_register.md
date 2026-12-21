@@ -145,7 +145,7 @@ three design docs that cite it. The record holds the words.
 | 256 | The sim's clock counts a fine unit and each process runs on its own period in world time. | none |
 | 257 | The clock's unit is a world setting, a minute by default; finer resolution is the foreground game's to resolve. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 258 | The scheduler indexes processes by the traits they require now, with results identical; per-entity due-event queues are decided before M2's first receipts. | none |
-| 259 | The operation budget counts only the evaluations that run; budgeted sessions take a new baseline. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 259 | The operation budget counts only the evaluations that run; budgeted sessions take a new baseline. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 261 | The background is hybrid: derived where effects commute, a calibrated rate model per site and lineage where they share resources, targets or relationships. (amended by 266) | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
 | 265 | The thirty shapes are expressed as data with the used mechanics, and the process definition widens with the fields the probe proves. | none |
 | 266 | Rate models take over where grouping stops paying; the exact crowd runs wherever it still finds identical members, shared-resource competition included. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
@@ -517,6 +517,8 @@ three design docs that cite it. The record holds the words.
 | 1386 | A traveller holds excess on the part until settlement supplies a real destination. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1389 | Living fragments retain descent; shared agency depends on lineage. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1394 | Import the record with its provenance and read its playstyle from the grammar. | [mordial](2026-11-15_mordial_brief.md) |
+| 1418 | Habitat requirements are generated, editable and inherited, independent of changes to the map. | [biological continuity](2026-12-13_biological_continuity_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1419 | Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 
 ## Record and history
 
@@ -672,6 +674,9 @@ three design docs that cite it. The record holds the words.
 | 1316 | Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1403 | The founder controls sea height. The world reports the flooded area. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1413 | When no height is specified, suggest the smoothed elevation of a seed-chosen site. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
+| 1414 | Set the density of suitable habitat at founding and show the resulting population. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1416 | Population scales with usable area, not the number of sites. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1417 | Land and water change the mix of life through each lineage's own requirements. A lineage can have zero founders. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -749,6 +754,7 @@ three design docs that cite it. The record holds the words.
 | 1401 | Generalize choices into instinct for automatic play rather than replaying instructions. | [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1405 | One tap plays all enabled traits due together for the controlled life. | [mordial](2026-12-20_mordial_plan.md) |
 | 1406 | On a Mordial pulse resolve movement for everyone before checking trait reach. | [mordial](2026-12-20_mordial_plan.md) |
+| 1415 | Equally matched swimmers tied for the last space both stay put. Their other traits remain available. | [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
 
 ## Presentation
 

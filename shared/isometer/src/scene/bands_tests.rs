@@ -59,7 +59,7 @@ fn chart_camera_promotes_the_same_site_cells_across_the_seam_and_back() {
     let mut original = None;
     for focus in [26, 68, 26] {
         let camera = SlabCamera::dimetric_2_1([focus as f32, seam as f32, 0.], 30., 1.5, 128.).unwrap();
-        let (bands, frames, stats) = world.frame(camera, 1, [4096, 4096]).unwrap();
+        let (bands, frames, stats) = world.frame(camera, 1, AtlasLimits { max_atlas_bytes: 4 << 20, ..AtlasLimits::DEFAULT }).unwrap();
         assert_eq!(stats.centre_site, Some(if focus < 32 { 0 } else { 1 }));
         assert!(stats.sites >= 2);
         assert_eq!(stats.cell, [1, 2]);
@@ -101,4 +101,37 @@ fn chart_camera_promotes_the_same_site_cells_across_the_seam_and_back() {
             }
         }
     }
+}
+
+#[test]
+fn pressure_releases_middle_detail_before_inspected_ground_and_admits_whole_atlas_rows() {
+    let volume = Volume::charted(&Valley, 0, 8, &[]).unwrap();
+    let centre = volume.surface(32,32).unwrap() - volume.datum;
+    let mut world = TerrainBands::new(volume);
+    let camera = SlabCamera::dimetric_2_1([0., centre as f32, 0.], 64., 1.5, 224.).unwrap();
+    let row = (AtlasLimits::DEFAULT.max_bricks() + 1) as u64
+        / u64::from(AtlasLimits::DEFAULT.max_rows()) * BRICK_BYTES as u64;
+    let limits = |rows| AtlasLimits { max_atlas_bytes: rows * row, ..AtlasLimits::DEFAULT };
+    let open = world.frame(camera, 1, limits(32)).unwrap().2;
+    let mut cheapest = None;
+    for n in (2..=32).rev() {
+        let Ok((_, frames, stats)) = world.frame(camera, 1, limits(n)) else { break };
+        assert_eq!(stats.cell[0], 1);
+        assert!(stats.examined_radius >= 16);
+        assert_eq!(stats.atlas_bytes.iter().sum::<u64>(), n * row);
+        for (f, bytes) in frames.iter().zip(stats.atlas_bytes) {
+            assert_eq!(f.overflow, 0);
+            assert!(!f.keys.is_empty());
+            assert!(limits(bytes / row).rows_for(f.keys.len()).is_some());
+        }
+        cheapest = Some((n, stats));
+    }
+    let (n, tight) = cheapest.unwrap();
+    eprintln!("open {open:?}, at {n} rows {tight:?}");
+    assert!(tight.examined_radius < open.examined_radius);
+    assert!(tight.bricks[0] < open.bricks[0]);
+    assert!(tight.bricks[1] > 0);
+    let err = world.frame(camera, 1, limits(n - 1)).err().expect("must report shortfall");
+    assert!(err.contains("examined ground") && err.contains("horizon") && err.contains("available"));
+    assert_eq!(world.frame(camera, 1, limits(n)).unwrap().2, tight);
 }

@@ -27,6 +27,10 @@ pub enum Sea {
 
 pub const SHAPES: [&str; 4] = ["shape:plane", "shape:ring", "shape:torus", "shape:sphere"];
 const BAND: i64 = 1 << 40;
+pub(crate) const FOUNDING_WINDOW: u32 = 16;
+pub const WORLD_SPAN: i64 = 1 << 30;
+pub const SITE_SIDE: u64 = 1 << 16;
+pub const GRID_SIDE: u32 = 1 << 14;
 
 impl Grid {
     pub fn drawn(seed: u64) -> Self {
@@ -34,10 +38,16 @@ impl Grid {
     }
 
     pub fn drawn_region(seed: u64, width: u32, height: u32) -> Result<Self> {
-        if !(2..=16).contains(&width) || !(2..=16).contains(&height) {
+        if !(2..=GRID_SIDE).contains(&width) || !(2..=GRID_SIDE).contains(&height) {
             return Err("invalid regional dimensions".into());
         }
-        Ok(Self { width, height, ..Self::outline(seed) }.suggest_sea(seed))
+        let mut grid = Self::outline(seed);
+        grid.width = width;
+        grid.height = height;
+        if width > FOUNDING_WINDOW || height > FOUNDING_WINDOW {
+            grid.side = SITE_SIDE;
+        }
+        Ok(grid.suggest_sea(seed))
     }
 
     pub(crate) fn outline(seed: u64) -> Self {
@@ -58,22 +68,22 @@ impl Grid {
         let count = u64::from(self.width) * u64::from(self.height);
         let site = crate::draw(seed, "map:sea", &[]) % count;
         let [x, z] = self.at(site).expect("drawn site in its outline");
-        let level = self.smooth_at(x, z, |id| {
-            sample(seed, "map:elevation", self.elevation, id)
-        });
+        let level = self.smooth_at(x, z, |id| sample(seed, "map:elevation", self.elevation, id));
         self.sea = Sea::Height { sea_height: level };
         self
     }
 
-    pub(super) fn lay(&self, seed: u64, sites: u32) -> Result<Laid> {
+    pub(crate) fn validate(&self, sites: u32) -> Result<()> {
         let dimensions_valid = if self.shape == "shape:sphere" {
             let n = self.width / 3;
-            (1..=6).contains(&n) && self.width == 3 * n && self.height == 2 * n
+            (1..=GRID_SIDE / 3).contains(&n) && self.width == 3 * n && self.height == 2 * n
         } else {
-            (2..=16).contains(&self.width) && (2..=16).contains(&self.height)
+            (2..=GRID_SIDE).contains(&self.width) && (2..=GRID_SIDE).contains(&self.height)
         };
-        if !SHAPES.contains(&self.shape.as_str()) || !dimensions_valid
-            || !(16..=1 << 20).contains(&self.side)
+        if !SHAPES.contains(&self.shape.as_str())
+            || !dimensions_valid
+            || !(16..=SITE_SIDE).contains(&self.side)
+            || !self.side.is_multiple_of(u64::from(isometer_space::SPANS))
             || self.elevation[0] > self.elevation[1]
             || self.relief[0] < 0
             || self.relief[0] > self.relief[1]
@@ -82,7 +92,9 @@ impl Grid {
             || self.relief[1] > BAND
             || match self.sea {
                 Sea::Height { sea_height } => !(-BAND..=BAND).contains(&sea_height),
-                Sea::Percentile { sea_per_mille } => sea_per_mille > 1000,
+                Sea::Percentile { sea_per_mille } => {
+                    sea_per_mille > 1000 || sites > FOUNDING_WINDOW.pow(2)
+                },
             }
         {
             return Err("map parameters outside declared generator domain".into());
@@ -90,50 +102,35 @@ impl Grid {
         if u64::from(sites) != u64::from(self.width) * u64::from(self.height) {
             return Err("a map's sites disagree with its founding's".into());
         }
+        Ok(())
+    }
+
+    pub(super) fn lay(&self, seed: u64, sites: u32) -> Result<Laid> {
+        self.validate(sites)?;
         let skeleton = default_skeleton();
-        let elevation = self.smoothed(seed, "map:elevation", self.elevation);
-        let relief = self.smoothed(seed, "map:relief", self.relief);
         let water = match self.sea {
             Sea::Height { sea_height } => sea_height,
-            Sea::Percentile { sea_per_mille } => sea_level(&elevation, sea_per_mille),
+            Sea::Percentile { sea_per_mille } => {
+                let heights: Vec<_> = (0..u64::from(sites))
+                    .map(|id| self.height_at(seed, id, "map:elevation", self.elevation))
+                    .collect();
+                sea_level(&heights, sea_per_mille)
+            },
         };
-        let draw = |domain: &str, values: &[u64]| crate::draw(seed, domain, values);
+        let [w, h] = if sites <= FOUNDING_WINDOW.pow(2) {
+            [self.width, self.height]
+        } else {
+            [
+                self.width.min(FOUNDING_WINDOW),
+                self.height.min(FOUNDING_WINDOW),
+            ]
+        };
         let mut laid = BTreeMap::new();
-        for (id, (column, row)) in self.cells().enumerate() {
-            let id = id as Id;
-            let routes = (0..4u8)
-                .filter_map(|side| {
-                    let (c, r, enters) = self.across(column, row, side)?;
-                    let to = self.id(c, r);
-                    (to != id).then(|| Route {
-                        to,
-                        travel: 1 + draw("map:travel", &[id, side.into()]) % 4,
-                        transmission: 500_000
-                            + (draw("map:transmission", &[id, side.into()]) % 500_001) as u32,
-                        border: Some(Border {
-                            side,
-                            enters,
-                            flipped: false,
-                        }),
-                        authored: None,
-                    })
-                })
-                .collect();
-            let conditions = BTreeMap::from([
-                ("world:habitable".into(), 1),
-                ("world:weather".into(), 0),
-                (skeleton.elevation.clone(), elevation[id as usize]),
-                (skeleton.relief.clone(), relief[id as usize]),
-                (skeleton.water.clone(), water),
-            ]);
-            let site = Site {
-                terrain_seed: draw("terrain", &[id]),
-                accounts: BTreeMap::new(),
-                conditions,
-                routes,
-                authored: None,
-            };
-            laid.insert(id, site);
+        for row in 0..h {
+            for col in 0..w {
+                let id = self.id((self.width - w) / 2 + col, (self.height - h) / 2 + row);
+                laid.insert(id, self.site(seed, id, water)?);
+            }
         }
         Ok(Laid {
             sites: laid,
@@ -152,8 +149,63 @@ impl Grid {
         })
     }
 
-    fn cells(&self) -> impl Iterator<Item = (u32, u32)> + '_ {
-        (0..self.height).flat_map(move |row| (0..self.width).map(move |column| (column, row)))
+    pub(crate) fn height_at(&self, seed: u64, site: Id, domain: &str, band: [i64; 2]) -> i64 {
+        let [x, z] = self.at(site).expect("a validated grid address");
+        self.smooth_at(x, z, |id| sample(seed, domain, band, id))
+    }
+
+    pub(crate) fn border(&self, id: Id, side: u8) -> Option<(Id, Border)> {
+        if side >= 4 {
+            return None;
+        }
+        let [x, z] = self.at(id)?;
+        let (c, r, enters) = self.across(x, z, side)?;
+        let to = self.id(c, r);
+        (to != id).then_some((
+            to,
+            Border {
+                side,
+                enters,
+                flipped: false,
+            },
+        ))
+    }
+
+    pub(crate) fn site(&self, seed: u64, id: Id, water: i64) -> Result<Site> {
+        self.at(id).ok_or("site outside the grid")?;
+        let keys = default_skeleton();
+        let routes = (0..4u8)
+            .filter_map(|side| {
+                let (to, border) = self.border(id, side)?;
+                let draw = |domain: &str| crate::draw(seed, domain, &[id, side.into()]);
+                Some(Route {
+                    to,
+                    travel: 1 + draw("map:travel") % 4,
+                    transmission: 500_000 + (draw("map:transmission") % 500_001) as u32,
+                    border: Some(border),
+                    authored: None,
+                })
+            })
+            .collect();
+        Ok(Site {
+            terrain_seed: crate::draw(seed, "terrain", &[id]),
+            accounts: BTreeMap::new(),
+            conditions: BTreeMap::from([
+                ("world:habitable".into(), 1),
+                ("world:weather".into(), 0),
+                (
+                    keys.elevation,
+                    self.height_at(seed, id, "map:elevation", self.elevation),
+                ),
+                (
+                    keys.relief,
+                    self.height_at(seed, id, "map:relief", self.relief),
+                ),
+                (keys.water, water),
+            ]),
+            routes,
+            authored: None,
+        })
     }
 
     pub fn at(&self, site: Id) -> Option<[u32; 2]> {
@@ -161,7 +213,7 @@ impl Grid {
         (site < w * u64::from(self.height)).then(|| [(site % w) as u32, (site / w) as u32])
     }
 
-    fn id(&self, column: u32, row: u32) -> Id {
+    pub(super) fn id(&self, column: u32, row: u32) -> Id {
         u64::from(row) * u64::from(self.width) + u64::from(column)
     }
 
@@ -189,15 +241,6 @@ impl Grid {
             r = r.rem_euclid(h);
         }
         ((0..w).contains(&c) && (0..h).contains(&r)).then_some((c as u32, r as u32, (side + 2) % 4))
-    }
-
-    fn smoothed(&self, seed: u64, domain: &str, band: [i64; 2]) -> Vec<i64> {
-        let raw: Vec<i64> = self.cells()
-            .map(|(c, r)| sample(seed, domain, band, self.id(c, r)))
-            .collect();
-        self.cells()
-            .map(|(c, r)| self.smooth_at(c, r, |id| raw[id as usize]))
-            .collect()
     }
 
     fn smooth_at(&self, x: u32, z: u32, read: impl Fn(Id) -> i64) -> i64 {

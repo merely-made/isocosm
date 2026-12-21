@@ -312,7 +312,7 @@ fn new_shapes_read_across_any_border_hold_the_same_cells() {
                     op,
                     shape: shape.clone(),
                 };
-                let read = home.across(border, SIDE);
+                let read = home.across(border, SIDE).unwrap();
                 let mapped: BTreeMap<_, _> = cells(&grid, &home, m)
                     .into_iter()
                     .map(|(w, material)| {

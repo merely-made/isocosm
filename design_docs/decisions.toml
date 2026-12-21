@@ -7915,6 +7915,54 @@ summary = "When no height is specified, suggest the smoothed elevation of a seed
 draws_on = ["1403"]
 plans = ["isometer-landscape"]
 
+[cases."1414"]
+title = "Keep density when enlarging a habitat"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Set the density of suitable habitat at founding and show the resulting population."
+draws_on = ["1389", "1390", "1413", "isometer-landscape D1"]
+plans = ["cosmograph-simplification", "isometer-landscape"]
+
+[cases."1415"]
+title = "A tied swim leaves both swimmers in place"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Equally matched swimmers tied for the last space both stay put. Their other traits remain available."
+draws_on = ["1405", "1406"]
+plans = ["mordial"]
+
+[cases."1416"]
+title = "Count area, not districts"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Population scales with usable area, not the number of sites."
+draws_on = ["1414"]
+plans = ["cosmograph-simplification", "isometer-landscape"]
+
+[cases."1417"]
+title = "Each lineage follows its own habitat"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Land and water change the mix of life through each lineage's own requirements. A lineage can have zero founders."
+draws_on = ["1414", "1416"]
+plans = ["cosmograph-simplification", "isometer-landscape"]
+
+[cases."1418"]
+title = "The lineage carries its habitat requirements"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Habitat requirements are generated, editable and inherited, independent of changes to the map."
+draws_on = ["1417"]
+plans = ["biological-continuity", "isometer-landscape"]
+
+[cases."1419"]
+title = "Derive habitat from the body's traits"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result."
+draws_on = ["1417", "1418"]
+plans = ["biological-continuity", "isometer-landscape"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8580,6 +8628,20 @@ area = "World generation"
 summary = "Suggest a local height, independently of flooded area."
 draws_on = ["1413"]
 
+[decisions."isometer-landscape D8"]
+title = "founding density (2026-12-21), refines D1; promoted to cases 1414, 1416 and 1417"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Habitat and player-set density determine starting lives."
+draws_on = ["1414", "1416", "1417"]
+
+[decisions."isometer-landscape D9"]
+title = "inherited suitability (2026-12-21), refines D8; promoted to cases 1418 and 1419"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Bodies and anatomy"
+summary = "A body's traits determine suitable habitat rather than a separate label."
+draws_on = ["1418", "1419"]
+
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
 source = "design_docs/archive_docs/2026-11-06/2026-11-06_isometer_tests_plan.md"
@@ -9175,6 +9237,13 @@ source = "design_docs/2026-12-20_mordial_plan.md"
 area = "Directing and play"
 summary = "Check reach at the positions actually reached by all participants on the pulse."
 draws_on = ["1406"]
+
+[decisions."mordial D5"]
+title = "equal contenders (2026-12-21), refines D4; promoted to case 1415"
+source = "design_docs/2026-12-20_mordial_plan.md"
+area = "Directing and play"
+summary = "A tied swim leaves both contenders in place before checking other traits."
+draws_on = ["1415"]
 
 [decisions."orthographic-voxel-presentation D1"]
 title = "surface camera (2026-10-21), applies 382"

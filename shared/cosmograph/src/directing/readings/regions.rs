@@ -115,7 +115,7 @@ pub(crate) fn grow(sim: &Simulation, biomass: &BTreeMap<Id, BTreeMap<Key, u128>>
             }
             let mut next: Vec<Id> = sites[&site].routes.iter().map(|r| r.to).collect();
             next.sort_unstable();
-            queue.extend(next.into_iter().filter(|s| !claimed.contains(s)));
+            queue.extend(next.into_iter().filter(|s| biomass.contains_key(s) && !claimed.contains(s)));
         }
         region.collapsed = region.held.iter().any(|l| region.biomass[l] == 0);
         regions.push(region);

@@ -221,22 +221,24 @@ pub(super) fn atlas(p: &Panel, out: &mut Vec<Child>) {
     if !p.show_atlas {
         return;
     }
-    let sites = &p.session.sim.state().sites;
-    let peak = sites
-        .values()
-        .map(|s| s.conditions[&skel.elevation])
-        .max()
-        .unwrap_or(0);
-    let low = sites
-        .values()
-        .map(|s| s.conditions[&skel.elevation])
-        .min()
-        .unwrap_or(0);
-    for y in 0..grid.height {
+    let count = u64::from(grid.width)*u64::from(grid.height);
+    out.push(row(vec![
+        input("Site number", |b| &mut b.founding.as_mut().unwrap().site_number),
+        action("Go to site", Panel::go_to_site),
+        words(format!("0 to {} · select a site to centre its neighbourhood",count-1)),
+    ]));
+    let Some([cx,cy]) = grid.at(p.site) else {return};
+    let window = |at:u32, extent:u32| {
+        let size = extent.min(8);
+        let start = at.saturating_sub(size/2).min(extent-size);
+        start..start+size
+    };
+    let [low,peak] = grid.elevation;
+    for y in window(cy, grid.height) {
         let mut cells: Vec<Child> = Vec::new();
-        for x in 0..grid.width {
+        for x in window(cx, grid.width) {
             let id = u64::from(y) * u64::from(grid.width) + u64::from(x);
-            let Some(site) = sites.get(&id) else { continue };
+            let Ok(site) = p.session.sim.site(id) else {continue};
             let elevation = site.conditions[&skel.elevation];
             let water = site.conditions[&skel.water];
             let (kind, color) = if elevation < water {
@@ -253,9 +255,7 @@ pub(super) fn atlas(p: &Panel, out: &mut Vec<Child>) {
                     .attr("style", format!("background-color:{color};color:#172422")),
                 move |bench: &mut Bench, _| {
                     if let Some(p) = &mut bench.founding {
-                        p.site = id;
-                        p.specimen_id = None;
-                        p.part_id = None;
+                        p.select_site(id);
                     }
                 },
             ))));

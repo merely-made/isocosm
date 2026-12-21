@@ -1,3 +1,8 @@
+mod passage;
+pub use passage::{Passage, Swim};
+mod performance;
+pub use performance::{Beat, Performance, Tempo, Timing, living_members};
+
 use super::readings;
 use crate::{
     Result, Simulation,
@@ -157,6 +162,18 @@ impl Phrase {
     ) -> Result<Vec<Change>> {
         let intervals = self.check()?;
         let available = functions(sim, actor)?;
+        self.changes(sim, actor, pulse, active, &available, &intervals)
+    }
+
+    fn changes(
+        &self,
+        sim: &Simulation,
+        actor: Id,
+        pulse: u64,
+        active: &BTreeSet<Key>,
+        available: &BTreeSet<Key>,
+        intervals: &BTreeMap<&str, u64>,
+    ) -> Result<Vec<Change>> {
         let at = pulse % self.meter.length()?;
         let mut changes = Vec::new();
         for cue in self.cues.iter().filter(|cue| cue.at == at) {

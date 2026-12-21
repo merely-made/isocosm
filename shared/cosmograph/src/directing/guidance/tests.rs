@@ -1,5 +1,5 @@
 use super::*;
-use crate::directing::choice::moves;
+use crate::directing::choice::{destinations, moves};
 use crate::{
     Command, Execution, Founding, Session,
     directing::{Played, tests::played},
@@ -50,7 +50,7 @@ fn place(s: &Session, c: Id) -> Id {
 
 fn choice_step(s: &Session, c: Id) -> Option<Id> {
     let choice = s.sim.consider(c, false).process?;
-    moves(&s.sim.genesis().rules.processes[&choice])
+    destinations(&s.sim.genesis().rules.processes[&choice], &s.sim.state().sites[&place(s, c)])
         .first()
         .copied()
 }
@@ -179,7 +179,7 @@ fn generated_travel_executes_and_replays_beside_an_untreated_world() {
             }
         }
         if let Some(answer) = &s.sim.state().nudges[0].answer {
-            let step = moves(&s.sim.genesis().rules.processes[&answer.process]);
+            let step = destinations(&s.sim.genesis().rules.processes[&answer.process], &s.sim.state().sites[&here]);
             assert_eq!(step, [goal]);
             let position = |s: &Session| {
                 let body = s.sim.state().population.get(c).unwrap();
@@ -210,7 +210,7 @@ fn a_named_targetless_act_can_be_suggested_at_its_site() {
     let walk = baseline
         .options
         .keys()
-        .find(|key| !moves(&s.sim.genesis().rules.processes[*key]).is_empty())
+        .find(|key| moves(&s.sim.genesis().rules.processes[*key]))
         .expect("a hungry resident can consider migration")
         .clone();
     let command = |act: String| Command::Nudge {

@@ -405,6 +405,39 @@ rule or evidence that arbitrary processes can share one grouping.
 
 ## Progress
 
+- **2026-12-21 · 1414, 1416–1419 and 259.** [Density](../shared/cosmograph/src/generate/density.rs)
+  uses suitable ground, not one budget per site. Resolve the lineage’s
+  traits, weight eligible lineages within each medium, and round cumulative
+  areas before distributing members. Sampling is stratified over up to
+  16 × 16 regions, with up to 16 × 16 column samples at each
+  representative site. It can miss rare habitat. The resulting groups
+  are native counted lives at representative sites. They do not distribute
+  their contacts over every unsampled location. This is not D1's population
+  process. Preserve joint variation and resolve the actual interacting
+  population rather than treating representative sites as permanent
+  concentrations of organisms.
+
+  Seed 1403, expanded to a square 2³⁰-cell plane, founded
+  2,498,298,609,857 living members in 1,050 groups including terrain,
+  across 513 held sites. In an unoptimized run, 14.61 seconds included
+  1.56 for settlement and 12.39 for spatial templates. The earlier
+  1,663.29-second run with the same count used 4,941 groups and 516
+  sites. Group distribution, repeated development, paged ground and
+  [cliff totals](2026-12-20_isometer_landscape_plan.md#progress)
+  all changed. Equal counts do not attest equal interactions.
+
+  The full-span flat control with six members per 65,536² suitable columns
+  founded 1,610,612,736 lives. Lifting one individual left 513 groups
+  including inert terrain, saved in 476,740 bytes, and survived reload.
+  The first advance refused even a single tick because the scheduler and
+  history both charged represented multiplicity. Under case 259, the
+  [schedule](../shared/cosmograph/src/schedule/mod.rs) and
+  [session](../shared/cosmograph/src/history.rs) count actual evaluations.
+  Three independent transformations ran with 771 evaluations representing
+  4,831,838,208 operations in 761 ms in one unoptimized run. A budget of
+  one evaluation refused and rolled back. This does not set a rate for
+  deliberation, hazards, shared resources or the generated ecology.
+
 - **2026-12-20.** D16: [division](../shared/cosmograph/src/knowing/division.rs)
   distinguishes a lineage with `mind:shared` and a viable fragment from
   a normal birth or a corpse. At division retain the former observer,

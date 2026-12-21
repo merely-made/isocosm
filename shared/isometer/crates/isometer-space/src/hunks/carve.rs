@@ -179,7 +179,7 @@ pub fn carve<A: Atlas + ?Sized>(
     }
     let mut carved = Carved::default();
     let empty = store::empty(0);
-    for (site, copy) in store::copies(a, made_in, edit) {
+    for (site, copy) in store::copies(a, made_in, edit)? {
         let table = tables.get(&site).cloned().unwrap_or_default();
         let mut hit = Vec::new();
         for hunk in table.all(a, site)?.into_values() {

@@ -129,35 +129,12 @@ pub(crate) fn found(f: &Founding, g: &mut Genesis, played: Played) -> Result<()>
 
 fn migrate(g: &mut Genesis) -> Result<()> {
     let mut moves = Vec::new();
-    for (&id, site) in &mut g.sites {
-        let here: Key = format!("site:{id}");
-        site.conditions.insert(here.clone(), 1);
-        g.rules.conditions.insert(here.clone());
-        for route in &site.routes {
-            let parallel = site.routes.iter().filter(|r| r.to == route.to).count() > 1;
-            let via = route.border.map(|b| b.side).filter(|_| parallel);
-            let name = match via {
-                Some(side) => format!("move:{id}-{}-{side}", route.to),
-                None => format!("move:{id}-{}", route.to),
-            };
-            let mut p = crate::generate::process(
-                &name,
-                Causation::Choice,
-                vec![Effect::Move {
-                    destination: route.to,
-                    via,
-                }],
-            );
-            p.requires.extend([
-                Query::Condition {
-                    key: here.clone(),
-                    at_least: 1,
-                },
-                Query::MigrationMotive { amount: 0 },
-            ]);
-            p.period = Some(route.travel.max(1));
-            moves.push(p);
-        }
+    for path in g.passages() {
+        let mut p = crate::generate::process(&path.name, Causation::Choice, vec![path.step]);
+        p.requires.extend(path.origin);
+        p.requires.push(Query::MigrationMotive { amount: 0 });
+        p.period = Some(path.period);
+        moves.push(p);
     }
     if g.rules.processes.len() + moves.len() > g.rules.limits.processes {
         return Err("a move per route exceeds the world's process limit".into());

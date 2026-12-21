@@ -11,7 +11,7 @@ fn a_small_wound_changes_one_animals_own_destination_and_replays() {
     founding.bodies = Some(Bodies::default());
     let mut g = founding.generate().unwrap();
     for process in g.rules.processes.values_mut() {
-        if moves(process).is_empty() {
+        if !moves(process) {
             process.period = None;
         }
     }
@@ -109,7 +109,7 @@ fn a_remembered_meal_changes_with_appetite_and_expires() {
         options
             .into_iter()
             .find_map(|(p, (score, _))| {
-                (moves(&s.sim.genesis().rules.processes[&p]) == [here]).then_some(score)
+                (destinations(&s.sim.genesis().rules.processes[&p], &s.sim.state().sites[&there]) == [here]).then_some(score)
             })
             .unwrap()
     };

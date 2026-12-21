@@ -430,7 +430,7 @@ impl Simulation {
                 continue;
             }
             let limit = self.genesis.rules.limits.events_per_advance as u64;
-            if work.represented.saturating_add(multiplicity) > limit {
+            if work.evaluations >= limit {
                 return Err(
                     "advance exceeds configured operation budget; use shorter advances".into(),
                 );
@@ -470,7 +470,7 @@ impl Simulation {
                 self.learn_from(actor, multiplicity, id, served, bettered);
             }
             work.evaluations += 1;
-            work.represented += multiplicity;
+            work.represented = work.represented.checked_add(multiplicity).ok_or("represented work overflow")?;
             if accepted {
                 work.accepted += multiplicity;
                 if let Some(target_matter) = self.watching(id, target) {

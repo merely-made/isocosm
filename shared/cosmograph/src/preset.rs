@@ -173,9 +173,13 @@ impl Preset {
     pub fn apply(self, conditions: &mut BTreeSet<Key>, sites: &mut BTreeMap<Id, Site>) {
         conditions.extend(PRESSURES.iter().map(|k| k.to_string()));
         for site in sites.values_mut() {
-            for key in PRESSURES {
-                site.conditions.insert(key.into(), self.strength(key));
-            }
+            self.apply_site(site);
+        }
+    }
+
+    pub(crate) fn apply_site(self, site: &mut Site) {
+        for key in PRESSURES {
+            site.conditions.insert(key.into(), self.strength(key));
         }
     }
 }

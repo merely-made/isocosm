@@ -5,7 +5,7 @@ use cosmograph::{Session, Command, lineage::{Review, boundary}};
 pub(crate) fn validate_question(saved: &Continuation, session: &Session) -> Result<(), String> {
     if let Some(site) = saved.founding_site {
         if !matches!(saved.phase, LoopPhase::Watching | LoopPhase::NewWorldRequested | LoopPhase::WorldEnded)
-            || !session.sim.state().sites.contains_key(&site) || saved.watched_critter.is_some()
+            || session.sim.site(site).is_err() || saved.watched_critter.is_some()
             || session.sim.plays(saved.participant).is_some()
             || session.entries.iter().any(|entry| matches!(&entry.command,
                 Command::Take { participant, .. } | Command::TakeAlso { participant, .. }

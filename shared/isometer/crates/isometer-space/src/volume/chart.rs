@@ -21,8 +21,8 @@ impl Tile {
     pub fn local(self, [x, z]: [i64; 2]) -> [i64; 2] {
         [0, 1].map(|i| self.origin[i] + x * self.axes[0][i] + z * self.axes[1][i])
     }
-    fn adjacent(self, chart: &Chart, delta: [i64; 2]) -> Option<Self> {
-        let n = chart.side();
+    fn adjacent(self, chart: &impl Atlas, delta: [i64; 2]) -> Option<Self> {
+        let n = chart.footprint().side as i64;
         let p = self.local(delta.map(|d| d * n + n / 2));
         let side = if p[0] < 0 {
             3
@@ -53,12 +53,17 @@ pub struct Chart {
     skeleton: BTreeMap<SiteId, Skeleton>,
     tiles: BTreeMap<[i64; 2], Tile>,
     edits: Vec<(SiteId, Edit)>,
+    contents: BTreeMap<isometer_core::VolumeRef, isometer_core::hunk::HunkContent>,
     stores: Option<BTreeMap<SiteId, SiteStore<u8>>>,
     depth: i64,
 }
 impl Chart {
     fn new(a: &impl Atlas, root: SiteId, edits: &[(SiteId, Edit)], depth: i64) -> Result<Self> {
-        Self::over(a, root, edits, None, depth)
+        Self::over(a, root, edits, None, depth, Self::local_radius(a))
+    }
+    fn local_radius(a: &impl Atlas) -> u32 {
+        let width = a.footprint().side.max(1);
+        4096u64.div_ceil(width).clamp(1, 16) as u32
     }
     fn over(
         a: &impl Atlas,
@@ -66,72 +71,96 @@ impl Chart {
         edits: &[(SiteId, Edit)],
         stores: Option<&BTreeMap<SiteId, SiteStore<u8>>>,
         depth: i64,
+        radius: u32,
     ) -> Result<Self> {
-        let mut skeleton = BTreeMap::new();
-        for id in a.sites() {
-            skeleton.insert(
-                id,
-                Skeleton {
-                    seed: a.terrain_seed(id)?,
-                    elevation: a.elevation(id)?,
-                    relief: a.relief(id)?,
-                    water: a.water(id)?,
-                    borders: std::array::from_fn(|i| a.border(id, i as u8)),
-                },
-            );
-        }
-        let mut chart = Self {
-            seed: a.seed(),
-            footprint: a.footprint(),
-            materials: a.materials()?,
-            skeleton,
-            tiles: BTreeMap::new(),
-            edits: edits.to_vec(),
-            stores: stores.cloned(),
-            depth,
-        };
+        let mut tiles = BTreeMap::new();
+        let radius = i64::from(radius);
         let first = Tile {
             site: root,
             origin: [0; 2],
             axes: [[1, 0], [0, 1]],
         };
-        chart.tiles.insert([0; 2], first);
+        tiles.insert([0; 2], first);
         let mut queue = VecDeque::from([([0; 2], first)]);
         let mut placed = BTreeSet::from([root]);
         const STEPS: [[i64; 2]; 4] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
         while let Some(([x, z], tile)) = queue.pop_front() {
             for [dx, dz] in STEPS {
                 let pos = [x + dx, z + dz];
-                if chart.tiles.contains_key(&pos) {
+                if pos[0].abs() > radius || pos[1].abs() > radius || tiles.contains_key(&pos) {
                     continue;
                 }
-                let Some(next) = tile.adjacent(&chart, [dx, dz]) else {
+                let Some(next) = tile.adjacent(a, [dx, dz]) else {
                     continue;
                 };
                 if placed.contains(&next.site) {
                     continue;
                 }
                 if STEPS.iter().any(|&[dx, dz]| {
-                    chart
-                        .tiles
+                    tiles
                         .get(&[pos[0] + dx, pos[1] + dz])
-                        .is_some_and(|other| next.adjacent(&chart, [dx, dz]) != Some(*other))
+                        .is_some_and(|other| next.adjacent(a, [dx, dz]) != Some(*other))
                 }) {
                     continue;
                 }
                 placed.insert(next.site);
-                chart.tiles.insert(pos, next);
+                tiles.insert(pos, next);
                 queue.push_back((pos, next));
             }
         }
-        Ok(chart)
+        let mut required = placed.clone();
+        for &site in &placed {
+            for corner in 0..4 {
+                required.extend(a.corner_class(site, corner).iter().map(|k| k.site));
+            }
+        }
+        let mut contents = BTreeMap::new();
+        let mut local_edits = Vec::new();
+        for (site, edit) in edits {
+            if !placed.contains(site) && !(0..4).any(|k|
+                a.border(*site, k).is_some_and(|(to, _)| placed.contains(&to))
+            ) {
+                continue;
+            }
+            required.insert(*site);
+            if let crate::Shape::Content { content, .. } = &edit.shape
+                && let std::collections::btree_map::Entry::Vacant(slot) = contents.entry(*content)
+            {
+                slot.insert(crate::Shape::resolve(a, content)?.clone());
+            }
+            local_edits.push((*site, edit.clone()));
+        }
+        let mut skeleton = BTreeMap::new();
+        for id in required {
+            skeleton.insert(id, Skeleton {
+                seed: a.terrain_seed(id)?,
+                elevation: a.elevation(id)?,
+                relief: a.relief(id)?,
+                water: a.water(id)?,
+                borders: std::array::from_fn(|i| a.border(id, i as u8)),
+            });
+        }
+        let stores = stores.map(|all| placed.iter().filter_map(|id| {
+            all.get(id).map(|store| (*id, store.clone()))
+        }).collect());
+        Ok(Self {
+            seed: a.seed(),
+            footprint: a.footprint(),
+            materials: a.materials()?,
+            skeleton,
+            tiles,
+            edits: local_edits,
+            contents,
+            stores,
+            depth,
+        })
     }
     pub fn side(&self) -> i64 {
         self.footprint.side as i64
     }
     pub fn ground_site(&self, cell: [i64; 2]) -> Option<SiteId> {
         let side = self.side();
-        self.tile(cell.map(|v| (v + side / 2).div_euclid(side)))
+        self.tile(cell.map(|v| ((i128::from(v) + i128::from(side / 2)).div_euclid(i128::from(side))) as i64))
             .map(|tile| tile.site)
     }
     pub fn tile(&self, pos: [i64; 2]) -> Option<Tile> {
@@ -148,6 +177,9 @@ impl Chart {
             .map(|(&p, &v)| (p, v))
     }
     pub fn volume(&self, site: SiteId) -> Result<Volume> {
+        if !self.tiles.values().any(|tile| tile.site == site) {
+            return Err("a volume outside the requested chart".into());
+        }
         if let Some(stores) = &self.stores {
             let none = crate::store::empty(0);
             let store = stores.get(&site).unwrap_or(&none);
@@ -175,16 +207,19 @@ impl Atlas for Chart {
         self.skeleton.keys().copied().collect()
     }
     fn terrain_seed(&self, s: SiteId) -> Result<u64> {
-        Ok(self.skeleton[&s].seed)
+        Ok(self.skeleton.get(&s).ok_or("site outside the chart")?.seed)
     }
     fn elevation(&self, s: SiteId) -> Result<i64> {
-        Ok(self.skeleton[&s].elevation)
+        Ok(self.skeleton.get(&s).ok_or("site outside the chart")?.elevation)
     }
     fn relief(&self, s: SiteId) -> Result<i64> {
-        Ok(self.skeleton[&s].relief)
+        Ok(self.skeleton.get(&s).ok_or("site outside the chart")?.relief)
     }
     fn water(&self, s: SiteId) -> Result<i64> {
-        Ok(self.skeleton[&s].water)
+        Ok(self.skeleton.get(&s).ok_or("site outside the chart")?.water)
+    }
+    fn content(&self, key: isometer_core::VolumeRef) -> Option<&isometer_core::hunk::HunkContent> {
+        self.contents.get(&key)
     }
     fn materials(&self) -> Result<Materials> {
         Ok(self.materials)
@@ -214,12 +249,22 @@ impl Volume {
         depth: i64,
         stores: &BTreeMap<SiteId, SiteStore<u8>>,
     ) -> Result<Self> {
+        Self::charted_region(a, site, depth, stores, Chart::local_radius(a))
+    }
+
+    pub fn charted_region(
+        a: &impl Atlas,
+        site: SiteId,
+        depth: i64,
+        stores: &BTreeMap<SiteId, SiteStore<u8>>,
+        radius: u32,
+    ) -> Result<Self> {
         let side = a.footprint().side as i64;
         let none = crate::store::empty(0);
         let store = stores.get(&site).unwrap_or(&none);
         let mut volume = Self::paged_stored(a, site, [0; 2], [side; 2], depth, store)?;
         if a.footprint().sides == 4 {
-            volume.chart = Some(Arc::new(Chart::over(a, site, &[], Some(stores), depth)?));
+            volume.chart = Some(Arc::new(Chart::over(a, site, &[], Some(stores), depth, radius)?));
         }
         Ok(volume)
     }

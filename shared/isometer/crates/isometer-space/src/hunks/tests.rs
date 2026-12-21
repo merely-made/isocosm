@@ -66,7 +66,7 @@ fn resting(
     let mut lift = i64::MIN;
     for s in around(grid, site) {
         let rule = SiteRule::of(grid, s).unwrap();
-        for (at, _) in cells_in(grid, s, site, footprint(&hunk).unwrap(), content) {
+        for (at, _) in cells_in(grid, s, site, footprint(&hunk).unwrap(), content).unwrap() {
             if (0..side).contains(&at[0]) && (0..side).contains(&at[2]) {
                 lift = lift.max(rule.top(at[0], at[2]) + 1 - at[1]);
             }
@@ -295,7 +295,7 @@ fn overlapping_resting_footprints_are_refused_across_a_border_too() {
         sunk.placement.at[1] -= 2 * MOTION_SCALE
             + i64::from(content.size.iter().max().copied().unwrap()) * MOTION_SCALE;
         assert!(admit(&grid, 0, &stores, &tables, &sunk, &content).is_err());
-        let copies = reaching(&grid, 1, &[(0, footprint(&a).unwrap())]);
+        let copies = reaching(&grid, 1, &[(0, footprint(&a).unwrap())]).unwrap();
         if let Some(Edit {
             shape: Shape::Content { at, rotation, .. },
             ..

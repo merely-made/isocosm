@@ -1,6 +1,14 @@
 use crate::{Result, population::Population, schema::*, simulation::{Simulation, Work}};
 use std::collections::{BTreeMap, BTreeSet};
 
+impl crate::rules::Process {
+    pub(crate) fn departures(&self) -> impl Iterator<Item = &crate::rules::Effect> {
+        self.commitments.iter().chain(&self.effects).filter(|e| e.travels())
+            .chain(self.risk.iter().flat_map(|r| &r.effects)
+                .filter(|e| matches!(e, crate::rules::Effect::Cross { .. })))
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Journeys {
     due: BTreeSet<(Tick, Id)>,
@@ -109,9 +117,9 @@ impl Simulation {
                 return Err("journey clock differs from saved authority".into());
             }
             let arrivals = work.arrivals.checked_add(count).ok_or("arrival work overflow")?;
-            if !self.state.sites.contains_key(&journey.to) { return Err("journey destination absent".into()); }
-            self.state.tick = tick;
             if let Some(j) = &mut self.journal { j.group(first, Some(group)); }
+            self.retain_site(journey.to)?;
+            self.state.tick = tick;
             let entity = self.state.population.groups.get_mut(&first).unwrap().entity_mut();
             if self.state.movement.routed() {
                 crate::knowing::routes::arrive(entity, journey)?;
@@ -134,14 +142,11 @@ impl Simulation {
 
     pub(crate) fn route_ready(&self, actor: Id, p: &crate::rules::Process) -> bool {
         if self.state.movement.immediate() { return true; }
-        let moves = p.commitments.iter().chain(&p.effects).filter_map(|e| match e {
-            crate::rules::Effect::Move { destination, via }
-                | crate::rules::Effect::MovePaced { destination, via, .. } => Some((*destination, *via)), _ => None,
-        }).collect::<Vec<_>>();
-        if moves.is_empty() { return true; }
+        let mut moves = p.departures().peekable();
+        if moves.peek().is_none() { return true; }
         let Some(body) = self.body_at_start(actor) else { return false; };
-        let Some(from) = body.resident_site() else { return false; };
-        self.site_at_start(from).is_some_and(|s| moves.iter().all(|(to, via)| route_for(body, s, *to, *via).is_some()))
+        let Some(site) = body.resident_site().and_then(|id| self.site_at_start(id)) else { return false; };
+        moves.all(|e| e.passage(site).is_some_and(|(to, via)| route_for(body, site, to, via).is_some()))
     }
 }
 

@@ -43,7 +43,7 @@ pub fn support<A: Atlas + ?Sized>(
     let m = a.materials()?;
     let empty = store::empty(0);
     for s in around(a, site) {
-        let own: BTreeSet<[i64; 3]> = cells_in(a, s, site, edit.clone(), content)
+        let own: BTreeSet<[i64; 3]> = cells_in(a, s, site, edit.clone(), content)?
             .into_iter()
             .map(|(c, _)| c)
             .collect();

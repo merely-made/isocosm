@@ -47,14 +47,16 @@ fn repeated_crossings_are_refused() {
 #[test]
 fn each_parallel_route_has_its_own_act_and_records_its_border() {
     let g = torus(1, true);
-    let moves: Vec<_> = g.rules.processes.values().filter_map(|p| p.effects.iter().find_map(|e| match e {
-        Effect::Move { destination: 3, via } if p.id.starts_with("move:0-") => Some((p.id.clone(), *via)),
-        _ => None,
-    })).collect();
+    let moves: Vec<_> = g.rules.processes.values().filter_map(|p| {
+        p.effects.iter().find_map(|e| {
+            let (to, via) = e.passage(&g.sites[&0])?;
+            (to == 3).then_some((p.id.clone(), via))
+        })
+    }).collect();
     assert_eq!(moves.len(), 2, "{moves:?}");
-    assert!(moves.iter().all(|(id, via)| via.is_some_and(|side| id == &format!("move:0-3-{side}"))), "{moves:?}");
-    assert!(g.rules.processes.values().any(|p| p.effects.iter()
-        .any(|e| matches!(e, Effect::Move { destination: 1, via: None })) && p.id == "move:0-1"));
+    assert!(moves.iter().all(|(id, via)| via.is_some_and(|side| id == &format!("move:side-{side}"))));
+    assert_eq!(g.rules.processes.values().filter(|p| p.effects.iter().any(|e| matches!(e, Effect::Cross { .. }))).count(), 4);
+    assert_eq!(g.rules.processes["move:side-1"].effects[0].passage(&g.sites[&0]), Some((1, Some(1))));
     let sim = Simulation::new(g.clone(), Execution::Grouped).unwrap();
     assert_eq!(sim.state().movement, Movement::Routed);
     let site = &g.sites[&0];

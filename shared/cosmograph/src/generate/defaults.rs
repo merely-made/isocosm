@@ -7,6 +7,7 @@ impl Default for Founding {
             seed: 1,
             sites: 6,
             population: 256,
+            density: None,
             lineages: 4,
             cohort_size: 32,
             stock_min: 8,

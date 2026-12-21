@@ -220,7 +220,7 @@ impl Founding {
                 p.lineage = p.lineage.min(f.lineages - 1);
             }
         }
-        if f.lineages != 0 && (self.population < u64::from(f.lineages) || self.cohort_size == 0) {
+        if f.lineages != 0 && ((self.density.is_none() && self.population < u64::from(f.lineages)) || self.cohort_size == 0) {
             return Err(format!(
                 "starting population must cover all {} body lineages",
                 f.lineages

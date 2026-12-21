@@ -21,6 +21,7 @@ impl Simulation {
         let wide = u128::from(amount);
         let conserved = self.conserved.checked_add(wide).ok_or("matter overflow")?;
         let issued = self.issued.checked_add(wide).ok_or("matter overflow")?;
+        self.retain_site(site)?;
         let s = self.state.sites.get_mut(&site).ok_or("unknown site")?;
         credit(&mut s.accounts, account, amount)?;
         (self.conserved, self.issued) = (conserved, issued);

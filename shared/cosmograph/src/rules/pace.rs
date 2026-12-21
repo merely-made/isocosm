@@ -91,7 +91,7 @@ impl Rules {
     }
     pub fn paced_route(&self, process: &str, destination: Id) -> Result<(&Key, &PaceProfile, Option<u8>)> {
         fn moves(effect: &Effect) -> bool {
-            matches!(effect, Effect::Move { .. } | Effect::MovePaced { .. })
+            effect.travels()
                 || effect.branches().any(moves)
         }
         let process = self.processes.get(process).ok_or("unknown movement process")?;

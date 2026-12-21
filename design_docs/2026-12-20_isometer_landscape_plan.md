@@ -1,6 +1,6 @@
 # Isometer: voxel landscapes from hand to horizon
 
-**Status · 2026-12-20:** plan for the Isocosm table, Mesocosm and Eponym.
+**Status · 2026-12-21:** in progress for the Isocosm table, Mesocosm and Eponym.
 Playable scale, memory priority, terrain inhabitants, a shared 3D look,
 sea height and a local follow cut are ruled. The replacements below are
 engineering recommendations.
@@ -34,6 +34,14 @@ engineering recommendations.
 - **D7, suggested sea height (2026-12-20), refines D5; promoted to case 1413.** Sample one seed-chosen site's smoothed elevation on the final grid. Leave a supplied level alone.
 
   Links: area World generation · draws on 1413 · summary Suggest a local height, independently of flooded area.
+
+- **D8, founding density (2026-12-21), refines D1; promoted to cases 1414, 1416 and 1417.** Use each lineage’s suitable area, independent of site boundaries. Doubling both dimensions quadruples the budget at equal suitability. Flooding can favour swimmers and leave a land lineage absent. Expose density and the resulting count.
+
+  Links: area World generation · draws on 1414, 1416, 1417 · summary Habitat and player-set density determine starting lives.
+
+- **D9, inherited suitability (2026-12-21), refines D8; promoted to cases 1418 and 1419.** Generate and edit gas exchange, support and tolerance of immersion. Derive which habitat the lineage can use. A sea edit cannot change its biology.
+
+  Links: area Bodies and anatomy · draws on 1418, 1419 · summary A body's traits determine suitable habitat rather than a separate label.
 
 ## Which architecture to build
 
@@ -118,6 +126,15 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-21.** The D1 span hit three independent enumerations:
+  [grid layout](../shared/cosmograph/src/map/grid.rs), one inert entity
+  per address in [founding](../shared/cosmograph/src/generate.rs), and
+  [chart construction](../shared/isometer/crates/isometer-space/src/volume/chart.rs).
+  Require the same site recipe for the founding window and remote sites.
+  Reading a remote chart must not create a resident or change a witness.
+  Check the edited far bank on a fresh history load and across a wrap.
+  Measure the number of requested sites independently of the number saved.
 
 **2026-12-20 · A distant page can be cheaper to trace.** A fixed-output
 comparison using [Isometer's greedy mesher](../shared/isometer/crates/isometer-mesh/src/greedy.rs)
@@ -922,6 +939,77 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-21 · Cliff accounting.** [Cliff totals](../shared/isometer/crates/isometer-space/src/lift/cliff.rs)
+  were walking 4,095 × 8,192 positions per cliff on a full-size site.
+  Flat worlds missed the cost. The horizontal interior has constant
+  width. The boundary row belongs to only two of the four orientations.
+  Pair the integer heights at inward offsets corresponding to k and
+  m−k on the ramp of run m. Each pair sums to the drop less one unless
+  the division is exact; there are gcd(drop, m)−1 exact interior offsets.
+  This gives the same correction to the site's mean without visiting the
+  columns. Check against every column on small sites and the complete
+  edge profile on a 65,536-cell side. With the same 1,050 groups in
+  513 held sites (full-span seed 1403), spatial templates fell from
+  1,241.57 to 12.39 seconds unoptimized. Settlement also stopped
+  asking for an exact site classification before sampling. In all,
+  founding fell from 1,432.93 to 14.61 seconds. These are single
+  debug runs, not a frame-time or campaign target.
+
+- **2026-12-21 · Shared ground.** The [generator](../shared/cosmograph/src/map/grid.rs)
+  now builds the terrain by address. A 16,384 × 16,384 grid at 65,536 cells
+  per site edge spans 2³⁰ cells horizontally. Vertical cell coordinates are
+  −536,870,912 through 536,870,911. A grid crossing resolves one of four
+  sides at the departure site. Opposite sides leading to the same place
+  remain distinct. Graph worlds with authored destinations keep their
+  actual routes. The [address tests](../shared/cosmograph/src/map/regions.rs)
+  exercise folded, bounded and wrapping edges, remote edits at both vertical
+  extremes, arrivals, two successive trips into unseen ground, bad edits,
+  save, restore, undo and branching. A chart requests neighbours and a
+  lattice halo; merely looking cannot add a site to the simulation.
+  The test with 256 body founders retained 263–264 sites as the grid grew
+  from 1,024 to 268,435,456 sites. A remote store and the journal still
+  grow with edits. Travel retains visited records. This is not bounded
+  eviction of the changed world, continuous long-distance navigation or
+  a demonstration of a playable camera at every scale.
+
+- **2026-12-21 · Using founding.** In Mesocosm, open **World conditions**.
+  Set **Sites across**, **Sites deep** and **Site width** separately. A
+  folded planet takes 3n by 2n sites. For the square full span use a plane
+  or torus, 16,384 in both fields and double the width to 65,536 cells.
+  **Sea height** is signed, in cells. **Project founding** applies the
+  settings. **Show site map** offers an eight-by-eight neighbourhood and
+  **Go to site** accepts a zero-based site number in row order. This
+  founder's view is not the player's route knowledge.
+  The [full-span editor test](../mesocosm/crates/mesocosm-genet/src/app/bench/founding/extent.rs)
+  projects the map, visits 268,435,455 without changing the world
+  witness, opens that site alone in the runtime from the saved game,
+  rejects 268,435,456 and reopens the same recipe. It uses a fixed
+  population, separate from the [density measurement](2026-12-14_cosmograph_simplification_plan.md#progress).
+  **Founding density** specifies the number of bodies per area printed
+  above it. **Lineage body maps** changes gas exchange, support and
+  immersion independently. Read the resulting habitat and the previous
+  projection's count before projecting again. A combination can have no
+  usable habitat. An authored fixed count is distinct from a density.
+  Surface colonies and terrain-shaping lineages are not body founders.
+  Mixed regions use a deterministic sample, not exact coverage. The sea
+  report gives rigorous limits and can be broad for unexamined terrain.
+
+- **2026-12-21 · Atlas cost.** [Seiche be5f339](https://github.com/merely-made/seiche/commit/be5f33947fad12747e9a167e71c9cf7fe1b763fb)
+  and [Isometer's retained reader](../shared/isometer/crates/isometer-lens/src/tracer/residency.rs)
+  replace the whole-atlas copy. A four-byte edit with a live earlier
+  reader now asks for 4,096 extra retained bytes, 4,096 scratch and 4
+  upload (8,196 total), versus 393,216 retained before. On an RTX 4060
+  Laptop Vulkan run, publication took 896 µs. The old image held; 184
+  pixels changed in the new image, replay agreed and a stale epoch failed.
+  Releasing the old reader returned growth to zero. These are operation
+  costs, not driver high-water memory or sustained game frame time.
+  [Band admission](../shared/isometer/src/scene/bands.rs) spends actual
+  atlas rows jointly rather than splitting bytes in half. The pressure
+  test reduced radius 48 to 16, from 3,276,800 + 917,504 bytes to
+  131,072 + 131,072, with three sites still represented. Below the
+  simultaneous minimum, admission reports the shortfall. The full retained
+  region scheduler, material treatment and follow cut remain open.
 
 - **2026-12-20 · resident-ground verification.** In the
   [device exercise](../shared/isometer/crates/isometer-lens/examples/resident_ground.rs)

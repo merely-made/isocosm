@@ -55,7 +55,7 @@ pub(crate) struct Journal {
     next_id: Id,
     notes: usize,
     groups: BTreeMap<Id, Option<Cohort>>,
-    sites: BTreeMap<Id, Site>,
+    sites: BTreeMap<Id, Option<Site>>,
     relations: BTreeMap<Relation, bool>,
     polities: BTreeSet<Id>,
     changed_polities: BTreeMap<Id, Polity>,
@@ -111,7 +111,10 @@ impl Journal {
         }
     }
     pub(crate) fn site(&mut self, id: Id, was: &Site) {
-        self.sites.entry(id).or_insert_with(|| was.clone());
+        self.sites.entry(id).or_insert_with(|| Some(was.clone()));
+    }
+    pub(crate) fn new_site(&mut self, id: Id) {
+        self.sites.entry(id).or_insert(None);
     }
     pub(crate) fn relation(&mut self, relation: &Relation, held: bool) {
         self.relations.entry(relation.clone()).or_insert(held);
@@ -157,7 +160,12 @@ impl Journal {
                 None => s.population.groups.remove(&first),
             };
         }
-        s.sites.extend(self.sites);
+        for (id, previous) in self.sites {
+            match previous {
+                Some(site) => s.sites.insert(id, site),
+                None => s.sites.remove(&id),
+            };
+        }
         for (relation, held) in self.relations {
             if held {
                 s.relations.insert(relation);

@@ -294,30 +294,19 @@ fn media(g: &mut Genesis) {
 fn leaving(g: &mut Genesis, i: u32, maturity: Tick, day: Tick, time: RoleTime) -> Result<()> {
     let lineage = format!("lineage:{i}");
     let mut moves = Vec::new();
-    for (&id, site) in &mut g.sites {
-        let here: Key = format!("site:{id}");
-        site.conditions.insert(here.clone(), 1);
-        g.rules.conditions.insert(here.clone());
-        for route in &site.routes {
-            let parallel = site.routes.iter().filter(|r| r.to == route.to).count() > 1;
-            let via = route.border.map(|b| b.side).filter(|_| parallel);
-            let name = match via {
-                Some(side) => format!("move:{id}-{}-{side}/{lineage}", route.to),
-                None => format!("move:{id}-{}/{lineage}", route.to),
-            };
-            let mut p = process(&name, Causation::Transition, vec![]);
-            p.requires.extend([
-                Query::Trait { who: Binding::Actor, key: format!("ability:cycle-{i}") },
-                Query::Condition { key: here.clone(), at_least: 1 },
-                Query::Age { at_least: maturity },
-                Query::Members { among: BTreeSet::from([lineage.clone()]), at_least: time.crowd },
-            ]);
-            p.risk = Some(Risk { per_million: time.leave, aging: None,
-                effects: vec![Effect::Move { destination: route.to, via }] });
-            p.period = Some(day);
-            p.priority = 45;
-            moves.push(p);
-        }
+    for path in g.passages() {
+        let name = format!("{}/{lineage}", path.name);
+        let mut p = process(&name, Causation::Transition, vec![]);
+        p.requires.push(Query::Trait { who: Binding::Actor, key: format!("ability:cycle-{i}") });
+        p.requires.extend(path.origin);
+        p.requires.extend([
+            Query::Age { at_least: maturity },
+            Query::Members { among: BTreeSet::from([lineage.clone()]), at_least: time.crowd },
+        ]);
+        p.risk = Some(Risk { per_million: time.leave, aging: None, effects: vec![path.step] });
+        p.period = Some(day);
+        p.priority = 45;
+        moves.push(p);
     }
     if g.rules.processes.len() + moves.len() > g.rules.limits.processes {
         return Err("a walker's move per route exceeds the world's process limit".into());

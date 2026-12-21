@@ -127,7 +127,7 @@ impl Runtime {
         }
         let sites = &session.sim.state().sites;
         let site = site.or_else(|| sites.keys().next().copied()).ok_or("founding has no site to watch")?;
-        if !sites.contains_key(&site) { return Err(format!("World has no site {site} to watch")); }
+        if session.sim.site(site).is_err() { return Err(format!("World has no site {site} to watch")); }
         session.command(cosmograph::Command::Join)?;
         let mut runtime = Self::resume_session(session, mode.unwrap_or(Mode::Creative),
             Pace { round: 1, scoring: 6 }, ticks_per_second)?;

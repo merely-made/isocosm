@@ -88,22 +88,22 @@ pub(crate) fn runs(shape: &Shape, x: i64, z: i64) -> Vec<[i64; 2]> {
 
 fn sphere(c: [i64; 3], r: u64, x: i64, z: i64) -> Option<[i64; 2]> {
     let (dx, dz) = (
-        i128::from(2 * x + 1 - 2 * c[0]),
-        i128::from(2 * z + 1 - 2 * c[2]),
+        2 * (i128::from(x) - i128::from(c[0])) + 1,
+        2 * (i128::from(z) - i128::from(c[2])) + 1,
     );
     let r2 = 2 * i128::from(r);
     let k = r2 * r2 - dx * dx - dz * dz;
     if k < 0 {
         return None;
     }
-    let m = isqrt(k as u128) as i64;
-    let y0 = (2 * c[1] - m).div_euclid(2);
-    let y1 = (2 * c[1] + m - 1).div_euclid(2) + 1;
+    let m = isqrt(k as u128) as i128;
+    let y0 = i64::try_from((2 * i128::from(c[1]) - m).div_euclid(2)).ok()?;
+    let y1 = i64::try_from((2 * i128::from(c[1]) + m - 1).div_euclid(2) + 1).ok()?;
     (y0 < y1).then_some([y0, y1])
 }
 
 fn capsule(a: [i64; 3], b: [i64; 3], r: u64, x: i64, z: i64) -> Option<[i64; 2]> {
-    let d = [0, 1, 2].map(|k| i128::from(2 * (b[k] - a[k])));
+    let d = [0, 1, 2].map(|k| 2 * (i128::from(b[k]) - i128::from(a[k])));
     let den: i128 = d.iter().map(|v| v * v).sum();
     if den == 0 {
         return sphere(a, r, x, z);
@@ -111,7 +111,7 @@ fn capsule(a: [i64; 3], b: [i64; 3], r: u64, x: i64, z: i64) -> Option<[i64; 2]>
     let r2 = 2 * i128::from(r);
     let limit = r2 * r2 * den;
     let g = |y: i64| -> i128 {
-        let p = [2 * x + 1, 2 * y + 1, 2 * z + 1].map(i128::from);
+        let p = [x, y, z].map(|c| 2 * i128::from(c) + 1);
         let w = [0, 1, 2].map(|k| p[k] - 2 * i128::from(a[k]));
         let tn: i128 = (0..3).map(|k| w[k] * d[k]).sum();
         let ww: i128 = w.iter().map(|v| v * v).sum();
@@ -125,7 +125,9 @@ fn capsule(a: [i64; 3], b: [i64; 3], r: u64, x: i64, z: i64) -> Option<[i64; 2]>
         }
     };
     let r = r as i64;
-    let (lo, hi) = (a[1].min(b[1]) - r - 1, a[1].max(b[1]) + r + 1);
+    let lo = a[1].min(b[1]).checked_sub(r)?;
+    let hi = a[1].max(b[1]).checked_add(r)?.checked_sub(1)?;
+    if hi < lo { return None; }
     let (mut l, mut h) = (lo, hi);
     while l < h {
         let m = l + (h - l) / 2;

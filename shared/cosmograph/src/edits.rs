@@ -11,10 +11,17 @@ impl Simulation {
 
     pub(crate) fn admit(&self, site: Id, edit: &Edit) -> Result<()> {
         let atlas = self.atlas()?;
-        if !self.state.sites.contains_key(&site) {
+        if !self.state.sites.contains_key(&site) && !self.genesis.contains_site(site) {
             return Err("unknown site".into());
         }
         edit.check(&atlas)?;
+        if self.genesis.grid().is_some() {
+            let [lo, hi] = edit.shape.extent(&atlas)?;
+            let edge = crate::map::WORLD_SPAN / 2;
+            if lo[1] < -edge || hi[1] > edge || lo[1] >= edge {
+                return Err("edit exceeds the playable height".into());
+            }
+        }
         if let Op::Fill(id) = edit.op
             && (usize::from(id) >= self.genesis.world.materials.len() || id == atlas.materials()?.air)
         {

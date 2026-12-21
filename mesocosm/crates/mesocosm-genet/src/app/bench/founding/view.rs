@@ -2,6 +2,7 @@ use super::{Bench, Child, Page, Panel, Version};
 use crate::app::bench::sim::{button, founding_input as input};
 use cambium::{clickable, el, focusable, text};
 
+mod adaptations;
 mod anatomy;
 mod growth;
 mod worldgen;
@@ -77,9 +78,20 @@ fn world(p: &Panel, out: &mut Vec<Child>) {
         }
     }
     worldgen::settings(p,out);
+    if let Some(density) = &p.draft.density {
+        let last = &p.session.sim.genesis().population;
+        let founders: u64 = last.groups.values()
+            .filter(|group| matches!(group.entity.provenance, cosmograph::schema::Provenance::Born(_)))
+            .map(|group| group.count).sum();
+        let unit = p.draft.base_unit_micrometres as f64 / 1_000_000.;
+        out.push(words(format!(
+            "Bodies per {} suitable columns ({:.4} m²) · last projection: {founders} bodies · habitat sampled at founding",
+            density.columns, density.columns as f64 * unit * unit
+        )));
+    }
     out.push(row(vec![
         input("World seed", |b| &mut b.founding.as_mut().unwrap().seed),
-        input("Starting body population", |b| {
+        input(if p.draft.density.is_some() { "Founding density" } else { "Starting body population" }, |b| {
             &mut b.founding.as_mut().unwrap().population
         }),
         input("Founder cohort size", |b| {
@@ -104,12 +116,12 @@ fn world(p: &Panel, out: &mut Vec<Child>) {
     if let Some(cosmograph::map::Layout::Grid(grid)) = &p.draft.map {
         out.push(row(vec![
             words(format!(
-                "{} · {} sites · {} lineages",
+                "{} · {} sites · {} lineages · sea height in cells from datum",
                 small(&grid.shape),
                 p.draft.sites,
                 p.draft.lineages,
             )),
-            input("Sea height (cells above or below datum)", |b| &mut b.founding.as_mut().unwrap().sea_height),
+            input("Sea height", |b| &mut b.founding.as_mut().unwrap().sea_height),
             action(
                 if grid.shape == "shape:sphere" {
                     "Use a plane"
@@ -122,18 +134,23 @@ fn world(p: &Panel, out: &mut Vec<Child>) {
                 },
             ),
         ]));
+        out.push(row(vec![
+            input("Sites across", |b| &mut b.founding.as_mut().unwrap().columns),
+            input("Sites deep", |b| &mut b.founding.as_mut().unwrap().rows),
+            words(format!("{} × {} cells", u64::from(grid.width) * grid.side, u64::from(grid.height) * grid.side)),
+        ]));
         let millimetres = grid.side as f64 * p.draft.base_unit_micrometres as f64 / 1000.0;
         out.push(row(vec![
             words(format!("Site width {millimetres} mm")),
             action("Double site width", |p| {
                 if let Some(cosmograph::map::Layout::Grid(g)) = &mut p.draft.map {
-                    g.side = (g.side * 2).min(1 << 20);
+                    g.side = (g.side * 2).min(cosmograph::map::SITE_SIDE);
                 }
                 Ok(())
             }),
             action("Halve site width", |p| {
                 if let Some(cosmograph::map::Layout::Grid(g)) = &mut p.draft.map {
-                    g.side = (g.side / 2).max(16);
+                    g.side = (g.side / 32).max(1) * 16;
                 }
                 Ok(())
             }),
@@ -214,22 +231,22 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
         ),
     ]));
     worldgen::atlas(p,out);
-    let sites: Vec<_> = state.sites.keys().copied().collect();
-    let index = sites.iter().position(|s| *s == p.site).unwrap_or(0);
-    let previous = sites[(index + sites.len() - 1) % sites.len()];
-    let next = sites[(index + 1) % sites.len()];
+    let (previous,next) = if let Some(grid) = p.session.sim.genesis().grid() {
+        let count=u64::from(grid.width)*u64::from(grid.height);
+        ((p.site + count - 1) % count, (p.site + 1) % count)
+    } else {
+        let sites: Vec<_> = state.sites.keys().copied().collect();
+        let index = sites.iter().position(|s| *s == p.site).unwrap_or(0);
+        (sites[(index + sites.len() - 1) % sites.len()], sites[(index + 1) % sites.len()])
+    };
     out.push(row(vec![
         action("Previous site", move |p| {
-            p.site = previous;
-            p.specimen_id = None;
-            p.part_id = None;
+            p.select_site(previous);
             Ok(())
         }),
         heading(format!("Site {}", p.site)),
         action("Next site", move |p| {
-            p.site = next;
-            p.specimen_id = None;
-            p.part_id = None;
+            p.select_site(next);
             Ok(())
         }),
     ]));
@@ -263,7 +280,7 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
             }),
         ]));
     }
-    if let Some(site) = state.sites.get(&p.site) {
+    if let Ok(site) = p.session.sim.site(p.site) {
         if let Some(skel)=&p.session.sim.genesis().rules.skeleton {
             out.push(words(format!("Ground elevation {} · relief {} · water level {}",
                 site.conditions[&skel.elevation],site.conditions[&skel.relief],site.conditions[&skel.water])));

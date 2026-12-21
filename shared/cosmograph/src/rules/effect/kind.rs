@@ -55,7 +55,7 @@ impl Effect {
             Self::Relate { .. } => EffectKind::Relate,
             Self::Trait { .. } => EffectKind::Trait,
             Self::Practice { .. } => EffectKind::Practice,
-            Self::Move { .. } => EffectKind::Move,
+            Self::Move { .. } | Self::Cross { .. } => EffectKind::Move,
             Self::Note { .. } => EffectKind::Note,
             Self::Birth { .. } => EffectKind::Birth,
             Self::Bear { .. } => EffectKind::Bear,

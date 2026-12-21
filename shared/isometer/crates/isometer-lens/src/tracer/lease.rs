@@ -3,8 +3,15 @@ use modulus::BrickProjectionRevision;
 use super::types::BrickRevision;
 
 #[derive(Clone, Copy, Debug)]
+pub enum AtlasSource<'a> {
+    Buffer(&'a wgpu::Buffer),
+    #[cfg(feature = "resident-atlas")]
+    Pages(&'a conatus::resident::PagedView),
+}
+
+#[derive(Clone, Copy, Debug)]
 pub struct LeasedAtlas<'a> {
-    pub buffer: &'a wgpu::Buffer,
+    pub source: AtlasSource<'a>,
     pub offset: u64,
     pub size: u64,
     pub source_origin: [u32; 3],
@@ -17,7 +24,33 @@ pub struct LeasedAtlas<'a> {
     pub read_epoch: u64,
 }
 
-impl LeasedAtlas<'_> {
+impl<'a> LeasedAtlas<'a> {
+    #[cfg(feature = "resident-atlas")]
+    pub fn pages(
+        view: &'a conatus::resident::PagedView,
+        projection_revision: BrickProjectionRevision,
+        source_origin: [u32; 3],
+        slot_origin: [u32; 3],
+        extent: [u32; 3],
+    ) -> Option<Self> {
+        let layout = view.layout();
+        let stamp = view.stamp();
+        let lease = Self {
+            source: AtlasSource::Pages(view),
+            offset: 0,
+            size: layout.byte_len() as u64,
+            source_origin,
+            source_bytes_per_row: layout.shape[2].try_into().ok()?,
+            source_rows_per_image: layout.shape[1].try_into().ok()?,
+            slot_origin,
+            extent,
+            revision: BrickRevision(stamp.revision),
+            projection_revision,
+            read_epoch: stamp.valid_read_epoch.get(),
+        };
+        lease.fits().then_some(lease)
+    }
+
     pub fn byte_len(&self) -> u64 {
         self.extent
             .into_iter()
@@ -25,8 +58,53 @@ impl LeasedAtlas<'_> {
             .unwrap_or(u64::MAX)
     }
 
+    pub(super) fn row(&self, y: u32, z: u32, mut copy: impl FnMut(wgpu::BufferSlice<'_>)) -> bool {
+        let row = u64::from(self.source_origin[2] + z) * u64::from(self.source_rows_per_image)
+            + u64::from(self.source_origin[1] + y);
+        let start = self.offset
+            + row * u64::from(self.source_bytes_per_row)
+            + u64::from(self.source_origin[0]);
+        let width = u64::from(self.extent[0]);
+        match self.source {
+            AtlasSource::Buffer(buffer) => copy(buffer.slice(start..start + width)),
+            #[cfg(feature = "resident-atlas")]
+            AtlasSource::Pages(view) => {
+                let Ok(slices) = view.slices(start, width) else {
+                    return false;
+                };
+                slices.for_each(copy);
+            },
+        }
+        true
+    }
+
     pub fn fits(&self) -> bool {
+        let Some(limit) = self.offset.checked_add(self.size) else {
+            return false;
+        };
+        match self.source {
+            AtlasSource::Buffer(buffer) => {
+                if limit > buffer.size() || !buffer.usage().contains(wgpu::BufferUsages::COPY_SRC) {
+                    return false;
+                }
+            },
+            #[cfg(feature = "resident-atlas")]
+            AtlasSource::Pages(view) => {
+                let layout = view.layout();
+                if layout.element_type != conatus::resident::PlaneElementType::U8
+                    || limit > layout.byte_len() as u64
+                    || self.revision.0 != view.stamp().revision
+                    || self.read_epoch != view.stamp().valid_read_epoch.get()
+                    || self.source_rows_per_image as usize != layout.shape[1]
+                    || self.source_bytes_per_row as usize != layout.shape[2]
+                    || self.offset != 0
+                {
+                    return false;
+                }
+            },
+        }
         if self.extent.contains(&0)
+            || self.source_origin[2].checked_add(self.extent[2]).is_none()
             || self.source_bytes_per_row == 0
             || self.source_rows_per_image == 0
         {

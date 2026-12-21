@@ -5,16 +5,21 @@ use burn::{
     tensor::Tensor,
 };
 use conatus::resident::{
-    ChunkBounds, ChunkStamp, DirtyRegion, PlaneClass, PlaneElementType, PlaneId, RawKernelView,
-    ReadEpoch, ResidentChunk, ResidentClient,
+    ChunkBounds, ChunkStamp, DirtyRegion, PagedView, PlaneBundle, PlaneClass, PlaneId, PlaneWrite,
+    ReadEpoch, ResidentChunk, ResidentChunkError, ResidentClient,
 };
 use isometer_core::{fixtures, ground::Ground};
 use isometer_lens::{
-    BrickChange, BrickFrameInput, BrickMap, BrickProjectionRevision, BrickRevision, BrickTracer,
-    Flight, Grade, LeasedAtlas,
+    BrickChange, BrickFrameInput, BrickMap, BrickRevision, BrickTracer, Flight, Grade, LeasedAtlas,
 };
 use serde::{Deserialize, Serialize};
 
+#[path = "resident_ground/atlas.rs"]
+mod atlas;
+use atlas::{changed_texels, resident_atlas};
+
+const PAGE_BYTES: usize = 4096;
+const ATLAS: &str = "ground:atlas";
 const WIDTH: u32 = 96;
 const HEIGHT: u32 = 64;
 const SOURCE_EPOCH: u64 = 10;
@@ -54,6 +59,9 @@ struct Receipt {
     accepted_removed_voxels: u32,
     protected_previous_frame: bool,
     overlapping_atlas_bytes: u64,
+    publication_extra_bytes: u64,
+    scratch_bytes: u64,
+    publication_us: u128,
     resident_patch_bytes: usize,
     initial_resident_voxel_bytes: u64,
     committed_resident_voxel_bytes: u64,
@@ -229,76 +237,6 @@ fn accept(
     })
 }
 
-fn resident_atlas(
-    client: ResidentClient,
-    identity: &'static str,
-    values: &[u8],
-    extent: [u32; 3],
-    revision: u64,
-    read_epoch: u64,
-) -> (ResidentChunk<&'static str>, PlaneId) {
-    let shape = [extent[2] as usize, extent[1] as usize, extent[0] as usize];
-    let plane = PlaneId::new("atlas_zyx").expect("valid plane name");
-    let mut chunk = ResidentChunk::new(
-        client,
-        identity,
-        ChunkBounds {
-            origin: [0; 3],
-            extent,
-        },
-        revision,
-        ReadEpoch::new(read_epoch),
-        vec![DirtyRegion {
-            origin: [0; 3],
-            extent,
-        }],
-    );
-    chunk
-        .insert_plane(plane.clone(), PlaneClass::Exact, shape, values)
-        .expect("resident exact atlas");
-    (chunk, plane)
-}
-
-fn tracer_lease<'a>(
-    view: &'a RawKernelView,
-    projection_revision: BrickProjectionRevision,
-    atlas_extent: [u32; 3],
-    source_origin: [u32; 3],
-    slot_origin: [u32; 3],
-    extent: [u32; 3],
-) -> LeasedAtlas<'a> {
-    let lease = view.lease();
-    assert_eq!(lease.element_type, PlaneElementType::U8);
-    assert_eq!(
-        lease.shape,
-        [
-            atlas_extent[2] as usize,
-            atlas_extent[1] as usize,
-            atlas_extent[0] as usize,
-        ],
-        "the texture adapter reverses z/y/x memory shape into x/y/z extent"
-    );
-    assert!(lease.fits(), "resident atlas shape overruns its allocation");
-    let leased = LeasedAtlas {
-        buffer: lease.buffer,
-        offset: lease.offset,
-        size: lease.byte_len(),
-        source_origin,
-        source_bytes_per_row: atlas_extent[0],
-        source_rows_per_image: atlas_extent[1],
-        slot_origin,
-        extent,
-        revision: BrickRevision(lease.stamp.revision),
-        projection_revision,
-        read_epoch: lease.stamp.valid_read_epoch.get(),
-    };
-    assert!(
-        leased.copyable_into(atlas_extent),
-        "resident atlas subregion is not copyable"
-    );
-    leased
-}
-
 fn camera(ground: &Ground) -> Flight {
     let top = ground.surface(4, 4).expect("fixture column");
     Flight {
@@ -331,32 +269,38 @@ fn main() {
         BrickTracer::with_device(setup.device.clone(), setup.queue.clone(), WIDTH, HEIGHT);
 
     let initial_extent = map.atlas_extent();
-    let initial_atlas_values = map.atlas().to_vec();
     let (mut resident_atlas, atlas_plane) = resident_atlas(
         client.clone(),
-        "ground:atlas",
+        ATLAS,
         map.atlas(),
         initial_extent,
         ground.revision(),
         SOURCE_EPOCH,
     );
     let initial_atlas = resident_atlas
-        .raw_kernel_view(&atlas_plane)
-        .expect("initial raw atlas view");
+        .paged_view(&atlas_plane)
+        .expect("initial paged atlas view");
     let source = map.clone();
-    let capture_source = |tracer: &mut BrickTracer, atlas: &RawKernelView| {
+    let capture_source = |tracer: &mut BrickTracer, atlas: &PagedView| {
         tracer
             .capture(
-                BrickFrameInput::new(&source, BrickRevision(atlas.stamp().revision), &view, &grade)
-                    .with_leased_atlas(tracer_lease(
+                BrickFrameInput::new(
+                    &source,
+                    BrickRevision(atlas.stamp().revision),
+                    &view,
+                    &grade,
+                )
+                .with_leased_atlas(
+                    LeasedAtlas::pages(
                         atlas,
                         source.projection_revision(),
-                        initial_extent,
                         [0; 3],
                         [0; 3],
                         initial_extent,
-                    ))
-                    .with_expected_read_epoch(SOURCE_EPOCH),
+                    )
+                    .expect("whole atlas lease"),
+                )
+                .with_expected_read_epoch(SOURCE_EPOCH),
             )
             .expect("initial resident Ground frame")
     };
@@ -383,12 +327,7 @@ fn main() {
     assert_eq!(slots.len(), 1, "the radius-zero delta changes one brick");
     let slot = slots[0];
     let slot_origin = map.atlas_slot_origin(slot).expect("assigned atlas slot");
-    let changed_indices = initial_atlas_values
-        .iter()
-        .zip(map.atlas())
-        .enumerate()
-        .filter_map(|(index, (before, after))| (before != after).then_some(index))
-        .collect::<Vec<_>>();
+    let changed_indices = changed_texels(&source, &map, slot_origin);
     assert_eq!(
         changed_indices.len(),
         accepted.removed_voxels as usize,
@@ -415,31 +354,56 @@ fn main() {
         .compute_client()
         .memory_report(burn::cubecl::MemoryScope::Device)
         .usage();
-    resident_atlas
-        .commit_plane_patch(
-            &setup.queue,
-            &atlas_plane,
-            initial_atlas.stamp(),
-            patch_start,
-            &map.atlas()[patch_start..patch_end],
-            committed_stamp,
-            vec![DirtyRegion {
-                origin: dirty_origin,
-                extent: [1; 3],
-            }],
-        )
+    let writes = [PlaneWrite::new(
+        &atlas_plane,
+        patch_start,
+        &map.atlas()[patch_start..patch_end],
+    )];
+    let bundle = |max_extra_bytes| PlaneBundle {
+        identity: &ATLAS,
+        expected: initial_atlas.stamp(),
+        committed: committed_stamp,
+        writes: &writes,
+        dirty: vec![DirtyRegion {
+            origin: dirty_origin,
+            extent: [1; 3],
+        }],
+        max_extra_bytes,
+    };
+    let required = (2 * PAGE_BYTES + patch_end - patch_start) as u64;
+    assert_eq!(
+        resident_atlas.commit_bundle(&setup.queue, bundle(required - 1)),
+        Err(ResidentChunkError::PublicationBudget {
+            required,
+            available: required - 1
+        })
+    );
+    assert_eq!(resident_atlas.stamp(), initial_atlas.stamp());
+    assert_eq!(client.bytes_in_use(), memory_before_commit.in_use_bytes);
+    let started = std::time::Instant::now();
+    let publication = resident_atlas
+        .commit_bundle(&setup.queue, bundle(required))
         .expect("patch retained resident atlas");
-    let overlapping_atlas_bytes = client.bytes_in_use()
+    let publication_us = started.elapsed().as_micros();
+    let publication_extra_bytes = publication.working_bytes().unwrap();
+    assert_eq!(publication_extra_bytes, required);
+    let overlapping_atlas_bytes = client
+        .bytes_in_use()
         .checked_sub(memory_before_commit.in_use_bytes)
         .expect("the source is still leased");
     let committed_atlas = resident_atlas
-        .raw_kernel_view(&atlas_plane)
-        .expect("committed raw atlas view");
-    assert_ne!(initial_atlas.allocation(), committed_atlas.allocation());
+        .paged_view(&atlas_plane)
+        .expect("committed paged atlas view");
+    assert_eq!(overlapping_atlas_bytes, PAGE_BYTES as u64);
     assert_eq!(initial_atlas.stamp().revision, accepted.source_revision);
-    let mut reader = BrickTracer::with_device(setup.device.clone(), setup.queue.clone(), WIDTH, HEIGHT);
+    let mut reader =
+        BrickTracer::with_device(setup.device.clone(), setup.queue.clone(), WIDTH, HEIGHT);
     let previous = capture_source(&mut reader, &initial_atlas);
     assert_eq!(previous.diagnostics.epoch_lease_rejections, 0);
+    assert_eq!(
+        previous.diagnostics.leased_atlas_bytes,
+        source.atlas().len() as u64
+    );
     assert_eq!(previous.pixels, initial.pixels);
     drop(reader);
     drop(initial_atlas);
@@ -448,25 +412,37 @@ fn main() {
         .compute_client()
         .memory_report(burn::cubecl::MemoryScope::Device)
         .usage();
-    assert_eq!(memory_before_commit.in_use_bytes, memory_after_commit.in_use_bytes);
-    assert_eq!(memory_before_commit.allocation_count, memory_after_commit.allocation_count);
+    assert_eq!(
+        memory_before_commit.in_use_bytes,
+        memory_after_commit.in_use_bytes
+    );
+    assert_eq!(
+        memory_before_commit.allocation_count,
+        memory_after_commit.allocation_count
+    );
     assert_eq!(committed_atlas.stamp().revision, ground.revision());
     assert_eq!(
         committed_atlas.stamp().valid_read_epoch.get(),
         COMMITTED_EPOCH
     );
+    let committed_slot = LeasedAtlas::pages(
+        &committed_atlas,
+        map.projection_revision(),
+        slot_origin,
+        slot_origin,
+        [8; 3],
+    )
+    .expect("committed slot lease");
+    let forged = LeasedAtlas {
+        read_epoch: SOURCE_EPOCH,
+        ..committed_slot
+    };
+    assert!(!forged.fits());
     let committed = tracer
         .capture(
             BrickFrameInput::new(&map, BrickRevision(ground.revision()), &view, &grade)
                 .changed(BrickChange::Slots(&slots))
-                .with_leased_atlas(tracer_lease(
-                    &committed_atlas,
-                    map.projection_revision(),
-                    initial_extent,
-                    slot_origin,
-                    slot_origin,
-                    [8; 3],
-                ))
+                .with_leased_atlas(committed_slot)
                 .with_expected_read_epoch(COMMITTED_EPOCH),
         )
         .expect("committed resident Ground frame");
@@ -510,14 +486,7 @@ fn main() {
         .capture(
             BrickFrameInput::new(&map, BrickRevision(ground.revision()), &view, &grade)
                 .changed(BrickChange::Slots(&slots))
-                .with_leased_atlas(tracer_lease(
-                    &committed_atlas,
-                    map.projection_revision(),
-                    initial_extent,
-                    slot_origin,
-                    slot_origin,
-                    [8; 3],
-                ))
+                .with_leased_atlas(committed_slot)
                 .with_expected_read_epoch(COMMITTED_EPOCH + 1),
         )
         .expect("mismatched epoch frame");
@@ -567,6 +536,9 @@ fn main() {
             accepted_removed_voxels: accepted.removed_voxels,
             protected_previous_frame: previous.pixels == initial.pixels,
             overlapping_atlas_bytes,
+            publication_extra_bytes,
+            scratch_bytes: publication.scratch,
+            publication_us,
             resident_patch_bytes: patch_end - patch_start,
             initial_resident_voxel_bytes: initial.diagnostics.leased_atlas_bytes,
             committed_resident_voxel_bytes: committed.diagnostics.leased_atlas_bytes,

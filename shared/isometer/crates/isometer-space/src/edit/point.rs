@@ -34,7 +34,7 @@ fn held(shape: &Shape, content: Option<&HunkContent>, p: [i128; 3], s: i128) -> 
             let cell = p.map(|c| c.div_euclid(2 * s));
             let cell = [0, 1, 2].map(|k| i64::try_from(cell[k]).ok());
             let cell = [cell[0]?, cell[1]?, cell[2]?];
-            let v = source(*at, *rotation, *flipped, cell);
+            let v = source(*at, *rotation, *flipped, cell)?;
             let within = (0..3).all(|k| (0..i64::from(content.size[k])).contains(&v[k]));
             Some(within && content.get(v.map(|c| c as u32)) != isometer_core::ground::AIR)
         },
@@ -90,8 +90,8 @@ fn sphere(c: [i64; 3], r: u64, p: [i128; 3], s: i128) -> Option<bool> {
 }
 
 fn capsule(a: [i64; 3], b: [i64; 3], r: u64, p: [i128; 3], s: i128) -> Option<bool> {
-    let d = [0, 1, 2].map(|k| 2 * i128::from(b[k] - a[k]));
-    let den: i128 = d.iter().map(|v| v * v).sum();
+    let d = [0, 1, 2].map(|k| 2 * (i128::from(b[k]) - i128::from(a[k])));
+    let den = d.iter().try_fold(0i128, |sum, v| sum.checked_add(v.checked_mul(*v)?))?;
     if den == 0 {
         return sphere(a, r, p, s);
     }
@@ -118,12 +118,12 @@ fn wall(
     p: [i128; 3],
     s: i128,
 ) -> Option<bool> {
-    let d = [2 * i128::from(b[0] - a[0]), 2 * i128::from(b[2] - a[2])];
+    let d = [0, 2].map(|k| 2 * (i128::from(b[k]) - i128::from(a[k])));
     let w = [
         p[0] - 2 * i128::from(a[0]) * s,
         p[2] - 2 * i128::from(a[2]) * s,
     ];
-    let mut den = d[0] * d[0] + d[1] * d[1];
+    let mut den = d[0].checked_mul(d[0])?.checked_add(d[1].checked_mul(d[1])?)?;
     let tn = if den == 0 {
         den = 1;
         0
@@ -143,7 +143,7 @@ fn wall(
     let base = (2 * i128::from(a[1]))
         .checked_mul(s)?
         .checked_mul(den)?
-        .checked_add(2 * tn.checked_mul(i128::from(b[1] - a[1]))?)?;
+        .checked_add(tn.checked_mul(2 * (i128::from(b[1]) - i128::from(a[1])))?)?;
     let top = base.checked_add((2 * i128::from(height)).checked_mul(s)?.checked_mul(den)?)?;
     let y = p[1].checked_mul(den)?;
     Some(base <= y && y < top)
