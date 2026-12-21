@@ -523,6 +523,15 @@ it. The signed governance binding retains the selected rule.
 
 ## Findings
 
+**2026-12-20 · Repeated edition prefixes.** On retained Pathfinder
+campaign copies the log within each successive edition section was the
+previous prefix plus new rows. Preserving the other fields and folding
+only those rows reconstructed every compared section; deliberately losing
+a prior row broke equality. This is a comparison of decoded section content
+from [Family records](../crates/isonetry/src/family.rs), not a replacement
+encoding or evidence of crash safety. Never assume every future operation
+is append-only; represent replacements and forks explicitly.
+
 - **2026-12-20.** `crates/isocosm-native/src/ruleset.rs` refuses at 4,096 log rows. `crates/isonetry/src/family.rs::section_diff` replaces changed bytes wholesale. `family/ledger.rs` caps the file by default and `family/durable.rs` publishes by replacement. A retained PF2e file had prefix histories rather than independent additions. `shared/cosmograph/src/history.rs` checkpoints include verification data; normal replay reconstructs from genesis.
 - 2026-12-12: the same `.family` ledger format now confirms the staging and
   publication operations before reporting acceptance. `cosmograph-host/src/file_save.rs`

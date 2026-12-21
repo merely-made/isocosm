@@ -64,7 +64,7 @@ Looking at the far shore does not wake its soil or create its inhabitants.
 | Essential for scale | Repeated framing, equal band allocation and global coarsening → Bonsai's independently refinable terrain with a joint foreground and horizon reservation | Spend detail where it removes visible error. An expensive valley should not reduce the detail in a doorway. |
 | Essential for sustained motion | Discovering changes by rescanning, rebuilding pointer boxes and copying maps → Svet's change cursors, moving frontier and bounded queues | A one-page step mostly reuses the previous view. Workers must produce the pages the GPU will actually show. |
 | Essential for play | Whole-space copies for rollback and replay from genesis for routine opening → touched-page transactions, sleep/wake scheduling and resumable snapshots | Simulation and history can make a sparse renderer irrelevant if each tick or load still pays for the past. |
-| Recommended rendering change | Two terrain traces → rasterize merged faces for distant terrain into depth and trace exact nearby bricks up to that depth | Long, grazing rays stop costing steps across many levels. Close edits remain cheap. Far geometry costs memory, vertices and remeshing, so budget those explicitly (§D). |
+| Proposed hit generation | One visibility result. Reuse merged faces for stable pages where they save work. Retain the hierarchical walk for dense projections, changing regions and exact close work. | At the same output size, drawing more tiny faces can cost more than tracing the covered pixels. Count projected area, faces and rebuilds together (§D). |
 | Worth taking for density and appearance | Dense mixed brick transfers, single-column distant samples and uncorrelated decoration → classed brick payloads, feature-preserving summaries and stable seeded detail | Spend bytes on material variation and silhouettes. Compression and foliage cannot fix an unbounded search. |
 
 **What to retire.** Remove `TerrainBands` as the policy and address space,
@@ -114,6 +114,15 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+**2026-12-20 · A distant page can be cheaper to trace.** A fixed-output
+comparison using [Isometer's greedy mesher](../shared/isometer/crates/isometer-mesh/src/greedy.rs)
+and a two-level brick walk reversed the winner for the same tree geometry
+as it occupied fewer pixels per instance, on both graphics adapters. Plain
+ground continued to favour faces. The comparison checked cell, face and
+material against an independent walk, including after an edit. It isolates
+opaque hit generation. It does not establish a production crossover in
+wgpu, the cost of a seam, the cost of streaming or a frame budget.
 
 **2026-12-20 · Following a creature.** The [board control](../crates/isocosm-views/src/state/play.rs)
 cycles a single elevation. The [board test](../crates/isocosm-views/src/scene/world_tests.rs)
@@ -627,7 +636,7 @@ from the opening the foreground remains intact. The creature can be
 picked through the opening where permitted, but a shot through solid
 cover remains blocked. A hidden companion must not be revealed or picked.
 
-**Recommendation: replace the far tracer with a surface pass.** This
+**Reading, not ruled: admit cached surfaces by cost, not distance.** This
 would refine [Stack 8](doctrine.md#stack-8-marched-bodies-and-hunks-over-traced-terrain)
 for distant terrain; that change is proposed, not ruled. Both Bonsai and
 [Svet's far renderer](https://github.com/IgorKonovalov/Svet/blob/main/docs/adrs/0095-the-far-fields-clip-levels-are-rasterised-as-meshes-into-a-depth-prepass-that-bounds-the-compute-march.md)
@@ -636,13 +645,23 @@ drawing a distant rock face need not grow with the number of chunks of
 air or uneven ground between it and the eye. Nearby, remeshing every
 dig and fluid change is the wrong trade.
 
-1. Compile stable coarse pages to exposed faces. Merge rectangles only
+For each permitted page, estimate the work of the walk from covered
+pixels and expected occupied steps. Compare that to emitting and drawing
+the directional faces, charging for the probability of remeshing, uploads
+and peak bytes including the outgoing generation. Bound the count before
+allocating. Calibrate on the adapter, handle near-ties without oscillation
+and require the same winning surface either way. If a face cache is too
+expensive, the same page can still be traced. Coarsening the page is a
+separate decision under the coverage budget.
+
+1. Compile selected stable coarse pages to exposed faces. Merge rectangles only
    across identical material, normal, ownership and compatible lighting
    and cut boundaries. Cache by page and neighbour revisions, batch visible
    faces by direction and reject back faces. Rasterize once to depth and
    a compact hit record (page, primitive, material and normal). Shade later.
-2. Trace only exact near regions and moving volumes, bounded by the far
-   hit. Skip empty ranges with the page directory and occupancy masks, then
+2. Trace the remaining regions, including exact near bricks and moving
+   volumes, bounded by the closest admitted opaque hit. Skip empty ranges
+   with the page directory and occupancy masks, then
    enter Modulus's local cell walk. Resolve the closest permitted surface
    into one hit record. Keep transparent water separate from opaque depth.
    Secondary lighting reads bounded blockers from permitted summaries,
@@ -662,8 +681,12 @@ cost and missed its predicted hit-pass ratio. Its result is evidence for
 measuring this cost, not an Isometer speed claim. Compare the design with
 hierarchical tracing at equal imagery, edits, memory and visibility, on
 integrated and discrete GPUs. Include grazing hills, sparse forest, caves,
-city roofs, an orthographic cut and checkerboard extremes. Keep performance
-controls in the bench, not as permanent competing production engines.
+city roofs, an orthographic cut and checkerboard extremes. At fixed output
+also vary page count, projected cell size and edit frequency independently.
+Compare the chosen mix to each forced path, including classification,
+rebuilding, upload, retirement and lookup. Replay a stale edited page as a
+negative control. Keep performance controls in the bench, not as permanent
+competing production engines.
 
 At seams, give half-open ranges one owner. Evaluate both sides against a
 shared edge profile and constrain finer boundary samples to meet the coarse

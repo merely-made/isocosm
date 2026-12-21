@@ -620,6 +620,17 @@ over the stand-in; D9 confirms what H8 built.
 
 ## Findings
 
+**2026-12-20 · Conservation missed the time error.** In an isolated
+reproduction of the [site switch](../shared/cosmograph/src/cells/step.rs)
+with the [cell kernels](../shared/isometer/crates/isometer-space/src/cells/mod.rs),
+adding a disconnected pour across the default limit made the first pour
+reach the floor immediately. Holding the local stepping law fixed restored
+the original height in the enlarged window. All three conserved the amount.
+Separately, excluding entirely disconnected inert bricks preserved the
+active fields and total accounts. The latter assumes a known active set;
+it does not measure wake discovery, preparation, publication or whole-game
+throughput.
+
 - **2026-12-20.** `shared/cosmograph/src/cells/step.rs::step_site` chooses basin settling from the length of the laid amount plane. A remote disconnected pour can change local travel time with mass conserved. `operations.rs` and `eponym/crates/eponym-play/src/contract/mode/memo.rs` do not distinguish every material change after a pour. `cosmograph-host/src/drive/hunks.rs::hunk_boundary` selects by viewed sites; `ground` asks for the full footprint. The camera dependency is a code path, not a measured trajectory difference.
 
 - 2026-12-06: `conatus` accepts `ColliderShape::VoxelGrid` on

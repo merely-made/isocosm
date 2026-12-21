@@ -228,6 +228,12 @@ levels of play:
   feasible alternatives, what the member actually did and its later
   consequences. Distinguish following, refusing and being unable.
   Never train on a hidden target or the player's privileged world view.
+- Compare eligible targets for the same action before discarding the
+  alternatives. Retain each target identity for executing and explaining
+  the choice. Give the learner the relevant perceived differences, such
+  as the cost of reaching food and remembered danger there. A change of
+  opaque IDs must not change the preference. A different perceived risk
+  can. Compare this distinction with the player's guidance removed.
 - Learn which conditions favor a choice. An action bonus that rises for
   every target cannot, by itself, learn to eat one food and avoid another.
   Keep explicit guidance as a separate influence so a policy can be
@@ -611,6 +617,15 @@ Epoch boundary (record: open, the record does not decide).
   452. From: `archive_docs/2026-10-28/2026-08-01_epoch_boundary_plan.md:45-48`.
 
 ## Findings
+
+- **2026-12-20.** In `shared/cosmograph/src/directing/`,
+  `infeasible.rs::aim` selects a target before `choice.rs::consider`
+  scores an action. In isolated calls to `terms` and `LineagePolicy::score`,
+  holding the other inputs fixed, every present target gave the same
+  terms. A scorer sensitive to the target flag distinguished absence.
+  This isolates the policy input, not the earlier feasibility or target
+  search. Reweighting this input cannot teach a preference between two
+  otherwise identical actions on different foods.
 
 - **2026-12-20.** Under `shared/cosmograph/src/directing/`, `policy.rs`
   supplies an integer scorer with eight inputs and eight hidden units.

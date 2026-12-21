@@ -449,6 +449,25 @@ gameplay language or central graph in the numerical loop.
   Share applicable knowledge, phrasing and source references without
   importing private sessions or forcing a common scoring system.
 
+**Shared contracts (implementation reading, not ruled).** These are the
+facts the existing owners exchange, not a new runtime or a requirement to
+serialize the same data in every module.
+
+| Boundary | What survives it | Check at the receiving end |
+| --- | --- | --- |
+| Location | World and branch, native chart and address, a subject or passage where relevant, observation time, precision and the source revisions. | A change of page or camera cannot move a target. A coarse region is not a selected cell. Verify fit against current material and occupancy. |
+| Time | Accepted world time and finer offset, due interval, outstanding costs, and any clock hold. A round, pulse or turn also has its own identity. | Reopening halfway charges only the remainder. Compare the result across frame schedules, including an interruption inside a tick. |
+| Life | Living member or count, ancestry, physical extent, decision maker, and the memories and obligations that still have a bearer. | A collective decision spends a member's stock once. A distinguished member cannot also be paid as part of a residual count. |
+| Change | Author's request key, expected facts, accepted identity, ordered domain changes, transfers and effects still due. | A retry cannot pay twice. Rebuild from the checkpoint and suffix and compare against independent replay. Reject admission if a prerequisite fails. |
+| Knowledge | Audience, source, subject, effective time, observation time, precision and disclosure rights. | Compare two worlds that differ only in a fact this seat cannot know. The seat's image, pick, sound and available explanations must not distinguish them until evidence arrives. |
+
+Apply these checks together. For an interrupted crossing compare where the
+party can be rescued, when it could get there, which members and supplies
+are present, which old arrival was cancelled and who has learned of the
+interruption. Reload on either side of the break and retry the original
+departure. A second debit, duplicate party or instant map update without
+a source identifies a different failed boundary.
+
 **Done when** every row passes its owning plan in ordinary play and the
 following checks traverse real campaign, module and reload boundaries:
 
@@ -524,8 +543,9 @@ distinguishes explicit guidance from acquired instinct. A nonbreeding
 helper can save real offspring or earn a review option without becoming
 a genetic parent.
 
-**Engineering comparison still due.** Changing Stack 8 to rasterize the far
-surface rather than trace it needs the equal-quality native comparison in
+**Engineering finding, not a player decision.** Distance alone picked the
+wrong hit path on both adapters in an isolated comparison. Changing Stack 8
+still needs the integrated equal-quality comparison in
 [Isometer D](2026-12-20_isometer_landscape_plan.md). The shared look,
 horizon reserve and gameplay contract stand either way. Present measured
 frame cost, edit latency and transient residency together before adopting
@@ -569,6 +589,17 @@ The earlier operational decisions follow.
   worth publishing". The 0.0.2 descriptions stay until then.
 
 ## Findings
+
+**2026-12-20 · Contract checks.** Isolated calls to the
+[click check](../cosmograph-host/src/drive/input.rs) rejected the same
+selection at the next world revision. The [geography query](../crates/isocosm-native/src/native/reading/disclosure.rs)
+returned changed route costs and a deletion with the same evidence about
+the endpoints. The [fragment path](../shared/cosmograph/src/harm/fragments.rs)
+uses [newborn](../shared/cosmograph/src/meaning/births.rs), which clears
+visits and skills. [Pathfinder](../crates/isocosm-native/src/ruleset/pathfinder/play.rs)
+advances [elapsed time](../crates/isocosm-native/src/ruleset/elapsed.rs)
+at round wrap. These checks used extracted functions with stand-in inputs
+and source inspection, not live table sessions.
 
 - **2026-12-20.** `shared/wing-integration/tests/interchange.rs::current_body_producer_reaches_tabletop_reader_and_every_facing` checks a real profile and attribution. `eponym/crates/eponym-play/src/contract/mode/actions/combat.rs` independently reduces the volley before admission. The first check cannot catch the second loss.
 

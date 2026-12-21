@@ -184,6 +184,15 @@ The targets are not a build order. Proposed removals are **reading, not ruled**.
 
 Owners: `shared/cosmograph/src/{population.rs,band.rs,simulation.rs,attention/,schedule/}`. Make the representation of ambient membership explicit. Distinguish a temporary spatial pose, an identity a later event can name and a subject that must make an individual decision. Determine which conditions have to remain correlated when grouped. Account for travel, kin, care, learned changes, births, remains, pending claims and active obligations.
 
+**Reading, not ruled.** Count interchangeable members by the joint state
+a process reads, including eligibility and accessible reserves. Resolve
+demand against the same opening stock, split the count by actual outcomes
+and only then regroup. A cheap representation that still invokes the
+individual chooser for every member fails the work requirement. Averages
+that put hungry members above a survival threshold fail even if the
+population retained exactly as much food. Keep exact replay within a given
+model distinct from distributional comparisons between different models.
+
 **Done when:** changing view cannot duplicate a body, reroll established attributes or move material; a named relation survives a return visit; a forgotten subject releases all detail the selected policy allows. Compare actual evaluations as well as row counts. A control with equal marginal counts but different overlap of hunger and food tolerance must retain different feeding outcomes.
 
 ### Anatomy, material and ecology
@@ -331,6 +340,15 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 **Done when:** behavior-preserving removals leave accepted results, save replay, branch comparisons, undo, rejection and visibility unchanged. A rejected or stale candidate cannot alter the published world. Each retained diagnostic has a reader and runs only where needed.
 
 ## Findings
+
+**2026-12-20 · Compression and computation.** The paired scale workload
+again preserved ecological evaluation counts while reducing stored groups.
+The separate [competition probe](../shared/cosmograph/src/probe/crowd/mod.rs)
+reduced evaluations with counts by state and met its distribution checks.
+The [averaging control](../shared/cosmograph/src/probe/crowd/average.rs)
+failed on starvation in both lineages. This measures the existing release
+tools on a bounded competition family. Its tolerance is not a campaign
+rule or evidence that arbitrary processes can share one grouping.
 
 - 2026-12-20. [Grid::lay](../shared/cosmograph/src/map/grid.rs) draws
   `map:travel` from site ID and direction, 1–4 ticks regardless of width.
