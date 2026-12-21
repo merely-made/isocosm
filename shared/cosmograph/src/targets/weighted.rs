@@ -2,7 +2,7 @@ use super::*;
 use crate::process::IntakePort;
 use std::sync::{Arc, Mutex};
 
-type CacheKey = (Id, Key, Option<IntakePort>);
+type CacheKey = (Id, Key, Option<IntakePort>, Option<[u16; 2]>);
 
 #[derive(Debug, Default)]
 pub(crate) struct Cache(Mutex<BTreeMap<CacheKey, Arc<Index>>>);
@@ -100,6 +100,8 @@ impl Simulation {
                             who: Binding::Target,
                             ..
                         } | Query::Alive(Binding::Target)
+                            | Query::Supplies { from: Binding::Actor, to: Binding::Target, .. }
+                            | Query::Supplies { from: Binding::Target, to: Binding::Actor, .. }
                     )
             })
         {
@@ -110,7 +112,9 @@ impl Simulation {
             Some(feeding) => Some(crate::mosaic::ports::active(feeding.part(body).ok()?.1)?),
             None => None,
         };
-        Some(frame.weighted_targets.get((place, p.id.clone(), port), || {
+        let goods = p.requires.iter().any(|q| matches!(q, Query::Supplies { .. }))
+            .then(|| crate::ecology::goods(body));
+        Some(frame.weighted_targets.get((place, p.id.clone(), port, goods), || {
             let _span = crate::profile::Span::new("targets.weighted_index");
             let mut index = Index::default();
             for first in self.searched(selector, place) {

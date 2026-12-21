@@ -27,7 +27,7 @@ pub(super) fn check(sim: &Simulation, r: &BirthRequest, g: &BirthGeometry) -> Re
     }
     let patch = r.parent_patch.ok_or("parent has no admitted native place")?;
     for cell in [g.parent_pose.at, g.parent_eye] {
-        if !(if embodiment::enabled(sim) { embodiment::air(&volume, cell) } else { geometry::clear(&volume, cell) })
+        if !(if embodiment::enabled(sim) { embodiment::same_medium(&volume, g.parent_pose.at, cell) } else { geometry::clear(&volume, cell) })
             || places.place_at(cell) != Some(patch) {
             return Err("parent pose is outside its current admitted clear patch".into());
         }
@@ -48,14 +48,16 @@ pub(super) fn check(sim: &Simulation, r: &BirthRequest, g: &BirthGeometry) -> Re
         return Err("authored birth clearance does not cover the current native child geometry".into());
     }
     if profile.support == BirthSupport::BodyGround {
-        if !embodiment::enabled(sim) || profile.medium != BirthMedium::Air {
-            return Err("part-floor support needs a declared whole-body air world".into());
+        let water = volume.material(pose.at) == Some(volume.materials.water);
+        if !embodiment::enabled(sim) || matches!((profile.medium, water),
+            (BirthMedium::Air, true) | (BirthMedium::Water, false)) {
+            return Err("newborn leaves its declared whole-body medium".into());
         }
         embodiment::check_member(sim, &volume, child, &pose)?;
-        if embodiment::articulated(sim) && !sim.spatial_destination_clear(r.child,site,&pose) {
+        if sim.foraging_enabled() && !sim.spatial_destination_clear(r.child,site,&pose) {
             return Err("newborn intersects a current native resident".into());
         }
-        if !embodiment::air(&volume, eye) || places.place_at(eye) != Some(patch) {
+        if !embodiment::same_medium(&volume, pose.at, eye) || places.place_at(eye) != Some(patch) {
             return Err("whole-body child eye leaves its current clear patch".into());
         }
         return Ok(patch);

@@ -191,6 +191,25 @@ impl Simulation {
         bodies && site
     }
 
+    pub(crate) fn extend_exchange(&self, stage: &mut Stage) -> Result<()> {
+        let Some(site) = &mut stage.site else { return Ok(()) };
+        let base = self.site_at_start(stage.place).ok_or("missing shared exchange site")?;
+        let extend = |was: i128, next: i128| (next - was).checked_mul(i128::from(stage.count))
+            .and_then(|amount| was.checked_add(amount)).ok_or("shared exchange overflow");
+        for (key, value) in &mut site.accounts {
+            let was = base.accounts.get(key).copied().unwrap_or(0);
+            *value = u64::try_from(extend(was.into(), (*value).into())?).map_err(|_| "shared exchange exceeds stock")?;
+        }
+        if base.accounts.iter().any(|(key, &value)| value != 0 && !site.accounts.contains_key(key)) {
+            return Err("shared exchange exhausted stock".into());
+        }
+        for (key, value) in &mut site.conditions {
+            let was = base.conditions.get(key).copied().unwrap_or(0);
+            *value = i64::try_from(extend(was.into(), (*value).into())?).map_err(|_| "shared condition overflow")?;
+        }
+        Ok(())
+    }
+
     pub(crate) fn moves_matter(&self, stage: &Stage) -> bool {
         let weigh = |e: &Entity| mass(&crate::anatomy::books(e), &self.genesis.rules);
         let (mut before, mut after) = (0u128, 0u128);
@@ -215,7 +234,7 @@ impl Simulation {
 
     pub(crate) fn stage_event(&self, stage: &mut Stage, event: Event) -> Result<()> {
         let mut reach = Reach::default();
-        reach.seed(&event, &self.state.sites)?;
+        reach.seed(&event, self)?;
         let (actor, id) = (stage.actor, event.id.clone());
         let mut staged = Staged { sim: self, stage };
         staged.add_note(actor, id.clone(), "sim:act", String::new(), None, id)?;

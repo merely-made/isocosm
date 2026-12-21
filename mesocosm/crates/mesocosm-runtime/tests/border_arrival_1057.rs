@@ -1,5 +1,5 @@
 use cosmograph::{Command, Execution, Session, rules::{Effect, Query}, spatial::embodiment};
-use mesocosm_runtime::{Founded, spatial::Game};
+use mesocosm_runtime::{Founded, spatial::{Admission, Game, Placement}};
 use std::collections::BTreeMap;
 
 const SEED: u64 = 14;
@@ -10,6 +10,15 @@ fn trip() -> Trip {
     let mut founded = Founded::generated(SEED, 60).unwrap();
     let mut domain = founded.genesis.founding.clone().unwrap();
     domain.ecology_rates = cosmograph::ecology::Rates::A1;
+    domain.map = Some(cosmograph::map::Layout::Grid(cosmograph::map::Grid {
+        width: 3,
+        height: 2,
+        side: 1664,
+        shape: "shape:torus".into(),
+        elevation: [64; 2],
+        relief: [0; 2],
+        sea: cosmograph::map::Sea::Height { sea_height: 0 },
+    }));
     let bodies = domain.bodies.as_mut().unwrap();
     bodies.roster = true; bodies.founding = Some("SpacedRoster".into()); bodies.proportions = true;
     bodies.limb_scale = [1, 2];
@@ -28,15 +37,15 @@ fn trip() -> Trip {
     let (&from, ids) = seated.iter().find(|(from, ids)| ids.len() >= 2
         && partner(**from).is_some_and(|to| seated.contains_key(&to))).expect("a seated torus pair");
     let to = partner(from).unwrap();
-    let prefix = format!("move:{from}-{to}-");
     let routes: Vec<_> = g.rules.processes.values().filter_map(|p| p.effects.iter().find_map(|e| match e {
-        Effect::Move { destination, via: Some(side) } if *destination == to && p.id.starts_with(&prefix) => Some((*side, p.clone())),
+        Effect::Cross { side } if e.passage(&g.sites[&from]) == Some((to, Some(*side))) => Some((*side, p.clone())),
         _ => None,
     })).collect();
     assert_eq!(routes.len(), 2, "each parallel route has its own act");
     let mut acts = Vec::new();
     for (side, mut p) in routes {
         p.id = format!("test:route-{side}");
+        p.period = None;
         p.requires.retain(|q| !matches!(q, Query::MoodBelow { .. } | Query::MigrationMotive { .. }));
         let enters = g.sites[&from].routes.iter().find(|r| r.to == to && r.border.is_some_and(|b| b.side == side))
             .unwrap().border.unwrap().enters;
@@ -47,10 +56,10 @@ fn trip() -> Trip {
     Trip { founded, from, to, travellers: ids[..2].to_vec(), acts, side }
 }
 
-fn check(trip: &Trip, landed: &BTreeMap<u64, [i64; 3]>) {
+fn check(trip: &Trip, landed: &BTreeMap<u64, Placement>) {
     let Trip { from, to, side, .. } = *trip;
     for (&actor, (_, enters)) in trip.travellers.iter().zip(&trip.acts) {
-        let at = *landed.get(&actor).unwrap_or_else(|| panic!("traveller {actor} lands physically"));
+        let at = landed.get(&actor).unwrap_or_else(|| panic!("traveller {actor} lands physically")).pose.at;
         let z = at[2];
         eprintln!("traveller {actor} {from}->{to} entered by side {enters}: lands at {at:?} of a {side}-wide site");
         match enters {
@@ -67,34 +76,45 @@ fn each_torus_route_arrives_at_the_edge_it_enters_by() {
     let mut session = Session::new(trip.founded.genesis.clone(), Execution::Grouped).unwrap();
     let mut game = Game::default();
     game.found_generated(&mut session).unwrap();
-    for (&actor, (process, _)) in trip.travellers.iter().zip(&trip.acts) {
+    let mut expected = BTreeMap::new();
+    for (&actor, (process, enters)) in trip.travellers.iter().zip(&trip.acts) {
         session.command(Command::Act { actor, target: None, process: process.clone(), cause: None }).unwrap();
         let j = session.sim.state().population.get(actor).unwrap().journey.unwrap();
-        assert!(j.border.is_some(), "routed movement records the border crossed");
+        assert_eq!(j.border.unwrap().enters, *enters);
+        assert_eq!((j.from,j.to),(trip.from,trip.to));
+        expected.insert(actor, j.arrives);
     }
     let mut landed = BTreeMap::new();
-    for _ in 0..12 {
+    while session.sim.state().tick < *expected.values().max().unwrap() {
+        let first = game.driver.as_ref().unwrap().records.len();
         let _ = game.advance_clock(&mut session).unwrap();
-        for &id in &trip.travellers {
-            let resident = session.sim.state().population.get(id).and_then(|e| e.resident_site());
-            if let Some(p) = game.members.get(&id).filter(|p| p.site.0 == trip.to && resident == Some(trip.to)) {
-                landed.entry(id).or_insert(p.pose.at);
+        let tick = session.sim.state().tick;
+        for record in &game.driver.as_ref().unwrap().records[first..] {
+            for change in &record.changes {
+                let actor = change.actor;
+                if !matches!(change.admission, Admission::Arrival) || expected.get(&actor) != Some(&tick) {
+                    continue;
+                }
+                assert_eq!(change.after.site.0, trip.to);
+                let member = session.sim.state().population.get(actor).unwrap();
+                assert!(member.resident_site() == Some(trip.to)
+                    || member.journey.is_some_and(|j| j.from == trip.to && j.departed == tick));
+                assert!(landed.insert(actor, change.after.clone()).is_none());
             }
         }
-        if landed.len() == trip.travellers.len() { break; }
     }
     check(&trip, &landed);
-    if let Ok(path) = std::env::var("MESOCOSM_1057_PICTURE") { picture(&trip, &session, &game, &path); }
+    if let Ok(path) = std::env::var("MESOCOSM_1057_PICTURE") { picture(&trip, &session, &landed, &path); }
     game.validate_replay(&session).unwrap();
     let restored = Session::load_json(&serde_json::to_vec(&session.save()).unwrap(), Execution::Grouped).unwrap();
     assert_eq!(restored.sim.state_hash(), session.sim.state_hash());
 }
 
-fn picture(trip: &Trip, session: &Session, game: &Game, path: &str) {
+fn picture(trip: &Trip, session: &Session, landed: &BTreeMap<u64, Placement>, path: &str) {
     let t = session.sim.genesis().rules.spatial_templates.as_ref().unwrap();
     let mut panels = Vec::new();
     for (&id, (_, enters)) in trip.travellers.iter().zip(&trip.acts) {
-        let p = &game.members[&id];
+        let p = &landed[&id];
         let v = session.sim.site_volume(trip.to, &embodiment::site_window(t, p.pose.at)).unwrap();
         let m = v.materials;
         let mut tops = Vec::new();

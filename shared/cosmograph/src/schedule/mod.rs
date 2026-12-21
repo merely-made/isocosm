@@ -3,6 +3,7 @@ mod frame;
 mod births;
 mod pass;
 mod turn;
+mod exchanges;
 
 pub(crate) use filed::{Changed, Filed, Gates, World};
 pub(crate) use frame::{Demands, Frame, MealSpec, Planned, Shares, edible, fits, merge, merge_site};
@@ -227,7 +228,7 @@ impl Simulation {
             if process.takes_shared() {
                 let label = crate::profile::summing().then(|| format!("{id} [plan]"));
                 let _s = label.as_deref().map(crate::profile::Span::new);
-                self.plan(process, &id, gates.as_ref(), bound);
+                self.plan(process, &id, gates.as_ref(), bound, work)?;
                 self.geometry_ready()?;
             }
             let mut from = 0;
@@ -258,7 +259,7 @@ impl Simulation {
         Ok(counted_births)
     }
 
-    fn plan(&mut self, process: &Process, id: &str, gates: Option<&Gates>, bound: Id) {
+    fn plan(&mut self, process: &Process, id: &str, gates: Option<&Gates>, bound: Id, work: &mut Work) -> Result<()> {
         let mut plans = Vec::new();
         let mut act = self.state.next_action;
         let mut from = 0;
@@ -272,6 +273,7 @@ impl Simulation {
                 continue;
             };
             let (start, step, calls, multiplicity) = self.due(process, first, calls, multiplicity, count);
+            self.check_interval(process, gates, first, calls.saturating_sub(start).div_ceil(step as u64), work)?;
             for offset in (start..calls).step_by(step) {
                 let actor = first + offset;
                 let entity = self.state.population.get(actor);
@@ -280,20 +282,22 @@ impl Simulation {
                 }) {
                     continue;
                 }
-                let deliberated = self.deliberate(actor, process);
+                let deliberated = self.scheduled_choice(actor, process, work)?;
                 if matches!(deliberated, Deliberated::Foregone) {
                     continue;
                 }
                 let chosen = deliberated.target();
                 let target = chosen.or_else(|| self.choose_target(actor, process));
-                if let Some(demands) = self.demands(actor, target, id, multiplicity, act) {
+                self.charge(work, id, "demands")?;
+                if let Some(demands) = self.demands(actor, target, id, 1, act) {
                     plans.push(frame::Plan {
+                        count: multiplicity,
                         actor,
                         target,
                         act,
                         demands,
                     });
-                    act += multiplicity;
+                    act = act.checked_add(multiplicity).ok_or("planned action sequence exhausted")?;
                 }
             }
         }
@@ -312,6 +316,7 @@ impl Simulation {
         let mut frame = self.frame.take().expect("a pass under way");
         frame.share(plans, ground, rules);
         self.frame = Some(frame);
+        Ok(())
     }
 
     fn paced(&self) -> bool {
@@ -374,7 +379,7 @@ impl Simulation {
         }) {
             return None;
         }
-        let bulk = self.mode == Execution::Grouped && process.bulk_safe()
+        let bulk = self.mode == Execution::Grouped && (process.bulk_safe() || process.uniform_exchange())
             && !self.state.attention.foreground(first, count);
         Some(if bulk { (1, count) } else { (count, 1) })
     }
@@ -417,6 +422,7 @@ impl Simulation {
             return Ok(());
         };
         let (start, step, calls, multiplicity) = self.due(process, first, calls, multiplicity, count);
+        self.check_interval(process, gates, first, calls.saturating_sub(start).div_ceil(step as u64), work)?;
         for offset in (start..calls).step_by(step) {
             let actor = first + offset;
             let Some(entity) = self.body_at_start(actor) else {
@@ -425,16 +431,11 @@ impl Simulation {
             if gates.is_some_and(|g| !g.open(entity, &World::of(&self.state, &self.genesis.rules))) {
                 continue;
             }
-            let deliberated = self.deliberate(actor, process);
+            let deliberated = self.scheduled_choice(actor, process, work)?;
             if matches!(deliberated, Deliberated::Foregone) {
                 continue;
             }
-            let limit = self.genesis.rules.limits.events_per_advance as u64;
-            if work.evaluations >= limit {
-                return Err(
-                    "advance exceeds configured operation budget; use shorter advances".into(),
-                );
-            }
+            self.charge(work, id, "resolve")?;
             let answering = match &deliberated {
                 Deliberated::Chosen { answers, .. } if !answers.is_empty() => Some(answers),
                 _ => None,
@@ -469,7 +470,6 @@ impl Simulation {
                 let bettered = self.bettered_by(actor, before, accepted);
                 self.learn_from(actor, multiplicity, id, served, bettered);
             }
-            work.evaluations += 1;
             work.represented = work.represented.checked_add(multiplicity).ok_or("represented work overflow")?;
             if accepted {
                 work.accepted += multiplicity;

@@ -310,7 +310,7 @@ three design docs that cite it. The record holds the words.
 | 1154 | Reach by position applies to every bodied plant; 24 pinned tests are re-recorded. | none |
 | 1155 | Stricter per-head ratios, then the seed bank, answer the grazer overshoot; reordered later the same day. | none |
 | 1159 | Ecology order: stems and reach, a persistence test over bodies, body-derived maintenance, heritable traits with deep time, learning, then dormancy and the rest. | [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md) |
-| 1166 | The coarse step starts after rates follow mass and the web passes its two-year bar. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1166 | The coarse step starts after rates follow mass and the web passes its two-year bar. | [one product](2026-11-28_one_product_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1173 | The recovery run passes when every diet keeps a resident in the 2x2 footprint, patch losses returning natively within six months; patch is a site; the imposed Kill is declared. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1189 | After the rerun failed every seed, seed banks (S10.2) come next, opening with a measured assessment. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1191 | A patch loss held elsewhere until a global loss reads held elsewhere, then global. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
@@ -518,7 +518,7 @@ three design docs that cite it. The record holds the words.
 | 1389 | Living fragments retain descent; shared agency depends on lineage. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1394 | Import the record with its provenance and read its playstyle from the grammar. | [mordial](2026-11-15_mordial_brief.md) |
 | 1418 | Habitat requirements are generated, editable and inherited, independent of changes to the map. | [biological continuity](2026-12-13_biological_continuity_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
-| 1419 | Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1419 | Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 
 ## Record and history
 

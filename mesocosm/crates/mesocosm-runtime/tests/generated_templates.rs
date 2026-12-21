@@ -53,7 +53,7 @@ fn an_arrival_takes_its_declared_stand_and_an_unseated_body_takes_none() {
     let templates = templates(&probe);
     let (traveller, crossing) = seats.members.iter().find_map(|(id, at)| templates.crossings.iter()
         .find(|c| c.from == at.site.0).map(|c| (*id, c.clone()))).expect("a seated member has a crossing");
-    let route = format!("move:{}-{}", crossing.from, crossing.to);
+    let route = format!("move:side-{}", crossing.border.unwrap().side);
     let mut forced = probe.sim.genesis().rules.processes[&route].clone();
     forced.id = "test:forced-move".into();
     forced.requires.retain(|q| !matches!(q, cosmograph::rules::Query::MoodBelow { .. } | cosmograph::rules::Query::MigrationMotive { .. }));

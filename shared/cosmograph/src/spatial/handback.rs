@@ -108,21 +108,26 @@ impl Simulation {
     }
 
     fn publish_handback(&mut self, h: &Handback, patch: PlaceId) -> Result<()> {
+        let arrived = self.publish_pose(h.actor, h.site, h.geometry.pose.clone(), patch)?;
+        self.spatial_resolutions.order.push(Publication::Drawn {
+            actor: h.actor, site: h.site, pose: h.geometry.pose.clone(), patch, arrived });
+        Ok(())
+    }
+
+    pub(crate) fn publish_pose(&mut self, actor: Id, site: Id, pose: Pose, patch: PlaceId) -> Result<Tick> {
         if let Some(j) = &mut self.journal {
             let population = &self.state.population;
-            if let Some((&first, _)) = population.groups.range(..=h.actor).next_back() {
-                for key in [first, h.actor, h.actor.saturating_add(1)] {
+            if let Some((&first, _)) = population.groups.range(..=actor).next_back() {
+                for key in [first, actor, actor.saturating_add(1)] {
                     j.group(key, population.groups.get(&key));
                 }
             }
         }
-        let e = self.state.population.lift(h.actor)?;
+        let e = self.state.population.lift(actor)?;
         e.patch = Some(patch);
         let arrived = e.arrived;
-        self.keep_spatial_pose(h.actor, h.site, h.geometry.pose.clone());
-        self.spatial_resolutions.order.push(Publication::Drawn {
-            actor: h.actor, site: h.site, pose: h.geometry.pose.clone(), patch, arrived });
-        Ok(())
+        self.keep_spatial_pose(actor, site, pose);
+        Ok(arrived)
     }
 
     pub fn spatial_handbacks(&self) -> &[HandbackReport] {

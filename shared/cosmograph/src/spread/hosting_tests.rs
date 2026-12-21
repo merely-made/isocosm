@@ -175,11 +175,9 @@ fn enter_sends_into_each_resident_body_in_id_order_skipping_kin_participants_and
     let mut s = start(g);
     let total = s.sim.matter();
     s.advance(2).unwrap();
-    assert_eq!(read(&s, Substrate::Host(3), STRAIN), 4);
-    assert_eq!(read(&s, Substrate::Host(9), STRAIN), 3);
+    assert_eq!([3, 4, 5, 9, 10, 11].map(|id| read(&s, Substrate::Host(id), STRAIN)), [4, 3, 3, 3, 2, 2]);
     assert_eq!(read(&s, Substrate::Host(2), STRAIN), 0);
-    assert_eq!(read(&s, Substrate::Site(2), STRAIN), 33);
-    assert_eq!(read(&s, Substrate::Host(4), STRAIN), 0, "a cohort enters as its first member");
+    assert_eq!(read(&s, Substrate::Site(2), STRAIN), 23);
     assert_eq!(s.sim.matter(), total);
     let mut g = world(&["gene:enter"], true);
     g.lineages.get_mut("lineage:0").unwrap().traits.insert("gene:enter".into());
@@ -229,7 +227,7 @@ fn a_share_that_rounds_to_nought_is_one_and_nothing_held_is_nothing() {
     put(&mut g, Substrate::Site(2), STRAIN, 1);
     let mut s = start(g);
     s.advance(2).unwrap();
-    assert_eq!([3, 9].map(|id| read(&s, Substrate::Host(id), STRAIN)), [1, 1]);
+    assert_eq!([3, 4, 5, 9].map(|id| read(&s, Substrate::Host(id), STRAIN)), [1, 1, 0, 0]);
     assert_eq!(read(&s, Substrate::Site(2), STRAIN), 0);
     let g = world(&GENES, true);
     let mut s = start(g);
@@ -291,7 +289,7 @@ fn feeding_and_leaking_are_flows_between_the_lineages_and_regard_reads_them() {
     let mut s = start(g);
     let flows = turn_flows(&mut s);
     assert_eq!(named(&flows, "rot").len(), 2);
-    assert_eq!(named(&flows, "enter").len(), 3);
+    assert_eq!(named(&flows, "enter").len(), 9);
     assert!(dealings(&flows, "lineage:0").is_empty());
 }
 

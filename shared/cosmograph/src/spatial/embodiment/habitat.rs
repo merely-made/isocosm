@@ -41,7 +41,7 @@ pub fn place_in_site(sim: &Simulation, t: &Templates, id: Id, site: Id,
 
 pub fn place_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Window,
     placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
-    stand_within(sim, t, id, site, within, placed, &sim.placement_food(id, site))
+    stand_within(sim, t, id, site, within, placed, &sim.placement_food_among(id, site, placed.keys().copied()))
 }
 
 pub fn place_entering(sim: &Simulation, t: &Templates, id: Id, site: Id, border: Border,
@@ -68,12 +68,12 @@ pub fn place_entering(sim: &Simulation, t: &Templates, id: Id, site: Id, border:
         let Some(cut) = cut else { return Ok(None) };
         strip = cut;
     }
-    stand_within(sim, t, id, site, &strip, placed, &sim.placement_food(id, site)).map(Some)
+    draw_within(sim, t, id, site, &strip, placed, &mut BTreeSet::new()).map(Some)
 }
 
 pub fn draw_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Window,
     placed: &BTreeMap<Id, Pose>, crowded: &mut BTreeSet<Vec<Id>>) -> Result<Pose> {
-    let edible = sim.placement_food(id, site);
+    let edible = sim.placement_food_among(id, site, placed.keys().copied());
     let food: Vec<Id> = edible.keys().copied().filter(|f| placed.contains_key(f)).collect();
     if !food.is_empty() && !crowded.contains(&food) {
         if let Ok(pose) = stand_within(sim, t, id, site, within, placed, &edible) {
@@ -87,7 +87,6 @@ pub fn draw_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &W
 pub fn arrive_near(sim: &Simulation, t: &Templates, id: Id, site: Id, food: Id, at: [i64; 3],
     reach: u64, yaw: Yaw, placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
     let entity = sim.state().population.get(id).ok_or("arriving actor absent")?;
-    let doc = entity.body.as_ref().ok_or("arriving body absent")?;
     let blocked: Vec<_> = placed.iter().filter(|(other, _)| **other != id).filter_map(|(other, p)|
         sim.state().population.get(*other)?.body.as_ref().and_then(|d| boxes(d, p).ok()))
         .flatten().collect();
@@ -99,11 +98,11 @@ pub fn arrive_near(sim: &Simulation, t: &Templates, id: Id, site: Id, food: Id, 
         FoodStand::of(&volume, doc, p, reach).ok()
     });
     if let Some(meal) = meal
-        && let Ok(pose) = grounding.near_food(doc, at, yaw, &blocked, &[meal]) {
+        && let Ok(pose) = grounding.find_member(entity, at, yaw, t.eye, &blocked, Some(&[meal])) {
         return Ok(pose);
     }
     grounding.with_spacing(t.body_spacing)
-        .find(doc, at, yaw, SEARCH_REACH, SEARCH_STRIDE, SEARCH_CANDIDATES, &blocked)
+        .find_member(entity, at, yaw, t.eye, &blocked, None)
 }
 
 fn stand_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Window,
@@ -130,8 +129,10 @@ fn stand_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Wind
     let blocked: Vec<_> = placed.iter().filter_map(|(id,p)|
         sim.state().population.get(*id)?.body.as_ref().and_then(|d| boxes(d,p).ok()))
         .flatten().collect();
+    let mut searched_food_windows = Vec::new();
     for anchor in anchors {
         let w = site_window(t,anchor);
+        if searched_food_windows.contains(&w) { continue; }
         let volume = sim.site_volume(site,&w)?;
         let mut grounding = Grounding::new(&volume).with_articulation(true).with_walking(t.walking).with_spacing(t.body_spacing)
             .with_balance(balance_for(sim,entity)?);
@@ -140,9 +141,12 @@ fn stand_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Wind
             FoodStand::of(&volume,sim.state().population.get(*id)?.body.as_ref()?,p,search).ok()
         }).collect();
         let answer = if foods.is_empty() {
-            grounding.find(doc,anchor,yaw,SEARCH_REACH,SEARCH_STRIDE,SEARCH_CANDIDATES,&blocked)
-        } else { grounding.near_food(doc,centre,yaw,&blocked,&foods) };
-        if let Ok(pose) = answer { return Ok(pose); }
+            grounding.find_member(entity,anchor,yaw,t.eye,&blocked,None)
+        } else {
+            searched_food_windows.push(w);
+            grounding.find_member(entity,centre,yaw,t.eye,&blocked,Some(&foods))
+        };
+        if let Ok(pose) = answer && inside(&pose.at) { return Ok(pose); }
     }
     Err("no supported unoccupied habitat stand within placement budget".into())
 }
@@ -150,14 +154,13 @@ fn stand_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Wind
 pub fn settle(sim: &Simulation, t: &Templates, id: Id, site: Id, pose: &Pose,
     placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
     let entity = sim.state().population.get(id).ok_or("settling actor absent")?;
-    let doc = entity.body.as_ref().ok_or("settling body absent")?;
     let blocked: Vec<_> = placed.iter().filter(|(other, _)| **other != id).filter_map(|(other, p)|
         sim.state().population.get(*other)?.body.as_ref().and_then(|d| boxes(d, p).ok()))
         .flatten().collect();
     let volume = sim.site_volume(site, &site_window(t, pose.at))?;
     Grounding::new(&volume).with_articulation(true).with_walking(t.walking).with_spacing(t.body_spacing)
         .with_balance(balance_for(sim, entity)?)
-        .find(doc, pose.at, pose.yaw, SEARCH_REACH, SEARCH_STRIDE, SEARCH_CANDIDATES, &blocked)
+        .find_member(entity, pose.at, pose.yaw, t.eye, &blocked, None)
 }
 
 pub(super) fn stands(g: &Genesis, t: &Templates, initial_site: Option<Id>) -> Result<BTreeMap<Id, Vec<Stand>>> {
@@ -171,14 +174,7 @@ pub(super) fn stands(g: &Genesis, t: &Templates, initial_site: Option<Id>) -> Re
     for &site in g.sites.keys() {
         if initial_site.is_some_and(|focus| focus != site) { out.insert(site, Vec::new()); continue; }
         let mut placed = BTreeMap::new();
-        let mut ids: Vec<_> = g.population.groups.iter().flat_map(|(&first, group)|
-            (first..first+group.count).filter_map(move |id| {
-                let e = &group.entity;
-                (e.alive && e.body.is_some() && e.resident_site() == Some(site)
-                    && !crate::directing::is_participant(e)).then_some((id,e))
-            })).collect();
-        ids.sort_by_key(|(id,e)| (!e.traits.contains("life:producer"), *id));
-        for (id, _) in ids.into_iter().take(MAX_STANDS) {
+        for id in candidates(&g.population, site) {
             let _span = crate::profile::Span::new("habitat.founder");
             if let Ok(pose) = place_in_site(&guide,t,id,site,&placed) { placed.insert(id,pose); }
         }
@@ -186,4 +182,35 @@ pub(super) fn stands(g: &Genesis, t: &Templates, initial_site: Option<Id>) -> Re
             Stand { at:p.at,yaw:p.yaw,actor:Some(id),feet:p.feet }).collect());
     }
     Ok(out)
+}
+
+fn candidates(population: &crate::population::Population, site: Id) -> impl Iterator<Item = Id> + '_ {
+    [true, false].into_iter().flat_map(move |producer| {
+        population.groups.iter().filter_map(move |(&first, group)| {
+            let body = &group.entity;
+            (body.alive && body.body.is_some() && body.resident_site() == Some(site)
+                && !crate::directing::is_participant(body)
+                && body.traits.contains("life:producer") == producer)
+                .then_some(first..first + group.count)
+        }).flatten()
+    }).take(MAX_STANDS)
+}
+
+#[test]
+fn founding_stands_take_the_first_producers_without_enumerating_residents() {
+    use isometer_core::{BodyDocument, VolumeRef};
+    let source = crate::Founding::default().generate().unwrap().population;
+    let mut entity = source.get(source.next_id - 1).unwrap().clone();
+    entity.place = 0;
+    entity.body = Some(BodyDocument::new(VolumeRef::from_tag(1), [1; 3]));
+    entity.traits.remove("life:producer");
+    let mut population = crate::population::Population::default();
+    population.insert(entity.clone(), 1_000_000_000_000).unwrap();
+    entity.traits.insert("life:producer".into());
+    let first = population.insert(entity, 1_000_000_000_000).unwrap();
+    let expected: Vec<_> = (first..first + MAX_STANDS as u64).collect();
+    assert_eq!(candidates(&population, 0).collect::<Vec<_>>(), expected);
+    population.lift(first + 77).unwrap();
+    assert_eq!(candidates(&population, 0).collect::<Vec<_>>(), expected);
+    assert_eq!(candidates(&population, 1).count(), 0);
 }

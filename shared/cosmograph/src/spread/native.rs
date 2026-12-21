@@ -95,7 +95,7 @@ impl Simulation {
         loop {
             let journey = self.journeys.as_ref().and_then(crate::journey::Journeys::next);
             let spread = self.state.spreads.transit.iter().map(|t| t.arrives).min();
-            let turn = self.next_turn();
+            let turn = if self.state.tick < until { self.next_turn() } else { None };
             let Some(tick) = journey.into_iter().chain(spread).chain(turn).min().filter(|t| *t <= until) else { break; };
             if tick < self.state.tick { return Err("spread or journey arrival precedes the current clock".into()); }
             self.arrive_until(tick, work)?;

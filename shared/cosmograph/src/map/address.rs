@@ -123,6 +123,8 @@ impl Genesis {
     pub(crate) fn found_site(&mut self, id: Id) -> Result<&mut Site> {
         if !self.sites.contains_key(&id) {
             let site = self.untouched_site(id)?;
+            let ground = self.population.ground(id, self.started)?;
+            self.population.groups.insert(id, ground);
             self.sites.insert(id, site);
         }
         self.sites
@@ -136,18 +138,73 @@ impl Simulation {
         if let Some(site) = self.state.sites.get(&id) {
             return Ok(std::borrow::Cow::Borrowed(site));
         }
-        Ok(std::borrow::Cow::Owned(self.genesis.untouched_site(id)?))
+        let mut site = self.genesis.untouched_site(id)?;
+        if let Some(founding) = &self.genesis.founding
+            && founding.ecology
+        {
+            crate::ecology::seed_site(founding, id, &mut site)?;
+            if founding.ecology_rates == crate::ecology::Rates::WorldTime {
+                crate::ecology::world_time::media(&self.genesis)(&mut site);
+            }
+        }
+        Ok(std::borrow::Cow::Owned(site))
     }
 
     pub(crate) fn retain_site(&mut self, id: Id) -> Result<()> {
-        if self.state.sites.contains_key(&id) {
-            return Ok(());
+        self.retain_sites([id], self.conserved)
+    }
+
+    pub(crate) fn retain_sites(
+        &mut self,
+        ids: impl IntoIterator<Item = Id>,
+        mut conserved: u128,
+    ) -> Result<()> {
+        let mut pending = std::collections::BTreeMap::new();
+        for id in ids {
+            if self.state.sites.contains_key(&id) || pending.contains_key(&id) {
+                continue;
+            }
+            let site = self.site(id)?.into_owned();
+            let ground = self.state.population.ground(id, self.genesis.started)?;
+            let mass = crate::spread::ledger_mass(
+                &site.accounts,
+                &self.genesis.rules,
+                &self.state.spreads,
+            );
+            conserved = conserved.checked_add(mass).ok_or("matter overflow")?;
+            pending.insert(id, (site, ground));
         }
-        let site = self.genesis.untouched_site(id)?;
-        if let Some(journal) = &mut self.journal {
-            journal.new_site(id);
+        let limit = self.genesis.rules.limits.entities;
+        if !pending.is_empty()
+            && self.state.population.next_id > limit
+            && self
+                .state
+                .population
+                .count()
+                .checked_add(pending.len() as u64)
+                .is_none_or(|count| count > limit)
+        {
+            return Err("entity limit".into());
         }
-        self.state.sites.insert(id, site);
+        if let Some(births) = self.pass.as_mut().and_then(|pass| pass.births.as_mut()) {
+            births.population += pending.len() as u64;
+        }
+        for (id, (site, ground)) in pending {
+            if let Some(journal) = &mut self.journal {
+                journal.new_site(id);
+                journal.group(id, None);
+            }
+            self.state.sites.insert(id, site);
+            self.state.population.groups.insert(id, ground);
+            if let Some(targets) = &mut self.targets {
+                targets.touch(&self.state.population, [id]);
+            }
+            if let Some(filed) = &mut self.filed {
+                let world = crate::schedule::World::of(&self.state, &self.genesis.rules);
+                filed.touch(&self.state.population, [id], &world);
+            }
+        }
+        self.conserved = conserved;
         Ok(())
     }
 }

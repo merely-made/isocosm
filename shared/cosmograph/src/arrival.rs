@@ -29,7 +29,9 @@ impl Simulation {
         if !self.genesis.contains_site(a.site) && !self.state.sites.contains_key(&a.site) {
             return Err("an arrival at no site".into());
         }
-        if self.state.population.count() >= self.genesis.rules.limits.entities {
+        let required = u64::from(a.character.is_none()) + u64::from(!self.state.sites.contains_key(&a.site));
+        if self.state.population.count().checked_add(required)
+            .is_none_or(|n| n > self.genesis.rules.limits.entities) {
             return Err("entity limit".into());
         }
         let mut issued = 0u128;
@@ -82,20 +84,24 @@ impl Simulation {
         let conserved = self.conserved.checked_add(issued).ok_or("matter overflow")?;
         let total = self.issued.checked_add(issued).ok_or("matter overflow")?;
         let id = match &a.character {
-            None => self.state.population.insert(entity, 1)?,
+            None => {
+                self.state.population.next_id.checked_add(1).ok_or("identity exhausted")?;
+                self.retain_sites([a.site], conserved)?;
+                self.state.population.insert(entity, 1)?
+            }
             Some(key) => {
                 let (id, held) = self.authored_entity(key).ok_or("no character asserted under that key")?;
                 if held.place != crate::directing::PLACELESS || !held.alive {
                     return Err("a character that has already arrived".into());
                 }
                 let authored = held.authored.clone();
+                self.retain_sites([a.site], conserved)?;
                 *self.state.population.lift(id)? = Entity { authored, ..entity };
                 id
             },
         };
-        self.retain_site(a.site)?;
         self.state.roots.insert(id);
-        (self.conserved, self.issued) = (conserved, total);
+        self.issued = total;
         Ok(id)
     }
 

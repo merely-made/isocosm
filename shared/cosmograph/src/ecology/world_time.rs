@@ -74,6 +74,14 @@ fn shed(body: &str, account: &str, amount: u64) -> Vec<Effect> {
         Effect::Transfer { from: Binding::Actor, to: Binding::Place, account: account.into(), amount: amount.into() }]
 }
 
+pub(super) fn seed(site: &mut crate::schema::Site) -> Result<()> {
+    site.accounts.insert(DETRITUS.into(), 0);
+    if let Some(soil) = site.accounts.get_mut("world:soil") {
+        *soil = soil.checked_mul(SOIL_FACTOR).ok_or("soil supply overflow")?;
+    }
+    Ok(())
+}
+
 pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
     let experimental = founding.experimental_food_contract;
     let rooted = experimental && founding.bodies.is_some();
@@ -100,10 +108,10 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
     }
     g.rules.accounts.insert(DETRITUS.into(), AccountKind::Matter { lineage: "world:ground".into(),
         reserve: false, provision: false });
-    media(g);
+    g.rules.conditions.extend(MEDIA.map(Into::into));
+    let apply = media(g);
     for site in g.sites.values_mut() {
-        site.accounts.insert(DETRITUS.into(), 0);
-        if let Some(soil) = site.accounts.get_mut("world:soil") { *soil *= SOIL_FACTOR; }
+        apply(site);
     }
     for i in 0..founding.lineages {
         let role = founding.role(i);
@@ -267,25 +275,26 @@ pub(crate) fn founders(role: Role) -> u64 {
     role_time(role).founders
 }
 
-fn media(g: &mut Genesis) {
-    g.rules.conditions.extend(MEDIA.map(Into::into));
-    let Some(skeleton) = g.rules.skeleton.clone() else {
-        for site in g.sites.values_mut() {
+pub(crate) fn media(g: &Genesis) -> impl Fn(&mut crate::schema::Site) + use<> {
+    let bounds = g.rules.skeleton.clone().map(|skeleton| {
+        let read = |key: &str| g.sites.values().filter_map(|s| s.conditions.get(key).copied()).collect::<Vec<_>>();
+        let heights = read(&skeleton.elevation);
+        let low = heights.iter().copied().min().unwrap_or(0);
+        let high = heights.iter().copied().max().unwrap_or(0);
+        let roughest = read(&skeleton.relief).into_iter().max().unwrap_or(0).max(1);
+        (skeleton, low, high, roughest)
+    });
+    move |site| {
+        let Some((skeleton, low, high, roughest)) = &bounds else {
             for m in MEDIA { site.conditions.entry(m.into()).or_insert(UNLAID_STRENGTH); }
-        }
-        return;
-    };
-    let read = |key: &str| -> Vec<i64> { g.sites.values().filter_map(|s| s.conditions.get(key).copied()).collect() };
-    let (heights, reliefs) = (read(&skeleton.elevation), read(&skeleton.relief));
-    let (low, high) = (heights.iter().copied().min().unwrap_or(0), heights.iter().copied().max().unwrap_or(0));
-    let roughest = reliefs.iter().copied().max().unwrap_or(0).max(1);
-    let share = |part: i64, whole: i64| (i128::from(part.max(0)) * 100 / i128::from(whole.max(1))) as i64;
-    for site in g.sites.values_mut() {
-        let height = site.conditions.get(&skeleton.elevation).copied().unwrap_or(low);
+            return;
+        };
+        let share = |part: i64, whole: i64| (i128::from(part.max(0)) * 100 / i128::from(whole.max(1))) as i64;
+        let height = site.conditions.get(&skeleton.elevation).copied().unwrap_or(*low);
         let relief = site.conditions.get(&skeleton.relief).copied().unwrap_or(0);
-        let sea = site.conditions.get(&skeleton.water).copied().unwrap_or(low);
+        let sea = site.conditions.get(&skeleton.water).copied().unwrap_or(*low);
         let water = 100 - share(height - sea, high - sea);
-        let air = (share(height - low, high - low) + share(relief, roughest)) / 2;
+        let air = (share(height - low, high - low) + share(relief, *roughest)) / 2;
         site.conditions.entry(WATER.into()).or_insert(water.clamp(0, 100));
         site.conditions.entry(AIR.into()).or_insert(air.clamp(0, 100));
     }

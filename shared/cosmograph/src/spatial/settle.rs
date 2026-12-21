@@ -28,7 +28,7 @@ impl Simulation {
             let Ok(terrain) = self.site_geometry(site, &embodiment::site_window(&t, settled.at), t.places) else { continue };
             let Some(patch) = terrain.places.place_at(settled.at) else { continue };
             let eye = std::array::from_fn(|k| settled.at[k] + t.eye[k]);
-            if !embodiment::air(&terrain.volume, eye) || terrain.places.place_at(eye) != Some(patch) {
+            if !embodiment::same_medium(&terrain.volume, settled.at, eye) || terrain.places.place_at(eye) != Some(patch) {
                 continue;
             }
             if let Some(j) = &mut self.journal {

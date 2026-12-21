@@ -92,7 +92,7 @@ pub struct State {
     pub emitters: Vec<crate::hunks::Emitter>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pushes: Vec<crate::hunks::Pushed>,
-    #[serde(default, skip_serializing_if = "crate::cells::Cells::is_empty")]
+    #[serde(default)]
     pub cells: crate::cells::Cells,
 }
 

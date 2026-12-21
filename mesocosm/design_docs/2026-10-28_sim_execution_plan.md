@@ -1012,6 +1012,42 @@ Remembered per-part hashes make that proportional to what changed.
 
 ## Findings
 
+- **2026-12-21, E6a.** The [food-web run](../../shared/cosmograph/examples/food_web.rs)
+  uses the ordinary generated community, session, clock, ledgers and save
+  reader. The previous maximum-span independent transfer test never
+  invoked the individual chooser. Here the first expensive work at seed
+  1403 was a shared feeding plan. Demand staging and the first choice
+  made by each member on that tick ran before the budget check. A refusal
+  reported only at execution was too late to bound the candidate table.
+  Count the choice when actually made, each demand evaluation and each
+  resolution, including unsuccessful work. A known lower bound on the
+  work still required can refuse the interval before allocation. Never
+  charge that predicted work as if it ran.
+
+  [Exchange admission](../../shared/cosmograph/src/schedule/exchanges.rs)
+  distinguishes fixed, uniform site transfers from decisions, encounters
+  and births. For eligible groups, first ask for one member's amounts,
+  weight opening demand by the eligible count, floor each member's share
+  (454), and multiply the resulting change at the site. Check both the
+  per-body mutation and the total site change before publishing. Test
+  exhaustion, spare units and a forced split against individual results.
+  This rule cannot multiply the outcome of a hunt or an identity-dependent
+  draw.
+
+  [Ground occupation](../../shared/cosmograph/src/map/address.rs) reserves
+  the site's own identity for the agentless processes of every retained
+  site. Unexamined territory can be read without issuing stock. Retention
+  includes the opening mass and the clock participant, with the same
+  rollback as the arrival, edit or birth. Occupation is still concentrated
+  in sampled sites. The materialized budget is not a census of all the
+  implicit matter in the world. A scattered birth exposed a second
+  eager assumption: [event propagation](../../shared/cosmograph/src/reach.rs)
+  treated an unretained neighbor as an invalid route. It now uses
+  retained routes where present and the same generated routes elsewhere.
+  Event reach can continue past the birth without populating other
+  sites. The [regional control](../../shared/cosmograph/src/map/regions.rs)
+  compares the one new site to the wider event footprint.
+
 - **2026-12-20.** `shared/cosmograph/src/schedule/mod.rs::calls` and `rules/mod.rs::bulk_safe` exclude consequential targeted processes from ordinary multiplication. The paired ecology runs retained the full evaluation count despite fewer stored groups. `probe/crowd` shows a different unit of work; it does not establish equivalence of authored ecological processes.
 
 - The first window draw on a new native revision now uses the creatures’ accepted positions while a worker plans their walks. On the D84 seed with foreground walks enabled and no refusal limit, native camera turns and pans reached the screen at tick 0 while that first plan was pending. In the earlier release the window first appeared after the cold searches completed. The window and the clock still share the completed plan. A same-tick native fork invalidates an in-flight round even when the tick, entry count and state hash match.
@@ -1056,6 +1092,90 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2026-12-21, E6a measurement.** From the repository root use
+  `cargo run --release --manifest-path shared/cosmograph/Cargo.toml --example food_web -- 1403 12`.
+  The arguments are seed, ticks, optional square width in sites, cells
+  per site edge, evaluation budget and execution for the comparison.
+  Zero preserves the generated setting. Use `1403 4 4 32768` for the
+  crowded comparison and `1403 1 16384 65536` for maximum span. Set
+  `COSMOGRAPH_PROFILE_ACTIVE=sum` to separate calls, demand, movement and
+  settlement. The spans overlap. With `COSMOGRAPH_COMPARE_MEMBERS=1`
+  the comparison expands each identity on every tick; use this only for
+  a bounded comparison. The ordinary run reports counted work and saving,
+  checks replay, and reports a failed advance after checking recovery.
+
+  On Windows in release at seed 1403, all 412 processes installed.
+  The work counts below use grouped execution:
+
+  | Starting lives | Ticks committed | Final lives | Stored groups, including ground | Evaluations | Represented | Accepted |
+  | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | 810 | 12 | 977 | 943 to 1,118 | 91,013 | 61,180 | 8,540 |
+  | 2,326 | 8 | 2,758 | 484 to 2,396 | 75,284 | 34,099 | 8,567 |
+  | 37,227 | 4 | 37,227 | 574 to 23,723 | 528,406 | 225,462 | 27,308 |
+  | 2,498,298,609,857 | 0 | unchanged | 1,307 | refused | | |
+
+  **Matched comparison, same final executable.** For 37,227 lives
+  run `1403 4 4 32768 0 individuals` and `1403 4 4 32768 0 grouped`.
+  Three runs each, alternating which went first. Median elapsed time
+  inside the four advances fell from 14.251 s to 13.830 s, about 3%.
+  Median peak working set through replay fell from 526.7 to 487.3 MiB.
+  Both modes represented 225,462 acts, accepted 27,308 and processed
+  2,334 arrivals. Evaluations fell from 583,346 to 528,406. After
+  just one tick the 574 starting groups had become 16,431. Identical
+  state is too short-lived for this reduction to pay for a vast web.
+
+  In the separate release `directing::guidance::tests::direction_cost`
+  measurement, a scheduled consideration took 916 ns without guidance
+  and 3,286 ns with it across eight sites. At 32 sites the medians were
+  2,227 and 11,428 ns. That isolates the chooser on its own fixtures.
+  Applying a single measured price to all members of the web would
+  conflate different decisions and world sizes.
+
+  At 37,227, four profiled advances took 41.79 s on 68865ae5 and
+  21.79 s after these changes. The exchange-6 planning span fell from
+  10.526 s to 0.134 s by indexing compatible goods. The 932 arrival
+  calls went from 5.747 s to 0.053 s by skipping the search for a
+  strictly later turn when already at the deadline. Concurrent builds
+  made wall time variable: an unprofiled repeat took 37.36 s. The
+  4,647,395-byte save replayed to the same witness. Peak working set
+  through replay was 488 MiB. The old comparison timed out during
+  replay at 60 s. Timing changes alone are not an equivalence test.
+
+  Subtracting sampled process CPU time after founding from the
+  cumulative time after the last advance gave about 2.2 and 2.9 CPU
+  seconds for the ordinary 12 ticks, 17.7 and 26.2 for the crowded
+  four. These are separate unprofiled runs including per-tick readings
+  and excluding save and replay. During the CPU sampling runs the advances
+  alone took 2.216 and 17.651 elapsed seconds respectively. Working sets
+  through replay peaked at 114 and 485 MiB on that build. These are
+  costs of the native simulation and save reader, not frame times
+  or reserved memory.
+
+  All three completed histories matched individual execution after
+  every tick, including the separate expanded check of all 37,227
+  identities (914 MiB peak working set for the comparison).
+  Before correction the 2,326-life world diverged on tick six despite
+  equal action totals. [Hosting](../../shared/cosmograph/src/spread/hosting.rs)
+  had allowed one host per storage group to receive surface organisms.
+  It now considers living hosts in identity order until stock runs out.
+  The three completed worlds retained 38,992, 59,677 and 548,291 units
+  of matter respectively.
+
+  At full width, the prior build was stopped externally at 768 MiB of
+  private memory, still planning tick one. Now 513 sunlight evaluations
+  leave 999,487 of the default million. Just one feeding interval needs
+  at least 1,565,243,661 decisions. The advance refused in 24 ms in
+  the profiled run and 19 ms on the final build, leaving tick zero
+  replayable at 81 MiB peak working set. This is containment, not a playable world. The
+  [trillion-claimant test](../../shared/cosmograph/tests/schedule/exchanges.rs)
+  spends two evaluations only for an identical, non-directed transfer.
+  It does not price a trillion directed foragers.
+
+  The retained ground starts with 13,900 primary soil on the ordinary
+  map but only 3,827 at full span. The soil formula still divides an
+  older founding quantity by site count. Do not tune feeding, survival
+  or the population distribution against that accidental scarcity.
 
 - 2026-12-20: E6b distinguishes exceptional lives, residual variation,
   active commitments and eligibility. No new benchmark claim.

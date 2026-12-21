@@ -174,6 +174,7 @@ pub enum Command {
         seen: Option<isometer_space::table::Seen>,
     },
     Undo { entry: Key, by: crate::schema::EditBy },
+    Rhythm(crate::directing::rhythm::Action),
     Form {
         lineage: Key,
         genome: crate::lineage::form::FormGenome,

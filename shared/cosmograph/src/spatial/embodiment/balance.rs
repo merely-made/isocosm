@@ -178,6 +178,7 @@ pub fn balance_for(sim: &Simulation, member: &Entity) -> Result<Option<Balance>>
         .transpose()
 }
 pub fn check_member(sim: &Simulation, volume: &Volume, member: &Entity, pose: &Pose) -> Result<()> {
+    if immersion::immersed(volume, member, pose, false)? { return Ok(()); }
     let doc = member.body.as_ref().ok_or("balance body absent")?;
     if articulated(sim) && pose.feet.is_empty() && !isometer_core::legs::chains(doc).is_empty() {
         return Err("articulated world requires admitted paid-foot placement".into());

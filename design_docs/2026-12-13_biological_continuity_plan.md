@@ -926,8 +926,26 @@ checks that adding a trait alone does not install a work process.
   and the editor derive the usable media from them. A substrate can
   support a rooted organism underwater; swimming alone confers no gas
   exchange. The site budget does not certify a particular body's fit,
-  physiological survival, local support or a newborn pose. Generated
-  whole-body placement still asks for air and grounded support.
+  physiological survival, local support or a newborn pose. [Whole-body placement](../shared/cosmograph/src/spatial/embodiment/immersion.rs)
+  checks inherited suitability, the medium of the occupied cells and
+  physical support. An immersed stroke and a resting pose are distinct.
+  The unresolved case is suspension at rest without explicit buoyancy
+  or solid contact. Confirm actual underwater births and resumption in
+  play separately from admission of a generated adult.
+
+  [Site admission](../shared/cosmograph/src/spatial/embodiment/habitat.rs)
+  now considers edible neighbors among the placements being made.
+  A traveler arriving across a border must still enter on that side.
+  A meal beyond the strip cannot pull the arrival there; failing to
+  find a meal in the strip does not preclude an ordinary stance.
+  Measure the admitted pose of the actual journey. An organism can
+  depart again before the end-of-tick inspection.
+
+  In the crowded placement check, 29 of 30 placed neighbors were
+  edible and shared a terrain window. The four selected anchors
+  repeated the same 625 candidate attempts on failure. Reuse that
+  failed search only within one call for the same nonempty food window.
+  A search without food has its own anchor and must run separately.
 
 - 2026-12-20: B1 and B4 carry mixed parentage and the scope of a played
   tap (1404–1405). These are design requirements.

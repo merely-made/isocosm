@@ -111,21 +111,38 @@ fn canopy_requirement(founding: &Founding, producer: u32, cadence: u64) -> Optio
     }
 }
 
+pub(crate) fn seed_site(founding: &Founding, id: crate::schema::Id, site: &mut crate::schema::Site) -> Result<()> {
+    if founding.stock_max == 0 || founding.sites == 0 { return Err("invalid ecological resource base".into()); }
+    let supply = founding
+        .population
+        .checked_mul(founding.stock_max)
+        .ok_or("soil supply overflow")?
+        / u64::from(founding.sites);
+    site.accounts.insert(
+        "world:soil".into(),
+        supply.checked_add(crate::draw(founding.seed, "soil", &[id]) % founding.stock_max)
+            .ok_or("soil supply overflow")?,
+    );
+    site.accounts.insert(SUN.into(), STORE);
+    if founding.ecology_rates == Rates::WorldTime {
+        world_time::seed(site)?;
+    }
+    if founding.detritus.is_some() {
+        detritus::seed(site);
+    }
+    if let Some(rule) = founding.nutrients {
+        rule.validate()?;
+        nutrients::seed(rule, founding.seed, id, site);
+    }
+    Ok(())
+}
+
 pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
     g.rules
         .processes
         .retain(|id, _| !id.starts_with("process:cycle-"));
     for (&id, site) in &mut g.sites {
-        let supply = founding
-            .population
-            .checked_mul(founding.stock_max)
-            .ok_or("soil supply overflow")?
-            / u64::from(founding.sites);
-        site.accounts.insert(
-            "world:soil".into(),
-            supply + crate::draw(founding.seed, "soil", &[id]) % founding.stock_max,
-        );
-        site.accounts.insert(SUN.into(), STORE);
+        seed_site(founding, id, site)?;
     }
     g.rules.processes.insert("ecology:sunlight".into(), sunlight());
     for group in g.population.groups.values_mut() {

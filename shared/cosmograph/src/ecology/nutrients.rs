@@ -215,14 +215,15 @@ pub(crate) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
         g.rules.accounts.insert(axis(a), AccountKind::Matter { lineage: "world:ground".into(), reserve: false, provision: false });
         g.rules.conditions.insert(owed(a));
     }
-    for (&id, site) in &mut g.sites {
-        let soil = site.accounts.get(SOIL).copied().unwrap_or(0);
-        for a in 1..rule.axes {
-            site.accounts.insert(axis(a), rule.held(soil, roll(founding.seed, id, a)));
-        }
-    }
     g.rules.nutrients = Some(rule);
     Ok(())
+}
+
+pub(super) fn seed(rule: Nutrients, seed: u64, id: Id, site: &mut crate::schema::Site) {
+    let soil = site.accounts.get(SOIL).copied().unwrap_or(0);
+    for a in 1..rule.axes {
+        site.accounts.insert(axis(a), rule.held(soil, roll(seed, id, a)));
+    }
 }
 
 fn roll(seed: u64, site: Id, a: u32) -> u64 {

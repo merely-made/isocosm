@@ -80,8 +80,8 @@ fn two_zero_quotas_cannot_digest_a_previous_incomplete_bolus() {
             .collect();
         let work = s.advance(1).unwrap();
         assert_eq!(
-            work.evaluations, 2,
-            "both eaters reach the shared pass: {work:?}"
+            (work.evaluations, work.represented), (4, 2),
+            "both eaters plan and resolve on the shared pass: {work:?}"
         );
         for (id, was) in before {
             assert_eq!(books(&s, id), was);

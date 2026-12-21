@@ -231,7 +231,7 @@ fn generated_route_arrivals_keep_full_body_support_and_replay() {
         .unwrap();
     let traveller = stands[0].actor.unwrap();
     let route = founded.genesis.sites[&from].routes[0].clone();
-    let key = format!("move:{from}-{}", route.to);
+    let key = format!("move:side-{}", route.border.unwrap().side);
     founded
         .genesis
         .rules
@@ -286,7 +286,7 @@ fn a_refused_birth_keeps_its_biology_and_can_gain_a_pose_on_native_arrival() {
         .unwrap();
     let route = founded.genesis.sites[&from].routes[0].clone();
     let mut movement =
-        founded.genesis.rules.processes[&format!("move:{from}-{}", route.to)].clone();
+        founded.genesis.rules.processes[&format!("move:side-{}", route.border.unwrap().side)].clone();
     movement.id = "test:move-refused-child".into();
     movement.period = None;
     movement

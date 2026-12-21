@@ -265,7 +265,7 @@ pub(super) fn check_pose(sim: &Simulation, actor: &Entity, site: Id, geometry: &
         .ok_or("arrival pose has no realized patch")?;
     let fits = if embodiment::enabled(sim) {
         embodiment::check_member(sim, &volume, actor, &geometry.pose)?;
-        embodiment::air(&volume, geometry.eye)
+        embodiment::same_medium(&volume, geometry.pose.at, geometry.eye)
     } else {
         clear(&volume, geometry.pose.at) && clear(&volume, geometry.eye)
     };

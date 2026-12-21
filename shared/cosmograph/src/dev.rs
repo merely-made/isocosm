@@ -21,10 +21,11 @@ impl Simulation {
         let wide = u128::from(amount);
         let conserved = self.conserved.checked_add(wide).ok_or("matter overflow")?;
         let issued = self.issued.checked_add(wide).ok_or("matter overflow")?;
-        self.retain_site(site)?;
-        let s = self.state.sites.get_mut(&site).ok_or("unknown site")?;
-        credit(&mut s.accounts, account, amount)?;
-        (self.conserved, self.issued) = (conserved, issued);
+        let mut accounts = self.site(site)?.accounts.clone();
+        credit(&mut accounts, account, amount)?;
+        self.retain_sites([site], conserved)?;
+        self.state.sites.get_mut(&site).ok_or("unknown site")?.accounts = accounts;
+        self.issued = issued;
         let leg = Leg {
             from: (Holder::Dev, account.into()),
             to: (Holder::Site(site), account.into()),

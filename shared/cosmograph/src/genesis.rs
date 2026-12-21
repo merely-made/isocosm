@@ -44,6 +44,23 @@ impl Genesis {
             {
                 return Err("map and founding recipe disagree".into());
             }
+            let reserved = u64::from(founding.sites);
+            if self.population.next_id < reserved {
+                return Err("regional ground identities are not reserved".into());
+            }
+            for &id in self.sites.keys() {
+                if !self.population.groups.get(&id).is_some_and(|group| {
+                    let body = &group.entity;
+                    group.count == 1 && body.place == id && body.alive
+                        && body.method == crate::schema::Method::Inert
+                        && body.lineage == "world:ground" && body.kingdom == "kingdom:world"
+                }) {
+                    return Err(format!("regional site {id} lacks its reserved ground actor"));
+                }
+            }
+            if self.population.groups.range(..reserved).count() != self.sites.len() {
+                return Err("regional ground identity used outside a held site".into());
+            }
         }
         if self.sites.is_empty()
             || self.sites.len() > self.rules.limits.sites

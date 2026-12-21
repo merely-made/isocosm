@@ -15,7 +15,13 @@ impl Simulation {
                 if let Some(subject) = self.plays(participant) {
                     care.insert(Target::Entity(subject));
                     for (first, count) in readings::view(self, subject, Mode::Survival).things {
-                        care.extend((first..first + count).map(Target::Entity));
+                        if count == 1 {
+                            care.insert(Target::Entity(first));
+                        } else if let Some(e) = self.state.population.get(first) {
+                            care.insert(Target::Lineage(e.lineage.clone()));
+                            care.extend(self.state.spatial_poses.range(first..first + count)
+                                .map(|(&id, _)| Target::Entity(id)));
+                        }
                     }
                 }
             },
@@ -67,21 +73,14 @@ impl Simulation {
                 if let Target::Entity(id) = target { roots.insert(id); }
             }
             for region in attention.examined {
-                if matches!(region, Region::Frame { .. }) {
-                    let posed = self.state.spatial_poses.iter();
-                    roots.extend(posed.filter(|(_, r)| region.frames(r.site, r.pose.at)).map(|(id, _)| *id));
-                    continue;
-                }
-                let sites = match region {
-                    Region::Frame { .. } => BTreeSet::new(),
-                    Region::Site(id) => BTreeSet::from([id]),
-                    Region::Location(id) => self.state.locations.get(&id)
-                        .map(|l| l.sites.clone()).unwrap_or_default(),
-                };
-                for (first, group) in &self.state.population.groups {
-                    if group.entity.alive && group.entity.resident_site().is_some_and(|site| sites.contains(&site)) {
-                        roots.extend(*first..first + group.count);
-                    }
+                for (&id, resident) in &self.state.spatial_poses {
+                    let watched = match &region {
+                        Region::Frame { .. } => region.frames(resident.site, resident.pose.at),
+                        Region::Site(site) => resident.site == *site,
+                        Region::Location(id) => self.state.locations.get(id)
+                            .is_some_and(|l| l.sites.contains(&resident.site)),
+                    };
+                    if watched { roots.insert(id); }
                 }
             }
         }

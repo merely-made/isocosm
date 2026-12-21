@@ -155,7 +155,8 @@ impl Simulation {
         {
             return refused(receipt, Outcome::Blocked("the risk did not fall".into()));
         }
-        if count == 0 || (count > 1 && !definition.bulk_safe()) {
+        if count == 0 || (count > 1 && !definition.bulk_safe()
+            && !(matches!(run, Run::Scheduled(_)) && definition.uniform_exchange())) {
             let why = "process cannot execute as a cohort".into();
             return refused(receipt, Outcome::Refused(why));
         }
@@ -312,6 +313,9 @@ impl Simulation {
                 receipt,
                 Outcome::Blocked("scheduled meal path left an unused quota".into()),
             );
+        }
+        if count > 1 && let Err(why) = self.extend_exchange(&mut stage) {
+            return refused(receipt, Outcome::Blocked(why));
         }
         if self.moves_matter(&stage) {
             let why = "matter invariant would be violated".into();

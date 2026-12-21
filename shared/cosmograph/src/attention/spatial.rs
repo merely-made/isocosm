@@ -9,6 +9,7 @@ pub struct Crowd { pub site: Id, pub lineage: Key, pub count: u64 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VisibleBody {
+    pub count: u64,
     pub id: Id, pub lineage: Key, pub kingdom: Key, pub revision: u64,
     pub alive: bool,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -58,7 +59,11 @@ pub fn allocations(entity: &crate::schema::Entity) -> BTreeMap<PartId, PartAlloc
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RegionReading { pub site: Id, pub played: Option<Id>, pub bodies: Vec<VisibleBody> }
+pub struct RegionReading {
+    pub site: Id,
+    pub played: Option<Id>,
+    pub bodies: Vec<VisibleBody>,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InspectedBody { pub body: VisibleBody, pub parts: BTreeMap<PartId, Part> }
@@ -122,13 +127,11 @@ impl Simulation {
             let Some(entity) = self.state.population.get(first) else { continue; };
             if entity.resident_site() != Some(site) { continue; }
             let Some(document) = &entity.body else { continue; };
-            let end = first.checked_add(count).ok_or("native identity interval overflow")?;
-            for id in first..end {
-                bodies.push(VisibleBody { id, lineage: entity.lineage.clone(), kingdom: entity.kingdom.clone(),
-                    revision: entity.body_revision, alive:entity.alive,
-                    allocations: allocations(entity),
-                    document: document.clone(), patch: entity.patch });
-            }
+            first.checked_add(count).ok_or("native identity interval overflow")?;
+            bodies.push(VisibleBody { id: first, count, lineage: entity.lineage.clone(), kingdom: entity.kingdom.clone(),
+                revision: entity.body_revision, alive:entity.alive,
+                allocations: allocations(entity),
+                document: document.clone(), patch: entity.patch });
         }
         Ok(RegionReading { site, played: observer.filter(|id|
             self.state.population.get(*id).is_some_and(|e| e.resident_site() == Some(site))), bodies })
@@ -142,9 +145,11 @@ impl Simulation {
     pub fn inspected_body_as(&self, participant: Id, window: u64, mode: Mode, site: Id, id: Id,
         observer: Option<Id>) -> Result<InspectedBody> {
         let region = self.region_reading_as(participant, window, mode, site, observer)?;
-        let body = region.bodies.into_iter().find(|b| b.id == id)
+        let mut body = region.bodies.into_iter().find(|b| id >= b.id && id - b.id < b.count)
             .ok_or("examiner target is outside this window's visible close-up")?;
         let entity = self.state.population.get(id).ok_or("examiner target is no longer native")?;
+        body.id = id;
+        body.count = 1;
         let parts = entity.parts.iter().map(|(id, p)| (*id, Part::clone(p))).collect();
         Ok(InspectedBody { body, parts })
     }

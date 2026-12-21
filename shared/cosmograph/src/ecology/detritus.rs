@@ -121,6 +121,10 @@ fn rot(rule: &Detritus) -> Process {
     rot
 }
 
+pub(super) fn seed(site: &mut crate::schema::Site) {
+    site.accounts.insert(DUNG.into(), 0);
+}
+
 pub(crate) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
     let Some(rule) = founding.detritus else { return Ok(()) };
     if !founding.ecology || founding.bodies.is_none() {
@@ -146,9 +150,6 @@ pub(crate) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
     }
     g.rules.processes.extend(made.into_iter().map(|p| (p.id.clone(), p)));
     g.rules.accounts.insert(DUNG.into(), AccountKind::Matter { lineage: "world:ground".into(), reserve: false, provision: false });
-    for site in g.sites.values_mut() {
-        site.accounts.insert(DUNG.into(), 0);
-    }
     g.rules.detritus = Some(rule);
     Ok(())
 }

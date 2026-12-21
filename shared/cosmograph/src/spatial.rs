@@ -137,9 +137,9 @@ pub fn validate(rules: &Rules) -> Result<()> {
             || (0..3).any(|k| profile.clearance[0][k] >= profile.clearance[1][k]) || profile.places.climb.run == 0
             || matches!(profile.places.cap, isometer_space::places::Cap::Own(s) if s.contains(&0))
         { return Err("birth profile needs its native process and authored clearance".into()); }
-        if profile.support == BirthSupport::BodyGround && (profile.medium != BirthMedium::Air
-            || rules.spatial_templates.as_ref().is_none_or(|t| t.version < 2)) {
-            return Err("part-floor birth support needs whole-body templates and air".into());
+        if profile.support == BirthSupport::BodyGround
+            && rules.spatial_templates.as_ref().is_none_or(|t| t.version < 2) {
+            return Err("whole-body birth support requires spatial templates".into());
         }
     }
     for (key, profile) in &rules.step_profiles {

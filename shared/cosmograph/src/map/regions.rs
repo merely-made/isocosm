@@ -33,7 +33,7 @@ fn live(grid: &Grid) -> Session {
     let held = world.sim.state().sites.len();
     let entities = world.sim.state().population.count();
     assert!(held <= 264);
-    assert_eq!(entities, 512);
+    assert_eq!(entities, founding.population + held as u64);
     eprintln!(
         "{} sites: {held} held, {entities} entities, {} bytes, founded and saved in {:?}",
         founding.sites,
@@ -251,6 +251,38 @@ fn an_actor_uses_the_same_crossing_rule_again_after_landing_in_new_ground() {
         vec![crate::rules::Effect::Cross { side: 1 }],
     );
     g.rules.processes.insert(cross.id.clone(), cross);
+    let turns = g.sites[&from]
+        .routes
+        .iter()
+        .find(|r| r.to == 0)
+        .unwrap()
+        .travel;
+    g.rules.processes.get_mut("world:weather").unwrap().period = Some(turns);
+    let mut tight = g.clone();
+    tight
+        .rules
+        .processes
+        .retain(|id, _| id == "world:weather" || id == "move:east");
+    tight.rules.limits.events_per_advance = 1;
+    let mut refused = Session::new(tight, Execution::Grouped).unwrap();
+    refused
+        .command(Command::Act {
+            actor,
+            target: None,
+            process: "move:east".into(),
+            cause: None,
+        })
+        .unwrap();
+    let before = refused.sim.witness();
+    assert!(
+        refused
+            .advance(turns)
+            .unwrap_err()
+            .contains("operation budget")
+    );
+    assert_eq!(before, refused.sim.witness());
+    assert!(!refused.sim.state().sites.contains_key(&0));
+    assert!(refused.sim.state().population.get(0).is_none());
     let mut session = Session::new(g, Execution::Grouped).unwrap();
     for to in [0, 1] {
         assert!(!session.sim.state().sites.contains_key(&to));
@@ -278,7 +310,13 @@ fn an_actor_uses_the_same_crossing_rule_again_after_landing_in_new_ground() {
                 .resident_site(),
             Some(to)
         );
-        assert!(session.sim.state().sites.contains_key(&to));
+        assert_eq!(session.sim.state().population.get(to).unwrap().place, to);
+        if to == 0 {
+            assert_eq!(
+                session.sim.state().sites[&to].conditions["world:weather"],
+                1
+            );
+        }
         let saved = serde_json::to_vec(&session.save()).unwrap();
         session = Session::load_json(&saved, Execution::Grouped).unwrap();
     }
@@ -335,4 +373,162 @@ fn ecology_declares_passages_by_direction_instead_of_expanding_the_world_graph()
     assert!(world.sim.genesis().contains_site(to));
     world.sim.advance(3).unwrap();
     assert!(world.sim.state().sites.len() < 512);
+}
+
+#[test]
+fn held_habitats_get_sunlight_and_one_reserved_actor_even_outside_the_seed_window() {
+    let grid = region(GRID_SIDE, "plane");
+    let mut g = Founding {
+        seed: 1413,
+        sites: grid.width * grid.height,
+        population: 8,
+        cohort_size: 1,
+        lineages: 1,
+        ecology: true,
+        map: Some(Layout::Grid(grid)),
+        ..Default::default()
+    }
+    .generate()
+    .unwrap();
+    let reserved = u64::from(g.founding.as_ref().unwrap().sites);
+    let home = g.population.get(reserved).unwrap().place;
+    assert_eq!(g.population.next_id, reserved + 8);
+    assert!(g.sites.len() > 256);
+    assert_eq!(g.population.count(), 8 + g.sites.len() as u64);
+    let mut orphan = g.clone();
+    orphan.population.groups.remove(&home);
+    assert!(
+        orphan
+            .validate()
+            .unwrap_err()
+            .contains("reserved ground actor")
+    );
+    g.rules.sun = Some(crate::light::SunRules {
+        tidal_lock: true,
+        ..Default::default()
+    });
+    for site in g.sites.values_mut() {
+        site.accounts.insert("sim:energy".into(), 0);
+    }
+    let mut world = Session::new(g, Execution::Grouped).unwrap();
+    world.advance(1).unwrap();
+    for (&id, site) in &world.sim.state().sites {
+        assert!(site.accounts["sim:energy"] > 0, "unlit held site {id}");
+        let body = world.sim.state().population.get(id).unwrap();
+        assert_eq!(body.place, id);
+        assert_eq!(body.method, Method::Inert);
+    }
+    let before = world.sim.witness();
+    let first = world.sim.state().population.next_id;
+    let remote = (0..64)
+        .find(|id| {
+            !world.sim.state().sites.contains_key(id)
+                && world.sim.site(*id).unwrap().accounts["world:soil"] != 0
+        })
+        .unwrap();
+    let stock = world.sim.site(remote).unwrap().accounts.clone();
+    let mass = crate::spread::ledger_mass(
+        &stock,
+        &world.sim.genesis().rules,
+        &world.sim.state().spreads,
+    );
+    assert_eq!(before, world.sim.witness());
+    let established = world.sim.matter();
+    for n in [1, 2] {
+        world
+            .command(Command::PlaceMatter {
+                site: remote,
+                account: "world:soil".into(),
+                amount: 1,
+            })
+            .unwrap();
+        assert_eq!(world.sim.state().population.next_id, first);
+        assert_eq!(
+            world.sim.state().sites[&remote].accounts["world:soil"],
+            stock["world:soil"] + n
+        );
+        assert_eq!(world.sim.matter(), established + mass + u128::from(n));
+        assert_eq!(world.sim.matter(), world.sim.conserved);
+        assert_eq!(world.sim.issued(), u128::from(n));
+    }
+    world.advance(2).unwrap();
+    assert_eq!(
+        world.sim.state().sites[&remote].conditions["world:weather"],
+        1
+    );
+    let saved = serde_json::to_vec(&world.save()).unwrap();
+    let restored = Session::load_json(&saved, Execution::Grouped).unwrap();
+    assert_eq!(restored.sim.witness(), world.sim.witness());
+    assert_eq!(restored.sim.matter(), restored.sim.conserved);
+}
+
+#[test]
+fn a_scattered_birth_establishes_ground_and_child_together_or_neither() {
+    let grid = region(GRID_SIDE, "torus");
+    let parent = u64::from(grid.width).pow(2);
+    let mut g = Founding {
+        seed: 1413,
+        sites: grid.width * grid.height,
+        population: 5,
+        cohort_size: 1,
+        lineages: 5,
+        ecology: true,
+        ecology_rates: crate::ecology::Rates::WorldTime,
+        map: Some(Layout::Grid(grid)),
+        ..Default::default()
+    }
+    .generate()
+    .unwrap();
+    let from = g.population.get(parent).unwrap().place;
+    let child = g.population.next_id;
+    assert!(
+        g.sites[&from]
+            .routes
+            .iter()
+            .all(|route| !g.sites.contains_key(&route.to))
+    );
+    assert_eq!(g.sites[&from].conditions["world:water"], 100);
+    let crate::rules::Effect::Birth { scatter, .. } =
+        &mut g.rules.processes.get_mut("sim:birth").unwrap().effects[0]
+    else {
+        unreachable!()
+    };
+    *scatter = Some("world:water".into());
+    let mut tight = g.clone();
+    tight.rules.limits.entities = tight.population.count() + 1;
+    let mut refused = Session::new(tight, Execution::Grouped).unwrap();
+    let before = refused.sim.witness();
+    let receipt = refused.sim.execute(parent, None, "sim:birth", None);
+    assert_eq!(
+        receipt.outcome,
+        crate::simulation::Outcome::Blocked("population limit".into())
+    );
+    assert_eq!(before, refused.sim.witness());
+    let mut world = Session::new(g, Execution::Grouped).unwrap();
+    let status = world
+        .command(Command::Act {
+            actor: parent,
+            target: None,
+            process: "sim:birth".into(),
+            cause: None,
+        })
+        .unwrap();
+    let state = world.sim.state();
+    let site = state
+        .population
+        .get(child)
+        .unwrap_or_else(|| panic!("{status}"))
+        .place;
+    assert_ne!(site, from);
+    assert_eq!(state.population.get(site).unwrap().place, site);
+    assert_eq!(state.sites.len(), world.sim.genesis().sites.len() + 1);
+    let reached = state.reach.arrivals.values().next().unwrap();
+    assert!(reached.contains_key(&site));
+    assert!(reached.keys().any(|id| !state.sites.contains_key(id)));
+    assert_eq!(state.sites[&site].conditions["world:water"], 100);
+    assert_eq!(state.sites[&site].accounts["world:detritus"], 0);
+    assert_eq!(world.sim.matter(), world.sim.conserved);
+    let saved = serde_json::to_vec(&world.save()).unwrap();
+    let restored = Session::load_json(&saved, Execution::Grouped).unwrap();
+    assert_eq!(restored.sim.witness(), world.sim.witness());
 }

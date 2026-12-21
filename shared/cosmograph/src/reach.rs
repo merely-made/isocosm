@@ -15,9 +15,12 @@ pub struct Reach {
 }
 
 impl Reach {
-    pub fn seed(&mut self, event: &Event, sites: &BTreeMap<Id, Site>) -> Result<()> {
+    pub fn seed(&mut self, event: &Event, sim: &crate::Simulation) -> Result<()> {
+        let sites = &sim.state().sites;
+        let grid = sim.genesis().regional_grid();
+        let exists = |id| sites.contains_key(&id) || grid.is_some_and(|g| g.at(id).is_some());
         let Some(place) = event.place.site() else { return Ok(()); };
-        if !sites.contains_key(&place) {
+        if !exists(place) {
             return Err("event has no site".into());
         }
         if event.legend {
@@ -39,9 +42,16 @@ impl Reach {
                     strength,
                 },
             );
-            for route in &sites[&place].routes {
+            let generated;
+            let routes = if let Some(site) = sites.get(&place) {
+                &site.routes
+            } else {
+                generated = grid.ok_or("invalid reach route")?.routes(sim.genesis().seed, place);
+                &generated
+            };
+            for route in routes {
                 if route.travel == 0
-                    || !sites.contains_key(&route.to)
+                    || !exists(route.to)
                     || route.transmission > 1_000_000
                 {
                     return Err("invalid reach route".into());

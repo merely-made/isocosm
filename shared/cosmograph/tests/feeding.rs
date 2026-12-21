@@ -336,10 +336,11 @@ fn a_watched_process_shows_each_meal_and_what_its_prey_held() {
         assert!(sim.take_watched().is_empty());
     }
     let mut short = base.clone();
-    short.rules.limits.events_per_advance = 1;
+    short.rules.limits.events_per_advance = 2;
     let mut sim = Simulation::new(short, Execution::Individuals).unwrap();
     sim.watch(EAT);
-    sim.advance(1).unwrap();
+    let one = sim.advance(1).unwrap();
+    assert_eq!((one.evaluations, one.represented), (2, 1));
     assert_eq!(sim.take_watched().len(), 1);
     assert!(sim.advance(2).is_err());
     assert!(sim.take_watched().is_empty());

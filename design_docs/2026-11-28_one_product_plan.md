@@ -645,6 +645,34 @@ and source inspection, not live table sessions.
 
 ## Progress
 
+- **2026-12-21 · continuation of the replacement handoff.** P9 is
+  open across the portfolio below. Case 259, “Count only what runs”,
+  and 454, “the remainder stays where it was”, govern the
+  [ecology measurements](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#progress).
+  Check the governed decisions before changing these boundaries.
+  - Fixed site exchanges now use member counts, including shortages.
+    Named decisions and encounters still run individually. Retaining a
+    site installs its own ground and stock; examining a crowd reads
+    intervals instead of allocating a roster. The 2³⁰-wide world
+    refuses its first feeding interval within the native budget.
+    At 37,227 lives the median saving from grouping was only 3%
+    despite matching individual histories through all four ticks.
+    Require advancing the actual web at habitat density with spatial
+    distribution, exceptional lives, bounded error, matter accounting,
+    save and replay. The open decisions are how soil supply scales
+    and how case 1166's two-year requirement applies to D1.
+  - Case 1419, “Derive habitat from particular inherited traits”,
+    applies to [body placement](2026-12-13_biological_continuity_plan.md#progress)
+    and [paid pulses](2026-12-20_mordial_plan.md#progress).
+    Decisions still needed: suspension without established support
+    at rest, and which simultaneous trait to fund if the shared reserve
+    is short. The native checks cannot substitute for the game module,
+    real input, audio, succession, or independent host playback.
+  - Carry forward the landscape, physics, branches, individual and
+    collective agency, seated play, Eponym and consultation checks
+    below. A replay on one engine revision does not qualify the other
+    hosts or retire their remaining competing paths.
+
 - **2026-12-21 · replacement handoff.** P9 remains open. The rulings
   below amend the December 20 handoff. Retire superseded decisions in
   the owning path. Check the actual product call, save and failure control

@@ -65,6 +65,53 @@ impl Population {
         self.groups.insert(first, Cohort { count, entity: entity.into(), pool: Pool::new(), offspring: None });
         Ok(first)
     }
+    pub(crate) fn ground(&self, id: Id, started: Tick) -> Result<Cohort> {
+        if id >= self.next_id || self.get(id).is_some() {
+            return Err(format!("ground identity {id} is not reserved"));
+        }
+        let ground = Entity {
+            drawn: None,
+            lineage: "world:ground".into(),
+            kingdom: "kingdom:world".into(),
+            scale: "scale:macro".into(),
+            provenance: Provenance::Intrinsic("world:ground".into()),
+            method: Method::Inert,
+            place: id,
+            arrived: started,
+            visits: vec![],
+            journey: None,
+            born: started,
+            alive: true,
+            body_revision: 1,
+            body: None,
+            parts: BTreeMap::new(),
+            traits: BTreeSet::new(),
+            accounts: BTreeMap::new(),
+            skills: BTreeMap::new(),
+            tenets: BTreeMap::new(),
+            disposition: [0; 5],
+            soma: vec![],
+            absent: vec![],
+            systems: BTreeMap::new(),
+            varied: vec![],
+            patch: None,
+            authored: None,
+            settled: None,
+            spent: None,
+            learned: None,
+            died: None,
+            places: None,
+            switched: Vec::new(),
+            ancestry: None,
+            work: None,
+        };
+        Ok(Cohort {
+            count: 1,
+            entity: Arc::new(ground),
+            pool: Pool::new(),
+            offspring: None,
+        })
+    }
     pub fn lift(&mut self, id: Id) -> Result<&mut Entity> {
         Ok(self.lift_shared(id)?.entity_mut())
     }

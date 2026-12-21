@@ -98,8 +98,8 @@ fn an_actual_journey_uses_site_arrival_placement_and_restores() {
     let (session,_,actor)=site_control();
     let from=session.sim.state().population.get(actor).unwrap().resident_site().unwrap();
     let mut g=session.sim.genesis().clone();
-    let prefix=format!("move:{from}-");
-    let mut process=g.rules.processes.values().find(|p|p.id.starts_with(&prefix)).unwrap().clone();
+    let route=g.sites[&from].routes.first().unwrap().clone();
+    let mut process=g.rules.processes[&format!("move:side-{}",route.border.unwrap().side)].clone();
     process.id="test:site-journey".into();
     process.requires.retain(|q|!matches!(q,cosmograph::rules::Query::MoodBelow {..} | cosmograph::rules::Query::MigrationMotive {..}));
     g.rules.processes.insert(process.id.clone(),process);
@@ -108,6 +108,7 @@ fn an_actual_journey_uses_site_arrival_placement_and_restores() {
     session.command(Command::Act {actor,target:None,process:"test:site-journey".into(),cause:None})
         .unwrap();
     let to=session.sim.state().population.get(actor).unwrap().journey.as_ref().unwrap().to;
+    assert_eq!(to,route.to);
     for _ in 0..12 {
         let _=game.advance_clock(&mut session).unwrap();
         if session.sim.state().population.get(actor).unwrap().resident_site()==Some(to) {break;}

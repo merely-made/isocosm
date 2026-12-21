@@ -165,9 +165,7 @@ impl Simulation {
             ledgers.insert(*site, accounts);
         }
         let lots = self.debit_lots(&w, by)?;
-        for &id in w.written.keys().chain(ledgers.keys()) {
-            self.retain_site(id)?;
-        }
+        self.retain_sites(w.written.keys().chain(ledgers.keys()).copied(), conserved)?;
         for (site, accounts) in ledgers {
             let held = self.state.sites.get_mut(&site).expect("retained above");
             if let Some(j) = self.journal.as_mut() {
@@ -194,7 +192,6 @@ impl Simulation {
         if let Some((body, ledger)) = ledger {
             self.state.population.lift(body)?.accounts = ledger;
         }
-        self.conserved = conserved;
         let tick = self.state.tick;
         for (site, edit) in w.records {
             self.state.edits.push(Edited {

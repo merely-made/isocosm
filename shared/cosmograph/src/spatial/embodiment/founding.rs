@@ -115,19 +115,9 @@ pub(super) fn declare_in(genesis: &mut Genesis, full_site: bool, initial_site: O
                 })
                 .collect();
             let centre = anchor(genesis.seed, site, id, &templates.window);
-            let answer = if edible.is_empty() {
-                grounding.find(
-                    document,
-                    centre,
-                    yaw,
-                    SEARCH_REACH,
-                    SEARCH_STRIDE,
-                    SEARCH_CANDIDATES,
-                    &blocked,
-                )
-            } else {
-                grounding.near_food(document, centre, yaw, &blocked, &foods)
-            };
+            let answer = grounding.find_member(
+                e, centre, yaw, templates.eye, &blocked, (!edible.is_empty()).then_some(foods.as_slice()),
+            );
             let Ok(pose) = answer else {
                 continue;
             };
@@ -200,7 +190,7 @@ pub(super) fn declare_in(genesis: &mut Genesis, full_site: bool, initial_site: O
                     process: process.id.clone(),
                     places: templates.places,
                     clearance: bounds,
-                    medium: BirthMedium::Air,
+                    medium: BirthMedium::AirOrWater,
                     support: BirthSupport::BodyGround,
                 },
             );

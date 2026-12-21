@@ -1,3 +1,4 @@
+mod lottery;
 use crate::{Simulation, attention::Region, operations::Window, schema::*, spatial::{Pose, embodiment}};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -115,26 +116,14 @@ impl Simulation {
                 continue;
             }
             let s = &self.state;
-            let mut members: Vec<Id> = Vec::new();
-            for (&first, g) in &s.population.groups {
-                let e = &g.entity;
-                if e.alive && e.body.is_some() && e.journey.is_none() && e.resident_site() == Some(site)
-                    && !crate::directing::is_participant(e) {
-                    let bed = self.genesis.rules.soil_beds.get(&site);
-                    members.extend((first..first + g.count).filter(|id| bed.is_none_or(|b| !b.colonies.contains_key(id) && (!b.rooted(e) || s.spatial_poses.contains_key(id)))));
-                }
-            }
-            let inside = members.iter().filter(|id| s.spatial_poses.get(id)
-                .is_some_and(|r| frame.frames(r.site, r.pose.at))).count() as u128;
-            let share = (members.len() as u128 * seen + whole / 2) / whole;
-            let want = share.saturating_sub(inside) as usize;
-            if want == 0 {
+            let lottery = lottery::Candidates::for_frame(self, site, &frame);
+            let share = (u128::from(lottery.members) * seen + whole / 2) / whole;
+            let want = share.saturating_sub(u128::from(lottery.inside)) as usize;
+            if want == 0 || lottery.free == 0 {
                 continue;
             }
-            let (seed, tick) = (self.genesis.seed, s.tick);
-            let mut far: Vec<Id> = members.into_iter().filter(|id| !s.spatial_poses.contains_key(id)).collect();
-            retry |= !far.is_empty();
-            far.sort_by_key(|id| (crate::draw(seed, "frame-draw", &[*id, tick]), *id));
+            retry = true;
+            let far = lottery.draw(self.genesis.seed, site, s.tick);
             let mut placed: BTreeMap<Id, Pose> = s.spatial_poses.iter()
                 .filter(|(_, r)| r.site == site).map(|(id, r)| (*id, r.pose.clone())).collect();
             let within = Window { min, max, depth: t.window.depth };

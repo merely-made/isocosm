@@ -2,6 +2,14 @@ use super::*;
 
 impl Simulation {
     pub fn placement_food(&self, actor: Id, site: Id) -> BTreeMap<Id, u64> {
+        if embodiment::whole_site(self) {
+            self.placement_food_among(actor, site, self.state.spatial_poses.keys().copied())
+        } else {
+            self.placement_food_among(actor, site, self.state.population.groups.keys().copied())
+        }
+    }
+
+    pub fn placement_food_among(&self, actor: Id, site: Id, candidates: impl Iterator<Item = Id> + Clone) -> BTreeMap<Id, u64> {
         let Some(body) = self.body_at_start(actor) else {
             return BTreeMap::new();
         };
@@ -29,17 +37,14 @@ impl Simulation {
                 .map(|f| f.search)
                 .max()
                 .unwrap_or(FOOD_SEARCH);
-            for (&id, group) in &self.state.population.groups {
-                if group.entity.resident_site() != Some(site) {
+            for target in candidates.clone() {
+                if !self.state.population.get(target).is_some_and(|e| e.resident_site() == Some(site)) {
                     continue;
                 }
-                let count = if embodiment::whole_site(self) { group.count } else { 1 };
-                for target in id..id+count {
                 if self.food_queries(actor, target, &selector, site) {
                     out.entry(target)
                         .and_modify(|range: &mut u64| *range = (*range).max(search))
                         .or_insert(search);
-                }
                 }
             }
         }

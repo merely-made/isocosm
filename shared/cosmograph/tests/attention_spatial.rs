@@ -81,3 +81,25 @@ fn closing_withdraws_only_its_own_region_and_stale_examiner_refuses() {
         "an examiner loses detail as soon as its own close-up is withdrawn");
     assert_eq!(session.save(), saved);
 }
+
+#[test]
+fn a_close_up_preserves_counted_bodies_and_can_examine_an_interior_member() {
+    let genesis = cosmograph::Founding {
+        seed: 11, sites: 1, population: 24, cohort_size: 8, lineages: 1, ecology: true,
+        bodies: Some(Default::default()), ..Default::default()
+    }.generate().unwrap();
+    let mut session = Session::new(genesis, Execution::Grouped).unwrap();
+    let joined = session.command(cosmograph::Command::Join).unwrap();
+    let participant = joined.strip_prefix("participant:").unwrap().parse().unwrap();
+    let window = session.attach_window(participant, "mesocosm".into(), WindowAttention {
+        examined: Some(Region::Site(0)), ..Default::default()
+    }).unwrap();
+    let before = session.save();
+    let region = session.sim.region_reading(participant, window.id(), Mode::Creative, 0).unwrap();
+    let run = region.bodies.iter().find(|b| b.count > 1).unwrap();
+    let last = run.id + run.count - 1;
+    let selected = session.sim.inspected_body(participant, window.id(), Mode::Creative, 0, last).unwrap();
+    assert_eq!((selected.body.id, selected.body.count), (last, 1));
+    assert_eq!(selected.body.document, run.document);
+    assert_eq!(session.save(), before);
+}

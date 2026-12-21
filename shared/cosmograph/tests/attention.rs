@@ -67,7 +67,7 @@ fn native_foreign_stale_profile_and_typed_target_refusals_are_atomic() {
 }
 
 #[test]
-fn native_group_care_stays_crowd_but_a_logged_close_up_is_individual() {
+fn examining_a_site_keeps_its_crowds_until_a_member_is_selected() {
     let genesis = cosmograph::Founding { seed: 7, sites: 4, population: 48,
         cohort_size: 4, lineages: 3, ecology: true,
         played: Some(cosmograph::directing::Played { lineage: 1, region_sites: 2 }),
@@ -88,9 +88,12 @@ fn native_group_care_stays_crowd_but_a_logged_close_up_is_individual() {
         "caring for a group must keep its fungible members as a crowd");
     let close_up = WindowAttention { examined: Some(Region::Site(0)), ..Default::default() };
     session.attach_window(participant, "vtt".into(), close_up).unwrap();
-    for cohort in session.sim.state().population.groups.values().filter(|g| g.entity.alive && g.entity.place == 0) {
-        assert_eq!(cohort.count, 1, "a logged close-up region must run its members individually");
-    }
+    let count = session.sim.state().population.groups[&first].count;
+    assert!(count > 1);
+    let pin = WindowAttention { pinned: BTreeSet::from([Target::Entity(first)]), ..Default::default() };
+    session.attach_window(participant, "vtt".into(), pin).unwrap();
+    assert_eq!(session.sim.state().population.groups[&first].count, 1);
+    assert_eq!(session.sim.state().population.groups[&(first + 1)].count, count - 1);
 }
 
 #[test]

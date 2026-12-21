@@ -192,10 +192,11 @@ fn a_tap_plays_each_enabled_due_voice_once_across_reload_and_rejects_a_lost_gran
             .unwrap(),
         12
     );
+    let hit = |input_us, latency_us| Input {input_us, latency_us, ..Default::default()};
     for pulse in 0..12 {
         let tap = (pulse != 3).then_some(1_000_000 + pulse * 100_000 + 50_000);
         let beat = performance
-            .admit(&s.sim, participant, pulse, tap, 50_000)
+            .admit(&s.sim, participant, pulse, &hit(tap, 50_000))
             .unwrap();
         assert_eq!(
             beat.due.len(),
@@ -210,42 +211,42 @@ fn a_tap_plays_each_enabled_due_voice_once_across_reload_and_rejects_a_lost_gran
     let mut restored: Performance = serde_json::from_slice(&saved).unwrap();
     assert!(
         restored
-            .admit(&s.sim, participant + 1, 12, Some(2_200_000), 0)
+            .admit(&s.sim, participant + 1, 12, &hit(Some(2_200_000), 0))
             .is_err()
     );
     assert!(
         restored
-            .admit(&s.sim, participant, 11, Some(2_200_000), 0)
+            .admit(&s.sim, participant, 11, &hit(Some(2_200_000), 0))
             .is_err()
     );
     assert_eq!(restored, performance);
     let beat = restored
-        .admit(&s.sim, participant, 12, Some(2_250_000), 50_000)
+        .admit(&s.sim, participant, 12, &hit(Some(2_250_000), 50_000))
         .unwrap();
     assert_eq!(beat.sample, 105_600);
     assert_eq!(beat.sounded().count(), 2);
     assert!(beat.changes.is_empty());
     assert!(
         restored
-            .admit(&s.sim, participant, 12, Some(2_250_000), 50_000)
+            .admit(&s.sim, participant, 12, &hit(Some(2_250_000), 50_000))
             .is_err()
     );
     for pulse in 13..24 {
         let beat = restored
-            .admit(&s.sim, participant, pulse, Some(0), 0)
+            .admit(&s.sim, participant, pulse, &hit(Some(0), 0))
             .unwrap();
         assert_eq!(beat.at_us, 2_200_000 + (pulse - 12) * 50_000);
         assert_eq!(beat.timing, Timing::Miss);
         assert_eq!(beat.sounded().count(), 0);
     }
     let beat = restored
-        .admit(&s.sim, participant, 24, Some(2_800_000), 0)
+        .admit(&s.sim, participant, 24, &hit(Some(2_800_000), 0))
         .unwrap();
     assert_eq!(beat.sounded().collect::<Vec<_>>(), [&short.function]);
     s.sim.leave(participant, plant).unwrap();
     assert!(
         restored
-            .admit(&s.sim, participant, 25, Some(2_850_000), 0)
+            .admit(&s.sim, participant, 25, &hit(Some(2_850_000), 0))
             .is_err()
     );
     assert_eq!(restored.pulse(), 25);

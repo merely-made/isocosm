@@ -3,6 +3,7 @@ use crate::{Result, simulation::Simulation};
 
 pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String> {
     match command {
+        Command::Rhythm(_) => Err("rhythm input needs its native session".into()),
         Command::Location { location } => sim.author_location(location)
             .and_then(|o| sim.founding_event(command, o)),
         Command::ActOwned { participant, actor, target, process, cause, selections } =>

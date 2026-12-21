@@ -1,9 +1,9 @@
 # Mordial: rhythm, territory and descendants
 
 **Status · 2026-12-21:** in progress. Mordial is a working title, not an approved
-shipping name. The conditional phrase has a shared implementation. The
-played board, epoch, timing and founder contracts below are not implemented
-by that fact. This plan activates the decisions in the
+shipping name. Cosmograph now records paid play on the native board.
+Host controls, audible output, succession, epochs and the founder handoff
+remain open. This plan activates the decisions in the
 [November brief](2026-11-15_mordial_brief.md), including answer 12.
 The source answers and examples remain there. This is an Isocosm module alongside Mesocosm and Eponym (D2).
 Its rhythm and progression distinguish it, not a separate product or engine.
@@ -262,6 +262,14 @@ it does not acquire a second simulator or renderer.
 
 ## Findings
 
+- **2026-12-21 · paid pulses and admission.** Connect performed inputs
+  directly to the native session history. Bind played seats once, validate
+  them again before spending, charge real processes and resolve all
+  passage claims before contact. Compare pulse replay with reversed
+  participant order and a denied seat. For actual foreground admission,
+  do not expand a site's entire population before taking its bounded
+  stands, selecting local meals or drawing a frame.
+
 - **2026-12-21.** The original [phrase](../shared/cosmograph/src/directing/rhythm.rs)
   reported only changes to a toggle. A voice left on has no second change
   when it comes due again. Resolve the available due voices from that
@@ -280,6 +288,44 @@ it does not acquire a second simulator or renderer.
 
 ## Progress
 
+- **2026-12-21 · native play, D3–5.** Use
+  [Session::perform](../shared/cosmograph/src/directing/rhythm/pulse.rs)
+  with `Action::Open(Score)` once after acquiring the played seats. Give
+  each seat its actor and phrase. Price each function with existing
+  upkeep and effort processes and a move, personal action or contact.
+  An input supplies a timestamp, latency, unit direction, live toggles
+  and targets. A toggle on a due pulse overrides a recorded cue. Send
+  one `Action::Pulse` for everyone, including when nobody taps. Use
+  `Action::Tempo` for the next measure. Reload the regular session save
+  and inspect `Session::performance()` for the last result.
+
+  [Resolution](../shared/cosmograph/src/directing/rhythm/pulse/play.rs)
+  separates upkeep from attempts, then resolves paid
+  [motion](../shared/cosmograph/src/directing/rhythm/pulse/motion.rs)
+  a cell at a time against current terrain, bodies and simultaneous
+  claimants. A blocked step or dodged contact still paid for the attempt.
+  Only contacts in reach after the last step can counter other contacts.
+  Rigid motion cannot drag articulated feet. Occupied boxes and the eye
+  must fit; swimming grants neither gas exchange nor immersion tolerance.
+  The eight [integration tests](../shared/cosmograph/tests/rhythm_paid.rs)
+  use real seat grants, process effects and save/load. With 20 in each
+  reserve, upkeep of 1 per voice and two attempts costing 2 each,
+  equal claimants retained 14 each, stayed put and missed from there.
+  Swapping the seated actors did not change the poses or accounts.
+  A paid lunge from the same opening reached a stationary opponent.
+  Saving before pulse 12 and replaying the one tap reproduced the
+  report and simulation witness. A repeat, a lost grant and a forged
+  charge all failed without changing the accepted result.
+
+  Two unsettled choices affect admission. When individually affordable
+  voices contend for the same insufficient reserve, refuse the pulse
+  transactionally and name the phase. This avoids an accidental winner
+  based on a function name. At rest underwater, [placement](../shared/cosmograph/src/spatial/embodiment/immersion.rs)
+  accepts solid contact or explicit buoyancy. A successful swimming
+  stroke supports the moving body for that pulse. Suspended rest without
+  known support is unresolved. This does not yet schedule descendants
+  or select a successor.
+
 - **2026-12-21 · D1 and D3–5.** [Performance](../shared/cosmograph/src/directing/rhythm/performance.rs)
   retains seat, phrase, enabled voices, tempo, pending measure and pulse.
   A saved pulse 12 sounded both the three- and four-pulse voices after
@@ -290,14 +336,11 @@ it does not acquire a second simulator or renderer.
   strengths and available room. The losing swimmers retain other voices.
   Reach reads the resulting native positions on the same simulation
   tick. Grouping, seats and dormancy left 101 lives at 101; one death
-  made 100. The count still walks the groups. The caller still has to
-  derive movement claims, commit actual body motion and costs, order
-  contacts and run the epoch, sound, host save and succession path.
+  made 100. The count still walks the groups.
 
 - **2026-12-20.** Promoted the brief to feature targets with failure controls.
   D1 settles the tempo unit. Runtime and game qualification remain open.
 - 2026-12-20: D2 places the rhythm game in Isocosm and preserves its own play and founder record.
 - 2026-12-20: D3 settles player input for coinciding traits. The phrase
   tests exercise simultaneous requests, not live timing or payment.
-- 2026-12-20: D4 fixes when to measure reach. The pulse resolver and
-  movement checks remain to implement.
+- 2026-12-20: D4 fixes when to measure reach.

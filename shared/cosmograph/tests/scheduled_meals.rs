@@ -128,7 +128,7 @@ fn scheduled_world_time_multi_eat_matches_the_authored_six_two_four_meal() {
 
         let mut scheduled = Session::new(g, mode).unwrap();
         let work = scheduled.advance(1).unwrap();
-        assert_eq!((work.evaluations, work.accepted), (1, 1), "{work:?}");
+        assert_eq!((work.evaluations, work.represented, work.accepted), (2, 1, 1), "{work:?}");
         assert_eq!(scheduled.sim.matter(), total);
         assert_eq!(
             Session::load(scheduled.save(), mode).unwrap().save(),

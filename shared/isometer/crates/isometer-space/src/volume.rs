@@ -228,6 +228,13 @@ impl Volume {
         out
     }
 
+    pub fn water_spans(&self, x: i64, z: i64) -> Vec<[i64; 2]> {
+        if !self.holds(x, z) { return Vec::new(); }
+        self.column(x, z, [self.datum, self.ceiling()]).into_iter()
+            .filter_map(|(span, m)| (m == self.materials.water).then_some(span))
+            .collect()
+    }
+
     pub fn ceiling(&self) -> i64 {
         if let Some(p) = &self.columns { return p.ceiling; }
         let top = self.ground.keys().map(|k| i64::from(k[1])).max().unwrap_or(0);

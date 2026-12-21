@@ -13,7 +13,11 @@ impl Simulation {
         let institution = stage.institution_producer.take();
         let direction = stage.direction.take();
         let action = stage.action.clone();
-        if institution.is_none() && self.genesis.rules.spread_capacity.is_none() && self.genesis.rules.item_custody.is_none() {
+        let new_homes: Vec<Id> = stage.births.iter().filter_map(Entity::resident_site)
+            .filter(|id| !self.state.sites.contains_key(id) && self.genesis.contains_site(*id))
+            .collect();
+        if new_homes.is_empty() && institution.is_none() && self.genesis.rules.spread_capacity.is_none()
+            && self.genesis.rules.item_custody.is_none() {
             self.commit(stage, next, process);
             for (id, laid) in &severed {
                 self.lay(*id, laid)?;
@@ -27,6 +31,14 @@ impl Simulation {
         }
         let before = self.state.clone();
         let mut candidate = self.clone();
+        if !new_homes.is_empty() {
+            candidate.retain_sites(new_homes, candidate.conserved)?;
+            if candidate.state.population.count().checked_add(stage.births.len() as u64)
+                .is_none_or(|n| n > candidate.genesis.rules.limits.entities)
+            {
+                return Err("population limit".into());
+            }
+        }
         candidate.commit(stage, next, process);
         for (id, laid) in &severed {
             candidate.lay(*id, laid)?;
@@ -52,10 +64,11 @@ impl Simulation {
             self.state.projects.debit_capture.set(candidate.state.projects.debit_capture.take());
             return Err(why);
         }
+        candidate.unlay_parts()?;
         self.publish_candidate(candidate)?;
         self.place_births(&births);
         self.published_ecology(ecology);
-        self.unlay_parts()
+        Ok(())
     }
 
     pub(crate) fn overflow_resolved(&mut self, before: &State) -> Result<()> {

@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-20:** plan. D12–D14 distinguish lives, the preservation of played and unplayed lineages, and actual assignments. D15 requires a reachable stop for stranded travellers. Execution belongs in [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). This replaces the December 14 alternatives for questions 12–15. Paths relative to the Isocosm repository.
+**Status · 2026-12-21:** in progress. D12–D14 distinguish lives, the preservation of played and unplayed lineages, and actual assignments. D15 requires a reachable stop for stranded travellers. Execution belongs in [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). This replaces the December 14 alternatives for questions 12–15. Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -404,6 +404,16 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2026-12-21 · D1–D5 and case 259.** See
+  [E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#findings)
+  for the live workload and measured bounds. Looking at a site must not
+  turn a count into a roster. [Attention](../shared/cosmograph/src/attention/care.rs)
+  names the played, pinned, posed and otherwise distinguished members.
+  The [region reading](../shared/cosmograph/src/attention/spatial.rs)
+  carries a visible identity interval and one body document for it. An
+  inspection selects one member within the permitted interval. Explicit
+  spatial poses and directed acts still address exact identities.
 
 - **2026-12-21 · 1414, 1416–1419 and 259.** [Density](../shared/cosmograph/src/generate/density.rs)
   uses suitable ground, not one budget per site. Resolve the lineage’s

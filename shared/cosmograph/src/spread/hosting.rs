@@ -127,16 +127,16 @@ impl Turn<'_> {
     }
 
     fn enter(&mut self, state: &mut State, key: &str, site: Id) -> Result<()> {
-        let hosts: Vec<Id> = state.population.groups.iter().filter(|(_, g)| {
+        let hosts: Vec<_> = state.population.groups.iter().filter(|(_, g)| {
             let e = &g.entity;
             e.alive && e.resident_site() == Some(site) && e.lineage != key
                 && !directing::is_participant(e) && e.kingdom != "kingdom:world"
-        }).map(|(first, _)| *first).collect();
+        }).map(|(&first, g)| first..first + g.count).collect();
         let surface = kind_of(state, key);
-        for host in hosts {
+        for host in hosts.into_iter().flatten() {
             let n = share(held_at(state, Substrate::Site(site), key), self.hosting.send);
             if n == 0 || guard_debit(state, StockSource::Site(site), key, n).is_err() {
-                continue;
+                break;
             }
             meaning::debit(stock::ledger_mut(state, Substrate::Site(site))?, key, n)?;
             meaning::credit(&mut state.population.lift(host)?.accounts, key, n)?;
@@ -242,5 +242,35 @@ impl Simulation {
         accepted.state = candidate;
         accepted.flowed_kinds(moves);
         self.publish_candidate(accepted)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Execution, Founding};
+
+    #[test]
+    fn a_stock_reaches_the_same_hosts_after_an_administrative_split() {
+        let mut g = Founding { sites: 1, population: 4, lineages: 1, cohort_size: 4, ..Default::default() }
+            .generate().unwrap();
+        let key = "world:soil";
+        g.sites.get_mut(&0).unwrap().accounts.insert(key.into(), 3);
+        let mut sim = Simulation::new(g, Execution::Grouped).unwrap();
+        let first = *sim.state.population.groups.iter().find(|(_, c)| c.count == 4).unwrap().0;
+        let before = sim.budget().total();
+        let mut fine = sim.clone();
+        for id in first..first + 4 {
+            fine.state.population.lift(id).unwrap();
+        }
+        let rule = Hosting::default();
+        for world in [&mut sim, &mut fine] {
+            let mut turn = Turn { rules: &world.genesis.rules, hosting: &rule, moves: vec![] };
+            turn.enter(&mut world.state, key, 0).unwrap();
+            assert_eq!(turn.moves.len(), 3);
+            assert_eq!(world.state.sites[&0].accounts[key], 0);
+            assert_eq!(world.budget().total(), before);
+        }
+        assert_eq!(sim.entity_witness(), fine.entity_witness());
     }
 }

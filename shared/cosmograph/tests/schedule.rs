@@ -143,14 +143,14 @@ fn budgeted() -> Genesis {
 }
 
 #[test]
-fn a_budget_counts_the_members_that_run_and_means_the_same_in_both_modes() {
+fn the_budget_charges_actual_evaluations_and_both_modes_represent_the_same_members() {
     let genesis = budgeted();
     let mut members = BTreeSet::new();
     for mode in [Execution::Individuals, Execution::Grouped] {
         let mut first = Simulation::new(genesis.clone(), mode).unwrap();
         let work = first.advance(3).unwrap();
         members.insert(work.represented);
-        let ran = work.represented as usize;
+        let ran = work.evaluations as usize;
         assert!(ran > 0);
         let mut exact = genesis.clone();
         exact.rules.limits.events_per_advance = ran;
@@ -159,7 +159,9 @@ fn a_budget_counts_the_members_that_run_and_means_the_same_in_both_modes() {
         assert!(sim.state() == first.state(), "{mode:?}");
         exact.rules.limits.events_per_advance = ran - 1;
         let mut short = Simulation::new(exact, mode).unwrap();
+        let before = short.witness();
         assert!(short.advance(3).is_err(), "{mode:?}");
+        assert_eq!(short.witness(), before);
     }
     assert_eq!(members.len(), 1, "the modes count the same members");
 }
@@ -304,3 +306,6 @@ fn a_reserve_running_out_is_seen_in_the_same_tick() {
         assert!((1..=3).all(|id| skill(&sim, id, "skill:starved") == 3));
     }
 }
+
+#[path = "schedule/exchanges.rs"]
+mod exchanges;

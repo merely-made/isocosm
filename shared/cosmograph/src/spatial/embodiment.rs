@@ -2,6 +2,8 @@ use super::*;
 use isometer_core::BodyDocument;
 use isometer_space::{places::Places, volume::Volume};
 
+mod immersion;
+pub(crate) use immersion::{check_stroke, same_medium};
 mod articulation;
 mod balance;
 use balance::check_balanced;
@@ -393,15 +395,7 @@ impl<'a> Grounding<'a> {
                 feet: Default::default(),
             },
         )?;
-        let separated: Vec<_> = blocked
-            .iter()
-            .map(|[lo, hi]| {
-                [
-                    [0, 1, 2].map(|k| lo[k].saturating_sub(if k == 1 { 0 } else { self.spacing })),
-                    [0, 1, 2].map(|k| hi[k].saturating_add(if k == 1 { 0 } else { self.spacing })),
-                ]
-            })
-            .collect();
+        let separated = self.separated(blocked);
         let mut tried = 0;
         for ring in (0..=reach).step_by(stride.max(1)) {
             for x in (centre[0] - ring..=centre[0] + ring).step_by(stride.max(1)) {

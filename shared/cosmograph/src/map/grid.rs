@@ -171,10 +171,8 @@ impl Grid {
         ))
     }
 
-    pub(crate) fn site(&self, seed: u64, id: Id, water: i64) -> Result<Site> {
-        self.at(id).ok_or("site outside the grid")?;
-        let keys = default_skeleton();
-        let routes = (0..4u8)
+    pub(crate) fn routes(&self, seed: u64, id: Id) -> Vec<Route> {
+        (0..4u8)
             .filter_map(|side| {
                 let (to, border) = self.border(id, side)?;
                 let draw = |domain: &str| crate::draw(seed, domain, &[id, side.into()]);
@@ -186,7 +184,13 @@ impl Grid {
                     authored: None,
                 })
             })
-            .collect();
+            .collect()
+    }
+
+    pub(crate) fn site(&self, seed: u64, id: Id, water: i64) -> Result<Site> {
+        self.at(id).ok_or("site outside the grid")?;
+        let keys = default_skeleton();
+        let routes = self.routes(seed, id);
         Ok(Site {
             terrain_seed: crate::draw(seed, "terrain", &[id]),
             accounts: BTreeMap::new(),

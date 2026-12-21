@@ -6,12 +6,18 @@ use isometer_space::places::Places;
 use mesocosm_runtime::{Founded, Runtime};
 
 fn ordinary(seed: u64, sea_height: i64, proportions: bool) -> Runtime {
+    placed_world(seed, proportions, |grid| {
+        grid.sea = cosmograph::map::Sea::Height { sea_height };
+    })
+}
+
+fn placed_world(seed: u64, proportions: bool, terrain: impl FnOnce(&mut cosmograph::map::Grid)) -> Runtime {
     let mut founded = Founded::generated(seed, 60).unwrap();
     let mut domain = founded.genesis.founding.clone().unwrap();
     let Some(cosmograph::map::Layout::Grid(grid)) = &mut domain.map else {
         panic!("the walking fixture needs a terrain grid")
     };
-    grid.sea = cosmograph::map::Sea::Height { sea_height };
+    terrain(grid);
     domain.ecology_rates = cosmograph::ecology::Rates::A1;
     let b = domain.bodies.as_mut().unwrap();
     b.roster = true;
@@ -136,34 +142,55 @@ fn varied_unchosen_starter_walks_on_ordinary_needs_and_keeps_its_feet() {
 
 #[test]
 fn a_drawn_member_whose_food_is_crowded_takes_the_ordinary_search() {
-    let runtime = ordinary(175_745_444_879_347_014, 179, false);
+    let runtime = placed_world(175_745_444_879_347_014, false, |grid| {
+        grid.elevation = [64; 2];
+        grid.relief = [0; 2];
+        grid.sea = cosmograph::map::Sea::Height { sea_height: 0 };
+    });
     let sim = runtime.sim();
-    let site = sim.state().population.get(runtime.critter().unwrap()).unwrap().resident_site().unwrap();
-    let t = sim.genesis().rules.spatial_templates.clone().unwrap();
-    let mut placed: BTreeMap<u64, Pose> = sim.state().spatial_poses.iter()
-        .filter(|(_, r)| r.site == site).map(|(id, r)| (*id, r.pose.clone())).collect();
-    let far: Vec<u64> = sim.state().population.groups.iter()
-        .filter(|(_, g)| g.entity.alive && g.entity.body.is_some() && g.entity.resident_site() == Some(site))
-        .flat_map(|(&first, g)| first..first + g.count)
-        .filter(|id| !placed.contains_key(id))
-        .collect();
-    for id in far {
-        let food: Vec<u64> = sim.placement_food(id, site).into_keys().filter(|f| placed.contains_key(f)).collect();
-        if let Ok(pose) = body::place_within(&sim, &t, id, site, &t.window, &placed) {
-            placed.insert(id, pose);
-            continue;
-        }
-        if food.is_empty() {
-            continue;
-        }
-        let mut crowded = BTreeSet::new();
-        let drawn = body::draw_within(&sim, &t, id, site, &t.window, &placed, &mut crowded);
-        assert_eq!(crowded, BTreeSet::from([food]), "its food is found crowded");
-        let skipped = body::draw_within(&sim, &t, id, site, &t.window, &placed, &mut crowded);
-        assert_eq!(skipped.as_ref().ok(), drawn.as_ref().ok(), "crowded food goes straight to the same search");
-        if drawn.is_ok() {
-            return;
-        }
+    let grazer = 39;
+    let member = sim.state().population.get(grazer).unwrap();
+    let site = member.resident_site().unwrap();
+    let t = sim.genesis().rules.spatial_templates.as_ref().unwrap();
+    let volume = sim.site_volume(site, &t.window).unwrap();
+    let mut placed = BTreeMap::new();
+    let mut occupied = Vec::new();
+    let mut stage = |id, x, z, stands: &mut BTreeMap<u64, Pose>| {
+        let resident = sim.state().population.get(id).unwrap();
+        assert_eq!(resident.resident_site(), Some(site));
+        let doc = resident.body.as_ref().unwrap();
+        let pose = body::Grounding::new(&volume)
+            .with_articulation(true)
+            .with_walking(t.walking)
+            .with_balance(body::balance_for(&sim, resident).unwrap())
+            .at(doc, x, z, Pose::default().yaw)
+            .unwrap();
+        body::check_member(&sim, &volume, resident, &pose).unwrap();
+        let boxes = body::boxes(doc, &pose).unwrap();
+        assert!(!body::intersects(&boxes, &occupied));
+        occupied.extend(boxes);
+        assert!(stands.insert(id, pose).is_none());
+    };
+    let plants = [6, 7, 8, 9];
+    for (id, x) in plants.into_iter().zip([350, 360, 370, 380]) {
+        stage(id, x, 321, &mut placed);
     }
-    panic!("no member found its food crowded and a stance elsewhere");
+    let clear = body::place_within(&sim, t, grazer, site, &t.window, &placed).unwrap();
+    let neighbours = [(315, 269), (315, 309), (315, 349), (335, 269),
+        (335, 309), (335, 349), (355, 281), (375, 281)];
+    for (id, (x, z)) in (40..).zip(neighbours) {
+        stage(id, x, z, &mut placed);
+    }
+    let food: Vec<_> = sim.placement_food_among(grazer, site, placed.keys().copied()).into_keys().collect();
+    assert_eq!(food, plants);
+    let doc = member.body.as_ref().unwrap();
+    assert!(body::intersects(&body::boxes(doc, &clear).unwrap(), &occupied));
+    let mut crowded = BTreeSet::new();
+    let drawn = body::draw_within(&sim, t, grazer, site, &t.window, &placed, &mut crowded).unwrap();
+    assert_eq!(crowded, BTreeSet::from([food]), "its food is found crowded");
+    assert_ne!(clear.at, drawn.at);
+    body::check_member(&sim, &volume, member, &drawn).unwrap();
+    assert!(!body::intersects(&body::boxes(doc, &drawn).unwrap(), &occupied));
+    let skipped = body::draw_within(&sim, t, grazer, site, &t.window, &placed, &mut crowded).unwrap();
+    assert_eq!(skipped, drawn, "crowded food goes straight to the same search");
 }

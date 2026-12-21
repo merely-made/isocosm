@@ -21,6 +21,14 @@ pub(crate) struct Chosen {
 }
 
 impl Chosen {
+    pub(crate) fn decisions_at(&self, tick: Tick) -> u64 {
+        if self.tick == tick { self.by.len() as u64 } else { 0 }
+    }
+
+    pub(crate) fn pending(&self, actor: Id, tick: Tick) -> bool {
+        self.tick != tick || !self.by.contains_key(&actor)
+    }
+
     pub(crate) fn clear(&mut self) {
         self.tick = 0;
         self.by.clear();

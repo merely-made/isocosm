@@ -273,19 +273,9 @@ impl Game {
                 } else {
                     Vec::new()
                 };
-                let result = if foods.is_empty() {
-                    grounding.find(
-                        document,
-                        centre,
-                        yaw,
-                        body::SEARCH_REACH,
-                        body::SEARCH_STRIDE,
-                        body::SEARCH_CANDIDATES,
-                        &blocked,
-                    )
-                } else {
-                    grounding.near_food(document, centre, yaw, &blocked, &foods)
-                };
+                let result = grounding.find_member(
+                    member, centre, yaw, t.eye, &blocked, (!foods.is_empty()).then_some(foods.as_slice()),
+                );
                 drop(search_span);
                 let Ok(pose) = result else {
                     if refused.len() < 64 {
@@ -427,7 +417,6 @@ impl Game {
             .population
             .get(r.child)
             .ok_or("actual newborn absent")?;
-        let document = child.body.as_ref().ok_or("actual newborn body absent")?;
         let mut profiles = pending
             .sim
             .genesis()
@@ -467,15 +456,7 @@ impl Game {
             .with_walking(t.walking)
             .with_articulation(modern)
             .with_spacing(t.body_spacing)
-            .find(
-                document,
-                parent.pose.at,
-                child_yaw,
-                body::SEARCH_REACH,
-                body::SEARCH_STRIDE,
-                body::SEARCH_CANDIDATES,
-                &blocked,
-            )?;
+            .find_member(child, parent.pose.at, child_yaw, t.eye, &blocked, None)?;
         let mut inverse = Yaw::Zero;
         while parent.pose.yaw.compose(inverse) != Yaw::Zero {
             inverse = inverse.compose(Yaw::Quarter);

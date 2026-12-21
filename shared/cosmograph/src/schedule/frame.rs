@@ -115,6 +115,7 @@ pub(crate) struct Demands {
 }
 
 pub(crate) struct Plan {
+    pub(crate) count: u64,
     pub(crate) actor: Id,
     pub(crate) target: Option<Id>,
     pub(crate) act: u64,
@@ -300,9 +301,9 @@ impl Frame {
                 takes
             })
             .collect();
-        for takes in &takes {
+        for (plan, takes) in plans.iter().zip(&takes) {
             for (k, amount) in takes {
-                *wanted.entry(k.clone()).or_default() += u128::from(*amount);
+                *wanted.entry(k.clone()).or_default() += u128::from(*amount) * u128::from(plan.count);
             }
         }
         let held = |(holder, key): &(Holder, Key)| ground(*holder).map_or(0, |l| value(&l, key));

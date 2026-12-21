@@ -343,48 +343,14 @@ impl Founding {
             preset.apply(&mut rules.conditions, &mut sites);
             rules.sun = Some(preset.sun_rules());
         }
-        let mut population = Population::default();
-        for &i in sites.keys() {
-            population.next_id = i;
-            population.insert(
-                Entity {
-                    drawn: None,
-                    lineage: "world:ground".into(),
-                    kingdom: "kingdom:world".into(),
-                    scale: "scale:macro".into(),
-                    provenance: Provenance::Intrinsic("world:ground".into()),
-                    method: Method::Inert,
-                    place: i,
-                    arrived: 0,
-                    visits: vec![],
-                    journey: None,
-                    born: 0,
-                    alive: true,
-                    body_revision: 1,
-                    body: None,
-                    parts: BTreeMap::new(),
-                    traits: BTreeSet::new(),
-                    accounts: BTreeMap::new(),
-                    skills: BTreeMap::new(),
-                    tenets: BTreeMap::new(),
-                    disposition: [0; 5],
-                    soma: vec![],
-                    absent: vec![],
-                    systems: BTreeMap::new(),
-                    varied: vec![],
-                    patch: None,
-                    authored: None,
-                    settled: None,
-                    spent: None,
-                    learned: None,
-                    died: None,
-                    places: None,
-                    switched: Vec::new(), ancestry: None, work: None,
-                },
-                1,
-            )?;
+        let mut population = Population {
+            next_id: u64::from(self.sites),
+            ..Default::default()
+        };
+        for &id in sites.keys() {
+            let ground = population.ground(id, 0)?;
+            population.groups.insert(id, ground);
         }
-        population.next_id = u64::from(self.sites);
         if self.unstocked_lineages.iter().any(|i| *i >= self.lineages) {
             return Err("cannot omit founders of an unknown lineage".into());
         }

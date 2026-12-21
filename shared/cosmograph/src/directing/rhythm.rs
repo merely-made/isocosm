@@ -1,3 +1,6 @@
+mod pulse;
+pub use pulse::{Action, Input, Line, Play, Pulse, Report, ResultOfPlay, Score, Sound, Voice};
+pub(crate) use pulse::record;
 mod passage;
 pub use passage::{Passage, Swim};
 mod performance;
