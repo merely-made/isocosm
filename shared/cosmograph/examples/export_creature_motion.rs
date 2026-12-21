@@ -39,7 +39,7 @@ fn main() -> Result<(), String> {
             side: 768,
             elevation: [16, 16],
             relief: [0, 0],
-            sea_per_mille: 0,
+            sea: cosmograph::map::Sea::Height { sea_height: 16 },
         })),
         ..Default::default()
     }

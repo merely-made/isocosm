@@ -19,7 +19,7 @@ pub use placement::{CharacterControl, CharacterPlacement, ControlBinding, Partic
     PlacementWindow, PositionBinding,CharacterSpatialPlacement,SpatialSense};
 pub mod eye;
 mod game;
-pub use game::{AdmissionBatch, GameBindings, submit_game, submit_game_as, submit_game_access,
+pub use game::{AdmissionBatch, Passage, GameBindings, submit_game, submit_game_as, submit_game_access,
     submit_game_access_with_roster, submit_external_table_access};
 #[cfg(feature = "endpoint")]
 pub(crate) use game::{Input, submit_game_input};

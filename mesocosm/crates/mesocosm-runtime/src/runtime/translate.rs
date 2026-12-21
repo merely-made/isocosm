@@ -30,6 +30,9 @@ impl Mesocosm {
                 if self.spatial.continuation.as_ref().is_some_and(|saved|
                     saved.phase != crate::continuation::LoopPhase::Running) =>
                 Err(Refusal::Sim("ordinary game actions require the running played loop".into())),
+            Intent::Game(MesocosmIntent::Nudge(request))
+                if !self.still_offered(&session(world).sim, request) =>
+                Err(Refusal::Sim("the selected action changed; choose again".into())),
             Intent::Game(intent) => self.translate(world, intent),
         };
         if dev && outcome.is_ok() {

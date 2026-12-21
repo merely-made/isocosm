@@ -3,15 +3,6 @@ use crate::store::{self, Baseline, EDGE, SiteStore};
 use crate::{Atlas, Result, SiteId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-fn lowest(store: &SiteStore<u8>) -> BTreeMap<[i64; 2], i64> {
-    let mut out: BTreeMap<[i64; 2], i64> = BTreeMap::new();
-    for (chunk, _) in store.deviations() {
-        let at = out.entry([chunk[0], chunk[2]]).or_insert(chunk[1]);
-        *at = (*at).min(chunk[1]);
-    }
-    out
-}
-
 pub fn islands<A: Atlas + ?Sized>(
     a: &A,
     site: SiteId,
@@ -23,15 +14,22 @@ pub fn islands<A: Atlas + ?Sized>(
     let baseline = Baseline::of(a, site)?;
     let m = a.materials()?;
     let side = a.footprint().side as i64;
-    let low = lowest(store);
+    let mut low = BTreeMap::new();
     let read = |at: [i64; 3]| store::material(store, &baseline, at);
     let solid = |x: u8| x != m.air && x != m.water;
-    let anchored = |at: [i64; 3]| {
+    let mut anchored = |at: [i64; 3]| {
         if at[0] <= 0 || at[2] <= 0 || at[0] >= side - 1 || at[2] >= side - 1 {
             return true;
         }
-        let column = [at[0].div_euclid(EDGE), at[2].div_euclid(EDGE)];
-        low.get(&column).is_none_or(|lowest| at[1] < lowest * EDGE)
+        let [x, z] = [at[0], at[2]].map(|v| v.div_euclid(EDGE));
+        low.entry([x, z])
+            .or_insert_with(|| {
+                store
+                    .deviations_in([x, i64::MIN, z], [x + 1, i64::MAX, z + 1])
+                    .map(|(at, _)| at[1])
+                    .min()
+            })
+            .is_none_or(|bottom| at[1].div_euclid(EDGE) < bottom)
     };
     let steps = neighbours(connectivity);
     let mut seen: BTreeSet<[i64; 3]> = BTreeSet::new();

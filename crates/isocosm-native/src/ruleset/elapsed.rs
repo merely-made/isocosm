@@ -3,7 +3,7 @@ use isocosm_core::MapDocument;
 
 use super::{State, clock, effects};
 
-const SECONDS_PER_ROUND: u64 = 6;
+pub(super) const SECONDS_PER_ROUND: u64 = 6;
 const MICROSECONDS_PER_SECOND: u128 = 1_000_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

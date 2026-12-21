@@ -531,6 +531,8 @@ alternatives. Keep implementation readings separate from rulings.
 | Decision | What changes | Owner |
 |---|---|---|
 | Soothsayer D63–D64 | Judge at delivery. Skill multiplies customer interest. Mark stress, phrasing and pauses on the page. Later changes cannot rescore the reading. | `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` |
+| Soothsayer D71–D74 | Language determines the reading count. Every public try costs trust; an unsupported reversal or renewed probe after refusal costs extra. Tarot and astrology follow different questions into one life. Generate ordinary visitors. | `cleromancy/design_docs/2026-11-11_fortune_teller_plan.md` |
+| Sea height (1403, 1413) | Suggest a seed-chosen site's smoothed elevation, keep an explicit height and measure flooded area. | [Landscape D5, D7](2026-12-20_isometer_landscape_plan.md#decisions) |
 | Edition coverage (1395) | Bind the edition to the world, not the character-sheet window. Every eligible resident has a profile even before it is materialized. | [RS2](2026-11-02_vtt_overlay_plan.md#rs2-account-for-the-outcome) |
 | Wound complexity (Eponym D2) | Retire the scale menu. The proposed simplification passes the struck part to the existing wound command. No new formula was selected. | [B4](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md#b4-keep-the-struck-part) |
 | Mordial (1396) | Same module standing as Mesocosm and Eponym. The rhythm run and optional founder remain distinct. | [Module boundary](2026-12-20_mordial_plan.md#module-boundary) |
@@ -643,6 +645,32 @@ and source inspection, not live table sessions.
 
 ## Progress
 
+- **2026-12-20 · replacement handoff.** P9 is not closed. The native
+  route, split, event and physical tests below cover the named decisions,
+  not the campaign test. The actual live offer in Mesocosm is attention,
+  not paid harvesting. Test a paid request through reconnect and replay
+  before extending that result to H7e. V2.4 needs an interruptible leg,
+  an occupied location and rescue. RS2 still needs complete edition
+  coverage. Compare both Eponym hosts on the same injury.
+  The [landscape](2026-12-20_isometer_landscape_plan.md) still has a
+  materialized site graph. Require the full D1 span with local edits
+  and reopening, D2 pressure and D6 disclosure across the shared cameras.
+  The spatial range index does not solve active work across borders,
+  persistent contact or life and population costs. The reviewed lineage,
+  independent lives, overgrowth and [Mordial](2026-12-20_mordial_plan.md)
+  gates stand. Generated booth visitors are not yet histories of a
+  shared community or guest transfers.
+
+- **2026-12-20.** P9: a decision has one owner. Decode a former representation at
+  the input boundary when its facts suffice. Do not run the obsolete rule in
+  parallel with its replacement, rebuild missing evidence from today's
+  world or keep a runtime selector for matching an old fixture. An
+  unverifiable history needs a concrete import diagnosis, not a new history
+  bearing the old witness. Check removal at callers as well as the resolver.
+  Runtime work is recorded under H4 (pointed requests), V2.5–6 (roads and
+  event order), D16 (division), H21–22 (motion) and B4 (injury).
+  The full P9 campaign, scale and performance gates remain open.
+
 - 2026-12-20: Incorporated questions 4–10 in P2 and P9, the linked module
   plans and the decision records. The renderer comparison remains due.
 
@@ -658,4 +686,4 @@ and source inspection, not live table sessions.
 - 2026-12-13: Standalone Isomere now selects the same Genet source for
   `document-session-api` as the product workspace.
 
-- **2026-12-20.** P9 assigns replacement and cross-game checks. Implementation and measured capacity remain open.
+- **2026-12-20.** P9 assigns replacement and cross-game checks. Measured end-to-end capacity remains open.

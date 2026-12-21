@@ -671,6 +671,7 @@ three design docs that cite it. The record holds the words.
 | 1294 | A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1316 | Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1403 | The founder controls sea height. The world reports the flooded area. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1413 | When no height is specified, suggest the smoothed elevation of a seed-chosen site. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -1138,7 +1139,7 @@ three design docs that cite it. The record holds the words.
 | 1370 | The Family board shows motion but targets admitted placements. | none |
 | 1371 | Bind the last motion hint to the admitted result and clip it to the seat. | none |
 | 1395 | A world binds its ruleset for every eligible subject; instantiating a sheet cannot change exposure. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
-| 1412 | The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md) |
+| 1412 | The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 
 ## Naming
 

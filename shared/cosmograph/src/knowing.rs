@@ -2,7 +2,10 @@ use crate::{Result, schema::*, simulation::Simulation};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+mod division;
+pub use division::{Experience, SHARED_MIND};
 pub mod statements;
+pub mod routes;
 pub mod telling;
 pub mod terrain;
 

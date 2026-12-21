@@ -34,7 +34,11 @@ fn disclosed_places_and_routes_persist_after_the_member_leaves() {
         Command::Act { actor: a, target: None, process: GO.into(), cause: None }).unwrap()).unwrap();
     assert!(receipt.accepted());
     while s.sim.state().population.get(a).unwrap().resident_site() != Some(w.away) { s.advance(1).unwrap(); }
-    let Outcome::Disclosed(record) = outcome(s.command(disclose(p[0], a, &[w.home, w.away]))) else { panic!("accepted") };
+    let held = s.sim.known_routes(a).unwrap().into_iter().map(|r| r.evidence.record).collect();
+    let Outcome::Disclosed(record) = outcome(s.command(party(party::Change::DiscloseDetails {
+        participant: p[0], party: BAND.into(), member: a, sites: [w.home, w.away].into(),
+        events: BTreeSet::new(), held,
+    }))) else { panic!("accepted") };
     assert_eq!(record.routes.iter().map(|r| (r.from, r.to, r.travel)).collect::<Vec<_>>(), [(w.home, w.away, 1)]);
     outcome(s.command(leave(p[0], a)));
     let map = party::shared_map(&s, BAND).unwrap();

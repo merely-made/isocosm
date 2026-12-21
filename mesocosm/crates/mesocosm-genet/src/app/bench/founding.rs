@@ -34,6 +34,8 @@ pub(super) struct Panel {
     generated_maps: BTreeMap<String, BodyMap>,
     habitats: BTreeMap<String, cosmograph::generate::WorldBody>,
     seed: TextInput,
+    sea_height: TextInput,
+    flooded: String,
     population: TextInput,
     cohort: TextInput,
     stock_min: TextInput,
@@ -61,6 +63,9 @@ pub(super) struct Panel {
     next_tick: Option<std::time::Instant>,
     outlook: outlook::Outlook,
 }
+
+mod sea;
+use sea::{flooded, sea_height};
 
 impl Panel {
     fn starter(seed: u64) -> Founding {
@@ -118,6 +123,8 @@ impl Panel {
             habitats: draft.world_body_recipes()?,
             generated_maps,
             seed: field(draft.seed),
+            sea_height: TextInput::new(sea_height(&session).to_string()),
+            flooded: flooded(&session),
             population: field(draft.population),
             cohort: field(draft.cohort_size),
             stock_min: field(draft.stock_min),
@@ -165,10 +172,23 @@ impl Panel {
             dist.kingdoms=[bounds("Minimum kingdoms",&self.kingdom_min)?,bounds("Maximum kingdoms",&self.kingdom_max)?];
             dist.per_kingdom=[bounds("Minimum lineages",&self.richness_min)?,bounds("Maximum lineages",&self.richness_max)?];
             draft.lineages=dist.draw(draft.seed)?.iter().map(|(_,n)|n).sum();
-            if draft.seed!=self.draft.seed && draft.map==Some(cosmograph::map::Layout::Grid(Self::world_grid(self.draft.seed))) {
-                let grid=Self::world_grid(draft.seed);
-                draft.sites=grid.width*grid.height;
-                draft.map=Some(cosmograph::map::Layout::Grid(grid));
+            if draft.seed != self.draft.seed
+                && let Some(cosmograph::map::Layout::Grid(grid)) = &mut draft.map
+            {
+                let mut previous = Self::world_grid(self.draft.seed);
+                previous.sea = grid.sea;
+                if *grid == previous {
+                    *grid = Self::world_grid(draft.seed);
+                    grid.sea = previous.sea;
+                    draft.sites = grid.width * grid.height;
+                }
+            }
+        }
+        if let Some(cosmograph::map::Layout::Grid(grid)) = &mut draft.map {
+            let height = self.sea_height.text().trim().parse::<i64>()
+                .map_err(|_| "Sea height must be a signed whole number of cells.")?;
+            if height != sea_height(&self.session) || matches!(grid.sea, cosmograph::map::Sea::Height { .. }) {
+                grid.sea = cosmograph::map::Sea::Height { sea_height: height };
             }
         }
         if let Some(previous)=self.session.sim.genesis().founding.as_ref() {
@@ -195,6 +215,8 @@ impl Panel {
         if !session.sim.genesis().lineages.contains_key(&self.lineage) { self.lineage="lineage:0".into(); }
         self.lineage_page=0;
         self.run = self.map().map_or(0, |m| self.run.min(m.grammar.seed.len().saturating_sub(1)));
+        self.sea_height = TextInput::new(sea_height(&session).to_string());
+        self.flooded = flooded(&session);
         self.session = session;
         self.outlook.invalidate();
         self.original = None;

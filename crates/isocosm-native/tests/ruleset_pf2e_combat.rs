@@ -7,7 +7,7 @@ use graphshell_endpoint::{IntentSink, ProjectionCatalog, ProjectionSource};
 use isocosm_native::{
     AUTHORING, SHEETS, VttEndpoint,
     founding::{Content, TableMetadata},
-    ruleset::State,
+    ruleset::{State, initiative::Disposition},
 };
 use isonetry::family::{FamilyHost, FamilyReplica, SessionId};
 #[path = "support/admitted.rs"]
@@ -117,6 +117,13 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
             assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
             continue;
         }
+        let round = state(&host).encounter.unwrap().round;
+        let event = serde_json::json!({
+            "cause": format!("ambush-{round}"), "round": round, "after": rogue,
+            "effect": {"OffGuard": {"target": rogue, "on": true}}
+        });
+        assert_eq!(click(&mut gm, SHEETS, "pf2e-events", "vtt.pf2e-schedule", &serde_json::to_vec(&event).unwrap()),
+            IntentResult::Accepted);
         while state(&host).encounter.unwrap().current().unwrap().actions > 0 && state(&host).pending.is_none() {
             assert_eq!(click(&mut seat, SHEETS, &rogue_card, &format!("vtt.pf2e-strike-{fighter}"), &[]),
                 IntentResult::Accepted);
@@ -126,6 +133,10 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
             assert!(last.rolls[0].expr.contains("off-guard"), "{:?}", last.rolls[0]);
         }
         if state(&host).pending.is_some() {
+            let held = host.world().save().unwrap();
+            assert_ne!(click(&mut seat, SHEETS, &rogue_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+            assert_eq!(host.world().save().unwrap(), held);
+            assert_eq!(state(&host).events.last().unwrap().disposition, Disposition::Pending);
             assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-shield-block", &[]), IntentResult::Accepted);
             assert!(state(&host).log.last().unwrap().note.contains("Shield Block"));
             blocked = true;
@@ -147,6 +158,10 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
         let heal = format!("vtt.pf2e-battle-medicine-{rogue}");
         assert_eq!(click(&mut seat, SHEETS, &rogue_card, &heal, &[]), IntentResult::Accepted);
         assert_ne!(click(&mut seat, SHEETS, &rogue_card, &heal, &[]), IntentResult::Accepted);
+        assert_eq!(state(&host).events.last().unwrap().disposition, Disposition::Pending);
+        assert_eq!(click(&mut seat, SHEETS, &rogue_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+        assert!(state(&host).events.iter().all(|e| e.disposition == Disposition::Applied));
+        assert_eq!(state(&host).sheets[&isocosm_native::ruleset::token(rogue).unwrap()].int("off_guard"), Some(1));
     }
     let mut replica = FamilyReplica::install(checkpoint, &[], Execution::Individuals).unwrap();
     for record in host.drain_records() {

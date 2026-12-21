@@ -177,6 +177,8 @@ impl Session {
     }
     fn recorded(&mut self, command: &Command) -> Result<String> {
         match command {
+            Command::Party(crate::party::Change::SelectRoute { participant, party, member, record }) =>
+                self.select_route(*participant, party, *member, record.as_deref()),
             Command::Owned { command, selections } => crate::society().and_then(|()| self.owned_command(command,selections)),
             Command::AdvanceGeometry { ticks, resolutions } => self.advance_geometry(*ticks, resolutions),
             Command::AdvanceSpatial { ticks, terrain, steps, arrivals } =>

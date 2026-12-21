@@ -1,6 +1,39 @@
 use super::{Lattice, SPANS};
 
 impl Lattice {
+    pub fn submerged_columns(&self, level: i64, regions: usize) -> [u128; 2] {
+        let side = self.spacing * i64::from(SPANS);
+        let mut frontier = std::collections::BinaryHeap::from([(
+            i128::from(side).unsigned_abs().pow(2),
+            [0; 2],
+            [side; 2],
+        )]);
+        let mut wet = 0;
+        for _ in 0..regions {
+            let Some((area, min, max)) = frontier.pop() else {
+                break;
+            };
+            let [low, high] = self.window_heights(min, max);
+            if high < level {
+                wet += area;
+            } else if low < level {
+                let axis = usize::from(max[1] - min[1] > max[0] - min[0]);
+                let middle = min[axis] + (max[axis] - min[axis]) / 2;
+                let mut end = max;
+                let mut start = min;
+                end[axis] = middle;
+                start[axis] = middle;
+                let left = ((end[0] - min[0]) as u128) * ((end[1] - min[1]) as u128);
+                frontier.push((left, min, end));
+                frontier.push((area - left, start, max));
+            }
+        }
+        [
+            wet,
+            wet + frontier.iter().map(|(area, _, _)| area).sum::<u128>(),
+        ]
+    }
+
     pub(crate) fn window_heights(&self, min: [i64; 2], max: [i64; 2]) -> [i64; 2] {
         let cuts = |axis: usize| {
             let mut cuts = vec![min[axis]];

@@ -136,6 +136,9 @@ pub(super) fn reach_with(
         let target = physical_point(session, &game, target)?;
         let start = source.pose.at;
         let end = target.pose.at;
+        if game.blocked(a.resident_site().ok_or("no native site")?, start, end) {
+            return Err("a closed passage blocks reach".into());
+        }
         let measured = limit(start, end, scale)?;
         let window = Window {
             min: [

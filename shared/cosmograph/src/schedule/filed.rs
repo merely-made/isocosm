@@ -147,7 +147,8 @@ impl Gates {
             _ => None,
         }).collect();
         if !immediate && !to.is_empty() {
-            let reaches = |s: &Site| to.iter().all(|(t, via)| crate::journey::route(s, *t, *via).is_some());
+            let reaches = |s: &Site| to.iter().all(|(t, via)| s.routes.iter().any(|r| r.to == *t
+                && via.is_none_or(|side| r.border.is_some_and(|b| b.side == side))));
             self.resides = Some(sites.iter().filter(|(_, s)| reaches(s)).map(|(id, _)| *id).collect());
             self.chosen = p.causation == Causation::Choice;
         }

@@ -41,20 +41,33 @@ impl Journeys {
 
 pub(crate) fn depart(entity: &mut Entity, site: &Site, to: Id, via: Option<u8>, tick: Tick, routed: bool) -> Result<()> {
     if entity.journey.is_some() { return Err("member is already travelling".into()); }
-    let travel = route(site, to, via).ok_or("no route to destination")?.travel;
-    let journey = departure(entity, site, to, via, tick, travel, routed)?;
+    let route = route_for(entity, site, to, via).ok_or("no route to destination")?;
+    let journey = departure(entity, site, to, via, tick, route.travel, routed)?;
+    if routed { crate::knowing::routes::Course::depart(entity, route); }
     leave(entity, journey);
     Ok(())
 }
 
 pub fn route(site: &Site, to: Id, via: Option<u8>) -> Option<&Route> {
-    site.routes.iter().find(|r| r.to == to && via.is_none_or(|side| r.border.is_some_and(|b| b.side == side)))
+    matching_route(site, to, via, None)
+}
+
+pub(crate) fn route_for<'a>(entity: &Entity, site: &'a Site, to: Id, via: Option<u8>) -> Option<&'a Route> {
+    matching_route(site, to, via, crate::knowing::routes::Course::selected(entity, to))
+}
+
+fn matching_route<'a>(site: &'a Site, to: Id, via: Option<u8>, selection: Option<&crate::knowing::routes::Course>) -> Option<&'a Route> {
+    let mut matching = site.routes.iter().filter(|r| r.to == to
+        && via.is_none_or(|side| r.border.is_some_and(|b| b.side == side))
+        && selection.is_none_or(|s| s.passage == crate::knowing::routes::Passage::of(r)));
+    let selected = matching.next()?;
+    matching.next().is_none().then_some(selected)
 }
 
 pub(crate) fn departure(entity: &Entity, site: &Site, to: Id, via: Option<u8>, tick: Tick, travel: Tick, routed: bool)
     -> Result<Journey> {
     if entity.journey.is_some() { return Err("member is already travelling".into()); }
-    let route = route(site, to, via).ok_or("no route to destination")?;
+    let route = route_for(entity, site, to, via).ok_or("no route to destination")?;
     if travel == 0 { return Err("route travel must be positive".into()); }
     let arrives = tick.checked_add(travel).ok_or("journey arrival tick overflows")?;
     Ok(Journey { from: entity.place, to, departed: tick, arrives, border: if routed { route.border } else { None } })
@@ -70,13 +83,18 @@ pub(crate) fn leave(entity: &mut Entity, journey: Journey) {
 
 impl Simulation {
     pub fn paced_journey(&self, actor: Id, process: &str, to: Id) -> Result<Journey> {
+        self.paced_passage(actor, process, to).map(|(journey, _)| journey)
+    }
+
+    pub fn paced_passage(&self, actor: Id, process: &str, to: Id) -> Result<(Journey, crate::knowing::routes::Passage)> {
         if self.state.movement.immediate() { return Err("paced travel requires native journeys".into()); }
         let entity = self.state.population.get(actor).ok_or("movement actor is absent")?;
         let from = entity.resident_site().ok_or("movement actor has no resident site")?;
         let site = self.state.sites.get(&from).ok_or("departure site absent")?;
         let (_, profile, via) = self.genesis.rules.paced_route(process, to)?;
-        let route = route(site, to, via).ok_or("no route to destination")?;
-        departure(entity, site, to, via, self.state.tick, profile.duration(route.travel)?, self.state.movement.routed())
+        let route = route_for(entity, site, to, via).ok_or("no route to destination")?;
+        let journey = departure(entity, site, to, via, self.state.tick, profile.duration(route.travel)?, self.state.movement.routed())?;
+        Ok((journey, crate::knowing::routes::Passage::of(route)))
     }
 
     pub(crate) fn arrive_until(&mut self, until: Tick, work: &mut Work) -> Result<()> {
@@ -95,6 +113,9 @@ impl Simulation {
             self.state.tick = tick;
             if let Some(j) = &mut self.journal { j.group(first, Some(group)); }
             let entity = self.state.population.groups.get_mut(&first).unwrap().entity_mut();
+            if self.state.movement.routed() {
+                crate::knowing::routes::arrive(entity, journey)?;
+            }
             entity.place = journey.to;
             entity.arrived = tick;
             entity.journey = None;
@@ -118,8 +139,9 @@ impl Simulation {
                 | crate::rules::Effect::MovePaced { destination, via, .. } => Some((*destination, *via)), _ => None,
         }).collect::<Vec<_>>();
         if moves.is_empty() { return true; }
-        let Some(from) = self.body_at_start(actor).and_then(Entity::resident_site) else { return false; };
-        self.site_at_start(from).is_some_and(|s| moves.iter().all(|(to, via)| route(s, *to, *via).is_some()))
+        let Some(body) = self.body_at_start(actor) else { return false; };
+        let Some(from) = body.resident_site() else { return false; };
+        self.site_at_start(from).is_some_and(|s| moves.iter().all(|(to, via)| route_for(body, s, *to, *via).is_some()))
     }
 }
 

@@ -467,6 +467,15 @@ Acceptance of the session host with a real keyboard and mouse.
 
 ## Progress
 
+- **2026-12-20.** B4. [Native release](../crates/eponym-play/src/contract/mode/actions/combat.rs)
+  reads resolved hits in strike order. The body's living cell count at release
+  supplies the existing conversion. Each hit can take only the named part's
+  remaining cells. Severing spends the remaining cells once; subsequent hits
+  on that detached subtree require no second payment. Supply one debit
+  selection list per payable wound, in order. A bad payment rolls the volley
+  back. A fall lacks a located strike and keeps the native draw. This does not
+  qualify both clients or replace standalone vigour.
+
 - 2026-12-20: D2 simplifies B4 to the existing hit and wound contracts. No new numeric law was chosen.
 
 - 2026-10-28: cut from the Eponym overlay plan, the Paredros founding plan and DOC_README's

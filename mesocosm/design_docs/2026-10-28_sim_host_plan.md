@@ -231,6 +231,17 @@ In the seed-9 trial all 12 paired patch readings matched the independent experim
 - 2026-10-31: the whole wing moved to one mere rev with the viewer (`122451ca`), because the root workspace reaches `cosmograph-host` through `isocosm-native`, and two mere revs in one graph made two `chirograph` crates (E0308 in `crates/isocosm-native/src/adventure.rs`). Every manifest's mere pin moved from `b232631f`, the family patch tables followed mere's at that rev (eidetic `613799af`, armillary `7eebeeb4`), and the `taffy` patch row went, as mere's own manifest dropped it; genet, murm and dramatis lock at mere's revisions.
 
 ## Progress
+
+- **2026-12-20.** D9 and H4. A primary click asks the played creature to
+  attend to that body or site. The accepted picture carries the original
+  offers. A different section of the same world may change while the
+  request waits. Compare the requested action, its source, seat, actor,
+  tick and target. Preserve the sighting with the queued envelope on
+  save. Check the actor, sight, location and life state on admission;
+  ask again if they changed. A menu or inspection still needs its
+  snapshot. Attend is advice, not a paid harvest. Callers offering a
+  priced or cell-specific action must retain those terms instead.
+  See [pointing](../crates/mesocosm-runtime/src/runtime/pointing.rs).
 - 2026-10-28: cut from `2026-10-14_sim_host_plan.md` and `2026-09-15_isomere_plan.md`.
 - 2026-10-31: H9's endpoint half on branch `world-graph-viewer`: the core endpoint offers a second projection, the world graph (`cosmograph-host/src/endpoint/{graph,graph_world,timeline}.rs`), with regions, sites, routes, resident groups, kin, locations and polities; closed clusters as sceno folds; domain filters; advance, scrub, branch, line switch, and a death or birth inside a branch.
 - 2026-10-31: H9's viewer: `world-graph-viewer`, a binary behind `cosmograph-host`'s `viewer` feature, a Graphshell client of the core endpoint over the in-process carrier, drawn by `graphshell_host::board` on Pictograph's board in a Cambium window, with a scenario lane; the H9 scenario passes on two seeds nobody chose, one capture per step (receipts in `archive_docs/receipts/2026-10-28_sim_host_plan_receipts.md`).

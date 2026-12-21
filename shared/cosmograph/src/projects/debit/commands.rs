@@ -73,10 +73,10 @@ impl Session {
     fn direct_preview(&self, command:&Command) -> Result<SpreadPreview> {
         crate::society()?;
         let context = self.direct_capture(command,Mode::Preview)?;
-        let mut candidate = self.clone();
-        candidate.sim.state.projects.debit_capture.set(Some(context));
-        let result = crate::history::run(&mut candidate.sim,command);
-        let context = candidate.sim.state.projects.debit_capture.take().ok_or("native direct preview lost its capture")?;
+        let mut candidate = self.sim.clone();
+        candidate.state.projects.debit_capture.set(Some(context));
+        let result = crate::history::run(&mut candidate,command);
+        let context = candidate.state.projects.debit_capture.take().ok_or("native direct preview lost its capture")?;
         Ok(SpreadPreview { debits:DebitPreview { requests:context.requests,receipt:None,refusal:result.err() },
             outputs:context.output_report })
     }
@@ -84,18 +84,18 @@ impl Session {
         crate::society()?;
         if self.sim.state.projects.debit_capture.active() { return Err("owned native command cannot nest".into()); }
         let context = self.direct_capture(command,Mode::Admit(selections.to_vec()))?;
-        let mut candidate = self.clone();
-        candidate.sim.state.projects.debit_capture.set(Some(context));
-        let result = crate::history::run(&mut candidate.sim,command);
-        let mut context = candidate.sim.state.projects.debit_capture.take().ok_or("native direct admission lost its capture")?;
+        let mut candidate = self.sim.clone();
+        candidate.state.projects.debit_capture.set(Some(context));
+        let result = crate::history::run(&mut candidate,command);
+        let mut context = candidate.state.projects.debit_capture.take().ok_or("native direct admission lost its capture")?;
         let outcome = result?;
-        if context.active { context.finish(state_balances(&candidate.sim.state))?; }
+        if context.active { context.finish(state_balances(&candidate.state))?; }
         context.complete()?;
-        for (key, held) in context.changes() { candidate.sim.state.projects.ownership.insert(key,held); }
-        candidate.sim.state.projects.produced.extend(context.produced_changes());
+        for (key, held) in context.changes() { candidate.state.projects.ownership.insert(key,held); }
+        candidate.state.projects.produced.extend(context.produced_changes());
         let result = OwnedCommandResult { outcome,debits:context.requests,claims:context.claims };
         let outcome = serde_json::to_string(&result).map_err(|e| e.to_string())?;
-        *self = candidate;
+        self.sim = candidate;
         Ok(outcome)
     }
 }

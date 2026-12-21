@@ -9,7 +9,7 @@ impl Staged<'_> {
             return Err("movement actor has no resident site".into());
         }
         let site = sim.site_at_start(self.stage.place).ok_or("departure site absent")?;
-        let route = crate::journey::route(site, to, via).ok_or("no route to destination")?;
+        let route = crate::journey::route_for(actor, site, to, via).ok_or("no route to destination")?;
         let profile = sim.genesis.rules.pace_profiles.get(name).ok_or("unknown pace profile")?;
         let journey = crate::journey::departure(actor, site, to, via, sim.state.tick,
             profile.duration(route.travel)?, sim.state.movement.routed())?;
@@ -22,6 +22,7 @@ impl Staged<'_> {
             if held < u128::from(cost.amount) { return Err("insufficient stocks for authored pace".into()); }
             self.effect(&cost.effect(), cause)?;
         }
+        if sim.state.movement.routed() { crate::knowing::routes::Course::depart(self.actor(), route); }
         crate::journey::leave(self.actor(), journey);
         Ok(())
     }

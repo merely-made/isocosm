@@ -128,7 +128,7 @@ fn fall(session:&mut Session, entity:Id, participant:Id, landed:Option<i32>, pay
     let mut receipts = Vec::new();
     if let Some(distance) = landed.filter(|d|*d > crate::SAFE_FALL) {
         let harm = distance.saturating_sub(crate::SAFE_FALL).saturating_mul(10).clamp(0,100) as u16;
-        receipts.extend(super::combat::injury(session,entity,harm,&[],&payment.wounds)?);
+        receipts.extend(super::combat::injury(session,entity,super::combat::Injury::Fall(harm),&payment.wounds)?);
         if session.sim.state().population.get(entity).is_some_and(|e|e.alive) {
             for (process,selections) in [(HUNGER,&payment.hunger),(FATIGUE,&payment.fatigue)] {
                 let out = session.command(Command::ActOwned {participant,

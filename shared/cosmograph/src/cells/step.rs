@@ -6,9 +6,38 @@ use crate::{
     schema::*,
     simulation::Simulation,
 };
-use isometer_space::cells::{self, BRICK, OPEN};
+use isometer_space::cells::{self, BRICK};
 use isometer_space::{Atlas, store};
 use std::collections::{BTreeMap, BTreeSet};
+
+fn batches(mut active: BTreeSet<[i64; 3]>, capacity: usize) -> Vec<Vec<[i64; 3]>> {
+    let mut batches = Vec::new();
+    let mut batch = Vec::new();
+    while let Some(start) = active.pop_first() {
+        let mut component = vec![start];
+        let mut head = 0;
+        while head < component.len() {
+            let brick = component[head];
+            head += 1;
+            for delta in FACES {
+                let adjacent = [0, 1, 2].map(|d| brick[d] + delta[d]);
+                if active.remove(&adjacent) {
+                    component.push(adjacent);
+                }
+            }
+        }
+        if !batch.is_empty() && batch.len() + component.len() > capacity / BRICK {
+            batch.sort_unstable();
+            batches.push(std::mem::take(&mut batch));
+        }
+        batch.append(&mut component);
+    }
+    if !batch.is_empty() {
+        batch.sort_unstable();
+        batches.push(batch);
+    }
+    batches
+}
 
 impl Simulation {
     pub(super) fn step_cells(&mut self, p: &Physics, t: Tick) -> Result<()> {
@@ -97,64 +126,60 @@ impl Simulation {
     }
 
     fn step_site(&mut self, p: &Physics, site: Id, t: Tick) -> Result<()> {
-        let awake: Vec<[i64; 3]> = self.state.cells.sites[&site]
+        let awake = self.state.cells.sites[&site]
             .bricks
             .iter()
             .filter(|(_, b)| b.still < p.settle)
             .map(|(k, _)| *k)
             .collect();
-        let mut laid = self.lay_cells(p, site, awake, t)?;
-        for (f, n) in std::mem::take(&mut laid.buried) {
-            self.site_fluid(p, site, f, -i128::from(n), true)?;
+        let mut stamps = BTreeMap::new();
+        let mut woken = BTreeMap::new();
+        let mut burnt = Vec::new();
+        let mut moved = false;
+        for bricks in batches(awake, p.cap as usize) {
+            let mut laid = self.lay_cells(p, site, bricks, t)?;
+            for (f, n) in std::mem::take(&mut laid.buried) {
+                self.site_fluid(p, site, f, -i128::from(n), true)?;
+            }
+            for &at in &laid.woken {
+                self.site_fluid(
+                    p,
+                    site,
+                    laid.w.fluid[at],
+                    i128::from(laid.w.amount[at]),
+                    true,
+                )?;
+                woken.insert(laid.cell(at), p.air);
+            }
+            let r = &p.cells;
+            let before = laid.w.clone();
+            let mut flux = cells::fall(&mut laid.w, r, false);
+            flux.join(cells::fall(&mut laid.w, r, true));
+            flux.join(cells::level(&mut laid.w, r, t));
+            for (f, n) in flux.credited {
+                self.site_fluid(p, site, f, i128::from(n), true)?;
+            }
+            stamps.extend(self.meet(p, site, &mut laid, t)?);
+            let caught = cells::spread(&mut laid.w, r, self.genesis.seed, t);
+            let (burning, consumed) = self.burn(p, site, &mut laid, &caught, t)?;
+            burnt.extend(consumed);
+            moved |= self.write_back(p, site, &laid, &before, burning)?;
         }
-        for at in laid.woken.clone() {
-            self.site_fluid(
-                p,
-                site,
-                laid.w.fluid[at],
-                i128::from(laid.w.amount[at]),
-                true,
-            )?;
+        if moved {
+            self.state
+                .cells
+                .sites
+                .get_mut(&site)
+                .expect("a stepped site")
+                .revision += 1;
         }
-        let r = &p.cells;
-        let before = laid.w.clone();
-        let capped = laid.w.amount.len() > p.cap as usize;
-        let credited = if capped {
-            self.basins(p, site, &mut laid)?
-        } else {
-            let mut m = cells::fall(&mut laid.w, r, false);
-            m.join(cells::fall(&mut laid.w, r, true));
-            m.join(cells::level(&mut laid.w, r, t));
-            m.credited
-        };
-        for (f, n) in credited {
-            self.site_fluid(p, site, f, i128::from(n), true)?;
+        if !woken.is_empty() {
+            self.put_cells(site, woken)?;
         }
-        let stamps = self.meet(p, site, &mut laid, t)?;
-        let caught = cells::spread(&mut laid.w, r, self.genesis.seed, t);
-        let (burning, burnt) = self.burn(p, site, &mut laid, &caught, t)?;
-        self.write_back(p, site, &laid, &before, burning, capped)?;
+        self.sleep(p, site)?;
         self.stamp(site, stamps)?;
         self.burn_out(site, burnt)?;
         self.held_g1(p, site)
-    }
-
-    fn basins(&mut self, p: &Physics, site: Id, laid: &mut Laid) -> Result<BTreeMap<u8, u64>> {
-        let level = self.atlas()?.water(site)? + 1;
-        let mut done = vec![false; laid.w.amount.len()];
-        let mut out = BTreeMap::new();
-        for c in 0..laid.w.amount.len() {
-            if done[c] || laid.w.ground[c] != OPEN || laid.w.amount[c] == 0 {
-                continue;
-            }
-            let f = laid.w.fluid[c];
-            let (reach, given) = cells::basin(&mut laid.w, &p.cells, f, c, level);
-            for r in reach {
-                done[r] = true;
-            }
-            *out.entry(f).or_default() += given;
-        }
-        Ok(out)
     }
 
     fn write_back(
@@ -164,8 +189,7 @@ impl Simulation {
         laid: &Laid,
         before: &cells::Window,
         burning: BTreeMap<usize, super::Burning>,
-        capped: bool,
-    ) -> Result<()> {
+    ) -> Result<bool> {
         let view = self.atlas()?;
         let side = view.footprint().side as i64;
         let baseline = store::Baseline::of(&view, site)?;
@@ -207,13 +231,7 @@ impl Simulation {
             brick.amount.copy_from_slice(&laid.w.amount[span.clone()]);
             brick.heat.copy_from_slice(&laid.w.heat[span.clone()]);
             brick.burning = lit;
-            brick.still = if same && !capped {
-                brick.still + 1
-            } else if capped {
-                p.settle
-            } else {
-                0
-            };
+            brick.still = if same { brick.still + 1 } else { 0 };
             if !same {
                 changed.insert(*b);
             }
@@ -234,9 +252,6 @@ impl Simulation {
                 }
             }
         }
-        if fluid_moved {
-            s.revision += 1;
-        }
         for b in &changed {
             for off in FACES {
                 let n = [0, 1, 2].map(|j| b[j] + off[j]);
@@ -248,18 +263,7 @@ impl Simulation {
         for n in opened {
             s.bricks.entry(n).or_insert_with(CellBrick::default);
         }
-        self.wake_store(site, laid)?;
-        self.sleep(p, site)
-    }
-
-    fn wake_store(&mut self, site: Id, laid: &Laid) -> Result<()> {
-        if laid.woken.is_empty() {
-            return Ok(());
-        }
-        let air = isometer_space::Atlas::materials(&self.atlas()?)?.air;
-        let cells: BTreeMap<[i64; 3], u8> =
-            laid.woken.iter().map(|at| (laid.cell(*at), air)).collect();
-        self.put_cells(site, cells)
+        Ok(fluid_moved)
     }
 
     pub(super) fn put_cells(&mut self, site: Id, cells: BTreeMap<[i64; 3], u8>) -> Result<()> {

@@ -15,7 +15,7 @@ impl Press {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Named { Space, Enter, Tab, Escape, ArrowUp, ArrowDown, ArrowLeft, ArrowRight }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Pick { Thing(u64), Place(u64), Nothing }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,6 +40,14 @@ pub enum InputRefusal {
     Backlog { queued: usize },
     Stale { picked: u64, current: u64 },
     World(String),
+}
+
+#[derive(Clone, Debug)]
+pub struct PointOffers<E> {
+    source: crate::world::NativeRevision,
+    revision: u64,
+    button: Button,
+    actions: std::collections::BTreeMap<Pick, E>,
 }
 
 impl<P: Product> Driver<P> {
@@ -69,11 +77,27 @@ impl<P: Product> Driver<P> {
         Ok(pointed.pick)
     }
 
-    pub fn point(&mut self, pointed: &Pointed, context: &Context) -> Result<bool, InputRefusal> {
-        let pick = self.current(pointed)?;
-        match self.product.point(&self.world, pick, pointed.button, context) {
-            Some(envelope) => self.offer(envelope).map(|()| true),
-            None => Ok(false),
+    pub fn point_offers(&self, picks: impl IntoIterator<Item = Pick>, button: Button,
+        context: &Context) -> Result<PointOffers<P::Envelope>, String> {
+        let source = self.world.native_revision()?;
+        let revision = self.world.revision()?;
+        let actions = picks.into_iter().filter_map(|pick| {
+            self.product.point(&self.world, pick, button, context).map(|action| (pick, action))
+        }).collect();
+        Ok(PointOffers { source, revision, button, actions })
+    }
+
+    pub fn point(&mut self, shown: &PointOffers<P::Envelope>, pointed: &Pointed,
+        context: &Context) -> Result<bool, InputRefusal> where P::Envelope: PartialEq {
+        let current = self.world.revision().map_err(InputRefusal::World)?;
+        let stale = || InputRefusal::Stale { picked: pointed.revision, current };
+        if shown.revision != pointed.revision || shown.button != pointed.button
+            || !shown.source.same_source(&self.world.native_revision().map_err(InputRefusal::World)?) {
+            return Err(stale());
         }
+        let Some(action) = shown.actions.get(&pointed.pick) else { return Ok(false); };
+        let now = self.product.point(&self.world, pointed.pick, pointed.button, context);
+        if now.as_ref() != Some(action) { return Err(stale()); }
+        self.offer(action.clone()).map(|()| true)
     }
 }

@@ -11,7 +11,7 @@ pub use checkpoint::{
 };
 pub use dev::DevIntent;
 pub use handoff::MesocosmHandoff;
-pub use nudge::{Nudge, NudgeMeaning, NudgeTarget};
+pub use nudge::{Nudge, NudgeMeaning, NudgeTarget, Sighting};
 pub use terrain::{TerrainGeometry, TerrainShape};
 
 use serde::{Deserialize, Serialize};

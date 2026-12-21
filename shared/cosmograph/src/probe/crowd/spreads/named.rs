@@ -32,6 +32,7 @@ impl Model {
         fn land(mut body:Entity, tick:Tick, sites:&BTreeMap<Id,Site>) -> Result<Entity> {
             if let Some(journey) = body.journey && journey.arrives <= tick {
                 if !sites.contains_key(&journey.to) { return Err("independent host arrival has no site".into()); }
+                crate::knowing::routes::arrive(&mut body, journey)?;
                 body.place = journey.to;
                 body.arrived = journey.arrives;
                 body.journey = None;

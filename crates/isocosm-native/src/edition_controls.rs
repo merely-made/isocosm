@@ -34,6 +34,7 @@ pub(crate) struct Aim {
 
 #[derive(Clone, Debug)]
 pub(crate) enum Edit {
+    Schedule,
     Map(String),
     Rule {
         record: String,
@@ -57,6 +58,7 @@ impl Edit {
             chirograph::wire::decode(payload).map_err(|e| e.to_string())
         }
         Ok(match self {
+            Self::Schedule => Action::ScheduleEvent(read(payload)?),
             Self::Map(name) => Action::MapMaterial {
                 name,
                 key: read::<Mapping>(payload)?.key,

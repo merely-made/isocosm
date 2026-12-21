@@ -180,6 +180,12 @@ impl Entity {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct RememberedPlaces {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub experience: Vec<crate::knowing::Experience>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub crossings: Vec<crate::knowing::routes::Crossing>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub course: Option<crate::knowing::routes::Course>,
     pub meal: Option<(Id, Tick)>,
     pub hurt: Option<(Id, Tick)>,
 }

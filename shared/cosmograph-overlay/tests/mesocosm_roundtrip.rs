@@ -30,11 +30,13 @@ fn nudge_roundtrips_every_target_and_meaning() {
         roundtrips(&Nudge {
             entity: entity(1),
             target,
+            sighting: None,
             meaning: NudgeMeaning::Attend,
         });
         roundtrips(&Nudge {
             entity: entity(1),
             target,
+            sighting: None,
             meaning: NudgeMeaning::Act(ActKey("eat".into())),
         });
     }
@@ -95,6 +97,7 @@ fn dev_intent_roundtrips_all_four() {
 #[test]
 fn mesocosm_intent_roundtrips_every_variant() {
     roundtrips(&MesocosmIntent::Nudge(Nudge {
+        sighting: None,
         entity: entity(1),
         target: NudgeTarget::Place(PlaceHandle(1)),
         meaning: NudgeMeaning::Attend,
@@ -116,6 +119,7 @@ fn mesocosm_intent_roundtrips_every_variant() {
 fn mesocosm_intent_is_dev_matches_the_dev_variant_only() {
     assert!(
         !MesocosmIntent::Nudge(Nudge {
+            sighting: None,
             entity: entity(1),
             target: NudgeTarget::Place(PlaceHandle(1)),
             meaning: NudgeMeaning::Attend,

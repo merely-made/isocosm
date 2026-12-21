@@ -12,6 +12,8 @@ use isometer_tactile::{
     voxel_profile::GroundVoxelProfile,
 };
 
+mod region;
+
 pub const HUNK_STEPS_PER_SECOND: u32 = 60;
 
 const DEPTH: i64 = 16;
@@ -33,68 +35,20 @@ pub fn hunk_handbacks(sim: &Simulation, site: Id, steps: u32) -> Result<Vec<Move
 }
 
 pub(crate) fn stepped(sim: &Simulation, site: Id, steps: u32) -> Result<(Vec<Moved>, u32), String> {
-    let (hunks, joints) = sim.site_hunks(site)?;
-    if !hunks.iter().any(|(h, _)| h.rest == Rest::Moving) {
-        return Ok((Vec::new(), 0));
-    }
-    let mut world = ground(sim, site)?;
-    let mut present = BTreeSet::new();
-    for (hunk, content) in hunks
-        .iter()
-        .filter(|(h, _)| !matches!(h.rest, Rest::Held { .. }))
-    {
-        world
-            .set_hunk(hunk, content, weighed(sim, site, hunk, content)?, None)
-            .map_err(|e| e.to_string())?;
-        present.insert(hunk.id);
-        for p in sim.pushes(site).filter(|p| p.hunk == hunk.id) {
-            world
-                .push(hunk.id, impulse(sim, p))
-                .map_err(|e| e.to_string())?;
-        }
-    }
-    let held = |end: isometer_core::hunk::Anchor| match end {
-        isometer_core::hunk::Anchor::Hunk(id, _) => present.contains(&id),
-        isometer_core::hunk::Anchor::Ground(_) => true,
-    };
-    let joints: Vec<_> = joints
-        .into_iter()
-        .filter(|j| held(j.a) && held(j.b))
-        .collect();
-    world.set_joints(&joints).map_err(|e| e.to_string())?;
-    let dt = 1.0 / HUNK_STEPS_PER_SECOND as f32;
-    let mut taken = 0;
-    while taken < steps {
-        world.step(dt).map_err(|e| e.to_string())?;
-        taken += 1;
-        if world.moved().iter().all(|m| m.3) {
-            break;
-        }
-    }
-    let moved = world
-        .moved()
-        .into_iter()
-        .map(|(id, revision, placement, asleep)| Moved {
-            id,
-            revision,
-            placement,
-            asleep,
-        })
-        .collect();
-    Ok((moved, taken))
+    region::solve(sim, site, steps)
 }
 
-pub fn hunk_minute(session: &mut Session, viewers: &[Id]) -> Result<Vec<String>, String> {
+pub fn hunk_minute(session: &mut Session) -> Result<Vec<String>, String> {
     let steps = hunk_steps(&session.sim);
-    hunk_boundary(session, viewers, steps)
+    hunk_boundary(session, steps)
 }
 
-pub fn hunk_act(session: &mut Session, viewers: &[Id]) -> Result<Vec<String>, String> {
+pub fn hunk_act(session: &mut Session) -> Result<Vec<String>, String> {
     let steps = session.sim.genesis().world.hunks.settle_steps;
-    hunk_boundary(session, viewers, steps)
+    hunk_boundary(session, steps)
 }
 
-pub fn hunk_span(session: &mut Session, viewers: &[Id], ticks: Tick) -> Result<Vec<String>, String> {
+pub fn hunk_span(session: &mut Session, ticks: Tick) -> Result<Vec<String>, String> {
     let end = session
         .sim
         .state()
@@ -117,7 +71,7 @@ pub fn hunk_span(session: &mut Session, viewers: &[Id], ticks: Tick) -> Result<V
             Some(next) => next,
             None => first_moving(session, still, end)?,
         };
-        out.extend(hunk_minute(session, viewers)?);
+        out.extend(hunk_minute(session)?);
     }
     Ok(out)
 }
@@ -159,32 +113,25 @@ fn first_moving(base: &Session, mut still: Tick, end: Tick) -> Result<Session, S
     Ok(found)
 }
 
-fn hunk_boundary(session: &mut Session, viewers: &[Id], steps: u32) -> Result<Vec<String>, String> {
+fn hunk_boundary(session: &mut Session, steps: u32) -> Result<Vec<String>, String> {
     let moving = session.sim.moving_sites()?;
     if moving.is_empty() {
         return Ok(Vec::new());
     }
-    let viewed: BTreeSet<Id> = viewers
-        .iter()
-        .flat_map(|v| session.sim.viewed_sites(*v))
-        .collect();
     let mut out = Vec::new();
     for site in moving {
-        let command = if viewed.contains(&site) {
-            let moved = hunk_handbacks(&session.sim, site, steps)?;
-            Command::AdmitHunks { site, moved }
-        } else {
-            Command::SettleHunks { site }
-        };
+        let moved = hunk_handbacks(&session.sim, site, steps)?;
+        let command = Command::AdmitHunks { site, moved };
         out.push(session.command(command)?);
     }
     Ok(out)
 }
 
-fn ground(sim: &Simulation, site: Id) -> Result<TactileWorld, String> {
+fn ground(sim: &Simulation, site: Id, bounds: region::Region) -> Result<TactileWorld, String> {
     let atlas = sim.atlas()?;
     let side = i64::try_from(Atlas::footprint(&atlas).side).map_err(|_| "a site side past i64")?;
-    let volume = sim.store_volume(site, [0, 0], [side, side], DEPTH)?;
+    let area = bounds.clipped(side);
+    let volume = sim.store_volume(site, area.min, area.max, DEPTH)?;
     let water = Atlas::materials(&atlas)?.water;
     let profile = GroundVoxelProfile::from_ground(volume.ground())
         .map_err(|e| e.to_string())?
@@ -209,7 +156,7 @@ fn impulse(sim: &Simulation, p: &Pushed) -> [f32; 3] {
 
 pub fn peer_view(sim: &Simulation, site: Id, settings: PeerSettings) -> Result<Shown, String> {
     let scale = time_scale(sim.genesis().world.base_unit_micrometres);
-    Ok(Shown::new(settings, ground(sim, site)?, scale, HUNK_STEPS_PER_SECOND))
+    Ok(Shown::new(settings, ground(sim, site, region::peer_bounds(sim, site)?)?, scale, HUNK_STEPS_PER_SECOND))
 }
 
 pub struct PeerEntry {

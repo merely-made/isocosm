@@ -4,7 +4,13 @@ use cosmograph::{Execution, Founding, bodied::Bodies, map::{Grid, Layout}, rules
 fn torus(seed: u64, played: bool) -> Genesis {
     Founding { seed, population: 256, sites: 6, ecology: true, bodies: Some(Bodies::default()),
         played: played.then_some(cosmograph::directing::Played { lineage: 1, region_sites: 2 }),
-        map: Some(Layout::Grid(Grid { shape: "shape:torus".into(), width: 3, height: 2, ..Grid::drawn(seed) })),
+        map: Some(Layout::Grid(Grid {
+            shape: "shape:torus".into(),
+            width: 3,
+            height: 2,
+            sea: cosmograph::map::Sea::Height { sea_height: 162 },
+            ..Grid::drawn(seed)
+        })),
         ..Default::default() }.generate().unwrap()
 }
 

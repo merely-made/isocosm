@@ -29,6 +29,18 @@ impl Simulation {
     }
     pub(crate) fn exposed(&self, entity: Id, e: &Entity, event: &Event) -> bool {
         let field = &self.genesis.rules.field;
+        if let Some(past) = &e.places {
+            for life in &past.experience {
+                if event.tick > life.until { continue; }
+                let exposure = life.visits.iter().fold(0u64, |value, visit| value.saturating_add(
+                    self.state.reach.exposure(event, visit.place, visit.from, visit.until, field)
+                ));
+                if crate::draw(self.genesis.dynamics_seed(), &format!("knowing:{}", event.id),
+                    &[life.observer]) % 1_000_000 < exposure.min(1_000_000) {
+                    return true;
+                }
+            }
+        }
         let mut exposure = e.resident_site().map_or(0, |site| self.state.reach.exposure(
             event, site, e.arrived, self.state.tick.saturating_add(1), field,
         ));

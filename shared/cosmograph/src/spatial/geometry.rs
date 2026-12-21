@@ -287,7 +287,7 @@ mod window_tests {
             sites: 4,
             map: Some(Layout::Grid(Grid {
                 shape: "shape:plane".into(), width: 2, height: 2, side: 64, elevation: [0, 0],
-                relief: [0, 0], sea_per_mille: 0,
+                relief: [0, 0], sea: crate::map::Sea::Height { sea_height: 0 },
             })),
             ..Default::default()
         }.generate().unwrap();

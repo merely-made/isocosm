@@ -363,10 +363,6 @@ impl State {
                 button,
                 revision,
             };
-            self.host
-                .runtime
-                .current(&pointed)
-                .map_err(|why| format!("{why:?}"))?;
             let target = match pick {
                 Pick::Thing(id) => cosmograph_overlay::mesocosm::NudgeTarget::Thing(
                     cosmograph_overlay::EntityHandle(id),
@@ -377,14 +373,19 @@ impl State {
                 Pick::Nothing => return Ok(()),
             };
             if button == Button::Secondary {
+                self.host.runtime.current(&pointed).map_err(|why| format!("{why:?}"))?;
                 self.host.open_directing_in_view(target);
             } else {
                 self.host.try_directing_key(&Key::Named(NamedKey::Escape));
                 let context = self.host.input_context();
-                self.host
-                    .runtime
-                    .point(&pointed, &context)
-                    .map_err(|why| format!("{why:?}"))?;
+                let shown = self.presentation.accepted.as_ref()
+                    .filter(|frame| self.picture.is_lifetime(frame.facts.lifetime))
+                    .and_then(|frame| frame.facts.actions.as_ref())
+                    .ok_or("The picture changed. Choose again.")?;
+                if !self.host.runtime.point(shown, &pointed, &context)
+                    .map_err(|why| format!("{why:?}"))? {
+                    return Err("The selected action changed. Choose again.".into());
+                }
             }
             self.last_point = Some(pick);
             Ok(())

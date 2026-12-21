@@ -66,20 +66,25 @@ fn live_input_stops_at_the_backlog_cap_and_a_replay_does_not() {
 }
 
 #[test]
-fn a_pick_from_a_frame_the_world_has_moved_past_is_refused() {
+fn unchanged_terms_survive_a_world_edit_but_inspection_still_names_one_frame() {
     let mut driver = driver();
     let context = Context::default();
     let drawn = driver.world().revision().unwrap();
     let click = Pointed { pick: Pick::Thing(3), button: Button::Primary, revision: drawn };
-    assert_eq!(driver.point(&click, &context), Ok(true));
+    let shown = driver.point_offers([click.pick], click.button, &context).unwrap();
+    assert_eq!(driver.point(&shown, &click, &context), Ok(true));
     let menu = Pointed { button: Button::Secondary, ..click };
-    assert_eq!(driver.point(&menu, &context), Ok(false), "the product makes nothing of it");
+    let menus = driver.point_offers([menu.pick], menu.button, &context).unwrap();
+    assert_eq!(driver.point(&menus, &menu, &context), Ok(false));
     assert_eq!(driver.current(&menu), Ok(Pick::Thing(3)), "but the window may act on the current pick");
     assert_eq!(queued(&driver), [Toy::Look(3)]);
     driver.step(1);
     let current = driver.world().revision().unwrap();
     assert!(current > drawn, "a round moves the revision");
-    assert_eq!(driver.point(&click, &context), Err(InputRefusal::Stale { picked: drawn, current }));
+    assert_eq!(driver.point(&shown, &click, &context), Ok(true));
+    assert_eq!(queued(&driver), [Toy::Look(3)]);
     assert_eq!(driver.current(&menu), Err(InputRefusal::Stale { picked: drawn, current }));
-    assert_eq!(driver.queued_len(), 0, "nothing stale is queued");
+    let other = Pointed { pick: Pick::Thing(4), ..click };
+    assert_eq!(driver.point(&shown, &other, &context), Ok(false));
+    assert_eq!(queued(&driver), [Toy::Look(3)]);
 }

@@ -29,6 +29,7 @@ pub fn read_journeys(session: &Session, game: &[u8], access: OrdinaryAccess,
             .any(|a| a.participant == d.input.participant && a.body == d.input.body));
         let readiness = current.and_then(|_| {
             if !all { return Err("awaiting each listed player's own approval".into()); }
+            if access.seat != Seat::Dm { return Ok(()); }
             let inputs = proposal.declaration.departures.iter().map(|d| d.input.clone()).collect::<Vec<_>>();
             if quote_departures(session,roster,party,&inputs)? != proposal.declaration.departures {
                 return Err("current native departure quote differs from the signed proposal".into());

@@ -48,6 +48,7 @@ pub struct Witness { pub entry: Key, pub event_key: Key, pub event: EventHandle,
 pub struct Departure {
     pub input: DepartureInput, pub kind: DepartureKind,
     pub journey: cosmograph::schema::Journey,
+    pub passage: cosmograph::knowing::routes::Passage,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -58,7 +58,7 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
             }
         })?;
         let flows = driver.borrow_mut().advance_clock_with_geometry(session, geometry, &handbacks)?.flows;
-        crate::profile::measure("round.hunks", || cosmograph_host::drive::hunk_minute(session, &[participant]))?;
+        crate::profile::measure("round.hunks", || cosmograph_host::drive::hunk_minute(session))?;
         Ok(flows)
     };
     let mut score = |session: &Session, lineage: &str, choice: &boundary::Candidate, ticks|

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 pub fn setup(mode: Execution) -> Setup {
     let founding = Founding { seed: 83, sites: 4, population: 4, lineages: 2, cohort_size: 2,
         map: Some(Layout::Grid(Grid { shape: "shape:plane".into(), width: 2, height: 2,
-            side: 256, elevation: [0, 0], relief: [0, 0], sea_per_mille: 0 })),
+            side: 256, elevation: [0, 0], relief: [0, 0], sea: cosmograph::map::Sea::Height { sea_height: 0 } })),
         ..Default::default() };
     let genesis = founding.generate().unwrap();
     let mut geometry = genesis.sites[&0].clone();

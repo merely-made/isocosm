@@ -92,6 +92,12 @@ impl Simulation {
                 .checked_add(1)
                 .ok_or("identity exhausted")?;
         }
+        let memories = match &mut hit.fragment {
+            Some(fragment) => self.divide_mind(
+                entity, &e, self.state.population.next_id, &mut fragment.child, &[],
+            )?,
+            None => Vec::new(),
+        };
         *self.state.population.lift(entity)? = e;
         self.state.sites.get_mut(&site).unwrap().accounts = accounts;
         let mut legs = spilled_legs(entity, site, &hit.wounded);
@@ -100,6 +106,7 @@ impl Simulation {
             let id = self.state.population.insert(fragment.child.clone(), 1)?;
             legs.extend(fragment.legs(entity, id));
             hit.wounded.fragment = Some(id);
+            self.state.notes.extend(memories);
             if living {
                 for relation in parentage(entity, id) {
                     self.state.relations.insert(relation);

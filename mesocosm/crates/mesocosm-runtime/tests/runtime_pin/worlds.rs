@@ -34,7 +34,7 @@ pub fn envelope(runtime: &Runtime, intent: Intent<MesocosmIntent>) -> Envelope {
 }
 
 pub fn nudge(entity: u64) -> Intent<MesocosmIntent> {
-    Intent::Game(MesocosmIntent::Nudge(Nudge { entity: EntityHandle(entity), target: NudgeTarget::Place(PlaceHandle(0)),
+    Intent::Game(MesocosmIntent::Nudge(Nudge { sighting: None, entity: EntityHandle(entity), target: NudgeTarget::Place(PlaceHandle(0)),
         meaning: NudgeMeaning::Attend }))
 }
 

@@ -19,7 +19,7 @@ fn flat(seed: u64) -> Simulation {
             side: 64,
             elevation: [16, 16],
             relief: [0, 0],
-            sea_per_mille: 0,
+            sea: crate::map::Sea::Height { sea_height: 16 },
         })),
         ..Default::default()
     }

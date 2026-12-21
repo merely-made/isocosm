@@ -35,6 +35,7 @@ pub(crate) fn strides(state: &State, session: &cosmograph::Session, sections: &s
     id: u64, token: TokenId, gm: bool) -> Vec<(String, [i64; 3], bool)> {
     let Ok(from) = play::position(sections, id) else { return Vec::new() };
     let start = from.placement.at;
+    let Ok(game) = crate::native::GameBindings::decode(sections.get(crate::MODE).map_or(&[], Vec::as_slice)) else { return Vec::new() };
     let Some(build) = state.drafts.get(&token).and_then(|d| d.finished(records::builtin()).ok()) else { return Vec::new() };
     let feet = play::speed(&build, &play::gear(state, token));
     let (steps, ruled): (Vec<(i64, String)>, bool) = match state.cells_per_square {
@@ -47,6 +48,7 @@ pub(crate) fn strides(state: &State, session: &cosmograph::Session, sections: &s
     for (name, dx, dz) in [("east", 1, 0), ("west", -1, 0), ("south", 0, 1), ("north", 0, -1)] {
         for (cells, distance) in &steps {
             let Some(at) = ground.landing(start[0] + dx * cells, start[2] + dz * cells) else { continue };
+            if game.blocked(from.placement.site, start, at) { continue; }
             if let Some(scale) = state.cells_per_square {
                 if pf2e::combat::feet(start, at, scale) > feet as u64 {
                     continue;
@@ -104,6 +106,10 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::MapDocu
             .map(|l| value(&l.label, &l.value)));
         if control && seat.alive && flag("dead") == 0 {
             actions(&mut choices, state, id, token, &walked.build, seat);
+        }
+        if seat.gm && !seat.alive && state.encounter.as_ref().and_then(|e| e.current()).is_some_and(|t| t.token == token.0) {
+            choices.push(("vtt.pf2e-end-turn".into(), "Pass this place in initiative".into(),
+                "Resolve any event at the end of this dead character's turn.".into(), Action::EndTurn(id)));
         }
         if seat.gm && seat.alive && flag("dead") == 0 {
             for amount in [1, 5, 10] {
@@ -294,6 +300,12 @@ pub(crate) fn table(built: &mut Built, state: &State, gm: bool, clock: ruleset::
             for (n, t) in e.order.iter().enumerate().filter(|(_, t)| shows(t.token)) {
                 values.push(value(format!("{} Character {}", if n == e.current { "Now:" } else { "Then:" }, t.token),
                     format!("initiative {}, {} actions", t.initiative, t.actions)));
+                if gm {
+                    for event in state.events.iter().filter(|event| event.trigger.after == t.token
+                        && event.trigger.round == e.round && event.disposition == ruleset::initiative::Disposition::Pending) {
+                        values.push(value("Then: event", &event.trigger.cause));
+                    }
+                }
             }
             if gm {
                 choices.push(("vtt.pf2e-end-encounter".into(), "End encounter".into(), "Leave encounter mode.".into(),
@@ -305,6 +317,7 @@ pub(crate) fn table(built: &mut Built, state: &State, gm: bool, clock: ruleset::
         },
     }
     if gm {
+        events(built, state, clock);
         for delta in [-1, 1] {
             choices.push((format!("vtt.pf2e-dc-{delta}"), format!("DC {delta:+}"),
                 "A GM ruling on how hard checks are.".into(), Action::SetDc(delta)));
@@ -314,6 +327,54 @@ pub(crate) fn table(built: &mut Built, state: &State, gm: bool, clock: ruleset::
         .collect();
     built.push(Item { id: "pf2e-table".into(), card: card("Encounter", values, &["experimental"]), actions },
         choices.into_iter().map(|(_, _, _, act)| Act::Ruleset(act)).collect());
+}
+
+fn events(built: &mut Built, state: &State, clock: ruleset::ElapsedClock) {
+    use ruleset::initiative::{Disposition, Effect};
+    let mut values = Vec::new();
+    let mut actions = Vec::new();
+    let mut acts = Vec::new();
+    if let Some(e) = &state.encounter && let Some(turn) = e.current() {
+        let example = serde_json::json!({
+            "cause": "ambush", "round": e.round, "after": turn.token,
+            "effect": {"OffGuard": {"target": turn.token, "on": true}}
+        });
+        values.push(value("After a turn", example));
+        values.push(value("Passage effect", r#"{"ClosePassage":{"site":1,"min":[0,1,0],"max":[0,2,0]}}"#));
+        actions.push(action("vtt.pf2e-schedule", "Schedule event",
+            "Give a unique cause, a round, a character to follow and the effect. Passages use inclusive native cells.",
+            r#"{"type":"object","required":["cause","round","after","effect"]}"#, IntentEffect::DomainTruth));
+        acts.push(Act::Edition(super::edition_controls::Edit::Schedule));
+    }
+    for (index,event) in state.events.iter().enumerate() {
+        let t = &event.trigger;
+        let status = match event.disposition {
+            Disposition::Pending => format!("Round {}, after character {}", t.round, t.after),
+            Disposition::OnClock { deadline, .. } => format!("{} seconds left on the world clock",
+                clock.remaining_microseconds(deadline.tick,deadline.microseconds).div_ceil(1_000_000)),
+            Disposition::Applied => "Applied".to_owned(),
+            Disposition::Cancelled => "Cancelled".to_owned(),
+            Disposition::Jammed => "Jammed".to_owned(),
+            Disposition::Reopened => "Reopened".to_owned(),
+        };
+        let effect = match &t.effect {
+            Effect::ClosePassage(p) => format!("Close at site {}, {:?} to {:?}", p.site, p.min, p.max),
+            Effect::OffGuard { target, on } => format!("{} off-guard for {}", if *on { "Set" } else { "Clear" }, target),
+        };
+        values.push(value(&t.cause,format!("{status}: {effect}")));
+        if matches!(event.disposition,Disposition::Pending | Disposition::OnClock { .. }) {
+            actions.push(action(&format!("vtt.pf2e-cancel-event-{index}"),&format!("Cancel {}", t.cause),
+                "Prevent this cause from firing.", NULL, IntentEffect::DomainTruth));
+            acts.push(Act::Ruleset(Action::CancelEvent(t.cause.clone())));
+        } else if event.disposition == Disposition::Applied && matches!(t.effect, Effect::ClosePassage(_)) {
+            actions.push(action(&format!("vtt.pf2e-reopen-{index}"),&format!("Reopen {}", t.cause),
+                "Open this passage again.", NULL, IntentEffect::DomainTruth));
+            acts.push(Act::Ruleset(Action::ReopenPassage(t.cause.clone())));
+        }
+    }
+    if !values.is_empty() {
+        built.push(Item { id: "pf2e-events".into(), card: card("GM events", values, &[]), actions }, acts);
+    }
 }
 
 pub(crate) fn plays(sections: &std::collections::BTreeMap<String, Vec<u8>>) -> Result<bool, String> {

@@ -1,7 +1,9 @@
 mod grid;
 pub mod sphere;
 
-pub use grid::{Grid, SHAPES};
+pub use grid::{Grid, Sea, SHAPES};
+mod water;
+pub use water::SeaArea;
 
 use crate::{
     Result,

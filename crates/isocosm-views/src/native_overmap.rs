@@ -63,23 +63,32 @@ pub fn native_overmap_atlas(read: &OvermapReading, settings: Option<&ViewSetting
             label:if cell.anchor { cell.label.clone() } else { String::new() } });
     }
     if let (Some(color), Some(width)) = (read.route_color, read.route_width_milli) {
+        let mut ways = std::collections::BTreeMap::<_, std::collections::BTreeSet<_>>::new();
         for route in &read.routes {
-            let from = read.cells.iter().find(|cell| cell.site == route.from && cell.anchor)?;
-            let to = read.cells.iter().find(|cell| cell.site == route.to && cell.anchor)?;
+            let path = route.corridor();
+            ways.entry((path.from, path.to)).or_default().insert(path.passage);
+        }
+        for ((origin, destination), paths) in ways {
+            let from = read.cells.iter().find(|cell| cell.site == origin && cell.anchor)?;
+            let to = read.cells.iter().find(|cell| cell.site == destination && cell.anchor)?;
             let a = Vec2::new(from.at[0] as f32 + 0.5, from.at[1] as f32 + 0.5);
             let b = Vec2::new(to.at[0] as f32 + 0.5, to.at[1] as f32 + 0.5);
             let delta = Vec2::new(b.x-a.x,b.y-a.y);
             let length = (delta.x*delta.x+delta.y*delta.y).sqrt();
             if length == 0.0 { continue; }
-            let half = width as f32 / 2000.0;
+            let count = paths.len() as f32;
+            let half = (width as f32 / 2000.0).min(0.5 / (2.0 * count - 1.0));
             let offset = Vec2::new(-delta.y/length*half,delta.x/length*half);
-            let polygon = vec![Vec2::new(a.x+offset.x,a.y+offset.y),Vec2::new(b.x+offset.x,b.y+offset.y),
-                Vec2::new(b.x-offset.x,b.y-offset.y),Vec2::new(a.x-offset.x,a.y-offset.y)];
-            for cell in &read.cells {
-                let points = clip_cell(polygon.clone(),cell.at);
-                if points.len() >= 3 {
-                    paint.push(GraphCanvasAtlasPaint { anchor:Vec2::ZERO, footprint:Footprint::Polygon { points },
-                        fill:rgba(color),stroke:None,stroke_width:0.0 });
+            for index in 0..paths.len() {
+                let lane = 4.0 * index as f32 - 2.0 * (count - 1.0);
+                let edge = |p: Vec2, t: f32| Vec2::new(p.x + offset.x * t, p.y + offset.y * t);
+                let polygon = vec![edge(a, lane+1.0), edge(b, lane+1.0), edge(b, lane-1.0), edge(a, lane-1.0)];
+                for cell in &read.cells {
+                    let points = clip_cell(polygon.clone(),cell.at);
+                    if points.len() >= 3 {
+                        paint.push(GraphCanvasAtlasPaint { anchor:Vec2::ZERO, footprint:Footprint::Polygon { points },
+                            fill:rgba(color),stroke:None,stroke_width:0.0 });
+                    }
                 }
             }
         }

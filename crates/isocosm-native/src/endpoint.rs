@@ -223,7 +223,8 @@ impl VttEndpoint {
                     crate::ruleset::apply(session, &mut next, access, &action, payload)?;
                     Ok(((), next))
                 })?;
-                if matches!(action, crate::ruleset::Action::StartEncounterAt { .. }) { self.encounter_draft = None; }
+                if matches!(action, crate::ruleset::Action::StartEncounterAt { .. }
+                    | crate::ruleset::Action::JoinEncounterAt { .. } | crate::ruleset::Action::EndEncounter) { self.encounter_draft = None; }
                 Ok(())
             },
             Act::Submit(bytes) if bytes.is_empty() => {

@@ -7,12 +7,12 @@ use isometer_space::{Atlas, Edit, Op, Shape, hunks::MatterTo};
 #[test]
 fn an_act_steps_its_hunks_within_the_worlds_settle_budget() {
     for seed in 30..33 {
-        let (mut session, participant, site) = heaped_with(seed, |_| {});
-        let out = crate::drive::hunk_act(&mut session, &[participant]).unwrap();
+        let (mut session, _, site) = heaped_with(seed, |_| {});
+        let out = crate::drive::hunk_act(&mut session).unwrap();
         assert_eq!(out.len(), 1, "seed {seed}");
         rested(&session, site);
-        let (mut short, participant, site) = heaped_with(seed, |g| g.world.hunks.settle_steps = 1);
-        crate::drive::hunk_act(&mut short, &[participant]).unwrap();
+        let (mut short, _, site) = heaped_with(seed, |g| g.world.hunks.settle_steps = 1);
+        crate::drive::hunk_act(&mut short).unwrap();
         let (hunks, _) = short.sim.site_hunks(site).unwrap();
         assert!(
             hunks.iter().any(|(h, _)| h.rest == Rest::Moving),
@@ -25,17 +25,17 @@ fn an_act_steps_its_hunks_within_the_worlds_settle_budget() {
 #[test]
 fn a_span_steps_every_tick_a_hunk_moves_and_takes_still_ticks_whole() {
     for seed in 40..43 {
-        let (start, participant, site) = heaped_with(seed, |_| {});
+        let (start, _, site) = heaped_with(seed, |_| {});
         let by_tick = |mut s: Session, ticks: u64| {
             for _ in 0..ticks {
                 s.advance(1).unwrap();
-                crate::drive::hunk_minute(&mut s, &[participant]).unwrap();
+                crate::drive::hunk_minute(&mut s).unwrap();
             }
             s
         };
         let ticks = 5 + cosmograph::draw(seed, "ticks", &[]) % 20;
         let mut spanned = start.clone();
-        let out = crate::drive::hunk_span(&mut spanned, &[participant], ticks).unwrap();
+        let out = crate::drive::hunk_span(&mut spanned, ticks).unwrap();
         let stepped = by_tick(start.clone(), ticks);
         assert!(
             !out.is_empty(),
@@ -61,40 +61,24 @@ fn a_span_steps_every_tick_a_hunk_moves_and_takes_still_ticks_whole() {
         whole.advance(ticks).unwrap();
         let before = spanned.entries.len();
         assert!(
-            crate::drive::hunk_span(&mut spanned, &[participant], ticks)
+            crate::drive::hunk_span(&mut spanned, ticks)
                 .unwrap()
                 .is_empty()
         );
         assert_eq!(spanned.entries.len(), before);
         assert_eq!(spanned.sim.state(), whole.sim.state(), "seed {seed}");
         let mut seated = start.clone();
-        let other: Id = seated
-            .command(Command::Join)
-            .unwrap()
-            .strip_prefix("participant:")
-            .unwrap()
-            .parse()
-            .unwrap();
-        let mut both = seated.clone();
-        crate::drive::hunk_span(&mut both, &[other, participant], ticks).unwrap();
-        crate::drive::hunk_span(&mut seated, &[other], ticks).unwrap();
-        assert!(
-            both.entries
-                .iter()
-                .any(|e| matches!(e.command, Command::AdmitHunks { .. }))
-        );
-        assert!(
-            seated
-                .entries
-                .iter()
-                .all(|e| !matches!(e.command, Command::AdmitHunks { .. }))
-        );
-        assert!(
-            seated
-                .entries
-                .iter()
-                .any(|e| matches!(e.command, Command::SettleHunks { .. }))
-        );
+        let other: Id = seated.command(Command::Join).unwrap()
+            .strip_prefix("participant:").unwrap().parse().unwrap();
+        assert!(!seated.sim.viewed_sites(other).contains(&site));
+        crate::drive::hunk_span(&mut seated, ticks).unwrap();
+        let moved = |session: &Session| session.entries.iter()
+            .filter_map(|entry| match &entry.command {
+                Command::AdmitHunks { moved, .. } => Some((entry.tick, moved.clone())),
+                _ => None,
+            }).collect::<Vec<_>>();
+        assert!(!moved(&seated).is_empty());
+        assert_eq!(moved(&seated), moved(&stepped));
         rested(&seated, site);
     }
 }

@@ -1349,6 +1349,19 @@ throughput.
 
 ## Progress
 
+- **2026-12-20.** H21 and H22. [Cell stepping](../shared/cosmograph/src/cells/step.rs)
+  separates face-connected awake brick sets. The cell setting packs
+  independent work together. A connected set can exceed it. Neither
+  overflow nor an unrelated pour authorizes equilibrium. Stores,
+  revision, settling and material products commit at the site boundary.
+  [Hunk motion](../cosmograph-host/src/drive/hunks/region.rs) takes moving
+  pieces, joint links and nearby fixed shapes, expands and recomputes if
+  a swept bound escapes, and submits native handbacks. The act, span and
+  minute interfaces no longer take spectators. Outstanding: bounded
+  work within a large connected set, cross-site flux, body hazards,
+  indexed candidates and retained contacts. Detailed motion remains
+  necessary where a cheaper trajectory cannot be certified.
+
 - 2026-12-13: H20 connects Character sheets, Native operation authoring
   and the Family encounter card. See [the table guide](../README.md#cast-on-the-family-board).
   `HunkLayer` is the seat's occupancy reading. `vtt:board-motion:v1`
@@ -1790,4 +1803,4 @@ throughput.
   saves in the edition state, and `WorldRecords::{emit_from, rolls,
   materials}`.
 
-- **2026-12-20.** H21 and H22 replace the site and spectator criteria. D12 records the motion requirement; solver work is open.
+- **2026-12-20.** H21 and H22 replace the site and spectator criteria. D12 records the motion requirement. Retained solver work is open.

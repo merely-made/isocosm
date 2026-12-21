@@ -1,11 +1,11 @@
 use super::Reading;
-use cosmograph::{asserted::Place, schema::{Id, Route}};
+use cosmograph::{asserted::Place, party::{self, Route}, schema::Id};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Geography<'a> {
     pub places: BTreeMap<Id, Option<&'a Place>>,
-    pub routes: Vec<(Id, &'a Route)>,
+    pub routes: Vec<(Id, Route)>,
     pub residents: BTreeMap<Id, Option<Id>>,
 }
 
@@ -14,26 +14,16 @@ impl<'a> Reading<'a> {
         let state = self.state();
         let mut known = BTreeSet::new();
         let mut residents = BTreeMap::new();
+        let mut accounts = BTreeSet::new();
         for &viewer in viewers {
             let entity = state.population.get(viewer).ok_or("unknown entity")?;
-            let resident = entity.resident_site().filter(|id| state.sites.contains_key(id));
-            known.extend(resident);
-            residents.insert(viewer, resident);
-            for (key, event) in &state.events {
-                if let Some(site) = event.place.site() {
-                    if state.sites.contains_key(&site) && self.knows(viewer, key)? {
-                        known.insert(site);
-                    }
-                }
-            }
+            residents.insert(viewer, entity.resident_site().filter(|id| state.sites.contains_key(id)));
+            known.extend(party::knowledge(&self.session.sim, viewer)?.sites);
+            accounts.extend(self.session.sim.known_routes(viewer)?);
         }
-        let places = known.iter().map(|&id| (id, state.sites[&id].authored.as_ref())).collect();
-        let mut routes = Vec::new();
-        for &from in &known {
-            for route in &state.sites[&from].routes {
-                if known.contains(&route.to) { routes.push((from, route)); }
-            }
-        }
+        let places = known.iter().filter_map(|&id| Some((id, state.sites.get(&id)?.authored.as_ref()))).collect::<BTreeMap<_, _>>();
+        let routes = accounts.into_iter().filter(|r| places.contains_key(&r.from) && places.contains_key(&r.to))
+            .map(|route| (route.from, route)).collect();
         Ok(Geography { places, routes, residents })
     }
 }

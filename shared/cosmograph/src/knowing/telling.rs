@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 pub enum Topic {
     Place(Id),
     Event(Key),
+    Route(Key),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +35,12 @@ impl Simulation {
         if !t.alive || !h.alive { return Err("teller and hearer must be living".into()); }
         let site = t.resident_site().ok_or("the teller is at no site")?;
         if h.resident_site() != Some(site) { return Err("the hearer is not at the teller's site".into()); }
+        if let Topic::Route(record) = topic {
+            let statement = self.held_statement(teller, record)?.statement;
+            if !matches!(statement, super::statements::Statement::Route(_)) {
+                return Err("route telling requires a held route account".into());
+            }
+        }
         let chance = self.telling_chance(teller, hearer)?;
         let tick = self.state.tick;
         let id = format!("tell:{}", crate::digest(&(tick, teller, hearer, topic, self.state.notes.len())));
@@ -50,10 +57,16 @@ impl Simulation {
     }
 
     fn copy_known(&mut self, teller: Id, hearer: Id, topic: &Topic, id: &str, copied: &mut Vec<Key>) -> Result<()> {
-        let about_site = |site: Option<Id>| match topic { Topic::Place(place) => site == Some(*place), Topic::Event(_) => false };
+        if let Topic::Route(record) = topic {
+            let held = self.held_statement(teller, record)?;
+            copied.push(self.accept_statement(hearer, held)?);
+            return Ok(());
+        }
+        let about_site = |site: Option<Id>| matches!(topic, Topic::Place(place) if site == Some(*place));
         let events: Vec<Key> = self.state.events.iter().filter(|(key, event)| match topic {
             Topic::Event(wanted) => *key == wanted,
             Topic::Place(_) => about_site(event.place.site()),
+            Topic::Route(_) => false,
         }).map(|(key, _)| key.clone()).collect();
         for key in events {
             if !self.knows(teller, &key)? || self.knows_by_note(hearer, &key) { continue; }
@@ -68,6 +81,7 @@ impl Simulation {
                 .filter(|(_, p)| match topic {
                     Topic::Event(wanted) => self.state.events.get(wanted).is_some_and(|e| e.id == p.event),
                     Topic::Place(_) => self.state.events.values().any(|e| e.id == p.event && about_site(e.place.site())),
+                    Topic::Route(_) => false,
                 }).collect();
             for (claim, proposition) in claims {
                 let claim = self.state.notes.iter().find(|n| n.core.cause == claim)
@@ -128,7 +142,9 @@ impl Simulation {
 
     pub fn knows_place(&self, entity: Id, place: Id) -> bool {
         self.state.population.get(entity).is_some_and(|e| e.resident_site() == Some(place)
-            || e.visits.iter().any(|v| v.place == place)) || self.has_place_note(entity, place)
+            || e.visits.iter().any(|v| v.place == place)
+            || e.places.as_ref().is_some_and(|memory| memory.experience.iter()
+                .any(|life| life.visits.iter().any(|v| v.place == place)))) || self.has_place_note(entity, place)
     }
 
     fn has_place_note(&self, entity: Id, place: Id) -> bool {

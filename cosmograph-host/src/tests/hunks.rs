@@ -56,7 +56,7 @@ pub(super) fn played(
             side: 64,
             elevation: [16, 16],
             relief: [0, 0],
-            sea_per_mille: 0,
+            sea: cosmograph::map::Sea::Height { sea_height: 16 },
         })),
         ..Default::default()
     }
@@ -135,7 +135,7 @@ fn rubble_in_view_is_stepped_handed_back_and_admitted_on_the_grid() {
             "seed {seed}: the heap comes to sleep"
         );
         let mut again = session.clone();
-        let out = crate::drive::hunk_minute(&mut session, &[participant]).unwrap();
+        let out = crate::drive::hunk_minute(&mut session).unwrap();
         assert_eq!(out.len(), 1);
         let admitted: Vec<cosmograph::hunks::Admitted> = serde_json::from_str(&out[0]).unwrap();
         assert_eq!(admitted.len(), moved.len());
@@ -151,14 +151,14 @@ fn rubble_in_view_is_stepped_handed_back_and_admitted_on_the_grid() {
         ));
         rested(&session, site);
         assert!(session.sim.moving_sites().unwrap().is_empty());
-        crate::drive::hunk_minute(&mut again, &[participant]).unwrap();
+        crate::drive::hunk_minute(&mut again).unwrap();
         assert_eq!(
             again.sim.state_hash(),
             session.sim.state_hash(),
             "seed {seed}"
         );
         assert!(
-            crate::drive::hunk_minute(&mut session, &[participant])
+            crate::drive::hunk_minute(&mut session)
                 .unwrap()
                 .is_empty()
         );
@@ -166,7 +166,7 @@ fn rubble_in_view_is_stepped_handed_back_and_admitted_on_the_grid() {
 }
 
 #[test]
-fn rubble_out_of_view_settles_in_integers() {
+fn an_unattended_collapse_uses_the_same_admission_as_a_watched_one() {
     for seed in 10..13 {
         let (mut session, _, site) = heaped(seed);
         let joined = session.command(Command::Join).unwrap();
@@ -176,12 +176,15 @@ fn rubble_out_of_view_settles_in_integers() {
             .parse()
             .unwrap();
         assert!(!session.sim.viewed_sites(watcher).contains(&site));
-        let out = crate::drive::hunk_minute(&mut session, &[watcher]).unwrap();
+        let mut watched = session.clone();
+        let out = crate::drive::hunk_minute(&mut session).unwrap();
+        crate::drive::hunk_minute(&mut watched).unwrap();
+        assert_eq!(watched.save(), session.save());
         assert_eq!(out.len(), 1);
         assert!(
             matches!(
                 session.entries.last().unwrap().command,
-                Command::SettleHunks { .. }
+                Command::AdmitHunks { .. }
             ),
             "seed {seed}"
         );
@@ -197,8 +200,8 @@ fn peers_fed_the_log_hold_its_admitted_hunks_and_draw_them_once_eased() {
     let frame = 1.0 / 60.0;
     let eased = (PeerSettings::default().ease_ms as f32 / 1000.0 / frame).ceil() as usize;
     for seed in 20..23 {
-        let (mut session, participant, site) = heaped(seed);
-        crate::drive::hunk_minute(&mut session, &[participant]).unwrap();
+        let (mut session, _, site) = heaped(seed);
+        crate::drive::hunk_minute(&mut session).unwrap();
         rested(&session, site);
         let mut on = crate::drive::peer_view(&session.sim, site, PeerSettings::default()).unwrap();
         let mut still = crate::drive::peer_view(&session.sim, site, off).unwrap();
@@ -233,7 +236,7 @@ fn peers_fed_the_log_hold_its_admitted_hunks_and_draw_them_once_eased() {
             }
         }
         assert!(rose > 0.25, "seed {seed}: rose {rose}");
-        crate::drive::hunk_minute(&mut session, &[participant]).unwrap();
+        crate::drive::hunk_minute(&mut session).unwrap();
         rested(&session, site);
         assert!(session.sim.pushes(site).next().is_none());
         feed(&session.sim, &mut on);

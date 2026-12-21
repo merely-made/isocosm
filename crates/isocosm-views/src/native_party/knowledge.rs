@@ -52,6 +52,20 @@ pub(super) fn panel(ui: &UiState, read: &PartyView) -> Vec<UiChild> {
         body.push(Box::new(clickable(el("button",text("Learn this statement source")).attr("class","btn btn-mini"),
             move |ui: &mut UiState, _| ui.request_party(request.clone()))));
     }
+    for route in known.choices(read.shared.then_some(&read.map)) {
+        let request = PartyRequest::Decision { party: read.map.party.clone(), member: known.holder,
+            action: PartyAction::SelectRoute { record: Some(route.evidence.record.clone()) } };
+        body.push(Box::new(clickable(el("button", text(format!("Choose {} to {}, {} ticks: {}",
+            route.from, route.to, route.travel, route.description()))).attr("class", "btn btn-mini"),
+            move |ui: &mut UiState, _| ui.request_party(request.clone()))));
+    }
+    if let Some(course) = &known.selected {
+        let request = PartyRequest::Decision { party: read.map.party.clone(), member: known.holder,
+            action: PartyAction::SelectRoute { record: None } };
+        body.push(Box::new(clickable(el("button", text(format!("Clear selected passage to {}: {:?}",
+            course.to, course.passage))).attr("class", "btn btn-mini"),
+            move |ui: &mut UiState, _| ui.request_party(request.clone()))));
+    }
     for held in &known.held.statements {
         body.push(Box::new(el("div", text(format!("Held {}: {:?} · {:?} · source {} · revision {}",
             held.id,held.statement,held.meaning,held.source.hash,held.source.revision))).attr("class", "side-line")));

@@ -11,3 +11,5 @@ pub use party_world::*;
 mod membership;
 #[path = "society_party/disclosure.rs"]
 mod disclosure;
+#[path = "society_party/routes.rs"]
+mod routes;

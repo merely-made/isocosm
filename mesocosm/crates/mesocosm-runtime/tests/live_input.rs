@@ -85,14 +85,61 @@ fn a_click_nudges_toward_a_current_pick_and_a_stale_one_is_refused() {
     let thing = runtime.critter().unwrap() + 1;
     let click = Pointed { pick: Pick::Thing(thing), button: Button::Primary, revision: drawn };
     let menu = Pointed { button: Button::Secondary, ..click };
-    assert_eq!(runtime.point(&menu, &context), Ok(false), "a right-click opens the window's menu");
+    let shown = runtime.point_offers([click.pick], &context).unwrap();
     assert_eq!(runtime.current(&menu), Ok(Pick::Thing(thing)));
-    assert_eq!(runtime.point(&click, &context), Ok(true));
+    assert_eq!(runtime.point(&shown, &click, &context), Ok(true));
     let MesocosmIntent::Nudge(nudge) = &queued_then_applied(&mut runtime, 1)[0] else { panic!() };
     assert_eq!(nudge.target, NudgeTarget::Thing(cosmograph_overlay::EntityHandle(thing)));
     let current = runtime.revision().unwrap();
-    assert!(matches!(runtime.point(&click, &context), Err(InputRefusal::Stale { picked, .. }) if picked == drawn && current > drawn));
+    assert!(matches!(runtime.point(&shown, &click, &context), Err(InputRefusal::Stale { picked, .. }) if picked == drawn && current > drawn));
     assert_eq!(runtime.queued_len(), 0);
+}
+
+#[test]
+fn a_shown_request_survives_unrelated_work_and_save_but_not_a_replacement_world() {
+    let mut runtime = offered();
+    let context = Context::default();
+    let target = runtime.critter().unwrap() + 1;
+    let click = Pointed { pick: Pick::Thing(target), button: Button::Primary, revision: runtime.revision().unwrap() };
+    let shown = runtime.point_offers([click.pick], &context).unwrap();
+    runtime.world().put_section("other", vec![42]).unwrap();
+    assert!(matches!(runtime.current(&click), Err(InputRefusal::Stale { .. })));
+    assert_eq!(runtime.point(&shown, &click, &context), Ok(true));
+    let mut restored = Runtime::resume_world(runtime.save_world().unwrap(), 30, None).unwrap();
+    assert!(matches!(restored.point(&shown, &click, &context), Err(InputRefusal::Stale { .. })));
+    let applied = queued_then_applied(&mut restored, 1);
+    let MesocosmIntent::Nudge(nudge) = &applied[0] else { panic!() };
+    assert_eq!(nudge.sighting.unwrap().living, Some(true));
+    assert_eq!(nudge.target, NudgeTarget::Thing(cosmograph_overlay::EntityHandle(target)));
+    assert!(restored.trace().last().unwrap().1.is_ok());
+}
+
+#[test]
+fn a_dead_target_at_the_same_place_is_rejected_at_click_and_at_application() {
+    for queued in [false, true] {
+        let mut runtime = offered();
+        let context = Context::default();
+        let entity = runtime.critter().unwrap() + 1;
+        let click = Pointed { pick: Pick::Thing(entity), button: Button::Primary, revision: runtime.revision().unwrap() };
+        let shown = runtime.point_offers([click.pick], &context).unwrap();
+        let count = runtime.sim().state().nudges.len();
+        if queued {
+            runtime.offer(MesocosmIntent::Dev(DevIntent::Kill {
+                organism: cosmograph_overlay::EntityHandle(entity),
+            })).unwrap();
+            assert_eq!(runtime.point(&shown, &click, &context), Ok(true));
+            runtime.step(1);
+            assert_eq!(runtime.trace().len(), 2);
+            assert!(runtime.trace()[0].1.is_ok());
+            assert!(matches!(&runtime.trace()[1].1, Err(mesocosm_runtime::Refusal::Sim(reason))
+                if reason.contains("selected action changed")));
+        } else {
+            runtime.world().command(cosmograph::Command::Kill { entity }).unwrap();
+            assert!(matches!(runtime.point(&shown, &click, &context), Err(InputRefusal::Stale { .. })));
+        }
+        assert_eq!(runtime.queued_len(), 0);
+        assert_eq!(runtime.sim().state().nudges.len(), count);
+    }
 }
 
 #[test]

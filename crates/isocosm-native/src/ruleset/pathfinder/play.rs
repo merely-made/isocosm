@@ -262,9 +262,25 @@ pub(super) fn apply(
             format!("Character {actor} readied {}", record.name)
         },
         Action::StartEncounter => return Err("choose the encounter's native site and confirm its roster".into()),
-        Action::StartEncounterAt { site, bodies } => {
+        Action::ScheduleEvent(trigger) => {
             gm(access)?;
-            if state.encounter.is_some() {
+            initiative::schedule(state, session, sections, trigger)?
+        },
+        Action::CancelEvent(cause) => {
+            gm(access)?;
+            initiative::cancel(state, cause)?
+        },
+        Action::ReopenPassage(cause) => {
+            gm(access)?;
+            initiative::reopen(state, sections, cause)?
+        },
+        Action::StartEncounterAt { site, bodies } | Action::JoinEncounterAt { site, bodies } => {
+            gm(access)?;
+            let joining = matches!(action, Action::JoinEncounterAt { .. });
+            if joining && state.encounter.is_none() {
+                return Err("there is no encounter to join".into());
+            }
+            if !joining && state.encounter.is_some() {
                 return Err("an encounter is already running".into());
             }
             let mut order = Vec::new();
@@ -276,27 +292,28 @@ pub(super) fn apply(
                 order.push(Turn { token: id.0, initiative: die + modifier, actions: 3, reaction: true,
                     attacks: 0, shield_raised: false });
             }
-            order.sort_by(|a, b| b.initiative.cmp(&a.initiative).then(a.token.cmp(&b.token)));
-            state.encounter = Some(Encounter { round: 1, current: 0, order });
-            format!("Encounter begins at site {site}; {}", begin_turn(state, map, session, &mut rolls)?)
+            if let Some(encounter) = state.encounter.as_mut() {
+                initiative::join(encounter, order)?;
+                format!("Characters at site {site} joined initiative")
+            } else {
+                order.sort_by(initiative::compare);
+                state.encounter = Some(Encounter { round: 1, current: 0, order });
+                format!("Encounter begins at site {site}; {}", begin_turn(state, map, session, &mut rolls)?)
+            }
         },
         Action::EndEncounter => {
             gm(access)?;
-            state.encounter.take().ok_or("no encounter is running")?;
+            initiative::leave(state, session)?;
             "Encounter ends".into()
         },
         Action::EndTurn(actor) => {
-            let id = authorize(session, access, *actor)?;
-            let encounter = state.encounter.as_mut().ok_or("no encounter is running")?;
-            if encounter.current().map(|t| t.token) != Some(id.0) {
-                return Err("it is not this character's turn".into());
-            }
-            encounter.current += 1;
-            if encounter.current >= encounter.order.len() {
-                encounter.current = 0;
-                encounter.round = encounter.round.checked_add(1).ok_or("encounter round overflow")?;
-                crate::ruleset::elapsed::advance_round(session, state, map)?;
-            }
+            let id = if !session.sim.state().population.get(*actor).is_some_and(|body| body.alive) {
+                gm(access)?;
+                token(*actor)?
+            } else {
+                authorize(session, access, *actor)?
+            };
+            initiative::end_turn(id.0, state, map, session, sections)?;
             format!("Character {actor} ends the turn; {}", begin_turn(state, map, session, &mut rolls)?)
         },
         Action::RaiseShield(actor) => {
@@ -338,9 +355,7 @@ pub(super) fn apply(
             strike::strike(state, map, session, sections, access, action, payload, &mut rolls)?,
         Action::OffGuard { target, on } => {
             gm(access)?;
-            let t = token(*target)?;
-            let sheet = map.sheets.get_mut(&t).ok_or("target has no sheet")?;
-            sheet.set_int("off_guard", i64::from(*on));
+            initiative::set_off_guard(map, token(*target)?, *on)?;
             format!("GM ruling: character {target} is {}off-guard", if *on { "" } else { "no longer " })
         },
         Action::Damage { target, amount } => {

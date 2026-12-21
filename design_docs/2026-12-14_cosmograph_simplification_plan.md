@@ -405,6 +405,17 @@ rule or evidence that arbitrary processes can share one grouping.
 
 ## Progress
 
+- **2026-12-20.** D16: [division](../shared/cosmograph/src/knowing/division.rs)
+  distinguishes a lineage with `mind:shared` and a viable fragment from
+  a normal birth or a corpse. At division retain the former observer,
+  visits through the cut, held evidence, dates, source identity, skills
+  and learned preferences. Rebase the successor's claim references. Do
+  not copy pending choices, the selected journey, titles or stock.
+  [Division tests](../shared/cosmograph/tests/harm/division.rs) compare
+  both execution modes, diverging knowledge of a poison, reload, separate
+  minds and note exhaustion. Colony-wide decisions and population
+  accounting have separate requirements above.
+
 - 2026-12-20. D15 distinguishes sparse scheduling from lost position.
   Interruptible travel, generated durations and rescue remain to build.
 

@@ -191,3 +191,5 @@ fn payload_cbor(json: &[u8]) -> Vec<u8> {
 
 #[path = "ruleset_pf2e_stride/outside.rs"]
 mod outside;
+#[path = "ruleset_pf2e_stride/events.rs"]
+mod events;

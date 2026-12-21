@@ -164,8 +164,8 @@ pub(super) fn append(
         }
     }
     let active = state.encounter.as_ref().and_then(|e| e.current());
-    let encounter_sites = if pathfinder && access.seat == Seat::Dm && state.encounter.is_none() {
-        play::encounter_sites(&state.current_map(session)?, session)
+    let encounter_sites = if pathfinder && access.seat == Seat::Dm {
+        super::encounter_roster::available(&state, session)?
     } else {
         BTreeMap::new()
     };
@@ -218,7 +218,7 @@ pub(super) fn append(
             continue;
         }
         if encounter_sites.contains_key(&site) {
-            let (advertised, edit) = super::encounter_roster::review_action(site);
+            let (advertised, edit) = super::encounter_roster::review_action(site, state.encounter.is_some());
             board.actions.push(advertised);
             board.acts.push(edit);
         }
@@ -294,6 +294,7 @@ pub(super) fn append(
                 if let Some(ground) = play::ground(session, p) {
                     for at in choices {
                         if at != p.placement.at
+                            && !game.blocked(site, p.placement.at, at)
                             && ground.landing(at[0], at[2]) == Some(at)
                             && ground.fits_eye(p, at)
                             && at.iter().all(|v| i32::try_from(*v).is_ok())
@@ -361,8 +362,8 @@ pub(super) fn append(
         }
         board.push(built, &state, access, session, sections, game, pathfinder)?;
     }
-    if pathfinder && access.seat == Seat::Dm && state.encounter.is_none() {
-        super::encounter_roster::append(built, cx, session, &encounter_sites);
+    if pathfinder && access.seat == Seat::Dm {
+        super::encounter_roster::append(built, cx, session, &encounter_sites, state.encounter.is_some());
     }
     Ok(())
 }

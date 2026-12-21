@@ -52,7 +52,8 @@ struct Receipt {
     durability_readback_bytes: usize,
     proposed_occupancy: f32,
     accepted_removed_voxels: u32,
-    retained_atlas_allocation: bool,
+    protected_previous_frame: bool,
+    overlapping_atlas_bytes: u64,
     resident_patch_bytes: usize,
     initial_resident_voxel_bytes: u64,
     committed_resident_voxel_bytes: u64,
@@ -320,7 +321,12 @@ fn main() {
     let device_key = WgpuDevice::default();
     let setup = init_setup::<AutoGraphicsApi>(&device_key, RuntimeOptions::default());
     let adapter = setup.adapter.get_info();
-    let client = ResidentClient::from_registered_device(device_key);
+    let client = ResidentClient::from_wgpu(
+        setup.instance.clone(),
+        setup.adapter.clone(),
+        setup.device.clone(),
+        setup.queue.clone(),
+    );
     let mut tracer =
         BrickTracer::with_device(setup.device.clone(), setup.queue.clone(), WIDTH, HEIGHT);
 
@@ -337,20 +343,24 @@ fn main() {
     let initial_atlas = resident_atlas
         .raw_kernel_view(&atlas_plane)
         .expect("initial raw atlas view");
-    let initial = tracer
-        .capture(
-            BrickFrameInput::new(&map, BrickRevision(ground.revision()), &view, &grade)
-                .with_leased_atlas(tracer_lease(
-                    &initial_atlas,
-                    map.projection_revision(),
-                    initial_extent,
-                    [0; 3],
-                    [0; 3],
-                    initial_extent,
-                ))
-                .with_expected_read_epoch(SOURCE_EPOCH),
-        )
-        .expect("initial resident Ground frame");
+    let source = map.clone();
+    let capture_source = |tracer: &mut BrickTracer, atlas: &RawKernelView| {
+        tracer
+            .capture(
+                BrickFrameInput::new(&source, BrickRevision(atlas.stamp().revision), &view, &grade)
+                    .with_leased_atlas(tracer_lease(
+                        atlas,
+                        source.projection_revision(),
+                        initial_extent,
+                        [0; 3],
+                        [0; 3],
+                        initial_extent,
+                    ))
+                    .with_expected_read_epoch(SOURCE_EPOCH),
+            )
+            .expect("initial resident Ground frame")
+    };
+    let initial = capture_source(&mut tracer, &initial_atlas);
     assert_eq!(initial.diagnostics.epoch_lease_rejections, 0);
     assert_eq!(
         initial.diagnostics.leased_atlas_bytes,
@@ -419,27 +429,27 @@ fn main() {
             }],
         )
         .expect("patch retained resident atlas");
+    let overlapping_atlas_bytes = client.bytes_in_use()
+        .checked_sub(memory_before_commit.in_use_bytes)
+        .expect("the source is still leased");
+    let committed_atlas = resident_atlas
+        .raw_kernel_view(&atlas_plane)
+        .expect("committed raw atlas view");
+    assert_ne!(initial_atlas.allocation(), committed_atlas.allocation());
+    assert_eq!(initial_atlas.stamp().revision, accepted.source_revision);
+    let mut reader = BrickTracer::with_device(setup.device.clone(), setup.queue.clone(), WIDTH, HEIGHT);
+    let previous = capture_source(&mut reader, &initial_atlas);
+    assert_eq!(previous.diagnostics.epoch_lease_rejections, 0);
+    assert_eq!(previous.pixels, initial.pixels);
+    drop(reader);
+    drop(initial_atlas);
+    client.poll_device();
     let memory_after_commit = client
         .compute_client()
         .memory_report(burn::cubecl::MemoryScope::Device)
         .usage();
-    assert_eq!(
-        memory_before_commit.bytes_in_use, memory_after_commit.bytes_in_use,
-        "the committed patch changed the allocator's bytes in use"
-    );
-    assert_eq!(
-        memory_before_commit.number_allocs, memory_after_commit.number_allocs,
-        "the committed patch changed the allocator's active allocations"
-    );
-    let committed_atlas = resident_atlas
-        .raw_kernel_view(&atlas_plane)
-        .expect("committed raw atlas view");
-    let retained_atlas_allocation = initial_atlas.allocation() == committed_atlas.allocation();
-    assert!(
-        retained_atlas_allocation,
-        "the Ground commit replaced its resident allocation"
-    );
-    assert_eq!(initial_atlas.stamp().revision, accepted.source_revision);
+    assert_eq!(memory_before_commit.in_use_bytes, memory_after_commit.in_use_bytes);
+    assert_eq!(memory_before_commit.allocation_count, memory_after_commit.allocation_count);
     assert_eq!(committed_atlas.stamp().revision, ground.revision());
     assert_eq!(
         committed_atlas.stamp().valid_read_epoch.get(),
@@ -555,7 +565,8 @@ fn main() {
             durability_readback_bytes: size_of::<f32>(),
             proposed_occupancy,
             accepted_removed_voxels: accepted.removed_voxels,
-            retained_atlas_allocation,
+            protected_previous_frame: previous.pixels == initial.pixels,
+            overlapping_atlas_bytes,
             resident_patch_bytes: patch_end - patch_start,
             initial_resident_voxel_bytes: initial.diagnostics.leased_atlas_bytes,
             committed_resident_voxel_bytes: committed.diagnostics.leased_atlas_bytes,
@@ -567,11 +578,11 @@ fn main() {
             expected_read_epoch: COMMITTED_EPOCH,
             epoch_mismatch_refusals: refused.diagnostics.epoch_lease_rejections,
             epoch_fallback_matches_committed: refused.pixels == committed.pixels,
-            resident_bytes_in_use: memory_after_commit.bytes_in_use,
-            resident_number_allocs: memory_after_commit.number_allocs,
+            resident_bytes_in_use: memory_after_commit.in_use_bytes,
+            resident_number_allocs: memory_after_commit.allocation_count,
             resident_commit_allocator_growth: memory_after_commit
-                .bytes_in_use
-                .saturating_sub(memory_before_commit.bytes_in_use),
+                .in_use_bytes
+                .saturating_sub(memory_before_commit.in_use_bytes),
             changed_pixels,
             unchanged_atlas_bytes: steady.diagnostics.leased_atlas_bytes,
             accepted_delta_bytes: wire.len(),

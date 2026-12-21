@@ -193,9 +193,9 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
         }
         if pathfinder {
             super::sheets_pf2e::table(&mut built,&state,access.seat==Seat::Dm,ruleset::elapsed_clock(session, Some(&state))?,propose, &visible);
-            if access.seat == Seat::Dm && state.encounter.is_none() {
-                let sites = ruleset::pathfinder::play::encounter_sites(&map, session);
-                super::encounter_roster::append(&mut built, cx, session, &sites);
+            if access.seat == Seat::Dm {
+                let sites = super::encounter_roster::available(&state, session)?;
+                super::encounter_roster::append(&mut built, cx, session, &sites, state.encounter.is_some());
             }
         }
         if let Some(catalog) = &ars {

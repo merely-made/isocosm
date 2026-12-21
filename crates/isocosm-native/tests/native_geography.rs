@@ -175,8 +175,7 @@ fn native_knowing_keeps_field_answers_refusals_and_replayed_memory() {
         let seen = read.geography(&BTreeSet::from([4])).unwrap();
         assert_eq!(seen.places.keys().copied().collect::<Vec<_>>(), vec![0, 1]);
         assert_eq!(seen.residents[&4], Some(1));
-        assert_eq!(seen.routes.len(), 1);
-        assert_eq!((seen.routes[0].0, seen.routes[0].1.to, seen.routes[0].1.travel), (0, 1, 4));
+        assert!(seen.routes.is_empty());
         let unseen = read.geography(&BTreeSet::from([5])).unwrap();
         assert_eq!(unseen.places.keys().copied().collect::<Vec<_>>(), vec![2]);
         assert!(unseen.routes.is_empty());
@@ -184,4 +183,81 @@ fn native_knowing_keeps_field_answers_refusals_and_replayed_memory() {
         assert!(read.geography(&BTreeSet::new()).unwrap().places.is_empty());
         assert_eq!(loaded.save(), saved);
     }
+}
+
+#[test]
+fn geography_uses_only_the_dated_account_through_a_remote_cost_change_or_washout() {
+    use cosmograph::knowing::{Knowing, routes::{Account, Basis, Condition, Passage}, statements::Statement};
+    let mut before = None;
+    for actual in [Some(4), Some(9), None] {
+        let mut g = isocosm_native::founding::table_genesis(genesis(3));
+        empty_routes(&mut g);
+        if let Some(travel) = actual { g.sites.get_mut(&0).unwrap().routes.push(route(1, travel)); }
+        for (id, site) in [(3, 0), (4, 1), (5, 2)] {
+            g.population.lift(id).unwrap().place = site;
+        }
+        let mut session = Session::new(g, Execution::Grouped).unwrap();
+        let statement = Statement::Route(Account {
+            from: 0, to: 1, passage: Passage::Unmarked, travel: 4,
+            basis: Basis::Map, condition: Condition::Passable, observed_at: Some(0),
+        });
+        session.command(Command::Assert(Assertion::Fact(statement.fact(4, "map:old-chart".into()).unwrap()))).unwrap();
+        let source_note = session.sim.statement_sources(4).unwrap()[0].0.clone();
+        assert!(session.command(Command::Know(Knowing::ObserveStatement {
+            observer: 3, source_note: source_note.clone(),
+        })).is_err());
+        session.advance(2).unwrap();
+        session.command(Command::Know(Knowing::ObserveStatement { observer: 4, source_note })).unwrap();
+        let saved = session.save();
+        for execution in [Execution::Individuals, Execution::Grouped] {
+            let loaded = Replay::load(saved.clone(), execution).unwrap();
+            let view = loaded.reading();
+            assert!(view.geography(&[4].into()).unwrap().routes.is_empty());
+            assert!(view.geography(&[3, 5].into()).unwrap().routes.is_empty());
+            let map = view.geography(&[3, 4].into()).unwrap();
+            assert_eq!(map.routes.len(), 1);
+            assert_eq!(map.routes[0].1.travel, 4);
+            let evidence = &map.routes[0].1.evidence;
+            assert_eq!((evidence.observed_at, evidence.received), (Some(0), 2));
+            assert_eq!(before.get_or_insert_with(|| map.routes.clone()), &map.routes);
+            assert_eq!(loaded.save(), saved);
+        }
+    }
+}
+
+#[test]
+fn the_table_keeps_an_admitted_choice_without_consulting_the_live_network() {
+    use cosmograph::knowing::{routes::{Account, Basis, Condition, Passage}, statements::Statement};
+    use cosmograph_overlay::{EntityHandle, Intent, OrdinaryAccess, ParticipantHandle, Seat, Tick as NativeTick,
+        vtt::{PartyAction, PartyIntent, VttIntent, VttIntentEnvelope}};
+    use isocosm_native::native::party;
+    let mut g = isocosm_native::founding::table_genesis(genesis(3));
+    empty_routes(&mut g);
+    let actor = g.population.groups.iter().find(|(_, group)| group.entity.kingdom != "kingdom:world").unwrap().0.to_owned();
+    let member = g.population.lift(actor).unwrap();
+    member.place = 0;
+    member.method = cosmograph::schema::Method::Normative;
+    let mut session = Session::new(g, Execution::Individuals).unwrap();
+    let participant = session.command(Command::Join).unwrap().strip_prefix("participant:").unwrap().parse().unwrap();
+    session.command(Command::Take { participant, critter: actor }).unwrap();
+    let access = OrdinaryAccess { participant: ParticipantHandle(participant), seat: Seat::Player, subject: Some(EntityHandle(actor)) };
+    let statement = Statement::Route(Account { from: 0, to: 1, passage: Passage::Named("road".into()), travel: 7,
+        condition: Condition::Unknown, basis: Basis::Map, observed_at: None });
+    session.command(Command::Assert(Assertion::Fact(statement.fact(actor, "map:old".into()).unwrap()))).unwrap();
+    let read = |s: &Session| party::read_knowledge(s, &[], access).unwrap().unwrap();
+    let send = |s: &mut Session, action| {
+        let input = VttIntentEnvelope { participant: access.participant, tick: NativeTick(s.sim.state().tick),
+            intent: Intent::Game(VttIntent::Party(PartyIntent { party: "party:band".into(), member: EntityHandle(actor), action })) };
+        party::submit_party(s, Vec::new(), access, &input).unwrap();
+    };
+    let initial = read(&session);
+    assert!(initial.choices(None).is_empty());
+    send(&mut session, PartyAction::ObserveStatement { source_note: initial.sources[0].0.clone() });
+    let route = read(&session).choices(None).pop_first().unwrap();
+    assert_eq!(route.travel, 7);
+    send(&mut session, PartyAction::SelectRoute { record: Some(route.evidence.record.clone()) });
+    let mut restored = Session::load(session.save(), Execution::Grouped).unwrap();
+    assert_eq!(read(&restored).selected, Some(route.course()));
+    send(&mut restored, PartyAction::SelectRoute { record: None });
+    assert!(read(&restored).selected.is_none());
 }

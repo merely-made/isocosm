@@ -88,11 +88,11 @@ pub fn overmap_swatch(ui: &UiState) -> Option<GraphCanvasSwatch<String, OvermapN
         read.map.routes.iter().map(|route| {
             let from = format!("site:{}", route.from);
             let to = format!("site:{}", route.to);
-            let id = format!("native-route:{}:{}:{}", route.from, route.to, route.travel);
+            let id = format!("native-route:{}", cosmograph::digest(route));
             let name = |key: &str| overmap.node(key).map(|node| node.name.clone()).unwrap_or_else(|| key.into());
             GraphCanvasRelation { id: id.clone(), link_key: None, marks: Default::default(), strength: 1.0,
                 from: from.clone(), to: to.clone(), kind: "Native route".into(),
-                label: format!("{} to {}, disclosed native travel {} ticks", name(&from), name(&to), route.travel),
+                label: format!("{} to {}, {} ticks: {}", name(&from), name(&to), route.travel, route.description()),
                 route: Vec::new(), visible: !ui.overmap_hidden_relations.contains(&id),
                 emphasized: ui.overmap_selected_relation.as_deref() == Some(id.as_str())
                     || ui.overmap_hovered_relation.as_deref() == Some(id.as_str()) }

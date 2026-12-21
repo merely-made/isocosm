@@ -98,8 +98,9 @@ where known, receipt date, described stretch, claimed conditions and cost.
 The route's physical revision belongs to the world. New evidence may
 correct a report; rebuilding the view cannot refresh it. Disclose only
 what a member shared, preserving differing accounts (854, 858, 871).
-Retain a legacy account lacking passage identity as such. Do not match
-it to an arbitrary current road.
+An unmarked road can identify a passage only when unique. A save with
+no observation does not entitle the loader to invent one. An old implicit
+disclosure that cannot replay needs an explicit import diagnosis.
 
 **Done when** a resident who knows two towns but neither road sees neither.
 Learn a ford, disclose it, then learn a bridge with the same endpoints and
@@ -352,6 +353,25 @@ Findings of landed work stay in the archived plan (`archive_docs/2026-11-02/2026
 - 2026-11-02: re-checked against the tree for V2.2 and V2.4: `GameEvent::TravelResolved` is still an inline-struct variant (`crates/isonetry/src/protocol.rs:416`), emitted at `crates/isocosm-genet/src/overmap.rs:133`, and `PROTOCOL_VERSION` is 25 (`protocol.rs:27`); `party_known` still lives in `crates/isocosm-native/src/founding/content.rs:18` and `crates/isocosm-campaign/src/content/world/{types,ops}.rs`; no `FactionVerb` remains. This replaces the 2026-10-28 lines of the old plan (`archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:269-270`), which read protocol 22 at `protocol.rs:26`.
 
 ## Progress
+
+- **2026-12-20.** V2.5 and V2.6. For a traveller, finish the journey or observe a
+  supplied route statement. Select **Choose this passage** on that record
+  to direct the next leg, or **Clear this choice**. Distinct named roads
+  and border crossings remain separate even at equal cost. Read the dates
+  on accounts, not as proof the passage is open today. Tell a co-present
+  traveller one route or disclose it to the party. Sharing a place alone
+  does not share a road. Sharing the body's map includes its disclosed
+  routes. Selection cannot create a road. The physical check runs at
+  departure. Rescue and rechecking a shared stretch en route remain V2.4.
+
+  In Pathfinder, use the GM event controls to schedule a named cause
+  after a particular token in a round. For example,
+  `{"cause":"east latch","round":1,"after":42,"effect":{"ClosePassage":{"site":1,"min":[1,1,1],"max":[1,2,1]}}}`
+  closes a board passage, not a terrain edit. The GM may cancel a pending
+  event, reopen a passage or admit reinforcements. An early exit returns
+  pending deadlines to elapsed time. See
+  [initiative](../crates/isocosm-native/src/ruleset/initiative.rs) and
+  [event tests](../crates/isocosm-native/tests/ruleset_pf2e_stride/events.rs).
 
 - 2026-12-20: D1 binds the edition at load and replaces the materialized-sheet criterion. Runtime pending.
 

@@ -15,8 +15,7 @@ pub struct CellReading {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ClaimReading { pub polity: Id, pub present: bool, pub color: Option<Color>, pub held: cosmograph::knowing::statements::Held }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RouteReading { pub from: Id, pub to: Id, pub travel: u64 }
+pub type RouteReading = cosmograph::party::Route;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OvermapReading {
@@ -53,6 +52,8 @@ pub fn read_overmap(session: &Session, game: &[u8], access: OrdinaryAccess, part
             reading.map.events.extend(record.events);
             if let Some(details) = record.details { reading.map.details.insert(source.clone(), details); }
         }
+        reading.map.routes.retain(|route| reading.map.places.contains_key(&route.from)
+            && reading.map.places.contains_key(&route.to));
         reading.map.records = records;
     }
     let statements: Vec<_> = reading.map.details.values().flat_map(|details| &details.statements).cloned().collect();
@@ -100,7 +101,7 @@ pub fn read_overmap(session: &Session, game: &[u8], access: OrdinaryAccess, part
     }
     let shown: BTreeSet<_> = reading.cells.iter().filter(|cell| cell.anchor).map(|cell| cell.site).collect();
     reading.routes = reading.map.routes.iter().filter(|route| shown.contains(&route.from) && shown.contains(&route.to))
-        .map(|route| RouteReading { from:route.from, to:route.to, travel:route.travel }).collect();
+        .cloned().collect();
     reading.bounds = Some(presentation.bounds);
     reading.route_color = Some(presentation.route_color);
     reading.route_width_milli = Some(presentation.route_width_milli);

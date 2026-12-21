@@ -5,6 +5,7 @@ use isometer_space::{Atlas, Edit, Op, Shape, store};
 
 mod fire;
 mod flood;
+mod locality;
 
 const FULL: u64 = 1_000;
 const WATER: &str = "test:water";
@@ -54,7 +55,7 @@ fn world(seed: u64) -> World {
             side: 64,
             elevation: [16, 16],
             relief: [0, 0],
-            sea_per_mille: 0,
+            sea: crate::map::Sea::Height { sea_height: 16 },
         })),
         ..Default::default()
     };

@@ -76,7 +76,7 @@ pub fn genesis(seed: u64, side: u32, extent: u64) -> Result<Genesis> {
         side: extent,
         elevation: [0, extent as i64 / 4],
         relief: [0, extent as i64 / 16],
-        sea_per_mille: 0,
+        sea: cosmograph::map::Sea::Percentile { sea_per_mille: 0 },
     };
     let founding = Founding {
         seed,
@@ -155,7 +155,7 @@ pub(crate) fn legacy_genesis_v2(seed: u64, side: u32, extent: u64) -> Result<Gen
         side: extent,
         elevation: [0, extent as i64 / 4],
         relief: [0, extent as i64 / 16],
-        sea_per_mille: 0,
+        sea: cosmograph::map::Sea::Percentile { sea_per_mille: 0 },
     };
     let founding = Founding {
         seed,

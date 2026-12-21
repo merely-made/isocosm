@@ -12,7 +12,7 @@ pub(in crate::spatial) fn terrain() -> Simulation {
             side: 768,
             elevation: [16, 16],
             relief: [0, 0],
-            sea_per_mille: 0,
+            sea: crate::map::Sea::Height { sea_height: 16 },
         })),
         ..Default::default()
     }

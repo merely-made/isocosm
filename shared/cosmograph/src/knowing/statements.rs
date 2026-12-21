@@ -14,10 +14,12 @@ pub enum Statement {
     LocationExtent { location: Id, sites: BTreeSet<Id> },
     Condition { site: Id, key: Key, value: i64 },
     Claim { site: Id, polity: Id, present: bool },
+    Route(super::routes::Account),
 }
 
 pub fn names_site(statement: &Statement, site: Id) -> bool {
     match statement {
+        Statement::Route(_) => false,
         Statement::LocationIdentity { .. } => false,
         Statement::LocationMembers { sites, .. } | Statement::LocationExtent { sites, .. } => sites.contains(&site),
         Statement::Condition { site: s, .. } | Statement::Claim { site: s, .. } => *s == site,
@@ -33,6 +35,8 @@ pub enum Meaning { Observed, Reported { reporter: Id, held_note: Key } }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Held {
     pub id: Key, pub holder: Id, pub statement: Statement, pub source: Source, pub meaning: Meaning,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub received: Option<Tick>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,6 +49,14 @@ impl Statement {
         let site = |id| if sim.state().sites.contains_key(&id) { Ok(()) }
             else { Err("statement names an absent native site".to_string()) };
         match self {
+            Self::Route(account) => {
+                site(account.from)?;
+                site(account.to)?;
+                account.validate(sim.state.tick)?;
+                if account.basis == super::routes::Basis::Journey {
+                    return Err("journey evidence requires an actual arrival".into());
+                }
+            }
             Self::LocationIdentity { location } | Self::LocationMembers { location, .. }
                 | Self::LocationExtent { location, .. } => {
                 if !sim.state().locations.contains_key(location) { return Err("statement names an absent native Location".into()); }
@@ -76,6 +88,12 @@ impl Statement {
 impl Held {
     pub fn validate(&self) -> Result<()> {
         let statement: Statement = serde_json::from_str(&self.source.note.djot).map_err(|e| e.to_string())?;
+        if let Statement::Route(account) = &statement {
+            account.validate(self.source.note.core.tick)?;
+            if self.received.is_none_or(|t| t < self.source.note.core.tick) {
+                return Err("route evidence lacks a valid receipt date".into());
+            }
+        }
         if self.source.note.core.kind != SOURCE || self.statement != statement
             || self.source.hash != crate::digest(&self.source.note)
             || self.source.revision != revision(&self.source.note) || self.id.is_empty() {
@@ -85,7 +103,7 @@ impl Held {
     }
 }
 
-fn revision(note: &Note) -> Key {
+pub(super) fn revision(note: &Note) -> Key {
     crate::digest(&(&note.core.canon_revision, note.core.tick, &note.core.cause))
 }
 
@@ -140,7 +158,7 @@ impl Simulation {
 
     pub fn held_statements(&self, holder: Id) -> Result<Vec<Held>> {
         if self.state.population.get(holder).is_none() { return Err("statement holder is absent".into()); }
-        self.state.notes.iter().filter(|note| note.core.kind == HELD
+        let mut records: Vec<Held> = self.state.notes.iter().filter(|note| note.core.kind == HELD
             && note.core.subject == format!("entity:{holder}")).map(|note| {
             let record: Held = serde_json::from_str(note.extra.get("statement")
                 .ok_or("held statement has no typed record")?).map_err(|e| e.to_string())?;
@@ -149,7 +167,13 @@ impl Simulation {
                 return Err("held statement differs from its native note identity".into());
             }
             Ok(record)
-        }).collect()
+        }).collect::<Result<_>>()?;
+        if let Some(memory) = self.state.population.get(holder).and_then(|e| e.places.as_deref()) {
+            for crossing in &memory.crossings {
+                records.push(crossing.held(holder, self)?);
+            }
+        }
+        Ok(records)
     }
 
     pub fn held_statement(&self, holder: Id, id: &str) -> Result<Held> {
@@ -167,6 +191,7 @@ impl Simulation {
         if !self.holds_source(observer, &note)? { return Err("observer does not hold that admitted statement source".into()); }
         let statement: Statement = serde_json::from_str(&note.djot).map_err(|e| e.to_string())?;
         statement.validate(self)?;
+        if let Statement::Route(account) = &statement { account.validate(note.core.tick)?; }
         let source = Source { hash: crate::digest(&note), revision: revision(&note), note };
         self.keep_statement(observer, statement, source, Meaning::Observed)
     }
@@ -174,8 +199,16 @@ impl Simulation {
     pub(crate) fn tell_statement(&mut self, reporter: Id, hearer: Id, held_note: &str) -> Result<Key> {
         if self.state.population.get(hearer).is_none() { return Err("statement hearer is absent".into()); }
         let held = self.held_statement(reporter, held_note)?;
+        if matches!(held.statement, Statement::Route(_)) {
+            let result = self.tell(reporter, hearer, &super::telling::Topic::Route(held_note.into()))?;
+            return result.copied.into_iter().next().ok_or("the hearer did not believe this account".into());
+        }
+        self.accept_statement(hearer, held)
+    }
+
+    pub(super) fn accept_statement(&mut self, hearer: Id, held: Held) -> Result<Key> {
         self.keep_statement(hearer, held.statement, held.source,
-            Meaning::Reported { reporter, held_note: held_note.into() })
+            Meaning::Reported { reporter: held.holder, held_note: held.id })
     }
 
     fn keep_statement(&mut self, holder: Id, statement: Statement, source: Source, meaning: Meaning) -> Result<Key> {
@@ -183,7 +216,8 @@ impl Simulation {
         let id = format!("statement:{}", crate::digest(&(self.state.tick, self.state.notes.len(), holder,
             &statement, &source, &meaning)));
         if self.state.notes.iter().any(|note| note.core.cause == id) { return Err("statement identity collision".into()); }
-        let record = Held { id: id.clone(), holder, statement, source, meaning };
+        let received = matches!(statement, Statement::Route(_)).then_some(self.state.tick);
+        let record = Held { id: id.clone(), holder, statement, source, meaning, received };
         let mut note = self.note(holder, record.source.hash.clone(), HELD, String::new(), None, id.clone())?;
         note.extra.insert("statement".into(), serde_json::to_string(&record).map_err(|e| e.to_string())?);
         self.state.notes.push(note);

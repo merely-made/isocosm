@@ -31,10 +31,7 @@ pub(super) fn edit(endpoint: &mut VttEndpoint, edit: Edit) -> Result<(), String>
             return Err("encounter rosters require Pathfinder 2e".into());
         }
         let state = State::read(sections)?.ok_or("there are no Pathfinder sheets to review")?;
-        if state.encounter.is_some() {
-            return Err("an encounter is already running".into());
-        }
-        Ok::<_, String>(play::encounter_sites(&state.current_map(session)?, session))
+        Ok::<_, String>(available(&state, session)?)
     })??;
     match edit {
         Edit::Review(site) => {
@@ -71,12 +68,23 @@ pub(super) fn edit(endpoint: &mut VttEndpoint, edit: Edit) -> Result<(), String>
     Ok(())
 }
 
-pub(super) fn review_action(site: u64) -> (AdvertisedAction, Act) {
+pub(super) fn available(state: &State, session: &Session) -> Result<BTreeMap<u64, Vec<u64>>, String> {
+    let mut sites = play::encounter_sites(&state.current_map(session)?, session);
+    if let Some(encounter) = &state.encounter {
+        sites.retain(|_, bodies| {
+            bodies.retain(|id| !encounter.order.iter().any(|turn| u64::from(turn.token) == *id));
+            !bodies.is_empty()
+        });
+    }
+    Ok(sites)
+}
+
+pub(super) fn review_action(site: u64, joining: bool) -> (AdvertisedAction, Act) {
     (
         action(
-            "vtt.pf2e-start-encounter",
-            "Review encounter roster",
-            "Check who rolls initiative at this site before starting.",
+            if joining { "vtt.pf2e-join-encounter" } else { "vtt.pf2e-start-encounter" },
+            if joining { "Review reinforcements" } else { "Review encounter roster" },
+            "Check who rolls initiative at this site.",
             NULL,
             IntentEffect::Curation,
         ),
@@ -89,6 +97,7 @@ pub(super) fn append(
     cx: &Cx<'_>,
     session: &Session,
     sites: &BTreeMap<u64, Vec<u64>>,
+    joining: bool,
 ) {
     if cx.cut.access.seat != Seat::Dm {
         return;
@@ -142,15 +151,19 @@ pub(super) fn append(
         }
         if !draft.included.is_empty() && draft.included.is_subset(&local) {
             actions.push(action(
-                "vtt.pf2e-confirm-encounter",
-                "Start encounter",
-                "Roll Perception for the confirmed characters. Outside characters keep acting.",
+                if joining { "vtt.pf2e-confirm-join" } else { "vtt.pf2e-confirm-encounter" },
+                if joining { "Join encounter" } else { "Start encounter" },
+                if joining { "Roll only the newcomers. A place already passed waits for the next round." }
+                    else { "Roll Perception for the confirmed characters. Outside characters keep acting." },
                 NULL,
                 IntentEffect::DomainTruth,
             ));
-            acts.push(Act::Ruleset(Action::StartEncounterAt {
-                site: draft.site,
-                bodies: draft.included.iter().copied().collect(),
+            let site = draft.site;
+            let bodies = draft.included.iter().copied().collect();
+            acts.push(Act::Ruleset(if joining {
+                Action::JoinEncounterAt { site, bodies }
+            } else {
+                Action::StartEncounterAt { site, bodies }
             }));
         } else {
             values.push(value(
@@ -177,7 +190,7 @@ pub(super) fn append(
         return;
     }
     for (&site, bodies) in sites {
-        let (action, act) = review_action(site);
+        let (action, act) = review_action(site, joining);
         built.push(
             Item {
                 id: format!("pf2e-encounter-site:{site}"),

@@ -17,6 +17,7 @@ mod actions;
 pub mod ars;
 mod elapsed;
 mod frame;
+pub mod initiative;
 pub(crate) mod pathfinder;
 pub mod spells;
 pub mod world;
@@ -107,6 +108,10 @@ pub enum Action {
     Undo(u64),
     Finish(u64),
     Discard(u64),
+    ScheduleEvent(initiative::Trigger),
+    CancelEvent(String),
+    ReopenPassage(String),
+    JoinEncounterAt { site: u64, bodies: Vec<u64> },
     StartEncounter,
     StartEncounterAt { site: u64, bodies: Vec<u64> },
     EndEncounter,
@@ -210,6 +215,8 @@ pub struct State {
     pub drafts: BTreeMap<TokenId, Draft>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encounter: Option<pf2e::play::Encounter>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub events: Vec<initiative::Event>,
     #[serde(default, skip_serializing_if = "cosmograph::schema::is_zero_tick")]
     pub elapsed_remainder_microseconds: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -241,6 +248,7 @@ impl State {
             log: Vec::new(),
             drafts: BTreeMap::new(),
             encounter: None,
+            events: Vec::new(),
             elapsed_remainder_microseconds: 0,
             check_dc: None,
             pending: None,
@@ -265,7 +273,7 @@ impl State {
                     || state.cells_per_square == Some(0)
                     || state.sheets.values().any(|sheet| sheet.system != edition)
                     || (edition != pf2e::SYSTEM
-                        && (state.encounter.is_some() || state.check_dc.is_some()
+                        && (state.encounter.is_some() || !state.events.is_empty() || state.check_dc.is_some()
                             || state.pending.is_some() || !state.activities.is_empty() || !state.immunities.is_empty()))
                     || (edition != pf2e::SYSTEM && edition != isocosm_system::ars::SYSTEM && !state.drafts.is_empty())
                     || (edition != isocosm_system::ars::SYSTEM && state.covenant.is_some())
@@ -276,6 +284,7 @@ impl State {
                     ars::check(&state, &ars::catalog(&set)?.records)?;
                 } else {
                     pathfinder::check(&state)?;
+                    if edition == pf2e::SYSTEM { initiative::check(&state, sections)?; }
                 }
                 Records::read(&state.map())?;
                 Ok(state)
@@ -373,7 +382,9 @@ pub fn measured_reach(
 
 pub fn settle(session: &Session, sections: &mut BTreeMap<String, Vec<u8>>) -> Result<(), String> {
     if let Some(mut state) = State::read(sections)? {
-        state.take_map(state.current_map(session)?);
+        let mut map = state.current_map(session)?;
+        initiative::settle(&mut state, &mut map, session, sections)?;
+        state.take_map(map);
         state.store(sections)?;
     }
     Ok(())
@@ -414,6 +425,7 @@ pub fn apply(
     if let Some((mut game, current)) = poses && game.recheck_positions(session, current) {
         sections.insert(crate::MODE.into(), game.encode()?);
     }
+    initiative::settle(&mut state, &mut map, session, sections)?;
     state.take_map(map);
     state.log.push(Log {
         by: access.participant.0,

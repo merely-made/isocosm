@@ -80,6 +80,7 @@ impl Crowd<'_> {
             let arrivals = self.work.arrivals.checked_add(n).ok_or("arrival work overflow")?;
             self.journeys.remove(&e, &who);
             let mut landed = e.clone();
+            crate::knowing::routes::arrive(&mut landed, j)?;
             landed.place = j.to;
             landed.arrived = tick;
             landed.journey = None;
@@ -96,9 +97,9 @@ impl Crowd<'_> {
 
 pub(super) fn route_ready(p: &Process, e: &Entity, site_id: Id, site: &Site) -> bool {
     let moves = p.commitments.iter().chain(&p.effects).filter_map(|effect| match effect {
-        crate::rules::Effect::Move { destination, .. } => Some(*destination),
+        crate::rules::Effect::Move { destination, via } => Some((*destination, *via)),
         _ => None,
     }).collect::<Vec<_>>();
     moves.is_empty() || e.resident_site() == Some(site_id)
-        && moves.iter().all(|to| site.routes.iter().any(|r| r.to == *to))
+        && moves.iter().all(|(to, via)| crate::journey::route_for(e, site, *to, *via).is_some())
 }

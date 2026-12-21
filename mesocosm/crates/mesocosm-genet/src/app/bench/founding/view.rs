@@ -48,6 +48,7 @@ pub(in crate::app::bench) fn view(p: &Panel) -> Child {
             action("Project founding", Panel::project),
         ]),
     ];
+    if p.draft.map.is_some() { content.push(words(p.flooded.clone())); }
     if p.page != Page::Watch {
         content.push(row(vec![action("Compare edit", Panel::compare_edit)]));
     }
@@ -103,12 +104,12 @@ fn world(p: &Panel, out: &mut Vec<Child>) {
     if let Some(cosmograph::map::Layout::Grid(grid)) = &p.draft.map {
         out.push(row(vec![
             words(format!(
-                "{} · {} sites · {} lineages · sea share {}‰",
+                "{} · {} sites · {} lineages",
                 small(&grid.shape),
                 p.draft.sites,
                 p.draft.lineages,
-                grid.sea_per_mille
             )),
+            input("Sea height (cells above or below datum)", |b| &mut b.founding.as_mut().unwrap().sea_height),
             action(
                 if grid.shape == "shape:sphere" {
                     "Use a plane"
@@ -120,16 +121,6 @@ fn world(p: &Panel, out: &mut Vec<Child>) {
                     Ok(())
                 },
             ),
-            action("Change sea level", |p| {
-                if let Some(cosmograph::map::Layout::Grid(g)) = &mut p.draft.map {
-                    g.sea_per_mille = if g.sea_per_mille >= 1000 {
-                        0
-                    } else {
-                        (g.sea_per_mille + 250).min(1000)
-                    };
-                }
-                Ok(())
-            }),
         ]));
         let millimetres = grid.side as f64 * p.draft.base_unit_micrometres as f64 / 1000.0;
         out.push(row(vec![

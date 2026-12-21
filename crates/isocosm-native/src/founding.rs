@@ -27,6 +27,7 @@ pub fn table_genesis(mut genesis: Genesis) -> Genesis {
     for kind in ["reveal", "narration", "history", "vtt:hook", cosmograph::rules::PLACE_NOTE] {
         genesis.rules.note_kinds.insert(kind.into());
     }
+    genesis.rules.note_kinds.extend(cosmograph::knowing::statements::NOTE_KINDS.map(String::from));
     genesis.rules.telling = Some(cosmograph::rules::Telling { place_notes: true,
         ..genesis.rules.telling.clone().unwrap_or_default() });
     genesis

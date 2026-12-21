@@ -68,13 +68,13 @@ impl Founding {
 
     #[must_use]
     pub fn starter_grid(seed: u64) -> map::Grid {
-        let mut grid = map::Grid::drawn(seed);
+        let mut grid = map::Grid::outline(seed);
         if crate::draw(seed, "world-outline", &[]) % 4 == 0 {
             let face = 1 + (crate::draw(seed, "world-face", &[]) % 6) as u32;
             grid.width = 3 * face;
             grid.height = 2 * face;
             grid.shape = "shape:sphere".into();
         }
-        grid
+        grid.suggest_sea(seed)
     }
 }

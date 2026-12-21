@@ -136,7 +136,7 @@ impl Host {
             }
             Page::Acts { selected: None, .. } => return,
         };
-        let intent = MesocosmIntent::Nudge(Nudge { entity: EntityHandle(menu.actor), target, meaning });
+        let intent = MesocosmIntent::Nudge(Nudge { sighting: None, entity: EntityHandle(menu.actor), target, meaning });
         match self.runtime.offer(intent) {
             Ok(_) => self.pointer.menu = None,
             Err(why) => self.pointer.notice = Some(format!("Request refused: {why:?}")),

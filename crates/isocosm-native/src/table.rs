@@ -145,7 +145,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                 }
                 built.push(Item { id: format!("body:{member}"), card: card(format!("Body {member}"),
                     vec![value("Viewing as", subject == Some(member))], &["played"]), actions }, acts);
-                tell_cards(&mut built, session, member);
+                tell_cards(&mut built, session, member)?;
             }
         }
         let Some(party) = party else { return Ok(()) };
@@ -168,8 +168,8 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                         Vec::new(), &["place"]), actions: Vec::new() }, Vec::new());
                 }
                 for route in &map.routes {
-                    built.push(Item { id: format!("route:{}-{}", route.from, route.to), card: card(
-                        format!("Route {} to {}", route.from, route.to), vec![value("Ticks", route.travel)], &["route"]),
+                    built.push(Item { id: format!("route:{}", cosmograph::digest(route)), card: card(
+                        format!("Route {} to {}", route.from, route.to), vec![value("Ticks", route.travel), value("Account", route.description())], &["route"]),
                         actions: Vec::new() }, Vec::new());
                 }
                 let mut values = vec![value("Recorded disclosures", map.records.len())];
@@ -187,9 +187,10 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     Ok(built)
 }
 
-fn tell_cards(built: &mut Built, session: &cosmograph::Session, teller: u64) {
+fn tell_cards(built: &mut Built, session: &cosmograph::Session, teller: u64) -> Result<(), String> {
     let state = session.sim.state();
-    let Some(site) = state.population.get(teller).and_then(|e| e.resident_site()) else { return };
+    let Some(site) = state.population.get(teller).and_then(|e| e.resident_site()) else { return Ok(()) };
+    let routes = session.sim.known_routes(teller)?;
     let places = cosmograph::directing::readings::view(&session.sim, teller,
         cosmograph::directing::readings::Mode::Survival).sites;
     let hearers = state.population.groups.iter().filter(|(id, g)| **id != teller && g.count == 1 && g.entity.alive
@@ -201,8 +202,14 @@ fn tell_cards(built: &mut Built, session: &cosmograph::Session, teller: u64) {
         use cosmograph::knowing::telling::Topic;
         let (mut actions, mut acts): (Vec<_>, Vec<_>) = places.iter().map(|place| (
             action(&format!("vtt.tell-{place}"), &format!("Tell body {hearer} about site {place}"),
-                "Tell everything this body knows about the place; the hearer may not believe it.", NULL, DOMAIN),
+                "Tell the place's details. Routes are shared separately.", NULL, DOMAIN),
             Act::Tell { teller, hearer, topic: Topic::Place(*place) })).unzip();
+        for route in &routes {
+            actions.push(action(&format!("vtt.tell-route-{}", cosmograph::digest(route)),
+                &format!("Tell body {hearer} about {} to {}, {} ticks: {}", route.from, route.to, route.travel, route.description()),
+                "Tell just this account. The hearer may not believe it.", NULL, DOMAIN));
+            acts.push(Act::Tell { teller, hearer, topic: Topic::Route(route.evidence.record.clone()) });
+        }
         for (event, _) in session.sim.tellable_events(teller, hearer, hops) {
             let handle = cosmograph_overlay::key_handle(&event);
             let what = state.events.get(&event).map_or_else(|| event.clone(), |e| format!("{} at tick {}", e.process, e.tick));
@@ -213,4 +220,5 @@ fn tell_cards(built: &mut Built, session: &cosmograph::Session, teller: u64) {
         built.push(Item { id: format!("tell:{teller}:{hearer}"), card: card(format!("Body {teller} tells body {hearer}"),
             Vec::new(), &["tell"]), actions }, acts);
     }
+    Ok(())
 }

@@ -195,15 +195,13 @@ pub fn deviating(
     max: [i64; 2],
 ) -> BTreeMap<[i64; 2], Vec<([i64; 2], u8)>> {
     let mut out: BTreeMap<[i64; 2], Vec<([i64; 2], u8)>> = BTreeMap::new();
-    for (chunk, cells) in store.deviations() {
+    if min[0] >= max[0] || min[1] >= max[1] {
+        return out;
+    }
+    let [x0, z0] = min.map(|v| v.div_euclid(EDGE));
+    let [x1, z1] = max.map(|v| (v - 1).div_euclid(EDGE) + 1);
+    for (chunk, cells) in store.deviations_in([x0, i64::MIN, z0], [x1, i64::MAX, z1]) {
         let base = chunk.map(|c| c * EDGE);
-        if base[0] + EDGE <= min[0]
-            || base[0] >= max[0]
-            || base[2] + EDGE <= min[1]
-            || base[2] >= max[1]
-        {
-            continue;
-        }
         for z in 0..EDGE {
             for x in 0..EDGE {
                 let (cx, cz) = (base[0] + x, base[2] + z);

@@ -71,7 +71,9 @@ impl Mesocosm {
             Pick::Place(id) => NudgeTarget::Place(PlaceHandle(id)),
             Pick::Nothing => return None,
         };
-        Some(MesocosmIntent::Nudge(Nudge { entity: EntityHandle(self.critter(world)?), target, meaning: NudgeMeaning::Attend }))
+        let entity = EntityHandle(self.critter(world)?);
+        let sighting = self.sighting(&session(world).sim, entity.0, target)?;
+        Some(MesocosmIntent::Nudge(Nudge { entity, target, meaning: NudgeMeaning::Attend, sighting: Some(sighting) }))
     }
 }
 
@@ -80,7 +82,7 @@ pub fn nudge(critter: Id, site: Id, focus: Option<Id>, meaning: NudgeMeaning) ->
         Some(thing) => NudgeTarget::Thing(EntityHandle(thing)),
         None => NudgeTarget::Place(PlaceHandle(site)),
     };
-    MesocosmIntent::Nudge(Nudge { entity: EntityHandle(critter), target, meaning })
+    MesocosmIntent::Nudge(Nudge { entity: EntityHandle(critter), target, meaning, sighting: None })
 }
 
 fn answer(checkpoint: &Checkpoint, critter: Option<Id>, press: &Press) -> Option<MesocosmIntent> {

@@ -17,6 +17,7 @@ pub fn submit_party(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
     let member = input.member.0;
     let party = input.party.clone();
     let change = match &input.action {
+        PartyAction::SelectRoute { record } => Change::SelectRoute { participant, party, member, record: record.clone() },
         PartyAction::Join => Change::Join { participant, party, member },
         PartyAction::Leave => Change::Leave { participant, party, member },
         PartyAction::Disclose { sites, events } | PartyAction::DiscloseDetails { sites, events, .. } => {
@@ -87,7 +88,12 @@ pub fn disclose_known(session: &Session, participant: Id, party: String, member:
         return Err("map disclosure needs a body this participant plays".into());
     }
     let known = cosmograph::party::knowledge(&session.sim, member)?;
-    Ok(PartyIntent { party, member: cosmograph_overlay::EntityHandle(member),
-        action: PartyAction::Disclose { sites: known.sites.into_iter().map(cosmograph_overlay::PlaceHandle).collect(),
-            events: known.events.iter().map(|key| cosmograph_overlay::EventHandle(cosmograph_overlay::key_handle(key))).collect() } })
+    let held: Vec<_> = session.sim.known_routes(member)?.into_iter()
+        .filter(|route| known.sites.contains(&route.from) && known.sites.contains(&route.to))
+        .map(|route| route.evidence.record).collect();
+    let sites = known.sites.into_iter().map(cosmograph_overlay::PlaceHandle).collect();
+    let events = known.events.iter().map(|key| cosmograph_overlay::EventHandle(cosmograph_overlay::key_handle(key))).collect();
+    let action = if held.is_empty() { PartyAction::Disclose { sites, events } }
+        else { PartyAction::DiscloseDetails { sites, events, held } };
+    Ok(PartyIntent { party, member: cosmograph_overlay::EntityHandle(member), action })
 }

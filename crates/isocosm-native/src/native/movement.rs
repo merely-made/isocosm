@@ -1,6 +1,6 @@
 use super::{GameBindings, placement::place_character};
 use cosmograph::Session;
-use cosmograph_overlay::{EntityHandle, Intent, OrdinaryAccess, Seat,
+use cosmograph_overlay::{Intent, OrdinaryAccess, Seat,
     vtt::{TableActKind, VttIntent, VttIntentEnvelope}};
 use isometer_space::places::Places;
 
@@ -57,7 +57,7 @@ pub fn submit_table(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
         let recipe = recipe.clone();
         let previous = bindings.positions().get(&character)
             .ok_or_else(|| format!("move {index}: character has no explicit native position"))?;
-        previous.current(&candidate)?;
+        let origin = previous.current(&candidate)?;
         let TableActKind::Move { to } = &act.kind else {
             return Err("unsupported table action".into());
         };
@@ -66,6 +66,9 @@ pub fn submit_table(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
         }
         let mut placement = previous.placement.clone();
         placement.at = to.at.0.map(i64::from);
+        if bindings.blocked(placement.site, origin, placement.at) {
+            return Err("a closed passage blocks that move".into());
+        }
         let window = &placement.window;
         let volume = candidate.sim.volume(placement.site, window.min, window.max, window.depth)?;
         placement.patch = Places::derive(&volume, placement.places)?.place_at(placement.at)

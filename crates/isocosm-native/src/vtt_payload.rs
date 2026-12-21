@@ -36,6 +36,7 @@ pub fn vtt_payload(intent: &str, json: &[u8]) -> Result<Vec<u8>, String> {
         "vtt.grant-fire-bolt" | "vtt.grant-shatter" => typed::<crate::ruleset::spells::Grant>(json),
         id if id.starts_with("vtt.fire-bolt-object-") || id.starts_with("vtt.shatter-") =>
             typed::<crate::edition_controls::Aim>(json),
+        "vtt.pf2e-schedule" => typed::<crate::ruleset::initiative::Trigger>(json),
         "vtt.ruleset-scale" => typed::<crate::ruleset::Scale>(json),
         "vtt.ars-bind-summa" => typed::<crate::ruleset::ars::SummaBinding>(json),
         "vtt.ars-add-summa" => typed::<crate::ruleset::ars::NewSumma>(json),

@@ -5,9 +5,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use isometer_space::places::Places;
 use mesocosm_runtime::{Founded, Runtime};
 
-fn ordinary(seed: u64, proportions: bool) -> Runtime {
+fn ordinary(seed: u64, sea_height: i64, proportions: bool) -> Runtime {
     let mut founded = Founded::generated(seed, 60).unwrap();
     let mut domain = founded.genesis.founding.clone().unwrap();
+    let Some(cosmograph::map::Layout::Grid(grid)) = &mut domain.map else {
+        panic!("the walking fixture needs a terrain grid")
+    };
+    grid.sea = cosmograph::map::Sea::Height { sea_height };
     domain.ecology_rates = cosmograph::ecology::Rates::A1;
     let b = domain.bodies.as_mut().unwrap();
     b.roster = true;
@@ -29,7 +33,7 @@ fn ordinary(seed: u64, proportions: bool) -> Runtime {
 
 #[test]
 fn unchosen_hungry_starter_can_take_a_supported_food_step() {
-    let mut runtime = ordinary(175_745_444_879_347_014, false);
+    let mut runtime = ordinary(175_745_444_879_347_014, 179, false);
     {
         let sim = runtime.sim();
         let game = runtime.spatial();
@@ -92,7 +96,7 @@ fn unchosen_hungry_starter_can_take_a_supported_food_step() {
         let site = sim.state().population.get(id).unwrap().resident_site().unwrap();
         sim.state().sites[&site].routes[0].to
     };
-    let nudge = Nudge { entity: EntityHandle(id), target: NudgeTarget::Place(PlaceHandle(to)),
+    let nudge = Nudge { sighting: None, entity: EntityHandle(id), target: NudgeTarget::Place(PlaceHandle(to)),
         meaning: NudgeMeaning::Attend };
     runtime.offer(MesocosmIntent::Nudge(nudge)).unwrap();
     for _ in 0..4 {
@@ -112,7 +116,7 @@ fn unchosen_hungry_starter_can_take_a_supported_food_step() {
 
 #[test]
 fn varied_unchosen_starter_walks_on_ordinary_needs_and_keeps_its_feet() {
-    let mut runtime = ordinary(15_301_219_037_052_331_983, true);
+    let mut runtime = ordinary(15_301_219_037_052_331_983, 411, true);
     let walked = |runtime: &Runtime| runtime.spatial().driver.as_ref().unwrap().records.iter().flat_map(|r|&r.changes)
         .filter(|c|matches!(c.admission, mesocosm_runtime::spatial::Admission::Step { .. })).count();
     for _ in 0..2 {
@@ -132,7 +136,7 @@ fn varied_unchosen_starter_walks_on_ordinary_needs_and_keeps_its_feet() {
 
 #[test]
 fn a_drawn_member_whose_food_is_crowded_takes_the_ordinary_search() {
-    let runtime = ordinary(175_745_444_879_347_014, false);
+    let runtime = ordinary(175_745_444_879_347_014, 179, false);
     let sim = runtime.sim();
     let site = sim.state().population.get(runtime.critter().unwrap()).unwrap().resident_site().unwrap();
     let t = sim.genesis().rules.spatial_templates.clone().unwrap();

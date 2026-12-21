@@ -37,6 +37,9 @@ pub fn view(sim: &Simulation, critter: Id, mode: Mode) -> View {
     let mut v = View::default();
     v.sites.extend(e.resident_site());
     v.sites.extend(e.visits.iter().map(|visit| visit.place));
+    if let Some(places) = &e.places {
+        v.sites.extend(places.experience.iter().flat_map(|life| &life.visits).map(|v| v.place));
+    }
     let subject = format!("entity:{critter}");
     let (mut discovered, mut acted) = (BTreeSet::new(), BTreeSet::new());
     for n in s.notes.iter().filter(|n| n.core.subject == subject) {

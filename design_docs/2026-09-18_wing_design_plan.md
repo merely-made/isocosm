@@ -15816,6 +15816,12 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area The VTT · draws on 1267, 1270, 1277 · plans vtt-overlay, one-product · summary The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions.
 
+1413. **Suggest the elevation of a seed-chosen site.**
+      2026-12-20. What sets the sea when the founder has not picked a height? Mark: "Use the elevation of a seed-chosen site as the suggested height. This needs one local terrain sample, not a world scan. Show the actual flooded area."
+      Outcome: refines 1403. Choose a site on the final topology and sample its smoothed elevation. The suggestion is a signed height. Respect an explicit setting, even when it floods every site. A dry elevation does not promise a usable stance for a particular body.
+
+      Links: area World generation · draws on 1403 · plans isometer-landscape · summary When no height is specified, suggest the smoothed elevation of a seed-chosen site.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

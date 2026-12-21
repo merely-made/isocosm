@@ -10,7 +10,7 @@ fn founding(seed: u64, draw: KingdomDraw) -> Founding {
         side: 256,
         elevation: [4, 26],
         relief: [1, 8],
-        sea_per_mille: 300,
+        sea: crate::map::Sea::Percentile { sea_per_mille: 300 },
     };
     Founding {
         seed,

@@ -56,7 +56,7 @@ fn admit(session: &mut Session, roster: &Roster, party: &str, departure: &Depart
     -> Result<DepartureResult, String> {
     let input = &departure.input;
     if identity(session,roster,party,input)? != departure.kind
-        || session.sim.paced_journey(input.body,&input.process,input.to)? != departure.journey {
+        || session.sim.paced_passage(input.body,&input.process,input.to)? != (departure.journey, departure.passage.clone()) {
         return Err("native method, route or pace changed since journey approval".into());
     }
     match departure.kind {
@@ -99,8 +99,9 @@ pub fn quote_departures(session: &Session, roster: &Roster, party: &str, inputs:
         if !players.insert(input.participant) || !bodies.insert(input.body) {
             return Err("joint departure lists a participant or body more than once".into());
         }
-        let departure = Departure { input:input.clone(),kind:identity(&candidate,roster,party,input)?,
-            journey:candidate.sim.paced_journey(input.body,&input.process,input.to)? };
+        let kind = identity(&candidate,roster,party,input)?;
+        let (journey, passage) = candidate.sim.paced_passage(input.body, &input.process, input.to)?;
+        let departure = Departure { input:input.clone(), kind, journey, passage };
         admit(&mut candidate,roster,party,&departure)?;
         departures.push(departure);
     }
@@ -144,8 +145,8 @@ pub fn submit_journey(session: &mut Session, game: Vec<u8>, access: OrdinaryAcce
                 let departure = held.declaration.departures.iter().find(|d| d.input.participant == input.participant)
                     .ok_or("player is not explicitly listed in this departure")?;
                 if identity(&candidate,roster,&held.declaration.party,&departure.input)? != departure.kind
-                    || candidate.sim.paced_journey(departure.input.body,&departure.input.process,departure.input.to)?
-                        != departure.journey {
+                    || candidate.sim.paced_passage(departure.input.body,&departure.input.process,departure.input.to)?
+                        != (departure.journey, departure.passage.clone()) {
                     return Err("body method, residence, route or authored pace changed before approval".into());
                 }
                 if held.approvals.iter().any(|a| a.participant == input.participant) {

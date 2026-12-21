@@ -14,6 +14,7 @@ pub enum Change {
     ObserveStatement { participant: Id, member: Id, source_note: Key },
     Tell { participant: Id, member: Id, hearer: Id, held_note: Key },
     ObserveTerrain { participant: Id, member: Id, observation: crate::knowing::terrain::Observation },
+    SelectRoute { participant: Id, party: Key, member: Id, record: Option<Key> },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,7 +24,10 @@ pub struct Membership { pub participant: Id, pub member: Id }
 pub struct Place { pub site: Id, pub authored: Option<asserted::Place> }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub struct Route { pub from: Id, pub to: Id, pub travel: Tick }
+pub struct Route {
+    pub from: Id, pub to: Id, pub travel: Tick,
+    pub evidence: crate::knowing::routes::Evidence,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Disclosure {
@@ -37,6 +41,7 @@ pub struct Disclosure {
 pub enum Outcome {
     Joined(Membership), Left(Membership), Disclosed(Disclosure),
     Learned { member: Id, record: Key }, Told { member: Id, hearer: Id, record: Key },
+    Selected { member: Id, course: Option<crate::knowing::routes::Course> },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -85,12 +90,19 @@ pub fn members(sim: &Simulation, party: &str) -> Result<Vec<Membership>> {
 
 pub fn knowledge(sim: &Simulation, member: Id) -> Result<crate::directing::readings::View> {
     if sim.state().population.get(member).is_none() { return Err("party body is absent".into()); }
-    Ok(crate::directing::readings::view(sim, member, crate::directing::readings::Mode::Survival))
+    let mut view = crate::directing::readings::view(sim, member, crate::directing::readings::Mode::Survival);
+    if let Some(memory) = sim.state.population.get(member).and_then(|body| body.places.as_deref()) {
+        for crossing in &memory.crossings {
+            view.sites.extend([crossing.account.from, crossing.account.to]);
+        }
+    }
+    Ok(view)
 }
 
 impl Simulation {
     pub(crate) fn party_change(&mut self, change: &Change) -> Result<String> {
         let learned = match change {
+            Change::SelectRoute { .. } => return Err("route selection requires the party session".into()),
             Change::ObserveStatement { participant, member, source_note } => {
                 self.participant_observer(*participant, *member)?;
                 Some(Outcome::Learned { member: *member, record: self.observe_statement(*member, source_note)? })
@@ -133,9 +145,8 @@ impl Simulation {
                     return Err("party disclosure contains facts outside that body's native knowledge".into());
                 }
                 let places = sites.iter().map(|&site| Place { site, authored: self.state.sites[&site].authored.clone() }).collect();
-                let routes = sites.iter().flat_map(|from| self.state.sites[from].routes.iter()
-                    .filter(|r| sites.contains(&r.to)).map(move |r| Route { from: *from, to: r.to, travel: r.travel })).collect();
                 let details = match change { Change::DiscloseDetails { held, .. } => Some(Details::held(self, member, held)?), _ => None };
+                let routes = details.iter().flat_map(|d| &d.statements).filter_map(Route::from_held).collect();
                 Outcome::Disclosed(Disclosure { participant, party: party.clone(), member, tick: self.state.tick,
                     places, routes, events: events.clone(), details })
             },
@@ -161,8 +172,12 @@ pub fn shared_map(session: &Session, party: &str) -> Result<SharedMap> {
         let named: BTreeSet<_> = record.places.iter().map(|p| p.site).collect();
         if record.party != party || record.participant != *participant || record.member != *member
             || record.tick != entry.tick || named != *sites || record.places.len() != sites.len()
-            || record.events != *events || record.routes.iter().any(|r| !sites.contains(&r.from) || !sites.contains(&r.to)) {
+            || record.events != *events {
             return Err("party record differs from its accepted native disclosure".into());
+        }
+        let routes = record.details.iter().flat_map(|d| &d.statements).filter_map(Route::from_held);
+        if !routes.eq(record.routes.iter().cloned()) {
+            return Err("party routes differ from the selected accounts".into());
         }
         match (&record.details, held) {
             (Some(details), Some(held)) if details.ids()? == *held
@@ -178,5 +193,6 @@ pub fn shared_map(session: &Session, party: &str) -> Result<SharedMap> {
         map.events.extend(record.events);
         map.records.push(entry.id.clone());
     }
+    map.routes.retain(|r| map.places.contains_key(&r.from) && map.places.contains_key(&r.to));
     Ok(map)
 }

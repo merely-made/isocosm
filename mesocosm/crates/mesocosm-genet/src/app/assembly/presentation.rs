@@ -29,9 +29,10 @@ pub(super) fn profile_camera_key(key: &Key, phase: &str) {
 
 pub(super) struct Facts {
     pub subject: Option<CommittedSubject>,
+    pub actions: Option<mesocosm_runtime::runtime::PointOffers>,
     pub picture: Option<Rc<crate::borrowed_section::Snapshot>>,
     continuation: Option<LoopReading>,
-    lifetime: u64,
+    pub(super) lifetime: u64,
 }
 pub(super) struct Accepted {
     pub stamp: PresentedFrame,
@@ -45,9 +46,28 @@ pub(super) struct Publication {
 
 impl State {
     fn presentation_facts(&self) -> Facts {
+        let picture = self.picture.snapshot();
+        let actions = picture.as_ref().and_then(|shown| {
+            let runtime = &self.host.runtime;
+            if shown.revision? != runtime.revision().ok()?
+                || self.committed.as_ref()?.native != runtime.world().native_revision().ok()? {
+                return None;
+            }
+            let scene = &shown.scene;
+            let bodies = scene.bodies.iter().map(|body| Pick::Thing(body.id));
+            let mut sites = std::collections::BTreeSet::from([scene.site]);
+            if let Some(chart) = &scene.window.chart {
+                let side = chart.side();
+                let tile = |x: i64| (x + side / 2).div_euclid(side);
+                sites.extend(chart.visible(scene.window.min.map(tile), scene.window.max.map(tile))
+                    .map(|(_, tile)| tile.site));
+            }
+            runtime.point_offers(bodies.chain(sites.into_iter().map(Pick::Place)), &self.host.input_context()).ok()
+        });
         Facts {
             subject: self.committed.clone(),
-            picture: self.picture.snapshot(),
+            actions,
+            picture,
             continuation: self.host.prepared_continuation(),
             lifetime: self.picture.lifetime(),
         }

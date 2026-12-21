@@ -94,6 +94,36 @@ fn full(grid: &Grid, site: SiteId, store: &SiteStore<u8>) -> Volume {
 }
 
 #[test]
+fn window_has_exact_half_open_edges_and_includes_edits_at_any_depth() {
+    let grid = Grid::drawn(1403, 2, 2, SIDE, false);
+    let baseline = Baseline::of(&grid, 0).unwrap();
+    let mut store = empty(RETAIN);
+    let mut edits = BTreeMap::new();
+    for x in 0..SIDE as i64 {
+        for z in 0..SIDE as i64 {
+            for y in [-32768, 32767] {
+                edits.insert([x, y, z], 231);
+            }
+        }
+    }
+    store
+        .apply_edits(store.revision(), usize::MAX, edits, |chunk| {
+            Some(baseline.brick(chunk))
+        })
+        .unwrap();
+    let local = deviating(&store, &baseline, [EDGE - 1, EDGE], [EDGE + 1, EDGE + 1]);
+    assert_eq!(local.len(), 2);
+    for x in [EDGE - 1, EDGE] {
+        assert_eq!(
+            local[&[x, EDGE]],
+            [([-32768, -32767], 231), ([32767, 32768], 231)]
+        );
+    }
+    assert!(deviating(&store, &baseline, [0, 0], [0, 1]).is_empty());
+    assert!(deviating(&store, &baseline, [i64::MIN, 0], [0, 1]).is_empty());
+}
+
+#[test]
 fn the_stored_volume_is_the_replayed_volume() {
     let mut differed = 0;
     for (seed, torus) in [(3101, false), (3102, true)] {

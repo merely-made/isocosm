@@ -32,8 +32,14 @@ impl Staged<'_> {
                 .legs
                 .extend(harm::spilled_legs(parent, self.stage.place, &hit.wounded));
         }
-        if let Some(fragment) = hit.fragment {
+        if let Some(mut fragment) = hit.fragment {
             let id = self.next_child()?;
+            if fragment.child.alive && sim.state.lineages.get(&fragment.child.lineage)
+                .is_some_and(|l| l.traits.contains(crate::knowing::SHARED_MIND)) {
+                let body = self.body(who)?.clone();
+                let memory = sim.divide_mind(parent, &body, id, &mut fragment.child, &self.stage.notes)?;
+                self.stage.notes.extend(memory);
+            }
             if fragment.child.alive {
                 self.stage
                     .relations

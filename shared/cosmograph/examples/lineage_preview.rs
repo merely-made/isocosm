@@ -316,7 +316,7 @@ fn preview(input: &str, edit: Edit) -> Result<Value, String> {
             side: 128,
             elevation: [0, 0],
             relief: [0, 6],
-            sea_per_mille: 0,
+            sea: cosmograph::map::Sea::Height { sea_height: 0 },
         }));
     }
     if edit.direct_grazers == Some(true) {

@@ -330,6 +330,7 @@ pub(super) fn apply(
             "DM selected explicit reach rulings".into()
         },
         Action::Choose { .. } | Action::Undo(_) | Action::Finish(_) | Action::Discard(_)
+        | Action::ScheduleEvent(_) | Action::CancelEvent(_) | Action::ReopenPassage(_) | Action::JoinEncounterAt { .. }
         | Action::StartEncounter | Action::StartEncounterAt { .. } | Action::EndEncounter | Action::EndTurn(_) | Action::RaiseShield(_)
         | Action::Check { .. } | Action::SetDc(_) | Action::Stride { .. } | Action::RuleStride { .. } | Action::OffGuard { .. }
         | Action::Block { .. } | Action::BattleMedicine { .. } | Action::Begin { .. } | Action::Complete(_) => {

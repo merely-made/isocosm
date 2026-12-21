@@ -14,7 +14,15 @@ pub struct Grid {
     pub side: u64,
     pub elevation: [i64; 2],
     pub relief: [i64; 2],
-    pub sea_per_mille: u32,
+    #[serde(flatten)]
+    pub sea: Sea,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum Sea {
+    Height { sea_height: i64 },
+    Percentile { sea_per_mille: u32 },
 }
 
 pub const SHAPES: [&str; 4] = ["shape:plane", "shape:ring", "shape:torus", "shape:sphere"];
@@ -22,6 +30,17 @@ const BAND: i64 = 1 << 40;
 
 impl Grid {
     pub fn drawn(seed: u64) -> Self {
+        Self::outline(seed).suggest_sea(seed)
+    }
+
+    pub fn drawn_region(seed: u64, width: u32, height: u32) -> Result<Self> {
+        if !(2..=16).contains(&width) || !(2..=16).contains(&height) {
+            return Err("invalid regional dimensions".into());
+        }
+        Ok(Self { width, height, ..Self::outline(seed) }.suggest_sea(seed))
+    }
+
+    pub(crate) fn outline(seed: u64) -> Self {
         let pick = |domain: &str| crate::draw(seed, domain, &[]);
         let side = 16 * (16 + pick("map:side") % 113);
         Self {
@@ -31,8 +50,19 @@ impl Grid {
             side,
             elevation: [0, side as i64],
             relief: [0, side as i64 / 8],
-            sea_per_mille: (pick("map:sea") % 1001) as u32,
+            sea: Sea::Height { sea_height: 0 },
         }
+    }
+
+    pub(crate) fn suggest_sea(mut self, seed: u64) -> Self {
+        let count = u64::from(self.width) * u64::from(self.height);
+        let site = crate::draw(seed, "map:sea", &[]) % count;
+        let [x, z] = self.at(site).expect("drawn site in its outline");
+        let level = self.smooth_at(x, z, |id| {
+            sample(seed, "map:elevation", self.elevation, id)
+        });
+        self.sea = Sea::Height { sea_height: level };
+        self
     }
 
     pub(super) fn lay(&self, seed: u64, sites: u32) -> Result<Laid> {
@@ -50,7 +80,10 @@ impl Grid {
             || self.elevation[0] < -BAND
             || self.elevation[1] > BAND
             || self.relief[1] > BAND
-            || self.sea_per_mille > 1000
+            || match self.sea {
+                Sea::Height { sea_height } => !(-BAND..=BAND).contains(&sea_height),
+                Sea::Percentile { sea_per_mille } => sea_per_mille > 1000,
+            }
         {
             return Err("map parameters outside declared generator domain".into());
         }
@@ -60,7 +93,10 @@ impl Grid {
         let skeleton = default_skeleton();
         let elevation = self.smoothed(seed, "map:elevation", self.elevation);
         let relief = self.smoothed(seed, "map:relief", self.relief);
-        let water = sea_level(&elevation, self.sea_per_mille);
+        let water = match self.sea {
+            Sea::Height { sea_height } => sea_height,
+            Sea::Percentile { sea_per_mille } => sea_level(&elevation, sea_per_mille),
+        };
         let draw = |domain: &str, values: &[u64]| crate::draw(seed, domain, values);
         let mut laid = BTreeMap::new();
         for (id, (column, row)) in self.cells().enumerate() {
@@ -156,29 +192,33 @@ impl Grid {
     }
 
     fn smoothed(&self, seed: u64, domain: &str, band: [i64; 2]) -> Vec<i64> {
-        let span = (band[1] - band[0]) as u64 + 1;
-        let raw: Vec<i64> = self
-            .cells()
-            .map(|(c, r)| band[0] + (crate::draw(seed, domain, &[self.id(c, r)]) % span) as i64)
+        let raw: Vec<i64> = self.cells()
+            .map(|(c, r)| sample(seed, domain, band, self.id(c, r)))
             .collect();
         self.cells()
-            .map(|(c, r)| {
-                let (mut sum, mut n) = (raw[self.id(c, r) as usize], 1);
-                for side in 0..4 {
-                    if let Some((c2, r2, _)) = self.across(c, r, side) {
-                        sum += raw[self.id(c2, r2) as usize];
-                        n += 1;
-                    }
-                }
-                sum / n
-            })
+            .map(|(c, r)| self.smooth_at(c, r, |id| raw[id as usize]))
             .collect()
     }
+
+    fn smooth_at(&self, x: u32, z: u32, read: impl Fn(Id) -> i64) -> i64 {
+        let (mut sum, mut count) = (read(self.id(x, z)), 1);
+        for side in 0..4 {
+            if let Some((c, r, _)) = self.across(x, z, side) {
+                sum += read(self.id(c, r));
+                count += 1;
+            }
+        }
+        sum / count
+    }
+}
+
+fn sample(seed: u64, domain: &str, band: [i64; 2], id: Id) -> i64 {
+    let span = (band[1] - band[0]) as u64 + 1;
+    band[0] + (crate::draw(seed, domain, &[id]) % span) as i64
 }
 
 fn sea_level(elevations: &[i64], per_mille: u32) -> i64 {
     let mut sorted = elevations.to_vec();
-    sorted.sort_unstable();
     let at = (sorted.len() * per_mille as usize / 1000).min(sorted.len() - 1);
-    sorted[at]
+    *sorted.select_nth_unstable(at).1
 }

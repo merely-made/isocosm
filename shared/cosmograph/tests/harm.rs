@@ -13,6 +13,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[path = "harm/certification.rs"]
 mod certification_tests;
+#[path = "harm/division.rs"]
+mod division_tests;
 #[path = "harm/crowd.rs"]
 mod crowd_tests;
 #[path = "harm/healing_legacy.rs"]

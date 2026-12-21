@@ -31,6 +31,10 @@ engineering recommendations.
 
   Links: area Presentation · draws on 1408 · summary Clear the followed creature's sightline locally. Preserve manual cuts, cover and knowledge limits.
 
+- **D7, suggested sea height (2026-12-20), refines D5; promoted to case 1413.** Sample one seed-chosen site's smoothed elevation on the final grid. Leave a supplied level alone.
+
+  Links: area World generation · draws on 1413 · summary Suggest a local height, independently of flooded area.
+
 ## Which architecture to build
 
 **Replace the two-band terrain engine.** Its unit of work is everything the
@@ -918,6 +922,52 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-20 · resident-ground verification.** In the
+  [device exercise](../shared/isometer/crates/isometer-lens/examples/resident_ground.rs)
+  on Vulkan, RTX 4060 Laptop, a four-byte patch temporarily cost an
+  additional 393,216 resident bytes, the full atlas, while an old read
+  remained live. A fresh tracer on the old lease returned the original
+  picture. The new picture changed 184 pixels, read 512 bytes of voxel
+  data and matched replay. A mismatched epoch was refused. The next
+  unchanged frame transferred zero atlas bytes. Live allocator growth
+  after releasing the prior reader was zero, not the cost at publication.
+  The retained front still needs independent page lifetimes and admission
+  against peak overlap. This result does not qualify the horizon budget.
+
+- **2026-12-20 · D7.** Sampling the raw height interval exceeded all
+  six smoothed elevations for 1,504 of 4,096 small toroidal or rectangular
+  starts (seeds 0–4095). In the walking fixture the raw draw was 470,
+  the site elevations 138–325 and the scenario's water level 179. The
+  two movement fixtures now set their actual heights, 179 and 411.
+  The [parallel border tests](../shared/cosmograph/tests/border_arrivals_1057.rs)
+  set 162 to keep the crossings dry. A different suggestion had removed
+  the routes those tests were meant to exercise.
+  Grid, starter planet and six-site generation share a single elevation
+  rule. The suggestion uses the chosen site and its cardinal neighbours,
+  without laying out or sorting the world. Its equality to the generated
+  site's elevation is checked independently of the movement fixtures.
+
+- **2026-12-20 · local terrain reads.** The
+  [window reader](../shared/isometer/crates/isometer-space/src/store.rs)
+  converts half-open horizontal cell bounds to signed brick ranges.
+  [Island support](../shared/isometer/crates/isometer-space/src/hunks/islands.rs)
+  asks Nisus for the lowest edit in each touched brick column once per
+  search. Both use the same range index in Seiche `4c37026`. The exact
+  cells still clip edge bricks. This removes two scans of remote edits
+  within a site; it does not remove the site graph or the cost of reading
+  every edit in a deep, busy column. The resident-ground path uses the
+  renderer's device and queue and one Burn version for its tensors.
+
+- **2026-12-20 · D5.** In Mesocosm founding, enter signed cells in Sea height,
+  then project the world. Read the resolved height in metres and the flooded
+  footprint for the last projection, not a prediction from the unsubmitted
+  fields. [Grid](../shared/cosmograph/src/map/grid.rs) initializes a fixed
+  height for new draws. Old ranked recipes resolve at founding, including
+  generator 2. [SeaArea](../shared/cosmograph/src/map/water.rs) bounds
+  submerged columns of the solid surface before water, refining mixed
+  regions first. Counts are for the current grid and founding conditions,
+  not later weather, edits, or the future sparse hierarchy in D1.
 
 - 2026-12-20: Recorded D1 and D2. Reproduced the lift, addressing and
   coupled-budget defects. Specified replacements across founding, active

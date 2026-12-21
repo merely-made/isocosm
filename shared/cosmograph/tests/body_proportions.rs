@@ -108,7 +108,7 @@ fn shorter_paid_bodies_can_stand_and_swing_without_changing_terrain() {
     use isometer_core::Yaw;
     let terrain = Founding { seed: 7, sites: 4, population: 8,
         map: Some(Layout::Grid(Grid { shape: "shape:plane".into(), width: 2, height: 2,
-            side: 768, elevation: [16,16], relief: [0,0], sea_per_mille: 0 })),
+            side: 768, elevation: [16,16], relief: [0,0], sea: cosmograph::map::Sea::Height { sea_height: 16 } })),
         ..Founding::default() }.generate().unwrap();
     let sim = Simulation::new(terrain, Execution::Individuals).unwrap();
     let volume = sim.volume(0, [350;2], [418;2], 16).unwrap();

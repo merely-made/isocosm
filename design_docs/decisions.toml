@@ -7907,6 +7907,14 @@ summary = "The round gives elapsed world time; a combat event's place in initiat
 draws_on = ["1267", "1270", "1277"]
 plans = ["one-product", "vtt-overlay"]
 
+[cases."1413"]
+title = "Suggest the elevation of a seed-chosen site"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "When no height is specified, suggest the smoothed elevation of a seed-chosen site."
+draws_on = ["1403"]
+plans = ["isometer-landscape"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8564,6 +8572,13 @@ source = "design_docs/2026-12-20_isometer_landscape_plan.md"
 area = "Presentation"
 summary = "Clear the followed creature's sightline locally. Preserve manual cuts, cover and knowledge limits."
 draws_on = ["1408"]
+
+[decisions."isometer-landscape D7"]
+title = "suggested sea height (2026-12-20), refines D5; promoted to case 1413"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Suggest a local height, independently of flooded area."
+draws_on = ["1413"]
 
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"

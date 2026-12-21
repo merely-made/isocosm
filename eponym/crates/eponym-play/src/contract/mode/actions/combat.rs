@@ -1,5 +1,5 @@
 use super::*;
-use crate::combat::{precision,resolve};
+use crate::combat::{precision, resolve, ResolvedStrike, StrikeOutcome};
 
 pub(super) fn action(session:&mut Session, mode:&ModeState, actions:&mut ActionState,
     actor:&PoseBinding, action:&Action, visible:&View) -> Result<String,String> {
@@ -44,29 +44,77 @@ pub(super) fn action(session:&mut Session, mode:&ModeState, actions:&mut ActionS
                     target.subject,target_record.document,target_pose.cell().map_err(debug)?,
                     &volume.ground(),&strikes,policy.rules)
             }.map_err(debug)?;
-            let receipts = injury(session,target.entity,result.harm,&result.severed_parts,wounds)?;
+            let receipts = injury(session,target.entity, Injury::Volley(&result.strikes, policy.rules.sever_threshold), wounds)?;
             Ok(format!("volley {:?}; harm {}\n{}",result.strikes,result.harm,receipts.join("\n")))
         },
         _=>Err("not a borrowed Eponym combat operation".into()),
     }
 }
 
-pub(super) fn injury(session:&mut Session, entity:Id, harm:u16, severed:&[PartId],
+pub(super) enum Injury<'a> {
+    Volley(&'a [ResolvedStrike], u16),
+    Fall(u16),
+}
+
+fn wounds(body: &cosmograph::schema::Entity, injury: Injury<'_>) -> Result<Vec<(Option<PartId>,u32)>,String> {
+    if !body.alive { return Err("Eponym wound target is dead".into()); }
+    let mut remaining = std::collections::BTreeMap::new();
+    let mut total = 0u64;
+    for (id,part) in body.living() {
+        let cells = cosmograph::anatomy::living_cells(body.extent(id),part);
+        total = total.checked_add(u64::from(cells)).ok_or("Eponym living cell count overflow")?;
+        remaining.insert(id,cells);
+    }
+    let loss = |harm:u16| (u128::from(total)*u128::from(harm)).div_ceil(100).min(u128::from(u32::MAX)) as u32;
+    let (strikes,threshold) = match injury {
+        Injury::Fall(harm) => return Ok((harm > 0).then(|| (None,loss(harm))).into_iter().collect()),
+        Injury::Volley(strikes,threshold) => (strikes,threshold),
+    };
+    let mut wounds = Vec::new();
+    for strike in strikes {
+        let StrikeOutcome::Hit {part,harm,..} = strike.outcome else {continue};
+        let Some(&left) = remaining.get(&part) else {return Err("Eponym strike names a stale part".into());};
+        let mut ancestor = body.parent_of(part);
+        let mut detached = false;
+        while let Some(parent) = ancestor {
+            if remaining.get(&parent) == Some(&0) { detached=true; break; }
+            ancestor = body.parent_of(parent);
+        }
+        if detached || left == 0 || harm == 0 {continue;}
+        let cells = if harm >= threshold && body.parent_of(part).is_some() {
+            left
+        } else {
+            loss(harm).min(left)
+        };
+        remaining.insert(part,left-cells);
+        wounds.push((Some(part),cells));
+    }
+    Ok(wounds)
+}
+
+pub(super) fn injury(session:&mut Session, entity:Id, injury:Injury<'_>,
     payments:&[Vec<DebitSelection>]) -> Result<Vec<String>,String> {
     let body = session.sim.state().population.get(entity).ok_or("Eponym wound target is absent")?;
-    let cells = if harm == 0 || !severed.is_empty() {0} else {
-        let living = body.living().try_fold(0u64,|all,(id,part)|all
-            .checked_add(u64::from(cosmograph::anatomy::living_cells(body.extent(id),part)))
-            .ok_or("Eponym living cell count overflow"))?;
-        let amount = living.checked_mul(u64::from(harm)).ok_or("Eponym harm cell count overflow")?
-            .div_ceil(100).max(1);
-        u32::try_from(amount).map_err(|e|e.to_string())?
-    };
-    let mut wounds:Vec<_> = severed.iter().map(|part|(Some(*part),u32::MAX)).collect();
-    if cells > 0 { wounds.push((None,cells)); }
-    if payments.len() != wounds.len() { return Err("Eponym wound payments must name every resolved native wound".into()); }
-    wounds.into_iter().zip(payments).map(|((part,cells),selections)| {
+    let wounds = wounds(body,injury)?;
+    if payments.len() != wounds.len() {return Err("Eponym wound payments must name every resolved native wound".into());}
+    if wounds.is_empty() {return Ok(Vec::new());}
+    let checkpoint = (wounds.len()>1).then(|| (session.sim.clone(),session.entries.len()));
+    let mut receipts = Vec::with_capacity(wounds.len());
+    for ((part,cells),selections) in wounds.into_iter().zip(payments) {
         let command = Command::Wound {entity,part,cells};
-        session.command(Command::Owned {command:Box::new(command),selections:selections.clone()})
-    }).collect()
+        match session.command(Command::Owned {command:Box::new(command),selections:selections.clone()}) {
+            Ok(receipt) => receipts.push(receipt),
+            Err(reason) => {
+                if let Some((before,len)) = checkpoint {
+                    session.sim=before;
+                    session.entries.truncate(len);
+                }
+                return Err(reason);
+            }
+        }
+    }
+    Ok(receipts)
 }
+
+#[cfg(test)]
+mod tests;

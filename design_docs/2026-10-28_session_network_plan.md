@@ -723,6 +723,12 @@ is append-only; represent replacements and forks explicitly.
 - 2026-11-12: `shared/wing-integration/tests/family_network/mesocosm.rs:38` does not compile under `cargo check --locked --all-targets` in that lock root: `LoopSettings` (Isocosm's own `continuation` crate) is missing the fields `condition` and `rounds`, so the test predates a change to that struct. Seen during the engine split's P4 relock (`89c2e207`); a lock cannot change a path crate, so it predates the relock, but it was read, not baselined at the earlier commit. The libraries check clean.
 
 ## Progress
+
+- **2026-12-20.** H7e. Direct debit preview and admission in
+  [commands](../shared/cosmograph/src/projects/debit/commands.rs)
+  now isolate simulation state rather than cloning the session log and
+  checkpoint vector for each injury. This does not change the format
+  or solve repeated prefixes in edition publications.
 - 2026-11-22. On one Mac, two Genet processes connected through separate
   development residents with owner-configured grants. The owner started
   the encounter, the ordinary player clicked a board landing and struck a

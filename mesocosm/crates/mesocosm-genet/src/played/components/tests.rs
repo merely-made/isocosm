@@ -26,7 +26,7 @@ fn native_with_body_count(body_count: u64) -> Session {
             side: 128,
             elevation: [16, 16],
             relief: [0, 0],
-            sea_per_mille: 0,
+            sea: cosmograph::map::Sea::Height { sea_height: 16 },
         })),
         ..Founding::default()
     }

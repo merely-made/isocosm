@@ -22,6 +22,8 @@ pub mod ecology;
 mod founding;
 pub(crate) mod translate;
 pub mod keymap;
+mod pointing;
+pub use pointing::PointOffers;
 mod loop_state;
 mod background;
 pub(crate) mod foreground;
@@ -49,11 +51,7 @@ impl Founded {
     }
     pub fn generated_with_affinity(seed: u64, population: u64,
         affinity: Option<cosmograph::rules::Affinity>) -> Result<Self, String> {
-        let grid = cosmograph::map::Grid {
-            width: 3,
-            height: 2,
-            ..cosmograph::map::Grid::drawn(seed)
-        };
+        let grid = cosmograph::map::Grid::drawn_region(seed, 3, 2)?;
         let genesis = cosmograph::Founding {
             seed,
             affinity,
@@ -334,10 +332,6 @@ impl Runtime {
     pub fn keyed(&self, press: &Press, context: &Context) -> Option<MesocosmIntent> {
         self.product().keyed(self.driver.world(), press, context)
     }
-    pub fn point(&mut self, pointed: &Pointed, context: &Context) -> Result<bool, InputRefusal> {
-        self.refresh();
-        self.driver.point(pointed, context)
-    }
     pub fn current(&self, pointed: &Pointed) -> Result<Pick, InputRefusal> { self.driver.current(pointed) }
     pub fn offer(&mut self, intent: MesocosmIntent) -> Result<(), InputRefusal> {
         self.refresh();
@@ -452,11 +446,7 @@ impl Runtime {
         if self.watched_critter().is_some() || self.product().lp.mode == Mode::Creative
             || !spatial.has_sight_source() { return Ok(visible); }
         let observer = self.critter().ok_or("marked sight requires the actual played observer")?;
-        let sighted = spatial.sight(&self.sim(), observer, &visible)?;
-        match sighted {
-            Some((site, sight)) => self.sighted_view(&site, &sight),
-            None => Err("marked sight source is missing".into()),
-        }
+        self.product().refine_sight(&self.sim(), observer, visible)
     }
 
     pub fn in_site(&self) -> Result<crate::perception::InSite, String> {

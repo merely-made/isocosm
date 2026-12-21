@@ -95,7 +95,12 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     let anchor = |site| read.cells.iter().find(|cell| cell.anchor && cell.site == site).map(cell_id);
     for route in &read.routes {
         if let (Some(from), Some(to)) = (anchor(route.from), anchor(route.to)) {
-            built.links.push((from, to, "route"));
+            let id = format!("route:{}", cosmograph::digest(route));
+            built.push(Item { id: id.clone(), card: card(format!("Route {} to {}", route.from, route.to),
+                vec![value("Ticks", route.travel), value("Account", route.description()),
+                    value("Source", &route.evidence.source)], &["route"]), actions: Vec::new() }, Vec::new());
+            built.links.push((from, id.clone(), "route"));
+            built.links.push((id, to, "destination"));
         }
     }
     Ok(built)
