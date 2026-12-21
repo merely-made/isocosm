@@ -23,8 +23,8 @@ members = [
 tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main", default-features = false }
 muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 hagiograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-sceno = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-scenomise = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+sceno = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
+scenomise = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
 sprigging = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
@@ -90,3 +90,14 @@ too_many_lines = "warn"
 
 [lints]
 workspace = true
+
+# Scenograph split overlap; removed once both donors retire their copies.
+[patch."https://github.com/merely-made/graphshell.git"]
+curation = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
+sceno = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
+sceno-backdrops = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
+scenotime = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
+
+[patch."https://github.com/merely-made/cambium.git"]
+scenograph = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
+scenomise = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
