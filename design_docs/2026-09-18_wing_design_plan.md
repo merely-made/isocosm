@@ -15870,6 +15870,19 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on 1051, 1228, 1229, 1398, 1400, 1401 · plans cosmograph-simplification, mesocosm-game, sim-execution · summary Choices and their consequences produce apparent tactics. Review does not prescribe the sequence or assume common interests.
 
+1422. **Seed an ecology that can keep going.**
+      2026-12-21. Asked how much of the initial web to arrange before evolution. Mark: "what is the initial loop that allows evolution to grow, right?" and "we don't have to create life, right? We don't have to do that. We can just start with a food web." On the basic mode: "generate creatures out of the catalog of traits and things that we have that make sense according to rules as a basic mode just to be able to test a lot of different variations." On the goal: "unexpected creatures, unexpected outcomes, unexpected interactions, unexpected distributions of population and unexpected ecologies and reliances."
+      Outcome: refines world.8 and applies world.5, world.11 and record.7. The basic mode generates living founders from traits under varied world conditions. A selected bestiary or an Earth-like catalogue can provide a different beginning. Play and the epoch boundary can produce adaptation and new dependencies. The target is detailed, configurable play, including worlds with magic. Starting from the origin of life or simulating alternative chemistries is not required.
+      Open idea, not a requirement: "we can also just like draw upon an aggregate scale game of Mordial even to seed life forms." Favourable sites could connect a local game to a generated world's history.
+
+      Links: area World generation · draws on 93, 179, 182, 1119, 1246, 1252, 1257, 1265, 1276, 1396, 1414, 1417, 1419, 1420 · plans mesocosm-game, sim, mordial · summary Seed living webs from a trait catalogue or a chosen starting ecology. Let world conditions and play shape how they continue.
+
+1423. **The bestiary supplies distinctive creatures, the world supplies ordinary life.**
+      2026-12-21. Asked who supplies the ecology omitted by a bestiary. Mark: "Add ordinary local life from the world’s rules, including species the book leaves out. Let the bestiary define the distinctive creatures."
+      Outcome: refines world.11 and applies world.8. Generate ordinary life appropriate to local conditions alongside the selected catalogue. Preserve the book's entries at the chosen date. Both participate in the same changing ecology.
+
+      Links: area World generation · draws on 1257, 1265, 1276, 1417, 1422 · plans one-product, mesocosm-game, sim · summary A bestiary defines the distinctive creatures. The world generates ordinary local life, including species omitted by the book.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

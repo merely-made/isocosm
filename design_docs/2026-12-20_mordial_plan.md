@@ -241,6 +241,13 @@ a trait pace in the receiving clock, not a permanent rhythm minigame. Do
 not invent a spent resource, descendant or lived history to fill a missing
 field. Preserve choice of a normal Mesocosm founding without this import.
 
+**Open idea from case 1422.** A world could identify places where local
+conditions favour a Mordial start. A played run there, or the aggregate
+resolution of such play, might supply founders at that place. Selection of
+those sites and automatic play are not settled. This is separate from the
+portable founder above. [Basic Mesocosm founding](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md#what-starts-a-world)
+can seed a web directly.
+
 **Done when** a run, designed copy and picture can be distinguished after
 transfer and reopening. Compare anatomy, feasible acts, pacing, inherited
 strategy and the shown provenance. Unknown versions or a missing catalogue

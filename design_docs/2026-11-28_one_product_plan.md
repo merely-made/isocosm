@@ -1,6 +1,7 @@
 # One product: Isocosm and its game modules
 
-**Status · 2026-12-20:** Mesocosm, Eponym and the rhythm game (working title
+**Status · 2026-12-21:** P5 covers ordinary life alongside the selected
+bestiary (1423). Mesocosm, Eponym and the rhythm game (working title
 Mordial) are Isocosm modules. Cases 1395–1398 refine the P9 replacements.
 The existing three Cargo workspaces describe today's tree, not a mandate
 for a workspace per module. These are plans, not evidence of integration.
@@ -273,17 +274,35 @@ Work: the sim's living members in the party's site are drawn on the map and
 move by their own minds as the clock runs; meeting one can open an encounter
 (P4). The 5e adapter already builds sheets from keyed bestiary records.
 Generate the chosen edition or modpack's bestiary at the requested world
-date (1276). At zero elapsed creature history, require each founder to
+date (1276). At zero elapsed creature history, require each bestiary founder to
 reproduce its published block. For a diverged member use the expressed
 body, traits and abilities as inputs to the edition's creature-building
 rules. Keep the source entry and edition revision for inspection.
+
+**Ordinary life (1423).** The world supplies ordinary species appropriate
+to local conditions, including those missing from the book. The selected
+bestiary supplies the distinctive creatures. Both draw from the same
+habitats and stocks. Grass can feed a resident and be grazed away without
+a monster entry. An ordinary animal can enter the same encounter as a
+bestiary resident under the campaign's rules.
+
+**Reading, not ruled.** Keep the source of each founding form. Where the
+book already specifies an ordinary animal, preserve its definition when
+filling that same population. Avoid counting it again as an independently
+generated source of food. A missing ecological fact can be supplied under
+world rules without replacing an authored ability or stat. A missing
+resource is a real constraint, not a reason to spawn food on demand.
 
 Done when: in P3's run, creatures the sim placed in the site are drawn,
 feed and move by the sim's tick, and are the same members the boundary review
 lists; one can be fought through P4. Compare the whole undrifted catalog
 against the pinned entries. For a lineage whose expressed capabilities have
 changed, verify the edition-derived actions and stats at that revision,
-including after save and reopen.
+including after save and reopen. With a book that omits ordinary pasture,
+check that grazers use locally generated plants. Remove the pasture and
+verify the lost supply. Include an ordinary species both sources describe
+and check its count and published stats. The supplemental draw must not
+introduce its own roster of distinctive monsters.
 
 ### P6. People who form a view of you
 
@@ -601,6 +620,12 @@ The earlier operational decisions follow.
 
 ## Findings
 
+- **2026-12-21 · P5.** The [5e monster table](../packs/5e-srd/monsters.toml)
+  contains 334 distinct entries, six of kind plant. The
+  [monster record](../crates/isocosm-system/src/bestiary.rs) has no
+  habitat, diet or reproduction fields. A faithful block alone cannot
+  establish the local web.
+
 **2026-12-20 · Contract checks.** Isolated calls to the
 [click check](../cosmograph-host/src/drive/input.rs) rejected the same
 selection at the next world revision. The [geography query](../crates/isocosm-native/src/native/reading/disclosure.rs)
@@ -644,6 +669,9 @@ and source inspection, not live table sessions.
   patch for the document session types shared by Webcue and Inker.
 
 ## Progress
+
+- 2026-12-21: P5 records 1423 and the shared population checks for the
+  selected book and ordinary local life. Integration remains open.
 
 - **2026-12-21 · continuation of the replacement handoff.** P9 is
   open across the portfolio below. Case 259, “Count only what runs”,

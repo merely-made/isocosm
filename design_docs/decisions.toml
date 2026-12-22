@@ -7982,6 +7982,22 @@ summary = "Choices and their consequences produce apparent tactics. Review does 
 draws_on = ["1051", "1228", "1229", "1398", "1400", "1401"]
 plans = ["cosmograph-simplification", "mesocosm-game", "sim-execution"]
 
+[cases."1422"]
+title = "Seed an ecology that can keep going"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Seed living webs from a trait catalogue or a chosen starting ecology. Let world conditions and play shape how they continue."
+draws_on = ["93", "179", "182", "1119", "1246", "1252", "1257", "1265", "1276", "1396", "1414", "1417", "1419", "1420"]
+plans = ["mesocosm-game", "mordial", "sim"]
+
+[cases."1423"]
+title = "The bestiary supplies distinctive creatures, the world supplies ordinary life"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "A bestiary defines the distinctive creatures. The world generates ordinary local life, including species omitted by the book."
+draws_on = ["1257", "1265", "1276", "1417", "1422"]
+plans = ["mesocosm-game", "one-product", "sim"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9228,6 +9244,20 @@ source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
 area = "Directing and play"
 summary = "Review can explain observed behavior without offering a joint tactic to equip."
 draws_on = ["1421"]
+
+[decisions."mesocosm-game D9"]
+title = "different beginnings for a living web (2026-12-21), refines world.8; promoted to case 1422"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "World generation"
+summary = "Vary worlds and draw compatible forms from traits in basic play. A selected catalogue offers a different beginning."
+draws_on = ["1422"]
+
+[decisions."mesocosm-game D10"]
+title = "ordinary life in a bestiary world (2026-12-21), refines world.11; promoted to case 1423"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "World generation"
+summary = "Supplement the selected bestiary with ordinary life from the world's rules."
+draws_on = ["1423"]
 
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
@@ -11310,8 +11340,8 @@ draws_on = ["412", "413", "414", "415", "1312", "1316"]
 title = "Founded lineages are drawn within what bodies allow"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Founded recipes are drawn by kingdom within bounds a world may widen; consumers graze and sense; each lineage founds at least six; others stay extentless."
-draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "sim-execution D46"]
+summary = "Generate a living web under the world's rules or supply a starting catalogue. Suitability and density govern founding."
+draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "sim-execution D46"]
 
 [statements."world.9"]
 title = "Places carry quality and alignment"
@@ -11331,5 +11361,5 @@ draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2",
 title = "What is written is what to generate"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Founders reproduce the selected bestiary. Chargen shapes lineages, relations and circumstances, including distant kin. Causes settle on demand and prepared suggestions belong to scenes."
-draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+summary = "World rules supply ordinary life alongside faithful bestiary founders. Chargen shapes lineages and ties. Causes settle on demand and suggestions belong to scenes."
+draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "1423", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]

@@ -311,7 +311,7 @@ three design docs that cite it. The record holds the words.
 | 1155 | Stricter per-head ratios, then the seed bank, answer the grazer overshoot; reordered later the same day. | none |
 | 1159 | Ecology order: stems and reach, a persistence test over bodies, body-derived maintenance, heritable traits with deep time, learning, then dormancy and the rest. | [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md) |
 | 1166 | The coarse step starts after rates follow mass and the web passes its two-year bar. | [one product](2026-11-28_one_product_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
-| 1173 | The recovery run passes when every diet keeps a resident in the 2x2 footprint, patch losses returning natively within six months; patch is a site; the imposed Kill is declared. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1173 | The recovery run passes when every diet keeps a resident in the 2x2 footprint, patch losses returning natively within six months; patch is a site; the imposed Kill is declared. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md) |
 | 1189 | After the rerun failed every seed, seed banks (S10.2) come next, opening with a measured assessment. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1191 | A patch loss held elsewhere until a global loss reads held elsewhere, then global. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1192 | Dormancy is built as S10.2 says beside a control; the consumer limit follows, measured with it on. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
@@ -348,7 +348,7 @@ three design docs that cite it. The record holds the words.
 | 1399 | Reproduction transmits biological variation. What the player did determines available deliberate choices. | [biological continuity](2026-12-13_biological_continuity_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 1402 | Each subclade can specialize its template. Mutation within a template need not create a branch. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1404 | A mixed child keeps both parents' ancestry but follows shared template edits and priorities until branching. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
-| 1420 | Physical properties can enable an incidental interaction before a specialization evolves. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1420 | Physical properties can enable an incidental interaction before a specialization evolves. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Bodies and anatomy
 
@@ -678,6 +678,8 @@ three design docs that cite it. The record holds the words.
 | 1414 | Set the density of suitable habitat at founding and show the resulting population. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1416 | Population scales with usable area, not the number of sites. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1417 | Land and water change the mix of life through each lineage's own requirements. A lineage can have zero founders. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1422 | Seed living webs from a trait catalogue or a chosen starting ecology. Let world conditions and play shape how they continue. | [mordial](2026-12-20_mordial_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1423 | A bestiary defines the distinctive creatures. The world generates ordinary local life, including species omitted by the book. | [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -742,7 +744,7 @@ three design docs that cite it. The record holds the words.
 | 1168 | The rendered area, and so the near tier, is bounded by the largest window measured inside 16.7 ms on the matched fixture. | none |
 | 1227 | A player's persona is their dramatis identity, minted if absent; bonds and regard key to it across worlds. | [sim host](2026-11-12_sim_host_brief.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1247 | Mesocosm runs to sapience and culture; civilisations are Eponym's and the VTT's, reached by inheritance. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1265 | Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body. | [one product](2026-11-28_one_product_plan.md) |
+| 1265 | Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body. | [one product](2026-11-28_one_product_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1268 | The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1341 | A repeated phrase checks the descendant’s current senses and living functions at each toggle. | [mordial](2026-11-15_mordial_brief.md), [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1343 | Isocosm and Soothsayer use one account of everyday action with different settings and play. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |

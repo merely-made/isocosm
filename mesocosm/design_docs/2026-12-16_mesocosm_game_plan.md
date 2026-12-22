@@ -1,6 +1,6 @@
 # Mesocosm: what you do, and what must be on
 
-**Status · 2026-12-21:** The living-world checks below are part of ordinary New World, including offscreen consequences. D8 separates learned responses from apparent coordination. These are targets.
+**Status · 2026-12-21:** D8 separates learned responses from apparent coordination. D9–D10 specify what New World seeds and what the ecology must do for itself. The living-world checks below are targets, including offscreen consequences.
 
 **Status:** 2026-12-16: in progress. The main loop is on by default in new
 worlds and the window shows what it does. Ground and creatures cast shadows.
@@ -54,6 +54,14 @@ reasoning.
 
   Links: area Directing and play · draws on 1421 · summary Review can explain observed behavior without offering a joint tactic to equip.
 
+- **D9, different beginnings for a living web (2026-12-21), refines world.8; promoted to case 1422.** Mark: "We can just start with a food web. We can just seed food webs." On the target: "I just think we have to do a detailed simulation, right? That is functional." And: "we should think of it in terms of gameplay conventions that make sense and that assemble together, create the type of behavior that is detailed and deep and also interactable and configurable".
+
+  Links: area World generation · draws on 1422 · summary Vary worlds and draw compatible forms from traits in basic play. A selected catalogue offers a different beginning.
+
+- **D10, ordinary life in a bestiary world (2026-12-21), refines world.11; promoted to case 1423.** Mark: "Add ordinary local life from the world’s rules, including species the book leaves out. Let the bestiary define the distinctive creatures."
+
+  Links: area World generation · draws on 1423 · summary Supplement the selected bestiary with ordinary life from the world's rules.
+
 ## What you do
 
 You carry a family line through a living world. You never drive an animal. You
@@ -76,6 +84,39 @@ learned, and how far it trusts you.
    Keep a form, change it or branch it. Preview the resulting animal, what it
    can do and what it costs before committing.
 6. **The next round starts in the world you changed.**
+
+## What starts a world
+
+**D9.** Basic play starts with life. The world supplies conditions and
+rules; the trait catalogue supplies ways of making a living. Draw creatures
+and found their populations on suitable ground or in suitable water.
+Let the player inspect and vary the conditions, forms, density and elapsed
+history. A new seed varies the draw within those settings. Changing what
+the world allows changes the worldset.
+
+Choosing a starting ecology is separate from choosing the rules of play.
+An Earth-like catalogue and an edition bestiary are examples of different
+sources. In a bestiary world the book supplies the distinctive creatures
+as written at the chosen date. Local conditions and world rules supply
+ordinary life even when omitted from the book (D10). Both can change
+over generations. See [the edition contract](../../design_docs/2026-11-28_one_product_plan.md#p5-the-ecology-on-the-map)
+and [the optional Mordial founder](../../design_docs/2026-12-20_mordial_plan.md#e-a-founder-not-a-screenshot).
+These are design choices, not claims that those catalogues or transfers ship.
+
+**Reading, not ruled.** In New World, distinguish what the rules permit
+from what has happened. At founding, show how a population could feed,
+where it could reproduce and which requirements lack a source. After
+elapsed time, show who actually supplied whom, which populations renewed
+themselves, where they spread and which disappeared. Leave a missing
+source visible. A player can change a condition or a founder and compare
+the resulting web. A preview must not age the chosen starting population.
+
+**Done when** changing the environment with the same forms can change who
+can establish, and changing traits in the same environment can open a
+different relationship. Inspect the cause in both cases. A world with
+zero elapsed creature history remains distinct from its evolved future.
+Save and resume preserve those distinctions. Check actual population
+renewal under [S9](2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies).
 
 ## What a lineage keeps
 
@@ -121,7 +162,9 @@ without requiring colony management. A lineage organized as a collective
 can have collective controls. Advice, practice and inherited ability remain
 distinct even when they produce similar behaviour.
 
-**Open, not ruled.** Mark raised player custody and reuse of learning:
+**Open, not ruled: reuse across lineages.** Case 1265 already places
+the character's learned habits in the player's hands. Mark raised
+another use:
 "that data being yours and yours to do with and yours to seed other
 lineages with possibly in the future". Seeding another lineage from player
 demonstrations is distinct from natural imitation (1053) and a travelling
@@ -272,6 +315,9 @@ the accounts. Confirm that an autonomous body can still decline a request.
   found one at its first try.
 
 ## Progress
+
+- 2026-12-21: D9–D10 distinguish starting ecologies and ordinary local
+  life from the processes that sustain them. New World coverage remains open.
 
 - 2026-12-21: D8 records the review boundary. Pursuit and exposure have
   [execution checks](2026-10-28_sim_execution_plan.md#e6a-charge-the-work-that-actually-happens).
