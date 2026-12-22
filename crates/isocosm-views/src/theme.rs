@@ -40,7 +40,8 @@ fn overlay_stack_css() -> String {
 }
 
 pub fn board_css() -> String {
-    let mut css = r#"
+    let mut css = String::from(
+        r#"
 .app {
     position: relative;
     width: 100%;
@@ -254,7 +255,11 @@ pub fn board_css() -> String {
     height: 16px;
     clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
 }
-
+"#,
+    );
+    css.push_str(&tile_kind_css(BASE_TILE_KINDS));
+    css.push_str(
+        r#"
 .tile-face { position: absolute; }
 .tile-face-left { background-color: #355f2b; }
 .tile-face-right { background-color: #294d27; }
@@ -322,10 +327,7 @@ pub fn board_css() -> String {
 
 .btn-attack { background-color: #5a2b2b; color: #ffd9d9; }
 .btn-attack:hover { background-color: #7a3a3a; }
-"#
-    .replace(
-        "/* @tile-kinds: generated from BASE_TILE_KINDS, see tile_kind_css. */",
-        &tile_kind_css(BASE_TILE_KINDS),
+"#,
     );
     css.push_str(&tokens::voxel_token_css());
     css.push_str(crate::look::LOOK_CSS);

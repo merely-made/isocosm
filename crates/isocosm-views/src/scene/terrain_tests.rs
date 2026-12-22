@@ -6,7 +6,7 @@ use isometer_core::ground::{BRICK, Ground};
 use isocosm_core::{MapDocument, TileKindId};
 
 use crate::demo::{demo_map, synth_map};
-use crate::theme::{board_css, tile_kind_colour};
+use crate::theme::{BASE_TILE_KINDS, TILE_TINTS, board_css, tile_kind_colour};
 
 fn material_at(ground: &Ground, at: [i32; 3]) -> u8 {
     let key = [
@@ -132,6 +132,25 @@ fn the_palette_carries_the_stylesheets_colours() {
         Some([0.0, 0.0, 0.0]),
         "entry 0 is unknown"
     );
+}
+
+#[test]
+fn the_tile_kinds_cascade_over_the_swatch_and_under_the_tints() {
+    let css = board_css();
+    let at = |selector: &str| {
+        css.find(&format!("\n{selector} {{"))
+            .unwrap_or_else(|| panic!("no {selector} rule"))
+    };
+    for (kind, _, alt) in BASE_TILE_KINDS {
+        let rule = at(&format!(".tile-{kind}"));
+        let last = alt.map_or(rule, |_| at(&format!(".tile-{kind}.alt")));
+        assert!(at(".swatch") < rule, "the {kind} swatch loses its colour");
+        assert!(last < at(".tile:hover"), "{kind} hides the hover tint");
+        for (tint, _) in TILE_TINTS {
+            let tint = css.find(&format!(".{tint} {{")).expect("a tint rule");
+            assert!(last < tint, "{kind} hides a state tint");
+        }
+    }
 }
 
 #[test]
