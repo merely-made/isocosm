@@ -15883,6 +15883,19 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1257, 1265, 1276, 1417, 1422 · plans one-product, mesocosm-game, sim · summary A bestiary defines the distinctive creatures. The world generates ordinary local life, including species omitted by the book.
 
+1424. **A selected bestiary is a pool, not a census.**
+      2026-12-21. Asked whether choosing a book guarantees that each kind lives somewhere in this world. Mark: "Treat the book as a pool. Draw a fitting subset for this world, let me require particular kinds, and flag anything that can’t live here."
+      Outcome: refines world.11 and applies world.5 and world.8. Keep the full catalogue available. Distinguish the chosen sources, the kinds required by the founder and the populations the world can support. Fidelity at the chosen date does not require stocking every entry.
+      Design question from Mark: "shouldn't the number of lineages be a function of the variety of habitats in the world? like, if we're going to have endemic populations, shouldn't we be thinking about richness regionally rather than globally?"
+
+      Links: area World generation · draws on 1255, 1265, 1276, 1417, 1419, 1422, 1423 · plans one-product, mesocosm-game, sim · summary Found a fitting subset of a selected bestiary. Allow required kinds and report incompatibilities.
+
+1425. **Found established ranges even at zero elapsed history.**
+      2026-12-21. Asked whether two isolated islands with matching habitats can already have distinct natives at the chosen date. Mark: "Start with established regional ranges. Isolated islands can already have distinct natives, while good dispersers may be widespread. Don’t invent a log of past events."
+      Outcome: refines world.8 and applies world.5 and world.11. Found where a population lives as a fact of the starting world. Habitat, isolation and the organism's means of dispersal matter at founding. Neither a simulated migration nor a fictitious event is needed to justify the range. Published forms at the chosen date still follow 1276.
+
+      Links: area World generation · draws on 72, 394, 1255, 1276, 1416, 1417, 1419, 1422, 1424 · plans one-product, isometer-landscape, mesocosm-game, sim · summary Found established regional ranges. Isolated places can have distinctive natives at the start without inventing past events.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

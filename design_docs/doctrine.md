@@ -1467,25 +1467,27 @@ Links: draws on 412, 413, 414, 415, 1312, 1316 · summary Earth is matter: carvi
 
 ### World 8. Founded lineages are drawn within what bodies allow
 
-The basic mode seeds a living web from the trait catalogue under the
-world's conditions. Its members must have ways to draw on their environment
-and renew life. Which relationships form and persist depends on what happens.
-An Earth-like catalogue or a bestiary can supply a different starting ecology
-(World 11). Neither chemical origins nor a game of Mordial is required.
-For bodied worlds, flora and fauna draw recipes by kingdom, reproduce in
-one root cell and draw a life history the body supports. Myco and micro
+Basic play seeds a living web from traits under the world's conditions.
+Life needs ways to draw on its environment and renew itself. Relationships
+develop in play. An Earth-like catalogue or bestiary can supply another
+beginning (World 11). Neither chemical origins nor Mordial is required.
+At the chosen date populations have established ranges, even at zero
+elapsed history. Isolated places can have distinct natives and good
+dispersers can be widespread. Do not invent events to explain the ranges.
+Density follows suitable area. A lineage without habitat can be absent.
+The floor is six per founded line, down to one for a player's designed
+rarity. In bodied worlds flora and fauna draw recipes by kingdom, reproduce
+in one root cell and draw a life history the body supports. Myco and micro
 become territories and surfaces. The world can widen the bounds on variance,
 absence and riff odds. Generated consumers graze and carry living sense
-tissue. Density follows suitable area. A lineage without habitat can be
-absent. The founding floor is six for a founded line, down to one for a
-player's designed rarity. Extentless bodies remain a scale control.
+tissue. Extentless bodies remain a scale control.
 
 *Open:* the generator's web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
 and the consumer sensing requirement in D46 and BO18.
 
-Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, sim-execution D46 · summary Generate a living web under the world's rules or supply a starting catalogue. Suitability and density govern founding.
+Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, sim-execution D46 · summary Found a living web with established regional ranges. Habitat, dispersal and density govern settlement.
 
-*Refined 2026-12-21 from case 1422. Mark: "We can just start with a food web."*
+*Refined 2026-12-21 from case 1425. Mark: "Start with established regional ranges. Isolated islands can already have distinct natives, while good dispersers may be widespread. Don’t invent a log of past events."*
 
 ### World 9. Places carry quality and alignment
 
@@ -1527,10 +1529,11 @@ start world is a modded, shared world!").*
 Write schemas, grammars, bounds and rules to generate dialogue, towns,
 people, assets and animation for each world. Animation varies by ability,
 action and edition. Tables author by assertion (Schema 1, World 5).
-In a bestiary world the selected book defines the distinctive creatures.
-World rules generate ordinary local life, including species the book omits.
-At the chosen date bestiary entries reproduce their edition or modpack
-blocks. After drift the edition derives blocks from expressed capabilities.
+The selected bestiary is a pool of distinctive creatures. Draw a fitting
+subset, allow required kinds and flag what cannot live here. World rules
+supply ordinary local life, including species the book omits. At the chosen
+date the full catalogue reproduces the edition or modpack blocks. After
+drift the edition derives blocks from expressed capabilities.
 A taken resident brings editable ties and history. Edition choices guide
 new characters, relations, circumstances and hooks. Chargen may admit a new
 heritable lineage in play, a last survivor or an arrival with distant kin.
@@ -1542,9 +1545,9 @@ Earlier events resolve independently. History changes follow World 5 and Record 
 *Open:* peopled regions, dialogue from knowledge and motives, animation
 and [founding ordinary life alongside a bestiary](2026-11-28_one_product_plan.md#p5-the-ecology-on-the-map).
 
-Links: draws on 1030, 1134, 1138, 1256, 1276, 1287, 1288, 1289, 1294, 1423, schema.1, world.4, world.5, world.10, vtt.5 · summary World rules supply ordinary life alongside faithful bestiary founders. Chargen shapes lineages and ties. Causes settle on demand and suggestions belong to scenes.
+Links: draws on 1030, 1134, 1138, 1256, 1276, 1287, 1288, 1289, 1294, 1423, 1424, schema.1, world.4, world.5, world.10, vtt.5 · summary Draw fitting bestiary founders alongside ordinary local life. Chargen shapes lineages and ties. Causes settle on demand and suggestions belong to scenes.
 
-*Refined 2026-12-21 from case 1423. Mark: "Let the bestiary define the distinctive creatures."*
+*Refined 2026-12-21 from case 1424. Mark: "Treat the book as a pool. Draw a fitting subset for this world, let me require particular kinds, and flag anything that can’t live here."*
 
 ## Organs: glyphs, impresa, hagiograph
 

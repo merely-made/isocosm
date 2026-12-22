@@ -610,7 +610,7 @@ three design docs that cite it. The record holds the words.
 | 391 | Neighbouring sites meet through edge profiles: a top-down skeleton gives coarse facts, and each adjacency's boundary profile is computed identically from shared facts. | none |
 | 392 | Isocosm owns the lift from site to volume (skeleton, edge profiles, lift, derived places); isoscape keeps founding presets; the sim depends on no render crate. (amended by 393) | [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 393 | The terrain models (relief, detail noise, cavity shapes) live in Isocosm as verb-free modules; isometer-core keeps only the Terrain trait and Ground. | none |
-| 394 | A site's skeleton is keyed entries in its conditions (elevation, relief, water level by default), named by the world's rules; Site's shape is unchanged. | none |
+| 394 | A site's skeleton is keyed entries in its conditions (elevation, relief, water level by default), named by the world's rules; Site's shape is unchanged. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 396 | The lift works in power-of-two-sized chunks from the start, taking a chunk key and cell size, so a site costs only what is lifted. | none |
 | 399 | SP1's seeded draws are scale-free (grids 2x2 to 16x16, site sides 256 to 2,048 base units), choosing no product default until a game founds. | none |
 | 400 | A lifted site gives its skeleton back exactly where it can: mean surface equals its elevation, water fills to its level, relief bounds interior detail. | none |
@@ -674,12 +674,14 @@ three design docs that cite it. The record holds the words.
 | 1294 | A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1316 | Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1403 | The founder controls sea height. The world reports the flooded area. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
-| 1413 | When no height is specified, suggest the smoothed elevation of a seed-chosen site. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
+| 1413 | When no height is specified, suggest the smoothed elevation of a seed-chosen site. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1414 | Set the density of suitable habitat at founding and show the resulting population. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1416 | Population scales with usable area, not the number of sites. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1417 | Land and water change the mix of life through each lineage's own requirements. A lineage can have zero founders. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1422 | Seed living webs from a trait catalogue or a chosen starting ecology. Let world conditions and play shape how they continue. | [mordial](2026-12-20_mordial_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
-| 1423 | A bestiary defines the distinctive creatures. The world generates ordinary local life, including species omitted by the book. | [one product](2026-11-28_one_product_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1423 | A bestiary defines the distinctive creatures. The world generates ordinary local life, including species omitted by the book. | [one product](2026-11-28_one_product_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1424 | Found a fitting subset of a selected bestiary. Allow required kinds and report incompatibilities. | [one product](2026-11-28_one_product_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1425 | Found established regional ranges. Isolated places can have distinctive natives at the start without inventing past events. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 

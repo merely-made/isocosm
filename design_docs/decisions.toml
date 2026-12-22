@@ -7998,6 +7998,22 @@ summary = "A bestiary defines the distinctive creatures. The world generates ord
 draws_on = ["1257", "1265", "1276", "1417", "1422"]
 plans = ["mesocosm-game", "one-product", "sim"]
 
+[cases."1424"]
+title = "A selected bestiary is a pool, not a census"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Found a fitting subset of a selected bestiary. Allow required kinds and report incompatibilities."
+draws_on = ["1255", "1265", "1276", "1417", "1419", "1422", "1423"]
+plans = ["mesocosm-game", "one-product", "sim"]
+
+[cases."1425"]
+title = "Found established ranges even at zero elapsed history"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Found established regional ranges. Isolated places can have distinctive natives at the start without inventing past events."
+draws_on = ["72", "394", "1255", "1276", "1416", "1417", "1419", "1422", "1424"]
+plans = ["isometer-landscape", "mesocosm-game", "one-product", "sim"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9258,6 +9274,20 @@ source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
 area = "World generation"
 summary = "Supplement the selected bestiary with ordinary life from the world's rules."
 draws_on = ["1423"]
+
+[decisions."mesocosm-game D11"]
+title = "choosing a source and requiring a kind (2026-12-21), refines world.11; promoted to case 1424"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "World generation"
+summary = "Let the founder require particular kinds from a bestiary. Show which cannot live here."
+draws_on = ["1424"]
+
+[decisions."mesocosm-game D12"]
+title = "established ranges (2026-12-21), refines world.8; promoted to case 1425"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "World generation"
+summary = "A starting range is a fact of the world even at zero elapsed history."
+draws_on = ["1425"]
 
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
@@ -11340,8 +11370,8 @@ draws_on = ["412", "413", "414", "415", "1312", "1316"]
 title = "Founded lineages are drawn within what bodies allow"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Generate a living web under the world's rules or supply a starting catalogue. Suitability and density govern founding."
-draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "sim-execution D46"]
+summary = "Found a living web with established regional ranges. Habitat, dispersal and density govern settlement."
+draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "1425", "sim-execution D46"]
 
 [statements."world.9"]
 title = "Places carry quality and alignment"
@@ -11361,5 +11391,5 @@ draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2",
 title = "What is written is what to generate"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "World rules supply ordinary life alongside faithful bestiary founders. Chargen shapes lineages and ties. Causes settle on demand and suggestions belong to scenes."
-draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "1423", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+summary = "Draw fitting bestiary founders alongside ordinary local life. Chargen shapes lineages and ties. Causes settle on demand and suggestions belong to scenes."
+draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "1423", "1424", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]

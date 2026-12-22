@@ -1,6 +1,6 @@
 # Mesocosm: what you do, and what must be on
 
-**Status · 2026-12-21:** D8 separates learned responses from apparent coordination. D9–D10 specify what New World seeds and what the ecology must do for itself. The living-world checks below are targets, including offscreen consequences.
+**Status · 2026-12-21:** D8 separates learned responses from apparent coordination. D9–D12 specify the starting ecology, sources and regional ranges. The living-world checks below are targets, including offscreen consequences.
 
 **Status:** 2026-12-16: in progress. The main loop is on by default in new
 worlds and the window shows what it does. Ground and creatures cast shadows.
@@ -62,6 +62,14 @@ reasoning.
 
   Links: area World generation · draws on 1423 · summary Supplement the selected bestiary with ordinary life from the world's rules.
 
+- **D11, choosing a source and requiring a kind (2026-12-21), refines world.11; promoted to case 1424.** Mark: "Treat the book as a pool. Draw a fitting subset for this world, let me require particular kinds, and flag anything that can’t live here."
+
+  Links: area World generation · draws on 1424 · summary Let the founder require particular kinds from a bestiary. Show which cannot live here.
+
+- **D12, established ranges (2026-12-21), refines world.8; promoted to case 1425.** Mark: "Start with established regional ranges. Isolated islands can already have distinct natives, while good dispersers may be widespread. Don’t invent a log of past events."
+
+  Links: area World generation · draws on 1425 · summary A starting range is a fact of the world even at zero elapsed history.
+
 ## What you do
 
 You carry a family line through a living world. You never drive an animal. You
@@ -98,14 +106,28 @@ Choosing a starting ecology is separate from choosing the rules of play.
 An Earth-like catalogue and an edition bestiary are examples of different
 sources. In a bestiary world the book supplies the distinctive creatures
 as written at the chosen date. Local conditions and world rules supply
-ordinary life even when omitted from the book (D10). Both can change
-over generations. See [the edition contract](../../design_docs/2026-11-28_one_product_plan.md#p5-the-ecology-on-the-map)
+ordinary life even when omitted from the book (D10). Choose a book to
+make the whole catalogue available. Draw a fitting subset for this world.
+The founder can require particular kinds and see what cannot live here
+(D11). Both ordinary and distinctive creatures can change over generations.
+See [the edition contract](../../design_docs/2026-11-28_one_product_plan.md#p5-the-ecology-on-the-map)
 and [the optional Mordial founder](../../design_docs/2026-12-20_mordial_plan.md#e-a-founder-not-a-screenshot).
 These are design choices, not claims that those catalogues or transfers ship.
 
-**Reading, not ruled.** In New World, distinguish what the rules permit
-from what has happened. At founding, show how a population could feed,
-where it could reproduce and which requirements lack a source. After
+**D12.** Found populations with established ranges. Isolation can make
+the native life of two equally suitable places different on opening day.
+A form that can cross the divide may be widespread. These are starting
+facts. The history the player asks to run begins from them.
+
+**Reading, not ruled.** In New World, compare places by what can live
+there, which populations actually live there, and what they share.
+Two regions with 20 lineages each have 22 between them if they share
+18, or 36 if they share four. Show where each kind is established and
+what limits its range. Do not infer endemism from what a player has seen.
+Density sets members per suitable area, not a quota of kinds per region.
+
+At founding, show how a population could feed, where it could reproduce
+and which requirements lack a source. After
 elapsed time, show who actually supplied whom, which populations renewed
 themselves, where they spread and which disappeared. Leave a missing
 source visible. A player can change a condition or a founder and compare
@@ -114,9 +136,11 @@ the resulting web. A preview must not age the chosen starting population.
 **Done when** changing the environment with the same forms can change who
 can establish, and changing traits in the same environment can open a
 different relationship. Inspect the cause in both cases. A world with
-zero elapsed creature history remains distinct from its evolved future.
-Save and resume preserve those distinctions. Check actual population
-renewal under [S9](2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies).
+zero elapsed creature history can have distinct island natives and a
+widespread lineage shared by both islands. Show both distributions on
+reopening without adding migration, divergence or other events to the
+record. Check actual population renewal under
+[S9](2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies).
 
 ## What a lineage keeps
 
@@ -315,6 +339,9 @@ the accounts. Confirm that an autonomous body can still decline a request.
   found one at its first try.
 
 ## Progress
+
+- 2026-12-21: D11–D12 distinguish the catalogue, required kinds and
+  established ranges. The founding controls and range checks remain open.
 
 - 2026-12-21: D9–D10 distinguish starting ecologies and ordinary local
   life from the processes that sustain them. New World coverage remains open.

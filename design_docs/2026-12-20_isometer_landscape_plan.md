@@ -2,8 +2,8 @@
 
 **Status · 2026-12-21:** in progress for the Isocosm table, Mesocosm and Eponym.
 Playable scale, memory priority, terrain inhabitants, a shared 3D look,
-sea height and a local follow cut are ruled. The replacements below are
-engineering recommendations.
+sea height, a local follow cut and established regional ranges are ruled.
+The replacements below are engineering recommendations.
 
 ## Decisions
 
@@ -126,6 +126,16 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-21 · Regional structure.** [Grid::smooth_at](../shared/cosmograph/src/map/grid.rs)
+  averages independent site draws over the centre and four neighbours on
+  an interior plane. Two sites three steps apart along a row share none
+  of those inputs. Across 32 east-west lines of 4,096 sites (four per
+  full-span plane, seeds 0 to 7, revision `69b73189`), mean within-line
+  elevation correlation at one, two and three sites was 0.401, 0.198 and
+  0.003. Relief gave 0.400, 0.199 and −0.002. These are founding site
+  conditions, not individual voxel heights. Finer surface detail cannot
+  supply the missing regional structure to [settlement](../shared/cosmograph/src/generate/density.rs).
 
 - **2026-12-21.** The D1 span hit three independent enumerations:
   [grid layout](../shared/cosmograph/src/map/grid.rs), one inert entity
@@ -387,13 +397,22 @@ collision and traversal deep underground and high above the datum.
   actual folded-edge transform; for authored connections index explicit
   exceptions. Bound chart expansion by demand. Preserve each world's
   native topology instead of forcing every shape into one global cube.
-- **Large-scale coherence.** Generate regional elevation, drainage,
-  climates, settlement and population
-  distributions at founding scale, then refine them deterministically.
-  Allocate exact regional totals as child quotas where required; reconcile
-  boundary flows and edge heights by canonical shared keys. Never change
-  a committed fact on opening the next region. Water coverage is never
-  such a quota (D5).
+- **Large-scale coherence.** Replace the independent site draws as the
+  source of regional relief. Use features in world coordinates at scales
+  specified by the worldset. A divide, receiving basin, outlet and
+  prevailing moisture supply must agree across a site boundary. Resolve
+  shared crossings, drainage direction and seasonal input bounds by
+  stable edge keys on the world's topology. Refine local relief within
+  those facts. A downstream query cannot require loading the entire
+  catchment. Check a basin across a seam from both sides and change
+  the upstream supply without rerolling the land.
+- **Starting ranges (1425).** Give [Cosmograph](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
+  the same conditions and crossings used to refine the ground. It owns
+  suitability, dispersal and the established populations. Neither the
+  rendering page nor a sampling bin is a population boundary. Allocate
+  exact population totals to children on refinement. Opening a page in
+  a different order cannot change a range, create a member or advance
+  time. Water coverage is never a quota (D5).
 - **Sea height (D5).** Let the founder set a signed height relative to
   the world's datum, shown in world units. Store the resolved height in
   base units with the generator version. Use it to initialize site water
@@ -939,6 +958,10 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-21 · B.** Measured the reach of the current site generator.
+  Regional relief, drainage and the connection to founding ranges (1425)
+  remain open. Addressing the full span does not establish these.
 
 - **2026-12-21 · Cliff accounting.** [Cliff totals](../shared/isometer/crates/isometer-space/src/lift/cliff.rs)
   were walking 4,095 × 8,192 positions per cliff on a full-size site.

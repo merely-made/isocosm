@@ -1,7 +1,7 @@
 # One product: Isocosm and its game modules
 
-**Status · 2026-12-21:** P5 covers ordinary life alongside the selected
-bestiary (1423). Mesocosm, Eponym and the rhythm game (working title
+**Status · 2026-12-21:** P5 and P7 distinguish a source catalogue from
+its residents and their ranges (1423–1425). Mesocosm, Eponym and the rhythm game (working title
 Mordial) are Isocosm modules. Cases 1395–1398 refine the P9 replacements.
 The existing three Cargo workspaces describe today's tree, not a mandate
 for a workspace per module. These are plans, not evidence of integration.
@@ -273,11 +273,16 @@ from live state and keep those subjects through encounter and review.
 Work: the sim's living members in the party's site are drawn on the map and
 move by their own minds as the clock runs; meeting one can open an encounter
 (P4). The 5e adapter already builds sheets from keyed bestiary records.
-Generate the chosen edition or modpack's bestiary at the requested world
-date (1276). At zero elapsed creature history, require each bestiary founder to
+Make every entry of the chosen edition or modpack available at the requested
+world date (1276). At zero elapsed creature history, require each bestiary founder to
 reproduce its published block. For a diverged member use the expressed
 body, traits and abilities as inputs to the edition's creature-building
 rules. Keep the source entry and edition revision for inspection.
+
+**Selection (1424).** Draw a fitting subset from the selected sources.
+The founder can require kinds. Report a kind the world cannot support
+separately from a suitable kind that was not drawn. A published form
+such as an age of a dragon need not have a separate founding population.
 
 **Ordinary life (1423).** The world supplies ordinary species appropriate
 to local conditions, including those missing from the book. The selected
@@ -302,7 +307,10 @@ including after save and reopen. With a book that omits ordinary pasture,
 check that grazers use locally generated plants. Remove the pasture and
 verify the lost supply. Include an ordinary species both sources describe
 and check its count and published stats. The supplemental draw must not
-introduce its own roster of distinctive monsters.
+introduce its own roster of distinctive monsters. Select a book, leave a
+suitable kind undrawn and verify its block without creating a resident.
+Require it and verify its population after reopening. Require a kind whose
+needs cannot be met and verify the reported unmet condition.
 
 ### P6. People who form a view of you
 
@@ -400,7 +408,11 @@ settings and stay inside the remaining bounds while drawing different content.
 Reopen the worldset without a seed and refuse incompatible edition bounds
 before founding a campaign. Verify that the chosen start date and bestiary
 can give the table its published creatures without running them through
-prior ecological history (1276).
+prior ecological history (1276). Keep the selected sources and required
+kinds distinct from the populations of a particular draw (1424). Reopen
+a zero-history campaign with established native ranges (1425). Verify
+distinct local kinds and a shared widespread kind, original published
+forms and an unchanged record of elapsed events.
 
 ### P8. Live poses on the board
 
@@ -669,6 +681,9 @@ and source inspection, not live table sessions.
   patch for the document session types shared by Webcue and Inker.
 
 ## Progress
+
+- 2026-12-21: P5 and P7 distinguish catalogue fidelity, required kinds
+  and established ranges (1424–1425). The campaign checks remain open.
 
 - 2026-12-21: P5 records 1423 and the shared population checks for the
   selected book and ordinary local life. Integration remains open.
