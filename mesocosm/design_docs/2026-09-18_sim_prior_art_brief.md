@@ -1,6 +1,6 @@
 # Prior art for the simulator
 
-**Date:** 2026-09-18. [Geography sources checked 2026-12-21](#geography-from-the-world-to-a-site), [propagation measured 2026-12-22](#incremental-connectivity-and-timed-transfers).
+**Date:** 2026-09-18. [Geography sources checked 2026-12-21](#geography-from-the-world-to-a-site), [propagation](#incremental-connectivity-and-timed-transfers) and [inhabited geography](#inhabited-geography) measured 2026-12-22.
 
 *Names, 2026-10-30 (wing design record, cases 1036 and 1037): the products are Isocosm (the VTT), Mesocosm and Eponym, peers without a family prefix; the sim they share is Cosmograph. Earlier names: the VTT was Isometry, then Isocosm: VTT; the sim was Isocosm; Eponym was Paredros. Verbatim rulings and quotations keep the old words.*
 
@@ -344,6 +344,141 @@ by local measured cost without changing the clock or rules.
 See [the world contract](../../design_docs/2026-12-20_isometer_landscape_plan.md#regional-geography-and-voxel-edits).
 This does not time the coupled game, a moving 3D water front, sediment,
 biology, save transactions or rendering.
+
+### Inhabited geography
+
+**Two different measurements, 2026-12-22.** The published
+[food web example](../../shared/cosmograph/examples/food_web.rs) at
+`7e480edb`, release build, arguments `35 12`, used the normal grouped
+session. On 30 sites it went from 276 to 418 lives. Median advance
+204 ms elapsed, 24,219 evaluations and 3,328 accepted over 12 advances.
+Forcing a 16 by 16 plane of side 256 with the same seed gave 44 to 68
+lives, 201 ms median, 101,413 evaluations and 1,860 accepted. The area
+and founding density matter. Both conserved mass and replayed their
+save to the same witness. Neither runs the following experiment.
+
+**Population experiment.** Use a local snapshot of the draft Cosmograph
+`population/dynamics` runner with its own generated bodies, diet
+compilation, claims, settling, movement and recycling. A measurement
+harness constructs regions directly from those compiled populations,
+supplies environmental conditions and exchanges water and nutrients.
+This avoids constructing a separate founding entity for every entry.
+The result is a cost for the combined calculation, not a speedup ratio
+against Session. The clocks and work performed differ.
+
+- Same seed 35 plane as above, one site sample per 65,536 cells on
+  each axis. Check the 268,435,456 smoothed elevations against the mask
+  and distinguish the 110,108,757 ocean sites from 47,073,442 isolated
+  low sites. Retain regional height and fractions of ocean, isolated
+  low ground and ground below 936. An earlier run misread two channel
+  offsets and was rejected. All three area totals are now checked.
+- Generate flora, fauna and fungi with seed 1403. Distribute overlapping
+  rosters by latitude band and ocean fraction. Each occupied region and
+  form has a distribution over hunger, maturity and dormancy, with local
+  stocks. Members can travel to adjacent populations of the same form
+  in one to three advances. Without speed rules the draft produced zero
+  routes in all four seeds tested. Enable its existing body speed rule
+  (`Speed::froude` with argument 1000) for the comparisons below.
+- Water held in soil, surface runoff, downwind vapour and mobile soil
+  stock advance before the population step. More living producer matter
+  increases retention and evaporation. Water availability gates growth,
+  waking and exchange. Wind travels east, runoff follows one lower
+  cardinal neighbour. Account for external water, losses and transfers
+  in flight. The geography rules are experimental. The ground and
+  ocean connection stay fixed during a run.
+
+**Costs.** Start with 1,610,612,736 lives. Divide that count evenly among
+the local populations and scale the opening resource allowance with
+regional membership. Each row below measures 64 complete advances on a
+shared Ryzen 9 7940HS, one simulation thread. CPU is Windows process
+time per advance. Elapsed times use the individual advances. Peak is
+the process working set through the loop, including setup but excluding
+the separate full-plane preparation. One advance has no assigned
+real-world duration. These are different simulated geographies, not
+equivalent partitions: changing the regions changes contact and travel.
+
+**Uneven local richness.** In a matched comparison group the regions by
+how closely ocean and other terrain divide their area. Give half the
+regions 8 forms each, six sixteenths 16, one sixteenth 32 and the most
+evenly coastal sixteenth 64. This distribution is a workload, not a
+founding rule. Compare with 16 throughout on the very same geographic
+classes. Opening membership, living matter and number of local
+populations match. Diet, movement links, producer share and available
+stocks differ. Total opening matter differs by less than 1%.
+
+| Regions | Local populations | CPU ms, even → mixed | Mixed elapsed median / p95 ms | Mixed peak MiB | Lives at 64, millions |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4,096 | 65,536 | 15.6 → 18.3 | 21.4 / 154.8 | 50 | 1,035 |
+| 16,384 | 262,144 | 62.7 → 74.5 | 118.5 / 326.2 | 143 | 1,034 |
+| 65,536 | 1,048,576 | 256.3 → 295.7 | 461.8 / 742.3 | 517 | 1,005 |
+
+The largest mixed run evaluated 588.8 million feeding candidates
+over the 64 advances, up from 355.4 million. Only 101.9 million
+transfers paid anything. The water, cover and nutrient pass took
+11% of elapsed loop time. A count of populations misses the cost of
+putting more kinds together. On the smallest grid the peak went from
+624,384 candidates to 991,232. With 65,536 populations active at
+opening that takes the mixed case over the starter's million-unit
+work limit while the even case fits. A mixed repeat on that grid
+matched work and final fingerprint at 17.3 ms CPU and 56.5 ms p95.
+
+**Separate richness and resolution.** Use the latitude and ocean
+classes rather than the equally sized coastal bands. Vary the number
+of forms everywhere or change the geographic unit.
+
+| Regions | Forms per region | Local populations | Peak feeding candidates | CPU ms | Elapsed median / p95 ms | Peak MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4,096 | 8 | 32,768 | 137,868 | 7.3 | 11.9 / 40.6 | 35 |
+| 4,096 | 16 | 65,536 | 627,032 | 14.2 | 24.4 / 92.0 | 50 |
+| 4,096 | 32 | 131,072 | 2,187,654 | 30.5 | 62.0 / 145.3 | 81 |
+| 4,096 | 64 | 262,144 | 8,916,992 | 78.1 | 154.8 / 542.9 | 147 |
+| 16,384 | 16 | 262,144 | 2,508,128 | 60.8 | 113.2 / 278.5 | 147 |
+| 65,536 | 16 | 1,048,576 | 10,040,691 | 244.9 | 424.1 / 768.4 | 526 |
+
+The 16-form, 4,096-region run used 55 forms in 12 local combinations.
+The 64-form row is the contrasting case of one everywhere-present
+roster. The measurement raised the draft work limit: the largest sweep
+exceeds a million even before considering feeding pairs. It cannot run
+as one ordinary budgeted game action. A repeat of the 4,096 by 16 case
+matched work counts and the final regional and settled-stock fingerprint.
+Both used 14.2 ms CPU, while elapsed p95 changed from 92 to 47 ms.
+Three other roster seeds cost 13.2 to 15.4 ms CPU. Cutting the number
+of lives by 1,024 at the same 65,536 entries cost 14.9 ms CPU. Reducing
+headcount alone did not buy time.
+
+**What changed away from a clearing?** In 64 of 4,096 regions convert
+three quarters of each active producer group, rounded down, into local
+carrion. Disable migration and mineral transfer in both arms. Check
+the membership, matter and water balances after every advance. Compare
+each region outside the clearing with its untouched counterpart.
+Over 32 advances, rain differed in 198 other regions from advance 2
+onward, living matter in 10 from advance 10 and member count in 10
+from advance 14. Repeat with cover held at its opening value in the
+water calculation: all outside differences disappear. This shows a
+causal path through the water system, not a calibrated weather model.
+
+**Persistence is the failure.** Continue the 4,096-region mixed run
+to 512 advances. Only 70.4 million members remained, 4.4% of opening.
+In the last 128 advances deaths still outnumbered births 99.5 million
+to 39.6 million. The number of feeding transfers that paid fell from
+19.8 million in the first 128 to 2.1 million in the last 128.
+
+In the moving 4,096 by 16 latitude and ocean run, 432
+million of the 1,053 million surviving after 64 advances were in transit.
+By advance 512 only 85.8 million remained, including travellers.
+The final 128 advances still recorded 69.3 million births against
+111.7 million deaths. Holding cover fixed left 89.4 million, disabling
+water coupling entirely left 109.9 million and disabling movement alone
+left 98.3 million. Even the 64-form mix fell to 123.2 million by 512.
+The loss cannot be assigned to water feedback alone. Conservation and
+births are poor substitutes for sustained renewal.
+
+Local inputs, source snapshot, checks and timings:
+`Code/testing/isocosm/inhabited-7e480edb`. No timing here includes
+the cost of running detailed actors, social decisions, voxel edits,
+recomputing drainage, rendering or saving the coupled world. See
+[S9](2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
+for the implications for contact and range.
 
 ### Exchanging voxel worlds
 
