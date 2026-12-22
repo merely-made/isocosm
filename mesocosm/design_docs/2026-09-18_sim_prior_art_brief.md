@@ -205,6 +205,58 @@ rendering page is never a shoreline.
 See [the scale and boundary checks](../../design_docs/2026-12-20_isometer_landscape_plan.md#findings)
 and [the settlement checks](2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies).
 
+### Regional models and edited ground
+
+**Checked 2026-12-21, outside the game.** One question is spatial:
+what is at a given location? Another is causal: what depends on the
+passage at that location? A spatial index answers only the first.
+See the [proposed division of work](../../design_docs/2026-12-20_isometer_landscape_plan.md#regional-geography-and-voxel-edits).
+
+| Take | Adapt for the game |
+| --- | --- |
+| [fastlem](https://crates.io/crates/fastlem) for regional relief experiments | Supply the world's own points and outlets. The random-site helper in 0.1.4 uses a constant seed. Do not generate independent watersheds at page edges or replay floating-point erosion to restore a save. |
+| [rstar](https://crates.io/crates/rstar) for spatial lookup, [geo](https://crates.io/crates/geo) for planar intersection, [GDAL](https://gdal.org/en/stable/user/raster_data_model.html) for file conversion | Use signed, local coordinates per chart and the world's seam transforms. Carry coverage and datum explicitly. A raster of solid heights cannot represent stacked openings. |
+| [Basic Model Interface](https://bmi.csdms.io/en/stable/bmi.spec.html) for the questions to ask a model | Identify the grid, units, variable location and time interval. Add the world, branch, source revision and which process may spend the stock. No file conversion between simulation steps. |
+| [Barnes's parallel Priority-Flood](https://richard.science/sci/2016_barnes_ppf.pdf#page=10) for joining local spill graphs, [Fill–Spill–Merge](https://esurf.copernicus.org/articles/9/105/2021/) for finite basin storage | Retain minimum crossing heights for surface paths. Join open spans through faces for tunnels. Directly edited connections can split. The papers do not supply a dynamic 3D world solver. |
+
+**Terrain generation.** On a planar fastlem mesh of 4,096 points in
+a 100 × 100 square, outlets below coordinate 3 on the second axis,
+rstar and a direct scan selected the same 795 points in the
+central fifth along the first axis. Raising uplift there from 1 to 3
+changed 3,753 elevations after at most 20 iterations. The repeated
+higher-uplift run agreed at every point on this host. This demonstrates
+nonlocal effects, not geological accuracy or cross-platform replay.
+
+**Surface control.** Use the [64 planes and outer-edge convention](../../design_docs/2026-12-20_isometer_landscape_plan.md#findings)
+at one suggested sea level per plane. Label connected low cells within
+each tile. Join labels only across open faces, then trace the components
+connected to the actual source set. With tile widths of 8, 16 and 32 the
+answer matched both a direct search and the Rust RichDEM four-neighbour
+fill at every one of the 1,048,576 locations. The [Rust port](https://github.com/opengeos/richdem-rs/blob/main/Cargo.toml)
+was an independent reference, not a runtime dependency.
+
+**Under the ridge.** At seed 35, round-trip the solid elevation raster
+through GDAL. For this comparison alone, use one column per sample.
+At water height 944, keep the two layers at 943 and 944. Of 549 interior
+cuts at 943 linking low ground to the sea with the roof above 944, use one
+with the largest gain: `x=44 y=943 z=121`, ground height 1074. Stage it in
+Nisus as one removal in an 8³ brick. A subscription reported one brick;
+the retained branch was unchanged and a stale commit was refused.
+
+Relabel just the affected tile and solve the joined graph again. At
+the upper layer 3,114 reachable positions became 3,366. The 252 changes
+spanned fourteen 8 × 8 tiles, thirteen outside the cut tile. Resealing
+restored connectivity to the original result. Both states agreed with
+a six-neighbour search. All surface heights stayed fixed. This was a
+selected stress case and a complete graph solve, not a typical edit
+cost, full terrain lift, timed flow or evidence of regional scaling.
+
+**Negative control.** In a separate Nisus brick with four layers each
+of rock and water, editing one rock returned one cell change but made
+all 512 positions readable from storage, including all 256 untouched
+water cells. [The current classification](../../shared/cosmograph/src/cells/window.rs)
+uses stored presence where a connected supply test is needed.
+
 ### Exchanging voxel worlds
 
 Mark: "interoperability is key, as always", specifically "with voxel

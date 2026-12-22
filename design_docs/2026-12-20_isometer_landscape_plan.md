@@ -144,6 +144,21 @@ skyline, including modifications made while away.
 
 ## Findings
 
+- **2026-12-21 · A changed brick is not the affected country.** With
+  Seiche at `a6bb190`, a cut under an intact roof changed ocean access
+  in fourteen tiles without changing any surface height. Only one brick
+  was dirty. The [comparison](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#regional-models-and-edited-ground)
+  measures connectivity at one water level, not the rate or volume of
+  flooding. A rendering page and an edit notification both give the
+  wrong boundary for tracing consequences.
+
+  [SiteRule](../shared/isometer/crates/isometer-space/src/edit/replay.rs)
+  bakes the site's water height into the same material lookup as rock.
+  [Cosmograph](../shared/cosmograph/src/cells/window.rs) distinguishes
+  held from stored water using the presence of a stored cell. Nisus
+  returns the whole changed brick, including unedited cells. Brick
+  presence alone cannot say whether a cell has an ocean supply.
+
 - **2026-12-21 · Sea and map edges.** A site-scale comparison of the
   [grid recipe](../shared/cosmograph/src/map/grid.rs) at `8f977530`
   used 64 planes of 128 × 128 sites, seeds 0 to 63, each with its own
@@ -230,19 +245,17 @@ before any GPU work. Keep them as regression cases in the feature checks.
    of spare inner slots. The slot cap bounds the result, not the search.
    Each coarse cell also samples only one horizontal column. A crest
    between samples can vanish regardless of budget.
-4. **Views inherit the cost of past edits.** [Chart::over](../shared/isometer/crates/isometer-space/src/volume/chart.rs)
-   builds every site's skeleton, walks adjacency and clones the supplied
-   stores. [Paged reads](../shared/isometer/crates/isometer-space/src/volume/paged.rs)
-   call [deviating](../shared/isometer/crates/isometer-space/src/store.rs),
-   which walks site deviations before filtering a window. Seiche's
-   `crates/conatus/nisus/src/store.rs` owns boxed payloads in those maps.
-   A chart rebuild is not a cheap reference to that data.
+4. **View scans, partly resolved.** The original check copied store
+   contents and scanned deviations. By 2026-12-21 [Chart::over](../shared/isometer/crates/isometer-space/src/volume/chart.rs)
+   takes stores for placed sites, their roots share payloads and
+   [deviating](../shared/isometer/crates/isometer-space/src/store.rs)
+   uses range reads. A narrow window can still read edits at every depth.
 5. **An active brick can carry the costs of sleeping ones.** In a journaled
    [cell step](../shared/cosmograph/src/cells/step.rs), [Space::of](../shared/cosmograph/src/journal.rs)
    can clone the entire spatial state before the awake-site filter.
    [Worked::empty](../shared/cosmograph/src/hunks/work.rs) also starts a
-   carve with copies, and [island detection](../shared/isometer/crates/isometer-space/src/hunks/islands.rs)
-   builds its low-water index over all site deviations. The
+   carve with copies. The old all-site scan in [island detection](../shared/isometer/crates/isometer-space/src/hunks/islands.rs)
+   now uses touched columns, as recorded under local terrain reads. The
    [history load](../shared/cosmograph/src/history.rs) replays from genesis;
    its checkpoints are witnesses, not restart states.
 6. **A small move can be a big transfer.** [Retargeting](../shared/isometer/crates/isometer-lens/src/tracer/residency.rs)
@@ -339,6 +352,46 @@ the reference input and output tests either way. Do not transplant either
 project's assets or require a second device.
 
 ## Shared contracts
+
+### Regional geography and voxel edits
+
+**Reading, not ruled.** Share addresses and facts, not a universal grid.
+Use [regional models and spatial libraries](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#regional-models-and-edited-ground)
+to propose or query facts. Files belong at exchange boundaries.
+
+| Owner | Information crossing the boundary | Invariant |
+| --- | --- | --- |
+| Cosmograph, regional geography | Feature key, chart and extent, age, rock layers, current activity, drainage divides, source locations and agreed edge crossings | Freeze the accepted starting facts with their units and generator identity. Neither visiting a site nor editing it reruns regional erosion. |
+| Isometer space over Nisus | Solid spans and openings, material key, terrain revision, face intervals and which openings communicate inside the region | Refine against those features and exact edits. Match faces in the neighbour's orientation. Preserve separate passages above and below the same ground coordinate. |
+| Cosmograph, processes | Connected sources, storage by basin, transfer amounts, destinations and arrival times, living cover and water returned to air | The geometry permits a transfer. Only the process moves the stock. An amount belongs to one store or one pending transfer, including when a region changes resolution. |
+| Spatial queries and presentation | Source revisions, coverage, coordinate transform, bounds and derived fields | Index features in their own charts. An index suggests candidates. Exact geometry and topology decide contact. Keep simulation coverage separate from disclosed maps and visible pages. |
+
+**On a cut or fill.** Stage the solid edits. Recompute affected openings
+and storage capacity from the candidate volume, including neighbouring
+faces. Compare their old and new connections. A change inside a tile can
+join its two outlets without changing either border. Propagate changed
+connections, capacities and sources through the basin graph until the
+answers stop changing. Handle closures as well as joins. Follow real
+dependants even when they are distant. An unchanged connection need not
+hide a local displacement or a changed route.
+
+Publish the new ground with the corresponding connectivity, matter
+accounting and scheduled work. Reaching the sea is not instantaneous
+delivery of its water. Keep held supply distinct from finite water and
+from the solid baseline. Update actual soil, habitat and cover from
+the arriving water. The prevailing climate can be calculated from the
+seed and date; moisture in transit and available for rain has history.
+On refinement replace the coarse claim with its parts exactly once.
+
+**Acceptance.** At fixed inputs, compare tile partitions and a direct
+volume search. Include a blocked passage with the same height map, a
+folded seam and a basin with two supply routes. Seal one route, then
+both. Preserve the remaining water, downstream arrivals and populations
+through sleep, save and reopen. An aborted edit must change none of them.
+Measure tiles relabelled, graph edges revisited and real recipients
+separately. A fresh world flood per shovel stroke fails the cost test.
+
+### Exchange and presentation
 
 **Voxel exchange (16, reading not ruled).** Keep the region addressed
 by world, local frame, integer origin, axis directions, cell size and
@@ -516,12 +569,15 @@ without a global walk or sort.
 
 #### Editing and active work
 
-- **Nisus and Isometer space.** Keep exact deviations but replace wholesale
-  owned maps in views and transactions with a persistent spatial index.
-  A branch root names immutable subtrees and changed brick payloads.
-  Index touched columns, support bounds and cross-page connectivity.
-  Compute a carve against a root, copy only changed paths, update matter,
-  hunks, water, bounds and affected summaries, then publish atomically.
+- **Nisus and Isometer space.** Use the existing shared roots, staged
+  edits, range reads and subscriptions in
+  `seiche/crates/conatus/nisus/src/store/reads.rs`. A root compares by
+  pointer within a process. Save the durable content and branch identity,
+  not that pointer. A missed revision rebuilds the subscribed range.
+  Build support and connectivity summaries over these reads.
+  A single store's commit does not publish
+  the other sites, hunks, water or accounts. Publish those together at
+  the world boundary described [above](#regional-geography-and-voxel-edits).
   An abort drops the pending root and reverses the same transaction's other
   effects. A repeated or straddling placement cannot debit matter twice.
   Proportional work for a real landslide is legitimate; walking unrelated
@@ -1023,6 +1079,10 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-21 · B.** Tested the distinction between physical edits
+  and regional effects outside the game. Identified the existing Nisus
+  operations to use. The coupled world transaction remains open.
 
 - **2026-12-21 · B.** Cases 1426–1429 settle what the terrain must
   preserve, where the sea applies and how a regional start connects to
