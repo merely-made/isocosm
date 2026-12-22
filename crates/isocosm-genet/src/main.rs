@@ -73,6 +73,8 @@ mod source_time;
 mod storylets;
 mod terrain_preferences;
 #[cfg(test)]
+mod tile_tints;
+#[cfg(test)]
 mod watchtower_tests;
 
 pub(crate) use boot::{campaign_path, map_path};

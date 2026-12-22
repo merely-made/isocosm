@@ -27,7 +27,6 @@ pub(super) fn css() -> &'static str {
                  background-position: bottom center; background-repeat: no-repeat; image-rendering: pixelated; }}\n"
             ));
         }
-        css.push_str(&super::tile_kind_css(super::WATCHTOWER_TILE_KINDS));
         css.push_str(".prop-forest-tree { width: 32px; height: 40px; }\n");
         css.push_str(".tile-face-stone.tile-face-left { background-color: #676c69; }\n.tile-face-stone.tile-face-right { background-color: #515956; }\n");
         css

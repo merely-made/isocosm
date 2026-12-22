@@ -258,14 +258,16 @@ pub fn board_css() -> String {
 "#,
     );
     css.push_str(&tile_kind_css(BASE_TILE_KINDS));
+    css.push_str(&tile_kind_css(WATCHTOWER_TILE_KINDS));
     css.push_str(
         r#"
 .tile-face { position: absolute; }
 .tile-face-left { background-color: #355f2b; }
 .tile-face-right { background-color: #294d27; }
 
-.tile:hover { background-color: #ffe9a0; }
 .tile-selected { background-color: #ffd766; }
+.tile-selected.alt { background-color: #ffd766; }
+.tile:hover { background-color: #ffe9a0; }
 .tile-reach { background-color: #4a6ea8; }
 .tile-reach.alt { background-color: #44669c; }
 .tile-path { background-color: #7fa3d8; }
