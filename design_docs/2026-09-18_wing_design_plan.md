@@ -15858,6 +15858,18 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Bodies and anatomy · draws on 1417, 1418 · plans isometer-landscape, biological-continuity · summary Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result.
 
+1420. **A relationship can begin by accident.**
+      2026-12-21. Asked whether an ordinary coat can carry pollen before anything evolves specifically for pollination. Mark: "Let the physical properties do it. A new relationship can start accidentally. Specialization can make it much more effective."
+      Outcome: refines ecology.6 and applies processes.6. A surface that catches, retains and releases viable pollen can carry it between flowers. Specialization can improve those properties. Calling a part adhesive does not establish that it can do all three.
+
+      Links: area Ecology · draws on 1201, 1233, 1163 · plans cosmograph-simplification, sim-execution · summary Physical properties can enable an incidental interaction before a specialization evolves.
+
+1421. **A chase that feeds someone else need not be a team hunt.**
+      2026-12-21. Asked whether to keep a joint tactic at review or choose each branch's part separately. Mark: "what is the upside for the eight, you know?" and "I don't think that like explicitly defining a tactic like that would work, you know? I think that it should just be something that happens as a result of factors." On priorities: "that's like another input into that same dynamic as well, right?" On learning: "them doing things the way that you do them, learning from your inputs in that way."
+      Outcome: refines directing.4 and applies mesocosm.2 and bodies.1. Neither offer. Pursuit can make prey vulnerable to someone else. The outcome establishes neither a common aim nor a benefit for the pursuers. Optional priorities and learned responses shape the choices. Collective play belongs to creatures organized that way.
+
+      Links: area Directing and play · draws on 1051, 1228, 1229, 1398, 1400, 1401 · plans cosmograph-simplification, mesocosm-game, sim-execution · summary Choices and their consequences produce apparent tactics. Review does not prescribe the sequence or assume common interests.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

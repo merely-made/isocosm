@@ -1,6 +1,6 @@
 # Mesocosm: what you do, and what must be on
 
-**Status · 2026-12-20:** The living-world checks below are part of ordinary New World, including offscreen consequences. They are planned, not a report that all settings now work.
+**Status · 2026-12-21:** The living-world checks below are part of ordinary New World, including offscreen consequences. D8 separates learned responses from apparent coordination. These are targets.
 
 **Status:** 2026-12-16: in progress. The main loop is on by default in new
 worlds and the window shows what it does. Ground and creatures cast shadows.
@@ -49,6 +49,10 @@ reasoning.
 - **D7, offspring of different subclades (2026-12-20), refines ecology.1; promoted to case 1404.** Mark: "Use shared lineage defaults until the player or natural separation establishes a branch. Neither parent’s special instructions automatically win."
 
   Links: area Ecology · draws on 1404 · summary The child inherits from both parents but starts with shared template and priority defaults.
+
+- **D8, a tactic is an outcome (2026-12-21), refines directing.4; promoted to case 1421.** Mark: "I don't think that like explicitly defining a tactic like that would work, you know?" On priorities: "that's like another input into that same dynamic as well, right?" And on demonstrations: "them doing things the way that you do them, learning from your inputs in that way."
+
+  Links: area Directing and play · draws on 1421 · summary Review can explain observed behavior without offering a joint tactic to equip.
 
 ## What you do
 
@@ -108,6 +112,22 @@ branch, and a mixed birth alone requires no new template to maintain.
 | The animal learns a useful response | Behaviour in a different situation after guidance is withdrawn | Automatically teach every sibling or write a new biological template |
 | A template change is accepted | How subsequent development and reproduction use that template | Relabel previous outcomes as inherited success |
 
+**Apparent cooperation (D8).** One animal's pursuit may leave prey
+vulnerable to another hunter. That hunter may be a competitor. At review
+show what each side did, spent and gained. Neither a packaged hunt nor
+its component assignments belong on the menu for having seen it happen.
+An ordinary animal acts on its own priorities, perceptions and experience
+without requiring colony management. A lineage organized as a collective
+can have collective controls. Advice, practice and inherited ability remain
+distinct even when they produce similar behaviour.
+
+**Open, not ruled.** Mark raised player custody and reuse of learning:
+"that data being yours and yours to do with and yours to seed other
+lineages with possibly in the future". Seeding another lineage from player
+demonstrations is distinct from natural imitation (1053) and a travelling
+character retaining its own habits (1286). Zoning and PvP team controls
+were possibilities, not requirements.
+
 **Reading, not ruled: the review.** Show the surviving mix and actual
 descent alongside the played history. For each offered change, identify
 the relevant deed or acquisition, why it offers this option, whom it
@@ -127,7 +147,11 @@ A shared edit leaves a local specialization intact; a local priority changes
 neither its sibling nor the ancestral recipe. Clear the instruction, change
 the available food and the danger, and test whether the creature applies
 the strategy appropriately. Repeat through ordinary review, unattended
-advance, a save and a return to play.
+advance, a save and a return to play. For D8, offer independent hunters
+the same opportunity with and without evidence of vulnerable prey. Verify
+that response depends on available cues, including after a priority is
+withdrawn. Check both learned and inexperienced hunters. Keep the review
+of what happened separate from each animal's access to that information.
 
 ## What must be on
 
@@ -248,6 +272,9 @@ the accounts. Confirm that an autonomous body can still decline a request.
   found one at its first try.
 
 ## Progress
+
+- 2026-12-21: D8 records the review boundary. Pursuit and exposure have
+  [execution checks](2026-10-28_sim_execution_plan.md#e6a-charge-the-work-that-actually-happens).
 
 - 2026-12-20: D7 distinguishes the editor's scope from biological parents.
   Two-parent births and the shared-scope controls remain open.

@@ -348,6 +348,7 @@ three design docs that cite it. The record holds the words.
 | 1399 | Reproduction transmits biological variation. What the player did determines available deliberate choices. | [biological continuity](2026-12-13_biological_continuity_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 1402 | Each subclade can specialize its template. Mutation within a template need not create a branch. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1404 | A mixed child keeps both parents' ancestry but follows shared template edits and priorities until branching. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1420 | Physical properties can enable an incidental interaction before a specialization evolves. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## Bodies and anatomy
 
@@ -561,7 +562,7 @@ three design docs that cite it. The record holds the words.
 | 1269 | A verified checkpoint conversion can change persistent module rules within one save while preserving replay under each rule selection. | [one product](2026-11-28_one_product_plan.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 1278 | A campaign can host scoped satellite sessions with independent parties. Results return to the parent, with focused contradictions subject to reconciliation. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1279 | Prescribing satellite scope reserves dependencies by default. Both tables can agree at the split where play is provisional and reconciled on return. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_plan.md) |
-| 1286 | After an export diverges through play, either version may travel with the habits it learned in its own history. | [one product](2026-11-28_one_product_plan.md) |
+| 1286 | After an export diverges through play, either version may travel with the habits it learned in its own history. | [one product](2026-11-28_one_product_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1318 | Retraction issues a new active checkpoint baseline and retains the original log under its retention policy. | [session network](2026-10-28_session_network_plan.md) |
 | 1321 | Collaborative authors retract their own facts directly; another person's fact requires a recognized moderation proposal. | [session network](2026-10-28_session_network_plan.md) |
 | 1323 | Merge independent drafted cells; preserve alternatives on one cell until resolution against the reviewed revision. | [session network](2026-10-28_session_network_plan.md) |
@@ -755,6 +756,7 @@ three design docs that cite it. The record holds the words.
 | 1405 | One tap plays all enabled traits due together for the controlled life. | [mordial](2026-12-20_mordial_plan.md) |
 | 1406 | On a Mordial pulse resolve movement for everyone before checking trait reach. | [mordial](2026-12-20_mordial_plan.md) |
 | 1415 | Equally matched swimmers tied for the last space both stay put. Their other traits remain available. | [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
+| 1421 | Choices and their consequences produce apparent tactics. Review does not prescribe the sequence or assume common interests. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 
 ## Presentation
 

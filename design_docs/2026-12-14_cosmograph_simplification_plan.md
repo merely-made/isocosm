@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-21:** in progress. D12–D14 distinguish lives, the preservation of played and unplayed lineages, and actual assignments. D15 requires a reachable stop for stranded travellers. Execution belongs in [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). This replaces the December 14 alternatives for questions 12–15. Paths relative to the Isocosm repository.
+**Status · 2026-12-21:** in progress. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. Execution belongs in [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -78,6 +78,14 @@ The governing distinction is between an established fact, a consequence still du
 
   Links: area Record and history · draws on 1411 · summary Preserve a shared mind's remembered experience in both independent successors at the split.
 
+- **D17, incidental interactions (2026-12-21), refines ecology.6; promoted to case 1420.** Mark: "Let the physical properties do it. A new relationship can start accidentally. Specialization can make it much more effective."
+
+  Links: area Ecology · draws on 1420 · summary An incidental carrier qualifies by what its surface can do.
+
+- **D18, apparent teamwork (2026-12-21), refines directing.4; promoted to case 1421.** Mark: "what is the upside for the eight, you know?" and "I think that it should just be something that happens as a result of factors."
+
+  Links: area Directing and play · draws on 1421 · summary Preserve distinct motives, opportunity and returns instead of awarding a tactic.
+
 ## Ecosystem behavior
 
 **Reading, not ruled.** One set of process definitions. Each active site reads its environment, accessible food, competing demand, routes and the joint distribution of living traits and conditions. Resolve eligible activity, debit finite shared stocks once, transfer actual gains and waste, change condition and survival, and carry births and emigrants into their appropriate population or transit. The changed stocks, descendants and arrivals become inputs to subsequent decisions. Preserve actual process ordering and binding commitments. This describes dependencies, not a new clock.
@@ -89,6 +97,40 @@ living functions, knowledge, tools, permission, accessible inputs, position,
 time and competing commitments. A role on an act names how something
 participates, such as recipient or carrier. It does not give anything a job
 or confer ability. A population has no queue of unfilled roles to cast.
+
+**Population interactions (D17–D18). Reading, not ruled.** Distinguish
+what a form can do, how much activity occurs, what actually passes between
+participants and what changes later. A count of possible carriers is not a
+count of successful deliveries. An ecological role can describe overlapping
+contributions by the same lives. Never add their memberships as populations.
+
+| Interaction | Resolve together | What remains after this opportunity |
+| --- | --- | --- |
+| Occupy, shelter, expose | Reach, occupied space, cover and detectability | Accessible stock and the share exposed to each kind of contact |
+| Sense, signal, follow | Perceptible cues, response and movement along actual paths | Correlated movement, persistent ties where present, travel and information delays |
+| Compete, capture, escape | Attempts, defence, handling and contested access | Who paid, escaped, lost tissue, obtained food or went hungry |
+| Consume, transform, deposit | Inputs, usable gains and waste | Changes to reserves and to the substrate others encounter |
+| Attach, exchange, carry | Actual contact, compatible loads, retention and detachment | Loads still travelling, losses, settlements and effects at the destination |
+| Grow, repair, reproduce, learn | Local resources, survival and experienced outcomes | Changed condition, descendants and learned responses with their respective sources |
+
+The same change can feed several processes. A grazer exposes itself,
+removes leaf matter and leaves dung. Its exposure matters to hunters,
+its bite to regrowth, its dung to competing feeders. Apply the bite once.
+Index work by active opportunities and the distinctions their outcomes
+need. A population record gives neither common intent nor a shared mind.
+A cue can draw strangers along the same route. If familiarity or a bond
+keeps them together after the cue fades, preserve that association.
+
+**Choice and learning at population scale. Reading, not ruled.** Keep the
+distribution of responses conditional on what the participants could sense,
+their needs, experience and standing advice. Estimate shares by the D8
+samples only where choice matters. Resolve the resulting counts through
+the same encounters as direct play. Keep outcomes joined to the responses
+that incurred them: how many pursued, spent effort, fed, learned of a loss
+or never saw the outcome. Apply learning to the affected share. A player
+demonstration is evidence about what to try under similar conditions, not
+evidence that every pursuer tried it or shared a reward. Measuring pursuit
+and feeding separately would lose which behaviour paid off.
 
 **Reading, not ruled: one exchange.** Read site conditions and opening reserves, resolve competing demand against that stock, post gains, costs and waste to the appropriate condition classes and identified individuals, then let the resulting distribution affect the next opportunity. A full meal, two half meals and one failed attempt can leave different numbers above a survival threshold despite equal total withdrawals. A control with a member eligible for two exclusive actions must reject double assignment.
 
@@ -366,6 +408,14 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 ## Findings
 
+**2026-12-21 · D17–D18.** The [catalogue](../shared/cosmograph/datasheets/catalog/)
+uses adhesion for several functions. Only [pollen-fur](../shared/cosmograph/datasheets/catalog/parts_fauna.toml)
+names pollen pickup. Its [effect](../shared/cosmograph/datasheets/catalog/effects_a.toml)
+declares pollination as a requirement. This is a description, not a
+working carrier model. The [hunt probe](../shared/cosmograph/src/probe/crowd/hunt.rs)
+draws targets per hunter even after grouping. The [chooser](../shared/cosmograph/src/directing/choice.rs)
+scores a particular actor. Neither demonstrates population-scale interaction.
+
 **2026-12-20 · Compression and computation.** The paired scale workload
 again preserved ecological evaluation counts while reducing stored groups.
 The separate [competition probe](../shared/cosmograph/src/probe/crowd/mod.rs)
@@ -404,6 +454,10 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2026-12-21 · D17–D18.** Recorded the two encounter rulings and their
+  [E6a checks](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6a-charge-the-work-that-actually-happens).
+  Population execution of these effects remains open.
 
 - **2026-12-21 · D1–D5 and case 259.** See
   [E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#findings)

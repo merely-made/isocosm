@@ -1,6 +1,6 @@
 # The sim's execution model: speed, waking, parallel evaluation, near and far
 
-**Status · 2026-12-20:** E4–E6 now implement the population rulings rather than equating representation with visibility. Superseded comparison models are test instruments.
+**Status · 2026-12-21:** E4–E6 specify population execution independently of visibility. E6a includes incidental transport and pursuit (1420–1421). Both interaction checks are targets, not measured results.
 
 **Status:** 2026-10-31: cut on 2026-10-28 from `2026-10-19_sim_execution_plan.md`, plus the speed items of `2026-10-14_sim_host_plan.md`, `2026-09-22_sim_plan.md`, `2026-09-11_orthographic_voxel_presentation_plan.md` and `2026-10-22_foot_placement_plan.md`, which are archived in
 `archive_docs/2026-10-28/`. Built and exact: stage bodies and parts by `Arc` (D5, D7), the narrower prey scan (D9a, D11), and the gate index's more-gates and re-filing parts (E1a, E1b); the index kept across advances (E1c); strain worked out when read (E7a); decision periods per lineage (E8) at 10 / 2 / 5 with meals scaled (D19, D20), a paced Grouped span run a tick at a time so saves replay (D41); the head at 10 ticks a second (D21); a hazard whose only outcome is death drawn once, its tick a due event (E7b, case 1181). Built in part: E4a (far members fold into bands with a pool, where a world declares banding) and E5: a camera frame roots its posed members, and elsewhere members leave the physical path once a world has attention windows (E5a-b); members are drawn into a frame by its share of the site (E5c); the runtime holds the critter's frame as attention, and far arrivals and births land without a pose (E5d). The frame is on in main since D36 to D38 (far foragers wait at site grain and read prey by their own intake; resting bodies re-settle); a crowded frame draws by the ordinary search (D39) and stops at its first failure (D40). Open: E4b (bands act once for all members, effects scaled by count), the record's stores per component (D42, E9), E1 as a whole, E2, E3, E6, the tier line's band and the speed bars. The Places fix D30 asks for is `place-graph-engine` PG7. From E7 on, phases are checked in isolation while the sim is wired (D18).
@@ -741,7 +741,7 @@ from evaluations and protect the world's advance limit.
 `bulk_safe` only for its proven linear domain. Do not enlarge that predicate
 to multiply one successful hunt, one child's birth or one rumour. Harvest
 the counted encounter and payout logic in `probe/crowd/`, not its requirement
-that complete bodies match. Implement D1–D14 of
+that complete bodies match. Implement the population interactions in
 [the population plan](../../design_docs/2026-12-14_cosmograph_simplification_plan.md)
 in ordinary `schedule/`, not a bench-only runner.
 
@@ -777,6 +777,36 @@ draws, extinction, shortage tails, dispersal, unusual survivors and repeated
 folds. Test opposed traits with equal margins, duplicated scarce prey and
 a deliberately biased comparison. Fewer groups or matching final biomass
 alone cannot satisfy E4. Keep the two-year and foreground latency bars.
+
+**Incidental transport (1420).** Resolve changes of load on the actual
+contacting share. Keep donor compatibility and viability associated with
+destination and arrival, including when only some carriers leave. A load
+leaves its source once. Account for what remains there, travels, lands or
+loses viability. Distinguish a visit, uptake, delivery and eventual seed
+production. A process name alone cannot confer compatibility.
+
+**Done when** a suitable ordinary coat moves viable pollen between flowers
+without the specialist trait. Increasing retention can increase deliveries
+on a journey with losses. With identical visitor counts, prevent pickup,
+prevent release, send loaded visitors elsewhere or remove compatible
+recipients. Each must break the corresponding link in the chain. Compare
+the same totals with loads on departing versus stationary members.
+
+**Pursuit (1421).** A movement changes the prey's exposure, condition and
+position. Those changes can create an opportunity for other hunters.
+Resolve responses from their own circumstances and perceptible evidence.
+Account separately for pursuit costs, captures, food obtained and what
+each party can learn. Where a collective actually shares, settle that
+transfer under its own rules. Never infer it from adjacency or a kill.
+
+**Done when** eight pursuing and three intercepting can produce a catch
+for the latter alone. Break detection or access by the three and preserve
+the initial pursuit. Keep pursuit effort even on failure. Swap who receives
+the food while holding the catch fixed. The distribution of outcomes by
+behaviour must change. An unseen catch cannot become a lesson for the
+pursuers without information reaching them. For both cases,
+hold response classes fixed and grow the population. Measure actual work
+including target draws, require the E6a bounds and compare through reload.
 
 ### E6b. Different costs for a played life and an unplayed population
 
@@ -1092,6 +1122,9 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2026-12-21.** E6a records cases 1420–1421 as tests of joint
+  distributions, causal effects and population work. Execution remains open.
 
 - **2026-12-21, E6a measurement.** From the repository root use
   `cargo run --release --manifest-path shared/cosmograph/Cargo.toml --example food_web -- 1403 12`.

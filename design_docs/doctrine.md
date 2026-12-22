@@ -757,14 +757,16 @@ nis is a scale, not a material. A lineage's traits may travel between games as
 what things are made of (Law A, amended). Each declared material keeps a
 distinct native stock, and an edit's mass is credited by material, at a
 density and into an account set at founding. A material's properties are its
-lineage's traits and its interactions are effects, never a table of pairs;
-what a thing is made of is a note, and a sophont with no note on a lineage
-cannot use it; a rare material is a rare critter, and an extinction ends a
-material.
+lineage's traits. Effects follow from interacting properties rather than a
+table of pairs. An ordinary coat can carry pollen if it catches, retains
+and releases it. Specialization can improve a relationship already possible
+by accident. What a thing is made of is a note, and a sophont with no note
+on a lineage cannot use it; a rare material is a rare critter, and an
+extinction ends a material.
 
-Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007 · summary A world's materials are its creatures; the world is an entity of stuff; each material keeps its own stock, edits credited by density.
+Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420 · summary Materials keep distinct stocks. Their properties can support incidental interactions before specialization.
 
-*Refined 2026-10-22 from case 1007 (Mark: "Both as drafted").*
+*Refined 2026-12-21 from case 1420. Mark: "Let the physical properties do it. A new relationship can start accidentally. Specialization can make it much more effective."*
 
 ### Ecology 7. Routes to an ability
 
@@ -1718,29 +1720,27 @@ can rewrite".*
 
 ### Directing 4. The chooser and the bond
 
-A deliberative critter chooses one Choice process a tick, weighing needs,
-mood, nudges and its bond; an empty choice may be reconsidered once at a later
-pass start. Every lineage whose members choose carries a small integer
-recurrent policy that scores the offered processes from those terms (needs
-scaled by the lineage's drives, mood, each nudge by its bond, what it senses)
-and its own state, each member learning its own delta on it; non-choosers grow
-by a developmental grammar, and a world without policies keeps the
-hand-written score. The policy proposes among the acts the body and the world
-admit; the resolvers dispose. A nudge enters the sim as a logged native
-command the runtime translates. Each player's bond is its own weighted
-relation from a placeless participant entity to the critter. Distinguish
-explicit standing advice for a member or subclade from habits inferred from
-demonstrations and their outcomes. Automatic play generalizes the player's
-choices to similar circumstances. A suggestion reads what the chooser
-weighed and knew. An approved journey supplies a travel goal under the
-bond, followed when the chooser allows.
+A deliberative critter chooses one Choice process per tick. It may reconsider
+an empty choice once at a later pass start. The lineage's small integer
+recurrent policy weighs needs scaled by drives, mood, senses, its own state,
+bond-weighted nudges and optional priorities. Each member learns its own
+delta. Worlds without policies keep the hand-written score; non-choosers
+grow by developmental grammar. Choice proposes a feasible act; resolution
+settles it. The runtime logs a nudge as a native command. Each bond links a
+placeless participant to the critter with its own weight. A suggestion uses
+what the chooser knew and weighed. An approved journey offers a goal under
+the bond, followed when the chooser allows. Distinguish standing advice to
+a member or subclade from automatic play generalizing demonstrations and
+outcomes to similar circumstances. A pursuit can present another hunter
+with an opportunity. Apparent teamwork grants neither a common goal nor
+a joint tactic at review. Collective direction requires a collective.
 
 *Status:* an integer policy and personal act bonuses exist. Recurrent
 context and generalization from demonstrations remain distinct targets.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, sim-execution D6 · summary One choice a tick weighing needs, mood, nudges and bond, scored by a lineage's policy and each member's delta; bonds are weighted relations; standing advice is separate from learned instinct.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, sim-execution D6 · summary Choices use lineage policy, individual learning, priorities and bond. An apparent joint tactic can emerge from independent choices.
 
-*Refined 2026-12-20 from cases 1400–1401. Mark: "in the automatic tier, what they're doing is they generalize the choices that you're making into like instinct".*
+*Refined 2026-12-21 from case 1421. Mark: "I think that it should just be something that happens as a result of factors."*
 
 ### Directing 5. Attention
 

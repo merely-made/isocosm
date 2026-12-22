@@ -7966,6 +7966,22 @@ summary = "Derive suitability from inherited exchange, support and immersion tra
 draws_on = ["1417", "1418"]
 plans = ["biological-continuity", "isometer-landscape"]
 
+[cases."1420"]
+title = "A relationship can begin by accident"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Physical properties can enable an incidental interaction before a specialization evolves."
+draws_on = ["1163", "1201", "1233"]
+plans = ["cosmograph-simplification", "sim-execution"]
+
+[cases."1421"]
+title = "A chase that feeds someone else need not be a team hunt"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Choices and their consequences produce apparent tactics. Review does not prescribe the sequence or assume common interests."
+draws_on = ["1051", "1228", "1229", "1398", "1400", "1401"]
+plans = ["cosmograph-simplification", "mesocosm-game", "sim-execution"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8308,6 +8324,20 @@ source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
 area = "Record and history"
 summary = "Preserve a shared mind's remembered experience in both independent successors at the split."
 draws_on = ["1411"]
+
+[decisions."cosmograph-simplification D17"]
+title = "incidental interactions (2026-12-21), refines ecology.6; promoted to case 1420"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Ecology"
+summary = "An incidental carrier qualifies by what its surface can do."
+draws_on = ["1420"]
+
+[decisions."cosmograph-simplification D18"]
+title = "apparent teamwork (2026-12-21), refines directing.4; promoted to case 1421"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Directing and play"
+summary = "Preserve distinct motives, opportunity and returns instead of awarding a tactic."
+draws_on = ["1421"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -9191,6 +9221,13 @@ source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
 area = "Ecology"
 summary = "The child inherits from both parents but starts with shared template and priority defaults."
 draws_on = ["1404"]
+
+[decisions."mesocosm-game D8"]
+title = "a tactic is an outcome (2026-12-21), refines directing.4; promoted to case 1421"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "Review can explain observed behavior without offering a joint tactic to equip."
+draws_on = ["1421"]
 
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
@@ -10417,8 +10454,8 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "One choice a tick weighing needs, mood, nudges and bond, scored by a lineage's policy and each member's delta; bonds are weighted relations; standing advice is separate from learned instinct."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "sim-execution D6"]
+summary = "Choices use lineage policy, individual learning, priorities and bond. An apparent joint tactic can emerge from independent choices."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
@@ -10487,8 +10524,8 @@ draws_on = ["906", "949", "971", "972", "973", "980", "982", "983", "984"]
 title = "Matter"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "A world's materials are its creatures; the world is an entity of stuff; each material keeps its own stock, edits credited by density."
-draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007"]
+summary = "Materials keep distinct stocks. Their properties can support incidental interactions before specialization."
+draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007", "1420"]
 
 [statements."ecology.7"]
 title = "Routes to an ability"
