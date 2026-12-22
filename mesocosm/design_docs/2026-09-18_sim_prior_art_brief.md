@@ -1,6 +1,6 @@
 # Prior art for the simulator
 
-**Date:** 2026-09-18. [Geography sources checked 2026-12-21](#geography-from-the-world-to-a-site).
+**Date:** 2026-09-18. [Geography sources checked 2026-12-21](#geography-from-the-world-to-a-site), [propagation measured 2026-12-22](#incremental-connectivity-and-timed-transfers).
 
 *Names, 2026-10-30 (wing design record, cases 1036 and 1037): the products are Isocosm (the VTT), Mesocosm and Eponym, peers without a family prefix; the sim they share is Cosmograph. Earlier names: the VTT was Isometry, then Isocosm: VTT; the sim was Isocosm; Eponym was Paredros. Verbatim rulings and quotations keep the old words.*
 
@@ -256,6 +256,94 @@ of rock and water, editing one rock returned one cell change but made
 all 512 positions readable from storage, including all 256 untouched
 water cells. [The current classification](../../shared/cosmograph/src/cells/window.rs)
 uses stored presence where a connected supply test is needed.
+
+### Incremental connectivity and timed transfers
+
+**2026-12-22, independent CPU comparison.** The surface check above
+rejoined every tile. This one keeps a hierarchy of boundary connections.
+It borrows the local and global separation from [parallel Priority-Flood](https://richard.science/sci/2016_barnes_ppf.pdf#page=10).
+It measures binary reach at one fixed level at a time, not a changing
+spill-height graph. For irregular networks [Holm, de Lichtenberg and
+Thorup](https://www.cs.princeton.edu/courses/archive/fall07/cos521/handouts/poly.pdf)
+give a different approach to finding replacement paths on deletion.
+Their time bounds do not apply to this measurement.
+
+**Workload.** Use the elevation draw and cardinal smoothing of
+[Cosmograph](../../shared/cosmograph/src/map/grid.rs) at `b8f18ed9`,
+seed 35 on a forced plane of 16,384 × 16,384 sites. Give the outer
+edge ocean access for this comparison only. Site side 65,536 spans
+2³⁰ base cells per axis, but the input is one bit per site, 32 MiB.
+There are 64 × 64 samples per leaf, four children per parent, nine
+levels and 87,381 summaries. Toggle 4,096 single positions in a fixed
+pseudorandom order, then undo in reverse. Times include computing the
+reachable count. MiB count the mask and reserved node, interval, area
+and membership storage, excluding allocator overhead and scratch.
+Single-threaded optimized Rust on a shared Ryzen 9 7940HS. Use work
+counts for comparisons across runs.
+
+| Sea level | Initially reached | Index MiB | Edits changing the count | Root joins, recombine on area change → pass area differences |
+| --- | ---: | ---: | ---: | ---: |
+| Suggested 990 | 110,108,757 | 181.1 | 2,612 | 2,621 → 4 |
+| Fixed 936 | 452,021 | 213.2 | 15 | 32 → 3 |
+
+At the suggested level the paired median fell from 1,328 to 69 µs.
+The 95th percentile was 172 µs, with at most two structural levels
+visited at that percentile. The largest change in count was 53,960.
+The most expensive path by input size still examined 45,935 child
+intervals. A height bound alone gives no latency guarantee. At the
+fixed level changing the leaf side from 64 to 32 reduced the median
+from 43 to 22 µs in the size comparison but raised storage to 400.5 MiB.
+Dense global indexing is not a free substitute for regional founding.
+
+**Repeat with point checks.** Two implementations of the site sampler
+produced identical masks. At the suggested level, building the index
+from that mask cost 6.7 and 13.2 seconds in the paired and repeat runs.
+Full searches cost 6.8–15.5 seconds, versus 24–40 ms at the lower level
+where little ground could reach the edge. In the repeat the optimized
+median at the suggested level was 53 µs, p95 226 µs, p99 13.8 ms and
+maximum 29.7 ms. The work counts repeated; the tails did not. With
+the edited map held fixed, point lookups at the 4,096 edit positions
+matched the independent search at both heights (p95 about 11 µs).
+Windows peak working sets including the reference search were 227 MiB
+and 260 MiB respectively. Sampling the mask is extra. The accelerated
+external producer spent 35–41 CPU seconds on that pass. A regional
+start should not pay either whole-plane cost.
+
+**Controls.** A full flood at the start and end checks the aggregate.
+Compare both update methods after each change, then reverse them and
+check the original root. A first merge followed a partly shortened
+parent chain instead of its final representative. It passed 2,048
+small edits but missed 205,141 sites on the wetter full plane. Resolve
+each child to its final representative before publishing. The corrected
+index matched the full count at both ends. In the two-layer passage
+above, opening and resealing each rebuilt four summaries. Individual
+queries matched all 16,384 upper positions in both states.
+
+**Span is different from diversity.** A second test spans 2³⁰ × 2³⁰
+individual positions, repeating identical full blocks and a straight
+wall with two independent gates. One side has a source. With 64-wide
+leaves it took 25 levels to replace the gate path. Closing one gate
+changes reach by one position. Closing the last withdraws access from
+576,460,751,229,681,665 positions including the gate. The test changes
+an aggregate answer, not the water at every destination. The repetition
+is deliberate. Just a dense bit per surface position would take 128 PiB.
+
+**Delivery is a separate cost.** In a synthetic 256 × 256 network each
+transfer takes one step. Route an integer pulse down one channel or
+split it over two neighbours, including a hold for eight steps. Coalesce
+contributions at each receiver. Compare all amounts and outlet totals at
+every step and check conservation. Over 256 steps the channel visited
+256 receivers, the branching pulse 22,469, against 16,777,216 checks for
+a full sweep. With every region initially active the queue visited
+8,421,376 entries yet took 98 ms against 41 ms for the sweep (medians of
+seven runs). Across five-run density comparisons the queue still won
+near 21% of possible visits and lost at 33% for scattered starts, 38%
+for contiguous bands. Those are workload observations. Choose the kernel
+by local measured cost without changing the clock or rules.
+
+See [the world contract](../../design_docs/2026-12-20_isometer_landscape_plan.md#regional-geography-and-voxel-edits).
+This does not time the coupled game, a moving 3D water front, sediment,
+biology, save transactions or rendering.
 
 ### Exchanging voxel worlds
 

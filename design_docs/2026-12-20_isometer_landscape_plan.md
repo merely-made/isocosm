@@ -1,6 +1,6 @@
 # Isometer: voxel landscapes from hand to horizon
 
-**Status · 2026-12-21:** in progress for the Isocosm table, Mesocosm and Eponym.
+**Status · 2026-12-22:** in progress for the Isocosm table, Mesocosm and Eponym.
 Playable scale, memory priority, terrain inhabitants, a shared 3D look,
 sea height, a local follow cut, established ranges and the connections
 between landforms, water, weather and regional starts are ruled.
@@ -143,6 +143,17 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-22 · Connectivity and flow cost different things.** The
+  [regional comparison](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#incremental-connectivity-and-timed-transfers)
+  used the [grid recipe](../shared/cosmograph/src/map/grid.rs) at maximum
+  planar site count. Rejoining four children whenever their area changed
+  reached the root on most edits to connected ground. Keeping the
+  child-to-parent membership reduced structural work to four root joins
+  in the same 4,096 edits. A different water level on the same relief
+  had a very different cost. Small checks had missed a bad merge;
+  the independent full-size count exposed it. In a separate routing
+  comparison dense rain reversed the benefit of a sparse queue.
 
 - **2026-12-21 · A changed brick is not the affected country.** With
   Seiche at `a6bb190`, a cut under an intact roof changed ocean access
@@ -369,11 +380,42 @@ to propose or query facts. Files belong at exchange boundaries.
 **On a cut or fill.** Stage the solid edits. Recompute affected openings
 and storage capacity from the candidate volume, including neighbouring
 faces. Compare their old and new connections. A change inside a tile can
-join its two outlets without changing either border. Propagate changed
-connections, capacities and sources through the basin graph until the
-answers stop changing. Handle closures as well as joins. Follow real
-dependants even when they are distant. An unchanged connection need not
-hide a local displacement or a changed route.
+join its two outlets without changing either border. Batch changes that
+take effect together. Distinguish three kinds of work:
+
+- **Connections.** For each region, group its open face intervals by
+  which can reach one another inside it. Include internal sources and
+  keep enclosed storage even if it has no outlet. Match touching faces
+  of children to form the parent's groups. Retain the assignment of
+  each child group to its parent or to an enclosed component. Rebuild
+  the touched leaf and rejoin siblings from their summaries. This works
+  on a closure too: the surviving path can leave and re-enter the leaf.
+  Keep the new local assignments even when the exterior is unchanged.
+  Compare the exterior partition in stable boundary order, independent
+  of temporary group numbers. Stop structural work at equality.
+- **Quantities.** When membership is stable, pass differences in area,
+  capacity by height and other additive values up the existing assignments.
+  On a split or join, repartition actual stock once. A changed connection
+  can affect many places without rewriting all their cells. Trace a
+  location's membership on demand. Notify active recipients of a change
+  to their supply. Check conductance, head, support and outstanding
+  journeys separately. Losing a second route can change rates and arrival
+  times even when every destination remains reachable.
+- **Time.** Dispatch changed outflows to actual receivers at their due
+  times. Compare old and new amounts, contents, destinations and arrival
+  times. Combine equal-due contributions before solving the receiver.
+  A recurring process can schedule its own next change. A loop carrying
+  material takes time; do not recursively traverse it to equilibrium
+  within a tick. Recheck pending transfers at changed crossings without
+  losing their matter. Use a queue for sparse work and a contiguous
+  pass when an active region is dense. Both must give identical results.
+
+The height of the tree bounds the number of ancestors on a single
+path, not their cost. A broken coastline can present many distinct
+openings on one face. Charge for the intervals actually joined. The
+fixed-level test does not settle the cost of multiple heads, 3D faces
+or a live cascade. Use the spatial hierarchy for physical connections;
+wind, routes and feeding have their own directed dependencies.
 
 Publish the new ground with the corresponding connectivity, matter
 accounting and scheduled work. Reaching the sea is not instantaneous
@@ -1079,6 +1121,11 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-22 · B.** Compared local relabelling, quantity updates,
+  point queries and timed routing with full passes outside the game.
+  Changing levels, live 3D transfers and integration with the world
+  transaction remain open.
 
 - **2026-12-21 · B.** Tested the distinction between physical edits
   and regional effects outside the game. Identified the existing Nisus
