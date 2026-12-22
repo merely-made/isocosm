@@ -15896,6 +15896,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 72, 394, 1255, 1276, 1416, 1417, 1419, 1422, 1424 · plans one-product, isometer-landscape, mesocosm-game, sim · summary Found established regional ranges. Isolated places can have distinctive natives at the start without inventing past events.
 
+1426. **Give landforms a past without requiring a replay.**
+      2026-12-21. Asked what a mountain range should tell us about the world's past. Mark: "Give the range a cause, age, underlying rock and present activity as starting facts. A collision, a volcanic chain or a living world’s spine can shape the land without replaying its entire formation."
+      Outcome: refines world.4 and applies world.1. Generate relief, exposed material and ongoing processes from the same facts. The age of a mountain is independent of elapsed play or population history.
+
+      Links: area World generation · draws on 11, 12, 73, 394, 403, 1008, 1425 · plans isometer-landscape, sim · summary Found the cause, age, rock and activity of a range.
+
+1427. **Sea height only applies where the ocean can reach.**
+      2026-12-21. Asked whether low ground behind an unbroken ridge is underwater. Mark: "Only flood from an actual ocean connection. Rain, rivers, groundwater and losses determine whether an isolated basin holds a lake, marsh or dry ground. Cutting a pass can let the sea in."
+      Outcome: refines world.6 and world.7. This specifies where the held sea level applies. The chosen height and its suggested value stand. Account separately for water in inland basins. A map window is not an ocean source.
+
+      Links: area World generation · draws on 394, 403, 1316, 1403, 1413, 1426 · plans isometer-landscape, sim · summary Require an ocean connection for sea flooding. Account for inland water separately.
+
+1428. **Water and living cover can change distant rain.**
+      2026-12-21. Asked whether clearing a forest can change the rain in another valley. Mark: "Yes. Let regional moisture carried by wind respond to water and living cover. Enough clearing, irrigation or overgrowth can change rainfall elsewhere and feed back into the ecology."
+      Outcome: refines world.4 and applies ecology.5 and processes.15. Moisture crosses regions. Carry effects of altered water and vegetation into the receiving habitat and its populations.
+
+      Links: area World generation · draws on 394, 1008, 1425, 1427 · plans isometer-landscape, sim · summary Let water and living cover affect rain downwind and the ecology it supports.
+
+1429. **Found the connected country for a regional start.**
+      2026-12-21. Asked what is already true upstream of a starting valley. Mark: "Found the connected country. Give the river a real source and let relevant upstream water, habitats and populations act in aggregate. I can travel there. Unrelated continents needn’t be settled yet."
+      Outcome: refines world.1. Preserve incoming water, travel time and established facts on arrival. This is the extent of a regional founding, distinct from founding a whole planet or declaring a literal world edge.
+
+      Links: area World generation · draws on 72, 1258, 1425, 1427, 1428 · plans isometer-landscape, sim · summary Found a region with the sources and populations that affect it. Preserve them on arrival.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -1303,14 +1303,18 @@ critter or any other shape. The critter's actions, sleep and death reach
 the world as its environment, one reason to hold the map as adjacency.
 The engine must support playable worlds spanning 2³⁰ base cells per
 axis, including founding, traversal, editing and save/restore. Smaller
-worldsets retain their own extent.
+worldsets retain their own extent. A regional start includes the connected
+country that affects play. Its rivers have sources. Relevant upstream water,
+habitats and populations act in aggregate and can be visited. Other
+continents may remain unfounded. A starting view does not set an edge.
 
-*Not yet built:* playable worlds at this span; shape as a declared setting.
+*Not yet built:* this span in play, a regional start with active upstream
+country, or shape as a declared setting.
 The starter's seed picks a sphere one time in four (`generate/starter.rs`).
 
-Links: draws on 11, 12, 13, 73, 124, 998, 1258, isometer-landscape D1 · summary Each worldset defines its shape and extent; playable destructible worlds must scale to 2³⁰ base cells per axis through founding, travel, edits and saves.
+Links: draws on 11, 12, 13, 73, 124, 998, 1258, 1429, isometer-landscape D1 · summary Each worldset defines its shape and extent. Regional starts include active, reachable upstream country; playable destructible worlds must scale to 2³⁰ base cells per axis through founding, travel, edits and saves.
 
-*Refined 2026-12-20, isometer-landscape D1. Mark: "Require actual 2³⁰-cell playable worlds too. Include generator, topology, editing and save changes wherever needed."*
+*Refined 2026-12-21 from case 1429. Mark: "Found the connected country."*
 
 ### World 2. Worlds in company
 
@@ -1352,38 +1356,31 @@ Links: draws on 72, 88, 74, 996, 997, 1004 · summary Site, region, location, wi
 
 ### World 4. The world is a generative entity
 
-Worlds can be inert, sentient, gods, turtles or dead. Each has traits and a
-lineage timeline and generates activities, processes and effects. Its seeded,
-configurable magic and materials can be static or change under conditions;
-materials range from a ruleset's normal base to fully generated. Its
-disposition seeds its founders only; after them dispositions are inherited and
-lived, the world shaping its people through their conditions, and a fluid
-temperament moves by what happens to the world, its cycles and its epoch
-boundaries, never by what its people are. Each kind a world may be is a
-position on a ruled axis (inert, a body without agency; sentient, a macro
-critter; a sophont; a god; dead, its entity on the planes); its agentless
-processes are its own metabolism, chosen where it is a critter or a sophont;
-its geology is its anatomy. Its storyteller is its own agency: a disposition
-and goals directing its weather, plagues and wild events, set by its founder.
-Its worldset may hold a true cosmology, how the world really works, or none;
-tenets are beliefs about it from what their holders observed, true, false or
-partly true, and some truths are hard or impossible to observe. How well a
-culture understands it is measured, shown, read only by the GM and
-storyteller, or off as the worldset sets, read only by default.
+A world has traits, a lineage timeline and processes of its own. It may be
+an inert body, a macro critter such as a turtle, a sophont, a god, or dead
+with its entity on the planes. Its geology is its anatomy. Found ranges
+with a cause, age, underlying rock and present activity. Wind carries
+moisture between regions. Water and living cover can change rainfall
+downwind, changing the conditions of life there in turn.
+A world's agentless processes are its metabolism, chosen where it is a
+critter or sophont. Seeded, configurable magic and materials can be static
+or conditional. Materials range from a ruleset's base to fully generated.
+The world's disposition seeds only its founders. Later dispositions are
+inherited and lived. Its temperament responds to what happens to it, its
+cycles and epochs, never to what its people are. Its storyteller is its
+agency: founder-set disposition and goals directing weather, plagues and
+wild events. The worldset may hold a true cosmology. Tenets are beliefs
+from observation, true, false or partly true. Some truths evade observation.
+The worldset can measure a culture's understanding and show it, restrict
+it to GM and storyteller (the default), or turn the measure off.
 
-*Not yet built:* a world's settings, its worldset (case 1252), are not drawn.
-One is written (`generate/starter.rs`): a seed draws its map, its roster and
-its founders, while its rates, materials, pressures and which ecologies run
-are constants, so every founded world is the same world with another cast.
-A true cosmology and the measure of understanding are not built.
+*Not yet built:* drawing the worldset (1252), the origins of ranges,
+regional moisture feedback, a true cosmology and the measure of understanding.
+The starter draws a map, roster and founders within one set of rules.
 
-Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010, 1273, 1274 · summary A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid; its worldset may hold a true cosmology that beliefs are measured against.
+Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010, 1273, 1274, 1426, 1428 · summary A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid; landforms have causes and cover affects rain; its worldset may hold a true cosmology that beliefs are measured against.
 
-*Refined 2026-10-22 from cases 1008 and 1010 (Mark: "Storyteller to World
-4").*
-
-*Refined 2026-12-03 from cases 1273 and 1274 (Mark: "Record it as a case";
-"A world setting, read by default").*
+*Refined 2026-12-21 from cases 1426 and 1428. Mark: "Give the range a cause, age, underlying rock and present activity as starting facts." "Let regional moisture carried by wind respond to water and living cover."*
 
 ### World 5. Founding and authoring
 
@@ -1432,20 +1429,23 @@ might be necessitated by the ruleset, right?").*
 A site (the unit for generating and playing) and a chunk (the unit for
 paging) are independent. A top-down skeleton of keyed conditions (elevation,
 relief, water) gives each site its facts. The founder sets sea height;
-the seed and terrain determine the flooded area shown to the founder.
+report the area it floods. Low ground must have an open path to the
+ocean below that level to flood from it. Rain, streams, groundwater
+and losses determine the state of an isolated basin. A cut can connect it.
 Neighbours meet through edge profiles computed alike from both sides,
-with drawn cliffs; the interior is a
-Coons patch giving the skeleton back exactly where it can. A lift returns
+with drawn cliffs; the interior is a Coons patch giving the skeleton back
+exactly where it can. A lift returns
 columns per power-of-two chunk with world-local material ids, caves as
 exceptions. The lift lives in isometer's in-site space, and the sim depends
 on no render crate. When a location's ground moves, its kind decides what it
 follows.
 
-*Still due:* replacing the grid's site percentile with a height and coverage readout.
+*Still due:* the height and preview exist, but the low-ground count
+does not test access to an ocean across the world.
 
-Links: draws on 147, 148, 391, 392, 393, 394, 396, 399, 400, 401, 402, 403, 670, 744, 1403 · summary The founder sets sea height and sees the resulting flooded area. Isometer lifts sites to columns independently of the renderer.
+Links: draws on 147, 148, 391, 392, 393, 394, 396, 399, 400, 401, 402, 403, 670, 744, 1403, 1413, 1427 · summary The founder sets sea height and sees the resulting area reached by the sea. Isometer lifts sites to columns independently of the renderer.
 
-*Refined 2026-12-20 from case 1403. Mark: "Let me set sea height instead. Show the resulting area, but let the seed and terrain decide how much floods."*
+*Refined 2026-12-21 from case 1427. Mark: "Only flood from an actual ocean connection."*
 
 ### World 7. The volume is the world's body
 
@@ -1453,17 +1453,19 @@ Carving moves each cell's mass to whoever carved, and filling draws from
 them; edible soil is its own pool. Edits are ordered shape operations per
 site, kept as provenance; the volume they leave is stored as deviation
 bricks (Stack 5) and read without replay. An edit across a border is stored
-once and read across. Water the lift lays under a site's water level is a
-level the site holds: such a cell always reads full and no account counts
-it, what flows out of it is issued from the ground as a carve is, and what
-flows in is taken back. Poured, conjured and settled water is finite.
+once and read across. A site holds the water level supplied by the lift.
+A cell so supplied always reads full and no account counts it. Outflow is
+issued from the ground as a carve is, inflow taken back. The sea supplies
+only connected cells. On isolation account for the water that remains
+and the basin's own inputs and losses. Poured, conjured and settled water
+is finite.
 
-*Not yet built:* the stored volume (each lift still replays the edits onto
-the chunks they touch) and flowing water.
+*Still due:* connecting local basin flow to distant sources and updating
+the supply and remaining water when a crossing changes.
 
-Links: draws on 412, 413, 414, 415, 1312, 1316 · summary Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks; lifted water is a level the site holds, other water is finite.
+Links: draws on 412, 413, 414, 415, 1312, 1316, 1427 · summary Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks; the sea maintains its level only where connected, other water is finite.
 
-*Refined 2026-12-07 from case 1316. Mark: "A level the site holds".*
+*Refined 2026-12-21 from case 1427. Mark: "Cutting a pass can let the sea in."*
 
 ### World 8. Founded lineages are drawn within what bodies allow
 

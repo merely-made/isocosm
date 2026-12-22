@@ -2,7 +2,8 @@
 
 **Status · 2026-12-21:** in progress for the Isocosm table, Mesocosm and Eponym.
 Playable scale, memory priority, terrain inhabitants, a shared 3D look,
-sea height, a local follow cut and established regional ranges are ruled.
+sea height, a local follow cut, established ranges and the connections
+between landforms, water, weather and regional starts are ruled.
 The replacements below are engineering recommendations.
 
 ## Decisions
@@ -42,6 +43,22 @@ The replacements below are engineering recommendations.
 - **D9, inherited suitability (2026-12-21), refines D8; promoted to cases 1418 and 1419.** Generate and edit gas exchange, support and tolerance of immersion. Derive which habitat the lineage can use. A sea edit cannot change its biology.
 
   Links: area Bodies and anatomy · draws on 1418, 1419 · summary A body's traits determine suitable habitat rather than a separate label.
+
+- **D10, origins of relief (2026-12-21), refines world.4; promoted to case 1426.** Mark: "Give the range a cause, age, underlying rock and present activity as starting facts. A collision, a volcanic chain or a living world’s spine can shape the land without replaying its entire formation."
+
+  Links: area World generation · draws on 1426 · summary Found the cause, age, rock and activity of a range.
+
+- **D11, ocean access (2026-12-21), refines world.6 and world.7; promoted to case 1427.** Mark: "Only flood from an actual ocean connection. Rain, rivers, groundwater and losses determine whether an isolated basin holds a lake, marsh or dry ground. Cutting a pass can let the sea in."
+
+  Links: area World generation · draws on 1427 · summary Require an ocean connection for sea flooding. Account for inland water separately.
+
+- **D12, regional moisture (2026-12-21), refines world.4; promoted to case 1428.** Mark: "Yes. Let regional moisture carried by wind respond to water and living cover. Enough clearing, irrigation or overgrowth can change rainfall elsewhere and feed back into the ecology."
+
+  Links: area World generation · draws on 1428 · summary Let water and living cover affect rain downwind and the ecology it supports.
+
+- **D13, regional starts (2026-12-21), refines world.1; promoted to case 1429.** Mark: "Found the connected country. Give the river a real source and let relevant upstream water, habitats and populations act in aggregate. I can travel there. Unrelated continents needn’t be settled yet."
+
+  Links: area World generation · draws on 1429 · summary Found a region with the sources and populations that affect it. Preserve them on arrival.
 
 ## Which architecture to build
 
@@ -126,6 +143,32 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-21 · Sea and map edges.** A site-scale comparison of the
+  [grid recipe](../shared/cosmograph/src/map/grid.rs) at `8f977530`
+  used 64 planes of 128 × 128 sites, seeds 0 to 63, each with its own
+  suggested sea height. Test two definitions: all sites whose elevation
+  is strictly below that height, or just those linked through four-way
+  low neighbours to a low site on the outer boundary. The second is a
+  test assumption about where the ocean is. It excludes 159,107 of
+  441,818 low sites. In 1,828 of the 2,304 non-overlapping interior
+  windows of 16 × 16 sites, applying that rule to the window boundary
+  instead changed at least one answer.
+
+  This compares site elevations, not lifted shorelines, actual flooded
+  area or the amount of water in a lake. The independent sampler matched
+  all 131,072 native elevation and relief pairs from the regional check
+  below. [SeaArea](../shared/cosmograph/src/map/water.rs) bounds low
+  columns, while the [cell solver](../shared/isometer/crates/isometer-space/src/cells/basin.rs)
+  finds connected open cells inside a window. Neither determines which
+  distant water source a basin reaches. See [the geography references](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#geography-from-the-world-to-a-site).
+
+  As a separate check, use the [RichDEM](https://docs.rs/richdem/latest/richdem/)
+  depression fill on the same elevations. Threshold the filled heights,
+  leaving the actual ground intact. On seed 35 at height 944, the four-way
+  result matched the boundary search at all 16,384 sites (3,114 reached).
+  Allowing diagonal neighbours reached 7,911. A corner touch in a raster
+  is not evidence of an open passage through the volume.
 
 - **2026-12-21 · Regional structure.** [Grid::smooth_at](../shared/cosmograph/src/map/grid.rs)
   averages independent site draws over the centre and four neighbours on
@@ -297,6 +340,15 @@ project's assets or require a second device.
 
 ## Shared contracts
 
+**Voxel exchange (16, reading not ruled).** Keep the region addressed
+by world, local frame, integer origin, axis directions, cell size and
+extent. Map file indices to stable material keys. Distinguish solid,
+known empty and outside the supplied coverage. Applying a changed
+volume uses ordinary edits against the exported revision: a missing
+cell outside coverage cannot erase a hill. Return changed spans to
+drainage, collision and habitat as well as rendering. A picture of a
+body cannot create another life. See [formats and measured losses](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#exchanging-voxel-worlds).
+
 **Reading, not ruled.** These are schema proposals, not Rust declarations
 or new persisted types. Keep the public game seam small. A host supplies a
 permitted scene, camera, looks, limits and a borrowed device. Isometer
@@ -397,15 +449,21 @@ collision and traversal deep underground and high above the datum.
   actual folded-edge transform; for authored connections index explicit
   exceptions. Bound chart expansion by demand. Preserve each world's
   native topology instead of forcing every shape into one global cube.
-- **Large-scale coherence.** Replace the independent site draws as the
-  source of regional relief. Use features in world coordinates at scales
-  specified by the worldset. A divide, receiving basin, outlet and
-  prevailing moisture supply must agree across a site boundary. Resolve
-  shared crossings, drainage direction and seasonal input bounds by
-  stable edge keys on the world's topology. Refine local relief within
-  those facts. A downstream query cannot require loading the entire
-  catchment. Check a basin across a seam from both sides and change
-  the upstream supply without rerolling the land.
+- **Regional relief (D10).** Replace independent site draws with features
+  keyed in world space: extent, cause, age, rock layers and current
+  activity. Use these facts for uplift, resistance to erosion, fractures
+  and the material exposed at depth. Fit local relief to shared divides,
+  channels and crossings. An overhead map is a projection. A single
+  elevation cannot stand for a bridge, a cave roof and the floor below.
+- **Connected country (D12–D13).** At a regional start, resolve the
+  supplying basins, wind paths and relevant ranges beyond the playable
+  window. Represent flows across their shared edges by source, receiver,
+  amount and arrival time. Retain stores and transfers in flight. The
+  receiving region can use them without visiting the entire catchment.
+  Refinement replaces the aggregate contribution with its parts once.
+  Changing a sill or living cover changes the affected flows, not the
+  seed. The [sim plan](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
+  owns their effect on life and the return of moisture to the wind.
 - **Starting ranges (1425).** Give [Cosmograph](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
   the same conditions and crossings used to refine the ground. It owns
   suitability, dispersal and the established populations. Neither the
@@ -419,19 +477,24 @@ collision and traversal deep underground and high above the datum.
   conditions. Changing height on a fixed seed must not reroll the relief,
   reshape a coast to fit a target or silently select a different seed.
   On reopen respect subsequent site changes and finite water (1316).
-  Old recipes retain their percentile calculation. In particular the
-  zero in [Eponym's generator 2](../eponym/crates/eponym-play/src/founding.rs)
-  means that seed's minimum site elevation, not the world's datum.
-- **The resulting area.** Show wet area and share beside the height in
-  the founding preview. Compare the top of solid ground before adding
-  water with the level: strictly below is wet, equal is dry. The
-  [display surface](../shared/isometer/crates/isometer-space/src/volume.rs)
-  already includes water. Using it as ground would hide every wet column.
-  Count each horizontal footprint once, including partial sites and wrapped
-  edges, not water volume or underground cavities. At large spans use
-  regional height bounds to count wholly wet or dry areas and refine mixed
-  ones. Label an estimate and show its bounds when unresolved area remains.
-  A camera, page visit or preview request cannot set the height.
+- **Ocean access (D11).** Identify actual sea sources in the world.
+  On a closed surface there is no outside. Even on a plane a page edge
+  has no bearing on that choice. For surface flow find the lowest barrier
+  over all paths to a source: the least of the highest crossings along
+  each path. Sea level must exceed that height. Retain the
+  original depressions. For multiple openings at one location, connect
+  open volumes at their actual heights. Refine uncertain passages before
+  committing flow. A tunnel can admit water under an intact ridge.
+  Invalidate affected connections on edits, including closures. Charge
+  water cut off from its source to inland storage exactly once.
+- **The resulting area.** Show flooded surface area and share beside
+  the height. Distinguish sea from inland water. Count a horizontal
+  footprint once, including partial sites and folded edges. Exclude
+  underground water. Use solid ground, not the [display surface](../shared/isometer/crates/isometer-space/src/volume.rs)
+  that includes water. Height bounds can exclude high ground but cannot
+  certify flooding. Use confirmed reach for a lower bound and include
+  unresolved connections for an upper bound. Label estimates. A map
+  request cannot create a source, change the level or spend water.
 - **Isometer space.** A coarse request returns an empty, uniform or mixed
   region with bounded error directly, even when none of its children has
   been visited. Carry regional bounds and locally evaluable residual detail
@@ -441,13 +504,15 @@ collision and traversal deep underground and high above the datum.
   spatially indexed features with conservative bounds. A display summary
   cannot replace an exact column for a body, an edit or a fluid.
 
-**Founding checks.** A flat map at height zero is dry at zero and fully
-covered one base unit higher. Compare a broken coastline against an exact
-column count on a small map. Raising the level on fixed relief cannot
-reduce coverage. At full span bound preview work without a global sort or
-walk. Check the same seed on both sides of a wrap and after reopening.
-Replay the existing [420‰ planet](../mesocosm/tools/planet/founding.toml)
-and Eponym's authenticated legacy founding without changing their levels.
+**Founding checks.** A flat, ocean-connected plain at zero is dry at
+zero and covered one base unit higher. Its isolated twin stays dry
+without inputs. On fixed relief with fixed sources, raising sea height
+cannot reduce sea coverage. Compare the preview bounds to an exact
+small volume. Open a pass, let the sea in, close it and account for
+the remaining water. Repeat with a tunnel, across a seam, on a closed
+world and after reopening. Ask downstream first and verify source,
+arrival time and stocks when visiting upstream. Bound full-span preview work
+without a global walk or sort.
 
 #### Editing and active work
 
@@ -958,6 +1023,12 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-21 · B.** Cases 1426–1429 settle what the terrain must
+  preserve, where the sea applies and how a regional start connects to
+  other country. Checked ocean access on site elevations against an
+  independent fill. The founding and running water models still need
+  these rules.
 
 - **2026-12-21 · B.** Measured the reach of the current site generator.
   Regional relief, drainage and the connection to founding ranges (1425)

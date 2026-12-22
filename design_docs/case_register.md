@@ -681,7 +681,11 @@ three design docs that cite it. The record holds the words.
 | 1422 | Seed living webs from a trait catalogue or a chosen starting ecology. Let world conditions and play shape how they continue. | [mordial](2026-12-20_mordial_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1423 | A bestiary defines the distinctive creatures. The world generates ordinary local life, including species omitted by the book. | [one product](2026-11-28_one_product_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1424 | Found a fitting subset of a selected bestiary. Allow required kinds and report incompatibilities. | [one product](2026-11-28_one_product_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
-| 1425 | Found established regional ranges. Isolated places can have distinctive natives at the start without inventing past events. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
+| 1425 | Found established regional ranges. Isolated places can have distinctive natives at the start without inventing past events. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1426 | Found the cause, age, rock and activity of a range. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1427 | Require an ocean connection for sea flooding. Account for inland water separately. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1428 | Let water and living cover affect rain downwind and the ecology it supports. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1429 | Found a region with the sources and populations that affect it. Preserve them on arrival. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -820,7 +824,7 @@ three design docs that cite it. The record holds the words.
 | Case | Decides | Cited by |
 | --- | --- | --- |
 | 1 | The thing is one configurable, extensible world, history and entity generator playable several ways; views and perspectives are distinctions made on top of the sim. | [games wing founding](2026-07-30_games_wing_founding.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md) |
-| 16 | Stack placement: cambium under isomere, isometer over genet and netrender, generation in isoscape beside esp, dramatis, cleromancy; moot, muniment, murm persist; open standards first. | [sim host](2026-11-12_sim_host_brief.md), [hunks](2026-12-07_hunks_plan.md), [wing plan evaluations](../mesocosm/design_docs/2026-09-18_wing_plan_evaluations.md) |
+| 16 | Stack placement: cambium under isomere, isometer over genet and netrender, generation in isoscape beside esp, dramatis, cleromancy; moot, muniment, murm persist; open standards first. | [sim host](2026-11-12_sim_host_brief.md), [hunks](2026-12-07_hunks_plan.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md) |
 | 20 | One bench for everything generated and reviewed, with sim, world, specimen, item and effect lanes, which is also the dev tools. | [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 21 | Gamepads are a genet and standards concern; keymapping is a capability wanted across the stack, not only in isomere. | [wing plan evaluations](../mesocosm/design_docs/2026-09-18_wing_plan_evaluations.md), [balaur wing](../mesocosm/design_docs/2026-10-06_balaur_wing_brief.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 27 | Use kiss3d provided it composes with the stack, and keep the renderer swappable behind the scene contract. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md) |

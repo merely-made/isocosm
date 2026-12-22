@@ -1,6 +1,6 @@
 # Prior art for the simulator
 
-**Date:** 2026-09-18
+**Date:** 2026-09-18. [Geography sources checked 2026-12-21](#geography-from-the-world-to-a-site).
 
 *Names, 2026-10-30 (wing design record, cases 1036 and 1037): the products are Isocosm (the VTT), Mesocosm and Eponym, peers without a family prefix; the sim they share is Cosmograph. Earlier names: the VTT was Isometry, then Isocosm: VTT; the sim was Isocosm; Eponym was Paredros. Verbatim rulings and quotations keep the old words.*
 
@@ -152,7 +152,7 @@ Models to read, all checkable by author and year:
 | Armok Vision, DFHack, Dwarf Therapist | Third-party renderers and viewers over Dwarf Fortress's running state | Ruling 27's swappable renderer; the bench |
 | Cataclysm: Dark Days Ahead | The reality bubble: a fixed region around the player is simulated in full, everything outside is frozen and caught up on return; the overmap above it | The foreground boundary and catch-up, as shipped |
 | Kenshi; Project Zomboid | Off-screen factions and a meta-game that runs coarsely | Far tier |
-| Veloren | Rust source: chunk generation, erosion, sites, RTSim | Read it before W2's generator section |
+| Veloren | Rust source: chunk generation, erosion, sites, RTSim | The relationship of regional drainage to local ground, checked below |
 | Minecraft | Seeded chunked worlds, biomes, structures; the derivation rule at consumer scale | §1, §3.6 |
 | No Man's Sky; Elite Dangerous | Whole planets and a galaxy derived from a seed and never stored | §1 at the largest scale |
 | Unexplored 2 | A persistent generated world across permadeath runs with legacy | Branching and legacy |
@@ -164,6 +164,78 @@ Models to read, all checkable by author and year:
 | Compton's "10,000 bowls of oatmeal" (2016) | Perceptual uniqueness versus mere variation | What "unpredictable results" must mean to a player |
 | Shaker, Togelius and Nelson (2016); Short and Adams (2017) | The two standard books on procedural content | Reference shelf |
 | git | Branching, merging, a record of what was asserted | Ruling 7 |
+
+### Geography from the world to a site
+
+**Checked 2026-12-21.** The September list identified techniques. The
+[November survey](../../design_docs/archive_docs/2026-11-02/2026-11-01_living_worlds_research.md)
+added plate tectonics, WorldEngine and feedback from living cover. The
+[field brief](2026-12-03_field_substrate_brief.md) separates weather
+readings from state that persists. None of those settles how to generate
+a catchment. The comparisons below concern algorithms and code, not a
+recommendation to take a dependency or a claim about performance here.
+
+| Question | What to take | Limit |
+| --- | --- | --- |
+| Where do ranges and islands come from? | [Cortial et al., 2019](https://onlinelibrary.wiley.com/doi/abs/10.1111/cgf.13614) use interacting plates to shape continents, island arcs and ranges. [Cordonnier et al., 2016](https://onlinelibrary.wiley.com/doi/10.1111/cgf.12820) can instead start from a supplied pattern of rising ground and evolve drainage and relief together. | Plates are one source of uplift. A region, a plane and a moving world's back need not be fragments of an Earth simulation. Neither method requires pretending the inhabitants witnessed geological time. |
+| What if a valley or river is already specified? | [Génevaux et al., 2013](https://cs.purdue.edu/homes/bbenes/papers/Genevaux13ToG.pdf) grow terrain around a branching river system. Preserve an authored outlet or confluence when filling in slopes. | A channel describes a path. It does not establish a water supply. Check gradient, storage and outflow separately. |
+| What happens between scales? | [Cortial et al., 2020](https://perso.liris.cnrs.fr/apeytavi/website/publication/hal-02967067/) preserve major water and land features while subdividing. In Rust, compare [Veloren's world simulation](https://docs.veloren.net/src/veloren_world/sim/mod.rs.html), [erosion](https://docs.veloren.net/src/veloren_world/sim/erosion.rs.html) and [local columns](https://docs.veloren.net/src/veloren_world/column.rs.html). | Keep the direction of dependence. Do not allocate one hydrology record per fine column. Even one 64-byte record per site at full span costs 16 GiB. |
+| What is under the surface? | [Sculpting Mountains](https://www.cs.purdue.edu/cgvlab/www/resources/papers/Cordonnier-IEEE_Transactions_on_Visualization_and_Computer_Graphics-2018-Sculpting_Mountains_Interactive_Terrain_Modeling_Based_on_Subsur.pdf) connects folded layers to exposed rock. [Paris et al., 2021](https://onlinelibrary.wiley.com/doi/full/10.1111/cgf.14420) connect cave passages to inlets, outlets, fractures and permeability. | Generate the structure that mining, seepage and traversal read. A decorative cliff texture or random hole cannot substitute for it. |
+| Which low ground reaches the sea? | [Mapgen2](https://github.com/redblobgames/mapgen2/blob/master/water.js) floods from an outside region. [Priority-Flood](https://arxiv.org/abs/1511.04463) gives the spill heights for many water levels at once. | Use the actual source set and connections. A map edge is only appropriate when it really represents the outside ocean. Treat filled elevations as a query, not a replacement for the land. |
+| What makes a lake? | [Barnes, Callaghan and Wickert, 2021](https://esurf.copernicus.org/articles/9/105/2021/index.html) keep nested depressions, storage and overflow paths. A dry basin can be a real feature. | Separate a possible outlet, a source at a maintained level (1316) and a finite quantity of water. A graph of spill heights alone predicts neither discharge nor water level. |
+| What carries rain over a divide? | [Patel's Mapgen4](https://www.redblobgames.com/maps/mapgen4/) connects wind, evaporation and rainfall to rivers. [His cylinder](https://www.redblobgames.com/x/2505-mapgen-cylinder/) addresses wrapping. [Smith and Barstad](https://training.weather.gov/wdtd/courses/woc/winter/physiogeographic/cool-season-orographic/story_content/external_files/Smith%20and%20Barstad%202004.pdf) explain why local slope alone can yield more rain than the wind brought. | Check the budget across windward and leeward ground. [Vegetation feedback](https://www.annualreviews.org/content/journals/10.1146/annurev-environ-102017-030136) can differ in sign by place. Do not award a fixed rain bonus per tree. |
+| What can we reuse from WorldEngine? | Compare its [sequence of fields](https://github.com/Mindwerks/worldengine/blob/master/worldengine/generation.py) with its [precipitation calculation](https://github.com/Mindwerks/worldengine/blob/master/worldengine/simulations/precipitation.py). | The latter uses noise and temperature. It does not route moisture around our topology. Its output is not evidence of a functioning regional water cycle. |
+
+**Rust candidates.** [fastlem](https://docs.rs/fastlem/latest/fastlem/)
+accepts uplift, erodibility and outlets. Its planar example is a way to
+compare relief on a regional mesh, not a topology or a voxel generator.
+Use [RichDEM](https://docs.rs/richdem/latest/richdem/) as an independent
+surface reference. Its fill agreed with the direct four-way search on
+one test plane. Neither check establishes flow through edited passages.
+
+**Reading, not ruled.** Make the central test a continuous valley. A
+source above a pass, a channel through it and a downstream wetland must
+agree about which way water can move, how much arrives and when. Ask for
+the wetland first. Refine upstream in the opposite order. Change a sill
+or the supply. The river, rock exposed in a cut, crossings, usable habitat
+and resident ranges must all respond to the same change. A sea, an inland
+outlet and a closed world require different boundary conditions. A
+rendering page is never a shoreline.
+
+See [the scale and boundary checks](../../design_docs/2026-12-20_isometer_landscape_plan.md#findings)
+and [the settlement checks](2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies).
+
+### Exchanging voxel worlds
+
+Mark: "interoperability is key, as always", specifically "with voxel
+stuff". Applies case 16. The [earlier survey](../../design_docs/archive_docs/2026-10-22/2026-09-18_wing_design_plan_sections.md)
+already identified these formats. **Reading, not ruled:** choose by
+what has to survive a round trip.
+
+| Exchange | What it preserves | What still belongs to the world |
+| --- | --- | --- |
+| A surface | A [height grid](https://www.usgs.gov/faqs/what-a-digital-elevation-model-dem) gives one ground height per sample. An overhead picture can supply appearance. Both can be generated. | Multiple surfaces at one location, the interior and the meaning of the material. An Earth image is optional. |
+| An authored object | [MagicaVoxel](https://github.com/ephtracy/voxel-model/blob/master/MagicaVoxel-file-format-vox.txt) carries models and palette entries. See [Svet's scene reader](https://github.com/IgorKonovalov/Svet/blob/main/crates/svet-assets/src/scene.rs) for assembling parts. | A colour does not identify a substance. A [Mordial](../../design_docs/2026-11-15_mordial_brief.md) body export accompanies its lineage record. |
+| A bounded volume | [OpenVDB](https://www.openvdb.org/documentation/doxygen/overview.html) has sparse grids with transforms. Exchange material indices and a separate coverage mask. [NanoVDB](https://www.openvdb.org/documentation/doxygen/NanoVDB_FAQ.html) is a candidate for read-mostly GPU access. | Name the material keys and units and locate the volume in the world. Neither a grid's background nor an inactive value establishes whether the sender meant empty or omitted. |
+
+**Checked 2026-12-21 outside the game.** Wrote an integer material grid
+with [OpenVDB-rs 0.1.0](https://docs.rs/crate/OpenVDB-rs/latest) and
+read it independently with [vdb-rs 0.6.0](https://docs.rs/crate/vdb-rs/0.6.0).
+For each axis use −8 through 7. Put soil (3) at y = 7, leave air (0)
+at y = 2 through 5 where z ≥ 0 and put rock (2) elsewhere. All 3,584
+occupied coordinates and values and 512 absences agreed. This tests
+negative addresses and a hollow, not transforms, unknown coverage, an
+editor round trip, the game save or performance at world scale.
+
+The [Isometer loader](../../shared/isometer/crates/isometer-mesh/src/bake/vox.rs)
+at `8f977530` retained all 190 occupied positions and their RGB values
+from the [hood](../../crates/isocosm-system/examples/packs/core/appearance/hood.vox).
+A version 150 PACK of two 3 × 4 × 5 models, each with one voxel at
+(1, 2, 3), file palette indices 1 and 2 respectively, returned only
+the first model. With first colour `#e40b1e` and a black last
+entry it returned black for that voxel. The reader uses the first
+model and rotates the palette after the parser has already zero-based
+the index. This checks loader output, not a rendered frame.
 
 ## 6. Divinity and long lives
 
@@ -193,9 +265,8 @@ Models to read, all checkable by author and year:
 
 - **Mesocosm's label:** the sim is an ecology; the overlay is a wildlife
   roguelike of lineages. Keep "ecological roguelike of lineages".
-- **Read before the generator section:** Veloren's worldgen and RTSim
-  source, since it is Rust and open; Amit Patel's map generator for the
-  region rung; Cordonnier for relief.
+- **Generator:** see [the geographic comparisons](#geography-from-the-world-to-a-site).
+  Veloren's RTSim remains a separate question about offscreen actors.
 - **Read before the record section:** Talk of the Town for reach with
   error; the quality-diversity literature for the promotion gate, since
   ruling 4's words are its words.

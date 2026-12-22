@@ -8014,6 +8014,38 @@ summary = "Found established regional ranges. Isolated places can have distincti
 draws_on = ["72", "394", "1255", "1276", "1416", "1417", "1419", "1422", "1424"]
 plans = ["isometer-landscape", "mesocosm-game", "one-product", "sim"]
 
+[cases."1426"]
+title = "Give landforms a past without requiring a replay"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Found the cause, age, rock and activity of a range."
+draws_on = ["11", "12", "73", "394", "403", "1008", "1425"]
+plans = ["isometer-landscape", "sim"]
+
+[cases."1427"]
+title = "Sea height only applies where the ocean can reach"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Require an ocean connection for sea flooding. Account for inland water separately."
+draws_on = ["394", "403", "1316", "1403", "1413", "1426"]
+plans = ["isometer-landscape", "sim"]
+
+[cases."1428"]
+title = "Water and living cover can change distant rain"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Let water and living cover affect rain downwind and the ecology it supports."
+draws_on = ["394", "1008", "1425", "1427"]
+plans = ["isometer-landscape", "sim"]
+
+[cases."1429"]
+title = "Found the connected country for a regional start"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Found a region with the sources and populations that affect it. Preserve them on arrival."
+draws_on = ["72", "1258", "1425", "1427", "1428"]
+plans = ["isometer-landscape", "sim"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8706,6 +8738,34 @@ source = "design_docs/2026-12-20_isometer_landscape_plan.md"
 area = "Bodies and anatomy"
 summary = "A body's traits determine suitable habitat rather than a separate label."
 draws_on = ["1418", "1419"]
+
+[decisions."isometer-landscape D10"]
+title = "origins of relief (2026-12-21), refines world.4; promoted to case 1426"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Found the cause, age, rock and activity of a range."
+draws_on = ["1426"]
+
+[decisions."isometer-landscape D11"]
+title = "ocean access (2026-12-21), refines world.6 and world.7; promoted to case 1427"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Require an ocean connection for sea flooding. Account for inland water separately."
+draws_on = ["1427"]
+
+[decisions."isometer-landscape D12"]
+title = "regional moisture (2026-12-21), refines world.4; promoted to case 1428"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Let water and living cover affect rain downwind and the ecology it supports."
+draws_on = ["1428"]
+
+[decisions."isometer-landscape D13"]
+title = "regional starts (2026-12-21), refines world.1; promoted to case 1429"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Found a region with the sources and populations that affect it. Preserve them on arrival."
+draws_on = ["1429"]
 
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
@@ -11321,8 +11381,8 @@ draws_on = ["1253", "1254", "1265", "1267", "1270", "1272", "1277", "1280", "141
 title = "Shape and scale"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Each worldset defines its shape and extent; playable destructible worlds must scale to 2³⁰ base cells per axis through founding, travel, edits and saves."
-draws_on = ["11", "12", "13", "73", "124", "998", "1258", "isometer-landscape D1"]
+summary = "Each worldset defines its shape and extent. Regional starts include active, reachable upstream country; playable destructible worlds must scale to 2³⁰ base cells per axis through founding, travel, edits and saves."
+draws_on = ["11", "12", "13", "73", "124", "998", "1258", "1429", "isometer-landscape D1"]
 
 [statements."world.2"]
 title = "Worlds in company"
@@ -11342,8 +11402,8 @@ draws_on = ["72", "74", "88", "996", "997", "1004"]
 title = "The world is a generative entity"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid; its worldset may hold a true cosmology that beliefs are measured against."
-draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010", "1273", "1274"]
+summary = "A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid; landforms have causes and cover affects rain; its worldset may hold a true cosmology that beliefs are measured against."
+draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010", "1273", "1274", "1426", "1428"]
 
 [statements."world.5"]
 title = "Founding and authoring"
@@ -11356,15 +11416,15 @@ draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257
 title = "Sites are lifted to volume"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "The founder sets sea height and sees the resulting flooded area. Isometer lifts sites to columns independently of the renderer."
-draws_on = ["147", "148", "391", "392", "393", "394", "396", "399", "400", "401", "402", "403", "670", "744", "1403"]
+summary = "The founder sets sea height and sees the resulting area reached by the sea. Isometer lifts sites to columns independently of the renderer."
+draws_on = ["147", "148", "391", "392", "393", "394", "396", "399", "400", "401", "402", "403", "670", "744", "1403", "1413", "1427"]
 
 [statements."world.7"]
 title = "The volume is the world's body"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks; lifted water is a level the site holds, other water is finite."
-draws_on = ["412", "413", "414", "415", "1312", "1316"]
+summary = "Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks; the sea maintains its level only where connected, other water is finite."
+draws_on = ["412", "413", "414", "415", "1312", "1316", "1427"]
 
 [statements."world.8"]
 title = "Founded lineages are drawn within what bodies allow"

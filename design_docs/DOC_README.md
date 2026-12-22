@@ -18,7 +18,7 @@ Mordial, is a peer module in the design (1396).
 - [Eponym index](../eponym/design_docs/DOC_README.md): Eponym's index.
 - [2026-07-30_games_wing_founding.md](2026-07-30_games_wing_founding.md): the wing founding record: vessels, pipeline laws, shared vocabulary.
 - [2026-09-18_wing_design_plan.md](2026-09-18_wing_design_plan.md): the wing design record: every case (§0) and the current architecture; its sections 1 to 11 are archived, the W0 to W5 phases now the founding record's §9.
-- [2026-10-28_sim_plan.md](../mesocosm/design_docs/2026-10-28_sim_plan.md): Cosmograph. S9 separates sources, starting ranges and renewal, with measured founding controls (1422–1425, 2026-12-21).
+- [2026-10-28_sim_plan.md](../mesocosm/design_docs/2026-10-28_sim_plan.md): Cosmograph. S9 separates regional inputs, starting ranges and renewal, with measured founding controls (1422–1429, 2026-12-21).
 
 ## Working principles for AI assistants
 
@@ -39,7 +39,7 @@ Mordial, is a peer module in the design (1396).
 
 | Doc | For | Status |
 | --- | --- | --- |
-| [2026-12-20_isometer_landscape_plan.md](2026-12-20_isometer_landscape_plan.md) | Playable voxel worlds, sparse generation, active matter, persistence and the shared landscape renderer. Compares Bonsai and Svet by what to replace. | 2026-12-21: §B measures site relief and connects regional geography to established ranges (1425). D1–D7 cover 2³⁰ span, reservations, terrain inhabitants, a shared look, sea height and follow cuts. Aesthetic open. §D distinguishes the frame from a gameplay request (1409). |
+| [2026-12-20_isometer_landscape_plan.md](2026-12-20_isometer_landscape_plan.md) | Playable voxel worlds, sparse generation, active matter, persistence and the shared landscape renderer. Compares Bonsai and Svet by what to replace. | 2026-12-21: §B measures relief and ocean access. D1–D13 cover scale, presentation, habitat, landforms, water and connected regional starts. Aesthetic open. §D distinguishes the frame from a gameplay request (1409). |
 | [2026-12-14_cosmograph_simplification_plan.md](2026-12-14_cosmograph_simplification_plan.md) | Population behavior, identity, forgetting and removal of unnecessary simulation detail. | 2026-12-21: D17–D18 cover incidental interactions and apparent teamwork. E6a defines the execution checks. |
 | [2026-12-13_everyday_life_plan.md](2026-12-13_everyday_life_plan.md) | From acts to ambitions, observer readings and language roots, shared with Soothsayer. | 2026-12-20: Evidence, work, obligations and local transactions across lives; cases 1343–1352. |
 | [2026-12-13_biological_continuity_plan.md](2026-12-13_biological_continuity_plan.md) | Descent, local nutrition, cultural credit, rhythm, branch specialization and funding growth and repair. | 2026-12-20: B1 and B4 distinguish mixed descent and shared timing (1404–1405). 1338–1342 implemented; [B5–B6 dispatch](2026-12-13_biological_continuity_plan.md#implementation-plan-and-agent-briefs) under way for 1353–1365 and 1372–1386. |
