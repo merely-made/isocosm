@@ -9,6 +9,10 @@
 
 Not here: the sim's phases and the parked rungs (`sim`); the session layer (`session-network`); the host's GUI layer and mode host (`sim-host`); the place store and lifts (`place-graph-engine`); the playable-loop forager route search (`bodies`, senses).
 
+**2026-12-22 · E6c, design.** The population solver is a local draft.
+It has not replaced the session scheduler. E6c defines the shared execution
+boundary; the draft is not the world-time model or a campaign save.
+
 ## Decisions
 
 Mark's answers, keyed `sim-execution D1` to `D6` in the order he gave them
@@ -838,6 +842,125 @@ or duplication. Vary simultaneous active assignments independently from
 population size. A million unrelated dormant members must not each queue
 a job, a sample, a decision or a wake.
 
+### E6c. One clock and one commit
+
+**Reading, not ruled.** Use the [same population and individual accounts](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#one-world-at-several-resolutions)
+under ordinary [scheduling](../../shared/cosmograph/src/schedule/mod.rs).
+The unit of work is a due process over participants with access to one
+another. It is neither a member, a site nor a frame.
+
+**Replace, do not synchronize.** Take the draft population solver's
+compilation of traits, allocation of integer shares and settlement of
+population distributions into Cosmograph. Keep reusable arithmetic
+separate from the owner of time and stocks. Discard the independent
+advance loop and second authoritative census. A mirror of Session updated
+after each tick cannot arbitrate a contested bite or a mid-journey injury.
+Keep the dense runner as a comparison instrument only. Test existing save
+readers; do not make a transfer through the draft checkpoint a prerequisite
+of loading a campaign.
+
+| Responsibility | Reads | Produces |
+| --- | --- | --- |
+| Geography and Isometer space | World features, current material, exact edits and oriented crossings | Changed access, storage and exposed area, with revisions of the affected facts |
+| Population and body compilers | Inherited forms, development, processes, senses and defenses | Reusable compatibility and response rules; replace only entries affected by a changed capability |
+| Scheduler | Due times, changed inputs, active undertakings and actual access | Bounded work for an interval, including requests that compete for the same resource |
+| Ecology, minds and individual actions | One opening state, known opportunities, conditions, traits and priorities | Offers, demands, exclusive effort and intended movements at the subject's own scale |
+| Settlement and journeys | Accepted claims, actual limits and competing uses | Transfers, costs, failed attempts, births, deaths, travel, changed conditions and next due work |
+| Session and record | Validated effects including ground and engagements | One committed time, result and save state; permitted views are derived afterward |
+
+#### What runs together
+
+For each due process keep the affected extent or participants, the time
+already settled, the inputs that can invalidate it and its next possible
+change. Wake on a due arrival, a changed input that matters or a predictable
+threshold. A sleeping stock with constant change can settle by elapsed
+time up to that boundary. A true per-tick competition still settles per
+tick until an equivalent calculation is established. A distant wetland
+can require more frequent work than a dry slope in the foreground.
+
+Within the existing order of effects, reconcile arrivals and settle
+old rates up to the boundary before changing them. For each simultaneous
+pass, read its opening facts once. Proposed information across functions:
+
+| Record | Required fields |
+| --- | --- |
+| Opportunity | Process, time interval, reachable portions of each party, limiting passages, conditional access and versioned inputs |
+| Claim | Source participant and share, exclusive effort, source account, requested units, destination, priority from actual rules, costs of trying |
+| Settlement | Amount paid, actual participants by outcome, retained, shed and carried quantities, injury or other changed state, departure and arrival if applicable |
+| Wake | Reader, input or time threshold, physical extent and last settled instant |
+
+A share is a disjoint allocation of members or effort for the interval,
+not necessarily a list of IDs. Joining claims by their supplying account
+prevents an animal in two ranges from becoming two meals. Joining them
+also by exclusive effort prevents two uses of the same hunter. Reserve
+existing commitments, not a blanket preference for an individual over
+an anonymous member. Preserve the declared competition law and distinct
+full, partial and failed outcomes. Post the debits, credits, waste and
+effects on the actual participants once. New gains cannot recursively
+finance more claims on the same opening stock. Use the next eligible
+pass. A causal round trip through the landscape takes world time.
+
+Group independent work by shared claims and dependencies. Split
+computation over workers or host callbacks without changing draws or
+making a partial result public. Derive draw identity from the physical
+opportunity, subject or represented share, process and world time. A
+row number, worker, chunk or scan order is an unstable address. Use a
+canonical order for discrete remainders. When a storage split bisects
+one opportunity, draw once for that opportunity and allocate its results,
+not once per piece. A rejected step leaves the opening state and due work
+intact. Keep wall-clock scheduling distinct from the world's admission
+rule in Processes 7.
+
+#### Work that can disappear
+
+Compile capability once per ruleset and relevant form signature. Cache
+local candidate tables by the ordered set of signatures, not by place
+or full body identity. Keep counts, appetite, physical access and food
+availability out of that key. Index offers by what can use them and
+retain the dependency needed to wake a formerly empty patch. Skip an
+unavailable target before bidding when doing so leaves all probabilities,
+ordering and costs intact. Group interchangeable requests only if the
+same outcomes return to their sources. The number of positive transfers
+is a useful measurement, not a license to ignore failed attempts.
+
+Replace the draft's fixed roster and destination-row requirement. An
+arrival can create a distribution where its form was absent. Test access
+and suitability, then settle establishment, continued passage or loss.
+Absence of a cached destination is not a biological barrier. Hunger is
+an input to D6, not an order to leave. Use actual route duration,
+movement costs and perceived opportunity. Settle condition in transit
+and expose the [current leg](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#space-movement-and-terrain)
+to encounters, interruption and rescue. A failed trip cannot teleport
+its members back into a habitat.
+
+Replace unconditional full scans and whole-census copying with the
+affected accounts and due work. Batch densely active extents; use a
+queue for scattered changes. One inactive class need not poll every
+compatible food. One waking event must find all actual contenders,
+including a temporarily detailed body. Check births, form changes,
+death of the last resident, obstruction and reopened access against
+a direct evaluation of the same intervals.
+
+#### What has to survive
+
+Save settled time, rules and process versions, owned stocks, distributions
+and correlations, bound subjects, commitments, progress in transit,
+remaining costs, edits and pending consequences. Reconstruct an index,
+never an unpaid promise. Preserve residual amounts and draw state where
+the next answer depends on them. A shared campaign, an epoch, inspection
+and a rhythm pulse consume the same committed facts under their own
+permissions. Time spent looking at a stopped board is not elapsed travel.
+
+**Done when** one session advances a changing web through ordinary play,
+a local edit, individual intervention and return to aggregate work.
+Repartition the storage without changing physical footprints: assert
+equal grants, arrivals, draws, histories and closing state across save,
+worker, callback and camera order. Change a real barrier as a broken
+control and require the affected grants to change. Compare the aggregate
+approximation separately under E6. Retain [the founding and renewal tests](2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
+and report achieved world time alongside active work. A fast step with
+an impoverished web cannot stand in for sustained load.
+
 ### E7. Rates worked out when read
 E7a: `mind:strain` and `mind:relief` (`rules/mind.rs`, both every tick for every member) become one rated account: a value, the tick it was settled and a rate, building while mood is low and bleeding while not, never below nought; reads settle it, a commit that changes what mood reads re-derives the rate, the state preimage settles first, and a crossing of the bearing is a due event. Mood must change only at a commit: where a world's needs read anything but the actor's body, strain stays on its processes (Mesocosm's played needs read only the body, `directing/found.rs`). E7b: `ecology:hazard-{i}`'s risk draw each tick from maturity becomes one draw of the tick of death at maturity, at the same per-tick odds and keyed by actor, tick and process (D1), kept as a due event; age and starvation wake at their ticks (`ecology.rs`). Upkeep stays a process: its matter reaches a site's soil, which producers read. Removing strain's acts moves the act counter, so bite and amount draws move until E2.
 - Done when: strain and death run without their per-tick passes and their own tests pass (D18).
@@ -1042,6 +1165,14 @@ Remembered per-part hashes make that proportional to what changed.
 
 ## Findings
 
+- **2026-12-22.** The local draft in
+  `shared/cosmograph/src/population/dynamics/` shares diets and separates
+  pending members from settled ones. Its `compile.rs` rejects world-time
+  provisioning and resolves routes to rows present at founding. Its
+  `step.rs` uses row positions in draws and visits the whole distribution
+  array. Its checkpoint belongs to a separate trajectory, not to Session.
+  See [the controls](2026-09-18_sim_prior_art_brief.md#population-size-and-habitat-boundaries).
+
 - **2026-12-21, E6a.** The [food-web run](../../shared/cosmograph/examples/food_web.rs)
   uses the ordinary generated community, session, clock, ledgers and save
   reader. The previous maximum-span independent transfer test never
@@ -1122,6 +1253,9 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2026-12-22.** E6c specifies the work and persistence boundary between
+  populations, terrain and individual decisions. Production integration open.
 
 - **2026-12-21.** E6a records cases 1420–1421 as tests of joint
   distributions, causal effects and population work. Execution remains open.

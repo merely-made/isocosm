@@ -480,6 +480,74 @@ recomputing drainage, rendering or saving the coupled world. See
 [S9](2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
 for the implications for contact and range.
 
+### Population size and habitat boundaries
+
+**2026-12-22.** The separately reported dense load test and the
+[geography experiment](#inhabited-geography) use the same draft
+Cosmograph population solver. Compared all eight Rust files under
+`shared/cosmograph/src/population/dynamics/` with the retained source
+snapshot. The only difference was the harness include in the copy.
+The solver is local work, not present on the published base of this
+comparison. The side run's timings and nine integration test results
+were reported separately, not rerun here.
+
+**What the dense run actually measures.** The draft's
+`examples/population_rates.rs` uses a generated roster repeated over
+linked habitats. It reports the minimum number of active rows entering
+settlement over the run. Active includes dormant members and excludes
+empty rows. The closing member count includes travellers. A minimum
+of 74,285 active rows out of 131,072 is not a final count of surviving
+lineages. A lineage can have many rows. A 120-step paced timing on this
+fixture cannot set the duration of a regional ecology step.
+
+**The fixture changes the census after making the rules.** It generates
+one group of 4,096 per form in two sites. In this composed founding the
+share for a lineage occupying one site is 4,096. The
+[default limits](../../shared/cosmograph/src/ecology/limits.rs) write a
+birth condition based on that share. Where applied, it gives 12,288
+for consumers and 40,960 for decomposers. The fixture then replaces
+the sites and member counts. The draft compiler still reads the old
+`MembersBelow` and settlement subtracts the row's current membership
+from that ceiling, stopping at zero. A row installed with 4,096,000
+members can have zero room for births while another process still
+finds food. This is a valid load comparison; it is not a comparison
+of ecologically equivalent founding densities.
+
+**Boundary control.** Use the retained executable, 64 forms everywhere,
+seed 1403. Disable water feedback, weather, transport and mobile routes.
+Use the same two ground templates equally often. Fix 268,435,456 members,
+14,151,952,384 matter units and the compiled rule set. Divide the opening
+members and resources over different numbers of independent habitats.
+
+| Habitats | Members per local form | Births by 14 | Lives after 120 | Lives after 512 |
+| ---: | ---: | ---: | ---: | ---: |
+| 64 | 65,536 | 53,238,776 | 113,668,113 | 33,311,914 |
+| 256 | 16,384 | 74,156,706 | 140,338,417 | 37,971,727 |
+| 1,024 | 4,096 | 133,039,003 | 71,894,380 | 16,738,895 |
+
+These runs change the actual pools of competitors, local limits and
+draw keys. They do not isolate any one cause of the differences. That
+is the point: treating storage pages as habitats would make all three
+change when the world is repartitioned. The exact control in
+[E6c](2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+must hold physical opportunities fixed.
+
+**Occupied is not feeding.** At 64 habitats and 4,096 members per local
+form there were 814 active rows entering advance 120 and 291 entering
+512. Both horizons reported exactly 1,410,130 cumulative positive
+feeding transfers. Other processes continued. With 4,096,000 members
+per form the corresponding counts were 2,317 and 1,400 active rows,
+with positive transfers growing from 1,392,802 to 4,323,720. Moving
+the same smaller starting population through the water-coupled run at
+512 left 2,281,778 living with movement enabled versus 426,916 without
+it. A high transit count alone is not evidence that movement hurts.
+
+**Scope.** The counts establish loss, not which level disappeared or
+whether replacement was possible under [Ecology 2–4](../../design_docs/doctrine.md#ecology-2-regions-follow-biomass).
+Check local losses against actual source populations and arrivals.
+The draft runs accelerated rates and excludes world-time provisioning.
+Local commands and member balances: `Code/testing/isocosm/process-design-23a43e3a`.
+
 ### Exchanging voxel worlds
 
 Mark: "interoperability is key, as always", specifically "with voxel

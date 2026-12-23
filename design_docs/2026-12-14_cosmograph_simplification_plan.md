@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-21:** in progress. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. Execution belongs in [E4–E6a](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
+**Status · 2026-12-22:** in progress. The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -85,6 +85,127 @@ The governing distinction is between an established fact, a consequence still du
 - **D18, apparent teamwork (2026-12-21), refines directing.4; promoted to case 1421.** Mark: "what is the upside for the eight, you know?" and "I think that it should just be something that happens as a result of factors."
 
   Links: area Directing and play · draws on 1421 · summary Preserve distinct motives, opportunity and returns instead of awarding a tactic.
+
+## One world at several resolutions
+
+**Design, 2026-12-22. Reading, not ruled.** A player can cut one
+root, the plant can occupy both banks, a herd can use a stretch of bank
+and the river can drain a country. All four facts can matter at once.
+The cut changes the plant's tissue immediately. Its contribution to
+cover changes over its actual footprint. Water leaving that ground has
+a route and an arrival time. There is no instant at which the whole
+country switches from a population simulation into a voxel simulation.
+
+### What belongs together
+
+Share a world clock, addresses, identities, units and rules for committing
+changes. Give each process the extent over which its participants can
+actually influence one another. Proposed records below describe information
+owned by the existing simulator and spatial layer, not new file formats.
+
+| Question | Smallest durable answer | What can be rebuilt |
+| --- | --- | --- |
+| Where is it? | World and chart, oriented extent, agreed crossings, material and edits | Isometer pages, spatial index, meshes and visible detail |
+| Where can water go? | Openings, sources, retained volumes, contents, passages in use and outstanding deliveries | Basin membership, face connectivity and flow calculations from those facts |
+| What ground is alive? | Patch extent, living tissue, roots, reserves, occupied surface and any individual or shared identity | Local cover, light interception, harvestable portions and ornamental detail |
+| Who lives here? | Counts by occupied range, ancestry, consequential form and condition, local stores and identified claims | Candidate interactions, habitat suitability and regional totals |
+| Who can meet? | Actual paths, obstacles, timing, required access and the participants' capabilities, positions or distributions | The temporary overlap for this process and interval |
+| Who is particular? | Subject and continuing facts, present condition, owned matter, location or progress, commitments and relationships | Unneeded anatomy, gait and picture |
+
+An extent may cross many sites. It may share its shape with another
+extent without sharing its resources. A drainage basin is not a home
+range. The biomass regions in Ecology 2 are readings of the inhabitants,
+not the units in which they eat. Splitting an address page, changing the
+atlas, or drawing different regional boundaries cannot supply a breeding
+place, grant vision, put two strangers together or change a draw.
+
+**Overlap is a query.** A process specifies what it can cross, how far
+it can act in the available time and what shares of each participant or
+stock it reaches. Find candidates using intersecting extents and the
+relevant passage graph. Then intersect actual accessible parts. A river
+might join two patches for drift, separate them for grazing and pass under
+one continuous canopy. Two disjoint feeding areas may draw on the same
+mobile prey. Both claims refer to that prey's stock; neither gets to
+spend the whole stock independently. Do not materialize the cross product
+of catchments, wind cells, ranges, plants and individual bodies.
+
+Keep heterogeneity where a local fact can change a result. One population
+may have a wet and a dry portion, with different reserves, access and
+responses. Where the overlap is known only statistically, use the joint
+distribution conditioned on that ground and its history. A marginal
+fraction of hungry members and a marginal fraction within reach do not
+tell us how many hungry members can reach food. If the distinction was
+lost and changes an established entitlement, the summary is insufficient.
+Retain the distinction before coarsening; never manufacture it later.
+
+### When the player gets involved
+
+1. **Look.** Build the permitted scene from committed terrain, populations,
+   patches and established people. The same location and time give the
+   same visible candidates across cameras. Viewing may refine a picture;
+   it does not choose a population's future.
+2. **Act on a place.** A fire or a scythe affects the intersecting tissue
+   or exposed shares, with actual exceptions. A dam changes the crossings,
+   not everyone else's water stock at the same instant. Measure which
+   portions can be affected before drawing outcomes. Leave the rest in
+   their existing form.
+3. **Act on someone.** Resolve the subject against the indicated place,
+   existing facts and action time. Bind the selected member to its actual
+   share. Remove that share's eligibility for anonymous decisions before
+   admitting its individual decision. An outstanding meal, movement or
+   injury follows the subject. Never reroll for a more convenient member.
+4. **Continue away.** When ongoing action no longer requires a separate
+   body, return only the uncommitted share. A debt, injury, learned route,
+   birth, bond or memory can outlive a detailed pose. A watched subject
+   remains identifiable under D2–D3 and E5. A person travelling belongs
+   in transit, not to the free population of either endpoint.
+
+At any time a life is counted once: at rest anonymously, at rest as a
+separately accounted subject, or travelling. Identity can be retained in
+all three. Dormancy describes condition, not a second count. Collective
+agency describes who chooses; it supplies neither bodies nor extra effort.
+A rooted patch is allowed to be the physical extent of one of those lives.
+Its tissue cannot also exist as a separate inventory of edible terrain.
+
+### When detail can change
+
+Keep three operations distinct. **Reindexing** the same facts must be
+exact. **Establishing** an unresolved detail reads the conditional state
+once and binds its consequences. **Changing the process approximation**
+requires the comparison in E6; a frame deadline alone cannot authorize
+it. If observed facts, differential access, a near threshold or a proposed
+action require finer state, refine only the affected participants and
+extent before settlement. Coarsen only when their future readers can still
+distinguish what they need. A quiet named life can be cheaper than a very
+busy anonymous population.
+
+**Done when** the same action with both banks visible, neither visible
+and the area streamed in reverse order spends the same tissue, leaves
+the same wound and sends the same water. A saved journey is recoverable
+midway. A named grazer and an anonymous group cannot eat the last leaf
+twice. Change the actual crossing and require a different opportunity.
+Repeat with a folded seam, an enclosed underground route and two visible
+views of the same place. See [execution and interchange](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+and [geography](2026-12-20_isometer_landscape_plan.md#regional-geography-and-voxel-edits).
+
+### Decisions still open
+
+These are questions about play, not consequences of picking a spatial
+index. The measurements do not decide them.
+
+- **Crowding.** Where existing conditions limit births by founding share,
+  should access and inherited responses replace that limit, or should
+  the world guarantee places for young before reproduction? If places
+  are reserved, which kinds compete for the same ones?
+- **Starting conditions.** Within the chosen world settings, may the
+  generator adjust optional kinds and ranges to secure renewal, only
+  adjust numbers, or report a risky opening unchanged? Testing a copy
+  does not advance a zero-history world.
+- **Admission.** Processes 7 currently counts represented members. Should
+  that remain a reason to refuse an otherwise affordable advance, should
+  actual interactions bound admission, or should ordinary work affect
+  pacing alone? The draft runner's different accounting does not amend
+  the rule. Keep failed commands atomic in every case.
 
 ## Ecosystem behavior
 
@@ -454,6 +575,9 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2026-12-22.** Specified shared addresses, process-specific reach and the
+  accounting for local actions and changes in detail. Design only.
 
 - **2026-12-21 · D17–D18.** Recorded the two encounter rulings and their
   [E6a checks](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6a-charge-the-work-that-actually-happens).

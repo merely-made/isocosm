@@ -370,6 +370,23 @@ project's assets or require a second device.
 Use [regional models and spatial libraries](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#regional-models-and-edited-ground)
 to propose or query facts. Files belong at exchange boundaries.
 
+For [one world at several resolutions](2026-12-14_cosmograph_simplification_plan.md#one-world-at-several-resolutions),
+Isometer answers **where and through what**. Cosmograph answers **who,
+how much and when**. The same top surface can be a roof to one passage,
+rooted ground to another, and a rain collector. Project the contributing
+parts into each process's units. The projected area of a crown may affect
+rainfall and concealment; those are two effects of one plant. The crown's
+edible mass is a claim on the original tissue, never a second stock.
+
+For a boundary changing under a coarse population, resolve the affected
+support before applying its ecological effect. Preserve any established
+occupants on their actual side. Allocate only unresolved shares over
+accessible ground, carrying condition and material together. A storage
+split just partitions the index. A newly cut channel can change the
+partition for walking without disconnecting the roots below it. Wake
+those readers separately. The [scheduler](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+must see the world change even when every affected render page is absent.
+
 | Owner | Information crossing the boundary | Invariant |
 | --- | --- | --- |
 | Cosmograph, regional geography | Feature key, chart and extent, age, rock layers, current activity, drainage divides, source locations and agreed edge crossings | Freeze the accepted starting facts with their units and generator identity. Neither visiting a site nor editing it reruns regional erosion. |
@@ -1121,6 +1138,9 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-22.** The shared geography contract distinguishes geometric
+  access for each process from the stocks and timing Cosmograph owns.
 
 - **2026-12-22 · B.** Compared local relabelling, quantity updates,
   point queries and timed routing with full passes outside the game.
