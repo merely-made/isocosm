@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-22:** in progress. The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
+**Status · 2026-12-22:** in progress. The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. [D19](#crowding-and-breeding) replaces founder-based birth limits in the design. Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -85,6 +85,10 @@ The governing distinction is between an established fact, a consequence still du
 - **D18, apparent teamwork (2026-12-21), refines directing.4; promoted to case 1421.** Mark: "what is the upside for the eight, you know?" and "I think that it should just be something that happens as a result of factors."
 
   Links: area Directing and play · draws on 1421 · summary Preserve distinct motives, opportunity and returns instead of awarding a tactic.
+
+- **D19, crowding and breeding (2026-12-22), refines ecology.2 and ecology.4; promoted to case 1430.** Mark: "Let actual space, food and breeding requirements constrain success. A lineage can also sense crowding and defer breeding or disperse. A rich patch can overshoot and crash."
+
+  Links: area Ecology · draws on 1430 · summary Present conditions govern breeding. A lineage may respond to crowding before it runs out of resources.
 
 ## One world at several resolutions
 
@@ -188,15 +192,44 @@ Repeat with a folded seam, an enclosed underground route and two visible
 views of the same place. See [execution and interchange](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
 and [geography](2026-12-20_isometer_landscape_plan.md#regional-geography-and-voxel-edits).
 
+### Crowding and breeding
+
+**D19, case 1430.** Founding density decides how many arrive at the
+start. Thereafter the same place can support more or fewer young as
+access, food, usable space and competitors change. Sensing pressure
+can change behaviour before any physical limit binds. A lineage that
+keeps breeding can exhaust its food after the young arrive.
+
+**Reading, not ruled.** Resolve three different questions:
+
+1. **Who tries?** Among mature, capable members, use the cues they can
+   sense and their inherited responses. Some defer, some set out on
+   reachable routes, others attempt to breed. Count each response over
+   the affected part of the population. A neighbour behind a barrier
+   need not compete for the same food or be perceptible.
+2. **What does breeding require now?** Resolve actual claims together.
+   Two lineages needing the same exclusive nest compete for it even if
+   neither senses the other. A spore need not secure a landing site
+   before release. Charge the real costs of attempts and offspring.
+3. **Which young establish?** Test conditions where and when they
+   arrive. Account for loss, dormancy and survival separately. Today's
+   success does not reserve tomorrow's food.
+
+**Done when** two otherwise identical populations of 16,384 consumers
+with founding shares of 4,096 and 8,192 have identical opportunities
+and results under the same draws. The old limits of 12,288 and 24,576
+put them on opposite sides of the gate. Repeat after splitting storage.
+Then close the last required nest: this must prevent the dependent
+births while leaving spore release possible. Change a sensed cue alone
+to distinguish a voluntary delay from physical exclusion. Allow a food
+pulse followed by shortage to produce overshoot and losses, accounting
+for all members and matter through both.
+
 ### Decisions still open
 
 These are questions about play, not consequences of picking a spatial
 index. The measurements do not decide them.
 
-- **Crowding.** Where existing conditions limit births by founding share,
-  should access and inherited responses replace that limit, or should
-  the world guarantee places for young before reproduction? If places
-  are reserved, which kinds compete for the same ones?
 - **Starting conditions.** Within the chosen world settings, may the
   generator adjust optional kinds and ranges to secure renewal, only
   adjust numbers, or report a risky opening unchanged? Testing a copy
@@ -529,6 +562,15 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 ## Findings
 
+**2026-12-22 · D19.** The [default limits](../shared/cosmograph/src/ecology/limits.rs)
+set the birth threshold at three times the founding share for ordinary
+consumers and ten times that share for decomposers. The
+[existing tests](../shared/cosmograph/src/ecology/limits_tests.rs) require
+that dependency. The [load fixture](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#population-size-and-habitat-boundaries)
+can change membership without changing those thresholds. That can
+prevent births even with adequate food. It does not establish why a
+particular community declined.
+
 **2026-12-21 · D17–D18.** The [catalogue](../shared/cosmograph/datasheets/catalog/)
 uses adhesion for several functions. Only [pollen-fur](../shared/cosmograph/datasheets/catalog/parts_fauna.toml)
 names pollen pickup. Its [effect](../shared/cosmograph/datasheets/catalog/effects_a.toml)
@@ -575,6 +617,10 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2026-12-22 · D19.** Recorded case 1430 and the paired controls for
+  physical constraints and sensed crowding. The runtime still uses the
+  founding share.
 
 - **2026-12-22.** Specified shared addresses, process-specific reach and the
   accounting for local actions and changes in detail. Design only.

@@ -923,6 +923,21 @@ ordering and costs intact. Group interchangeable requests only if the
 same outcomes return to their sources. The number of positive transfers
 is a useful measurement, not a license to ignore failed attempts.
 
+**Breeding ([case 1430](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#crowding-and-breeding)).**
+Remove the founder-derived `MembersBelow` condition from generated
+birth rules and the draft's corresponding subtraction of current members
+from a compiled ceiling. Keep feeding satiety and explicit requirements
+distinct. Recalculating a quota when the population moves or splits
+would preserve the same error.
+
+**Reading, not ruled.** Group potential parents by reproductive state,
+access and response to perceived crowding. Settle their actual claims
+alongside those of identified parents against the same food, space and
+breeding sites. A parent represented separately leaves the group's bid.
+Count deferred attempts, departures, failed claims, young produced and
+young established separately. Changing only the founding share or the
+number of rows must leave each count and every debit unchanged.
+
 Replace the draft's fixed roster and destination-row requirement. An
 arrival can create a distribution where its form was absent. Test access
 and suitability, then settle establishment, continued passage or loss.
@@ -1253,6 +1268,9 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2026-12-22 · E6c.** Specified the removal of founder-based birth
+  limits from generated rules and population settlement (1430).
 
 - **2026-12-22.** E6c specifies the work and persistence boundary between
   populations, terrain and individual decisions. Production integration open.

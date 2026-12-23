@@ -15920,6 +15920,12 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 72, 1258, 1425, 1427, 1428 · plans isometer-landscape, sim · summary Found a region with the sources and populations that affect it. Preserve them on arrival.
 
+1430. **Breeding depends on present conditions, not the founding share.**
+      2026-12-22. Asked what can stop a well-fed population from breeding. Mark: "Let actual space, food and breeding requirements constrain success. A lineage can also sense crowding and defer breeding or disperse. A rich patch can overshoot and crash."
+      Outcome: refines ecology.2 and ecology.4; applies processes.6. Founding density sets the opening population. Neither the starting count nor a regional boundary limits future births. Competition for a resource can prevent breeding even in a lineage that cannot sense crowding. Successful reproduction does not guarantee that the young will survive.
+
+      Links: area Ecology · draws on 226, 1089, 1111, 1145, 1422 · plans cosmograph-simplification, sim, sim-execution · summary Let present resources and breeding requirements constrain success. Lineages can respond to crowding or overshoot.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

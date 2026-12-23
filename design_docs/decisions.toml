@@ -8043,6 +8043,14 @@ summary = "Found a region with the sources and populations that affect it. Prese
 draws_on = ["72", "1258", "1425", "1427", "1428"]
 plans = ["isometer-landscape", "sim"]
 
+[cases."1430"]
+title = "Breeding depends on present conditions, not the founding share"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Let present resources and breeding requirements constrain success. Lineages can respond to crowding or overshoot."
+draws_on = ["226", "1089", "1111", "1145", "1422"]
+plans = ["cosmograph-simplification", "sim", "sim-execution"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8399,6 +8407,13 @@ source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
 area = "Directing and play"
 summary = "Preserve distinct motives, opportunity and returns instead of awarding a tactic."
 draws_on = ["1421"]
+
+[decisions."cosmograph-simplification D19"]
+title = "crowding and breeding (2026-12-22), refines ecology.2 and ecology.4; promoted to case 1430"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Ecology"
+summary = "Present conditions govern breeding. A lineage may respond to crowding before it runs out of resources."
+draws_on = ["1430"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -10613,8 +10628,8 @@ draws_on = ["57", "182", "684", "764", "765", "806", "1200", "1203", "1205", "12
 title = "Regions follow biomass"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Isolation is measured by home breeding site and generations of descent. Only migrant reproduction resets it. Regions still follow biomass."
-draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363", "1373", "1374", "1378"]
+summary = "Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation."
+draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363", "1373", "1374", "1378", "1430"]
 
 [statements."ecology.3"]
 title = "The web's health"
@@ -10627,8 +10642,8 @@ draws_on = ["267", "283", "383", "879"]
 title = "Spread and migration along routes"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Active migration, substrate overflow and newborn dispersal have distinct causes and take time."
-draws_on = ["498", "590", "718", "827", "828", "831", "1089", "1091", "1092", "1093", "1193", "1194", "1195", "1196", "cosmograph-simplification D6"]
+summary = "Sensed crowding can change breeding or migration. Substrate overflow and newborn dispersal have distinct causes."
+draws_on = ["498", "590", "718", "827", "828", "831", "1089", "1091", "1092", "1093", "1111", "1193", "1194", "1195", "1196", "1430", "cosmograph-simplification D6"]
 
 [statements."ecology.5"]
 title = "Light and life"

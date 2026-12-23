@@ -349,6 +349,7 @@ three design docs that cite it. The record holds the words.
 | 1402 | Each subclade can specialize its template. Mutation within a template need not create a branch. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1404 | A mixed child keeps both parents' ancestry but follows shared template edits and priorities until branching. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1420 | Physical properties can enable an incidental interaction before a specialization evolves. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1430 | Let present resources and breeding requirements constrain success. Lineages can respond to crowding or overshoot. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Bodies and anatomy
 

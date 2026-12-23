@@ -670,10 +670,11 @@ Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262,
 
 ### Ecology 2. Regions follow biomass
 
-Each trophic level fills its slot in a region until it reads over capacity,
-then spills into a new one. Regions are derived each round from site biomass
-and routes and merge as biomass falls. A regional population is not an
-ancestry. A member carries its subclade by descent. Local conditions
+Derive regions each round from site biomass and routes. A trophic level
+can spill into a new region; regions merge as biomass falls. Neither
+region boundaries nor founder counts cap births. Food, space and breeding
+requirements constrain success. A rich patch can overshoot and crash.
+Descent, not region, determines subclade membership. Local conditions
 shape expression and select among inherited variants. Within one descent,
 founders keep their starting site as home, newborns the parent’s breeding
 site before scatter. Only a migrant breeding elsewhere resets separation
@@ -687,9 +688,9 @@ is a separate act. A region has collapsed when a level it once held is gone ther
 collapse is the world's own authored predicate; a world that declares
 none has no total collapse (Method 8).
 
-Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378 · summary Isolation is measured by home breeding site and generations of descent. Only migrant reproduction resets it. Regions still follow biomass.
+Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378, 1430 · summary Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation.
 
-*Refined 2026-12-13 from cases 1373, 1374 and 1378. Mark: "One subclade per connected group once the graph splits."*
+*Refined 2026-12-22 from case 1430. Mark: "A rich patch can overshoot and crash."*
 
 ### Ecology 3. The web's health
 
@@ -708,6 +709,7 @@ Links: draws on 267, 283, 383, 879 · summary Four measures keep a level alive; 
 
 Mobile populations move in fractions along reachable routes according to
 mobility, behavior, resource pressure, suitability and perceived opportunity.
+Some lineages sense crowding and defer breeding or disperse.
 Departures enter transit until arrival; do not count them at both ends.
 Growth beyond what its substrate holds (soil, a host's tissue) moves to
 neighbours: the excess splits equally among routes with positive
@@ -722,13 +724,12 @@ the route's length (Bodies 16), each scaled by a drawn lineage trait. A
 producer's seed size is drawn and inherited too; its seeds may lie dormant,
 paying a fraction of active upkeep, and wake at less light the heavier they
 are, a keyed fraction of a site's stock each season. Dormant stock keeps a
-lineage from extinction but is no resident. A lineage's range is read from
-where it persists. The dead's leftovers wait as detritus until decomposers make soil
-of them.
+lineage from extinction but is no resident. Its range is where the lineage persists.
+Remains wait as detritus until decomposers make soil of them.
 
-Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1193, 1194, 1195, 1196, cosmograph-simplification D6 · summary Active migration, substrate overflow and newborn dispersal have distinct causes and take time.
+Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1111, 1193, 1194, 1195, 1196, 1430, cosmograph-simplification D6 · summary Sensed crowding can change breeding or migration. Substrate overflow and newborn dispersal have distinct causes.
 
-*Refined 2026-12-14 (Mark: "7a").*
+*Refined 2026-12-22 from case 1430. Mark: "A lineage can also sense crowding and defer breeding or disperse."*
 
 ### Ecology 5. Light and life
 
