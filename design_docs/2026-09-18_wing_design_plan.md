@@ -15926,6 +15926,18 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Ecology · draws on 226, 1089, 1111, 1145, 1422 · plans cosmograph-simplification, sim, sim-execution · summary Let present resources and breeding requirements constrain success. Lineages can respond to crowding or overshoot.
 
+1431. **Find a locally supportable opening within the founder's settings.**
+      2026-12-22. Asked what an ordinary generated world can rearrange before play, holding the seed, geography, required kinds and explicit settings fixed. Mark: "Find a locally supportable starting mix. Adjust optional kinds, ranges and relative numbers within my settings. Show me if they can’t work together."
+      Outcome: refines world.8 and world.11; applies world.5 and ecology.3. Check what the local web can supply, including reachable sources elsewhere. Testing a candidate does not age the chosen world. Keep the established ranges on opening day. This discretion ends at founding; a later loss is part of play.
+
+      Links: area World generation · draws on 1173, 1414, 1416, 1417, 1419, 1422, 1423, 1424, 1425, 1429, 1430 · plans cosmograph-simplification, mesocosm-game, sim · summary Fit optional kinds, ranges and proportions to local support. Preserve the seed, geography, requirements and explicit settings. Explain conflicts.
+
+1432. **Actual work sets the pace. Publish only a finished moment.**
+      2026-12-22. Asked whether the number of lives represented can make an otherwise affordable advance illegal. Mark: "Keep counting lives, but use actual computation to schedule work. If a busy moment runs long, slow the wall-clock pace and finish the same moment before publishing it. Keep explicit runaway protections."
+      Outcome: refines processes.7. Amends 285: retain the count of represented members for comparison, remove it as a reason to refuse an advance. Time spent computing can change when a result is ready, never which events the world settles. Distinguish an ordinary scheduling allowance from an explicit runaway guard. A failed command remains atomic.
+
+      Links: area Processes and rules · draws on 259, 284, 454, 1163, 1366 · amends 285 · plans cosmograph-simplification, sim-execution · summary Count lives separately from work. A busy moment takes longer to finish. Publish once and keep explicit runaway guards.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -8051,6 +8051,23 @@ summary = "Let present resources and breeding requirements constrain success. Li
 draws_on = ["226", "1089", "1111", "1145", "1422"]
 plans = ["cosmograph-simplification", "sim", "sim-execution"]
 
+[cases."1431"]
+title = "Find a locally supportable opening within the founder's settings"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Fit optional kinds, ranges and proportions to local support. Preserve the seed, geography, requirements and explicit settings. Explain conflicts."
+draws_on = ["1173", "1414", "1416", "1417", "1419", "1422", "1423", "1424", "1425", "1429", "1430"]
+plans = ["cosmograph-simplification", "mesocosm-game", "sim"]
+
+[cases."1432"]
+title = "Actual work sets the pace. Publish only a finished moment"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Count lives separately from work. A busy moment takes longer to finish. Publish once and keep explicit runaway guards."
+draws_on = ["259", "284", "454", "1163", "1366"]
+amends = ["285"]
+plans = ["cosmograph-simplification", "sim-execution"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8414,6 +8431,20 @@ source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
 area = "Ecology"
 summary = "Present conditions govern breeding. A lineage may respond to crowding before it runs out of resources."
 draws_on = ["1430"]
+
+[decisions."cosmograph-simplification D20"]
+title = "founding a local web (2026-12-22), refines world.8 and world.11; promoted to case 1431"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "World generation"
+summary = "Find a locally supportable mix without changing the founder's choices."
+draws_on = ["1431"]
+
+[decisions."cosmograph-simplification D21"]
+title = "pacing an advance (2026-12-22), refines processes.7; promoted to case 1432"
+source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
+area = "Processes and rules"
+summary = "Schedule by actual work. Keep the last complete world visible until the next moment is settled."
+draws_on = ["1432"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -11028,8 +11059,8 @@ draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307",
 title = "Time"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "A fine world-set unit, periods per process and decision periods per lineage; bodily rates worked out when read; the scheduler skips idle time and unchanged members; draws keyed order-free; worlds sync at crossings."
-draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
+summary = "Periods and due events govern world time. Actual work sets the pace. A complete moment publishes once; draws ignore worker order."
+draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
 
 [statements."processes.8"]
 title = "Competition"
@@ -11442,8 +11473,8 @@ draws_on = ["412", "413", "414", "415", "1312", "1316", "1427"]
 title = "Founded lineages are drawn within what bodies allow"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Found a living web with established regional ranges. Habitat, dispersal and density govern settlement."
-draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "1425", "sim-execution D46"]
+summary = "Find a locally supportable starting mix within the founder's settings. Habitat, dispersal and density govern established ranges."
+draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "1425", "1431", "sim-execution D46"]
 
 [statements."world.9"]
 title = "Places carry quality and alignment"
@@ -11463,5 +11494,5 @@ draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2",
 title = "What is written is what to generate"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Draw fitting bestiary founders alongside ordinary local life. Chargen shapes lineages and ties. Causes settle on demand and suggestions belong to scenes."
-draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "1423", "1424", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+summary = "Preserve explicit founding choices and show conflicts. Draw fitting bestiary founders alongside ordinary local life. Chargen shapes lineages and ties."
+draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "1423", "1424", "1431", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]

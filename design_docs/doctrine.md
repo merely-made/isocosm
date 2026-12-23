@@ -371,32 +371,29 @@ Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 
 
 ### Processes 7. Time
 
-A world sets its tick (default one minute). Each process has a period,
-each lineage a decision period for choices and moves. Finer time belongs
-to the foreground. Read bodily rates on demand. Index by required traits
-and keep due events per member, including rate crossings. Skip idle time;
-reconsider a member only when inputs change or a time gate ripens. The
-advance budget counts members represented across all evaluations. Match
-single ticks: settle spatial changes after each relevant tick and recount
+A world sets its tick (default one minute), periods per process and
+decision periods per lineage for choices and moves. Finer time belongs
+to the foreground. Read bodily rates on demand. Index required traits
+and due events per member, including rate crossings. Skip idle time.
+Wake on changed inputs or due events. Count lives separately from work.
+Schedule by work. A busy moment takes longer. Publish it only when
+complete. Explicit runaway guards still apply.
+Match single ticks: settle spatial changes after each relevant tick and recount
 competing foragers for the next. Foreground phases run per group, the
 background on a shared grid. Epochs and deep time belong to Record 7.
 Worlds keep their own clocks and sync at crossings. A pass reads its start,
 evaluates in parallel and commits in order. Draws, including ties, depend
 on actor, tick and process, never commit order or thread count. Shard by
 the place graph: each shard an armillary actor with a due-event queue and
-data-parallel field passes. Design the ordered merge of cross-shard effects
-before sharding so one shard and N yield the same state hash. On the web
-the sim runs in one Worker, scaling down by shard count.
+data-parallel field passes. Define the ordered merge before sharding:
+one shard and N yield the same hash. Use one web Worker with fewer shards.
 
-*Implementation status.* The scheduler reuses its index and rechecks changed gates as described in
-[execution E1](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e1-waking).
-Parallel evaluation and order-free draws (E2 and E3), rates worked out when
-read and decision periods (E7 and E8), shards and clocks synced at crossings
-remain open.
+*Open:* [finishing a moment across callbacks](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#pacing-and-runaway-protection),
+parallel evaluation, order-free draws, shards and clocks synced at crossings.
 
-Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16 · summary A fine world-set unit, periods per process and decision periods per lineage; bodily rates worked out when read; the scheduler skips idle time and unchanged members; draws keyed order-free; worlds sync at crossings.
+Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16 · summary Periods and due events govern world time. Actual work sets the pace. A complete moment publishes once; draws ignore worker order.
 
-*Refined 2026-12-13 from case 1366: "Match single ticks."*
+*Refined 2026-12-22 from case 1432. Mark: "Keep counting lives, but use actual computation to schedule work."*
 
 *Refined 2026-10-28 from the execution plan's D15 and D16: a lineage's
 decision period, bodily rates worked out when read ("On the lineage
@@ -1471,9 +1468,10 @@ Links: draws on 412, 413, 414, 415, 1312, 1316, 1427 · summary Earth is matter:
 ### World 8. Founded lineages are drawn within what bodies allow
 
 Basic play seeds a living web from traits under the world's conditions.
-Life needs ways to draw on its environment and renew itself. Relationships
-develop in play. An Earth-like catalogue or bestiary can supply another
-beginning (World 11). Neither chemical origins nor Mordial is required.
+Find a locally supportable mix. Vary optional kinds, ranges and proportions
+within the founder's settings. Check access to inputs and renewal. Relationships
+develop in play. Earth-like catalogues and bestiaries offer other starts
+(World 11). Neither chemical origins nor Mordial is required.
 At the chosen date populations have established ranges, even at zero
 elapsed history. Isolated places can have distinct natives and good
 dispersers can be widespread. Do not invent events to explain the ranges.
@@ -1488,9 +1486,9 @@ tissue. Extentless bodies remain a scale control.
 *Open:* the generator's web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
 and the consumer sensing requirement in D46 and BO18.
 
-Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, sim-execution D46 · summary Found a living web with established regional ranges. Habitat, dispersal and density govern settlement.
+Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, sim-execution D46 · summary Find a locally supportable starting mix within the founder's settings. Habitat, dispersal and density govern established ranges.
 
-*Refined 2026-12-21 from case 1425. Mark: "Start with established regional ranges. Isolated islands can already have distinct natives, while good dispersers may be widespread. Don’t invent a log of past events."*
+*Refined 2026-12-22 from case 1431. Mark: "Find a locally supportable starting mix."*
 
 ### World 9. Places carry quality and alignment
 
@@ -1533,10 +1531,10 @@ Write schemas, grammars, bounds and rules to generate dialogue, towns,
 people, assets and animation for each world. Animation varies by ability,
 action and edition. Tables author by assertion (Schema 1, World 5).
 The selected bestiary is a pool of distinctive creatures. Draw a fitting
-subset, allow required kinds and flag what cannot live here. World rules
-supply ordinary local life, including species the book omits. At the chosen
-date the full catalogue reproduces the edition or modpack blocks. After
-drift the edition derives blocks from expressed capabilities.
+subset. Preserve the seed, geography, required kinds and explicit settings.
+Show what cannot work together. World rules supply ordinary life omitted
+from the book. At the chosen date the full catalogue reproduces the edition
+or modpack blocks. After drift derive blocks from expressed capabilities.
 A taken resident brings editable ties and history. Edition choices guide
 new characters, relations, circumstances and hooks. Chargen may admit a new
 heritable lineage in play, a last survivor or an arrival with distant kin.
@@ -1548,9 +1546,9 @@ Earlier events resolve independently. History changes follow World 5 and Record 
 *Open:* peopled regions, dialogue from knowledge and motives, animation
 and [founding ordinary life alongside a bestiary](2026-11-28_one_product_plan.md#p5-the-ecology-on-the-map).
 
-Links: draws on 1030, 1134, 1138, 1256, 1276, 1287, 1288, 1289, 1294, 1423, 1424, schema.1, world.4, world.5, world.10, vtt.5 · summary Draw fitting bestiary founders alongside ordinary local life. Chargen shapes lineages and ties. Causes settle on demand and suggestions belong to scenes.
+Links: draws on 1030, 1134, 1138, 1256, 1276, 1287, 1288, 1289, 1294, 1423, 1424, 1431, schema.1, world.4, world.5, world.10, vtt.5 · summary Preserve explicit founding choices and show conflicts. Draw fitting bestiary founders alongside ordinary local life. Chargen shapes lineages and ties.
 
-*Refined 2026-12-21 from case 1424. Mark: "Treat the book as a pool. Draw a fitting subset for this world, let me require particular kinds, and flag anything that can’t live here."*
+*Refined 2026-12-22 from case 1431. Mark: "Show me if they can’t work together."*
 
 ## Organs: glyphs, impresa, hagiograph
 

@@ -152,7 +152,7 @@ three design docs that cite it. The record holds the words.
 | 268 | Computed amounts are bounded expression trees, with a default set of expressions easy to group and calibrate. | none |
 | 269 | Shared ground is scrambled for proportionally by members that cannot decide and competed for by those that can. | none |
 | 271 | Matter a dev places comes from a dev source outside the conserved total, creative mode only, and the run is labelled assisted. | [sim host](2026-11-12_sim_host_brief.md) |
-| 284 | An advance's limit guards work (evaluations), not ticks, so an advance may span any stretch of idle time. | [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
+| 284 | An advance's limit guards work (evaluations), not ticks, so an advance may span any stretch of idle time. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
 | 285 | The budget counts the members an evaluation stands for, so a budget means the same in grouped and individual modes. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 286 | Due events are kept per group; a group knows when its next threshold falls due and is scheduled then. | none |
 | 287 | Each consumer lineage has one feeding process, choosing among its prey, rather than one per predator-prey pair. | none |
@@ -244,6 +244,7 @@ three design docs that cite it. The record holds the words.
 | 1397 | A played lineage reflects the actual round. Unplayed lineages keep consequential variation and distinguished individuals. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1398 | Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system. | [one product](2026-11-28_one_product_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1407 | A blocked group stops where it can actually be reached and can interact there while reconsidering its route. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
+| 1432 | Count lives separately from work. A busy moment takes longer to finish. Publish once and keep explicit runaway guards. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## Ecology
 
@@ -687,6 +688,7 @@ three design docs that cite it. The record holds the words.
 | 1427 | Require an ocean connection for sea flooding. Account for inland water separately. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1428 | Let water and living cover affect rain downwind and the ecology it supports. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1429 | Found a region with the sources and populations that affect it. Preserve them on arrival. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1431 | Fit optional kinds, ranges and proportions to local support. Preserve the seed, geography, requirements and explicit settings. Explain conflicts. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 

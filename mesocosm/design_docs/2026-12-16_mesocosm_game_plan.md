@@ -1,6 +1,6 @@
 # Mesocosm: what you do, and what must be on
 
-**Status · 2026-12-21:** D8 separates learned responses from apparent coordination. D9–D12 specify the starting ecology, sources and regional ranges. The living-world checks below are targets, including offscreen consequences.
+**Status · 2026-12-22:** D8 separates learned responses from apparent coordination. D9–D12 specify the starting ecology, sources and regional ranges. Case 1431 settles which choices New World can adjust. The living-world checks below are targets, including offscreen consequences.
 
 **Status:** 2026-12-16: in progress. The main loop is on by default in new
 worlds and the window shows what it does. Ground and creatures cast shadows.
@@ -119,8 +119,21 @@ the native life of two equally suitable places different on opening day.
 A form that can cross the divide may be widespread. These are starting
 facts. The history the player asks to run begins from them.
 
-**Reading, not ruled.** In New World, compare places by what can live
-there, which populations actually live there, and what they share.
+**Case 1431.** In ordinary New World, find a locally supportable mix.
+Keep my seed, geography, required kinds and explicit settings. Where I
+have left room, change which optional kinds are present, where they
+live and in what proportions. Tell me which choices cannot work together.
+
+**Reading, not ruled.** Show the proposed starting ranges and numbers
+alongside the choices I fixed. For a shortfall, name the affected place,
+the requirement and the missing or contested source. Distinguish a
+proven conflict from a search that found no suitable mix. A warning
+about a specialist on one island should say if food exists only on the
+other, or if the local supply is already taken. Show the result of
+changing a setting without silently making that change for me.
+
+Compare what can live in each place, which populations actually live
+there and what they share.
 Two regions with 20 lineages each have 22 between them if they share
 18, or 36 if they share four. Show where each kind is established and
 what limits its range. Do not infer endemism from what a player has seen.
@@ -339,6 +352,10 @@ the accounts. Confirm that an autonomous body can still decline a request.
   found one at its first try.
 
 ## Progress
+
+- 2026-12-22: case 1431 specifies local support and the limits on
+  adjusting a starting mix. [S9](2026-10-28_sim_plan.md#local-support-at-founding)
+  owns the checks. This does not qualify the current generator.
 
 - 2026-12-21: D11–D12 distinguish the catalogue, required kinds and
   established ranges. The founding controls and range checks remain open.

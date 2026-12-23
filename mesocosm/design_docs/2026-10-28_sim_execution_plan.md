@@ -1,6 +1,6 @@
 # The sim's execution model: speed, waking, parallel evaluation, near and far
 
-**Status · 2026-12-21:** E4–E6 specify population execution independently of visibility. E6a includes incidental transport and pursuit (1420–1421). Both interaction checks are targets, not measured results.
+**Status · 2026-12-22:** E4–E6 specify population execution independently of visibility. E6a includes incidental transport and pursuit (1420–1421). [E6c](#pacing-and-runaway-protection) specifies how to finish a busy moment across callbacks (1432). These are targets, not measured results.
 
 **Status:** 2026-10-31: cut on 2026-10-28 from `2026-10-19_sim_execution_plan.md`, plus the speed items of `2026-10-14_sim_host_plan.md`, `2026-09-22_sim_plan.md`, `2026-09-11_orthographic_voxel_presentation_plan.md` and `2026-10-22_foot_placement_plan.md`, which are archived in
 `archive_docs/2026-10-28/`. Built and exact: stage bodies and parts by `Arc` (D5, D7), the narrower prey scan (D9a, D11), and the gate index's more-gates and re-filing parts (E1a, E1b); the index kept across advances (E1c); strain worked out when read (E7a); decision periods per lineage (E8) at 10 / 2 / 5 with meals scaled (D19, D20), a paced Grouped span run a tick at a time so saves replay (D41); the head at 10 ticks a second (D21); a hazard whose only outcome is death drawn once, its tick a due event (E7b, case 1181). Built in part: E4a (far members fold into bands with a pool, where a world declares banding) and E5: a camera frame roots its posed members, and elsewhere members leave the physical path once a world has attention windows (E5a-b); members are drawn into a frame by its share of the site (E5c); the runtime holds the critter's frame as attention, and far arrivals and births land without a pose (E5d). The frame is on in main since D36 to D38 (far foragers wait at site grain and read prey by their own intake; resting bodies re-settle); a crowded frame draws by the ordinary search (D39) and stops at its first failure (D40). Open: E4b (bands act once for all members, effects scaled by count), the record's stores per component (D42, E9), E1 as a whole, E2, E3, E6, the tier line's band and the speed bars. The Places fix D30 asks for is `place-graph-engine` PG7. From E7 on, phases are checked in isolation while the sim is wired (D18).
@@ -663,7 +663,7 @@ agree with single ticks in Individuals as well as Grouped. See the
 - **Noted members never cross into a crowd; the played critter and every noted member run as individuals (113, D2).**
 - **Choices and shared ground.** Anything that changes how a choice is made or kept (683, 813) or how shared ground is shared out (454) comes back to Mark as a question, not an optimisation (D8, D10, D12).
 - **Search limits stay.** Do not prune stance states or lower the paid, posture, node or work limits (the 256-node, posture, work and paid-stride budgets stay) while cutting cold-route time.
-- **Decided already, not reopened:** similitude (113), background and foreground (75), the boundary (211, 212), the crowd (206, 207, 219), rate models (261, 266, 440), crossings (435, 554, 431), where the tier line lives (742, 293), the crowd's chooser (881), the operation budget (259, 285).
+- **Decided already, not reopened:** similitude (113), background and foreground (75), the boundary (211, 212), the crowd (206, 207, 219), rate models (261, 266, 440), crossings (435, 554, 431), where the tier line lives (742, 293), the crowd's chooser (881), work and pacing (259, 284, 285, 1432).
 
 ## Speed bars
 
@@ -696,7 +696,7 @@ Amount, bite, risk and soma draws keyed by actor, tick and process (D1, decided 
 - From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:128-131`, `:356-360`.
 
 ### E3. Parallel evaluation
-Evaluate a pass's members concurrently against pass-start state (454) and commit serially in the existing order, so act numbers, child ids, notes, events, record marks and the budget's early exit come out as serial; results never depend on thread count. Live reads that break pass-start isolation must move commit-side: `known`, `Record`, commit-time `fits` and merges, nudge answers, spread direction, society checks, terrain revision, geometry readiness. No threads exist in the sim's evaluation today.
+Evaluate a pass's members concurrently against pass-start state (454) and commit serially in the existing order, so act numbers, child ids, notes, events, record marks and explicit guard failures come out as serial; results never depend on thread count or host allowance (1432). Live reads that break pass-start isolation must move commit-side: `known`, `Record`, commit-time `fits` and merges, nudge answers, spread direction, society checks, terrain revision, geometry readiness. No threads exist in the sim's evaluation today.
 - Done when: "the exact check holds at one, two and all threads."
 - Needs: E2 (act-keyed draws cannot resolve until serial order assigns numbers); D4's order
 - Rulings: 454, D1
@@ -732,7 +732,8 @@ The production target is case 1163 below, not calibration per rules digest
 or exact-state grouping as the general fallback. A failed comparison
 identifies the process requiring refinement. Keep its unresolved interactions
 explicit and report the extra work. Count represented membership separately
-from evaluations and protect the world's advance limit.
+from evaluations. Ordinary computation sets the pace; explicit runaway
+protection still applies (1432).
 - 2026-11-08, case 1163 amends 440: nothing is fitted per rules digest. Interaction terms are derived from the processes' parameters after the field's models; a term is fitted per web shape, on the bench, only where 1165's checks fail. Certification is 1165's.
 - Done when: the cohort form passes 1165's checks against the unwatched fine sim; a term that fails is fitted per web shape and passes them; worlds whose form is uncertified stay exact.
 - Needs: E4; the bench (W4); `sim` S5 for the region run it serves
@@ -908,8 +909,58 @@ row number, worker, chunk or scan order is an unstable address. Use a
 canonical order for discrete remainders. When a storage split bisects
 one opportunity, draw once for that opportunity and allocate its results,
 not once per piece. A rejected step leaves the opening state and due work
-intact. Keep wall-clock scheduling distinct from the world's admission
-rule in Processes 7.
+intact.
+
+#### Pacing and runaway protection
+
+**Case 1432 amends 285.** Count lives even when the work is shared.
+Actual computation determines how long the player waits. A busy moment
+can outlast its host callback. Finish that same moment before publishing
+it. Keep explicit runaway guards separate from routine pacing.
+
+**Reading, not ruled.** Keep three distinct measurements:
+
+| Measure | Unit | Consequence |
+| --- | --- | --- |
+| Census | Independently living members, including dormant ones | Population, game rules and demographic change |
+| Represented activity | Members covered by each evaluation, summed across evaluations | Compare executions. One life can contribute many times. |
+| Work performed | Evaluations, candidate visits, decisions, transfers, edits, bytes and measured time | Size the next batch. Include failed attempts. |
+
+The scheduler owns one unfinished advance. Hold its opening revision,
+target world time, due work, current pass and position, unsettled claims,
+partial sums, pending changes and guard state privately. Give the host
+three outcomes:
+
+- **Pending.** Yield between batches, including within a large contested
+  exchange. Resume from the next contribution. Keep all claims on the
+  same opening stock together before awarding it. A callback boundary
+  cannot choose the winners or cause a second draw. A read, save or
+  other view still sees the last committed revision.
+- **Complete.** After all due effects and checks, publish the new time,
+  accounts, history and checkpoints together. A host callback is never
+  a world event. Replay can use different batch sizes.
+- **Refused.** A genuine guard violation rolls back the command and
+  names the violated rule and work involved. For example, repeated
+  expansion of the same due effect without progress is distinct from
+  a large finite set of competitors. Changing callbacks must neither
+  reset a guard nor turn a slow machine into a rules failure.
+
+Use estimated remaining work to bound allocation and choose batches,
+not to bill work that never ran. Replace ordinary operation-budget
+refusal and replay's shorter-span retry with resumable evaluation.
+Halving a span cannot help a single crowded tick. Keep explicit limits
+on invalid or runaway work and the separate rules of a bounded action,
+such as the search limits above.
+
+**Done when** one dense exchange spans several callbacks including a
+yield after the first bid and another before the last award. Compare
+with uninterrupted execution: identical draws, transfers, identifiers,
+history, checkpoints and replay. Observe the old revision throughout
+and one new revision at completion. Increase membership at fixed work,
+then increase contested work at fixed membership. Neither alone is a
+refusal. Force a runaway under both schedules; require the same error
+and an unchanged opening state. Repeat with a due journey and an
+epoch boundary so a pending callback cannot duplicate an arrival.
 
 #### Work that can disappear
 
@@ -1180,6 +1231,16 @@ Remembered per-part hashes make that proportional to what changed.
 
 ## Findings
 
+- **2026-12-22 · E6c.** [Exchange scheduling](../../shared/cosmograph/src/schedule/exchanges.rs)
+  checks estimated remaining evaluations and charges actual ones.
+  [Session](../../shared/cosmograph/src/history.rs) already accumulates
+  `evaluations` and `represented` separately. Its epoch loop still
+  returns an error above `events_per_advance`, and replay retries a
+  shorter span only when more than one tick remains. The
+  [density test](../../shared/cosmograph/src/generate/density.rs) with
+  a limit of one deliberately expects refusal. Keep a guard-failure
+  control distinct from a small host allowance.
+
 - **2026-12-22.** The local draft in
   `shared/cosmograph/src/population/dynamics/` shares diets and separates
   pending members from settled ones. Its `compile.rs` rejects world-time
@@ -1196,9 +1257,10 @@ Remembered per-part hashes make that proportional to what changed.
   made by each member on that tick ran before the budget check. A refusal
   reported only at execution was too late to bound the candidate table.
   Count the choice when actually made, each demand evaluation and each
-  resolution, including unsuccessful work. A known lower bound on the
-  work still required can refuse the interval before allocation. Never
-  charge that predicted work as if it ran.
+  resolution, including unsuccessful work. The implementation can refuse
+  the interval before allocation using a lower bound on remaining work.
+  Case 1432 changes how that estimate is used for pacing. Never charge
+  predicted work as if it ran.
 
   [Exchange admission](../../shared/cosmograph/src/schedule/exchanges.rs)
   distinguishes fixed, uniform site transfers from decisions, encounters
@@ -1268,6 +1330,9 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2026-12-22 · E6c.** Case 1432 distinguishes a long-running moment
+  from a refused command. Resumption within a pass remains open.
 
 - **2026-12-22 · E6c.** Specified the removal of founder-based birth
   limits from generated rules and population settlement (1430).

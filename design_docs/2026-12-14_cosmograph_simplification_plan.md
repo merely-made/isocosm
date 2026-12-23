@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-22:** in progress. The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. [D19](#crowding-and-breeding) replaces founder-based birth limits in the design. Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
+**Status · 2026-12-22:** in progress. The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -89,6 +89,14 @@ The governing distinction is between an established fact, a consequence still du
 - **D19, crowding and breeding (2026-12-22), refines ecology.2 and ecology.4; promoted to case 1430.** Mark: "Let actual space, food and breeding requirements constrain success. A lineage can also sense crowding and defer breeding or disperse. A rich patch can overshoot and crash."
 
   Links: area Ecology · draws on 1430 · summary Present conditions govern breeding. A lineage may respond to crowding before it runs out of resources.
+
+- **D20, founding a local web (2026-12-22), refines world.8 and world.11; promoted to case 1431.** Mark: "Find a locally supportable starting mix. Adjust optional kinds, ranges and relative numbers within my settings. Show me if they can’t work together."
+
+  Links: area World generation · draws on 1431 · summary Find a locally supportable mix without changing the founder's choices.
+
+- **D21, pacing an advance (2026-12-22), refines processes.7; promoted to case 1432.** Mark: "Keep counting lives, but use actual computation to schedule work. If a busy moment runs long, slow the wall-clock pace and finish the same moment before publishing it. Keep explicit runaway protections."
+
+  Links: area Processes and rules · draws on 1432 · summary Schedule by actual work. Keep the last complete world visible until the next moment is settled.
 
 ## One world at several resolutions
 
@@ -225,20 +233,27 @@ to distinguish a voluntary delay from physical exclusion. Allow a food
 pulse followed by shortage to produce overshoot and losses, accounting
 for all members and matter through both.
 
-### Decisions still open
+### Founding and the world clock
 
-These are questions about play, not consequences of picking a spatial
-index. The measurements do not decide them.
+**D20, case 1431.** The generator can change optional kinds, ranges and
+relative numbers to find a locally supportable opening. Keep the same
+seed, geography, required kinds and explicit settings. Explain conflicts
+in [New World](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md#what-starts-a-world).
+The [local support check](../mesocosm/design_docs/2026-10-28_sim_plan.md#local-support-at-founding)
+must distinguish renewal from spending the founding grant. Testing a
+copy cannot add elapsed history. Once play begins, the opening mix is
+neither a target to restore nor a limit on future populations (D19).
 
-- **Starting conditions.** Within the chosen world settings, may the
-  generator adjust optional kinds and ranges to secure renewal, only
-  adjust numbers, or report a risky opening unchanged? Testing a copy
-  does not advance a zero-history world.
-- **Admission.** Processes 7 currently counts represented members. Should
-  that remain a reason to refuse an otherwise affordable advance, should
-  actual interactions bound admission, or should ordinary work affect
-  pacing alone? The draft runner's different accounting does not amend
-  the rule. Keep failed commands atomic in every case.
+**D21, case 1432.** Keep the census, represented activity and actual
+computation distinct. A large census need not make a moment expensive.
+A contested feeding ground can. More work can take more real time;
+the result appears once the same world moment is complete. Preserve
+explicit runaway protection. See [pacing and runaway protection](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#pacing-and-runaway-protection).
+
+**Joint check.** Assess the same candidate under short and long host
+allowances. Compare starting ranges, population, resource accounts and
+the explanation of any shortfall. A slow host must not end up with a
+sparser ecology because its preview ran out of frame time.
 
 ## Ecosystem behavior
 
@@ -562,6 +577,14 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 ## Findings
 
+**2026-12-22 · D20–D21.** In the [inhabited geography runs](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#inhabited-geography),
+70.4 million of 1.61 billion members remained after 512 advances in the
+mixed stress run. This measures attrition in that fixture. It supplies
+neither a survival threshold nor a forecast for generated worlds. In a
+separate comparison at 65,536 population entries, dividing membership by
+1,024 changed CPU cost from 14.2 to 14.9 ms. Habitat and interaction
+counts must accompany any reported headcount.
+
 **2026-12-22 · D19.** The [default limits](../shared/cosmograph/src/ecology/limits.rs)
 set the birth threshold at three times the founding share for ordinary
 consumers and ten times that share for decomposers. The
@@ -617,6 +640,9 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2026-12-22 · D20–D21.** Recorded the founding and pacing rules, with
+  checks that the host's speed cannot choose a different opening.
 
 - **2026-12-22 · D19.** Recorded case 1430 and the paired controls for
   physical constraints and sensed crowding. The runtime still uses the
