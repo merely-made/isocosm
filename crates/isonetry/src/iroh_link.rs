@@ -10,6 +10,7 @@ use std::time::Duration;
 use iroh::endpoint::{Connection, RecvStream, SendStream, presets};
 use iroh::{Endpoint, EndpointAddr};
 use iroh_tickets::endpoint::EndpointTicket;
+use tokio::io::AsyncReadExt;
 use tokio::sync::{Mutex, mpsc};
 
 use crate::protocol::{
@@ -20,6 +21,8 @@ use isocosm_campaign::CampaignStore;
 use muniment::Journal;
 
 pub const ALPN: &[u8] = b"isocosm/session/v26";
+
+const FRAME_RESERVE: usize = 64 * 1024;
 
 type PeerMap = Arc<Mutex<HashMap<PeerId, mpsc::UnboundedSender<NetMessage>>>>;
 
@@ -40,16 +43,26 @@ async fn write_frame(send: &mut SendStream, msg: &NetMessage) -> Result<(), Stri
     Ok(())
 }
 
-async fn read_frame(recv: &mut RecvStream) -> Result<NetMessage, String> {
+async fn read_frame(recv: &mut RecvStream, limit: Option<usize>) -> Result<NetMessage, String> {
     let mut len_buf = [0u8; 4];
     recv.read_exact(&mut len_buf)
         .await
         .map_err(|e| format!("read len: {e}"))?;
     let len = u32::from_le_bytes(len_buf) as usize;
-    let mut body = vec![0u8; len];
-    recv.read_exact(&mut body)
+    if limit.is_some_and(|limit| len > limit) {
+        return Err(format!("frame of {len} bytes is over the limit"));
+    }
+    let mut body = Vec::with_capacity(len.min(FRAME_RESERVE));
+    recv.take(len as u64)
+        .read_to_end(&mut body)
         .await
         .map_err(|e| format!("read body: {e}"))?;
+    if body.len() < len {
+        return Err(format!(
+            "read body: ended after {} of {len} bytes",
+            body.len()
+        ));
+    }
     postcard::from_bytes(&body).map_err(|e| format!("decode: {e}"))
 }
 
@@ -285,7 +298,7 @@ impl ClientNet {
         let reader_session = session.clone();
         tokio::spawn(async move {
             loop {
-                match read_frame(&mut recv).await {
+                match read_frame(&mut recv, None).await {
                     Ok(msg) => {
                         reader_session.lock().await.on_message(msg);
                     },
@@ -353,7 +366,12 @@ impl ClientNet {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::net::UdpSocket;
+
+    use iroh::endpoint::QuicTransportConfig;
     use isocosm_core::{Facing, MapDocument, SessionEvent, Token, TokenId, TurnList};
+
+    const DEADLINE: Duration = Duration::from_secs(5);
 
     fn snapshot() -> GameSnapshot {
         let mut map = MapDocument::new("iroh demo", 8, 8);
@@ -412,6 +430,32 @@ mod tests {
         panic!("timed out waiting for: {what}");
     }
 
+    async fn hosting(state: GameSnapshot) -> HostNet {
+        let host = HostNet::bind(state).await.expect("host bind");
+        host.spawn_accept();
+        host
+    }
+
+    async fn raw_peer(streams: u32) -> Endpoint {
+        let transport = QuicTransportConfig::builder()
+            .max_concurrent_bidi_streams(streams.into())
+            .build();
+        Endpoint::builder(presets::Minimal)
+            .transport_config(transport)
+            .bind()
+            .await
+            .expect("peer bind")
+    }
+
+    async fn assert_next_join(host: &HostNet) {
+        let ticket = host.ticket().await;
+        let client = tokio::time::timeout(DEADLINE, ClientNet::join(&ticket, "tester"))
+            .await
+            .expect("a stalled peer held up the next join")
+            .expect("client join");
+        wait_until("snapshot", || async { client.state().await.is_some() }).await;
+    }
+
     #[tokio::test]
     async fn loopback_session_converges_over_quic() {
         let host = HostNet::bind(snapshot()).await.expect("host bind");
@@ -444,5 +488,87 @@ mod tests {
 
         assert_eq!(client.state().await.as_ref(), Some(&host.snapshot().await));
         assert_eq!(client.log_hash().await, host.log_hash().await);
+    }
+
+    #[tokio::test]
+    async fn a_stalled_handshake_does_not_hold_up_the_next_join() {
+        let host = hosting(snapshot()).await;
+        let at = dialable_addr(&host.endpoint)
+            .await
+            .ip_addrs()
+            .copied()
+            .find(|addr| addr.ip() == Ipv4Addr::LOCALHOST)
+            .expect("loopback address");
+
+        let relay = Arc::new(UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).expect("relay bind"));
+        relay
+            .set_read_timeout(Some(DEADLINE))
+            .expect("relay timeout");
+        let through = EndpointAddr::new(host.endpoint.id())
+            .with_ip_addr(relay.local_addr().expect("relay address"));
+        let one_way = relay.clone();
+        let hello = tokio::task::spawn_blocking(move || {
+            let mut packet = [0u8; 2048];
+            let (len, _) = one_way.recv_from(&mut packet).expect("client hello");
+            one_way
+                .send_to(&packet[..len], at)
+                .expect("pass on the hello");
+        });
+        let peer = raw_peer(1).await;
+        tokio::spawn(async move { peer.connect(through, ALPN).await });
+        hello.await.expect("relay");
+
+        assert_next_join(&host).await;
+    }
+
+    #[tokio::test]
+    async fn a_peer_that_allows_no_stream_does_not_hold_up_the_next_join() {
+        let host = hosting(snapshot()).await;
+        let peer = raw_peer(0).await;
+        let _conn = peer
+            .connect(dialable_addr(&host.endpoint).await, ALPN)
+            .await
+            .expect("connect");
+
+        assert_next_join(&host).await;
+    }
+
+    #[tokio::test]
+    async fn an_oversized_claim_is_refused_before_its_body_arrives() {
+        let host = hosting(snapshot()).await;
+        let peer = raw_peer(1).await;
+        let conn = peer
+            .connect(dialable_addr(&host.endpoint).await, ALPN)
+            .await
+            .expect("connect");
+        let (mut send, _recv) = conn.accept_bi().await.expect("session stream");
+        send.write_all(&(16 * 1_048_576u32 + 1).to_le_bytes())
+            .await
+            .expect("claim");
+
+        tokio::time::timeout(DEADLINE, conn.closed())
+            .await
+            .expect("the host waited for a body it should have refused");
+    }
+
+    #[tokio::test]
+    async fn long_frames_arrive_whole_in_both_directions() {
+        let mut state = snapshot();
+        state.map.name = "m".repeat(17 * 1_048_576);
+        let host = hosting(state).await;
+        let name = "n".repeat(1_048_576);
+        let client = ClientNet::join(&host.ticket().await, &name)
+            .await
+            .expect("client join");
+
+        tokio::time::timeout(Duration::from_secs(60), async {
+            while host.player_names().await.is_empty() || client.state().await.is_none() {
+                tokio::time::sleep(Duration::from_millis(25)).await;
+            }
+        })
+        .await
+        .expect("timed out waiting for the long frames");
+        assert!(host.player_names().await == [name]);
+        assert!(client.state().await == Some(host.snapshot().await));
     }
 }
