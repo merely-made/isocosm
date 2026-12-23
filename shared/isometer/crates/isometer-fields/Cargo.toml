@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 isometer-space = { path = "../isometer-space" }
-cubecl = { version = "=0.12.0-pre.3", default-features = false, features = ["std", "wgpu"] }
+cubecl = { version = ">=0.12.0-pre.3", default-features = false, features = ["std", "wgpu"] }
 bytemuck = "1"
 
 [dev-dependencies]

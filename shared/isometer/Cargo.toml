@@ -21,7 +21,7 @@ isometer-space = { path = "crates/isometer-space" }
 cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl"] }
 serde = { version = "1", features = ["derive"] }
-cubecl = { version = "=0.12.0-pre.3", default-features = false, features = ["std", "wgpu"], optional = true }
+cubecl = { version = ">=0.12.0-pre.3", default-features = false, features = ["std", "wgpu"], optional = true }
 bytemuck = { version = "1", optional = true }
 
 [features]
