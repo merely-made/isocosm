@@ -27,6 +27,7 @@ pub(crate) struct World<'a> {
     pub(crate) rules: &'a Rules,
     pub(crate) sites: &'a BTreeMap<Id, Site>,
     pub(crate) lineages: &'a BTreeMap<Key, Lineage>,
+    pub(crate) settled: &'a BTreeSet<Id>,
 }
 
 impl<'a> World<'a> {
@@ -34,7 +35,7 @@ impl<'a> World<'a> {
         Self::at(state, rules, state.tick)
     }
     pub(crate) fn at(state: &'a State, rules: &'a Rules, tick: Tick) -> Self {
-        Self { tick, rules, sites: &state.sites, lineages: &state.lineages }
+        Self { tick, rules, sites: &state.sites, lineages: &state.lineages, settled: &state.settled }
     }
 }
 
@@ -193,7 +194,9 @@ impl Gates {
         let e = r.e;
         let chooses = self.chosen && e.method == Method::Deliberative;
         let resident = |sites: &BTreeSet<Id>| e.resident_site().is_some_and(|s| sites.contains(&s));
-        (!self.alive || e.alive)
+        let settled = r.world.settled;
+        (settled.is_empty() || !resident(settled))
+            && (!self.alive || e.alive)
             && self.traits.iter().all(|t| e.traits.contains(t))
             && self.unless.as_ref().is_none_or(|t| !e.traits.contains(t))
             && (chooses || self.resides.as_ref().is_none_or(resident))

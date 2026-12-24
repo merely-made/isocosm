@@ -8446,6 +8446,21 @@ area = "Processes and rules"
 summary = "Schedule by actual work. Keep the last complete world visible until the next moment is settled."
 draws_on = ["1432"]
 
+[decisions."daily-settlement D1"]
+title = "finish the solver by the day (2026-12-24), applies processes.6 and processes.18"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "Unfollowed places step once a day on the world's own cohorts; followed lives keep the minute scheduler."
+draws_on = ["1165", "1430", "1432", "cosmograph-simplification D1", "cosmograph-simplification D4"]
+governs = ["cosmograph::population::dynamics"]
+
+[decisions."daily-settlement D2"]
+title = "a population is a cellular automaton of places (2026-12-24), applies processes.6"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "A place is a cell; its rule comes from the world and from the bodies there."
+draws_on = ["cosmograph-simplification D6", "cosmograph-simplification D11"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"

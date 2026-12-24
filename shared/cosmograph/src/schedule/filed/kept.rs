@@ -7,6 +7,7 @@ pub(super) struct Basis {
     immediate: bool,
     routes: BTreeMap<Id, Vec<Route>>,
     conditions: BTreeMap<Id, BTreeMap<Key, i64>>,
+    settled: BTreeSet<Id>,
 }
 
 impl Basis {
@@ -17,6 +18,7 @@ impl Basis {
             immediate: state.movement.immediate(),
             routes: sites.iter().map(|(id, s)| (*id, s.routes.clone())).collect(),
             conditions: sites.iter().map(|(id, s)| (*id, s.conditions.clone())).collect(),
+            settled: state.settled.clone(),
         }
     }
 }
@@ -51,6 +53,13 @@ impl Filed {
     pub(crate) fn reconcile(&mut self, state: &State, rules: &Rules) {
         let world = World::of(state, rules);
         let population = &state.population;
+        if self.basis.settled != state.settled {
+            let turned: Vec<Id> = self.basis.settled.symmetric_difference(&state.settled).copied().collect();
+            for site in turned {
+                self.touch_site(population, site, &world);
+            }
+            self.basis.settled = state.settled.clone();
+        }
         let same = |first: &Id, e: &Arc<Entity>| {
             self.filings.get(first).is_some_and(|f| std::ptr::eq(f.body.as_ptr(), Arc::as_ptr(e)))
         };

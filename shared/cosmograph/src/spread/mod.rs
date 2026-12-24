@@ -14,6 +14,7 @@ mod hosting;
 pub(crate) use direction::{Direction, declarations as directions};
 pub use direction::resolved_overflow_routes;
 pub(crate) use transport::stocks;
+pub(crate) use hosting::share as hosted_share;
 pub use placement::{Placement, Supply, place_stock};
 
 pub use stock::{functions, held, ledger_mass, provenance};

@@ -1,0 +1,577 @@
+# Places settle by the day
+
+**Status:** 2026-12-24, S1, S2 and S4 built and checked; S3 run on five
+seeds. Cosmograph steps every place nobody is following once a day on the
+world's own cohorts, site stocks and hosted stocks, and keeps the minute
+scheduler for places that hold a followed life. The setting is off by
+default, and so are real-time rates. Compared with the minute scheduler on
+five starter worlds for sixteen days ([Findings](#findings)). To rule:
+whether a followed life should run alone inside a settled place, what
+counts as acceptance, whether the starter world should carry these rates,
+how a plant's body is carried through its day, and whether a settled
+group learns; see [Open](#open).
+Paths are relative to the Isocosm repository.
+
+**For:** the population work of [E4 to E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+as built: the day step, the switch between the two engines, the group cap
+and real-time rates for composed worlds. **Not here:** speed bars (the
+execution plan states them), saved state in place of replay (Schema 9),
+the world-time rule set under `Rates::WorldTime`, and Mordial's board.
+
+It serves the [vision](vision.md): the day step is the behaviour of
+populations, one rule per place whose numbers come partly from the world
+and partly from the bodies standing there.
+
+## Decisions
+
+- **D1, finish the solver by the day (2026-12-24), applies processes.6 and processes.18.** Asked "finish the draft population solver [...] It should run by the day with real lifespans and a cap on groups, and today's engine should stay for the lives someone is following", Mark: "go ahead". The draft's dense runner, second census and checkpoint are replaced; its trait compiler and integer allocation are kept.
+
+  Links: area Processes and rules · draws on 1165, 1430, 1432, cosmograph-simplification D1, cosmograph-simplification D4 · governs cosmograph::population::dynamics · summary Unfollowed places step once a day on the world's own cohorts; followed lives keep the minute scheduler.
+
+- **D2, a population is a cellular automaton of places (2026-12-24), applies processes.6.** Mark: "we were making some design considerations like on the regional level treating populations like cellular automata (reusing part of that from mordial!); contrasting environmental processes, those aggregate processes, and the processes of subjects". Each place is a cell stepped from its own state and its neighbours' arrivals. Open: a followed life's whole place leaves the cell rule today, and which part of Mordial is meant.
+
+  Links: area Processes and rules · draws on cosmograph-simplification D6, cosmograph-simplification D11 · summary A place is a cell; its rule comes from the world and from the bodies there.
+
+## The model
+
+A cohort is the unit of state in both engines: a contiguous identity range
+sharing one body, with a signed pool holding what its members hold beyond
+or short of that body. The day step adds no second census. It reads the
+cohorts standing at a settled place as rows, steps them, and writes them
+back, so a save, a rollback and the witness hash see one population.
+
+| Piece | Where | What it holds or does |
+| --- | --- | --- |
+| Setting | `rules.daily: Option<Daily>` | `day` (ticks between steps), `groups` (cap per place), `refuge`, `search`. Absent, nothing settles. |
+| Settled set | `State.settled: BTreeSet<Id>` | Places the minute scheduler skips. Witnessed and journaled; left out of the save and the hash while empty. |
+| Plan | `Cache.plan` | Site rules (sunlight, weather clocks, dung rot, sorting, rot rate) and one `Biology` per body shape, compiled from the processes that body qualifies for. Derived, never saved. |
+| Row | `rows::Row` | One cohort across one window: members, tissue, body clock, the tick it has stood unstepped since, what its body says of it (bite, canopy curve, mood), and the window's parts (stayed, crossed by place, woke, died, young, scattered by place). |
+| Window | `day::Place::settle` | Turns, meals, growth, fates, rot, crossing, ground, over the ticks after `from` up to now. |
+| Commit | `commit.rs` | Splits each changed cohort by identity offset into its parts, bears newborn cohorts, writes the ground, then holds the place to its cap. |
+| Hosted stocks | `hosting.rs` | A surface lineage's turn at a settled place: rot, entry into bodies, feeding, release from the dead, worked on cohorts. A cohort divides where a stock enters only its first members. |
+| Handoff | `leave_day`, `unsettle`, `realise` | Settles the part of the day a leaving place has stood, then turns each pool into bodies holding q and q+1 so the minute scheduler reads true holdings. |
+
+**Which engine runs a place.** At the world's first tick and at every
+day boundary, a place is settled unless someone follows it or it holds a
+particular life. Followed: a root, an attention root or buffered
+identity, a released identity inside its collection buffer, a spatial
+pose, or a place an open window examines or pins. Particular: a living
+authored, directing or participant body. The scheduler checks the
+followed set every tick; particular bodies are found at boundaries. With
+the setting on the scheduler advances a tick at a time whenever any place
+is on it, in both execution modes, so a handoff does not depend on how a
+caller cuts the clock. A world with every place settled and nobody
+travelling runs straight to the boundary, and a span with nothing on the
+minute scheduler builds none of its indexes
+(`schedule/mod.rs`, `advance_span`).
+
+**Leaving the day.** A settled place that gains a follower is settled for
+the ticks since the last boundary, then released, so no hour is skipped or
+lived twice. A row that arrived after the boundary is stepped from its
+arrival. A particular life is never a row: it lives by the minute.
+
+**Stirred places.** A window is stepped whole unless a hosted stock has
+a turn to take in the place (`hosting.rs`, `stirred`): one in the ground
+that rots or enters, one in a living body it feeds on, or one the dead
+hold. Such a place is stepped from one of the stocks' turns to the next
+(`commit.rs`, `step_places`), each turn worked as the scheduler works it
+(`spread/hosting.rs`, `turn`): stocks by key, the ground before bodies,
+bodies in identity order, each taking the rule's share of what is left.
+A turn so meets the bodies as they then stand, and a carrier that crosses
+arrives before the next. A stock beside a body with a reserve, which it
+would feed on or leak into, has no daily form: its place goes back to the
+minute scheduler.
+
+**What the day cannot read.** A world whose periodic processes include
+one with no daily form does not settle at all, and `daily_refusal` says
+which. Neither does a world with counted births, biological continuity,
+capacity-bound spreads, item custody, local reserves, root stores or
+climate (`compile.rs`, `plan`). A body the plan cannot read keeps its own place on the minute
+scheduler: the place is not admitted, or is released at the boundary that
+meets the body, and `daily_unread` gives the reason. An advance never
+fails for it. A place released this way keeps the day it had not yet
+settled unstepped.
+
+**One window at one place.** Rows sort by line, shape, state of life,
+birth and first identity; no result depends on storage order or on when
+a shape was first compiled.
+
+1. *Clocks.* A process on a body's clock fires at `(t - born) % period
+   == 0`; the window counts exactly those ticks, per row. A line that
+   deliberates gives each member a turn where `(t + identity) % decides
+   == 0`: feeding at that pace is counted as member-ticks over the pace,
+   the remainder settled by a draw, and a crossing is taken on the turn
+   itself.
+2. *Turns.* A member bites on its turns until it holds its fill: the
+   rule's fullness, or all its body has room for, and the window's upkeep
+   on top. A member at its fill does not eat.
+3. *Meals.* A bite lands on one part of one body, drawn by what the parts
+   hold, so it takes `sum of squares / sum` of the body's tissue on
+   average (`anatomy::bite_spread`), a whole unit at least and the
+   eater's meal at most; a fauna eater leaves the detritus rule's share
+   as dung. Bites spread over prey and carrion by the diet's weights;
+   each food is shared among its bidders with the remainder carried,
+   never created. `refuge` and `search` are nought, as the rules have
+   it: every turn bites while food stands. A world may set them: the
+   last `refuge` members of a line at a place cannot be found, and an
+   eater's turns are met in the share `found / (found + search * ask /
+   1000)`.
+4. *Growth.* A producer is followed through the window by its own clock
+   (`day::Place::grows`): growth turns, the scarce draw and upkeep in
+   the order they fall, growth first on a shared tick, what it eats and
+   what is grazed off it spread evenly across the window, the walk
+   ending where it holds nothing. A growth turn is due by the
+   scheduler's own turn number against the canopy the body would show at
+   the tissue it then holds (`compile/canopy.rs`: one lay from the body
+   as first met for each holding, laid when that holding is first read
+   and kept per body layout). Kinds are
+   then rationed together by the place's light and soil. Nutrient
+   uptake, dung feeding and partner exchange follow.
+5. *Fates.* Losses and meals land on rows; upkeep goes to soil; a row
+   with less tissue than members loses the difference; age, hazard and
+   the ageing curve take their share by draw; parents holding the gate
+   bear on their clock while the kind stands below its breeding ceiling
+   (`MembersBelow`, read as each firing begins); a birth that scatters
+   (`Effect::Birth.scatter`) lands young next door at the chance in a
+   hundred its place's medium gives, the routes tied; dormant members
+   pay rest upkeep and wake by chance while the place stands below the
+   crowding gate.
+6. *Rot, crossing, ground.* The dead rot at the rule's rate per firing.
+   The rules' moves (`move:` choices) are taken as the minute scheduler
+   offers them (`day/crossing.rs`): on a member's own turn, while its
+   mood by the rules' needs is below the moves' motive at the tissue it
+   holds then, by a move that is due at its age; an eater only on a turn
+   that found no food. Moves due together tie, and the tie is the
+   scheduler's own draw by member and tick (`directing/choice.rs`,
+   `directing:movement-tie`), so a member alone takes the road it would
+   by the minute; more than 64 leavers on one turn are shared evenly. What it
+   holds at the turn counts its upkeep on its own clock, as the
+   scheduler takes it, and spreads the rest of the window's change
+   evenly. A member
+   crosses once in a window and stands in the neighbouring place at
+   once with what it holds. Dung rots, nutrients sort, light is capped.
+
+Neighbouring places touch only through those two rules of the world's
+own: a crossing and a scattered birth. The day step adds no rate of its
+own between places.
+
+Every division's remainder is settled by a draw keyed by world seed,
+tick, place, line and first identity, so one member lives or dies at the
+rule's rate and never by rounding.
+
+**The cap.** Groups of one line and branch in one state of life may join.
+Like bodies born the same tick always join. Past `groups`, the closest in
+age join: like bodies first, then unlike bodies, where one body drawn by
+head count stands for all and the pool carries the difference. Bodies are
+compared whole apart from their holdings and birth. Lines, branches,
+states of life and anyone pinned (a pointed-at identity, an authored
+body) never join; when nothing more may join the place stays over its
+cap and the tally says so. Bodies are like only when they carry the same
+hosted stocks; past the cap a carrier may join clean members of its line
+and branch, and its stock then lies over the group.
+
+**Real-time rates.** `Founding.real_time` stretches the A1 rules by each
+role's upkeep interval (`world_time::role_time`): upkeep and feeding
+cadence, maturity and breeding by the role's days, an ageing curve in
+place of the lifespan cut-off, founding ages spread behind a whole-year
+start. It leaves `Rates::WorldTime` and its nine refusals untouched.
+
+## Phases
+
+### S1. The day step, the switch and the handoff
+
+**Done when** a starter world with the setting on settles every unwatched
+place, holds its matter at every boundary, and gives the same hash for the
+same seed however the clock is cut and in both execution modes; a failed
+advance rolls a day back whole; a followed life's place leaves the day at
+the next tick with every body holding its own share, and returns at a
+boundary; a save replays to the same hash.
+
+### S2. Small numbers and new lines
+
+**Done when** a lone seed wakes, a lone adult dies and a lone seedling is
+scattered at the rule's rate over many draws; a founder with what it
+needs is never lost to rounding; a lone member in a low mood crosses on
+its own turn; a split line or branch keeps its own group under a cap of
+one.
+
+### S3. Years
+
+**Done when** starter worlds on several seeds run several world years
+with matter held, and the receipts record lines alive, living members,
+groups and cost per world day. A line count that collapses is a finding
+for D3, not a failure of this phase.
+
+### S4. Records
+
+**Done when** the execution plan's E6c status, the simplification plan
+and the indexes say what is built, and the draft's dense runner is gone
+from the tree.
+
+## Open
+
+To rule:
+
+- **A followed life inside a settled place.** Today its whole place runs
+  on the minute scheduler, so the population there is the sum of its
+  individuals. [One world at several resolutions](2026-12-14_cosmograph_simplification_plan.md#one-world-at-several-resolutions)
+  reads the other way: bind the followed member to its share and leave the
+  rest anonymous. That needs a realised target at each individual act on
+  a pooled cohort and a row that excludes the followed member.
+- **Acceptance (D3, to ask).** Case 1165 compares against unattended fine
+  runs within 0.2 a reading. The 2026-12-23 review proposes matter held,
+  lines lasting across seeds, disturbances moving the right way, and the
+  fine comparison only at the handoff. One seed cannot meet 0.2 for a
+  line at a tipping point (Findings, line 7), so a fine comparison would
+  have to be across seeds.
+- **Real lifespans.** `real_time` stretches the A1 rules and is off by
+  default. The other route is to lift `Rates::WorldTime`'s refusals.
+  Under these rates a starter world loses lines in both engines, and by
+  the day, with hosted stocks stepped, three of five fall to five
+  members or fewer in three years and a fourth to 63 (Findings, years);
+  whether `Founding::starter` and Mesocosm should turn `daily` and
+  `real_time` on moves their pins and waits on that.
+- **What a hosted stock gives back.** In a world without reserves a
+  stock only takes, and in three of five starter worlds the stocks hold
+  48 to 64 percent of the world's matter after three years (Findings,
+  where the matter goes). The rule is the scheduler's own; the day step
+  copies it. Whether a stock returns matter to the soil, starter worlds
+  found reserves, or the worlds are left to thin is a rule of the world
+  and not of the day step.
+- **A plant's body through its day.** A unit of tissue goes to the parts
+  with room and leaves the parts that hold most (`anatomy::give`,
+  `anatomy::take`), so a body's layout depends on the order of its gains
+  and losses, and the lit canopy reads the layout. The day step reads a
+  row's canopy off its body as first met, laid in one go to the tissue it
+  then holds, which under-reads a canopy grown a few units at a time
+  (Findings, leaf layout). Exact is to carry each row's body through the
+  window's events in their order and write it back: a body per row and
+  holding in place of a curve, and rows that part where their bodies
+  do. The other course keeps a curve and its bias.
+- **Learning in a settled place.** cosmograph-simplification D8 asks
+  that learned choices be sampled from decision-makers and their shares
+  estimated. A settled row neither reads nor changes what its bodies
+  have learned or where they were bitten. By the minute, in two days of
+  seeds 7 and 42, a learned weight decides 6 of 53 and 55 of 284 roads,
+  and a remembered bite sends 8 members the motive would have kept
+  (Findings, roads). To carry D8 the day step would hold what a sample
+  of each row's members has learned and remembers, score their moves as
+  the scheduler does and write back what they learn.
+- **Plants cross between places** under the rules as founded: any living
+  body in a low mood may take a `move:` choice. The day step copies it.
+- **Which part of Mordial** D2 means. What Mordial has built is
+  `directing/rhythm`: each trait's meter on one world pulse (`pulse.rs`),
+  reach read where everyone stands once all have moved
+  (`performance.rs`, `Beat::after_movement`), and a contest for limited
+  room that admits by strength and blocks whole a tier that does not
+  fit (`passage.rs`, `Passage::contest`). All three are written over
+  single lives. The day step already steps as the second does: every
+  place reads the bodies that stood in it as the span began, and
+  arrivals stand as it ends (`commit.rs`, `step_span`). It gives the
+  world's last room for bodies out in place order (`day/fates.rs`),
+  where the third would share it.
+
+Known differences from the minute scheduler, none ruled:
+
+- **Remembered places and policy.** A member's memory of places and its
+  learned or advised choice are not sampled (cosmograph-simplification
+  D8): every member the motive allows crosses, and moves due together
+  are taken as tied where a remembered place or a learned weight would
+  have outweighed one, and a body bitten within the hour does not leave
+  for that. By the minute, in two days of seeds 7 and 42, learning
+  decides 6 of 53 and 55 of 284 roads, and a remembered bite sends 7
+  and 1 members the motive would have kept (Findings, roads). D8 asks
+  that such choices be sampled; no sampling is built.
+- **What a neighbour offers.** A body that senses scores a move by the
+  needs its end would meet (`directing/offers.rs`, `elsewhere`). The day
+  step does not read it. None of 337 departures by the minute turned on
+  it (Findings, roads).
+- **One crossing a window.** A member crosses once between two steps of
+  its place and stands in the next place as the step ends: once a day,
+  or once between two turns of a hosted stock in a stirred place. A kind
+  that decides several times a day crosses about twice a day by the
+  minute, and a carrier's second crossing can land a step late
+  (Findings, the carrier). A shorter `day` is the setting that changes
+  it.
+- **Bites land evenly.** What is eaten off a kind is shared across its
+  rows by what they hold. By the minute each bite lands on one body, so
+  the unlucky plant falls low and leaves where the day step's does not.
+- **Condition within a group** is its mean; full, partial and failed
+  access inside one group are not kept apart (D9, D11). A hosted stock
+  lies evenly over the members of a group that carries it, and a bite's
+  share of a body is read off the body as first met.
+- **Travel time.** A leaver stands in the neighbouring place at once;
+  cosmograph-simplification D6 asks for time on the road.
+- **Strain** is not stepped. `strain::at` works it out when read, from
+  the mood the body shows then, over all the ticks since the minute
+  scheduler last carried it; a settled body that fell low or recovered
+  mid-stay reads as if it had been so throughout.
+- **Husks.** A dead body with nothing left is removed as its place is
+  stepped; the minute scheduler keeps it.
+- **Past the cap** unlike bodies of one line and branch join under one
+  body, so variation within a line can be lost there. Lines and branches
+  never join.
+- **Not scaled by real-time rates:** the dormancy season, the weather
+  clock, light costs and body-development ages.
+- **Following is not yet cheap.** With one place on the minute scheduler
+  its bookkeeping still walks every group each tick (Findings, cost).
+
+## Findings
+
+**2026-12-24.** Seed 1403 is `Founding::starter(1403)` with `real_time`:
+135 places, 22 lines, 810 living members, tick 2,103,840 at the start.
+"By the minute" is the same founding with `daily` absent.
+
+- **The draft.** Its ten tests pass on `56966f69`. Run on a starter
+  world its hunting and grazing stop within 512 steps. It advanced a
+  second census outside the session, so nothing a player did reached it.
+- **What the scheduler does, as the day step copies it.** A process on a
+  body's clock is due at `(tick - born) % period == 0`
+  (`schedule/mod.rs`, `due_for`). A line with `decides = N` gives member
+  `i` of a cohort a choice where `(tick + first + i) % N == 0` (`due`, in
+  the same file). A grid crossing is due when the route's travel time is 1
+  or divides the member's age (`directing/choice.rs:397`), is founded for
+  every side with the requirement `MigrationMotive { amount: 0 }`
+  (`directing/found.rs`, `migrate`), and that requirement reads as mood
+  below the amount (`meaning/mod.rs:295`). A birth scatters when its
+  effect names a medium (`stage/staged/births.rs:119`); starter worlds
+  found births with `scatter: None` (`ecology.rs:272`), so none of their
+  young are scattered and the tally's `sown` stays nought.
+- **Living members by day, seed 1403.** By the minute: 812, 804, 747,
+  727, 604, 586, 566, 558, 547, 549, 541, 543, 538, 534, 529, 529. By the
+  day: 811, 801, 750, 718, 570, 557, 539, 532, 527, 524, 517, 518, 516,
+  510, 509, 513. Both keep the same 14 of 22 lines. The day step runs 3
+  to 6 percent low from day five.
+- **Crossings.** By the minute, nearly every member in a low mood with a
+  route due at its turn crosses: 67 of 67 and 44 of 44 for two scavenger
+  lines on day two, 29 of 29 and 19 of 19 for two plant lines on day
+  three. Members standing elsewhere at day's end, days one to four: 25,
+  35, 130, 21 by the minute; 6, 45, 163, 59 by the day. Day one is low
+  because bites land evenly; day four is high because a scavenger that
+  hops out and back by the minute counts as one move by the day (line 17
+  crossed 35 times among 16 members on day three).
+- **Upkeep on the member's clock.** Line 9 holds ten units, loses two a
+  day at the minute its age names and falls below its need on day three.
+  By the minute 25 of its 40 had paid before their turn and 19 crossed.
+  Smoothing the loss over the day put all 40 low at their turn and
+  crossed 33; `day/crossing.rs`, `holds_at` counts upkeep on the member's
+  clock and crosses 19.
+- **Growth.** Line 7 has one lit leaf cell, so a unit of tissue decides
+  whether a member grows at all. On day one it is eaten 148 by the day
+  against 107 by the minute and grows 102 against 147, and it stays about
+  30 percent lighter. This is the tipping point a single-seed comparison
+  cannot settle.
+- **Cost.** An idle span cost 3.2 ms (1.6 preparing indexes, 0.8
+  regrouping, 0.4 arrivals), 24 times a day for a host that advances by
+  the hour, and a new body layout cost 7 ms for 256 lays of its canopy.
+  With idle spans skipping the indexes (`schedule/mod.rs`,
+  `advance_span`) and the curve laid as read (`compile/canopy.rs`),
+  thirty days take 1.3 s by the hour and 1.0 s by the day, down from
+  6.8 s. By the minute the same world takes about 48 s a world day.
+  With one life followed, 134 places settle and one runs by the minute:
+  7 to 8 s a world day, because the scheduler's own bookkeeping walks
+  every group on each of the day's 1,440 ticks. The world goes the same
+  way: 811, 801, 750, 717, 571, 557, 539, 531, 523, 519.
+- **Years.** Three world years by the day, matter checked each year:
+
+  | Seed | Places | Lines at start, years 1, 2, 3 | Living at start, years 1, 2, 3 | Seconds | ms a world day |
+  | --- | --- | --- | --- | --- | --- |
+  | 1403 | 135 | 22, 13, 11, 10 | 810, 509, 796, 1229 | 18.6 | 17 |
+  | 7 | 12 | 20, 10, 8, 8 | 240, 104, 185, 174 | 3.9 | 3.5 |
+  | 42 | 121 | 10, 3, 3, 3 | 726, 321, 308, 292 | 23.2 | 21 |
+  | 2026 | 98 | 23, 13, 12, 8 | 588, 216, 215, 196 | 14.7 | 13 |
+  | 99 | 16 | 3, 1, 1, 1 | 57, 1, 1, 1 | 1.0 | 0.9 |
+
+  Lines are lost in the first days by the minute as well (22 to 14 by
+  day sixteen in both engines), so the thinning belongs to the rules at
+  these rates and not to the day step. Whether the later losses do is
+  not known: a year by the minute is about five hours.
+
+**2026-12-24, with hosted stocks stepped and the tie drawn.** The counts
+above were taken before either; these are on the code as landed. Each
+world is `Founding::starter(seed)` with `real_time`, sixteen days.
+
+- **Five worlds, living members at day sixteen.**
+
+  | Seed | Places | By the minute: living, lines | By the day: living, lines | By the day, ms for sixteen days |
+  | --- | --- | --- | --- | --- |
+  | 1403 | 135 | 529, 14 | 489, 14 | 688 |
+  | 42 | 121 | 508, 7 | 462, 7 | 521 |
+  | 2026 | 98 | 362, 22 | 324, 20 | 720 |
+  | 99 | 16 | 35, 3 | 41, 3 | 43 |
+  | 7 | 12 | 12, 7 | 27, 11 | 265 |
+
+  Seed 1403 by day, by the minute: 812, 804, 747, 727, 604, 586, 566,
+  558, 547, 549, 541, 543, 538, 534, 529, 529. By the day: 811, 800, 749,
+  713, 562, 557, 535, 526, 518, 509, 508, 502, 499, 489, 488, 489. Four
+  fauna lines that both engines lose by day eight stand at 41 members on
+  day five by the minute and 6 by the day: a group starves when its mean
+  runs out, a member when its own does.
+
+  A shorter step does not close the gap. Living members at day sixteen
+  by day steps of 60, 240, 480, 720, 1,440 and 2,880 ticks: seed 1403,
+  467, 489, 477, 466, 489, 495; seed 42, 467, 470, 471, 467, 462, 467;
+  seed 2026, 370, 337, 333, 326, 324, 341.
+- **Hosted stocks.** With stocks asleep in settled places seed 7 stood
+  at 166 living on day sixteen against 12 by the minute; stepped, 27.
+  By day: 240, 229, 203, 186, 163, 157, 145, 123, 114, 96, 72, 58, 51,
+  38, 31, 27 against 240, 227, 205, 190, 158, 152, 136, 117, 106, 89, 64,
+  47, 34, 27, 21, 12. For two of the stocks' turns the two engines hold
+  the same stock in the same bodies of every place
+  (`tests/hosted.rs`). No starter world founds a reserve, so a leak
+  moves nothing in either engine there.
+- **The carrier.** Member 202 of line 17 in seed 7, a scavenger, is
+  entered by line 29 at hour 4 in place 2, crosses at hours 15, 21 and
+  27 (to places 5, 4 and 1), dies at hour 33, and at hour 47 its stock
+  enters five residents of place 1, which no stock of that line had
+  reached. Every departure of two days by the minute, 53 of them, falls
+  on the member's own turn; the scheduler's tie draw over the moves due
+  then (`directing/choice.rs:475`) names the road taken in 47. The other
+  six are learning. Each of those members had taken a move that did not
+  better it and holds a weight against that move (`Entity.learned.acts`,
+  -4 or -8), and the scheduler adds what a member has learned of an act
+  to the act's score (`directing/learn.rs`, `act_bonuses`;
+  `directing/choice.rs`, `consider`). None of the six bears a sense cell
+  (`senses.rs`, `sense_reach`), so what a neighbour offers
+  (`directing/offers.rs`, `elsewhere`) plays no part in them. A settled
+  row learns nothing, so the day step sends 202 to place 8 where the
+  minute scheduler sent it to 4.
+- **Roads.** Every departure of two days by the minute, read against
+  the member's row as the day step reads it the tick before (`zz_roads`,
+  receipts): 53 in seed 7 and 284 in seed 42, each on the member's own
+  turn with a move due. The tie alone names the road of 47 and of 229.
+  The tie drawn among the due moves the member holds the highest
+  learned weight for names all 53 and all 284; learning sets a due move
+  aside in 12 and in 97. Seven of the 53 and one of the 284 leave in a
+  mood that is not low. Each was bitten at that place within the hour
+  before (`RememberedPlaces.hurt`; `directing/experience.rs`,
+  `place_preferences`), and a remembered hurt opens the moves whatever
+  the mood (`directing/guidance.rs`, `directed_migration`); the one in
+  seed 42 is a plant of line 5. In neither world is there a departure
+  that what a sensing body reads of its neighbours would have changed.
+- **Leaf layout.** Line 5 of seed 42 fixes on four leaf cells
+  (`Uptake.fixing`), a lit cell backed by tissue is a quarter of its
+  rate, and a growth turn gives three units. Lit canopy summed over the
+  line at day six, at the holdings the minute scheduler then had: 115,456
+  as its bodies stood; 68,800 with each founding body laid to the same
+  holding in one go; 119,552 laid three units at a time. At each growth
+  turn of days one to three the three-unit lay reads the member's own
+  canopy on 1,457 of 1,903 turns. Stepped, the day step grows line 5 to
+  9,275 units by day six against 8,398 by the minute, where the one-go
+  lay it keeps grows it to 7,380: a turn fires or not on the canopy at
+  that tick, and each firing widens the next. Living members of seed 42
+  by day, by the minute: 728, 692, 642, 589, 540, 534, 519, 507, 501,
+  511, 509, 513, 523, 522, 528, 508; by the day: 726, 689, 638, 584, 533,
+  526, 512, 503, 493, 491, 487, 483, 481, 474, 471, 462.
+
+- **Years.** Three world years by the day, matter checked each year,
+  run while the test suite held the machine:
+
+  | Seed | Places | Lines at start, years 1, 2, 3 | Living at start, years 1, 2, 3 | Seconds | ms a world day |
+  | --- | --- | --- | --- | --- | --- |
+  | 1403 | 135 | 22, 13, 10, 7 | 810, 383, 178, 63 | 20.1 | 18 |
+  | 7 | 12 | 20, 5, 3, 3 | 240, 8, 5, 5 | 2.0 | 1.8 |
+  | 42 | 121 | 10, 3, 3, 3 | 726, 307, 280, 266 | 16.4 | 15 |
+  | 2026 | 98 | 23, 8, 6, 3 | 588, 42, 10, 4 | 12.5 | 11 |
+  | 99 | 16 | 3, 1, 1, 1 | 57, 2, 1, 1 | 0.6 | 0.5 |
+
+  With stocks asleep seed 1403 grew to 1,229 members by year three;
+  with them stepped it falls to 63, having had 7,854 entries of a stock
+  into a body and 12,849 units of tissue fed on, so by the day the dying
+  back is the hosted stocks. By the minute the same stocks take seed 7
+  from 240 members to 12 in sixteen days. Seed 99 founds no stock that
+  enters a body and thins to one member all the same. A year of seed 99
+  by the minute took 20 minutes: living members each thirty days 30, 31,
+  22, 20, 18, 10, 13, 8, 6, 6, 7, 4, against 37, 27, 21, 15, 12, 11, 10,
+  6, 2, 2, 2, 2 by the day. The three larger worlds have not been run
+  past sixteen days by the minute.
+- **The stocks' pace.** `real_time` puts the hosted stocks on the
+  decomposers' clock, a turn every 432 ticks, where their hosts' clocks
+  stretch two to four times further (`ecology/real_time.rs`). Three
+  years by the day with the stocks' turn as founded, at half that pace
+  and at a quarter (`zz_host`, receipts), living members at years one,
+  two and three:
+
+  | Seed | As founded | Half the pace | A quarter |
+  | --- | --- | --- | --- |
+  | 1403 | 383, 178, 63 | 402, 366, 199 | 508, 142, 35 |
+  | 7 | 8, 5, 5 | 0, 0, 0 | 0, 0, 0 |
+  | 42 | 307, 280, 266 | 295, 233, 140 | 237, 86, 42 |
+  | 2026 | 42, 10, 4 | 38, 10, 2 | 37, 11, 5 |
+  | 99 | 2, 1, 1 | 2, 1, 1 | 2, 1, 1 |
+
+  No pace holds a world, so how often the stocks turn does not set the
+  dying back.
+- **Where the matter goes.** A hosted stock takes from the ground's
+  dung and soil and from a body's tissue, and gives only to a host's
+  reserve; a starter world founds no reserve, so nothing a stock holds
+  returns to the soil (`spread/hosting.rs`, and the day step's copy in
+  `population/dynamics/hosting.rs`). `zz_ledger` (receipts) sums every
+  account by holder. Units at founding and after three years by the
+  day:
+
+  | Seed | World | Held by stocks | First soil class | Living tissue |
+  | --- | --- | --- | --- | --- |
+  | 1403 | 38,992 | 53 to 18,588 | 13,900 to 4,966 | 8,100 to 1,742 |
+  | 7 | 10,752 | 142 to 6,874 | 3,932 to 163 | 2,400 to 389 |
+  | 42 | 33,831 | 117 to 3,733 | 12,525 to 256 | 7,260 to 18,558 |
+  | 2026 | 28,516 | 177 to 17,356 | 10,106 to 908 | 5,880 to 252 |
+  | 99 | 3,820 | none | 1,662 to 2,292 | 570 to 168 |
+
+  By the minute seed 7 goes the same way: stocks hold 7,612 units and
+  the first soil class 19 when its last member dies on day 22. The
+  second soil class holds a third of each world's matter and, by the
+  day, ends within two percent of where it began, the sort refilling it
+  from the first (`ecology/nutrients.rs`). Seed 99 has no stock and
+  thins with soil to spare, so the stocks are not the only cause.
+- **The last place.** Seed 7 by the minute is empty on day 22. By the
+  day it has 15 members at day 19, 12 at day 40, 8 after a year and 5
+  after three. At day 22 all fifteen stand in one place whose ground
+  holds no stock that enters a body; every other place holds one.
+  Sixty days at thirteen lengths of day step (`daily_days 7 <ticks>`,
+  receipts) end empty at 60, 120, 240, 720, 1,300 and 1,600 ticks and
+  with 5 to 17 members at 50, 70, 90, 480, 1,380, 1,440 and 1,500.
+  Whether a carrier reaches the last clean place is a draw; the length
+  of the step does not decide it.
+- **Cost.** Seed 1403, sixteen days by the day: 688 ms, 43 ms a world
+  day, where thirty days took 1.0 s before stocks were stepped; stirred
+  places are stepped at every turn of the stocks. Thirty days of
+  day-long steps give one hash (`c066f4cc2561965b`) whether the world
+  is advanced an hour at a call or a day at a call. With one life
+  followed, ten days go
+  811, 800, 749, 712, 562, 556, 534, 525, 517, 508 against 811, 800, 749,
+  713, 562, 557, 535, 526, 518, 509 unfollowed, at about 8.6 s a world
+  day.
+
+## Progress
+
+- **2026-12-24.** S1, S2 and S4 built: the day step
+  (`shared/cosmograph/src/population/dynamics/`), the switch and the
+  handoff (`mod.rs`, `settle_day`, `leave_day`; `commit.rs`, `unsettle`,
+  `realise`), the cap (`merge.rs`), real-time rates
+  (`ecology/real_time.rs`), the founding settings `daily` and
+  `real_time`, the settled set in state, journal and witness. S3 run on
+  five seeds. The neighbour rates the first build invented were removed
+  for the rules' own crossing and scattering. Checks:
+  [receipts](archive_docs/receipts/2026-12-24_daily_settlement_plan_receipts.md).
+- **2026-12-24.** Hosted stocks stepped in settled places (`hosting.rs`;
+  `commit.rs`, `step_places`, `turn_places`), with a place sent back to
+  the minute scheduler where a stock meets a reserve. The growth walk
+  takes the scarce draw and meals in their order. A tie between moves is
+  drawn as the scheduler draws it (`day/crossing.rs`; `compile.rs`,
+  `Move`). S3 rerun on five seeds.
+- **2026-12-24.** Every road of two days by the minute checked against
+  the day step's reading on two seeds (Findings, roads): learning and a
+  remembered bite account for every road the tie does not name. A
+  partner's exchange out of the day's own gain no longer underflows in
+  a debug build (`day/fates.rs`, `day/growth.rs`; found on seed 2026,
+  now run in `tests/world.rs` with seeds 7, 42 and 99). A rule for
+  bodies that sense was written and read against `targets.rs` `works_at`
+  on seed 7, and is left out: no departure by the minute gives a case
+  to check its choice against. Its source is with the instruments.
+- **2026-12-24.** The thinning under real-time rates traced
+  (Findings, the stocks' pace, where the matter goes, the last place):
+  a year of seed 99 and a month of seed 7 by the minute beside the day
+  step, three years with the stocks' turn slowed, the world's matter
+  summed by holder, and sixty days of seed 7 at thirteen lengths of day
+  step. No code changed.

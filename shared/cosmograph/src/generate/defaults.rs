@@ -43,6 +43,8 @@ impl Default for Founding {
             nutrients: None,
             body_maps: BTreeMap::new(),
             unstocked_lineages: BTreeSet::new(),
+            daily: None,
+            real_time: false,
         }
     }
 }

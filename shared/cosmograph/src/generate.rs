@@ -74,6 +74,11 @@ pub struct Founding {
     pub body_maps: BTreeMap<Key, crate::bodied::BodyMap>,
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub unstocked_lineages: BTreeSet<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub daily: Option<crate::population::dynamics::Daily>,
+    /// The A1 ecology stretched to the world's clock: upkeep by the day, ages in years.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub real_time: bool,
 }
 
 mod defaults;
@@ -221,6 +226,7 @@ impl Founding {
             mutualism: None,
             detritus: None,
             nutrients: None,
+            daily: self.daily,
             body: None,
             kinds: BTreeMap::new(),
             affinity: self.affinity.clone(),
