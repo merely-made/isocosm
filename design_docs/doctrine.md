@@ -1814,11 +1814,14 @@ on that pulse for the played life. Resolve everyone's movement before
 checking reach from the resulting positions. A counter must fire on its
 beat. Upkeep remains.
 Sound travels past sight; Sense sharpens what a listener can learn. The
-meter becomes the trait's pace when the founder enters Mesocosm.
+meter becomes the trait's pace when the founder enters Mesocosm. A played
+life's steps also teach its lineage where to go next, as a movement rule
+that runs without the player. Unplayed lineages keep founded rules and
+evolve them. *Not yet built:* the movement rule.
 
-Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, processes.14 · summary One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits.
+Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, mordial D6, processes.14 · summary One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play.
 
-*Refined 2026-12-20 from case 1406. Mark: "After everyone moves. I can lunge into range and an opponent can dodge out on the same beat."*
+*Refined 2026-12-24 from mordial D6. Mark: "derive rules from how the player behaves, to describe and define cellular automata that can run without the player."*
 
 ## Presentation
 

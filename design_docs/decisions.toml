@@ -9478,6 +9478,13 @@ area = "Directing and play"
 summary = "A tied swim leaves both contenders in place before checking other traits."
 draws_on = ["1415"]
 
+[decisions."mordial D6"]
+title = "a lineage's movement rule comes from play (2026-12-24), refines directing.8"
+source = "design_docs/2026-12-20_mordial_plan.md"
+area = "Directing and play"
+summary = "A played life's steps teach its lineage where to go next. The rule runs without the player. Unplayed lineages keep founded rules and evolve them."
+draws_on = ["1056", "1262", "1340", "1341", "1391", "cosmograph-simplification D8"]
+
 [decisions."orthographic-voxel-presentation D1"]
 title = "surface camera (2026-10-21), applies 382"
 source = "mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md"
@@ -10675,8 +10682,8 @@ draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "vtt.4
 title = "Imitating a rhythm"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits."
-draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "processes.14"]
+summary = "One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play."
+draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "mordial D6", "processes.14"]
 
 [statements."ecology.1"]
 title = "Two doors change a lineage"
