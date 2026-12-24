@@ -15666,6 +15666,11 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Bodies and anatomy · draws on 1375, 1379, bodies.5 · plans biological-continuity · summary A traveller holds excess on the part until settlement supplies a real destination.
 
+1387. **Mid-journey births count without an exchange.**
+      2026-12-13. How does a traveller pay for a child away from any site? Mark chose "Keep the parent’s home and count one generation. Record no exchange until someone breeds at another site."
+      Outcome: refines Ecology 2. A child born in transit inherits home and advances descent without resetting any pair.
+
+      Links: area Ecology · draws on 821, 1362, 1374, ecology.2 · plans biological-continuity · summary A child born in transit inherits home and advances descent without resetting any pair.
 1388. **Debris fidelity follows possible consequences.**
       2026-12-20. Mark: "Resolve hazards and possible contacts in detail. Allow simpler paths for isolated debris when landing, timing and downstream effects are bounded. Pay for detailed motion when unsure."
       Outcome: refines Stack 15. The camera does not select the physics.

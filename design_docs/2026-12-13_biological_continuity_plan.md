@@ -2,8 +2,9 @@
 
 **Status:** 2026-12-13, B1–B4 implemented (1338–1342). B5–B6 have
 [implementation briefs](#implementation-plan-and-agent-briefs) for
-cases 1353–1365 and 1372–1383. I0 publishes the opt-in shared contract.
-See Progress for implementation status. D57 and LR9 have separate dependencies.
+cases 1353–1365 and 1372–1387. I0 and row 1's modules for evidence,
+scoped practice and shared transport have landed. Their integration waits
+on the `continuity-row-1` branch. See [Progress](#progress).
 The campaign orders time. Cosmograph owns the organism, descent, nutrient
 flows and learning. A played rhythm is a demonstration evaluated against
 that world, not another clock advancing it.
@@ -141,6 +142,10 @@ that world, not another clock advancing it.
 - **D33, Excess returns travel with the part (2026-12-13), promoted to case 1386.** Mark selected: "Keep it on the part as pending release until the next resident settlement, then spill the excess there."
 
   Links: area Bodies and anatomy · draws on 1386 · summary A traveller holds excess on the part until settlement supplies a real destination.
+
+- **D34, Mid-journey births count without an exchange (2026-12-13), promoted to case 1387.** Mark selected: "Keep the parent’s home and count one generation. Record no exchange until someone breeds at another site."
+
+  Links: area Ecology · draws on 1387 · summary A child born in transit inherits home and advances descent without resetting any pair.
 
 ## Phases
 
@@ -446,7 +451,9 @@ is insufficient. Preserve histories for other pairs. Pending evidence
 is distinct from inherited subclade identity. A founder keeps its starting
 site. Record an accepted child's home at the parent's breeding site before
 scatter. A migrant breeding connects its unchanged home and this site,
-not the newborn destination (1374). Use ordered birth events within a tick:
+not the newborn destination (1374). In transit the child keeps the
+parent’s home and adds one generation without an exchange (1387).
+Use ordered birth events within a tick:
 a depth-three history needs the member's birth and two prior ancestral
 births. Do not count the resetting exchange itself toward renewed isolation.
 A moved member retains ancestry. Keep dormant and travelling members
@@ -953,6 +960,44 @@ checks that adding a trait alone does not install a work process.
 - 2026-12-20: Applied cases 1399–1402 to B5 and P2. The template is
   what the player maintains; review is distinct from natural selection.
 
+2026-12-24, row 1 integration. The code that records descent at births,
+arrivals and living fragments, and reprices transport inside a pass, is on
+branch `continuity-row-1`, not on main. Two of its tests failed before and
+after the merge with main: `cohort_births_without_kin_records_keep_ordered_descent`
+(a save made in grouped execution diverges at population when replayed as
+individuals) and `isolation_counts_a_travelling_birth_without_connecting_the_destination`
+(the crowd orders births within a tick differently from the native run).
+Both turn on `BirthEvent.order`. The row 1 entry below describes the branch.
+
+2026-12-13, B5–B6 / row 1. I0 landed in `7da884df`, W1 in
+`5150c5c9`, P1 in `5ab9d07a` and A1 in `31742cb0`.
+
+- **A1.** `lineage::branch::isolation::read` reads bounded descent by
+  home and subclade. Compare a pair or compute connected components.
+  An outside arrival establishes a home. A paid birth, counted cohort
+  child or living fragment advances ancestry only on acceptance.
+  A mid-journey birth keeps home; scatter does not breed at the destination.
+  The population graph is evidence for A3; it does not assign subclades.
+  **Open for A3:** in the 10-founder, 4-shallow, 6-deep case, count 6/20
+  or 6/10? The evidence reader exposes living, born since the pair's window
+  and qualifying counts. `Denominator` is a required argument to comparisons,
+  not a saved setting or an implicit choice.
+- **P1.** Scoped policy expression and tallies read the actor's scope.
+  Use `directing::policy::preview` with a `BoundaryInput`; the receipt
+  binds practice and credit to the predecessor. Its reducer is private.
+  A scoped line cannot commit a partial legacy drift turn. P2 still owns
+  shared and local comparisons and the integrator the atomic journal entry.
+- **W1.** Set `work = true` on the continuity rule in a world with
+  local reserves and carriage. Reserve bills see earlier use on the same
+  member and tick. Preview and refusal consume nothing. Observe accepted
+  usage in `Entity.work.routes`. A new tick starts with full capacity.
+  W2 and W3 still own claims, completion, transfer and recovery.
+
+Next dispatch: A2 resolves inherited development, P2 scores the shared
+and subclade choices, W2 funds jobs. A3, A4, W3 and the P3 editor and
+live host follow the dependency table. The full cost gate needs the
+real review and job paths.
+
 2026-12-13, B5–B6 / I0. `schema/continuity.rs` defines the optional
 rule, member evidence, scoped registry and claims. In a new world set
 `Genesis.rules.continuity` before opening the session. `Continuity::natural()`
@@ -1005,4 +1050,4 @@ the missing simulator behavior separately from the landed contracts.
 2026-12-13. D11–D18 settle exchange, scoring, process order, cancellation,
 population identity, generation threshold, price continuity and deliberate
 behavior edits. Plans A, P and W divide implementation and ownership.
-The dependency audit is complete; these plans have not landed in Rust.
+The dependency audit preceded I0 and the row 1 work above.

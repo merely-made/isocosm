@@ -674,7 +674,8 @@ requirements constrain success. A rich patch can overshoot and crash.
 Descent, not region, determines subclade membership. Local conditions
 shape expression and select among inherited variants. Within one descent,
 founders keep their starting site as home, newborns the parent’s breeding
-site before scatter. Only a migrant breeding elsewhere resets separation
+site before scatter. A birth in transit advances one generation and keeps
+the parent’s home. Only a migrant breeding elsewhere resets separation
 between its home and that site. A pair separates after a living local
 majority on each side reaches the world’s depth (default three generations).
 Join unseparated pairs. When this graph splits, found one subclade per
@@ -685,7 +686,7 @@ is a separate act. A region has collapsed when a level it once held is gone ther
 collapse is the world's own authored predicate; a world that declares
 none has no total collapse (Method 8).
 
-Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378, 1430 · summary Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation.
+Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378, 1387, 1430 · summary Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation.
 
 *Refined 2026-12-22 from case 1430. Mark: "A rich patch can overshoot and crash."*
 

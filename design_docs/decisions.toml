@@ -7703,6 +7703,14 @@ summary = "A traveller holds excess on the part until settlement supplies a real
 draws_on = ["1375", "1379", "bodies.5"]
 plans = ["biological-continuity"]
 
+[cases."1387"]
+title = "Mid-journey births count without an exchange"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "A child born in transit inherits home and advances descent without resetting any pair."
+draws_on = ["821", "1362", "1374", "ecology.2"]
+plans = ["biological-continuity"]
+
 [cases."1388"]
 title = "Debris fidelity follows possible consequences"
 source = "design_docs/2026-09-18_wing_design_plan.md"
@@ -8298,6 +8306,13 @@ source = "design_docs/2026-12-13_biological_continuity_plan.md"
 area = "Bodies and anatomy"
 summary = "A traveller holds excess on the part until settlement supplies a real destination."
 draws_on = ["1386"]
+
+[decisions."biological-continuity D34"]
+title = "Mid-journey births count without an exchange (2026-12-13), promoted to case 1387"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "A child born in transit inherits home and advances descent without resetting any pair."
+draws_on = ["1387"]
 
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
@@ -10660,7 +10675,7 @@ title = "Regions follow biomass"
 source = "design_docs/doctrine.md"
 area = "Ecology"
 summary = "Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation."
-draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363", "1373", "1374", "1378", "1430"]
+draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363", "1373", "1374", "1378", "1387", "1430"]
 
 [statements."ecology.3"]
 title = "The web's health"
