@@ -53,7 +53,7 @@ pub struct ControlBinding {
 
 pub(crate) struct PlacementGeometry {
     pub volume: isometer_space::volume::Volume,
-    pub places: Places,
+    pub places: std::rc::Rc<Places>,
 }
 
 #[derive(PartialEq, Eq)]
@@ -62,27 +62,53 @@ struct GeometryKey {
     window: PlacementWindow,
     places: Rules,
     terrain: String,
+    matter: u64,
 }
 
 std::thread_local! {
-    static GEOMETRY: std::cell::RefCell<Option<(GeometryKey, std::rc::Rc<PlacementGeometry>)>> = const {
-        std::cell::RefCell::new(None)
+    static GEOMETRY: std::cell::RefCell<Vec<(GeometryKey, std::rc::Rc<PlacementGeometry>)>> = const {
+        std::cell::RefCell::new(Vec::new())
     };
+    static MATTER: std::cell::RefCell<Vec<(isometer_space::store::SiteStore<u8>, u64)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+const HELD_GEOMETRY: usize = 4;
+const HELD_MATTER: usize = 16;
+
+pub(crate) fn matter(session: &Session, site: Id) -> Option<u64> {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    if session.sim.state().hunks.get(&site).is_some_and(|table| table != &Default::default()) { return None; }
+    let Some(store) = session.sim.state().stores.get(&site) else { return Some(0) };
+    let root = store.root();
+    if let Some(known) = MATTER.with_borrow(|held| held.iter().find(|(read, _)| read.root() == root).map(|(_, m)| *m)) {
+        return Some(known);
+    }
+    let mut hasher = DefaultHasher::new();
+    for (chunk, cells) in store.deviations() { (chunk, cells).hash(&mut hasher); }
+    let matter = hasher.finish();
+    MATTER.with_borrow_mut(|held| { held.insert(0, (store.clone(), matter)); held.truncate(HELD_MATTER); });
+    Some(matter)
+}
+
+pub(crate) fn geometry(session: &Session, site: Id, window: &PlacementWindow, places: Rules)
+    -> Result<std::rc::Rc<PlacementGeometry>, String> {
+    let matter = matter(session, site);
+    let key = GeometryKey { site, window: window.clone(), places,
+        terrain: session.sim.terrain_revision(), matter: matter.unwrap_or_default() };
+    if matter.is_some() && let Some(hit) = GEOMETRY.with_borrow(|held| held.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
+        return Ok(hit);
+    }
+    let volume = session.sim.volume(site, window.min, window.max, window.depth)?;
+    let places = std::rc::Rc::new(Places::derive(&volume, places)?);
+    let ground = std::rc::Rc::new(PlacementGeometry { volume, places });
+    if matter.is_some() {
+        GEOMETRY.with_borrow_mut(|held| { held.insert(0, (key, ground.clone())); held.truncate(HELD_GEOMETRY); });
+    }
+    Ok(ground)
 }
 
 impl CharacterPlacement {
     pub(crate) fn geometry(&self, session: &Session) -> Result<std::rc::Rc<PlacementGeometry>, String> {
-        let key = GeometryKey { site: self.site, window: self.window.clone(), places: self.places,
-            terrain: session.sim.terrain_revision() };
-        let cacheable = session.sim.state().hunks.is_empty() && session.sim.state().stores.is_empty();
-        if cacheable && let Some(hit) = GEOMETRY.with(|g| g.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
-            return Ok(hit);
-        }
-        let volume = session.sim.volume(self.site, self.window.min, self.window.max, self.window.depth)?;
-        let places = Places::derive(&volume, self.places)?;
-        let ground = std::rc::Rc::new(PlacementGeometry { volume, places });
-        if cacheable { GEOMETRY.with(|g| *g.borrow_mut() = Some((key, ground.clone()))); }
-        Ok(ground)
+        geometry(session, self.site, &self.window, self.places)
     }
     pub(crate) fn check(&self, session: &Session, entity: Id, placed: bool) -> Result<(), String> {
         if self.window.depth < 0 || matches!(self.places.cap, Cap::Own(sides) if sides.contains(&0)) {

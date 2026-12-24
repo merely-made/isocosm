@@ -183,7 +183,12 @@ impl BoardSource {
         let scene = self.scene.as_ref()?;
         let world = self.world?;
         let view = self.view.borrow();
-        match scene.pick(ndc).ok().flatten()? {
+        let through = |id: TokenId| view.props.iter().any(|prop| prop.id == id);
+        let hit = match scene.pick(ndc).ok().flatten()? {
+            Pick::Body(body) if through(TokenId(body.address.subject.0 as u32)) => scene.pick_ground(ndc).ok().flatten()?,
+            hit => hit,
+        };
+        match hit {
             Pick::Body(body) => Some(BoardPick::Token(TokenId(body.address.subject.0 as u32))),
             Pick::Terrain(hit) => {
                 let (col, row) = world.tile_of_voxel(hit.voxel);
@@ -317,9 +322,7 @@ impl SceneSource for BoardSource {
             .ok_or("the board cannot frame this pane")?;
         let view = self.view.borrow();
         let bodies = view
-            .map
-            .tokens
-            .iter()
+            .drawn()
             .filter(|token| !view.overlays.cuts(&view.map, token))
             .map(|token| {
                 let (pose, scale) = pose_of(&self.tokens, &view.map, &world, token);
@@ -336,7 +339,7 @@ impl SceneSource for BoardSource {
             .collect();
         let mut host = vec![u64::from(self.residency.headroom), self.atlas_budget];
         BoardHost::new(self.body_quality, token_subject(view.selected_token))
-            .styled(&view.library, view.map.tokens.iter().map(token_class))
+            .styled(&view.library, view.drawn().map(token_class))
             .append_inputs(&mut host);
         Ok(SceneSignature {
             size: request.size,
@@ -370,7 +373,7 @@ impl SceneSource for BoardSource {
         self.ensure_terrain(revision)?;
 
         self.sync_looks();
-        let drawn: Vec<Token> = self.view.borrow().map.tokens.clone();
+        let drawn: Vec<Token> = self.view.borrow().drawn().cloned().collect();
         for token in &drawn {
             let subject = SubjectKey(u64::from(token.id.0));
             let key = self.tokens.key(token.id);

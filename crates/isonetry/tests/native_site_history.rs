@@ -20,6 +20,7 @@ fn native_site_versions_replay_the_selected_prefix_and_preserve_the_live_source(
         .unwrap().campaign;
     let mut host = HostSession::new(origin.clone());
     host.local_event(GameEvent::NativePublished(NativePublication {
+        table: None,
         expected: None, world: NativeWorld::from_campaign(&first).unwrap(),
         boards: Vec::new(), inventories: BTreeMap::new(), activate: None,
     }));

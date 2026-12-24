@@ -16,6 +16,8 @@ pub use creator::{Bakes, LookDraft, bake_facing_of};
 pub use items::ItemLook;
 use items::ItemTables;
 
+pub const PROP_CLASS: &str = "prop-";
+
 const CORE: &str = include_str!("../../isocosm-system/examples/packs/core/appearance.toml");
 
 const CORE_FILES: &[(&str, &[u8])] = &[(

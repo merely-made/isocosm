@@ -119,6 +119,7 @@ fn travel_host() -> (HostSession, u64, u64) {
         .unwrap().campaign;
     let mut host = HostSession::new(origin());
     let publication = NativePublication {
+        table: None,
         expected: None, world: NativeWorld::from_campaign(&campaign).unwrap(),
         boards: campaign.content().lowered_maps().unwrap(), inventories: BTreeMap::new(),
         activate: Some(campaign.content().starting_map.clone()),

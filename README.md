@@ -47,6 +47,15 @@ accepted table time. The effect examples describe the exact boundaries.
   <sub>A painted battlemap with terrain, tokens, editing tools, and turn order in view.</sub>
 </p>
 
+### Play in a founded world
+
+In **Generate**, choose **Mill Ford** under the quick starts. The world opens on
+the ford itself, with its founders standing among their houses. Click a person
+and then a square to walk them there. The side panel switches between the ford
+and the places its roads reach. Save it, then reopen it with
+`--campaign <name>` to find everyone where they were left. **Table pages**
+opens the table's records, and **Board** returns to the ground.
+
 ### Play with Ars Magica books
 
 In **Generate**, select **Ars Magica**, open **Show supplements**, choose the

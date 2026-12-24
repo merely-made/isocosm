@@ -140,7 +140,48 @@ fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
     Box::new(el("div", children).attr("class", "vtt-card"))
 }
 
+pub(crate) fn table_panel(ui: &UiState) -> Option<UiChild> {
+    let board = ui.table_board.as_ref().filter(|_| ui.shows_table_board())?;
+    let line = |class: &'static str, words: String| Box::new(el("div", text(words)).attr("class", class)) as UiChild;
+    let places = board.places.iter().map(|(id, name)| {
+        let open = id.clone();
+        let class = if ui.active_map.as_ref() == Some(id) { "btn btn-mini btn-active" } else { "btn btn-mini" };
+        Box::new(clickable(el("div", text(name.clone())).attr("class", class),
+            move |ui: &mut UiState, _| ui.open_place(&open))) as UiChild
+    }).collect::<Vec<_>>();
+    let people = ui.map.tokens.iter().map(|token| {
+        let id = token.id;
+        let class = if ui.selected_token == Some(id) { "turn-row turn-row-selected" } else { "turn-row" };
+        Box::new(clickable(el("div", text(ui.turn_name(id))).attr("class", class),
+            move |ui: &mut UiState, _| ui.select_token(id))) as UiChild
+    }).collect::<Vec<_>>();
+    let hint = match ui.selected_token {
+        Some(id) => format!("Click a square to move {}.", ui.turn_name(id)),
+        None => "Click a person, then a square.".to_owned(),
+    };
+    Some(Box::new(el("div", vec![
+        line("side-title", "Isocosm".into()),
+        line("side-line side-strong", ui.map.name.clone()),
+        line("side-line", board.time.clone()),
+        line("side-heading", "Places".into()),
+        Box::new(el("div", places).attr("class", "btn-row")),
+        line("side-heading", "People here".into()),
+        Box::new(el("div", people).attr("class", "turn-list")),
+        line("side-line", hint),
+        Box::new(clickable(el("div", text("Table pages")).attr("class", "btn"),
+            |ui: &mut UiState, _| ui.table_pages = true)),
+        line("side-status", ui.status.clone()),
+    ]).attr("class", "side")))
+}
+
+fn board_button(ui: &UiState) -> Option<UiChild> {
+    ui.table_board.as_ref()?;
+    Some(Box::new(clickable(el("div", text("Board")).attr("class", "vtt-tab"),
+        |ui: &mut UiState, _| ui.table_pages = false)))
+}
+
 pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
+    if ui.shows_table_board() { return None; }
     if ui.vtt_projections.is_empty() && ui.drafts.pane.is_none() {
         return ui.invited_table.then(|| crate::widgets::overlay_panel(
             "vtt-page", "Table connection".to_owned(), Vec::new(),
@@ -152,6 +193,7 @@ pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
         .iter()
         .map(|view| tab(ui, view))
         .collect();
+    tabs.extend(board_button(ui));
     if let Some(pane) = &ui.drafts.pane {
         let selected = ui.drafts.open || ui.vtt_projections.is_empty();
         tabs.push(drafts::tab(selected));

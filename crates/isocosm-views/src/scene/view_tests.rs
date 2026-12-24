@@ -88,3 +88,19 @@ fn the_cached_tallest_tile_follows_every_edit() {
     assert_current(&view, "another board");
     assert!(view.tallest() > 0, "the demo board stands a hill");
 }
+
+#[test]
+fn a_prop_with_a_look_is_drawn_as_a_body_on_its_tile() {
+    let mut ui = UiState::new(demo_map());
+    let mut view = BoardView::new(ui.map.clone());
+    view.sync(&ui);
+    let planted: Vec<_> = ui.map.props.iter().filter(|(_, _, kind)| kind.0 != 0).map(|(col, row, _)| (col as i32, row as i32)).collect();
+    assert!(!planted.is_empty());
+    assert_eq!(view.props.iter().map(|prop| prop.at).collect::<Vec<_>>(), planted);
+    assert!(view.props.iter().all(|prop| prop.sprite == "prop-tree" && ui.map.token(prop.id).is_none()));
+    assert_eq!(view.drawn().count(), ui.map.tokens.len() + planted.len());
+    let bare = isocosm_core::TileKindId(0);
+    ui.map.props.set(planted[0].0 as u32, planted[0].1 as u32, bare);
+    view.sync(&ui);
+    assert_eq!(view.props.len(), planted.len() - 1);
+}

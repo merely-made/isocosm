@@ -101,6 +101,10 @@ projected from the generated volume in the game's grid with the DM's map as an
 edit over it (243, 89). This plan owns the scene lowering, selection and
 presentation gates of that path; `vtt-overlay V2` owns the path (lift, held
 edits, assertion replay).
+2026-12-24: a lifted board is a `CampaignMap`, so the scene board draws it with
+its existing lowering: ground colour by the surface material, trees as props,
+one level for each two feet of height. Walls show as raised ground. Drawing the
+site's own voxels in place of tiles is open.
 - Done when: not stated; owed
 - Needs: `vtt-overlay V2` (phase 3, battlemap and replay); BD2 if the scene
   board is to be the default
@@ -109,12 +113,15 @@ edits, assertion replay).
   `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:27-29`.
 
 ### BD4. What the scene board does not draw
-The scene board does not draw flat-sprite props (they stay DOM and are
-counted), the `alt` checkerboard shade, or the DOM's `:hover` tile highlight (a
-board with no per-tile element cannot have one). An overlay tint on the scene
-board is about 9% darker than the same hex on the DOM board, because the tracer
-shades a top face (`#ffd766` arrives as 231, 196, 92). A one-pixel column in
-both arms tracks the window. These matter only if the scene board becomes the
+2026-12-24: a prop whose kind has a look is drawn as a body. The core pack's
+`appearance.toml` gives `prop-tree` one, and a pack can add others as
+`classes.prop-<kind>`. A click on such a body names the ground behind it. A prop
+without a look is still not drawn. The scene board also does not draw the
+`alt` checkerboard shade, or the DOM's `:hover` tile highlight (a board with no
+per-tile element cannot have one). An overlay tint on the scene board is about
+9% darker than the same hex on the DOM board, because the tracer shades a top
+face (`#ffd766` arrives as 231, 196, 92). A one-pixel column in both arms
+tracks the window. These matter only if the scene board becomes the
 default (BD2) and depend on the appearance theory (BD5).
 - Done when: not stated; owed
 - Needs: BD2, BD5
@@ -312,3 +319,5 @@ roadmap's distribution residue goes to `content-packs`.
   maps `material`, make grade and `condition` keys to palette, finish and
   wear, and the look editor shows a variant strip; PF2e level-0 arms,
   armour and shields are bound in the core pack (protocol 25).
+- 2026-12-24: BD3's first lowering. The table opens a founded world on its
+  lifted board, on the scene board, with its places and people beside it.

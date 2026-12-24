@@ -61,21 +61,22 @@ impl RegionSelftest {
                 ctx.runner.update(|ui| { ui.open_generator(); ui.request_quickstart(index); });
             },
             1 => {
-                let Some(world) = ui.native.world.as_ref() else { return };
+                if ui.native.world.is_none() { return; }
                 eprintln!("[isocosm] region selftest: {}", ui.status);
-                let input = isonetry::native_table::NativeTableAdmissionInput {
-                    expected_native: world.cursor().expect("a founded world has a cursor"),
-                    expected_table: isonetry::native_table::table_digest(None),
-                    participant: isocosm_native::native::ParticipantInput::Join,
-                    batch: isocosm_native::native::AdmissionBatch { version: 1, assertions: vec![],
-                        characters: vec![], placements: vec![], controls: vec![], project_carry: None,
-                        spatial: vec![] },
-                };
-                ctx.runner.update(|ui| ui.native.admission_request = Some(input));
+                assert!(ui.native.table.is_some() && !ui.map.tokens.is_empty(), "a founded world opened without its board");
+                let token = ui.map.tokens[0].clone();
+                let from = token.at;
+                ctx.runner.update(|ui| {
+                    ui.close_generator();
+                    ui.mode = isocosm_views::EditMode::Play;
+                    ui.centre_board();
+                    ui.select_token(token.id);
+                    ui.click_tile((from.0 + 1, from.1));
+                });
             },
             2 => {
-                if ui.native.table.is_none() { return };
-                eprintln!("[isocosm] region selftest: {}", ui.status);
+                let token = ui.map.tokens.first().expect("the moved person is still on the board");
+                eprintln!("[isocosm] region selftest: {} at {:?}", ui.turn_name(token.id), token.at);
                 ctx.runner.update(|ui| ui.save_requested = true);
             },
             _ => {

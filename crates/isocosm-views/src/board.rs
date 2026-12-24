@@ -268,7 +268,8 @@ pub fn board_root(ui: &UiState) -> UiChild {
     if let Some(overlay) = crate::governance::governance_overlay(ui) {
         pane_children.push(overlay);
     }
-    let mut screen: Vec<UiChild> = vec![side_panel(ui), board_pane(pane_children)];
+    let panel = crate::vtt_page::table_panel(ui).unwrap_or_else(|| side_panel(ui));
+    let mut screen: Vec<UiChild> = vec![panel, board_pane(pane_children)];
     if let Some(menu) = context_menu_overlay(ui) {
         screen.push(menu);
     }

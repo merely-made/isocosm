@@ -153,6 +153,8 @@ impl UiState {
             items: Vec::new(),
             invited_table: false,
             vtt_projections: Vec::new(),
+            table_board: None,
+            table_pages: false,
             encounters: Default::default(),
             drafts: DraftsWindow::default(),
             vtt_selected_projection: String::new(),

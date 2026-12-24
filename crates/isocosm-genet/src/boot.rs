@@ -126,6 +126,7 @@ impl App {
             campaign_arg: parse_campaign(),
             net: None,
             family_table: None,
+            table_board_sequence: None,
             family_request_pumps: Vec::new(),
             family_wake: None,
             family_host_net: None,

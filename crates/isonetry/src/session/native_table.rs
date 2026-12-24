@@ -57,8 +57,7 @@ pub fn resolve_native_move(state: &GameSnapshot, sender: TableSender, token: Tok
     let board = table.active(state)?;
     let character = board.tokens.iter().find(|held| held.token == token)
         .ok_or("token has no explicit native character binding")?;
-    let destination = board.cells.iter().find(|cell| cell.tile == to)
-        .ok_or("destination tile has no authored native cell")?;
+    let destination = board.destination(campaign.table_session(), to)?;
     let game = isocosm_native::native::GameBindings::decode(&table.game)?;
     let actor = game.characters().get(&character.character).ok_or("native recipe binding is absent")?.entity;
     let participant = table.participant(sender)?;
@@ -68,7 +67,7 @@ pub fn resolve_native_move(state: &GameSnapshot, sender: TableSender, token: Tok
         subject: session.sim.plays(participant).map(EntityHandle) };
     let envelope = IntentEnvelope { participant: access.participant, tick: Tick(session.sim.state().tick),
         intent: Intent::Game(VttIntent::Table(TableBatch { acts: vec![TableAct {
-            actor: EntityHandle(actor), kind: TableActKind::Move { to: destination.to },
+            actor: EntityHandle(actor), kind: TableActKind::Move { to: destination },
         }] })) };
     let bytes = serde_json::to_vec(&envelope).map_err(|error| error.to_string())?;
     let (admitted, game, _) = campaign.with_table_input(table.game.clone(), access, &bytes)?;
@@ -77,7 +76,43 @@ pub fn resolve_native_move(state: &GameSnapshot, sender: TableSender, token: Tok
     Ok(NativeTableResolved { expected_table: table_digest(Some(table)),
         publication: NativePublication::update(world, &admitted)?, table: next,
         moves: vec![NativeTokenMove { map: board.map.clone(), token,
-            from: state.map.token(token).ok_or("native table token is absent")?.at, to }] })
+            from: state.map.token(token).ok_or("native table token is absent")?.at, to }], maps: vec![] })
+}
+
+fn follow(state: &mut GameSnapshot, document: &isocosm_core::MapDocument) {
+    for token in &state.map.tokens {
+        if document.token(token.id).is_none() { state.turns.remove(token.id); }
+    }
+    for token in &document.tokens {
+        if state.map.token(token.id).is_none() { state.turns.add(token.id); }
+    }
+    state.map = document.clone();
+}
+
+pub(super) fn unsettles(state: &GameSnapshot, event: &GameEvent) -> bool {
+    let lifted = state.native_table.as_ref().is_some_and(|table| table.boards.iter().any(|board| board.lifted.is_some()));
+    lifted && match event {
+        GameEvent::NativeTableResolved(result) => result.moves.is_empty(),
+        GameEvent::NativePublished(_) | GameEvent::NativeTravelResolved(_) | GameEvent::NativeTimeResolved(_)
+        | GameEvent::NativePartyResolved(_) | GameEvent::NativeJourneyResolved(_) | GameEvent::NativeHookResolved(_)
+        | GameEvent::NativePackResolved(_) | GameEvent::NativePhysicalResolved(_) | GameEvent::NativeItemsResolved(_)
+        | GameEvent::NativeEditResolved(_) | GameEvent::NativeInstitutionsResolved(_)
+        | GameEvent::NativeSecretResolved(_) | GameEvent::NativeComposedStoryletResolved(_) => true,
+        _ => false,
+    }
+}
+
+fn followed(state: &GameSnapshot) -> Result<Option<NativeTableResolved>, String> {
+    let (Some(world), Some(table)) = (&state.native, &state.native_table) else { return Ok(None) };
+    let campaign = world.load(Execution::Grouped)?;
+    let (campaign, game) = campaign.with_table_commands(|session|
+        isocosm_native::native::standing::restand(session, table.game.clone(), None))?;
+    let (next, maps) = crate::lift::follow(campaign.table_session(), game, &campaign.content().edition.edition, None,
+        &crate::lift::Held { table, maps: &state.maps, active: state.active_map.as_deref(), map: &state.map })?;
+    let publication = NativePublication::update(world, &campaign)?;
+    if maps.is_empty() && next == *table && publication.world == *world { return Ok(None); }
+    Ok(Some(NativeTableResolved { expected_table: table_digest(Some(table)), publication, table: next,
+        moves: vec![], maps }))
 }
 
 pub(crate) fn apply_native_table(state: &mut GameSnapshot, result: &NativeTableResolved) -> Result<(), GameError> {
@@ -95,6 +130,13 @@ pub(crate) fn apply_native_table(state: &mut GameSnapshot, result: &NativeTableR
     let campaign = result.publication.world.load(Execution::Grouped).map_err(GameError::Native)?;
     let mut next = state.clone();
     super::native::apply_publication(&mut next, &result.publication)?;
+    for map in &result.maps {
+        if !result.moves.is_empty() || !result.table.boards.iter().any(|board| board.map == map.id && board.lifted.is_some()) {
+            return Err(fail("native table result rewrites a board it did not lift"));
+        }
+        next.maps.insert(map.id.clone(), map.clone());
+        if next.active_map.as_deref() == Some(map.id.as_str()) { follow(&mut next, &map.document); }
+    }
     let mut moved = std::collections::BTreeSet::new();
     for movement in &result.moves {
         if next.active_map.as_deref() != Some(movement.map.as_str()) || !moved.insert(movement.token)
@@ -118,6 +160,13 @@ pub(crate) fn apply_native_table(state: &mut GameSnapshot, result: &NativeTableR
 }
 
 impl HostSession {
+    pub(super) fn follow_world(&mut self) -> Result<Vec<Outbound>, String> {
+        match followed(&self.state)? {
+            Some(result) => self.commit_one(GameEvent::NativeTableResolved(result)),
+            None => Ok(Vec::new()),
+        }
+    }
+
     pub fn authenticated_endpoints(&self) -> Vec<[u8; 32]> {
         let mut endpoints: Vec<_> = self.peer_endpoints.values().copied().collect();
         endpoints.sort();
@@ -153,7 +202,7 @@ impl HostSession {
         preserve_time(self.state.native_table.as_ref(), &table, input.batch.project_carry.is_some())?;
         validate_binding_change(&self.state, admitted.table_session(), self.state.native_table.as_ref(), &table)?;
         let result = NativeTableResolved { expected_table: input.expected_table.clone(),
-            publication: NativePublication::update(world, &admitted)?, table, moves: vec![] };
+            publication: NativePublication::update(world, &admitted)?, table, moves: vec![], maps: vec![] };
         self.try_commit(GameEvent::NativeTableResolved(result))
     }
 
@@ -181,7 +230,7 @@ impl HostSession {
         }
         preserve_time(self.state.native_table.as_ref(), &table, false)?;
         let result = NativeTableResolved { expected_table: input.expected_table.clone(),
-            publication: NativePublication::update(world, &campaign)?, table, moves: vec![] };
+            publication: NativePublication::update(world, &campaign)?, table, moves: vec![], maps: vec![] };
         self.try_commit(GameEvent::NativeTableResolved(result))
     }
 

@@ -75,8 +75,6 @@ fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
     Ok(())
 }
 
-const FOOT: u64 = 304_800;
-
 pub(crate) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> {
     let edition = Edition::from_pack(&set.edition)
         .ok_or_else(|| format!("{} measures no board for world effects", set.edition))?;
@@ -85,21 +83,8 @@ pub(crate) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> 
 }
 
 pub(crate) fn lattice(state: &State, session: &Session, site: Id, edition: Edition) -> Lattice {
-    if let Some(fixed) = session.sim.state().sections.get(&site) {
-        return Lattice {
-            origin: fixed.grid.origin,
-            cells_per_square: fixed.grid.cells_per_square,
-        };
-    }
-    let unit = session.sim.genesis().world.base_unit_micrometres.max(1);
-    let physical = (u64::from(edition.feet_per_square()) * FOOT + unit / 2) / unit;
-    Lattice {
-        origin: [0, 0, 0],
-        cells_per_square: state
-            .cells_per_square
-            .unwrap_or_else(|| u32::try_from(physical).unwrap_or(u32::MAX))
-            .max(1),
-    }
+    let grid = crate::native::standing::grid(session, site, state.cells_per_square, edition.feet_per_square().into());
+    Lattice { origin: grid.origin, cells_per_square: grid.cells_per_square }
 }
 
 fn spot(lattice: &Lattice, at: [i64; 3]) -> Result<Spot, String> {

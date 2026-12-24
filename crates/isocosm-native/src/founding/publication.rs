@@ -63,6 +63,10 @@ impl NativeWorld {
         Ok(NativeCursor::of(&self.saved()?.native))
     }
 
+    pub fn name(&self) -> Result<String, String> {
+        Ok(self.saved()?.content.name)
+    }
+
     pub fn content_digest(&self) -> Result<String, String> {
         Ok(cosmograph::digest(&self.saved()?.content))
     }

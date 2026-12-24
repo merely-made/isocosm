@@ -68,7 +68,26 @@ declines, resume ecological time, and verify the same bodies, grants and
 injuries on replay with each accepted action accounted for once.
 
 Keep `MapTerrain` with the sim off. With it on, lift an isometer-space site (799), lower held map edits there, and prove one accepted assertion stream converges across connected peers. The lifted-site battlemap is drawn on the scene board; the scene lowering, selection and presentation gates for it are `board-on-isometer`'s. Open from the Q9 finding: native assertion admission can accept a held map edit naming a drawn `site:<id>` even when the sim-off `Asserted` fold cannot resolve it, so a native replay applies the caller's ordered entries through `Command::Assert` without that fold as a preliminary authority. Attachment (binding an existing site, or supplying native geometry for a new one) and native placement validation are open. Ruling 809: a Character's cell and optional participant owner persist in native table metadata beside the named site; native placement and control remain V2's work.
-- Done when the hunt handoff above passes. Other battlemap criteria beyond V2 remain open.
+
+**The lifted board (2026-12-24).** `isocosm_native::native::standing` reads a
+site's volume into table squares: the surface, what covers it, the floor, and
+where a body can stand. `isonetry::lift` turns the settled sites and the sites
+their routes reach into `CampaignMap`s and binds a token to each person.
+`BoardBinding.lifted` marks such a board. Destinations and the check that a
+token stands where its body does come from the site, and the map stores no
+cells of its own. The GM's paint is the difference from the ground as laid; it
+survives the site changing under it. After a native event the host lifts again
+and commits the result as one `NativeTableResolved`, so peers copy the boards.
+The same lift serves both authorities: the session host's snapshot, and the
+ledger behind a reopened `.family` campaign. A square is 5 feet, or the
+table's calibrated cells per square.
+
+- Done when the hunt handoff above passes, and: a quick-start world opens on
+  the board of the site it settles with a token for each founder; moving a
+  token moves that body in the sim; a square nobody can stand on refuses the
+  move; an edit to the site changes the board and keeps the GM's paint; the
+  saved world reopens on the same board with everyone where they were left; and
+  a joined peer holds the same boards. Other battlemap criteria beyond V2 remain open.
 - Needs: V2.1; `board-on-isometer`
 - Rulings: 799, 243, 244, 89, 769, 809
 - From: `archive_docs/2026-11-02/2026-10-28_vtt_overlay_plan.md:103-108` (itself from `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:27-29,34-40,421-429`; `archive_docs/2026-10-28/2026-09-15_board_on_isometer_plan.md:5-12`)
@@ -320,6 +339,19 @@ F10a, F10b, F11a, F11b and F12 are built, with their receipts in `archive_docs/r
 
 ## Findings
 
+- **2026-12-24.** A quick-start world had no ground at all:
+  `Pack::genesis` cleared the footprint, so no site could be lifted. A pack now
+  declares its ground, its shapes and its founders' body
+  (`shared/cosmograph/src/quickstart/ground.rs`).
+- **2026-12-24.** Each native event loads its world several times, and a load
+  replays every entry. `Replay::load` now keeps the last four worlds by the
+  digest of their whole save (`crates/isocosm-native/src/native/loaded.rs`).
+  A save that continues a held world replays only its new entries through
+  `Session::load_after`, which checks the same checkpoints and final state as a
+  full load. Anything else is loaded in full.
+- **2026-12-24.** `hunks::islands` restarted its flood for every cell beside a
+  cut, and a wide carve repeated the same ground each time. A flood that meets
+  ground already found to be held now stops there, with the same islands.
 - **2026-12-20.** `crates/isocosm-system/src/pf2e/play.rs` stores
   `Encounter.order` as token turns. In `crates/isocosm-native/src/ruleset/`,
   `pathfinder/play.rs` begins a turn by reading a character token. EndTurn
@@ -354,6 +386,10 @@ Findings of landed work stay in the archived plan (`archive_docs/2026-11-02/2026
 
 ## Progress
 
+- **2026-12-24.** V2.3, the lifted board: built, except the hunt handoff. Mill
+  Ford has a river, a road with a ford, four houses, trees and six founders
+  with bodies, and opens on that board. Moves are free outside initiative and
+  refuse while Pathfinder initiative runs, where Stride owns them.
 - **2026-12-20.** V2.5 and V2.6. For a traveller, finish the journey or observe a
   supplied route statement. Select **Choose this passage** on that record
   to direct the next leg, or **Clear this choice**. Distinct named roads

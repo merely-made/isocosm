@@ -1,4 +1,7 @@
 use super::*;
+use crate::appearance::PROP_CLASS;
+
+const PROP_SPREAD: f32 = 1.6;
 
 pub(super) fn pose_of(
     tokens: &TokenBodies,
@@ -6,7 +9,8 @@ pub(super) fn pose_of(
     world: &BoardWorld,
     token: &Token,
 ) -> (Pose, f32) {
-    let scale = tokens.scale(token.id);
+    let spread = if token.sprite.starts_with(PROP_CLASS) { PROP_SPREAD } else { 1.0 };
+    let scale = tokens.scale(token.id) * spread;
     let elevation = *map
         .elevation
         .get(token.at.0.max(0) as u32, token.at.1.max(0) as u32)
@@ -36,7 +40,7 @@ impl BoardSource {
         let handle = self.view.clone();
         let view = handle.borrow();
         self.tokens.set_library(&view.library);
-        for token in &view.map.tokens {
+        for token in view.drawn() {
             self.tokens.sync(token.id, &view.look(token));
         }
     }

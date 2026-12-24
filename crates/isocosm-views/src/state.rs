@@ -59,7 +59,7 @@ mod surfaces;
 use rows::Step;
 pub use rows::*;
 pub use drafts::{DraftAlternative, DraftFactRow, DraftPane, DraftPublish, DraftReviewGroup, DraftsWindow};
-pub use vtt::{VttActionRequest, VttActionView, VttCardValue, VttCardView, VttProjectionView};
+pub use vtt::{TableBoard, VttActionRequest, VttActionView, VttCardValue, VttCardView, VttProjectionView};
 
 pub use pixels::BOARD_UNIT;
 
@@ -205,6 +205,8 @@ pub struct UiState {
     pub spells: Vec<SpellRow>,
     pub items: Vec<ItemRow>,
     pub invited_table: bool,
+    pub table_board: Option<TableBoard>,
+    pub table_pages: bool,
     pub vtt_projections: Vec<VttProjectionView>,
     pub(crate) encounters: crate::encounter::Encounters,
     pub drafts: DraftsWindow,

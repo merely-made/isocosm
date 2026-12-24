@@ -29,6 +29,9 @@ set = { 0 = "#e2dfd3", 1 = "#c6c2b4" }
 from = "default"
 set = { 0 = "#96969e", 1 = "#5c5c64" }
 
+[palettes.tree]
+colours = ["#5a3f28", "#2d5b27", "#37702f", "#458638"]
+
 [styles.baseline]
 display = "srgb"
 
@@ -71,6 +74,11 @@ layers = { body = "body:base", hair = "" }
 palette = "wolf"
 style = "baseline"
 layers = { body = "body:base", hair = "hair:long" }
+
+[classes.prop-tree]
+palette = "tree"
+style = "baseline"
+layers = { body = "prop:tree", hair = "" }
 
 [choices]
 body = ["body:base", "body:robe", "body:mail"]
@@ -334,6 +342,15 @@ fade = 0.25
 shade = -26
 fade = 0.4
 chip = 0.18
+
+[layers."prop:tree"]
+fills = [
+    [4, 6, 0, 5, 3, 5, 0],
+    [1, 9, 4, 9, 0, 8, 1],
+    [2, 8, 9, 14, 1, 7, 2],
+    [3, 7, 14, 19, 2, 6, 2],
+    [4, 6, 19, 23, 3, 5, 3],
+]
 
 [layers."body:base"]
 fills = [

@@ -119,6 +119,14 @@ pub struct VttEndpoint {
 
 fn game(sections: &BTreeMap<String, Vec<u8>>) -> Vec<u8> { sections.get(MODE).cloned().unwrap_or_default() }
 
+fn stand_again(session: &mut cosmograph::Session, sections: &mut BTreeMap<String, Vec<u8>>) -> Result<(), String> {
+    let Some(game) = sections.get(MODE) else { return Ok(()) };
+    let calibrated = crate::ruleset::State::read(sections)?.and_then(|state| state.cells_per_square);
+    let next = crate::native::standing::restand(session, game.clone(), calibrated)?;
+    if next != *game { sections.insert(MODE.into(), next); }
+    Ok(())
+}
+
 impl VttEndpoint {
     fn binding() -> Binding {
         Binding { mode: MODE.into(), controls: SESSIONS.iter().map(|(_, label)| (*label).into()).collect(),
@@ -147,6 +155,18 @@ impl VttEndpoint {
     fn with_window(world: &World, window: Window) -> Self {
         Self { world: world.share(), window, party: None, overmap: None, quote: None, book: None, rules_draft: None, encounter_draft: None,
             disclosures: SESSIONS.iter().map(|(s, _)| (*s, Disclosure::new(s, world))).collect(), acts: BTreeMap::new(), published: None }
+    }
+
+    pub fn move_character(&mut self, actor: u64, to: cosmograph_overlay::vtt::Cell) -> Result<(), String> {
+        let paced = self.world.read_sections(|_, sections| Ok::<_, String>(
+            crate::ruleset::State::read(sections)?.is_some_and(|state| state.encounter.is_some())
+                && crate::ruleset::edition(sections)? == isocosm_system::pf2e::SYSTEM))??;
+        if paced { return Err("initiative is running; spend an action with Stride on the table pages".into()); }
+        self.act(Act::Send(VttIntent::Table(cosmograph_overlay::vtt::TableBatch { acts: vec![
+            cosmograph_overlay::vtt::TableAct { actor: cosmograph_overlay::EntityHandle(actor),
+                kind: cosmograph_overlay::vtt::TableActKind::Move { to } }] })), &[])?;
+        for disclosure in self.disclosures.values_mut() { disclosure.accepted(); }
+        Ok(())
     }
 
     pub fn world(&self) -> &World { &self.world }
@@ -201,6 +221,7 @@ impl VttEndpoint {
             let mut sections = sections.clone();
             sections.insert(MODE.into(), next);
             crate::ruleset::settle(session, &mut sections)?;
+            stand_again(session, &mut sections)?;
             Ok(((), sections))
         })
     }
@@ -221,6 +242,7 @@ impl VttEndpoint {
                 self.world.product_sections(before, |session, sections| {
                     let mut next = sections.clone();
                     crate::ruleset::apply(session, &mut next, access, &action, payload)?;
+                    stand_again(session, &mut next)?;
                     Ok(((), next))
                 })?;
                 if matches!(action, crate::ruleset::Action::StartEncounterAt { .. }
@@ -313,7 +335,9 @@ impl VttEndpoint {
                 self.world.product_sections(before, |session, sections| {
                     crate::native::submit_contract_assertions(session, &assertions)
                         .map_err(|e| e.to_string())?;
-                    Ok(((), sections.clone()))
+                    let mut next = sections.clone();
+                    stand_again(session, &mut next)?;
+                    Ok(((), next))
                 })
             },
             Act::Examine(site) => {

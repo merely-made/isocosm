@@ -2,6 +2,7 @@ pub(crate) const BASE_TILE_KINDS: &[(&str, &str, Option<&str>)] = &[
     ("grass", "#4f8f3b", Some("#478536")),
     ("water", "#2f629e", Some("#2a5a93")),
     ("stone", "#8d9098", Some("#84878f")),
+    ("timber", "#8a6540", Some("#805d3a")),
 ];
 
 pub(crate) const WATCHTOWER_TILE_KINDS: &[(&str, &str, Option<&str>)] = &[

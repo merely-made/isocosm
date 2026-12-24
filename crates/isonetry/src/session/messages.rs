@@ -285,6 +285,18 @@ impl HostSession {
     }
 
     pub(crate) fn try_commit(&mut self, event: GameEvent) -> Result<Vec<Outbound>, String> {
+        let unsettled = super::native_table::unsettles(&self.state, &event);
+        let mut out = self.commit_one(event)?;
+        if unsettled {
+            match self.follow_world() {
+                Ok(more) => out.extend(more),
+                Err(why) => eprintln!("[isonetry] the board did not follow the world: {why}"),
+            }
+        }
+        Ok(out)
+    }
+
+    pub(super) fn commit_one(&mut self, event: GameEvent) -> Result<Vec<Outbound>, String> {
         apply_game(&mut self.state, &event).map_err(|e| format!("{e:?}"))?;
         let appended = self.history.append(event.clone());
         self.seq = appended.0 + 1;

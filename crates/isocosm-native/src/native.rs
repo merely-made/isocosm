@@ -5,6 +5,7 @@ use cosmograph_host::{founding::{Offered, Purpose}, world::World};
 use std::fmt;
 
 mod commands;
+mod loaded;
 mod contract;
 pub use contract::ContractError;
 
@@ -17,6 +18,7 @@ mod placement;
 pub(crate) use placement::PlacementGeometry;
 pub use placement::{CharacterControl, CharacterPlacement, ControlBinding, ParticipantInput,
     PlacementWindow, PositionBinding,CharacterSpatialPlacement,SpatialSense};
+pub mod standing;
 pub mod eye;
 mod game;
 pub use game::{AdmissionBatch, Passage, GameBindings, submit_game, submit_game_as, submit_game_access,
@@ -124,7 +126,7 @@ impl Replay {
     }
 
     pub fn load(saved: Saved, mode: Execution) -> Result<Self, ReplayError> {
-        Session::load(saved, mode)
+        loaded::load(saved, mode)
             .map(|session| Self { session })
             .map_err(|reason| ReplayError {
                 phase: Phase::Load,

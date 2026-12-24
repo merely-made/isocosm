@@ -26,6 +26,8 @@ pub struct BoardBinding {
     pub ground_digest: String,
     pub tokens: Vec<TokenCharacter>,
     pub cells: Vec<TileCell>,
+    #[serde(default)]
+    pub lifted: Option<crate::lift::Lifted>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -68,6 +70,8 @@ pub struct NativeTableResolved {
     pub publication: NativePublication,
     pub table: NativeTable,
     pub moves: Vec<NativeTokenMove>,
+    #[serde(default)]
+    pub maps: Vec<CampaignMap>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -79,6 +83,14 @@ pub fn table_digest(table: Option<&NativeTable>) -> Option<String> { table.map(c
 fn board<'a>(state: &'a GameSnapshot, map: &str) -> Result<&'a MapDocument, String> {
     let held: &CampaignMap = state.maps.get(map).ok_or("table binding names no saved map")?;
     if state.active_map.as_deref() == Some(map) { Ok(&state.map) } else { Ok(&held.document) }
+}
+
+impl BoardBinding {
+    pub fn destination(&self, session: &Session, to: TileCoord) -> Result<Cell, String> {
+        if let Some(lifted) = &self.lifted { return lifted.destination(session, to); }
+        self.cells.iter().find(|cell| cell.tile == to).map(|cell| cell.to)
+            .ok_or("destination tile has no authored native cell".into())
+    }
 }
 
 impl NativeTable {
@@ -124,8 +136,12 @@ impl NativeTable {
         for binding in &self.boards {
             if !names.insert(&binding.map) { return Err("duplicate table board binding".into()); }
             let document = board(state, &binding.map)?;
-            if ground_digest(document) != binding.ground_digest {
+            if binding.lifted.is_none() && ground_digest(document) != binding.ground_digest {
                 return Err("authored tile mapping is stale after board ground changed".into());
+            }
+            if binding.lifted.as_ref().is_some_and(|lifted| !binding.cells.is_empty()
+                || !session.sim.state().sites.contains_key(&lifted.site)) {
+                return Err("lifted board carries authored cells or an absent site".into());
             }
             let mut cells = BTreeSet::new();
             for cell in &binding.cells {
@@ -142,9 +158,16 @@ impl NativeTable {
                 }
                 if state.active_map.as_deref() == Some(binding.map.as_str()) {
                     let position = &game.positions()[&token.character];
-                    let to = binding.cells.iter().find(|cell| cell.tile == held.at)
-                        .ok_or("current token tile has no authored native cell")?;
-                    if to.to.site.0 != position.placement.site || to.to.at.0.map(i64::from) != position.current(session)? {
+                    let at = position.current(session)?;
+                    let agrees = if let Some(lifted) = &binding.lifted {
+                        lifted.site == position.placement.site
+                            && lifted.board(session)?.tile(at).map(|[col, row]| (col as i32, row as i32)) == Some(held.at)
+                    } else {
+                        let to = binding.cells.iter().find(|cell| cell.tile == held.at)
+                            .ok_or("current token tile has no authored native cell")?;
+                        to.to.site.0 == position.placement.site && to.to.at.0.map(i64::from) == at
+                    };
+                    if !agrees {
                         return Err("table token picture differs from current admitted native position".into());
                     }
                 }

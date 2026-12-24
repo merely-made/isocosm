@@ -21,6 +21,8 @@ mod protocol;
 #[cfg(feature = "vtt")]
 pub mod native_table;
 #[cfg(feature = "vtt")]
+pub mod lift;
+#[cfg(feature = "vtt")]
 pub use native_table::{NativeTable, NativeTableAdmissionInput, NativeTableBindingInput, NativeTableResolved,
     NativeTokenMove, PeerParticipant, BoardBinding, TokenCharacter, TileCell};
 #[cfg(feature = "vtt")]

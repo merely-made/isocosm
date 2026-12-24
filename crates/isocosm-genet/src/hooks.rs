@@ -256,6 +256,7 @@ pub(crate) fn init(
     ui.spells = spells_of();
     ui.items = items_of();
     app.system = Some(system);
+    app.show_table_board(&mut ui);
     if app.family_table.is_none() && !ui.invited_table && scene_board::enabled() {
         ui.scene_board = true;
         let board = scene_board::SceneBoard::new(&mut ui);
@@ -427,6 +428,14 @@ impl App {
 impl App {
     pub(crate) fn frame_tick(&mut self, ctx: &mut Ctx<'_>) -> bool {
         if self.family_table.is_some() || ctx.runner.state().invited_table {
+            if ctx.runner.state().shows_table_board() {
+                self.sync_board_scale(ctx);
+                self.sync_viewport(ctx);
+                if let Some(mut board) = self.scene_board.take() {
+                    board.sync(ctx);
+                    self.scene_board = Some(board);
+                }
+            }
             return self.selftests_pending();
         }
         self.sync_board_scale(ctx);

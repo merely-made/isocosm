@@ -89,3 +89,23 @@ pub fn admit_character(session: &mut Session, input: &CharacterAdmission) -> Res
     *session = candidate;
     Ok(binding)
 }
+
+pub(super) fn founded_recipes(session: &Session) -> Result<Vec<(Key, RecipeBinding)>, String> {
+    let mut held = Vec::new();
+    for arrival in &session.entries {
+        let Command::Arrive(Arrival { character: Some(character), lineage, .. }) = &arrival.command else { continue };
+        let Some(entity) = arrival.outcome.strip_prefix("entity:").and_then(|id| id.parse::<Id>().ok()) else { continue };
+        let grown = session.entries.iter().find_map(|entry| match entry.command {
+            Command::Develop { entity: body, seed } if body == entity && entry.order > arrival.order
+                && entry.tick == arrival.tick => Some((seed, entry.id.clone())),
+            _ => None,
+        });
+        let (Some((seed, develop_entry)), Some(kind)) = (grown, session.sim.state().lineages.get(lineage)) else { continue };
+        let Some(recipe) = &kind.development else { continue };
+        let binding = RecipeBinding { entity, lineage: lineage.clone(), recipe_revision: kind.revision,
+            recipe_digest: cosmograph::digest(recipe), seed, arrival_entry: arrival.id.clone(), develop_entry };
+        binding.validate(session, character)?;
+        held.push((character.clone(), binding));
+    }
+    Ok(held)
+}
