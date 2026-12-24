@@ -59,8 +59,15 @@ impl Board {
     }
 
     pub(super) fn sized(map: isocosm_core::MapDocument, pane: (f32, f32)) -> Option<Self> {
+        Self::framed(UiState::new(map), pane)
+    }
+
+    pub(super) fn with(ui: UiState) -> Option<Self> {
+        Self::framed(ui, HEADED_PANE)
+    }
+
+    fn framed(mut ui: UiState, pane: (f32, f32)) -> Option<Self> {
         let (device, queue) = device()?;
-        let mut ui = UiState::new(map);
         ui.viewport = pane;
         let centre = (
             ui.map.ground.width() as i32 / 2,
@@ -99,6 +106,10 @@ impl Board {
         self.device
             .poll(wgpu::PollType::wait_indefinitely())
             .expect("the frame completes");
+    }
+
+    pub(super) fn source(&self) -> &BoardSource {
+        &self.source
     }
 
     pub(super) fn terrain(&self) -> isometer::lens::BrickDiagnostics {

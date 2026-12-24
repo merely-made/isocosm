@@ -1,5 +1,5 @@
 use super::{CharacterPlacement, GameBindings, PlacementWindow, PositionBinding, RecipeBinding,
-    characters::founded_recipes, placement::{geometry, matter, place_character}};
+    characters::founded_recipes, placement::{PlacementGeometry, geometry, matter, place_character}};
 use cosmograph::{Session, hunks::SectionGrid, schema::{Id, Key}};
 use isometer_space::{places::{PlaceId, Places, Rules}, volume::Volume};
 use std::{collections::{BTreeMap, BTreeSet}, rc::Rc};
@@ -39,9 +39,16 @@ pub struct SiteBoard {
     pub rows: u32,
     pub squares: Vec<Square>,
     pub terrain: Key,
+    pub materials: Vec<Key>,
     window: PlacementWindow,
     rules: Rules,
-    places: Rc<Places>,
+    ground: Rc<PlacementGeometry>,
+}
+
+impl std::fmt::Debug for SiteBoard {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SiteBoard").field("site", &self.site).field("terrain", &self.terrain).finish_non_exhaustive()
+    }
 }
 
 #[derive(PartialEq, Eq)]
@@ -51,8 +58,8 @@ std::thread_local! {
     static BOARDS: std::cell::RefCell<Vec<(BoardKey, Rc<SiteBoard>)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-fn covers(material: &str) -> bool { matches!(material, "world:leaf") }
-fn trunk(material: &str) -> bool { matches!(material, "world:timber") }
+pub fn covers(material: &str) -> bool { matches!(material, "world:leaf") }
+pub fn trunk(material: &str) -> bool { matches!(material, "world:timber") }
 
 fn square(volume: &Volume, places: &Places, names: &[Key], [x, z]: [i64; 2], reach: i64) -> Square {
     let name = |x, y| volume.material([x, y, z]).and_then(|m| names.get(usize::from(m))).cloned().unwrap_or_default();
@@ -122,18 +129,17 @@ impl SiteBoard {
         let window = PlacementWindow { min: [0, 0], max: [extent, extent], depth: WINDOW_DEPTH };
         let rules = Rules::default();
         let ground = geometry(session, site, &window, rules)?;
-        let places = ground.places.clone();
-        let names: Vec<Key> = world.materials.iter().map(|m| m.key.clone()).collect();
+        let materials: Vec<Key> = world.materials.iter().map(|m| m.key.clone()).collect();
         let mut squares = Vec::with_capacity((held[0] * held[1]) as usize);
         for row in 0..held[1] {
             for col in 0..held[0] {
-                squares.push(square(&ground.volume, &places, &names,
+                squares.push(square(&ground.volume, &ground.places, &materials,
                     [first[0] + col * side + side / 2, first[1] + row * side + side / 2], side / 2));
             }
         }
         keep_reachable(&mut squares, held[0] as usize, side / 2);
         let board = Rc::new(Self { site, grid, first, columns: held[0] as u32, rows: held[1] as u32,
-            squares, terrain, window, rules, places });
+            squares, terrain, materials, window, rules, ground });
         if matter.is_some() {
             BOARDS.with_borrow_mut(|held| { held.insert(0, (key, board.clone())); held.truncate(HELD_BOARDS); });
         }
@@ -157,7 +163,9 @@ impl SiteBoard {
             .map(|(i, square)| ([i as u32 % self.columns, i as u32 / self.columns], square))
     }
 
-    fn patch(&self, at: [i64; 3]) -> Option<PlaceId> { self.places.place_at(at) }
+    pub fn volume(&self) -> &Volume { &self.ground.volume }
+
+    fn patch(&self, at: [i64; 3]) -> Option<PlaceId> { self.ground.places.place_at(at) }
 
     fn stand_near(&self, near: [i64; 2], taken: &BTreeSet<[u32; 2]>) -> Option<([u32; 2], [i64; 3])> {
         let apart = |tile: &[u32; 2]| taken.iter()

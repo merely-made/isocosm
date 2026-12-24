@@ -22,6 +22,7 @@ fn busy(map: &MapDocument) -> Overlays {
         dim: [at(2, 2), at(3, 4), at(12, 12)].into(),
         hidden: [at(1, 1), at(0, 5)].into(),
         focus: None,
+        ..Default::default()
     }
 }
 

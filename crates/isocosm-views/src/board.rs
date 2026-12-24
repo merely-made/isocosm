@@ -157,6 +157,9 @@ fn board_elements(ui: &UiState) -> (Vec<UiChild>, BoardCensus) {
 }
 
 fn marker_elements(ui: &UiState) -> Vec<UiChild> {
+    if ui.scene_board && ui.site_cells().is_some() {
+        return Vec::new();
+    }
     let shown = |id: isocosm_core::TokenId| {
         ui.map.token(id).is_some_and(|token| {
             ui.token_visible(token)

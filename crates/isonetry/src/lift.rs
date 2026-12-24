@@ -31,6 +31,9 @@ pub struct Lifted {
     pub laid: Laid,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Painted { pub ground: bool, pub prop: bool, pub height: bool }
+
 #[derive(Clone, Debug)]
 pub struct LiftedMap { pub map: CampaignMap, pub binding: BoardBinding }
 
@@ -44,18 +47,29 @@ impl Laid {
         grid.get(col, row).and_then(|kind| kinds.get(usize::from(kind.0))).map_or("empty", String::as_str)
     }
 
+    pub fn painted(&self, held: &MapDocument, col: u32, row: u32) -> Painted {
+        let differs = |laid, now| Self::kind(&self.kinds, laid, col, row) != Self::kind(&held.tile_kinds, now, col, row);
+        Painted {
+            ground: differs(&self.ground, &held.ground),
+            prop: differs(&self.props, &held.props),
+            height: held.elevation.get(col, row).is_some_and(|now| self.elevation.get(col, row) != Some(now)),
+        }
+    }
+
     fn keep_painted(&self, held: &MapDocument, next: &mut MapDocument) {
         for row in 0..next.ground.height() {
             for col in 0..next.ground.width() {
-                let was = Self::kind(&self.kinds, &self.ground, col, row);
-                let now = Self::kind(&held.tile_kinds, &held.ground, col, row);
-                if was != now { let kind = next.intern_tile_kind(now); next.ground.set(col, row, kind); }
-                let was = Self::kind(&self.kinds, &self.props, col, row);
-                let now = Self::kind(&held.tile_kinds, &held.props, col, row);
-                if was != now { let kind = next.intern_tile_kind(now); next.props.set(col, row, kind); }
-                match held.elevation.get(col, row) {
-                    Some(now) if self.elevation.get(col, row) != Some(now) => { next.elevation.set(col, row, *now); },
-                    _ => {},
+                let painted = self.painted(held, col, row);
+                if painted.ground {
+                    let kind = next.intern_tile_kind(Self::kind(&held.tile_kinds, &held.ground, col, row));
+                    next.ground.set(col, row, kind);
+                }
+                if painted.prop {
+                    let kind = next.intern_tile_kind(Self::kind(&held.tile_kinds, &held.props, col, row));
+                    next.props.set(col, row, kind);
+                }
+                if let Some(height) = held.elevation.get(col, row).filter(|_| painted.height) {
+                    next.elevation.set(col, row, *height);
                 }
             }
         }
@@ -79,7 +93,7 @@ impl Lifted {
     }
 }
 
-fn kind(material: &str) -> &str {
+pub fn tile_kind(material: &str) -> &str {
     match material {
         "world:soil" => "grass",
         "world:rock" => "stone",
@@ -87,12 +101,14 @@ fn kind(material: &str) -> &str {
     }
 }
 
+pub fn level_cells(cells_per_square: u32) -> i64 { (i64::from(cells_per_square) * 2 / 5).max(1) }
+
 fn ground(name: &str, board: &SiteBoard) -> MapDocument {
     let mut document = MapDocument::new(name, board.columns, board.rows);
     let base = board.squares.iter().map(|square| square.floor).min().unwrap_or(0);
-    let step = (i64::from(board.grid.cells_per_square) * 2 / 5).max(1);
+    let step = level_cells(board.grid.cells_per_square);
     for ([col, row], square) in board.tiles() {
-        let ground = document.intern_tile_kind(kind(&square.surface));
+        let ground = document.intern_tile_kind(tile_kind(&square.surface));
         document.ground.set(col, row, ground);
         if square.cover.is_some() {
             let tree = document.intern_tile_kind(TREE);

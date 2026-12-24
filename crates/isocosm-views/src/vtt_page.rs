@@ -168,6 +168,7 @@ pub(crate) fn table_panel(ui: &UiState) -> Option<UiChild> {
         line("side-heading", "People here".into()),
         Box::new(el("div", people).attr("class", "turn-list")),
         line("side-line", hint),
+        Box::new(el("div", crate::panel::terrain::ground_choice(ui))),
         Box::new(clickable(el("div", text("Table pages")).attr("class", "btn"),
             |ui: &mut UiState, _| ui.table_pages = true)),
         line("side-status", ui.status.clone()),

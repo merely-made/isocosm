@@ -16,8 +16,9 @@ impl App {
         if self.table_board_sequence == Some(sequence) { return; }
         self.table_board_sequence = Some(sequence);
         match table.ground(ui) {
-            Ok(Some(TableGround { table, maps, home, time })) => {
+            Ok(Some(TableGround { table, maps, sites, home, time })) => {
                 ui.set_table_board(table, maps, &home, time);
+                ui.set_sites(&sites);
                 if self.scene_board.is_none() {
                     ui.scene_board = true;
                     let board = scene_board::SceneBoard::new(ui);

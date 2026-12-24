@@ -1,5 +1,6 @@
 use std::cell::RefCell;
 use std::collections::BTreeSet;
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use isometer::core::ground::BRICK;
@@ -10,7 +11,8 @@ use isometer::{
 };
 use isocosm_core::MapDocument;
 
-use super::columns::{BoardBricks, TileColumns};
+use super::columns::{BoardBricks, ColumnChange, TileColumns};
+use super::site::{SiteCells, SiteColumns};
 use super::overlay::Overlays;
 use super::terrain::surface_of;
 
@@ -62,8 +64,30 @@ struct Pending {
     tiles: Option<usize>,
 }
 
+enum Shape {
+    Tiles(TileColumns),
+    Site(SiteColumns),
+}
+
+impl Shape {
+    fn of(map: &MapDocument, overlays: &Overlays, site: Option<&Rc<SiteCells>>) -> Self {
+        match site {
+            Some(cells) => Self::Site(SiteColumns::of(cells, map, overlays)),
+            None => Self::Tiles(TileColumns::of(map, overlays)),
+        }
+    }
+
+    fn changed(&self, before: &Self) -> Option<ColumnChange> {
+        match (self, before) {
+            (Self::Tiles(now), Self::Tiles(was)) => now.changed(was),
+            (Self::Site(now), Self::Site(was)) => now.changed(was),
+            _ => None,
+        }
+    }
+}
+
 pub struct BoardGround {
-    columns: TileColumns,
+    shape: Shape,
     revision: u64,
     focus: Option<i32>,
     dirty: Vec<[i16; 3]>,
@@ -81,14 +105,25 @@ impl BoardGround {
         settings: ResidencySettings,
         limits: AtlasLimits,
     ) -> Self {
+        Self::on(map, overlays, None, revision, settings, limits)
+    }
+
+    pub fn on(
+        map: &MapDocument,
+        overlays: &Overlays,
+        site: Option<&Rc<SiteCells>>,
+        revision: u64,
+        settings: ResidencySettings,
+        limits: AtlasLimits,
+    ) -> Self {
         let started = Instant::now();
-        let columns = TileColumns::of(map, overlays);
+        let shape = Shape::of(map, overlays, site);
         Self {
             pending: Some(Pending {
                 columns: started.elapsed(),
                 ..Pending::default()
             }),
-            columns,
+            shape,
             revision,
             focus: overlays.focus,
             dirty: Vec::new(),
@@ -133,7 +168,19 @@ impl BoardGround {
     }
 
     pub fn bricks(&self) -> BoardBricks<'_> {
-        BoardBricks::new(&self.columns, self.focus.map(surface_of))
+        match &self.shape {
+            Shape::Tiles(columns) => BoardBricks::new(columns, self.focus.map(surface_of)),
+            Shape::Site(columns) => {
+                BoardBricks::of_site(columns, self.focus.map(|level| columns.ceiling_of(level)))
+            },
+        }
+    }
+
+    pub fn site(&self) -> Option<&SiteColumns> {
+        match &self.shape {
+            Shape::Site(columns) => Some(columns),
+            Shape::Tiles(_) => None,
+        }
     }
 
     pub fn framed(&self, camera: SlabCamera, bricks: &BoardBricks<'_>) -> FramedBricks {
@@ -148,16 +195,22 @@ impl BoardGround {
         PagedTerrain::new(&self.residency, bricks, framed, self.revision)
     }
 
-    pub fn sync(&mut self, map: &MapDocument, overlays: &Overlays, revision: u64) {
+    pub fn sync(
+        &mut self,
+        map: &MapDocument,
+        overlays: &Overlays,
+        site: Option<&Rc<SiteCells>>,
+        revision: u64,
+    ) {
         let focus_moved = self.focus != overlays.focus;
         if self.revision == revision && !focus_moved {
             return;
         }
         let started = Instant::now();
-        let columns = TileColumns::of(map, overlays);
+        let shape = Shape::of(map, overlays, site);
         let read = started.elapsed();
         let started = Instant::now();
-        let change = columns.changed(&self.columns);
+        let change = shape.changed(&self.shape);
         let diff = started.elapsed();
         let tiles = match change {
             Some(change) => {
@@ -175,7 +228,7 @@ impl BoardGround {
         if focus_moved {
             self.residency.borrow_mut().rebuild();
         }
-        self.columns = columns;
+        self.shape = shape;
         self.revision = revision;
         self.focus = overlays.focus;
         self.pending = Some(Pending {

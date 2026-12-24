@@ -154,6 +154,8 @@ impl UiState {
             invited_table: false,
             vtt_projections: Vec::new(),
             table_board: None,
+            sites: Default::default(),
+            flat_ground: false,
             table_pages: false,
             encounters: Default::default(),
             drafts: DraftsWindow::default(),

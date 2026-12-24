@@ -48,7 +48,7 @@ impl BoardSource {
             scene.set_terrain_map(map);
             self.native.terrain=Some(picture.fingerprint.clone());
         }
-        self.ground=None;self.palette_revision=None;self.palettes.clear();self.world=None;self.placeholders=0;
+        self.ground=None;self.palette_of=None;self.palettes.clear();self.world=None;self.placeholders=0;
         let p=&picture.input;
         let rules=self.tokens.library().skin_rules();
         let skin=isometer::skin(picture.bodies.iter().map(|body|isometer::SkinBody {subject:SubjectKey(body.entity),

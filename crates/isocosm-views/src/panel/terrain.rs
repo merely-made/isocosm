@@ -1,6 +1,17 @@
 use super::*;
 use crate::scene::BoardBodyQuality;
 
+pub(crate) fn ground_choice(ui: &UiState) -> Option<UiChild> {
+    ui.site_ground()?;
+    Some(Box::new(el("div", (
+        el("div", text("Ground")).attr("class", "side-line"),
+        el("div", vec![
+            map_button("Voxels", ui.flat_ground, |ui| ui.flat_ground = false),
+            map_button("Flat tiles", !ui.flat_ground, |ui| ui.flat_ground = true),
+        ]).attr("class", "btn-row"),
+    ))))
+}
+
 pub(super) fn controls(ui: &UiState) -> UiChild {
     if !ui.scene_board {
         return Box::new(el("div", ()));
@@ -36,6 +47,7 @@ pub(super) fn controls(ui: &UiState) -> UiChild {
                     text(format!("{} terrain bricks omitted", settings.omitted)),
                 )
                 .attr("class", "side-line"),
+                ground_choice(ui),
                 el("div", text("Token detail")).attr("class", "side-line"),
                 el(
                     "div",

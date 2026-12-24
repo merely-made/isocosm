@@ -249,6 +249,7 @@ impl UiState {
         }
         self.native.world = snap.native;
         self.native.table = snap.native_table;
+        self.read_sites();
         self.clocks = snap.clocks;
         self.party_cap = snap.party_cap;
         self.sheet_effective = None;

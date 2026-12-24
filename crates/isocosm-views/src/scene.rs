@@ -3,6 +3,7 @@ mod columns;
 mod ground;
 mod overlay;
 mod pick;
+mod site;
 mod terrain;
 mod tokens;
 mod view;
@@ -38,6 +39,7 @@ pub use isometer::hybrid::HybridStats as BoardHybridStats;
 pub use isometer::ResidencySettings;
 pub use overlay::{BoardPalette, Overlays, Tint, terrain_palette};
 pub use pick::ScenePick;
+pub use site::{SiteCells, SiteColumns};
 pub use terrain::{
     MapTerrain, SEA_LEVEL, VOID_SURFACE, VOXELS_PER_STEP, VOXELS_PER_TILE, material_of, surface_of,
 };

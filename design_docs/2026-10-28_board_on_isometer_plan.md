@@ -103,8 +103,26 @@ presentation gates of that path; `vtt-overlay V2` owns the path (lift, held
 edits, assertion replay).
 2026-12-24: a lifted board is a `CampaignMap`, so the scene board draws it with
 its existing lowering: ground colour by the surface material, trees as props,
-one level for each two feet of height. Walls show as raised ground. Drawing the
-site's own voxels in place of tiles is open.
+one level for each two feet of height. Walls show as raised ground. That is the
+**flat tiles** view.
+The same day: the default view of a lifted board draws the site's own cells.
+`SiteCells` (`scene/site.rs`) reads the site's `Volume` once; `SiteColumns` lays
+the table over it and is a `BrickSource`, so `BoardGround` pages it as it pages
+tiles. The map stays the authority for rules, fog and the GM's paint:
+- A square's side is the board's `cells_per_square` and a level is two feet, so
+  the lens, the pan and the pick are those of the tile board at a finer cell.
+- Only layers a viewer above can see are held: each brick column runs from the
+  lowest open floor in it and its neighbours to its top.
+- A painted square shows its paint; a painted height replaces the column; a
+  removed tree takes its own square's trunk and leaves. A prop the GM adds is
+  drawn as a body.
+- Reach, doors and encounters rim a square; the path, a template and a selected
+  square fill it. The chosen person's square and the turn's are filled on the
+  ground, so no marker covers their feet.
+- Leaves in front of a person open in a round gap. A click on leaves or a trunk
+  names the ground behind it.
+- `UiState::flat_ground` (the Ground row of the side panel) switches views. A
+  site wider than 2,048 cells keeps flat tiles.
 - Done when: not stated; owed
 - Needs: `vtt-overlay V2` (phase 3, battlemap and replay); BD2 if the scene
   board is to be the default
@@ -321,3 +339,7 @@ roadmap's distribution residue goes to `content-packs`.
   armour and shields are bound in the core pack (protocol 25).
 - 2026-12-24: BD3's first lowering. The table opens a founded world on its
   lifted board, on the scene board, with its places and people beside it.
+- 2026-12-24: BD3 draws a lifted board from the site's own cells, with flat
+  tiles as a choice. Mill Ford's ford holds 6,333 bricks and its alder wood
+  9,303 of the default 16,383. In a development build the first fill took 0.3
+  and 0.6 s, and a move or a selection refills 0.03 to 0.06 s of it.

@@ -8,7 +8,8 @@ use isocosm_core::{Facing, IsoGeometry, MapDocument, Token, TokenId};
 use crate::appearance::{Library, LookInput, PROP_CLASS};
 
 use super::overlay::Overlays;
-use super::world::tallest;
+use super::site::SiteCells;
+use super::world::{BoardWorld, tallest};
 use crate::state::UiState;
 
 pub struct BoardView {
@@ -18,6 +19,7 @@ pub struct BoardView {
     pub camera: (f32, f32),
     pub pane: (f32, f32),
     pub overlays: Overlays,
+    pub site: Option<Rc<SiteCells>>,
     pub(super) selected_token: Option<TokenId>,
     pub(super) terrain_revision: u64,
     tallest: u8,
@@ -43,6 +45,7 @@ impl BoardView {
             camera: (0.0, 0.0),
             pane: (0.0, 0.0),
             overlays: Overlays::default(),
+            site: None,
             selected_token: None,
             terrain_revision: 1,
             looks: BTreeMap::new(),
@@ -89,6 +92,7 @@ impl BoardView {
         self.pane = pane;
         self.camera = (pane.0 / 2.0, pane.1 * 0.82);
         self.native = None;
+        self.site = None;
         self.selected_token = None;
         self.props.clear();
     }
@@ -102,6 +106,7 @@ impl BoardView {
         map.props
             .iter()
             .filter(|(_, _, kind)| kind.0 != 0)
+            .filter(|(col, row, _)| self.site.as_ref().is_none_or(|cells| cells.painted(map, (*col as i32, *row as i32)).prop))
             .filter_map(|(col, row, kind)| Some((col, row, prop_class(map.tile_kinds.get(usize::from(kind.0))?))))
             .filter(|(_, _, class)| self.library.has_class(class))
             .zip(0..)
@@ -123,6 +128,13 @@ impl BoardView {
             .unwrap_or_else(|| LookInput::class(&token.sprite))
     }
 
+    pub fn world(&self) -> BoardWorld {
+        match &self.site {
+            Some(cells) => BoardWorld::of_site(cells),
+            None => BoardWorld::with_tallest(&self.map, self.tallest),
+        }
+    }
+
     pub fn tallest(&self) -> u8 {
         self.tallest
     }
@@ -142,8 +154,16 @@ impl BoardView {
         self.camera = ui.camera;
         self.pane = ui.viewport;
         let overlays = Overlays::of(ui);
+        let site = ui.site_cells();
+        let site_moved = match (&self.site, &site) {
+            (Some(held), Some(now)) => !Rc::ptr_eq(held, now) || self.map.props != ui.map.props,
+            (None, None) => false,
+            _ => true,
+        };
+        self.site = site;
         let heights_moved = self.map.elevation != ui.map.elevation;
         let terrain_moved = heights_moved
+            || site_moved
             || self.map.ground != ui.map.ground
             || self.map.tile_kinds != ui.map.tile_kinds
             || self.overlays != overlays;

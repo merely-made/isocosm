@@ -9,6 +9,7 @@ use isonetry::{BoardBinding, NativeTable, lift};
 pub(crate) struct TableGround {
     pub(crate) table: NativeTable,
     pub(crate) maps: Vec<CampaignMap>,
+    pub(crate) sites: Vec<(String, std::rc::Rc<isocosm_native::native::standing::SiteBoard>)>,
     pub(crate) home: String,
     pub(crate) time: String,
 }
@@ -27,10 +28,12 @@ impl FamilyTable {
                 &lift::Held { table: &held, maps: &ui.campaign_maps, active: ui.active_map.as_deref(), map: &ui.map })?;
             let Some(home) = table.boards.iter().find(|board| board.lifted.as_ref().is_some_and(|l| l.site == home))
                 .map(|board| board.map.clone()) else { return Ok(None) };
+            let sites = table.boards.iter()
+                .filter_map(|board| Some((board.map.clone(), board.lifted.as_ref()?.board(session).ok()?))).collect();
             let micros = u128::from(session.sim.state().tick) * u128::from(session.sim.genesis().rules.tick_microseconds());
             let minutes = micros / 60_000_000;
             let (day, minute) = (minutes / 1_440, minutes % 1_440);
-            Ok(Some(TableGround { table, maps, home, time: format!("day {day}, {:02}:{:02}", minute / 60, minute % 60) }))
+            Ok(Some(TableGround { table, maps, sites, home, time: format!("day {day}, {:02}:{:02}", minute / 60, minute % 60) }))
         })?
     }
 
