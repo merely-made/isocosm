@@ -13,6 +13,7 @@ Mordial, is a peer module in the design (1396).
 
 ## Games wing entry points
 
+- [vision.md](vision.md): what the whole project is, a playable natural history of an imaginary world. Read before choosing or designing work; it outranks the case record there. Adopted 2026-12-24.
 - [doctrine.md](doctrine.md): the wing's doctrine, what it holds and why, by area, over the cases as evidence (DOC_POLICY, "Decisions and doctrine"). Every area reviewed 2026-10-22; case 1161 refines Presentation 2 with slower cached-pose image refresh on 2026-11-03.
 - [Mesocosm index](../mesocosm/design_docs/DOC_README.md): Mesocosm's index. The wing's shared documents are here, in this directory (since 2026-10-21).
 - [Eponym index](../eponym/design_docs/DOC_README.md): Eponym's index.

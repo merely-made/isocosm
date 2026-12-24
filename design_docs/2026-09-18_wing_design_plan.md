@@ -12,7 +12,7 @@ precedent; a new case takes the next number in answer order (DOC_POLICY,
 and the Findings and Progress logs moved verbatim to
 [the archive](../mesocosm/design_docs/archive_docs/2026-10-18/2026-09-18_wing_design_plan_retired.md);
 their numbers stay unused here. [The case register](case_register.md) lists
-every live case in one line with the plans that cite it.
+every live case in one line with the plans that cite it. [The vision](vision.md) outranks this record when choosing work (2026-12-24).
 
 ## Current state, 2026-10-10
 
