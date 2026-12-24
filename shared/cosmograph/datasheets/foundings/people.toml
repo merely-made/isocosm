@@ -1,0 +1,83 @@
+schema = 1
+owner = "cosmograph"
+consumer = "quick-start packs (quickstart.rs, a lineage's body)"
+status = "authored"
+
+[sources.quickstart]
+doc = "design_docs/2026-11-02_vtt_overlay_plan.md"
+note = "V2.3, the lifted board: an upright body for founders, sized for a base unit near 100 mm"
+
+[[palettes.people.mass]]
+name = "trunk"
+tag = 16
+half_extent = [2, 3, 1]
+
+[[palettes.people.mass]]
+name = "skull"
+tag = 17
+half_extent = [2, 2, 2]
+
+[[palettes.people.mass]]
+name = "hips"
+tag = 18
+half_extent = [1, 1, 1]
+
+[[palettes.people.limb]]
+name = "arm"
+tag = 19
+half_extent = [1, 3, 1]
+
+[[palettes.people.limb]]
+name = "hip_joint"
+tag = 20
+half_extent = [1, 1, 1]
+
+[[palettes.people.limb]]
+name = "standing_leg"
+tag = 21
+half_extent = [1, 3, 1]
+
+[[palettes.people.plate]]
+name = "hide"
+tag = 22
+half_extent = [1, 1, 1]
+
+[[palettes.people.sensor]]
+name = "gaze"
+tag = 23
+half_extent = [1, 1, 1]
+
+[[chain.standing]]
+role = "limb"
+shape = "hip_joint"
+facing = "outward"
+
+[[chain.standing]]
+role = "limb"
+shape = "standing_leg"
+facing = "below"
+distal = true
+
+[body.person]
+variance = 0
+
+[[body.person.tagma]]
+segments = 1
+segment = "trunk"
+appendage = "limb"
+shape = "arm"
+
+[[body.person.tagma]]
+segments = 1
+segment = "skull"
+appendage = "feeler"
+shape = "gaze"
+layout = { parent = 0, anchor = "tip", facing = "above" }
+
+[[body.person.tagma]]
+segments = 1
+segment = "hips"
+appendage = "limb"
+shape = "hip_joint"
+chain = "standing"
+layout = { parent = 0, anchor = "tip", facing = "below" }

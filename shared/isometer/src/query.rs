@@ -198,6 +198,12 @@ impl Scene {
         Ok(nearest(frame.generation, body, terrain))
     }
 
+    pub fn pick_ground(&self, ndc: [f32; 2]) -> Result<Option<Pick>, BodyPickError> {
+        let (frame, camera, origin, direction) = self.pick_ray(ndc)?;
+        let terrain = self.terrain_under(frame, camera, origin, direction)?;
+        Ok(nearest(frame.generation, None, terrain))
+    }
+
     pub fn pick_ndc(&self, ndc: [f32; 2]) -> Result<Option<BodyPick>, BodyPickError> {
         let (frame, camera, origin, direction) = self.pick_ray(ndc)?;
         let Some((address, hit)) = self

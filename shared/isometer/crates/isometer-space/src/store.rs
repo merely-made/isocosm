@@ -113,7 +113,7 @@ pub fn cells_holding<A: Atlas + ?Sized>(
             Some(c) if matches!(copy.shape, crate::Shape::Content { .. }) => Some(c),
             _ => copy.shape.held(a)?,
         };
-        let mut site_cells = BTreeMap::new();
+        let mut site_cells = Vec::new();
         for x in lo[0].max(0)..hi[0].min(side) {
             for z in lo[2].max(0)..hi[2].min(side) {
                 for ([y0, y1], m) in written(&copy, held, materials, x, z) {
@@ -122,7 +122,8 @@ pub fn cells_holding<A: Atlas + ?Sized>(
             }
         }
         if !site_cells.is_empty() {
-            out.entry(site).or_default().extend(site_cells);
+            let mut site_cells: BTreeMap<_, _> = site_cells.into_iter().collect();
+            out.entry(site).or_default().append(&mut site_cells);
         }
     }
     Ok(out)

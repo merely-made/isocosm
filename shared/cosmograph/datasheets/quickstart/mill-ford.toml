@@ -3,17 +3,25 @@ key = "mill-ford"
 name = "Mill Ford"
 status = "example"
 
+[ground]
+base_unit_micrometres = 101_600
+side = 480
+materials = ["world:timber", "world:leaf"]
+
 [[sites]]
 key = "the-ford"
 name = "the ford"
+ground = { elevation = 48, relief = 6, water = 0 }
 
 [[sites]]
 key = "north-meadows"
 name = "the north meadows"
+ground = { elevation = 56, relief = 12, water = 0 }
 
 [[sites]]
 key = "alder-wood"
 name = "the alder wood"
+ground = { elevation = 64, relief = 20, water = 0 }
 
 [[routes]]
 key = "ford-meadows"
@@ -30,6 +38,7 @@ weight = 3
 [lineage]
 key = "lineage:mill-ford-folk"
 kingdom = "kingdom:fauna"
+body = { palette = "people", recipe = "people.person" }
 
 [settle]
 site = "the-ford"
@@ -94,6 +103,7 @@ tenant = "ada"
 with = "brann"
 work = { craft = "craft:milling", grade = 2, danger = 0 }
 terms = { share = 2, danger_cap = 1 }
+plot = { site = "the-ford", min = [120, 120], max = [195, 195], floor = 49, wall = 15, height = 30, door = "south", material = "world:timber" }
 
 [[dwellings]]
 key = "long-barn"
@@ -102,6 +112,7 @@ tenant = "brann"
 with = "ada"
 work = { craft = "craft:farming", grade = 2, danger = 0 }
 terms = { share = 2, danger_cap = 1 }
+plot = { site = "the-ford", min = [30, 285], max = [150, 360], floor = 49, wall = 15, height = 30, door = "north", material = "world:timber" }
 
 [[dwellings]]
 key = "ferry-cottage"
@@ -110,6 +121,7 @@ tenant = "corin"
 with = "ada"
 work = { craft = "craft:fishing", grade = 1, danger = 0 }
 terms = { share = 1, danger_cap = 1 }
+plot = { site = "the-ford", min = [330, 150], max = [390, 210], floor = 49, wall = 15, height = 30, door = "south", material = "world:timber" }
 
 [[dwellings]]
 key = "loom-house"
@@ -118,3 +130,88 @@ tenant = "dessa"
 with = "corin"
 work = { craft = "craft:weaving", grade = 2, danger = 0 }
 terms = { share = 2, danger_cap = 1 }
+plot = { site = "the-ford", min = [345, 285], max = [420, 360], floor = 49, wall = 15, height = 30, door = "north", material = "world:timber" }
+
+[[edits]]
+site = "the-ford"
+material = "world:air"
+shape = { Wall = { points = [[225, 45, -20], [225, 45, 90], [255, 45, 210], [255, 45, 260]], thickness = 60, height = 11 } }
+
+[[edits]]
+site = "the-ford"
+material = "world:air"
+shape = { Wall = { points = [[255, 45, 220], [255, 45, 300], [285, 45, 400], [285, 45, 500]], thickness = 60, height = 11 } }
+
+[[edits]]
+site = "the-ford"
+material = "world:water"
+shape = { Wall = { points = [[225, 36, -20], [225, 36, 90], [255, 36, 210], [255, 36, 260]], thickness = 60, height = 9 } }
+
+[[edits]]
+site = "the-ford"
+material = "world:water"
+shape = { Wall = { points = [[255, 36, 220], [255, 36, 300], [285, 36, 400], [285, 36, 500]], thickness = 60, height = 9 } }
+
+[[edits]]
+site = "the-ford"
+material = "world:rock"
+shape = { Wall = { points = [[220, 38, 240], [290, 38, 240]], thickness = 30, height = 7 } }
+
+[[edits]]
+site = "the-ford"
+material = "world:rock"
+shape = { Wall = { points = [[-10, 41, 240], [210, 41, 240]], thickness = 30, height = 8 } }
+
+[[edits]]
+site = "the-ford"
+material = "world:air"
+shape = { Wall = { points = [[-10, 49, 240], [210, 49, 240]], thickness = 30, height = 7 } }
+
+[[edits]]
+site = "the-ford"
+material = "world:rock"
+shape = { Wall = { points = [[300, 41, 240], [490, 41, 240]], thickness = 30, height = 8 } }
+
+[[edits]]
+site = "the-ford"
+material = "world:air"
+shape = { Wall = { points = [[300, 49, 240], [490, 49, 240]], thickness = 30, height = 7 } }
+
+[[trees]]
+site = "the-ford"
+trunk = "world:timber"
+leaf = "world:leaf"
+height = 30
+crown = 9
+at = [
+    [22, 22], [67, 37], [37, 97], [97, 52], [22, 172], [307, 37],
+    [352, 22], [397, 52], [442, 22], [457, 97], [442, 412], [397, 442],
+    [457, 457], [112, 442], [52, 412], [157, 427], [22, 457], [217, 442],
+]
+
+[[trees]]
+site = "north-meadows"
+trunk = "world:timber"
+leaf = "world:leaf"
+height = 30
+crown = 9
+at = [
+    [52, 67], [97, 412], [262, 37], [427, 142], [382, 397], [172, 202],
+]
+
+[[trees]]
+site = "alder-wood"
+trunk = "world:timber"
+leaf = "world:leaf"
+height = 30
+crown = 9
+at = [
+    [37, 52], [37, 127], [37, 292], [37, 412], [67, 187], [82, 277],
+    [97, 67], [97, 382], [112, 37], [127, 322], [157, 127], [157, 277],
+    [157, 307], [157, 352], [172, 82], [172, 172], [202, 322], [202, 442],
+    [217, 52], [217, 382], [232, 187], [277, 352], [292, 37], [292, 67],
+    [292, 157], [292, 202], [292, 292], [292, 397], [292, 457], [322, 112],
+    [322, 292], [337, 52], [352, 187], [352, 337], [352, 382], [382, 277],
+    [397, 97], [412, 52], [412, 277], [412, 337], [427, 82], [442, 172],
+    [442, 412], [457, 262],
+]

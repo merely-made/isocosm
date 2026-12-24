@@ -115,6 +115,15 @@ oxttl = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 [profile.dev.package.cosmograph]
 opt-level = 1
 
+[profile.dev.package.isometer-space]
+opt-level = 2
+
+[profile.dev.package.isometer-core]
+opt-level = 2
+
+[profile.dev.package.nisus]
+opt-level = 2
+
 [patch."https://github.com/merely-made/retinue.git"]
 mere-transport = { git = "https://github.com/merely-made/murm.git", branch = "main" }
 murm-webrtc = { git = "https://github.com/merely-made/murm.git", branch = "main" }
