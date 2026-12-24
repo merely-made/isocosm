@@ -83,6 +83,22 @@ fn nearest(a: u64, b: u64, s: u8) -> u8 {
 }
 
 #[test]
+fn a_scoped_turn_cannot_leak_a_legacy_revision_prefix() {
+    let (mut s, line, _, _) = pair(true, [0, 10]);
+    assert!(drift::commands(&s.sim, &line, SINCE).iter()
+        .any(|c| matches!(c, Command::Revise { .. })));
+    let rule = Continuity::natural();
+    super::continuity::initialize(&mut s.sim.state, &rule).unwrap();
+    Arc::make_mut(&mut s.sim.genesis).rules.continuity = Some(rule);
+    let before = s.sim.state_hash();
+    let commands = s.entries.len();
+    assert!(drift::commands(&s.sim, &line, SINCE).is_empty());
+    assert!(drift::commit(&mut s, &line, SINCE).unwrap_err().contains("atomic lineage turn"));
+    assert_eq!(s.sim.state_hash(), before);
+    assert_eq!(s.entries.len(), commands);
+}
+
+#[test]
 fn the_rule_off_commits_nothing_whatever_members_hold() {
     let (mut s, line, _, _) = pair(false, [2, 5]);
     let before = s.sim.state().lineages[&line].revision;

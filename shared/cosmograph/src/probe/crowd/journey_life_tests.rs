@@ -3,6 +3,67 @@ use super::journey_tests::{ACTOR, OWN, add, fixture, paired};
 use crate::{population::Population, probe::BodyFounding, rules::*};
 
 #[test]
+fn two_due_bills_match_the_crowd_without_reusing_transport() {
+    let mut w = BodyFounding { absence: [0, 0], ..Default::default() }.generate().unwrap();
+    w.ticks = 2;
+    let g = &mut w.genesis;
+    g.rules.local_reserve = true;
+    g.rules.carriage = Some(Carriage { per_cell: 2 });
+    g.rules.continuity = Some(Continuity { version: 1, development: false,
+        isolation_depth: None, work: true });
+    let mut body = g.population.groups.values().find(|g| g.entity.lineage == "lineage:1")
+        .unwrap().entity.as_ref().clone();
+    body.method = Method::Reactive;
+    let room = crate::anatomy::room(&body, &g.rules, "reserve:1");
+    if room > 0 {
+        crate::anatomy::give(&mut body, &g.rules, "reserve:1", room).unwrap().unwrap();
+    }
+    g.population = Population::default();
+    g.population.insert(body, 2).unwrap();
+    g.rules.processes.retain(|key, _| key == "body:upkeep-1");
+    let first = g.rules.processes.get_mut("body:upkeep-1").unwrap();
+    first.period = Some(1);
+    first.causation = Causation::Transition;
+    let mut next = first.clone();
+    next.id = "test:second-rent".into();
+    next.priority += 1;
+    g.rules.processes.insert(next.id.clone(), next);
+    g.rules.competitions.clear();
+    paired(&w, false, |tick, _, crowd| {
+        assert_eq!(crowd.work.accepted, 4 * tick);
+        for member in crowd.bins.keys() {
+            let usage = &member.work.as_ref().unwrap().routes;
+            assert!(!usage.is_empty() && usage.iter().all(|r| r.tick == tick));
+        }
+    });
+}
+
+#[test]
+fn isolation_counts_a_travelling_birth_without_connecting_the_destination() {
+    let mut w = fixture(2, false);
+    w.genesis.rules.continuity = Some(Continuity::natural());
+    w.ticks = 4;
+    w.genesis.rules.processes.remove("test:next");
+    add(&mut w, "test:birth", vec![Effect::Birth {
+        provision: Ledger::from([(OWN.into(), 8)]), scatter: None,
+    }], 2, 40);
+    paired(&w, false, |tick, native, crowd| {
+        if tick != 2 { return; }
+        let mut count = 0;
+        for (member, n) in &crowd.bins {
+            let evidence = member.ancestry.as_ref().unwrap();
+            assert_eq!(evidence.home, 0);
+            assert_eq!(evidence.births.len(), usize::from(member.born == 2));
+            if member.born == 2 { count += n; }
+        }
+        assert_eq!(count, 2);
+        assert_eq!(native.sim.state().lineages, crowd.lineages);
+        let line = &crowd.lineages["lineage:0"];
+        assert!(line.registry.as_ref().unwrap().local(None).unwrap().isolation.exchanges.is_empty());
+    });
+}
+
+#[test]
 fn generic_paid_children_and_soil_keep_remaining_journeys_in_both_forms() {
     for bodies in [false,true] {
         let mut w=fixture(2,bodies); w.ticks=4;

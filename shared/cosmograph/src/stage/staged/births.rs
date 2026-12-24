@@ -112,7 +112,7 @@ impl Staged<'_> {
             self.relate(id);
             self.spatial_birth(id);
         }
-        self.stage.births.push(child);
+        self.stage.born(self.stage.actor, child);
         Ok(())
     }
 
@@ -155,7 +155,7 @@ impl Staged<'_> {
                 }
             }
             self.spatial_birth(id);
-            self.stage.births.push(child);
+            self.stage.born(self.stage.actor, child);
         }
         Ok(())
     }
@@ -195,7 +195,7 @@ impl Staged<'_> {
         );
         self.relate(id);
         self.spatial_birth(id);
-        self.stage.births.push(child);
+        self.stage.born(self.stage.actor, child);
         Ok(true)
     }
 }

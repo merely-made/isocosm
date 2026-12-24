@@ -73,6 +73,24 @@ fn counted_births_keep_matter_and_selection_without_personal_history() {
 }
 
 #[test]
+fn cohort_births_without_kin_records_keep_ordered_descent() {
+    let mut g = founding(60, true);
+    g.rules.continuity = Some(crate::schema::Continuity::natural());
+    let mut session = Session::new(g, Execution::Grouped).unwrap();
+    session.advance(1).unwrap();
+    let state = session.sim.state();
+    assert!(newborns(&session) > 0 && state.relations.is_empty());
+    let mut orders = std::collections::BTreeSet::new();
+    for group in state.population.groups.values().filter(|g| g.entity.born == 1) {
+        let a = group.entity.ancestry.as_ref().unwrap();
+        assert_eq!((a.home, a.births.len(), group.count), (0, 1, 1));
+        assert!(orders.insert(a.births[0].order));
+    }
+    let loaded = Session::load(session.save(), Execution::Individuals).unwrap();
+    assert_eq!(loaded.sim.state_hash(), session.sim.state_hash());
+}
+
+#[test]
 fn direct_birth_still_has_exact_family_identity() {
     let genesis = founding(60, true);
     let (&parent, _) = genesis.population.groups.iter()

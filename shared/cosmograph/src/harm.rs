@@ -101,8 +101,19 @@ impl Simulation {
         *self.state.population.lift(entity)? = e;
         self.state.sites.get_mut(&site).unwrap().accounts = accounts;
         let mut legs = spilled_legs(entity, site, &hit.wounded);
-        if let Some(fragment) = hit.fragment {
+        if let Some(mut fragment) = hit.fragment {
             let living = fragment.child.alive;
+            if living && let Some(depth) = self.genesis.rules.continuity.as_ref()
+                .and_then(|r| r.isolation_depth)
+                && let Some(parent) = fragment.child.ancestry.take()
+            {
+                let at = BirthEvent { tick: self.state.tick, order: self.state.population.next_id };
+                let line = self.state.lineages.get_mut(&fragment.child.lineage)
+                    .expect("registered fragment lineage");
+                crate::lineage::continuity::descend(
+                    line, &parent, Some(site), &mut fragment.child, at, depth,
+                );
+            }
             let id = self.state.population.insert(fragment.child.clone(), 1)?;
             legs.extend(fragment.legs(entity, id));
             hit.wounded.fragment = Some(id);

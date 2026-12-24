@@ -49,7 +49,7 @@ impl Staged<'_> {
                 self.stage.legs.extend(fragment.legs(parent, id));
             }
             let living = fragment.child.alive;
-            self.stage.births.push(fragment.child);
+            self.stage.born(parent, fragment.child);
             if let Some(laid) = laid {
                 self.stage.severed.push((id, laid));
             }

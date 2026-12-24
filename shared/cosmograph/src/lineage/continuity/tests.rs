@@ -2,6 +2,56 @@ use super::*;
 use crate::{Execution, Founding, Session, band::Banding};
 
 #[test]
+fn an_outside_arrival_founds_its_home_without_a_generation_or_exchange() {
+    let mut g = Founding {
+        seed: 7,
+        sites: 3,
+        population: 12,
+        lineages: 1,
+        cohort_size: 3,
+        ecology: true,
+        ..Default::default()
+    }
+    .generate()
+    .unwrap();
+    for group in g.population.groups.values_mut() {
+        group.entity_mut().place = 0;
+    }
+    g.rules.continuity = Some(Continuity::natural());
+    let mut s = Session::new(g, Execution::Grouped).unwrap();
+    let id = s.sim.state().population.next_id;
+    let outsider = crate::arrival::Arrival {
+        lineage: "lineage:0".into(),
+        site: 1,
+        method: Method::Reactive,
+        accounts: Ledger::new(),
+        traits: BTreeSet::new(),
+        skills: BTreeMap::new(),
+        disposition: [0; 5],
+        character: None,
+    };
+    s.command(crate::Command::Arrive(outsider)).unwrap();
+    let member = s.sim.state().population.get(id).unwrap();
+    assert_eq!(
+        member.ancestry,
+        Some(Ancestry {
+            home: 1,
+            births: vec![]
+        })
+    );
+    let local = s.sim.state().lineages["lineage:0"]
+        .registry
+        .as_ref()
+        .unwrap()
+        .local(None)
+        .unwrap();
+    assert_eq!(local.isolation.established[&1].order, id);
+    assert!(local.isolation.exchanges.is_empty());
+    let loaded = Session::load(s.save(), Execution::Individuals).unwrap();
+    assert_eq!(loaded.sim.state_hash(), s.sim.state_hash());
+}
+
+#[test]
 fn unequal_histories_and_unspent_claims_never_fold_or_share_a_witness() {
     let mut g = Founding {
         seed: 7,

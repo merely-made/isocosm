@@ -439,6 +439,82 @@ fn two_six_unit_jobs_finish_in_order_and_upkeep_spends_the_same_allowance() {
 }
 
 #[test]
+fn ordered_transport_replays_a_refusal_two_bills_and_a_reload() {
+    use crate::{
+        Command, Session,
+        rules::{Amount, Effect},
+        simulation::Receipt,
+    };
+    let mut g = world();
+    activate(&mut g);
+    let id = grazer(&g);
+    let actor = g.population.lift(id).unwrap();
+    let room = anatomy::room(actor, &g.rules, RESERVE);
+    if room > 0 {
+        anatomy::give(actor, &g.rules, RESERVE, room)
+            .unwrap()
+            .unwrap();
+    }
+    let rent = "body:upkeep-1";
+    let mut blocked = g.rules.processes[rent].clone();
+    blocked.id = "body:blocked".into();
+    blocked.period = None;
+    blocked.effects.push(Effect::Transfer {
+        from: Binding::Actor,
+        to: Binding::Place,
+        account: TISSUE.into(),
+        amount: Amount::Fixed(1_000_000),
+    });
+    g.rules.processes.insert(blocked.id.clone(), blocked);
+    let pay = |s: &mut Session, p: &str| {
+        let reply = s
+            .command(Command::Act {
+                actor: id,
+                target: None,
+                process: p.into(),
+                cause: None,
+            })
+            .unwrap();
+        serde_json::from_str::<Receipt>(&reply).unwrap().accepted()
+    };
+    let mut s = Session::new(g, Execution::Grouped).unwrap();
+    let before = s.sim.matter();
+    assert!(!pay(&mut s, "body:blocked"));
+    assert!(s.sim.state().population.get(id).unwrap().work.is_none());
+    let mut framed = s.sim.clone();
+    framed.frame = Some(Default::default());
+    let place = framed.state().population.get(id).unwrap().place;
+    let stale = framed
+        .stage((id, None), place, None, 1, framed.state().next_action)
+        .unwrap();
+    assert!(framed.fits(&stale));
+    assert!(framed.apply(id, None, rent, None, 1).accepted());
+    assert!(!framed.fits(&stale), "stale allowance must not land");
+    assert!(framed.apply(id, None, rent, None, 1).accepted());
+
+    assert!(pay(&mut s, rent));
+    let mut split = Session::load_json(
+        &serde_json::to_vec(&s.save()).unwrap(),
+        Execution::Individuals,
+    )
+    .unwrap();
+    assert_eq!(s.sim.state_hash(), split.sim.state_hash());
+    assert!(pay(&mut s, rent));
+    assert!(pay(&mut split, rent));
+    assert_eq!(s.sim.matter(), before);
+    let after = s.sim.state().population.get(id).unwrap();
+    assert!(!after.work.as_ref().unwrap().routes.is_empty());
+    assert_eq!(
+        Some(after),
+        framed.state().population.get(id),
+        "reprice inside a pass"
+    );
+    assert_eq!(s.sim.state_hash(), split.sim.state_hash());
+    let replay = Session::load(s.save(), Execution::Individuals).unwrap();
+    assert_eq!(s.sim.state_hash(), replay.sim.state_hash());
+}
+
+#[test]
 fn a_refused_or_planned_bill_does_not_spend_route_capacity() {
     use crate::rules::{Amount, Effect};
     let mut g = world();

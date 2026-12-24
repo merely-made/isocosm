@@ -1063,6 +1063,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/spread/strain.rs`
 - `shared/cosmograph/src/spread/tests.rs`
 - `shared/cosmograph/src/spread/transport.rs`
+- `shared/cosmograph/src/stage/continuity.rs`
 - `shared/cosmograph/src/stage/ecology.rs`
 - `shared/cosmograph/src/stage/goals.rs`
 - `shared/cosmograph/src/stage/graft.rs`
