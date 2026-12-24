@@ -246,7 +246,7 @@ impl BodyFounding {
             dormancy: None,
             spoilage: None,
             repertoire: None,
-            categories: None, guard: None, mutualism: None, detritus: None, nutrients: None,
+            categories: None, guard: None, mutualism: None, detritus: None, nutrients: None, daily: None,
             inherit: false,
             inherited_variation: 0,
             cohort_births: false,

@@ -9,6 +9,14 @@
 
 Not here: the sim's phases and the parked rungs (`sim`); the session layer (`session-network`); the host's GUI layer and mode host (`sim-host`); the place store and lifts (`place-graph-engine`); the playable-loop forager route search (`bodies`, senses).
 
+**2026-12-24 · E6c, built in part.** Places nobody follows settle by the
+day inside Cosmograph, on the session's own cohorts and site stocks
+([daily settlement plan](../../design_docs/2026-12-24_daily_settlement_plan.md)).
+The setting is off by default. The draft's independent advance loop,
+second census and checkpoint are not in the tree; its reading of traits
+and its integer shares are. E6c's unit of work per due process and every
+speed bar here remain targets.
+
 **2026-12-22 · E6c, design.** The population solver is a local draft.
 It has not replaced the session scheduler. E6c defines the shared execution
 boundary; the draft is not the world-time model or a campaign save.
@@ -1330,6 +1338,11 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2026-12-24 · E6c.** Unfollowed places step once a day on the
+  session's cohorts; a followed place leaves the day at the next tick.
+  Model, checks and open points:
+  [daily settlement plan](../../design_docs/2026-12-24_daily_settlement_plan.md).
 
 - **2026-12-22 · E6c.** Case 1432 distinguishes a long-running moment
   from a refused command. Resumption within a pass remains open.

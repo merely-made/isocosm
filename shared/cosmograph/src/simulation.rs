@@ -94,6 +94,8 @@ pub struct State {
     pub pushes: Vec<crate::hunks::Pushed>,
     #[serde(default)]
     pub cells: crate::cells::Cells,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub settled: BTreeSet<Id>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -177,6 +179,7 @@ pub struct Simulation {
     pub(crate) spatial_geometry: crate::spatial::GeometryCache,
     pub(crate) foraging_routes: crate::spatial::foraging::RouteCache,
     pub(crate) birth_bodies: crate::inherit::Cache,
+    pub(crate) daily: crate::population::dynamics::Cache,
 }
 
 impl Simulation {
@@ -223,6 +226,7 @@ impl Simulation {
                 sites: Default::default(),
                 stepped: genesis.started,
             },
+            settled: BTreeSet::new(),
         };
         if let Some(rule) = &genesis.rules.continuity {
             crate::lineage::continuity::initialize(&mut state, rule)?;
@@ -259,6 +263,7 @@ impl Simulation {
             spatial_geometry: Default::default(),
             foraging_routes: Default::default(),
             birth_bodies: Default::default(),
+            daily: Default::default(),
         })
     }
     pub fn state(&self) -> &State {
