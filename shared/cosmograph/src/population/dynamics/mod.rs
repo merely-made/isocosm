@@ -1,5 +1,3 @@
-//! Places nobody is watching settle once a day on the world's own cohorts
-//! and site stocks; watched places stay on the minute scheduler.
 use crate::{
     Result, anatomy, ecology,
     population::{Cohort, Pool},
@@ -27,17 +25,11 @@ mod tests;
 
 pub(crate) static NOWHERE: BTreeSet<Id> = BTreeSet::new();
 
-/// The founding's daily settlement. Absent, every place runs on the minute scheduler.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Daily {
-    /// Ticks between settlements: 1,440 is a day at the one-minute tick.
     pub day: Tick,
-    /// The most groups a settled place keeps; the closest in age merge past it.
     pub groups: u32,
-    /// Members of a line at a place that feeding cannot find. The rules hide nobody, so nought.
     pub refuge: u64,
-    /// Food at which an eater gets half its ask, in thousandths of the ask. Nought: every
-    /// turn at the table bites while food stands, as the rules have it.
     pub search: u32,
 }
 
@@ -56,7 +48,6 @@ impl Daily {
     }
 }
 
-/// What the settlements have done since the simulation was built. Derived, not saved.
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tally {
     pub days: u64,
@@ -74,11 +65,9 @@ pub struct Tally {
     pub recycled: u64,
     pub merged: u64,
     pub over_cap: u64,
-    /// Members a hosted stock entered, and the tissue hosted stocks took from bodies.
     pub entered: u64,
     pub drained: u64,
     pub released: u64,
-    /// Places handed back to the minute scheduler because the day could not read a body there.
     pub refused: u64,
 }
 
@@ -93,14 +82,11 @@ pub(super) enum Life {
 pub(super) struct Uptake {
     light: u64,
     cost: [u64; 4],
-    /// The sample body's lit canopy and the canopy of a full rate: that share of its turns fix.
     fixing: (u64, u64),
     full: u64,
-    /// How the canopy is read, when a fixing share gates the process: projected, and its budget.
     canopy: Option<(bool, u32)>,
 }
 
-/// A gate that closes once enough active members of the named lines stand in the place.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Crowd {
     among: Arc<BTreeSet<Key>>,
@@ -112,7 +98,6 @@ pub(super) struct Biology {
     lineage: Key,
     line: u64,
     tissue: Key,
-    /// Its line keeps a reserve beside its tissue.
     reserve: bool,
     held: u64,
     upkeep: u64,
@@ -124,7 +109,6 @@ pub(super) struct Biology {
     gate: u64,
     child: u64,
     birth: Option<Key>,
-    /// The place condition that scatters its young next door, a chance in a hundred.
     scatter: Option<Key>,
     birth_period: Tick,
     breeds_below: Option<Crowd>,
@@ -143,7 +127,6 @@ pub(super) struct Biology {
     production_period: Tick,
     production: Uptake,
     trade: Uptake,
-    /// Which of fixing, trading and waking wait for a habitable place: [produce, exchange, wake].
     needs_habitable: [bool; 3],
     tuned: Tick,
     exchange: Tick,
@@ -151,7 +134,6 @@ pub(super) struct Biology {
     dung_cap: u64,
     leaves_dung: bool,
     rot: Tick,
-    /// Ticks between its line's decision turns; one when the line decides every tick.
     decides: Tick,
 }
 
@@ -163,8 +145,6 @@ pub(super) struct Ground {
     dung: u64,
 }
 
-/// A member's mood as the rules' needs give it: what its body shows whatever it holds, and
-/// the weight of each need that presses while it holds less than a threshold.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Mood {
     base: i64,
@@ -177,7 +157,6 @@ impl Mood {
     }
 }
 
-/// What one cohort's body says of it, kept while the body is unchanged.
 #[derive(Clone, Debug)]
 pub(super) struct Seen {
     body: Weak<Entity>,
@@ -185,13 +164,9 @@ pub(super) struct Seen {
     life: Life,
     held: u64,
     room: u64,
-    /// The share of a member's tissue one bite reaches, as a ratio.
     bite: [u64; 2],
-    /// Its lit canopy at each holding of tissue; none when no canopy gates its fixing.
     lit: Option<Arc<Canopy>>,
     mood: Mood,
-    /// The body apart from what it holds and when it was born. Like bodies join freely;
-    /// its line and branch are the kind no join crosses.
     bare: Arc<Entity>,
 }
 
@@ -209,11 +184,8 @@ pub(super) struct Plan {
     index: BTreeMap<compile::FormKey, usize>,
     links: BTreeMap<(usize, usize), [u64; 2]>,
     partners: BTreeMap<(usize, usize), bool>,
-    /// The mood below which a member may cross to a neighbouring place; none when the rules hold no move.
     motive: Option<i64>,
-    /// The rules' moves, in the order the scheduler weighs them.
     moves: Vec<compile::Move>,
-    /// The canopy curve of each body as laid out, by what a canopy and a lay read of it.
     canopies: BTreeMap<compile::Laid, Arc<Canopy>>,
 }
 
@@ -222,12 +194,10 @@ pub struct Cache {
     plan: Option<std::result::Result<Plan, String>>,
     seen: HashMap<usize, Seen>,
     tally: Tally,
-    /// Why each place the day could not read stayed on the minute scheduler at the last boundary.
     unread: BTreeMap<Id, String>,
 }
 
 impl Simulation {
-    /// Why this world's places cannot settle by the day, if they cannot.
     pub fn daily_refusal(&mut self) -> Option<String> {
         self.genesis.rules.daily?;
         let genesis = Arc::clone(&self.genesis);
@@ -238,12 +208,10 @@ impl Simulation {
         self.daily.tally
     }
 
-    /// The places the last day boundary left on the minute scheduler unread, and why.
     pub fn daily_unread(&self) -> &BTreeMap<Id, String> {
         &self.daily.unread
     }
 
-    /// What the day has read so far: one line per body shape met and per food link among them.
     pub fn daily_readout(&self) -> Vec<String> {
         let Some(Ok(plan)) = &self.daily.plan else { return Vec::new() };
         let mut out: Vec<String> = plan.forms.iter().enumerate().map(|(i, b)| format!("{i}: {b:?}")).collect();
@@ -267,8 +235,6 @@ impl Simulation {
         now.checked_add(day - since % day)
     }
 
-    /// The places someone is following, as far as the cheap indices say: where a followed
-    /// or posed life stands, and what an open window examines or pins.
     fn followed(&self) -> BTreeSet<Id> {
         let s = &self.state;
         let mut ids: BTreeSet<Id> = s.roots.clone();
@@ -281,8 +247,6 @@ impl Simulation {
         places
     }
 
-    /// The places that stay on the minute scheduler: followed ones, and those holding an
-    /// authored, directing or participant body.
     fn minute_places(&self) -> BTreeSet<Id> {
         let mut places = self.followed();
         for g in self.state.population.groups.values() {
@@ -297,7 +261,6 @@ impl Simulation {
         places
     }
 
-    /// Nothing is left for the minute scheduler: every place is settled and nobody is on the road.
     pub(crate) fn quiet(&mut self) -> bool {
         if self.genesis.rules.daily.is_none() || self.state.settled.len() != self.state.sites.len()
             || self.state.settled.is_empty()
@@ -309,24 +272,19 @@ impl Simulation {
             && self.state.population.groups.values().all(|g| g.entity.journey.is_none())
     }
 
-    /// The last day boundary at or before now.
     fn day_began(&self, daily: Daily) -> Tick {
         let now = self.state.tick;
         now - now.saturating_sub(self.genesis.started) % daily.day.max(1)
     }
 
-    /// A settled place someone began to follow goes back to the minute scheduler.
     pub(crate) fn release_watched(&mut self) -> Result<()> {
         if self.state.settled.is_empty() {
             return Ok(());
         }
-        // A particular life that walked in takes the place off the day as surely as a follower.
         let turned: Vec<Id> = self.minute_places().intersection(&self.state.settled).copied().collect();
         self.leave_day(&turned)
     }
 
-    /// Places leave the day: each is settled for the part of the day it has stood, then its
-    /// groups become bodies holding their own shares.
     fn leave_day(&mut self, places: &[Id]) -> Result<()> {
         let Some(daily) = self.genesis.rules.daily.filter(|_| !places.is_empty()) else { return Ok(()) };
         let from = self.day_began(daily);
@@ -339,9 +297,6 @@ impl Simulation {
         self.unsettle(&left)
     }
 
-    /// At a day boundary: the settled places step one day, watched ones leave, and every
-    /// unwatched place the day can read is settled from here on. At the world's first tick
-    /// places are only admitted.
     pub(crate) fn settle_day(&mut self) -> Result<()> {
         let Some(daily) = self.genesis.rules.daily else { return Ok(()) };
         let Some(since) = self.state.tick.checked_sub(self.genesis.started) else { return Ok(()) };

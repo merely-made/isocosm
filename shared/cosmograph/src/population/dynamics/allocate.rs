@@ -21,7 +21,6 @@ pub(super) fn mix(mut x: u64) -> u64 {
     x ^ (x >> 31)
 }
 
-/// `n * part / of`, the remainder settled by one draw on `key`.
 #[inline]
 pub(super) fn fraction(n: u64, part: u64, of: u64, key: u64) -> u64 {
     if n == 0 || part == 0 || of == 0 {
@@ -36,7 +35,6 @@ pub(super) fn fraction(n: u64, part: u64, of: u64, key: u64) -> u64 {
 
 const UNIT: u128 = 1_000_000_000_000;
 
-/// The members of `n` that a per-turn chance of `per_million` reaches in `times` turns.
 pub(super) fn reached(n: u64, per_million: u64, times: u64, key: u64) -> u64 {
     if n == 0 || per_million == 0 || times == 0 {
         return 0;

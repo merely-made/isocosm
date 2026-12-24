@@ -14,7 +14,6 @@ const SOIL: &str = "world:soil";
 
 type Taken = (Key, u64, Vec<(PartId, u64)>);
 
-/// A stock's share by a rule's ratio: a unit at least, and no more than is held.
 pub(crate) fn share(held: u64, [n, d]: [u32; 2]) -> u64 {
     if n == 0 {
         return 0;
@@ -176,7 +175,6 @@ fn holders(host: Id, n: u64, parts: &[(PartId, u64)]) -> Vec<(Holder, u64)> {
     }
 }
 
-/// A stock in a place settled by the day takes its turns there, with the day.
 fn asleep(state: &State, at: Substrate) -> bool {
     let settled = &state.settled;
     !settled.is_empty()

@@ -1,4 +1,3 @@
-//! Places settled by the day, through the public surface: saves, replays and both execution modes.
 use cosmograph::{
     Execution, Founding, Session,
     history::Command,
@@ -19,7 +18,6 @@ fn session(seed: u64, daily: Daily, mode: Execution) -> Session {
     Session::new(founding(seed, daily).generate().unwrap(), mode).unwrap()
 }
 
-/// A living body of the ecology standing in a settled place.
 fn resident(s: &Session) -> Id {
     let settled = s.sim.settled_places();
     let groups = &s.sim.state().population.groups;

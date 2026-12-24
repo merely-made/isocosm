@@ -11,21 +11,32 @@ From `shared/cosmograph`:
 
 - `cargo test --offline --lib population::dynamics` passed 44 tests.
   `cargo test --offline --test settled_days` passed four.
-- The crate's whole suite, `cargo test --offline`, ran on the build
-  before the `day/fates.rs` change described below: of 966 unit tests
-  922 passed, 36 are ignored, five failed and three did not finish; of
-  110 integration programs the first 58 ran, and 54 passed. A second
-  run on this build was under way when this was written.
-- Four of those programs and five unit tests fail, and fail the same on
-  `56966f69` without this change, built from an export of that commit:
-  `exact_memo` (four tests), `foreground_1080` (four), `frame_tier` (one)
-  and `generated_spatial_889` (one) give the same panics and the same
-  left and right values in both trees, and so do
+- The crate's whole suite on `0d03c48d`: every test program built by
+  `cargo test --offline --no-run` and run on its own under a time limit
+  of twenty minutes, ninety for the unit tests. None reached its limit.
+  Of 967 unit tests 921 passed, 36 are ignored, seven failed and three
+  were left out (below). In the 110 integration programs and the three
+  binaries 664 tests passed, 41 are ignored, 13 failed in seven programs
+  and three were left out. `cargo test --offline --doc` finished without
+  error. A run on the build before the `day/fates.rs` change described
+  below was recorded here as five unit failures; it had the same seven.
+- All twenty failures fail the same on `56966f69` without this change,
+  built from an export of that commit, with the same panics and the
+  same left and right values in both trees: `exact_memo` (four tests),
+  `foreground_1080` (four), `frame_tier` (one), `generated_spatial_889`
+  (one), `sim` (`a_refused_advance_puts_back_everything_it_changed`),
+  `site_store` (`the_sims_stored_volume_is_the_replayed_volume`),
+  `upkeep_rate`
+  (`every_living_body_pays_upkeep_and_every_producer_grows_at_its_period`,
+  3,152 of 3,304 due producers growing in both), and the unit tests
   `cells::tests::a_world_that_declares_no_flow_or_burn_holds_no_cell_and_hashes_as_before`,
   `directing::interim::reproduction::pre958_seed9_genesis_digest_is_preserved`,
   `directing::learning_tests::cohorts::an_advance_refused_part_way_puts_what_was_learned_back`,
-  `directing::tier_tests::spatial_boundaries_share_the_work_limit_and_rollback`
-  and `ecology::categories_meal_tests::soft_tissue_is_eaten_as_before`.
+  `directing::tier_tests::spatial_boundaries_share_the_work_limit_and_rollback`,
+  `ecology::categories_meal_tests::soft_tissue_is_eaten_as_before`,
+  `spatial::handback_tests::an_accepted_handback_ends_the_journey_a_refused_one_keeps_it`
+  and
+  `spatial::handback_tests::under_the_rule_the_tick_asks_for_no_walk_of_a_body_in_view`.
 - Six tests were left out because they do not finish: three of
   `dormancy_flat_tests` that found the world with the rule unset (two
   hours on this change, 24 minutes on `56966f69`, neither to an end) and
@@ -39,16 +50,19 @@ From `shared/cosmograph`:
   (`compile/traits.rs` `biology`, `day/fates.rs` `fates`, `day/growth.rs`
   `growth`), as it does of 71 others in the crate.
 - From `cosmograph-host`, `cargo check --offline --all-targets --features
-  fixtures,society` finished without error, on the build before the
-  last lint edits to `day.rs`, `tests/day.rs` and the example.
+  fixtures,society` finished without error on `0d03c48d`.
 - From `mesocosm`, `cargo check --offline --all-targets -p
   mesocosm-runtime -p mesocosm-phenotype`; from `eponym`, the same for
   `eponym-motion` and `eponym-play`; from `shared/cosmograph-overlay`,
   `cargo check --offline --all-targets`: each finished without error.
 
-`examples/daily_days.rs`, built `--release`; its header gives the
-arguments by position. Each world is `Founding::starter(seed)` with
-`real_time`, and the example asserts the world's matter at every print.
+`examples/daily_days.rs`, built `--release`. Its arguments by position,
+each optional: seed (1403), ticks in a day step (1440), days (30), days
+between prints (5), group cap (48), real-time rates on (1), daily
+settlement on (1), ticks per advance (60), individuals mode (0), refuge
+(0), search (0), print what the day read (0), lives to follow (0). Each
+world is `Founding::starter(seed)`, and the example asserts the world's
+matter at every print.
 
 - Sixteen days on seeds 1403, 42, 2026, 99 and 7. By the day,
   `<seed> 1440 16 1 48 1 1 60`: 489, 462, 324, 41 and 27 living, with 14,
@@ -134,6 +148,17 @@ The thinning under real-time rates:
   365` gave the plan's table (Findings, where the matter goes); `7 0 22
   2` is seed 7 by the minute; `7 1440 22 22 1` and `7 60 22 22 1` list
   each place's ground and the bodies standing there on day 22.
+- Two return rules for hosted stocks behind an environment switch in a
+  scratch copy of `population/dynamics/hosting.rs`; the patch is with
+  the instruments. `daily_days <seed> 1440 1095 365 48 1 1 1440` under
+  neither, each and both gave the plan's table (Findings, a trial
+  return).
+- Seed 99 at the rates as founded, by the minute, `99 5 360 30 48 0 0
+  5`: lines 0, 1 and 2 hold 5, 26 and 26 members at the start, none, 1
+  and 26 at tick 150, and line 1 stands alone from tick 600 with 80
+  members at tick 1,800. `99 5 1 1 48 0 1 5 0 0 0 1` and `99 1440 1 1 48
+  1 1 1440 0 0 0 1` print each body's periods under the two sets of
+  rates.
 
 From the repository root, in a clone at `56966f69` with the change
 staged: `house line-ceiling` over the staged files, `house decisions
@@ -160,3 +185,14 @@ and `eponym-client`. The change adds four public fields
 alters no public item. Those seven crates build a `Founding` twelve
 times, each with a rest, and build no `Rules` or `State`. `prek run
 --all-files` was not run whole; its steps are the checks above.
+
+After `0d03c48d` the comments were taken out of the change's source
+files, 302 lines with nothing else in the diff, and its 22 new files
+were listed in `SOURCE-NOTICES.md`. On that tree, from
+`shared/cosmograph`: `cargo test --offline --lib population::dynamics`
+passed 44 tests and `--test settled_days` four; `cargo clippy --offline
+--all-targets` finished without error, with the same three warnings in
+the new files; sixteen days of seeds 1403 and 7 by the day end at 489
+and 27 living with 14 and 11 lines, as before. `house line-ceiling`,
+`house decisions regen --stage` and `house decisions check` passed on
+it. The whole suite was not run again on it.

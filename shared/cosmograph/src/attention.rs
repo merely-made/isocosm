@@ -115,7 +115,6 @@ impl Windows {
         self.released.iter().filter(|(_, until)| **until > tick).map(|(id, _)| *id).collect()
     }
 
-    /// The places some open window examines or pins.
     pub(crate) fn places(&self, locations: &BTreeMap<Id, crate::schema::Location>) -> BTreeSet<Id> {
         let within = |id: &Id| locations.get(id).into_iter().flat_map(|l| l.sites.iter().copied());
         let mut places = BTreeSet::new();

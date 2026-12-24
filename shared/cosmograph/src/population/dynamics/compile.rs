@@ -12,13 +12,10 @@ const PER_LINEAGE: [&str; 15] = [
     "ecology:wake-", "ecology:rot-", "guard:rent-", "detritus:eat-", "nutrients:tuned-", "mutualism:exchange-",
 ];
 
-/// What a body's canopy and the laying of its tissue read: its line, traits, document and parts.
-/// Where it stands and what it remembers are no part of it, so a body that crosses keeps its curve.
 pub(super) type Laid = (Key, BTreeSet<Key>, Option<crate::schema::BodyDocument>, BTreeMap<PartId, Arc<crate::schema::Part>>);
 
 type PartKey = (Option<IntakePort>, Vec<(Key, u32)>, Vec<Key>, Vec<Key>, Vec<Key>, bool);
 
-/// What a body's daily rates depend on, apart from how much it holds.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct FormKey {
     lineage: Key,
@@ -53,7 +50,6 @@ pub(super) fn tissue(e: &Entity) -> Option<Key> {
     traits::index(e).ok().map(|i| format!("matter:{i}-0"))
 }
 
-/// The body apart from what it holds and when it was born.
 fn bare(e: &Entity) -> Arc<Entity> {
     let mut bare = e.clone();
     bare.accounts.clear();
@@ -109,8 +105,6 @@ fn travels(p: &Process) -> bool {
         && p.effects.iter().all(Effect::travels)
 }
 
-/// One of the rules' moves: the choice's name, the step it takes, the named place it starts
-/// from, and the ticks of a member's age between its turns where its route does not say.
 #[derive(Clone, Debug)]
 pub(super) struct Move {
     name: Key,
@@ -125,12 +119,10 @@ impl Move {
             Query::Condition { key, .. } if key.starts_with("site:") => Some(key.clone()),
             _ => None,
         });
-        // A crossing by a side comes due by its route's travel time, any other move by its own period.
         let crossing = p.period == Some(1) && matches!(p.effects.as_slice(), [Effect::Cross { .. }]);
         Self { name: id.clone(), step: p.effects[0].clone(), origin, every: (!crossing).then(|| p.period.unwrap_or(1)) }
     }
 
-    /// The way this move opens out of a place, as the scheduler reads it there.
     pub(super) fn way(&self, site: &Site) -> Option<Way> {
         if self.origin.as_ref().is_some_and(|key| site.conditions.get(key).copied().unwrap_or(0) < 1) {
             return None;
@@ -230,7 +222,6 @@ pub(super) fn plan(g: &Genesis) -> std::result::Result<Plan, String> {
 }
 
 impl Plan {
-    /// Drops the forms read so far; they are read again as bodies are met.
     pub(super) fn forget(&mut self) {
         self.forms.clear();
         self.samples.clear();
@@ -239,7 +230,6 @@ impl Plan {
         self.partners.clear();
     }
 
-    /// The cohort's form, life and holdings, read once per body.
     pub(super) fn see(
         &mut self,
         seen: &mut HashMap<usize, Seen>,
@@ -255,7 +245,6 @@ impl Plan {
         {
             return Ok(Some(s.clone()));
         }
-        // The ground is the place itself, and a particular life lives by the minute: neither is a row.
         let particular = crate::directing::is_participant(e) || (e.alive && (e.authored.is_some() || e.method == Method::Normative));
         if e.kingdom == "kingdom:world" || particular {
             return Ok(None);
@@ -284,7 +273,6 @@ impl Plan {
             (true, true) => Life::Dormant,
             (true, false) => Life::Active,
         };
-        // A bite takes one part, drawn by what the parts hold; a body without parts is bitten whole.
         let bite = match anatomy::bite_spread(e, rules) {
             None => [1, 1],
             Some((squares, sum)) => {
@@ -316,7 +304,6 @@ impl Plan {
         Ok(Some(s))
     }
 
-    /// Feeding weights and partnerships among the forms met at one place.
     pub(super) fn relate(&mut self, rules: &Rules, lineages: &BTreeMap<Key, Lineage>, forms: &[usize]) -> Result<()> {
         for &a in forms {
             for &b in forms {
@@ -334,7 +321,6 @@ impl Plan {
     }
 }
 
-/// Refuses the per-kind processes whose effects the day cannot count.
 fn shape(id: &str, p: &Process, rates: &mut BTreeSet<[u64; 2]>) -> std::result::Result<(), String> {
     use crate::rules::{Amount, Expr};
     let no = || Err(format!("{id} has no daily form"));

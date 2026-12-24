@@ -1,10 +1,3 @@
-//! Runs a starter world by the day and prints a census at intervals: cohorts, living and dead
-//! members, lines alive, places settled, the time the last day took and the day step's tally.
-//!
-//! Arguments by position, each optional: seed (1403), ticks in a day (1440), days (30), days
-//! between prints (5), group cap (48), real-time rates on (1), daily settlement on (1), ticks
-//! per advance (60), individuals mode (0), refuge (0), search (0), print what the day read (0),
-//! lives to follow (0).
 use cosmograph::{Execution, Founding, Simulation, population::dynamics::Daily};
 use std::{collections::BTreeMap, time::Instant};
 
@@ -36,7 +29,6 @@ fn main() {
         let alive = lines.values().filter(|n| n[0] > 0).count();
         (cohorts, living, dead, alive, lines.len())
     };
-    // Living members of each numbered line, in order.
     let by_line = |sim: &Simulation| -> String {
         let mut lines: BTreeMap<u32, u64> = BTreeMap::new();
         for g in sim.state().population.groups.values().filter(|g| g.entity.alive) {
@@ -51,7 +43,6 @@ fn main() {
     let special = sim.state().population.groups.values().filter(|g| g.entity.authored.is_some() || g.entity.kingdom == "kingdom:participant").count();
     println!("authored or participant cohorts {special}, buffer {}", sim.genesis().rules.collection_buffer);
     let step = arg(8, 60).clamp(1, day);
-    // Follow this many lives, each the first living member of a different place.
     let mut seen = std::collections::BTreeSet::new();
     let follow: Vec<u64> = sim
         .state()

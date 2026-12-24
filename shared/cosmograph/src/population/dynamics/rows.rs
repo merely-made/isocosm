@@ -1,6 +1,5 @@
 use super::*;
 
-/// One cohort at a settled place, as the day's arithmetic sees it.
 #[derive(Clone, Debug)]
 pub(super) struct Row {
     pub first: Id,
@@ -8,34 +7,24 @@ pub(super) struct Row {
     pub form: usize,
     pub life: Life,
     pub born: Tick,
-    /// The tick after which the row has stood here unstepped: the window's start, or its arrival.
     pub from: Tick,
-    /// Tissue one member's body holds, and how much more it has room for.
     pub held: u64,
     pub room: u64,
-    /// The share of a member's tissue one bite reaches, as a ratio.
     pub bite: [u64; 2],
-    /// A member's lit canopy at each holding of tissue; none when the kind's own rate stands.
     pub lit: Option<Arc<Canopy>>,
     pub mood: Mood,
-    /// Bites its members take in the window, and what they eat by them.
     pub turns: u64,
     pub meal: u64,
-    /// Tissue the whole row holds: bodies and pool together.
     pub matter: u64,
-    /// Someone points at a member, so the row is neither merged nor dropped.
     pub pinned: bool,
     pub gain: u64,
-    /// Tissue taken from the row today: eaten by others or given to a partner.
     pub lost: u64,
     pub dead: u64,
     pub dead_matter: u64,
     pub woke: u64,
     pub woke_matter: u64,
-    /// Members that crossed to a neighbouring place, and the tissue they carry: place, members, tissue.
     pub left: Vec<(Id, u64, u64)>,
     pub young: u64,
-    /// Of the young, those scattered to neighbouring places: place and young.
     pub sown: Vec<(Id, u64)>,
     pub husk: bool,
     pub was: (u64, u64),
@@ -46,8 +35,6 @@ impl Row {
         self.count.saturating_mul(self.held.saturating_add(self.room))
     }
 
-    /// What one bite takes from a member, in thousandths of a unit: its share of what the
-    /// member holds now, and a whole unit at least.
     pub(super) fn bitten(&self) -> u64 {
         if self.count == 0 || self.matter == 0 {
             return 0;
@@ -57,12 +44,10 @@ impl Row {
         u64::try_from(each * u128::from(part) / u128::from(of.max(1))).unwrap_or(u64::MAX).max(1000)
     }
 
-    /// Members holding at least `threshold` each, the tissue spread evenly.
     pub(super) fn holding(&self, threshold: u64) -> u64 {
         holding(self.count, self.matter, threshold)
     }
 
-    /// Members that crossed away, and the tissue they carry.
     #[cfg(test)]
     pub(super) fn gone(&self) -> (u64, u64) {
         self.left.iter().fold((0, 0), |(n, m), (_, members, matter)| (n + members, m + matter))
@@ -80,7 +65,6 @@ pub(super) fn holding(count: u64, matter: u64, threshold: u64) -> u64 {
     matter.saturating_sub(count.saturating_mul(threshold - 1)).min(count)
 }
 
-/// The cohorts standing at each place, by their first identity.
 pub(super) fn residents(sim: &Simulation) -> BTreeMap<Id, Vec<Id>> {
     let mut at: BTreeMap<Id, Vec<Id>> = BTreeMap::new();
     for (&first, g) in &sim.state.population.groups {

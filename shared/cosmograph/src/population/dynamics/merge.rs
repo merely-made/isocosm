@@ -3,30 +3,25 @@ use crate::anatomy::books;
 
 struct Stand {
     firsts: Vec<(Id, u64)>,
-    /// The body apart from its holdings and birth; the largest member group's, once groups join.
     bare: Arc<Entity>,
     life: Life,
     born: Tick,
     count: u64,
     lead: u64,
     pinned: bool,
-    /// The hosted stocks its members hold some of, by guest.
     carries: Vec<usize>,
 }
 
 impl Stand {
-    /// One line and branch in one state of life, and nobody points at a member.
     fn joins(&self, other: &Self) -> bool {
         let (a, b) = (&self.bare, &other.bare);
         !self.pinned && !other.pinned && self.life == other.life && a.lineage == b.lineage && a.branch() == b.branch()
     }
 
-    /// The same body apart from what it holds and when it was born, carrying the same stocks.
     fn alike(&self, other: &Self) -> bool {
         self.joins(other) && self.carries == other.carries && (Arc::ptr_eq(&self.bare, &other.bare) || self.bare == other.bare)
     }
 
-    /// Line, branch and state of life, then `rest`: the order the joins walk.
     fn order(&self, other: &Self, rest: impl Fn(&Self, &Self) -> std::cmp::Ordering) -> std::cmp::Ordering {
         let (a, b) = (&self.bare, &other.bare);
         (a.lineage.cmp(&b.lineage))
@@ -48,7 +43,6 @@ impl Stand {
     }
 }
 
-/// Joins the neighbours closest in age that `may` join until `cap` stand; false if some could not.
 fn close(stands: &mut Vec<Stand>, cap: usize, may: impl Fn(&Stand, &Stand) -> bool) -> bool {
     while stands.len() > cap {
         let closest = (1..stands.len())
@@ -62,9 +56,6 @@ fn close(stands: &mut Vec<Stand>, cap: usize, may: impl Fn(&Stand, &Stand) -> bo
 }
 
 impl Simulation {
-    /// Holds a settled place to its group cap. Like bodies born together always join. Past the cap
-    /// the closest in age join: like bodies first, then unlike bodies of one line and branch, where
-    /// one body drawn by head count stands for all. Lines and branches never join each other.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn cap(
         &mut self,
@@ -125,7 +116,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Joins cohorts under one body; the pool carries what the others held beyond it.
     fn fuse(&mut self, firsts: &[(Id, u64)], lead: usize, born: Tick) -> Result<()> {
         let population = &self.state.population;
         let mut body = Arc::clone(&population.groups[&firsts[lead].0].entity);

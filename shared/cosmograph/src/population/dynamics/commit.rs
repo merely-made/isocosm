@@ -16,15 +16,12 @@ pub(super) fn set(ledger: &mut crate::schema::Ledger, key: &str, was: u64, now: 
     }
 }
 
-/// What the spans of one stepping share.
 struct Stepping {
     daily: Daily,
-    /// The tick the window opens after, and the tick each place has since been stepped to.
     from: Tick,
     stood: BTreeMap<Id, Tick>,
     pinned: BTreeSet<Id>,
     guests: Vec<Guest>,
-    /// Bodies the world still has room for.
     room: u64,
 }
 
@@ -40,10 +37,6 @@ impl Simulation {
         self.state.population.groups.insert(first, group);
     }
 
-    /// Steps each of `places` across the ticks after `from` up to now, on the cohorts and stocks
-    /// standing there. A place a hosted stock stirs is stepped from one of the stocks' turns to
-    /// the next, so each turn meets the bodies as they then stand; every other place takes the
-    /// window whole.
     pub(super) fn step_places(&mut self, daily: Daily, places: &[Id], from: Tick, cache: &mut Cache) -> Result<()> {
         let now = self.state.tick;
         if places.is_empty() || now <= from {
@@ -54,7 +47,6 @@ impl Simulation {
             plan.forget();
             cache.seen.clear();
         }
-        // Both execution modes read the same groups: adjacent like bodies stand together.
         let roots = self.kept();
         match &mut self.journal {
             Some(j) => self.state.population.restrict_logged(&roots, &mut |first, was| j.group(first, was)),
@@ -73,7 +65,6 @@ impl Simulation {
         };
         let mut done = Ok(());
         for end in stops.into_iter().chain([now]) {
-            // Each span is stepped as the day stood at its end.
             self.state.tick = end;
             done = self.step_span(places, &mut stepping, end == now, cache);
             if done.is_ok() && turn.is_some_and(|every| end % every == 0) {
@@ -87,8 +78,6 @@ impl Simulation {
         done
     }
 
-    /// One span of the window, up to now, for the places due it: every place as the window
-    /// closes, and before that those a hosted stock stirs.
     fn step_span(&mut self, places: &[Id], stepping: &mut Stepping, last: bool, cache: &mut Cache) -> Result<()> {
         let genesis = Arc::clone(&self.genesis);
         let rules = &genesis.rules;
@@ -98,7 +87,6 @@ impl Simulation {
         let Stepping { daily, pinned, guests, stood, room, .. } = stepping;
         let seed = genesis.dynamics_seed();
         let mut at = rows::residents(self);
-        // The sun credits each tick its process fires, as the minute scheduler would have called it.
         let every = plan.sun_every.max(1);
         let mut credits: Vec<(Tick, u64)> = Vec::new();
         for &site in places {
@@ -119,7 +107,6 @@ impl Simulation {
                     credit
                 },
             };
-            // A body the day cannot read sends its place back to the minute scheduler as it stands.
             let mut rows = match self.read_place(plan, seen, &firsts, pinned, from) {
                 Ok(rows) => rows,
                 Err(why) => {
@@ -161,7 +148,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// The hosted stocks' turn at this tick, in each place where one has a turn to take.
     fn turn_places(&mut self, places: &[Id], guests: &[Guest], cache: &mut Cache) -> Result<()> {
         let Cache { plan, seen, tally, unread } = cache;
         let Some(Ok(plan)) = plan.as_mut() else { return Err("the world has no daily plan".into()) };
@@ -171,7 +157,6 @@ impl Simulation {
             if !self.state.settled.contains(&site) {
                 continue;
             }
-            // A stock beside a body the day cannot read sends the place back as it stands.
             if let Err(why) = self.host_turn(plan, seen, guests, site, &firsts, tally) {
                 self.unsettle(&[site])?;
                 tally.refused += 1;
@@ -181,7 +166,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Settles every place off the minute scheduler's hands that the day can read.
     pub(super) fn admit_places(&mut self, watched: &BTreeSet<Id>, cache: &mut Cache) -> Result<()> {
         let Cache { plan, seen, unread, .. } = cache;
         let Some(Ok(plan)) = plan.as_mut() else { return Err("the world has no daily plan".into()) };
@@ -206,7 +190,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// The rows standing at a place and the links among their forms, or why the day cannot read them.
     fn read_place(
         &self,
         plan: &mut Plan,
@@ -249,10 +232,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// Writes each changed row back as cohorts; returns those standing here and the husk matter
-    /// owed to the soil. Each part holds its own share of the pool, and the dead keep their
-    /// hosted stocks until the stocks' next turn. Those who land in a place on the minute
-    /// scheduler arrive as bodies holding their own share.
     fn write_rows(&mut self, rows: &[Row], plan: &Plan, guests: &[Guest]) -> Result<(Vec<Id>, u64)> {
         let genesis = Arc::clone(&self.genesis);
         let rules = &genesis.rules;
@@ -277,7 +256,6 @@ impl Simulation {
                     let pooled: i128 = g.pool.iter().filter(|(k, _)| matter(rules, k)).map(|(_, v)| *v).sum();
                     let left = mass(&own, rules) as i128 * i128::from(g.count) + pooled;
                     husks += u128::try_from(left).map_err(|_| "a husk owes matter")?;
-                    // A husk still holding a hosted stock lies until the stock's turn frees it.
                     let stocks: Pool = guests.iter().filter_map(|guest| Some((guest.key.clone(), *g.pool.get(&guest.key)?))).collect();
                     if plain && stocks.is_empty() && !r.pinned {
                         continue;
@@ -351,8 +329,6 @@ impl Simulation {
         Ok((standing, u64::try_from(husks).map_err(|_| "husk overflow")?))
     }
 
-    /// One cohort of newborns from one parent body, each provisioned with the birth's tissue,
-    /// at home or in the neighbouring place they were sown into.
     fn bear(&mut self, parent: &Entity, b: &Biology, young: u64, to: Option<Id>) -> Result<Id> {
         let genesis = Arc::clone(&self.genesis);
         let rules = &genesis.rules;
@@ -403,7 +379,6 @@ impl Simulation {
         Ok(first)
     }
 
-    /// Settled places go back to the minute scheduler with each body holding its own share.
     pub(super) fn unsettle(&mut self, sites: &[Id]) -> Result<()> {
         if sites.is_empty() {
             return Ok(());

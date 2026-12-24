@@ -5,10 +5,8 @@ fn lives(e: &Entity) -> bool {
     e.kingdom != "kingdom:world" && !crate::directing::is_participant(e)
 }
 
-/// The ticks between two hosting turns of a starter world at real-time rates.
 const TURN: Tick = 432;
 
-/// What each place's ground holds of each hosted stock, and how many living members carry it there.
 fn hosted(sim: &Simulation) -> BTreeMap<(Id, Key), (u64, u64, u64)> {
     let keys: Vec<Key> = sim.state.spreads.identities.iter().filter(|i| matches!(i, Identity::Surface(_))).map(Identity::key).collect();
     let mut out: BTreeMap<(Id, Key), (u64, u64, u64)> = BTreeMap::new();
@@ -22,7 +20,6 @@ fn hosted(sim: &Simulation) -> BTreeMap<(Id, Key), (u64, u64, u64)> {
         for key in &keys {
             let stock = hosting::held(g, key).unwrap();
             let own = g.entity.accounts.get(key).copied().unwrap_or(0);
-            // A settled cohort's stock lies over its members; a body by the minute holds its own.
             let carriers = if g.pool.contains_key(key) { g.count.min(stock) } else if own > 0 { g.count } else { 0 };
             let slot = out.entry((site, key.clone())).or_default();
             (slot.1, slot.2) = (slot.1 + carriers, slot.2 + stock);
@@ -36,7 +33,6 @@ fn worlds(seed: u64) -> (Simulation, Simulation) {
     let mut founding = Founding::starter(seed);
     founding.real_time = true;
     let minute = Simulation::new(founding.generate().unwrap(), Execution::Grouped).unwrap();
-    // Any window as long as the turn's period holds exactly one turn.
     assert_eq!(day.genesis.rules.hosting.as_ref().map(|h| h.period), Some(TURN));
     (day, minute)
 }
@@ -61,7 +57,6 @@ fn a_stock_entering_some_of_a_group_leaves_the_rest_clean() {
     let rule = sim.genesis.rules.hosting.clone().unwrap();
     let has = |sim: &Simulation, key: &Key, gene: &Key| sim.state.lineages[key].traits.contains(gene);
     let key = sim.state.spreads.identities.iter().map(Identity::key).find(|k| has(&sim, k, &rule.enter)).expect("a stock that enters bodies");
-    // The groups of several members, and how many bodies a stock reaches before each.
     let host = |e: &Entity| e.alive && lives(e);
     let mut groups: Vec<(Id, Id, u64, u64)> = Vec::new();
     for (site, firsts) in rows::residents(&sim) {
@@ -74,7 +69,6 @@ fn a_stock_entering_some_of_a_group_leaves_the_rest_clean() {
             before += if host(&g.entity) { g.count } else { 0 };
         }
     }
-    // The bodies a stock reaches by the rule's own shares, and one that runs out inside a group.
     let reached = |stock: u64| {
         let mut left = stock + if has(&sim, &key, &rule.rot) { hosting::share(stock, rule.take) } else { 0 };
         let mut bodies = 0;
@@ -113,7 +107,6 @@ fn the_dead_give_their_stocks_back_at_the_stocks_next_turn() {
     let mut sim = starter(7, Daily::default());
     let held = sim.matter();
     let keys: Vec<Key> = sim.state.spreads.identities.iter().map(Identity::key).collect();
-    // The dead members still holding a stock, by identity.
     let holding = |sim: &Simulation| -> BTreeSet<Id> {
         let dead = sim.state.population.groups.iter().filter(|(_, g)| !g.entity.alive);
         dead.filter(|(_, g)| keys.iter().any(|key| hosting::held(g, key).unwrap() > 0)).flat_map(|(first, g)| *first..*first + g.count).collect()
@@ -136,7 +129,6 @@ fn a_stock_that_leaks_into_a_reserve_sends_its_place_back_to_the_minute_schedule
     let rule = sim.genesis.rules.hosting.clone().unwrap();
     let key = sim.state.spreads.identities.iter().map(Identity::key).next().expect("a hosted stock");
     assert!(sim.guests().iter().all(|g| !g.leaks()), "a world that founds no reserve has no leak to step");
-    // The stock leaks and does nothing else, and stands in one living body whose line keeps a reserve.
     sim.state.lineages.get_mut(&key).unwrap().traits = [rule.leak.clone()].into();
     let host = |e: &Entity| e.alive && lives(e) && e.lineage != key;
     let (site, first) = rows::residents(&sim)
@@ -149,7 +141,6 @@ fn a_stock_that_leaks_into_a_reserve_sends_its_place_back_to_the_minute_schedule
     let group = sim.state.population.groups.get_mut(&first).unwrap();
     Arc::make_mut(&mut group.entity).accounts.insert(key.clone(), 4);
     for (id, s) in &mut sim.state.sites {
-        // The stock stands nowhere but in that body.
         let lay = s.accounts.remove(&key).unwrap_or(0);
         *s.accounts.get_mut("world:soil").unwrap() += lay;
         if *id == site {

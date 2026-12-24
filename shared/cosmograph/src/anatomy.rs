@@ -365,9 +365,6 @@ pub fn exposed(e: &Entity, id: PartId) -> bool {
     }
 }
 
-/// How a bite lands on a body: the squares and the sum of the matter its exposed parts
-/// hold. A bite takes one part, drawn by what it holds, so it reaches `squares / sum` on
-/// average. `None` for a body without parts, which is bitten whole.
 pub(crate) fn bite_spread(e: &Entity, rules: &Rules) -> Option<(u128, u128)> {
     if !e.living().any(|(id, _)| e.bodied(id)) {
         return None;

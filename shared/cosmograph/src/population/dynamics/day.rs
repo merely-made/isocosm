@@ -5,27 +5,21 @@ mod fates;
 mod growth;
 mod meals;
 
-/// One settled place across one day: a cell stepped from its own state.
 pub(super) struct Place<'a> {
     pub plan: &'a Plan,
     pub rules: &'a Rules,
     pub daily: Daily,
     pub key: u64,
-    /// The window settled: the ticks after `from` up to `now`.
     pub from: Tick,
     pub now: Tick,
     pub habitable: bool,
     pub conditions: &'a BTreeMap<Key, i64>,
     pub routes: &'a [crate::schema::Route],
-    /// The ways out the rules' moves open here, in the order the scheduler weighs them.
     pub ways: &'a [Way],
-    /// The world's seed for the draws the scheduler would make itself.
     pub seed: u64,
     pub credit: u64,
 }
 
-/// A way out of a place: the move that takes it, where it leads, and the ticks of a member's
-/// age between the turns it comes due.
 pub(super) struct Way {
     pub name: Key,
     pub to: Id,
@@ -43,9 +37,7 @@ struct Form {
     supply: u64,
     reach: u64,
     carrion: u64,
-    /// What one bite takes of the living and of the dead, in thousandths of a unit.
     bite: [u64; 2],
-    /// Bites its members take in the window, and those that found nothing.
     turns: u64,
     unfed: u64,
     food: u64,
@@ -55,7 +47,6 @@ struct Form {
 
 fn forms(rows: &[Row]) -> Vec<Form> {
     let mut out: Vec<Form> = Vec::new();
-    // A bite lands on a body in proportion to what it holds, so a kind's bite weighs each row's by its tissue.
     let mut bites: Vec<[u128; 2]> = Vec::new();
     for (i, r) in rows.iter().enumerate() {
         if out.last().is_none_or(|f| f.form != r.form) {
@@ -119,8 +110,6 @@ impl Ground {
     }
 }
 
-/// Firings of a process on a body's own clock in the ticks after `from` up to `now`: every
-/// `every` ticks after `born`, the ticks the minute scheduler would have called it.
 pub(super) fn firings(from: Tick, now: Tick, born: Tick, every: Tick) -> u64 {
     match every {
         0 => 0,
@@ -131,7 +120,6 @@ pub(super) fn firings(from: Tick, now: Tick, born: Tick, every: Tick) -> u64 {
 }
 
 impl Place<'_> {
-    /// How many more active members a gate admits before it closes; boundless without one.
     fn headroom(gate: &Option<Crowd>, standing: &BTreeMap<Key, u64>) -> u64 {
         gate.as_ref().map_or(u64::MAX, |g| {
             g.amount.saturating_sub(g.among.iter().filter_map(|line| standing.get(line)).sum::<u64>())
@@ -142,7 +130,6 @@ impl Place<'_> {
         mix(self.key ^ mix(b.line.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ tag.wrapping_mul(0xff51_afd7_ed55_8ccd) ^ of.rotate_left(32)))
     }
 
-    /// Firings in the window of a process on the world's clock: every tick that divides by `every`.
     pub(super) fn fired(&self, every: Tick) -> u64 {
         if every == 0 {
             return 0;
@@ -150,19 +137,14 @@ impl Place<'_> {
         self.now / every - self.from.min(self.now) / every
     }
 
-    /// Firings of a process on a row's own clock since the row last stood stepped.
     fn clock(&self, r: &Row, every: Tick) -> u64 {
         firings(r.from, self.now, r.born, every)
     }
 
-    /// Fixing turns a row takes in the window. A member fixes on the turns its lit canopy is
-    /// due, as the scheduler counts them: `lit` of every `full` turns, by the turn's own number.
-    /// Its canopy is read at the tissue it holds as the window opens.
     pub(super) fn fixing(&self, u: &Uptake, every: Tick, r: &Row) -> u64 {
         if every == 0 || r.count == 0 || self.now <= r.from {
             return 0;
         }
-        // The turns its clock fires on in the window, numbered as the scheduler numbers them.
         let (first, last) = if every == 1 {
             (r.from + 1, self.now)
         } else if self.now <= r.born {
@@ -179,14 +161,12 @@ impl Place<'_> {
             let rate = u128::from(lit.min(full));
             wide(u128::from(upto / full) * rate + u128::from(upto % full) * rate / u128::from(full))
         };
-        // The tissue is spread evenly: `over` members hold one unit more than the rest.
         let (holds, over) = (r.matter / r.count, r.matter % r.count);
         let mut acts = 0u64;
         for (holds, members) in [(holds, r.count - over), (holds + 1, over)] {
             if members == 0 || holds == 0 {
                 continue;
             }
-            // Without a curve of its own the row fixes at its kind's rate.
             let lit = match (u.canopy, &r.lit) {
                 (Some(_), Some(curve)) => curve.at(self.rules, holds),
                 _ => u.fixing.0,
@@ -196,17 +176,11 @@ impl Place<'_> {
         acts
     }
 
-    /// Growth acts a row takes in the window, each member followed through it by its own clock.
-    /// Growth turns, the scarce draw of `draws` a turn and upkeep fall in the order the
-    /// scheduler brings them, growth first on a shared tick; what the row eats and what it
-    /// loses to eaters are spread evenly across the window. A turn reads the canopy at what the
-    /// member holds then, and a member that holds nothing has died and grows no more.
     pub(super) fn grows(&self, b: &Biology, r: &Row, draws: u64) -> u64 {
         let (u, every) = (&b.production, b.production_period);
         let span = self.now.saturating_sub(r.from);
         let drawn = if draws > 0 { b.tuned } else { 0 };
         let events = [every, b.upkeep_period, drawn].iter().fold(0u64, |n, p| n.saturating_add(firings(r.from, self.now, r.born, *p)));
-        // Without a curve, or on a clock too fast to follow turn by turn, the canopy as the window opens.
         let followed = u.canopy.is_some() && every > 1 && events <= 256 && r.count > 0 && span > 0;
         let Some(curve) = r.lit.as_ref().filter(|_| followed) else { return self.fixing(u, every, r) };
         let unit: u64 = u.cost.iter().sum();
@@ -263,7 +237,6 @@ impl Place<'_> {
         self.losses(&at, rows);
         self.served(&at, rows);
         self.growth(&mut at, rows, ground, tally);
-        // Active members of each line here, as the gates on breeding and waking count them.
         let mut standing: BTreeMap<Key, u64> = BTreeMap::new();
         for f in at.iter().filter(|f| f.members > 0) {
             *standing.entry(self.plan.forms[f.form].lineage.clone()).or_default() += f.members;
@@ -290,7 +263,6 @@ impl Place<'_> {
         Ok(())
     }
 
-    /// What was eaten of each kind comes off its rows in proportion to what they hold.
     fn losses(&self, at: &[Form], rows: &mut [Row]) {
         for f in at {
             let (mut loss, mut supply) = (f.live.paid, f.supply);
@@ -303,7 +275,6 @@ impl Place<'_> {
         }
     }
 
-    /// The dung a kind leaves of what it ate this window.
     fn dung(&self, f: &Form, b: &Biology) -> u64 {
         match (b.leaves_dung, self.rules.detritus.as_ref()) {
             (true, Some(rule)) => rule.dung(f.food, self.draw(b, 40, 0)).min(f.food),
@@ -311,7 +282,6 @@ impl Place<'_> {
         }
     }
 
-    /// What each row eats of its kind's food, by the bites it took.
     fn served(&self, at: &[Form], rows: &mut [Row]) {
         for f in at {
             let mut eaten = f.food - self.dung(f, &self.plan.forms[f.form]);
@@ -326,7 +296,6 @@ impl Place<'_> {
         }
     }
 
-    /// The ground rots the dead of each kind: each firing takes the rule's share of one body, at least a unit.
     fn rotting(&self, at: &[Form], rows: &mut [Row], ground: &mut Ground, tally: &mut Tally) {
         let [n, d] = self.plan.rot;
         let per = wide(u128::from(n) * 1_000_000 / u128::from(d.max(1)));

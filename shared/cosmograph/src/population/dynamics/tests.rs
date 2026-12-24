@@ -9,7 +9,6 @@ const DAY: Tick = 1440;
 const NOW: Tick = 10 * DAY;
 static CALM: BTreeMap<Key, i64> = BTreeMap::new();
 
-/// A played starter world settled by the day at real-time rates.
 fn starter(seed: u64, daily: Daily) -> Simulation {
     let mut founding = Founding::starter(seed);
     founding.daily = Some(daily);
@@ -22,7 +21,6 @@ fn rules() -> &'static Rules {
     let small = || Founding { seed: 7, sites: 3, population: 24, cohort_size: 8, lineages: 2, ..Founding::default() };
     RULES.get_or_init(|| {
         let mut rules = small().generate().unwrap().rules;
-        // A founded world draws the tie between its moves; the bare default takes the first.
         let ties = crate::rules::MovementTies::Seeded;
         rules.directing = Some(crate::rules::Directing { movement_ties: ties, ..rules.directing_ref().clone() });
         rules
@@ -105,7 +103,6 @@ fn route(to: Id) -> crate::schema::Route {
     crate::schema::Route { to, travel: 1, transmission: 0, border: None, authored: None }
 }
 
-/// Everything a place holds that the world counts as matter.
 fn held(ground: &Ground, rows: &[Row], plan: &Plan) -> u64 {
     let rows: u64 = rows
         .iter()
@@ -114,7 +111,6 @@ fn held(ground: &Ground, rows: &[Row], plan: &Plan) -> u64 {
     ground.soil.iter().sum::<u64>() + ground.dung + rows
 }
 
-/// One day at one place under one draw; returns the tally and the ground left.
 fn settle(plan: &Plan, key: u64, routes: &[crate::schema::Route], rows: &mut [Row]) -> (Tally, Ground) {
     settle_under(Daily::default(), plan, key, routes, rows)
 }

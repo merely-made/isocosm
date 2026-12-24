@@ -1,7 +1,6 @@
 use super::*;
 
 const DRAWS: u64 = 2000;
-/// A world that hides the last two of a line and makes thin food hard to find.
 const HIDING: Daily = Daily { day: DAY, groups: 48, refuge: 2, search: 1000 };
 
 fn only(line: &str) -> Arc<BTreeSet<Key>> {
@@ -191,7 +190,6 @@ fn a_late_arrival_is_stepped_only_for_the_time_it_stood_there() {
     assert_eq!(held, [7, 9, 10], "upkeep every eight hours: three turns in a day, one in eight hours, none on arrival");
 }
 
-/// A kind that neither eats nor wastes, deciding four times a day, low in mood below ten units.
 fn walker() -> Biology {
     Biology { lineage: "lineage:2".into(), line: 2, tissue: "matter:2-0".into(), held: 10, decides: 360, ..Biology::default() }
 }
@@ -200,7 +198,6 @@ fn moody(r: Row) -> Row {
     Row { mood: Mood { base: 0, below: Arc::from(vec![(10, -10)]) }, ..r }
 }
 
-/// Members the minute scheduler would send across: those with a decision tick in the day on which the route is due.
 fn crossers(first: Id, members: u64, born: Tick, pace: Tick, travel: Tick) -> u64 {
     let due = |t: Tick| travel <= 1 || (t > born && (t - born).is_multiple_of(travel));
     (first..first + members).filter(|id| (NOW - DAY + 1..=NOW).any(|t| (t + id) % pace == 0 && due(t))).count() as u64
@@ -221,13 +218,11 @@ fn a_member_in_a_low_mood_crosses_on_its_own_turn_by_a_route_that_is_due() {
     assert_eq!(settle(&plan(vec![walker()], &[]), 1, &routes, &mut rows).0.moved, 0, "rules without moves move nobody");
     let mut rows = [moody(row(1, 0, Life::Active, 1, 5))];
     assert_eq!(settle(&moving, 1, &[], &mut rows).0.moved, 0, "a place with no way out keeps its members");
-    // A plant's pace is two days: identity decides which day its turn falls on.
     let slow = Plan { motive: Some(0), ..plan(vec![Biology { decides: 2 * DAY, ..walker() }], &[]) };
     for (first, turn) in [(1, 1), (DAY + 1, 0)] {
         let mut rows = [moody(row(first, 0, Life::Active, 1, 5))];
         assert_eq!(settle(&slow, 1, &routes, &mut rows).0.moved, turn, "identity {first}");
     }
-    // A route is due when its travel time divides the member's age at the turn.
     for (born, travel, members) in [(0, 7, 400), (3, 7, 400), (NOW - 100, 3, 50), (0, 4, 1), (0, 1, 1000)] {
         let far = [crate::schema::Route { travel, ..route(4) }];
         let mut rows = [Row { born, ..moody(row(20, 0, Life::Active, members, members * 5)) }];
@@ -238,8 +233,6 @@ fn a_member_in_a_low_mood_crosses_on_its_own_turn_by_a_route_that_is_due() {
 
 #[test]
 fn a_member_s_upkeep_falls_on_its_own_clock_before_or_after_its_turn() {
-    // A body holding its ten pays two once a day at the minute its age names and decides once in
-    // two days: at its turn it is low only if the upkeep has come by then.
     let kind = Biology { decides: 2 * DAY, upkeep: 2, upkeep_period: DAY, ..walker() };
     let moving = Plan { motive: Some(0), ..plan(vec![kind], &[]) };
     let routes = [route(4)];
@@ -263,7 +256,6 @@ fn tied_routes_share_a_crowd_and_an_eater_crosses_only_when_its_turn_found_nothi
     let (tally, _) = settle(&moving, 1, &routes, &mut rows);
     assert_eq!((tally.moved, rows[0].gone()), (999, (999, 999 * 5)));
     assert!(rows[0].left.iter().all(|(_, members, _)| (283..=383).contains(members)), "three tied routes: {:?}", rows[0].left);
-    // Grazers below their ten with food at hand eat; with none they take the road.
     let fed = Plan { motive: Some(0), ..plan(vec![plant(), grazer()], &[((1, 0), [1, 0])]) };
     let mut rows = [row(1, 0, Life::Active, 100, 2000), moody(row(200, 1, Life::Active, 30, 150))];
     assert_eq!(settle(&fed, 1, &routes, &mut rows).0.moved, 0);
@@ -281,7 +273,6 @@ fn a_body_clock_counts_the_minute_scheduler_s_firings() {
     };
     for (born, every) in [(0, 1), (0, 7), (5, 7), (NOW - 100, 30), (NOW - DAY, 1440), (NOW - DAY + 1, 1440), (NOW + 5, 3), (17, 2880)] {
         assert_eq!(firings(NOW - DAY, NOW, born, every), by_minute(NOW - DAY, NOW, born, every), "born {born}, every {every}");
-        // A day cut anywhere counts the same firings as the day whole.
         for cut in [NOW - DAY, NOW - 1000, NOW - 719, NOW - 1, NOW] {
             let parts = firings(NOW - DAY, cut, born, every) + firings(cut, NOW, born, every);
             assert_eq!(parts, firings(NOW - DAY, NOW, born, every), "born {born}, every {every}, cut {cut}");
@@ -297,15 +288,11 @@ fn a_body_clock_counts_the_minute_scheduler_s_firings() {
 fn a_bite_takes_one_part_and_a_fed_eater_stops() {
     let prey = Biology { production_period: 0, birth_period: 0, ..plant() };
     let plan = plan(vec![prey, grazer()], &[((1, 0), [1, 0])]);
-    // Fullness is 14 and a day's upkeep 3, over six feeding turns: the first eater is short by
-    // seven, the second by one, the third is fed.
     let rows = || [row(1, 0, Life::Active, 40, 400), row(41, 1, Life::Active, 1, 10), row(42, 1, Life::Active, 1, 16), row(43, 1, Life::Active, 1, 20)];
     for key in 0..50 {
-        // A plant holds ten over ten parts, so a bite is one unit.
         let mut small = rows();
         let (tally, _) = settle(&plan, key, &[], &mut small);
         assert_eq!((small[1].matter, small[2].matter, small[3].matter, tally.eaten), (13, 14, 17, 7), "draw {key}");
-        // A part of three is more than the meal of two: a bite is the meal, and four fill the first.
         let mut large = rows();
         large[0].bite = [3, 10];
         let (tally, _) = settle(&plan, key, &[], &mut large);
@@ -317,7 +304,6 @@ fn a_bite_takes_one_part_and_a_fed_eater_stops() {
 fn a_canopy_fixes_on_the_turns_the_minute_scheduler_would() {
     let plan = plan(vec![], &[]);
     let place = Place { plan: &plan, rules: rules(), daily: Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &[], seed: 0, credit: 0 };
-    // A projected canopy is due `lit` of every `budget * 64` turns, a bare count of every `budget`.
     for (projected, budget, full) in [(true, 4u32, 256u64), (false, 5, 5)] {
         for (born, every) in [(0, 576), (0, 1), (391, 576), (NOW - 700, 96), (NOW + 5, 3)] {
             for lit in [0, 1, 3, 64, 192, 256, 300] {
@@ -334,19 +320,16 @@ fn a_canopy_fixes_on_the_turns_the_minute_scheduler_would() {
             }
         }
     }
-    // Each member reads its own canopy at what it holds: two hold nine and are unlit, three hold ten.
     let u = Uptake { fixing: (64, 256), canopy: Some((true, 4)), ..Uptake::default() };
     let mut r = row(1, 0, Life::Active, 5, 48);
     r.lit = Some(Canopy::known((0..=10).map(|held| if held == 10 { 256 } else { 0 })));
     assert_eq!(place.fixing(&u, 360, &r), 3 * firings(NOW - DAY, NOW, 0, 360));
-    // A kind with no canopy rule fixes at its own rate whatever curve its body carries.
     let plain = Uptake { fixing: (1, 1), ..Uptake::default() };
     assert_eq!(place.fixing(&plain, 360, &r), 5 * firings(NOW - DAY, NOW, 0, 360));
 }
 
 #[test]
 fn a_plant_followed_through_its_day_grows_as_the_minute_scheduler_would() {
-    // One lit leaf: dark below six units, dimmer below ten, brighter once it has grown.
     let curve: Vec<u64> = (0..=40u64).map(|held| [0, 48, 64, 192][usize::from(held > 5) + usize::from(held > 9) + usize::from(held > 14)]).collect();
     let cases = [(0, 576, 1440, 2, 10), (391, 576, 1440, 2, 10), (NOW - 700, 96, 240, 1, 7), (5, 360, 360, 1, 12), (17, 576, 720, 3, 6), (0, 576, 1440, 2, 2)];
     for (born, every, upkeep_period, upkeep, holds) in cases {
@@ -383,14 +366,12 @@ fn a_member_alone_takes_the_road_the_schedulers_tie_draws_it() {
         let place = Place { plan: &moving, rules: rules(), daily: Daily::default(), key: first, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &ways, seed: 77, credit: 0 };
         let (mut ground, mut tally, mut room) = (ground(), Tally::default(), u64::MAX);
         place.settle(&mut ground, &mut rows, &mut room, &mut tally).unwrap();
-        // Its first turn of the day, by its identity and its line's pace, as the scheduler keys the tie.
         let turn = (NOW - DAY + 1..=NOW).find(|t| (t + first) % walker().decides == 0).unwrap();
         let road = ways[(crate::draw(77, "directing:movement-tie", &[first, turn, set]) % 3) as usize].to;
         assert_eq!(rows[0].left, vec![(road, 1, 5)], "identity {first}");
         taken.insert(road);
     }
     assert_eq!(taken.len(), 3, "the tie sends members down every road");
-    // Without a seeded tie the scheduler takes the first move it weighed.
     let plain = Rules { directing: None, ..rules().clone() };
     let mut rows = [moody(row(1, 0, Life::Active, 3, 15))];
     let place = Place { plan: &moving, rules: &plain, daily: Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &ways, seed: 77, credit: 0 };

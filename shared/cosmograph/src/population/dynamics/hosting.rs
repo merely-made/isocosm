@@ -1,6 +1,3 @@
-//! The hosted stocks of a settled place take their turns as the day reaches them: the rot,
-//! entry, feeding and release the minute scheduler gives each surface, worked on cohorts. A
-//! cohort divides where a stock enters only its first members, so those entered stand apart.
 use super::{commit::{pool_tissue, set}, *};
 use crate::{ecology::world_time::DETRITUS, lineage::offspring, meaning::matter, rules::{AccountKind, Hosting}, spread::Identity};
 #[cfg(test)]
@@ -9,7 +6,6 @@ use crate::spread::hosted_share;
 
 const SOIL: &str = "world:soil";
 
-/// One surface lineage, and which turns its traits take.
 pub(super) struct Guest {
     pub key: Key,
     rot: bool,
@@ -25,16 +21,12 @@ impl Guest {
     }
 }
 
-/// Members of one cohort that stand alike, in identity order.
 struct Piece {
     origin: Id,
-    /// Its members' offsets in the cohort it was cut from.
     from: u64,
     to: u64,
     alive: bool,
-    /// What its members hold of each guest, together.
     stock: Vec<u64>,
-    /// Its form, its tissue together and a member's own, once a turn has read its body.
     body: Option<(usize, u64, u64)>,
     changed: bool,
 }
@@ -44,7 +36,6 @@ impl Piece {
         self.to - self.from
     }
 
-    /// Cuts the piece after its first `members`: they stay, and the rest is returned.
     fn cut(&mut self, members: u64) -> Self {
         let all = self.count();
         let first = |total: u64| wide(span(i128::from(total), 0, members, all));
@@ -68,21 +59,16 @@ fn wide(n: i128) -> u64 {
     u64::try_from(n).unwrap_or(0)
 }
 
-/// What the members from `a` up to `b` hold of a `total` lying evenly over `of` members.
 pub(super) fn span(total: i128, a: u64, b: u64, of: u64) -> i128 {
     let upto = |n: u64| (total * i128::from(n)).div_euclid(i128::from(of.max(1)));
     upto(b) - upto(a)
 }
 
-/// What a cohort holds of an account: its bodies' own and its pool together.
 pub(super) fn held(group: &Cohort, key: &str) -> Result<u64> {
     let own = i128::from(group.entity.accounts.get(key).copied().unwrap_or(0)) * i128::from(group.count);
     u64::try_from(own + group.pool.get(key).copied().unwrap_or(0)).map_err(|_| format!("a cohort owes {key}"))
 }
 
-/// What a cohort's stock takes of its tissue in one turn: each member's stock takes the rule's
-/// share of itself and no more than the member holds. Stock and tissue lie evenly, the odd
-/// units on the same members.
 fn fed(count: u64, stock: u64, tissue: u64, take: [u32; 2]) -> u64 {
     let (each, more) = (stock / count, stock % count);
     let (held, odd) = (tissue / count, tissue % count);
@@ -93,10 +79,8 @@ fn fed(count: u64, stock: u64, tissue: u64, take: [u32; 2]) -> u64 {
 }
 
 impl Simulation {
-    /// The surface lineages that take turns, by key as the scheduler walks them.
     pub(super) fn guests(&self) -> Vec<Guest> {
         let Some(rule) = &self.genesis.rules.hosting else { return Vec::new() };
-        // A leak gives to its host's reserve, so it takes no turn in a world that founds none.
         let reserves = self.genesis.rules.accounts.values().any(|kind| matches!(kind, AccountKind::Matter { reserve: true, .. }));
         let mut guests: Vec<Guest> = self
             .state
@@ -116,9 +100,6 @@ impl Simulation {
         guests
     }
 
-    /// The form, tissue and member's own tissue of a piece's body; none for the ground or a
-    /// particular life. A body with a reserve is one the day does not read a stock against: a
-    /// stock that feeds on it or leaks into that reserve sends its place back to the minute scheduler.
     fn hosted_body(&self, plan: &mut Plan, seen: &mut HashMap<usize, Seen>, p: &mut Piece) -> Result<Option<(usize, u64, u64)>> {
         if p.body.is_none() {
             let group = &self.state.population.groups[&p.origin];
@@ -134,8 +115,6 @@ impl Simulation {
         Ok(p.body)
     }
 
-    /// Whether a hosted stock here has a turn to take: one in the ground that rots or enters,
-    /// one in a body it feeds on or leaks into, or one the dead hold.
     pub(super) fn stirred(&self, site: Id, firsts: &[Id], guests: &[Guest]) -> bool {
         let lies = |g: &Guest| self.state.sites.get(&site).is_some_and(|s| s.accounts.get(&g.key).copied().unwrap_or(0) > 0);
         guests.iter().any(|g| (g.rot || g.enter) && lies(g))
@@ -145,8 +124,6 @@ impl Simulation {
             })
     }
 
-    /// Gives the place's hosted stocks the turn that falls now. Nothing is written unless every
-    /// body the turn met could be read.
     pub(super) fn host_turn(
         &mut self,
         plan: &mut Plan,
@@ -172,7 +149,6 @@ impl Simulation {
         }
         let (mut entered, mut drained) = (0u64, 0u64);
         for (g, guest) in guests.iter().enumerate() {
-            // A host takes its turn for a stock it held as the turn began.
             let mut listed: Vec<bool> = pieces.iter().map(|p| p.stock[g] > 0).collect();
             if ground[g] > 0 && guest.rot {
                 let mut want = hosted_share(ground[g], rule.take);
@@ -226,8 +202,6 @@ impl Simulation {
         Ok(())
     }
 
-    /// A stock enters the living bodies standing here in identity order: each takes the rule's
-    /// share of what the ground still holds. Returns the members entered.
     fn enter(&self, rule: &Hosting, guest: &Guest, g: usize, ground: &mut u64, pieces: &mut Vec<Piece>, listed: &mut Vec<bool>) -> u64 {
         let (mut i, mut all) = (0, 0u64);
         while i < pieces.len() && *ground > 0 {
@@ -259,8 +233,6 @@ impl Simulation {
         all
     }
 
-    /// Writes the pieces back as cohorts: each keeps its cohort's body and holds its own share
-    /// of the pool. A body its stock has left holds none of it.
     fn write_pieces(&mut self, plan: &Plan, guests: &[Guest], pieces: &[Piece]) -> Result<()> {
         let mut i = 0;
         while i < pieces.len() {
@@ -321,15 +293,10 @@ mod tests {
 
     #[test]
     fn a_stock_takes_a_unit_a_member_at_least_and_no_more_than_the_member_holds() {
-        // Ten members, one unit of stock each: a unit from each.
         assert_eq!(fed(10, 10, 100, [1, 10]), 10);
-        // Three members carry the thirty: a tenth of ten each.
         assert_eq!(fed(3, 30, 100, [1, 10]), 3);
-        // Sixty over three: two each.
         assert_eq!(fed(3, 60, 100, [1, 10]), 6);
-        // Four units of stock among ten members: the four that carry one lose one.
         assert_eq!(fed(10, 4, 100, [1, 10]), 4);
-        // A member holding nothing gives nothing: five units of tissue over ten members.
         assert_eq!(fed(10, 10, 5, [1, 10]), 5);
         assert_eq!(fed(10, 10, 0, [1, 10]), 0);
         assert_eq!(fed(2, 400, 30, [1, 10]), 30);

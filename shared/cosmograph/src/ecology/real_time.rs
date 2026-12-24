@@ -1,5 +1,3 @@
-//! The A1 ecology on the world's clock: each kind's periods stretch until its
-//! upkeep falls at its real interval, and age runs in days and years.
 use super::{Rates, Role, world_time::role_time};
 use crate::{
     Founding, Result,

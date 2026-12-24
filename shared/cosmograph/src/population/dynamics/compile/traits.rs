@@ -13,7 +13,6 @@ pub(super) fn capture(e: &Entity, tissue: &str, projected: bool, budget: u32) ->
     (held.min(max), max.max(1))
 }
 
-/// The same body with every fixing cell backed by tissue.
 fn backed(e: &Entity, tissue: &str) -> Entity {
     let mut full = e.clone();
     for part in full.parts.values_mut() {
@@ -48,7 +47,6 @@ fn cap(p: &Process) -> Option<u64> {
         .min()
 }
 
-/// The gate a process carries on how many active members of some lines stand in the place.
 fn crowd(p: &Process) -> Option<Crowd> {
     p.requires.iter().find_map(|q| match q {
         Query::MembersBelow { among, amount } => Some(Crowd { among: Arc::new(among.clone()), amount: *amount }),
@@ -67,8 +65,6 @@ fn age(p: &Process) -> Option<Tick> {
     })
 }
 
-/// The number of the processes a body runs: its cycle trait's, or failing that its line's.
-/// A line split off at runtime keeps its ancestor's cycle and tissue under its own name.
 pub(in super::super) fn index(e: &Entity) -> Result<&str> {
     e.traits
         .iter()
@@ -204,7 +200,6 @@ pub(super) fn biology(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Enti
         }
     }
     let dung = get("detritus:eat").filter(|_| ecology::takes(e, DeadClass::Dung));
-    // Every process this body runs is read whole, or its place stays with the minute scheduler.
     let own = |name: String| r.processes.get(&name);
     let run = [
         (Family::Upkeep, upkeep),
@@ -282,13 +277,11 @@ pub(super) fn biology(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Enti
     })
 }
 
-/// The mood below which a member takes this move; errs when the move asks anything else of it.
 pub(super) fn motive(p: &Process, among: Option<i64>) -> Result<i64> {
     let mut motive = None;
     for q in &p.requires {
         match q {
             Query::Alive(Binding::Actor) => {},
-            // A move between named places starts from its own.
             Query::Condition { key, at_least: 1 } if key.starts_with("site:") => {},
             Query::MigrationMotive { amount } if motive.is_none() => motive = Some(*amount),
             _ => return Err(format!("{}: its {} requirement has no daily form", p.id, audit::kind(q))),
@@ -301,8 +294,6 @@ pub(super) fn motive(p: &Process, among: Option<i64>) -> Result<i64> {
     Ok(motive)
 }
 
-/// A body's mood by the rules' needs: those that press as it stands, and those that press
-/// while it holds less than a threshold of tissue.
 pub(super) fn mood(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Entity, tissue: &str, held: u64) -> Mood {
     let related = |_: &Key| -> Result<bool> { Err("no target".into()) };
     let scene = crate::meaning::Scene {
@@ -315,7 +306,6 @@ pub(super) fn mood(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Entity,
         rules,
         lineages: Some(lineages),
     };
-    // What a body holds besides its tissue counts toward all it holds.
     let all = u64::try_from(crate::meaning::mass(&anatomy::books(e), rules)).unwrap_or(u64::MAX);
     let other = all.saturating_sub(held);
     let (mut base, mut below) = (0i64, Vec::new());
@@ -330,7 +320,6 @@ pub(super) fn mood(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Entity,
     Mood { base, below: below.into() }
 }
 
-/// How strongly one eater takes a living and a dead member of the target form.
 pub(super) fn links(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Entity, target: &Entity) -> Result<[u64; 2]> {
     let mut out = [0; 2];
     let Some(feed) = rules.processes.get(&format!("ecology:feed-{}", index(e)?)) else { return Ok(out) };

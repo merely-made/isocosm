@@ -1,7 +1,6 @@
 use super::*;
 
 impl Place<'_> {
-    /// Losses, meals, upkeep, starvation, age, waking and births for one kind's rows.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn fates(
         &self,
@@ -21,7 +20,6 @@ impl Place<'_> {
         for r in &mut rows[f.start..f.dormant] {
             let key = self.draw(b, 41, r.first);
             eaten -= r.meal;
-            // A row may give a partner more than it opened the window with, out of what it gained.
             let mut m = r.matter + r.gain + r.meal - r.lost;
             (r.gain, r.lost) = (0, 0);
             let over = m.saturating_sub(r.limit());
@@ -53,10 +51,8 @@ impl Place<'_> {
             standing.insert(b.lineage.clone(), here);
             if b.child > 0 && age >= b.maturity && alive > 0 {
                 let parents = holding(alive, m, b.gate);
-                // The ceiling is read as each firing begins: every parent bears together until it closes.
                 let open = Self::headroom(&b.breeds_below, standing).div_ceil(parents.max(1));
                 let firings = self.clock(r, b.birth_period).min(open);
-                // A parent bears again only while it still holds the gate, and every member keeps a unit.
                 let again = parents.saturating_add(m.saturating_sub(alive.saturating_mul(b.gate.max(1))) / b.child);
                 let mut young = parents.saturating_mul(firings).min(again).min((m - alive) / b.child).min(*room);
                 if b.semelparous {
@@ -92,7 +88,6 @@ impl Place<'_> {
             let mut alive = r.count.min(m);
             let open = Self::headroom(&b.wakes_below, standing);
             if (self.habitable || !b.needs_habitable[2]) && b.wake_period > 0 && open > 0 {
-                // The crowding gate is read as each firing begins; one firing may carry the place past it.
                 let firings = self.clock(r, b.wake_period);
                 let mut woke = reached(alive, b.wake, firings, key ^ 2);
                 if firings > 1 && woke > open {

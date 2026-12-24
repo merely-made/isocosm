@@ -8,9 +8,6 @@ struct Bid {
 }
 
 impl Place<'_> {
-    /// The bites a kind's hungry members take in the window. A member bites on its turns until
-    /// it holds its fill: the rule's fullness, or all its body has room for, and the window's
-    /// upkeep on top. A bite leaves it `kept` thousandths of a unit.
     fn turns(&self, b: &Biology, f: &Form, rows: &mut [Row], kept: u64) -> u64 {
         let mut all = 0u64;
         for r in &mut rows[f.start..f.dormant] {
@@ -21,7 +18,6 @@ impl Place<'_> {
             let each = r.held.saturating_add(r.room);
             let upkeep = self.clock(r, b.upkeep_period).saturating_mul(b.upkeep);
             let fed = b.fullness.min(each).saturating_add(upkeep);
-            // The tissue is spread evenly: `over` members hold one unit more than the rest.
             let (holds, over) = (r.matter / r.count, r.matter % r.count);
             let (mut hungry, mut needed) = (0u64, 0u64);
             for (holds, members) in [(holds, r.count - over), (holds + 1, over)] {
@@ -29,7 +25,6 @@ impl Place<'_> {
                     continue;
                 }
                 let short = u128::from(fed - holds) * 1000;
-                // A gated eater's last bite may carry it past its fullness; one that eats while it has room stops short.
                 let bites = if b.fullness == u64::MAX { short / u128::from(kept) } else { short.div_ceil(u128::from(kept)) };
                 hungry += members;
                 needed = needed.saturating_add(members.saturating_mul(wide(bites)));
@@ -37,7 +32,6 @@ impl Place<'_> {
             if hungry == 0 {
                 continue;
             }
-            // A deliberating kind takes one turn each pace; the last part of a turn is settled by a draw.
             let offered = if b.feed_paced {
                 fraction(hungry.saturating_mul(self.now - r.from), 1, b.feed_period, self.draw(b, 1, r.first))
             } else {
@@ -49,11 +43,7 @@ impl Place<'_> {
         all
     }
 
-    /// Every eater's bites land across what it can find, in proportion to each food's weight;
-    /// a bite takes one part of one body, and each food is shared among its bidders.
-    /// Thin food is hard to find: bites are met in the share `found / (found + search)`.
     pub(super) fn meals(&self, at: &mut [Form], rows: &mut [Row], tally: &mut Tally) -> Result<()> {
-        // The last few of a line at a place cannot be found, whatever bodies they wear.
         let mut lines: BTreeMap<&str, u64> = BTreeMap::new();
         for f in at.iter() {
             *lines.entry(self.plan.forms[f.form].lineage.as_str()).or_default() += f.members;
@@ -82,7 +72,6 @@ impl Place<'_> {
                     }
                     let w = if weight == 1 { u128::from(there) } else { (u128::from(there) * u128::from(weight) / held).max(1) };
                     weights.push(w);
-                    // A bite takes the part it lands on, and no more than the eater's meal.
                     bites.push(bite.min(b.meal.saturating_mul(1000)).max(1));
                     found += u128::from(there);
                     bids.push(Bid { eater: i, target: j, carrion, quantity: 0 });

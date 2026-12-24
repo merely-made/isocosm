@@ -76,7 +76,6 @@ pub struct Founding {
     pub unstocked_lineages: BTreeSet<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub daily: Option<crate::population::dynamics::Daily>,
-    /// The A1 ecology stretched to the world's clock: upkeep by the day, ages in years.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub real_time: bool,
 }

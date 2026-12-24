@@ -5,11 +5,12 @@ seeds. Cosmograph steps every place nobody is following once a day on the
 world's own cohorts, site stocks and hosted stocks, and keeps the minute
 scheduler for places that hold a followed life. The setting is off by
 default, and so are real-time rates. Compared with the minute scheduler on
-five starter worlds for sixteen days ([Findings](#findings)). To rule:
-whether a followed life should run alone inside a settled place, what
-counts as acceptance, whether the starter world should carry these rates,
-how a plant's body is carried through its day, and whether a settled
-group learns; see [Open](#open).
+five starter worlds for sixteen days ([Findings](#findings)). Asked
+2026-12-24 and not yet answered: a followed life inside a settled place,
+whether a settled group learns, what a hosted stock gives back, and which
+body survives past the cap. Still to ask: what counts as acceptance,
+whether the starter world should carry these rates, and how a plant's
+body is carried through its day; see [Open](#open).
 Paths are relative to the Isocosm repository.
 
 **For:** the population work of [E4 to E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
@@ -28,7 +29,7 @@ and partly from the bodies standing there.
 
   Links: area Processes and rules · draws on 1165, 1430, 1432, cosmograph-simplification D1, cosmograph-simplification D4 · governs cosmograph::population::dynamics · summary Unfollowed places step once a day on the world's own cohorts; followed lives keep the minute scheduler.
 
-- **D2, a population is a cellular automaton of places (2026-12-24), applies processes.6.** Mark: "we were making some design considerations like on the regional level treating populations like cellular automata (reusing part of that from mordial!); contrasting environmental processes, those aggregate processes, and the processes of subjects". Each place is a cell stepped from its own state and its neighbours' arrivals. Open: a followed life's whole place leaves the cell rule today, and which part of Mordial is meant.
+- **D2, a population is a cellular automaton of places (2026-12-24), applies processes.6.** Mark: "we were making some design considerations like on the regional level treating populations like cellular automata (reusing part of that from mordial!); contrasting environmental processes, those aggregate processes, and the processes of subjects". Each place is a cell stepped from its own state and its neighbours' arrivals. Asked which part of Mordial, Mark the same day: "I don't think that we've necessarily built the part of Mordial that it would count. I think that what we should do [...] as far as the bit that we would use in both of them, is figure out how to [...] design cellular automata from rules, and also [...] derive rules from how the player behaves, to describe and define cellular automata that can run without the player." That design has its own thread, and the day step calls nothing of Mordial's. Open: a followed life's whole place leaves the cell rule today.
 
   Links: area Processes and rules · draws on cosmograph-simplification D6, cosmograph-simplification D11 · summary A place is a cell; its rule comes from the world and from the bodies there.
 
@@ -228,13 +229,13 @@ To rule:
   default. The other route is to lift `Rates::WorldTime`'s refusals.
   Under these rates a starter world loses lines in both engines, and by
   the day, with hosted stocks stepped, three of five fall to five
-  members or fewer in three years and a fourth to 63 (Findings, years);
+  members or fewer in three years and a fourth to 63 (Findings, years, births against upkeep);
   whether `Founding::starter` and Mesocosm should turn `daily` and
   `real_time` on moves their pins and waits on that.
 - **What a hosted stock gives back.** In a world without reserves a
   stock only takes, and in three of five starter worlds the stocks hold
   48 to 64 percent of the world's matter after three years (Findings,
-  where the matter goes). The rule is the scheduler's own; the day step
+  where the matter goes, a trial return). The rule is the scheduler's own; the day step
   copies it. Whether a stock returns matter to the soil, starter worlds
   found reserves, or the worlds are left to thin is a rule of the world
   and not of the day step.
@@ -259,17 +260,14 @@ To rule:
   the scheduler does and write back what they learn.
 - **Plants cross between places** under the rules as founded: any living
   body in a low mood may take a `move:` choice. The day step copies it.
-- **Which part of Mordial** D2 means. What Mordial has built is
-  `directing/rhythm`: each trait's meter on one world pulse (`pulse.rs`),
-  reach read where everyone stands once all have moved
+- **Mordial** (answered, D2): the shared part is not built. What is
+  built is `directing/rhythm`, over single lives: each trait's meter on
+  one world pulse (`pulse.rs`), reach read once all have moved
   (`performance.rs`, `Beat::after_movement`), and a contest for limited
-  room that admits by strength and blocks whole a tier that does not
-  fit (`passage.rs`, `Passage::contest`). All three are written over
-  single lives. The day step already steps as the second does: every
-  place reads the bodies that stood in it as the span began, and
-  arrivals stand as it ends (`commit.rs`, `step_span`). It gives the
-  world's last room for bodies out in place order (`day/fates.rs`),
-  where the third would share it.
+  room that admits by strength (`passage.rs`, `Passage::contest`). The
+  day step already steps as the second does (`commit.rs`, `step_span`),
+  and gives the world's last room for bodies out in place order
+  (`day/fates.rs`), where the third would share it.
 
 Known differences from the minute scheduler, none ruled:
 
@@ -479,12 +477,11 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   with them stepped it falls to 63, having had 7,854 entries of a stock
   into a body and 12,849 units of tissue fed on, so by the day the dying
   back is the hosted stocks. By the minute the same stocks take seed 7
-  from 240 members to 12 in sixteen days. Seed 99 founds no stock that
-  enters a body and thins to one member all the same. A year of seed 99
-  by the minute took 20 minutes: living members each thirty days 30, 31,
-  22, 20, 18, 10, 13, 8, 6, 6, 7, 4, against 37, 27, 21, 15, 12, 11, 10,
-  6, 2, 2, 2, 2 by the day. The three larger worlds have not been run
-  past sixteen days by the minute.
+  from 240 members to 12 in sixteen days. A year of seed 99, which has
+  no stock, took 20 minutes by the minute: living members each thirty
+  days 30, 31, 22, 20, 18, 10, 13, 8, 6, 6, 7, 4, against 37, 27, 21, 15,
+  12, 11, 10, 6, 2, 2, 2, 2 by the day. The three larger worlds have not
+  been run past sixteen days by the minute.
 - **The stocks' pace.** `real_time` puts the hosted stocks on the
   decomposers' clock, a turn every 432 ticks, where their hosts' clocks
   stretch two to four times further (`ecology/real_time.rs`). Three
@@ -523,25 +520,46 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   second soil class holds a third of each world's matter and, by the
   day, ends within two percent of where it began, the sort refilling it
   from the first (`ecology/nutrients.rs`). Seed 99 has no stock and
-  thins with soil to spare, so the stocks are not the only cause.
+  thins with soil to spare (births against upkeep, below).
+- **A trial return.** Two rules tried in a scratch copy of the day step
+  and not landed (receipts): a stock lying in the ground gives a
+  twentieth of itself back to the soil at each turn, and a rotting
+  stock takes dung and leaves the soil. Living members and lines after
+  one, two and three years by the day:
+
+  | Seed, founded | As the rules stand | Gives back | Leaves the soil | Both |
+  | --- | --- | --- | --- | --- |
+  | 1403, 811/22 | 383/13, 178/10, 63/7 | 558/13, 942/11, 1,304/11 | 412/13, 522/12, 124/9 | 490/13, 730/12, 1,085/10 |
+  | 7, 240/20 | 8/5, 5/3, 5/3 | none from year one | 3/3, 3/2, 3/2 | 16/4, 40/3, 51/3 |
+  | 42, 726/10 | 307/3, 280/3, 266/3 | 328/3, 308/3, 308/3 | 329/4, 301/3, 283/3 | 336/4, 288/3, 277/3 |
+  | 2026, 584/23 | 42/8, 10/6, 4/3 | 120/9, 67/5, 15/5 | 24/7, 7/4, 2/2 | 238/13, 238/11, 246/8 |
+
+  Seed 99 holds no stock and is unchanged. With both, members hold or
+  grow from the first year in three worlds and fall slowly in seed 42;
+  lines still fall in all four.
+- **Births against upkeep.** At the rates as founded, by the minute
+  (`daily_days 99 5 360 30 48 0 0 5`), seed 99 loses line 0 and all but
+  one member of line 1 in 150 ticks and line 2 by tick 600; line 1 then
+  regrows to 80 by tick 1,800. A producer there pays upkeep every 5
+  ticks and may breed every 7. `real_time` keeps the founded rules'
+  starving, stretched to an upkeep a day, and takes breeding from
+  `world_time.rs` `role_time`, every ninety days: about 64 times fewer
+  chances to breed for each upkeep (43 for line 0). The same lines fall
+  first and nothing regrows within the year.
 - **The last place.** Seed 7 by the minute is empty on day 22. By the
-  day it has 15 members at day 19, 12 at day 40, 8 after a year and 5
-  after three. At day 22 all fifteen stand in one place whose ground
-  holds no stock that enters a body; every other place holds one.
-  Sixty days at thirteen lengths of day step (`daily_days 7 <ticks>`,
-  receipts) end empty at 60, 120, 240, 720, 1,300 and 1,600 ticks and
-  with 5 to 17 members at 50, 70, 90, 480, 1,380, 1,440 and 1,500.
-  Whether a carrier reaches the last clean place is a draw; the length
-  of the step does not decide it.
+  day it has 15 members at day 19, 8 after a year and 5 after three; at
+  day 22 all fifteen stand in the one place whose ground holds no stock
+  that enters a body. Sixty days at thirteen lengths of day step
+  (receipts) end empty at 60, 120, 240, 720, 1,300 and 1,600 ticks and
+  with 5 to 17 members at the other seven: whether a carrier reaches
+  the last clean place is a draw the length of the step does not decide.
 - **Cost.** Seed 1403, sixteen days by the day: 688 ms, 43 ms a world
   day, where thirty days took 1.0 s before stocks were stepped; stirred
   places are stepped at every turn of the stocks. Thirty days of
   day-long steps give one hash (`c066f4cc2561965b`) whether the world
   is advanced an hour at a call or a day at a call. With one life
-  followed, ten days go
-  811, 800, 749, 712, 562, 556, 534, 525, 517, 508 against 811, 800, 749,
-  713, 562, 557, 535, 526, 518, 509 unfollowed, at about 8.6 s a world
-  day.
+  followed, day ten has 508 living against 509 unfollowed, never more
+  than one apart on the way, at about 8.6 s a world day.
 
 ## Progress
 
@@ -566,12 +584,15 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   partner's exchange out of the day's own gain no longer underflows in
   a debug build (`day/fates.rs`, `day/growth.rs`; found on seed 2026,
   now run in `tests/world.rs` with seeds 7, 42 and 99). A rule for
-  bodies that sense was written and read against `targets.rs` `works_at`
-  on seed 7, and is left out: no departure by the minute gives a case
-  to check its choice against. Its source is with the instruments.
+  bodies that sense was written and left out, no departure by the
+  minute giving a case to check it against; its source is with the
+  instruments.
 - **2026-12-24.** The thinning under real-time rates traced
   (Findings, the stocks' pace, where the matter goes, the last place):
   a year of seed 99 and a month of seed 7 by the minute beside the day
   step, three years with the stocks' turn slowed, the world's matter
   summed by holder, and sixty days of seed 7 at thirteen lengths of day
-  step. No code changed.
+  step. Then two return rules for stocks tried in a scratch copy
+  (Findings, a trial return), seed 99 run at the rates as founded
+  (births against upkeep), four questions put to Mark (status), and the
+  whole suite run on the landed code (receipts). No code changed.

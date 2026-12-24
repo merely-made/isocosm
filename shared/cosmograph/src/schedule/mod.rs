@@ -85,7 +85,6 @@ fn framed(p: &Process) -> bool {
 
 impl Simulation {
     pub(crate) fn advance_to(&mut self, end: Tick) -> Result<Work> {
-        // With places settled by the day, a followed life that walks into one frees it at the next tick.
         let every_tick = self.genesis.rules.cohort_births
             || self.genesis.rules.daily.is_some()
             || (self.mode == Execution::Grouped && self.paced());
@@ -147,7 +146,6 @@ impl Simulation {
             .processes
             .values()
             .any(|p| p.period.is_some() && p.target.is_some());
-        // A quiet span calls no process and has nobody on the road: nothing reads what the passes are filed under.
         if quiet {
             self.filed = None;
         } else {
@@ -180,7 +178,6 @@ impl Simulation {
         let counted_births = done?;
         self.state.tick = end;
         self.refresh_attention();
-        // The day's settlement joins like groups itself before it reads them.
         if self.mode == Execution::Grouped && !quiet {
             let roots = self.kept();
             let population = &mut self.state.population;

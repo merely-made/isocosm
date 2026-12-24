@@ -1,7 +1,6 @@
 use super::*;
 
 impl Place<'_> {
-    /// Growth from light and soil, the scarce draw, dung and partner trade, each rationed across the place.
     pub(super) fn growth(&self, at: &mut [Form], rows: &mut [Row], ground: &mut Ground, tally: &mut Tally) {
         if at.is_empty() {
             return;
@@ -14,7 +13,6 @@ impl Place<'_> {
             if b.production_period == 0 || (b.needs_habitable[0] && !self.habitable) || unit == 0 {
                 continue;
             }
-            // The scarce draw feeds the canopy through the window while the ground holds it.
             let draws = match self.rules.nutrients.as_ref() {
                 Some(rule) if b.tuned > 0 && ground.soil[..rule.axes as usize].iter().all(|held| *held >= rule.uptake) => rule.uptake,
                 _ => 0,

@@ -11,7 +11,6 @@ fn lives(e: &Entity) -> bool {
     e.kingdom != "kingdom:world" && !crate::directing::is_participant(e)
 }
 
-/// Members and matter of each line, branch and state of life standing at a place.
 fn census(sim: &Simulation, site: Id) -> BTreeMap<(Key, Option<Key>, bool), (u64, i128)> {
     let rules = &sim.genesis.rules;
     let mut out: BTreeMap<_, (u64, i128)> = BTreeMap::new();
@@ -25,7 +24,6 @@ fn census(sim: &Simulation, site: Id) -> BTreeMap<(Key, Option<Key>, bool), (u64
     out
 }
 
-/// A living cohort in a settled place.
 fn resident(sim: &Simulation) -> (Id, Id) {
     let settled = &sim.state.settled;
     sim.state
@@ -225,7 +223,6 @@ fn a_place_the_day_cannot_read_stays_on_the_minute_scheduler() {
     };
     let fed = genesis.rules.processes.keys().filter_map(|id| id.strip_prefix("ecology:feed-")).filter(|i| i.parse::<u32>().is_ok());
     let line = fed.max_by_key(|i| members(i)).expect("a kind that feeds").to_string();
-    // A second way to feed at another pace has no daily form for the bodies it fits.
     let mut odd = genesis.rules.processes[&format!("ecology:feed-{line}")].clone();
     odd.id = format!("ecology:feed-{line}-odd");
     odd.period = Some(7);
@@ -262,7 +259,6 @@ fn a_gate_the_day_has_no_form_for_keeps_its_bodies_on_the_minute_scheduler() {
     let mut founding = Founding::starter(1403);
     founding.daily = Some(HOUR);
     founding.real_time = true;
-    // Breeding gated on the food standing per head is a count the day does not take.
     founding.limits = Some(crate::ecology::Limits { stocked: Some(1), ..Default::default() });
     let mut sim = Simulation::new(founding.generate().unwrap(), Execution::Grouped).unwrap();
     assert_eq!(sim.daily_refusal(), None);
@@ -291,7 +287,6 @@ fn a_light_curve_reads_the_same_in_whatever_order_its_holdings_are_asked() {
         let mut falling: Vec<u64> = (0..=top).rev().map(|holds| down.at(rules, holds)).collect();
         falling.reverse();
         assert_eq!(rising, falling, "{} holding {}", group.entity.lineage, s.held);
-        // The body as it stands is the curve at what it holds, and a holding read twice reads the same.
         let stands = crate::trophic::canopy_light::capture(&group.entity, &b.tissue).1;
         assert_eq!(kept.at(rules, s.held), if projected { stands.min(u64::from(budget) * 64) } else { rising[s.held as usize] });
         assert_eq!(kept.at(rules, s.held), rising[s.held as usize]);
@@ -305,7 +300,6 @@ fn a_light_curve_reads_the_same_in_whatever_order_its_holdings_are_asked() {
 
 #[test]
 fn a_partner_gives_out_of_the_days_gain_and_the_world_keeps_its_matter() {
-    // Seed 2026 founds partners that trade away more than they opened the day with.
     for seed in [7, 42, 99, 2026] {
         let mut sim = starter(seed, Daily::default());
         let held = sim.matter();
