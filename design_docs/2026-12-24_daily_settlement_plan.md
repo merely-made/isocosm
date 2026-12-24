@@ -595,4 +595,5 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   step. Then two return rules for stocks tried in a scratch copy
   (Findings, a trial return), seed 99 run at the rates as founded
   (births against upkeep), four questions put to Mark (status), and the
-  whole suite run on the landed code (receipts). No code changed.
+  whole suite run on the landed code (receipts). Only comments left the
+  sources after that; merged with main at `b6e6c833` (receipts).

@@ -196,3 +196,17 @@ the new files; sixteen days of seeds 1403 and 7 by the day end at 489
 and 27 living with 14 and 11 lines, as before. `house line-ceiling`,
 `house decisions regen --stage` and `house decisions check` passed on
 it. The whole suite was not run again on it.
+
+Merged with main at `b6e6c833`, which since `56966f69` changed nothing
+under `shared` or `cosmograph-host` and no manifest, so the merged tree
+holds both as above. A lexer that keeps strings whole found the 41
+sources equal to their text at `0d03c48d` but for 302 comments. On the
+merged tree `house line-ceiling`, `house decisions check` and the four
+`house convergence` runs passed; from `shared/cosmograph`, `cargo check
+--offline --no-default-features --all-targets` finished without error;
+from the root, `cargo clippy --offline --all-targets -p isocosm-core -p
+isocosm-campaign -p isocosm-system -p isocosm-native -p isonetry`
+finished without error, `isocosm-native` and `isonetry` being two of the
+four crates main had changed. The other two, `isocosm-views` and
+`isocosm-genet`, do not build here (above); main's changes to them add
+or remove no line naming `Founding`, `Rules` or `State`.
