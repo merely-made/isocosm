@@ -720,4 +720,5 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   sources after that; merged with main at `b6e6c833` (receipts).
 - **2026-12-24.** Mark's answers recorded (D3 to D7). S5 built: rings,
   bands, addresses, learned roads, and the scheduler's work held to the
-  groups awake. S6 tried and not landed.
+  groups awake. S6 tried and not landed. The whole suite passes on it
+  merged with main (receipts).
