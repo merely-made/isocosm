@@ -1,6 +1,6 @@
 use super::{
     FamilyCheckpointDescriptor, FamilyCheckpointResource, FamilyRecordAccess, FamilyRecordBatch, FamilyRecordExt,
-    FamilyRecordLane, read_stored_suffix, verify_checkpoint_resource,
+    FamilyRecordLane, read_stored_suffix, verify_checkpoint_resource, verify_host_record,
 };
 use crate::family::{AcceptedRecord, Checkpoint, FamilyReplica, SessionId, WireLimits};
 use chirograph::{ProjectionSession, ResourceResponse};
@@ -84,53 +84,27 @@ where
         if checkpoint.session != self.session {
             return Err("family host network and World name different sessions".into());
         }
-        let host_key = self.host_key;
-        if checkpoint.sequence == 0 {
-            let stored = read_stored_suffix(
-                &self.store,
-                self.session,
-                &host_key,
-                None,
-                1,
-                self.limits.max_bytes,
-                self.limits,
-            )
-            .await?;
-            if !stored.records.is_empty() {
+        let latest = self
+            .store
+            .get_latest_entry(&self.host_key, &self.session.0)
+            .await
+            .map_err(|error| error.to_string())?;
+        if let Some(latest) = latest {
+            let tail = self
+                .store
+                .get_operation(&latest.hash)
+                .await
+                .map_err(|error| error.to_string())?
+                .ok_or("checkpoint has no matching signed log tail")?;
+            let tail = verify_host_record(&tail, &self.host_key, self.session, self.limits)?;
+            if checkpoint.sequence == 0 {
                 return Err("empty host checkpoint does not match the nonempty signed log".into());
             }
-        } else {
-            let log_sequence = u32::try_from(checkpoint.sequence - 1)
-                .map_err(|_| "checkpoint sequence exceeds the signed log range")?;
-            let previous = read_stored_suffix(
-                &self.store,
-                self.session,
-                &host_key,
-                log_sequence.checked_sub(1),
-                1,
-                self.limits.max_bytes,
-                self.limits,
-            )
-            .await?;
-            let tail = previous
-                .records
-                .first()
-                .ok_or("checkpoint has no matching signed log tail")?;
+            if tail.sequence > checkpoint.sequence {
+                return Err("checkpoint is behind the signed host log".into());
+            }
             if tail.sequence != checkpoint.sequence || tail.digest != checkpoint.parent_digest {
                 return Err("checkpoint does not match the signed log tail".into());
-            }
-            let later = read_stored_suffix(
-                &self.store,
-                self.session,
-                &host_key,
-                Some(log_sequence),
-                1,
-                self.limits.max_bytes,
-                self.limits,
-            )
-            .await?;
-            if !later.records.is_empty() {
-                return Err("checkpoint is behind the signed host log".into());
             }
         }
         FamilyCheckpointResource::new(
@@ -153,10 +127,22 @@ where
         self.lane.resync().await;
         let mut published = 0usize;
         for record in batch.records() {
-            let log_sequence = record
-                .sequence
-                .checked_sub(1)
-                .ok_or("accepted record sequence must start at one")?;
+            let latest = self
+                .store
+                .get_latest_entry(&self.host_key, &self.session.0)
+                .await
+                .map_err(|error| error.to_string())?;
+            let after = match latest {
+                Some(latest) => latest.header.extensions.after,
+                None => record
+                    .sequence
+                    .checked_sub(1)
+                    .ok_or("accepted record sequence must start at one")?,
+            };
+            let log_sequence = after
+                .checked_add(1)
+                .and_then(|first| record.sequence.checked_sub(first))
+                .ok_or("accepted record precedes the signed log")?;
             let log_sequence = u32::try_from(log_sequence)
                 .map_err(|_| "accepted record exceeds the signed log sequence range")?;
             let after_sequence = log_sequence.checked_sub(1);

@@ -17,7 +17,7 @@ isocosm-native = { workspace = true, default-features = false, features = ["ars-
 cosmograph = { workspace = true }
 cosmograph-overlay = { workspace = true }
 isonetry = { workspace = true }
-isometer-mesh = { workspace = true, features = ["vox"] }
+isometer-mesh = { workspace = true }
 toml = "1"
 isometer-core = { workspace = true }
 isometer-lens = { workspace = true }

@@ -396,7 +396,7 @@ pub(super) fn use_id(session: &Session, state: &State) -> Id {
     cosmograph::draw(
         session.sim.genesis().seed,
         "vtt:use",
-        &[session.sim.state().tick, state.log.len() as u64],
+        &[session.sim.state().tick, state.entries_made()],
     )
 }
 

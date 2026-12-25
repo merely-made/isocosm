@@ -15943,6 +15943,42 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 259, 284, 454, 1163, 1366 · amends 285 · plans cosmograph-simplification, sim-execution · summary Count lives separately from work. A busy moment takes longer to finish. Publish once and keep explicit runaway guards.
 
+1433. **The VTT is a complete application first.**
+      2026-12-23. Mark, setting the direction unasked: "I want to return to the original purpose of Isocosm: a lightweight, collaborative voxel-based virtual tabletop that can work over Reticulum. Think Minecraft-like creative worldbuilding combined with a third-person tabletop RPG, where friends can build maps, design characters, explore together, and share the work of running a campaign rather than relying on a single DM to author everything." "Mesocosm, Eponym and the other simulation systems should enrich the VTT without becoming mandatory dependencies for ordinary tabletop play. The VTT should track the state it actually needs to adjudicate its rules; richer ecological and behavioral simulation can operate on compatible world data where enabled. A character's identity and history should survive changes in control mode or movement between games."
+      Outcome: refines vtt.1 and vtt.2. Amends 1253 and 1254 in order of precedence: the modules stay, and ordinary play never waits on them. The world editor, campaign management, play, networking and portability are the application's own work. Characters, creatures, maps and items each leave and enter a campaign by themselves in open formats. Existing systems are connected before new ones are written.
+
+      Links: area The VTT · draws on 188, 1253, 1254, 1267, 1268, 1285, 1308 · amends 1253, 1254 · plans one-product, vtt-overlay, session-network, content-packs · summary Isocosm is first a complete, shared voxel tabletop: building, campaigns, play, networking and portable assets. Simulation modules enrich it and are never required.
+
+1434. **A player's character changes hands with their yes; an absent player's is played as a copy.**
+      2026-12-24. Asked how far a GM's hand reaches over a character someone else plays. Mark: "a player can preapprove letting a gm play their character. Otherwise you are waiting for the absence, which is also when the absent wouldn't be able to offer the right. It's probably a handoff. If the player goes unexpectedly absent with no handoff, the table can fork the character but it wouldn't have the same id as the original, and the returning player would be able to decide whether to merge the fork into their character's history. If not, the gap is treated as unplayed downtime for that character, the diff is discarded, and you continue. It is quite possible to cheat one way or another, the point is to let them take the fork or forfeit the experience but be able to continue the adventure".
+      Outcome: refines vtt.2; applies 1059 and 1060. A GM still moves anyone, sets them aside and changes any sheet. Taking a character over, releasing them or giving them to someone else asks each player who holds them. A player may lend a character beforehand and take the loan back; the character stays theirs. A copy has its own identity and stands where the character stood while the original waits off the map. Its player keeps everything the copy lived through, including a death, or drops it all; either way the character comes back where the copy was. If nobody plays the original any more, a GM settles it.
+
+      Links: area The VTT · draws on 1059, 1060, vtt.2 · plans tabletop-application · summary Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did.
+
+1435. **Whoever is hosting may invite.**
+      2026-12-24. Asked whether someone who took over hosting may invite new players. Mark: "Yes, whoever is hosting".
+      Outcome: refines host.5; applies 1325. Inviting comes with the running table, not with having founded it. Ownership, private saves and replica rights stay separate, as 1325 has them.
+
+      Links: area Host and network · draws on 1325, 1327, host.5 · plans session-network, tabletop-application · summary The current host may invite players, including one who took the table over.
+
+1436. **Sharing a table uses the Djinn identity; the app keeps no keys of its own.**
+      2026-12-24. Asked whether 962 stops the tabletop from being shared without Djinn. Mark: "the chain is not meant to prevent anything from doing anything, or to necessarily be the only thing that does it. It's more like these apps that are part of this framework are using this networking capability, use that because it's simpler." "Indeed, it should, you know, work with the stack and use the stack's capabilities." "It's more about saying that, like, well, if you're not building it on the stack, then what's the point? What are you doing? Why are you building an alternate capability? Why are you duplicating effort?" Asked then where the identity comes from when Djinn is not running, since nothing in the stack keeps one for an app: Djinn only, a keeper added to personae, or Djinn now and personae later. Mark: "Djinn only now, personae later".
+      Outcome: refines 962 and host.5. 962 says to build on the stack rather than beside it; it is not a list of what an app may not do. Making a world, playing alone and files need no identity. Hosting and joining ask Djinn and say what it needs. The keeper is a proposal in dramatis, `identity_without_djinn`, to be ruled on there.
+
+      Links: area Host and network · draws on 962, host.5 · amends 962 · plans tabletop-application, session-network · summary Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none.
+
+1437. **The voxel map is the tabletop's one map.**
+      2026-12-24. The desktop app held two map screens over one campaign: the block-built voxel map and the scene board with the flat board behind it. Asked which is the tabletop's map, Mark chose the voxel map. Asked whether saves of the flat board (`maps/*.json`, `.redb`) must still open, he chose to drop them. Asked whether the self-tests switched on by environment variables stay, he chose to delete them. Asked about `PROJECT_DESCRIPTION.md`, which disagrees with the product, he asked for a draft to review.
+      Outcome: applies 1433. Founded worlds and blank campaigns open on the voxel map from the start screen. The flat board, its panels, its saves, the earlier session protocol and reducer, and the self-tests are removed once nothing the voxel map needs depends on them. The scene board's drawing of a founded site moves onto the voxel map or goes with the rest.
+
+      Links: area The VTT · draws on 1433, vtt.1 · plans tabletop-cleanup, tabletop-application, board-on-isometer, campaign-retirement · summary The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed.
+
+1438. **A saved world is a `.cosm` file.**
+      2026-12-24. Asked about old saves, Mark answered about the campaign file instead: "for an extension name .family is a lil broad. Perhaps .cosm? Or just a general format!" Asked which he meant, he chose `.cosm` for any saved world.
+      Outcome: a naming ruling. The tabletop's campaign is `<name>.cosm` with `<name>.cosm.history` beside it. A `.family` campaign is renamed the first time it is opened. A saved Cosmograph world carries the same extension in Mesocosm and Eponym, each under its own plan.
+
+      Links: area Naming · draws on 1253 · plans tabletop-cleanup · summary A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

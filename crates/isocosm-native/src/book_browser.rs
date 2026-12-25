@@ -13,6 +13,113 @@ use isocosm_system::ars::{
 use serde::{Deserialize, Serialize};
 
 const REFERENCES: &str = "isocosm-native:book-references";
+const SEARCH: &str = "?";
+const FOUND: usize = 40;
+const EVERY: &str = "all";
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Ask {
+    Search,
+    Add,
+}
+
+pub(super) fn ask(endpoint: &mut VttEndpoint, ask: Ask, payload: &[u8]) -> Result<(), String> {
+    let params = crate::ruleset::ars::Params::read(payload)?;
+    match ask {
+        Ask::Search => {
+            let words = params.words("words");
+            endpoint.book = (!words.is_empty()).then(|| (SEARCH.to_owned(), Some(words.to_owned())));
+            Ok(())
+        },
+        Ask::Add => add(endpoint, params.words("book")),
+    }
+}
+
+fn add(endpoint: &VttEndpoint, chosen: &str) -> Result<(), String> {
+    let access = endpoint.window.projection()?.access;
+    if access.seat != Seat::Dm {
+        return Err("adding books requires the GM seat".into());
+    }
+    endpoint.world.product_sections(endpoint.window.cut()?, |session, sections| {
+        crate::native::current_access(session, access)?;
+        crate::native::seats::require_held(&game(sections), access)?;
+        let set = crate::ruleset::pack_set(sections)?;
+        if set.edition != ars::SYSTEM {
+            return Err("this campaign has no Ars Magica book catalog".into());
+        }
+        let mut added = crate::ruleset::ars::added_books(sections)?;
+        let offered = crate::ruleset::ars::supplements()?;
+        let wanted: Vec<&str> = offered.iter().map(|p| p.id())
+            .filter(|id| (chosen == EVERY || chosen == *id) && !set.packs.iter().any(|pin| pin.id == *id)).collect();
+        if wanted.is_empty() {
+            return Err("choose a book the campaign does not already use".into());
+        }
+        added.extend(wanted.into_iter().map(str::to_owned));
+        let mut next = sections.clone();
+        next.insert(crate::ruleset::ars::BOOKS.into(), serde_json::to_vec(&added).map_err(|e| e.to_string())?);
+        crate::ruleset::pack_set(&next)?;
+        crate::ruleset::State::read(&next)?;
+        Ok(((), next))
+    })
+}
+
+fn form(id: &str, label: &str, why: &str, schema: serde_json::Value) -> AdvertisedAction {
+    action(id, label, why, &schema.to_string(), IntentEffect::Curation)
+}
+
+fn shelf(set: &crate::founding::PackSet, built: &mut Built) -> Result<(), String> {
+    let offered = crate::ruleset::ars::supplements()?;
+    let missing: Vec<(&str, &str)> = offered.iter().filter(|p| !set.packs.iter().any(|pin| pin.id == p.id()))
+        .map(|p| (p.id(), p.manifest().name.as_str())).collect();
+    let mut actions = vec![form("vtt.ars-book-search", "Search the books", "Words to look for in section titles.",
+        serde_json::json!({"type": "object", "required": ["words"], "properties":
+            {"words": {"type": "string", "title": "Words"}}}))];
+    let mut acts = vec![Act::Books(Ask::Search)];
+    if !missing.is_empty() {
+        let mut ids = vec![EVERY];
+        let mut names = vec!["Every book"];
+        for (id, name) in &missing {
+            ids.push(id);
+            names.push(name);
+        }
+        actions.push(form("vtt.ars-book-add", "Add a book to the campaign", "A book cannot be taken out again.",
+            serde_json::json!({"type": "object", "required": ["book"], "properties":
+                {"book": {"type": "string", "title": "Book", "enum": ids, "x-labels": names}}})));
+        acts.push(Act::Books(Ask::Add));
+    }
+    built.push(Item { id: "book-shelf".into(), card: card("Books", vec![
+        value("In this campaign", offered.len() - missing.len()),
+        value("Not yet added", missing.len()),
+    ], &["reference"]), actions }, acts);
+    Ok(())
+}
+
+fn found(catalog: &Catalog, words: &str, built: &mut Built) {
+    let wanted: Vec<String> = words.split_whitespace().map(str::to_lowercase).collect();
+    let mut hits = Vec::new();
+    for (key, book) in &catalog.books {
+        for section in &book.sections {
+            let title = section.title.to_lowercase();
+            if wanted.iter().all(|word| title.contains(word)) {
+                hits.push((key, book, section));
+            }
+        }
+    }
+    built.push(Item { id: "book-found".into(), card: card(&format!("Sections matching \"{words}\""), vec![
+        value("Found", hits.len()),
+        value("Shown", hits.len().min(FOUND)),
+    ], &["reference"]), actions: Vec::new() }, Vec::new());
+    for (key, book, section) in hits.into_iter().take(FOUND) {
+        let (keep, save) = keep_action(key, &section.id);
+        built.push(Item {
+            id: format!("book-hit:{key}:{}", section.id),
+            card: card(&section.title, vec![value("Book", &book.title), value("Source", source_link(book, section))],
+                &["reference"]),
+            actions: vec![action("vtt.book-section", "Open section", "Show its source and subsections.", NULL,
+                IntentEffect::Curation), keep],
+        }, vec![Act::BrowseBook { key: key.clone(), section: Some(section.id.clone()) }, save]);
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -125,6 +232,10 @@ pub(super) fn append(endpoint: &VttEndpoint, built: &mut Built) -> Result<(), St
         }
         let catalog = crate::ruleset::ars::catalog(&set)?;
         let packs = set.resolve()?;
+        shelf(&set, built)?;
+        if let Some((key, Some(words))) = &endpoint.book && key == SEARCH {
+            found(&catalog, words, built);
+        }
         for reference in read(sections)? {
             if pack_for(&packs, &reference.pack_id)?.hash() != reference.pack_hash {
                 return Err("kept reference differs from the campaign's book pin".into());

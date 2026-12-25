@@ -38,12 +38,14 @@ mod catalog;
 mod seeded_selection;
 use seeded_selection as generator_selection;
 mod dispatch;
+mod exchange;
 mod family_table;
 mod family_guest;
 mod campaign_authoring;
 mod peer_session;
 mod generators;
 mod hooks;
+mod scenario;
 #[cfg(test)]
 mod host_routing;
 #[cfg(test)]
@@ -64,12 +66,14 @@ mod overmap;
 mod product;
 mod quickstart;
 mod scene_board;
+mod share;
 #[cfg(test)]
 mod scene_routing;
 mod selection_rows;
 mod selftest;
 mod sheets;
 mod source_time;
+mod start;
 mod storylets;
 mod table_board;
 mod terrain_preferences;
@@ -150,6 +154,7 @@ struct App {
     pub(crate) family_wake: Option<cambium_genet_winit_host::HostWake>,
     family_host_net: Option<family_table::host_net::HostNet>,
     family_guest: Option<family_guest::FamilyGuest>,
+    sharing: share::Sharing,
     last_net_version: u64,
     net_selftest: bool,
     pack_emotes: Vec<(String, String)>,
@@ -268,7 +273,8 @@ fn main() {
         ..Default::default()
     };
     isomere::host::Assembly::new(product::Isocosm(app))
-        .with_capture(Some(isomere::host::Capture::from_env(product::CAPTURE)))
+        .with_optional_lane(scenario::lane())
+        .with_capture(scenario::capture())
         .run(options, move |window, commands, wake| {
             hooks::init(&init_app, window, commands, wake)
         })

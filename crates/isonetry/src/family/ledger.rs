@@ -1,6 +1,7 @@
 use std::{
+    collections::BTreeMap,
     fs::{File, OpenOptions},
-    io::Read,
+    io::Write,
     path::{Path, PathBuf},
 };
 
@@ -9,8 +10,12 @@ use serde::{Deserialize, Serialize};
 
 use super::{AcceptedRecord, Checkpoint};
 
-const LEDGER_FORMAT: u16 = 1;
+const WHOLE_FILE_FORMAT: u16 = 1;
+const APPENDED_FORMAT: u16 = 2;
+const MOST_RECORDS_BETWEEN_CHECKPOINTS: usize = 4_096;
 pub const DEFAULT_MAX_LEDGER_BYTES: usize = 64 * 1_048_576;
+pub const LOCK_ENDING: &str = ".lock";
+pub const HISTORY_ENDING: &str = ".history";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FamilyLedgerLimits {
@@ -26,9 +31,12 @@ impl Default for FamilyLedgerLimits {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-struct EncodedLedger {
+struct LedgerHead {
     format: u16,
     checkpoint: Checkpoint,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    compacted: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     records: Vec<AcceptedRecord>,
 }
 
@@ -43,6 +51,8 @@ pub(super) struct FileLedger {
     _lock: File,
     limits: FamilyLedgerLimits,
     uncertain: bool,
+    appendable: bool,
+    appended_bytes: usize,
     #[cfg(test)]
     fail_confirmation_once: bool,
 }
@@ -59,10 +69,7 @@ impl FileLedger {
             return Err("family ledger already exists; resume it instead".into());
         }
         checkpoint.validate()?;
-        ledger.write(&LedgerSnapshot {
-            checkpoint,
-            records: Vec::new(),
-        })?;
+        ledger.replace(checkpoint, false, &[])?;
         Ok(ledger)
     }
 
@@ -70,24 +77,53 @@ impl FileLedger {
         path: impl AsRef<Path>,
         limits: FamilyLedgerLimits,
     ) -> Result<(Self, LedgerSnapshot), String> {
-        let ledger = Self::lock(path.as_ref().to_path_buf(), limits)?;
-        let bytes = ledger.read_bounded()?;
-        let encoded: EncodedLedger =
-            serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
-        if encoded.format != LEDGER_FORMAT {
-            return Err("unsupported family ledger format".into());
-        }
-        if encoded.checkpoint.sequence != 0
-            && !encoded.checkpoint.world.sections.contains_key(super::handoff::LEASE_SECTION)
+        let mut ledger = Self::lock(path.as_ref().to_path_buf(), limits)?;
+        let bytes = std::fs::read(&ledger.path).map_err(|error| error.to_string())?;
+        let head_end = bytes.iter().position(|&byte| byte == b'\n');
+        let head: LedgerHead = serde_json::from_slice(&bytes[..head_end.unwrap_or(bytes.len())])
+            .map_err(|error| error.to_string())?;
+        let records = match head.format {
+            WHOLE_FILE_FORMAT => head.records,
+            APPENDED_FORMAT => {
+                let head_end = head_end.ok_or("family ledger head is incomplete")? + 1;
+                let whole = bytes
+                    .iter()
+                    .rposition(|&byte| byte == b'\n')
+                    .map_or(head_end, |index| index + 1);
+                if whole < bytes.len() {
+                    OpenOptions::new()
+                        .write(true)
+                        .open(&ledger.path)
+                        .and_then(|file| {
+                            file.set_len(whole as u64)?;
+                            file.sync_all()
+                        })
+                        .map_err(|error| error.to_string())?;
+                }
+                ledger.appendable = true;
+                ledger.appended_bytes = whole - head_end;
+                read_lines(&bytes[head_end..whole])?
+            },
+            _ => return Err("unsupported family ledger format".into()),
+        };
+        if !head.compacted
+            && head.checkpoint.sequence != 0
+            && !head
+                .checkpoint
+                .world
+                .sections
+                .contains_key(super::handoff::LEASE_SECTION)
         {
-            return Err("family ledger anchor is not its initial or accepted handoff checkpoint".into());
+            return Err(
+                "family ledger anchor is not its initial or accepted handoff checkpoint".into(),
+            );
         }
-        encoded.checkpoint.validate()?;
+        head.checkpoint.validate()?;
         Ok((
             ledger,
             LedgerSnapshot {
-                checkpoint: encoded.checkpoint,
-                records: encoded.records,
+                checkpoint: head.checkpoint,
+                records,
             },
         ))
     }
@@ -100,7 +136,7 @@ impl FileLedger {
             .file_name()
             .ok_or("family ledger path has no file name")?
             .to_os_string();
-        lock_name.push(".family-lock");
+        lock_name.push(LOCK_ENDING);
         let lock_path = path.with_file_name(lock_name);
         let lock = OpenOptions::new()
             .create(true)
@@ -115,26 +151,11 @@ impl FileLedger {
             _lock: lock,
             limits,
             uncertain: false,
+            appendable: false,
+            appended_bytes: 0,
             #[cfg(test)]
             fail_confirmation_once: false,
         })
-    }
-
-    fn read_bounded(&self) -> Result<Vec<u8>, String> {
-        let file = File::open(&self.path).map_err(|error| error.to_string())?;
-        let max_bytes = u64::try_from(self.limits.max_bytes)
-            .map_err(|_| "family ledger byte limit cannot be represented")?;
-        if file.metadata().map_err(|error| error.to_string())?.len() > max_bytes {
-            return Err("family ledger exceeds configured byte limit".into());
-        }
-        let mut bytes = Vec::new();
-        file.take(max_bytes.saturating_add(1))
-            .read_to_end(&mut bytes)
-            .map_err(|error| error.to_string())?;
-        if bytes.len() > self.limits.max_bytes {
-            return Err("family ledger exceeds configured byte limit".into());
-        }
-        Ok(bytes)
     }
 
     pub(super) fn ensure_confirmed(&self) -> Result<(), String> {
@@ -151,18 +172,40 @@ impl FileLedger {
         self.fail_confirmation_once = true;
     }
 
-    pub(super) fn write(&mut self, snapshot: &LedgerSnapshot) -> Result<(), String> {
+    fn replace(
+        &mut self,
+        checkpoint: Checkpoint,
+        compacted: bool,
+        records: &[AcceptedRecord],
+    ) -> Result<(), String> {
         self.ensure_confirmed()?;
-        let bytes = serde_json::to_vec(&EncodedLedger {
-            format: LEDGER_FORMAT,
-            checkpoint: snapshot.checkpoint.clone(),
-            records: snapshot.records.clone(),
-        })
-        .map_err(|error| error.to_string())?;
-        if bytes.len() > self.limits.max_bytes {
-            return Err("family ledger reached configured byte limit".into());
+        let mut bytes = line(&LedgerHead {
+            format: APPENDED_FORMAT,
+            checkpoint,
+            compacted,
+            records: Vec::new(),
+        })?;
+        let head_length = bytes.len();
+        for record in records {
+            bytes.extend(line(record)?);
         }
         let published = file_save::replace_durable(&self.path, &bytes);
+        self.settle(published)?;
+        self.appendable = true;
+        self.appended_bytes = bytes.len() - head_length;
+        Ok(())
+    }
+
+    fn append(&mut self, record: &AcceptedRecord) -> Result<(), String> {
+        self.ensure_confirmed()?;
+        let bytes = line(record)?;
+        let published = append_durable(&self.path, &bytes);
+        self.settle(published)?;
+        self.appended_bytes += bytes.len();
+        Ok(())
+    }
+
+    fn settle(&mut self, published: Result<(), PublicationError>) -> Result<(), String> {
         #[cfg(test)]
         let published = published.and_then(|()| {
             if std::mem::take(&mut self.fail_confirmation_once) {
@@ -185,6 +228,50 @@ impl FileLedger {
             },
         }
     }
+
+    fn history_path(&self) -> PathBuf {
+        let mut name = self.path.file_name().unwrap_or_default().to_os_string();
+        name.push(HISTORY_ENDING);
+        self.path.with_file_name(name)
+    }
+
+    fn checkpoint_due(&self, records: usize) -> bool {
+        records > 0
+            && (records >= MOST_RECORDS_BETWEEN_CHECKPOINTS
+                || self.appended_bytes >= self.limits.max_bytes / 4)
+    }
+}
+
+fn line(value: &impl Serialize) -> Result<Vec<u8>, String> {
+    let mut bytes = serde_json::to_vec(value).map_err(|error| error.to_string())?;
+    bytes.push(b'\n');
+    Ok(bytes)
+}
+
+fn read_lines(bytes: &[u8]) -> Result<Vec<AcceptedRecord>, String> {
+    bytes
+        .split(|&byte| byte == b'\n')
+        .filter(|line| !line.is_empty())
+        .map(|line| serde_json::from_slice(line).map_err(|error| error.to_string()))
+        .collect()
+}
+
+fn append_durable(path: &Path, bytes: &[u8]) -> Result<(), PublicationError> {
+    let mut file = OpenOptions::new()
+        .append(true)
+        .open(path)
+        .map_err(PublicationError::NotPublished)?;
+    let before = file
+        .metadata()
+        .map_err(PublicationError::NotPublished)?
+        .len();
+    if let Err(error) = file.write_all(bytes) {
+        return Err(match file.set_len(before).and_then(|()| file.sync_all()) {
+            Ok(()) => PublicationError::NotPublished(error),
+            Err(_) => PublicationError::Uncertain(error),
+        });
+    }
+    file.sync_data().map_err(PublicationError::Uncertain)
 }
 
 pub(super) struct DurableState {
@@ -194,29 +281,81 @@ pub(super) struct DurableState {
 
 impl DurableState {
     pub(super) fn append(&mut self, record: &AcceptedRecord) -> Result<(), String> {
-        let mut next = self.snapshot.clone();
-        next.records.push(record.clone());
-        self.storage.write(&next)?;
-        self.snapshot = next;
+        if self.storage.appendable {
+            self.storage.append(record)?;
+        } else {
+            let mut records = self.snapshot.records.clone();
+            records.push(record.clone());
+            self.storage
+                .replace(self.snapshot.checkpoint.clone(), false, &records)?;
+        }
+        self.snapshot.records.push(record.clone());
+        Ok(())
+    }
+
+    pub(super) fn checkpoint_due(&self) -> bool {
+        self.storage.checkpoint_due(self.snapshot.records.len())
+    }
+
+    pub(super) fn compact(&mut self, checkpoint: Checkpoint) -> Result<(), String> {
+        self.storage.ensure_confirmed()?;
+        checkpoint.validate()?;
+        let mut retired = Vec::new();
+        for record in &self.snapshot.records {
+            retired.extend(line(record)?);
+        }
+        let history = self.storage.history_path();
+        let mut file = OpenOptions::new()
+            .create(true)
+            .read(true)
+            .append(true)
+            .open(history)
+            .map_err(|error| error.to_string())?;
+        file.write_all(b"\n")
+            .and_then(|()| file.write_all(&retired))
+            .and_then(|()| file.sync_all())
+            .map_err(|error| format!("family ledger history was not written: {error}"))?;
+        self.storage.replace(checkpoint.clone(), true, &[])?;
+        self.snapshot = LedgerSnapshot {
+            checkpoint,
+            records: Vec::new(),
+        };
         Ok(())
     }
 
     pub(super) fn suffix_after(&self, sequence: u64) -> Result<Vec<AcceptedRecord>, String> {
         self.storage.ensure_confirmed()?;
+        let anchor = self.snapshot.checkpoint.sequence;
         let latest = self
             .snapshot
             .records
             .last()
-            .map_or(self.snapshot.checkpoint.sequence, |record| record.sequence);
-        if sequence < self.snapshot.checkpoint.sequence || sequence > latest {
-            return Err("family ledger cursor is outside its retained sequence".into());
+            .map_or(anchor, |record| record.sequence);
+        let outside = || "family ledger cursor is outside its retained sequence".to_owned();
+        if sequence > latest {
+            return Err(outside());
         }
-        Ok(self
-            .snapshot
-            .records
-            .iter()
-            .filter(|record| record.sequence > sequence)
-            .cloned()
-            .collect())
+        let mut suffix = Vec::new();
+        if sequence < anchor {
+            let bytes = std::fs::read(self.storage.history_path()).map_err(|_| outside())?;
+            let retired: BTreeMap<u64, AcceptedRecord> = bytes
+                .split(|&byte| byte == b'\n')
+                .filter_map(|line| serde_json::from_slice::<AcceptedRecord>(line).ok())
+                .filter(|record| record.sequence > sequence && record.sequence <= anchor)
+                .map(|record| (record.sequence, record))
+                .collect();
+            if retired.len() as u64 != anchor - sequence {
+                return Err(outside());
+            }
+            suffix.extend(retired.into_values());
+        }
+        suffix.extend(
+            self.snapshot
+                .records
+                .iter()
+                .filter(|record| record.sequence > sequence)
+                .cloned(),
+        );
+        Ok(suffix)
     }
 }

@@ -1,6 +1,10 @@
 use super::*;
 use cambium_genet_winit_host::ScrollAlign;
 
+pub(super) fn sheet_body(card: &isocosm_views::VttCardView) -> Option<u64> {
+    card.id.strip_prefix("sheet:")?.parse().ok()
+}
+
 #[derive(Default)]
 pub(super) struct Painted {
     scrolled: Option<(genet_scripted_dom::NodeId, Option<(u64, u64)>)>,
@@ -36,11 +40,7 @@ impl Painted {
                 p.cards
                     .iter()
                     .filter(|card| {
-                        body.is_none_or(|id| {
-                            card.values
-                                .iter()
-                                .any(|v| v.label == "Native body" && v.value == id.to_string())
-                        })
+                        body.is_none_or(|id| sheet_body(card) == Some(id))
                     })
                     .find_map(|card| {
                         card.actions
@@ -67,11 +67,7 @@ impl Painted {
                     .iter()
                     .filter(|a| a.label == label)
                     .map(move |_| {
-                        body.is_none_or(|id| {
-                            card.values
-                                .iter()
-                                .any(|v| v.label == "Native body" && v.value == id.to_string())
-                        })
+                        body.is_none_or(|id| sheet_body(card) == Some(id))
                     })
             })
             .collect();

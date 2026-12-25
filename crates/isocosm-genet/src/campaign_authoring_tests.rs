@@ -1,4 +1,5 @@
 use super::*;
+use isonetry::family_network::reach::Reach;
 use crate::family_guest::FamilyGuest;
 use gemot::moot::{MootAccessLevel, MootMember, MootMembershipAction};
 use personae::{IdentityProvider, InMemoryProvider};
@@ -114,6 +115,7 @@ updates = "membership-update.json"
             owner.clone(),
             handoff.clone(),
             None,
+            Reach::ThisNetwork,
             wake.clone(),
             Some(host_options),
         )
@@ -126,6 +128,7 @@ updates = "membership-update.json"
     let (mut guest, _) = FamilyGuest::start_with_authoring(
         reader,
         handoff,
+        Reach::ThisNetwork,
         false,
         None,
         wake.clone(),

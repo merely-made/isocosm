@@ -1,7 +1,9 @@
 use super::*;
 
-pub(crate) fn invocation(snapshots: &BTreeMap<String, ProjectionSnapshot>, request: VttActionRequest)
--> Result<IntentInvocation, String> {
+pub(crate) fn invocation(
+    snapshots: &BTreeMap<String, ProjectionSnapshot>,
+    request: VttActionRequest,
+) -> Result<IntentInvocation, String> {
     let snapshot = snapshots
         .get(&request.projection)
         .ok_or("VTT action names a projection that is not currently displayed")?;
@@ -9,7 +11,10 @@ pub(crate) fn invocation(snapshots: &BTreeMap<String, ProjectionSnapshot>, reque
         .scene
         .active_items_in_order()
         .into_iter()
-        .find_map(|(instance, _)| (card_identifier(instance) == request.card).then_some(instance))
+        .find_map(|(instance, item)| {
+            let named = card_named(snapshot, item.source.0 as usize, &request.card);
+            named.then_some(instance)
+        })
         .ok_or("VTT action target is absent from the displayed projection")?;
     let advertised = snapshot
         .presentation
@@ -56,8 +61,13 @@ pub(crate) fn projection_view(
                     resource: offer.resource.clone(),
                 };
                 let response = fetch(request.clone())?;
-                if !response.matches_request(&request) || response.bytes.len() as u64 != offer.byte_size {
-                    return Err("VTT portable card differs from the advertised session, address or size".into());
+                if !response.matches_request(&request)
+                    || response.bytes.len() as u64 != offer.byte_size
+                {
+                    return Err(
+                        "VTT portable card differs from the advertised session, address or size"
+                            .into(),
+                    );
                 }
                 serde_json::from_slice::<PortableCardV1>(&response.bytes)
                     .map_err(|error| format!("VTT portable card is invalid: {error}"))?
@@ -80,7 +90,7 @@ pub(crate) fn projection_view(
             })
             .collect();
         cards.push(VttCardView {
-            id: card_identifier(instance),
+            id: source.id.clone(),
             title: card.title,
             values: card
                 .values
@@ -103,6 +113,32 @@ pub(crate) fn projection_view(
     })
 }
 
-pub(crate) fn card_identifier(instance: impl std::fmt::Debug) -> String {
-    format!("{instance:?}")
+pub(crate) fn fingerprint(snapshot: &ProjectionSnapshot) -> Result<u64, String> {
+    let items: Vec<_> = snapshot
+        .scene
+        .active_items_in_order()
+        .into_iter()
+        .map(|(instance, item)| {
+            let source = snapshot.scene.tables.sources.get(item.source.0 as usize);
+            (instance, source, item)
+        })
+        .collect();
+    let mut bindings = snapshot.presentation.bindings.clone();
+    bindings.sort_by_key(|binding| binding.instance.0);
+    let bytes = serde_json::to_vec(&(items, bindings, &snapshot.presentation.offers))
+        .map_err(|error| error.to_string())?;
+    let address = chirograph::ContentHash::of(&bytes);
+    Ok(u64::from_le_bytes(std::array::from_fn(|index| {
+        address.0[index]
+    })))
+}
+
+pub(crate) fn card_named(snapshot: &ProjectionSnapshot, source: usize, card: &str) -> bool {
+    let source = snapshot.scene.tables.sources.get(source).and_then(Option::as_ref);
+    source.is_some_and(|source| source.id == card)
+}
+
+pub(crate) fn shows_card(snapshot: &ProjectionSnapshot, card: &str) -> bool {
+    let items = snapshot.scene.active_items_in_order();
+    items.into_iter().any(|(_, item)| card_named(snapshot, item.source.0 as usize, card))
 }

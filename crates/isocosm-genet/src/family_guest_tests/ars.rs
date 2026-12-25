@@ -206,6 +206,7 @@ fn invited_seat_plays_selected_book_content_without_a_pack_download() {
             owner.clone(),
             handoff.clone(),
             Some(replica_contact.clone()),
+            Reach::ThisNetwork,
             Arc::new(|| {}),
         )
         .unwrap();
@@ -271,8 +272,14 @@ fn invited_seat_plays_selected_book_content_without_a_pack_download() {
             .values()
             .any(|draft| draft.choices.iter().any(|entry| entry.value == SPELL))
     );
-    let (mut replica, _) =
-        FamilyGuest::start(Arc::new(replica_identity), handoff, true, Arc::new(|| {})).unwrap();
+    let (mut replica, _) = FamilyGuest::start(
+        Arc::new(replica_identity),
+        handoff,
+        Reach::ThisNetwork,
+        true,
+        Arc::new(|| {}),
+    )
+    .unwrap();
     turns(
         &mut table,
         &mut host,
@@ -309,8 +316,14 @@ fn covenants_guest_process() {
     assert!(!local_root.join("ars5-covenants").exists());
     assert!(isocosm_campaign::bundled_pack("ars5-covenants").is_err());
     let reader = Arc::new(InMemoryProvider::from_seed([92; 32]));
-    let (mut first, _) =
-        FamilyGuest::start(reader.clone(), handoff.clone(), false, Arc::new(|| {})).unwrap();
+    let (mut first, _) = FamilyGuest::start(
+        reader.clone(),
+        handoff.clone(),
+        Reach::ThisNetwork,
+        false,
+        Arc::new(|| {}),
+    )
+    .unwrap();
     wait_for("the initial disclosed Covenants choice", || {
         first
             .tick()
@@ -319,8 +332,14 @@ fn covenants_guest_process() {
     });
     assert!(first.replica().is_none());
     first.close();
-    let (mut guest, _) =
-        FamilyGuest::start(reader, handoff.clone(), false, Arc::new(|| {})).unwrap();
+    let (mut guest, _) = FamilyGuest::start(
+        reader,
+        handoff.clone(),
+        Reach::ThisNetwork,
+        false,
+        Arc::new(|| {}),
+    )
+    .unwrap();
     let mut seen = Vec::new();
     wait_for("the Covenants draft choice", || {
         if let Some(views) = guest.tick().projections {

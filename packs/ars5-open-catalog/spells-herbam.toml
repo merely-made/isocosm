@@ -1,0 +1,501 @@
+version = 1
+
+[[spell]]
+id = "conjure-the-sturdy-vine"
+name = "Conjure the Sturdy Vine"
+technique = "creo"
+form = "herbam"
+level = 5
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 1, +2 Voice, +2 Sun"
+summary = "Grows 10 paces of vine from a moderate quantity of wood, or from fertile soil."
+text = "Grows 10 paces of vine from a moderate quantity of wood, or from fertile soil. The vine is extremely strong and pliable, suitable for use as rope."
+source = "Definitive Edition, lines 14761-14765"
+
+[[spell]]
+id = "trap-of-the-entwining-vines"
+name = "Trap of the Entwining Vines"
+technique = "creo"
+form = "herbam"
+level = 15
+range = "Voice"
+duration = "Sun"
+target = "Group"
+base = "Base 1, +2 Voice, +2 Sun, +2 Group"
+summary = "Causes strong, woody vines to grow rapidly from fertile earth."
+text = "Causes strong, woody vines to grow rapidly from fertile earth. The vines cover a circle 2 paces across and reach 6 feet high. Anything caught within them is immobilized. To avoid the vines, the target must make a Quickness – Encumbrance stress roll against an Ease Factor of 9. To break out requires a Strength stress roll against an Ease Factor of 12 (allowed once a round). Someone not trapped can cut a trapped person free in two rounds, assuming proper tools. The vines weaken and wither to dust at sunrise or sunset."
+source = "Definitive Edition, lines 14768-14772"
+
+[[spell]]
+id = "bridge-of-wood"
+name = "Bridge of Wood"
+technique = "creo"
+form = "herbam"
+level = 20
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +1 Touch, +2 Sun, +2 size"
+summary = "Creates a bridge made from living leaves, vines, and wood."
+text = "Creates a bridge made from living leaves, vines, and wood. The bridge can reach up to 20 paces, and is five paces wide. It is sturdy enough to support creatures of up to Size +4."
+source = "Definitive Edition, lines 14775-14779"
+
+[[spell]]
+id = "wall-of-thorns"
+name = "Wall of Thorns"
+technique = "creo"
+form = "herbam"
+level = 20
+range = "Voice"
+duration = "Sun"
+target = "Group"
+base = "Base 1, +2 Voice, +2 Sun, +2 Group, +1 size"
+summary = "Within seconds, this spell creates a straight wall of woody, thorny bushes up to 20 paces long, 1 pace thick, and 4 paces high."
+text = "Within seconds, this spell creates a straight wall of woody, thorny bushes up to 20 paces long, 1 pace thick, and 4 paces high. The thorns, which are unnaturally resilient, have a +15 Soak, are cut by edged weapons only, and cutting through requires inflicting a Heavy Wound. Bodily forcing one's way through the wall requires a Strength stress roll against an Ease Factor of 9 and does +15 damage whether the attempt succeeds or fails. If the roll botches, an additional 5 points of damage are suffered. The wall grows out of existing bushes or fertile soil. A Dexterity + Athletics stress roll against an Ease Factor of 9 allows a character to scale the wall, but the character takes +10 damage in the process."
+source = "Definitive Edition, lines 14780-14784"
+
+[[spell]]
+id = "wall-of-living-wood"
+name = "Wall of Living Wood"
+technique = "creo"
+form = "herbam"
+level = 25
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +2 Voice, +2 Sun, +2 size"
+summary = "A straight wall of living oak is created, growing quickly from nearby trees, other plant growth, or fertile earth."
+text = "A straight wall of living oak is created, growing quickly from nearby trees, other plant growth, or fertile earth. The wall is 20 paces long, 1 pace thick, and 5 paces high. It can be scaled with a Dexterity + Athletics stress roll against an Ease Factor of 9."
+source = "Definitive Edition, lines 14787-14791"
+
+[[spell]]
+id = "the-bountiful-feast"
+name = "The Bountiful Feast"
+technique = "creo"
+form = "herbam"
+level = 35
+range = "Touch"
+duration = "Year"
+target = "Special"
+ritual = true
+base = "Base 1, +1 Touch, +4 Year, +4 Special (equivalent to Boundary), +1 Size (for a total of +4 Size, including the +3 from the guideline, so that the area affected is up to about 6 miles across"
+summary = "This ritual, which must be cast at noon on the day after the winter solstice, attempts to ensure that all crops that grow within its target will be healthy and fruitful."
+text = "This ritual, which must be cast at noon on the day after the winter solstice, attempts to ensure that all crops that grow within its target will be healthy and fruitful. The spell protects against non-magical blight and other diseases. It can't control the weather or prevent others from harming crops, but it does cause crops to be healthier, larger, and tastier than they otherwise would be. The target of this spell is the fields owned by those present at the ritual. The spell must be cast within the region affected by the spell, although that region need not be contiguous. Although food plants are affected most by this ritual, all plants are made healthier to some degree."
+source = "Definitive Edition, lines 14794-14800"
+
+[[spell]]
+id = "probe-nature-s-hidden-lore"
+name = "Probe Nature's Hidden Lore"
+technique = "intellego"
+form = "herbam"
+level = 4
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +1 Touch"
+summary = "Tells you what kind of plant you are touching."
+text = "Tells you what kind of plant you are touching. You also get an image of it in its natural habitat. Works with plant products as well as with plants themselves."
+source = "Definitive Edition, lines 14817-14821"
+
+[[spell]]
+id = "hunt-for-the-wild-herb"
+name = "Hunt for the Wild Herb"
+technique = "intellego"
+form = "herbam"
+level = 5
+range = "Per"
+duration = "Conc"
+target = "Smell"
+base = "Base 2, +1 Conc, +2 Smell"
+summary = "When you cast this spell, you can smell one sort of plant, and follow the scent, as long as you continue to concentrate."
+text = "When you cast this spell, you can smell one sort of plant, and follow the scent, as long as you continue to concentrate. You must have a sample of the type of plant you are looking for. A Perception stress roll against an Ease Factor of 6 is needed to follow the scent. If there is no plant of the relevant type fairly close by (close enough to smell), you smell nothing, although the spell still works."
+source = "Definitive Edition, lines 14824-14828"
+
+[[spell]]
+id = "intuition-of-the-forest"
+name = "Intuition of the Forest"
+technique = "intellego"
+form = "herbam"
+level = 10
+range = "Touch"
+duration = "Sun"
+target = "Group"
+base = "Base 1, +1 Touch, +2 Sun, +2 Group"
+summary = "You engage in a type of communion with the woods that you are in, giving you an intuitive sense of how to get along in the forest, and how to get the most out of the forest …"
+text = "You engage in a type of communion with the woods that you are in, giving you an intuitive sense of how to get along in the forest, and how to get the most out of the forest without causing it harm. You get a +3 to all nature-oriented rolls (not including spells) when in a forest or similar area. Causing significant harm to the forest cancels this spell."
+source = "Definitive Edition, lines 14831-14835"
+
+[[spell]]
+id = "shriek-of-the-impending-shafts"
+name = "Shriek of the Impending Shafts"
+technique = "intellego"
+form = "herbam"
+level = 15
+range = "Per"
+duration = "Sun"
+target = "Hearing"
+base = "Base 2, +2 Sun, +3 Hearing"
+summary = "Lets you know where anything wooden will be in the immediate future by a shriek that sounds in the air in advance of the wood's coming."
+text = "Lets you know where anything wooden will be in the immediate future by a shriek that sounds in the air in advance of the wood's coming. A piece of wood that is controlled may change course, so the spell is sometimes wrong. You get a +9 bonus on Defense scores against wooden weapons (provided that you have the freedom to dodge), and you can automatically dodge wooden missiles fired from more than ten paces away. The shriek is only audible to you, and it cannot be simulated by people making noises."
+source = "Definitive Edition, lines 14838-14842"
+
+[[spell]]
+id = "converse-with-plant-and-tree"
+name = "Converse with Plant and Tree"
+technique = "intellego"
+form = "herbam"
+level = 25
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 15, +1 Touch, +1 Conc"
+summary = "You can speak with a plant for one conversation."
+text = "You can speak with a plant for one conversation. The level of conversation depends on the type of plants; longer-lived and more noble plants have more to say. A single question and response takes ten to thirty minutes, with slower-growing plants speaking more slowly. Typically, plants can talk about the soil and about other plants around them, but have limited awareness of more momentary events, such as the passing of animals or people, unless that passing has a direct bearing on the plant (for example, a person cut its trunk). News can spread quickly through a forest when it has to, called from tree to tree on the wind. Bystanders cannot understand your conversation."
+source = "Definitive Edition, lines 14845-14849"
+
+[[spell]]
+id = "pass-the-unyielding-portal"
+name = "Pass the Unyielding Portal"
+technique = "muto"
+form = "herbam"
+level = 5
+range = "Touch"
+duration = "Diam"
+target = "Ind"
+base = "Base 3, +1 Touch, +1 Diameter"
+summary = "Makes the wood of a door pliable, allowing the magus to bend it open regardless of most locks or bars."
+text = "Makes the wood of a door pliable, allowing the magus to bend it open regardless of most locks or bars."
+source = "Definitive Edition, lines 14866-14872"
+
+[[spell]]
+id = "transformation-of-the-thorny-staff"
+name = "Transformation of the Thorny Staff"
+technique = "muto"
+form = "herbam"
+level = 10
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +1 Touch, +2 Sun"
+summary = "Causes a length of wood (up to 6 feet in length) to grow thick, sharp thorns at whatever spots you touch."
+text = "Causes a length of wood (up to 6 feet in length) to grow thick, sharp thorns at whatever spots you touch. If the spell is cast on a staff, the thorns add +4 to the damage done by the staff."
+source = "Definitive Edition, lines 14875-14879"
+
+[[spell]]
+id = "piercing-shaft-of-wood"
+name = "Piercing Shaft of Wood"
+technique = "muto"
+form = "herbam"
+requisites = ["rego"]
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 Rego effect"
+summary = "Turns a piece of wood into a sleek, barbed, strong shaft that flies through the air at a target."
+text = "Turns a piece of wood into a sleek, barbed, strong shaft that flies through the air at a target. Damage depends on the size of the item from which the shaft is formed: staff (upper size limit) +10, 2-foot branch +8, wand +5. This spell cannot miss, but it is resisted."
+source = "Definitive Edition, lines 14880-14885"
+
+[[spell]]
+id = "rope-of-bronze"
+name = "Rope of Bronze"
+technique = "muto"
+form = "herbam"
+requisites = ["terram"]
+level = 15
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun, no cost for requisite"
+summary = "Turns a piece of rope (made from plant material) into refined, superior bronze, which does not break under normal circumstances."
+text = "Turns a piece of rope (made from plant material) into refined, superior bronze, which does not break under normal circumstances."
+source = "Definitive Edition, lines 14888-14893"
+
+[[spell]]
+id = "thaumaturgical-transformation-of-plants-to-iron"
+name = "Thaumaturgical Transformation of Plants to Iron"
+technique = "muto"
+form = "herbam"
+requisites = ["terram"]
+level = 20
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun, +1 size, no cost for requisite"
+summary = "Makes any plant, dead or alive, as hard as iron."
+text = "Makes any plant, dead or alive, as hard as iron. Affects any amount of continuous plant material up to the size of a small tree. Sharp-edged plants can become deadly when they are made this hard."
+source = "Definitive Edition, lines 14896-14901"
+
+[[spell]]
+id = "stir-the-slumbering-tree"
+name = "Stir the Slumbering Tree"
+technique = "muto"
+form = "herbam"
+requisites = ["mentem"]
+level = 25
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun, +2 size"
+summary = "Raises any tree into a state of consciousness resembling that of a human."
+text = "Raises any tree into a state of consciousness resembling that of a human. Such a tree can see and hear what is going on around it, and at a normal human level of perception. Such a tree may share some mental attributes or personality traits with the caster. The tree can rearrange its branches over the course of several hours, though too slowly for people to observe the movement from second to second. Most trees in magical areas are already awake."
+source = "Definitive Edition, lines 14904-14909"
+
+[[spell]]
+id = "curse-of-the-haunted-forest"
+name = "Curse of the Haunted Forest"
+technique = "muto"
+form = "herbam"
+requisites = ["perdo"]
+level = 60
+range = "Touch"
+duration = "Year"
+target = "Group"
+ritual = true
+base = "Base 4, +1 Touch, +4 Year, +2 Group, +5 size"
+summary = "Turns a previously normal small forest into a haunted and dangerous place."
+text = "Turns a previously normal small forest into a haunted and dangerous place. The trees become gnarled and hideous, and the imaginative can see menacing faces in them. The trees also become conscious and cruel; capable of sight, hearing, and limited movement. While they cannot uproot themselves, they can move their branches about, and can reach the ground in an hour or two. Only ill-tempered animals, such as boars and crows, live in these woods, and nothing in them is edible. The only knowledge of what might happen should this ritual be attempted in a faerie forest comes from ancient and disputed legends of the Order of Hermes."
+source = "Definitive Edition, lines 14912-14917"
+
+[[spell]]
+id = "curse-of-the-rotted-wood"
+name = "Curse of the Rotted Wood"
+technique = "perdo"
+form = "herbam"
+level = 5
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +1 Touch"
+summary = "Causes a non-living wooden object to rot and fall apart."
+text = "Causes a non-living wooden object to rot and fall apart. Objects up to the size of a single door can be affected, but things that size take up to two rounds to decay. Usually, large chunks of wood start falling off the target, and slowly crumble to smaller and smaller pieces, until only dust is left.\nFerramentum of Verditius's version of this spell is very orderly as per his wizard's sigil. The decay of the object starts from the top and continues to the bottom, leaving only dust as it goes."
+source = "Definitive Edition, lines 14935-14941"
+
+[[spell]]
+id = "wizard-s-autumn"
+name = "Wizard's Autumn"
+technique = "perdo"
+form = "herbam"
+level = 15
+range = "Touch"
+duration = "Mom"
+target = "Group"
+base = "Base 2, +1 Touch, +2 Group, +2 size"
+summary = "All the deciduous leaves (that is, those that normally fall in autumn) on the target plants turn brown and then fall to the ground."
+text = "All the deciduous leaves (that is, those that normally fall in autumn) on the target plants turn brown and then fall to the ground. The full process takes a minute. This spell can affect a small grove of trees. The trees do not bud again until the next spring."
+source = "Definitive Edition, lines 14944-14948"
+
+[[spell]]
+id = "plant-s-withering-bane"
+name = "Plant's Withering Bane"
+technique = "perdo"
+form = "herbam"
+level = 20
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +2 Voice, +1 size"
+summary = "Withers and destroys one living plant, up to and including a plant the size of a small tree."
+text = "Withers and destroys one living plant, up to and including a plant the size of a small tree."
+source = "Definitive Edition, lines 14951-14955"
+
+[[spell]]
+id = "the-great-rot"
+name = "The Great Rot"
+technique = "perdo"
+form = "herbam"
+level = 25
+range = "Voice"
+duration = "Mom"
+target = "Group"
+base = "Base 4, +2 Voice, +2 Group, +1 size"
+summary = "Rots and destroys a large amount of dead wood, up to the amount found in a wooden house or small inn."
+text = "Rots and destroys a large amount of dead wood, up to the amount found in a wooden house or small inn. Wooden structures creak and groan mightily for about a minute before collapsing."
+source = "Definitive Edition, lines 14958-14964"
+
+[[spell]]
+id = "treading-the-ashen-path"
+name = "Treading the Ashen Path"
+technique = "perdo"
+form = "herbam"
+level = 30
+range = "Touch"
+duration = "Mom"
+target = "Group"
+base = "Base 3, +1 Touch, +2 Group, +3 size, +1 fancy effect (the spell effectively keeps being cast while the caster walks seven miles"
+summary = "As you walk through a forest after casting this spell, all the plant material 10 paces in front of you and 5 paces to either side withers and dies."
+text = "As you walk through a forest after casting this spell, all the plant material 10 paces in front of you and 5 paces to either side withers and dies. Trees are reduced to bare trunks, while their leaves and all smaller plants turn to ash. You can walk for 7 miles with each casting of this spell. Use of this spell in faerie woods is not recommended. This spell was originally invented by a magus of House Flambeau, and he was awarded a prize for it by his primus."
+source = "Definitive Edition, lines 14967-14971"
+
+[[spell]]
+id = "ward-against-faeries-of-the-wood"
+name = "Ward against Faeries of the Wood"
+technique = "rego"
+form = "herbam"
+level = 0
+general = true
+range = "Touch"
+duration = "Ring"
+target = "Circle"
+base = "Base effect"
+summary = "Like Ward Against Faeries of the Waters (ReAq Gen), but for faeries of the wood."
+text = "Like Ward Against Faeries of the Waters (ReAq Gen), but for faeries of the wood. At some angles, at night, the ring appears to be a green-hued dome."
+source = "Definitive Edition, lines 14991-14995"
+
+[[spell]]
+id = "dance-of-the-staves"
+name = "Dance of the Staves"
+technique = "rego"
+form = "herbam"
+level = 5
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 Voice"
+summary = "Causes a pole, staff, haft, or any other long, thin, non-living wooden object to bend and lash about wildly for a few seconds and then stop suddenly."
+text = "Causes a pole, staff, haft, or any other long, thin, non-living wooden object to bend and lash about wildly for a few seconds and then stop suddenly. A whirling staff strikes its holder and does +4 Damage, with a possible bonus if the weapon at the head of the pole hits the person."
+source = "Definitive Edition, lines 14998-15002"
+
+[[spell]]
+id = "repel-the-wooden-shafts"
+name = "Repel the Wooden Shafts"
+technique = "rego"
+form = "herbam"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "Deflects a single blow of any weapon made of wood, up to the size of a two-handed club."
+text = "Deflects a single blow of any weapon made of wood, up to the size of a two-handed club. The attack automatically misses, but the attacker still rolls to see if he or she botches (with two extra botch rolls for melee weapons). If you ordinarily carry a wooden staff, it must be tossed aside for the casting."
+source = "Definitive Edition, lines 15005-15009"
+
+[[spell]]
+id = "strike-of-the-angered-branch"
+name = "Strike of the Angered Branch"
+technique = "rego"
+form = "herbam"
+level = 15
+range = "Voice"
+duration = "Conc"
+target = "Part"
+base = "Base 3, +2 Voice, +1 Conc, +1 Part"
+summary = "Causes a large tree branch to swing at a target."
+text = "Causes a large tree branch to swing at a target. The branch's Attack score is equal to your Perception + Finesse. Damage is +10. You may strike repeatedly with the branch, striking once per round for as long as the spell lasts."
+source = "Definitive Edition, lines 15012-15016"
+
+[[spell]]
+id = "tangle-of-wood-and-thorns"
+name = "Tangle of Wood and Thorns"
+technique = "rego"
+form = "herbam"
+level = 15
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 Conc, +1 Muto requisite"
+summary = "Takes a length of wood that you designate and hurls it at a target (a Targeting roll is required)."
+text = "Takes a length of wood that you designate and hurls it at a target (a Targeting roll is required). The wood wraps around and immobilizes the target (assuming that there is enough wood), who must make a Strength stress roll against an Ease Factor of 9 to break free (one attempt per round). If the victim ever botches, he cannot escape without outside help. If the length of wood has thorns, it does +6 damage when it hits, and again each time the target tries to break free, whether successful or not. When the caster stops concentrating, the target can escape on a Strength roll against an Ease Factor of 6."
+source = "Definitive Edition, lines 15017-15021"
+
+[[spell]]
+id = "coils-of-the-entangling-plants"
+name = "Coils of the Entangling Plants"
+technique = "rego"
+form = "herbam"
+level = 20
+range = "Voice"
+duration = "Conc"
+target = "Group"
+base = "Base 3, +2 Voice, +1 Conc, +2 Group"
+summary = "Animates all the grass and small plants within a field delineated from side to side by your outstretched arms and in front by no more than 15 paces of distance."
+text = "Animates all the grass and small plants within a field delineated from side to side by your outstretched arms and in front by no more than 15 paces of distance. The plants grab and wrap themselves around the people nearest to them (Strength stress roll of 9+ to break free, rolled once per minute). If a roll to break free ever botches, the victim cannot escape on his or her own. With a Concentration roll of 6+, you can release one individual a round."
+source = "Definitive Edition, lines 15024-15030"
+
+[[spell]]
+id = "lord-of-the-trees"
+name = "Lord of the Trees"
+technique = "rego"
+form = "herbam"
+level = 25
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 4, +2 Voice, +1 Conc, +2 size"
+summary = "Causes a tree to move its branches and bend its trunk in any way you mentally direct."
+text = "Causes a tree to move its branches and bend its trunk in any way you mentally direct. A large tree striking with branches has Initiative +5, Attack +7, and Damage +10. Normal weapons are practically useless against large trees."
+source = "Definitive Edition, lines 15033-15037"
+
+[[spell]]
+id = "the-treacherous-spear"
+name = "The Treacherous Spear"
+technique = "rego"
+form = "herbam"
+level = 25
+range = "Voice"
+duration = "Diam"
+target = "Ind"
+base = "Base 10, +2 Voice, +1 Diam"
+summary = "This spell animates a wooden or wooden-hafted melee weapon in someone else's hand, and makes that weapon attack its holder until the wielder is dead or the weapon is destroyed."
+text = "This spell animates a wooden or wooden-hafted melee weapon in someone else's hand, and makes that weapon attack its holder until the wielder is dead or the weapon is destroyed. When the spell is cast, the weapon tries to break its wielder's hold (Quickness – Encumbrance stress roll against an Ease Factor of 9 to hang on). On subsequent rounds, the wielder hangs on by making Strength stress rolls against an Ease Factor of 6, allowed once per round. If a roll to hold on ever botches, the wielder loses control of the weapon and is hit by it automatically (see below). While still in its wielder's grip, the weapon does not strike him or her, but does not strike on the wielder's behalf either. Once the weapon breaks free or is released, it attacks its wielder, using his Attack and Damage scores.\nThe former wielder may fight the rebellious weapon."
+source = "Definitive Edition, lines 15038-15044"
+
+[[spell]]
+id = "twist-the-living-tree"
+name = "Twist the Living Tree"
+technique = "rego"
+form = "herbam"
+level = 25
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun, +2 size"
+summary = "You make a living tree bend into unusual positions."
+text = "You make a living tree bend into unusual positions. Depending on your needs, you can make a cage, a shelter, or a wall. Even the leaves can be commanded, maybe to form a solid roof that sheds rain. Takes one to ten minutes to complete (depending on the complexity of the new shape), during which time you must maintain concentration."
+source = "Definitive Edition, lines 15045-15049"
+
+[[spell]]
+id = "ward-against-wood"
+name = "Ward against Wood"
+technique = "rego"
+form = "herbam"
+level = 25
+range = "Per"
+duration = "Sun"
+target = "Ind"
+base = "Base 15, +2 Sun"
+summary = "The caster is protected from non-enchanted wood, so that none of it can contact his body."
+text = "The caster is protected from non-enchanted wood, so that none of it can contact his body. If he is walking on a wooden surface, he is actually suspended very slightly above it."
+source = "Definitive Edition, lines 15050-15054"
+
+[[spell]]
+id = "freeing-the-striding-tree"
+name = "Freeing the Striding Tree"
+technique = "rego"
+form = "herbam"
+level = 30
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 5, +2 Voice, +1 Conc, +2 size"
+summary = "Like Lord of the Trees, above, but the tree can walk half as fast as a human can."
+text = "Like Lord of the Trees, above, but the tree can walk half as fast as a human can. If you botch a Concentration roll to maintain control, the tree attacks you, having been awakened and disturbed by this spell."
+source = "Definitive Edition, lines 15057-15061"
+
+[[spell]]
+id = "calling-the-council-of-the-trees"
+name = "Calling the Council of the Trees"
+technique = "rego"
+form = "herbam"
+requisites = ["intellego"]
+level = 45
+range = "Touch"
+duration = "Moon"
+target = "Bound"
+ritual = true
+base = "Base 5, +1 Touch, +3 Moon, +4 Bound, no cost for Intellego effect"
+summary = "You call all magical and potentially mobile trees within the woodland where you cast the ritual to the site of the ritual."
+text = "You call all magical and potentially mobile trees within the woodland where you cast the ritual to the site of the ritual. The trees are compelled to come, and will likely be interested in whoever has called them. The attitude of the trees depends on the forest and the nature of the one who called. Once gathered, the trees hold meetings, summon ancient powers, and discuss the problems facing their kind. You may speak, and understand what the trees are discussing. The results of the conference may not be entirely in your favor. The trees remain animated for a month and may seek to return home before the end of that period.\n---"
+source = "Definitive Edition, lines 15064-15071"

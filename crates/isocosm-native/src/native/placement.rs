@@ -65,44 +65,52 @@ struct GeometryKey {
     matter: u64,
 }
 
+const KEPT_GEOMETRY: usize = 8;
+
 std::thread_local! {
-    static GEOMETRY: std::cell::RefCell<Vec<(GeometryKey, std::rc::Rc<PlacementGeometry>)>> = const {
-        std::cell::RefCell::new(Vec::new())
-    };
+    static GEOMETRY: std::cell::RefCell<std::collections::VecDeque<(GeometryKey, std::rc::Rc<PlacementGeometry>)>> =
+        const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
     static MATTER: std::cell::RefCell<Vec<(isometer_space::store::SiteStore<u8>, u64)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
-const HELD_GEOMETRY: usize = 4;
-const HELD_MATTER: usize = 16;
+const KEPT_MATTER: usize = 16;
 
-pub(crate) fn matter(session: &Session, site: Id) -> Option<u64> {
+fn deviated(session: &Session, site: Id) -> u64 {
     use std::hash::{DefaultHasher, Hash, Hasher};
-    if session.sim.state().hunks.get(&site).is_some_and(|table| table != &Default::default()) { return None; }
-    let Some(store) = session.sim.state().stores.get(&site) else { return Some(0) };
+    let Some(store) = session.sim.state().stores.get(&site) else { return 0 };
     let root = store.root();
     if let Some(known) = MATTER.with_borrow(|held| held.iter().find(|(read, _)| read.root() == root).map(|(_, m)| *m)) {
-        return Some(known);
+        return known;
     }
     let mut hasher = DefaultHasher::new();
     for (chunk, cells) in store.deviations() { (chunk, cells).hash(&mut hasher); }
     let matter = hasher.finish();
-    MATTER.with_borrow_mut(|held| { held.insert(0, (store.clone(), matter)); held.truncate(HELD_MATTER); });
-    Some(matter)
+    MATTER.with_borrow_mut(|held| { held.insert(0, (store.clone(), matter)); held.truncate(KEPT_MATTER); });
+    matter
+}
+
+pub(crate) fn matter(session: &Session, site: Id) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hasher = DefaultHasher::new();
+    deviated(session, site).hash(&mut hasher);
+    if let Some(table) = session.sim.state().hunks.get(&site).filter(|table| **table != Default::default()) {
+        cosmograph::digest(table).hash(&mut hasher);
+    }
+    hasher.finish()
 }
 
 pub(crate) fn geometry(session: &Session, site: Id, window: &PlacementWindow, places: Rules)
     -> Result<std::rc::Rc<PlacementGeometry>, String> {
-    let matter = matter(session, site);
     let key = GeometryKey { site, window: window.clone(), places,
-        terrain: session.sim.terrain_revision(), matter: matter.unwrap_or_default() };
-    if matter.is_some() && let Some(hit) = GEOMETRY.with_borrow(|held| held.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
-        return Ok(hit);
-    }
+        terrain: session.sim.terrain_revision(), matter: matter(session, site) };
+    let hit = GEOMETRY.with_borrow(|kept| kept.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
+    if let Some(hit) = hit { return Ok(hit); }
     let volume = session.sim.volume(site, window.min, window.max, window.depth)?;
     let places = std::rc::Rc::new(Places::derive(&volume, places)?);
     let ground = std::rc::Rc::new(PlacementGeometry { volume, places });
-    if matter.is_some() {
-        GEOMETRY.with_borrow_mut(|held| { held.insert(0, (key, ground.clone())); held.truncate(HELD_GEOMETRY); });
-    }
+    GEOMETRY.with_borrow_mut(|kept| {
+        kept.truncate(KEPT_GEOMETRY - 1);
+        kept.push_front((key, ground.clone()));
+    });
     Ok(ground)
 }
 
@@ -136,13 +144,11 @@ impl CharacterPlacement {
 }
 
 impl super::GameBindings {
-    #[cfg(feature = "endpoint")]
     pub(crate) fn current_positions(&self, session: &Session) -> Vec<Key> {
         self.positions().iter().filter(|(_, p)| p.current(session).is_ok())
             .map(|(key, _)| key.clone()).collect()
     }
 
-    #[cfg(feature = "endpoint")]
     pub(crate) fn recheck_positions(&mut self, session: &Session, keys: Vec<Key>) -> bool {
         let revision = session.sim.terrain_revision();
         let mut changed = false;
@@ -231,7 +237,7 @@ pub(crate) fn place_character(session: &mut Session, input: &CharacterPlacement,
 }
 
 pub(crate) fn take_character(session: &mut Session, input: &CharacterControl,
-    recipe: &RecipeBinding, dm: Id) -> Result<ControlBinding, String> {
+    recipe: &RecipeBinding) -> Result<ControlBinding, String> {
     let (participant, join_entry) = match input.participant {
         ParticipantInput::Existing(id) => (id, None),
         ParticipantInput::Join => {
@@ -242,10 +248,9 @@ pub(crate) fn take_character(session: &mut Session, input: &CharacterControl,
             (id, Some(entry))
         },
     };
-    if participant == dm && session.sim.state().relations.iter().any(|relation|
-        relation.kind == cosmograph::directing::PLAYS && relation.object == recipe.entity
-            && relation.subject != dm)
-    { return Err("the DM may take up only an unclaimed character".into()); }
+    if super::handoff::holders(session, recipe.entity).any(|held| held != participant) {
+        return Err("someone else plays that character".into());
+    }
     if session.sim.played(participant).is_empty() {
         session.command(Command::Take { participant, critter: recipe.entity })?;
     } else {

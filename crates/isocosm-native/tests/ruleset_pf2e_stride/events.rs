@@ -310,7 +310,11 @@ fn gate_rechecks_its_cells_at_its_place_in_a_shared_round() {
         )
         .is_err()
     );
-    accept(&mut gm, &sheet(&world), "vtt.pf2e-stride-4-cells-east");
+    let aside = ["west", "south", "north"].into_iter().any(|way| {
+        let intent = format!("vtt.pf2e-stride-4-cells-{way}");
+        click(&mut gm, SHEETS, &sheet(&world), &intent, &[]) == IntentResult::Accepted
+    });
+    assert!(aside, "the first to act steps out of the lane");
     accept(&mut gm, &sheet(&world), "vtt.pf2e-end-turn");
     stale.after = original[0].token;
     assert_ne!(schedule(&mut gm, &stale), IntentResult::Accepted);

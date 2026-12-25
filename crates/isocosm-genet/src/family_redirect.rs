@@ -186,12 +186,19 @@ impl SuccessorCards {
         peer: [u8; 32],
         now: u64,
     ) -> Result<Option<&Card>, String> {
-        let mut previous = None;
-        for card in &self.0 {
+        let start = self
+            .0
+            .iter()
+            .rposition(|card| card.route.successor.owner.same_party(&invitation.owner))
+            .map_or(0, |index| index + 1);
+        let mut previous = start.checked_sub(1).map(|index| &self.0[index]);
+        for card in &self.0[start..] {
             card.check_seat(&TERMS, previous, invitation, peer, None, now)?;
             previous = Some(card);
         }
-        Ok(previous.map(|card| &card.route.successor))
+        Ok(previous
+            .filter(|_| start < self.0.len())
+            .map(|card| &card.route.successor))
     }
 
     pub(crate) fn last(&self) -> Option<&SignedHandoff> {

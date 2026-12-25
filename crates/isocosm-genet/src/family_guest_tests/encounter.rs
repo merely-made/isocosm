@@ -42,13 +42,13 @@ fn gm_click(table: &mut FamilyTable, intent: &str) {
 }
 
 #[test]
-#[ignore = "requires a fresh pf2e_table --combat ledger at ISOCOSM_PF2E_TRIAL_DIR/seed.family"]
+#[ignore = "requires a fresh pf2e_table --combat ledger at ISOCOSM_PF2E_TRIAL_DIR/seed.cosm"]
 fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     let dir = PathBuf::from(
         std::env::var_os("ISOCOSM_PF2E_TRIAL_DIR").expect("supply the trial directory"),
     );
-    let ledger = dir.join("played.family");
-    let mut input = std::fs::File::open(dir.join("seed.family")).unwrap();
+    let ledger = dir.join("played.cosm");
+    let mut input = std::fs::File::open(dir.join("seed.cosm")).unwrap();
     let mut output = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -66,10 +66,22 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     let target = game.characters()["brisa"].entity;
     let seat = game.controls()[&actor].participant;
     let mut host = table
-        .host_peers(owner.clone(), handoff.clone(), None, wake.clone())
+        .host_peers(
+            owner.clone(),
+            handoff.clone(),
+            None,
+            Reach::ThisNetwork,
+            wake.clone(),
+        )
         .unwrap();
-    let (mut guest, contact) =
-        FamilyGuest::start(player.clone(), handoff.clone(), false, wake.clone()).unwrap();
+    let (mut guest, contact) = FamilyGuest::start(
+        player.clone(),
+        handoff.clone(),
+        Reach::ThisNetwork,
+        false,
+        wake.clone(),
+    )
+    .unwrap();
     let contact: Contact = read_json(&contact).unwrap();
     let now = now_ms();
     let (_, bound) = table
@@ -239,9 +251,16 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     assert_eq!(table.edition_state().unwrap().unwrap(), state);
     assert_eq!(table.participant_for_peer(contact.peer()), Some(seat));
     let mut host = table
-        .host_peers(owner, handoff.clone(), None, wake.clone())
+        .host_peers(
+            owner,
+            handoff.clone(),
+            None,
+            Reach::ThisNetwork,
+            wake.clone(),
+        )
         .unwrap();
-    let (mut guest, _) = FamilyGuest::start(player, handoff, false, wake).unwrap();
+    let (mut guest, _) =
+        FamilyGuest::start(player, handoff, Reach::ThisNetwork, false, wake).unwrap();
     let (mut pumps, mut seen) = (Vec::new(), Vec::new());
     turns(
         &mut table,
@@ -288,8 +307,8 @@ mod fleet {
     #[ignore = "run with scripts/pf2e-guest.py and a prepared combat save"]
     fn host() {
         let dir = trial();
-        let ledger = dir.join("played.family");
-        let mut input = std::fs::File::open(dir.join("seed.family")).unwrap();
+        let ledger = dir.join("played.cosm");
+        let mut input = std::fs::File::open(dir.join("seed.cosm")).unwrap();
         let mut output = std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -331,7 +350,13 @@ mod fleet {
         let initial = table.sequence();
         for round in 0..2 {
             let mut host = table
-                .host_peers(owner.clone(), handoff.clone(), None, Arc::new(|| {}))
+                .host_peers(
+                    owner.clone(),
+                    handoff.clone(),
+                    None,
+                    Reach::ThisNetwork,
+                    Arc::new(|| {}),
+                )
                 .unwrap();
             let ticket = std::fs::read_to_string(handoff.join(CARD_FILE)).unwrap();
             let invitation = format!("guest-{}.invitation.json", hex(&contact.peer()));
@@ -405,8 +430,14 @@ mod fleet {
         let receipt = dir.join("player-view.json");
         let rejoin = std::env::var("ISOCOSM_PF2E_REJOIN").unwrap() == "1";
         let player = Arc::new(InMemoryProvider::from_seed([22; 32]));
-        let (mut guest, _) =
-            FamilyGuest::start(player, dir.join("handoff"), false, Arc::new(|| {})).unwrap();
+        let (mut guest, _) = FamilyGuest::start(
+            player,
+            dir.join("handoff"),
+            Reach::ThisNetwork,
+            false,
+            Arc::new(|| {}),
+        )
+        .unwrap();
         let deadline = Instant::now() + Duration::from_secs(65);
         let mut destination = None;
         let mut acted = None;

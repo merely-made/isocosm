@@ -375,6 +375,9 @@ pub fn side_panel(ui: &UiState) -> UiChild {
     let mut children: Vec<UiChild> = vec![
         Box::new(el("div", text("Isocosm")).attr("class", "side-title")),
         Box::new(el("div", text(ui.map.name.clone())).attr("class", "side-line")),
+        action_button("Campaigns", ui.net_mode == crate::NetMode::Local, |ui| {
+            ui.leave_requested = ui.net_mode == crate::NetMode::Local;
+        }),
         Box::new(
             el(
                 "div",

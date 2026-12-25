@@ -6,24 +6,24 @@ use std::{
 use cosmograph::Session;
 use cosmograph_host::{
     save::{FORMAT_VERSION as WORLD_FORMAT_VERSION, WorldSave},
-    world::CommitGate,
+    world::{CommitGate, ReplicationSnapshot},
 };
 
 use super::{
-    AcceptedRecord, FAMILY_FORMAT_VERSION, SessionId, WireLimits, ledger::DurableState,
-    section_diff,
+    AcceptedRecord, DEFAULT_MAX_RECORD_BYTES, FAMILY_FORMAT_VERSION, SessionId, WireLimits,
+    ledger::DurableState, section_diff,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FamilyLimits {
-    pub wire: WireLimits,
+    pub max_record_bytes: usize,
     pub max_outbox_bytes: usize,
 }
 
 impl Default for FamilyLimits {
     fn default() -> Self {
         Self {
-            wire: WireLimits::default(),
+            max_record_bytes: DEFAULT_MAX_RECORD_BYTES,
             max_outbox_bytes: 16 * 1_048_576,
         }
     }
@@ -239,6 +239,20 @@ impl CommitGate for FamilyJournal {
             .try_borrow_mut()
             .map_err(|_| "family journal is already publishing")?;
         let sequence = state.sequence.checked_add(1).ok_or("sequence overflow")?;
+        let (session, head, anchor) = (self.session, state.head_digest.clone(), state.sequence);
+        if let Some(durable) = state
+            .durable
+            .as_mut()
+            .filter(|durable| durable.checkpoint_due())
+        {
+            let snapshot = ReplicationSnapshot {
+                save: before_save.clone(),
+                revision: before_revision,
+            };
+            durable.compact(super::checkpoint(session, anchor, head, snapshot).seal())?;
+        }
+        let (section_updates, section_changes) =
+            section_diff(&before_save.sections, &candidate_save.sections);
         let record = AcceptedRecord {
             format: FAMILY_FORMAT_VERSION,
             session: self.session,
@@ -247,19 +261,25 @@ impl CommitGate for FamilyJournal {
             native_cut: candidate.entries.len(),
             final_tick,
             native_hash: candidate.sim.state_hash(),
-            section_updates: section_diff(&before_save.sections, &candidate_save.sections),
+            section_updates,
+            section_changes,
             section_digest: cosmograph::digest(&candidate_save.sections),
             revision: candidate_revision,
             native_suffix: suffix.to_vec(),
             digest: String::new(),
         }
         .seal();
-        let encoded_len = record.encode_with_limits(self.limits.wire)?.len();
+        let encoded_len = record
+            .encode_with_limits(WireLimits {
+                max_bytes: self.limits.max_record_bytes,
+            })
+            .map_err(|_| "That change is too large to save in this campaign.")?
+            .len();
         let next_outbox_bytes = state
             .outbox_bytes
             .checked_add(encoded_len)
             .ok_or("family outbox size overflow")?;
-        if next_outbox_bytes > self.limits.max_outbox_bytes {
+        if state.durable.is_none() && next_outbox_bytes > self.limits.max_outbox_bytes {
             return Err("family accepted-record outbox is full".into());
         }
 
@@ -269,6 +289,12 @@ impl CommitGate for FamilyJournal {
 
         state.outbox.push_back((record.clone(), encoded_len));
         state.outbox_bytes = next_outbox_bytes;
+        while state.outbox_bytes > self.limits.max_outbox_bytes && state.outbox.len() > 1 {
+            let Some((_, length)) = state.outbox.pop_front() else {
+                break;
+            };
+            state.outbox_bytes -= length;
+        }
         state.sequence = sequence;
         state.head_digest = record.digest;
         if handoff {

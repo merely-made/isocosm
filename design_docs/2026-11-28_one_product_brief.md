@@ -1,5 +1,7 @@
 # One product: Mesocosm and Eponym as modules of the VTT
 
+**Status · 2026-12-24:** case 1433 returns the tabletop to the centre: the modules stay one product and enrich a world, and ordinary play needs neither. The [tabletop application plan](2026-12-24_tabletop_application_plan.md) carries the application.
+
 **Status:** 2026-12-02. Cases 1253–1256 set the one-product direction and
 give the November answer to Q2. The December combat refinement is recorded below. Cases 1267, 1268 and 1285 add persistent module rules and answer Q1 and Q3.
 Cases 1270 and 1271 answer Q5 and Q4. Section 5 records the November inspection. Current

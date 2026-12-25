@@ -1,0 +1,403 @@
+version = 1
+
+[[template]]
+id = "grog-the-berserker"
+name = "The Berserker"
+kind = "grog"
+age = 15
+size = 1
+confidence = 0
+confidence_points = 0
+characteristics = { "int" = -2, "per" = -1, "pre" = -1, "com" = -1, "str" = 3, "sta" = 2, "dex" = 2, "qik" = 1 }
+virtues = [{ "id" = "covenfolk", "name" = "Covenfolk", "target" = "", "free" = false }, { "id" = "berserk", "name" = "Berserk", "target" = "", "free" = false }, { "id" = "large", "name" = "Large", "target" = "", "free" = false }, { "id" = "short-attention-span", "name" = "Short Attention Span", "target" = "", "free" = false }, { "id" = "wrathful", "name" = "Wrathful (Minor)", "target" = "", "free" = false }]
+personality = [{ "name" = "Angry", "score" = 3 }, { "name" = "Brave", "score" = 3 }, { "name" = "Loyal", "score" = 1 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 1, "specialty" = "streams" }, { "id" = "athletics", "name" = "Athletics", "score" = 2, "specialty" = "running" }, { "id" = "awareness", "name" = "Awareness", "score" = 3, "specialty" = "attackers" }, { "id" = "brawl", "name" = "Brawl", "score" = 3, "specialty" = "kicking" }, { "id" = "guile", "name" = "Guile", "score" = 1, "specialty" = "apologizing" }, { "id" = "great-weapon", "name" = "Great Weapon", "score" = 5, "specialty" = "pole axe" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "insults" }, { "id" = "single-weapon", "name" = "Single Weapon", "score" = 1, "specialty" = "heater shield" }, { "id" = "survival", "name" = "Survival", "score" = 3, "specialty" = "hills" }]
+equipment = ["Pole Axe", "Full metal scale armor", "pack containing gear to care for weapons and armor and establish camps when traveling"]
+weapons = ["pole-axe", "kick"]
+armor = "metal-scale"
+full_armor = true
+source = "Definitive Edition, lines 1416-1451"
+
+[[template]]
+id = "grog-the-grizzled-veteran"
+name = "The Grizzled Veteran"
+kind = "grog"
+age = 45
+size = 0
+confidence = 0
+confidence_points = 0
+characteristics = { "int" = 0, "per" = 0, "pre" = -1, "com" = -1, "str" = 0, "sta" = 1, "dex" = 2, "qik" = 2 }
+virtues = [{ "id" = "covenfolk", "name" = "Covenfolk", "target" = "", "free" = false }, { "id" = "warrior", "name" = "Warrior", "target" = "", "free" = false }, { "id" = "weakness", "name" = "Weakness (talking back to magi)", "target" = "", "free" = false }]
+personality = [{ "name" = "Loyal", "score" = 3 }, { "name" = "Cheeky", "score" = 2 }, { "name" = "Brave", "score" = 1 }]
+abilities = [{ "id" = "area-lore", "name" = "Area A Lore", "score" = 4, "specialty" = "monsters" }, { "id" = "area-lore", "name" = "Area B Lore", "score" = 2, "specialty" = "monsters" }, { "id" = "awareness", "name" = "Awareness", "score" = 5, "specialty" = "in combat" }, { "id" = "bows", "name" = "Bows", "score" = 5, "specialty" = "longbow" }, { "id" = "brawl", "name" = "Brawl", "score" = 3, "specialty" = "kicking" }, { "id" = "carouse", "name" = "Carouse", "score" = 3, "specialty" = "with fighting friends" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 1, "specialty" = "magi" }, { "id" = "great-weapon", "name" = "Great Weapon", "score" = 5, "specialty" = "pole axe" }, { "id" = "guile", "name" = "Guile", "score" = 2, "specialty" = "getting extra rations" }, { "id" = "leadership", "name" = "Leadership", "score" = 3, "specialty" = "in combat" }, { "id" = "living-language", "name" = "Living Language", "score" = 5, "specialty" = "military talk" }, { "id" = "organization-lore", "name" = "Order of Hermes Lore", "score" = 3, "specialty" = "grogs" }, { "id" = "single-weapon", "name" = "Single Weapon", "score" = 8, "specialty" = "heater shield" }, { "id" = "stealth", "name" = "Stealth", "score" = 3, "specialty" = "when armored" }, { "id" = "survival", "name" = "Survival", "score" = 1, "specialty" = "when in a group" }, { "id" = "thrown-weapon", "name" = "Thrown Weapon", "score" = 4, "specialty" = "knife" }]
+equipment = ["Axe", "Heater Shield", "Full Metal Scale Armor", "pack containing gear to care for weapons and armor and establish camps when traveling"]
+weapons = ["axe", "shield-heater", "kick"]
+armor = "metal-scale"
+full_armor = true
+source = "Definitive Edition, lines 1452-1489"
+
+[[template]]
+id = "grog-the-hunter"
+name = "The Hunter"
+kind = "grog"
+age = 20
+size = 0
+confidence = 0
+confidence_points = 0
+characteristics = { "int" = 0, "per" = 3, "pre" = -2, "com" = -2, "str" = 0, "sta" = 1, "dex" = 2, "qik" = 2 }
+virtues = [{ "id" = "covenfolk", "name" = "Covenfolk", "target" = "", "free" = false }, { "id" = "warrior", "name" = "Warrior", "target" = "", "free" = false }, { "id" = "pessimistic", "name" = "Pessimistic", "target" = "", "free" = false }]
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Loyal", "score" = 1 }, { "name" = "Pessimistic", "score" = 3 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 4, "specialty" = "game trails" }, { "id" = "athletics", "name" = "Athletics", "score" = 1, "specialty" = "climbing" }, { "id" = "awareness", "name" = "Awareness", "score" = 5, "specialty" = "woodlands" }, { "id" = "bows", "name" = "Bows", "score" = 4, "specialty" = "shooting from cover" }, { "id" = "hunt", "name" = "Hunt", "score" = 5, "specialty" = "deer" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "talking about forests" }, { "id" = "stealth", "name" = "Stealth", "score" = 2, "specialty" = "hunting" }, { "id" = "survival", "name" = "Survival", "score" = 4, "specialty" = "woodlands" }]
+equipment = ["Partial heavy leather", "short bow", "arrows", "survival kit"]
+weapons = ["bow-short"]
+armor = "heavy-leather"
+source = "Definitive Edition, lines 1490-1524"
+
+[[template]]
+id = "grog-the-specialist"
+name = "The Specialist"
+kind = "grog"
+age = 19
+size = 0
+confidence = 0
+confidence_points = 0
+characteristics = { "int" = -1, "per" = 0, "pre" = -1, "com" = -4, "str" = 2, "sta" = 2, "dex" = 3, "qik" = 2 }
+virtues = [{ "id" = "covenfolk", "name" = "Covenfolk", "target" = "", "free" = false }, { "id" = "affinity-with-ability", "name" = "Affinity with Single Weapon", "target" = "single-weapon", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Ability (Single Weapon)", "target" = "", "free" = false }, { "id" = "warrior", "name" = "Warrior", "target" = "", "free" = false }, { "id" = "afflicted-tongue", "name" = "Afflicted Tongue (stammer)", "target" = "", "free" = false }, { "id" = "obsessed", "name" = "Obsessed (improving Single Weapon ability)", "target" = "", "free" = false }, { "id" = "poor-characteristic", "name" = "Poor Communication", "target" = "com", "free" = false }]
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Loyal", "score" = 2 }, { "name" = "Quiet", "score" = 1 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 3, "specialty" = "warriors" }, { "id" = "athletics", "name" = "Athletics", "score" = 3, "specialty" = "running" }, { "id" = "awareness", "name" = "Awareness", "score" = 4, "specialty" = "in combat" }, { "id" = "bargain", "name" = "Bargain", "score" = 2, "specialty" = "weapons" }, { "id" = "bows", "name" = "Bows", "score" = 1, "specialty" = "short bow" }, { "id" = "brawl", "name" = "Brawl", "score" = 5, "specialty" = "dodging" }, { "id" = "carouse", "name" = "Carouse", "score" = 1, "specialty" = "drinking" }, { "id" = "living-language", "name" = "Living Language", "score" = 5, "specialty" = "talking about fighting" }, { "id" = "single-weapon", "name" = "Single Weapon", "score" = 7, "specialty" = "Heater Shield" }]
+equipment = ["Axe", "Heater Shield", "Full metal scale armor", "pack containing gear to care for weapons and armor and establish camps when traveling"]
+weapons = ["axe", "shield-heater", "fist"]
+armor = "metal-scale"
+full_armor = true
+source = "Definitive Edition, lines 1525-1560"
+
+[[template]]
+id = "grog-the-standard-soldier"
+name = "The Standard Soldier"
+kind = "grog"
+age = 25
+size = 0
+confidence = 0
+confidence_points = 0
+characteristics = { "int" = -1, "per" = 0, "pre" = 0, "com" = 0, "str" = 1, "sta" = 1, "dex" = 2, "qik" = 2 }
+virtues = [{ "id" = "covenfolk", "name" = "Covenfolk", "target" = "", "free" = false }, { "id" = "warrior", "name" = "Warrior", "target" = "", "free" = false }, { "id" = "weakness", "name" = "Weakness", "target" = "", "free" = false }]
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Loyal", "score" = 2 }, { "name" = "Garrulous", "score" = 1 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 3, "specialty" = "taverns" }, { "id" = "athletics", "name" = "Athletics", "score" = 3, "specialty" = "running" }, { "id" = "awareness", "name" = "Awareness", "score" = 3, "specialty" = "in combat" }, { "id" = "bows", "name" = "Bows", "score" = 4, "specialty" = "short bow" }, { "id" = "brawl", "name" = "Brawl", "score" = 4, "specialty" = "punching" }, { "id" = "carouse", "name" = "Carouse", "score" = 3, "specialty" = "drinking" }, { "id" = "charm", "name" = "Charm", "score" = 2, "specialty" = "opposite sex" }, { "id" = "etiquette", "name" = "Etiquette", "score" = 2, "specialty" = "magi" }, { "id" = "great-weapon", "name" = "Great Weapon", "score" = 4, "specialty" = "pole axe" }, { "id" = "guile", "name" = "Guile", "score" = 2, "specialty" = "avoiding duties" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "rude words" }, { "id" = "single-weapon", "name" = "Single Weapon", "score" = 5, "specialty" = "heater shield" }, { "id" = "survival", "name" = "Survival", "score" = 1, "specialty" = "for a short period" }]
+equipment = ["Axe", "Heater Shield", "Full metal scale armor", "pack containing gear to care for weapons and armor and establish camps when traveling"]
+weapons = ["axe", "shield-heater", "fist"]
+armor = "metal-scale"
+full_armor = true
+source = "Definitive Edition, lines 1561-1598"
+
+[[template]]
+id = "grog-the-tough-guy"
+name = "The Tough Guy"
+kind = "grog"
+age = 19
+size = 1
+confidence = 0
+confidence_points = 0
+characteristics = { "int" = -1, "per" = 0, "pre" = 1, "com" = -1, "str" = 1, "sta" = 3, "dex" = 0, "qik" = 1 }
+virtues = [{ "id" = "covenfolk", "name" = "Covenfolk", "target" = "", "free" = false }, { "id" = "large", "name" = "Large", "target" = "", "free" = false }, { "id" = "tough", "name" = "Tough", "target" = "", "free" = false }, { "id" = "warrior", "name" = "Warrior", "target" = "", "free" = false }, { "id" = "no-sense-of-direction", "name" = "No Sense of Direction", "target" = "", "free" = false }, { "id" = "overconfident", "name" = "Overconfident (thinks he can't really be hurt)", "target" = "", "free" = false }, { "id" = "weakness", "name" = "Weakness (drinking)", "target" = "", "free" = false }]
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Loyal", "score" = 2 }, { "name" = "Overconfident", "score" = 3 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 2, "specialty" = "brewers" }, { "id" = "athletics", "name" = "Athletics", "score" = 1, "specialty" = "running" }, { "id" = "awareness", "name" = "Awareness", "score" = 3, "specialty" = "in combat" }, { "id" = "bows", "name" = "Bows", "score" = 1, "specialty" = "shortbow" }, { "id" = "brawl", "name" = "Brawl", "score" = 3, "specialty" = "grappling" }, { "id" = "carouse", "name" = "Carouse", "score" = 4, "specialty" = "drinking" }, { "id" = "charm", "name" = "Charm", "score" = 3, "specialty" = "when drunk" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 1, "specialty" = "magi" }, { "id" = "great-weapon", "name" = "Great Weapon", "score" = 3, "specialty" = "pole axe" }, { "id" = "guile", "name" = "Guile", "score" = 1, "specialty" = "lying to magi" }, { "id" = "living-language", "name" = "Living Language", "score" = 5, "specialty" = "talking about fighting" }, { "id" = "music", "name" = "Music", "score" = 1, "specialty" = "drinking songs" }, { "id" = "single-weapon", "name" = "Single Weapon", "score" = 5, "specialty" = "heater shield" }, { "id" = "survival", "name" = "Survival", "score" = 1, "specialty" = "on rivers" }, { "id" = "thrown-weapon", "name" = "Thrown Weapon", "score" = 2, "specialty" = "axe" }]
+equipment = ["Axe", "Heater Shield", "Full metal scale armor", "pack containing gear to care for weapons and armor and establish camps when traveling"]
+weapons = ["axe", "shield-heater", "fist"]
+armor = "metal-scale"
+full_armor = true
+source = "Definitive Edition, lines 1599-1634"
+
+[[template]]
+id = "companion-the-female-scholar"
+name = "The Female Scholar"
+kind = "companion"
+age = 20
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 5, "per" = 1, "pre" = 1, "com" = 2, "str" = -1, "sta" = -1, "dex" = 0, "qik" = 1 }
+virtues = [{ "id" = "clerk", "name" = "Clerk", "target" = "", "free" = false }, { "id" = "apt-student", "name" = "Apt Student", "target" = "", "free" = false }, { "id" = "book-learner", "name" = "Book Learner", "target" = "", "free" = false }, { "id" = "good-teacher", "name" = "Good Teacher", "target" = "", "free" = false }, { "id" = "great-characteristic", "name" = "Great Intelligence", "target" = "int", "free" = false }, { "id" = "great-characteristic", "name" = "Great Intelligence", "target" = "int", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "black-sheep", "name" = "Black Sheep", "target" = "", "free" = false }, { "id" = "driven", "name" = "Driven (Major) (prove herself a greater scholar than any man)", "target" = "", "free" = false }, { "id" = "social-handicap", "name" = "Social Handicap (outspoken advocate of the abilities of women)", "target" = "", "free" = false }]
+personality = [{ "name" = "Scholarly", "score" = 3 }, { "name" = "Independent", "score" = 1 }, { "name" = "Trusting", "score" = -2 }]
+abilities = [{ "id" = "living-language", "name" = "Arabic", "score" = 1, "specialty" = "medical terms" }, { "id" = "area-lore", "name" = "Area Lore", "score" = 2, "specialty" = "nunneries" }, { "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 3, "specialty" = "rhetoric" }, { "id" = "charm", "name" = "Charm", "score" = 2, "specialty" = "scholars" }, { "id" = "organization-lore", "name" = "Church Lore", "score" = 2, "specialty" = "scholars" }, { "id" = "civil-and-canon-law", "name" = "Civil and Canon Law", "score" = 1, "specialty" = "rights of women" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 2, "specialty" = "scholars" }, { "id" = "guile", "name" = "Guile", "score" = 2, "specialty" = "lying to authority figures" }, { "id" = "dead-language", "name" = "Latin", "score" = 5, "specialty" = "academic debate" }, { "id" = "living-language", "name" = "Living Language", "score" = 5, "specialty" = "debate" }, { "id" = "medicine", "name" = "Medicine", "score" = 1, "specialty" = "women's illnesses" }, { "id" = "philosophiae", "name" = "Philosophiae", "score" = 3, "specialty" = "moral philosophy" }, { "id" = "teaching", "name" = "Teaching", "score" = 3, "specialty" = "Artes Liberales" }, { "id" = "theology-christian", "name" = "Theology: Christian", "score" = 2, "specialty" = "status of women" }]
+equipment = ["Clothes", "a slate or wax tablet for writing on"]
+source = "Definitive Edition, lines 1639-1677"
+
+[[template]]
+id = "companion-the-knight"
+name = "The Knight"
+kind = "companion"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 0, "per" = 0, "pre" = 1, "com" = 1, "str" = 1, "sta" = 1, "dex" = 2, "qik" = 2 }
+virtues = [{ "id" = "knight", "name" = "Knight", "target" = "", "free" = false }, { "id" = "wealthy", "name" = "Wealthy", "target" = "", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Single Weapon", "target" = "single-weapon", "free" = false }, { "id" = "relic", "name" = "Relic", "target" = "", "free" = false }, { "id" = "oath-of-fealty", "name" = "Oath of Fealty", "target" = "", "free" = false }, { "id" = "proud", "name" = "Proud (Major)", "target" = "", "free" = false }, { "id" = "overconfident", "name" = "Overconfident (Minor)", "target" = "", "free" = false }]
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Overconfident", "score" = 3 }, { "name" = "Proud", "score" = 6 }]
+abilities = [{ "id" = "animal-handling", "name" = "Animal Handling", "score" = 2, "specialty" = "falconry" }, { "id" = "area-lore", "name" = "Area Lore", "score" = 3, "specialty" = "nobles" }, { "id" = "athletics", "name" = "Athletics", "score" = 2, "specialty" = "running" }, { "id" = "awareness", "name" = "Awareness", "score" = 3, "specialty" = "battle" }, { "id" = "brawl", "name" = "Brawl", "score" = 2, "specialty" = "punching" }, { "id" = "chirurgy", "name" = "Chirurgy", "score" = 1, "specialty" = "sword wounds" }, { "id" = "", "name" = "Etiquette (noble)", "score" = 3, "specialty" = "" }, { "id" = "great-weapon", "name" = "Great Weapon", "score" = 5, "specialty" = "great sword" }, { "id" = "hunt", "name" = "Hunt", "score" = 2, "specialty" = "deer" }, { "id" = "intrigue", "name" = "Intrigue", "score" = 1, "specialty" = "noble courts" }, { "id" = "leadership", "name" = "Leadership", "score" = 4, "specialty" = "soldiers" }, { "id" = "music", "name" = "Music", "score" = 1, "specialty" = "singing" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "giving orders" }, { "id" = "ride", "name" = "Ride", "score" = 5, "specialty" = "in combat" }, { "id" = "single-weapon", "name" = "Single Weapon", "score" = 5, "specialty" = "heater shield" }, { "id" = "survival", "name" = "Survival", "score" = 1, "specialty" = "forests" }]
+equipment = ["Full chain mail", "long sword", "heater shield", "great sword"]
+weapons = ["sword-long", "shield-heater", "sword-great", "fist"]
+armor = "chain-mail"
+full_armor = true
+source = "Definitive Edition, lines 1678-1718"
+
+[[template]]
+id = "companion-the-priest"
+name = "The Priest"
+kind = "companion"
+age = 33
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 1, "per" = 2, "pre" = 1, "com" = 2, "str" = 0, "sta" = 0, "dex" = -1, "qik" = 0 }
+virtues = [{ "id" = "priest", "name" = "Priest", "target" = "", "free" = false }, { "id" = "inspirational", "name" = "Inspirational", "target" = "", "free" = false }, { "id" = "lesser-immunity", "name" = "Lesser Immunity (lightning)", "target" = "", "free" = false }, { "id" = "relic", "name" = "Relic", "target" = "", "free" = false }, { "id" = "sense-holiness-and-unholiness", "name" = "Sense Holiness and Unholiness", "target" = "", "free" = false }, { "id" = "social-contacts", "name" = "Social Contacts (minor clergy)", "target" = "", "free" = false }, { "id" = "", "name" = "Student of the Divine", "target" = "", "free" = false }, { "id" = "well-traveled", "name" = "Well-Traveled", "target" = "", "free" = false }, { "id" = "compassionate", "name" = "Compassionate (Major)", "target" = "", "free" = false }, { "id" = "", "name" = "Plagued by Angel", "target" = "", "free" = false }, { "id" = "clumsy", "name" = "Clumsy", "target" = "", "free" = false }, { "id" = "", "name" = "Vow of Celibacy", "target" = "", "free" = false }]
+personality = [{ "name" = "Compassionate", "score" = 3 }, { "name" = "Pious", "score" = 3 }, { "name" = "Loyal", "score" = 2 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 5, "specialty" = "churches" }, { "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 2, "specialty" = "rhetoric" }, { "id" = "brawl", "name" = "Brawl", "score" = 1, "specialty" = "dodging" }, { "id" = "charm", "name" = "Charm", "score" = 5, "specialty" = "parishioners" }, { "id" = "organization-lore", "name" = "Church Lore", "score" = 3, "specialty" = "local diocese" }, { "id" = "civil-and-canon-law", "name" = "Civil and Canon Law", "score" = 1, "specialty" = "regulations for the clergy" }, { "id" = "dominion-lore", "name" = "Dominion Lore", "score" = 3, "specialty" = "angels" }, { "id" = "etiquette", "name" = "Etiquette", "score" = 3, "specialty" = "Church" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 6, "specialty" = "people he knows very well" }, { "id" = "intrigue", "name" = "Intrigue", "score" = 1, "specialty" = "parishes" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "the Bible" }, { "id" = "leadership", "name" = "Leadership", "score" = 3, "specialty" = "preaching" }, { "id" = "living-language", "name" = "Living Language", "score" = 5, "specialty" = "preaching" }, { "id" = "sense-holiness-and-unholiness", "name" = "Sense Holiness and Unholiness", "score" = 4, "specialty" = "angels" }, { "id" = "theology-christian", "name" = "Theology: Christian", "score" = 2, "specialty" = "angelology" }]
+equipment = ["Priest's clothes", "a missal"]
+source = "Definitive Edition, lines 1719-1757"
+
+[[template]]
+id = "companion-the-rogue"
+name = "The Rogue"
+kind = "companion"
+age = 20
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 0, "per" = 1, "pre" = 0, "com" = 1, "str" = -1, "sta" = 0, "dex" = 4, "qik" = 4 }
+virtues = [{ "id" = "wanderer", "name" = "Wanderer", "target" = "", "free" = false }, { "id" = "great-characteristic", "name" = "Great Dexterity", "target" = "dex", "free" = false }, { "id" = "great-characteristic", "name" = "Great Quickness", "target" = "qik", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "light-touch", "name" = "Light Touch", "target" = "", "free" = false }, { "id" = "perfect-balance", "name" = "Perfect Balance", "target" = "", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Legerdemain", "target" = "legerdemain", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Stealth", "target" = "stealth", "free" = false }, { "id" = "avaricious", "name" = "Avaricious (Major)", "target" = "", "free" = false }, { "id" = "dark-secret", "name" = "Dark Secret", "target" = "", "free" = false }, { "id" = "compulsion", "name" = "Compulsion", "target" = "", "free" = false }, { "id" = "night-terrors", "name" = "Night Terrors", "target" = "", "free" = false }]
+personality = [{ "name" = "Avaricious", "score" = 6 }, { "name" = "Daring", "score" = 2 }, { "name" = "Sociable", "score" = 2 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 1, "specialty" = "rich people's homes" }, { "id" = "athletics", "name" = "Athletics", "score" = 3, "specialty" = "climbing" }, { "id" = "awareness", "name" = "Awareness", "score" = 3, "specialty" = "noticing whether he is observed" }, { "id" = "brawl", "name" = "Brawl", "score" = 3, "specialty" = "getting away" }, { "id" = "charm", "name" = "Charm", "score" = 2, "specialty" = "people who think he's exciting" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 1, "specialty" = "people in authority" }, { "id" = "guile", "name" = "Guile", "score" = 1, "specialty" = "when caught red-handed" }, { "id" = "legerdemain", "name" = "Legerdemain", "score" = 5, "specialty" = "picking pockets" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "being polite" }, { "id" = "stealth", "name" = "Stealth", "score" = 5, "specialty" = "being quiet" }]
+equipment = ["Clothes", "secret stash of money that he never spends"]
+weapons = ["fist"]
+source = "Definitive Edition, lines 1758-1794"
+
+[[template]]
+id = "companion-the-witch"
+name = "The Witch"
+kind = "companion"
+age = 30
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 2, "per" = 2, "pre" = 1, "com" = 1, "str" = -1, "sta" = 0, "dex" = 2, "qik" = 0 }
+virtues = [{ "id" = "wise-one", "name" = "Wise One", "target" = "", "free" = false }, { "id" = "educated", "name" = "Educated", "target" = "", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "premonitions", "name" = "Premonitions", "target" = "", "free" = false }, { "id" = "second-sight", "name" = "Second Sight", "target" = "", "free" = false }, { "id" = "", "name" = "Student of Magic", "target" = "", "free" = false }, { "id" = "wilderness-sense", "name" = "Wilderness Sense", "target" = "", "free" = false }, { "id" = "compassionate", "name" = "Compassionate (Major)", "target" = "", "free" = false }, { "id" = "enemies", "name" = "Enemies", "target" = "", "free" = false }, { "id" = "nocturnal", "name" = "Nocturnal", "target" = "", "free" = false }]
+personality = [{ "name" = "Compassionate", "score" = 3 }, { "name" = "Sociable", "score" = -1 }, { "name" = "Trusting", "score" = -2 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 3, "specialty" = "medicinal herbs" }, { "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "astronomy" }, { "id" = "athletics", "name" = "Athletics", "score" = 1, "specialty" = "climbing" }, { "id" = "awareness", "name" = "Awareness", "score" = 1, "specialty" = "animals" }, { "id" = "charm", "name" = "Charm", "score" = 3, "specialty" = "peasants" }, { "id" = "chirurgy", "name" = "Chirurgy", "score" = 4, "specialty" = "farm accidents" }, { "id" = "dominion-lore", "name" = "Dominion Lore", "score" = 1, "specialty" = "relics" }, { "id" = "faerie-lore", "name" = "Faerie Lore", "score" = 2, "specialty" = "curses" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 3, "specialty" = "peasants" }, { "id" = "guile", "name" = "Guile", "score" = 3, "specialty" = "clergy" }, { "id" = "infernal-lore", "name" = "Infernal Lore", "score" = 1, "specialty" = "diabolists" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "medical terms" }, { "id" = "magic-lore", "name" = "Magic Lore", "score" = 3, "specialty" = "regiones" }, { "id" = "medicine", "name" = "Medicine", "score" = 5, "specialty" = "accidental poisonings" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "choosing words carefully" }, { "id" = "premonitions", "name" = "Premonitions", "score" = 3, "specialty" = "threats to others" }, { "id" = "second-sight", "name" = "Second Sight", "score" = 3, "specialty" = "ghosts" }, { "id" = "survival", "name" = "Survival", "score" = 3, "specialty" = "near farmland" }, { "id" = "wilderness-sense", "name" = "Wilderness Sense", "score" = 3, "specialty" = "weather" }]
+equipment = ["Old but sturdy clothes"]
+source = "Definitive Edition, lines 1795-1835"
+
+[[template]]
+id = "magus-bjornaer"
+name = "Bjornaer magus"
+kind = "magus"
+house = "bjornaer"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 3, "per" = 0, "pre" = 0, "com" = -1, "str" = 0, "sta" = 1, "dex" = 0, "qik" = 1 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "", "name" = "Ways of the Forest", "target" = "", "free" = false }, { "id" = "heartbeast", "name" = "Heartbeast", "target" = "", "free" = false }, { "id" = "", "name" = "Inoffensive to Animals", "target" = "", "free" = false }, { "id" = "quiet-magic", "name" = "Quiet Magic", "target" = "", "free" = false }, { "id" = "quiet-magic", "name" = "Quiet Magic", "target" = "", "free" = false }, { "id" = "subtle-magic", "name" = "Subtle Magic", "target" = "", "free" = false }, { "id" = "blatant-gift", "name" = "Blatant Gift", "target" = "", "free" = false }, { "id" = "tormenting-master", "name" = "Tormenting Master", "target" = "", "free" = false }, { "id" = "deficient-form", "name" = "Deficient Form (Ignem)", "target" = "ignem", "free" = false }]
+personality = [{ "name" = "Brave", "score" = 2 }, { "name" = "Status-seeking", "score" = 2 }, { "name" = "Obedient", "score" = 1 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 1, "specialty" = "forests" }, { "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "grammar" }, { "id" = "athletics", "name" = "Athletics", "score" = 2, "specialty" = "endurance" }, { "id" = "awareness", "name" = "Awareness", "score" = 2, "specialty" = "people" }, { "id" = "brawl", "name" = "Brawl", "score" = 2, "specialty" = "dodge" }, { "id" = "finesse", "name" = "Finesse", "score" = 1, "specialty" = "targeting" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 1, "specialty" = "hunters" }, { "id" = "guile", "name" = "Guile", "score" = 1, "specialty" = "pretending to know less than you do" }, { "id" = "heartbeast", "name" = "Heartbeast", "score" = 2, "specialty" = "changing into a wolf" }, { "id" = "hunt", "name" = "Hunt", "score" = 2, "specialty" = "small animals" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic terms" }, { "id" = "living-language", "name" = "Living Language", "score" = 5, "specialty" = "talking about the wilderness" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Animal" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Animal" }, { "id" = "penetration", "name" = "Penetration", "score" = 1, "specialty" = "Muto" }, { "id" = "organization-lore", "name" = "Order of Hermes Lore", "score" = 1, "specialty" = "Bjornaer" }, { "id" = "area-lore", "name" = "Second Area Lore", "score" = 1, "specialty" = "forests" }, { "id" = "survival", "name" = "Survival", "score" = 3, "specialty" = "forests" }]
+arts = { "creo" = 0, "intellego" = 1, "muto" = 10, "perdo" = 3, "rego" = 1, "animal" = 8, "aquam" = 0, "auram" = 0, "corpus" = 8, "herbam" = 0, "ignem" = 0, "imaginem" = 0, "mentem" = 0, "terram" = 0, "vim" = 0 }
+spells = [{ "id" = "transformation-of-the-ravenous-beast-to-the-torpid-toad", "name" = "Transformation of the Ravenous Beast to the Torpid Toad", "level" = 25 }, { "id" = "agony-of-the-beast", "name" = "Agony of the Beast", "level" = 15 }, { "id" = "circle-of-beast-warding", "name" = "Circle of Beast Warding", "level" = 5 }, { "id" = "viper-s-gaze", "name" = "Viper's Gaze", "level" = 15 }, { "id" = "eyes-of-the-cat", "name" = "Eyes of the Cat", "level" = 5 }, { "id" = "gift-of-the-bear-s-fortitude", "name" = "Gift of the Bear's Fortitude", "level" = 25 }, { "id" = "the-wound-that-weeps", "name" = "The Wound that Weeps", "level" = 15 }, { "id" = "lifting-the-dangling-puppet", "name" = "Lifting the Dangling Puppet", "level" = 15 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 1840-1890"
+
+[[template]]
+id = "magus-bonisagus"
+name = "Bonisagus magus"
+kind = "magus"
+house = "bonisagus"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 5, "per" = 0, "pre" = 0, "com" = 1, "str" = 0, "sta" = 0, "dex" = 0, "qik" = 0 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "affinity-with-art", "name" = "Affinity with Auram", "target" = "auram", "free" = false }, { "id" = "affinity-with-art", "name" = "Affinity with Creo", "target" = "creo", "free" = false }, { "id" = "book-learner", "name" = "Book Learner", "target" = "", "free" = false }, { "id" = "free-study", "name" = "Free Study", "target" = "", "free" = false }, { "id" = "great-characteristic", "name" = "Great Intelligence", "target" = "int", "free" = false }, { "id" = "great-characteristic", "name" = "Great Intelligence", "target" = "int", "free" = false }, { "id" = "inventive-genius", "name" = "Inventive Genius", "target" = "", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Magic Theory", "target" = "magic-theory", "free" = false }, { "id" = "secondary-insight", "name" = "Secondary Insight", "target" = "", "free" = false }, { "id" = "favors", "name" = "Favors", "target" = "", "free" = false }, { "id" = "painful-magic", "name" = "Painful Magic", "target" = "", "free" = false }, { "id" = "driven", "name" = "Driven (Minor)", "target" = "", "free" = false }, { "id" = "weak-enchanter", "name" = "Weak Enchanter", "target" = "", "free" = false }]
+personality = [{ "name" = "Brave", "score" = -1 }, { "name" = "Driven", "score" = 3 }, { "name" = "Studious", "score" = 2 }]
+abilities = [{ "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "logic" }, { "id" = "awareness", "name" = "Awareness", "score" = 2, "specialty" = "when working" }, { "id" = "charm", "name" = "Charm", "score" = 2, "specialty" = "equals" }, { "id" = "concentration", "name" = "Concentration", "score" = 3, "specialty" = "spell casting" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 2, "specialty" = "magi" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic technical terms" }, { "id" = "magic-lore", "name" = "Magic Lore", "score" = 1, "specialty" = "non-Hermetic magic" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 4, "specialty" = "Creo" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "educated talk" }, { "id" = "organization-lore", "name" = "Order of Hermes Lore", "score" = 2, "specialty" = "great discoveries" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Mentem" }, { "id" = "penetration", "name" = "Penetration", "score" = 1, "specialty" = "Auram" }, { "id" = "teaching", "name" = "Teaching", "score" = 3, "specialty" = "Hermetic Arts" }]
+arts = { "creo" = 12, "intellego" = 0, "muto" = 0, "perdo" = 0, "rego" = 3, "animal" = 0, "aquam" = 0, "auram" = 12, "corpus" = 4, "herbam" = 0, "ignem" = 0, "imaginem" = 0, "mentem" = 0, "terram" = 0, "vim" = 0 }
+spells = [{ "id" = "charge-of-the-angry-winds", "name" = "Charge of the Angry Winds", "level" = 15 }, { "id" = "clouds-of-rain-and-thunder", "name" = "Clouds of Rain and Thunder", "level" = 25 }, { "id" = "clouds-of-summer-snow", "name" = "Clouds of Summer Snow", "level" = 25 }, { "id" = "the-incantation-of-lightning", "name" = "The Incantation of Lightning", "level" = 35 }, { "id" = "purification-of-the-festering-wounds", "name" = "Purification of the Festering Wounds", "level" = 20 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 1891-1940"
+
+[[template]]
+id = "magus-criamon"
+name = "Criamon magus"
+kind = "magus"
+house = "criamon"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 3, "per" = 0, "pre" = 2, "com" = -3, "str" = 0, "sta" = 2, "dex" = 0, "qik" = 1 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "flexible-formulaic-magic", "name" = "Flexible Formulaic Magic", "target" = "", "free" = false }, { "id" = "the-enigma", "name" = "The Enigma", "target" = "", "free" = false }, { "id" = "magic-sensitivity", "name" = "Magic Sensitivity", "target" = "", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Enigmatic Wisdom", "target" = "enigmatic-wisdom", "free" = false }, { "id" = "side-effect", "name" = "Side Effect", "target" = "", "free" = false }, { "id" = "study-bonus", "name" = "Study Bonus", "target" = "", "free" = false }, { "id" = "magic-addiction", "name" = "Magic Addiction", "target" = "", "free" = false }, { "id" = "twilight-prone", "name" = "Twilight Prone", "target" = "", "free" = false }, { "id" = "incomprehensible", "name" = "Incomprehensible", "target" = "", "free" = false }]
+personality = [{ "name" = "Enthusiastic", "score" = 3 }, { "name" = "Friendly", "score" = 2 }, { "name" = "Practical", "score" = -3 }]
+abilities = [{ "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "rhetoric" }, { "id" = "charm", "name" = "Charm", "score" = 5, "specialty" = "educated people" }, { "id" = "concentration", "name" = "Concentration", "score" = 3, "specialty" = "spell casting" }, { "id" = "enigmatic-wisdom", "name" = "Enigmatic Wisdom", "score" = 3, "specialty" = "riddles" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 1, "specialty" = "educated people" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Enigmatic terms" }, { "id" = "magic-sensitivity", "name" = "Magic Sensitivity", "score" = 2, "specialty" = "auras" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Vim" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "long words" }, { "id" = "organization-lore", "name" = "Order of Hermes Lore", "score" = 1, "specialty" = "mysteries" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Mentem" }]
+arts = { "creo" = 4, "intellego" = 6, "muto" = 4, "perdo" = 4, "rego" = 4, "animal" = 0, "aquam" = 0, "auram" = 0, "corpus" = 0, "herbam" = 0, "ignem" = 0, "imaginem" = 2, "mentem" = 1, "terram" = 0, "vim" = 10 }
+spells = [{ "id" = "phantasm-of-the-talking-head", "name" = "Phantasm of the Talking Head", "level" = 10 }, { "id" = "aura-of-ennobled-presence", "name" = "Aura of Ennobled Presence", "level" = 10 }, { "id" = "piercing-the-faerie-veil", "name" = "Piercing the Faerie Veil", "level" = 20 }, { "id" = "", "name" = "Piercing the Magical Veil", "level" = 20 }, { "id" = "", "name" = "Unraveling the Fabric of Imaginem", "level" = 20 }, { "id" = "wind-of-mundane-silence", "name" = "Wind of Mundane Silence", "level" = 20 }, { "id" = "circular-ward-against-demons", "name" = "Circular Ward Against Demons", "level" = 20 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 1941-1990"
+
+[[template]]
+id = "magus-ex-miscellanea"
+name = "Ex Miscellanea magus"
+kind = "magus"
+house = "ex-miscellanea"
+age = 25
+size = 2
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 3, "per" = -1, "pre" = -1, "com" = 0, "str" = 4, "sta" = 4, "dex" = -2, "qik" = -2 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "giant-blood", "name" = "Giant Blood", "target" = "", "free" = false }, { "id" = "major-magical-focus", "name" = "Major Magical Focus (stone)", "target" = "", "free" = false }, { "id" = "affinity-with-art", "name" = "Affinity with Terram", "target" = "terram", "free" = false }, { "id" = "enduring-magic", "name" = "Enduring Magic", "target" = "", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "puissant-art", "name" = "Puissant Terram", "target" = "terram", "free" = false }, { "id" = "tough", "name" = "Tough", "target" = "", "free" = false }, { "id" = "generous", "name" = "Generous (Major)", "target" = "", "free" = false }, { "id" = "necessary-condition", "name" = "Necessary Condition (touching stone)", "target" = "", "free" = false }, { "id" = "plagued-by-supernatural-entity", "name" = "Plagued by Supernatural Entity", "target" = "", "free" = false }, { "id" = "deficient-form", "name" = "Deficient Auram", "target" = "auram", "free" = false }]
+personality = [{ "name" = "Generous", "score" = 6 }, { "name" = "Patient", "score" = 3 }, { "name" = "Trusting", "score" = 2 }, { "name" = "Vengeful", "score" = 2 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 3, "specialty" = "mountain trails" }, { "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "astronomy" }, { "id" = "brawl", "name" = "Brawl", "score" = 3, "specialty" = "grappling" }, { "id" = "concentration", "name" = "Concentration", "score" = 3, "specialty" = "spellcasting" }, { "id" = "finesse", "name" = "Finesse", "score" = 2, "specialty" = "Terram" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic usage" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Terram" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "being polite" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Ignem" }, { "id" = "penetration", "name" = "Penetration", "score" = 2, "specialty" = "Terram" }, { "id" = "survival", "name" = "Survival", "score" = 3, "specialty" = "mountains" }]
+arts = { "creo" = 8, "intellego" = 0, "muto" = 4, "perdo" = 3, "rego" = 5, "animal" = 0, "aquam" = 0, "auram" = 0, "corpus" = 1, "herbam" = 0, "ignem" = 0, "imaginem" = 0, "mentem" = 0, "terram" = 12, "vim" = 0 }
+spells = [{ "id" = "wall-of-protecting-stone", "name" = "Wall of Protecting Stone", "level" = 25 }, { "id" = "rock-of-viscid-clay", "name" = "Rock of Viscid Clay", "level" = 15 }, { "id" = "earth-that-breaks-no-more", "name" = "Earth that Breaks No More", "level" = 20 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 1991-2043"
+
+[[template]]
+id = "magus-flambeau"
+name = "Flambeau magus"
+kind = "magus"
+house = "flambeau"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 2, "per" = 1, "pre" = 0, "com" = -1, "str" = 0, "sta" = 2, "dex" = 0, "qik" = 1 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "greater-immunity", "name" = "Greater Immunity (Fire)", "target" = "", "free" = false }, { "id" = "major-magical-focus", "name" = "Major Magical Focus (Flames)", "target" = "", "free" = false }, { "id" = "affinity-with-art", "name" = "Affinity with Creo", "target" = "creo", "free" = false }, { "id" = "affinity-with-art", "name" = "Affinity with Ignem", "target" = "ignem", "free" = false }, { "id" = "life-boost", "name" = "Life Boost", "target" = "", "free" = false }, { "id" = "puissant-art", "name" = "Puissant Ignem", "target" = "ignem", "free" = false }, { "id" = "enemies", "name" = "Enemies", "target" = "", "free" = false }, { "id" = "necessary-condition", "name" = "Necessary Condition (must clap his hands)", "target" = "", "free" = false }, { "id" = "wrathful", "name" = "Wrathful (Major)", "target" = "", "free" = false }]
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Wrathful", "score" = 6 }, { "name" = "Thoughtful", "score" = -2 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 2, "specialty" = "hiding places" }, { "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "logic" }, { "id" = "athletics", "name" = "Athletics", "score" = 2, "specialty" = "running" }, { "id" = "awareness", "name" = "Awareness", "score" = 3, "specialty" = "in combat" }, { "id" = "brawl", "name" = "Brawl", "score" = 2, "specialty" = "dodging" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 1, "specialty" = "people in authority over him" }, { "id" = "guile", "name" = "Guile", "score" = 3, "specialty" = "claiming not to have done something" }, { "id" = "area-lore", "name" = "Hermes Lore", "score" = 1, "specialty" = "House Flambeau" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "insults" }, { "id" = "living-language", "name" = "Living Language", "score" = 5, "specialty" = "insults" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Ignem" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Mentem" }, { "id" = "penetration", "name" = "Penetration", "score" = 2, "specialty" = "Ignem" }, { "id" = "stealth", "name" = "Stealth", "score" = 1, "specialty" = "entering buildings or rooms" }, { "id" = "survival", "name" = "Survival", "score" = 1, "specialty" = "woods" }]
+arts = { "creo" = 12, "intellego" = 0, "muto" = 0, "perdo" = 4, "rego" = 5, "animal" = 0, "aquam" = 0, "auram" = 0, "corpus" = 0, "herbam" = 0, "ignem" = 12, "imaginem" = 0, "mentem" = 0, "terram" = 1, "vim" = 0 }
+spells = [{ "id" = "palm-of-flame", "name" = "Palm of Flame", "level" = 5 }, { "id" = "pilum-of-fire", "name" = "Pilum of Fire", "level" = 20 }, { "id" = "arc-of-fiery-ribbons", "name" = "Arc of Fiery Ribbons", "level" = 25 }, { "id" = "ball-of-abysmal-flame", "name" = "Ball of Abysmal Flame", "level" = 35 }, { "id" = "circle-of-encompassing-flames", "name" = "Circle of Encompassing Flames", "level" = 35 }]
+equipment = ["Wizardly robes", "smelling slightly of smoke"]
+source = "Definitive Edition, lines 2044-2093"
+
+[[template]]
+id = "magus-guernicus"
+name = "Guernicus magus"
+kind = "magus"
+house = "guernicus"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 3, "per" = 4, "pre" = 1, "com" = 0, "str" = 0, "sta" = 0, "dex" = -2, "qik" = 0 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "affinity-with-art", "name" = "Affinity with Intellego", "target" = "intellego", "free" = false }, { "id" = "clear-thinker", "name" = "Clear Thinker", "target" = "", "free" = false }, { "id" = "great-characteristic", "name" = "Great Perception", "target" = "per", "free" = false }, { "id" = "hermetic-prestige", "name" = "Hermetic Prestige", "target" = "", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "puissant-art", "name" = "Puissant Intellego", "target" = "intellego", "free" = false }, { "id" = "side-effect", "name" = "Side Effect (lying is hard)", "target" = "", "free" = false }, { "id" = "curse-of-venus", "name" = "Curse of Venus", "target" = "", "free" = false }, { "id" = "restriction", "name" = "Restriction (no magic for Sun duration after lying)", "target" = "", "free" = false }]
+personality = [{ "name" = "Honest", "score" = 3 }, { "name" = "Fair", "score" = 2 }, { "name" = "Nervous around the opposite sex", "score" = 2 }]
+abilities = [{ "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "logic" }, { "id" = "awareness", "name" = "Awareness", "score" = 3, "specialty" = "clues" }, { "id" = "brawl", "name" = "Brawl", "score" = 1, "specialty" = "dodging" }, { "id" = "charm", "name" = "Charm", "score" = 2, "specialty" = "people you suspect" }, { "id" = "code-of-hermes", "name" = "Code of Hermes", "score" = 3, "specialty" = "the local Tribunal" }, { "id" = "concentration", "name" = "Concentration", "score" = 1, "specialty" = "observing people or places" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 4, "specialty" = "liars" }, { "id" = "guile", "name" = "Guile", "score" = 2, "specialty" = "concealing investigations" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic terms" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Intellego" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "questions" }, { "id" = "organization-lore", "name" = "Order of Hermes Lore", "score" = 1, "specialty" = "legal cases" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Mentem" }]
+arts = { "creo" = 0, "intellego" = 12, "muto" = 0, "perdo" = 2, "rego" = 0, "animal" = 0, "aquam" = 0, "auram" = 0, "corpus" = 5, "herbam" = 0, "ignem" = 0, "imaginem" = 6, "mentem" = 6, "terram" = 0, "vim" = 0 }
+spells = [{ "id" = "physician-s-eye", "name" = "Physician's Eye", "level" = 5 }, { "id" = "eyes-of-the-eagle", "name" = "Eyes of the Eagle", "level" = 25 }, { "id" = "summoning-the-distant-image", "name" = "Summoning the Distant Image", "level" = 25 }, { "id" = "invisibility-of-the-standing-wizard", "name" = "Invisibility of the Standing Wizard", "level" = 15 }, { "id" = "frosty-breath-of-the-spoken-lie", "name" = "Frosty Breath of the Spoken Lie", "level" = 20 }, { "id" = "peering-into-the-mortal-mind", "name" = "Peering Into the Mortal Mind", "level" = 30 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 2094-2141"
+
+[[template]]
+id = "magus-jerbiton"
+name = "Jerbiton magus"
+kind = "magus"
+house = "jerbiton"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 3, "per" = 1, "pre" = 1, "com" = 1, "str" = 0, "sta" = 0, "dex" = 1, "qik" = 0 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "gentle-gift", "name" = "Gentle Gift", "target" = "", "free" = false }, { "id" = "free-expression", "name" = "Free Expression", "target" = "", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "privileged-upbringing", "name" = "Privileged Upbringing", "target" = "", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Music", "target" = "music", "free" = false }, { "id" = "", "name" = "Venus's Blessing", "target" = "", "free" = false }, { "id" = "deficient-technique", "name" = "Deficient Technique (Perdo)", "target" = "", "free" = false }, { "id" = "necessary-condition", "name" = "Necessary Condition (singing)", "target" = "", "free" = false }, { "id" = "susceptibility-to-infernal-power", "name" = "Susceptibility to Infernal Power", "target" = "", "free" = false }]
+personality = [{ "name" = "Friendly", "score" = 3 }, { "name" = "Brave", "score" = 2 }, { "name" = "Studious", "score" = 1 }]
+abilities = [{ "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "music" }, { "id" = "carouse", "name" = "Carouse", "score" = 2, "specialty" = "maintaining dignity" }, { "id" = "charm", "name" = "Charm", "score" = 3, "specialty" = "the opposite sex" }, { "id" = "code-of-hermes", "name" = "Code of Hermes", "score" = 1, "specialty" = "dealing with mundanes" }, { "id" = "etiquette", "name" = "Etiquette", "score" = 2, "specialty" = "nobility" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 2, "specialty" = "nobles" }, { "id" = "guile", "name" = "Guile", "score" = 2, "specialty" = "fast excuses" }, { "id" = "dead-language", "name" = "Latin", "score" = 5, "specialty" = "musical terms" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Imaginem" }, { "id" = "music", "name" = "Music", "score" = 4, "specialty" = "singing" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "noble style" }, { "id" = "organization-lore", "name" = "Order of Hermes Lore", "score" = 2, "specialty" = "Jerbiton" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Mentem" }]
+arts = { "creo" = 6, "intellego" = 1, "muto" = 6, "perdo" = 1, "rego" = 6, "animal" = 0, "aquam" = 0, "auram" = 0, "corpus" = 5, "herbam" = 0, "ignem" = 0, "imaginem" = 10, "mentem" = 0, "terram" = 0, "vim" = 0 }
+spells = [{ "id" = "phantasm-of-the-talking-head", "name" = "Phantasm of the Talking Head", "level" = 10 }, { "id" = "phantasm-of-the-human-form", "name" = "Phantasm of the Human Form", "level" = 25 }, { "id" = "discern-own-illusions", "name" = "Discern Own Illusions", "level" = 15 }, { "id" = "taste-of-the-spices-and-herbs", "name" = "Taste of the Spices and Herbs", "level" = 5 }, { "id" = "aura-of-ennobled-presence", "name" = "Aura of Ennobled Presence", "level" = 10 }, { "id" = "notes-of-a-delightful-sound", "name" = "Notes of a Delightful Sound", "level" = 10 }, { "id" = "disguise-of-the-transformed-image", "name" = "Disguise of the Transformed Image", "level" = 15 }, { "id" = "illusion-of-cool-flames", "name" = "Illusion of Cool Flames", "level" = 10 }, { "id" = "illusion-of-the-shifted-image", "name" = "Illusion of the Shifted Image", "level" = 10 }, { "id" = "wizard-s-sidestep", "name" = "Wizard's Sidestep", "level" = 10 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 2142-2196"
+
+[[template]]
+id = "magus-mercere"
+name = "Mercere magus"
+kind = "magus"
+house = "mercere"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 2, "per" = 0, "pre" = 0, "com" = -1, "str" = 0, "sta" = 2, "dex" = 1, "qik" = 1 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "major-magical-focus", "name" = "Major Magical Focus (Weather)", "target" = "", "free" = false }, { "id" = "affinity-with-art", "name" = "Affinity with Auram", "target" = "auram", "free" = false }, { "id" = "", "name" = "Cyclic Magic (Positive) — Day", "target" = "", "free" = false }, { "id" = "puissant-art", "name" = "Puissant Auram", "target" = "auram", "free" = false }, { "id" = "puissant-art", "name" = "Puissant Creo", "target" = "creo", "free" = false }, { "id" = "special-circumstances", "name" = "Special Circumstances (during a storm)", "target" = "", "free" = false }, { "id" = "ambitious", "name" = "Ambitious (Major)", "target" = "", "free" = false }, { "id" = "difficult-longevity-ritual", "name" = "Difficult Longevity Ritual", "target" = "", "free" = false }, { "id" = "", "name" = "Cyclic Magic (Negative) — Night", "target" = "", "free" = false }]
+personality = [{ "name" = "Ambitious", "score" = 6 }, { "name" = "Wanderer", "score" = 3 }, { "name" = "Brave", "score" = 2 }]
+abilities = [{ "id" = "area-lore", "name" = "Area Lore", "score" = 3, "specialty" = "routes between settlements" }, { "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "astronomy" }, { "id" = "athletics", "name" = "Athletics", "score" = 1, "specialty" = "hiking" }, { "id" = "awareness", "name" = "Awareness", "score" = 1, "specialty" = "weather signs" }, { "id" = "hunt", "name" = "Hunt", "score" = 2, "specialty" = "small game" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic terms" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Auram" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "talking to travelers" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Ignem" }, { "id" = "penetration", "name" = "Penetration", "score" = 2, "specialty" = "Auram" }, { "id" = "stealth", "name" = "Stealth", "score" = 3, "specialty" = "in woodland" }, { "id" = "survival", "name" = "Survival", "score" = 4, "specialty" = "in bad weather" }]
+arts = { "creo" = 6, "intellego" = 4, "muto" = 4, "perdo" = 3, "rego" = 5, "animal" = 0, "aquam" = 0, "auram" = 12, "corpus" = 2, "herbam" = 0, "ignem" = 0, "imaginem" = 0, "mentem" = 2, "terram" = 0, "vim" = 0 }
+spells = [{ "id" = "jupiter-s-resounding-blow", "name" = "Jupiter's Resounding Blow", "level" = 10 }, { "id" = "clouds-of-rain-and-thunder", "name" = "Clouds of Rain and Thunder", "level" = 25 }, { "id" = "clouds-of-summer-snow", "name" = "Clouds of Summer Snow", "level" = 25 }, { "id" = "pull-of-the-skybound-winds", "name" = "Pull of the Skybound Winds", "level" = 30 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 2197-2244"
+
+[[template]]
+id = "magus-merinita"
+name = "Merinita magus"
+kind = "magus"
+house = "merinita"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 3, "per" = 1, "pre" = 1, "com" = 2, "str" = -1, "sta" = -1, "dex" = -1, "qik" = -1 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "strong-faerie-blood", "name" = "Strong Faerie Blood (Undine)", "target" = "", "free" = false }, { "id" = "", "name" = "Deft Imaginem", "target" = "", "free" = false }, { "id" = "faerie-magic", "name" = "Faerie Magic", "target" = "", "free" = false }, { "id" = "free-study", "name" = "Free Study", "target" = "", "free" = false }, { "id" = "puissant-art", "name" = "Puissant Imaginem", "target" = "imaginem", "free" = false }, { "id" = "", "name" = "Student of Faerie", "target" = "", "free" = false }, { "id" = "chaotic-magic", "name" = "Chaotic Magic", "target" = "", "free" = false }, { "id" = "", "name" = "Plagued by Faerie", "target" = "", "free" = false }, { "id" = "faerie-upbringing", "name" = "Faerie Upbringing", "target" = "", "free" = false }]
+personality = [{ "name" = "Mercurial", "score" = 3 }, { "name" = "Honest", "score" = -2 }, { "name" = "Reliable", "score" = -3 }]
+abilities = [{ "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "rhetoric" }, { "id" = "charm", "name" = "Charm", "score" = 2, "specialty" = "gaining trust" }, { "id" = "faerie-lore", "name" = "Faerie Lore", "score" = 3, "specialty" = "water fay" }, { "id" = "faerie-magic", "name" = "Faerie Magic", "score" = 1, "specialty" = "illusions" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 2, "specialty" = "what people will believe" }, { "id" = "guile", "name" = "Guile", "score" = 5, "specialty" = "sustained lies" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic terms" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Imaginem" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "faeries" }, { "id" = "penetration", "name" = "Penetration", "score" = 2, "specialty" = "Mentem" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Mentem" }]
+arts = { "creo" = 5, "intellego" = 1, "muto" = 5, "perdo" = 2, "rego" = 5, "animal" = 0, "aquam" = 0, "auram" = 0, "corpus" = 1, "herbam" = 0, "ignem" = 0, "imaginem" = 10, "mentem" = 5, "terram" = 0, "vim" = 0 }
+spells = [{ "id" = "phantasmal-animal", "name" = "Phantasmal Animal", "level" = 20 }, { "id" = "phantasm-of-the-human-form", "name" = "Phantasm of the Human Form", "level" = 25 }, { "id" = "image-phantom", "name" = "Image Phantom", "level" = 20 }, { "id" = "veil-of-invisibility", "name" = "Veil of Invisibility", "level" = 20 }, { "id" = "wizard-s-sidestep", "name" = "Wizard's Sidestep", "level" = 10 }, { "id" = "panic-of-the-trembling-heart", "name" = "Panic of the Trembling Heart", "level" = 15 }, { "id" = "the-call-to-slumber", "name" = "The Call to Slumber", "level" = 10 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 2245-2296"
+
+[[template]]
+id = "magus-tremere"
+name = "Tremere magus"
+kind = "magus"
+house = "tremere"
+age = 25
+size = 0
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 3, "per" = -2, "pre" = 0, "com" = 0, "str" = 0, "sta" = 2, "dex" = 0, "qik" = 1 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "elemental-magic", "name" = "Elemental Magic", "target" = "", "free" = false }, { "id" = "book-learner", "name" = "Book Learner", "target" = "", "free" = false }, { "id" = "cautious-sorcerer", "name" = "Cautious Sorcerer", "target" = "", "free" = false }, { "id" = "", "name" = "Latent Magical Ability", "target" = "", "free" = false }, { "id" = "minor-magical-focus", "name" = "Minor Magical Focus (certamen)", "target" = "", "free" = false }, { "id" = "skilled-parens", "name" = "Skilled Parens", "target" = "", "free" = false }, { "id" = "ambitious", "name" = "Ambitious (Major)", "target" = "", "free" = false }, { "id" = "weak-magic-resistance", "name" = "Weak Magic Resistance", "target" = "", "free" = false }, { "id" = "susceptibility-to-divine-power", "name" = "Susceptibility to Divine Power", "target" = "", "free" = false }]
+personality = [{ "name" = "Ambitious", "score" = 6 }, { "name" = "Authoritarian", "score" = 3 }, { "name" = "Respectful", "score" = 3 }, { "name" = "Brave", "score" = 2 }]
+abilities = [{ "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "arithmetic" }, { "id" = "charm", "name" = "Charm", "score" = 2, "specialty" = "magi" }, { "id" = "code-of-hermes", "name" = "Code of Hermes", "score" = 1, "specialty" = "certamen law" }, { "id" = "etiquette", "name" = "Etiquette", "score" = 2, "specialty" = "Hermetic" }, { "id" = "finesse", "name" = "Finesse", "score" = 2, "specialty" = "Terram" }, { "id" = "folk-ken", "name" = "Folk Ken", "score" = 3, "specialty" = "magi" }, { "id" = "guile", "name" = "Guile", "score" = 2, "specialty" = "lying to underlings" }, { "id" = "intrigue", "name" = "Intrigue", "score" = 2, "specialty" = "Hermetic politics" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic terms" }, { "id" = "leadership", "name" = "Leadership", "score" = 3, "specialty" = "running institutions" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Creo" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "giving orders" }, { "id" = "organization-lore", "name" = "Order of Hermes Lore", "score" = 2, "specialty" = "Tremere" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Mentem" }, { "id" = "penetration", "name" = "Penetration", "score" = 3, "specialty" = "Ignem" }]
+arts = { "creo" = 5, "intellego" = 5, "muto" = 5, "perdo" = 5, "rego" = 5, "animal" = 0, "aquam" = 8, "auram" = 9, "corpus" = 0, "herbam" = 0, "ignem" = 9, "imaginem" = 0, "mentem" = 1, "terram" = 9, "vim" = 0 }
+spells = [{ "id" = "rain-of-stones", "name" = "Rain of Stones", "level" = 20 }, { "id" = "pilum-of-fire", "name" = "Pilum of Fire", "level" = 20 }, { "id" = "soothe-the-raging-flames", "name" = "Soothe the Raging Flames", "level" = 20 }, { "id" = "seal-the-earth", "name" = "Seal the Earth", "level" = 15 }, { "id" = "the-miner-s-keen-eye", "name" = "The Miner's Keen Eye", "level" = 20 }, { "id" = "earth-that-breaks-no-more", "name" = "Earth that Breaks No More", "level" = 20 }, { "id" = "pit-of-the-gaping-earth", "name" = "Pit of the Gaping Earth", "level" = 15 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 2297-2349"
+
+[[template]]
+id = "magus-tytalus"
+name = "Tytalus magus"
+kind = "magus"
+house = "tytalus"
+age = 25
+size = 0
+confidence = 2
+confidence_points = 5
+characteristics = { "int" = 4, "per" = -1, "pre" = 0, "com" = 0, "str" = 0, "sta" = 2, "dex" = 1, "qik" = 1 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "life-linked-spontaneous-magic", "name" = "Life-Linked Spontaneous Magic", "target" = "", "free" = false }, { "id" = "great-characteristic", "name" = "Great Intelligence", "target" = "int", "free" = false }, { "id" = "improved-characteristics", "name" = "Improved Characteristics", "target" = "", "free" = false }, { "id" = "life-boost", "name" = "Life Boost", "target" = "", "free" = false }, { "id" = "piercing-gaze", "name" = "Piercing Gaze", "target" = "", "free" = false }, { "id" = "self-confident", "name" = "Self-Confident", "target" = "", "free" = false }, { "id" = "painful-magic", "name" = "Painful Magic", "target" = "", "free" = false }, { "id" = "tormenting-master", "name" = "Tormenting Master", "target" = "", "free" = false }, { "id" = "weak-parens", "name" = "Weak Parens", "target" = "", "free" = false }]
+personality = [{ "name" = "Argumentative", "score" = 3 }, { "name" = "Brave", "score" = 2 }, { "name" = "Trusting", "score" = -2 }]
+abilities = [{ "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "logic" }, { "id" = "awareness", "name" = "Awareness", "score" = 2, "specialty" = "ambushes" }, { "id" = "bargain", "name" = "Bargain", "score" = 2, "specialty" = "luxuries" }, { "id" = "brawl", "name" = "Brawl", "score" = 3, "specialty" = "grappling" }, { "id" = "concentration", "name" = "Concentration", "score" = 2, "specialty" = "spellcasting" }, { "id" = "guile", "name" = "Guile", "score" = 2, "specialty" = "spur of the moment" }, { "id" = "intrigue", "name" = "Intrigue", "score" = 2, "specialty" = "conspiracies" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic terms" }, { "id" = "leadership", "name" = "Leadership", "score" = 2, "specialty" = "long-time followers" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Mentem" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "arguing" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Mentem" }]
+arts = { "creo" = 5, "intellego" = 5, "muto" = 0, "perdo" = 0, "rego" = 5, "animal" = 0, "aquam" = 0, "auram" = 0, "corpus" = 0, "herbam" = 0, "ignem" = 0, "imaginem" = 0, "mentem" = 9, "terram" = 0, "vim" = 0 }
+spells = [{ "id" = "pains-of-the-perpetual-worry", "name" = "Pains of the Perpetual Worry", "level" = 20 }, { "id" = "posing-the-silent-question", "name" = "Posing the Silent Question", "level" = 20 }, { "id" = "trust-of-childlike-faith", "name" = "Trust of Childlike Faith", "level" = 10 }, { "id" = "aura-of-rightful-authority", "name" = "Aura of Rightful Authority", "level" = 20 }, { "id" = "scent-of-peaceful-slumber", "name" = "Scent of Peaceful Slumber", "level" = 20 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 2350-2399"
+
+[[template]]
+id = "magus-verditius"
+name = "Verditius magus"
+kind = "magus"
+house = "verditius"
+age = 25
+size = -2
+confidence = 1
+confidence_points = 3
+characteristics = { "int" = 3, "per" = 0, "pre" = 0, "com" = 0, "str" = -3, "sta" = 1, "dex" = 1, "qik" = 0 }
+virtues = [{ "id" = "the-gift", "name" = "The Gift", "target" = "", "free" = false }, { "id" = "hermetic-magus", "name" = "Hermetic Magus", "target" = "", "free" = false }, { "id" = "affinity-with-ability", "name" = "Affinity with Craft (metalsmith)", "target" = "craft", "free" = false }, { "id" = "affinity-with-ability", "name" = "Affinity with Craft (stonemason)", "target" = "craft", "free" = false }, { "id" = "affinity-with-art", "name" = "Affinity with Terram", "target" = "terram", "free" = false }, { "id" = "faerie-blood", "name" = "Faerie Blood (Dwarf)", "target" = "", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Craft (metalsmith)", "target" = "craft", "free" = false }, { "id" = "puissant-ability", "name" = "Puissant Craft (stonemason)", "target" = "craft", "free" = false }, { "id" = "puissant-art", "name" = "Puissant Terram", "target" = "terram", "free" = false }, { "id" = "verditius-magic", "name" = "Verditius Magic", "target" = "", "free" = false }, { "id" = "dwarf", "name" = "Dwarf", "target" = "", "free" = false }, { "id" = "weak-spontaneous-magic", "name" = "Weak Spontaneous Magic", "target" = "", "free" = false }, { "id" = "difficult-spontaneous-magic", "name" = "Difficult Spontaneous Magic", "target" = "", "free" = false }]
+personality = [{ "name" = "Disciplined", "score" = 3 }, { "name" = "Perfectionist", "score" = 3 }, { "name" = "Spontaneous", "score" = -2 }]
+abilities = [{ "id" = "artes-liberales", "name" = "Artes Liberales", "score" = 1, "specialty" = "geometry" }, { "id" = "awareness", "name" = "Awareness", "score" = 3, "specialty" = "flaws in stone and metal work" }, { "id" = "athletics", "name" = "Athletics", "score" = 2, "specialty" = "endurance" }, { "id" = "craft", "name" = "Craft (metalsmith)", "score" = 5, "specialty" = "iron" }, { "id" = "craft", "name" = "Craft (stonemason)", "score" = 4, "specialty" = "decorations" }, { "id" = "faerie-lore", "name" = "Faerie Lore", "score" = 2, "specialty" = "dwarfs" }, { "id" = "dead-language", "name" = "Latin", "score" = 4, "specialty" = "Hermetic terms" }, { "id" = "magic-theory", "name" = "Magic Theory", "score" = 3, "specialty" = "Terram" }, { "id" = "living-language", "name" = "Native Language", "score" = 5, "specialty" = "talking about metal and stone" }, { "id" = "parma-magica", "name" = "Parma Magica", "score" = 1, "specialty" = "Terram" }, { "id" = "philosophiae", "name" = "Philosophiae", "score" = 1, "specialty" = "natural philosophy" }]
+arts = { "creo" = 7, "intellego" = 3, "muto" = 5, "perdo" = 3, "rego" = 5, "animal" = 0, "aquam" = 0, "auram" = 0, "corpus" = 0, "herbam" = 0, "ignem" = 0, "imaginem" = 0, "mentem" = 0, "terram" = 12, "vim" = 0 }
+spells = [{ "id" = "seal-the-earth", "name" = "Seal the Earth", "level" = 15 }, { "id" = "touch-of-midas", "name" = "Touch of Midas", "level" = 20 }, { "id" = "wall-of-protecting-stone", "name" = "Wall of Protecting Stone", "level" = 25 }, { "id" = "edge-of-the-razor", "name" = "Edge of the Razor", "level" = 20 }, { "id" = "pit-of-the-gaping-earth", "name" = "Pit of the Gaping Earth", "level" = 15 }]
+equipment = ["Wizardly robes"]
+source = "Definitive Edition, lines 2400-2449"

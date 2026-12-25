@@ -1,4 +1,4 @@
-use super::painted::Painted;
+use super::painted::{self, Painted};
 use super::*;
 use cambium_genet_winit_host::ScrollAlign;
 use isocosm_native::{AUTHORING, SHEETS, TABLE};
@@ -45,8 +45,8 @@ impl ArsSelftest {
     }
     fn offering(ctx: &Ctx<'_>, intent: &str) -> Option<u64> {
         let page = ctx.runner.state().vtt_projections.iter().find(|p| p.id == SHEETS)?;
-        page.cards.iter().find(|c| c.actions.iter().any(|a| a.id == intent))?
-            .values.iter().find(|v| v.label == "Native body")?.value.parse().ok()
+        let card = page.cards.iter().find(|c| c.actions.iter().any(|a| a.id == intent))?;
+        painted::sheet_body(card)
     }
     pub(crate) fn drive(&mut self, app: &mut App, ctx: &mut Ctx<'_>) {
         if self.done() {

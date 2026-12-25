@@ -39,6 +39,12 @@ mod storylet;
 mod theme;
 mod vtt_page;
 mod encounter;
+mod fields;
+pub use fields::Fields;
+mod table_map;
+mod start;
+pub use start::{SIZES as START_SIZES, SavedCampaign, StartRequest, StartScreen};
+pub use table_map::{FileAsk, FileRequest, FilesUi, FolderFile, FriendRow, Outgoing, ShareRequest, ShareUi, ShareView, ShareWay, StoryUi, Tool, ToolShape};
 pub use encounter::FamilyScenes;
 mod widgets;
 

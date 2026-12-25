@@ -116,10 +116,10 @@ oxttl = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 [profile.dev.package.cosmograph]
 opt-level = 1
 
-[profile.dev.package.isometer-space]
+[profile.dev.package.isometer-core]
 opt-level = 2
 
-[profile.dev.package.isometer-core]
+[profile.dev.package.isometer-space]
 opt-level = 2
 
 [profile.dev.package.nisus]

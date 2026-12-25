@@ -32,6 +32,7 @@ mod view_tests;
 #[cfg(test)]
 mod world_tests;
 
+pub(crate) use board::Leaf;
 pub use board::{BOARD_SCENE_LEAF_KEY, BoardBodyQuality, BoardPick, BoardProducer, BoardSource};
 pub use columns::{BoardBricks, ColumnChange, TileColumns};
 pub use ground::{BoardGround, GroundCost, RESIDENCY_MARGIN};

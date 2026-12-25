@@ -265,7 +265,7 @@ fn cast_at_structure(overhang: bool) {
         "vtt.grant-fire-bolt",
         json!({"ability":"cha","attack_override":12}),
     );
-    click(&mut ep, SHEETS, &sheet, "vtt.slot-9-1", json!(null));
+    click(&mut ep, SHEETS, &sheet, "vtt.sheet-edit", json!({"slot_9": 1}));
     let cast = format!("vtt.shatter-{actor}-9");
     assert!(!card(&mut ep, TABLE, &board).unwrap().1.contains(&cast));
     click(&mut ep, SHEETS, &casting, "vtt.spell-focus", json!(null));

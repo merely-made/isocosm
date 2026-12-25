@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod casting;
+mod copies;
 mod damage;
 mod definitions;
 mod geometry;
@@ -12,6 +13,7 @@ mod procedures;
 mod projection;
 
 pub use casting::cast;
+pub use copies::{Settled, copy_creature, settle_copy};
 pub(crate) use damage::damage_expression;
 pub use definitions::{Definition, Definitions, Duration, Edition, Kind};
 pub use geometry::{BodyChange, project_body};

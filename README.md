@@ -36,6 +36,9 @@ Experimental pre-release prototype on the Merely stack (Cambium, Graphshell,
 Genet, Netrender, Seiche, Dramatis, Gemot). Wing doctrine, case register, and
 active plans live in [`design_docs/DOC_README.md`](design_docs/DOC_README.md).
 
+- The tabletop starts on a screen that makes, opens and joins campaigns, and
+  plays on a voxel map built with blocks
+  ([plan](design_docs/2026-12-24_tabletop_application_plan.md)).
 - Native campaigns run over `FamilyTable` and `VttEndpoint` with table time,
   parties, journeys, seat-disclosed boards and supplements, character sheets,
   destructible voxel hunks, and Gemot-governed campaign drafts.
@@ -50,7 +53,7 @@ dispatches to each workspace (applying `.cargo/tabletop-local.toml` only to the
 root tabletop workspace). Plain Cargo also works inside each product directory:
 
 ```sh
-cargo run -p isocosm-genet                        # desktop VTT window
+cargo run -p isocosm-genet                        # start screen
 cargo run -p isocosm-genet -- --campaign <name>   # reopen a campaign
 cargo run -p isocosm-system --example cast_effects
 
@@ -64,6 +67,11 @@ Enable commit hooks with `prek install` and run `prek run --all-files`.
 
 ## Guides
 
+- [Playing and running a campaign](docs/tabletop_guide.md): the start screen,
+  building with blocks, characters and rules, play on the map, story, friends,
+  files and limits.
+- [Exchange formats](docs/exchange_formats.md): what the `.isocosm`, `.vox`,
+  `.chronicle` and `.glb` files hold, for other programs.
 - [Table editions, packaging, and peer hosting](docs/table_editions_and_hosting.md):
   playing in a founded world, Ars Magica supplements, 5e Family board casting, Pathfinder 2e encounters,
   macOS bundling, and Djinn host/guest/replica handoffs.

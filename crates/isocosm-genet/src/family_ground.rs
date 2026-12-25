@@ -1,7 +1,7 @@
 use super::{FamilyTable, VTT_SECTION};
 use isocosm_campaign::CampaignMap;
 use isocosm_core::{TileCoord, TokenId};
-use isocosm_native::native::GameBindings;
+use isocosm_native::native::{GameBindings, standing};
 use isocosm_native::ruleset::State;
 use isocosm_views::UiState;
 use isonetry::{BoardBinding, NativeTable, lift};
@@ -22,6 +22,7 @@ impl FamilyTable {
             let bindings = GameBindings::decode(&game)?;
             let Some(home) = lift::home(session, &bindings) else { return Ok(None) };
             let calibrated = State::read(sections)?.and_then(|state| state.cells_per_square);
+            if !standing::shows_whole(session, home, calibrated) { return Ok(None); }
             let held = ui.native.table.clone().unwrap_or(NativeTable { version: 1, game: Vec::new(),
                 host_participant: self.access.host_participant, peers: self.access.peers.clone(), boards: Vec::new() });
             let (table, maps) = lift::follow(session, game, &self.content.edition.edition, calibrated,

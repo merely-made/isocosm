@@ -79,6 +79,10 @@ pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String
             sim.set_patch(*entity, *patch)?;
             Ok("placed".into())
         },
+        Command::Relocate { entity, to } => {
+            sim.relocate(*entity, *to)?;
+            Ok("relocated".into())
+        },
         Command::Join => Ok(format!("participant:{}", sim.join()?)),
         Command::Take {
             participant,

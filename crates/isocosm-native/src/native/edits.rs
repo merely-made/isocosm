@@ -57,12 +57,15 @@ pub fn needs(session: &Session, site: Id, edit: &TableEdit) -> Result<TableNeeds
     Ok(match edit {
         TableEdit::Act(act) => sim.table_needs(site, act)?,
         TableEdit::Undo { entry } => sim.undo_needs(&session.table_receipt(entry)?),
-        TableEdit::Pour { material, at, .. } => TableNeeds {
-            site,
-            fill: true,
-            materials: BTreeSet::from([material.clone()]),
-            cells: BTreeSet::from([*at]),
-            ..TableNeeds::default()
+        TableEdit::Pour { material, at, .. } => {
+            super::map_people::in_region(session, *at)?;
+            TableNeeds {
+                site,
+                fill: true,
+                materials: BTreeSet::from([material.clone()]),
+                cells: BTreeSet::from([*at]),
+                ..TableNeeds::default()
+            }
         },
         TableEdit::Ignite { shape } => {
             let brush = TableAct::Brush {
@@ -140,8 +143,9 @@ pub fn submit_edit(
     if input.kind != KIND || input.version != 1 {
         return Err("edit input has another kind or version".into());
     }
-    let bindings = GameBindings::decode(&game)?;
+    let mut bindings = GameBindings::decode(&game)?;
     bindings.validate(session)?;
+    let standing = bindings.current_positions(session);
     let participant = access.participant.0;
     let needs = needs(session, input.site, &input.edit)?;
     let hand = Hand::of(
@@ -156,6 +160,8 @@ pub fn submit_edit(
     let mut candidate = session.clone();
     let outcome = candidate.command(command)?;
     super::hunks::settle(&mut candidate)?;
+    let kept = super::map_people::keep_standing(&mut candidate, &mut bindings, standing);
+    let game = if kept { bindings.encode()? } else { game };
     *session = candidate;
     Ok((outcome, game))
 }

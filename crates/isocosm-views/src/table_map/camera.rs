@@ -1,0 +1,202 @@
+use super::{Hit, Shown};
+use isometer::SlabCamera;
+
+const NEAREST: f32 = 6.;
+const FARTHEST: f32 = 90.;
+const DEPTH: f32 = 420.;
+const FOLLOW_REACH: f32 = 1.4;
+const FOLLOW_RISE: f32 = 0.45;
+const FOLLOW_FOV: f32 = 0.7;
+const FOLLOW_SIGHT: f32 = 110.;
+const FOLLOW_CLEAR: f32 = 20.;
+const NEAREST_EYE: f32 = 2.5;
+const OWN_EYES: f32 = 2.5;
+const AHEAD: f32 = 10.;
+const PAST_EDGE: i64 = 8;
+const ARRIVE: i64 = 16;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Camera {
+    pub centre: [f32; 3],
+    pub half: f32,
+    pub quarter: u8,
+}
+
+impl Default for Camera {
+    fn default() -> Self {
+        Self { centre: [0.; 3], half: 28., quarter: 0 }
+    }
+}
+
+impl Camera {
+    fn forward(self) -> [f32; 3] {
+        let flat = 0.375f32.sqrt();
+        let (x, z) = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)][usize::from(self.quarter % 4)];
+        [flat * x, -0.5, flat * z]
+    }
+
+    pub fn slab(self, aspect: f32) -> Option<SlabCamera> {
+        SlabCamera::new(self.centre, self.forward(), self.half, aspect, DEPTH)
+    }
+
+    pub fn heading(self) -> [i64; 2] {
+        [[0, -1], [1, 0], [0, 1], [-1, 0]][usize::from(self.quarter % 4)]
+    }
+
+    pub fn distance(self, shown: &Shown, target: [f32; 3]) -> f32 {
+        let [x, z] = self.heading().map(|v| v as f32);
+        let long = FOLLOW_RISE.hypot(1.);
+        let along = [-x / long, FOLLOW_RISE / long, -z / long];
+        shown.open_distance(target, along, self.half * FOLLOW_REACH * long) / long
+    }
+
+    pub fn third_person(
+        self,
+        target: [f32; 3],
+        distance: f32,
+        aspect: f32,
+    ) -> Option<SlabCamera> {
+        let [x, z] = self.heading().map(|v| v as f32);
+        let (target, rise, near) = if Self::through_eyes(distance) {
+            ([target[0] + x * AHEAD, target[1], target[2] + z * AHEAD], OWN_EYES, 0.1)
+        } else {
+            (target, distance * FOLLOW_RISE, 1.)
+        };
+        let distance = Self::back(distance);
+        SlabCamera::over_the_shoulder(
+            target,
+            [x, 0., z],
+            distance,
+            rise,
+            FOLLOW_FOV,
+            aspect,
+            near,
+            distance + FOLLOW_SIGHT,
+        )
+    }
+
+    pub fn through_eyes(distance: f32) -> bool {
+        distance < NEAREST_EYE
+    }
+
+    fn back(distance: f32) -> f32 {
+        if Self::through_eyes(distance) { AHEAD } else { distance }
+    }
+
+    pub fn haze(distance: f32) -> f32 {
+        let distance = Self::back(distance);
+        (distance + FOLLOW_CLEAR) / (distance + FOLLOW_SIGHT)
+    }
+
+    pub fn look_at(&mut self, shown: &Shown, column: [i64; 2]) {
+        let top = shown.top(column[0], column[1]).unwrap_or(shown.map.datum);
+        let top = shown.lid.map_or(top, |lid| top.min(lid - 1));
+        self.centre = shown
+            .local([column[0], top + 1, column[1]])
+            .map(|v| v as f32 + 0.5);
+    }
+
+    pub fn column(&self, shown: &Shown) -> [i64; 2] {
+        let at = shown.world(self.centre.map(|v| v.floor() as i32));
+        [at[0], at[2]]
+    }
+
+    pub fn slide(&mut self, [right, away]: [f32; 2]) {
+        let [x, _, z] = self.forward();
+        let length = (x * x + z * z).sqrt();
+        let (x, z) = (x / length, z / length);
+        let reach = super::HALF_WINDOW as f32 + self.half;
+        self.centre[0] = (self.centre[0] - z * right + x * away).clamp(-reach, reach);
+        self.centre[2] = (self.centre[2] + x * right + z * away).clamp(-reach, reach);
+    }
+
+    pub fn pan(&mut self, (dx, dy): (f32, f32), height: f32) {
+        let scale = 2. * self.half / height;
+        self.slide([-dx * scale, 2. * dy * scale]);
+    }
+
+    pub fn zoom(&mut self, steps: f32) {
+        self.half = (self.half * 1.15f32.powf(steps)).clamp(NEAREST, FARTHEST);
+    }
+
+    pub fn turn(&mut self, quarters: i8) {
+        self.quarter = (self.quarter as i8 + quarters).rem_euclid(4) as u8;
+    }
+}
+
+pub(crate) fn crossing(
+    [x, z]: [i64; 2],
+    side: i64,
+    neighbours: [Option<u64>; 4],
+) -> Option<(u64, [i64; 2])> {
+    let (near, far) = (ARRIVE, side - ARRIVE);
+    let held = |v: i64| v.clamp(0, side - 1);
+    let (over, at) = if z < -PAST_EDGE {
+        (0, [held(x), far])
+    } else if x >= side + PAST_EDGE {
+        (1, [near, held(z)])
+    } else if z >= side + PAST_EDGE {
+        (2, [held(x), near])
+    } else if x < -PAST_EDGE {
+        (3, [far, held(z)])
+    } else {
+        return None;
+    };
+    Some((neighbours[over]?, at))
+}
+
+pub(crate) fn strike(shown: &Shown, from: [f32; 3], along: [f32; 3]) -> Option<Hit> {
+    let low = [
+        (shown.map.min[0] - shown.origin[0]) as f32,
+        0.,
+        (shown.map.min[1] - shown.origin[2]) as f32,
+    ];
+    let high = [
+        (shown.map.max[0] - shown.origin[0]) as f32,
+        (shown.map.ceiling - shown.origin[1]) as f32,
+        (shown.map.max[1] - shown.origin[2]) as f32,
+    ];
+    let (mut near, mut far, mut entered) = (0f32, f32::INFINITY, 1usize);
+    for k in 0..3 {
+        if along[k].abs() < 1e-6 {
+            if from[k] < low[k] || from[k] >= high[k] {
+                return None;
+            }
+            continue;
+        }
+        let a = (low[k] - from[k]) / along[k];
+        let b = (high[k] - from[k]) / along[k];
+        if a.min(b) > near {
+            near = a.min(b);
+            entered = k;
+        }
+        far = far.min(a.max(b));
+    }
+    if near >= far {
+        return None;
+    }
+    let start = [0, 1, 2].map(|k| from[k] + along[k] * (near + 1e-4));
+    let mut cell = [0, 1, 2].map(|k| start[k].clamp(low[k], high[k] - 1e-3).floor() as i32);
+    let step = along.map(|v| if v < 0. { -1 } else { 1 });
+    let mut next = [0, 1, 2].map(|k| {
+        if along[k].abs() < 1e-6 {
+            return f32::INFINITY;
+        }
+        let edge = cell[k] as f32 + if step[k] > 0 { 1. } else { 0. };
+        near + (edge - start[k]) / along[k]
+    });
+    let delta = along.map(|v| if v.abs() < 1e-6 { f32::INFINITY } else { 1. / v.abs() });
+    loop {
+        if shown.ground.material(cell).is_some_and(|material| material != 0) {
+            let mut normal = [0; 3];
+            normal[entered] = -i64::from(step[entered]);
+            return Some(Hit { at: shown.world(cell), normal });
+        }
+        entered = (0..3).min_by(|a, b| next[*a].total_cmp(&next[*b]))?;
+        if next[entered] >= far {
+            return None;
+        }
+        cell[entered] += step[entered];
+        next[entered] += delta[entered];
+    }
+}

@@ -5,6 +5,8 @@
 #[path = "journeys.rs"] mod journeys;
 #[path = "knowledge.rs"] mod knowledge;
 #[path = "overmap.rs"] mod overmap;
+#[path = "map.rs"] pub mod map;
+#[path = "story.rs"] pub(crate) mod story;
 #[path = "table.rs"] mod table;
 #[path = "edition_controls.rs"] pub(crate) mod edition_controls;
 #[path = "board_hunks.rs"] pub(crate) mod board_hunks;
@@ -38,6 +40,7 @@ use crate::native::{joint_journey::{JourneyEnvelope, JourneyInput}, overmap::Vie
     pack::{PackEnvelope, PackInput}};
 
 pub const MODE: &str = "vtt";
+pub const MAP: &str = "vtt:map";
 pub const TABLE: &str = "vtt:table";
 pub const JOURNEYS: &str = "vtt:journeys";
 pub const OVERMAP: &str = "vtt:overmap";
@@ -45,10 +48,12 @@ pub const KNOWLEDGE: &str = "vtt:knowledge";
 pub const ADVENTURE: &str = "vtt:adventure";
 pub const AUTHORING: &str = "vtt:authoring";
 pub const SHEETS: &str = "vtt:sheets";
-const SESSIONS: [(&str, &str); 7] = [(TABLE, "Table time and party"), (JOURNEYS, "Joint journeys"),
+pub const STORY: &str = "vtt:story";
+const SESSIONS: [(&str, &str); 9] = [(MAP, "Map"), (TABLE, "Table time and party"), (JOURNEYS, "Joint journeys"),
     (OVERMAP, "Disclosed overmap"), (KNOWLEDGE, "Held map knowledge"),
     (ADVENTURE, "Adventures and current goals"), (AUTHORING, "Native operation authoring"),
-    (SHEETS,"Character sheets")];
+    (SHEETS,"Character sheets"),
+    (STORY, "Story")];
 
 #[derive(Clone, Debug)]
 pub(crate) enum Act {
@@ -66,6 +71,7 @@ pub(crate) enum Act {
     EncounterRoster(encounter_roster::Edit),
     EditRules(ars_rule_editor::Edit),
     BrowseBook { key: String, section: Option<String> },
+    Books(book_browser::Ask),
     KeepBookReference { key: String, section: String },
     Examine(Option<u64>),
     Assert,
@@ -74,6 +80,9 @@ pub(crate) enum Act {
     Seat(crate::native::SeatAction),
     ViewAs(u64),
     Leave(u64),
+    Map(map::Edit),
+    Story(story::Edit),
+    File(crate::portable::Edit),
     Tell { teller: u64, hearer: u64, topic: cosmograph::knowing::telling::Topic },
 }
 
@@ -104,14 +113,17 @@ pub(crate) struct Cx<'a> {
 pub type PublishedTableReader = fn(&BTreeMap<String, Vec<u8>>) -> Result<Vec<Item>, String>;
 
 pub struct VttEndpoint {
+    pub(crate) desk: crate::portable::Desk,
     encounter_draft: Option<encounter_roster::Draft>,
     rules_draft: Option<ars_rule_editor::Draft>,
     book: Option<(String, Option<String>)>,
-    world: World,
-    window: Window,
+    pub(crate) world: World,
+    pub(crate) window: Window,
     party: Option<String>,
     overmap: Option<ViewSettings>,
     quote: Option<String>,
+    look: Option<map::Look>,
+    ground_cache: std::cell::RefCell<Option<std::rc::Rc<map::Cached>>>,
     disclosures: BTreeMap<&'static str, Disclosure>,
     acts: BTreeMap<&'static str, BTreeMap<(String, String), Act>>,
     published: Option<PublishedTableReader>,
@@ -153,8 +165,9 @@ impl VttEndpoint {
     }
 
     fn with_window(world: &World, window: Window) -> Self {
-        Self { world: world.share(), window, party: None, overmap: None, quote: None, book: None, rules_draft: None, encounter_draft: None,
-            disclosures: SESSIONS.iter().map(|(s, _)| (*s, Disclosure::new(s, world))).collect(), acts: BTreeMap::new(), published: None }
+        Self { world: world.share(), window, party: None, overmap: None, quote: None, look: None, ground_cache: Default::default(), book: None, rules_draft: None, encounter_draft: None,
+            disclosures: SESSIONS.iter().map(|(s, _)| (*s, Disclosure::new(s, world))).collect(), acts: BTreeMap::new(), published: None,
+            desk: Default::default() }
     }
 
     pub fn move_character(&mut self, actor: u64, to: cosmograph_overlay::vtt::Cell) -> Result<(), String> {
@@ -199,12 +212,18 @@ impl VttEndpoint {
                 }
                 Ok(built)
             }
+            MAP => {
+                let mut built = map::build(self, &cx)?;
+                crate::portable::offer(self, &mut built)?;
+                Ok(built)
+            }
             JOURNEYS => journeys::build(self, &cx),
             OVERMAP => overmap::build(self, &cx),
             KNOWLEDGE => knowledge::build(self, &cx),
             ADVENTURE => adventure::build(self, &cx),
             AUTHORING => authoring::build(self, &cx),
             SHEETS => sheets::build(self, &cx),
+            STORY => story::build(self, &cx),
             _ => Err("projection request names an unknown VTT session".into()),
         }
     }
@@ -233,6 +252,9 @@ impl VttEndpoint {
     }
 
     fn act(&mut self, act: Act, payload: &[u8]) -> Result<(), String> {
+        if !matches!(act, Act::File(_)) {
+            self.desk.notice = None;
+        }
         match act {
             Act::EncounterRoster(edit) => encounter_roster::edit(self, edit),
             Act::Edition(edit) => self.act(Act::Ruleset(edit.resolve(payload)?), &[]),
@@ -289,6 +311,9 @@ impl VttEndpoint {
                     crate::native::party::disclose_known(session, participant, party, member))??;
                 self.act(Act::Send(VttIntent::Party(input)), payload)
             },
+            Act::Map(edit) => map::act(self, edit, payload),
+            Act::Story(edit) => story::act(self, edit, payload),
+            Act::File(edit) => crate::portable::act(self, edit, payload),
             Act::SelectParty(party) => { self.party = Some(party); Ok(()) },
             Act::ViewAs(body) => self.window.view_as(Some(cosmograph_overlay::EntityHandle(body))),
             Act::Tell { teller, hearer, topic } => {
@@ -310,8 +335,11 @@ impl VttEndpoint {
                     if !session.sim.plays_body(access.participant.0, body) {
                         return Err("a window puts down only a body its participant plays".into());
                     }
-                    session.command(cosmograph::Command::Leave { participant: access.participant.0, critter: body })?;
-                    Ok(((), sections.clone()))
+                    let mut game = crate::native::GameBindings::decode(sections.get(MODE).map_or(&[][..], Vec::as_slice))?;
+                    crate::native::handoff::put_down(session, &mut game, access.participant.0, body)?;
+                    let mut sections = sections.clone();
+                    if let Some(kept) = sections.get_mut(MODE) { *kept = game.encode()?; }
+                    Ok(((), sections))
                 })?;
                 if access.subject == Some(cosmograph_overlay::EntityHandle(body)) { self.window.view_as(None)?; }
                 Ok(())
@@ -323,6 +351,7 @@ impl VttEndpoint {
                 Ok(())
             }
             Act::KeepBookReference { key, section } => book_browser::keep(self, &key, &section),
+            Act::Books(ask) => book_browser::ask(self, ask, payload),
             Act::Quote(kind) => { self.quote = Some(authoring::quote(self, kind, payload)?); Ok(()) },
             Act::Assert => {
                 let access = self.window.projection()?.access;
@@ -333,8 +362,10 @@ impl VttEndpoint {
                 let assertions: Vec<Assertion> = chirograph::wire::decode(payload).map_err(|e| e.to_string())?;
                 let before = self.window.cut()?;
                 self.world.product_sections(before, |session, sections| {
-                    crate::native::submit_contract_assertions(session, &assertions)
-                        .map_err(|e| e.to_string())?;
+                    crate::native::unforged(session, |session| {
+                        crate::native::submit_contract_assertions(session, &assertions)
+                            .map_err(|e| e.to_string())
+                    })?;
                     let mut next = sections.clone();
                     stand_again(session, &mut next)?;
                     Ok(((), next))
@@ -394,6 +425,11 @@ impl IntentSink for VttEndpoint {
         let disclosure = self.disclosures.get_mut(session).expect("known session");
         let source = match disclosure.admit(&intent)? {
             Ok(source) => source,
+            Err(IntentResult::Stale { .. }) if (session == MAP || session == STORY) && intent.target.0 == 0 => {
+                let current = self.build(session)?;
+                self.acts.insert(session, current.acts);
+                if session == MAP { map::HEAD } else { story::HEAD }.to_owned()
+            },
             Err(refused) => return Ok(refused),
         };
         let Some(act) = self.acts.get(session).and_then(|acts| acts.get(&(source.clone(), intent.intent.clone()))).cloned()

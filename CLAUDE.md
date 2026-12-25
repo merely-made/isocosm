@@ -71,7 +71,9 @@ register current, and checks the 600-line ceiling and pack formats.
 A pixel-art isometric virtual tabletop and living-world game over the
 Cosmograph sim (doctrine, VTT 1, VTT 8, Naming 1;
 `design_docs/2026-11-28_one_product_brief.md`, cases 1253-1256, which shelved
-`PROJECT_DESCRIPTION.md`'s earlier substrate-only framing). Out of a fight,
+`PROJECT_DESCRIPTION.md`'s earlier substrate-only framing). Ordinary play
+needs neither module (case 1433); the application itself is planned in
+`design_docs/2026-12-24_tabletop_application_plan.md`. Out of a fight,
 play is real-time exploration and directing alongside Mesocosm ecology; when
 initiative is rolled, tactical turns run on the edition's voxel-derived grid
 (VTT 8). Vocabulary (map, tile, token, tileset, campaign, system plugin,
@@ -86,8 +88,13 @@ Presentation 1).
 crates/
   isocosm-core/     Pure substrate model: grids, iso math, map documents,
                     session events. No I/O, UI, net or genet deps.
+  isocosm-native/   The campaign authority over a Cosmograph world: map, sheets,
+                    story, rulings and files, disclosed per seat.
   isocosm-views/    Cambium view fns + CSS sheets (tilesets are stylesheets).
-  isocosm-genet/    Native winit host; ISOCOSM_PROFILE=1 prints frame timers.
+  isocosm-genet/    Native winit host; ISOCOSM_PROFILE=1 prints frame timers,
+                    ISOCOSM_SCENARIO plays a script from testing/table.
+  isocosm-campaign/ Content packs and the older checkpointed campaign.
+  isocosm-graphshell/ The table's cards as a Graphshell endpoint.
   isonetry/         DM-authority replication over a pure protocol seam, iroh
                     behind a feature.
   isocosm-system/   System plugins: schemas plus piccolo Lua rules, with the

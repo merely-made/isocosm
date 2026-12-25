@@ -72,6 +72,15 @@ pub fn glb(
     mesh: &SkinnedMesh,
     clips: &[(&str, &Clip)],
 ) -> Result<Vec<u8>, SkinError> {
+    glb_coloured(skeleton, mesh, clips, &material_colour)
+}
+
+pub fn glb_coloured(
+    skeleton: &Skeleton,
+    mesh: &SkinnedMesh,
+    clips: &[(&str, &Clip)],
+    colour_of: &dyn Fn(u8) -> [f32; 3],
+) -> Result<Vec<u8>, SkinError> {
     if mesh.parts.len() != skeleton.len()
         || mesh
             .parts
@@ -103,7 +112,7 @@ pub fn glb(
     };
     let normal = bin.floats(&flat(&|v| v.normal.to_vec()), "VEC3", 3, Some(ARRAY_BUFFER));
     let colour = bin.floats(
-        &flat(&|v| material_colour(v.palette as u8).to_vec()),
+        &flat(&|v| colour_of(v.palette as u8).to_vec()),
         "VEC3",
         3,
         Some(ARRAY_BUFFER),
@@ -213,8 +222,10 @@ pub fn glb(
                 "WEIGHTS_0": weights,
             },
             "indices": indices,
+            "material": 0,
             "mode": 4,
         }]}],
+        "materials": [{"pbrMetallicRoughness": {"metallicFactor": 0.0, "roughnessFactor": 1.0}}],
         "skins": [skin],
         "buffers": [{"byteLength": bin.bytes.len()}],
         "bufferViews": bin.views,

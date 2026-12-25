@@ -431,6 +431,32 @@ fn v4_witnesses_movement_and_keeps_explicit_v3_semantics() {
 }
 
 #[test]
+fn a_relocated_body_is_resident_in_its_new_region_at_once() {
+    let (g, id) = fixture(3);
+    let mut s = Session::new(g, Execution::Grouped).unwrap();
+    let matter = s.sim.matter();
+    s.advance(2).unwrap();
+    let arrived = s.sim.state().population.get(id + 1).unwrap().arrived;
+    s.command(Command::Relocate { entity: id + 1, to: 2 }).unwrap();
+    let moved = s.sim.state().population.get(id + 1).unwrap().clone();
+    assert_eq!((moved.resident_site(), moved.arrived, moved.patch), (Some(2), 2, None));
+    assert_eq!(moved.visits.last(), Some(&Visit { place: 0, from: arrived, until: 2 }));
+    for stayed in [id, id + 2] {
+        assert_eq!(s.sim.state().population.get(stayed).unwrap().resident_site(), Some(0));
+    }
+    assert_eq!(s.sim.matter(), matter);
+    let kept = s.save();
+    assert!(s.command(Command::Relocate { entity: id + 1, to: 2 }).is_err(), "already there");
+    assert!(s.command(Command::Relocate { entity: id + 1, to: 99 }).is_err(), "no such region");
+    assert!(act(&mut s, id, None, "test:first").accepted());
+    let travelling = s.save();
+    assert!(s.command(Command::Relocate { entity: id, to: 2 }).is_err(), "already on a journey");
+    assert_eq!(s.save(), travelling);
+    assert_eq!(kept.entries.len() + 1, travelling.entries.len());
+    replay(&s);
+}
+
+#[test]
 fn every_creature_keeps_to_a_routes_pace() {
     use crate::{directing::Played, map::{Grid, Layout}};
     let g = Founding { seed: 9, population: 256, sites: 6, ecology: true,

@@ -662,8 +662,8 @@ three design docs that cite it. The record holds the words.
 | 1115 | World-time plants are founded with one or two stretches of four to eight segments and one seed a seeding. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1138 | Rarity sets a lineage's founding count, from one to common; a player's lineage may found below the floor. | [denizen](2026-11-02_denizen_plan.md) |
 | 1252 | A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
-| 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_plan.md) |
-| 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_plan.md) |
+| 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
+| 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
 | 1257 | A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them. | none |
 | 1258 | A world's shape is a worldset setting, fixed or chosen among the shapes it allows; the starter's undeclared seed-drawn sphere odds are a defect. | none |
 | 1260 | A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data. | none |
@@ -956,6 +956,8 @@ three design docs that cite it. The record holds the words.
 | 1335 | Bind the exact author cut to the signed Gemot removal or write-losing demotion, without exposing another scope's draft list. | [session network](2026-10-28_session_network_plan.md) |
 | 1336 | Isocosm stages scoped acknowledgement lists; the authorized Gemot manager approves and signs the exact revision. | [session network](2026-10-28_session_network_plan.md) |
 | 1409 | For a live click, recheck the same target and terms instead of expiring it on every world change. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
+| 1435 | The current host may invite players, including one who took the table over. | [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
+| 1436 | Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none. | [tabletop application](2026-12-24_tabletop_application_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
 
 ## Mesocosm
 
@@ -1133,7 +1135,7 @@ three design docs that cite it. The record holds the words.
 | 1047 | PF2e Stride and reach use Player Core's alternating 5/10-foot diagonals; ranged Strikes, conditions, Shield Block and healing come next. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1050 | PF2e ammo is spent per ranged Strike; Shield Block pauses for the defender's seat; healing by toolkit, Battle Medicine, and consented time; flanking allies are party members. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1059 | Seats are per-participant grants; a GM-less table decides by declared policy with a recognition vote behind it; claiming GM needs consent. | [session network](2026-10-28_session_network_plan.md), [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md) |
-| 1060 | Table identity and invitations are lifted from Graphshell co-op into the stack; GMs edit any sheet, acting stays with each body's controller. | [session network](2026-10-28_session_network_plan.md) |
+| 1060 | Table identity and invitations are lifted from Graphshell co-op into the stack; GMs edit any sheet, acting stays with each body's controller. | [session network](2026-10-28_session_network_plan.md), [tabletop application](2026-12-24_tabletop_application_plan.md) |
 | 1062 | A participant may play several bodies at once, any edition, GMs alike; each product sets its own limit. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1063 | Ars's first slice is magus and grog with study from a summa; every Ars Wound wounds the body; age from the body, covenant in edition state. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1069 | Ars age starts in the draft, its birth dated in the timeline before founding; Ars Wounds cost cells scaled by body size. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
@@ -1141,7 +1143,7 @@ three design docs that cite it. The record holds the words.
 | 1157 | Isocosm's first person uses the selected token, else the seat's own; its eye is the top of the root. | [denizen](2026-11-02_denizen_plan.md) |
 | 1158 | Isocosm's close views face the token's grid facing; V cycles them. | [denizen](2026-11-02_denizen_plan.md) |
 | 1190 | The VTT adopts isometer-core's style table now, a baseline tag on every class. | [board on isometer](2026-10-28_board_on_isometer_plan.md) |
-| 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
+| 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
 | 1267 | Outside seats keep acting while the encounter sets the increments of the single world clock. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1270 | Edition-led exploration runs printed activities on the common clock, with explicit adaptations available by profile. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1272 | The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
@@ -1160,6 +1162,9 @@ three design docs that cite it. The record holds the words.
 | 1371 | Bind the last motion hint to the admitted result and clip it to the seat. | none |
 | 1395 | A world binds its ruleset for every eligible subject; instantiating a sheet cannot change exposure. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1412 | The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
+| 1433 | Isocosm is first a complete, shared voxel tabletop: building, campaigns, play, networking and portable assets. Simulation modules enrich it and are never required. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [tabletop application](2026-12-24_tabletop_application_plan.md) |
+| 1434 | Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did. | [tabletop application](2026-12-24_tabletop_application_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
+| 1437 | The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
 
 ## Naming
 
@@ -1180,7 +1185,7 @@ three design docs that cite it. The record holds the words.
 | 1036 | The products are Isocosm (the VTT), Mesocosm and Eponym as peers; the sim is Cosmograph; the repository stays isocosm. | [games wing founding](2026-07-30_games_wing_founding.md), [sim host](2026-11-12_sim_host_brief.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md) |
 | 1037 | Sim crates become cosmograph*, the VTT's isometry-* become isocosm-*, isocosm-vtt becomes isocosm-native; isonetry and isomere stay; paths and visible strings follow. | [games wing founding](2026-07-30_games_wing_founding.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 1039 | Env vars become ISOCOSM_* (VTT) and COSMOGRAPH_* (sim); persisted and wire identifiers are renamed under one version bump with a one-time migration. | none |
-| 1040 | Renamed stored names migrate at load, one version step per container; the chronicle moves to v1; 1030's nemeses are relation-based entity tracking, not rival-hierarchy promotion. | none |
+| 1040 | Renamed stored names migrate at load, one version step per container; the chronicle moves to v1; 1030's nemeses are relation-based entity tracking, not rival-hierarchy promotion. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md) |
 | 1091 | The site account of dead matter awaiting decomposers is world:detritus. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1156 | The per-head member comparison is named MembersPer. | none |
 | 1218 | The five kingdoms are named plant, animal, fungus, microbe and world-class; the sim's keys are unchanged. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
@@ -1194,6 +1199,7 @@ three design docs that cite it. The record holds the words.
 | 1315 | The fourth field class, for stored conditions, is named Stored. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1376 | Use subclade for ecological descent without breaking historical names. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1396 | The rhythm game has the same module standing as Mesocosm and Eponym. The shipping name remains open. | [mordial](2026-11-15_mordial_brief.md), [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
+| 1438 | A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened. | [tabletop application](2026-12-24_tabletop_application_plan.md), [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
 
 ## Licensing and sources
 

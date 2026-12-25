@@ -337,7 +337,12 @@ pub fn board_css() -> String {
     css.push_str(&force_css());
     css.push_str(COMPENDIUM_CSS);
     css.push_str(crate::vtt_page::CSS);
+    css.push_str(crate::vtt_page::form::CSS);
+    css.push_str(crate::vtt_page::sheet::CSS);
     css.push_str(crate::vtt_page::BOARD_CSS);
+    css.push_str(crate::table_map::page::CSS);
+    css.push_str(crate::start::CSS);
+    css.push_str(crate::fields::CSS);
     css.push_str(cambium::GRAPH_CANVAS_SWATCH_CSS);
     css.push_str(GRAPH_CANVAS_SWATCH_PALETTE);
     css.push_str(&overlay_stack_css());

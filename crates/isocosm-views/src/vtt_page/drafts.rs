@@ -12,7 +12,7 @@ pub(super) fn tab(selected: bool) -> UiChild {
         "vtt-tab"
     };
     Box::new(clickable(
-        el("div", text("Drafts")).attr("class", class),
+        el("button", text("Drafts")).attr("type", "button").attr("class", class),
         |ui: &mut UiState, _| {
             ui.drafts.open = ui.drafts.pane.is_some();
         },
@@ -39,7 +39,7 @@ pub(super) fn review(ui: &UiState, pane: &DraftPane) -> Vec<UiChild> {
                 "Select fact"
             };
             body.push(Box::new(clickable(
-                el("div", text(label)).attr("class", "vtt-action"),
+                el("button", text(label)).attr("type", "button").attr("class", "vtt-action"),
                 move |ui: &mut UiState, _| ui.drafts.toggle_fact(id),
             )));
         }
@@ -64,7 +64,7 @@ pub(super) fn review(ui: &UiState, pane: &DraftPane) -> Vec<UiChild> {
                     "Choose this draft"
                 };
                 body.push(Box::new(clickable(
-                    el("div", text(label)).attr("class", "vtt-action"),
+                    el("button", text(label)).attr("type", "button").attr("class", "vtt-action"),
                     move |ui: &mut UiState, _| ui.drafts.choose(group_id, id),
                 )));
             }
@@ -76,7 +76,9 @@ pub(super) fn review(ui: &UiState, pane: &DraftPane) -> Vec<UiChild> {
     }
     if pane.publish_revision.is_some() && ui.drafts.has_selection() {
         rows.push(Box::new(clickable(
-            el("div", text("Publish selected")).attr("class", "vtt-action"),
+            el("button", text("Publish selected"))
+                .attr("type", "button")
+                .attr("class", "vtt-action"),
             |ui: &mut UiState, _| ui.drafts.request_publish(),
         )));
     }

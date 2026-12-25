@@ -2,20 +2,12 @@ use crate::bake::recipe::Palette;
 use crate::voxel::Voxels;
 
 pub fn load_vox(bytes: &[u8]) -> Option<(Voxels, Palette)> {
-    let data = dot_vox::load_bytes(bytes).ok()?;
-    let model = data.models.first()?;
-
-    let mv_x = model.size.x as i32;
-    let mv_y = model.size.y as i32;
-    let mv_z = model.size.z as i32;
-    let mut vox = Voxels::new(mv_x.max(1), mv_z.max(1), mv_y.max(1));
-    for v in &model.voxels {
-        vox.set(v.x as i32, v.z as i32, v.y as i32, v.i);
+    let model = crate::vox::model(bytes).ok()?;
+    let [dx, dy, dz] = model.size.map(|side| side.max(1) as i32);
+    let mut vox = Voxels::new(dx, dy, dz);
+    for ([x, y, z], index) in &model.cells {
+        vox.set(*x as i32, *y as i32, *z as i32, index - 1);
     }
-
-    let mut colors: Vec<[u8; 3]> = data.palette.iter().map(|c| [c.r, c.g, c.b]).collect();
-    if !colors.is_empty() {
-        colors.rotate_right(1);
-    }
+    let colors = model.palette.iter().skip(1).map(|c| [c[0], c[1], c[2]]).collect();
     Some((vox, Palette::new(colors)))
 }

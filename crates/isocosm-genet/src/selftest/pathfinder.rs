@@ -1,5 +1,5 @@
 mod peer;
-use super::painted::Painted;
+use super::painted::{self, Painted};
 use super::*;
 use cambium_genet_winit_host::ScrollAlign;
 use isocosm_native::{SHEETS, TABLE, ruleset::State};
@@ -69,8 +69,8 @@ impl PathfinderSelftest {
     fn startable(ctx: &Ctx<'_>) -> Option<u64> {
         let state = ctx.runner.state();
         let page = state.vtt_projections.iter().find(|p| p.id == SHEETS)?;
-        page.cards.iter().find(|c| c.actions.iter().any(|a| a.id == "vtt.sheet-create"))?
-            .values.iter().find(|v| v.label == "Native body")?.value.parse().ok()
+        let card = page.cards.iter().find(|c| c.actions.iter().any(|a| a.id == "vtt.sheet-create"))?;
+        painted::sheet_body(card)
     }
 
     fn start_encounter(&mut self, ctx: &mut Ctx<'_>) -> bool {
@@ -181,7 +181,7 @@ impl PathfinderSelftest {
                 } else {
                     let offered: Vec<String> = ctx.runner.state().vtt_projections.iter().find(|p| p.id == SHEETS)
                         .into_iter().flat_map(|p| p.cards.iter())
-                        .filter(|c| c.values.iter().any(|v| v.label == "Native body" && v.value == strider.to_string()))
+                        .filter(|c| painted::sheet_body(c) == Some(strider))
                         .flat_map(|c| c.actions.iter().map(|a| a.id.clone()))
                         .filter(|id| id.starts_with("vtt.pf2e-stride-")).collect();
                     let pick = offered.iter().find(|id| id.starts_with("vtt.pf2e-stride-20")).or(offered.first()).cloned();

@@ -51,6 +51,17 @@ fn click(endpoint: &mut VttEndpoint, card: &str, intent: &str) -> IntentResult {
         intent: intent.into(), payload: vec![] }).unwrap()
 }
 
+fn hurt(endpoint: &mut VttEndpoint, card: &str, amount: u32) -> IntentResult {
+    let snap = snapshot(endpoint);
+    let target = snap.scene.active_items_in_order().into_iter()
+        .find(|(_, item)| snap.scene.tables.sources[item.source.0 as usize].as_ref().unwrap().id == card)
+        .unwrap().0;
+    let payload = isocosm_native::vtt_payload("vtt.hurt", format!("{{\"amount\":{amount}}}").as_bytes()).unwrap();
+    endpoint.invoke(IntentInvocation { session: snap.session, target,
+        observed_epoch: snap.scene.epoch, observed_revision: snap.scene.revision,
+        intent: "vtt.hurt".into(), payload }).unwrap()
+}
+
 fn state(host: &FamilyHost) -> State {
     host.read(|_, sections| State::read(sections).unwrap().unwrap()).unwrap()
 }
@@ -206,7 +217,7 @@ fn encounter_strikes_shield_checks_and_the_dying_track_reach_the_body() {
             break;
         }
         wounded |= lost_cells(&host, target) > before;
-        assert_eq!(click(&mut seats[0], &target_card, "vtt.sheet-damage-10"), IntentResult::Accepted);
+        assert_eq!(hurt(&mut seats[0], &target_card, 10), IntentResult::Accepted);
     }
     let after = state(&host);
     let sheet = &after.sheets[&token(target).unwrap()];

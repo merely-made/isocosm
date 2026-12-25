@@ -132,6 +132,26 @@ impl Hand {
         if self.gm {
             return Ok(());
         }
+        let near = std::iter::once((&needs.site, &needs.cells));
+        for (site, cells) in near.chain(&needs.beyond) {
+            let part = TableNeeds {
+                site: *site,
+                cells: cells.clone(),
+                beyond: Default::default(),
+                ..needs.clone()
+            };
+            self.covers_region(session, bindings, participant, &part)?;
+        }
+        Ok(())
+    }
+
+    fn covers_region(
+        &self,
+        session: &Session,
+        bindings: &GameBindings,
+        participant: Id,
+        needs: &TableNeeds,
+    ) -> Result<(), String> {
         let mut places: Option<Option<Places>> = None;
         let mut owned: Option<Owned> = None;
         for right in &self.rights {

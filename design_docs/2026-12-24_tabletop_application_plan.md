@@ -1,0 +1,75 @@
+# The tabletop as an application
+
+**Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open.
+
+**For:** Isocosm as a complete voxel tabletop that friends share (case 1433): making a campaign, building its world, making characters, playing, running the campaign together, playing over a network, and moving things in and out as files.
+Not here: the simulation (`sim`, `cosmograph-simplification`), the campaign over a drawn world and edition procedures in depth (`vtt-overlay`), the session layer's own protocol (`session-network`), pack terms and distribution (`content-packs`), and the modules as games (`one-product`).
+
+## Constraints
+
+- One campaign authority: `FamilyTable` over a Cosmograph `World`, saved as one `.cosm` file (1438). Every screen is a projection of it (`SESSIONS` in `crates/isocosm-native/src/endpoint.rs`), and every change is an advertised action checked again when it runs.
+- Ordinary play needs no simulation (1433, doctrine VTT 1). A made world starts empty of life; the modules read and enrich the same world when a table enables them.
+- A player's screen, files, lists and log carry only what their character can see or has been told. The host decides; a guest's request is never trusted.
+- Interface words are the player's. No identifiers, hashes or JSON on screen.
+- The rules of an edition live in `isocosm-system` and `ruleset/`; the map and the story know nothing of them.
+
+## Phases
+
+### A1. Start, open and leave a campaign
+The start screen makes a campaign from a name, an edition, a kind of land and a size, opens, renames or puts away a saved one, or joins a friend's table. `founding/blank.rs` makes the empty world.
+- Done when: a new player reaches a map they can build on without a command line, and leaves and reopens it.
+- Open: a campaign put away is kept in a side folder; the app never deletes one.
+
+### A2. The world editor
+`vtt:map` and the map screen: blocks, floors, walls and rooms by size, painting, land shaping, water, ready-made pieces with chosen sizes and materials, copies saved and placed again, catalog items as loose objects, undo and redo by whoever made the change, and building rights by player and region.
+- Done when: two people build in the same region at once, each undoing only their own work, and a third without the right is refused.
+- Open: sculpting finer than a block, and generated pieces beyond the ready-made list.
+
+### A3. Characters and rules
+Sheets made and changed through forms in every edition, a bestiary, items, spells, checks, attacks, damage and healing. The Ars Magica catalog in `packs/ars5-open-catalog` supplies abilities, Virtues, Flaws, spells, equipment, templates and creatures from the open text.
+- Done when: a group makes characters in each edition from the interface alone and plays an evening without editing a file.
+- Open: Virtues and Flaws whose effect the engine does not compute, spell mastery, and creature powers, which the table narrates. In D&D: concentration, exhaustion, Extra Attack from levels, and the effect of spells other than Magic Weapon, Fire Bolt and Shatter.
+
+### A4. Play on the map
+Walking, following a character in third person, crossing from one region into the next, a fight started and run beside the map, tactical moves by speed, the GM acting for anyone no player has, and characters lent, asked for, and played as a copy while their player is away (case 1434).
+- Done when: a fight in each edition is run from the map screen by a GM and a player.
+- D&D turns count the action, bonus action, reaction, speed and attacks (`ruleset/dnd/turns.rs`), conditions and death saves are kept on the campaign, and the GM is never limited by them.
+- A handoff is a numbered note in the session (`native/handoff.rs`); a copy and its return are `portable/copies.rs`, with the edition's part in `ruleset/copies.rs`. A copy uses the same gathering as a character file, so both carry the same things.
+- A region's edge is crossed by walking over it (`native/map_moves.rs`); a GM moves anyone to any region. Both use Cosmograph's `Relocate`, which brings what the body carries and spends no time.
+- Look inside cuts the drawn ground above a chosen height, for the eye and the pointer only (`table_map/cutaway.rs`); the following camera stays on the near side of a wall.
+- Open: opportunity attacks are called by the table, not offered when someone moves away.
+
+### A5. Story and campaign
+Talk, whispers, dice and narration; a journal of people, places, things, events and notes with links, tags, pins on the map and who may read each entry.
+- Done when: two people write the campaign's journal, a hidden entry stays hidden until revealed, and a character's page holds their history.
+
+### A6. Friends
+A table opens to friends on this network, over the internet or over Reticulum. A friend sends a code, the host answers with an invitation, and either can hold the GM's seat. What a friend does while the host is away is kept and sent when the host returns, and is refused in plain words when it no longer fits.
+- Done when: two devices play over each of the three ways, one leaves mid-session, acts while away and returns.
+- Needs: Djinn open and unlocked on each device (case 1436). Djinn asks its owner once whether Isocosm may use the identity.
+- Cards travel in parts, so a large one arrives over a slow link (`family_guest/session.rs`).
+- Open: playing on while the host is absent needs the handoff in `session-network` H7d reachable from the interface. Real radio links are not yet measured. Sharing without Djinn waits on a ruling in dramatis (`identity_without_djinn`).
+
+### A7. Files
+Characters, creatures, items, regions, boxes of ground, journals and whole campaigns each leave and enter by themselves: `.isocosm` (JSON), `.vox`, `.chronicle` and a `.glb` model, each described in [docs/exchange_formats.md](../docs/exchange_formats.md). A character keeps its identity and history between campaigns and games.
+- Done when: a character made here is played in another Isocosm game and comes back with the same identity and a longer history.
+- Open: the return trip through Mesocosm and Eponym's own screens, which do not yet read these files; a whole region as ground that comes back in (pieces up to 512 feet a side go both ways).
+
+## Findings
+
+- **2026-12-24.** The map projection reads one window of ground at a time in 16-foot chunks and keeps unchanged chunks, so an edit costs the chunks it touched.
+- **2026-12-24.** A hostile review of the new code found that a player could add a character in a region they had never seen, that one oversized shape was expanded before it was measured, and that an accepted change was bound by the network's frame limit. Each is fixed at the host with a test (`crates/isocosm-native/tests`, `crates/isonetry/src/family`).
+- **2026-12-24.** Playing the real application found what tests on made-up cards could not: the host named cards by instance number while the screens looked for `sheet:<body>`, so no sheet or fight ever opened beside the map. Cards now carry their own source id everywhere (`family_view.rs`).
+- **2026-12-24.** The world generator refuses a map narrower than two regions, so the start screen's sizes begin at 2 by 2.
+- **2026-12-24.** A GM acts only for characters no one else plays (case 1060). Taking one over used to need nobody's yes, which left that rule one press deep; it now asks (case 1434).
+- **2026-12-24.** Rolls and results were kept but shown only at the foot of the Characters page. They now appear over the map as they happen, and in Story.
+- **2026-12-24.** A card over about 290 KB, such as a large saved copy, could not reach a friend, and each new attempt failed the same way: the host measured the message as JSON, where a byte takes four letters. Sizes are now measured as sent, and a test carries a large file each way.
+- **2026-12-24.** A second hostile review found ways around the rules that a dishonest friend or co-GM could use: unseating the host, writing a false handoff through the general assertion form, crossing an edge through a wall, and sending a request with no end. Each is refused at the host. The table's own notes (`journal:`, `handoff:`) can only be written by the table (`native/borrowed.rs`), and the size of a request is capped in graphshell's session loop.
+- **2026-12-24.** A third review, of those fixes, found the edge rule still judged a crossing by height alone, so a leap or a sidestep got past it and an ordinary roof stopped an honest walk. A crossing is now walked cell by cell on both sides (`native/footing.rs`). A player who sets their character aside puts them back where they stood, not beside the others, because beside the others could be behind a locked door.
+- **2026-12-24.** Tracing each promise in the README to its button found five that a person could not keep. An Ars Magica player had no way to move on their turn, because the encounter board was only drawn for the two square-grid editions. Any fight froze every player at the table. A second campaign's first saved file was taken for the first campaign's and never written. The flat board had no way back to the campaigns. A co-GM was promised controls that only the host has; the README now says so. The rest are fixed, with tests in `crates/isocosm-native/tests/tabletop.rs` and `crates/isocosm-views/src/table_map/tests/walking.rs`.
+- **2026-12-24.** A change made to a character while their copy played was lost when the copy was kept. A GM is now told to change the copy (`ruleset/copies.rs`).
+- **2026-12-24.** Two characters could stand in one spot, and nobody could leave the region they were made in, though a small campaign has four. Both are fixed at the host.
+
+## Progress
+
+- **2026-12-24.** A1 to A7 landed together, with scripted play-throughs in `testing/table/` that drive the real application (`ISOCOSM_SCENARIO`, `ISOCOSM_CAPTURE_DIR`).

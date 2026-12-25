@@ -1,9 +1,9 @@
 #![cfg(feature = "endpoint")]
-use chirograph::{IntentInvocation, IntentResult};
+use chirograph::{IntentInvocation, IntentResult, ResourceRequest};
 use cosmograph::Execution;
 use cosmograph_host::world::World;
 use cosmograph_overlay::Seat;
-use graphshell_endpoint::{IntentSink, ProjectionCatalog, ProjectionSource};
+use graphshell_endpoint::{IntentSink, ProjectionCatalog, ProjectionSource, PresentationSource};
 use isocosm_native::{
     AUTHORING, SHEETS, TABLE, VttEndpoint,
     founding::{Content, PackSet, TableMetadata},
@@ -230,4 +230,47 @@ fn ars_window_keeps_the_same_foragers_across_clock_cuts() {
     }
     let replay = cosmograph::Session::load(ticks.save(), Execution::Individuals).unwrap();
     assert_eq!(replay.sim.witness(), ticks.sim.witness());
+}
+
+#[test]
+fn one_unreadable_character_is_reported_on_its_sheet_and_the_campaign_still_loads() {
+    use isocosm_system::ars::{self, draft, records};
+    use isocosm_native::ruleset;
+
+    let admitted::Admitted { world, dm, characters, .. } = admitted::admitted_table();
+    founded(&world, PackSet::bundled("ars5").unwrap());
+    let r = records::builtin();
+    let mut saved = draft::Draft {
+        choices: BONISAGUS_MAGUS.iter()
+            .map(|(slot, value)| draft::Choice { slot: (*slot).into(), value: (*value).into() }).collect(),
+    };
+    let build = draft::finished(r, &saved).unwrap();
+    let stray = draft::Choice { slot: "forgotten".into(), value: "forgotten".into() };
+    saved.choices.push(stray.clone());
+    let finished_body = characters[1];
+    let unfinished_body = characters[0];
+    let mut state = State::new(17);
+    state.sheets.insert(token(finished_body).unwrap(), ars::sheet(r, &build, "Magus"));
+    state.drafts.insert(token(finished_body).unwrap(), saved);
+    state.drafts.insert(token(unfinished_body).unwrap(), draft::Draft { choices: vec![stray] });
+    world.put_section(ruleset::SECTION, serde_json::to_vec(&state).unwrap()).unwrap();
+    let host = FamilyHost::new(SessionId([88; 16]), world).unwrap();
+    let mut gm = VttEndpoint::open(host.world(), dm, Seat::Dm).unwrap();
+    assert_eq!(self::state(&host).sheets.len(), 1);
+
+    let offer = gm.describe().projections.into_iter().find(|o| o.request.session.0 == SHEETS).unwrap();
+    let snapshot = gm.snapshot(offer.request).unwrap();
+    let shown: String = snapshot.scene.active_items_in_order().into_iter().map(|(instance, _)| {
+        let offer = &snapshot.presentation.offers_for(instance).unwrap()[0];
+        let request = ResourceRequest { session: snapshot.session.clone(), resource: offer.resource };
+        String::from_utf8(gm.resource(request).unwrap().bytes).unwrap()
+    }).collect();
+    assert!(shown.contains("The sheet still works."), "{shown}");
+    assert!(shown.contains("Discard the draft and start again."), "{shown}");
+
+    let card = format!("sheet:{unfinished_body}");
+    assert_eq!(click(&mut gm, SHEETS, |c| c == card, "vtt.draft-discard", &[]), IntentResult::Accepted);
+    let after = self::state(&host);
+    assert!(!after.drafts.contains_key(&token(unfinished_body).unwrap()));
+    assert!(after.sheets.contains_key(&token(finished_body).unwrap()));
 }

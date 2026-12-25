@@ -1,4 +1,124 @@
-use super::records::Records;
+use super::records::{self, Records};
+use super::field;
+use isocosm_core::{FieldValue, Rng, SheetData};
+
+const BURDEN_LOADS: [u32; 10] = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55];
+const DOUBLING_LIMIT: i64 = 1 << 8;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Die {
+    pub value: i64,
+    pub faces: Vec<u16>,
+    pub botch: bool,
+}
+
+pub fn simple_die(rng: &mut Rng) -> Die {
+    let face = rng.die(10) as u16;
+    Die { value: i64::from(face), faces: vec![face], botch: false }
+}
+
+pub fn stress_die(rng: &mut Rng, botch_dice: u32) -> Die {
+    let mut faces = Vec::new();
+    let mut factor = 1i64;
+    loop {
+        let face = rng.die(10) as u16;
+        faces.push(face);
+        match face {
+            1 if factor < DOUBLING_LIMIT => factor *= 2,
+            10 if factor == 1 => {
+                let mut botch = false;
+                for _ in 0..botch_dice {
+                    let check = rng.die(10) as u16;
+                    faces.push(check);
+                    botch |= check == 10;
+                }
+                return Die { value: 0, faces, botch };
+            },
+            face => return Die { value: i64::from(face) * factor, faces, botch: false },
+        }
+    }
+}
+
+pub fn lowest(r: &Records, main: &str, requisites: &[String], art: impl Fn(&str) -> i64) -> i64 {
+    let kind = r.art(main).map(|a| a.kind.as_str());
+    requisites.iter().filter(|other| r.art(other).map(|a| a.kind.as_str()) == kind)
+        .fold(art(main), |low, other| low.min(art(other)))
+}
+
+pub fn spell_limit(r: &Records, spell: &records::Spell, art: impl Fn(&str) -> i64, rest: i64) -> i64 {
+    lowest(r, &spell.technique, &spell.requisites, &art) + lowest(r, &spell.form, &spell.requisites, &art) + rest + 3
+}
+
+pub fn refresh_gear(r: &Records, sheet: &mut SheetData) {
+    let initiative = r.weapons.iter()
+        .filter(|w| !w.shield && flagged(sheet, &format!("weapon:{}", w.id)))
+        .map(|w| w.init).max().unwrap_or(0);
+    let burden = encumbrance(r, sheet);
+    sheet.set_int(field("weapon_initiative"), initiative);
+    sheet.set_int(field("burden"), burden);
+}
+
+pub fn confidence_of(sheet: &SheetData) -> (i64, i64) {
+    let standing = match sheet.text(&field("type")) {
+        Some("grog") => (0, 0),
+        _ => (1, 3),
+    };
+    (sheet.int(&field("confidence")).unwrap_or(standing.0), sheet.int(&field("confidence_points")).unwrap_or(standing.1))
+}
+
+pub fn burden(load: u32) -> i64 {
+    BURDEN_LOADS.iter().filter(|needed| load >= **needed).count() as i64
+}
+
+pub fn encumbrance(r: &Records, sheet: &SheetData) -> i64 {
+    let mut load: u32 = r.weapons.iter()
+        .filter(|w| flagged(sheet, &format!("weapon:{}", w.id))).map(|w| w.load).sum();
+    if let Some(armor) = sheet.text(&field("armor")).and_then(|id| r.armour(id)) {
+        load += if flagged(sheet, "armor_full") { armor.full_load } else { armor.partial_load };
+    }
+    let strength = sheet.int(&field("str")).unwrap_or(0).max(0);
+    (burden(load) - strength).max(0)
+}
+
+pub fn flagged(sheet: &SheetData, name: &str) -> bool {
+    sheet.fields.get(&field(name)) == Some(&FieldValue::Bool(true))
+}
+
+pub fn score_of(sheet: &SheetData, id: &str) -> i64 {
+    sheet.int(&field(id)).unwrap_or(0) + sheet.int(&field(&format!("puissant:{id}"))).unwrap_or(0)
+}
+
+pub fn wound_penalty(r: &Records, sheet: &SheetData) -> i64 {
+    let total: i64 = r.wounds.penalties.iter()
+        .map(|(level, penalty)| sheet.int(&field(&format!("wounds:{level}"))).unwrap_or(0) * penalty)
+        .sum();
+    (total + sheet.int(&field("penalty_relief")).unwrap_or(0)).min(0)
+}
+
+pub fn fatigue_penalty(r: &Records, sheet: &SheetData) -> i64 {
+    let lost = usize::try_from(sheet.int(&field("fatigue_lost")).unwrap_or(0)).unwrap_or(0);
+    let penalty = r.fatigue.penalties.get(lost).or_else(|| r.fatigue.penalties.last()).copied().unwrap_or(0);
+    (penalty + sheet.int(&field("penalty_relief")).unwrap_or(0)).min(0)
+}
+
+pub fn penalty(r: &Records, sheet: &SheetData) -> i64 {
+    wound_penalty(r, sheet) + fatigue_penalty(r, sheet)
+}
+
+pub fn incapacitated(r: &Records, sheet: &SheetData) -> bool {
+    let lost = usize::try_from(sheet.int(&field("fatigue_lost")).unwrap_or(0)).unwrap_or(0);
+    sheet.int(&field("dead")).unwrap_or(0) > 0
+        || sheet.int(&field("wounds:incapacitated")).unwrap_or(0) > 0
+        || lost + 1 >= r.fatigue.levels.len()
+}
+
+pub fn initiative_total(sheet: &SheetData, stress_die: i64) -> i64 {
+    let r = records::builtin();
+    sheet.int(&field("qik")).unwrap_or(0) + sheet.int(&field("weapon_initiative")).unwrap_or(0)
+        - sheet.int(&field("burden")).unwrap_or(0)
+        + penalty(r, sheet)
+        + stress_die
+}
 
 pub fn ability_xp(score: u32) -> u32 {
     5 * score * (score + 1) / 2

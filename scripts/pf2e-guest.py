@@ -13,7 +13,7 @@ import tempfile
 CLI_DESCRIPTION = """Run a saved Pathfinder encounter on two test installations, then rejoin.
 
 Build isocosm-genet tests on both machines. On the Unix host prepare a fresh
-trial directory with pf2e_table --combat output named seed.family. Put the
+trial directory with pf2e_table --combat output named seed.cosm. Put the
 matching packs/pf2e-srd beside the host executable when the source tree
 is absent. Run:
 

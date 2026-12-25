@@ -1,4 +1,4 @@
-use super::{GameBindings, placement::place_character};
+use super::{GameBindings, map_people::taken, placement::place_character};
 use cosmograph::Session;
 use cosmograph_overlay::{Intent, OrdinaryAccess, Seat,
     vtt::{TableActKind, VttIntent, VttIntentEnvelope}};
@@ -22,9 +22,7 @@ pub fn seat_controls(session: &Session, access: OrdinaryAccess, actor: u64) -> R
     match access.seat {
         Seat::Player if !session.sim.plays_body(access.participant.0, actor) =>
             Err("a player window acts only for the characters its participant plays".into()),
-        Seat::Dm if session.sim.state().relations.iter().any(|relation|
-            relation.kind == cosmograph::directing::PLAYS && relation.object == actor
-                && relation.subject != access.participant.0) =>
+        Seat::Dm if !super::handoff::gm_may_play(session, access.participant.0, actor) =>
             Err("a GM window acts only for a character no one else plays".into()),
         Seat::CreativeObserver => Err("creative observation admits no table action".into()),
         _ => Ok(()),
@@ -68,6 +66,10 @@ pub fn submit_table(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
         placement.at = to.at.0.map(i64::from);
         if bindings.blocked(placement.site, origin, placement.at) {
             return Err("a closed passage blocks that move".into());
+        }
+        let (site, at) = (placement.site, placement.at);
+        if at != origin && taken(&candidate, &bindings, Some(&character), site, at) {
+            return Err("someone is standing there".into());
         }
         let window = &placement.window;
         let volume = candidate.sim.volume(placement.site, window.min, window.max, window.depth)?;

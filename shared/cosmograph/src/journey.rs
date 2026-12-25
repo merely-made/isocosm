@@ -90,6 +90,27 @@ pub(crate) fn leave(entity: &mut Entity, journey: Journey) {
 }
 
 impl Simulation {
+    pub fn relocate(&mut self, id: Id, to: Id) -> Result<()> {
+        let member = self.state.population.get(id).ok_or("unknown entity")?;
+        let from = member.resident_site().ok_or("only a body standing in a region can go to another")?;
+        if from == to { return Err("that body is already in that region".into()); }
+        if self.item_carrier(id)?.is_some() { return Err("a carried item goes where its carrier goes".into()); }
+        let mut next = self.clone();
+        next.retain_site(to)?;
+        let tick = next.state.tick;
+        let body = next.state.population.lift(id)?;
+        if body.arrived < tick {
+            body.visits.push(Visit { place: from, from: body.arrived, until: tick });
+        }
+        body.place = to;
+        body.arrived = tick;
+        body.patch = None;
+        next.state.spatial_poses.remove(&id);
+        next.overflow_resolved(&self.state)?;
+        *self = next;
+        Ok(())
+    }
+
     pub fn paced_journey(&self, actor: Id, process: &str, to: Id) -> Result<Journey> {
         self.paced_passage(actor, process, to).map(|(journey, _)| journey)
     }

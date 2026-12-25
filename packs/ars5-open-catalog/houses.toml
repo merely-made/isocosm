@@ -1,0 +1,83 @@
+version = 1
+
+[[house]]
+id = "bjornaer"
+name = "Bjornaer"
+summary = "Magi of Bjornaer (BYORE-nayr) concern themselves primarily with beasts and the animalistic side of human nature."
+benefit = "heartbeast"
+text = "Magi of Bjornaer (BYORE-nayr) concern themselves primarily with beasts and the animalistic side of human nature. Because of this emphasis in their training, each Bjornaer magus can take the form of an animal, known as his \"heartbeast.\" Understanding the heartbeast in particular and animals in general is considered more important than Hermetic magic by many in this House. Despite this close association with shapeshifting, Bjornaer magi avoid any kind of shapeshifting other than their heartbeast, and have hostile relations with some other shapeshifters, for reasons that other magi do not fully understand.\nDue to their nature, Bjornaer magi are unable to forge the necessary links to have a familiar, and the very concept is alien to them. Some Bjornaer deride magi who take familiars, which they call \"substitute\" heartbeasts. On the other hand, other magi are wary of followers of Bjornaer because of their fascination with the bestial. Furthermore, House Bjornaer is less respected than it might otherwise be because its founder was from a Germanic rather than a Roman magical tradition.\nThe House is divided into six clans. Clan Arelie is concerned with remembering the past, Clan Ilfetu is responsible for Initiating members of the House, Clan Maruhs seeks self-realization, Clan Midusulf leads, Clan Sirnas protects, and Clan Wilkis nurtures magi and strengthens the House."
+source = "Definitive Edition, lines 825-836"
+
+[[house]]
+id = "criamon"
+name = "Criamon"
+summary = "This very secretive House is known for its obscure philosophy, its disdain for simple power, and its members' habit of marking their faces and bodies with arcane symbols."
+benefit = "the-enigma"
+text = "This very secretive House is known for its obscure philosophy, its disdain for simple power, and its members' habit of marking their faces and bodies with arcane symbols. Followers of Criamon (KREE-ah-mone) are an enigmatic and otherworldly group of magi, generally having little interest in the politics of the Order.\nMagi of Criamon seek the \"Enigma\", which other magi characterize as some sort of mystical experience. For followers of Criamon, understanding the Enigma is about releasing all souls from some sort of imprisonment. Their philosophy is inspired by the ancient Greek thinker Empedocles, and has something to do with the nature of time. They have a unique perspective on right and wrong action, but those outside the House find it very difficult to understand this. Indeed, magi outside the House often stereotype them as tattooed weirdos whose actions make no sense.\nEven among the Mystery Cults, House Criamon is difficult for outsiders to comprehend.\nIts Prima is Muscaria, who is resident at the domus magna, the Cave of Twisting Shadows in the Tribunal of the Greater Alps. She is a young and intensely practical maga, little like the common image of her House."
+source = "Definitive Edition, lines 845-858"
+
+[[house]]
+id = "ex-miscellanea"
+name = "Ex Miscellanea"
+summary = "This is a large, diverse, and highly disorganized collection of magi."
+text = "This is a large, diverse, and highly disorganized collection of magi. Though originally founded by Pralix as a rival to the Order of Hermes, this association was accepted as a House of its own. It accepts wizards of all kinds, some only nominally Hermetic, whose magic comes from many disparate traditions. Magi Ex Miscellanea (EKS mis-kel-LAH-nay-ah) are often called hedge wizards by their many detractors within the Order, although most can use Hermetic magic just as well as any other magus.\nMagi of Ex Miscellanea have very little in common, belonging to many different traditions within the House, each tradition having its own strengths and weaknesses. Many of these traditions are described in more detail in Houses of Hermes: Societates.\nThe Primus of the House is Ebroin, a relatively young magus who was elected four years ago when the previous Prima, Immanola, was declared to have entered Final Twilight. He has ambitions to revitalize the House from its domus magna of Cad Gadu, in the Stonehenge Tribunal.\nOne of Pralix's closest allies was Colomen, from a tradition of warding wizards now known as the \"Columbae\", or \"pigeons\". He taught his tradition's magic to other magi, and those insights formed the basis of most of the wards created by Hermetic magic."
+source = "Definitive Edition, lines 859-870"
+picks = [{ "title" = "Free Minor Hermetic Virtue", "weight" = "minor", "kind" = "hermetic", "flaw" = false }, { "title" = "Free Major non-Hermetic Virtue", "weight" = "major", "kind" = "other", "flaw" = false }, { "title" = "Compulsory Major Hermetic Flaw", "weight" = "major", "kind" = "hermetic", "flaw" = true }]
+
+[[house]]
+id = "guernicus"
+name = "Guernicus"
+summary = "House Guernicus (GWAIR-nee-kuss) is a true lineage, all its members descended from Guernicus the Founder, who believed that the Order needed strictly enforced rules if it was to survive."
+benefit = "hermetic-prestige"
+text = "House Guernicus (GWAIR-nee-kuss) is a true lineage, all its members descended from Guernicus the Founder, who believed that the Order needed strictly enforced rules if it was to survive. Members of this House are the judges of the Order, investigating wrongdoing and bringing cases against those who transgress the Code of Hermes and the Peripheral Code. They believe the Order will collapse through internal conflict without their fierce stewardship. The House is sometimes known informally as House Quaesitor (KWAE-see-tor), as 'Quaesitor' is the title of those magi empowered by the Order to investigate crimes.\nAlthough House Guernicus trains and inducts their own apprentices, other magi can also join the ranks of the Quaesitores, and one of the highest honors in the Order is to be invited by the elders of House Guernicus to become a Quaesitor. Such magi invariably retain membership in their original House. A starting maga can only be a Quaesitor if she was trained in House Guernicus.\nQuaesitores are sometimes asked to investigate possible crimes, or to mediate disputes between magi or covenants. While this does take time, the custom of the Order is that the Quaesitores be given a few pawns of vis as a gift, in return for their efforts. These investigators are often supported by magi known as Hoplites, who are often from other Houses."
+source = "Definitive Edition, lines 879-892"
+
+[[house]]
+id = "jerbiton"
+name = "Jerbiton"
+summary = "House Jerbiton (YARE-bih-tahn) is interested in the arts and the mundane world, and sometimes assumes the duty of keeping the Order on good terms with the nobility and Church."
+text = "House Jerbiton (YARE-bih-tahn) is interested in the arts and the mundane world, and sometimes assumes the duty of keeping the Order on good terms with the nobility and Church. This inclination in its members often stems from a noble background—apprentices are sometimes taken from the aristocracy, and these magi maintain ties afterwards. Other members are taken from skilled artists and craftsmen who have The Gift. The Gentle Gift (page 82) is particularly common in this House.\nMany members of other Houses believe that followers of Jerbiton are too closely bound to the mundane powers to be trusted. On the other hand, Jerbiton magi fear that members of the Order have become isolated from humanity, risking bloody conflict with the mundanes. They try energetically to heal this rift, and pursue aesthetic and Classical knowledge with a passion. The fall of Constantinople to the Fourth Crusade in 1204 has inspired the Primus, Andru, to rally the House to its original values, the defense of civilization, a call that the younger generation of magi have heeded. The domus magna of House Jerbiton is Valnastium, in the Tribunal of the Greater Alps."
+source = "Definitive Edition, lines 893-904"
+picks = [{ "title" = "Free Minor Virtue of scholarship, art or company", "weight" = "minor", "kind" = "general", "flaw" = false }]
+
+[[house]]
+id = "mercere"
+name = "Mercere"
+summary = "The founder of this House lost his magical powers but remained involved in the Order."
+benefit = "puissant-art"
+targets = ["creo", "muto"]
+text = "The founder of this House lost his magical powers but remained involved in the Order. He assumed a non-magical role valuable to other magi — that of messenger. His followers continue to fulfill that role. All members of House Mercere (mare-KAY-ray, or mare-SARE in vulgar Latin), regardless of whether they possess The Gift, are officially recognized as magi of the Order. Even unGifted Mercere spend 15 years in apprenticeship like other magi.\nFollowers of Mercere are more commonly known as Redcaps because of the headgear they wear as a badge of office. Redcaps are permitted to attend Hermetic Tribunals, but by convention they only vote if they have The Gift. Some unGifted Mercere have powerful supernatural abilities, which are generally attributed to descent from the heroes of classical myth. Whatever the truth of that, these Redcaps are particularly respected within the House.\nHouse Mercere is a true lineage. Mercere trained two apprentices before he lost his Gift, and thus there is a small Gifted tradition in this House, which is composed almost entirely of blood descendants of Mercere. Many magi of this House have had a strong interest in the magic of the ancient Cult of Mercury.\nThe most famous member of House Mercere, apart from the Founder himself, is Belin, Mercere's last apprentice."
+source = "Definitive Edition, lines 905-918"
+
+[[house]]
+id = "merinita"
+name = "Merinita"
+summary = "This House is focused on the world of faeries, and its members tend to be just as strange as the creatures they study."
+benefit = "faerie-magic"
+text = "This House is focused on the world of faeries, and its members tend to be just as strange as the creatures they study. Merinita (meh-rih-NEE-tah) magi frequently remain isolated, having little to do with the rest of the Order, except to defend faeries from the assaults of other magi. Those of this House eschew the merely mortal, and seek answers within the mysterious world of Arcadia.\nAlthough the House was founded by Merinita, she herself was not particularly interested in faeries. This was the work of her first apprentice, Quendalon, who had been raised among faeries and had always believed that they had much to offer. Merinita disappeared at the end of the eighth century, and soon after Quendalon announced that he was going to study with the faeries, leaving Merinita's second apprentice, Myanar, in charge of the House.\nQuendalon returned two years later, his eyes replaced by rubies, and announced a new direction for the House. This was resisted by Myanar, and war broke out within the House. Ultimately, Quendalon was victorious, and the Merinita turned to the study of faerie. Quendalon served as Primus, at least in name, until the end of the tenth century, although he had little contact with his House in the latter half of that century. Some magi even now suspect that the returned Quendalon was actually a faerie."
+source = "Definitive Edition, lines 919-932"
+
+[[house]]
+id = "tremere"
+name = "Tremere"
+summary = "Members of House Tremere (tray-MARE-ay or tray-MARE) emphasize the importance of judgment, strategy, and detailed planning."
+benefit = "minor-magical-focus"
+targets = ["certamen"]
+text = "Members of House Tremere (tray-MARE-ay or tray-MARE) emphasize the importance of judgment, strategy, and detailed planning. They believe in respect for superiors and in asserting authority over minions. Dignity is of the utmost concern.\nHouse Tremere is considered one of the more sensible and stable Houses, providing strength and courage when needed and refraining from action when peace better serves the Order.\nHouse Tremere is a true lineage. All of its members can trace a chain back through their masters and their masters' masters, and so on, back to Tremere the Founder. It is not possible to join the House from outside. Certamen, a safe method of magical dueling between magi, was invented by Tremere the Founder, and his House retains a great deal of interest in it.\nIn addition, Tremere magi hold their filii's voting sigils (see page 224) until the filius beats the parens in certamen, or until the parens dies. If a Tremere magus who does not hold his own sigil trains an apprentice, the new magus' sigil is held by the parens of the training magus, assuming that that magus holds his own sigil. If he does not, the sigil is passed back up the chain until it reaches a magus who does hold his own sigil. As a result of this custom, House Tremere's votes are concentrated in a very limited number of hands."
+source = "Definitive Edition, lines 933-946"
+
+[[house]]
+id = "tytalus"
+name = "Tytalus"
+summary = "The philosophy of Tytalus (TIE-tah-loos) magi is to master all forms of conflict."
+benefit = "self-confident"
+text = "The philosophy of Tytalus (TIE-tah-loos) magi is to master all forms of conflict. To this end, they promote innovation in all sorts of contests. They do not feel alive unless they are in a constant state of struggle, perpetually testing the strengths and weaknesses of others.\nHouse Tytalus is almost the opposite of House Tremere. Where the Tremere believe in stability and respect for elders, Tytalus magi believe in constant change, and in challenging your elders repeatedly until you can finally win. The Founders of the two Houses were trained by the same wizard, Guorna the Fetid, and often fought over their contrasting visions of how to live.\nIn their never-ending search for conflict, the leaders of House Tytalus went too far in the 10th century, falling prey to demonic machinations. Those masters of intrigue arrogantly believed they could master the dark forces, but despite their skill, were unable to outwit Hell. The leaders were executed for their crime of diabolism, and House Tytalus has been distrusted ever since. This has not been helped by the fact that two magi, Buliste and Harpax, both claim to be Primus (or Prima, in Buliste's case). Buliste was the ninth Prima, but passed into Twilight. Harpax then claimed the right to be tenth Primus. However, Buliste emerged from Twilight, and refused to acknowledge his position; he, of course, refused to yield."
+source = "Definitive Edition, lines 947-954"
+
+[[house]]
+id = "verditius"
+name = "Verditius"
+summary = "Magi of House Verditius (ware-DEE-tee-oos) have unsurpassed skill at creating enchanted items, making them invaluable to other magi and non-Gifted persons."
+benefit = "verditius-magic"
+text = "Magi of House Verditius (ware-DEE-tee-oos) have unsurpassed skill at creating enchanted items, making them invaluable to other magi and non-Gifted persons.\nAlmost all, unfortunately, have also inherited their founder's magical Flaw, making them unable to cast Formulaic spells without the aid of casting tools. Followers of Verditius are sometimes considered inferior to other magi because of this weakness. They do not measure themselves by this standard, however, seeing themselves as superior to other magi — this hubris is a side effect of the Inner Mysteries of their House.\nWhile the Code forbids magi to sell enchanted items to mundanes, the mundane employees of magi may do so, and almost all magi of this House have such associates, known as venditores. The magi sell items directly to other magi, of course, and can become wealthy in both magical and mundane terms.\nMagi of House Verditius often become involved in vendettas with other magi of their House, antagonizing each other until one admits that the other is superior. As that is rare, vendettas tend to last a long time. The House believes that such contests are honorable and admirable, but magi of other Houses may not agree. These vendettas reflect the politically fragmented nature of the House, in which the Primus is the only official position."
+source = "Definitive Edition, lines 955-972"

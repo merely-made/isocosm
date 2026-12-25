@@ -7,6 +7,7 @@ pub mod live;
 pub mod profile;
 pub mod token;
 pub mod volume;
+pub mod vox;
 pub mod voxel;
 
 use std::collections::BTreeMap;

@@ -16,6 +16,10 @@ pub mod subsystems;
 mod generation;
 mod table;
 mod quickstart;
+#[cfg(feature = "endpoint")]
+mod blank;
+#[cfg(feature = "endpoint")]
+pub use blank::{BUILDING_MATERIALS, Blank, BlankTable, CELLS_PER_SQUARE, Land, REGION_SIDE};
 pub use quickstart::quickstart_draft;
 pub use content::{Content, TableMetadata};
 pub use editions::{PackSet, RuleSelection, default_edition, edition_label, edition_pack, editions, is_default_edition};
@@ -24,7 +28,8 @@ pub use isocosm_system::ars::policy::{Options as ArsRuleOptions, RuleKind as Ars
 pub use generation::GenerationOrigin;
 
 pub fn table_genesis(mut genesis: Genesis) -> Genesis {
-    for kind in ["reveal", "narration", "history", "vtt:hook", cosmograph::rules::PLACE_NOTE] {
+    for kind in ["reveal", "narration", "history", "vtt:hook", cosmograph::rules::PLACE_NOTE,
+        cosmograph::arrival::NAME] {
         genesis.rules.note_kinds.insert(kind.into());
     }
     genesis.rules.note_kinds.extend(cosmograph::knowing::statements::NOTE_KINDS.map(String::from));

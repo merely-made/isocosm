@@ -40,7 +40,10 @@ impl FamilyCheckpointResource {
         limits: WireLimits,
     ) -> Result<Self, String> {
         checkpoint.validate()?;
-        let body = checkpoint.encode_with_limits(limits)?;
+        let too_large = "This campaign is too large to send to a backup copy.";
+        let body = checkpoint
+            .encode_with_limits(limits)
+            .map_err(|_| too_large)?;
         let mut signed_body = Vec::with_capacity(CHECKPOINT_MAGIC.len() + body.len());
         signed_body.extend_from_slice(CHECKPOINT_MAGIC);
         signed_body.extend_from_slice(&body);
@@ -51,6 +54,7 @@ impl FamilyCheckpointResource {
         let extensions = super::FamilyRecordExt {
             session: checkpoint.session,
             format: FAMILY_FORMAT_VERSION,
+            after: 0,
         };
         let header = murm_replication::header_by(key, builder, extensions)
             .map_err(|error| error.to_string())?;
@@ -64,7 +68,7 @@ impl FamilyCheckpointResource {
         bytes.extend_from_slice(&header);
         bytes.extend_from_slice(&signed_body);
         if bytes.len() > limits.max_bytes {
-            return Err("signed family checkpoint exceeds configured wire limit".into());
+            return Err(too_large.into());
         }
         let response = ResourceResponse::new(projection_session.clone(), bytes);
         let descriptor = FamilyCheckpointDescriptor {

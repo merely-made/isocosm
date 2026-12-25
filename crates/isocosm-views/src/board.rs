@@ -207,6 +207,12 @@ fn scene_leaf(ui: &UiState) -> UiChild {
 const SCENE_FALLBACK: (f32, f32) = (1180.0, 820.0);
 
 pub fn board_root(ui: &UiState) -> UiChild {
+    if let Some(page) = crate::start::root(ui)
+        .or_else(|| crate::table_map::page::join_screen(ui))
+        .or_else(|| (!ui.shows_table_board()).then(|| crate::table_map::page::root(ui)).flatten())
+    {
+        return page;
+    }
     if let Some(page) = crate::vtt_page::overlay(ui) {
         return Box::new(el("div", page).attr("class", "app vtt-family"));
     }

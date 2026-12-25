@@ -2,7 +2,8 @@
 
 ## Play in a founded world
 
-In **Generate**, choose **Mill Ford** under the quick starts. The world opens on
+On the first screen choose **Open the flat board**; then in **Generate**, choose
+**Mill Ford** under the quick starts. The world opens on
 the ford itself, with its founders standing among their houses. Click a person
 and then a square to walk them there. The side panel switches between the ford
 and the places its roads reach. **Ground** switches between the site's own voxels
@@ -29,7 +30,7 @@ To seed an admitted Ars table from a dev build in a fresh folder containing
 `campaigns/`:
 
 ```sh
-cargo run -p isocosm-native --features endpoint --example ars_table -- campaigns/ars_bench.family --book ars5-covenants
+cargo run -p isocosm-native --features endpoint --example ars_table -- campaigns/ars_bench.cosm --book ars5-covenants
 cargo run -p isocosm-genet -- --campaign "Ars Bench"
 ```
 
@@ -60,7 +61,7 @@ the `pf2e_table` example (`isocosm-native --features endpoint`):
 
 ```sh
 mkdir -p campaigns
-pf2e_table campaigns/pathfinder_bench.family --combat
+pf2e_table campaigns/pathfinder_bench.cosm --combat
 ```
 
 To package a signed macOS `.app` bundle (requires Python 3.11+ and
@@ -91,5 +92,5 @@ using carrier `isocosm-table` (plus `mere.graphshell` delegation on the host):
    round). For full-world replication, authorize a contact with
    `--replica-contact <file>` under `replica-host.json`; the replica joins with
    `--replicate`. To hand over sequencing, pair `--handoff-to` on the host with
-   `--replicate --accept-handoff <new-ledger.family>` on the replica, then
-   reopen later with `--resume-handoff <new-ledger.family> --handoff <folder>`.
+   `--replicate --accept-handoff <new-ledger.cosm>` on the replica, then
+   reopen later with `--resume-handoff <new-ledger.cosm> --handoff <folder>`.

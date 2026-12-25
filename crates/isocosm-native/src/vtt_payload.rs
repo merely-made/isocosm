@@ -11,7 +11,7 @@ use crate::native::{
     physical_map::PhysicalMapInput,
 };
 
-fn typed<T: Serialize + DeserializeOwned>(json: &[u8]) -> Result<Vec<u8>, String> {
+pub(crate) fn typed<T: Serialize + DeserializeOwned>(json: &[u8]) -> Result<Vec<u8>, String> {
     let value: T = serde_json::from_slice(json)
         .map_err(|error| format!("the payload does not match this action's schema: {error}"))?;
     chirograph::wire::encode(&value).map_err(|error| error.to_string())
@@ -20,6 +20,18 @@ fn typed<T: Serialize + DeserializeOwned>(json: &[u8]) -> Result<Vec<u8>, String
 pub fn vtt_payload(intent: &str, json: &[u8]) -> Result<Vec<u8>, String> {
     if json.is_empty() {
         return Ok(Vec::new());
+    }
+    if let Some(typed) = crate::endpoint::map::payload(intent, json) {
+        return typed;
+    }
+    if let Some(typed) = crate::ruleset::forms::payload(intent, json) {
+        return typed;
+    }
+    if let Some(typed) = crate::portable::payload(intent, json) {
+        return typed;
+    }
+    if let Some(typed) = crate::endpoint::story::payload(intent, json) {
+        return typed;
     }
     match intent {
         "vtt.goal-reshape" => typed::<String>(json),
@@ -40,6 +52,7 @@ pub fn vtt_payload(intent: &str, json: &[u8]) -> Result<Vec<u8>, String> {
         "vtt.ruleset-scale" => typed::<crate::ruleset::Scale>(json),
         "vtt.ars-bind-summa" => typed::<crate::ruleset::ars::SummaBinding>(json),
         "vtt.ars-add-summa" => typed::<crate::ruleset::ars::NewSumma>(json),
+        id if id.starts_with("vtt.ars-") => typed::<crate::ruleset::ars::Params>(json),
         other => Err(format!("the table cannot send a payload for `{other}`")),
     }
 }
