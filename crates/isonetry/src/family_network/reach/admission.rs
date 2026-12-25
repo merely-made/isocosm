@@ -55,6 +55,7 @@ pub async fn admit<S>(
     accepted: AcceptedSession<S>,
     policies: &TablePolicies,
     now_ms: u64,
+    active_sessions: u32,
     serves: ActionCheck<'_>,
 ) -> Result<AdmittedSession<Replayed<S>>, String>
 where
@@ -91,7 +92,7 @@ where
         policy,
         &RevocationLedger::default(),
         now_ms,
-        0,
+        active_sessions,
         serves,
     )
     .await

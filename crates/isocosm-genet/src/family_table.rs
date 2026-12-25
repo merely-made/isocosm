@@ -23,7 +23,7 @@ use notochord::AdmittedSession;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
-const MAX_ADMITTED_FAMILY_STREAMS: usize = 8;
+const MAX_ADMITTED_FAMILY_STREAMS: usize = isonetry::family_network::invited::MAX_SESSIONS as usize;
 
 use isocosm_native::{MODE as VTT_SECTION, founding::CAMPAIGN_SECTION};
 const ACCESS_SECTION: &str = "isocosm-native:table-access";

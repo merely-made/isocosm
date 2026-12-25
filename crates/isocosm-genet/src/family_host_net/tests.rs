@@ -37,6 +37,14 @@ fn compacted_campaign_without_history(folder: &Path, owner: &InMemoryProvider) -
 }
 
 #[test]
+fn a_full_table_tells_the_stack_every_seat_is_taken() {
+    let most = isonetry::family_network::invited::MAX_SESSIONS;
+    assert_eq!(seated_besides(MAX_ADMITTED_FAMILY_STREAMS - 1, true), 0);
+    assert_eq!(seated_besides(0, true), most - 1);
+    assert_eq!(seated_besides(0, false), most);
+}
+
+#[test]
 fn a_backup_copy_starts_from_a_compacted_campaign_that_has_no_history() {
     let folder = std::env::temp_dir().join(format!("isocosm-backup-{}", uuid::Uuid::new_v4()));
     let owner = Arc::new(InMemoryProvider::from_seed([99; 32]));

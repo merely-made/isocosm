@@ -18,11 +18,15 @@ fn absolute(name: &str) -> Option<PathBuf> {
         .filter(|path| path.is_absolute())
 }
 
-pub(crate) fn documents() -> Option<PathBuf> {
+fn documents() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     return absolute("USERPROFILE").map(|home| home.join("Documents"));
     #[cfg(not(target_os = "windows"))]
     absolute("XDG_DOCUMENTS_DIR").or_else(|| absolute("HOME").map(|home| home.join("Documents")))
+}
+
+pub(crate) fn folder() -> Option<PathBuf> {
+    documents().map(|documents| documents.join("Isocosm"))
 }
 
 fn extension(path: &Path) -> Option<&str> {
@@ -307,7 +311,7 @@ impl crate::App {
         {
             return;
         }
-        let folder = documents().map(|documents| documents.join("Isocosm"));
+        let folder = folder();
         ctx.runner.update(|ui| {
             ui.files.campaign = campaign;
             let Some(folder) = &folder else {

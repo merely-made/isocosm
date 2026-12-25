@@ -102,6 +102,11 @@ pub(crate) fn write_json(
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
+fn seated_besides(free: usize, holds_slot: bool) -> u32 {
+    let taken = MAX_ADMITTED_FAMILY_STREAMS.saturating_sub(free);
+    u32::try_from(taken.saturating_sub(usize::from(holds_slot))).unwrap_or(u32::MAX)
+}
+
 pub(crate) fn read_json<T: serde::de::DeserializeOwned>(
     path: &std::path::Path,
 ) -> Result<T, String> {
@@ -400,17 +405,16 @@ impl FamilyTable {
                     let check = move |principal: &notochord::AdmittedPrincipal, _: &[_]| {
                         invited::serves(&TERMS, session, principal)
                     };
-                    match reach::admit(accepted, &policies, now_ms(), &check).await {
-                        Ok(admitted) => {
-                            let Ok(slot) = slots.try_acquire_owned() else {
-                                eprintln!("[isocosm-family] admitted-stream limit reached");
-                                return;
-                            };
+                    let slot = Arc::clone(&slots).try_acquire_owned().ok();
+                    let others = seated_besides(slots.available_permits(), slot.is_some());
+                    match (reach::admit(accepted, &policies, now_ms(), others, &check).await, slot) {
+                        (Ok(admitted), Some(slot)) => {
                             if admitted_tx.try_send((admitted, slot)).is_ok() {
                                 wake();
                             }
                         },
-                        Err(error) => eprintln!("[isocosm-family] peer refused: {error}"),
+                        (Ok(_), None) => eprintln!("[isocosm-family] peer refused: the table is full"),
+                        (Err(error), _) => eprintln!("[isocosm-family] peer refused: {error}"),
                     }
                 });
             }

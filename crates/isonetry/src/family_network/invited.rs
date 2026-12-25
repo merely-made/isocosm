@@ -17,6 +17,8 @@ use transport::{IrohStream, IrohTransport, PeerID, Transport};
 
 pub const DOMAIN: &str = GRAPHSHELL_DOMAIN;
 
+pub const MAX_SESSIONS: u32 = 8;
+
 pub fn profile() -> ProfileRef {
     ProfileRef { id: "mere.base".into(), revision: 1 }
 }
@@ -47,7 +49,7 @@ pub fn topic(terms: &InvitationTerms, owner: [u8; 32], session: uuid::Uuid) -> [
 
 pub fn policy(terms: &InvitationTerms, owner: [u8; 32], session: uuid::Uuid) -> LocalNetworkPolicy {
     projection_policy(NetworkId(terms.network(owner, session)),
-        vec![TrustedRoot { authority: owner, issuer: owner }], vec![profile()], Some(8))
+        vec![TrustedRoot { authority: owner, issuer: owner }], vec![profile()], Some(MAX_SESSIONS))
 }
 
 pub fn serves(terms: &InvitationTerms, session: uuid::Uuid, principal: &AdmittedPrincipal) -> bool {

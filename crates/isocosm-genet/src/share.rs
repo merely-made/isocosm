@@ -399,21 +399,15 @@ impl App {
 
     fn save_code(&mut self, ctx: &mut Ctx<'_>) -> Result<(), String> {
         let code = outgoing_code(ctx.runner.state())?;
-        let downloads = std::env::var_os("HOME")
-            .or_else(|| std::env::var_os("USERPROFILE"))
-            .map(|home| PathBuf::from(home).join("Downloads"))
-            .filter(|folder| folder.is_dir());
-        let folder = match downloads {
-            Some(folder) => folder,
-            None => Sharing::folder()?,
-        };
-        std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
-        let path = folder.join(if self.family_table.is_some() {
+        let folder = crate::exchange::folder().ok_or("No Documents folder was found to save it in.")?;
+        let name = if self.family_table.is_some() {
             "isocosm-invitation.txt"
         } else {
             "isocosm-friend-code.txt"
-        });
-        std::fs::write(&path, code).map_err(|error| format!("The file was not saved: {error}"))?;
+        };
+        let saved = crate::exchange::write(&folder, name, code.as_bytes())
+            .map_err(|error| format!("The file was not saved: {error}"))?;
+        let path = folder.join(saved);
         ctx.runner.update(|ui| ui.share.view.message = format!("Saved as {}", path.display()));
         Ok(())
     }

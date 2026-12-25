@@ -127,6 +127,9 @@ without Djinn.
    after that, **New invitation** beside their name makes another.
 3. They paste it and join.
 
+A code or invitation saved as a file goes to the `Isocosm` folder in your
+documents, beside the files you exchange, and never replaces one already there.
+
 Everyone needs the same version of Isocosm. What a friend does while you are
 away is kept and sent when your table opens again, up to 64 actions; answering
 a question, such as whether someone may take a character, needs you both to be
