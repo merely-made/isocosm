@@ -233,6 +233,19 @@ Nobody followed, no rings: thirty days of seed 1403 give
 `c066f4cc2561965b` in 0.64 s, and sixteen days of seeds 7 and 42 end at
 27 living of 11 lines and 462 of 7, all as recorded above.
 
+Merged with main at `c8de26ce` (`adbd81aa`, pushed as `96fb78a2`),
+whose sources are the ones tested here. `cargo test --release`, every
+unit test and 112 test programs: 1,625 passed and none failed, 36 unit
+tests ignored. `cargo check --all-targets` finished without error in
+`cosmograph-host` (features `fixtures,society`),
+`shared/cosmograph-overlay`, the whole of `mesocosm` and `eponym`, the
+root workspace with all features, and `shared/cosmograph` without
+default features; `cargo clippy --all-targets` in `shared/cosmograph`
+finished without error. The merge brings `ac493188`, which holds every
+creature to its route's travel period, and the hashes above are the same
+on it. On a busier machine the builds before and after that merge took
+8.5 s each for the three days with the ring.
+
 ### What a hosted stock gives back, tried (S6)
 
 `instruments/stock_death_trial.patch` over the S5 tree, `zz_days <seed>
