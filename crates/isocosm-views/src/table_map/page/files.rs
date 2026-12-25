@@ -10,7 +10,6 @@ mod model;
 pub struct FolderFile {
     pub name: String,
     pub placed: bool,
-    pub campaign: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -28,7 +27,6 @@ pub enum FileRequest {
     Read(FileAsk),
     Write { name: String, bytes: Vec<u8> },
     CopyCampaign,
-    CopyIn(String),
 }
 
 #[derive(Default)]
@@ -120,10 +118,6 @@ impl UiState {
 
     fn choose_file(&mut self, file: &FolderFile) {
         self.files.message.clear();
-        if file.campaign {
-            self.files.request = Some(FileRequest::CopyIn(file.name.clone()));
-            return;
-        }
         let ask = FileAsk {
             name: file.name.clone(),
             onto: self.table_map.selected,
@@ -221,7 +215,7 @@ fn saving(ui: &UiState, shown: &Shown) -> Vec<UiChild> {
 }
 
 fn offered(file: &FolderFile, gm: bool) -> bool {
-    gm || !(file.placed || file.campaign)
+    gm || !file.placed
 }
 
 pub(super) fn arrivals(ui: &UiState) -> Vec<UiChild> {
@@ -291,14 +285,13 @@ mod tests {
     }
 
     #[test]
-    fn a_player_is_not_offered_maps_or_campaigns_to_bring_in() {
-        let file = |placed, campaign| FolderFile {
+    fn a_player_is_not_offered_maps_to_bring_in() {
+        let file = |placed| FolderFile {
             name: "a".into(),
             placed,
-            campaign,
         };
-        assert!(offered(&file(false, false), false));
-        assert!(!offered(&file(true, false), false) && !offered(&file(false, true), false));
-        assert!(offered(&file(true, false), true));
+        assert!(offered(&file(false), false));
+        assert!(!offered(&file(true), false));
+        assert!(offered(&file(true), true));
     }
 }

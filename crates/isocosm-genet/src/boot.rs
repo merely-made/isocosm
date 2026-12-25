@@ -44,12 +44,33 @@ pub(crate) fn family_path(name: &str) -> PathBuf {
     campaign_folder().join(format!("{}.{WORLD_FILE}", file_stem(name)))
 }
 
+fn absolute(name: &str) -> Option<PathBuf> {
+    std::env::var_os(name)
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+}
+
+fn documents() -> Option<PathBuf> {
+    #[cfg(target_os = "windows")]
+    return absolute("USERPROFILE").map(|home| home.join("Documents"));
+    #[cfg(not(target_os = "windows"))]
+    absolute("XDG_DOCUMENTS_DIR").or_else(|| absolute("HOME").map(|home| home.join("Documents")))
+}
+
 pub(crate) fn campaign_folder() -> PathBuf {
     let here = PathBuf::from("campaigns");
     if here.is_dir() || cfg!(test) {
         return here;
     }
-    app_folder("Isocosm", "isocosm").map_or(here, |folder| folder.join("campaigns"))
+    documents().map_or(here, |documents| documents.join("Isocosm"))
+}
+
+fn gather_campaigns() {
+    let kept = campaign_folder();
+    let earlier = app_folder("Isocosm", "isocosm").map(|folder| folder.join("campaigns"));
+    if let (true, Some(earlier)) = (kept.is_absolute(), earlier) {
+        crate::exchange::gather(&earlier, &kept);
+    }
 }
 
 pub(crate) fn app_folder(title: &str, lower: &str) -> Option<PathBuf> {
@@ -83,6 +104,7 @@ fn xdg_root(xdg: Option<PathBuf>, home: Option<PathBuf>) -> Option<PathBuf> {
 
 impl App {
     pub(crate) fn boot() -> Self {
+        gather_campaigns();
         let mut sheet = isomere::host::game_window_sheet(app_css());
         sheet.push_str(
             ".cambium-window { background:#14161d; color:#e6e8ed; }

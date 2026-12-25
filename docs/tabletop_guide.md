@@ -27,12 +27,15 @@ banks are smoother; sizes are still shown and set in feet. Something you saved
 with **Copy** in a campaign on empty land comes out a third of the size there,
 because a saved copy counts cells.
 
-Campaigns are saved as you play, in
-`~/Library/Application Support/Isocosm/campaigns`, or in a `campaigns` folder
+Campaigns are saved as you play, in the `Isocosm` folder in your documents,
+which is also where the files you exchange go, or in a `campaigns` folder
 beside where you start the app if there is one. A campaign is its `.cosm`
 file and the `.cosm.history` file beside it: copy both, or use **Files** to
-save the whole campaign as one. A campaign from an earlier version ends in
-`.family` and is renamed the first time you open it.
+save the whole campaign as one. A campaign file put in that folder is on the
+start screen the next time it opens. A campaign from an earlier version ends in
+`.family` and is renamed the first time you open it; campaigns an earlier
+version kept in the application's own folder are moved here when the app
+starts.
 **Rename** and **Put away** sit under each campaign; putting one away moves it
 to a `put away` folder beside the others, and it can be brought back.
 
@@ -128,7 +131,7 @@ without Djinn.
 3. They paste it and join.
 
 A code or invitation saved as a file goes to the `Isocosm` folder in your
-documents, beside the files you exchange, and never replaces one already there.
+documents, beside your campaigns, and never replaces one already there.
 
 Everyone needs the same version of Isocosm. What a friend does while you are
 away is kept and sent when your table opens again, up to 64 actions; answering
@@ -146,7 +149,7 @@ character keeps their identity and history in every campaign that opens them.
 A piece of ground up to 512 feet on a side goes both ways; a whole region is
 saved as `.vox` for other tools. Changes a player's file would make to a sheet
 wait for the GM. Files go to and come from the `Isocosm` folder in your
-documents. What each file holds is in [exchange formats](exchange_formats.md).
+documents, where campaigns are kept too. What each file holds is in [exchange formats](exchange_formats.md).
 
 ## Limits
 

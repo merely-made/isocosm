@@ -399,7 +399,7 @@ impl App {
 
     fn save_code(&mut self, ctx: &mut Ctx<'_>) -> Result<(), String> {
         let code = outgoing_code(ctx.runner.state())?;
-        let folder = crate::exchange::folder().ok_or("No Documents folder was found to save it in.")?;
+        let folder = crate::boot::campaign_folder();
         let name = if self.family_table.is_some() {
             "isocosm-invitation.txt"
         } else {
