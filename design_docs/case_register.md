@@ -79,6 +79,12 @@ three design docs that cite it. The record holds the words.
 | 1345 | Experience supplies the parts of an ambition. Their combination can be unprecedented. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1348 | Repeated choices and exceptions can support a description for a familiar observer. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1351 | Known acts ground local roots, compounds and semantic drift. English glosses remain separate. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1452 | Keep the history of practice distinct from what a faction or polity adopts. | [DOC README](DOC_README.md) |
+| 1453 | People can seek deliberate contrast where identity matters. Ordinary work can blend in. | [DOC README](DOC_README.md) |
+| 1454 | A tradition can be expressed in architecture, clothing, weapons, heraldry and other crafts. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1455 | People may reinterpret history they know, pass on a group of choices or extract one relation. Ordinary practice can spread too. | [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1456 | Makers can compose and teach new rules from available operations within the limits of knowledge, tools and physical fit. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1457 | The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Processes and rules
 

@@ -16057,6 +16057,42 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1446, 1447, 1449, processes.13, processes.14, world.12 · plans sim, functional-generation, tabletop-application · summary Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule.
 
+1452. **Factions and polities can both develop and adopt a look.**
+      2026-12-25. Mark: "I think it's probably something we would associate with polities and or factions to distinguish their aesthetics". Asked whether both can choose, only a polity can adopt, or every group gets a founding style, Mark: "yeah, 1 for both." First choice: "(Recommended) Both factions and polities can develop a customary look and deliberately adopt or change one. Keep those two histories distinct."
+      Outcome: new, Schema 13. A custom can precede a decision, survive it or differ from it. A faction acts through people by consent. A polity can also act under its constitution. Neither declaration nor membership establishes who made or learned what.
+
+      Links: area The sim's schema and saves · draws on 63, 165, 170, 1024, 1451, schema.5, schema.7, processes.12, world.12 · plans sim, functional-generation · summary Keep the history of practice distinct from what a faction or polity adopts.
+
+1453. **Groups can choose where to stand out.**
+      2026-12-25. Asked whether two groups in one town can cultivate differences, can differ only through practice and contact, or must have distinct signatures, Mark: "yeah, 1 for both." First choice: "(Recommended) Let groups deliberately distinguish themselves through form, motifs or marks where identity matters. Ordinary work can blend in."
+      Outcome: refines Schema 13. Scope the choice to the work and occasion. Groups sharing a town can commission distinctive gates and still use the same local roofing. Deliberate contrast need not succeed or be recognized.
+
+      Links: area The sim's schema and saves · draws on 170, 1451, 1452, processes.14 · plans sim, functional-generation, isometer-landscape · summary People can seek deliberate contrast where identity matters. Ordinary work can blend in.
+
+1454. **An aesthetic can travel between crafts.**
+      2026-12-25. On whether a relation learned in one craft can apply to another, Mark: "let's flesh out how a faction's aesthetic could carry across architecture, clothing, weapons, heraldry etc. how would we actually encode traits (or relate them to traditions, rather) that translate across all those different things?"
+      Outcome: refines Schema 13 and applies Schema 7. Let different crafts express related features of a tradition. Carrying a likeness across does not grant the source technique. How to encode, learn and fit the relation is design work.
+
+      Links: area The sim's schema and saves · draws on 170, 171, 1446, 1451, 1452, 1453, schema.7, processes.13, processes.14 · plans sim, functional-generation, isometer-landscape · summary A tradition can be expressed in architecture, clothing, weapons, heraldry and other crafts.
+
+1455. **Available history can recur with a twist.**
+      2026-12-25. Asked whether to transmit related choices, independent traits or whole examples, Mark: "1? randomized available history as source for factions, tied to when exceptional things happened? history repetition with a twist?" Asked whether meaning too can change, whether only form can vary, or a precedent must travel whole unless explicitly taught or adopted, Mark: "(Recommended) Draw from memorable history available to the people involved. Let them reinterpret it, pass on related choices together or borrow just one relation. Ordinary craft habits can spread too."
+      Outcome: refines Schema 13 and applies Record 2 and 3. A memorable event can supply a model without being equally known or understood. Its interpretation can change without altering the event. A single relation can outlive the story. A custom need not have an exceptional origin.
+
+      Links: area The sim's schema and saves · draws on 4, 131, 165, 170, 1441, 1454, record.2, record.3, processes.11, processes.14, world.5 · plans sim, functional-generation · summary People may reinterpret history they know, pass on a group of choices or extract one relation. Ordinary practice can spread too.
+
+1456. **Makers can invent and teach new arrangements.**
+      2026-12-25. Asked whether a craft can gain a new arrangement through invention or only through a pack, Mark: "(Recommended) Let makers invent and teach new arrangements from the available operations, subject to their knowledge, tools and physical fit."
+      Outcome: refines Schema 13 and applies Processes 13. Known operations can compose a rule the author never wrote. A maker can try, revise and teach it. Seeing the effect does not confer the means or establish that an untried arrangement works.
+
+      Links: area The sim's schema and saves · draws on 142, 171, 173, 1053, 1446, 1454, processes.13, processes.14 · plans functional-generation, sim · summary Makers can compose and teach new rules from available operations within the limits of knowledge, tools and physical fit.
+
+1457. **The issuer sets the terms for an official device.**
+      2026-12-25. Asked whether the group specifies variants in context, only an exact copy counts, or recognition settles it, Mark: "(Recommended) Let the issuing group specify what must survive, permitted variants and where each is valid. A recognizable imitation can still be unofficial."
+      Outcome: refines Schema 13. A permitted reduction for a clasp need not count on a shield. Distinguish whether a design conforms, whether this use is authorized and what an observer thinks it is.
+
+      Links: area The sim's schema and saves · draws on 1024, 1452, 1453, 1454, processes.11, processes.12 · plans sim, functional-generation, isometer-landscape · summary The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -8231,6 +8231,54 @@ summary = "Neighbours borrow from one another. Exact coordination comes from a s
 draws_on = ["1446", "1447", "1449", "processes.13", "processes.14", "world.12"]
 plans = ["functional-generation", "sim", "tabletop-application"]
 
+[cases."1452"]
+title = "Factions and polities can both develop and adopt a look"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Keep the history of practice distinct from what a faction or polity adopts."
+draws_on = ["63", "165", "170", "1024", "1451", "processes.12", "schema.5", "schema.7", "world.12"]
+plans = ["functional-generation", "sim"]
+
+[cases."1453"]
+title = "Groups can choose where to stand out"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "People can seek deliberate contrast where identity matters. Ordinary work can blend in."
+draws_on = ["170", "1451", "1452", "processes.14"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[cases."1454"]
+title = "An aesthetic can travel between crafts"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "A tradition can be expressed in architecture, clothing, weapons, heraldry and other crafts."
+draws_on = ["170", "171", "1446", "1451", "1452", "1453", "processes.13", "processes.14", "schema.7"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[cases."1455"]
+title = "Available history can recur with a twist"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "People may reinterpret history they know, pass on a group of choices or extract one relation. Ordinary practice can spread too."
+draws_on = ["4", "131", "165", "170", "1441", "1454", "processes.11", "processes.14", "record.2", "record.3", "world.5"]
+plans = ["functional-generation", "sim"]
+
+[cases."1456"]
+title = "Makers can invent and teach new arrangements"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Makers can compose and teach new rules from available operations within the limits of knowledge, tools and physical fit."
+draws_on = ["142", "171", "173", "1053", "1446", "1454", "processes.13", "processes.14"]
+plans = ["functional-generation", "sim"]
+
+[cases."1457"]
+title = "The issuer sets the terms for an official device"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree."
+draws_on = ["1024", "1452", "1453", "1454", "processes.11", "processes.12"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8913,6 +8961,30 @@ area = "World generation"
 summary = "Borrow a feature without binding independent buildings to the same measurement."
 draws_on = ["1451", "world.12"]
 plans = ["functional-generation", "sim"]
+
+[decisions."functional-generation D18"]
+title = "shared traditions across crafts (2026-12-25), refines Schema 13; promoted to case 1454"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "The sim's schema and saves"
+summary = "Relate forms across crafts without equating their techniques."
+draws_on = ["1454", "schema.13"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[decisions."functional-generation D19"]
+title = "new arrangements (2026-12-25), refines Schema 13; promoted to case 1456"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "The sim's schema and saves"
+summary = "Compose and teach physically admissible arrangements."
+draws_on = ["1456", "schema.13"]
+plans = ["functional-generation", "sim"]
+
+[decisions."functional-generation D20"]
+title = "official variants (2026-12-25), refines Schema 13; promoted to case 1457"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "The sim's schema and saves"
+summary = "Check the required relations and permitted variants for that use."
+draws_on = ["1457", "schema.13"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
 
 [decisions."hunks D1"]
 title = "content across a flipped border (2026-12-08)"
@@ -11586,6 +11658,13 @@ source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
 summary = "A world is its seed, rules and asserted facts; all else is derived and discardable; storage follows the asserted, processing the due."
 draws_on = ["14", "41", "69", "70"]
+
+[statements."schema.13"]
+title = "Traditions across crafts"
+source = "design_docs/doctrine.md"
+area = "The sim's schema and saves"
+summary = "Custom and adoption differ. People can reinterpret history, carry patterns between crafts and teach new arrangements. Issuers define valid variants."
+draws_on = ["1452", "1453", "1454", "1455", "1456", "1457", "processes.12", "processes.13", "processes.14", "record.3", "schema.5", "schema.7", "world.12"]
 
 [statements."stack.3"]
 title = "Where the wing's pieces sit"

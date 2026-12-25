@@ -1,5 +1,7 @@
 # Isometer: voxel landscapes from hand to horizon
 
+**Status · 2026-12-25:** §A relates realized forms and marks to their visible projections across crafts (1452 to 1457). The rendering contract is proposed.
+
 **Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed. The shell comparisons below apply 1446 to 1448. The regional contract adds proposed path wear (1450).
 
 **Status · 2026-12-22:** in progress for the Isocosm table, Mesocosm and Eponym.
@@ -149,6 +151,8 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-25.** All 15 existing mesh bake tests passed, including [palette and silhouette, layer composition and round trips](../shared/isometer/crates/isometer-mesh/src/bake/tests.rs). The palette control preserves an existing silhouette. This does not establish a shared grammar for making new shapes.
 
 - **2026-12-24.** [Isometer passage fit](../shared/isometer/crates/isometer-space/src/places/route.rs) checks width, height, step and wading and uses passage cost. The 23 tests under [places](../shared/isometer/crates/isometer-space/src/places/mod.rs) passed, including local rederivation after edits and a cliff blocking travel. Routing over passages alone does not identify every contacted surface.
 
@@ -688,6 +692,32 @@ by admitted artwork, resolved look, size class and any disclosed content.
 Bind an in-world sign to its face and depth; place a map label in the map
 layer. Neither a texture nor an annotation adds a world object. A missing
 surface falls back to the underlying material or a permitted plain mark.
+
+**A tradition in several crafts (1452 to 1457).** [S5](../mesocosm/design_docs/2026-10-28_sim_plan.md#faction-and-polity-aesthetics)
+distinguishes a custom, an adopted device and an observer's recognition.
+[F6](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#translating-a-tradition-across-crafts)
+binds a pattern to parts in the work. **Reading, not ruled.** Give
+Isometer the realized parts, material and finish, occurrence anchors,
+local frames and field divisions. A profile that changes a silhouette
+belongs to geometry. A painted border follows a surface, a seam follows
+the posed garment and an engraved figure can be partly worn away. Use
+the corresponding revision of the realized mark, not the issuer's current
+preferred design. Apply cuts, wear, lighting and occlusion to it there.
+
+A clasp made to an authorized simplified pattern is different from a
+shield reduced to a handful of pixels by the camera. The former is a
+choice in the world. The latter is a projection. At distance retain the
+large divisions as sampling permits. Never substitute a legible emblem
+or reveal a faction from private provenance. A map key or an inspector's
+close view obeys its own disclosure. Recolouring the view cannot authorize
+a use, teach the method or repair a missing figure.
+
+**Done when** gate roofs, shoulder panels, guard ends and shield figures
+can show one relation through different parts. Compare a change of profile
+with a change of palette at fixed camera and pose. Cover the badge, remove
+colour, pose the coat, chip one figure and compare live, cached, cut and
+distant views. A forged device can look identical to an authorized one.
+Varying hidden provenance alone must leave the visible work unchanged.
 
 **Landmarks on the map or minimap (1442).** A 75-cell-wide mill at 10.16 cm
 per cell spans 7.62 m, about nine pixels at 116 pixels per 100 m. Keep the
@@ -1324,6 +1354,8 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-25.** Added comparison conditions for related silhouettes, surface marks, simplified devices and distance. No change to the renderer.
 
 - **2026-12-24.** Added the proposed contact, recovery and cost contract for case 1450. Existing routing tests do not verify wear.
 

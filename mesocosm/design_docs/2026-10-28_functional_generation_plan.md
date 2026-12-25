@@ -1,5 +1,7 @@
 # Functional generation: magic as world operations
 
+**Status · 2026-12-25:** F6 specifies how a tradition could cross crafts (1452 to 1457). The rule language, learning and bindings are proposed. The parking decision below is unchanged.
+
 **Status · 2026-12-24:** F6 proposes how to fit, measure and pay for constructed forms. The specification is open; the magic work retains its status below. Cases 1446 to 1448 settle shell growth, footprint inputs and additions. F6 also distinguishes shared and borrowed measurements (1451). Architectural traits are proposed as measurements and relationships.
 
 **Status:** 2026-10-30: F10 to F12, the VTT's edition procedures, moved to `vtt-overlay`. Cut from `2026-09-09_functional_generation_plan.md` and its effects-remainders item from `2026-09-11_orthographic_voxel_presentation_plan.md`, which are archived in
@@ -379,8 +381,9 @@ Neither is an anatomical trait on a builder. Keep four things separate:
 **What the author supplies.** Specify operations, measurable features,
 compatibility, material behaviour and the ranges that can work together.
 Define reusable ways to attach, span, enclose, cover, finish and drain,
-with a way to distinguish failures. The permissible geometry is authored;
-a regional combination, its name, territory and frequency need not be.
+with a way to distinguish failures. Makers can compose new arrangements
+within these limits (1456). A regional combination, its name, territory
+and frequency need not be authored.
 An authored house or an imposed street design remains possible. Compare
 what the family *permits* with what particular people *prefer*.
 
@@ -417,6 +420,170 @@ rhythm without sharing its exact dimensions. Compare a locked frontage
 with a freely chosen one, a hidden joint with an observed repair, actual
 and painted relief, and an original wall with a later patch. Observers
 must not recover hidden bindings or infer mastery from a likeness.
+
+#### Translating a tradition across crafts
+
+[Schema 13](../../design_docs/doctrine.md#schema-13-traditions-across-crafts)
+(1452 to 1457). Related choices can travel together or separately, even
+between crafts. Makers can invent and teach arrangements. A group can
+adopt a device and say what counts where. See [S5 for the people, accounts
+and decisions](2026-10-28_sim_plan.md#faction-and-polity-aesthetics).
+
+**Reading, not ruled.** Share the *relations* between parts. A repeated
+profile is a trait. Two matching profiles flanking a central interval
+are a pattern. A tradition is the history of people repeating, teaching,
+altering and sometimes requiring such choices. The same pattern can belong
+to several traditions or be independently invented. A craft method says
+how to make it here. Do not put a list of roof, coat and sword IDs on a
+faction, or require an author to fill a table of every motif by every craft.
+
+**Vocabulary.** Extend the four records above. A feature definition says
+how to measure a choice on a role in a local frame. A pattern is a small
+graph: typed roles for parts, boundaries, intervals, surfaces and accents,
+with tests relating them. A test can also be the target of a growth rule.
+A method offers roles it can realize and the operations that can change
+them. Evidence and realized work refer to particular revisions of both.
+
+| Trait | Portable measurement | What belongs to the particular work |
+| --- | --- | --- |
+| Arrangement | Contains, flanks, touches, points toward, interrupts, leaves clear | Which faces count as front; anchors; a passage versus an unmarked strip |
+| Proportion | Width of return / width of main face; rise / run; taper along an axis | Span in metres, material thickness, pitch limits and tolerances |
+| Rhythm | Repeat a short-short-long group along an ordered path, retaining a pause at a join | Bay, pleat or stitch; actual count that fits; treatment of a remainder |
+| Profile | Sequence of turns, relative lengths, convexity, terminal shape and handedness | Bend radius, cuts, joins, orientation to the body or ground |
+| Contrast | Which part is lighter, rougher, polished or bordered relative to which field | Available fibre, pigment, metal, finish, cost and wear |
+| Device | Ordered division of a field, figures, number, orientation, colours and allowed reductions | Issuer, version, intended use, required tests and permitted substitutions |
+
+A geometric trait need not depict anything. A rhythm can cross crafts
+without any shared emblem. Exact pigments, lengths and figures can also
+be required. Carry units and the reference for each ratio; an unavailable
+measurement stays unknown. A colour preference is not a dye recipe.
+
+**Example encoding, not a file format.** From an account of a crossing
+held open by two boats, someone chose a matched pair with a clear middle.
+A later design adds a bright lozenge. The story does not demand that
+shape. This example uses the same profile on both flanks but permits the
+profile to vary from one realization to another.
+
+```toml
+[pattern]
+id = "ford.pair"
+revision = 2
+extends = "ford.pair@1"
+roles = { sides = "pair:profile", middle = "interval", focus = "accent" }
+frame = "front"
+parameters = { end = ["peak", "step", "arc"] }
+required = [
+  { test = "flank", pair = "sides", interval = "middle" },
+  { test = "same_terminal", pair = "sides", parameter = "end" }
+]
+preferred = [
+  { test = "mirror", pair = "sides", about = "middle.axis" },
+  { test = "width_ratio", part = "middle", whole = "sides.outer_span", range = [0.2, 0.4] },
+  { test = "on_axis", part = "focus", axis = "middle.axis" },
+  { test = "shape", part = "focus", value = "lozenge" },
+  { test = "lighter_than", part = "focus", reference = "sides" }
+]
+```
+
+Here the interval excludes the two flanks. The focus may lie on its axis
+without filling a doorway. A required open volume must be represented
+separately. Either flank can supply the shared terminal parameter, but
+solve it once per pair. An optional role that is absent leaves its tests
+unmet. Preserve which tests the maker tried. Borrowing the flank relation
+alone is a new use of that relation, not full compliance with the pattern.
+
+**Bind the roles where the craft can produce them.** Every method exposes
+its part or surface IDs, local axes and scale, editable dimensions,
+supported operations, forbidden volumes, material requirements and
+measurements of the result. The following are possible matches, not
+hardwired translations.
+
+| Work | Flanks and reference interval | Optional focus | Constraints the pattern cannot waive |
+| --- | --- | --- | --- |
+| Gatehouse | Two roof ends about the approach | Stone over the arch | Support, drainage and passage through the fitted shell |
+| Coat | Shoulder panels turned down either side of the opening | Fastening | Cut, grain, seam allowance, reach and movement when closed |
+| Sword | Ends of a guard about the blade axis | Central fitting | Grip clearance, attachment, mass distribution and use poses |
+| Heraldry | Two figures on a divided field | Central lozenge | Field, order, orientation, colours and variant for this use |
+| Vessel | Raised handles to either side of the mouth | Glazed mark on the lip | Grasp, remaining opening, join and firing limits |
+
+1. **Choose a precedent and a purpose.** Use S5's accessible examples,
+   account or commission. Record the subset being cited. Distinguish
+   wanting to evoke a story, match another part, satisfy a commission or
+   display an official device. A borrowed relation can be implicit in a
+   maker's method even if its origin is forgotten.
+2. **Find assignments.** Index known methods by the roles and operations
+   they offer. Bind the most constrained roles first. Match relative frames,
+   allowing only compatible changes of axis, reflection, scale and medium.
+   A downward coat panel may echo an upward roof; reflecting a directional
+   figure can reverse its meaning. Keep incompatible features unresolved.
+3. **Grow and fit.** Feed the bound tests into the same bounded expansion
+   and backtracking as the shell. Solve constraints shared by a set before
+   drawing its free details. Repeat a group to fit a run; try an allowed
+   termination or leave a break rather than crushing the final repeat.
+   Preserve hand edits. A painted arch may quote an arch but cannot pass
+   a structural or clearance test. A binding that needs an unknown operation
+   yields a missing method, not an extra capability.
+4. **Measure again.** Recompute tests on the fitted, snapped work in its
+   intended poses. Separate physical feasibility, commission compliance
+   and official conformity. An unofficial but possible object can still be
+   made. Rank feasible choices for this purpose by retained relations,
+   local preferences, effort, supply and risk. Compare related choices
+   once rather than rewarding every repeated stitch. Extend the decision
+   key proposed in S5 with pattern revision and role, independent of
+   traversal order. Report the lost relation or exhausted search.
+5. **Keep the result.** A binding records work revision, source account
+   where known, pattern revision, intended subset, method revision, role
+   to occurrence mappings, transforms, chosen parameters, substitutions
+   and measured outcomes. Reuse the [part correspondence](2026-10-28_wing_phenotype_contract_plan.md#component-correspondence).
+   The design remains distinct from completed work and later damage.
+   Inspection can show which choice came from whom without exposing
+   that explanation to observers who could not know it.
+
+**Reading it back.** Use the same feature definitions in reverse. From
+the admitted view or demonstration, take the visible boundaries, ordered
+runs, intersections and gaps. Anchor candidate frames at a known opening,
+join, edge or axis. Enumerate adjacent and mirrored pairs, local repeats
+and changes of direction in those frames, within the observer's inspection
+budget. Compare turns and lengths after dividing by the span of the
+chosen whole. Keep a possible match with an unknown back face distinct
+from a measured mismatch. Repeated observations of different sizes can
+separate a fixed dimension from a proportional rule. Do not hand the
+observer the design graph or identify an author from a matching shape.
+
+For example, a coat method offers left and right panel edges, an opening
+and a fastening point. Bind those occurrences to the two sides, middle
+and focus. If the outer span is 40 units and the opening is 12, the ratio
+is 0.30. If a resize gives 48 and 12, it is 0.25. Both meet the preferred
+range. At 64 and 12 the ratio falls to 0.1875: keep the opening if locked,
+report the departure, and still test the required pair. The same predicate
+can read a roof span in another unit. It cannot transfer the 12 units
+themselves. A commission requiring the ratio would force a refit or a
+reported conflict.
+
+**Inventing an arrangement (1456).** A maker can isolate a relation by
+comparing examples, infer competing explanations from one, or propose an
+analogy from a story. Generalize concrete parts to roles. Compose known
+operations by joining compatible outputs to inputs, binding a parameter,
+repeating around a frame, leaving a gap or replacing a subassembly. For
+example, use the existing cut, turn and fasten operations to turn a paired
+trim into the fastening itself. Expose just the remaining free parameters
+and attachment points as a reusable method. The pack supplies primitives
+and physical tests, not an exhaustive tree of compositions. Require typed
+inputs, explicit resource costs and bounded repetition or a decreasing
+extent for recursive calls. Validate designs before use. Keep a failed
+attempt, a workable result and a taught revision distinct. Others learn
+what the demonstration or directions convey; they still need the means.
+
+**Done when** one pattern can be expressed by several methods per craft
+and one method can take unrelated patterns. Change only the shared end
+profile and check both members of each pair. Drop colour, then the badge:
+the paired forms should remain measurable. Compare the same colours on
+an unrelated outline. Break one flank, reflect a handed device, omit
+the optional accent, block a grip and occlude a seam. Explain each
+failure separately. Teach a new composition absent from the pack, vary
+it in a second workshop and replay from the same evidence with a different
+iteration order. A spectator must not acquire a concealed construction
+method, and updating the pattern must not change existing work.
 
 ### F7. Design completion and inspection
 Before any implementation slice is selected, complete the description of effect composition, context reads, resource exchange, ongoing actions and revision changes across the construction, sim and overlay contracts, and record which parts are authored, generated, derived once, invalidated by change, scheduled or continuously resolved. An examiner traces an action's support to parts, equipment, procedures and conditions, shows cost contributions and refusal reasons, and connects accepted outcomes to causes. Moirai (scheduled transitions, property-gated reactions, execution ancestry) was reviewed as comparison only: no benchmark, no dependency choice.
@@ -536,6 +703,21 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 
   Links: area World generation · draws on 1451, world.12 · plans functional-generation, sim · summary Borrow a feature without binding independent buildings to the same measurement.
 
+- **D18, shared traditions across crafts (2026-12-25), refines Schema 13; promoted to case 1454.**
+  Mark: "let's flesh out how a faction's aesthetic could carry across architecture, clothing, weapons, heraldry etc. how would we actually encode traits (or relate them to traditions, rather) that translate across all those different things?"
+
+  Links: area The sim's schema and saves · draws on 1454, schema.13 · plans functional-generation, sim, isometer-landscape · summary Relate forms across crafts without equating their techniques.
+
+- **D19, new arrangements (2026-12-25), refines Schema 13; promoted to case 1456.**
+  Mark: "(Recommended) Let makers invent and teach new arrangements from the available operations, subject to their knowledge, tools and physical fit."
+
+  Links: area The sim's schema and saves · draws on 1456, schema.13 · plans functional-generation, sim · summary Compose and teach physically admissible arrangements.
+
+- **D20, official variants (2026-12-25), refines Schema 13; promoted to case 1457.**
+  Mark: "(Recommended) Let the issuing group specify what must survive, permitted variants and where each is valid. A recognizable imitation can still be unofficial."
+
+  Links: area The sim's schema and saves · draws on 1457, schema.13 · plans functional-generation, sim, isometer-landscape · summary Check the required relations and permitted variants for that use.
+
 ## Deferred and parked
 
 - **F1 and F3 to F9** remain parked with magic (`wing-organs` D1); F2, the cost curve, and F13 are accepted priorities for design (D11). F10 to F12, the catalogue and edition procedures D1 approved, are `vtt-overlay`'s since 2026-10-30. The first slice's lanes (evaluator, generation, consumer wiring) need no further work except as F8 records.
@@ -552,6 +734,8 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 
 ## Findings
 
+- **2026-12-25.** The [growth rules](../../shared/cosmograph/src/rules/grammar.rs) and [lineage revisions](../../shared/cosmograph/src/lineage/grammar.rs) concern living parts. The [mesh appearance recipe](../../shared/isometer/crates/isometer-mesh/src/bake/recipe.rs) combines layers, a palette and clips. Neither supplies a teachable craft composition or its binding to several methods.
+
 - **2026-12-24.** [Cosmograph's lineage grammar](../../shared/cosmograph/src/lineage/grammar.rs) varies six numeric controls, differentiates parts and can propose additional rules. It regrows the body before keeping a change. The [grammar revision tests](../../shared/cosmograph/src/lineage/grammar_tests.rs) passed. They concern anatomy, not a builder learning a method.
 
 - **2026-12-24.** [Development](../../shared/cosmograph/src/rules/grammar.rs) already includes Repeat, Branch, Differentiate and Fuse. Its seed contains anatomical segments. A settlement needs fits over available intervals and joins to existing work.
@@ -566,6 +750,8 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 - 2026-10-28: the registry carries fifteen functions in `rules::default_functions`, five bound to native processes; effects key on `function:<name>` (773). That is the existing hook between F3 scripts and the sim.
 
 ## Progress
+
+- **2026-12-25.** Specified portable roles, relations, craft bindings, invention and variant checks under F6. The illustrative pattern is design data, not an engine input.
 
 - **2026-12-24.** Described observable architectural traits, their relationship to methods and how to distinguish a choice from a requirement. Design only.
 
