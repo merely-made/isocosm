@@ -1,6 +1,6 @@
 # Tabletop cleanup
 
-**Status · 2026-12-24:** in progress. K1 landed; K2 to K7 are under way. Rulings 1437 (the voxel map is the one map) and 1438 (a saved world is a `.cosm` file) settle K6 and K7.
+**Status · 2026-12-25:** K1, K2, K5, K6 and K7 landed. K3 lacks one `Edition` type and new names for the identifiers left from the flat board; K4 lacks the decision on where a campaign lives. Each is under Findings as Open. Rulings 1437 (the voxel map is the one map) and 1438 (a saved world is a `.cosm` file) settled K6 and K7.
 
 **For:** one consistent tabletop under the [application plan](2026-12-24_tabletop_application_plan.md): code left by earlier migrations removed, one way of doing each thing, the interface in the player's words, and exchange files other programs can read and write. An audit of the root workspace on 2026-12-24 produced the list; each item is sorted below as delete, merge, wire up or keep.
 Not here: new features, the simulation, and Mesocosm and Eponym.
@@ -97,6 +97,7 @@ A saved Cosmograph world is a `.cosm` file (1438).
 - 2026-12-25. Built and tested, and called by nothing in the app: `isonetry::campaign_moot` (Gemot governance of a campaign), `isonetry::campaign_secrets` (Murm group membership for a secret's audience), `campaign_space::counters`, and on the fight grid `Lattice::distance3`, `Lattice::level_of`, `emanation` and `path_to`. Kept; each is a connection still to make. Open.
 - 2026-12-25. Asking the compiler what is unreachable only works when types reached through another type's fields count as reached; a first pass that went by names alone would have removed `FilesUi::take_request`, which the app calls through `UiState`.
 - 2026-12-25. Two types are named `Edition` in `isocosm-system`: `active_effects::Edition` (all three editions, saved by name) and `lattice::Edition` (the two with square-grid rules). `isocosm-native` passes `Option<lattice::Edition>` with `None` standing for Ars Magica, and places an Ars fight on the 5e lattice. Making them one type means deciding what cover, falls and jumps are for Ars Magica on a grid, which is a rules decision and not a removal. Open.
+- 2026-12-25. Identifiers named for the flat board still label parts of the campaign map: `board_root`, `board_css`, `BoardSource`, `BoardProducer`, the `vtt-family` style class, the probe screen `"board"`, `TokenAppearance` and `TokenBodies`. New names are a naming round (doctrine, Naming 3), not a rename made in passing. Open.
 
 ## Progress
 
