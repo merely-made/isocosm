@@ -11,7 +11,7 @@ use crate::{
 pub(super) use isocosm_core::encounter_board::{BADGE, VALUE};
 
 pub(crate) const CSS: &str = r#"
-.vtt-family .vtt-page.vtt-with-board { width: 85%; max-width: 720px; }
+.vtt-table .vtt-page.vtt-with-board { width: 85%; max-width: 720px; }
 .vtt-board-viewport { overflow: auto; max-height: 360px; background-color: #101820; border: 1px solid #384750; margin: 4px 0 8px; }
 .vtt-board-canvas { position: relative; margin: 0 auto; }
 .vtt-scene { position: absolute; top: 0; left: 0; cursor: crosshair; }

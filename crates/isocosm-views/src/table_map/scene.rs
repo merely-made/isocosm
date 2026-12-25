@@ -1,7 +1,7 @@
 use super::{Shown, build::Tool, palette};
 use crate::{
     UiState,
-    scene::TokenBodies,
+    scene::LookBodies,
 };
 use isocosm_core::{TokenId, table_map::Cell};
 use isometer::{
@@ -34,7 +34,7 @@ struct Ghost {
 pub(crate) struct Pass {
     shown: Rc<Shown>,
     camera: SlabCamera,
-    tokens: TokenBodies,
+    tokens: LookBodies,
     people: Vec<(SubjectKey, TokenId, Pose, f32, [f32; 3])>,
     ghosts: Vec<Ghost>,
     ghost_cells: Option<(Vec<Cell>, Tool, u16)>,
@@ -57,7 +57,7 @@ impl Pass {
         let mut pass = Self {
             shown: ui.table_map.shown.clone()?,
             camera: ui.map_view()?,
-            tokens: TokenBodies::new(),
+            tokens: LookBodies::new(),
             people: Vec::new(),
             ghosts: Vec::new(),
             ghost_cells: None,

@@ -1,5 +1,5 @@
 use super::*;
-use crate::scene::{BoardProducer, BoardSource, Leaf};
+use crate::scene::{MapProducer, MapSource, Leaf};
 use crate::table_map;
 use isometer::{
     BodyGeometry, FrameRequest, GroundTerrain, Pose, Scene, SceneBody, SceneFrame, SceneHost,
@@ -10,7 +10,7 @@ use isometer_lens::{Grade, TerrainAppearance, TerrainPalette};
 use isometer_mesh::{Volume, VolumeMap};
 use std::cell::RefCell;
 
-type Producer = Rc<RefCell<BoardProducer>>;
+type Producer = Rc<RefCell<MapProducer>>;
 
 #[derive(Default)]
 pub struct FamilyScenes {
@@ -31,7 +31,7 @@ impl FamilyScenes {
         Some(
             self.slots
                 .entry(key)
-                .or_insert_with(|| Rc::new(RefCell::new(BoardProducer::new(BoardSource::default()))))
+                .or_insert_with(|| Rc::new(RefCell::new(MapProducer::new(MapSource::default()))))
                 .clone(),
         )
     }

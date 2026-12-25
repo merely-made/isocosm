@@ -6,7 +6,6 @@ impl UiState {
         let screen = match (&self.start, &self.table_map.shown) {
             (Some(_), _) => "start",
             (None, Some(_)) => "map",
-            (None, None) if self.vtt_projections.is_empty() => "board",
             (None, None) => "waiting",
         };
         let mut read = vec![

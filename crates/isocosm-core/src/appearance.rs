@@ -7,7 +7,7 @@ pub const MOST_COLOURS: usize = 32;
 pub const LAYER_NAME_LIMIT: usize = 48;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct TokenAppearance {
+pub struct Look {
     #[serde(default)]
     pub layers: BTreeMap<String, String>,
     #[serde(default, with = "indexed")]
@@ -32,7 +32,7 @@ mod indexed {
     }
 }
 
-impl TokenAppearance {
+impl Look {
     pub fn is_empty(&self) -> bool {
         self.layers.is_empty() && self.palette.is_empty()
     }
@@ -58,7 +58,7 @@ mod tests {
 
     #[test]
     fn a_look_is_bounded_and_plainly_named() {
-        let mut look = TokenAppearance::default();
+        let mut look = Look::default();
         look.layers.insert("hair".into(), "hair:long".into());
         look.layers.insert("body".into(), String::new());
         look.palette.insert(0, [1, 2, 3]);
@@ -67,7 +67,7 @@ mod tests {
         assert!(look.check().is_err());
         look.layers.insert("hair".into(), "x".repeat(LAYER_NAME_LIMIT + 1));
         assert!(look.check().is_err());
-        let mut many = TokenAppearance::default();
+        let mut many = Look::default();
         for index in 0..=MOST_LAYERS {
             many.layers.insert(format!("slot{index}"), String::new());
         }
@@ -78,16 +78,16 @@ mod tests {
     struct Wrapped {
         name: String,
         #[serde(flatten)]
-        look: TokenAppearance,
+        look: Look,
     }
 
     #[test]
     fn a_look_reads_back_inside_a_flattened_record() {
-        let mut look = TokenAppearance::default();
+        let mut look = Look::default();
         look.palette.insert(7, [10, 20, 30]);
         let text = serde_json::to_string(&look).unwrap();
         assert_eq!(text, r#"{"layers":{},"palette":{"7":[10,20,30]}}"#);
-        assert_eq!(serde_json::from_str::<TokenAppearance>(&text).unwrap(), look);
+        assert_eq!(serde_json::from_str::<Look>(&text).unwrap(), look);
         let wrapped = Wrapped { name: "Ada".into(), look };
         let text = serde_json::to_string(&wrapped).unwrap();
         assert_eq!(serde_json::from_str::<Wrapped>(&text).unwrap(), wrapped);

@@ -43,11 +43,11 @@ fn in_the_open_nobody_has_cover() {
     let s = Scene::new(|_| vec![]);
     let (a, t) = (s.body(1, 3, Size::Medium), s.body(5, 3, Size::Medium));
     assert_eq!(
-        Cover5e::of(s.cover(Edition::Srd5e, a, t, &[])),
+        Cover5e::of(s.cover(Edition::Dnd5, a, t, &[])),
         Cover5e::None
     );
     assert_eq!(
-        CoverPf2e::of(s.cover(Edition::Pf2e, a, t, &[])),
+        CoverPf2e::of(s.cover(Edition::Pathfinder2, a, t, &[])),
         CoverPf2e::None
     );
 }
@@ -72,19 +72,19 @@ fn a_low_wall_a_narrow_trunk_and_a_creature_give_5e_half_cover() {
     for s in [&low, &trunk] {
         let (a, t) = (s.body(1, 3, Size::Medium), s.body(5, 3, Size::Medium));
         assert_eq!(
-            Cover5e::of(s.cover(Edition::Srd5e, a, t, &[])),
+            Cover5e::of(s.cover(Edition::Dnd5, a, t, &[])),
             Cover5e::Half
         );
     }
     let (a, t) = (open.body(1, 3, Size::Medium), open.body(5, 3, Size::Medium));
     let between = open.body(3, 3, Size::Medium);
     assert_eq!(
-        Cover5e::of(open.cover(Edition::Srd5e, a, t, &[between])),
+        Cover5e::of(open.cover(Edition::Dnd5, a, t, &[between])),
         Cover5e::Half
     );
     let huge = open.body(2, 2, Size::Huge);
     assert_eq!(
-        Cover5e::of(open.cover(Edition::Srd5e, a, t, &[huge])),
+        Cover5e::of(open.cover(Edition::Dnd5, a, t, &[huge])),
         Cover5e::Half
     );
     assert_eq!(Cover5e::Half.bonus(), 2);
@@ -113,17 +113,17 @@ fn an_arrow_slit_gives_three_quarters_and_a_solid_wall_total() {
     let slit = walled(true);
     let (a, t) = (slit.body(1, 3, Size::Medium), slit.body(5, 3, Size::Medium));
     assert_eq!(
-        Cover5e::of(slit.cover(Edition::Srd5e, a, t, &[])),
+        Cover5e::of(slit.cover(Edition::Dnd5, a, t, &[])),
         Cover5e::ThreeQuarters
     );
     assert_eq!(Cover5e::ThreeQuarters.bonus(), 5);
     let wall = walled(false);
     assert_eq!(
-        Cover5e::of(wall.cover(Edition::Srd5e, a, t, &[])),
+        Cover5e::of(wall.cover(Edition::Dnd5, a, t, &[])),
         Cover5e::Total
     );
     assert_eq!(
-        CoverPf2e::of(wall.cover(Edition::Pf2e, a, t, &[])),
+        CoverPf2e::of(wall.cover(Edition::Pathfinder2, a, t, &[])),
         CoverPf2e::Total
     );
 }
@@ -133,15 +133,15 @@ fn pf2e_reads_its_centre_line_and_its_arrow_slit() {
     let open = Scene::new(|_| vec![]);
     let (a, t) = (open.body(1, 3, Size::Medium), open.body(5, 3, Size::Medium));
     assert_eq!(
-        CoverPf2e::of(open.cover(Edition::Pf2e, a, t, &[open.body(3, 3, Size::Medium)])),
+        CoverPf2e::of(open.cover(Edition::Pathfinder2, a, t, &[open.body(3, 3, Size::Medium)])),
         CoverPf2e::Lesser
     );
     assert_eq!(
-        CoverPf2e::of(open.cover(Edition::Pf2e, a, t, &[open.body(2, 2, Size::Huge)])),
+        CoverPf2e::of(open.cover(Edition::Pathfinder2, a, t, &[open.body(2, 2, Size::Huge)])),
         CoverPf2e::Standard
     );
     assert_eq!(
-        CoverPf2e::of(open.cover(Edition::Pf2e, a, t, &[open.body(2, 2, Size::Large)])),
+        CoverPf2e::of(open.cover(Edition::Pathfinder2, a, t, &[open.body(2, 2, Size::Large)])),
         CoverPf2e::Lesser
     );
     let trunk = Scene::new(|g| {
@@ -156,17 +156,17 @@ fn pf2e_reads_its_centre_line_and_its_arrow_slit() {
         trunk.body(5, 3, Size::Medium),
     );
     assert_eq!(
-        CoverPf2e::of(trunk.cover(Edition::Pf2e, a, t, &[])),
+        CoverPf2e::of(trunk.cover(Edition::Pathfinder2, a, t, &[])),
         CoverPf2e::Standard
     );
     let slit = walled(true);
     let (far, behind) = (slit.body(1, 3, Size::Medium), slit.body(5, 3, Size::Medium));
     assert_eq!(
-        CoverPf2e::of(slit.cover(Edition::Pf2e, far, behind, &[])),
+        CoverPf2e::of(slit.cover(Edition::Pathfinder2, far, behind, &[])),
         CoverPf2e::Greater
     );
     assert_eq!(
-        CoverPf2e::of(slit.cover(Edition::Pf2e, behind, far, &[])),
+        CoverPf2e::of(slit.cover(Edition::Pathfinder2, behind, far, &[])),
         CoverPf2e::None
     );
     assert_eq!(
@@ -185,11 +185,11 @@ fn a_reading_keeps_cover_by_attacker_until_the_view_or_bodies_change() {
     let mut r = Readings::read(
         &s.view,
         s.lattice,
-        Edition::Srd5e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default()),
+        Edition::Dnd5.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default()),
         super::tests::AREA,
     );
     let (a, t) = (s.body(1, 3, Size::Medium), s.body(5, 3, Size::Medium));
-    let grade = r.cover(Edition::Srd5e, &s.view, a, t, &[]);
+    let grade = r.cover(Edition::Dnd5, &s.view, a, t, &[]);
     let memo = &r.squares[&t.spot.square].spot(s.g).unwrap().cover_from;
     assert_eq!(memo.get(a.spot), Some(grade));
     r.clear_cover();

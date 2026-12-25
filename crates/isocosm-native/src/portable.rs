@@ -149,7 +149,7 @@ pub struct CharacterFile {
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub tags: BTreeSet<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub appearance: Option<isocosm_core::TokenAppearance>,
+    pub appearance: Option<isocosm_core::Look>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body: Option<BodyFile>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

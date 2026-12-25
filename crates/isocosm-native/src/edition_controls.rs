@@ -7,7 +7,6 @@ use crate::ruleset::{
 use chirograph::IntentEffect::DomainTruth;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use isocosm_core::SheetData;
-use isocosm_system::lattice::Edition;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, sync::Arc};
 
@@ -121,7 +120,7 @@ fn catalog_at(
     sections: &std::collections::BTreeMap<String, Vec<u8>>,
 ) -> Result<(), String> {
     let set = ruleset::pack_set(sections)?;
-    if Edition::from_pack(&set.edition).is_none() {
+    if ruleset::world::edition(&set).is_none() {
         return Ok(());
     }
     let (pack, _) = ruleset::world::records(&set)?;

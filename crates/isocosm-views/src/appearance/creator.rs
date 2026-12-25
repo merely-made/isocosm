@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use isometer_mesh::bake::{BakeParams, bake_facing};
 use isocosm_campaign::{PackPin, bundled_pack};
-use isocosm_core::TokenAppearance;
+use isocosm_core::Look;
 
 use super::{Library, LookInput};
 
@@ -13,7 +13,7 @@ const FRONT: u8 = 2;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct LookDraft {
     pub(crate) sprite: String,
-    pub(crate) appearance: TokenAppearance,
+    pub(crate) appearance: Look,
     pub(crate) facing: u8,
 }
 
@@ -22,7 +22,7 @@ impl LookDraft {
         Self::worn(sprite, None)
     }
 
-    pub(crate) fn worn(sprite: &str, appearance: Option<&TokenAppearance>) -> Self {
+    pub(crate) fn worn(sprite: &str, appearance: Option<&Look>) -> Self {
         Self {
             sprite: sprite.to_owned(),
             appearance: appearance.cloned().unwrap_or_default(),
@@ -38,7 +38,7 @@ impl LookDraft {
         }
     }
 
-    pub(crate) fn chosen(&self) -> Option<TokenAppearance> {
+    pub(crate) fn chosen(&self) -> Option<Look> {
         (!self.appearance.is_empty()).then(|| self.appearance.clone())
     }
 

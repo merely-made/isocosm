@@ -1,5 +1,5 @@
 use crate::active_effects::Clock;
-use crate::lattice::Edition;
+use crate::Edition;
 use cosmograph::hunks::WorldEffect;
 use isocosm_core::lattice::{Lattice, Spot};
 use isometer_space::Shape;

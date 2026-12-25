@@ -13,8 +13,8 @@ fn item(template: &str, hand: &str) -> ItemLook {
     }
 }
 
-fn look(slot: &str, layer: &str, index: u8, colour: Rgb) -> TokenAppearance {
-    let mut look = TokenAppearance::default();
+fn look(slot: &str, layer: &str, index: u8, colour: Rgb) -> Look {
+    let mut look = Look::default();
     look.layers.insert(slot.to_owned(), layer.to_owned());
     look.palette.insert(index, colour);
     look
@@ -195,7 +195,7 @@ fn a_designed_person_is_drawn_in_what_they_chose_and_parts_no_pack_has_are_left_
     let tags = vec!["look:knight".to_owned()];
     let plain = library.person(&tags, None);
     assert_eq!((plain.sprite.as_str(), &plain.appearance), ("knight", &None));
-    let mut chosen = TokenAppearance::default();
+    let mut chosen = Look::default();
     chosen.layers.insert("hair".into(), "hair:hood".into());
     chosen.layers.insert("tail".into(), "hair:hood".into());
     chosen.layers.insert("body".into(), "body:nothing".into());

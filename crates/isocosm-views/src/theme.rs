@@ -1,4 +1,4 @@
-pub fn board_css() -> String {
+pub fn app_css() -> String {
     let mut css = String::from(
         r#"
 .app {

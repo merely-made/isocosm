@@ -8,7 +8,7 @@ use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use isocosm_core::encounter_board::{BADGE, BoardCell, BoardToken, EncounterBoard, VALUE};
 use isocosm_core::table_sheet::FIGHT_VALUE;
-use isocosm_system::{ars, lattice::Edition};
+use isocosm_system::Edition;
 use std::collections::BTreeMap;
 
 #[path = "encounter_board/offers.rs"]
@@ -55,7 +55,7 @@ impl Board {
 
     #[allow(clippy::too_many_arguments)]
     fn push(mut self, built: &mut Built, state: &State, access: OrdinaryAccess, session: &Session,
-        sections: &BTreeMap<String, Vec<u8>>, game: &GameBindings, edition: Option<Edition>) -> Result<(), String> {
+        sections: &BTreeMap<String, Vec<u8>>, game: &GameBindings, edition: Edition) -> Result<(), String> {
         let pathfinder = self.pathfinder;
         let mut values = Vec::new();
         let edition_key = ruleset::edition(sections)?;
@@ -97,7 +97,7 @@ impl Board {
             values.push(value(isocosm_core::encounter_board::HUNK_VALUE,
                 serde_json::to_string(layer).map_err(|e| e.to_string())?));
         }
-        if edition == Some(Edition::Srd5e) {
+        if edition == Edition::Dnd5 {
             super::edition_controls::casts(&board, layer.as_ref(), state, session, access,
                 &mut self.actions, &mut self.acts, &mut values)?;
         }
@@ -154,12 +154,14 @@ pub(super) fn append(
     game: &GameBindings,
 ) -> Result<(), String> {
     let edition_name = ruleset::edition(sections)?;
-    let edition = Edition::from_pack(&edition_name);
+    let Some(edition) = Edition::from_pack(&edition_name) else {
+        return Ok(());
+    };
     let state = State::read(sections)?.unwrap_or_else(|| State::new(session.sim.genesis().seed));
-    if edition.is_none() && (edition_name != ars::SYSTEM || state.encounter.is_none()) {
+    if edition == Edition::Ars5 && state.encounter.is_none() {
         return Ok(());
     }
-    let pathfinder = edition == Some(Edition::Pf2e);
+    let pathfinder = edition == Edition::Pathfinder2;
     let access = cx.cut.access;
     let player = access.seat == Seat::Player;
     let active = state.encounter.as_ref().and_then(|e| e.current());
@@ -214,7 +216,7 @@ pub(super) fn append(
             pathfinder,
             site,
             spacing: if pathfinder { state.cells_per_square.unwrap_or(1) }
-                else { ruleset::world::lattice(&state,session,site,edition.unwrap_or(Edition::Srd5e)).cells_per_square },
+                else { ruleset::world::lattice(&state,session,site,edition).cells_per_square },
             cells: BTreeMap::new(),
             tokens: Vec::new(),
             actions: Vec::new(),

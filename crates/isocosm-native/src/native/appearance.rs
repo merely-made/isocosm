@@ -4,7 +4,7 @@ use cosmograph_overlay::{
     OrdinaryAccess,
     vtt::{Assertion, Fact},
 };
-use isocosm_core::TokenAppearance;
+use isocosm_core::Look;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -16,12 +16,12 @@ const KIND: &str = "history";
 struct Step {
     body: Id,
     by: Id,
-    appearance: TokenAppearance,
+    appearance: Look,
 }
 
 #[derive(Clone, Debug, Default)]
 pub struct Appearances {
-    held: BTreeMap<Id, TokenAppearance>,
+    held: BTreeMap<Id, Look>,
     steps: u64,
 }
 
@@ -47,7 +47,7 @@ impl Appearances {
         };
     }
 
-    pub fn of(&self, body: Id) -> Option<&TokenAppearance> {
+    pub fn of(&self, body: Id) -> Option<&Look> {
         self.held.get(&body)
     }
 
@@ -56,7 +56,7 @@ impl Appearances {
         session: &mut Session,
         body: Id,
         by: Id,
-        appearance: &TokenAppearance,
+        appearance: &Look,
     ) -> Result<(), String> {
         appearance.check()?;
         if self.of(body).cloned().unwrap_or_default() == *appearance {
@@ -81,7 +81,7 @@ impl Appearances {
 #[serde(deny_unknown_fields)]
 pub struct CharacterAppearance {
     pub body: Id,
-    pub appearance: TokenAppearance,
+    pub appearance: Look,
 }
 
 pub fn set_appearance(

@@ -331,5 +331,5 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
         },
     }
     screen.extend(crate::vtt_page::drawer(ui));
-    Some(Box::new(el("div", screen).attr("class", "app vtt-family map-family")))
+    Some(Box::new(el("div", screen).attr("class", "app vtt-table map-family")))
 }

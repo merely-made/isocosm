@@ -1,3 +1,4 @@
+use crate::Edition;
 use isocosm_core::lattice::{Diagonals, Lattice, OccupancyRevision};
 use isometer_core::hunk::Settings;
 use isometer_space::hunks::Occupancy;
@@ -18,12 +19,6 @@ pub use cover::{BodySpace, Cover5e, CoverPf2e, cover};
 pub use height::{Damage, Fall, Jump, Jumper, Step, fall, jump, step};
 pub use moves::{PlannedMove, Stop, Walked, drop, walk};
 pub use read::Readings;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Edition {
-    Srd5e,
-    Pf2e,
-}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Size {
@@ -91,24 +86,22 @@ pub struct ReadingRule {
 
 impl Edition {
     pub fn from_pack(pack: &str) -> Option<Edition> {
-        match pack {
-            "5e-srd" => Some(Edition::Srd5e),
-            crate::pf2e::SYSTEM => Some(Edition::Pf2e),
-            _ => None,
-        }
+        [Edition::Dnd5, Edition::Pathfinder2, Edition::Ars5]
+            .into_iter()
+            .find(|edition| edition.system() == pack)
     }
 
     pub fn diagonals(self) -> Diagonals {
         match self {
-            Edition::Srd5e => Diagonals::Uniform,
-            Edition::Pf2e => Diagonals::Alternating,
+            Edition::Dnd5 | Edition::Ars5 => Diagonals::Uniform,
+            Edition::Pathfinder2 => Diagonals::Alternating,
         }
     }
 
     pub fn cone_spread(self) -> (u32, u32) {
         match self {
-            Edition::Srd5e => (1, 2),
-            Edition::Pf2e => (1, 1),
+            Edition::Dnd5 | Edition::Ars5 => (1, 2),
+            Edition::Pathfinder2 => (1, 1),
         }
     }
 

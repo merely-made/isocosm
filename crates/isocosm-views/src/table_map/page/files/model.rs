@@ -1,12 +1,12 @@
 use super::*;
-use crate::scene::TokenBodies;
+use crate::scene::LookBodies;
 use isocosm_core::TokenId;
 use isometer::mesh::LiveBodyProjector;
 use isometer::render::geometry::material_colour;
 use isometer::render::skinned::{Skeleton, SkinSettings, SkinnedMesh, glb_coloured};
 
 fn model_of(ui: &UiState, person: &MapPerson) -> Option<Vec<u8>> {
-    let mut bodies = TokenBodies::with_library(ui.appearance.clone());
+    let mut bodies = LookBodies::with_library(ui.appearance.clone());
     let id = TokenId(0);
     bodies.wear(id, &person.tags, person.appearance.as_ref());
     let body = bodies.body(id).0;
@@ -64,7 +64,7 @@ mod tests {
         assert_eq!(material["metallicFactor"], 0.0);
         assert_eq!(document["meshes"][0]["primitives"][0]["material"], 0);
         let dressed = ui.appearance.clone();
-        let mut bodies = TokenBodies::with_library(dressed);
+        let mut bodies = LookBodies::with_library(dressed);
         bodies.wear(TokenId(0), &person.tags, None);
         let own = bodies.colours(TokenId(0));
         let accessor = document["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"].as_u64().unwrap() as usize;

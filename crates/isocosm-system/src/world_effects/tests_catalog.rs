@@ -163,8 +163,8 @@ pub(super) fn clock() -> Clock {
 #[test]
 fn every_effect_instantiates_under_each_option() {
     for (pack, edition) in [
-        ("5e-srd", Edition::Srd5e),
-        (crate::pf2e::records::PACK, Edition::Pf2e),
+        ("5e-srd", Edition::Dnd5),
+        (crate::pf2e::records::PACK, Edition::Pathfinder2),
     ] {
         let world = WorldRecords::bundled(pack).expect("world records");
         let materials = materials(&world);

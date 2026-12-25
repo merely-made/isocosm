@@ -304,7 +304,7 @@ roadmap's distribution residue goes to `content-packs`.
   token from one resolution, `appearance::Library::resolve` in
   `isocosm-views`: the class (`Token::sprite`) bound by the core pack's
   `appearance.toml`, the token's overrides (`MapDocument::appearances`,
-  `TokenAppearance` in `isocosm-core`) and its equipped items' bound layers.
+  `Look` in `isocosm-core`) and its equipped items' bound layers.
   The scene board keys a token's geometry revision and colour table by the
   resolved look; the DOM board bakes class rules from the same file and
   bakes a token with its own look inline.

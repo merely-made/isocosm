@@ -24,7 +24,7 @@ pub(crate) struct Pages {
 
 pub(crate) const CSS: &str = r#"
 .vtt-page { position: absolute; left: 232px; top: 36px; width: 480px; max-height: 78%; overflow-y: auto; background-color: #1b1e27; border: 1px solid #2c3347; border-radius: 4px; padding: 10px 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
-.vtt-family .vtt-page { left: 16px; top: 16px; }
+.vtt-table .vtt-page { left: 16px; top: 16px; }
 .vtt-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
 .vtt-tab { border: 0; font-size: 12px; color: #aeb8cf; background-color: #232734; padding: 4px 8px; border-radius: 3px; cursor: pointer; }
 .vtt-tab-selected { color: #fff; background-color: #31527a; }

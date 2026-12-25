@@ -90,7 +90,7 @@ fn a_half_filled_form_survives_a_refresh_and_sends_on_the_new_cut() {
     assert_eq!(ui.pages.problem, "Choose one for Item.");
     ui.fields.set(&key().field("item"), "\"longsword\"");
     ui.fields.set(&key().field("secret"), "yes");
-    let _ = crate::board_root(&ui);
+    let _ = crate::app_root(&ui);
     ui.send_form(&key());
     let request = ui.vtt_action_request.clone().unwrap();
     assert_eq!((request.epoch, request.revision), (3, 2));
@@ -138,7 +138,7 @@ fn a_long_choice_list_can_be_searched_and_leaving_the_table_clears_it() {
     ui.set_vtt_projections(vec![view(1, &schema)]);
     ui.toggle_form(key());
     ui.fields.set(&format!("{}|search", key().field("spell")), "spell 5");
-    let _ = crate::board_root(&ui);
+    let _ = crate::app_root(&ui);
     ui.set_vtt_projections(Vec::new());
     assert!(ui.pages.form.is_none());
     assert_eq!(ui.fields.text(&format!("{}|search", key().field("spell"))), "");

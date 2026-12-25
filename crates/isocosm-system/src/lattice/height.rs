@@ -27,15 +27,15 @@ pub fn step(
         return Step::Refused;
     }
     match edition {
-        Edition::Srd5e => Step::Climb {
+        Edition::Dnd5 | Edition::Ars5 => Step::Climb {
             extra_feet: if climb_speed {
                 0
             } else {
                 feet(edition, rise as u64, cells_per_square)
             },
         },
-        Edition::Pf2e if climb_speed => Step::Climb { extra_feet: 0 },
-        Edition::Pf2e => Step::Refused,
+        Edition::Pathfinder2 if climb_speed => Step::Climb { extra_feet: 0 },
+        Edition::Pathfinder2 => Step::Refused,
     }
 }
 
@@ -58,12 +58,12 @@ pub struct Fall {
 pub fn fall(edition: Edition, cells: u64, cells_per_square: u32) -> Fall {
     let feet = feet(edition, cells, cells_per_square);
     let damage = match edition {
-        Edition::Srd5e => match (feet / 10).min(20) as u32 {
+        Edition::Dnd5 | Edition::Ars5 => match (feet / 10).min(20) as u32 {
             0 => Damage::None,
             count => Damage::Dice { count, sides: 6 },
         },
-        Edition::Pf2e if feet > 5 => Damage::Flat(feet / 2),
-        Edition::Pf2e => Damage::None,
+        Edition::Pathfinder2 if feet > 5 => Damage::Flat(feet / 2),
+        Edition::Pathfinder2 => Damage::None,
     };
     Fall { feet, damage }
 }
@@ -84,7 +84,7 @@ pub struct Jump {
 
 pub fn jump(edition: Edition, j: Jumper) -> Jump {
     match edition {
-        Edition::Srd5e => {
+        Edition::Dnd5 | Edition::Ars5 => {
             let across = j.strength_score.max(0) as u64;
             let up = (3 + j.strength_modifier).max(0) as u64;
             if j.running {
@@ -99,7 +99,7 @@ pub fn jump(edition: Edition, j: Jumper) -> Jump {
                 }
             }
         },
-        Edition::Pf2e => Jump {
+        Edition::Pathfinder2 => Jump {
             across_feet: match j.speed_feet {
                 30.. => 15,
                 15.. => 10,

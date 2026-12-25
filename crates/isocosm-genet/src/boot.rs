@@ -83,7 +83,7 @@ fn xdg_root(xdg: Option<PathBuf>, home: Option<PathBuf>) -> Option<PathBuf> {
 
 impl App {
     pub(crate) fn boot() -> Self {
-        let mut sheet = isomere::host::game_window_sheet(board_css());
+        let mut sheet = isomere::host::game_window_sheet(app_css());
         sheet.push_str(
             ".cambium-window { background:#14161d; color:#e6e8ed; }
              .cambium-window-body > .app { height:100%; min-height:0; }",

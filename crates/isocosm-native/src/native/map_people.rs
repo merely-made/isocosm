@@ -11,7 +11,7 @@ use cosmograph::{
     spatial::embodiment::site_window,
 };
 use cosmograph_overlay::{OrdinaryAccess, Seat};
-use isocosm_core::{TokenAppearance, table_story::NAME_LIMIT};
+use isocosm_core::{Look, table_story::NAME_LIMIT};
 use isometer_space::places::PlaceId;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -111,7 +111,7 @@ pub struct NewCharacter {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub player: Option<Id>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub appearance: Option<TokenAppearance>,
+    pub appearance: Option<Look>,
 }
 
 pub fn free_key(session: &Session, name: &str) -> Key {
@@ -382,7 +382,7 @@ pub struct JoinMap {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub look: Option<Key>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub appearance: Option<TokenAppearance>,
+    pub appearance: Option<Look>,
 }
 
 pub(crate) fn arrivals(

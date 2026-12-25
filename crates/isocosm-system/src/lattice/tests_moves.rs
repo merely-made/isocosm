@@ -29,7 +29,7 @@ fn a_stale_move_stops_at_the_last_spot_it_still_reaches() {
         let d = |k: u64, m: u64| isometer_space::draw(seed, "board-moves", &[k]) % m;
         let mut v = window(&grid, &[]);
         let g = ground(&v);
-        let rule = Edition::Pf2e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
+        let rule = Edition::Pathfinder2.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
         let mut readings = Readings::read(&v, lattice(g), rule, AREA);
         let old = readings.clone();
         let row = d(0, 8) as i32;
@@ -53,7 +53,7 @@ fn a_stale_move_stops_at_the_last_spot_it_still_reaches() {
         let dirty = v.drain_dirty();
         readings.update(&v, &dirty);
         assert_ne!(readings.revision(), planned.revision);
-        let walked = walk(&readings, Edition::Pf2e, Size::Medium, &planned, spent);
+        let walked = walk(&readings, Edition::Pathfinder2, Size::Medium, &planned, spent);
         let square = Square { col: wall, row };
         let stop = [
             Stop::Blocked { square },
@@ -67,7 +67,7 @@ fn a_stale_move_stops_at_the_last_spot_it_still_reaches() {
         };
         assert_eq!(walked, expected, "seed {seed}");
         seen[kind] += 1;
-        let unchanged = walk(&old, Edition::Pf2e, Size::Medium, &planned, spent);
+        let unchanged = walk(&old, Edition::Pathfinder2, Size::Medium, &planned, spent);
         assert_eq!(
             unchanged,
             Walked {
@@ -85,8 +85,8 @@ fn a_stale_move_stops_at_the_last_spot_it_still_reaches() {
 fn a_body_whose_floor_is_carved_away_falls_by_the_edition() {
     let grid = flat();
     for (edition, damage) in [
-        (Edition::Srd5e, Damage::Dice { count: 1, sides: 6 }),
-        (Edition::Pf2e, Damage::Flat(6)),
+        (Edition::Dnd5, Damage::Dice { count: 1, sides: 6 }),
+        (Edition::Pathfinder2, Damage::Flat(6)),
     ] {
         let g = ground(&window(&grid, &[]));
         let mut v = window(
@@ -146,27 +146,27 @@ fn a_body_whose_floor_is_carved_away_falls_by_the_edition() {
 
 #[test]
 fn steps_read_as_each_edition_states_them() {
-    assert_eq!(Edition::from_pack("5e-srd"), Some(Edition::Srd5e));
-    assert_eq!(Edition::from_pack(crate::pf2e::SYSTEM), Some(Edition::Pf2e));
+    assert_eq!(Edition::from_pack("5e-srd"), Some(Edition::Dnd5));
+    assert_eq!(Edition::from_pack(crate::pf2e::SYSTEM), Some(Edition::Pathfinder2));
     assert_eq!(Edition::from_pack("ars-magica"), None);
-    let rule = Edition::Pf2e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
+    let rule = Edition::Pathfinder2.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
     assert_eq!(rule.step, 2);
-    for e in [Edition::Srd5e, Edition::Pf2e] {
+    for e in [Edition::Dnd5, Edition::Pathfinder2] {
         assert_eq!(step(e, &rule, CPS, 0, 2, false), Step::Walk);
         assert_eq!(step(e, &rule, CPS, 2, 0, false), Step::Walk);
         assert_eq!(step(e, &rule, CPS, 4, 0, false), Step::Refused);
     }
     assert_eq!(
-        step(Edition::Srd5e, &rule, CPS, 0, 4, false),
+        step(Edition::Dnd5, &rule, CPS, 0, 4, false),
         Step::Climb { extra_feet: 5 }
     );
     assert_eq!(
-        step(Edition::Srd5e, &rule, CPS, 0, 4, true),
+        step(Edition::Dnd5, &rule, CPS, 0, 4, true),
         Step::Climb { extra_feet: 0 }
     );
-    assert_eq!(step(Edition::Pf2e, &rule, CPS, 0, 4, false), Step::Refused);
+    assert_eq!(step(Edition::Pathfinder2, &rule, CPS, 0, 4, false), Step::Refused);
     assert_eq!(
-        step(Edition::Pf2e, &rule, CPS, 0, 4, true),
+        step(Edition::Pathfinder2, &rule, CPS, 0, 4, true),
         Step::Climb { extra_feet: 0 }
     );
 }
@@ -175,35 +175,35 @@ fn steps_read_as_each_edition_states_them() {
 fn falls_read_as_each_edition_states_them() {
     let f = |e, cells| fall(e, cells, CPS);
     assert_eq!(
-        f(Edition::Srd5e, 4),
+        f(Edition::Dnd5, 4),
         Fall {
             feet: 5,
             damage: Damage::None
         }
     );
     assert_eq!(
-        f(Edition::Srd5e, 8),
+        f(Edition::Dnd5, 8),
         Fall {
             feet: 10,
             damage: Damage::Dice { count: 1, sides: 6 }
         }
     );
     assert_eq!(
-        f(Edition::Srd5e, 200).damage,
+        f(Edition::Dnd5, 200).damage,
         Damage::Dice {
             count: 20,
             sides: 6
         }
     );
     assert_eq!(
-        f(Edition::Pf2e, 4),
+        f(Edition::Pathfinder2, 4),
         Fall {
             feet: 5,
             damage: Damage::None
         }
     );
     assert_eq!(
-        f(Edition::Pf2e, 8),
+        f(Edition::Pathfinder2, 8),
         Fall {
             feet: 10,
             damage: Damage::Flat(5)
@@ -220,42 +220,42 @@ fn jumps_read_as_each_edition_states_them() {
         running,
     };
     assert_eq!(
-        jump(Edition::Srd5e, j(16, 3, 30, true)),
+        jump(Edition::Dnd5, j(16, 3, 30, true)),
         Jump {
             across_feet: 16,
             up_feet: 6
         }
     );
     assert_eq!(
-        jump(Edition::Srd5e, j(16, 3, 30, false)),
+        jump(Edition::Dnd5, j(16, 3, 30, false)),
         Jump {
             across_feet: 8,
             up_feet: 3
         }
     );
     assert_eq!(
-        jump(Edition::Srd5e, j(8, -1, 30, true)),
+        jump(Edition::Dnd5, j(8, -1, 30, true)),
         Jump {
             across_feet: 8,
             up_feet: 2
         }
     );
     assert_eq!(
-        jump(Edition::Pf2e, j(16, 3, 25, true)),
+        jump(Edition::Pathfinder2, j(16, 3, 25, true)),
         Jump {
             across_feet: 10,
             up_feet: 3
         }
     );
     assert_eq!(
-        jump(Edition::Pf2e, j(16, 3, 30, true)),
+        jump(Edition::Pathfinder2, j(16, 3, 30, true)),
         Jump {
             across_feet: 15,
             up_feet: 3
         }
     );
     assert_eq!(
-        jump(Edition::Pf2e, j(16, 3, 10, true)),
+        jump(Edition::Pathfinder2, j(16, 3, 10, true)),
         Jump {
             across_feet: 0,
             up_feet: 3

@@ -7,7 +7,7 @@ use cosmograph::{
 use cosmograph_overlay::OrdinaryAccess;
 use isocosm_core::RollRecord;
 use isocosm_core::lattice::{Lattice, Spot};
-use isocosm_system::lattice::Edition;
+use isocosm_system::Edition;
 use isocosm_system::world_effects::{Aim, Emission, Instancing, Scale, WorldRecords, read_strike};
 use isometer_space::{Atlas, Edit, Op, Shape};
 use serde::{Deserialize, Serialize};
@@ -75,8 +75,12 @@ fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
     Ok(())
 }
 
+pub(crate) fn edition(set: &PackSet) -> Option<Edition> {
+    Edition::from_pack(&set.edition).filter(|edition| *edition != Edition::Ars5)
+}
+
 pub(crate) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> {
-    let edition = Edition::from_pack(&set.edition)
+    let edition = edition(set)
         .ok_or_else(|| format!("{} measures no board for world effects", set.edition))?;
     let primary = *set.resolve()?.first().ok_or("an edition with no pack")?;
     Ok((WorldRecords::from_pack(primary)?, edition))

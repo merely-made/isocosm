@@ -31,5 +31,5 @@ pub(crate) fn screen(ui: &UiState) -> Option<UiChild> {
         body.push(line("map-person-sub", view.identity.clone()));
     }
     let side = Box::new(el("div", body).attr("class", "map-side"));
-    Some(Box::new(el("div", vec![side as UiChild]).attr("class", "app vtt-family map-family")))
+    Some(Box::new(el("div", vec![side as UiChild]).attr("class", "app vtt-table map-family")))
 }

@@ -87,7 +87,7 @@ pub(crate) fn init(
         state: ui,
         logic: Box::new({
             let commands = commands.clone();
-            move |ui| isomere::host::game_window("I", "Isocosm", &commands, board_root(ui))
+            move |ui| isomere::host::game_window("I", "Isocosm", &commands, app_root(ui))
         }),
         sheet: app.sheet.clone(),
         fonts: Vec::new(),

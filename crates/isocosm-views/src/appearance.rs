@@ -3,7 +3,7 @@ use std::hash::{Hash, Hasher};
 
 use isometer_mesh::bake::Palette;
 use isometer_mesh::voxel::{Rgb, Voxels};
-use isocosm_core::TokenAppearance;
+use isocosm_core::Look;
 #[cfg(test)]
 use isometer_core::Style;
 use isometer_core::StyleTable;
@@ -49,7 +49,7 @@ pub(crate) struct Resolved {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub(crate) struct LookInput {
     pub(crate) sprite: String,
-    pub(crate) appearance: Option<TokenAppearance>,
+    pub(crate) appearance: Option<Look>,
     pub(crate) items: Vec<ItemLook>,
 }
 
@@ -274,7 +274,7 @@ impl Library {
     pub(crate) fn slot_layer<'a>(
         &'a self,
         sprite: &str,
-        overrides: Option<&'a TokenAppearance>,
+        overrides: Option<&'a Look>,
         slot: &str,
     ) -> Option<&'a str> {
         overrides
@@ -283,7 +283,7 @@ impl Library {
             .map(String::as_str)
     }
 
-    pub(crate) fn colour(&self, sprite: &str, overrides: Option<&TokenAppearance>, index: u8) -> Option<Rgb> {
+    pub(crate) fn colour(&self, sprite: &str, overrides: Option<&Look>, index: u8) -> Option<Rgb> {
         if let Some(colour) = overrides.and_then(|look| look.palette.get(&index)) {
             return Some(*colour);
         }
@@ -299,17 +299,17 @@ impl Library {
         LOOKS.iter().copied().filter(bound).chain(more).collect()
     }
 
-    pub(crate) fn person(&self, tags: &[String], appearance: Option<&TokenAppearance>) -> LookInput {
+    pub(crate) fn person(&self, tags: &[String], appearance: Option<&Look>) -> LookInput {
         let named = tags.iter().filter_map(|tag| tag.strip_prefix(LOOK_TAG));
         let class = named.filter(|look| self.classes.contains_key(*look)).next();
         self.worn(class.unwrap_or(LOOKS[0]), appearance)
     }
 
-    pub(crate) fn worn(&self, sprite: &str, appearance: Option<&TokenAppearance>) -> LookInput {
+    pub(crate) fn worn(&self, sprite: &str, appearance: Option<&Look>) -> LookInput {
         let known = |slot: &String, layer: &String| {
             self.slots.contains(slot) && (layer.is_empty() || self.layers.contains_key(layer))
         };
-        let fitted = appearance.map(|held| TokenAppearance {
+        let fitted = appearance.map(|held| Look {
             layers: held
                 .layers
                 .iter()
@@ -328,7 +328,7 @@ impl Library {
     pub(crate) fn resolve(
         &self,
         sprite: &str,
-        overrides: Option<&TokenAppearance>,
+        overrides: Option<&Look>,
         items: &[ItemLook],
     ) -> Result<Resolved, String> {
         let class = self

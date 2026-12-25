@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use isocosm_campaign::EntropyTape;
-use isocosm_views::{NetMode, UiChild, UiState, board_css, board_root};
+use isocosm_views::{NetMode, UiChild, UiState, app_css, app_root};
 use isonetry::family_network::AdmittedRequestPump;
 
 #[cfg(test)]

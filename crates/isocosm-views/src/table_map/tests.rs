@@ -223,7 +223,7 @@ fn a_refresh_keeps_the_view_where_it_was() {
     let next = ui.table_map.shown.clone().unwrap();
     assert_ne!(first.serial, next.serial);
     assert_eq!(next.material([170, FLOOR + 1, 170]), 4);
-    let _ = crate::board_root(&ui);
+    let _ = crate::app_root(&ui);
 }
 
 #[test]
@@ -333,7 +333,7 @@ fn choosing_a_character_shows_their_sheet_and_a_fight_offers_the_turn() {
     };
     ui.set_vtt_projections(vec![view(1, &[]), sheets, table]);
     ui.table_map.select(11);
-    let _ = crate::board_root(&ui);
+    let _ = crate::app_root(&ui);
     ui.press_vtt_action("vtt:table", "fight", "vtt.end-turn", (1, 1));
     let request = ui.take_vtt_action_request().unwrap();
     assert_eq!((request.action.as_str(), request.payload.len()), ("vtt.end-turn", 0));
@@ -421,7 +421,7 @@ fn a_loose_object_is_picked_dragged_turned_and_taken_away() {
     assert_eq!(payload(&mut ui).1["change"]["Turn"], 1);
     ui.change_object(4, "Remove".into());
     assert_eq!(payload(&mut ui).1["change"], "Remove");
-    let _ = crate::board_root(&ui);
+    let _ = crate::app_root(&ui);
 }
 
 #[test]
@@ -450,7 +450,7 @@ fn a_ready_piece_shows_a_ghost_and_one_click_places_it() {
     assert_eq!(sent["at"], serde_json::json!([192, FLOOR + 1, 200]));
     assert_eq!((&sent["turns"], &sent["what"]["Piece"]["kind"]), (&1.into(), &"House".into()));
     assert!(ui.map_stroke().is_none(), "the preview waits for the pointer to move");
-    let _ = crate::board_root(&ui);
+    let _ = crate::app_root(&ui);
 }
 
 #[test]
@@ -484,7 +484,7 @@ fn ground_water_and_copy_tools_ask_for_what_they_show() {
     assert_eq!((action.as_str(), &sent["name"]), ("vtt.map-keep", &"Shed".into()));
     for tool in Tool::ALL {
         ui.table_map.tool.tool = tool;
-        let _ = crate::board_root(&ui);
+        let _ = crate::app_root(&ui);
     }
 }
 

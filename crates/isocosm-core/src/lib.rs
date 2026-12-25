@@ -15,7 +15,7 @@ mod sheet;
 mod template;
 mod visibility;
 
-pub use appearance::TokenAppearance;
+pub use appearance::Look;
 pub use beat::Beat;
 pub use dice::{roll, roll_scaled_dice, Rng, RollRecord};
 pub use sheet::{FieldValue, SheetData, SheetDelta};

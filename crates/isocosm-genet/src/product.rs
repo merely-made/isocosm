@@ -4,7 +4,7 @@ use std::rc::Rc;
 use isomere::host::{
     CaptureNames, CloseDisposition, CloseRequest, FocusedTextSlot, KeyPress, Product,
 };
-use isocosm_views::{BoardProducer, UiChild, UiState};
+use isocosm_views::{MapProducer, UiChild, UiState};
 
 use crate::{App, Ctx, Logic, Runner};
 
@@ -21,7 +21,7 @@ impl Product for Isocosm {
     type State = UiState;
     type Logic = Logic;
     type View = UiChild;
-    type Producer = Rc<RefCell<BoardProducer>>;
+    type Producer = Rc<RefCell<MapProducer>>;
 
     const LOG_PREFIX: &'static str = "isocosm";
     const PUBLISHES_ERROR: bool = false;

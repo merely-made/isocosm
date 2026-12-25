@@ -14,7 +14,7 @@ struct Built {
     colours: Vec<PaletteColour>,
 }
 
-pub struct TokenBodies {
+pub struct LookBodies {
     library: Rc<Library>,
     built: HashMap<u64, Built>,
     keys: HashMap<TokenId, (LookInput, Option<u64>)>,
@@ -22,13 +22,13 @@ pub struct TokenBodies {
     pub volumes: VolumeMap,
 }
 
-impl Default for TokenBodies {
+impl Default for LookBodies {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl TokenBodies {
+impl LookBodies {
     pub fn new() -> Self {
         Self::with_library(Rc::new(Library::core()))
     }
@@ -62,7 +62,7 @@ impl TokenBodies {
         &mut self,
         id: TokenId,
         tags: &[String],
-        appearance: Option<&isocosm_core::TokenAppearance>,
+        appearance: Option<&isocosm_core::Look>,
     ) -> Option<u64> {
         let look = self.library.person(tags, appearance);
         self.sync(id, &look)

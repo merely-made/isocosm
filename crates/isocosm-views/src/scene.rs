@@ -2,7 +2,7 @@ use isometer::{FrameRequest, Scene, SceneProducer, SceneSignature, SceneSource, 
 
 mod tokens;
 
-pub use tokens::{TokenBodies, owner_tint};
+pub use tokens::{LookBodies, owner_tint};
 
 pub(crate) enum Leaf {
     Encounter(crate::encounter::Pass),
@@ -48,7 +48,7 @@ struct Blank {
 }
 
 #[derive(Default)]
-pub struct BoardSource {
+pub struct MapSource {
     pub(crate) family: Option<Leaf>,
     pending: Option<SceneSignature>,
     camera: Option<SlabCamera>,
@@ -58,9 +58,9 @@ pub struct BoardSource {
     blank: Option<Blank>,
 }
 
-pub type BoardProducer = SceneProducer<BoardSource>;
+pub type MapProducer = SceneProducer<MapSource>;
 
-impl BoardSource {
+impl MapSource {
     fn ensure_scene(&mut self, request: &FrameRequest<'_>) -> Result<(), String> {
         let size = [request.size[0].max(1), request.size[1].max(1)];
         match &mut self.scene {
@@ -165,7 +165,7 @@ impl BoardSource {
     }
 }
 
-impl SceneSource for BoardSource {
+impl SceneSource for MapSource {
     fn supports_native_staging(&self) -> bool {
         true
     }
