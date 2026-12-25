@@ -61,7 +61,7 @@ The voxel map (`table_map`) is the tabletop's map (1437). The scene board, the f
 
 ### K7. One extension
 A saved Cosmograph world is a `.cosm` file (1438).
-- The tabletop writes `<name>.cosm` with `<name>.cosm.history` and a `.cosm-lock` beside it, from one constant.
+- The tabletop writes `<name>.cosm` with `<name>.cosm.history` and a lock file beside it; the extension is one constant (`isocosm_core::table_files::WORLD_FILE`) and the endings are `isonetry::family`'s.
 - Opening a `.family` campaign renames it and its history; the start screen lists both until then.
 - Friend copies, examples, scripts, tests and documents use the new name.
 - Done when: no code or document names `.family` except the rename, and a campaign saved before the change opens, is renamed and plays.

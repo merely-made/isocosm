@@ -6,7 +6,8 @@ use isocosm_native::founding::{Blank, Land, NativeWorld, PackSet};
 use isocosm_views::{SavedCampaign, StartRequest, StartScreen};
 use std::path::{Path, PathBuf};
 
-const PLAYED: &str = "family";
+const PLAYED: &str = isocosm_core::table_files::WORLD_FILE;
+const EARLIER: &str = isocosm_core::table_files::EARLIER_WORLD_FILE;
 const AWAY: &str = "put away";
 
 fn saved_campaigns() -> Vec<SavedCampaign> {
@@ -22,7 +23,7 @@ fn campaigns_in(folder: &Path, away: bool) -> Vec<SavedCampaign> {
     };
     let mut found: Vec<(std::time::SystemTime, SavedCampaign)> = entries
         .filter_map(Result::ok)
-        .filter(|entry| entry.path().extension().is_some_and(|kind| kind == PLAYED))
+        .filter(|entry| entry.path().extension().is_some_and(|kind| kind == PLAYED || kind == EARLIER))
         .filter_map(|entry| {
             let path = entry.path();
             let changed = entry.metadata().ok()?.modified().ok()?;
@@ -187,7 +188,8 @@ impl App {
             },
             Some(StartRequest::Open(file)) => {
                 called = campaign_name(Path::new(&file));
-                FamilyTable::open(None::<&NativeWorld>, None, Some(&PathBuf::from(file)))
+                crate::exchange::adopted(Path::new(&file))
+                    .and_then(|file| FamilyTable::open(None::<&NativeWorld>, None, Some(&file)))
             },
             Some(StartRequest::Create { name, edition, land, regions }) => {
                 called.clone_from(&name);
@@ -241,7 +243,7 @@ mod tests {
             let name = format!("Vale {index}");
             let edition = isocosm_native::founding::PackSet::bundled("5e-srd").unwrap();
             let blank = Blank { name: name.clone(), seed: 7, edition, regions, land };
-            let ledger = folder.join(format!("vale-{index}.family"));
+            let ledger = folder.join(format!("vale-{index}.cosm"));
             let mut table = FamilyTable::create(&blank, &ledger)
                 .unwrap_or_else(|error| panic!("{regions:?} {land:?}: {error}"));
             let shown = table.projections().unwrap();
@@ -273,25 +275,54 @@ mod tests {
         let at = |name: &str| folder.join(name).to_str().unwrap().to_owned();
         let open = make("Vale");
         drop(make("Marsh"));
-        let rename = |name: &str| StartRequest::Rename { file: at("Vale.family"), name: name.into() };
+        let rename = |name: &str| StartRequest::Rename { file: at("Vale.cosm"), name: name.into() };
         assert!(moved(&folder, &rename("Harrow Vale")).unwrap().unwrap_err().contains("open"));
         drop(open);
         assert!(moved(&folder, &rename("Marsh")).unwrap().unwrap_err().contains("already"));
-        std::fs::write(folder.join("Vale.family.history"), b"kept").unwrap();
+        std::fs::write(folder.join("Vale.cosm.history"), b"kept").unwrap();
         moved(&folder, &rename("Harrow's Vale")).unwrap().unwrap();
         assert_eq!(names(false), ["Harrow's Vale", "Marsh"]);
-        moved(&folder, &StartRequest::PutAway(at("Harrow's Vale.family"))).unwrap().unwrap();
+        moved(&folder, &StartRequest::PutAway(at("Harrow's Vale.cosm"))).unwrap().unwrap();
         assert_eq!((names(false), names(true)), (vec!["Marsh".into()], vec!["Harrow's Vale".into()]));
-        let away = format!("{AWAY}/Harrow's Vale.family");
+        let away = format!("{AWAY}/Harrow's Vale.cosm");
         moved(&folder, &StartRequest::BringBack(at(&away))).unwrap().unwrap();
-        assert_eq!(std::fs::read(folder.join("Harrow's Vale.family.history")).unwrap(), b"kept");
-        std::fs::remove_file(folder.join("Harrow's Vale.family.history")).unwrap();
-        assert_eq!(campaign_name(Path::new("goblin_s_road.family")), "Goblin S Road");
-        let ledger = folder.join("Harrow's Vale.family");
+        assert_eq!(std::fs::read(folder.join("Harrow's Vale.cosm.history")).unwrap(), b"kept");
+        std::fs::remove_file(folder.join("Harrow's Vale.cosm.history")).unwrap();
+        assert_eq!(campaign_name(Path::new("goblin_s_road.cosm")), "Goblin S Road");
+        let ledger = folder.join("Harrow's Vale.cosm");
         let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
         assert!(!table.projections().unwrap().is_empty());
         drop(table);
         assert!(moved(&folder, &StartRequest::Join).is_none());
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn an_earlier_campaign_file_is_renamed_when_it_is_opened() {
+        let folder =
+            std::env::temp_dir().join(format!("isocosm-start-earlier-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let edition = PackSet::bundled("5e-srd").unwrap();
+        let regions = isocosm_views::START_SIZES[0].1;
+        let blank = Blank { name: "Vale".into(), seed: 7, edition, regions, land: Land::Flat };
+        let earlier = folder.join(format!("Vale.{EARLIER}"));
+        drop(FamilyTable::create(&blank, &earlier).unwrap());
+        std::fs::write(folder.join(format!("Vale.{EARLIER}.history")), b"kept").unwrap();
+        assert_eq!(campaigns_in(&folder, false)[0].name, "Vale");
+
+        let kept = crate::exchange::adopted(&earlier).unwrap();
+        assert_eq!(kept, folder.join(format!("Vale.{PLAYED}")));
+        assert!(!earlier.exists());
+        let history = folder.join(format!("Vale.{PLAYED}.history"));
+        assert_eq!(std::fs::read(&history).unwrap(), b"kept");
+        std::fs::remove_file(history).unwrap();
+        assert_eq!(crate::exchange::adopted(&kept).unwrap(), kept);
+        let mut table = FamilyTable::open(None, None, Some(&kept)).unwrap();
+        assert!(!table.projections().unwrap().is_empty());
+        drop(table);
+
+        std::fs::write(&earlier, b"another").unwrap();
+        assert!(crate::exchange::adopted(&earlier).unwrap_err().contains("already"));
         std::fs::remove_dir_all(folder).unwrap();
     }
 }

@@ -93,7 +93,7 @@ fn a_campaign_with_thousands_of_log_entries_is_saved_reopened_and_continued() {
     sections.insert(ruleset::SECTION.into(), stored);
 
     let folder = Folder::new();
-    let path = folder.0.join("campaign.family");
+    let path = folder.0.join("campaign.cosm");
     let mut host = FamilyHost::create_file(
         &path,
         SessionId([23; 16]),

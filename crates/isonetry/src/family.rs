@@ -15,7 +15,7 @@ use journal::FamilyJournal;
 pub use journal::FamilyLimits;
 mod ledger;
 use ledger::DurableState;
-pub use ledger::{DEFAULT_MAX_LEDGER_BYTES, FamilyLedgerLimits};
+pub use ledger::{DEFAULT_MAX_LEDGER_BYTES, FamilyLedgerLimits, HISTORY_ENDING, LOCK_ENDING};
 mod durable;
 mod handoff;
 mod wire;

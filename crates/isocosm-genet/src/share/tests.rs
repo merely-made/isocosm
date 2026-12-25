@@ -149,7 +149,7 @@ fn a_friend_is_invited_joins_makes_a_character_and_is_removed() {
         regions: [2, 2],
         land: isocosm_native::founding::Land::Flat,
     };
-    let mut table = FamilyTable::create(&blank, &root.join("shared.family")).unwrap();
+    let mut table = FamilyTable::create(&blank, &root.join("shared.cosm")).unwrap();
     let hosting = Hosting {
         folder: host::folder(&root, &table),
         way: ShareWay::ThisNetwork,
@@ -392,7 +392,7 @@ fn founded(root: &std::path::Path) -> FamilyTable {
         regions: [2, 2],
         land: isocosm_native::founding::Land::Flat,
     };
-    FamilyTable::create(&blank, &root.join("shared.family")).unwrap()
+    FamilyTable::create(&blank, &root.join("shared.cosm")).unwrap()
 }
 
 fn refused(result: Result<(), String>) {
@@ -412,7 +412,7 @@ fn a_successor_window_cannot_seat_anyone_as_somebody_else() {
     drop(table);
 
     let host = isonetry::family::FamilyHost::resume_file(
-        &root.join("shared.family"),
+        &root.join("shared.cosm"),
         cosmograph::Execution::Grouped,
         Default::default(),
         Default::default(),

@@ -90,9 +90,9 @@ fn fill(
 
 fn main() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
-    let path = args.next().ok_or("supply a new .family ledger path")?;
+    let path = args.next().ok_or("supply a new .cosm ledger path")?;
     if path == "--inspect" {
-        return inspect(&args.next().ok_or("supply the saved .family ledger path")?);
+        return inspect(&args.next().ok_or("supply the saved .cosm ledger path")?);
     }
     let table::Table {
         world, dm, bodies, ..

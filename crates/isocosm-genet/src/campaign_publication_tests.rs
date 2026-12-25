@@ -73,7 +73,7 @@ store = "authors.redb"
     let mut options = AuthoringOptions::read(&config, Some(&write), None, None).unwrap();
     options.review_rule(&rule).unwrap();
     let handoff = root.join("handoff");
-    let ledger = root.join("table.family");
+    let ledger = root.join("table.cosm");
     let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
     let (mut table, _) = crate::campaign_store::bench_family_table_at(
         isocosm_native::founding::default_edition(),
@@ -350,7 +350,7 @@ store = "authors.redb"
     )
     .unwrap();
     let handoff = path.join("handoff");
-    let ledger = path.join("table.family");
+    let ledger = path.join("table.cosm");
     let (table, _) = crate::campaign_store::bench_family_table_at(
         isocosm_native::founding::default_edition(),
         None,

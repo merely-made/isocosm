@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 const HOUR_MS: u64 = 60 * 60 * 1000;
 
 fn compacted_campaign_without_history(folder: &Path, owner: &InMemoryProvider) -> FamilyTable {
-    let ledger = folder.join("vale.family");
+    let ledger = folder.join("vale.cosm");
     let blank = isocosm_native::founding::Blank {
         name: "Vale".into(),
         seed: 3,
@@ -32,7 +32,7 @@ fn compacted_campaign_without_history(folder: &Path, owner: &InMemoryProvider) -
             .unwrap();
     }
     drop(table);
-    std::fs::remove_file(folder.join("vale.family.history")).unwrap();
+    std::fs::remove_file(folder.join("vale.cosm.history")).unwrap();
     FamilyTable::open(None, None, Some(&ledger)).unwrap()
 }
 

@@ -72,12 +72,8 @@ pub(crate) fn campaign_path(name: &str) -> std::path::PathBuf {
 
 pub(crate) fn family_path(name: &str) -> std::path::PathBuf {
     let folder = campaign_folder();
-    let kept = folder.join(format!("{}.family", isocosm_core::table_files::file_stem(name)));
-    let earlier = folder.join(format!("{}.family", document_slug(name)));
-    match !kept.exists() && earlier.exists() {
-        true => earlier,
-        false => kept,
-    }
+    use isocosm_core::table_files::{WORLD_FILE, file_stem};
+    folder.join(format!("{}.{WORLD_FILE}", file_stem(name)))
 }
 
 pub(crate) fn campaign_folder() -> std::path::PathBuf {

@@ -7,6 +7,8 @@ pub const SAVE: &str = "vtt.file-save";
 pub const BRING: &str = "vtt.file-bring";
 pub const FILE_LIMIT: usize = 16 * 1024 * 1024;
 pub const AREA_SIDE: i64 = 512;
+pub const WORLD_FILE: &str = "cosm";
+pub const EARLIER_WORLD_FILE: &str = "family";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Area {

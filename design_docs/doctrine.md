@@ -2236,7 +2236,7 @@ and freezes the old host. Its signed card redirects live and offline guests.
 The willing replica replays that record and hosts on its original carrier.
 Ownership, private saves and replica grants stay separate.
 Freeze a secret channel's Gemot readers and signed revision, excluding Pull;
-recheck before disclosure. Confirm `.family` publication on each platform;
+recheck before disclosure. Confirm `.cosm` publication on each platform;
 uncertain publication freezes the host until verified reopen.
 Drafts disclose only to scoped Read, Write and Manage; losing access closes
 live sync. At removal or loss of Write, sign the exact accepted author cut.

@@ -10,8 +10,8 @@ fn willing_replica_reuses_its_carrier_and_live_and_offline_players_rejoin() {
     for folder in [&old_dir, &live_dir, &offline_dir] {
         std::fs::create_dir_all(folder).unwrap();
     }
-    let path = root.join("old.family");
-    let successor_path = root.join("new.family");
+    let path = root.join("old.cosm");
+    let successor_path = root.join("new.cosm");
     let (mut table, _) = crate::campaign_store::bench_family_table_at(
         isocosm_native::founding::default_edition(),
         None,

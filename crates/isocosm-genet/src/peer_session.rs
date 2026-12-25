@@ -235,7 +235,7 @@ fn start_guest(
         .filter(|s| !s.starts_with("--"))
         .map(std::path::PathBuf::from);
     if std::env::args().any(|s| s == "--accept-handoff") && ledger.is_none() {
-        return Err("--accept-handoff needs a new .family path".into());
+        return Err("--accept-handoff needs a new .cosm path".into());
     }
     if ledger.is_some() && !replicate {
         return Err(

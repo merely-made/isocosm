@@ -116,7 +116,7 @@ fn a_signed_successor_requires_the_last_record_and_the_right_holder_and_seat() {
     let folder =
         std::env::temp_dir().join(format!("isocosm-successor-{}-{now}", std::process::id()));
     std::fs::create_dir(&folder).unwrap();
-    let old_path = folder.join("original.family");
+    let old_path = folder.join("original.cosm");
     let (mut table, _) = crate::campaign_store::bench_family_table_at(
         isocosm_native::founding::default_edition(),
         None,
@@ -210,7 +210,7 @@ fn a_signed_successor_requires_the_last_record_and_the_right_holder_and_seat() {
             .take_host(&TERMS, &resumed, &owner_contact, None, &outsider, now)
             .is_err()
     );
-    let path = folder.join("successor.family");
+    let path = folder.join("successor.cosm");
     let earlier = FamilyReplica::install(before.clone(), &[], execution).unwrap();
     assert!(
         redirect
@@ -263,8 +263,8 @@ fn a_signed_successor_requires_the_last_record_and_the_right_holder_and_seat() {
     for file in [
         path,
         old_path,
-        folder.join("successor.family.family-lock"),
-        folder.join("original.family.family-lock"),
+        folder.join("successor.cosm.lock"),
+        folder.join("original.cosm.lock"),
     ] {
         std::fs::remove_file(file).unwrap();
     }

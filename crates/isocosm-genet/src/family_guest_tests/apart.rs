@@ -421,7 +421,7 @@ fn large_files_cross_a_link_both_ways() {
         regions: [2, 2],
         land: Land::Flat,
     };
-    let table = FamilyTable::create(&blank, &folder.join("vale.family")).unwrap();
+    let table = FamilyTable::create(&blank, &folder.join("vale.cosm")).unwrap();
     let mut sitting = sit_at(table, 141, &folder, Reach::ThisNetwork, Reach::ThisNetwork);
     sitting.until("no seat was offered", |_, views, _| has_action(views, "vtt.seat-claim"));
     let claim = request(&sitting.seen, "vtt.seat-claim");

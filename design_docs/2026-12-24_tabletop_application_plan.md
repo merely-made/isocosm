@@ -7,7 +7,7 @@ Not here: the simulation (`sim`, `cosmograph-simplification`), the campaign over
 
 ## Constraints
 
-- One campaign authority: `FamilyTable` over a Cosmograph `World`, saved as one `.family` file. Every screen is a projection of it (`SESSIONS` in `crates/isocosm-native/src/endpoint.rs`), and every change is an advertised action checked again when it runs.
+- One campaign authority: `FamilyTable` over a Cosmograph `World`, saved as one `.cosm` file (1438). Every screen is a projection of it (`SESSIONS` in `crates/isocosm-native/src/endpoint.rs`), and every change is an advertised action checked again when it runs.
 - Ordinary play needs no simulation (1433, doctrine VTT 1). A made world starts empty of life; the modules read and enrich the same world when a table enables them.
 - A player's screen, files, lists and log carry only what their character can see or has been told. The host decides; a guest's request is never trusted.
 - Interface words are the player's. No identifiers, hashes or JSON on screen.

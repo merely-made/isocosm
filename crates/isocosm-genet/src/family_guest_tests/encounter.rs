@@ -42,13 +42,13 @@ fn gm_click(table: &mut FamilyTable, intent: &str) {
 }
 
 #[test]
-#[ignore = "requires a fresh pf2e_table --combat ledger at ISOCOSM_PF2E_TRIAL_DIR/seed.family"]
+#[ignore = "requires a fresh pf2e_table --combat ledger at ISOCOSM_PF2E_TRIAL_DIR/seed.cosm"]
 fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     let dir = PathBuf::from(
         std::env::var_os("ISOCOSM_PF2E_TRIAL_DIR").expect("supply the trial directory"),
     );
-    let ledger = dir.join("played.family");
-    let mut input = std::fs::File::open(dir.join("seed.family")).unwrap();
+    let ledger = dir.join("played.cosm");
+    let mut input = std::fs::File::open(dir.join("seed.cosm")).unwrap();
     let mut output = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -307,8 +307,8 @@ mod fleet {
     #[ignore = "run with scripts/pf2e-guest.py and a prepared combat save"]
     fn host() {
         let dir = trial();
-        let ledger = dir.join("played.family");
-        let mut input = std::fs::File::open(dir.join("seed.family")).unwrap();
+        let ledger = dir.join("played.cosm");
+        let mut input = std::fs::File::open(dir.join("seed.cosm")).unwrap();
         let mut output = std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)

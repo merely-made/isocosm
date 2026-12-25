@@ -1199,7 +1199,7 @@ three design docs that cite it. The record holds the words.
 | 1315 | The fourth field class, for stored conditions, is named Stored. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1376 | Use subclade for ecological descent without breaking historical names. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1396 | The rhythm game has the same module standing as Mesocosm and Eponym. The shipping name remains open. | [mordial](2026-11-15_mordial_brief.md), [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
-| 1438 | A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
+| 1438 | A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened. | [tabletop application](2026-12-24_tabletop_application_plan.md), [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
 
 ## Licensing and sources
 

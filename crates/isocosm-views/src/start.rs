@@ -359,7 +359,7 @@ mod tests {
         let mut ui = UiState::new(isocosm_core::MapDocument::new("local", 1, 1));
         let campaigns = names.iter().map(|name| SavedCampaign {
             name: (*name).into(),
-            file: format!("{name}.family"),
+            file: format!("{name}.cosm"),
             ..Default::default()
         });
         ui.start = Some(StartScreen::offering(campaigns.collect(), Vec::new(), Vec::new()));
@@ -384,7 +384,7 @@ mod tests {
         ui.fields.set(RENAME, " Harrow Vale ");
         ui.field_entered(RENAME);
         let start = ui.start.as_ref().unwrap();
-        let wanted = StartRequest::Rename { file: "Vale.family".into(), name: "Harrow Vale".into() };
+        let wanted = StartRequest::Rename { file: "Vale.cosm".into(), name: "Harrow Vale".into() };
         assert_eq!(start.request, Some(wanted));
         assert!(start.renaming.is_none());
         assert_eq!(ui.fields.text(RENAME), "");

@@ -1,11 +1,14 @@
 use std::path::{Path, PathBuf};
 
+use isocosm_core::table_files::{EARLIER_WORLD_FILE, WORLD_FILE};
 use isocosm_views::{FileAsk, FileRequest, FolderFile, UiState};
 
 use crate::Ctx;
 
 const LIMIT: u64 = isocosm_core::table_files::FILE_LIMIT as u64;
-const KINDS: [&str; 4] = ["isocosm", "vox", "chronicle", "family"];
+const KINDS: [&str; 5] = ["isocosm", "vox", "chronicle", WORLD_FILE, EARLIER_WORLD_FILE];
+const HISTORY: &str = isonetry::family::HISTORY_ENDING;
+const LOCK: &str = isonetry::family::LOCK_ENDING;
 const MOST_LISTED: usize = 200;
 const HEAD: u64 = 4096;
 
@@ -53,7 +56,7 @@ pub(crate) fn listing(folder: &Path) -> Vec<FolderFile> {
         .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
         .filter_map(|entry| {
             let path = entry.path();
-            let campaign = extension(&path)? == "family";
+            let campaign = [WORLD_FILE, EARLIER_WORLD_FILE].contains(&extension(&path)?);
             let name = entry.file_name().to_str()?.to_owned();
             Some(FolderFile {
                 placed: placed(&path),
@@ -79,7 +82,7 @@ fn free(folder: &Path, name: &str) -> PathBuf {
     let (stem, kind) = name.rsplit_once('.').unwrap_or((name, ""));
     std::iter::once(folder.join(name))
         .chain((2..).map(|n| folder.join(format!("{stem} ({n}).{kind}"))))
-        .find(|path| !path.exists() && !beside(path, ".history").exists())
+        .find(|path| !path.exists() && !beside(path, HISTORY).exists())
         .expect("an unused file name")
 }
 
@@ -116,11 +119,11 @@ fn publish(source: &mut impl std::io::Read, path: &Path) -> std::io::Result<()> 
 }
 
 fn publish_history(from: &Path, to: &Path) -> std::io::Result<bool> {
-    let history = beside(from, ".history");
+    let history = beside(from, HISTORY);
     if !history.exists() {
         return Ok(false);
     }
-    publish(&mut std::fs::File::open(history)?, &beside(to, ".history"))?;
+    publish(&mut std::fs::File::open(history)?, &beside(to, HISTORY))?;
     Ok(true)
 }
 
@@ -167,7 +170,7 @@ pub(crate) fn copy_campaign(ledger: &Path, folder: &Path) -> Result<String, Stri
         .and_then(|mut source| publish(&mut source, &path))
         .map_err(|error| {
             if history {
-                let _ = std::fs::remove_file(beside(&path, ".history"));
+                let _ = std::fs::remove_file(beside(&path, HISTORY));
             }
             error.to_string()
         })?;
@@ -175,12 +178,12 @@ pub(crate) fn copy_campaign(ledger: &Path, folder: &Path) -> Result<String, Stri
 }
 
 pub(crate) fn move_campaign(ledger: &Path, to: &Path) -> Result<(), String> {
-    let (history, kept) = (beside(ledger, ".history"), beside(to, ".history"));
+    let (history, kept) = (beside(ledger, HISTORY), beside(to, HISTORY));
     if to.exists() || kept.exists() {
         return Err("a campaign with that name is already there".into());
     }
     let failed = |error: std::io::Error| format!("the campaign could not be moved: {error}");
-    let guard = beside(ledger, ".family-lock");
+    let guard = beside(ledger, LOCK);
     let lock = std::fs::OpenOptions::new()
         .create(true)
         .truncate(false)
@@ -211,6 +214,15 @@ pub(crate) fn move_campaign(ledger: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
+pub(crate) fn adopted(ledger: &Path) -> Result<PathBuf, String> {
+    if ledger.extension().is_none_or(|kind| kind != EARLIER_WORLD_FILE) || !ledger.exists() {
+        return Ok(ledger.to_owned());
+    }
+    let kept = ledger.with_extension(WORLD_FILE);
+    move_campaign(ledger, &kept)?;
+    Ok(kept)
+}
+
 pub(crate) fn copy_in(folder: &Path, name: &str, campaigns: &Path) -> Result<String, String> {
     let from = folder.join(plain(name)?);
     std::fs::create_dir_all(campaigns).map_err(|error| error.to_string())?;
@@ -218,7 +230,7 @@ pub(crate) fn copy_in(folder: &Path, name: &str, campaigns: &Path) -> Result<Str
     let staged = staging(&path);
     let done = bring_in(&from, &staged, &path);
     let _ = std::fs::remove_file(&staged);
-    let _ = std::fs::remove_file(beside(&staged, ".family-lock"));
+    let _ = std::fs::remove_file(beside(&staged, LOCK));
     done.map(|()| file_name(&path))
 }
 
@@ -233,7 +245,7 @@ fn bring_in(from: &Path, staged: &Path, path: &Path) -> Result<(), String> {
     let history = publish_history(from, path).map_err(uncopied)?;
     claim(staged, path).map_err(|error| {
         if history {
-            let _ = std::fs::remove_file(beside(path, ".history"));
+            let _ = std::fs::remove_file(beside(path, HISTORY));
         }
         uncopied(error)
     })
@@ -382,11 +394,11 @@ mod tests {
     fn a_copy_cut_short_leaves_nothing_behind() {
         let folder = scratch("cut");
         std::fs::create_dir_all(&folder).unwrap();
-        assert!(publish(&mut Cut(false), &folder.join("vale.family")).is_err());
+        assert!(publish(&mut Cut(false), &folder.join("vale.cosm")).is_err());
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 0);
-        write(&folder, "vale.family", b"whole").unwrap();
-        assert!(publish(&mut &b"new"[..], &folder.join("vale.family")).is_err());
-        assert_eq!(read(&folder, "vale.family").unwrap(), b"whole");
+        write(&folder, "vale.cosm", b"whole").unwrap();
+        assert!(publish(&mut &b"new"[..], &folder.join("vale.cosm")).is_err());
+        assert_eq!(read(&folder, "vale.cosm").unwrap(), b"whole");
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
         std::fs::remove_dir_all(folder).unwrap();
     }
@@ -394,7 +406,7 @@ mod tests {
     #[test]
     fn a_copy_takes_the_history_with_it_or_is_not_made() {
         let folder = scratch("history");
-        let ledger = folder.join("home").join("vale.family");
+        let ledger = folder.join("home").join("vale.cosm");
         let blank = isocosm_native::founding::Blank {
             name: "Vale".into(),
             seed: 3,
@@ -403,13 +415,13 @@ mod tests {
             land: isocosm_native::founding::Land::Flat,
         };
         drop(crate::family_table::FamilyTable::create(&blank, &ledger).unwrap());
-        let history = beside(&ledger, ".history");
+        let history = beside(&ledger, HISTORY);
         std::fs::write(&history, b"\n").unwrap();
         let outbox = folder.join("outbox");
         let name = copy_campaign(&ledger, &outbox).unwrap();
         let campaigns = folder.join("campaigns");
         copy_in(&outbox, &name, &campaigns).unwrap();
-        assert!(campaigns.join("vale.family.history").is_file());
+        assert!(campaigns.join("vale.cosm.history").is_file());
 
         std::fs::remove_file(&history).unwrap();
         std::fs::create_dir(&history).unwrap();
@@ -422,7 +434,7 @@ mod tests {
     #[test]
     fn a_copy_of_a_campaign_opens_and_anything_else_is_turned_away() {
         let folder = scratch("copy");
-        let ledger = folder.join("home").join("vale.family");
+        let ledger = folder.join("home").join("vale.cosm");
         let blank = isocosm_native::founding::Blank {
             name: "Vale".into(),
             seed: 3,
@@ -433,16 +445,16 @@ mod tests {
         let table = crate::family_table::FamilyTable::create(&blank, &ledger).unwrap();
         let outbox = folder.join("outbox");
         let name = copy_campaign(table.ledger().unwrap(), &outbox).unwrap();
-        assert_eq!(name, "vale.family");
+        assert_eq!(name, "vale.cosm");
         let campaigns = folder.join("campaigns");
-        assert_eq!(copy_in(&outbox, &name, &campaigns).unwrap(), "vale.family");
+        assert_eq!(copy_in(&outbox, &name, &campaigns).unwrap(), "vale.cosm");
         assert_eq!(
             copy_in(&outbox, &name, &campaigns).unwrap(),
-            "vale (2).family"
+            "vale (2).cosm"
         );
-        std::fs::write(outbox.join("junk.family"), b"junk").unwrap();
-        assert!(copy_in(&outbox, "junk.family", &campaigns).is_err());
-        assert!(!campaigns.join("junk.family").exists());
+        std::fs::write(outbox.join("junk.cosm"), b"junk").unwrap();
+        assert!(copy_in(&outbox, "junk.cosm", &campaigns).is_err());
+        assert!(!campaigns.join("junk.cosm").exists());
         std::fs::remove_dir_all(folder).unwrap();
     }
 }

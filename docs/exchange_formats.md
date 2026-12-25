@@ -13,7 +13,7 @@ is `crates/isocosm-native/src/portable.rs` and its `portable/` modules for
 | `.vox` | ground and buildings as MagicaVoxel models | yes | yes |
 | `.chronicle` | a creature's identity and deeds | yes | yes |
 | `.glb` | a character's look as a binary glTF 2.0 model | yes | no |
-| `.family` | a whole campaign | yes | yes |
+| `.cosm` | a whole campaign | yes | yes |
 
 Space is the same in every file that carries cells: +x east, +y up, +z south,
 right-handed, one cell a foot (304,800 micrometres) on a side.
@@ -130,11 +130,14 @@ vertex's colour slot), one skin, and one material with `metallicFactor` 0 and
 `roughnessFactor` 1. Positions are in the body's own voxel units. It carries
 the character's look only: no sheet, history or identity.
 
-## `.family`
+## `.cosm`
 
-A whole campaign: the ledger the table keeps, written by
-`crates/isonetry/src/family.rs`. It is the campaign's own save file moved as it
-is, not an exchange format for other programs.
+A saved Cosmograph world. The tabletop's campaign is one: the ledger the table
+keeps, written by `crates/isonetry/src/family.rs`, with its earlier turns in a
+`.cosm.history` file beside it. It is the campaign's own save file moved as it
+is, not an exchange format for other programs. Campaigns saved before
+2026-12-24 end in `.family`; the app renames one, with its history, the first
+time it is opened.
 
 ## What does not travel yet
 

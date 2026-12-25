@@ -21,9 +21,10 @@ in a small campaign to sixty-four in a large one.
 
 Campaigns are saved as you play, in
 `~/Library/Application Support/Isocosm/campaigns`, or in a `campaigns` folder
-beside where you start the app if there is one. A campaign is its `.family`
-file and the `.family.history` file beside it: copy both, or use **Files** to
-save the whole campaign as one.
+beside where you start the app if there is one. A campaign is its `.cosm`
+file and the `.cosm.history` file beside it: copy both, or use **Files** to
+save the whole campaign as one. A campaign from an earlier version ends in
+`.family` and is renamed the first time you open it.
 **Rename** and **Put away** sit under each campaign; putting one away moves it
 to a `put away` folder beside the others, and it can be brought back.
 

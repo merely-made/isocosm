@@ -14,6 +14,8 @@ const WHOLE_FILE_FORMAT: u16 = 1;
 const APPENDED_FORMAT: u16 = 2;
 const MOST_RECORDS_BETWEEN_CHECKPOINTS: usize = 4_096;
 pub const DEFAULT_MAX_LEDGER_BYTES: usize = 64 * 1_048_576;
+pub const LOCK_ENDING: &str = ".lock";
+pub const HISTORY_ENDING: &str = ".history";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FamilyLedgerLimits {
@@ -134,7 +136,7 @@ impl FileLedger {
             .file_name()
             .ok_or("family ledger path has no file name")?
             .to_os_string();
-        lock_name.push(".family-lock");
+        lock_name.push(LOCK_ENDING);
         let lock_path = path.with_file_name(lock_name);
         let lock = OpenOptions::new()
             .create(true)
@@ -229,7 +231,7 @@ impl FileLedger {
 
     fn history_path(&self) -> PathBuf {
         let mut name = self.path.file_name().unwrap_or_default().to_os_string();
-        name.push(".history");
+        name.push(HISTORY_ENDING);
         self.path.with_file_name(name)
     }
 
