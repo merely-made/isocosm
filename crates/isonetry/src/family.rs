@@ -16,6 +16,8 @@ pub use journal::FamilyLimits;
 mod ledger;
 use ledger::DurableState;
 pub use ledger::{DEFAULT_MAX_LEDGER_BYTES, FamilyLedgerLimits, HISTORY_ENDING, LOCK_ENDING};
+mod carry;
+pub use carry::{ChainPoint, KeptPlay, found_from, go_on_from, session_of, world_from};
 mod durable;
 mod handoff;
 mod wire;
@@ -530,6 +532,10 @@ mod tests;
 #[cfg(test)]
 #[path = "family/durable_tests.rs"]
 mod durable_tests;
+
+#[cfg(test)]
+#[path = "family/carry_tests.rs"]
+mod carry_tests;
 
 #[cfg(test)]
 #[path = "family/size_tests.rs"]

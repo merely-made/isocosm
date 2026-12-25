@@ -65,6 +65,7 @@ pub(crate) fn init(
 ) -> Init<UiState, Logic> {
     let mut app = app.borrow_mut();
     app.family_wake = Some(wake.clone());
+    app.devices.start(wake.callback());
     let mut ui = UiState::default();
     ui.appearance = app.pack_appearance.clone();
     let hosting = matches!(app.net_intent, None | Some(NetIntent::Host));

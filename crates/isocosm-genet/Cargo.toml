@@ -27,6 +27,10 @@ cosmograph = { workspace = true }
 cosmograph-host = { path = "../../cosmograph-host" }
 cosmograph-overlay = { workspace = true }
 isocosm-views = { workspace = true }
+campaign-sharing = { path = "../campaign-sharing" }
+community-list = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
+domain-store = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
+gethostname = "1"
 isonetry = { workspace = true, features = ["family-net", "campaign-p2p-net"] }
 gemot = { workspace = true }
 mooting = { workspace = true }
@@ -37,7 +41,7 @@ ostiary = "0.0.1"
 castellan-client = { git = "https://github.com/merely-made/dramatis.git", branch = "main", default-features = false, features = ["client"] }
 personae = { workspace = true }
 insigne = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
-uuid = "1"
+uuid = { version = "1", features = ["v4"] }
 base64 = ">=0.22.1"
 flate2 = "1"
 transport = { workspace = true }
@@ -60,6 +64,11 @@ genet-scripted-dom = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }
 muniment = { workspace = true, features = ["redb"] }
+
+[features]
+# Puts a second device of the same person inside the application, with a
+# stand-in for Djinn, so that scenarios can show play going between the two.
+rehearsal = ["domain-store/test-support"]
 
 [dev-dependencies]
 graphshell-host = { git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["test-signer"] }

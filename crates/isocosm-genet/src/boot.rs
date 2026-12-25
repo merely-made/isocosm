@@ -65,6 +65,16 @@ pub(crate) fn campaign_folder() -> PathBuf {
     documents().map_or(here, |documents| documents.join("Isocosm"))
 }
 
+/// What belongs to this device alone, apart from a documents folder that may
+/// itself be copied between a person's devices.
+pub(crate) fn device_folder() -> PathBuf {
+    let campaigns = campaign_folder();
+    if campaigns.is_relative() {
+        return campaigns;
+    }
+    app_folder("Isocosm", "isocosm").unwrap_or(campaigns)
+}
+
 fn gather_campaigns() {
     let kept = campaign_folder();
     let earlier = app_folder("Isocosm", "isocosm").map(|folder| folder.join("campaigns"));
@@ -130,6 +140,7 @@ impl App {
             family_host_net: None,
             family_guest: None,
             sharing: Default::default(),
+            devices: Default::default(),
             pack_appearance: Rc::new(pack_appearance),
             generation_tape: EntropyTape::from_seed(seed),
         }

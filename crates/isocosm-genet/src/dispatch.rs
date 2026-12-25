@@ -4,6 +4,7 @@ impl App {
     pub(crate) fn after_dispatch(&mut self, ctx: &mut Ctx<'_>) {
         self.pump_files(ctx);
         self.pump_tables(ctx);
+        self.pump_devices(ctx);
         self.pump_files(ctx);
     }
 

@@ -1,0 +1,103 @@
+log nothing is shared until the person asks
+settle 30
+assert snap screen == start
+click .start-name
+settle 4
+type Thornwick
+settle 4
+click role:button Make campaign
+settle 60
+wait 600
+assert snap screen == map
+click role:button Campaigns
+settle 20
+assert snap screen == start
+assert snap devices == none
+capture 01-this-device-only
+
+log a campaign made on the laptop arrives
+elsewhere on
+elsewhere make Vale
+click role:button Get campaigns from my other devices
+settle 10
+elsewhere level Vale
+wait 4000
+settle 10
+assert snap devices == Vale: On all your devices.
+capture 02-vale-arrived
+
+log a campaign from here goes to the laptop
+click role:button Keep Thornwick on all my devices
+settle 10
+elsewhere level Thornwick
+elsewhere play Thornwick
+elsewhere level Thornwick
+
+log it is open on the laptop, and opening it here is warned of once
+elsewhere open Vale
+wait 8000
+settle 10
+capture 03-open-on-the-laptop
+click role:button Open Vale
+settle 10
+assert snap screen == start
+assert snap status == Open on Laptop. Playing now as well makes two versions. Open it again if you want that.
+elsewhere close
+wait 8000
+settle 10
+
+log played here, it goes on there
+click role:button Open Vale
+settle 60
+wait 600
+assert snap screen == map
+click .map-name-field
+settle 4
+type Wren
+click role:button Choose a spot
+settle 4
+tap 0 0
+settle 30
+wait 300
+assert snap people == 1
+click role:button Campaigns
+settle 20
+elsewhere level Vale
+
+log both play while the laptop is away
+elsewhere off
+elsewhere play Vale
+click role:button Open Vale
+settle 60
+wait 600
+click .map-name-field
+settle 4
+type Old Tam
+click role:button Choose a spot
+settle 4
+tap 6 4
+settle 30
+wait 300
+assert snap people == 2
+click role:button Campaigns
+settle 20
+elsewhere on
+elsewhere apart Vale
+wait 8000
+settle 10
+capture 04-two-versions
+assert snap devices == Vale: Played on in more than one place. Choose which to go on with. None is lost.; Thornwick: On all your devices.
+
+log the laptop's becomes a campaign of its own and this one goes on
+click role:button Keep as its own campaign Vale, Laptop. Played just now
+settle 10
+wait 9000
+settle 10
+capture 05-each-its-own
+elsewhere level Vale
+elsewhere level Vale from Laptop
+click role:button Open Vale
+settle 60
+wait 600
+assert snap people == 2
+capture 06-vale-goes-on

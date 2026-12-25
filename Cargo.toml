@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/campaign-records",
+    "crates/campaign-sharing",
     "crates/isocosm-core",
     "crates/isocosm-campaign",
     "crates/isocosm-views",
@@ -9,7 +11,7 @@ members = [
     "crates/isocosm-system",
     "crates/isocosm-native",
 ]
-exclude = ["cosmograph-host", "mesocosm", "eponym", "shared/cosmograph", "shared/cosmograph-overlay", "shared/wing-functions", "shared/wing-formats", "shared/wing-integration", "shared/wing-glyphs", "shared/isometer", "shared/isomere"]
+exclude = ["crates/campaign-records/authority-guest", "cosmograph-host", "mesocosm", "eponym", "shared/cosmograph", "shared/cosmograph-overlay", "shared/wing-functions", "shared/wing-formats", "shared/wing-integration", "shared/wing-glyphs", "shared/isometer", "shared/isomere"]
 
 [profile.dev.package.isocosm-genet]
 opt-level = 2
@@ -98,6 +100,15 @@ muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main"
 layout-dom-api = { git = "https://github.com/merely-made/genet.git", branch = "main", version = ">=0.1.1" }
 genet-scripted-dom = { git = "https://github.com/merely-made/genet.git", branch = "main", version = ">=0.1.2" }
 document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
+errand = { git = "https://github.com/merely-made/errand.git", branch = "main" }
+finger-protocol = { git = "https://github.com/merely-made/errand.git", branch = "main" }
+gemini-protocol = { git = "https://github.com/merely-made/errand.git", branch = "main" }
+gopher-protocol = { git = "https://github.com/merely-made/errand.git", branch = "main" }
+guppy-protocol = { git = "https://github.com/merely-made/errand.git", branch = "main" }
+misfin = { git = "https://github.com/merely-made/errand.git", branch = "main" }
+nex-protocol = { git = "https://github.com/merely-made/errand.git", branch = "main" }
+scroll-protocol = { git = "https://github.com/merely-made/errand.git", branch = "main" }
+spartan-protocol = { git = "https://github.com/merely-made/errand.git", branch = "main" }
 # house patches --from https://github.com/merely-made/mere.git
 oxjsonld = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 oxrdf = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }

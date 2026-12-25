@@ -9902,6 +9902,14 @@ summary = "The projection a view uses is a setting; the camera determines neithe
 draws_on = ["382", "orthographic-voxel-presentation D1", "presentation.1"]
 amends = ["orthographic-voxel-presentation D1"]
 
+[decisions."own-devices D1"]
+title = "personal saves join the shared `worlds` domain and start fresh (2026-12-23), new"
+source = "design_docs/2026-12-25_own_devices_plan.md"
+area = "Host and network"
+summary = "A person's own campaigns are shared between their devices through the `worlds` domain; campaigns already on disk stay as they are until asked for."
+draws_on = ["1436", "1438"]
+plans = ["own-devices"]
+
 [decisions."place-graph-engine D1"]
 title = "many projections of one store (2026-10-28), applies 18"
 source = "mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md"

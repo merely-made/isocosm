@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use super::{AcceptedRecord, Checkpoint};
 
 const WHOLE_FILE_FORMAT: u16 = 1;
-const APPENDED_FORMAT: u16 = 2;
+pub(super) const APPENDED_FORMAT: u16 = 2;
 const MOST_RECORDS_BETWEEN_CHECKPOINTS: usize = 4_096;
 pub const DEFAULT_MAX_LEDGER_BYTES: usize = 64 * 1_048_576;
 pub const LOCK_ENDING: &str = ".lock";
@@ -31,13 +31,13 @@ impl Default for FamilyLedgerLimits {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-struct LedgerHead {
-    format: u16,
-    checkpoint: Checkpoint,
+pub(super) struct LedgerHead {
+    pub format: u16,
+    pub checkpoint: Checkpoint,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     compacted: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    records: Vec<AcceptedRecord>,
+    pub records: Vec<AcceptedRecord>,
 }
 
 #[derive(Clone, Debug)]
@@ -128,7 +128,7 @@ impl FileLedger {
         ))
     }
 
-    fn lock(path: PathBuf, limits: FamilyLedgerLimits) -> Result<Self, String> {
+    pub(super) fn lock(path: PathBuf, limits: FamilyLedgerLimits) -> Result<Self, String> {
         if limits.max_bytes == 0 {
             return Err("family ledger byte limit must be nonzero".into());
         }
@@ -172,7 +172,7 @@ impl FileLedger {
         self.fail_confirmation_once = true;
     }
 
-    fn replace(
+    pub(super) fn replace(
         &mut self,
         checkpoint: Checkpoint,
         compacted: bool,
@@ -198,8 +198,15 @@ impl FileLedger {
 
     fn append(&mut self, record: &AcceptedRecord) -> Result<(), String> {
         self.ensure_confirmed()?;
-        let bytes = line(record)?;
-        let published = append_durable(&self.path, &bytes);
+        self.extend(&line(record)?)
+    }
+
+    pub(super) fn extend(&mut self, bytes: &[u8]) -> Result<(), String> {
+        self.ensure_confirmed()?;
+        if !self.appendable {
+            return Err("this campaign was saved by an earlier build; open it once first".into());
+        }
+        let published = append_durable(&self.path, bytes);
         self.settle(published)?;
         self.appended_bytes += bytes.len();
         Ok(())
@@ -229,10 +236,27 @@ impl FileLedger {
         }
     }
 
-    fn history_path(&self) -> PathBuf {
-        let mut name = self.path.file_name().unwrap_or_default().to_os_string();
-        name.push(HISTORY_ENDING);
-        self.path.with_file_name(name)
+    /// Adds every record the file holds to its history, before it is replaced.
+    pub(super) fn retire(&self) -> Result<(), String> {
+        let bytes = std::fs::read(&self.path).map_err(|error| error.to_string())?;
+        let head_end = bytes
+            .iter()
+            .position(|&byte| byte == b'\n')
+            .map_or(bytes.len(), |at| at + 1);
+        self.add_to_history(&bytes[head_end..])
+    }
+
+    fn add_to_history(&self, retired: &[u8]) -> Result<(), String> {
+        let mut file = OpenOptions::new()
+            .create(true)
+            .read(true)
+            .append(true)
+            .open(history_path(&self.path))
+            .map_err(|error| error.to_string())?;
+        file.write_all(b"\n")
+            .and_then(|()| file.write_all(retired))
+            .and_then(|()| file.sync_all())
+            .map_err(|error| format!("family ledger history was not written: {error}"))
     }
 
     fn checkpoint_due(&self, records: usize) -> bool {
@@ -242,13 +266,48 @@ impl FileLedger {
     }
 }
 
-fn line(value: &impl Serialize) -> Result<Vec<u8>, String> {
+pub(super) fn history_path(path: &Path) -> PathBuf {
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push(HISTORY_ENDING);
+    path.with_file_name(name)
+}
+
+/// The retired records that lead to a file's checkpoint, oldest first, with
+/// their lines. A history can also hold play that was set aside, so each is
+/// found by the digest that follows it.
+pub(super) fn retired(
+    path: &Path,
+    checkpoint: &Checkpoint,
+) -> Result<Vec<(AcceptedRecord, Vec<u8>)>, String> {
+    let history = history_path(path);
+    if checkpoint.sequence == 0 || !history.exists() {
+        return Ok(Vec::new());
+    }
+    let bytes = std::fs::read(history).map_err(|error| error.to_string())?;
+    let lines = bytes.split_inclusive(|&byte| byte == b'\n');
+    let mut held: BTreeMap<String, (AcceptedRecord, &[u8])> = lines
+        .filter_map(|text| {
+            let record: AcceptedRecord = serde_json::from_slice(text).ok()?;
+            Some((record.digest.clone(), (record, text)))
+        })
+        .collect();
+    let mut chain = Vec::new();
+    let mut digest = checkpoint.parent_digest.clone();
+    while let Some((record, text)) = held.remove(&digest) {
+        digest.clone_from(&record.parent_digest);
+        chain.push((record, text.to_vec()));
+    }
+    chain.reverse();
+    Ok(chain)
+}
+
+pub(super) fn line(value: &impl Serialize) -> Result<Vec<u8>, String> {
     let mut bytes = serde_json::to_vec(value).map_err(|error| error.to_string())?;
     bytes.push(b'\n');
     Ok(bytes)
 }
 
-fn read_lines(bytes: &[u8]) -> Result<Vec<AcceptedRecord>, String> {
+pub(super) fn read_lines(bytes: &[u8]) -> Result<Vec<AcceptedRecord>, String> {
     bytes
         .split(|&byte| byte == b'\n')
         .filter(|line| !line.is_empty())
@@ -304,17 +363,7 @@ impl DurableState {
         for record in &self.snapshot.records {
             retired.extend(line(record)?);
         }
-        let history = self.storage.history_path();
-        let mut file = OpenOptions::new()
-            .create(true)
-            .read(true)
-            .append(true)
-            .open(history)
-            .map_err(|error| error.to_string())?;
-        file.write_all(b"\n")
-            .and_then(|()| file.write_all(&retired))
-            .and_then(|()| file.sync_all())
-            .map_err(|error| format!("family ledger history was not written: {error}"))?;
+        self.storage.add_to_history(&retired)?;
         self.storage.replace(checkpoint.clone(), true, &[])?;
         self.snapshot = LedgerSnapshot {
             checkpoint,
@@ -337,17 +386,16 @@ impl DurableState {
         }
         let mut suffix = Vec::new();
         if sequence < anchor {
-            let bytes = std::fs::read(self.storage.history_path()).map_err(|_| outside())?;
-            let retired: BTreeMap<u64, AcceptedRecord> = bytes
-                .split(|&byte| byte == b'\n')
-                .filter_map(|line| serde_json::from_slice::<AcceptedRecord>(line).ok())
-                .filter(|record| record.sequence > sequence && record.sequence <= anchor)
-                .map(|record| (record.sequence, record))
+            let retired = retired(&self.storage.path, &self.snapshot.checkpoint)?;
+            let retired: Vec<_> = retired
+                .into_iter()
+                .map(|(record, _)| record)
+                .filter(|record| record.sequence > sequence)
                 .collect();
             if retired.len() as u64 != anchor - sequence {
                 return Err(outside());
             }
-            suffix.extend(retired.into_values());
+            suffix.extend(retired);
         }
         suffix.extend(
             self.snapshot

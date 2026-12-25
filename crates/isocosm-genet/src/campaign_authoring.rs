@@ -31,6 +31,9 @@ pub(crate) use window::published_table_cards;
 #[path = "campaign_governance_review.rs"]
 mod governance;
 use governance::{RecognitionFiles, ReviewedRule};
+#[path = "campaign_communities.rs"]
+mod communities;
+pub(crate) use communities::Communities;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -132,6 +135,7 @@ pub(crate) struct AuthoringOptions {
     cut: Option<(MootMembershipAction, PathBuf)>,
     recognition: Option<RecognitionFiles>,
     rule: Option<ReviewedRule>,
+    communities: Option<Communities>,
 }
 
 impl AuthoringOptions {
@@ -205,6 +209,7 @@ impl AuthoringOptions {
                 proposal_log: directory.join(paths.proposal_log),
             }),
             rule: None,
+            communities: None,
         })
     }
 
@@ -370,6 +375,9 @@ impl AuthoringOptions {
             recognition_error: None,
             next_review: None,
             pending_rule: self.rule,
+            groups: groups.into_iter().map(|((id, _), group)| (id, group)).collect(),
+            communities: self.communities,
+            next_listing: None,
         })
     }
 }
@@ -392,6 +400,9 @@ pub(crate) struct AuthoringPort {
     recognition_error: Option<String>,
     next_review: Option<Instant>,
     pending_rule: Option<ReviewedRule>,
+    groups: Vec<([u8; 32], MootGroupFileStore)>,
+    communities: Option<Communities>,
+    next_listing: Option<Instant>,
 }
 
 impl AuthoringPort {

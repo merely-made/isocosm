@@ -1,4 +1,7 @@
 use crate::{UiChild, UiState};
+mod devices;
+pub use devices::{Shared, Version};
+
 use cambium::{TextInput, caret_text_field, clickable, el, lens, text};
 
 pub(crate) const CSS: &str = r#"
@@ -17,6 +20,7 @@ pub(crate) const CSS: &str = r#"
 .start-small { font-size: 12px; color: #aeb8cf; background-color: transparent; border: 1px solid #2c3347; border-radius: 3px; padding: 3px 9px; cursor: pointer; }
 .start-manage { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 12px; }
 .start-saved { font-size: 11px; color: #8a90a0; margin-top: 3px; }
+.start-devices { font-size: 12px; color: #aeb8cf; margin: -2px 0 8px; }
 .start-name { display: flex; align-items: center; min-height: 32px; padding: 5px 9px; background-color: #232734; border: 1px solid #343c52; border-radius: 3px; }
 .start-name [role="textbox"] { flex: 1; color: #e8ebf2; background-color: transparent; border: 0; font-size: 14px; }
 .start-status { font-size: 13px; color: #d6b36a; margin-top: 14px; min-height: 18px; }
@@ -36,6 +40,8 @@ pub struct SavedCampaign {
     pub file: String,
     pub saved: String,
     pub away: bool,
+    /// Set when the campaign is kept on all the person's devices.
+    pub shared: Option<Shared>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -45,11 +51,17 @@ pub enum StartRequest {
         edition: String,
         land: usize,
         regions: [u32; 2],
+        everywhere: bool,
     },
     Open(String),
     Rename { file: String, name: String },
     PutAway(String),
     BringBack(String),
+    KeepEverywhere(String),
+    GoOnWith { session: String, version: Version },
+    KeepApart { session: String, name: String, version: Version },
+    /// Whether this device takes part in keeping campaigns level.
+    Devices(bool),
     Join,
 }
 
@@ -60,6 +72,12 @@ pub struct StartScreen {
     pub lands: Vec<String>,
     pub worlds: Vec<String>,
     pub request: Option<StartRequest>,
+    /// Shared campaigns this device has no file of yet.
+    pub coming: Vec<(String, Shared)>,
+    pub devices_on: bool,
+    pub devices_trouble: Option<String>,
+    everywhere: Option<bool>,
+    warned: Option<String>,
     renaming: Option<String>,
     showing_away: bool,
     name: TextInput,
@@ -113,6 +131,7 @@ impl UiState {
             edition,
             land: start.land,
             regions: SIZES[start.size % SIZES.len()].1,
+            everywhere: start.keeps_everywhere(),
         });
     }
 }
@@ -208,12 +227,15 @@ fn manage(start: &StartScreen, campaign: &SavedCampaign) -> Vec<UiChild> {
         return vec![crate::fields::field(RENAME, "New name"), row(buttons)];
     }
     let held = campaign.clone();
-    vec![row(vec![
+    let keep = campaign.shared.is_none().then(|| devices::keep(campaign));
+    let mut buttons = vec![
         small("Rename", format!("Rename {name}"), move |ui| ui.begin_rename(&held)),
         small("Put away", format!("Put away {name}"), move |ui| {
             ui.ask_start(StartRequest::PutAway(file.clone()));
         }),
-    ])]
+    ];
+    buttons.extend(keep);
+    vec![row(buttons)]
 }
 
 fn row(children: Vec<UiChild>) -> UiChild {
@@ -251,6 +273,7 @@ fn choice(label: &'static str, request: StartRequest) -> UiChild {
 fn saved(campaign: &SavedCampaign) -> UiChild {
     let file = campaign.file.clone();
     let name = campaign.name.clone();
+    let warning = campaign.shared.as_ref().and_then(|shared| shared.warning.clone());
     Box::new(clickable(
         el(
             "button",
@@ -263,10 +286,7 @@ fn saved(campaign: &SavedCampaign) -> UiChild {
         .attr("class", "start-campaign")
         .attr("aria-label", format!("Open {name}")),
         move |ui: &mut UiState, _| {
-            ui.status = format!("Opening {name}…");
-            if let Some(start) = &mut ui.start {
-                start.request = Some(StartRequest::Open(file.clone()));
-            }
+            ui.open_campaign(&name, &file, warning.as_deref());
         },
     ))
 }
@@ -284,8 +304,10 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
     }
     for campaign in near {
         held.push(saved(campaign));
+        held.extend(devices::about(campaign));
         held.extend(manage(start, campaign));
     }
+    held.extend(devices::rest(start));
     if !away.is_empty() {
         let label = if start.showing_away {
             "Hide campaigns put away"
@@ -338,6 +360,11 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
             start.size = index;
         }));
     }
+    make.push(line("start-label", "Where to keep it"));
+    let places = ["This device only", "All my devices"].into_iter();
+    make.push(choices(places, usize::from(start.keeps_everywhere()), |start, index| {
+        start.everywhere = Some(index == 1);
+    }));
     make.push(go("Make campaign", UiState::create_campaign));
     make.push(line("start-status", ui.status.clone()));
     let columns = (

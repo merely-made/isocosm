@@ -14,6 +14,9 @@ impl UiState {
             ("side", format!("{:?}", self.table_map.side)),
             ("following", yes(self.table_map.follow)),
         ];
+        if let Some(start) = &self.start {
+            read.push(("devices", start.devices_said()));
+        }
         let Some(shown) = &self.table_map.shown else {
             return read;
         };

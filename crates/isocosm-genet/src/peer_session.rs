@@ -107,7 +107,13 @@ pub(crate) fn start(app: &mut App, ui: &mut UiState) {
         .family_table
         .as_ref()
         .map(crate::family_table::FamilyTable::sequence);
-    let authoring = match authoring_options() {
+    let listed = |mut options: Option<AuthoringOptions>| {
+        if let Some(options) = &mut options {
+            options.list_community(&crate::boot::device_folder(), wake.clone())?;
+        }
+        Ok(options)
+    };
+    let authoring = match authoring_options().and_then(listed) {
         Ok(options) => options,
         Err(error) => {
             ui.status = format!("Campaign authoring setup refused: {error}");

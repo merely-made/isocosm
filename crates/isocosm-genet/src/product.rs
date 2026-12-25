@@ -54,12 +54,16 @@ impl Product for Isocosm {
 
     fn after_wake(&mut self, ctx: &mut Ctx<'_>) {
         let mut app = self.0.borrow_mut();
-        if app.family_table.is_some() || app.family_guest.is_some() {
+        let shown = app.family_table.is_some() || app.family_guest.is_some();
+        if shown || app.devices.changed() {
             app.after_dispatch(ctx);
         }
     }
 
     fn close_request(&mut self, _ctx: &mut Ctx<'_>, _request: CloseRequest) -> CloseDisposition {
+        let mut app = self.0.borrow_mut();
+        app.family_table = None;
+        app.devices.stop();
         CloseDisposition::Exit
     }
 

@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 use gemot::moot::MootStoreFile;
 use isonetry::{
@@ -9,7 +10,8 @@ use mooting::RecognitionPolicy;
 use muniment::RedbBackend;
 use serde::Deserialize;
 
-use super::{id, AuthoringPort};
+use super::communities::recognised;
+use super::{AuthoringPort, id, now_ms};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -133,6 +135,20 @@ impl AuthoringPort {
             .roster(rule.moot_id)
             .await
             .map_err(|error| error.to_string())?;
+        let now = Instant::now();
+        let due = self.next_listing.is_none_or(|next| next <= now);
+        if let Some(list) = self.communities.as_mut().filter(|_| due) {
+            self.next_listing = Some(now + Duration::from_secs(5));
+            let mut authors = Vec::new();
+            if let Some((_, group)) = self.groups.iter().find(|(id, _)| *id == rule.moot_id) {
+                let group = group.group().await.map_err(|error| error.to_string())?;
+                authors = group.member_snapshots();
+            }
+            let root = self.signer.master_public_key().to_bytes();
+            if let Some(note) = recognised(rule.moot_id, root, &roster, &authors, now_ms()) {
+                list.tell(note);
+            }
+        }
         let context = roster.recognition_context(rule.moot_id, rule.campaign_policy);
         self.session
             .reconcile_published_retractions_with_context(host, &context, votes)

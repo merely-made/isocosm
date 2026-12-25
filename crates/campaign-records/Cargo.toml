@@ -1,0 +1,22 @@
+[package]
+name = "campaign-records"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97.1"
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "A person's own campaigns as records of the worlds domain: written, merged, validated and followed from point to point."
+publish = false
+
+[dependencies]
+mere = { version = "0.1.0", git = "https://github.com/merely-made/mere.git", branch = "main", default-features = false }
+mere-records = { git = "https://github.com/merely-made/mere.git", branch = "main" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+mere-test-surface = { git = "https://github.com/merely-made/mere.git", branch = "main" }
+
+[lints]
+workspace = true

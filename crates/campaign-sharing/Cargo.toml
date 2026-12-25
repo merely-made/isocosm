@@ -1,0 +1,37 @@
+[package]
+name = "campaign-sharing"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97.1"
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Carries a person's own campaigns between their devices through Djinn, away from the window."
+publish = false
+
+[dependencies]
+campaign-records = { path = "../campaign-records" }
+cosmograph-host = { path = "../../cosmograph-host" }
+domain-store = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
+flate2 = "1"
+isonetry = { path = "../isonetry", default-features = false }
+ostiary = "0.0.1"
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.11"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+catchment = { git = "https://github.com/merely-made/mere.git", branch = "main" }
+dramatis-resident = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
+eidetic = { git = "https://github.com/merely-made/eidetic.git", branch = "main", features = ["pack-signing"] }
+mere-records = { git = "https://github.com/merely-made/mere.git", branch = "main" }
+mere-resident = { git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["in-process-custody", "test-fixtures"] }
+personae = { workspace = true }
+cosmograph = { workspace = true }
+domain-store = { git = "https://github.com/merely-made/graphshell.git", branch = "main", features = ["test-support"] }
+tempfile = "3"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[lints]
+workspace = true

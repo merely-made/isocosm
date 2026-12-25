@@ -158,6 +158,28 @@ impl FamilyTable {
         Ok(table)
     }
 
+    /// Founds a campaign of its own at `path` from where another one stands.
+    /// Friends and invitations stay with the one that went on.
+    pub(crate) fn found_apart(
+        path: &Path,
+        world: cosmograph_host::world::ReplicationSnapshot,
+    ) -> Result<(), String> {
+        let mut sections = world.save.sections;
+        let access = sections.get(ACCESS_SECTION).ok_or("the campaign does not say who sits at it")?;
+        let mut access: TableAccess =
+            serde_json::from_slice(access).map_err(|error| error.to_string())?;
+        access.peers.clear();
+        access.invitations.clear();
+        let access = serde_json::to_vec(&access).map_err(|error| error.to_string())?;
+        sections.insert(ACCESS_SECTION.to_owned(), access);
+        let session = Session::load(world.save.native, Execution::Grouped)?;
+        let world = World::with_sections(session, sections);
+        let session = SessionId(*uuid::Uuid::new_v4().as_bytes());
+        let limits = (FamilyLimits::default(), FamilyLedgerLimits::default());
+        let host = FamilyHost::create_file(path, session, world, limits.0, limits.1)?;
+        Self::from_host(host, true, false, None).map(drop)
+    }
+
     pub(crate) fn ledger(&self) -> Option<&Path> {
         self.ledger.as_deref()
     }

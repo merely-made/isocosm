@@ -8,16 +8,16 @@ use std::path::{Path, PathBuf};
 
 const PLAYED: &str = isocosm_core::table_files::WORLD_FILE;
 const EARLIER: &str = isocosm_core::table_files::EARLIER_WORLD_FILE;
-const AWAY: &str = "put away";
+pub(crate) const AWAY: &str = "put away";
 
-fn saved_campaigns() -> Vec<SavedCampaign> {
+pub(crate) fn saved_campaigns() -> Vec<SavedCampaign> {
     let folder = campaign_folder();
     let mut found = campaigns_in(&folder, false);
     found.extend(campaigns_in(&folder.join(AWAY), true));
     found
 }
 
-fn campaigns_in(folder: &Path, away: bool) -> Vec<SavedCampaign> {
+pub(crate) fn campaigns_in(folder: &Path, away: bool) -> Vec<SavedCampaign> {
     let Ok(entries) = std::fs::read_dir(folder) else {
         return Vec::new();
     };
@@ -32,6 +32,7 @@ fn campaigns_in(folder: &Path, away: bool) -> Vec<SavedCampaign> {
                 saved: since(changed),
                 file: path.to_str()?.to_owned(),
                 away,
+                shared: None,
             };
             Some((changed, saved))
         })
@@ -81,7 +82,7 @@ fn spoken(slug: &str) -> String {
     words.collect::<Vec<_>>().join(" ")
 }
 
-fn since(changed: std::time::SystemTime) -> String {
+pub(crate) fn since(changed: std::time::SystemTime) -> String {
     let minutes = changed.elapsed().map_or(0, |away| away.as_secs() / 60);
     match minutes {
         0 => "Played just now".into(),
@@ -143,13 +144,16 @@ impl App {
         let lands = Land::ALL.map(|land| land.label().to_owned()).to_vec();
         let worlds = Quickstart::carried().into_iter().map(|(name, _)| name).collect();
         let start = StartScreen::offering(saved_campaigns(), editions(), lands);
-        ui.start = Some(start.with_worlds(worlds));
+        let mut start = start.with_worlds(worlds);
+        self.devices.tell(&mut start);
+        ui.start = Some(start);
         ui.status.clear();
     }
 
     pub(crate) fn pump_start(&mut self, ctx: &mut Ctx<'_>) -> bool {
         if ctx.runner.state().leave_requested {
             self.close_table();
+            self.devices.follow(None);
             ctx.runner.update(|ui| {
                 ui.leave_requested = false;
                 ui.name_campaign(String::new());
@@ -173,27 +177,35 @@ impl App {
                 ui.status = done.unwrap_or_else(|problem| format!("Not possible: {problem}."));
                 if let Some(start) = &mut ui.start {
                     start.campaigns = saved_campaigns();
+                    self.devices.tell(start);
                 }
             });
             return true;
         }
+        if let Some(done) = request.as_ref().and_then(|asked| self.devices.answer(asked)) {
+            ctx.runner.update(|ui| {
+                ui.status = done.unwrap_or_else(|problem| format!("Not possible: {problem}."));
+            });
+            return true;
+        }
         let mut called = String::new();
+        let mut kept = None;
         let opened = match request {
-            None
-            | Some(
-                StartRequest::Rename { .. } | StartRequest::PutAway(_) | StartRequest::BringBack(_),
-            ) => return true,
+
             Some(StartRequest::Join) => {
                 self.begin_joining(ctx);
                 return true;
             },
             Some(StartRequest::Open(file)) => {
                 called = campaign_name(Path::new(&file));
-                crate::exchange::adopted(Path::new(&file))
-                    .and_then(|file| FamilyTable::open(&file))
+                crate::exchange::adopted(Path::new(&file)).and_then(|file| {
+                    self.devices.follow(Some(&file));
+                    FamilyTable::open(&file)
+                })
             },
-            Some(StartRequest::Create { name, edition, land, regions }) => {
+            Some(StartRequest::Create { name, edition, land, regions, everywhere }) => {
                 called.clone_from(&name);
+                kept = everywhere.then(|| family_path(&name));
                 let seed = self.generation_tape.draw();
                 let made = land.checked_sub(Land::ALL.len());
                 let made = made.and_then(|index| Quickstart::carried().into_iter().nth(index));
@@ -226,7 +238,10 @@ impl App {
                     }
                 })
             },
+            Some(_) | None => return true,
         };
+        let kept = kept.filter(|_| opened.is_ok());
+        let refused = kept.and_then(|path| self.devices.keep(&path).err());
         let shown = opened.and_then(|mut table| Ok((table.projections()?, table)));
         ctx.runner.update(|ui| match shown {
             Ok((projections, table)) => {
@@ -235,7 +250,7 @@ impl App {
                 ui.net_mode = NetMode::Remote;
                 ui.name_campaign(called);
                 ui.set_vtt_projections(projections);
-                ui.status.clear();
+                ui.status = refused.unwrap_or_default();
             },
             Err(error) => ui.status = format!("That campaign did not open: {error}"),
         });

@@ -44,6 +44,22 @@ fn declaration(hosting: bool, records: bool) -> AppDeclaration {
     }
 }
 
+/// What keeping campaigns on all of a person's devices asks of Djinn, with
+/// what hosting a table asks, so that one yes covers both.
+pub(crate) fn for_devices() -> AppDeclaration {
+    let mut declared = declaration(true, false);
+    declared.routes.extend(["reservoir", "mere/worlds"].map(NamePattern::exact));
+    declared
+}
+
+/// What listing a campaign's community asks of Djinn, with what this
+/// application asks already.
+pub(crate) fn for_communities() -> AppDeclaration {
+    let mut declared = for_devices();
+    declared.routes.push(NamePattern::exact("mere/communities"));
+    declared
+}
+
 const CLOSED: &str = "Playing with friends uses your Djinn identity. Open Djinn, unlock it, and try again.";
 const ASKING: &str =
     "Djinn has to let Isocosm use your identity. Say yes in Djinn, then try again.";

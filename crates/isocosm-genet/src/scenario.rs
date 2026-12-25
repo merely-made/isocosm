@@ -4,6 +4,9 @@ use taproot::{ProbeSnapshot, Selector};
 
 use crate::{Ctx, Logic, UiChild, UiState, hooks, product};
 
+#[cfg(feature = "rehearsal")]
+pub(crate) mod elsewhere;
+
 const PREFIX: &str = "ISOCOSM";
 
 pub(crate) struct Table;
@@ -62,6 +65,8 @@ impl mandrake::Product for Table {
     ) -> Result<(), String> {
         let (verb, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
         match verb {
+            #[cfg(feature = "rehearsal")]
+            "elsewhere" => elsewhere::step(rest),
             "type" => {
                 let slot = hooks::focused_text(ctx.runner).ok_or("nothing is ready for typing")?;
                 ctx.runner.update(|ui| (slot.get_mut)(ui).insert_str(rest));

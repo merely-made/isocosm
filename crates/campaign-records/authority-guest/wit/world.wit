@@ -1,0 +1,1237 @@
+package mere:script@0.1.0;
+
+interface log {
+    log: func(message: string);
+}
+
+interface caps {
+    granted: func() -> list<string>;
+}
+
+interface net {
+    record request {
+        url: string,
+    }
+    record response {
+        status: u32,
+        content-type: option<string>,
+        body: string,
+    }
+    fetch: async func(req: request) -> result<response, string>;
+}
+
+interface document {
+    type node-id = u64;
+
+    record block {
+        kind: string,
+        text: string,
+    }
+
+    record view-node {
+        id: node-id,
+        parent: option<node-id>,
+        kind: string,
+        text: string,
+        content-hash: u64,
+    }
+
+    record document-view {
+        revision: u64,
+        nodes: list<view-node>,
+    }
+
+    variant document-query {
+        whole-document,
+        subtree(node-id),
+    }
+
+    record event {
+        kind: string,
+        payload: string,
+    }
+
+    record set-text-args {
+        node: node-id,
+        text: string,
+    }
+    record insert-args {
+        reference: node-id,
+        new: block,
+    }
+    record append-args {
+        parent: node-id,
+        new: block,
+    }
+
+    variant mutation {
+        set-text(set-text-args),
+        remove(node-id),
+        insert-before(insert-args),
+        append-child(append-args),
+    }
+
+    record apply-batch {
+        expected-revision: u64,
+        changes: list<mutation>,
+    }
+
+    variant turn-error {
+        revision-conflict(u64),
+        unknown-node(node-id),
+        refused(string),
+    }
+}
+
+interface document-host {
+    use document.{document-view, document-query};
+    inspect: func(query: document-query) -> document-view;
+}
+
+interface actions {
+    record action-envelope {
+        name: string,
+        payload: string,
+    }
+    variant emit-error {
+        denied(string),
+        unknown(string),
+        malformed(string),
+    }
+    emit: func(action: action-envelope) -> result<_, emit-error>;
+}
+
+interface scenes {
+    record vec2 {
+        x: f32,
+        y: f32,
+    }
+    record size2 {
+        w: f32,
+        h: f32,
+    }
+    record rect {
+        origin: vec2,
+        size: size2,
+    }
+    record transform2 {
+        translate: vec2,
+        scale: f32,
+        rotate: f32,
+    }
+
+    record footprint-path {
+        points: list<vec2>,
+        width: f32,
+    }
+    variant footprint {
+        point,
+        circle(f32),
+        rect(size2),
+        polygon(list<vec2>),
+        path(footprint-path),
+    }
+
+    record source-ref {
+        adapter: string,
+        id: string,
+    }
+    variant representation {
+        glyph,
+        card,
+        snapshot,
+        live-pane,
+        open(string),
+    }
+
+    enum hold {
+        seeded,
+        anchored,
+        pinned,
+    }
+    record held-placement {
+        source: source-ref,
+        at: vec2,
+        hold: hold,
+    }
+    record honored-hold {
+        instance: u32,
+        placement: held-placement,
+    }
+
+    record nested-frame {
+        bounds: rect,
+        transform: transform2,
+    }
+    record flow-frame {
+        origin: vec2,
+        width: f32,
+    }
+    variant frame {
+        unbounded(vec2),
+        bounded(rect),
+        nested(nested-frame),
+        flow(flow-frame),
+    }
+    record scene-frame {
+        spec: frame,
+        space: u32,
+    }
+
+    record space {
+        parent: option<u32>,
+        transform: transform2,
+        name: option<string>,
+    }
+    record backdrop {
+        source: u32,
+        space: u32,
+        transform: transform2,
+        footprint: footprint,
+        kind: string,
+        visible: bool,
+        collidable: bool,
+    }
+    record projected-item {
+        source: u32,
+        space: u32,
+        transform: transform2,
+        footprint: footprint,
+        representation: representation,
+        layer: s16,
+        visible: bool,
+        hit: option<footprint>,
+        channels: list<tuple<string, f32>>,
+    }
+
+    enum relation-form {
+        stroke,
+        containment,
+        adjacency,
+        matrix-cell,
+        order,
+    }
+    enum link-stratum {
+        %resource,
+        surface,
+    }
+    record link-key {
+        stratum: link-stratum,
+        first: string,
+        second: string,
+    }
+    record link-marks {
+        forward: bool,
+        reverse: bool,
+        opposed: bool,
+    }
+    record routed-relation {
+        form: relation-form,
+        %from: u32,
+        to: u32,
+        space: u32,
+        points: list<vec2>,
+        kind: option<string>,
+        weight: option<f32>,
+        link-key: option<link-key>,
+        marks: link-marks,
+        strength: option<f32>,
+    }
+    record relation-constraint {
+        id: string,
+        %from: u32,
+        to: u32,
+        form: relation-form,
+    }
+    record relation-constraint-report {
+        constraint: relation-constraint,
+        honored: bool,
+        reason: string,
+    }
+
+    record region {
+        members: list<u32>,
+        space: u32,
+        contour: option<footprint>,
+        label: option<string>,
+        confidence: f32,
+    }
+
+    enum fold-direction {
+        outgoing,
+        incoming,
+    }
+    variant stand-in {
+        member(u32),
+        summary(option<string>),
+    }
+    record fold-descendants {
+        root: u32,
+        family: string,
+        direction: fold-direction,
+    }
+    variant fold-rule {
+        selection,
+        descendants(fold-descendants),
+    }
+    record boundary-bundle {
+        outside: u32,
+        direction: fold-direction,
+        family: option<string>,
+        count: u32,
+    }
+    record fold-boundary {
+        internal-relations: u32,
+        bundles: list<boundary-bundle>,
+    }
+    record fold {
+        members: list<u32>,
+        stand-in: stand-in,
+        rule: option<fold-rule>,
+        boundary: option<fold-boundary>,
+        label: option<string>,
+    }
+
+    record scene {
+        frame: option<scene-frame>,
+        sources: list<source-ref>,
+        spaces: list<space>,
+        backdrops: list<backdrop>,
+        items: list<projected-item>,
+        relations: list<routed-relation>,
+        relation-constraints: list<relation-constraint-report>,
+        arrangement-order: list<u32>,
+        regions: list<region>,
+        folds: list<fold>,
+        bounds: rect,
+        generation: u64,
+        unmet-holds: list<held-placement>,
+        honored-holds: list<honored-hold>,
+    }
+}
+
+interface scores {
+    use scenes.{vec2, size2, rect, footprint, source-ref, representation, held-placement, frame};
+
+    enum spiral-curve {
+        square-root,
+        linear,
+        quadratic,
+        logarithmic,
+    }
+    record spiral {
+        center: vec2,
+        spacing: f32,
+        angle-radians: f32,
+        curve: spiral-curve,
+    }
+    record grid {
+        origin: vec2,
+        cell: vec2,
+        columns: u32,
+        gap: f32,
+    }
+    record geographic {
+        origin: vec2,
+        units-per-coordinate: f32,
+        invert-y: bool,
+    }
+    record hulls {
+        origin: vec2,
+        units-per-coordinate: f32,
+        invert-y: bool,
+        bounds: rect,
+    }
+    record stack {
+        layer-gap: f32,
+        row-gap: f32,
+        center: vec2,
+    }
+
+    enum penrose-variant {
+        rhombus,
+        kite-dart,
+    }
+    variant depth {
+        auto,
+        explicit(u8),
+    }
+    enum unused-vertex-policy {
+        leave-empty,
+        clip-to-hull,
+        hide-tiling,
+    }
+    record penrose {
+        %variant: penrose-variant,
+        subdivision-count: depth,
+        unused-vertices: unused-vertex-policy,
+        center: vec2,
+        tile-scale: f32,
+    }
+
+    variant l-system-grammar {
+        hilbert,
+        koch,
+        dragon,
+        named(string),
+    }
+    record l-system {
+        grammar: l-system-grammar,
+        iteration-depth: depth,
+        origin: vec2,
+        size: f32,
+        rotation: f32,
+        reverse-order: bool,
+    }
+
+    enum timeline-fallback {
+        leave-in-place,
+        stack-below-origin,
+        stack-past-end,
+    }
+    record timeline {
+        origin: vec2,
+        axis-length: f32,
+        row-gap: f32,
+        fallback: timeline-fallback,
+    }
+    record kanban {
+        origin: vec2,
+        column-gap: f32,
+        row-gap: f32,
+        column-order: list<string>,
+        include-other-column: bool,
+    }
+
+    enum embedding-fallback {
+        leave-in-place,
+        collapse-to-origin,
+        ring-outside,
+    }
+    record embedded {
+        origin: vec2,
+        scale: f32,
+        rotation: f32,
+        fallback: embedding-fallback,
+    }
+
+    enum radial-angular-policy {
+        uniform,
+        weighted,
+        hash-sorted,
+    }
+    enum radial-unreachable-policy {
+        outer-ring,
+        center,
+        leave-in-place,
+    }
+    record radial {
+        center: vec2,
+        ring-spacing: f32,
+        angular-policy: radial-angular-policy,
+        rotation-offset: f32,
+        unreachable-policy: radial-unreachable-policy,
+    }
+
+    enum partition-form {
+        tiles,
+        rings,
+    }
+    record partition {
+        bounds: rect,
+        whole: option<f32>,
+        form: partition-form,
+        gap: f32,
+    }
+    record setscape {
+        bounds: rect,
+        sets: list<string>,
+    }
+    record mosaic {
+        origin: vec2,
+        unit-area: f32,
+        aspect: f32,
+        gap: f32,
+        header: f32,
+        group-order: list<string>,
+    }
+    record crystal {
+        origin: vec2,
+        tile: size2,
+        smallest-side: f32,
+        spacing: f32,
+    }
+
+    record table-heading {
+        position: u64,
+        level: u64,
+        label: string,
+        count: u64,
+    }
+    record table {
+        origin: vec2,
+        columns: list<f32>,
+        row-height: f32,
+        header: f32,
+        headings: list<table-heading>,
+    }
+    record custom-arrangement {
+        id: string,
+        config: string,
+    }
+
+    variant arrangement {
+        spiral(spiral),
+        grid(grid),
+        geographic(geographic),
+        hulls(hulls),
+        stack(stack),
+        penrose(penrose),
+        l-system(l-system),
+        timeline(timeline),
+        kanban(kanban),
+        embedded(embedded),
+        radial(radial),
+        partition(partition),
+        setscape(setscape),
+        mosaic(mosaic),
+        crystal(crystal),
+        table(table),
+        custom(custom-arrangement),
+    }
+
+    variant axis-value {
+        numeric(f64),
+        categorical(string),
+    }
+    record cell {
+        column: s32,
+        row: s32,
+    }
+    variant placement {
+        ordinal,
+        cell(cell),
+        coordinate(vec2),
+    }
+    record score-item {
+        source: source-ref,
+        ordinal: u32,
+        footprint: footprint,
+        representation: representation,
+        placement: placement,
+        layer: s16,
+        visible: bool,
+        axis: option<axis-value>,
+        embedding: option<vec2>,
+        weight: option<f32>,
+    }
+    record score {
+        version: u16,
+        arrangement: arrangement,
+        frame: option<frame>,
+        items: list<score-item>,
+        holds: list<held-placement>,
+        generation: u64,
+    }
+}
+
+interface sheets {
+    record point {
+        x: f32,
+        y: f32,
+    }
+    record quad {
+        control: point,
+        to: point,
+    }
+    record cubic {
+        first: point,
+        second: point,
+        to: point,
+    }
+    variant seg {
+        move(point),
+        line(point),
+        quad(quad),
+        cubic(cubic),
+        close,
+    }
+
+    enum fill-rule {
+        non-zero,
+        even-odd,
+    }
+    enum role {
+        ink,
+        accent,
+        muted,
+    }
+    record paint {
+        role: role,
+        alpha: f32,
+    }
+    enum cap {
+        butt,
+        round,
+        square,
+    }
+    enum join {
+        miter,
+        round,
+        bevel,
+    }
+    enum anchor {
+        start,
+        middle,
+        end,
+    }
+    enum face {
+        reading,
+        mono,
+    }
+
+    record fill {
+        path: list<seg>,
+        rule: fill-rule,
+        paint: paint,
+    }
+    record stroke {
+        path: list<seg>,
+        width: f32,
+        cap: cap,
+        join: join,
+        paint: paint,
+    }
+    record text {
+        x: f32,
+        y: f32,
+        size: f32,
+        text: string,
+        anchor: anchor,
+        face: face,
+        paint: paint,
+    }
+    variant op {
+        fill(fill),
+        stroke(stroke),
+        text(text),
+    }
+    record sheet {
+        width: f32,
+        height: f32,
+        ops: list<op>,
+    }
+}
+
+interface projections {
+    use scores.{score};
+
+    type envelope = list<u8>;
+
+    record content-hash {
+        a: u64,
+        b: u64,
+        c: u64,
+        d: u64,
+    }
+    record protocol-version {
+        major: u16,
+        minor: u16,
+    }
+    record engine-revision {
+        session: string,
+        cursor: u64,
+        digest: string,
+    }
+
+    variant failure {
+        revoked,
+        expired,
+        too-large(u64),
+        refused(string),
+        malformed(string),
+        disconnected(string),
+    }
+
+    record notice {
+        epoch: u64,
+        revision: u64,
+    }
+
+    record projection-request {
+        version: protocol-version,
+        session: string,
+        score: score,
+    }
+    record projection-offer {
+        label: string,
+        request: projection-request,
+    }
+    record endpoint-descriptor {
+        label: string,
+        projections: list<projection-offer>,
+    }
+
+    enum presentation-capability {
+        native-glyph,
+        portable-card,
+        image,
+        editable-text,
+    }
+    enum session-status {
+        live,
+        stale,
+        disconnected,
+        expired,
+        revoked,
+    }
+    record session-open {
+        version: protocol-version,
+        capabilities: list<presentation-capability>,
+    }
+    record session-opened {
+        version: protocol-version,
+        descriptor: endpoint-descriptor,
+        status: session-status,
+        expires-at-ms: option<u64>,
+    }
+
+    record projection-ask {
+        version: protocol-version,
+        score: score,
+    }
+
+    record resource-bytes {
+        address: content-hash,
+        bytes: list<u8>,
+    }
+    record resource-chunk {
+        address: content-hash,
+        offset: u64,
+        total-len: u64,
+        chunk: content-hash,
+        bytes: list<u8>,
+    }
+
+    record resume-ask {
+        epoch: u64,
+        revision: u64,
+        engine-revision: option<engine-revision>,
+    }
+    variant resume-reply {
+        current(notice),
+        diffs(list<envelope>),
+        keyframe(envelope),
+    }
+
+    record intent-call {
+        target: u32,
+        observed-epoch: u64,
+        observed-revision: u64,
+        intent: string,
+        payload: list<u8>,
+    }
+    record stale-at {
+        epoch: u64,
+        revision: u64,
+        engine-revision: option<engine-revision>,
+    }
+    variant intent-result {
+        accepted,
+        rejected(string),
+        stale(stale-at),
+    }
+
+    record query-ask {
+        query: string,
+        offset: u64,
+        continues: option<content-hash>,
+        max-bytes: u32,
+    }
+    record query-page {
+        variables: list<string>,
+        rows: list<list<option<string>>>,
+        offset: u64,
+        total-rows: u64,
+        answer: content-hash,
+    }
+
+    record retained-limits {
+        max-pages: u32,
+        max-bytes: u64,
+        max-versions: u32,
+        max-links: u32,
+    }
+    variant retained-keeping {
+        off,
+        on,
+        paused(string),
+    }
+    record retained-version {
+        version: string,
+        text: string,
+    }
+    record retained-page {
+        id: string,
+        address: string,
+        title: option<string>,
+        current: string,
+        versions: list<retained-version>,
+    }
+    record retained-link {
+        %from: string,
+        to: string,
+        label: option<string>,
+    }
+    record unretained-page {
+        id: string,
+        address: string,
+        title: option<string>,
+    }
+    record retained-truncation {
+        pages-omitted: u64,
+        versions-omitted: u64,
+        links-omitted: u64,
+    }
+    record retained-pages {
+        applied: retained-limits,
+        keeping: retained-keeping,
+        pages: list<retained-page>,
+        links: list<retained-link>,
+        unretained: list<unretained-page>,
+        truncated: retained-truncation,
+    }
+}
+
+interface projection-session {
+    use projections.{
+        envelope, failure, notice, content-hash, endpoint-descriptor, session-open,
+        session-opened, projection-ask, resource-bytes, resource-chunk, resume-ask,
+        resume-reply, intent-call, intent-result, query-ask, query-page, retained-limits,
+        retained-pages
+    };
+
+    resource session {
+        snapshot: func(ask: projection-ask) -> result<envelope, failure>;
+        fetch: func(address: content-hash) -> result<resource-bytes, failure>;
+        chunk: func(address: content-hash, offset: u64, length: u32) -> result<resource-chunk, failure>;
+        resume: func(ask: resume-ask) -> result<resume-reply, failure>;
+        intent: func(call: intent-call) -> result<intent-result, failure>;
+        query: func(ask: query-ask) -> result<query-page, failure>;
+        retained-pages: func(limits: retained-limits) -> result<retained-pages, failure>;
+        suspend: func() -> result<_, failure>;
+        take-notice: func() -> result<option<notice>, failure>;
+        wait-notice: async func() -> result<notice, failure>;
+    }
+
+    mounts: func() -> result<list<string>, failure>;
+    discover: func(mount: option<string>) -> result<endpoint-descriptor, failure>;
+    open: func(mount: option<string>, request: session-open) -> result<tuple<session, session-opened>, failure>;
+}
+
+world app-core {
+    import log;
+    import caps;
+    import actions;
+
+    export activate: func();
+    export on-event: func(kind: string, payload: string);
+    export deactivate: func();
+}
+
+world document-core {
+    import log;
+    import caps;
+    import net;
+    import document-host;
+    use document.{event, apply-batch, turn-error};
+
+    export activate: func();
+    export handle-event: async func(ev: event) -> result<apply-batch, turn-error>;
+    export deactivate: func();
+}
+
+interface block-adapter {
+    use scenes.{scene};
+    use sheets.{sheet};
+
+    record attr {
+        key: string,
+        value: string,
+    }
+
+    enum command-kind {
+        choice,
+        write,
+        text,
+    }
+
+    record field {
+        label: string,
+        default: string,
+    }
+
+    record command {
+        id: string,
+        label: string,
+        kind: command-kind,
+        arg: option<field>,
+    }
+
+    record view-mode {
+        id: string,
+        label: string,
+    }
+
+    record example {
+        title: string,
+        body: string,
+        attrs: list<attr>,
+    }
+
+    record claim {
+        class: string,
+        source-key: string,
+        source-versions: list<u32>,
+        pattern: option<field>,
+        commands: list<command>,
+        views: list<view-mode>,
+        example: option<example>,
+    }
+
+    record block {
+        class: string,
+        body: string,
+        attrs: list<attr>,
+        revision: string,
+        selected: list<u32>,
+        pattern: string,
+    }
+
+    record row {
+        index: u32,
+        label: string,
+    }
+
+    record change {
+        index: u32,
+        label: string,
+        before: option<string>,
+        after: string,
+        conflict: bool,
+        use-update: bool,
+    }
+
+    variant run-result {
+        attrs(list<attr>),
+        text(string),
+    }
+
+    record view-ask {
+        mode: string,
+        width: f32,
+        selected: option<tuple<u32, u32>>,
+    }
+
+    record view-result {
+        scene: scene,
+        sheet: sheet,
+        width: f32,
+        height: f32,
+        description: string,
+    }
+
+    describe: func() -> claim;
+    rows: func(b: block) -> result<list<row>, string>;
+    choices: func(b: block, command: string) -> result<list<change>, string>;
+    apply: func(b: block, command: string, changes: list<change>) -> result<list<attr>, string>;
+    run: func(b: block, command: string, arg: string) -> result<run-result, string>;
+    view: func(b: block, ask: view-ask) -> result<view-result, string>;
+}
+
+world block-guest {
+    import log;
+    import caps;
+    export block-adapter;
+}
+
+interface parser {
+    enum severity {
+        info,
+        warning,
+        error,
+    }
+
+    record span {
+        start: u32,
+        end: u32,
+    }
+
+    record diagnostic {
+        severity: severity,
+        span: option<span>,
+        message: string,
+    }
+
+    record claim {
+        media-types: list<string>,
+    }
+
+    record parsed {
+        document: list<u8>,
+        diagnostics: list<diagnostic>,
+    }
+
+    describe: func() -> claim;
+    parse: func(bytes: list<u8>, media-type: string) -> result<parsed, string>;
+}
+
+world parser-guest {
+    import log;
+    import caps;
+    export parser;
+}
+
+interface viewer {
+    use scenes.{scene};
+    use sheets.{sheet};
+
+    record claim {
+        title: string,
+        graph-format: string,
+    }
+
+    record view-ask {
+        width: f32,
+    }
+
+    record view-result {
+        scene: scene,
+        sheet: sheet,
+        width: f32,
+        height: f32,
+        description: string,
+    }
+
+    describe: func() -> claim;
+    view: func(graph: list<u8>, ask: view-ask) -> result<view-result, string>;
+}
+
+world viewer-guest {
+    import log;
+    import caps;
+    export viewer;
+}
+
+interface domain-authority {
+    record claim {
+        domain: string,
+        version: string,
+        graph-format: string,
+        admission: bool,
+    }
+
+    describe: func() -> claim;
+
+    validate: func(candidate: list<u8>) -> result<_, string>;
+
+    admit: func(before: list<u8>, after: list<u8>) -> result<_, string>;
+}
+
+world authority-guest {
+    import log;
+    export domain-authority;
+}
+
+world causal-authority-guest {
+    include authority-guest;
+    export causal-history: func();
+}
+
+world projection-provider {
+    export projection-session;
+}
+
+world projection-relay {
+    import projection-session;
+    export projection-session;
+}
+
+interface settings {
+    enum scope {
+        process,
+        device,
+        persona,
+        application,
+        session-dataspace,
+        artifact-entity,
+        governed-place,
+    }
+
+    enum movement {
+        local-only,
+        persona-synced,
+        travels-with-artifact,
+        governed-replication,
+    }
+
+    enum mutability {
+        startup-only,
+        live,
+        restart-required,
+    }
+
+    enum security {
+        ordinary,
+        %private,
+        secret-reference,
+    }
+
+    record color {
+        red: u8,
+        green: u8,
+        blue: u8,
+        alpha: u8,
+    }
+
+    enum length-unit {
+        px,
+        rem,
+        em,
+        percent,
+    }
+
+    record length {
+        value: f64,
+        unit: length-unit,
+    }
+
+    variant value {
+        boolean(bool),
+        integer(s64),
+        number(f64),
+        text(string),
+        color(color),
+        length(length),
+        unset,
+    }
+
+    record choice-option {
+        value: string,
+        label: string,
+    }
+
+    record number-range {
+        min: option<f64>,
+        max: option<f64>,
+        step: option<f64>,
+    }
+
+    record length-range {
+        min: option<f64>,
+        max: option<f64>,
+        step: option<f64>,
+        units: list<length-unit>,
+    }
+
+    variant control {
+        toggle,
+        choice(list<choice-option>),
+        number(number-range),
+        text,
+        color,
+        length(length-range),
+    }
+
+    record spec {
+        id: string,
+        label: string,
+        scope: scope,
+        movement: movement,
+        mutability: mutability,
+        security: security,
+        control: control,
+        value: value,
+    }
+
+    record guard {
+        owner: string,
+        domain: string,
+        revision: u64,
+    }
+
+    record domain-revision {
+        domain: string,
+        revision: u64,
+    }
+
+    record guarded-spec {
+        spec: spec,
+        guard: guard,
+    }
+
+    record settings-snapshot {
+        reference: string,
+        owner: string,
+        revisions: list<domain-revision>,
+        specs: list<guarded-spec>,
+    }
+
+    variant failure {
+        denied(string),
+        unavailable(string),
+    }
+
+    record write-request {
+        request-id: string,
+        reference: string,
+        setting-id: string,
+        expected: guard,
+        value: value,
+    }
+
+    record committed-write {
+        request-id: string,
+        reference: string,
+        setting-id: string,
+        value: value,
+        guard: guard,
+    }
+
+    record conflict {
+        request-id: string,
+        current: guard,
+    }
+
+    record refusal {
+        request-id: string,
+        message: string,
+    }
+
+    record validation-failure {
+        request-id: string,
+        setting-id: string,
+        message: string,
+    }
+
+    variant write-outcome {
+        committed(committed-write),
+        conflict(conflict),
+        unavailable(refusal),
+        validation(validation-failure),
+        storage(refusal),
+        denied(refusal),
+    }
+
+    snapshot: func(reference: string) -> result<settings-snapshot, failure>;
+    write: func(request: write-request) -> write-outcome;
+}
+
+world settings-provider {
+    export settings;
+}
+
+world app-settings {
+    include app-core;
+    import settings;
+}

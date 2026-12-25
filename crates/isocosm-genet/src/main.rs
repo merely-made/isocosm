@@ -9,6 +9,7 @@ use isonetry::family_network::AdmittedRequestPump;
 mod bench;
 mod boot;
 mod campaign_authoring;
+mod devices;
 mod dispatch;
 mod exchange;
 mod family_guest;
@@ -52,6 +53,7 @@ struct App {
     family_host_net: Option<family_table::host_net::HostNet>,
     family_guest: Option<family_guest::FamilyGuest>,
     sharing: share::Sharing,
+    devices: devices::Devices,
     pack_appearance: Rc<isocosm_views::appearance::Library>,
     generation_tape: EntropyTape,
 }
