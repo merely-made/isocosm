@@ -1048,6 +1048,59 @@ world causal-authority-guest {
     export causal-history: func();
 }
 
+/// Checking a save by the resources it changes. Everything a check is given
+/// besides the changes is as it would be after the save.
+interface domain-changes {
+    record facet {
+        name: string,
+        value-json: string,
+    }
+
+    record statement {
+        id: string,
+        predicate: string,
+        to: string,
+    }
+
+    record shown {
+        iri: string,
+        facets: list<facet>,
+        statements: list<statement>,
+    }
+
+    record changed {
+        iri: string,
+        was: option<shown>,
+        is: option<shown>,
+    }
+
+    variant wanted {
+        one(string),
+        under(string),
+    }
+
+    record found {
+        asked: list<wanted>,
+        shown: list<shown>,
+    }
+
+    variant answer {
+        accepted,
+        more(list<wanted>),
+    }
+
+    check: func(changed: list<changed>, found: found) -> result<answer, string>;
+}
+
+world domain-change-check {
+    export domain-changes;
+}
+
+world checking-authority-guest {
+    include causal-authority-guest;
+    include domain-change-check;
+}
+
 world projection-provider {
     export projection-session;
 }
