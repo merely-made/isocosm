@@ -1,6 +1,6 @@
 # Eponym overlay: driving on Cosmograph and the played loop
 
-**Status · 2026-12-24:** E3.2 covers repair and redress (1440). The room and response contracts are design, not played acceptance.
+**Status · 2026-12-24:** E3.2 covers repair and redress (1440), the journal (1443), tests and judges (1444) and how requests reach people (1445). Design, not played acceptance.
 
 **Status · 2026-12-20:** B4 and J2 replace the current injury handoff and per-step world construction. Proposed engineering, not a new strike policy.
 
@@ -41,6 +41,10 @@ promotion test (`wing-organs`); the VTT (`vtt-overlay`).
 - **D2, simplify the wound handoff (2026-12-20), applies eponym.2.** Asked to choose a second damage scale, Mark: "this all feels overly complex." This is feedback on complexity, not a choice of formula. B4's simplification is a reading.
 
   Links: area Eponym · draws on 123, 232, 469, 767, eponym.2 · summary Keep the hit location without introducing an additional wound model.
+
+- **D3, the journal (2026-12-24), new, Eponym 5; promoted to case 1443.**
+
+  Links: area Eponym · draws on 1443 · summary Following a lead, request or commitment makes no promise.
 
 ## Constraints
 
@@ -91,11 +95,120 @@ write and find bearer notes and filter survival by knowing; sizing up, yield and
 through native harm. The adapter admits plain tellings and the mind's Observe, Claim and Correct
 records. Eponym's epistemic layer (771) observes the deed log by `SubjectId`; native `social/`
 and `knowing.rs` now exist, and whether they cover it is to be confirmed here.
-- Done when: not stated for the phase (E3's whole condition covers it)
+- Done when: the journal and repair checks below pass, and the E3 whole
+  condition covers refusals, agreements, knowing and fights.
 - Needs: native capabilities for other telling manners and bearer notes; E3.1
-- Rulings: 60, 63, 67, 116, 117, 118, 127, 130, 221 to 223, 241, 767 to 771, 778, 779
+- Rulings: 60, 63, 67, 116, 117, 118, 127, 130, 221 to 223, 241, 767 to 771, 778, 779, 1440, 1443 to 1445
 - From: `archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:24`;
   `archive_docs/2026-10-28/2026-10-08_families_reexpression_plan.md:190-192`.
+
+#### Quests in the journal
+
+**Cases 1443 to 1445.** Follow leads, requests and commitments without
+promising anything. Requests arrive directly, by word of mouth or through
+public calls by people and institutions. Terms can differ and specify
+what counts and who judges. [Everyday lives](../../design_docs/2026-12-13_everyday_life_plan.md#from-a-purpose-to-a-request)
+owns the shared mechanics, including what happens when the player is away.
+
+**Reading, not ruled.** A quest is a connection the character can make
+between something they know, something at stake and something they might
+do. Eponym presents that connection. Cosmograph decides whether anyone
+made an offer, accepted terms, acted, learned the result or paid. An
+opportunity can begin in a ruin or with a broken promise just as readily
+as with a conversation. The journal does not need an NPC to assign it.
+
+| What I have | What puts it there | What I can do |
+| --- | --- | --- |
+| Lead | A discovery, testimony, unanswered question, discrepancy or opportunity this character can identify | Inspect the evidence, ask someone, visit, investigate, pursue my own purpose or leave it alone |
+| Request | A known appeal, invitation, referral or public call, attributed to the source that reached me | Check current terms, offer another way, seek help, negotiate, accept or decline where entitled |
+| Commitment | A purpose I have acted on or an obligation I have actually assumed | See who depends on me, what counts, who decides, what I can still do, costs, time and any way to renegotiate, withdraw or dispute |
+
+These are overlapping readings, not steps. A direct promise can start
+without a lead. A discovery may never become a request. Accepting one
+person's offer need not settle another's concern. Helping unasked can
+remove a need without making anyone a debtor. A person can act against
+someone else's plan for a purpose of their own. Refusing a job does not
+adopt its opposite.
+
+**Journal input and output.** Read through the played body's knowledge and
+control. Project an entry from the known source handles, speaker or party,
+subject, relevant place, dates, which terms were actually heard, evidence
+for each claim, known changes and available interactions. Keep following,
+grouping and the player's wording separate from accepted history. A written
+in-world note follows the existing note rules. Preserve disagreement and
+the date of a report. When two accounts may concern the same loss, show
+the relationship the character can infer. Do not join them by a secret
+identity and reveal the answer.
+
+- **Where the player meets it.** A conversation, inspected trace, message
+  or public notice can open the same account as the journal. Show what
+  changed, why this character thinks so and whom they could approach.
+  Highlight real commitments, consequences for known people, urgency,
+  new information and followed matters. Group repeated tellings and routine
+  events. Explain why something surfaced. Settings can change prominence
+  without changing a person's need or the route a report took.
+- **What following does.** Follow or stop following without posting an
+  ask, adopting a goal, inspecting a remote subject or advancing time.
+  A pin may mark a known place or last report, never a hidden person's
+  live coordinates. Keep private entries independent for two players.
+  Preserve each life's knowledge boundary on succession and across saves.
+- **What taking action does.** Send ordinary asks, counters, agreements,
+  travel, work, testimony and transfers through the existing game adapter.
+  Recheck changed premises at acceptance. Use the actual act as the
+  witness for a new commitment. Record participation in every known goal
+  deliberately served. Acting on a public request does not disclose or
+  transfer the issuer's private goal. A possible approach is a suggestion,
+  not a compulsory sequence.
+- **What closes.** Show the last known condition, promise, judgment and
+  outstanding payment separately. A repaired roof may coexist with a
+  disputed bill and an angry owner. An obsolete report can motivate a
+  wasted trip until corrected. A problem that recurs after settlement can
+  have a new cause. Keep references to the past without reopening paid work.
+  Show new consequences when learned. Don't force every aftermath into a
+  sequel or wait for a conversation with the original requester.
+
+**Adapter boundary.** Extend the existing Eponym intent and reading paths.
+Separate a read of possible terms from actually addressing someone. Name
+the request and revision in a response, the accepted obligation in a
+performance claim, and the authority and supporting evidence in a judgment.
+Return only what the acting character may know. Keep the table's DM powers
+to take up, drop or reshape hooks out of these actions. Reuse the same
+underlying acts for other people. Where a playable verb is missing, expose
+the unmet need truthfully rather than offering a button that marks it done.
+
+**Proposed interface.** Extend [the overlay's existing intents](../../shared/cosmograph-overlay/src/eponym/mod.rs)
+and [proposal](../../shared/cosmograph-overlay/src/eponym/ask.rs), not the
+edition rules. The play adapter resolves handles and rechecks the current life.
+Give the client a read model and send actions back through the session.
+Illustrative fields, not Rust declarations:
+
+```text
+JournalEntry = known subject + dated accounts + disclosed stakes
+             + known requests + my commitments + findings + open balances
+             + available actions with their stated premises
+Follow       = life + local entry reference + display preference
+Respond      = actor + known request and revision + (accept | counter | decline)
+ClaimWork    = actor + clause + cited acts or outputs + quantity or interval
+Judge        = acting authority + clause + evidence + finding and reasons
+```
+
+Follow belongs to the player's view. Respond, ClaimWork and Judge name
+proposed acts, never writes to a journal status. At the point of promising,
+show the exact offer being accepted, including who may judge it and what
+the character would owe. A private purpose can also be served by an ordinary
+act without speaking to anyone. Keep that purpose out of the recipient's
+account. A newly disclosed error revises what the journal can say, not what
+the player was told at the time.
+
+**Done when** two characters can hear different terms for one problem and
+compare them in play without the journal settling the discrepancy. Follow,
+unfollow and reopen without changing world facts. Check a self-directed
+inquiry, a declined request later met by someone else, rival commitments,
+a joint expedition and an accepted job later disputed. In each, compare
+what the player can explain with what the character has learned. Hide one
+witness, change one term, let a rival finish offstage, then repeat after
+death, succession and reload. A lead must not disclose a private plan, a
+hidden death or the solution through its wording, grouping or disappearance.
 
 #### Repair and redress
 
@@ -140,7 +253,7 @@ Compare with damage that preserves the use and with an unknown culprit.
 Return after partial and completed work. Verify the actual expense, current
 use, owner's knowledge, remaining grievance and any ask separately after
 reload. A wrongly blamed character can contest the account. A stale request
-must not spend resources again. Wider agreement terms remain open below.
+must not spend resources again. Case 1444 governs the wider terms above.
 
 ### E3.3. Folded loops and memory (ruling 801)
 Ruling 801 folded the functional-loops and memory plans into E3; their lanes follow. Also here:
@@ -400,10 +513,11 @@ Acceptance of the session host with a real keyboard and mouse.
 
 ## Deferred and parked
 
-- **Work and agreement terms beyond the built keys**: only asked grade, danger, danger-cap and
-  offered share are carried, each within `u8`; other keys refuse as unbuilt, duplicate keys and
-  overflowing counts refuse; the wider contract vocabulary stays visible but unbuilt. Waits on
-  a ruling to widen the vocabulary. Rulings 63, 67. From:
+- **Work and agreement terms beyond the built keys**: E3.2 and cases 1444 to
+  1445 settle the need for performance tests, judges and circulating terms.
+  Their representation is still open. The current adapter takes only asked
+  grade, danger, danger cap and offered share within `u8`; it refuses unknown,
+  duplicate or overflowing terms. Rulings 63, 67. From:
   `archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:40`.
 - **World conditions (surgery and magic)**: parked (`wing-organs` D1). From:
   `archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:338`.
@@ -489,6 +603,8 @@ Acceptance of the session host with a real keyboard and mouse.
 
 ## Findings
 
+- **2026-12-24.** The [game adapter](../crates/eponym-play/src/contract.rs) lowers asks and agreement acts with four numeric keys. An ask outside an agreement calls `Consider`, which records a reply. A journal preview must not use it. An ask under one calls `Exercise`. The [vocabulary](../crates/eponym-play/src/vocabulary.rs) weights a performed deed at +2 trust, +1 affinity. [Founding](../crates/eponym-play/src/founding.rs) supplies empty goal directives in the process builder. The [table's goal hooks](../../crates/isocosm-native/src/native/hooks.rs) filter visible events but retain goal text. They are neither an Eponym journal nor a safe way to expose a private reason.
+
 - **2026-12-24.** [Sortie tests](../crates/eponym-sortie/tests/sortie.rs) already ask whether a deed explains a later answer. [Projects](../../shared/cosmograph/src/projects/mod.rs) track reserved and installed inputs. The new connection from a lost room use to a choice of remedy and a later demand is proposed.
 
 - **2026-12-20.** `eponym-play/src/combat/precision.rs` intersects visible parts, but `contract/mode/actions/combat.rs::injury` sees only total harm and severed IDs. Ordinary harm can call `shared/cosmograph/src/harm.rs::wound` without a part; any sever suppresses the generic branch. `eponym-motion/src/solver.rs` constructs `BodyWorld` inside movement and inspects 7 × 9 × 7 cells. These are source findings.
@@ -515,6 +631,8 @@ Acceptance of the session host with a real keyboard and mouse.
   movement were carried from this plan to `sim` and `bodies`.
 
 ## Progress
+
+- **2026-12-24.** Recorded 1443 to 1445. Connected the journal to everyday choice, amended the deferred terms entry and separated following a lead from assuming a duty.
 
 - **2026-12-24.** Applied case 1440 to E3.2. The wider agreement vocabulary and E4 acceptance remain open.
 

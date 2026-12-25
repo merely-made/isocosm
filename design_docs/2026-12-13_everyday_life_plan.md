@@ -1,5 +1,7 @@
 # Everyday lives: what an act means, and why do it again?
 
+**Status · 2026-12-24:** Cases 1444 and 1445 govern what agreements mean and how requests circulate. The mechanism below is proposed; Eponym's journal is case 1443.
+
 **Status · 2026-12-20:** The evidence and local transaction obligations below apply to the open daily-life loops. D1–D10 still govern.
 
 **Status (2026-12-13):** design, cases 1343–1352. Cosmograph owns the
@@ -215,6 +217,168 @@ These are hypotheses, not biographies assigned to the founders.
    turns down work they haven't practised.” Show the known exceptions and
    revise the portrait when better evidence arrives.
 
+### From a purpose to a request
+
+**Cases 1444 and 1445.** Requests can go directly to a person, pass by
+word of mouth or be made publicly through people and institutions. Their
+terms can differ. An agreement says what counts and who judges. The result,
+payment and personal satisfaction can disagree. [Eponym's journal](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md#quests-in-the-journal)
+reads what reached one character (1443). The table's GM hooks are a different
+reading of the same world.
+
+**Reading, not ruled.** Extend the existing decisions, notes, relations and
+agreements. The durable facts are what people did, learned, offered and
+undertook. A quest is a player's way into that history. One situation can
+support opposing goals, several requests and many accounts. A goal may
+remain private. A discovery need not have a sponsor.
+
+**Where the current machinery stops.** The [chooser](../shared/cosmograph/src/directing/choice.rs)
+scores available processes for deliberative actors. [Mill Ford](../shared/cosmograph/src/quickstart.rs)
+uses normative arrivals. Neither a craft grade nor the existence of the chooser
+generates the ambitions above. The [directives](../shared/cosmograph/src/goals/directives.rs)
+bind explicit goal keys to accepted acts. To have many people independently
+seek the same kind of work, bind fresh occurrences at commitment, not one
+literal key per process. Derive a goal's thread from the record as now.
+Give its holder a test for success and a way to reconsider a blocked means;
+do not infer either from the goal's display text.
+
+**When does anyone ask?** Reconsider a purpose on changes to its known
+means, beneficiaries, risks or time limits. Work backward from a desired
+result to missing conditions using the [same model as everyday choice](#how-an-ambition-becomes-an-action).
+For each gap compare doing the work, learning, acquiring the result, asking,
+organizing, waiting, changing the means or leaving it undone. Consider who
+can be reached and trusted, the cost of disclosing the need, their competence
+and likely terms, what the asker can afford or credibly promise, and other
+claims on both parties. Use the actor's evidence and ordinary choice score.
+Stop at another person's unmade choice. The recipient weighs a request against
+their own purposes. A player is one possible recipient, never a required one.
+
+| Origin | What can change the choice | What an undertaking could actually require |
+| --- | --- | --- |
+| Livelihood, care and repair | Loss of shelter, caregiver, harvest, [room use](../mesocosm/design_docs/2026-10-28_sim_plan.md#rooms-and-facilities) or access | Restore a use, deliver a quantity to someone, keep a service available through an interval |
+| Ambition, teaching and succession | A new example, a missing skill, a departure, an office becoming vacant | Arrange instruction, demonstrate a capability, find someone willing and eligible to take responsibility |
+| Discovery, testimony and conflict | An uncertain route, disputed claim, loss of contact, contradictory evidence | Obtain an account, check a passage, bring evidence to a judge, establish contact; a finding can be negative |
+| Shared dangers and public works | Predation, changing water, displacement, interrupted trade or a contested resource | Protect people in transit, supply a settlement, restore a crossing, negotiate access subject to actual authority |
+| Social ties, custom and redress | A broken promise, injury, gratitude, rivalry, obligation to kin or a practice worth preserving | Return property, make restitution, secure consent, perform a service or convene people. Forgiveness is a separate judgment. |
+
+These are combinations of roles, known processes and conditions, not a
+closed list of quest types. An inaccessible crossing can motivate repair,
+a ferry, relocation or opposition to reopening it. None needs a selected
+plot. A refusal or an unexpected cost becomes evidence for later decisions,
+not an automatic next task.
+
+#### Proposed records and boundaries
+
+| Existing home | Additional information needed |
+| --- | --- |
+| Cosmograph choice and goals | A purpose names the desired condition, beneficiary, time horizon, protected conditions and evidence. On actual commitment link a fresh goal to the accepted act. Index bindings by subject, site, required capability and due time. A wish alone stays a candidate. |
+| Social offers | Give an issued request an identity and revision, issuer and authority, beneficiaries, disclosed need, audience, terms offered, availability and any limit or expiry. Link related offers without exposing a private motive. A draft or preview makes no deed. |
+| Knowing and telling | A delivery or report names what was actually conveyed, source chain, speaker, hearer, time and offer revision if known. Preserve contested accounts. A report can be useful without granting authority to change terms. |
+| Social agreements | Bind the accepted version to named parties and roles, performance clauses, judge, consideration, outstanding quantities and later amendments. Reuse agreement identity and history. One agreement may serve multiple goals and one goal may depend on several agreements. |
+| Native acts, projects and ownership | Cite actual events, measured changes, authors, recipients, custody, reservations, transfers and costs. Distinguish the cause of an act, the goals it knowingly served and beneficiaries who gained incidentally. |
+| Judgments and settlement | Record a finding with clause, authority, evidence available to that judge, time and reasons. Link what became due, what actually changed hands and any contest, correction, release or remaining claim. Do not rewrite the event being judged. |
+
+**A shared problem is not a shared motive.** Suppose the workshop loses
+its enclosure. The owner wants to resume production, a resident wants the
+street safe, a carpenter wants wages and a neighbour disputes the owner's
+right to build there. A barrier can satisfy safety without restoring the
+workshop. Renting another shop can restore production without satisfying
+a promise to repair this one. The same repair can serve several purposes
+without settling the boundary dispute. Each answer follows from what the
+people required and learned. Group the visible consequences by their real
+connections, not by giving everyone one quest ID.
+
+**Branching follows the state of play.** For each plausible means identify
+the unsatisfied requirement, the change that would meet it, who can make
+that change and on whose terms. Stop planning across a missing fact or
+another person's choice. Either can generate a request for information or
+cooperation. Wake only dependent plans when the fact, choice or deadline
+changes. Detect repeated requirements in a search path. Reuse a standing
+request for the same need and remaining amount instead of asking again
+each tick; a new beneficiary, changed terms or a recurring loss can warrant
+a new offer. Resolving the need invalidates dependent suggestions but does
+not silently cancel contracts or erase what someone already spent.
+
+**How people hear.** A direct ask needs a real encounter or communication
+path. A referral conveys someone's version. A public call comes from a
+person or an authorized institution and reaches those who encounter or
+hear about it. Reuse reach for broad circulation and held notes for private
+terms. A rumour may be late, mistaken or deliberately misleading. Knowing
+a tavern story is not knowing the issuer's private resolution. Repeated
+reports from one source are not independent corroboration. A changed or
+withdrawn call stops new commitments under the old terms; an uninformed
+traveller can still set out. A binding offer made earlier stands or changes
+by its own terms.
+
+An observer's standing toward another must use evidence available to the
+observer. Record the act once, project its known or reported interpretation
+per observer and reconsider affected choices after a correction. Test for
+leaks in verdicts as well as wording: a secret deed cannot silently alter
+a stranger's willingness before a report reaches them.
+
+**Who may act.** Distinguish an invitation to negotiate, a request with
+limited places, a standing arrangement and an offer payable for a qualifying
+result. Let terms express whether several participants may cooperate or
+compete, how much remains and how credit is shared. At acceptance recheck
+the issuer's authority, parties, version, remaining capacity and any promised
+reservation against the same revision. Serialize competing acceptances.
+Learning about the last place does not reserve it. A sponsor without funds
+can make a promise where the terms allow credit; a promised payment is not a
+transfer. Report conflicts without disclosing unrelated private commitments.
+
+#### What counts as performance
+
+A clause describes the required **result, act or service**, subject or
+recipient, place, quantity or duration, allowed substitutions or performers,
+deadline if any, required evidence and who may decide. Use the world's
+admitted measurements and actions rather than comparing prose. A promise to
+restore access can allow a different route. A promise to rebuild a particular
+bridge cannot be met by pointing to a ferry. For service over time keep the
+covered intervals and gaps, not merely the last observed state.
+
+Keep these answers independent:
+
+1. **What happened?** The world records actual acts and resulting conditions.
+   Match at the time required. Preserve proof of past delivery even after
+   consumption. A later collapse need not undo a one-time repair.
+2. **Whose work counted?** Apply the clause to contributions, permitted
+   substitutes and timing. Someone can restore a condition without accepting
+   a job or knowing whose purpose they served. Do not record retroactive
+   participation. Use a disclosed undertaking rather than exposing a private
+   parent goal just to satisfy the native adoption-knowledge check.
+3. **Who judged it, on what evidence?** A directly measurable term can use
+   its admitted test. If a person, office or group decides, use its authority
+   and available evidence. Preserve the difference between unknown, disputed
+   and rejected. A mistaken or dishonest ruling can have real consequences.
+4. **What remains due?** Charge a given contribution or transfer once under
+   its terms. Track partial work, competing claims, inability to pay, breach
+   and redress. A deed saying “performed” and an agreement ended as “work
+   done” establish neither production nor payment. Keep trust and later
+   judgment tied to the observer's evidence, including corrections.
+
+Use ordinary time and local updates. Recheck affected clauses when their
+inputs change or a term comes due. Keep named commitments, reservations,
+credited work, relevant witnesses and outstanding claims across changes of
+detail. Protect necessary evidence under Record 2. A successor can take on
+a responsibility through a new act; a dead holder cannot end a goal.
+Translate neither a changed camera nor opening a journal into elapsed work.
+On reload derive the same answers from the authoritative records. Avoid a
+full walk of all goal notes, a copy of the entire retained event set per
+new adoption or a world clone per message. Preserve exact same-tick ordering
+and the existing refusal of participation before adoption when replacing
+those costs.
+
+**Done when** the same conditions with different aims, means or knowledge
+can yield self-help, an ask, a counteroffer or deliberate inaction. Vary
+only the judge or promised result while holding the work fixed. Show a
+public call with two competing acceptances, an old report after withdrawal,
+a private motive behind public work, an unobserved deed, an incorrect
+accusation later corrected, partial delivery, acceptance without payment
+and payment without satisfaction. Compare watched, unattended and reloaded
+outcomes, including a dead party and duplicate submissions. Check that a
+fabricated completion label creates neither output nor earned credit, and
+that irrelevant sleeping settlements add no work to a local decision.
+
 ### Nell and the lease: four records, two clocks of knowledge
 
 A landlord lets a shop to someone else. At once, signing that lease is
@@ -402,7 +566,17 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
 
   Links: area Processes and rules · draws on 1352 · summary Inference offers evidenced alternatives for a person. Only checked effects establish what happened.
 
+- **D11, performance and judgment (2026-12-24), new, Directing 9; promoted to case 1444.**
+
+  Links: area Directing and play · draws on 1444 · summary Terms name what counts and who judges; payment, results and satisfaction may differ.
+
+- **D12, circulation (2026-12-24), refines directing.9; promoted to case 1445.**
+
+  Links: area Directing and play · draws on 1445 · summary Direct requests, word of mouth and public calls can carry different terms.
+
 ## Findings
+
+- **2026-12-24.** [Goals](../shared/cosmograph/src/goals.rs) keep a set of retained event IDs at each adoption. The native link from a [staged process](../shared/cosmograph/src/stage/goals.rs) requires an individual event. [Offers and agreement endings](../shared/cosmograph/src/social/asks.rs) use the deed list for standing, without checking that the actor knows each contributing deed. Exercise records a deed and a history entry. The [stock project](../shared/cosmograph/src/projects/mod.rs) separately knows reserved inputs, progress and outputs. The [Mill Ford checks](archive_docs/receipts/2026-12-13_everyday_life_plan_receipts.md#2026-12-24) distinguish agreement actions from changes to production records. Establishing which work fulfilled a particular promise remains open.
 
 - **2026-12-20.** `social/terms.rs` uses provisional caution; `knowing/statements.rs` distinguishes assertion sources. `knowing/telling.rs` and `goals.rs` can clone state while preparing changes. These are broader than the records a single communication necessarily changes; the actual bytes shared versus copied must be measured.
 
@@ -433,6 +607,8 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
   mapping before referring to those rows from another build.
 
 ## Progress
+
+- **2026-12-24.** Cases 1444 and 1445 connect purposes to direct asks, reports, public calls, agreement tests and judgments. Specified observer and settlement checks for Eponym's journal (1443).
 
 - 2026-12-20: Applied the distinction between standing advice, a choice
   learned from play and an undertaking accepted by a particular member.

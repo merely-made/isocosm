@@ -8159,6 +8159,30 @@ summary = "Keep the landscape to scale and use map or minimap drawings for landm
 draws_on = ["1408", "1437", "presentation.1", "presentation.2", "presentation.7"]
 plans = ["isometer-landscape", "tabletop-application"]
 
+[cases."1443"]
+title = "Following a lead in Eponym's journal promises nothing"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Eponym"
+summary = "Follow leads, requests and commitments independently of accepting a promise."
+draws_on = ["103", "866", "1010", "1346", "1440", "directing.1", "directing.7"]
+plans = ["eponym-overlay", "everyday-life"]
+
+[cases."1444"]
+title = "An agreement says what counts and who judges"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Agreements specify performance and judgment. Results, payment and satisfaction can disagree."
+draws_on = ["63", "67", "1349", "1352", "1440", "directing.7"]
+plans = ["eponym-overlay", "everyday-life"]
+
+[cases."1445"]
+title = "Requests travel through people and institutions"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Direct asks, reports and public calls travel in the world and can carry different terms."
+draws_on = ["63", "67", "1443", "1444", "processes.12", "processes.19", "record.3"]
+plans = ["eponym-overlay", "everyday-life"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8615,6 +8639,13 @@ area = "Eponym"
 summary = "Keep the hit location without introducing an additional wound model."
 draws_on = ["123", "232", "469", "767", "eponym.2"]
 
+[decisions."eponym-overlay D3"]
+title = "the journal (2026-12-24), new, Eponym 5; promoted to case 1443"
+source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
+area = "Eponym"
+summary = "Following a lead, request or commitment makes no promise."
+draws_on = ["1443"]
+
 [decisions."everyday-life D1"]
 title = "everyday lives belong to cosmograph (2026-12-13), refines directing.7; promoted to case 1343"
 source = "design_docs/2026-12-13_everyday_life_plan.md"
@@ -8684,6 +8715,20 @@ source = "design_docs/2026-12-13_everyday_life_plan.md"
 area = "Processes and rules"
 summary = "Inference offers evidenced alternatives for a person. Only checked effects establish what happened."
 draws_on = ["1352"]
+
+[decisions."everyday-life D11"]
+title = "performance and judgment (2026-12-24), new, Directing 9; promoted to case 1444"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "Terms name what counts and who judges; payment, results and satisfaction may differ."
+draws_on = ["1444"]
+
+[decisions."everyday-life D12"]
+title = "circulation (2026-12-24), refines directing.9; promoted to case 1445"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "Direct requests, word of mouth and public calls can carry different terms."
+draws_on = ["1445"]
 
 [decisions."functional-generation D1"]
 title = "effect catalogue (2026-10-28), applies Processes 3 and VTT 5"
@@ -10809,6 +10854,13 @@ area = "Directing and play"
 summary = "One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play."
 draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "mordial D6", "processes.14"]
 
+[statements."directing.9"]
+title = "Requests and agreements"
+source = "design_docs/doctrine.md"
+area = "Directing and play"
+summary = "Requests travel through people and institutions. Terms specify performance and judgment, separately from payment and opinion."
+draws_on = ["63", "67", "1349", "1352", "1444", "1445", "directing.7", "processes.12", "processes.19"]
+
 [statements."ecology.1"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
@@ -10885,6 +10937,13 @@ source = "design_docs/doctrine.md"
 area = "Eponym"
 summary = "Native recipes develop bodies and stock new items; fresh matter fits the development; founding profiles restore by version tag."
 draws_on = ["816", "818", "819", "825", "835", "1128"]
+
+[statements."eponym.5"]
+title = "The journal"
+source = "design_docs/doctrine.md"
+area = "Eponym"
+summary = "The journal follows known leads, requests and commitments. Tracking them neither undertakes nor releases an obligation."
+draws_on = ["1443", "1444", "1445", "directing.1", "directing.7", "directing.9"]
 
 [statements."host.1"]
 title = "One Isocosm host over the sim library"

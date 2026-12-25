@@ -771,6 +771,8 @@ three design docs that cite it. The record holds the words.
 | 1406 | On a Mordial pulse resolve movement for everyone before checking trait reach. | [mordial](2026-12-20_mordial_plan.md) |
 | 1415 | Equally matched swimmers tied for the last space both stay put. Their other traits remain available. | [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
 | 1421 | Choices and their consequences produce apparent tactics. Review does not prescribe the sequence or assume common interests. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1444 | Agreements specify performance and judgment. Results, payment and satisfaction can disagree. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
+| 1445 | Direct asks, reports and public calls travel in the world and can carry different terms. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 
 ## Presentation
 
@@ -1074,6 +1076,7 @@ three design docs that cite it. The record holds the words.
 | 1130 | Players order companions, who weigh and may refuse; where a companion agrees, the player may drive it directly. | [denizen](2026-11-02_denizen_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md), [DOC README](DOC_README.md) |
 | 1132 | Eponym's acceptance asserts the severed share stays after rest, as the wound doctrine has it. | none |
 | 1135 | The creator opens for outsiders, quick-start founders and VTT characters; births stay drawn with look overrides. | [denizen](2026-11-02_denizen_plan.md) |
+| 1443 | Follow leads, requests and commitments independently of accepting a promise. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 
 ## The VTT
 

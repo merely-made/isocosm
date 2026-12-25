@@ -1844,6 +1844,22 @@ Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, mordial D6, processes.
 
 *Refined 2026-12-24 from mordial D6. Mark: "derive rules from how the player behaves, to describe and define cellular automata that can run without the player."*
 
+### Directing 9. Requests and agreements
+
+One person may ask another directly. Requests also travel by word of mouth
+and by public calls through people and institutions. Each can carry different
+terms. The agreement says what counts as performance and who judges it.
+What happened, the finding under those terms, what was paid and how people
+feel about it can disagree. Ending an agreement is not evidence that the
+promised work happened.
+
+*Status:* directed offers and standing agreements exist. General circulation,
+tests of performance and named judges are design work.
+
+Links: draws on 63, 67, 1349, 1352, 1444, 1445, directing.7, processes.12, processes.19 · summary Requests travel through people and institutions. Terms specify performance and judgment, separately from payment and opinion.
+
+*New and refined 2026-12-24, cases 1444 and 1445. Mark: "Let the agreement specify what counts and who judges it." "Each can carry different terms."*
+
 ## Presentation
 
 ### Presentation 1. One default view
@@ -2514,6 +2530,20 @@ Links: draws on 816, 818, 819, 825, 835, 1128 · summary Native recipes develop 
 
 *Reviewed 2026-10-22, new. Mark: "Structure only"; the first picks'
 numbers (818, 819) stay in their cases, awaiting native measurement.*
+
+### Eponym 5. The journal
+
+Follow leads, requests and commitments in the life being played. Following
+one of them is a choice of attention. It promises nothing. The character
+can investigate, accept, decline or already owe something whether or not
+the player follows it. Eponym draws the account from what that person can
+know about the world and the people involved.
+
+*Status:* the journal and its connection to native goals remain design work.
+
+Links: draws on 1443, 1444, 1445, directing.1, directing.7, directing.9 · summary The journal follows known leads, requests and commitments. Tracking them neither undertakes nor releases an obligation.
+
+*New 2026-12-24, case 1443. Mark: "Let me follow any of them without that promising anything."*
 
 ## The VTT
 

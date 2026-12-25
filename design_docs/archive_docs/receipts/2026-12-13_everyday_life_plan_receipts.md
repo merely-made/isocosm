@@ -33,3 +33,28 @@ and dead-code warnings. Local analysis in
   design contrasts. `check.cjs` exercised 388 control combinations and all
   six views at desktop and narrow widths in headless Chrome. The checks
   cover page mechanics, not the validity of every proposed interpretation.
+
+## 2026-12-24
+
+Isocosm `b65c2ae9` (fast-forward from `96fb78a2` changed only the Mordial
+plan; same Rust sources). From the checkout root with the checkout's normal
+target, `cargo test --offline --manifest-path shared/cosmograph/Cargo.toml --test society_goals --test telling -j 3`
+passed five native goal tests and four telling tests. Existing compiler
+warnings. These exercise real accepted acts, explicit participation and
+knowledge boundaries, not autonomous requests or a working quest UI.
+
+Local `Code/testing/isocosm/2026-12-24-eponym-quests/acts.rs`, linked with
+rustc against that build's Cosmograph library. Each branch starts afresh
+from `quickstart::session("mill-ford", 42, Execution::Individuals)`.
+
+- Each of four initial tenancies, each party separately: all eight
+  `Social::End` requests with `WorkDone` succeeded with zero exercises.
+  Eight repeats failed without a second deed. Four attempts by nonparties
+  failed, leaving the agreement standing and deed count unchanged.
+- All 30 ordered pairs of distinct founders: `Social::Form` for milling
+  grade 1, danger 0, share 2, danger cap 1. Ten formed; twenty did not.
+  Exercising each formed agreement once recorded one exercise and added
+  one deed. The tick, sites, spreads and projects compared equal before
+  and after each exercise. This checks those fields, not the entire state.
+  The Eponym vocabulary weights a performed deed separately; this run
+  used Mill Ford, not Eponym's client or its weights.
