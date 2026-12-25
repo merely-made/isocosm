@@ -16021,6 +16021,24 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on 63, 67, 1443, 1444, processes.12, processes.19, record.3 · plans everyday-life, eponym-overlay · summary Direct asks, reports and public calls travel in the world and can carry different terms.
 
+1446. **Grow building shells within authored families of form.**
+      2026-12-24. On combining constrained generation with authored composition, Mark: "yeah, 1+3. let's flesh out the shape vocabulary and form grammars." He narrowed the subject: "i was just talking about the buildings shell, not the interior" and "the most promising thing is probably the growth grammar..."
+      Outcome: new, World 12. Authors can express related forms, including their proportions, rhythms and composition. Generate fitting variations by growth. This concerns the shell. A growth rule does not choose a room plan. The evaluator, measures of fit and possible placement editor are design proposals.
+
+      Links: area World generation · draws on 405, 407, 1202, bodies.6, world.11 · plans functional-generation, sim, isometer-landscape · summary Grow exterior forms within authored families. Express proportion, rhythm and composition in the rules.
+
+1447. **Grow a footprint or fit a supplied outline.**
+      2026-12-24. Asked whether to allow both directions, grow only within a limit or always begin with an outline, Mark: "(Recommended) Both. Let the grammar grow a footprint, or accept a supplied silhouette and preserve its locked edges and gaps."
+      Outcome: refines World 12. A supplied footprint can constrain the result itself. A buildable area alone cannot express this. Preserve locks on refitting and expose a conflict when they cannot be met.
+
+      Links: area World generation · draws on 1439, 1446, world.12 · plans functional-generation, sim, tabletop-application · summary Grow the footprint or fit a supplied silhouette with its locked edges and gaps intact.
+
+1448. **Use the same growth rules for additions, with real work in play.**
+      2026-12-24. Asked whether to reuse the rules, allow only independent pieces later or require a sequence of construction events even at founding, Mark: "(Recommended) Yes. Use the rules for both initial form and later additions, with actual building work required during simulated play."
+      Outcome: refines World 12 and applies 1439 and 1441. A later proposal begins from the surviving work and respects changes since placement. During simulation an accepted design does not stand in for its construction. The order of growth decisions is not evidence of a lived history.
+
+      Links: area World generation · draws on 1439, 1441, 1446, 1447, world.5, world.12 · plans functional-generation, sim, tabletop-application · summary Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

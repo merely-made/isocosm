@@ -1,6 +1,6 @@
 # The tabletop as an application
 
-**Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open. A2 records how hand edits survive reshaping (1439). The generated editor operations remain open.
+**Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open. A2 records how hand edits survive reshaping (1439). The generated editor operations remain open. A2 now covers shell inputs and extensions (1446 to 1448).
 
 **For:** Isocosm as a complete voxel tabletop that friends share (case 1433): making a campaign, building its world, making characters, playing, running the campaign together, playing over a network, and moving things in and out as files.
 Not here: the simulation (`sim`, `cosmograph-simplification`), the campaign over a drawn world and edition procedures in depth (`vtt-overlay`), the session layer's own protocol (`session-network`), pack terms and distribution (`content-packs`), and the modules as games (`one-product`).
@@ -84,6 +84,45 @@ overlapping intervening edit, a crossing into a forbidden region, a denied
 guest preview, an absent definition and a shape-only round trip. Verify
 identical occupied ground with simulation off and immediately after enabling it.
 
+#### Arranging shells
+
+**Reading, not ruled.** A small node editor could expose the same
+[placement rules](../mesocosm/design_docs/2026-10-28_sim_plan.md#placing-related-shells)
+on this map. A node has a stable key, typed inputs and outputs, parameters
+with units and locks. A connection binds an output to an input. Moving a
+node on the canvas changes only the diagram. Moving a guide on the map
+changes a placement proposal.
+
+```text
+seed or outline + family  -> grow or fit -> reusable shell
+street + protected lane   -> free runs   -> place shells along runs
+surviving wall + family   -> add wing    -> proposed change to this instance
+```
+
+Pick a generated footprint to keep its outline, lock individual edges and
+gaps, or trace an outline and set its front. Offer the same named operations
+for a single piece without requiring graph editing. A placement can choose
+among several saved outlines, mirror an instance where allowed, face a
+guide, step with the ground or return around a corner. A change to the
+family previews its effect on bound instances; a local override belongs
+to one occurrence. Keep recursion inside bounded rules. Refuse a cycle
+between graph nodes and show the offending connection.
+
+Compile to the same versioned request as a direct action. Highlight the
+conflicting wall, opening or gap on the map and its source in the graph
+subject to disclosure. Show what was required and what fits, separately
+from preferences such as a lower secondary roof. Preview an addition
+against the standing work. In simulated play offer the costed project
+instead of stamping its completed shape (1448).
+
+**Done when** the graph and direct controls produce identical locks, choices
+and geometry for the same inputs. Reuse a footprint twice, change one
+instance and detach the other. Preserve both through undo, save and reload.
+Move a canvas node without moving a building; block a locked lane on the
+map and verify that neither route silently fills it. Test the same shell
+at one and several cells per foot. Passing spans already in destination
+cells through piece scaling again must fail the dimension check.
+
 ### A3. Characters and rules
 Sheets made and changed through forms in every edition, a bestiary, items, spells, checks, attacks, damage and healing. The Ars Magica catalog in `packs/ars5-open-catalog` supplies abilities, Virtues, Flaws, spells, equipment, templates and creatures from the open text.
 - Done when: a group makes characters in each edition from the interface alone and plays an evening without editing a file.
@@ -116,6 +155,8 @@ Characters, creatures, items, regions, boxes of ground, journals and whole campa
 
 ## Findings
 
+- **2026-12-24.** [PieceKind::House](../crates/isocosm-core/src/table_map/pieces.rs) derives roof layers from width. Its three size controls cannot express a locked court, an attachment site or a relation between buildings. The [preview](../crates/isocosm-views/src/table_map/build/tools.rs) and [placement](../crates/isocosm-native/src/map/works.rs) expand pieces by cells per foot and read saved blocks directly.
+
 - **2026-12-24.** [Piece](../crates/isocosm-core/src/table_map/pieces.rs) builds blocks from a kind, size, main and trim materials for 15 kinds. [Structure](../crates/isocosm-core/src/table_map.rs) stores named runs, dimensions, author and sharing. A saved copy of blocks is not an editable construction history.
 
 - **2026-12-24.** The map projection reads one window of ground at a time in 16-foot chunks and keeps unchanged chunks, so an edit costs the chunks it touched.
@@ -132,6 +173,8 @@ Characters, creatures, items, regions, boxes of ground, journals and whole campa
 - **2026-12-24.** Two characters could stand in one spot, and nobody could leave the region they were made in, though a small campaign has four. Both are fixed at the host.
 
 ## Progress
+
+- **2026-12-24.** Specified how A2 could edit and place shell recipes under 1439 and 1446 to 1448. The graph is a proposal, not a separate map or a settled interface choice.
 
 - **2026-12-24.** Connected A2 to construction, settlement and exchange under cases 1439, 1441 and 1442. The generated preview and acceptance checks are proposed.
 

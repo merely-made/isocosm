@@ -1572,6 +1572,23 @@ Links: draws on 1030, 1134, 1138, 1256, 1276, 1287, 1288, 1289, 1294, 1423, 1424
 
 *Refined 2026-12-22 from case 1431. Mark: "Show me if they can’t work together."*
 
+### World 12. Building shells grow within a family of forms
+
+Authors describe related forms, their proportions, rhythm and composition.
+Grow a shell to suit its site. Grow its footprint too, or fit a supplied
+silhouette, preserving its locked edges and gaps. The same rules can extend
+a building from what stands today. Preserve edits (1439). During simulated
+play the addition takes actual building work. A derivation describes form;
+founding that form need not invent a history of its construction (1441).
+The shell alone does not decide an interior.
+
+*Open:* [shell grammar and fit](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#building-shell-growth)
+and [placement](../mesocosm/design_docs/2026-10-28_sim_plan.md#placing-related-shells).
+
+Links: draws on 1446, 1447, 1448, bodies.6, world.11 · summary Grow building shells from authored rules, respect supplied outlines and use the same rules for additions through work.
+
+*New 2026-12-24 from cases 1446 to 1448. Mark: "Let the grammar grow a footprint, or accept a supplied silhouette and preserve its locked edges and gaps."*
+
 ## Organs: glyphs, impresa, hagiograph
 
 ### Organs 1. Divinity is earned by the journey

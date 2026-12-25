@@ -1,6 +1,6 @@
 # Isometer: voxel landscapes from hand to horizon
 
-**Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed.
+**Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed. The shell comparisons below apply 1446 to 1448.
 
 **Status · 2026-12-22:** in progress for the Isocosm table, Mesocosm and Eponym.
 Playable scale, memory priority, terrain inhabitants, a shared 3D look,
@@ -145,6 +145,8 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-24.** The [table house](../crates/isocosm-core/src/table_map/pieces.rs) steps each roof layer in from both sides. The roof shape is decided before the [appearance recipe](../shared/isometer/crates/isometer-mesh/src/bake/recipe.rs) can choose layers and colours.
 
 - **2026-12-24.** The [mesh recipe](../shared/isometer/crates/isometer-mesh/src/bake/recipe.rs) carries layers, a palette and clips. [Glyph anchors](../shared/isometer/src/anchors.rs) and [spatial glyphs](../shared/isometer/src/glyphs.rs) already supply placement and three stroke choices. Those are distinct from the proposed material rules and illustrated surface cache. The scale calculation in A uses [Mill Ford](../shared/cosmograph/datasheets/quickstart/mill-ford.toml)'s base unit and plot width.
 
@@ -578,6 +580,32 @@ contrast to boundaries, joins and accents rather than every face. Review
 silhouette, flat values and lit colour separately. A poor silhouette in every
 lighting condition is a question for the source grammar; random surface
 noise will not fix repeated boxes.
+
+**Reading a generated shell (1446 to 1448).** The
+[family](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#building-shell-growth)
+owns the actual silhouette. **Reading, not ruled.** Keep its named masses,
+bays, roof edges, through cuts and material boundaries addressable in the
+realization. Isometer can return projected outlines and intervals from
+specified directions at a fixed scale for design review. Do not depend
+on the active viewer, camera or display pack to choose world geometry.
+
+Compare a straight run, return and court with identical finishes. Hold the
+footprint fixed and exchange high and low roof joins. Hold the masses fixed
+and exchange regular, paired and interrupted openings. In silhouette check
+the dominant ridge, subordinate steps and visible gaps. At flat values
+check whether the accent survives the neighbouring run. At street distance
+check that paired openings remain pairs where pixels permit. At smaller
+sizes combine marks by bay or run, preserving the larger breaks. Inspect
+both the whole group and each approach. A court can be occluded from one
+side without being filled in the construction.
+
+**Done when** a failure can be located: a lost gap in occupied spans is a fit
+failure; a gap lost only by a coarse mesh belongs to simplification; contrast
+lost only with a finish belongs to that look. Compare the same revision
+before and after an extension, rotating the view and changing the look.
+Check stable part correspondence and unchanged physical dimensions across
+views. Include broken controls for a roof crossing a window, repeat marks
+sliding after a repair and a false doorway painted over a blank wall.
 
 **Realization.** Generate stable feature positions in terrain coordinates or
 a moving part's frame. Clip against exposure, actual openings and the view's
@@ -1238,6 +1266,8 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-24.** Added controlled comparisons of massing, rhythm and finish to §A. This specifies checks, not an Isometer rendering result.
 
 - **2026-12-24.** Specified §A's proposed visual rules from landscape masses to surface grain, their inputs, rendering responsibilities and comparison views. Applied case 1442 to landmark drawings. These are not render results.
 

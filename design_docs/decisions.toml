@@ -8183,6 +8183,30 @@ summary = "Direct asks, reports and public calls travel in the world and can car
 draws_on = ["63", "67", "1443", "1444", "processes.12", "processes.19", "record.3"]
 plans = ["eponym-overlay", "everyday-life"]
 
+[cases."1446"]
+title = "Grow building shells within authored families of form"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Grow exterior forms within authored families. Express proportion, rhythm and composition in the rules."
+draws_on = ["405", "407", "1202", "bodies.6", "world.11"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[cases."1447"]
+title = "Grow a footprint or fit a supplied outline"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Grow the footprint or fit a supplied silhouette with its locked edges and gaps intact."
+draws_on = ["1439", "1446", "world.12"]
+plans = ["functional-generation", "sim", "tabletop-application"]
+
+[cases."1448"]
+title = "Use the same growth rules for additions, with real work in play"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known."
+draws_on = ["1439", "1441", "1446", "1447", "world.5", "world.12"]
+plans = ["functional-generation", "sim", "tabletop-application"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8833,6 +8857,30 @@ area = "Processes and rules"
 summary = "An appearance supplies evidence for the observer to interpret. Effects on belief must be explicit."
 draws_on = ["1290", "1295", "processes.11"]
 plans = ["functional-generation", "one-product"]
+
+[decisions."functional-generation D14"]
+title = "grow related building shells (2026-12-24), new, World 12; promoted to case 1446"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "World generation"
+summary = "Apply growth rules to the exterior form and its composition."
+draws_on = ["1446", "world.12"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[decisions."functional-generation D15"]
+title = "two ways to supply a footprint (2026-12-24), refines World 12; promoted to case 1447"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "World generation"
+summary = "Fit a locked silhouette as well as growing a footprint."
+draws_on = ["1447", "world.12"]
+plans = ["functional-generation", "tabletop-application"]
+
+[decisions."functional-generation D16"]
+title = "growth after placement (2026-12-24), refines World 12; promoted to case 1448"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "World generation"
+summary = "A later addition is proposed by the same grammar and built by work."
+draws_on = ["1448", "world.12"]
+plans = ["functional-generation", "sim", "tabletop-application"]
 
 [decisions."hunks D1"]
 title = "content across a flipped border (2026-12-08)"
@@ -11716,3 +11764,10 @@ source = "design_docs/doctrine.md"
 area = "World generation"
 summary = "Preserve explicit founding choices and show conflicts. Draw fitting bestiary founders alongside ordinary local life. Chargen shapes lineages and ties."
 draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "1423", "1424", "1431", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
+
+[statements."world.12"]
+title = "Building shells grow within a family of forms"
+source = "design_docs/doctrine.md"
+area = "World generation"
+summary = "Grow building shells from authored rules, respect supplied outlines and use the same rules for additions through work."
+draws_on = ["1446", "1447", "1448", "bodies.6", "world.11"]

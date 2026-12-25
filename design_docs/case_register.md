@@ -692,6 +692,9 @@ three design docs that cite it. The record holds the words.
 | 1431 | Fit optional kinds, ranges and proportions to local support. Preserve the seed, geography, requirements and explicit settings. Explain conflicts. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1440 | Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest. | [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [DOC README](../eponym/design_docs/DOC_README.md) |
 | 1441 | Accept generated founding facts or run a settlement history. Keep the two origins distinct. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1446 | Grow exterior forms within authored families. Express proportion, rhythm and composition in the rules. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1447 | Grow the footprint or fit a supplied silhouette with its locked edges and gaps intact. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1448 | Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
