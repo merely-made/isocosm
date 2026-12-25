@@ -588,6 +588,7 @@ three design docs that cite it. The record holds the words.
 | 1392 | The cap shifts the epoch. Deeds constrain affordable development; a small lineage continues small. | none |
 | 1410 | Learn each route from evidence. Keep provenance and age independently of current conditions and other routes between the same places. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1411 | Both independent successors of one shared mind retain its remembered experience at separation, then learn and forget independently. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
+| 1458 | Only what is of note, the populations and the asserted facts keep identity and are compared at a reunion; the ambient is regenerated. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## World generation
 
@@ -849,7 +850,7 @@ three design docs that cite it. The record holds the words.
 | 20 | One bench for everything generated and reviewed, with sim, world, specimen, item and effect lanes, which is also the dev tools. | [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 21 | Gamepads are a genet and standards concern; keymapping is a capability wanted across the stack, not only in isomere. | [wing plan evaluations](../mesocosm/design_docs/2026-09-18_wing_plan_evaluations.md), [balaur wing](../mesocosm/design_docs/2026-10-06_balaur_wing_brief.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 27 | Use kiss3d provided it composes with the stack, and keep the renderer swappable behind the scene contract. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md) |
-| 29 | Desktop is first-class; the web is a supported tier with a stated floor. | none |
+| 29 | Desktop is first-class; the web is a supported tier with a stated floor. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md) |
 | 77 | Two bindings, using the best capabilities each platform has if that costs nothing on mobile or the web. | none |
 | 78 | Favor a clean boundary between componentized parts either way, since lack of one would bite later and performance improves with hardware. | none |
 | 92 | The named scopes (world, region, area, battlemap) must not hardcode Isometry's paradigm into the sim. | none |
@@ -881,7 +882,7 @@ three design docs that cite it. The record holds the words.
 | 472 | Lighting is a stack-owned light and environment block read by both tracer and rasteriser. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [scenevm wing](../mesocosm/design_docs/2026-10-06_scenevm_wing_brief.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 473 | WGSL/WESL for raster shaders and CubeCL for compute; rust-gpu stays for Nexus-derived compute only. | none |
 | 476 | vello serves documents; kiss3d 2D is used only behind the scene contract for lit 2D games. | [destructible volumes](2026-12-06_destructible_volumes_brief.md) |
-| 483 | The record-to-scene projection learns what changed from the record's per-tick receipts, not from ECS change tracking. | [scenevm wing](../mesocosm/design_docs/2026-10-06_scenevm_wing_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 483 | The record-to-scene projection learns what changed from the record's per-tick receipts, not from ECS change tracking. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [scenevm wing](../mesocosm/design_docs/2026-10-06_scenevm_wing_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 532 | One stack helper runs the wasm constructors once, called first from every web module's start, with a run-once guard and test. | none |
 | 536 | The shared wasm constructor helper lives in cambium-genet-web-host. | none |
 | 537 | The web modules take the newest wasm-bindgen they can, shared as one exact pin. (amended by 556) | none |
@@ -928,8 +929,9 @@ three design docs that cite it. The record holds the words.
 | 1310 | A resting hunk is a cube rotation on whole cells, one exact footprint, always weldable; free quats and sub-cell positions exist only on moving and held hunks; nothing rests leaning. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1312 | A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 1313 | The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
-| 1317 | Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
+| 1317 | Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md) |
 | 1388 | Solve hazards in detail; shortcuts require bounded physical consequences. | [one product](2026-11-28_one_product_plan.md), [hunks](2026-12-07_hunks_plan.md) |
+| 1459 | D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## Host and network
 

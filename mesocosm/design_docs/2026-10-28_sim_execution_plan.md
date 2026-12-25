@@ -1,5 +1,7 @@
 # The sim's execution model: speed, waking, parallel evaluation, near and far
 
+**Status · 2026-12-25:** D85 reopens D42 (case 1459). E9 waits on the benchmark of [the keeping brief](../../design_docs/2026-12-25_keeping_and_entity_storage_brief.md).
+
 **Status · 2026-12-22:** E4–E6 specify population execution independently of visibility. E6a includes incidental transport and pursuit (1420–1421). [E6c](#pacing-and-runaway-protection) specifies how to finish a busy moment across callbacks (1432). These are targets, not measured results.
 
 **Status:** 2026-10-31: cut on 2026-10-28 from `2026-10-19_sim_execution_plan.md`, plus the speed items of `2026-10-14_sim_host_plan.md`, `2026-09-22_sim_plan.md`, `2026-09-11_orthographic_voxel_presentation_plan.md` and `2026-10-22_foot_placement_plan.md`, which are archived in
@@ -662,6 +664,10 @@ agree with single ticks in Individuals as well as Grouped. See the
 
   Links: area Method and documents · draws on sim-execution D73, sim-execution D76, sim-execution D83 · plans sim-execution · summary Profile minutes 2 to 20 for stepper against clock before more speed work.
 
+- **D85, D42 is reopened: it governs the record, not realized individuals (2026-12-25), applies 1459:** Mark, asked whether D42 should be marked for reopening and the store for the ambient chosen by a benchmark at the game's scale: "Sure." D42's three reasons against an ECS (its own ids, storage order, no row standing for many) hold for the record of note and the populations. A realized individual has no durable identity until it is noted (1458), so those reasons do not reach it. E9 waits: whether the record still wants four hand-written stores, and what holds realized individuals, follow the benchmark of [the keeping brief](../../design_docs/2026-12-25_keeping_and_entity_storage_brief.md), §7.
+
+  Links: area Stack and engine · draws on 481, 482, 484, 1458, 1459, sim-execution D42 · amends sim-execution D42 · plans sim-execution · summary D42 covers the record of note and the populations; E9 waits on the benchmark that chooses the store for realized individuals.
+
 ## Constraints
 
 - **Three tiers, and which ones the view may move (D23).** Mark: "I think the near tier is necessarily dependent on the viewing dimension, but the far tier, well, there's like a far tier, like in the way that people use billboarding, where like if something is really, really, really far away, then they'll just billboard it, you know? And then there's the far tier of like, it's not in this area. You could not possibly see it. Then that's like aggregate tier, right?" So: *near* is inside the rendered area and runs as individuals; it depends on the view, and the viewing dimension may change it. *Far within the rendered area* is presentation, the billboard end of `orthographic-voxel-presentation` L10, and reads the same individuals more coarsely. *Aggregate* is everything outside the rendered area, cohorts and crowds grouped to save calculation; it never depends on the view, so E4 and E5's seeded lift and the tier line's crossings key on site, lineage and tick, never on a view event. From: the 2026-10-27 discussion and Mark's answer.
@@ -1078,6 +1084,11 @@ After the narrowed prey scan, shared-ground passes (`produce-3`, `feed-1`) evalu
 - From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:236-244`, `:394-396`, `:408-428`; `archive_docs/2026-10-28/2026-09-22_sim_plan.md:1658-1659`, `:1712-1717`.
 
 ### E9. Stores per component
+**Waits, 2026-12-25 (D85):** D42 is reopened. Nothing below is built until
+the benchmark of [the keeping brief](../../design_docs/2026-12-25_keeping_and_entity_storage_brief.md),
+§7, says what holds realized individuals and whether the record still wants
+these stores.
+
 **Boundary, 2026-11-04:** the [scene composition experiment](2026-11-04_scene_composition_plan.md)
 adds native-identity `ReadStore`, `SparseStore` and ordered joins in
 Cosmograph, used by an optional derived scene projection. It does not move

@@ -8279,6 +8279,22 @@ summary = "The issuer specifies what an official device retains, the variants an
 draws_on = ["1024", "1452", "1453", "1454", "processes.11", "processes.12"]
 plans = ["functional-generation", "isometer-landscape", "sim"]
 
+[cases."1458"]
+title = "Durable identity and reunion rest on what is kept, not on every entity"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Only what is of note, the populations and the asserted facts keep identity and are compared at a reunion; the ambient is regenerated."
+draws_on = ["1317", "processes.6", "processes.18", "record.2", "record.4", "schema.12"]
+plans = ["sim", "sim-execution"]
+
+[cases."1459"]
+title = "Sim-execution D42 is reopened; a benchmark at the game's scale chooses the store for realized individuals"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for."
+draws_on = ["481", "482", "483", "484", "1458", "sim-execution D42"]
+plans = ["sim-execution"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -10705,6 +10721,15 @@ source = "mesocosm/design_docs/2026-10-28_sim_execution_plan.md"
 area = "Method and documents"
 summary = "Profile minutes 2 to 20 for stepper against clock before more speed work."
 draws_on = ["sim-execution D73", "sim-execution D76", "sim-execution D83"]
+plans = ["sim-execution"]
+
+[decisions."sim-execution D85"]
+title = "D42 is reopened: it governs the record, not realized individuals (2026-12-25), applies 1459"
+source = "mesocosm/design_docs/2026-10-28_sim_execution_plan.md"
+area = "Stack and engine"
+summary = "D42 covers the record of note and the populations; E9 waits on the benchmark that chooses the store for realized individuals."
+draws_on = ["481", "482", "484", "1458", "1459", "sim-execution D42"]
+amends = ["sim-execution D42"]
 plans = ["sim-execution"]
 
 [decisions."sim-host D1"]

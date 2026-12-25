@@ -16093,6 +16093,18 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area The sim's schema and saves · draws on 1024, 1452, 1453, 1454, processes.11, processes.12 · plans sim, functional-generation, isometer-landscape · summary The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree.
 
+1458. **Durable identity and reunion rest on what is kept, not on every entity.**
+      2026-12-25. Told that whatever stores the sim's entities must give each one an id that is never reused and equal on every seat, Mark: "The things that need to be the same are smaller than the subset of all entities in a sim world"; "most of the entities in a sim world are absolutely meant to be garbage collected"; "for that to be the basis of forking and reconciling forks would long-term mean that the game could not be performant"; "maybe remarkable things persist in history and you store and keep those".
+      Outcome: applies Schema 12, Processes 6 and Record 2 to storage, and Record 4 to what a reunion compares. A realized individual has no durable identity until it is noted. A save, a hash, a handoff and a reunion cover what is of note, the populations and the asserted facts; the ambient is regenerated. [The keeping brief](2026-12-25_keeping_and_entity_storage_brief.md), §3 and §4, sets it out.
+
+      Links: area Record and history · draws on 1317, schema.12, processes.6, processes.18, record.2, record.4 · plans sim, sim-execution · summary Only what is of note, the populations and the asserted facts keep identity and are compared at a reunion; the ambient is regenerated.
+
+1459. **Sim-execution D42 is reopened; a benchmark at the game's scale chooses the store for realized individuals.**
+      2026-12-25. On a profile of fewer than a hundred members offered as evidence that entity storage is cheap, Mark: "that test is not testing that state, the state of the type of game that we would like to make". Asked whether to write the picture as a brief, with D42 marked for reopening and the store for the ambient chosen by a benchmark at his target scale, Mark: "Sure."
+      Outcome: amends sim-execution D42, which governs the record of note and the populations and does not decide where realized individuals live; E9 waits. Rulings 481, 482 and 484 stand until the benchmark of [the keeping brief](2026-12-25_keeping_and_entity_storage_brief.md), §7, confirms or replaces 481. The scales are his to set.
+
+      Links: area Stack and engine · draws on 481, 482, 483, 484, 1458, sim-execution D42 · plans sim-execution · summary D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
