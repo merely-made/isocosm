@@ -43,13 +43,13 @@ fn spatial_boundaries_share_the_work_limit_and_rollback() {
     let mut s = world(3, Execution::Individuals);
     let (player, _) = played(&mut s);
     s.attach_window(player, "vtt".into(), WindowAttention::default()).unwrap();
-    let first = s.sim.clone().advance(1).unwrap().represented;
+    let first = s.sim.clone().advance(1).unwrap().evaluations;
     assert!(first > 0);
     std::sync::Arc::make_mut(&mut s.sim.genesis).rules.limits.events_per_advance = first as usize;
     let before = s.sim.witness();
     assert!(s.sim.advance(3).unwrap_err().contains("operation budget"));
     assert_eq!(s.sim.witness(), before);
-    assert_eq!(s.sim.advance(1).unwrap().represented, first);
+    assert_eq!(s.sim.advance(1).unwrap().evaluations, first);
 }
 
 #[test]

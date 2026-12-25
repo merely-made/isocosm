@@ -1339,6 +1339,27 @@ Remembered per-part hashes make that proportional to what changed.
 
 ## Progress
 
+- **2026-12-24.** The twenty failing simulator tests are settled. One was
+  a fault. Since `68865ae5` a passage falls due every tick, and only a
+  deliberating creature waited for its route's own travel period; every
+  other one could set off on a slow route at any tick.
+  `Simulation::passage_due` now holds both to the route, as the day step
+  already did. `tests/upkeep_rate.rs` caught it and passes unchanged;
+  `journey::tests::every_creature_keeps_to_a_routes_pace` states it. A
+  save made since then on a gridded map with a played lineage may replay
+  differently and be refused.
+  The rest were out of date. Three rollback tests set their work limit
+  from the members represented, where the limit counts evaluations. Seven
+  spatial tests founded worlds the drawn sea now covers, or looked for
+  the older passage effect. One save test did not allow for the save
+  version, one state test for the cells' clock, one edit test for fallen
+  ground, and one meal test let plants grow wood during it.
+  The seed-9 genesis digest and the four hashes in `tests/exact_memo.rs`
+  are retired: a change of rules moves them and a save carries its own
+  genesis. `schedule::memo_tests` replaces the hashes by running two
+  worlds with every remembered reading taken afresh, in both executions,
+  and requiring the same state at every tick.
+
 - **2026-12-24 · E6c.** Unfollowed places step once a day on the
   session's cohorts; a followed place leaves the day at the next tick.
   Model, checks and open points:

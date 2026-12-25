@@ -15,6 +15,9 @@ impl Clone for Cache {
 
 impl Cache {
     fn get(&self, key: CacheKey, build: impl FnOnce() -> Index) -> Arc<Index> {
+        if !crate::schedule::remembers() {
+            return Arc::new(build());
+        }
         if let Some(index) = self
             .0
             .lock()

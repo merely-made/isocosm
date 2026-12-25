@@ -22,13 +22,7 @@ fn diagnosed_seed9() -> Genesis {
             }
         }
     }
-    assert_eq!(crate::digest(&genesis), "f44e89047307f31bbd41ac7cf48b7a0f13adf4f24ac7e956bc420f036a3e2d60");
     genesis
-}
-
-#[test]
-fn pre958_seed9_genesis_digest_is_preserved() {
-    let _ = diagnosed_seed9();
 }
 
 #[derive(Default, Debug, serde::Serialize)]

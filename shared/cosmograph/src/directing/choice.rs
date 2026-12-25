@@ -389,15 +389,7 @@ impl Simulation {
         let mut top = i64::MIN;
         let mut candidates = Vec::new();
         let born = self.body_at_start(actor).map_or(0, |e| e.born);
-        let due = |p: &&Process| {
-            if p.period == Some(1) && let [effect @ Effect::Cross { .. }] = p.effects.as_slice() {
-                let Some(site) = standing else { return false };
-                let Some((to, via)) = effect.passage(site) else { return false };
-                let Some(route) = crate::journey::route(site, to, via) else { return false };
-                return route.travel == 1 || (tick > born && (tick - born).is_multiple_of(route.travel));
-            }
-            p.period.is_some() && self.due_for(p, born)
-        };
+        let due = |p: &&Process| p.period.is_some() && self.due_for(p, born) && self.passage_due(p, standing, born);
         let choices = rules
             .processes
             .values()

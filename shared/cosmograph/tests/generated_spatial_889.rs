@@ -1,4 +1,4 @@
-use cosmograph::{Execution, Founding, Session, bodied::Bodies, digest, map::{Grid, Layout},
+use cosmograph::{Execution, Founding, Session, bodied::Bodies, digest, map::{Grid, Layout, Sea},
     rules::Effect, simulation::{Genesis, Simulation}, spatial::{STANDS_PER_SITE, Stand, Templates}};
 use isometer_space::places::Places;
 use std::sync::OnceLock;
@@ -104,18 +104,22 @@ fn tampered_templates_are_refused() {
 
 #[test]
 fn every_move_of_a_played_world_lands_on_a_declared_crossing() {
-    let played = Founding { played: Some(cosmograph::directing::Played { lineage: 1, region_sites: 2 }), ..founding(7) }
-        .generate().unwrap();
+    let dry = Grid { width: 3, height: 2, sea: Sea::Height { sea_height: 0 }, ..Grid::drawn(7) };
+    let played = Founding { played: Some(cosmograph::directing::Played { lineage: 1, region_sites: 2 }),
+        map: Some(Layout::Grid(dry)), ..founding(7) }.generate().unwrap();
     let templates = played.rules.spatial_templates.as_ref().unwrap();
-    let mut moves = 0;
+    let mut left = std::collections::BTreeSet::new();
     for process in played.rules.processes.values() {
-        for effect in &process.effects {
-            let Effect::Move { destination, .. } = effect else { continue };
-            let from: u64 = process.id.trim_start_matches("move:").split('-').next().unwrap().parse().unwrap();
-            moves += 1;
-            let seated = !templates.stands[destination].is_empty();
-            assert_eq!(templates.crossings.iter().any(|c| c.from == from && c.to == *destination), seated, "{}", process.id);
+        for effect in process.effects.iter().filter(|e| e.travels()) {
+            for (&from, site) in &played.sites {
+                let Some((to, via)) = effect.passage(site) else { continue };
+                left.insert((from, via));
+                assert!(templates.crossings.iter().any(|c| c.from == from && c.to == to
+                    && c.border.map(|b| b.side) == via), "{} from {from} to {to}", process.id);
+            }
         }
     }
-    assert!(moves > 0);
+    let routes = played.sites.values().map(|s| s.routes.len()).sum::<usize>();
+    assert!(routes > 0);
+    assert_eq!(left.len(), routes, "a played creature can leave by every route");
 }
