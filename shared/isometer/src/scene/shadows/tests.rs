@@ -22,11 +22,15 @@ impl Terrain for Flat {
     }
 }
 
-struct Host(Option<LightBlock>);
+struct Host(Option<LightBlock>, Option<SubjectKey>);
 
 impl SceneHost for Host {
     fn body_light(&self) -> Option<LightBlock> {
         self.0.clone()
+    }
+
+    fn body_casts_shadow(&self, subject: SubjectKey) -> bool {
+        Some(subject) != self.1
     }
 }
 
@@ -44,6 +48,30 @@ fn walled() -> Ground {
     let mut ground = flat();
     ground.write(wall(STONE)).unwrap();
     ground
+}
+
+#[test]
+fn shadow_rows_match_the_material_query_in_every_axis() {
+    let mut ground = walled();
+    ground.write([([-8, 7, -1], STONE), ([-2, 5, -7], 1), ([0, 3, 0], 0)]).unwrap();
+    let map = isometer_lens::BrickMap::from_ground(&ground).unwrap();
+    let origin = map.origin();
+    let mut checked = 0;
+    for key in ground.keys() {
+        let coord = [0, 1, 2].map(|k| (i32::from(key[k]) - i32::from(origin[k])) as u32);
+        let slot = map.pointer_at(coord).unwrap();
+        if slot == 0 {
+            continue;
+        }
+        let bits = super::occupancy(&map, slot).unwrap();
+        for i in 0..512 {
+            let local = [i & 7, (i >> 3) & 7, i >> 6];
+            let at = [0, 1, 2].map(|k| i32::from(key[k]) * 8 + local[k] as i32);
+            assert_eq!(bits[i / 32] >> (i % 32) & 1, u32::from(map.material_at(at) != 0), "{at:?}");
+        }
+        checked += 1;
+    }
+    assert!(checked > 1);
 }
 
 fn sun(casts_shadows: bool) -> LightBlock {
@@ -79,6 +107,17 @@ fn frame(
     bodies: &LightBlock,
     at: &[[f32; 3]],
 ) -> Vec<u8> {
+    frame_with_preview(scene, ground, terrain, bodies, at, None)
+}
+
+fn frame_with_preview(
+    scene: &mut Scene,
+    ground: &mut Ground,
+    terrain: &LightBlock,
+    bodies: &LightBlock,
+    at: &[[f32; 3]],
+    preview: Option<SubjectKey>,
+) -> Vec<u8> {
     let document = BodyDocument::new(VolumeRef::from_tag(81), [2; 3]);
     let volumes = DeclaredExtentVolumes::from_documents([&document], 1);
     let placed: Vec<_> = at
@@ -113,7 +152,7 @@ fn frame(
                 body_budget: 8,
                 capsules: None,
             },
-            &mut Host(Some(bodies.clone())),
+            &mut Host(Some(bodies.clone()), preview),
         )
         .unwrap();
     scene.queue.submit([encoder.finish()]);
@@ -156,6 +195,10 @@ fn a_body_shadows_the_ground_and_not_itself() {
     let before = frame(&mut scene(), &mut flat(), &plain, &plain, &at);
     let ground = frame(&mut scene(), &mut flat(), &casting, &plain, &at);
     assert!(darkened(&before, &ground) > 10, "the body cast nothing");
+    let preview = frame_with_preview(
+        &mut scene(), &mut flat(), &casting, &plain, &at, Some(SubjectKey(1)),
+    );
+    assert_eq!(darkened(&before, &preview), 0, "a preview shadowed the ground");
     let body = frame(&mut scene(), &mut flat(), &plain, &casting, &at);
     assert_eq!(darkened(&before, &body), 0, "a body in the open shadowed itself");
 }

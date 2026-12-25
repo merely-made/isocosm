@@ -31,7 +31,7 @@ impl Scene {
         });
         host.prepared(&mut self.bodies);
         let cell = frame.terrain.map(|terrain| terrain.cell_size());
-        self.prepare_shadows(host.body_light().as_ref(), changed, cell);
+        self.prepare_shadows(host, host.body_light().as_ref(), changed, cell);
         {
             let _clear = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("clear shared scene attachments"),

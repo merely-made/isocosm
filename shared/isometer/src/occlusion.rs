@@ -126,8 +126,21 @@ impl Mover {
     fn reach(&self) -> ([i64; 3], [i64; 3]) {
         let sum = i64::from(self.size.iter().sum::<i32>());
         let sub = i64::from(SUB);
-        let low = self.origin.map(|o| (o - sum).div_euclid(sub) - 1);
-        let high = self.origin.map(|o| (o + sum).div_euclid(sub) + 1);
+        let mut low = self.origin.map(|o| (o - sum).div_euclid(sub) - 1);
+        let mut high = self.origin.map(|o| (o + sum).div_euclid(sub) + 1);
+        // A grid-aligned local axis constrains just one world coordinate.
+        // Use its two ends instead of visiting a cube of radius x + y + z.
+        // Keep the conservative interval for oblique axes.
+        for (row, side) in self.rotation.iter().zip(self.size) {
+            if let Some(k) = row.iter().position(|&r| r == TURN || r == -TURN)
+                && row[(k + 1) % 3] == 0 && row[(k + 2) % 3] == 0
+            {
+                let a = self.origin[k];
+                let b = a + i64::from(row[k].signum()) * i64::from(side);
+                low[k] = a.min(b).div_euclid(sub);
+                high[k] = a.max(b).div_euclid(sub);
+            }
+        }
         (low, high)
     }
 }
@@ -156,7 +169,11 @@ impl Packed {
                 .flatten()
                 .copied()
                 .collect();
-            out.extend((0..WORDS).map(|w| word(self, &near, b, w)));
+            if near.is_empty() {
+                out.extend_from_slice(&self.ground[b * WORDS..(b + 1) * WORDS]);
+            } else {
+                out.extend((0..WORDS).map(|w| word(self, &near, b, w)));
+            }
         }
         out
     }
@@ -270,15 +287,24 @@ impl Occlusion {
                             bits[(i >> 5) as usize] |= 1 << (i & 31);
                         }
                     }
-                    if bits == [0; WORDS] {
-                        self.ground.remove(&brick);
-                    } else {
-                        self.ground.insert(brick, bits);
-                    }
-                    self.laid.insert(brick);
+                    self.lay_brick(brick, bits);
                 }
             }
         }
+    }
+
+    pub(crate) fn lay_brick(&mut self, brick: [i64; 3], bits: Bits) {
+        // On a ring shift the old pointer table also reports evictions
+        // outside the new window. set_ring has already discarded those.
+        if !self.holds(brick) {
+            return;
+        }
+        if bits == [0; WORDS] {
+            self.ground.remove(&brick);
+        } else {
+            self.ground.insert(brick, bits);
+        }
+        self.laid.insert(brick);
     }
 
     fn reached(&self, movers: &[Mover]) -> BTreeSet<[i64; 3]> {

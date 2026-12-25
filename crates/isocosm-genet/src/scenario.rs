@@ -82,6 +82,15 @@ impl mandrake::Product for Table {
                 let taken = hooks::key_intercept(ctx.runner, &press);
                 taken.then_some(()).ok_or_else(|| format!("nothing answered {line}"))
             },
+            "check-top" => {
+                let (column, wanted) = rest.rsplit_once(' ').ok_or("expected x z material")?;
+                let ui = ctx.runner.state();
+                let actual = ui.map_surface(numbers::<2>(column)?);
+                if actual != Some(wanted) {
+                    return Err(format!("expected {wanted} at {column}, got {actual:?}: {}", ui.status));
+                }
+                Ok(())
+            },
             "tap" => {
                 let (x, y) = point(ctx, numbers::<2>(rest)?)?;
                 ctx.pointer.extend([

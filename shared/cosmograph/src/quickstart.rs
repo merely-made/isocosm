@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 mod ground;
 #[cfg(test)]
 mod tests;
-pub use ground::{Door, GroundEdit, PackGround, Plot, SiteGround, Trees};
+pub use ground::{Door, GroundEdit, PackGround, Plot, Roof, SiteGround, Trees};
 
 pub const PACKS: [(&str, &str); 1] = [(
     "mill-ford",

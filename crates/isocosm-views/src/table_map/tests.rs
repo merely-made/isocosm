@@ -208,7 +208,7 @@ fn open_soil_is_drawn_as_grass_in_squares_and_covered_soil_is_not() {
     assert_eq!(palette::plain(slot([190, FLOOR, 190])), 2);
     assert_eq!(slot([190, FLOOR, 195]), slot([194, FLOOR, 199]));
     assert_ne!(slot([190, FLOOR, 195]), slot([195, FLOOR, 195]));
-    assert_eq!(palette::drawn(&shown.map.materials).len(), 64);
+    assert_eq!(palette::drawn(&shown.map.materials, shown.origin).len(), 64);
 }
 
 #[test]

@@ -429,6 +429,13 @@ between crafts. Makers can invent and teach arrangements. A group can
 adopt a device and say what counts where. See [S5 for the people, accounts
 and decisions](2026-10-28_sim_plan.md#faction-and-polity-aesthetics).
 
+**Cases 1460 to 1462.** A work can stand on its own before its history
+is known. A literal depiction can be requested. Authors give the forms
+and compositional principles; makers can develop different tastes,
+including awkward work. Preserve whether the connection was functional,
+visual or a learned symbol. [S5](2026-10-28_sim_plan.md#history-repeated-with-a-twist)
+keeps that reading separate from actual construction.
+
 **Reading, not ruled.** Share the *relations* between parts. A repeated
 profile is a trait. Two matching profiles flanking a central interval
 are a pattern. A tradition is the history of people repeating, teaching,
@@ -717,6 +724,21 @@ A domain is a defined cut of effects that mutually influence each other, "like a
   Mark: "(Recommended) Let the issuing group specify what must survive, permitted variants and where each is valid. A recognizable imitation can still be unofficial."
 
   Links: area The sim's schema and saves · draws on 1457, schema.13 · plans functional-generation, sim, isometer-landscape · summary Check the required relations and permitted variants for that use.
+
+- **D21, form and story (2026-12-25), refines Schema 13; promoted to case 1460.**
+  Mark: "(Recommended) Let the form look right on its own. Discovering the story can change how you see it. Some commissions can ask for literal depictions."
+
+  Links: area The sim's schema and saves · draws on 1460, schema.13 · plans functional-generation, sim, isometer-landscape · summary A literal depiction is a possible commission, not a test of every form.
+
+- **D22, art direction and taste (2026-12-25), refines Schema 13; promoted to case 1461.**
+  Mark: "(Recommended) Give the world an art-directed range of forms and compositional principles. Let actual makers and traditions develop different tastes within it, including awkward work."
+
+  Links: area The sim's schema and saves · draws on 1461, schema.13 · plans functional-generation, sim, isometer-landscape · summary Makers can develop different tastes within authored possibilities.
+
+- **D23, grounds for analogy (2026-12-25), refines Schema 13; promoted to case 1462.**
+  Mark: "(Recommended) Allow function, visual resemblance and learned symbolism to lead to different designs. Keep track of which connection the maker made."
+
+  Links: area The sim's schema and saves · draws on 1462, schema.13 · plans functional-generation, sim, isometer-landscape · summary Keep the basis for a connection between a remembered subject and a form.
 
 ## Deferred and parked
 

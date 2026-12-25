@@ -356,7 +356,7 @@ impl Scene {
             );
         } else {
             self.hybrid.inactive(&self.queue);
-            self.prepare_shadows(None, if full { None } else { Some(&slots) }, Some(cell));
+            self.prepare_shadows(host, None, if full { None } else { Some(&slots) }, Some(cell));
             let capsules = frame.capsules.expect("capsule frame");
             let roster:Vec<_> = capsules.roster.iter().map(|p| coordinates::pose(p,cell)).collect();
             let played = capsules.played.map(|p| coordinates::pose(p,cell));

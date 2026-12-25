@@ -202,7 +202,22 @@ impl App {
                     match made {
                         Some((_, pack)) => {
                             let world = Quickstart { name, seed, edition, pack };
-                            FamilyTable::found(&path, || world.found())
+                            FamilyTable::found(&path, || {
+                                use isocosm_native::native::{Appearances, GameBindings};
+                                let mut table = world.found()?;
+                                let section = table.sections.get(isocosm_native::MODE)
+                                    .ok_or("missing table bindings")?;
+                                let game = GameBindings::decode(section)?;
+                                let mut looks = Appearances::read(&table.session)?;
+                                for recipe in game.characters().values() {
+                                    if looks.of(recipe.entity).is_some() {
+                                        continue;
+                                    }
+                                    let look = self.pack_appearance.founder_clothes(seed ^ recipe.entity);
+                                    looks.set(&mut table.session, recipe.entity, table.host, &look)?;
+                                }
+                                Ok(table)
+                            })
                         },
                         None => {
                             let land = Land::ALL[land % Land::ALL.len()];

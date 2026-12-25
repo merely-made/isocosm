@@ -6,7 +6,28 @@ use isometer_render::light::LightBlock;
 use isometer_render::live_body::{LiveBody, part_transform};
 use isometer_render::shadow::{ShadowBrick, ShadowMap};
 
-use crate::occlusion::{Mover, Occlusion};
+use crate::occlusion::{Bits, Mover, Occlusion, WORDS};
+
+// The pointer table already selected the brick. Read its 64 rows directly
+// instead of doing a world-to-brick lookup for each of the 512 cells.
+fn occupancy(terrain: &BrickMap, slot: u32) -> Option<Bits> {
+    let map = terrain.shared();
+    let [x, y, z] = map.atlas_slot_origin(slot)?.map(|v| v as usize);
+    let [width, height, _] = map.atlas_extent().map(|v| v as usize);
+    let mut bits = [0; WORDS];
+    for dz in 0..8 {
+        for dy in 0..8 {
+            let start = ((z + dz) * height + y + dy) * width + x;
+            let row = &map.atlas()[start..start + 8];
+            let mut mask = 0u32;
+            for (dx, &material) in row.iter().enumerate() {
+                mask |= u32::from(material != 0) << dx;
+            }
+            bits[dz * 2 + dy / 4] |= mask << ((dy % 4) * 8);
+        }
+    }
+    Some(bits)
+}
 
 const WHOLE_UPLOAD: usize = 256;
 
@@ -129,15 +150,11 @@ impl Shadows {
             let same = resident.laid.get(brick) == Some(slot)
                 && changed.as_ref().is_some_and(|changed| !changed.contains(slot));
             if !same {
-                let corner = brick.map(|k| k * 8);
-                resident.volume.lay([corner, corner.map(|k| k + 8)], |at| {
-                    terrain.material_at(at.map(|k| k as i32)) != 0
-                });
+                resident.volume.lay_brick(*brick, occupancy(terrain, *slot)?);
             }
         }
         for brick in resident.laid.keys().filter(|brick| !now.contains_key(*brick)) {
-            let corner = brick.map(|k| k * 8);
-            resident.volume.lay([corner, corner.map(|k| k + 8)], |_| false);
+            resident.volume.lay_brick(*brick, [0; WORDS]);
         }
         resident.laid = now;
         let movers = movers(bodies, cell);
@@ -166,12 +183,24 @@ impl Shadows {
 }
 
 impl super::Scene {
-    pub(super) fn prepare_shadows(&mut self, bodies: Option<&LightBlock>, changed: Option<&[u32]>, cell: Option<f32>) {
+    pub(super) fn prepare_shadows(
+        &mut self,
+        host: &dyn super::SceneHost,
+        bodies: Option<&LightBlock>,
+        changed: Option<&[u32]>,
+        cell: Option<f32>,
+    ) {
         let Self { device, queue, tracer, map, bodies: layer, light, shadows, .. } = self;
         let lights: Vec<&LightBlock> = std::iter::once(&*light).chain(bodies).collect();
         let resident = match (map, cell) {
             (Some(map), Some(cell)) if shadows.wanted(&lights) => shadows
-                .prepare(device, queue, map, changed, layer.render_bodies().map(|(_, live)| live), cell)
+                .prepare(
+                    device, queue, map, changed,
+                    layer.render_bodies()
+                        .filter(|(subject, _)| host.body_casts_shadow(*subject))
+                        .map(|(_, live)| live),
+                    cell,
+                )
                 .map(|map| (map.in_cells().clone(), map.in_world().clone())),
             _ => None,
         };

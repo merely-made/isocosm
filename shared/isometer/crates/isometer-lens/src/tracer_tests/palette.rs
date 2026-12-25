@@ -71,6 +71,41 @@ fn unfogged() -> Grade {
     }
 }
 
+#[test]
+fn surface_patterns_stay_on_the_map_when_the_window_moves() {
+    use crate::Surface::*;
+    let Some(mut tracer) = crate::test_gpu::tracer(256, 256) else {
+        eprintln!("no adapter; skipping surface projection");
+        return;
+    };
+    let ground = Ground::grow_with(&Bands, EXTENT, |_, _, _| 1);
+    let map = BrickMap::from_ground(&ground).unwrap();
+    let grade = unfogged();
+    let appearance = TerrainAppearance {
+        soil: [0.0; 3], rock: [0.0; 3], unknown: [0.0; 3], sky: [0.0; 3],
+        underground: [0.0; 3], section_centre: [0.0; 3], clearing_y: 0.0,
+    };
+    let mut draw = |surface, phase, eye_x| {
+        let camera = TraceCamera::orthographic_slab(
+            [eye_x, SURFACE as f32 + 8.0, 0.0],
+            [0.0, -1.0, 0.0], [0.0, 0.0, -1.0], 8.0, 1.0, 16.0,
+        ).unwrap();
+        let palette = TerrainPalette::new([[0.0; 3], [0.24, 0.36, 0.19]])
+            .with_surfaces([phase, 0, -1], [Plain, surface]);
+        let input = BrickFrameInput::for_camera(&map, BrickRevision(ground.revision()), camera, &grade)
+            .with_terrain_appearance(appearance)
+            .with_terrain_palette(&palette);
+        tracer.capture(input).unwrap().pixels
+    };
+    let flat = draw(Plain, 0, 0.0);
+    for finish in [Meadow, Water, Stone, Timber, Foliage, Tile, Earth, Brick] {
+        let original = draw(finish, -1, 0.0);
+        assert!(original != flat, "{finish:?} did not affect the visible material");
+        assert!(original == draw(finish, 251, 4.0), "{finish:?} moved with the window");
+        assert!(original != draw(finish, 251, 0.0), "{finish:?} ignored the origin");
+    }
+}
+
 fn top_face_light() -> f32 {
     let sun = [0.4f32, 0.8, 0.3];
     let length = (sun[0] * sun[0] + sun[1] * sun[1] + sun[2] * sun[2]).sqrt();

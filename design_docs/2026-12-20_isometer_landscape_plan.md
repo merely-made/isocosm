@@ -1,6 +1,6 @@
 # Isometer: voxel landscapes from hand to horizon
 
-**Status · 2026-12-25:** §A relates realized forms and marks to their visible projections across crafts (1452 to 1457). The rendering contract is proposed.
+**Status · 2026-12-25:** §A implements material surfaces and daylight on the table map. The wider contract for carrying forms and marks across crafts (1452 to 1457, 1460 to 1462) is proposed.
 
 **Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed. The shell comparisons below apply 1446 to 1448. The regional contract adds proposed path wear (1450).
 
@@ -151,6 +151,29 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-25.** A map edit could cast a shadow while the visible ground
+  still showed the previous image. Each [table projection](../crates/isocosm-views/src/table_map/shown.rs)
+  writes a fresh ground once. The [renderer](../crates/isocosm-views/src/table_map/scene.rs)
+  must pass the projection serial to the brick map so a same-size replacement
+  reaches the GPU. [The table tests](../crates/isocosm-views/src/table_map/tests/finer.rs)
+  compare repaints without resizing. The [cutaway](../crates/isocosm-views/src/table_map/cutaway.rs)
+  also needs to allow for gaps between disclosed faces on the riverbed,
+  the underside of the crossing and the walking surface.
+
+- **2026-12-25.** On the native table, constructing the shadow volume
+  could exceed the frame deadline both at map open and during a house
+  preview. [Shadow preparation](../shared/isometer/src/scene/shadows.rs)
+  can read the rows of the selected terrain brick directly.
+  [Grid-aligned parts](../shared/isometer/src/occlusion.rs) only reach
+  between their endpoints on each aligned axis. The [table host](../crates/isocosm-views/src/table_map/scene.rs)
+  now excludes the preview from shadow casters. Its bounding boxes had
+  been blocking light as if the building already existed.
+
+- **2026-12-25.** The native campaign and three quick-start tests rejected
+  the first roof slopes. Normalizing a short integer quaternion rounds its
+  length before rescaling. Supply the same 4:1 ratio at the hunk's Q30
+  precision so the result meets the existing oriented-box unit check.
 
 - **2026-12-25.** All 15 existing mesh bake tests passed, including [palette and silhouette, layer composition and round trips](../shared/isometer/crates/isometer-mesh/src/bake/tests.rs). The palette control preserves an existing silhouette. This does not establish a shared grammar for making new shapes.
 
@@ -598,6 +621,26 @@ curve and a surface pattern that swims during a one-pixel pan.
 
 #### Procedural appearance
 
+**Table map implementation, 2026-12-25.** The [table palette](../crates/isocosm-views/src/table_map/palette.rs)
+chooses a surface for each material. The [brick tracer](../shared/isometer/crates/isometer-lens/src/surface.wgsl)
+uses the hit face and position plus the map origin modulo 256 cells.
+The surface ID and three offsets fit in unused components of existing
+uniforms. Fine marks fade with the projected cell size. Other palettes
+default to plain colour. The table lights bodies and ground together.
+The [Mill Ford pack](../shared/cosmograph/datasheets/quickstart/mill-ford.toml)
+opts into gables on four plots. [Quick start](../shared/cosmograph/src/quickstart/ground.rs)
+emits ordinary edits for the windows, roofs, ridge caps and chimneys.
+They belong to newly founded ground; loading an old save preserves its edits.
+When founding a campaign the [desktop](../crates/isocosm-genet/src/start.rs)
+also fills missing founder looks from the [appearance editor](../crates/isocosm-views/src/appearance/creator.rs).
+These are saved, editable choices. Project names from the same height in
+feet as the bodies, including on maps with several cells per foot.
+
+**Done when** crops of the same ground agree at a window shift, terrain
+and bodies read together in sun and shade, water, grass, masonry, timber
+and leaves are distinct, and the untreated controls, picking and cutaway
+still work. Inspect the rendered campaign as well as the shader tests.
+
 **Reading, not ruled.** Generate a view of the *particular* place that was
 made. Its skyline, gaps, crossings and large masses come from geography,
 growth and [settlement](../mesocosm/design_docs/2026-10-28_sim_plan.md#settlement-and-manufactured-form).
@@ -693,7 +736,7 @@ Bind an in-world sign to its face and depth; place a map label in the map
 layer. Neither a texture nor an annotation adds a world object. A missing
 surface falls back to the underlying material or a permitted plain mark.
 
-**A tradition in several crafts (1452 to 1457).** [S5](../mesocosm/design_docs/2026-10-28_sim_plan.md#faction-and-polity-aesthetics)
+**A tradition in several crafts (1452 to 1457, 1460 to 1462).** [S5](../mesocosm/design_docs/2026-10-28_sim_plan.md#faction-and-polity-aesthetics)
 distinguishes a custom, an adopted device and an observer's recognition.
 [F6](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#translating-a-tradition-across-crafts)
 binds a pattern to parts in the work. **Reading, not ruled.** Give
@@ -1355,7 +1398,14 @@ retiring pages including the mesh alternative's worst-case geometry.
 
 ## Progress
 
-- **2026-12-25.** Added comparison conditions for related silhouettes, surface marks, simplified devices and distance. No change to the renderer.
+- **2026-12-25.** Landed world-anchored material detail, shared daylight,
+  contact shading and cast shadows on the campaign map. New Mill Ford
+  campaigns get roofed buildings, riverside planting and distinct clothing.
+  The [settled-place scenario](../testing/table/a-settled-place.scenario)
+  exercises the map, building previews and following a character. Check
+  the placed roof material in the disclosed terrain, not just completion of a click.
+
+- **2026-12-25.** Added comparison conditions for related silhouettes, surface marks, simplified devices and distance. The cross-craft comparisons remain proposed.
 
 - **2026-12-24.** Added the proposed contact, recovery and cost contract for case 1450. Existing routing tests do not verify wear.
 

@@ -209,3 +209,18 @@ fn a_designed_person_is_drawn_in_what_they_chose_and_parts_no_pack_has_are_left_
     assert_eq!(library.looks()[..LOOKS.len()], LOOKS);
     assert!(library.looks().iter().all(|look| !look.starts_with(PROP_CLASS)));
 }
+
+#[test]
+fn founders_wear_editable_reproducible_clothes() {
+    let library = Library::core();
+    let mut distinct = std::collections::BTreeSet::new();
+    for seed in 1..=12 {
+        let look = library.founder_clothes(seed);
+        assert_eq!(look, library.founder_clothes(seed));
+        assert!(!look.palette.contains_key(&0));
+        let input = library.person(&[], Some(&look));
+        let resolved = library.resolve(&input.sprite, input.appearance.as_ref(), &[]).unwrap();
+        distinct.insert(resolved.key);
+    }
+    assert!(distinct.len() > 1);
+}

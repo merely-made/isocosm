@@ -73,14 +73,23 @@ impl UiState {
             return at[1] + ABOVE_FEET * shown.feet();
         }
         let [x, z] = self.table_map.camera.column(shown);
-        let floor = (shown.map.datum..shown.map.ceiling).find(|y| shown.material([x, *y, z]) != 0);
-        match (floor, shown.top(x, z)) {
-            (Some(floor), Some(roof)) => {
-                let feet = shown.feet();
-                (floor + 1 + ABOVE_FEET * feet).max(roof + 1 - BELOW_ROOF * feet)
-            },
-            _ => shown.map.ceiling,
+        // Only exposed faces are disclosed. A submerged bed and the two
+        // faces of a stone crossing can all be separated by missing cells.
+        // Find the first gap with headroom, then use its own ceiling, not
+        // the top of a pitched roof, to decide how much wall to leave.
+        let feet = shown.feet();
+        let above = ABOVE_FEET * feet;
+        let mut floor: Option<i64> = None;
+        for y in shown.map.datum..shown.map.ceiling {
+            if shown.material([x, y, z]) == 0 {
+                continue;
+            }
+            if let Some(base) = floor.filter(|base| y > *base + above) {
+                return (base + 1 + above).max(y + 1 - BELOW_ROOF * feet);
+            }
+            floor = Some(y);
         }
+        floor.map_or(shown.map.ceiling, |base| base + 1 + above)
     }
 
     fn cut_at(&mut self, lid: Option<i64>) {

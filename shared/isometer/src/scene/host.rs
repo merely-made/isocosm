@@ -33,6 +33,11 @@ pub trait SceneHost {
         None
     }
 
+    /// A placement preview can receive light without blocking it.
+    fn body_casts_shadow(&self, _subject: crate::SubjectKey) -> bool {
+        true
+    }
+
     fn body_display(&self, _subject: crate::SubjectKey) -> crate::BodyDisplay {
         crate::BodyDisplay::Srgb
     }

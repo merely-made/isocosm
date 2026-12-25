@@ -6,7 +6,7 @@ status = "example"
 [ground]
 base_unit_micrometres = 101_600
 side = 480
-materials = ["world:timber", "world:leaf"]
+materials = ["world:timber", "world:leaf", "world:terracotta", "world:reed"]
 
 [[sites]]
 key = "the-ford"
@@ -103,7 +103,7 @@ tenant = "ada"
 with = "brann"
 work = { craft = "craft:milling", grade = 2, danger = 0 }
 terms = { share = 2, danger_cap = 1 }
-plot = { site = "the-ford", min = [120, 120], max = [195, 195], floor = 49, wall = 15, height = 30, door = "south", material = "world:timber" }
+plot = { site = "the-ford", min = [120, 120], max = [195, 195], floor = 49, wall = 15, height = 30, door = "south", material = "world:timber", roof = { material = "world:terracotta", chimney = "world:rock" } }
 
 [[dwellings]]
 key = "long-barn"
@@ -112,7 +112,7 @@ tenant = "brann"
 with = "ada"
 work = { craft = "craft:farming", grade = 2, danger = 0 }
 terms = { share = 2, danger_cap = 1 }
-plot = { site = "the-ford", min = [30, 285], max = [150, 360], floor = 49, wall = 15, height = 30, door = "north", material = "world:timber" }
+plot = { site = "the-ford", min = [30, 285], max = [150, 360], floor = 49, wall = 15, height = 30, door = "north", material = "world:timber", roof = { material = "world:reed" } }
 
 [[dwellings]]
 key = "ferry-cottage"
@@ -121,7 +121,7 @@ tenant = "corin"
 with = "ada"
 work = { craft = "craft:fishing", grade = 1, danger = 0 }
 terms = { share = 1, danger_cap = 1 }
-plot = { site = "the-ford", min = [330, 150], max = [390, 210], floor = 49, wall = 15, height = 30, door = "south", material = "world:timber" }
+plot = { site = "the-ford", min = [330, 150], max = [390, 210], floor = 49, wall = 15, height = 30, door = "south", material = "world:timber", roof = { material = "world:reed", chimney = "world:rock" } }
 
 [[dwellings]]
 key = "loom-house"
@@ -130,7 +130,7 @@ tenant = "dessa"
 with = "corin"
 work = { craft = "craft:weaving", grade = 2, danger = 0 }
 terms = { share = 2, danger_cap = 1 }
-plot = { site = "the-ford", min = [345, 285], max = [420, 360], floor = 49, wall = 15, height = 30, door = "north", material = "world:timber" }
+plot = { site = "the-ford", min = [345, 285], max = [420, 360], floor = 49, wall = 15, height = 30, door = "north", material = "world:timber", roof = { material = "world:terracotta", chimney = "world:rock" } }
 
 [[edits]]
 site = "the-ford"
@@ -176,6 +176,19 @@ shape = { Wall = { points = [[300, 41, 240], [490, 41, 240]], thickness = 30, he
 site = "the-ford"
 material = "world:air"
 shape = { Wall = { points = [[300, 49, 240], [490, 49, 240]], thickness = 30, height = 7 } }
+
+[[trees]]
+site = "the-ford"
+trunk = "world:timber"
+leaf = "world:leaf"
+height = 25
+crown = 12
+at = [
+    [100, 198], [113, 208], [197, 109], [204, 128], [203, 175],
+    [182, 273], [194, 291], [208, 299], [219, 346], [162, 373],
+    [288, 143], [301, 168], [315, 178], [393, 132], [408, 149],
+    [311, 337], [332, 364], [315, 375], [305, 350], [407, 207],
+]
 
 [[trees]]
 site = "the-ford"

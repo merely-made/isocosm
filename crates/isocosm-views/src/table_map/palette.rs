@@ -1,9 +1,10 @@
 use isocosm_core::table_map::MATERIAL_COLOURS as COLOURS;
+use isometer_lens::{Surface, TerrainPalette};
 
 pub(super) const LARGEST: u8 = 30;
 pub(super) const TURF: u8 = 31;
 const DARKER: u8 = 32;
-const DARKEN: f32 = 0.86;
+const DARKEN: f32 = 0.948;
 const SQUARE: i64 = 5;
 
 pub(super) fn index(material: u16) -> u8 {
@@ -13,7 +14,34 @@ pub(super) fn index(material: u16) -> u8 {
     }
 }
 
-pub(super) use isocosm_core::table_map::material_colour as colour;
+pub(super) fn colour(key: &str) -> [u8; 3] {
+    match key {
+        "world:water" => [49, 143, 158],
+        "world:rock" => [158, 147, 126],
+        "world:soil" => [125, 87, 60],
+        "world:timber" => [167, 109, 66],
+        "world:leaf" => [74, 135, 77],
+        "world:terracotta" => [185, 83, 53],
+        "world:reed" => [203, 157, 81],
+        "build:grass" => [142, 172, 83],
+        _ => isocosm_core::table_map::material_colour(key),
+    }
+}
+
+fn surface(key: &str) -> Surface {
+    match key {
+        "world:water" => Surface::Water,
+        "world:rock" | "build:stone-block" | "build:cobble" => Surface::Stone,
+        "world:leaf" | "build:leaves" => Surface::Foliage,
+        "world:timber" | "world:wood" | "build:log" | "build:plank" => Surface::Timber,
+        "build:grass" => Surface::Meadow,
+        "build:tile" | "world:terracotta" => Surface::Tile,
+        "build:thatch" | "world:reed" => Surface::Timber,
+        "build:brick" => Surface::Brick,
+        "world:soil" | "world:sand" | "build:clay" | "build:sand" | "build:gravel" => Surface::Earth,
+        _ => Surface::Plain,
+    }
+}
 
 pub(super) fn plain(slot: u8) -> u8 {
     slot % DARKER
@@ -33,16 +61,19 @@ pub(super) fn shaded(slot: u8, at: [i64; 3], cells_per_square: u32, built: bool)
     if dark { slot + DARKER } else { slot }
 }
 
-pub(super) fn drawn(materials: &[String]) -> Vec<[f32; 3]> {
+pub(super) fn drawn(materials: &[String], origin: [i64; 3]) -> TerrainPalette {
     let mut colours = vec![[0.; 3]; usize::from(DARKER) * 2];
+    let mut surfaces = vec![Surface::Plain; colours.len()];
     let held = materials.iter().enumerate().skip(1).take(usize::from(LARGEST));
     let held = held.map(|(slot, key)| (slot, key.as_str()));
     for (slot, key) in held.chain([(usize::from(TURF), "build:grass")]) {
         let light = linear(colour(key));
         colours[slot] = light;
         colours[slot + usize::from(DARKER)] = light.map(|channel| channel * DARKEN);
+        surfaces[slot] = surface(key);
+        surfaces[slot + usize::from(DARKER)] = surface(key);
     }
-    colours
+    TerrainPalette::new(colours).with_surfaces(origin, surfaces)
 }
 
 pub(super) fn label(key: &str) -> String {

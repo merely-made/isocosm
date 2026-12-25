@@ -239,24 +239,27 @@ record; split from the four rules at Mark's word ("Split them").*
 
 ### Schema 13. Traditions across crafts
 
-Factions and polities can acquire a customary look and deliberately
-adopt or change one. What people make and teach has a different history
-from what they decide to use together (Processes 12). Where identity
-matters they can seek distinction in the form itself, a motif or a mark.
-Ordinary work can blend in. People can reinterpret memorable history
-available to them or follow everyday practice. Related choices can pass
-together or a single relation can travel between buildings, clothing,
-weapons, heraldry and other crafts. Makers can invent and teach new
-arrangements of available operations within their knowledge, tools
-and physical limits. The issuer of a device specifies what must survive,
-which variants count and where. Recognition can differ from authority.
+Factions and polities can develop a customary look and deliberately
+adopt or change one. Keep the histories of practice and decision distinct
+(Processes 12). Seek distinction where identity matters; ordinary work
+can blend in. People reinterpret available history or follow everyday
+practice. Related choices can travel together or a single relation can
+cross crafts. Makers can invent and teach arrangements of available
+operations within their knowledge, tools and physical limits. An issuer
+specifies what must survive, which variants count and where. Recognition
+can differ from authority.
+Authors give a range of forms and compositional principles. Makers and
+traditions develop tastes within it, including awkward work. A form can
+stand on its own before the story is known. A commission can ask for a
+depiction. Preserve whether a maker drew on function, visual resemblance
+or learned symbolism; these can suggest different forms.
 
 *Not yet built:* transmission and realization across crafts.
 
-Links: draws on 1452, 1453, 1454, 1455, 1456, 1457, schema.5, schema.7, processes.12, processes.13, processes.14, record.3, world.12 · summary Custom and adoption differ. People can reinterpret history, carry patterns between crafts and teach new arrangements. Issuers define valid variants.
+Links: draws on 1452, 1453, 1454, 1455, 1456, 1457, 1460, 1461, 1462, schema.5, schema.7, processes.12, processes.13, processes.14, record.3, world.12 · summary Custom and adoption differ. Within an art-directed range people develop tastes, invent and teach forms. Keep the maker's basis for an analogy.
 
-*Refined 2026-12-25, cases 1452 to 1457. Mark: "history repetition with a twist?"
-"A recognizable imitation can still be unofficial."*
+*Refined 2026-12-25, cases 1460 to 1462. Mark: "Let the form look right on its own."
+"Keep track of which connection the maker made."*
 
 ## Processes and rules
 

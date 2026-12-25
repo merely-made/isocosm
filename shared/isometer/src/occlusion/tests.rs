@@ -7,6 +7,49 @@ use isometer_space::{Edit, Op, Shape, draw};
 const SIDE: u64 = 32;
 const DEPTH: i64 = 24;
 
+#[test]
+fn quarter_turn_reach_keeps_every_shadow_bit_at_a_subcell_offset() {
+    let volume = Occlusion::new([-3; 3], [3; 3]).unwrap();
+    let mover = Mover {
+        rotation: [[0, 0, -TURN], [0, TURN, 0], [TURN, 0, 0]],
+        origin: [-9, -SUB as i64, 7],
+        size: [11 * SUB, 15 * SUB, 3 * SUB],
+        cells: None,
+    };
+    let mut bricks = Vec::new();
+    for x in -3..3 {
+        for y in -3..3 {
+            for z in -3..3 {
+                bricks.push([x, y, z]);
+            }
+        }
+    }
+    let dirty = volume.dirty(std::slice::from_ref(&mover));
+    assert!(dirty.len() < bricks.len() / 4);
+    let packed = volume.packed(&bricks, &[mover]).unwrap();
+    let mut unbounded = packed.clone();
+    unbounded.movers[15..18].fill(0);
+    unbounded.movers[18..21].fill(47);
+    let words = packed.compose();
+    assert_eq!(words, unbounded.compose());
+    assert_eq!(words.iter().map(|word| word.count_ones()).sum::<u32>(), 11 * 15 * 3);
+    for (brick, mask) in bricks.iter().zip(words.chunks_exact(WORDS)) {
+        if mask.iter().any(|&word| word != 0) {
+            assert!(dirty.contains(brick));
+        }
+    }
+}
+
+#[test]
+fn clearing_evicted_bricks_stays_inside_the_new_ring() {
+    let mut volume = Occlusion::new([0; 3], [2; 3]).unwrap();
+    volume.lay_brick([0; 3], [u32::MAX; WORDS]);
+    volume.set_ring([1; 3], [3; 3]).unwrap();
+    volume.lay_brick([0; 3], [0; WORDS]);
+    assert!(!volume.unsettled());
+    assert!(volume.held().is_empty());
+}
+
 fn r(seed: u64, domain: &str, values: &[u64], n: u64) -> u64 {
     draw(seed, domain, values) % n
 }

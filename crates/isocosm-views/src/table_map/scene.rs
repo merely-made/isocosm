@@ -11,7 +11,7 @@ use isometer::{
 use isometer_core::BodyDocument;
 use isometer_core::ground::Ground;
 use isometer_lens::{
-    AtlasLimits, BrickMap, BrickProjectionRevision, Grade, TerrainAppearance, TerrainPalette,
+    Ambient, AtlasLimits, BrickMap, BrickProjectionRevision, Grade, LightBlock, Sun, TerrainAppearance,
 };
 use isometer_mesh::Volume;
 use std::{
@@ -20,7 +20,7 @@ use std::{
     rc::Rc,
 };
 
-const PERSON_HEIGHT: f32 = 6.;
+pub(super) const PERSON_HEIGHT: f32 = 6.;
 const GHOST: u64 = 1 << 40;
 const GHOST_SWELL: f32 = 1.004;
 const GHOST_BRICK: i32 = 32;
@@ -45,8 +45,31 @@ pub(crate) struct Pass {
     revision: u64,
 }
 
-struct Host;
-impl SceneHost for Host {}
+fn daylight() -> LightBlock {
+    LightBlock {
+        sun: Some(Sun {
+            direction: [-0.68, -0.86, 0.34],
+            color: [1.0, 0.88, 0.68],
+            intensity: 1.05,
+            casts_shadows: true,
+        }),
+        ambient: Ambient { color: [0.62, 0.78, 1.0], intensity: 0.46 },
+        points: Vec::new(),
+    }
+}
+
+struct Host {
+    previews: std::ops::Range<u64>,
+}
+impl SceneHost for Host {
+    fn body_light(&self) -> Option<LightBlock> {
+        Some(daylight())
+    }
+
+    fn body_casts_shadow(&self, subject: SubjectKey) -> bool {
+        !self.previews.contains(&subject.0)
+    }
+}
 
 fn yaw(quarter: u8) -> f32 {
     f32::from(quarter % 4) * std::f32::consts::FRAC_PI_2
@@ -196,9 +219,10 @@ impl Pass {
         let terrain = GroundTerrain(&self.shown.ground);
         if self.drawn != Some(self.shown.serial) {
             scene.bodies_mut().set_geometry(BodyGeometry::March);
-            scene.set_terrain_map(bricks(&self.shown.ground, scene.atlas_limits())?);
-            let colours = palette::drawn(&self.shown.map.materials);
-            scene.set_terrain_palette(Some(TerrainPalette::new(colours)));
+            scene.set_terrain_map(bricks(&self.shown, scene.atlas_limits())?);
+            scene.set_terrain_palette(Some(palette::drawn(&self.shown.map.materials, self.shown.origin)));
+            scene.set_light(daylight()).map_err(|error| format!("table lighting: {error}"))?;
+            scene.set_ambient_occlusion(0.68);
             self.drawn = Some(self.shown.serial);
         }
         for (subject, id, ..) in &self.people {
@@ -257,7 +281,7 @@ impl Pass {
                 body_budget: bodies.len().max(1),
                 capsules: None,
             },
-            &mut Host,
+            &mut Host { previews: GHOST..GHOST + self.ghosts.len() as u64 },
         )?;
         let source = scene.display_texture();
         let image = r.device.create_texture(&wgpu::TextureDescriptor {
@@ -277,10 +301,14 @@ impl Pass {
     }
 }
 
-fn bricks(ground: &Ground, limits: AtlasLimits) -> Result<BrickMap, String> {
+fn bricks(shown: &Shown, limits: AtlasLimits) -> Result<BrickMap, String> {
+    // A new projection writes its whole Ground once, so Ground::revision()
+    // alone cannot distinguish two edits that fit the same GPU allocation.
+    let ground: &Ground = &shown.ground;
+    let revision = BrickProjectionRevision(shown.serial);
     let keys: Vec<[i16; 3]> = ground.keys().collect();
     let Some(first) = keys.first().copied() else {
-        return BrickMap::from_ground(ground).map_err(|error| error.to_string());
+        return BrickMap::from_ground_keys(ground, revision, keys).map_err(|error| error.to_string());
     };
     let [low, high] = keys.iter().fold([first, first], |mut bounds, key| {
         for axis in 0..3 {
@@ -292,6 +320,6 @@ fn bricks(ground: &Ground, limits: AtlasLimits) -> Result<BrickMap, String> {
     let extent = [0, 1, 2].map(|axis| (i32::from(high[axis]) - i32::from(low[axis]) + 1) as u32);
     let mut map = BrickMap::with_limits(BrickProjectionRevision(0), keys.len(), extent, limits)
         .map_err(|error| error.to_string())?;
-    map.retarget(ground, BrickProjectionRevision(1), keys).map_err(|error| error.to_string())?;
+    map.retarget(ground, revision, keys).map_err(|error| error.to_string())?;
     Ok(map)
 }

@@ -16105,6 +16105,24 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Stack and engine · draws on 481, 482, 483, 484, 1458, sim-execution D42 · plans sim-execution · summary D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for.
 
+1460. **A form can stand on its own before the story is known.**
+      2026-12-25. Asked whether the story should be discoverable, always pictured on important work or mostly left to speech and records, Mark: "(Recommended) Let the form look right on its own. Discovering the story can change how you see it. Some commissions can ask for literal depictions."
+      Outcome: refines Schema 13. A convincing form need not explain its origin to strangers. When someone orders a depiction, check that purpose separately. Recognizing a familiar pattern does not recover a private account.
+
+      Links: area The sim's schema and saves · draws on 1442, 1453, 1455, 1457, presentation.1 · plans functional-generation, sim, isometer-landscape · summary A form can read before the story is known. A commission can request a depiction.
+
+1461. **Art direction sets the range; makers develop tastes.**
+      2026-12-25. Asked whether to combine authored principles with local tastes, leave taste almost entirely to history or require every work to meet a common standard, Mark: "(Recommended) Give the world an art-directed range of forms and compositional principles. Let actual makers and traditions develop different tastes within it, including awkward work."
+      Outcome: refines Schema 13 and applies World 12. Authors supply a repertoire and ways of composing it. The range allows different judgments and imperfect work. Aesthetic preference is not a physical necessity.
+
+      Links: area The sim's schema and saves · draws on 1446, 1451, 1454, 1456, 1460, world.12, presentation.1 · plans functional-generation, sim, isometer-landscape · summary Combine art-directed possibilities with learned differences of taste, including awkward results.
+
+1462. **Distinguish function, resemblance and learned symbolism.**
+      2026-12-25. Asked whether analogy can use all three, requires common function or physical relation, or should favour visible likeness and storytelling, Mark: "(Recommended) Allow function, visual resemblance and learned symbolism to lead to different designs. Keep track of which connection the maker made."
+      Outcome: refines Schema 13 and applies Processes 11. Preserve the connection a maker drew. A useful structure, a visual quotation and a conventional sign can lead to different choices even from the same history. The search and representation are proposals.
+
+      Links: area The sim's schema and saves · draws on 1352, 1454, 1455, 1456, 1460, 1461, processes.11, schema.7 · plans everyday-life, sim, functional-generation, isometer-landscape · summary Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

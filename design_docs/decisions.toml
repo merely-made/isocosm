@@ -8295,6 +8295,30 @@ summary = "D42 covers the record only; the store for realized individuals is cho
 draws_on = ["481", "482", "483", "484", "1458", "sim-execution D42"]
 plans = ["sim-execution"]
 
+[cases."1460"]
+title = "A form can stand on its own before the story is known"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "A form can read before the story is known. A commission can request a depiction."
+draws_on = ["1442", "1453", "1455", "1457", "presentation.1"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[cases."1461"]
+title = "Art direction sets the range; makers develop tastes"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Combine art-directed possibilities with learned differences of taste, including awkward results."
+draws_on = ["1446", "1451", "1454", "1456", "1460", "presentation.1", "world.12"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[cases."1462"]
+title = "Distinguish function, resemblance and learned symbolism"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work."
+draws_on = ["1352", "1454", "1455", "1456", "1460", "1461", "processes.11", "schema.7"]
+plans = ["everyday-life", "functional-generation", "isometer-landscape", "sim"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9000,6 +9024,30 @@ source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
 area = "The sim's schema and saves"
 summary = "Check the required relations and permitted variants for that use."
 draws_on = ["1457", "schema.13"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[decisions."functional-generation D21"]
+title = "form and story (2026-12-25), refines Schema 13; promoted to case 1460"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "The sim's schema and saves"
+summary = "A literal depiction is a possible commission, not a test of every form."
+draws_on = ["1460", "schema.13"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[decisions."functional-generation D22"]
+title = "art direction and taste (2026-12-25), refines Schema 13; promoted to case 1461"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "The sim's schema and saves"
+summary = "Makers can develop different tastes within authored possibilities."
+draws_on = ["1461", "schema.13"]
+plans = ["functional-generation", "isometer-landscape", "sim"]
+
+[decisions."functional-generation D23"]
+title = "grounds for analogy (2026-12-25), refines Schema 13; promoted to case 1462"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "The sim's schema and saves"
+summary = "Keep the basis for a connection between a remembered subject and a form."
+draws_on = ["1462", "schema.13"]
 plans = ["functional-generation", "isometer-landscape", "sim"]
 
 [decisions."hunks D1"]
@@ -11688,8 +11736,8 @@ draws_on = ["14", "41", "69", "70"]
 title = "Traditions across crafts"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Custom and adoption differ. People can reinterpret history, carry patterns between crafts and teach new arrangements. Issuers define valid variants."
-draws_on = ["1452", "1453", "1454", "1455", "1456", "1457", "processes.12", "processes.13", "processes.14", "record.3", "schema.5", "schema.7", "world.12"]
+summary = "Custom and adoption differ. Within an art-directed range people develop tastes, invent and teach forms. Keep the maker's basis for an analogy."
+draws_on = ["1452", "1453", "1454", "1455", "1456", "1457", "1460", "1461", "1462", "processes.12", "processes.13", "processes.14", "record.3", "schema.5", "schema.7", "world.12"]
 
 [statements."stack.3"]
 title = "Where the wing's pieces sit"

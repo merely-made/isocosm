@@ -10,6 +10,33 @@ use super::{Library, LookInput};
 
 const FRONT: u8 = 2;
 
+impl Library {
+    /// Dress a founder once, using the same choices as the table's editor.
+    /// Leave anatomy and equipment alone. The caller saves the resulting look.
+    pub fn founder_clothes(&self, seed: u64) -> Look {
+        let mut tape = isocosm_campaign::EntropyTape::from_seed(seed);
+        let mut pick = |count: usize| (tape.draw() % count as u64) as usize;
+        let mut draft = LookDraft::new(super::LOOKS[0]);
+        for slot in ["body", "hair"] {
+            let choices: Vec<_> = self.choices(slot).iter()
+                .filter(|layer| slot == "hair" || matches!(layer.as_str(), "body:base" | "body:robe"))
+                .collect();
+            if !choices.is_empty() {
+                draft.set_layer(self, slot, choices[pick(choices.len())]);
+            }
+        }
+        for swatch in self.swatches() {
+            if matches!(swatch.label.as_str(), "shirt" | "trousers" | "hair" | "hood")
+                && !swatch.colours.is_empty()
+            {
+                let colour = swatch.colours[pick(swatch.colours.len())];
+                draft.set_colour(self, swatch.index, colour);
+            }
+        }
+        draft.appearance
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct LookDraft {
     pub(crate) sprite: String,

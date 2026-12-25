@@ -72,9 +72,93 @@ pub struct Plot {
     pub height: i64,
     pub door: Door,
     pub material: Key,
+    #[serde(default)]
+    pub roof: Option<Roof>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Roof {
+    pub material: Key,
+    #[serde(default)]
+    pub chimney: Option<Key>,
 }
 
 impl Plot {
+    /// Lay the roof as ordinary edits, so opening a cutaway, walking under
+    /// the eaves and removing a section all query the same occupied cells.
+    fn gable(&self, timber: Op, cover: Op, chimney: Option<Op>) -> Result<Vec<Edit>> {
+        use isometer_core::hunk::{ONE, Quat};
+
+        let [x, z] = self.min;
+        let [end, back] = self.max;
+        let (width, depth) = (end - x, back - z);
+        let floor = self.floor;
+        let top = floor + self.height;
+        if width < 16 || depth < 16 || self.height < 12 || self.wall < 2
+            || matches!(timber, Op::Carve) || matches!(cover, Op::Carve)
+            || matches!(chimney, Some(Op::Carve))
+        {
+            return Err("a gabled dwelling needs solid roofing, walls and headroom".into());
+        }
+        // The long axis carries the ridge. On square plots turn the gable
+        // towards the door. Local coordinates are along, up, across.
+        let turn = depth > width || (depth == width && matches!(self.door, Door::North | Door::South));
+        let (long, span) = if turn { (depth, width) } else { (width, depth) };
+        let swap = |a, h, b| if turn { [b, h, a] } else { [a, h, b] };
+        let point = |a, h, b| {
+            let [dx, y, dz] = swap(a, h, b);
+            [x + dx, y, z + dz]
+        };
+        let mut edits = Vec::new();
+        let mut block = |op, a, h, b, u, v, w| edits.push(Edit {
+            op, shape: Shape::Box { min: point(a, h, b), max: point(u, v, w) },
+        });
+        let lip = (self.wall / 4).clamp(1, 4);
+        let run = span / 2 + lip;
+        let rise = (8 * run + 7) / 15;
+        let peak = top + rise;
+        // Lintel and loft deck, leaving the floor and door clear underneath.
+        block(timber, 0, top - 2, 0, long, top, span);
+        // Cut paired lights through opposite walls, inset from the corners.
+        let sill = floor + self.height / 3;
+        for centre in [long / 4, long - long / 4] {
+            let radius = (long / 16).min(5);
+            block(Op::Carve, centre - radius, sill, 0, centre + radius, sill + self.height / 3, span);
+        }
+        let middle = span / 2;
+        for a in [0, long - 3] {
+            block(timber, a, top, middle - 2, a + 3, peak, middle + 2);
+        }
+        // A raised ridge cap covers the shared seam on odd and even spans.
+        block(cover, -lip, peak, middle - 2, long + lip, peak + 3, middle + 2);
+        if let Some(stone) = chimney {
+            let a = long - self.wall / 2;
+            let b = span / 3;
+            block(stone, a - 3, floor, b - 3, a + 3, peak + 6, b + 3);
+            block(stone, a - 4, peak + 6, b - 4, a + 4, peak + 8, b + 4);
+        }
+        // OrientedBox uses doubled cell coordinates. Half-angle 1:4
+        // gives 8 rise for 15 run and a 17-unit slope, without float trig.
+        for sign in [-1, 1] {
+            // Normalize at the hunk's Q30 precision. Rounding the integer
+            // length of a smaller vector can exceed the edit's unit tolerance.
+            let q = sign * (ONE / 4);
+            let rotation = if turn { [ONE, 0, 0, -q] } else { [ONE, q, 0, 0] };
+            let offset = swap(long, 2 * top + rise, span + sign * run);
+            let half = swap(long + 2 * lip, 4, (17 * run + 14) / 15 + 2);
+            edits.push(Edit {
+                op: cover,
+                shape: Shape::OrientedBox {
+                    centre: [2 * x + offset[0], offset[1], 2 * z + offset[2]],
+                    half: half.map(|v| v as u64),
+                    orientation: Quat::normalized(rotation).ok_or("invalid roof slope")?,
+                },
+            });
+        }
+        Ok(edits)
+    }
+
     fn shapes(&self, highest: i64) -> Result<Vec<(bool, Shape)>> {
         let ([x0, z0], [x1, z1], w) = (self.min, self.max, self.wall);
         let (inner_x, inner_z) = ([x0 + w, x1 - w], [z0 + w, z1 - w]);
@@ -202,6 +286,13 @@ impl Pack {
             let ground = self.ground_of(&plot.site)?;
             for (built, shape) in plot.shapes(ground.elevation + ground.relief + 1)? {
                 out.push((&plot.site, Edit { op: if built { fill } else { Op::Carve }, shape }));
+            }
+            if let Some(roof) = &plot.roof {
+                let cover = self.material(&roof.material)?;
+                let chimney = roof.chimney.as_deref().map(|key| self.material(key)).transpose()?;
+                for edit in plot.gable(fill, cover, chimney)? {
+                    out.push((&plot.site, edit));
+                }
             }
         }
         for stand in &self.trees {

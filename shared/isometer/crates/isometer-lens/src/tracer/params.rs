@@ -97,6 +97,12 @@ fn terrain_of(input: BrickFrameInput<'_>) -> [[f32; 4]; TERRAIN_ENTRIES] {
     if let Some(palette) = input.terrain_palette {
         for (index, colour) in palette.colours().iter().enumerate() {
             terrain[TERRAIN_BASE + index][..3].copy_from_slice(colour);
+            if let Some(surface) = palette.surfaces.get(index) {
+                terrain[TERRAIN_BASE + index][3] = *surface as u8 as f32;
+            }
+        }
+        for (axis, phase) in palette.origin.iter().enumerate() {
+            terrain[1 + axis][3] = f32::from(*phase);
         }
         terrain[0][1] = palette.len() as f32;
     }

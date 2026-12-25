@@ -27,8 +27,19 @@ fn mill_ford_founds_people_with_bodies_on_shaped_ground() {
     assert_eq!(top(232, 97), (44, "world:water"), "the river");
     assert_eq!(top(255, 240), (44, "world:rock"), "the crossing");
     assert_eq!(top(97, 240), (48, "world:rock"), "the road");
-    assert_eq!(top(127, 157), (78, "world:timber"), "a mill house wall");
-    assert_eq!(top(157, 157), (48, "world:timber"), "its floor, open above");
+    assert_eq!(top(127, 157).1, "world:terracotta", "tiled mill roof");
+    assert!(top(157, 157).0 > top(127, 157).0, "ridge above eaves");
+    assert_eq!(top(89, 321).1, "world:reed", "thatched barn");
+    let at = |x, y, z| materials[usize::from(volume.material([x, y, z]).unwrap())].key.as_str();
+    assert_eq!(at(127, 78, 157), "world:timber", "a mill house wall");
+    assert_eq!(at(157, 48, 157), "world:timber", "its floor");
+    assert_eq!(at(157, 49, 157), "world:air", "standing room");
+    assert_eq!(at(157, 63, 188), "world:air", "clear entrance");
+    assert_eq!(at(127, 63, 138), "world:air", "cut window");
+    assert_eq!(at(127, 55, 138), "world:timber", "sill");
+    for x in 120..195 {
+        assert_eq!(top(x, 157).1, "world:terracotta", "continuous roof at {x}");
+    }
     assert_eq!(top(22, 22).1, "world:leaf", "a tree");
     let places = Places::derive(&volume, Rules::default()).unwrap();
     let floor = places.place_at([157, 49, 157]).unwrap();

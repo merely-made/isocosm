@@ -169,7 +169,8 @@ fn board(ui: &UiState, shown: &Shown) -> UiChild {
     for person in &shown.map.people {
         let Some(at) = person.at.filter(|at| shown.seen(*at)) else { continue };
         let point = shown.local(at).map(|v| v as f32 + 0.5);
-        let Some((x, y)) = ui.map_pixel([point[0], point[1] + 6.5, point[2]]) else {
+        let head = point[1] - 0.5 + (super::scene::PERSON_HEIGHT + 0.5) * shown.feet() as f32;
+        let Some((x, y)) = ui.map_pixel([point[0], head, point[2]]) else {
             continue;
         };
         let class = if shown.map.turn == Some(person.body) {

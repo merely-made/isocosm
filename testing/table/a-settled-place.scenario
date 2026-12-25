@@ -20,7 +20,14 @@ capture 02-the-ford
 log the people who live there
 click role:button People
 settle 10
+assert snap designed == 6
 capture 03-its-people
+click role:button Look inside
+settle 20
+capture 03-inside
+click role:button Look inside
+settle 20
+assert snap inside == no
 
 log building in feet on finer ground
 click role:button Build
@@ -33,10 +40,15 @@ click role:button Pieces
 settle 6
 click role:button House
 settle 6
-tap -20 -16
+press e
+settle 18
+tap 25 10
 settle 40
 wait 300
+check-top 25 10 build:tile
 capture 05-a-house
+press q
+settle 12
 
 log a newcomer joins them
 click role:button People
@@ -46,7 +58,7 @@ settle 4
 type Wren
 click role:button Choose a spot
 settle 4
-tap 4 4
+tap -16 0
 settle 30
 wait 300
 click role:button Wren
@@ -54,8 +66,11 @@ settle 10
 click role:button Follow
 settle 30
 assert snap following == yes
+assert snap chosen-at == [199, 49, 247]
 capture 06-following-wren
 press w
+click role:button Close sheet
 settle 30
 wait 300
+assert snap chosen-at == [199, 49, 232]
 capture 07-a-step-forward

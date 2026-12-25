@@ -306,6 +306,7 @@ fn shade_body(normal: vec3<f32>, tint: vec3<f32>, direction: vec3<f32>) -> vec3<
 }
 
 fn trace_sample(in: VsOut) -> TraceSample {
+    let pixel_height = abs(dpdy(in.ndc.y)) * length(params.camera.up);
     let ray = camera_ray(in.ndc);
     let hit = brick_dda(params.space, params.camera.far, ray.origin, ray.direction);
     let pixel = vec2<u32>(u32(in.pos.x), u32(in.pos.y));
@@ -369,7 +370,16 @@ fn trace_sample(in: VsOut) -> TraceSample {
         + light_direct(params.light, surface, hit.normal, face);
     let from_above = hit.normal.y > 0.5 && ray.direction.y < 0.0 && !in_wall;
     if (params.terrain[0].x > 0.5) {
-        let linear = material_colour(hit.material) * light;
+        var albedo = material_colour(hit.material);
+        if (hit.material < u32(params.terrain[0].y)) {
+            let finish = u32(params.terrain[TERRAIN_BASE + hit.material].w);
+            if (finish != 0u) {
+                let origin = vec3(params.terrain[1].w, params.terrain[2].w, params.terrain[3].w);
+                let footprint = pixel_height * select(hit.t, 1.0, params.camera.projection == 1u);
+                albedo = surface_colour(finish, surface + origin, hit.normal, albedo, footprint);
+            }
+        }
+        let linear = albedo * light;
         let encoded = select(1.055 * pow(max(linear, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055,
             12.92 * linear, linear <= vec3(0.0031308));
         return TraceSample(vec4(grade(encoded, hit.t, pixel, from_above, true), 1.0),

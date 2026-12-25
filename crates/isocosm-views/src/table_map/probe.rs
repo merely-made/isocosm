@@ -35,6 +35,19 @@ impl UiState {
         read
     }
 
+    /// Read the disclosed terrain, excluding hover previews and palette effects.
+    pub fn map_surface(&self, [dx, dz]: [i64; 2]) -> Option<&str> {
+        let shown = self.table_map.shown.as_ref()?;
+        let feet = shown.feet();
+        let x = shown.map.focus[0] + dx * feet;
+        let z = shown.map.focus[1] + dz * feet;
+        let (_, material) = self.table_map.chunks.values()
+            .flat_map(|chunk| chunk.cells())
+            .filter(|([cx, _, cz], _)| (*cx, *cz) == (x, z))
+            .max_by_key(|([_, y, _], _)| *y)?;
+        shown.map.materials.get(usize::from(material)).map(String::as_str)
+    }
+
     pub fn map_point(&self, [dx, dz]: [i64; 2]) -> Option<(f32, f32)> {
         let shown = self.table_map.shown.as_ref()?;
         let feet = shown.feet();

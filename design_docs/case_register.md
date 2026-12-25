@@ -85,6 +85,9 @@ three design docs that cite it. The record holds the words.
 | 1455 | People may reinterpret history they know, pass on a group of choices or extract one relation. Ordinary practice can spread too. | [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1456 | Makers can compose and teach new rules from available operations within the limits of knowledge, tools and physical fit. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
 | 1457 | The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1460 | A form can read before the story is known. A commission can request a depiction. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1461 | Combine art-directed possibilities with learned differences of taste, including awkward results. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1462 | Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Processes and rules
 

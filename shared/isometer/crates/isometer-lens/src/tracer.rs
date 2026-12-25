@@ -128,7 +128,7 @@ impl BrickTracer {
             MAX_ROSTER_CAPSULES * 2,
             light::light_wgsl(),
             shadow_wgsl(1),
-            include_str!("tracer.wgsl")
+            concat!(include_str!("surface.wgsl"), "\n", include_str!("tracer.wgsl"))
         );
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("brick tracer"),

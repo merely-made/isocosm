@@ -1,5 +1,60 @@
 use super::*;
 
+#[test]
+fn repainting_the_same_bricks_updates_the_resident_image() {
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+    let Ok(adapter) = pollster::block_on(instance.request_adapter(&Default::default())) else {
+        eprintln!("no adapter; skipping the resident image comparison");
+        return;
+    };
+    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
+    let request = isometer::FrameRequest {
+        device: &device, queue: &queue, size: [320, 200], aspect: 1.6,
+        color: None, needs_frame: false, render_scale: 1,
+    };
+    let paving = |material| (182..191).flat_map(|x| {
+        (184..193).map(move |z| ([x, FLOOR + 1, z], material))
+    }).collect::<Vec<_>>();
+    let mut ui = ui(&paving(3));
+    let mut host = crate::FamilyScenes::default();
+    let producer = host.producer(LEAF, &ui).unwrap();
+    let mut draw = |ui: &UiState| {
+        host.sync(ui);
+        let mut p = producer.borrow_mut();
+        assert!(p.render_scene(&request).unwrap().is_some());
+        assert_eq!(p.source().error(), None);
+        device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
+        let stats = p.source().terrain_diagnostics().unwrap();
+        (p.source().family_scene().capture(|_, _, _| {}).unwrap().2, stats)
+    };
+    let (stone, _) = draw(&ui);
+    ui.set_vtt_projections(vec![view(2, &paving(4))]);
+    let (brick, stats) = draw(&ui);
+    assert!(!stats.map_recreated && stats.projection_replaced);
+    assert!(brick != stone, "only the material changed, yet the old ground stayed visible");
+}
+
+#[test]
+fn looking_inside_at_a_crossing_keeps_the_banks() {
+    // As in the disclosed ford: bed, underside and top, not a solid column.
+    let mut cells = vec![([192, 30, 192], 3), ([192, 34, 192], 3)];
+    cells.extend((1..=8).map(|h| ([193, FLOOR + h, 192], 2)));
+    cells.push(([193, FLOOR + 30, 192], 4));
+    let mut projection = view(1, &cells);
+    let text = &mut projection.cards[0].values[0].value;
+    let mut map: TableMap = serde_json::from_str(text).unwrap();
+    map.cells_per_square = 15;
+    *text = serde_json::to_string(&map).unwrap();
+    let mut ui = UiState::default();
+    ui.set_vtt_projections(vec![projection]);
+    ui.table_map.selected = None;
+    ui.toggle_cutaway();
+    let shown = ui.table_map.shown.as_ref().unwrap();
+    assert_eq!(shown.lid, Some(FLOOR + 1 + 4 * 3));
+    assert_eq!(shown.floor(193, 192), Some(FLOOR + 8));
+    assert_eq!(shown.top(193, 192), Some(FLOOR + 30));
+}
+
 fn finer() -> UiState {
     let mut shown = view(1, &[]);
     let text = &mut shown.cards[0].values[0].value;

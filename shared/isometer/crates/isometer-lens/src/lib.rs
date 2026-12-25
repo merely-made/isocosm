@@ -53,9 +53,30 @@ pub struct Grade {
 
 pub const MAX_TERRAIN_MATERIALS: usize = 64;
 
+/// Optional, purely visual treatments for a terrain hit. The discriminants
+/// occupy the spare lane of each GPU palette entry (see surface.wgsl).
+#[repr(u8)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum Surface {
+    #[default]
+    Plain = 0,
+    Meadow = 1,
+    Water = 2,
+    Stone = 3,
+    Timber = 4,
+    Foliage = 5,
+    Tile = 6,
+    Earth = 7,
+    Brick = 8,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TerrainPalette {
     colours: Vec<[f32; 3]>,
+    #[serde(default)]
+    surfaces: Vec<Surface>,
+    #[serde(default)]
+    origin: [u8; 3],
 }
 
 impl TerrainPalette {
@@ -67,7 +88,14 @@ impl TerrainPalette {
             colours.len()
         );
         colours.truncate(MAX_TERRAIN_MATERIALS);
-        Self { colours }
+        Self { colours, ..Self::default() }
+    }
+
+    /// Reduce before converting to floats, including for negative map windows.
+    pub fn with_surfaces(mut self, origin: [i64; 3], surfaces: impl IntoIterator<Item = Surface>) -> Self {
+        self.origin = origin.map(|v| v.rem_euclid(256) as u8);
+        self.surfaces = surfaces.into_iter().take(self.len()).collect();
+        self
     }
 
     pub fn with_material(mut self, material: u8, colour: [f32; 3]) -> Self {
