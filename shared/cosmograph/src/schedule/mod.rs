@@ -4,9 +4,11 @@ mod births;
 mod pass;
 mod turn;
 mod exchanges;
+#[cfg(test)]
+mod memo_tests;
 
 pub(crate) use filed::{Changed, Filed, Gates, World};
-pub(crate) use frame::{Demands, Frame, MealSpec, Planned, Shares, edible, fits, merge, merge_site};
+pub(crate) use frame::{Demands, Frame, MealSpec, Planned, Shares, edible, fits, merge, merge_site, remembers};
 pub(crate) use pass::Pass;
 use turn::Turns;
 
@@ -410,7 +412,8 @@ impl Simulation {
         if !entity.alive || !self.due_for(process, entity.born) {
             return None;
         }
-        if self.settles(entity) {
+        if self.settles(entity) || (process.period == Some(1)
+            && !self.passage_due(process, self.site_at_start(entity.place), entity.born)) {
             return None;
         }
         if self.genesis.rules.passes_dormant(process).is_some_and(|key| entity.traits.contains(key)) {

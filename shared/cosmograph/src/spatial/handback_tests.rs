@@ -1,12 +1,12 @@
 use super::*;
 use crate::{Command, Execution, Founding, Session, attention::{Region, WindowAttention}, bodied::Bodies,
-    directing::Played, map::{Grid, Layout}, schema::Method};
+    directing::Played, map::{Grid, Layout, Sea}, schema::Method};
 use foraging::Travel;
 
 fn world(walks: bool) -> (Session, Id, Id) {
     let mut g = Founding {
         seed: 8, population: 256, sites: 6, ecology: true, bodies: Some(Bodies::default()),
-        map: Some(Layout::Grid(Grid { width: 3, height: 2, ..Grid::drawn(8) })),
+        map: Some(Layout::Grid(Grid { width: 3, height: 2, sea: Sea::Height { sea_height: 0 }, ..Grid::drawn(8) })),
         played: Some(Played { lineage: 1, region_sites: 2 }), ..Default::default()
     }.generate().unwrap();
     embodiment::declare(&mut g).unwrap();

@@ -69,7 +69,8 @@ impl SunMemo {
         let unit = rules.tick_microseconds();
         let rule = rules.sunlight_credit;
         let mut memo = self.0.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some((t, u, r, sun, value)) = &*memo
+        if crate::schedule::remembers()
+            && let Some((t, u, r, sun, value)) = &*memo
             && (*t, *u, *r, sun) == (tick, unit, rule, &rules.sun)
         {
             return value.credit(full);

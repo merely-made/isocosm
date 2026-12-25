@@ -337,7 +337,7 @@ fn a_refused_advance_puts_back_everything_it_changed() {
     let genesis = founding(91).generate().unwrap();
     for mode in [Execution::Individuals, Execution::Grouped] {
         let mut first = Simulation::new(genesis.clone(), mode).unwrap();
-        let budget = first.advance(1).unwrap().represented as usize + 1;
+        let budget = first.advance(1).unwrap().evaluations as usize;
         let mut tight = genesis.clone();
         tight.rules.limits.events_per_advance = budget;
         let mut sim = Simulation::new(tight.clone(), mode).unwrap();

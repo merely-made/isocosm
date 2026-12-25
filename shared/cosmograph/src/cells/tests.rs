@@ -301,8 +301,11 @@ fn a_world_that_declares_no_flow_or_burn_holds_no_cell_and_hashes_as_before() {
     assert!(a.sim.world_effect(a.site, &pour, EditBy::Dev).is_err());
     a.sim.advance(5).unwrap();
     assert!(a.sim.state.cells.is_empty());
-    let json = serde_json::to_string(&a.sim.state).unwrap();
-    assert!(!json.contains("\"cells\""));
+    let witness = a.sim.witness();
+    assert!(witness.get("cells").is_none() && witness.get("cells_stepped").is_none());
+    let saved = serde_json::to_vec(&a.sim.state).unwrap();
+    let back: crate::simulation::State = serde_json::from_slice(&saved).unwrap();
+    assert!(back == a.sim.state, "the cells' clock survives a save");
 }
 
 #[test]
