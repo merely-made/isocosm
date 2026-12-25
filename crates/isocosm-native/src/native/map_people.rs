@@ -1,7 +1,7 @@
 use super::{
     AdmissionBatch, CharacterAdmission, CharacterControl, CharacterPlacement,
     CharacterSpatialPlacement, GameBindings, ParticipantInput, PlacementWindow, SpatialSense, eye,
-    placement::place_spatial_character, submit_game_as,
+    footing::cells_per_foot, placement::place_spatial_character, submit_game_as,
 };
 use cosmograph::{
     Command, Session,
@@ -201,11 +201,12 @@ fn placement(
     Ok(placement)
 }
 
-fn sense(quarter: u8) -> SpatialSense {
+fn sense(session: &Session, quarter: u8) -> SpatialSense {
+    let feet = cells_per_foot(session);
     SpatialSense {
         yaw: [Yaw::Zero, Yaw::Quarter, Yaw::Half, Yaw::ThreeQuarter][usize::from(quarter % 4)],
-        eye_offset: [0, EYE_HEIGHT, 0],
-        range: SIGHT,
+        eye_offset: [0, EYE_HEIGHT * feet, 0],
+        range: SIGHT * feet.unsigned_abs(),
     }
 }
 
@@ -349,7 +350,7 @@ pub fn create_character_as(
             .collect(),
         spatial: vec![CharacterSpatialPlacement {
             placement: placement(&candidate, &key, entity, new.site, new.at)?,
-            spatial: sense(0),
+            spatial: sense(session, 0),
         }],
         ..batch
     };
@@ -400,8 +401,9 @@ pub(crate) fn arrivals(
     let (site, middle) = played
         .or_else(|| settled.first().copied())
         .map_or((first, [side / 2; 2]), |(site, at)| (site, [at[0], at[2]]));
+    let apart = ARRIVAL_STEP * cells_per_foot(session);
     let mut offsets: Vec<[i64; 2]> = (-6..=6)
-        .flat_map(|x| (-6..=6).map(move |z| [x * ARRIVAL_STEP, z * ARRIVAL_STEP]))
+        .flat_map(|x| (-6..=6).map(move |z| [x * apart, z * apart]))
         .collect();
     offsets.sort_by_key(|[x, z]| x * x + z * z);
     let spots = offsets
@@ -411,7 +413,7 @@ pub(crate) fn arrivals(
         .filter_map(|column| standing(session, site, column).ok())
         .filter(|at| {
             settled.iter().all(|(held, there)| {
-                *held != site || (0..3).any(|k| at[k].abs_diff(there[k]) >= ARRIVAL_STEP as u64)
+                *held != site || (0..3).any(|k| at[k].abs_diff(there[k]) >= apart.unsigned_abs())
             })
         })
         .take(ARRIVAL_TRIES)
@@ -468,9 +470,9 @@ pub(crate) fn stand(
     let held = bindings.positions().get(key);
     let mut spatial = held
         .and_then(|held| held.spatial.clone())
-        .unwrap_or_else(|| sense(0));
+        .unwrap_or_else(|| sense(session, 0));
     if let Some(quarter) = quarter {
-        spatial.yaw = sense(quarter).yaw;
+        spatial.yaw = sense(session, quarter).yaw;
     }
     let placed = CharacterSpatialPlacement {
         placement: placement(session, key, recipe.entity, site, at)?,

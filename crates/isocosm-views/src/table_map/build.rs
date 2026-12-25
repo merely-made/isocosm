@@ -1,6 +1,6 @@
 use super::{Hit, Shown};
 use crate::UiState;
-use isocosm_core::table_map::{Cell, LAND_REACH, MapObject, Paint, anchor, corner, turned};
+use isocosm_core::table_map::{Cell, MapObject, Paint, anchor, corner, turned};
 use serde_json::{Value, json};
 
 mod tools;
@@ -14,7 +14,7 @@ const WALL: i64 = 2;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Stroke {
     Block([Cell; 2]),
-    Walls([Cell; 2]),
+    Walls([Cell; 2], i64),
     Ball(Cell, i64),
     Paint(Paint),
     Cells(Vec<Cell>),
@@ -23,7 +23,7 @@ pub(crate) enum Stroke {
 impl Stroke {
     pub fn bounds(&self) -> [Cell; 2] {
         match self {
-            Stroke::Block(held) | Stroke::Walls(held) => *held,
+            Stroke::Block(held) | Stroke::Walls(held, _) => *held,
             Stroke::Ball(centre, radius) => {
                 [centre.map(|v| v - radius), centre.map(|v| v + radius)]
             },
@@ -42,9 +42,9 @@ impl Stroke {
 
     fn holds(&self, at: Cell) -> bool {
         match self {
-            Stroke::Walls([min, max]) => [0, 2]
+            Stroke::Walls([min, max], rings) => [0, 2]
                 .into_iter()
-                .any(|k| at[k] < min[k] + WALL || at[k] >= max[k] - WALL),
+                .any(|k| at[k] < min[k] + WALL * rings || at[k] >= max[k] - WALL * rings),
             Stroke::Ball(centre, radius) => {
                 let away: i64 = (0..3).map(|k| (2 * (at[k] - centre[k]) + 1).pow(2)).sum();
                 away <= (2 * radius).pow(2)
@@ -54,16 +54,17 @@ impl Stroke {
     }
 
     pub fn cells(&self, shown: &Shown) -> Option<Vec<Cell>> {
+        let most = LARGEST_PREVIEW * shown.feet() * shown.feet();
         match self {
             Stroke::Paint(paint) => return paint.cells(|at| shown.material(at) != 0).ok(),
             Stroke::Cells(cells) => {
-                return (cells.len() as i64 <= LARGEST_PREVIEW).then(|| cells.clone());
+                return (cells.len() as i64 <= most).then(|| cells.clone());
             },
             _ => {},
         }
         let [min, max] = self.bounds();
         let count: i64 = (0..3).map(|k| (max[k] - min[k]).max(0)).product();
-        (count <= LARGEST_PREVIEW).then(|| {
+        (count <= most).then(|| {
             let mut out = Vec::new();
             for x in min[0]..max[0] {
                 for y in min[1]..max[1] {
@@ -80,18 +81,25 @@ impl Stroke {
             Stroke::Ball(centre, radius) => {
                 json!({ "Sphere": { "centre": centre, "radius": radius } })
             },
-            Stroke::Walls([min, max]) => {
-                let ([x, y, z], [far_x, top, far_z]) = (*min, *max);
-                let points = [
-                    [x, y, z + 1],
-                    [far_x, y, z + 1],
-                    [far_x - 1, y, z],
-                    [far_x - 1, y, far_z],
-                    [far_x, y, far_z - 1],
-                    [x, y, far_z - 1],
-                    [x + 1, y, far_z],
-                    [x + 1, y, z],
-                ];
+            Stroke::Walls([min, max], rings) => {
+                let (y, top) = (min[1], max[1]);
+                let points: Vec<Cell> = (0..*rings)
+                    .flat_map(|ring| {
+                        let inset = WALL * ring;
+                        let (x, z) = (min[0] + inset, min[2] + inset);
+                        let (far_x, far_z) = (max[0] - inset, max[2] - inset);
+                        [
+                            [x, y, z + 1],
+                            [far_x, y, z + 1],
+                            [far_x - 1, y, z],
+                            [far_x - 1, y, far_z],
+                            [far_x, y, far_z - 1],
+                            [x, y, far_z - 1],
+                            [x + 1, y, far_z],
+                            [x + 1, y, z],
+                        ]
+                    })
+                    .collect();
                 json!({ "Wall": { "points": points, "thickness": 1, "height": top - y } })
             },
             Stroke::Paint(_) | Stroke::Cells(_) => Value::Null,
@@ -104,7 +112,7 @@ fn snap(v: i64, size: i64) -> i64 {
 }
 
 fn block(shown: &Shown, tools: &Tools, hit: Hit) -> [Cell; 2] {
-    let size = tools.size;
+    let size = tools.size * shown.feet();
     let adds = tools.tool == Tool::Place;
     let touched = if adds { hit.open() } else { hit.at };
     let [x, z] = [snap(touched[0], size), snap(touched[2], size)];
@@ -183,7 +191,7 @@ fn drawn(shown: &Shown, tools: &Tools, from: Hit, to: Hit) -> Stroke {
         return Stroke::Paint(Paint { site, min, max, normal: from.normal, material });
     }
     if tools.tool == Tool::Copy {
-        max[1] = max[1].max(min[1] + tools.height);
+        max[1] = max[1].max(min[1] + tools.height * shown.feet());
         return Stroke::Block([min, max]);
     }
     match tools.shape {
@@ -197,9 +205,10 @@ fn drawn(shown: &Shown, tools: &Tools, from: Hit, to: Hit) -> Stroke {
             Stroke::Block([min, max])
         },
         ToolShape::Walls => {
-            max[1] = min[1] + tools.height;
-            if [0, 2].into_iter().all(|k| max[k] - min[k] > 2 * WALL) {
-                Stroke::Walls([min, max])
+            let feet = shown.feet();
+            max[1] = min[1] + tools.height * feet;
+            if [0, 2].into_iter().all(|k| max[k] - min[k] > 2 * WALL * feet) {
+                Stroke::Walls([min, max], feet)
             } else {
                 Stroke::Block([min, max])
             }
@@ -207,8 +216,9 @@ fn drawn(shown: &Shown, tools: &Tools, from: Hit, to: Hit) -> Stroke {
         ToolShape::Ball => {
             let middle = [0, 1, 2].map(|k| (first[0][k] + first[1][k]).div_euclid(2));
             let drawn = [0, 2].map(|k| (to.at[k] - from.at[k]).abs());
-            let radius = drawn[0].max(drawn[1]).max((tools.size + 1) / 2);
-            Stroke::Ball(middle, radius.min(LARGEST_BALL))
+            let feet = shown.feet();
+            let radius = drawn[0].max(drawn[1]).max((tools.size * feet + 1) / 2);
+            Stroke::Ball(middle, radius.min(LARGEST_BALL * feet))
         },
     }
 }
@@ -231,10 +241,10 @@ pub(crate) fn stroke(shown: &Shown, tools: &Tools, from: Hit, to: Hit) -> Option
                 .map(|(at, _)| [0, 1, 2].map(|k| origin[k] + i64::from(at[k])))
                 .collect()
         },
-        Tool::Land => surface(shown, [to.at[0], to.at[2]], tools.radius.min(LAND_REACH)),
+        Tool::Land => surface(shown, [to.at[0], to.at[2]], tools.reach(shown)),
         Tool::Water => {
             let at = to.open();
-            surface(shown, [at[0], at[2]], tools.radius.min(LAND_REACH))
+            surface(shown, [at[0], at[2]], tools.reach(shown))
         },
         _ => return Some(drawn(shown, tools, from, to)),
     };
@@ -283,7 +293,7 @@ impl UiState {
         let hidden = match tools.tool {
             Tool::Place | Tool::Paint => [from, to].iter().any(|hit| shown.hidden_above(*hit)),
             Tool::Make | Tool::Water => shown.hidden_above(to),
-            Tool::Land => surface(&shown, [to.at[0], to.at[2]], tools.radius.min(LAND_REACH))
+            Tool::Land => surface(&shown, [to.at[0], to.at[2]], tools.reach(&shown))
                 .iter()
                 .any(|at| shown.covered([at[0], at[2]])),
             _ => false,

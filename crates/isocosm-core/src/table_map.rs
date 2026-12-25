@@ -15,6 +15,8 @@ pub const WATER_DEPTH: i64 = 6;
 pub const EDGE_REACH: i64 = 10;
 pub const CHUNK_SIDE: i64 = 16;
 pub const VIEW_SIDE: i64 = 128;
+pub const WIDEST_VIEW: i64 = 512;
+pub const SQUARE_FEET: u32 = 5;
 
 pub type Cell = [i64; 3];
 
@@ -40,6 +42,12 @@ pub struct TableMap {
     pub turn: Option<u64>,
     #[serde(default)]
     pub neighbours: [Option<u64>; 4],
+}
+
+impl TableMap {
+    pub fn cells_per_foot(&self) -> i64 {
+        i64::from(self.cells_per_square / SQUARE_FEET).max(1)
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -177,6 +185,22 @@ pub fn turned(blocks: &[Block], quarters: u8) -> (Vec<Block>, [u32; 3]) {
     settled(&spun)
 }
 
+pub fn swelled(blocks: Vec<Block>, by: i64) -> Vec<Block> {
+    let by = by.clamp(1, 16) as i32;
+    if by == 1 {
+        return blocks;
+    }
+    let mut out = Vec::with_capacity(blocks.len() * (by * by * by) as usize);
+    for ([x, y, z], material) in blocks {
+        for dx in 0..by {
+            for dy in 0..by {
+                out.extend((0..by).map(|dz| ([x * by + dx, y * by + dy, z * by + dz], material)));
+            }
+        }
+    }
+    out
+}
+
 pub fn corner(anchor: Cell, size: [u32; 3]) -> Cell {
     [
         anchor[0] - i64::from(size[0]) / 2,
@@ -283,7 +307,7 @@ impl Paint {
         let side = self.normal[axis].signum();
         let (a, b) = ((axis + 1) % 3, (axis + 2) % 3);
         let wide = |k: usize| self.max[k].checked_sub(self.min[k]);
-        if [a, b].iter().any(|k| wide(*k).is_none_or(|v| !(1..=VIEW_SIDE).contains(&v))) {
+        if [a, b].iter().any(|k| wide(*k).is_none_or(|v| !(1..=WIDEST_VIEW).contains(&v))) {
             return Err("that is too much to paint at once".into());
         }
         let level = self.min[axis];

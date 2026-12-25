@@ -59,6 +59,7 @@ pub struct StartScreen {
     pub campaigns: Vec<SavedCampaign>,
     pub editions: Vec<(String, String)>,
     pub lands: Vec<String>,
+    pub worlds: Vec<String>,
     pub request: Option<StartRequest>,
     renaming: Option<String>,
     showing_away: bool,
@@ -75,6 +76,15 @@ impl StartScreen {
         lands: Vec<String>,
     ) -> Self {
         Self { campaigns, editions, lands, ..Self::default() }
+    }
+
+    pub fn with_worlds(mut self, worlds: Vec<String>) -> Self {
+        self.worlds = worlds;
+        self
+    }
+
+    fn made(&self) -> Option<usize> {
+        self.land.checked_sub(self.lands.len()).filter(|index| *index < self.worlds.len())
     }
 
     fn problem_with(&self, name: &str) -> Option<String> {
@@ -308,21 +318,31 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
     .attr("class", "start-name");
     let editions = start.editions.iter().map(|(_, label)| label.as_str());
     let lands = start.lands.iter().map(String::as_str);
-    let make = vec![
+    let worlds = start.worlds.iter().map(String::as_str);
+    let made = start.made();
+    let mut make = vec![
         line("start-head", "Start a new campaign"),
         line("start-label", "Name"),
         Box::new(name),
         line("start-label", "Rules"),
         choices(editions, start.edition, |start, index| start.edition = index),
-        line("start-label", "Land"),
+        line("start-label", "Empty land to build on"),
         choices(lands, start.land, |start, index| start.land = index),
-        line("start-label", "Size"),
-        choices(SIZES.iter().map(|(label, _)| *label), start.size, |start, index| {
-            start.size = index;
-        }),
-        go("Make campaign", UiState::create_campaign),
-        line("start-status", ui.status.clone()),
     ];
+    if !start.worlds.is_empty() {
+        make.push(line("start-label", "Or a place with people already living there"));
+        make.push(choices(worlds, made.unwrap_or(usize::MAX), |start, index| {
+            start.land = start.lands.len() + index;
+        }));
+    }
+    if made.is_none() {
+        make.push(line("start-label", "Size"));
+        make.push(choices(SIZES.iter().map(|(label, _)| *label), start.size, |start, index| {
+            start.size = index;
+        }));
+    }
+    make.push(go("Make campaign", UiState::create_campaign));
+    make.push(line("start-status", ui.status.clone()));
     let columns = (
         el("div", held).attr("class", "start-column"),
         el("div", make).attr("class", "start-column"),

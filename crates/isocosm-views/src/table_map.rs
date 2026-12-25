@@ -5,7 +5,7 @@ use std::{
 
 use isocosm_core::table_map::{
     CHUNK_VALUE, Cell, EDGE_REACH, MAP_VALUE, MapChunk, MapObject, MapPerson, OBJECTS_VALUE,
-    OPEN_VALUE, OpenCharacters, TableMap,
+    OPEN_VALUE, OpenCharacters, TableMap, WIDEST_VIEW,
 };
 use isometer::SlabCamera;
 use isometer_core::ground::Ground;
@@ -33,7 +33,6 @@ pub(crate) use shown::Shown;
 pub const MAP: &str = "vtt:map";
 pub(crate) const STORY: &str = "vtt:story";
 pub(crate) const LEAF: u64 = 0x160_0000_0000;
-const HALF_WINDOW: i64 = 64;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Side {
@@ -142,6 +141,7 @@ impl UiState {
         }
         let shown = self.table_map.read(view).map(Rc::new);
         if let Some(shown) = &shown {
+            self.table_map.camera.fit(shown.feet() as f32, shown.half() as f32);
             let moved = held.as_ref().is_none_or(|old| old.map.site != shown.map.site);
             if moved {
                 self.table_map.hover = None;

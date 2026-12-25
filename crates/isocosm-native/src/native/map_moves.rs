@@ -1,6 +1,6 @@
 use super::{
     GameBindings, eye,
-    footing::Footing,
+    footing::{Footing, cells_per_foot},
     handoff::Handoffs,
     map_people::{arrivals, facing, governs, in_region, key_of, lift, stand, standing, taken},
 };
@@ -55,7 +55,7 @@ fn over_the_edge(
         3 => (0, 0, -1),
         _ => return Err("a region has four sides".into()),
     };
-    if (from[axis] - lip).abs() > EDGE_REACH {
+    if (from[axis] - lip).abs() > EDGE_REACH * cells_per_foot(session) {
         return Err("walk up to the edge first".into());
     }
     let (to, border) = atlas.border(site, side).ok_or("the world ends here")?;
@@ -70,11 +70,12 @@ fn over_the_edge(
     let near = Footing::around(session, site, column(from))?;
     let far = Footing::around(session, to, column(across(1, 0)))?;
     let mut refused = None;
-    for aside in ASIDE {
+    let feet = cells_per_foot(session);
+    for aside in ASIDE.map(|aside| aside * feet) {
         if !(0..length).contains(&(from[2 - axis] + aside)) {
             continue;
         }
-        let (entry, landing) = (across(1, aside), column(across(LANDING, aside)));
+        let (entry, landing) = (across(1, aside), column(across(LANDING * feet, aside)));
         let walked = near.walk(from, column(beyond(0, aside))).and_then(|lip| {
             let first = far.step(column(entry), lip[1])?;
             far.walk([entry[0], first, entry[2]], landing)
@@ -110,11 +111,12 @@ fn back_again(
     left: [i64; 3],
 ) -> Result<Vec<[i64; 3]>, String> {
     let ground = Footing::around(session, site, [left[0], left[2]])?;
+    let nudge = NUDGE * cells_per_foot(session);
     if !ground.open(left) {
         return Ok(Vec::new());
     }
     let mut offsets: Vec<[i64; 2]> =
-        (-2..=2).flat_map(|x| (-2..=2).map(move |z| [x * NUDGE, z * NUDGE])).collect();
+        (-2..=2).flat_map(|x| (-2..=2).map(move |z| [x * nudge, z * nudge])).collect();
     offsets.sort_by_key(|[x, z]| x * x + z * z);
     let spots = offsets.into_iter().filter_map(|[x, z]| ground.walk(left, [left[0] + x, left[2] + z]));
     Ok(spots

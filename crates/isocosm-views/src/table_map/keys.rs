@@ -22,7 +22,7 @@ impl UiState {
             let edge = centre[k] < span / 2 || centre[k] > shown.map.side - span / 2;
             (centre[k] - middle).abs() > span / 4 && !(edge && (middle - centre[k]).abs() <= span / 2)
         });
-        let crossed = camera::crossing(centre, shown.map.side, shown.map.neighbours);
+        let crossed = camera::crossing(centre, shown.map.side, shown.map.neighbours, shown.feet());
         if let Some((site, at)) = crossed.filter(|_| !followed) {
             self.request_map("vtt.map-look", serde_json::json!({ "site": site, "at": at }));
             return;

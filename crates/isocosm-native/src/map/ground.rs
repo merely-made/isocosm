@@ -1,6 +1,6 @@
 use crate::native::TableEdit;
 use cosmograph::{Session, spatial::embodiment::site_window};
-use isocosm_core::table_map::{Paint, VIEW_SIDE};
+use isocosm_core::table_map::{Paint, WIDEST_VIEW};
 use isometer_core::hunk::{CubeRotation, HunkContent};
 use isometer_space::{Edit, Op, Shape, table::TableAct, volume::Volume};
 use std::collections::BTreeSet;
@@ -81,7 +81,7 @@ pub(super) fn exposed(
 pub(super) fn painted(session: &Session, paint: &Paint) -> Result<TableEdit, String> {
     let genesis = session.sim.genesis();
     let template = genesis.rules.spatial_templates.as_ref().ok_or("this world has no ground")?;
-    if (0..3).any(|k| !(1..=VIEW_SIDE).contains(&paint.max[k].saturating_sub(paint.min[k]))) {
+    if (0..3).any(|k| !(1..=WIDEST_VIEW).contains(&paint.max[k].saturating_sub(paint.min[k]))) {
         return Err("that is too much to paint at once".into());
     }
     crate::native::in_region(session, paint.min)?;

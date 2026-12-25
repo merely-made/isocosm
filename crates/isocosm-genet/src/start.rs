@@ -2,7 +2,7 @@ use super::*;
 use crate::boot::{campaign_folder, family_path};
 use isocosm_core::table_files::file_stem;
 use crate::family_table::FamilyTable;
-use isocosm_native::founding::{Blank, Land, NativeWorld, PackSet};
+use isocosm_native::founding::{Blank, Land, NativeWorld, PackSet, Quickstart};
 use isocosm_views::{SavedCampaign, StartRequest, StartScreen};
 use std::path::{Path, PathBuf};
 
@@ -129,7 +129,9 @@ impl App {
 
     pub(crate) fn offer_start(&self, ui: &mut UiState) {
         let lands = Land::ALL.map(|land| land.label().to_owned()).to_vec();
-        ui.start = Some(StartScreen::offering(saved_campaigns(), editions(), lands));
+        let worlds = Quickstart::carried().into_iter().map(|(name, _)| name).collect();
+        let start = StartScreen::offering(saved_campaigns(), editions(), lands);
+        ui.start = Some(start.with_worlds(worlds));
         ui.status.clear();
     }
 
@@ -193,15 +195,21 @@ impl App {
             },
             Some(StartRequest::Create { name, edition, land, regions }) => {
                 called.clone_from(&name);
+                let seed = self.generation_tape.draw();
+                let made = land.checked_sub(Land::ALL.len());
+                let made = made.and_then(|index| Quickstart::carried().into_iter().nth(index));
                 books(&edition).and_then(|edition| {
-                    let blank = Blank {
-                        seed: self.generation_tape.draw(),
-                        edition,
-                        regions,
-                        land: Land::ALL[land % Land::ALL.len()],
-                        name,
-                    };
-                    FamilyTable::create(&blank, &family_path(&blank.name))
+                    let path = family_path(&name);
+                    match made {
+                        Some((_, pack)) => {
+                            let world = Quickstart { name, seed, edition, pack };
+                            FamilyTable::found(&path, || world.found())
+                        },
+                        None => {
+                            let land = Land::ALL[land % Land::ALL.len()];
+                            FamilyTable::create(&Blank { seed, edition, regions, land, name }, &path)
+                        },
+                    }
                 })
             },
         };

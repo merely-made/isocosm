@@ -142,7 +142,7 @@ pub(crate) fn glimpses(
         return Ok(false);
     };
     let side = session.sim.atlas()?.footprint.side as i64;
-    let (min, max) = window([at[0], at[2]], side);
+    let (min, max) = window([at[0], at[2]], side, crate::native::cells_per_foot(session));
     let volume = volume_over(session, site, min, max)?;
     let viewer = View {
         session,

@@ -75,7 +75,6 @@ mod sheets;
 mod source_time;
 mod start;
 mod storylets;
-mod table_board;
 mod terrain_preferences;
 #[cfg(test)]
 mod tile_tints;
@@ -149,7 +148,6 @@ struct App {
     campaign_arg: Option<String>,
     net: Option<NetBridge>,
     family_table: Option<family_table::FamilyTable>,
-    table_board_sequence: Option<u64>,
     family_request_pumps: Vec<AdmittedRequestPump>,
     pub(crate) family_wake: Option<cambium_genet_winit_host::HostWake>,
     family_host_net: Option<family_table::host_net::HostNet>,

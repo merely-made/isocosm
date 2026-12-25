@@ -2,6 +2,7 @@ use super::*;
 use crate::{VttActionView, VttCardValue};
 use isocosm_core::{MapDocument, table_map::MapRegion};
 
+mod finer;
 mod walking;
 
 const FLOOR: i64 = 40;
@@ -489,11 +490,11 @@ fn ground_water_and_copy_tools_ask_for_what_they_show() {
 #[test]
 fn panning_past_an_edge_asks_for_the_region_beside_it() {
     let beside = [Some(1), Some(2), None, Some(4)];
-    assert_eq!(camera::crossing([100, -20], 512, beside), Some((1, [100, 496])));
-    assert_eq!(camera::crossing([530, 100], 512, beside), Some((2, [16, 100])));
-    assert_eq!(camera::crossing([-9, 100], 512, beside), Some((4, [496, 100])));
-    assert_eq!(camera::crossing([100, 530], 512, beside), None);
-    assert_eq!(camera::crossing([100, 100], 512, beside), None);
+    assert_eq!(camera::crossing([100, -20], 512, beside, 1), Some((1, [100, 496])));
+    assert_eq!(camera::crossing([530, 100], 512, beside, 1), Some((2, [16, 100])));
+    assert_eq!(camera::crossing([-9, 100], 512, beside, 1), Some((4, [496, 100])));
+    assert_eq!(camera::crossing([100, 530], 512, beside, 1), None);
+    assert_eq!(camera::crossing([100, 100], 512, beside, 1), None);
 }
 
 fn hut() -> Vec<(Cell, u16)> {

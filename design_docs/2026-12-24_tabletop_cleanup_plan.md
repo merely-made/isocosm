@@ -80,8 +80,12 @@ A saved Cosmograph world is a `.cosm` file (1438).
 - 2026-12-24. `Shape::Box` excludes its far corner (`isometer-space/src/edit/shape.rs`). Two test fixtures built walls of no thickness and passed for that reason.
 - 2026-12-24. A campaign's name lived only in its file name, lowercased with punctuation replaced, so "Goblin's Road" came back as "Goblin S Road" (`isocosm-genet/src/start.rs`).
 - 2026-12-24. Any command-line argument, including `--persona`, suppressed the start screen.
+- 2026-12-24. A quick-start genesis declared no voxel templates, because `Templates::declare` required a generator founding record; `Templates::declare_footprint` declares them from the footprint alone.
+- 2026-12-24. The map built its renderer bricks under the historical cap of 2,047, which a 128-foot view of 4-inch cells exceeds; it now sizes them to the card (`table_map/scene.rs`).
+- 2026-12-24. A saved copy of a structure carries no cell size, so it changes size between worlds of different cells. Open.
 - 2026-12-24. Building near someone could leave them unable to move: a roof over a standing character changed which clear space their cell belonged to, and the place the game held for them stopped matching. An edit now stands such a character again where they are (`native/map_people.rs`, `keep_standing`), and an undo entry is the edit's own, not the last one written.
 
 ## Progress
 
 - 2026-12-24. K1 landed, with the first K4 items (start screen, campaign names).
+- 2026-12-24. K6, first half: a quick-start world founds as a campaign (`founding::Quickstart`) and is offered on the start screen. Reach, sight, step, headroom, the view window, the camera, tools, pieces and labels take the world's cells per foot, so Mill Ford's 4-inch cells are built on and walked in feet. The switch that put a founded world on the scene board is gone (`table_board.rs`, `family_ground.rs`, `TableBoard`). `testing/table/a-settled-place.scenario` plays it.

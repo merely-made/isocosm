@@ -102,3 +102,26 @@ fn a_blank_campaign_founds_for_every_bundled_edition_and_holds_a_character() {
         sections.insert("vtt".into(), game);
     }
 }
+
+#[test]
+fn a_carried_world_founds_as_a_campaign_with_its_people_standing_on_its_ground() {
+    use isocosm_native::founding::Quickstart;
+    let (name, pack) = Quickstart::carried().into_iter().next().unwrap();
+    let edition = PackSet::bundled("5e-srd").unwrap();
+    let clock = Instant::now();
+    let BlankTable { session, sections, host } =
+        Quickstart { name: name.clone(), seed: 7, edition, pack }.found().unwrap();
+    eprintln!("{name} founded in {:?}", clock.elapsed());
+    assert_eq!(isocosm_native::ruleset::edition(&sections).unwrap(), "5e-srd");
+    let state = isocosm_native::ruleset::State::read(&sections).unwrap().unwrap();
+    assert!(state.cells_per_square.unwrap() > 5, "a founded world keeps its own finer cells");
+    let bindings = GameBindings::decode(&sections["vtt"]).unwrap();
+    assert!(bindings.positions().len() >= 2, "the founders are on the map");
+    for (key, held) in bindings.positions() {
+        assert!(held.spatial.is_some(), "{key} sees from where they stand");
+        held.current(&session).unwrap();
+    }
+    assert!(session.sim.state().population.get(host).is_some());
+    let built = session.sim.genesis().world.materials.iter().any(|held| held.key == "build:stone-block");
+    assert!(built, "the building blocks are there to build with");
+}

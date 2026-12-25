@@ -209,7 +209,7 @@ const SCENE_FALLBACK: (f32, f32) = (1180.0, 820.0);
 pub fn board_root(ui: &UiState) -> UiChild {
     if let Some(page) = crate::start::root(ui)
         .or_else(|| crate::table_map::page::join_screen(ui))
-        .or_else(|| (!ui.shows_table_board()).then(|| crate::table_map::page::root(ui)).flatten())
+        .or_else(|| crate::table_map::page::root(ui))
     {
         return page;
     }
@@ -277,7 +277,7 @@ pub fn board_root(ui: &UiState) -> UiChild {
     if let Some(overlay) = crate::governance::governance_overlay(ui) {
         pane_children.push(overlay);
     }
-    let panel = crate::vtt_page::table_panel(ui).unwrap_or_else(|| side_panel(ui));
+    let panel = side_panel(ui);
     let mut screen: Vec<UiChild> = vec![panel, board_pane(pane_children)];
     if let Some(menu) = context_menu_overlay(ui) {
         screen.push(menu);

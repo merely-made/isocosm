@@ -14,7 +14,7 @@ use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use isocosm_core::table_map::{
     CATALOG_VALUE, CHUNK_SIDE, CHUNK_VALUE, MAP_VALUE, MapChunk, OBJECTS_VALUE, Paint,
-    STRUCTURES_VALUE, Structure, TableMap, VIEW_SIDE,
+    STRUCTURES_VALUE, Structure, TableMap, VIEW_SIDE, WIDEST_VIEW,
 };
 use isometer_space::{places, table::Seen, table::TableAct, volume::Volume};
 use shelf::Shelf;
@@ -365,8 +365,8 @@ fn strokes(session: &Session, participant: Id) -> (Stroke, Stroke) {
     (undo.pop(), redo.pop())
 }
 
-pub(crate) fn window(focus: [i64; 2], side: i64) -> ([i64; 2], [i64; 2]) {
-    let span = VIEW_SIDE.min(side);
+pub(crate) fn window(focus: [i64; 2], side: i64, feet: i64) -> ([i64; 2], [i64; 2]) {
+    let span = (VIEW_SIDE * feet).min(WIDEST_VIEW).min(side);
     let min = focus.map(|v| {
         let start = (v - span / 2).div_euclid(CHUNK_SIDE) * CHUNK_SIDE;
         start.clamp(0, side - span)
@@ -441,7 +441,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &super::Cx) -> Result<Built, Str
         };
         let site = look.site;
         let focus = look.at.map(|v| v.clamp(0, side - 1));
-        let (min, max) = window(focus, side);
+        let (min, max) = window(focus, side, crate::native::cells_per_foot(session));
         let eye = eye_of(session, &game, access, site);
         let viewer = View { session, game: &game, access, site, eye };
         let key = ground::CacheKey {

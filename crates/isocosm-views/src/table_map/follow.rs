@@ -10,9 +10,10 @@ impl Shown {
             return None;
         }
         let empty = |y: i64| self.material([x, y, z]) == 0;
-        let top = (from[1] + CLIMB).min(self.map.ceiling - 1);
+        let feet = self.feet();
+        let top = (from[1] + CLIMB * feet).min(self.map.ceiling - 1);
         let y = (self.map.datum..=top).rev().find(|y| {
-            (*y..(*y).max(from[1]) + HEADROOM).all(empty)
+            (*y..(*y).max(from[1]) + HEADROOM * feet).all(empty)
                 && (*y == self.map.datum || !empty(*y - 1))
         })?;
         Some([x, y, z])
@@ -28,7 +29,7 @@ impl Shown {
         let last = self.map.side - 1;
         let away = [at[2], last - at[0], last - at[2], at[0]];
         (0..4u8)
-            .filter(|side| away[usize::from(*side)] <= EDGE_REACH)
+            .filter(|side| away[usize::from(*side)] <= EDGE_REACH * self.feet())
             .filter(|side| !self.map.gm || self.map.neighbours[usize::from(*side)].is_some())
             .min_by_key(|side| {
                 let side = usize::from(*side);
@@ -45,7 +46,7 @@ impl UiState {
         let shown = self.table_map.shown.as_ref()?;
         let at = shown.person(self.table_map.selected?)?.at?;
         let [x, y, z] = shown.local(at).map(|v| v as f32);
-        Some([x + 0.5, y + 3., z + 0.5])
+        Some([x + 0.5, y + 3. * shown.feet() as f32, z + 0.5])
     }
 
     pub(crate) fn toggle_follow(&mut self) {

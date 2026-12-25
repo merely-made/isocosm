@@ -224,8 +224,8 @@ fn hint(ui: &UiState, shown: &Shown) -> String {
     }
     if let Some(stroke) = ui.map_stroke() {
         let [min, max] = stroke.bounds();
-        let feet = [0, 1, 2].map(|k| max[k] - min[k]);
-        return format!("{} × {} ft, {} ft high", feet[0], feet[2], feet[1]);
+        let long = [0, 1, 2].map(|k| shown.length(max[k] - min[k]));
+        return format!("{} × {}, {} high", long[0], long[2], long[1]);
     }
     let chosen = ui.table_map.selected.and_then(|body| shown.person(body));
     if shown.map.turn.is_some() && chosen.is_none_or(|person| person.fighting) {
@@ -307,7 +307,6 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
         _ => vec![line("map-title", campaign), line("map-place", place)],
     };
     top.extend(crate::vtt_page::tabs(ui));
-    top.extend(crate::vtt_page::board_button(ui));
     if ui.net_mode == crate::NetMode::Remote && !ui.invited_table {
         top.push(button("Campaigns", false, |ui| ui.leave_requested = true));
     }

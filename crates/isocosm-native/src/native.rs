@@ -37,6 +37,7 @@ pub mod edits;
 pub mod hunks;
 pub use edits::{EditInput, TableEdit, submit_edit};
 mod footing;
+pub use footing::cells_per_foot;
 mod map_people;
 pub use map_people::{
     JoinMap, join_map, NewCharacter, OPEN_TAG, create_character,

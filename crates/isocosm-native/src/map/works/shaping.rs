@@ -48,8 +48,9 @@ pub(in super::super) fn land(
     input: &Land,
 ) -> Result<(), String> {
     native::in_region(session, input.at)?;
-    let radius = i64::from(input.radius).clamp(1, LAND_REACH);
-    let step = i64::from(input.step).clamp(1, 8);
+    let feet = native::cells_per_foot(session);
+    let radius = i64::from(input.radius).clamp(1, LAND_REACH) * feet;
+    let step = i64::from(input.step).clamp(1, 8) * feet;
     let centre = [input.at[0], input.at[2]];
     let min = centre.map(|v| v - radius - 1);
     let max = centre.map(|v| v + radius + 2);
@@ -108,8 +109,9 @@ pub(in super::super) fn water(
     input: &Water,
 ) -> Result<(), String> {
     native::in_region(session, input.at)?;
-    let radius = i64::from(input.radius).clamp(1, LAND_REACH);
-    let depth = i64::from(input.depth).clamp(1, WATER_DEPTH);
+    let feet = native::cells_per_foot(session);
+    let radius = i64::from(input.radius).clamp(1, LAND_REACH) * feet;
+    let depth = i64::from(input.depth).clamp(1, WATER_DEPTH) * feet;
     let water = water_of(session)?;
     let centre = [input.at[0], input.at[2]];
     let volume = window_over(session, input.site, centre.map(|v| v - radius), centre.map(|v| v + radius + 1))?;

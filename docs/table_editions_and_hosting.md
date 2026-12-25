@@ -2,14 +2,14 @@
 
 ## Play in a founded world
 
-On the first screen choose **Open the flat board**; then in **Generate**, choose
-**Mill Ford** under the quick starts. The world opens on
-the ford itself, with its founders standing among their houses. Click a person
-and then a square to walk them there. The side panel switches between the ford
-and the places its roads reach. **Ground** switches between the site's own voxels
-and flat tiles. Save it, then reopen it with `--campaign <name>` to find everyone
-where they were left. **Table pages** opens the table's records, and **Board**
-returns to the ground.
+On the first screen name the campaign, choose its rules, and under **Or a place
+with people already living there** choose **Mill Ford**; then press **Make
+campaign**. The world opens on the ford itself, with its founders standing among
+their houses, on the same map a blank campaign uses: build, add characters,
+follow one and fight exactly as the [guide](tabletop_guide.md) describes. The
+ground there is finer than a blank campaign's, three cells to the foot, and
+everything is still built and measured in feet. **Regions** lists the ford, the
+places its roads reach and its houses.
 
 ## Ars Magica books in a campaign
 

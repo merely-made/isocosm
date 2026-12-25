@@ -48,61 +48,11 @@ pub struct VttActionRequest {
     pub revision: u64,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct TableBoard {
-    pub places: Vec<(String, String)>,
-    pub time: String,
-}
-
 impl UiState {
     pub fn save_name(&self) -> String {
         let lifted = self.native.table.as_ref().is_some_and(|table| table.boards.iter().any(|board| board.lifted.is_some()));
         self.native.world.as_ref().filter(|_| lifted).and_then(|world| world.name().ok())
             .unwrap_or_else(|| self.map.name.clone())
-    }
-
-    pub fn shows_table_board(&self) -> bool {
-        self.table_board.is_some() && !self.table_pages
-    }
-
-    pub fn set_table_board(&mut self, table: isonetry::NativeTable, maps: Vec<isocosm_campaign::CampaignMap>, home: &str, time: String) {
-        for map in maps { self.campaign_maps.insert(map.id.clone(), map); }
-        let places: Vec<(String, String)> = table.boards.iter().filter(|board| board.lifted.is_some())
-            .filter_map(|board| Some((board.map.clone(), self.campaign_maps.get(&board.map)?.document.name.clone())))
-            .collect();
-        self.native.table = Some(table);
-        let first = self.table_board.is_none();
-        self.table_board = Some(TableBoard { places, time });
-        let held = self.active_map.clone().filter(|id| self.is_table_place(id));
-        self.show_place(held.as_deref().unwrap_or(home));
-        if first {
-            self.mode = super::EditMode::Play;
-            self.sync_selection_rows();
-        }
-    }
-
-    fn is_table_place(&self, id: &str) -> bool {
-        self.table_board.as_ref().is_some_and(|board| board.places.iter().any(|(place, _)| place == id))
-    }
-
-    pub fn open_place(&mut self, id: &str) {
-        if self.is_table_place(id) && self.active_map.as_deref() != Some(id) {
-            self.selected_token = None;
-            self.selected = None;
-            self.show_place(id);
-        }
-    }
-
-    fn show_place(&mut self, id: &str) {
-        let Some(place) = self.campaign_maps.get(id) else { return };
-        let moved = self.active_map.as_deref() != Some(id);
-        self.map = place.document.clone();
-        self.active_map = Some(id.to_owned());
-        self.turns = isocosm_core::TurnList::new();
-        if self.selected_token.is_some_and(|token| self.map.token(token).is_none()) { self.selected_token = None; }
-        self.recompute_fog();
-        self.recompute_reach();
-        if moved { self.centre_board(); }
     }
 
     pub fn centre_board(&mut self) {

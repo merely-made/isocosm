@@ -256,52 +256,8 @@ pub(crate) fn drawer(ui: &UiState) -> Option<UiChild> {
     if map && !ui.drafts.open { None } else { page(ui, Vec::new()) }
 }
 
-pub(crate) fn table_panel(ui: &UiState) -> Option<UiChild> {
-    let board = ui.table_board.as_ref().filter(|_| ui.shows_table_board())?;
-    let line = |class: &'static str, words: String| Box::new(el("div", text(words)).attr("class", class)) as UiChild;
-    let places = board.places.iter().map(|(id, name)| {
-        let open = id.clone();
-        let class = if ui.active_map.as_ref() == Some(id) { "btn btn-mini btn-active" } else { "btn btn-mini" };
-        Box::new(clickable(el("div", text(name.clone())).attr("class", class),
-            move |ui: &mut UiState, _| ui.open_place(&open))) as UiChild
-    }).collect::<Vec<_>>();
-    let people = ui.map.tokens.iter().map(|token| {
-        let id = token.id;
-        let class = if ui.selected_token == Some(id) { "turn-row turn-row-selected" } else { "turn-row" };
-        Box::new(clickable(el("div", text(ui.turn_name(id))).attr("class", class),
-            move |ui: &mut UiState, _| ui.select_token(id))) as UiChild
-    }).collect::<Vec<_>>();
-    let hint = match ui.selected_token {
-        Some(id) => format!("Click a square to move {}.", ui.turn_name(id)),
-        None => "Click a person, then a square.".to_owned(),
-    };
-    Some(Box::new(el("div", vec![
-        line("side-title", "Isocosm".into()),
-        line("side-line side-strong", ui.map.name.clone()),
-        line("side-line", board.time.clone()),
-        line("side-heading", "Places".into()),
-        Box::new(el("div", places).attr("class", "btn-row")),
-        line("side-heading", "People here".into()),
-        Box::new(el("div", people).attr("class", "turn-list")),
-        line("side-line", hint),
-        Box::new(el("div", crate::panel::terrain::ground_choice(ui))),
-        Box::new(clickable(el("div", text("Table pages")).attr("class", "btn"),
-            |ui: &mut UiState, _| ui.table_pages = true)),
-        line("side-status", ui.status.clone()),
-    ]).attr("class", "side")))
-}
-
-pub(crate) fn board_button(ui: &UiState) -> Option<UiChild> {
-    ui.table_board.as_ref()?;
-    Some(tab("Board", false, |ui| ui.table_pages = false))
-}
-
 pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
-    if ui.shows_table_board() {
-        return None;
-    }
-    let mut tabs = tabs(ui);
-    tabs.extend(board_button(ui));
+    let tabs = tabs(ui);
     page(ui, vec![Box::new(el("div", tabs).attr("class", "vtt-tabs"))])
 }
 

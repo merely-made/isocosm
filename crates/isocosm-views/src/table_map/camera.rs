@@ -20,15 +20,25 @@ pub(crate) struct Camera {
     pub centre: [f32; 3],
     pub half: f32,
     pub quarter: u8,
+    pub feet: f32,
+    pub reach: f32,
 }
 
 impl Default for Camera {
     fn default() -> Self {
-        Self { centre: [0.; 3], half: 28., quarter: 0 }
+        Self { centre: [0.; 3], half: 28., quarter: 0, feet: 1., reach: 64. }
     }
 }
 
 impl Camera {
+    pub fn fit(&mut self, feet: f32, reach: f32) {
+        if feet > 0. && feet != self.feet {
+            self.half *= feet / self.feet;
+            self.feet = feet;
+        }
+        self.reach = reach;
+    }
+
     fn forward(self) -> [f32; 3] {
         let flat = 0.375f32.sqrt();
         let (x, z) = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)][usize::from(self.quarter % 4)];
@@ -36,7 +46,7 @@ impl Camera {
     }
 
     pub fn slab(self, aspect: f32) -> Option<SlabCamera> {
-        SlabCamera::new(self.centre, self.forward(), self.half, aspect, DEPTH)
+        SlabCamera::new(self.centre, self.forward(), self.half, aspect, DEPTH * self.feet)
     }
 
     pub fn heading(self) -> [i64; 2] {
@@ -57,12 +67,13 @@ impl Camera {
         aspect: f32,
     ) -> Option<SlabCamera> {
         let [x, z] = self.heading().map(|v| v as f32);
-        let (target, rise, near) = if Self::through_eyes(distance) {
-            ([target[0] + x * AHEAD, target[1], target[2] + z * AHEAD], OWN_EYES, 0.1)
+        let ahead = AHEAD * self.feet;
+        let (target, rise, near) = if self.through_eyes(distance) {
+            ([target[0] + x * ahead, target[1], target[2] + z * ahead], OWN_EYES * self.feet, 0.1)
         } else {
             (target, distance * FOLLOW_RISE, 1.)
         };
-        let distance = Self::back(distance);
+        let distance = self.back(distance);
         SlabCamera::over_the_shoulder(
             target,
             [x, 0., z],
@@ -71,21 +82,21 @@ impl Camera {
             FOLLOW_FOV,
             aspect,
             near,
-            distance + FOLLOW_SIGHT,
+            distance + FOLLOW_SIGHT * self.feet,
         )
     }
 
-    pub fn through_eyes(distance: f32) -> bool {
-        distance < NEAREST_EYE
+    pub fn through_eyes(self, distance: f32) -> bool {
+        distance < NEAREST_EYE * self.feet
     }
 
-    fn back(distance: f32) -> f32 {
-        if Self::through_eyes(distance) { AHEAD } else { distance }
+    fn back(self, distance: f32) -> f32 {
+        if self.through_eyes(distance) { AHEAD * self.feet } else { distance }
     }
 
-    pub fn haze(distance: f32) -> f32 {
-        let distance = Self::back(distance);
-        (distance + FOLLOW_CLEAR) / (distance + FOLLOW_SIGHT)
+    pub fn haze(self, distance: f32) -> f32 {
+        let distance = self.back(distance);
+        (distance + FOLLOW_CLEAR * self.feet) / (distance + FOLLOW_SIGHT * self.feet)
     }
 
     pub fn look_at(&mut self, shown: &Shown, column: [i64; 2]) {
@@ -105,7 +116,7 @@ impl Camera {
         let [x, _, z] = self.forward();
         let length = (x * x + z * z).sqrt();
         let (x, z) = (x / length, z / length);
-        let reach = super::HALF_WINDOW as f32 + self.half;
+        let reach = self.reach + self.half;
         self.centre[0] = (self.centre[0] - z * right + x * away).clamp(-reach, reach);
         self.centre[2] = (self.centre[2] + x * right + z * away).clamp(-reach, reach);
     }
@@ -116,7 +127,7 @@ impl Camera {
     }
 
     pub fn zoom(&mut self, steps: f32) {
-        self.half = (self.half * 1.15f32.powf(steps)).clamp(NEAREST, FARTHEST);
+        self.half = (self.half * 1.15f32.powf(steps)).clamp(NEAREST * self.feet, FARTHEST * self.feet);
     }
 
     pub fn turn(&mut self, quarters: i8) {
@@ -128,16 +139,18 @@ pub(crate) fn crossing(
     [x, z]: [i64; 2],
     side: i64,
     neighbours: [Option<u64>; 4],
+    feet: i64,
 ) -> Option<(u64, [i64; 2])> {
-    let (near, far) = (ARRIVE, side - ARRIVE);
+    let (near, far) = (ARRIVE * feet, side - ARRIVE * feet);
+    let past = PAST_EDGE * feet;
     let held = |v: i64| v.clamp(0, side - 1);
-    let (over, at) = if z < -PAST_EDGE {
+    let (over, at) = if z < -past {
         (0, [held(x), far])
-    } else if x >= side + PAST_EDGE {
+    } else if x >= side + past {
         (1, [near, held(z)])
-    } else if z >= side + PAST_EDGE {
+    } else if z >= side + past {
         (2, [held(x), near])
-    } else if x < -PAST_EDGE {
+    } else if x < -past {
         (3, [far, held(z)])
     } else {
         return None;

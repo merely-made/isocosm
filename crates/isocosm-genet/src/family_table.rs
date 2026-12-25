@@ -45,9 +45,6 @@ struct TableAccess {
 
 #[path = "family_friends.rs"]
 pub(crate) mod friends;
-#[path = "family_ground.rs"]
-mod ground;
-pub(crate) use ground::TableGround;
 #[path = "family_host_net.rs"]
 pub(crate) mod host_net;
 #[path = "family_invite.rs"]
@@ -151,10 +148,17 @@ impl FamilyTable {
         blank: &isocosm_native::founding::Blank,
         path: &Path,
     ) -> Result<Self, String> {
+        Self::found(path, || blank.found())
+    }
+
+    pub(crate) fn found(
+        path: &Path,
+        found: impl FnOnce() -> Result<isocosm_native::founding::BlankTable, String>,
+    ) -> Result<Self, String> {
         if path.exists() {
             return Err("a campaign with that name is already saved here".into());
         }
-        let mut founded = blank.found()?;
+        let mut founded = found()?;
         let access = TableAccess {
             host_participant: founded.host,
             peers: Vec::new(),

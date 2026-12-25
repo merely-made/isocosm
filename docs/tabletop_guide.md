@@ -19,6 +19,14 @@ and press **Make campaign**. You arrive on empty ground as the GM. The land is
 divided into regions about half a kilometer (2,048 feet) on a side, from four
 in a small campaign to sixty-four in a large one.
 
+Instead of empty land you can choose a place with people already living there,
+such as Mill Ford, a hamlet at a river crossing. It opens on the same map with
+its villagers standing among their houses, each played by the GM until someone
+takes them over. Its ground is finer, three cells to the foot, so slopes and
+banks are smoother; sizes are still shown and set in feet. Something you saved
+with **Copy** in a campaign on empty land comes out a third of the size there,
+because a saved copy counts cells.
+
 Campaigns are saved as you play, in
 `~/Library/Application Support/Isocosm/campaigns`, or in a `campaigns` folder
 beside where you start the app if there is one. A campaign is its `.cosm`

@@ -67,7 +67,7 @@ impl Product for Isocosm {
     fn after_frame(&mut self, ctx: &mut Ctx<'_>) {
         let mut app = self.0.borrow_mut();
         app.drive_selftests(ctx);
-        let board_visible = app.family_table.is_none() || ctx.runner.state().shows_table_board();
+        let board_visible = app.family_table.is_none();
         if let Some(board) = app.scene_board.as_mut().filter(|_| board_visible) {
             board.report_ground(ctx);
         }

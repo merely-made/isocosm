@@ -178,7 +178,7 @@ impl super::UiState {
     }
 
     pub(super) fn request_native_move(&mut self, id: isocosm_core::TokenId, to: isocosm_core::TileCoord) -> bool {
-        if self.native.world.is_none() && self.table_board.is_none() { return false; }
+        if self.native.world.is_none() { return false; }
         self.net_outbox.push(isonetry::GameEvent::Map(isocosm_core::SessionEvent::TokenMoved { id, to }));
         self.status = "requested native table move".into();
         true

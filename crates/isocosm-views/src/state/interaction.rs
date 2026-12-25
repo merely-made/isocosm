@@ -26,7 +26,6 @@ impl UiState {
 
     pub fn open_context_menu(&mut self, id: TokenId, at: (f32, f32)) {
         self.select_token(id);
-        if self.shows_table_board() { return; }
         self.context_menu = Some((id, at));
         self.context_menu_state.selected = 0;
         self.context_menu_state.submenu = None;

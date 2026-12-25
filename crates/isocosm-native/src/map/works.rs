@@ -3,7 +3,7 @@ use crate::native::{self, EditInput, TableEdit};
 use cosmograph::{Session, schema::{Id, Key}, spatial::embodiment::site_window};
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use isocosm_core::table_map::{
-    Block, Cell, LAND_REACH, Piece, STRUCTURE_SIDE, Structure, WATER_DEPTH, anchor, corner,
+    Block, Cell, LAND_REACH, Piece, STRUCTURE_SIDE, Structure, WATER_DEPTH, anchor, corner, swelled,
     turned,
 };
 use isometer_core::hunk::{CubeRotation, HunkContent, HunkId};
@@ -216,14 +216,14 @@ fn blocks_of(
             if [piece.main, piece.trim].iter().any(|m| *m == 0 || usize::from(*m) >= materials) {
                 return Err("choose a material for it".into());
             }
-            piece.blocks(&|key| material_id(session, key)).0
+            swelled(piece.blocks(&|key| material_id(session, key)).0, native::cells_per_foot(session))
         },
         Placing::Structure(name) => shelf.usable(name, access)?.blocks(),
         Placing::Item(name) => {
             if name.trim().is_empty() || name.chars().count() > 60 {
                 return Err("an item needs a short name".into());
             }
-            item_blocks(session, name)
+            swelled(item_blocks(session, name), native::cells_per_foot(session))
         },
     })
 }
@@ -341,8 +341,9 @@ pub(super) fn keep(
         return Err("give the copy a short name".into());
     }
     let wide = [0, 1, 2].map(|k| input.max[k].saturating_sub(input.min[k]));
-    if wide.iter().any(|v| !(1..=STRUCTURE_SIDE).contains(v)) {
-        return Err("a copy is at most 64 feet on each side".into());
+    let widest = STRUCTURE_SIDE * native::cells_per_foot(session);
+    if wide.iter().any(|v| !(1..=widest).contains(v)) {
+        return Err(format!("a copy is at most {STRUCTURE_SIDE} feet on each side"));
     }
     let me = access.participant.0;
     let gm = access.seat == Seat::Dm;

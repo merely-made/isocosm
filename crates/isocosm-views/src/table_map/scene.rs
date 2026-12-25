@@ -10,7 +10,10 @@ use isometer::{
     SceneSignature, SceneVolumes, SlabCamera, SubjectKey, TerrainSource,
 };
 use isometer_core::BodyDocument;
-use isometer_lens::{Grade, TerrainAppearance, TerrainPalette};
+use isometer_core::ground::Ground;
+use isometer_lens::{
+    AtlasLimits, BrickMap, BrickProjectionRevision, Grade, TerrainAppearance, TerrainPalette,
+};
 use isometer_mesh::Volume;
 use std::{
     collections::BTreeMap,
@@ -102,7 +105,7 @@ impl Pass {
             let body = self.tokens.body(id).0;
             let aabb = body.document.aabb();
             let tall = (aabb.max[1] - aabb.min[1]).max(1) as f32;
-            let scale = PERSON_HEIGHT / tall;
+            let scale = PERSON_HEIGHT * self.shown.feet() as f32 / tall;
             let feet = self.shown.local(at).map(|v| v as f32);
             let centred =
                 |k: usize| feet[k] + 0.5 - (aabb.min[k] + aabb.max[k]) as f32 * 0.5 * scale;
@@ -194,7 +197,7 @@ impl Pass {
         let terrain = GroundTerrain(&self.shown.ground);
         if self.drawn != Some(self.shown.serial) {
             scene.bodies_mut().set_geometry(BodyGeometry::March);
-            scene.set_terrain_map(terrain.brick_map()?);
+            scene.set_terrain_map(bricks(&self.shown.ground, scene.atlas_limits())?);
             let colours = palette::drawn(&self.shown.map.materials);
             scene.set_terrain_palette(Some(TerrainPalette::new(colours)));
             self.drawn = Some(self.shown.serial);
@@ -273,4 +276,23 @@ impl Pass {
         r.queue.submit(Some(encoder.finish()));
         Ok(image.create_view(&Default::default()))
     }
+}
+
+fn bricks(ground: &Ground, limits: AtlasLimits) -> Result<BrickMap, String> {
+    let keys: Vec<[i16; 3]> = ground.keys().collect();
+    let Some(first) = keys.first().copied() else {
+        return BrickMap::from_ground(ground).map_err(|error| error.to_string());
+    };
+    let [low, high] = keys.iter().fold([first, first], |mut bounds, key| {
+        for axis in 0..3 {
+            bounds[0][axis] = bounds[0][axis].min(key[axis]);
+            bounds[1][axis] = bounds[1][axis].max(key[axis]);
+        }
+        bounds
+    });
+    let extent = [0, 1, 2].map(|axis| (i32::from(high[axis]) - i32::from(low[axis]) + 1) as u32);
+    let mut map = BrickMap::with_limits(BrickProjectionRevision(0), keys.len(), extent, limits)
+        .map_err(|error| error.to_string())?;
+    map.retarget(ground, BrickProjectionRevision(1), keys).map_err(|error| error.to_string())?;
+    Ok(map)
 }

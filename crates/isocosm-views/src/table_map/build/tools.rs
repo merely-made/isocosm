@@ -1,5 +1,5 @@
 use super::super::{Hit, Shown};
-use isocosm_core::table_map::{Cell, Piece, PieceKind, Structure};
+use isocosm_core::table_map::{Cell, LAND_REACH, Piece, PieceKind, Structure, swelled};
 use serde_json::{Value, json};
 use std::rc::Rc;
 
@@ -214,12 +214,20 @@ impl Tools {
         };
         Some(match &self.making {
             Making::Nothing => return None,
-            Making::Piece(kind) => self.piece_of(shown, *kind).blocks(&named).0,
+            Making::Piece(kind) => {
+                swelled(self.piece_of(shown, *kind).blocks(&named).0, shown.feet())
+            },
             Making::Saved(saved) => saved.blocks(),
-            Making::Item(_) => (0..2)
-                .flat_map(|x| (0..2).flat_map(move |y| (0..2).map(move |z| ([x, y, z], 1))))
-                .collect(),
+            Making::Item(_) => {
+                let cube = (0..2)
+                    .flat_map(|x| (0..2).flat_map(move |y| (0..2).map(move |z| ([x, y, z], 1))));
+                swelled(cube.collect(), shown.feet())
+            },
         })
+    }
+
+    pub(super) fn reach(&self, shown: &Shown) -> i64 {
+        self.radius.clamp(1, LAND_REACH) * shown.feet()
     }
 
     pub(super) fn lands(&self, shown: &Shown, hit: Hit) -> Cell {

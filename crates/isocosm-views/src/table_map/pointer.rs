@@ -25,12 +25,12 @@ impl UiState {
     }
 
     pub(crate) fn map_haze(&self) -> Option<f32> {
-        self.follow_from().map(|(_, away)| camera::Camera::haze(away))
+        self.follow_from().map(|(_, away)| self.table_map.camera.haze(away))
     }
 
     pub(crate) fn map_through_eyes(&self) -> Option<u64> {
         let (_, away) = self.follow_from()?;
-        self.table_map.selected.filter(|_| camera::Camera::through_eyes(away))
+        self.table_map.selected.filter(|_| self.table_map.camera.through_eyes(away))
     }
 
     pub(crate) fn map_pixel(&self, point: [f32; 3]) -> Option<(f32, f32)> {

@@ -123,17 +123,7 @@ impl Blank {
             .rules
             .processes
             .retain(|key, _| !key.starts_with("process:cycle-"));
-        genesis
-            .world
-            .materials
-            .extend(BUILDING_MATERIALS.map(|key| Material {
-                key: key.into(),
-                lineage: "world:ground".into(),
-                density: None,
-                account: None,
-                flow: None,
-                burn: None,
-            }));
+        building_materials(&mut genesis);
         genesis.world.hunks.flood_budget = 0;
         cosmograph::spatial::embodiment::declare_site(&mut genesis)?;
         let genesis = table_genesis(genesis);
@@ -142,51 +132,7 @@ impl Blank {
     }
 
     fn content(&self) -> Result<Content, String> {
-        let name = self.name.trim();
-        if name.is_empty() {
-            return Err("a campaign needs a name".into());
-        }
-        let content = Content {
-            id: name.to_lowercase().replace(char::is_whitespace, "-"),
-            name: name.into(),
-            maps: vec![DraftMap {
-                scale: MapScale::Local,
-                map: LocalMapProposal {
-                    id: "start".into(),
-                    name: name.into(),
-                    width: 4,
-                    height: 3,
-                    default_ground: "grass".into(),
-                    cells: vec![],
-                    spawn_zones: vec![],
-                    transitions: vec![],
-                    encounter_anchors: vec![],
-                },
-                inhabitants: vec![],
-            }],
-            storylets: BTreeMap::from([(
-                "start".into(),
-                StoryletProposal {
-                    key: "start".into(),
-                    entry: format!("{name} begins."),
-                    tags: vec![],
-                    requirements: StoryletRequirements {
-                        faction_tags: vec![],
-                        hidden_facts: vec![],
-                        world_laws: vec![],
-                    },
-                    roles: vec![],
-                    effects: vec![],
-                },
-            )]),
-            rewards: vec![],
-            starting_map: "start".into(),
-            final_storylet: "start".into(),
-            table: TableMetadata::default(),
-            edition: self.edition.clone(),
-        };
-        content.validate().map_err(|e| e.to_string())?;
-        Ok(content)
+        content(&self.name, &self.edition)
     }
 
     pub fn found(&self) -> Result<BlankTable, String> {
@@ -201,47 +147,124 @@ impl Blank {
             Purpose::Head,
             None,
         )?;
-        let host: Id = world
-            .command(Command::Join)?
-            .strip_prefix("participant:")
-            .and_then(|id| id.parse().ok())
-            .ok_or("the host joined without a participant")?;
-        let (mut session, _) = world.into_parts()?;
-        let access = OrdinaryAccess {
-            participant: ParticipantHandle(host),
-            seat: Seat::Dm,
-            subject: None,
-        };
-        let mut game = GameBindings::decode(&[])?.encode()?;
-        let seats = serde_json::to_vec(&SeatInput::new(0, SeatAction::Configure));
-        let roster = serde_json::to_vec(&SharedRosterInput {
-            version: 1,
-            expected_roster_revision: 0,
-            players: BTreeSet::new(),
-        });
-        for input in [seats, roster] {
-            let bytes = input.map_err(|e| e.to_string())?;
-            game = submit_game_access(&mut session, game, &bytes, access)?.1;
-        }
-        let mut state = State::new(self.seed);
-        state.cells_per_square = Some(CELLS_PER_SQUARE);
-        let campaign = serde_json::json!({ "content": content, "origin": null });
-        let sections = BTreeMap::from([
-            (crate::MODE.to_owned(), game),
-            (
-                CAMPAIGN_SECTION.to_owned(),
-                serde_json::to_vec(&campaign).map_err(|e| e.to_string())?,
-            ),
-            (
-                crate::ruleset::SECTION.to_owned(),
-                serde_json::to_vec(&state).map_err(|e| e.to_string())?,
-            ),
-        ]);
-        crate::ruleset::State::read(&sections)?;
-        Ok(BlankTable {
-            session,
-            sections,
-            host,
-        })
+        let host = joined(world.command(Command::Join)?)?;
+        let (session, _) = world.into_parts()?;
+        let game = GameBindings::decode(&[])?.encode()?;
+        seated(session, host, game, &content, self.seed, CELLS_PER_SQUARE)
     }
+}
+
+pub(super) fn building_materials(genesis: &mut Genesis) {
+    for key in BUILDING_MATERIALS {
+        if genesis.world.materials.iter().all(|held| held.key != key) {
+            genesis.world.materials.push(Material {
+                key: key.into(),
+                lineage: "world:ground".into(),
+                density: None,
+                account: None,
+                flow: None,
+                burn: None,
+            });
+        }
+    }
+}
+
+pub(super) fn joined(outcome: String) -> Result<Id, String> {
+    outcome
+        .strip_prefix("participant:")
+        .and_then(|id| id.parse().ok())
+        .ok_or_else(|| "the host joined without a participant".into())
+}
+
+pub(super) fn content(name: &str, edition: &PackSet) -> Result<Content, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("a campaign needs a name".into());
+    }
+    let content = Content {
+        id: name.to_lowercase().replace(char::is_whitespace, "-"),
+        name: name.into(),
+        maps: vec![DraftMap {
+            scale: MapScale::Local,
+            map: LocalMapProposal {
+                id: "start".into(),
+                name: name.into(),
+                width: 4,
+                height: 3,
+                default_ground: "grass".into(),
+                cells: vec![],
+                spawn_zones: vec![],
+                transitions: vec![],
+                encounter_anchors: vec![],
+            },
+            inhabitants: vec![],
+        }],
+        storylets: BTreeMap::from([(
+            "start".into(),
+            StoryletProposal {
+                key: "start".into(),
+                entry: format!("{name} begins."),
+                tags: vec![],
+                requirements: StoryletRequirements {
+                    faction_tags: vec![],
+                    hidden_facts: vec![],
+                    world_laws: vec![],
+                },
+                roles: vec![],
+                effects: vec![],
+            },
+        )]),
+        rewards: vec![],
+        starting_map: "start".into(),
+        final_storylet: "start".into(),
+        table: TableMetadata::default(),
+        edition: edition.clone(),
+    };
+    content.validate().map_err(|e| e.to_string())?;
+    Ok(content)
+}
+
+pub(super) fn seated(
+    mut session: Session,
+    host: Id,
+    mut game: Vec<u8>,
+    content: &Content,
+    seed: u64,
+    cells_per_square: u32,
+) -> Result<BlankTable, String> {
+    let access = OrdinaryAccess {
+        participant: ParticipantHandle(host),
+        seat: Seat::Dm,
+        subject: None,
+    };
+    let seats = serde_json::to_vec(&SeatInput::new(0, SeatAction::Configure));
+    let roster = serde_json::to_vec(&SharedRosterInput {
+        version: 1,
+        expected_roster_revision: 0,
+        players: BTreeSet::new(),
+    });
+    for input in [seats, roster] {
+        let bytes = input.map_err(|e| e.to_string())?;
+        game = submit_game_access(&mut session, game, &bytes, access)?.1;
+    }
+    let mut state = State::new(seed);
+    state.cells_per_square = Some(cells_per_square);
+    let campaign = serde_json::json!({ "content": content, "origin": null });
+    let sections = BTreeMap::from([
+        (crate::MODE.to_owned(), game),
+        (
+            CAMPAIGN_SECTION.to_owned(),
+            serde_json::to_vec(&campaign).map_err(|e| e.to_string())?,
+        ),
+        (
+            crate::ruleset::SECTION.to_owned(),
+            serde_json::to_vec(&state).map_err(|e| e.to_string())?,
+        ),
+    ]);
+    crate::ruleset::State::read(&sections)?;
+    Ok(BlankTable {
+        session,
+        sections,
+        host,
+    })
 }

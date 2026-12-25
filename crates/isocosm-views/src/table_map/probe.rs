@@ -25,6 +25,7 @@ impl UiState {
             ("objects", shown.objects.len().to_string()),
             ("blocks", self.table_map.chunks.values().map(|c| c.cells().count()).sum::<usize>().to_string()),
             ("inside", shown.lid.map_or_else(|| "no".into(), |lid| lid.to_string())),
+            ("cells-per-foot", shown.feet().to_string()),
             ("gm", yes(shown.map.gm)),
             ("builds", yes(shown.map.build)),
             ("turn", shown.map.turn.map_or_else(|| "none".into(), |body| body.to_string())),
@@ -36,7 +37,8 @@ impl UiState {
 
     pub fn map_point(&self, [dx, dz]: [i64; 2]) -> Option<(f32, f32)> {
         let shown = self.table_map.shown.as_ref()?;
-        let (x, z) = (shown.map.focus[0] + dx, shown.map.focus[1] + dz);
+        let feet = shown.feet();
+        let (x, z) = (shown.map.focus[0] + dx * feet, shown.map.focus[1] + dz * feet);
         let [x, y, z] = shown.local([x, shown.top(x, z)?, z]).map(|v| v as f32 + 0.5);
         self.map_pixel([x, y + 0.5, z])
     }

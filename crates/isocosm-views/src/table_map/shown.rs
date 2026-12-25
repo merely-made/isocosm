@@ -13,7 +13,28 @@ pub(crate) struct Shown {
     whole: Rc<Ground>,
 }
 
+fn half_of(map: &TableMap) -> i64 {
+    (0..2).map(|k| (map.max[k] - map.min[k] + 1) / 2).max().unwrap_or(0)
+}
+
 impl Shown {
+    pub fn feet(&self) -> i64 {
+        self.map.cells_per_foot()
+    }
+
+    pub fn half(&self) -> i64 {
+        half_of(&self.map)
+    }
+
+    pub fn length(&self, cells: i64) -> String {
+        let feet = self.feet();
+        match (cells / feet, cells % feet * 12 / feet) {
+            (whole, 0) => format!("{whole} ft"),
+            (0, inches) => format!("{inches} in"),
+            (whole, inches) => format!("{whole} ft {inches} in"),
+        }
+    }
+
     pub fn offers(&self, action: &str) -> bool {
         self.actions.iter().any(|offered| offered == action)
     }
@@ -112,12 +133,12 @@ impl TableMapUi {
         self.chunks = chunks;
         let (card, map) = head?;
         let origin = [
-            map.min[0] + HALF_WINDOW,
+            map.min[0] + half_of(&map),
             map.datum,
-            map.min[1] + HALF_WINDOW,
+            map.min[1] + half_of(&map),
         ];
         let height = map.ceiling - map.datum;
-        if !(0..=4096).contains(&height) || (0..2).any(|k| !(0..=512).contains(&(map.max[k] - map.min[k]))) {
+        if !(0..=4096).contains(&height) || (0..2).any(|k| !(0..=WIDEST_VIEW).contains(&(map.max[k] - map.min[k]))) {
             return None;
         }
         let (whole, ground) = self.grounds(&map, &objects, origin)?;
@@ -143,7 +164,7 @@ impl TableMapUi {
         origin: Cell,
     ) -> Option<(Rc<Ground>, Rc<Ground>)> {
         let written = |cells: Vec<([i32; 3], u8)>| {
-            let mut ground = Ground::empty(HALF_WINDOW as i32, 0);
+            let mut ground = Ground::empty(half_of(map) as i32, 0);
             ground.write(cells).ok()?;
             Some(Rc::new(ground))
         };

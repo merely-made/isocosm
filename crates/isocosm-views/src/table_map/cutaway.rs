@@ -24,7 +24,7 @@ impl Shown {
         };
         let steps = (0..=(most * 2.) as i32).map(|step| step as f32 / 2.);
         match steps.into_iter().find(blocked) {
-            Some(away) => (away - EYE_MARGIN).max(0.),
+            Some(away) => (away - EYE_MARGIN * self.feet() as f32).max(0.),
             None => most,
         }
     }
@@ -43,7 +43,7 @@ impl UiState {
     pub(crate) fn move_cutaway(&mut self, by: i64) {
         let Some(shown) = self.table_map.shown.clone() else { return };
         if let Some(lid) = shown.lid {
-            self.cut_at(Some(lid + by));
+            self.cut_at(Some(lid + by * shown.feet()));
         }
     }
 
@@ -61,7 +61,7 @@ impl UiState {
         let before = held.filter(|held| held.map.site == shown.map.site);
         match (before, before.and_then(feet), feet(shown)) {
             (Some(_), Some(was), Some(now)) if was != now => self.cut_at(Some(lid + now - was)),
-            (None, _, Some(now)) | (_, None, Some(now)) => self.cut_at(Some(now + ABOVE_FEET)),
+            (None, _, Some(now)) | (_, None, Some(now)) => self.cut_at(Some(now + ABOVE_FEET * shown.feet())),
             (None, _, None) => self.cut_at(None),
             _ => {},
         }
@@ -70,12 +70,15 @@ impl UiState {
     fn lid_for(&self, shown: &Shown) -> i64 {
         let chosen = self.table_map.selected.and_then(|body| shown.person(body)?.at);
         if let Some(at) = chosen {
-            return at[1] + ABOVE_FEET;
+            return at[1] + ABOVE_FEET * shown.feet();
         }
         let [x, z] = self.table_map.camera.column(shown);
         let floor = (shown.map.datum..shown.map.ceiling).find(|y| shown.material([x, *y, z]) != 0);
         match (floor, shown.top(x, z)) {
-            (Some(floor), Some(roof)) => (floor + 1 + ABOVE_FEET).max(roof + 1 - BELOW_ROOF),
+            (Some(floor), Some(roof)) => {
+                let feet = shown.feet();
+                (floor + 1 + ABOVE_FEET * feet).max(roof + 1 - BELOW_ROOF * feet)
+            },
             _ => shown.map.ceiling,
         }
     }

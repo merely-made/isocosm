@@ -239,8 +239,9 @@ fn copy(ui: &UiState, out: &mut Vec<UiChild>) {
     let Some([min, max]) = ui.table_map.tool.copied else {
         return;
     };
-    let size = [0, 1, 2].map(|k| max[k] - min[k]);
-    let marked = format!("Marked {} × {} ft, {} ft high", size[0], size[2], size[1]);
+    let Some(shown) = ui.table_map.shown.as_ref() else { return };
+    let long = [0, 1, 2].map(|k| shown.length(max[k] - min[k]));
+    let marked = format!("Marked {} × {}, {} high", long[0], long[2], long[1]);
     out.push(line("map-help", marked));
     out.push(fields::field("build:copy", "Name of the copy"));
     out.push(row(vec![go("Keep this copy", |ui| ui.keep_copy())]));
