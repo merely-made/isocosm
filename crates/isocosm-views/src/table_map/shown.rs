@@ -55,10 +55,6 @@ impl Shown {
         self.map.people.iter().find(|person| person.body == body)
     }
 
-    pub fn person_at(&self, at: Cell) -> Option<&MapPerson> {
-        self.map.people.iter().find(|person| person.at == Some(at))
-    }
-
     pub fn taken(&self, at: Cell, body: u64) -> bool {
         self.map.people.iter().any(|person| person.at == Some(at) && person.body != body)
     }

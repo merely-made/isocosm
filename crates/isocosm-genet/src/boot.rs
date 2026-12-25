@@ -88,11 +88,7 @@ impl App {
             ".cambium-window { background:#14161d; color:#e6e8ed; }
              .cambium-window-body > .app { height:100%; min-height:0; }",
         );
-        let (pack_appearance, overlaid) = pack_appearance(&pack_roots());
-        if overlaid {
-            sheet.push('\n');
-            sheet.push_str(&isocosm_views::class_css(&pack_appearance));
-        }
+        let pack_appearance = pack_appearance(&pack_roots());
         let seed = std::env::var("ISOCOSM_GEN_SEED").ok().and_then(|seed| seed.parse().ok());
         let seed = seed.unwrap_or_else(|| {
             std::time::SystemTime::now()
@@ -118,10 +114,9 @@ impl App {
     }
 }
 
-fn pack_appearance(roots: &[std::path::PathBuf]) -> (isocosm_views::appearance::Library, bool) {
+fn pack_appearance(roots: &[std::path::PathBuf]) -> isocosm_views::appearance::Library {
     let mut library = isocosm_views::appearance::Library::core();
     let core = roots.first().and_then(|path| path.canonicalize().ok());
-    let mut overlaid = false;
     let mut packs = Vec::new();
     for root in roots {
         if root.join("appearance.toml").is_file() {
@@ -147,12 +142,11 @@ fn pack_appearance(roots: &[std::path::PathBuf]) -> (isocosm_views::appearance::
         let result = std::fs::read_to_string(&path)
             .map_err(|error| error.to_string())
             .and_then(|text| library.overlay(&text, &read));
-        match result {
-            Ok(()) => overlaid = true,
-            Err(error) => eprintln!("[isocosm] appearance {}: {error}", path.display()),
+        if let Err(error) = result {
+            eprintln!("[isocosm] appearance {}: {error}", path.display());
         }
     }
-    (library, overlaid)
+    library
 }
 
 #[cfg(test)]

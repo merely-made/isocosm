@@ -84,8 +84,14 @@ A saved Cosmograph world is a `.cosm` file (1438).
 - 2026-12-24. The map built its renderer bricks under the historical cap of 2,047, which a 128-foot view of 4-inch cells exceeds; it now sizes them to the card (`table_map/scene.rs`).
 - 2026-12-24. A saved copy of a structure carries no cell size, so it changes size between worlds of different cells. Open.
 - 2026-12-24. Building near someone could leave them unable to move: a roof over a standing character changed which clear space their cell belonged to, and the place the game held for them stopped matching. An edit now stands such a character again where they are (`native/map_people.rs`, `keep_standing`), and an undo entry is the edit's own, not the last one written.
+- 2026-12-24. `isocosm-native` did not compile without its `endpoint` feature: `native/map_people.rs` and `native/map_moves.rs` use `isocosm-core`, which was optional. It is a plain dependency now.
+- 2026-12-24. The desktop app subtracted the flat board's 228-pixel side panel from the window's width and the map added it back (`table_map/pointer.rs`). The map takes the window's width.
+- 2026-12-24. The look designer (a layer per slot, colours from swatches) was reachable only from the flat board. Its model is kept (`appearance/creator.rs`, `Library::{slots, choices, swatches, colour}`); a character on the campaign map has one of eight looks until the designer is on the People page. Open.
 
 ## Progress
 
 - 2026-12-24. K1 landed, with the first K4 items (start screen, campaign names).
 - 2026-12-24. K6, first half: a quick-start world founds as a campaign (`founding::Quickstart`) and is offered on the start screen. Reach, sight, step, headroom, the view window, the camera, tools, pieces and labels take the world's cells per foot, so Mill Ford's 4-inch cells are built on and walked in feet. The switch that put a founded world on the scene board is gone (`table_board.rs`, `family_ground.rs`, `TableBoard`). `testing/table/a-settled-place.scenario` plays it.
+- 2026-12-24. K6, the desktop app: the flat board's routing, panels, saves and generators, the earlier session bridge and the self-tests are gone from `isocosm-genet` (24,000 lines to 12,000). `FamilyTable::open` opens a saved campaign; seating a table from a founded world is test code (`bench.rs`).
+- 2026-12-24. K6, the views: `isocosm-views` holds the start screen, the campaign map and its pages, the encounter picture, forms and the stylesheet those use (29,000 lines to 12,000). `UiState` has 20 fields where it had 151. The crate no longer depends on `isocosm-native`, `isonetry`, `cosmograph`, `sceno` or `muniment`.
+- 2026-12-24. K6: `isocosm-graphshell`, whose endpoint served a fixture of the flat board, is removed. The table's cards reach Graphshell through `VttEndpoint` in `isocosm-native`.

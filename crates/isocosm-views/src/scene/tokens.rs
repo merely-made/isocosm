@@ -5,12 +5,9 @@ use isometer::mesh::VolumeSource;
 use isometer::mesh::bake::Palette;
 use isometer::mesh::voxel::Voxels;
 use isometer::{PaletteColour, TokenBody, VolumeMap, material_colours};
-use isocosm_core::{Facing, TokenId};
+use isocosm_core::TokenId;
 
-use super::terrain::VOXELS_PER_TILE;
 use crate::appearance::{Library, LookInput};
-
-pub const FOOTPRINT: f32 = 0.75;
 
 struct Built {
     body: TokenBody,
@@ -61,10 +58,6 @@ impl TokenBodies {
         }
     }
 
-    pub fn library(&self) -> &Rc<Library> {
-        &self.library
-    }
-
     pub fn sync(&mut self, id: TokenId, look: &LookInput) -> Option<u64> {
         if let Some((held, key)) = self.keys.get(&id) {
             if held == look {
@@ -107,12 +100,6 @@ impl TokenBodies {
     pub fn colours(&self, id: TokenId) -> Vec<PaletteColour> {
         self.built(id).0.colours.clone()
     }
-
-    pub fn scale(&self, id: TokenId) -> f32 {
-        let size = self.body(id).0.size();
-        let widest = size[0].max(size[2]).max(1) as f32;
-        FOOTPRINT * VOXELS_PER_TILE as f32 / widest
-    }
 }
 
 fn add_volume(volumes: &mut VolumeMap, body: &TokenBody) {
@@ -122,16 +109,6 @@ fn add_volume(volumes: &mut VolumeMap, body: &TokenBody) {
 }
 
 const PLACEHOLDER_COLOUR: [u8; 3] = [220, 40, 200];
-
-pub fn yaw_of(facing: Facing) -> f32 {
-    use std::f32::consts::FRAC_PI_2;
-    match facing {
-        Facing::North => 0.0,
-        Facing::West => FRAC_PI_2,
-        Facing::South => std::f32::consts::PI,
-        Facing::East => 3.0 * FRAC_PI_2,
-    }
-}
 
 pub fn owner_tint(owner: Option<&str>) -> [f32; 3] {
     let Some(owner) = owner else {

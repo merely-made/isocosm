@@ -13,7 +13,7 @@ categories = ["games"]
 [features]
 default = []
 ars-rules = ["dep:isocosm-system"]
-endpoint = ["dep:chirograph", "dep:graphshell-endpoint", "cosmograph-host/endpoint", "ars-rules", "dep:isocosm-core"]
+endpoint = ["dep:chirograph", "dep:graphshell-endpoint", "cosmograph-host/endpoint", "ars-rules"]
 
 [dependencies]
 chirograph = { workspace = true, optional = true }
@@ -22,7 +22,7 @@ cosmograph = { workspace = true }
 cosmograph-host = { path = "../../cosmograph-host", features = ["society"] }
 cosmograph-overlay = { workspace = true }
 isocosm-campaign = { workspace = true }
-isocosm-core = { workspace = true, optional = true }
+isocosm-core = { workspace = true }
 isocosm-system = { workspace = true, optional = true }
 isometer-core = { workspace = true }
 isometer-mesh = { workspace = true }

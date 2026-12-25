@@ -11,7 +11,6 @@ description = "VTT content proposals, maps, private campaign stores and derived 
 [dependencies]
 isometer-space = { path = "../../shared/isometer/crates/isometer-space" }
 cosmograph = { workspace = true }
-cosmograph-overlay = { workspace = true }
 isocosm-core = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

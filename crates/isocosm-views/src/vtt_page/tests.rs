@@ -1,7 +1,6 @@
 use super::*;
 use crate::VttCardValue;
 use isocosm_core::{
-    MapDocument,
     table_sheet::{Meter, SHEET_VALUE, SheetGroup, SheetLine, SheetView},
 };
 
@@ -20,7 +19,7 @@ fn view(id: &str) -> VttProjectionView {
 
 #[test]
 fn only_the_map_characters_and_story_stand_before_more() {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(
         pages().into_iter().map(view).collect(),
     );
@@ -49,7 +48,7 @@ fn pages() -> [&'static str; 8] {
 
 #[test]
 fn the_story_tab_opens_the_map_on_its_story_side() {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(pages().into_iter().map(view).collect());
     ui.select_vtt_projection(words::SHEETS);
     ui.open_map(true);
@@ -97,7 +96,7 @@ fn a_sheet_card_draws_from_its_view_and_folds_the_gm_changes() {
     assert!(!sheet::is_change(&card.actions[1]));
     let mut held = view(words::SHEETS);
     held.cards.push(card);
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(vec![held]);
     let view = ui.vtt_projections[0].clone();
     let closed = sheet::draw(&ui, &view, &view.cards[0], &sheet).len();

@@ -6,8 +6,8 @@ fn finer() -> UiState {
     let mut map: TableMap = serde_json::from_str(text).unwrap();
     map.cells_per_square = 15;
     *text = serde_json::to_string(&map).unwrap();
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
-    ui.viewport = (1100., 800.);
+    let mut ui = UiState::default();
+    ui.viewport = (1328., 800.);
     ui.set_vtt_projections(vec![shown]);
     ui
 }

@@ -1,9 +1,8 @@
 use super::*;
 use crate::{VttActionView, VttCardValue, VttCardView, VttProjectionView};
-use isocosm_core::MapDocument;
 
 fn fresh() -> UiState {
-    UiState::new(MapDocument::new("local", 1, 1))
+    UiState::default()
 }
 
 #[test]

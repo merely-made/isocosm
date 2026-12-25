@@ -1,7 +1,6 @@
 use super::*;
 use crate::VttCardValue;
 use isocosm_core::{
-    MapDocument,
     encounter_board::{HunkCell, TerrainCell},
 };
 use std::time::Duration;
@@ -64,7 +63,7 @@ fn table(cut: u64, revision: u64, from: Option<Cell>) -> VttProjectionView {
 
 #[test]
 fn only_the_settled_cell_can_be_picked_even_during_the_ease() {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(vec![table(1, 11, Some(START))]);
     let p = ui.encounters.cards["A"].clone();
     let t = Instant::now();
@@ -102,7 +101,7 @@ fn only_the_settled_cell_can_be_picked_even_during_the_ease() {
 
 #[test]
 fn a_layer_from_another_site_or_a_distant_cell_cannot_enter_the_leaf() {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     let mut bad = table(1, 11, None);
     bad.cards[0].values[1].value = bad.cards[0].values[1]
         .value
@@ -116,7 +115,7 @@ fn a_layer_from_another_site_or_a_distant_cell_cannot_enter_the_leaf() {
 #[test]
 fn a_landing_can_be_an_area_center_but_never_an_automatic_object_target() {
     use crate::VttActionView;
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     let mut projection = table(2, 0, None);
     let bolt = "vtt.fire-bolt-object-1";
     let burst = "vtt.shatter-1-2";
@@ -162,7 +161,7 @@ fn family_scene_traces_and_marches_then_parks_without_authority_updates() {
         return;
     };
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     let projection = table(1, 11, Some(START));
     ui.set_vtt_projections(vec![projection.clone()]);
     let mut host = FamilyScenes::default();
@@ -190,7 +189,7 @@ fn family_scene_traces_and_marches_then_parks_without_authority_updates() {
             }
             assert!(producer.render_scene(&r).unwrap().is_some());
             assert!(clock.get().is_some());
-            assert_eq!(producer.source().native_error(), None);
+            assert_eq!(producer.source().error(), None);
             let scene = producer.source().family_scene();
             assert_eq!(scene.bodies().stats.marched, 1);
             device.poll(wgpu::PollType::wait_indefinitely()).unwrap();

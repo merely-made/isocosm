@@ -9,16 +9,16 @@ use isocosm_core::{Facing, TokenAppearance, TokenId};
 use super::{Library, LookInput};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct LookDraft {
-    pub token: Option<TokenId>,
-    pub sprite: String,
-    pub appearance: TokenAppearance,
-    pub items: Vec<super::ItemLook>,
-    pub facing: Facing,
+pub(crate) struct LookDraft {
+    pub(crate) token: Option<TokenId>,
+    pub(crate) sprite: String,
+    pub(crate) appearance: TokenAppearance,
+    pub(crate) items: Vec<super::ItemLook>,
+    pub(crate) facing: Facing,
 }
 
 impl LookDraft {
-    pub fn new(sprite: &str) -> Self {
+    pub(crate) fn new(sprite: &str) -> Self {
         Self {
             token: None,
             sprite: sprite.to_owned(),
@@ -28,7 +28,7 @@ impl LookDraft {
         }
     }
 
-    pub fn input(&self) -> LookInput {
+    pub(crate) fn input(&self) -> LookInput {
         LookInput {
             sprite: self.sprite.clone(),
             appearance: (!self.appearance.is_empty()).then(|| self.appearance.clone()),
@@ -36,7 +36,7 @@ impl LookDraft {
         }
     }
 
-    pub fn set_layer(&mut self, library: &Library, slot: &str, layer: &str) {
+    pub(crate) fn set_layer(&mut self, library: &Library, slot: &str, layer: &str) {
         if library.slot_layer(&self.sprite, None, slot) == Some(layer) {
             self.appearance.layers.remove(slot);
         } else {
@@ -44,7 +44,7 @@ impl LookDraft {
         }
     }
 
-    pub fn set_colour(&mut self, library: &Library, index: u8, colour: [u8; 3]) {
+    pub(crate) fn set_colour(&mut self, library: &Library, index: u8, colour: [u8; 3]) {
         if library.colour(&self.sprite, None, index) == Some(colour) {
             self.appearance.palette.remove(&index);
         } else {
@@ -52,7 +52,7 @@ impl LookDraft {
         }
     }
 
-    pub fn turn(&mut self) {
+    pub(crate) fn turn(&mut self) {
         self.facing = match self.facing {
             Facing::South => Facing::East,
             Facing::East => Facing::North,
@@ -62,7 +62,7 @@ impl LookDraft {
     }
 }
 
-pub fn bake_facing_of(facing: Facing) -> u8 {
+pub(crate) fn bake_facing_of(facing: Facing) -> u8 {
     match facing {
         Facing::North => 0,
         Facing::East => 1,
@@ -72,14 +72,14 @@ pub fn bake_facing_of(facing: Facing) -> u8 {
 }
 
 #[derive(Default)]
-pub struct Bakes {
+pub(crate) struct Bakes {
     held: RefCell<HashMap<(LookInput, u8, i32, u64), Rc<str>>>,
     items: RefCell<HashMap<(super::ItemLook, i32, u64), Rc<str>>>,
     campaign_libraries: RefCell<HashMap<(String, String, String, u64), Library>>,
 }
 
 impl Bakes {
-    pub fn uri(
+    pub(crate) fn uri(
         &self,
         library: &Library,
         look: &LookInput,
@@ -102,7 +102,7 @@ impl Bakes {
         Some(uri)
     }
 
-    pub fn item_uri(
+    pub(crate) fn item_uri(
         &self,
         library: &Library,
         item: &super::ItemLook,

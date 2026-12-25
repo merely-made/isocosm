@@ -1,6 +1,6 @@
 use super::*;
 use crate::{VttActionView, VttCardValue};
-use isocosm_core::{MapDocument, table_map::MapRegion};
+use isocosm_core::table_map::MapRegion;
 
 mod finer;
 mod walking;
@@ -86,8 +86,8 @@ fn view(revision: u64, blocks: &[(Cell, u16)]) -> VttProjectionView {
 }
 
 fn ui(blocks: &[(Cell, u16)]) -> UiState {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
-    ui.viewport = (1100., 800.);
+    let mut ui = UiState::default();
+    ui.viewport = (1328., 800.);
     ui.set_vtt_projections(vec![view(1, blocks)]);
     ui
 }
@@ -365,7 +365,7 @@ fn the_follow_view_renders_the_ground() {
     };
     let mut producer = producer.borrow_mut();
     assert!(producer.render_scene(&request).unwrap().is_some());
-    assert_eq!(producer.source().native_error(), None);
+    assert_eq!(producer.source().error(), None);
     device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
     let (width, height, bytes) = producer.source().family_scene().capture(|_, _, _| {}).unwrap();
     let corner = bytes[..3].to_vec();
@@ -387,8 +387,8 @@ fn with_bed() -> UiState {
     let mut shown = view(1, &[]);
     let text = serde_json::to_string(&vec![bed]).unwrap();
     shown.cards.push(card("objects", isocosm_core::table_map::OBJECTS_VALUE, text, vec![]));
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
-    ui.viewport = (1100., 800.);
+    let mut ui = UiState::default();
+    ui.viewport = (1328., 800.);
     ui.set_vtt_projections(vec![shown]);
     ui.table_map.side = Side::Build;
     ui

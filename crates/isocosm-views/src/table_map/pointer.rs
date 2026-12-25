@@ -5,7 +5,7 @@ const CLICK: f32 = 6.;
 impl UiState {
     pub(crate) fn map_size(&self) -> (f32, f32) {
         let (width, height) = self.viewport;
-        let width = width + crate::state::PANEL_W - page::SIDE_W;
+        let width = width - page::SIDE_W;
         (width.max(200.).floor(), (height - page::TOP_H).max(200.).floor())
     }
 

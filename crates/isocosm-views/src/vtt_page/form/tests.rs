@@ -1,6 +1,5 @@
 use super::*;
 use crate::{VttCardView, VttProjectionView};
-use isocosm_core::MapDocument;
 
 const SCHEMA: &str = r#"{"type":"object","x-order":["name","age","item","secret","text"],
     "required":["name","item"],"properties":{
@@ -78,7 +77,7 @@ fn missing_and_out_of_range_answers_are_refused_in_plain_words() {
 
 #[test]
 fn a_half_filled_form_survives_a_refresh_and_sends_on_the_new_cut() {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(vec![view(1, SCHEMA)]);
     ui.toggle_form(key());
     assert_eq!(ui.fields.text(&key().field("age")), "25");
@@ -103,7 +102,7 @@ fn a_half_filled_form_survives_a_refresh_and_sends_on_the_new_cut() {
 
 #[test]
 fn enter_sends_from_a_short_field_and_breaks_the_line_in_a_long_one() {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(vec![view(1, SCHEMA)]);
     ui.toggle_form(key());
     ui.fields.set(&key().field("name"), "Ada");
@@ -119,7 +118,7 @@ fn enter_sends_from_a_short_field_and_breaks_the_line_in_a_long_one() {
 
 #[test]
 fn a_single_value_schema_sends_the_bare_value() {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(vec![view(1, r#"{"type":"string"}"#)]);
     ui.toggle_form(key());
     ui.fields.set(&key().field("value"), "Find the miller");
@@ -135,7 +134,7 @@ fn a_long_choice_list_can_be_searched_and_leaving_the_table_clears_it() {
         "properties": {"spell": {"type": "string", "enum": names}}
     })
     .to_string();
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(vec![view(1, &schema)]);
     ui.toggle_form(key());
     ui.fields.set(&format!("{}|search", key().field("spell")), "spell 5");

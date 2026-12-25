@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use isocosm_campaign::EntropyTape;
-use isocosm_views::{NetMode, PANEL_W, UiChild, UiState, board_css, board_root, demo_map};
+use isocosm_views::{NetMode, UiChild, UiState, board_css, board_root};
 use isonetry::family_network::AdmittedRequestPump;
 
 #[cfg(test)]
@@ -36,7 +36,7 @@ fn board_viewport(
     let title_height = window.map_or(0.0, |window| {
         (window.titlebar_insets().height / zoom).max(TITLE_HEIGHT)
     });
-    ((size.0 - PANEL_W).max(0.0), (size.1 - title_height).max(0.0))
+    (size.0.max(0.0), (size.1 - title_height).max(0.0))
 }
 
 struct App {

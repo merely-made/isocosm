@@ -49,17 +49,6 @@ pub struct VttActionRequest {
 }
 
 impl UiState {
-    pub fn save_name(&self) -> String {
-        let lifted = self.native.table.as_ref().is_some_and(|table| table.boards.iter().any(|board| board.lifted.is_some()));
-        self.native.world.as_ref().filter(|_| lifted).and_then(|world| world.name().ok())
-            .unwrap_or_else(|| self.map.name.clone())
-    }
-
-    pub fn centre_board(&mut self) {
-        let centre = (self.map.ground.width() as i32 / 2, self.map.ground.height() as i32 / 2);
-        let (x, y) = self.geo.tile_to_screen(centre, 0);
-        self.camera = (self.viewport.0 / 2.0 - x, self.viewport.1 / 2.0 - y);
-    }
     pub fn set_vtt_projections(&mut self, projections: Vec<VttProjectionView>) {
         self.refresh_encounters(&projections);
         self.refresh_table_map(&projections);
@@ -170,7 +159,6 @@ impl UiState {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use isocosm_core::MapDocument;
 
     fn view(id: &str, action: &str) -> VttProjectionView {
         VttProjectionView {
@@ -195,7 +183,7 @@ mod tests {
 
     #[test]
     fn only_currently_advertised_actions_can_be_drained_and_refresh_clears_them() {
-        let mut ui = UiState::new(MapDocument::new("VTT control", 4, 3));
+        let mut ui = UiState::default();
         ui.set_vtt_projections(vec![view("vtt:table", "vtt.join")]);
         ui.vtt_action_payload = cambium::TextInput::new("{\"name\":\"Mira\"}");
         ui.request_vtt_action("vtt:table", "card-1", "vtt.join", (2, 7));
@@ -219,7 +207,7 @@ mod tests {
 
     #[test]
     fn stale_painted_action_cannot_acquire_a_new_observation_cut() {
-        let mut ui = UiState::new(MapDocument::new("VTT", 1, 1));
+        let mut ui = UiState::default();
         ui.set_vtt_projections(vec![view("vtt:table", "stride")]);
         ui.request_vtt_action("vtt:table", "card-1", "stride", (2, 6));
         assert!(ui.take_vtt_action_request().is_none());
@@ -229,7 +217,7 @@ mod tests {
 
     #[test]
     fn projection_refresh_preserves_a_valid_local_tab_or_selects_first() {
-        let mut ui = UiState::new(MapDocument::new("VTT control", 4, 3));
+        let mut ui = UiState::default();
         ui.set_vtt_projections(vec![view("vtt:table", "a"), view("vtt:journeys", "b")]);
         ui.select_vtt_projection("vtt:journeys");
         ui.set_vtt_projections(vec![view("vtt:table", "a"), view("vtt:journeys", "b")]);
@@ -240,7 +228,7 @@ mod tests {
 
     #[test]
     fn null_schema_actions_always_send_empty_bytes() {
-        let mut ui = UiState::new(MapDocument::new("VTT control", 4, 3));
+        let mut ui = UiState::default();
         let mut view = view("vtt:table", "vtt.join");
         view.cards[0].actions[0].payload_schema = r#"{"type":"null"}"#.into();
         ui.set_vtt_projections(vec![view]);

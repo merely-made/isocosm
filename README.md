@@ -21,8 +21,8 @@ Cargo workspace:
 - **Root tabletop crates:** `isocosm-core` (pure grid, iso math, map documents,
   session events), `isocosm-system` (edition schemas, Didgeridoo Lua rules, 5e
   SRD / PF2e / Ars Magica procedures), `isocosm-views` (Cambium views and
-  tileset sheets), `isocosm-native` and `isocosm-graphshell` (`FamilyTable` and
-  `VttEndpoint`), `isonetry` (session replication), `isocosm-campaign` (retiring
+  tileset sheets), `isocosm-native` (`FamilyTable` and `VttEndpoint`),
+  `isonetry` (session replication), `isocosm-campaign` (retiring
   into stack owners), and `isocosm-genet` (desktop host).
 - **Shared wing crates:** `shared/cosmograph`, `shared/cosmograph-overlay`,
   `cosmograph-host`, `shared/isometer` (`isometer-core`, `-space`, `-fields`,

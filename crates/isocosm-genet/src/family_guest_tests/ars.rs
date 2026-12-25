@@ -350,7 +350,7 @@ fn covenants_guest_process() {
     assert!(!has_action(&seen, "vtt.book-open") && !has_action(&seen, "vtt.book-keep"));
     assert!(guest.replica().is_none());
     let mut guest_ui =
-        isocosm_views::UiState::new(isocosm_core::MapDocument::new("Invited seat", 1, 1));
+        isocosm_views::UiState::default();
     guest_ui.set_vtt_projections(seen.clone());
     let (_, option) = guest_ui
         .vtt_projections

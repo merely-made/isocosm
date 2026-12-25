@@ -106,7 +106,7 @@ mod tests {
         let words = |ui: &UiState, fighting| {
             fresh(ui, fighting).into_iter().map(|note| note.words).collect::<Vec<_>>()
         };
-        let mut ui = UiState::new(isocosm_core::MapDocument::new("local", 1, 1));
+        let mut ui = UiState::default();
         ui.table_map.noted_from = next(&[sheets(&[(8, "Old"), (7, "Older")])]);
         assert_eq!(ui.table_map.noted_from, Some(9));
         assert_eq!(next(&[sheets(&[])]), Some(0));

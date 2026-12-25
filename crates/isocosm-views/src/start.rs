@@ -373,7 +373,7 @@ mod tests {
     use super::*;
 
     fn starting(names: &[&str]) -> UiState {
-        let mut ui = UiState::new(isocosm_core::MapDocument::new("local", 1, 1));
+        let mut ui = UiState::default();
         let campaigns = names.iter().map(|name| SavedCampaign {
             name: (*name).into(),
             file: format!("{name}.cosm"),

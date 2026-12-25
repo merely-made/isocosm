@@ -94,7 +94,6 @@ crates/
   isocosm-genet/    Native winit host; ISOCOSM_PROFILE=1 prints frame timers,
                     ISOCOSM_SCENARIO plays a script from testing/table.
   isocosm-campaign/ Content packs and the older checkpointed campaign.
-  isocosm-graphshell/ The table's cards as a Graphshell endpoint.
   isonetry/         DM-authority replication over a pure protocol seam, iroh
                     behind a feature.
   isocosm-system/   System plugins: schemas plus piccolo Lua rules, with the

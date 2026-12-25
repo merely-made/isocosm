@@ -1,6 +1,6 @@
 use super::*;
 use crate::{VttActionView, VttCardValue, VttCardView};
-use isocosm_core::{MapDocument, table_story::Companion};
+use isocosm_core::table_story::Companion;
 use serde_json::Value;
 
 fn card(id: &str, label: &str, value: String, actions: &[&str]) -> VttCardView {
@@ -82,7 +82,7 @@ fn story(entries: &[EntryView], cast: &[(u64, &str)]) -> VttProjectionView {
 }
 
 fn ui(entries: &[EntryView], cast: &[(u64, &str)]) -> UiState {
-    let mut ui = UiState::new(MapDocument::new("local", 1, 1));
+    let mut ui = UiState::default();
     ui.set_vtt_projections(vec![story(entries, cast)]);
     ui
 }

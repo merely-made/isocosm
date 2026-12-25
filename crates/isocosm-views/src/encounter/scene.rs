@@ -1,5 +1,6 @@
 use super::*;
-use crate::{BoardProducer, BoardSource, BoardView, scene::Leaf, table_map};
+use crate::scene::{BoardProducer, BoardSource, Leaf};
+use crate::table_map;
 use isometer::{
     BodyGeometry, FrameRequest, GroundTerrain, Pose, Scene, SceneBody, SceneFrame, SceneHost,
     SceneSignature, SceneVolumes, SubjectKey, TerrainSource,
@@ -30,12 +31,7 @@ impl FamilyScenes {
         Some(
             self.slots
                 .entry(key)
-                .or_insert_with(|| {
-                    let view = BoardView::new(isocosm_core::MapDocument::new("Table", 1, 1));
-                    Rc::new(RefCell::new(BoardProducer::new(BoardSource::encounter(
-                        view.into_handle(),
-                    ))))
-                })
+                .or_insert_with(|| Rc::new(RefCell::new(BoardProducer::new(BoardSource::default()))))
                 .clone(),
         )
     }

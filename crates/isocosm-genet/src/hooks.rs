@@ -15,23 +15,9 @@ fn named(press: &KeyPress, want: NamedKey) -> bool {
 }
 
 pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
-    if runner.state().picking_target() && named(press, NamedKey::Escape) {
-        runner.update(|ui| ui.cancel_action_pick());
-        return true;
-    }
-    if runner.state().context_menu.is_some() && named(press, NamedKey::Escape) {
-        runner.update(|ui| ui.close_context_menu());
-        return true;
-    }
     if let Some((_, lane)) = focused_lane(runner) {
         if named(press, NamedKey::Escape) {
             match lane {
-                Lane::Command => runner.update(|ui| ui.command_cancel()),
-                Lane::Whisper => runner.update(|ui| ui.compose_cancel()),
-                Lane::Search => runner.update(|ui| ui.compendium_escape()),
-                Lane::CharacterName | Lane::CharacterOwner => {
-                    runner.update(|ui| ui.close_character())
-                },
                 Lane::VttPayload | Lane::StartName | Lane::Field(_) => {},
                 Lane::MapName => runner.update(|ui| {
                     ui.map_key("escape", false);
@@ -41,12 +27,6 @@ pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
         }
         if named(press, NamedKey::Enter) {
             match lane {
-                Lane::Command => runner.update(|ui| ui.command_submit()),
-                Lane::Whisper => runner.update(|ui| ui.compose_send()),
-                Lane::Search => {},
-                Lane::CharacterName | Lane::CharacterOwner => {
-                    runner.update(|ui| ui.create_character())
-                },
                 Lane::VttPayload => {},
                 Lane::MapName => runner.update(|ui| ui.map_name_entered()),
                 Lane::StartName => runner.update(|ui| ui.create_campaign()),
@@ -55,24 +35,6 @@ pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
             return true;
         }
         return false;
-    }
-    if runner.state().compendium_open {
-        if named(press, NamedKey::Escape) {
-            runner.update(|ui| ui.compendium_escape());
-        }
-        return true;
-    }
-    if runner.state().character_open {
-        if named(press, NamedKey::Escape) {
-            runner.update(|ui| ui.close_character());
-        }
-        return true;
-    }
-    if runner.state().look_open {
-        if named(press, NamedKey::Escape) {
-            runner.update(|ui| ui.cancel_look());
-        }
-        return true;
     }
     if runner.state().start.is_some() {
         return false;
@@ -103,7 +65,7 @@ pub(crate) fn init(
 ) -> Init<UiState, Logic> {
     let mut app = app.borrow_mut();
     app.family_wake = Some(wake.clone());
-    let mut ui = UiState::new(demo_map());
+    let mut ui = UiState::default();
     ui.appearance = app.pack_appearance.clone();
     let hosting = matches!(app.net_intent, None | Some(NetIntent::Host));
     if let Some(name) = app.campaign_arg.take().filter(|_| hosting) {

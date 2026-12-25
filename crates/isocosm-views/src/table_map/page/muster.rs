@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn the_roster_is_found_on_whichever_page_offers_it() {
-        let mut ui = UiState::new(isocosm_core::MapDocument::new("local", 1, 1));
+        let mut ui = UiState::default();
         ui.vtt_projections = vec![
             offered("sheet:4", &[("vtt.hurt", "Hurt")]),
             offered("pf2e-encounter-roster:1", &[

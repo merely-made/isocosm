@@ -6,30 +6,20 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Isocosm's Cambium view layer: board + chrome view fns and the CSS sheets, host-agnostic (desktop and, later, web)."
+description = "Isocosm's Cambium view layer: the start screen, the campaign map and its pages, and their stylesheet, host-agnostic."
 
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
 isocosm-core = { workspace = true }
 isocosm-campaign = { workspace = true }
-isocosm-native = { workspace = true, default-features = false, features = ["ars-rules"] }
-cosmograph = { workspace = true }
-cosmograph-overlay = { workspace = true }
-isonetry = { workspace = true }
 isometer-mesh = { workspace = true }
 toml = "1"
 isometer-core = { workspace = true }
 isometer-lens = { workspace = true }
 isometer = { workspace = true }
 wgpu = { workspace = true }
-isomere = { workspace = true }
-muniment = { workspace = true }
 cambium = { workspace = true }
-sceno = { workspace = true }
-scenomise = { workspace = true }
-sprigging = { workspace = true }
-scenotime = { workspace = true }
 
 [dev-dependencies]
 wgpu = { version = "30.0.2", default-features = false, features = [

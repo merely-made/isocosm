@@ -51,7 +51,7 @@ mod tests {
 
     #[test]
     fn a_look_becomes_a_binary_gltf_in_its_own_colours() {
-        let ui = UiState::new(isocosm_core::MapDocument::new("Test", 4, 4));
+        let ui = UiState::default();
         let person = MapPerson {
             tags: vec!["look:knight".into()],
             ..MapPerson::default()
