@@ -98,6 +98,15 @@ A saved Cosmograph world is a `.cosm` file (1438).
 - 2026-12-25. Asking the compiler what is unreachable only works when types reached through another type's fields count as reached; a first pass that went by names alone would have removed `FilesUi::take_request`, which the app calls through `UiState`.
 - 2026-12-25. Two types are named `Edition` in `isocosm-system`: `active_effects::Edition` (all three editions, saved by name) and `lattice::Edition` (the two with square-grid rules). `isocosm-native` passes `Option<lattice::Edition>` with `None` standing for Ars Magica, and places an Ars fight on the 5e lattice. Making them one type meant deciding what cover, falls and jumps are for Ars Magica on a grid. Ruled 2026-12-25: Ars Magica reads the grid the 5e way until it has rules of its own. Closed.
 - 2026-12-25. Identifiers named for the flat board still label parts of the campaign map: `board_root`, `board_css`, `BoardSource`, `BoardProducer`, the `vtt-family` style class, the probe screen `"board"`, `TokenAppearance` and `TokenBodies`. New names are a naming round (doctrine, Naming 3), not a rename made in passing. Named 2026-12-25; see Progress. Closed. Left over: `isocosm_core::Look` (how a character looks) and `isocosm_native::map::Look` (where a seat's map is looking) are two types with one name in neighbouring crates. Open.
+- 2026-12-25. Found by the audit and left as they are, each needing a change to what a campaign stores or to the rules engine's input rather than a removal. Open.
+  - The game's version number counts features (1 to 19) and is inside the bytes the campaign's hash covers.
+  - A blank campaign founds with a made-up 4 by 3 map and one storylet, because `Content::validate` requires a starting map and a final storylet.
+  - Seats are optional in a campaign's records, though every campaign founded now has them.
+  - The rules engine takes a `MapDocument`; `ruleset::State::map` builds one with every token at the origin to feed it.
+  - Movement and terrain edits each have two paths in `isocosm-native` (`native/movement.rs` and `map_moves.rs`; `physical_map` and `map/works`).
+  - Grid calibration is optional (`cells_per_square`), though cells are always one size.
+  - Buttons, rows and status lines are written separately in `table_map/page.rs`, `start.rs` and `vtt_page.rs`.
+  - `isocosm-system` keeps `effect_catalogue` and the Pathfinder Lua skeleton with its travel hooks, which no shipped pack uses.
 
 ## Progress
 

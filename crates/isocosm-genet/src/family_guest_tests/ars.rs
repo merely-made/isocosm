@@ -24,7 +24,7 @@ impl GuestInstall {
             let runner =
                 PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../scripts/ars-guest.py");
             self.child = Some(
-                std::process::Command::new("python")
+                std::process::Command::new("python3")
                     .arg(runner)
                     .arg(peer)
                     .arg(handoff)
