@@ -19,6 +19,15 @@ impl Way {
     }
 }
 
+fn favoured<'a>(ways: impl Iterator<Item = &'a Way>, knows: &[(Key, i64)]) -> Vec<&'a Way> {
+    let known = |w: &Way| knows.iter().find(|(name, _)| *name == w.name).map_or(0, |(_, weight)| *weight);
+    let mut ways: Vec<&Way> = ways.collect();
+    if !knows.is_empty() && let Some(best) = ways.iter().map(|w| known(w)).max() {
+        ways.retain(|w| known(w) == best);
+    }
+    ways
+}
+
 fn tie(ways: &[&Way]) -> u64 {
     let names: Vec<&Key> = ways.iter().map(|w| &w.name).collect();
     u64::from_str_radix(&crate::digest(&names)[..16], 16).unwrap_or(0)
@@ -72,7 +81,7 @@ impl Place<'_> {
                 let id = r.first + lo + class;
                 let mut t = r.from + 1 + (pace - (r.from + 1 + id) % pace) % pace;
                 while t <= self.now && members > 0 {
-                    let due: Vec<&Way> = self.ways.iter().filter(|w| w.due(t, r.born)).collect();
+                    let due = favoured(self.ways.iter().filter(|w| w.due(t, r.born)), &r.knows);
                     if !due.is_empty() && r.mood.at(self.holds_at(b, r, was, ends, t)) < motive {
                         let key = self.draw(b, 31, id ^ t.rotate_left(24));
                         let go = table.map_or(members, |(unfed, turns)| fraction(members, unfed, turns, key ^ 1).min(members));

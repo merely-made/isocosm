@@ -60,13 +60,20 @@ impl Filed {
             }
             self.basis.settled = state.settled.clone();
         }
-        let same = |first: &Id, e: &Arc<Entity>| {
-            self.filings.get(first).is_some_and(|f| std::ptr::eq(f.body.as_ptr(), Arc::as_ptr(e)))
-        };
-        let mut firsts: Vec<Id> = population.groups.iter().filter(|(f, g)| !same(f, &g.entity)).map(|(f, _)| *f).collect();
-        firsts.extend(self.filings.keys().filter(|f| !population.groups.contains_key(f)));
+        let same = |f: &Filing, e: &Arc<Entity>| std::ptr::eq(f.body.as_ptr(), Arc::as_ptr(e));
+        let mut firsts: Vec<Id> = Vec::new();
+        let mut kept = self.filings.iter().peekable();
+        for (first, g) in &population.groups {
+            while let Some((gone, _)) = kept.next_if(|(f, _)| *f < first) {
+                firsts.push(*gone);
+            }
+            if !kept.next_if(|(f, _)| *f == first).is_some_and(|(_, f)| same(f, &g.entity)) {
+                firsts.push(*first);
+            }
+        }
+        firsts.extend(kept.map(|(f, _)| *f));
         #[cfg(debug_assertions)]
-        for (first, g) in population.groups.iter().filter(|(f, g)| same(f, &g.entity)) {
+        for (first, g) in population.groups.iter().filter(|(f, g)| self.filings.get(f).is_some_and(|f| same(f, &g.entity))) {
             let mut candidates = self.untraited.clone();
             for bits in g.entity.traits.iter().filter_map(|t| self.by_trait.get(t)) {
                 candidates.union(bits);
@@ -78,6 +85,7 @@ impl Filed {
         let moved: Vec<Id> = state
             .sites
             .iter()
+            .filter(|(id, _)| !state.settled.contains(id))
             .filter(|(id, s)| self.basis.conditions.get(id).is_none_or(|was| self.reads_shift(was, &s.conditions)))
             .map(|(id, _)| *id)
             .collect();
@@ -89,7 +97,7 @@ impl Filed {
 
     pub(crate) fn settle(&mut self, state: &State) {
         for (id, s) in &state.sites {
-            if self.basis.conditions.get(id) != Some(&s.conditions) {
+            if !state.settled.contains(id) && self.basis.conditions.get(id) != Some(&s.conditions) {
                 self.basis.conditions.insert(*id, s.conditions.clone());
             }
         }

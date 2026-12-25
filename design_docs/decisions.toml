@@ -8126,6 +8126,63 @@ summary = "A saved Cosmograph world is a .cosm file in every game; the tabletop 
 draws_on = ["1253"]
 plans = ["tabletop-cleanup"]
 
+[cases."1439"]
+title = "Keep the design and the hand edits on a placed piece"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment."
+draws_on = ["405", "407", "1437", "1438", "vtt.1"]
+plans = ["functional-generation", "tabletop-application", "wing-phenotype-contract"]
+
+[cases."1440"]
+title = "A room qualifies by what is there. Losing a use can prompt repair and a grievance"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest."
+draws_on = ["48", "405", "771", "1025", "processes.2", "schema.11", "schema.12", "world.9"]
+amends = ["48"]
+plans = ["eponym-overlay", "functional-generation", "sim"]
+
+[cases."1441"]
+title = "Found a settlement directly or let it develop through time"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Accept generated founding facts or run a settlement history. Keep the two origins distinct."
+draws_on = ["89", "1023", "1025", "1027", "1425", "1433", "world.5", "world.10"]
+plans = ["sim", "tabletop-application"]
+
+[cases."1442"]
+title = "Distant landmarks can be enlarged on a map, not in the landscape"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "Keep the landscape to scale and use map or minimap drawings for landmarks too small to read."
+draws_on = ["1408", "1437", "presentation.1", "presentation.2", "presentation.7"]
+plans = ["isometer-landscape", "tabletop-application"]
+
+[cases."1443"]
+title = "Following a lead in Eponym's journal promises nothing"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Eponym"
+summary = "Follow leads, requests and commitments independently of accepting a promise."
+draws_on = ["103", "866", "1010", "1346", "1440", "directing.1", "directing.7"]
+plans = ["eponym-overlay", "everyday-life"]
+
+[cases."1444"]
+title = "An agreement says what counts and who judges"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Agreements specify performance and judgment. Results, payment and satisfaction can disagree."
+draws_on = ["63", "67", "1349", "1352", "1440", "directing.7"]
+plans = ["eponym-overlay", "everyday-life"]
+
+[cases."1445"]
+title = "Requests travel through people and institutions"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Direct asks, reports and public calls travel in the world and can carry different terms."
+draws_on = ["63", "67", "1443", "1444", "processes.12", "processes.19", "record.3"]
+plans = ["eponym-overlay", "everyday-life"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8526,6 +8583,47 @@ area = "Processes and rules"
 summary = "A place is a cell; its rule comes from the world and from the bodies there."
 draws_on = ["cosmograph-simplification D6", "cosmograph-simplification D11"]
 
+[decisions."daily-settlement D3"]
+title = "the site is individuals, the sites around it a middle tier (2026-12-24), refines processes.6 and applies sim-execution D23"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "Everyone in the followed life's site is an individual; the sites around it are a tier between; everywhere else is population; more tiers can follow."
+draws_on = ["daily-settlement D1", "sim-execution D23", "sim-execution D25"]
+governs = ["cosmograph::population::dynamics"]
+
+[decisions."daily-settlement D4"]
+title = "every patch has a three-word address (2026-12-24), refines world.3"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "World generation"
+summary = "A site is a patch of the grid with an address of three words; tiers are bounded by patches."
+draws_on = ["daily-settlement D3", "world.3"]
+governs = ["cosmograph::map"]
+
+[decisions."daily-settlement D5"]
+title = "an unfollowed population acts on what its line knows and learns by evolving (2026-12-24), refines cosmograph-simplification D8"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "A settled group acts on the weights its bodies carry and changes only by inheritance and selection; nothing stands in for a player's teaching."
+draws_on = ["cosmograph-simplification D8", "daily-settlement D1"]
+amends = ["cosmograph-simplification D8"]
+governs = ["cosmograph::population::dynamics"]
+
+[decisions."daily-settlement D6"]
+title = "microbes give matter back to the ground (2026-12-24), refines ecology.6"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Ecology"
+summary = "A hosted stock dies as it lives and what dies returns to the soil; the exact rule is shown before it lands."
+draws_on = ["ecology.6"]
+governs = ["cosmograph::spread::hosting"]
+
+[decisions."daily-settlement D7"]
+title = "past the cap the body is drawn by head count (2026-12-24), applies processes.6"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "When groups join past the cap, whose body stands for all is drawn by head count."
+draws_on = ["daily-settlement D1"]
+governs = ["cosmograph::population::dynamics"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -8540,6 +8638,13 @@ source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
 area = "Eponym"
 summary = "Keep the hit location without introducing an additional wound model."
 draws_on = ["123", "232", "469", "767", "eponym.2"]
+
+[decisions."eponym-overlay D3"]
+title = "the journal (2026-12-24), new, Eponym 5; promoted to case 1443"
+source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
+area = "Eponym"
+summary = "Following a lead, request or commitment makes no promise."
+draws_on = ["1443"]
 
 [decisions."everyday-life D1"]
 title = "everyday lives belong to cosmograph (2026-12-13), refines directing.7; promoted to case 1343"
@@ -8610,6 +8715,20 @@ source = "design_docs/2026-12-13_everyday_life_plan.md"
 area = "Processes and rules"
 summary = "Inference offers evidenced alternatives for a person. Only checked effects establish what happened."
 draws_on = ["1352"]
+
+[decisions."everyday-life D11"]
+title = "performance and judgment (2026-12-24), new, Directing 9; promoted to case 1444"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "Terms name what counts and who judges; payment, results and satisfaction may differ."
+draws_on = ["1444"]
+
+[decisions."everyday-life D12"]
+title = "circulation (2026-12-24), refines directing.9; promoted to case 1445"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Directing and play"
+summary = "Direct requests, word of mouth and public calls can carry different terms."
+draws_on = ["1445"]
 
 [decisions."functional-generation D1"]
 title = "effect catalogue (2026-10-28), applies Processes 3 and VTT 5"
@@ -10735,6 +10854,13 @@ area = "Directing and play"
 summary = "One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play."
 draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "mordial D6", "processes.14"]
 
+[statements."directing.9"]
+title = "Requests and agreements"
+source = "design_docs/doctrine.md"
+area = "Directing and play"
+summary = "Requests travel through people and institutions. Terms specify performance and judgment, separately from payment and opinion."
+draws_on = ["63", "67", "1349", "1352", "1444", "1445", "directing.7", "processes.12", "processes.19"]
+
 [statements."ecology.1"]
 title = "Two doors change a lineage"
 source = "design_docs/doctrine.md"
@@ -10775,7 +10901,7 @@ title = "Matter"
 source = "design_docs/doctrine.md"
 area = "Ecology"
 summary = "Materials keep distinct stocks. Their properties can support incidental interactions before specialization."
-draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007", "1420"]
+draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007", "1420", "daily-settlement D6"]
 
 [statements."ecology.7"]
 title = "Routes to an ability"
@@ -10811,6 +10937,13 @@ source = "design_docs/doctrine.md"
 area = "Eponym"
 summary = "Native recipes develop bodies and stock new items; fresh matter fits the development; founding profiles restore by version tag."
 draws_on = ["816", "818", "819", "825", "835", "1128"]
+
+[statements."eponym.5"]
+title = "The journal"
+source = "design_docs/doctrine.md"
+area = "Eponym"
+summary = "The journal follows known leads, requests and commitments. Tracking them neither undertakes nor releases an obligation."
+draws_on = ["1443", "1444", "1445", "directing.1", "directing.7", "directing.9"]
 
 [statements."host.1"]
 title = "One Isocosm host over the sim library"
@@ -11097,8 +11230,8 @@ draws_on = ["22", "749", "970", "ecology.5"]
 title = "Maps and remains"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "Map meanings are independent layers; undisclosed edges clip sharply; remains are seen as their place is known."
-draws_on = ["847", "868", "869", "870", "directing.1"]
+summary = "Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command."
+draws_on = ["847", "868", "869", "870", "1442", "directing.1"]
 
 [statements."processes.1"]
 title = "The foreground resolves; the sim keeps count"
@@ -11140,7 +11273,7 @@ title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
 summary = "Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "1397", "1398", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "sim-execution D2", "sim-execution D24"]
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "1397", "1398", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "sim-execution D2", "sim-execution D24"]
 
 [statements."processes.7"]
 title = "Time"
@@ -11462,8 +11595,8 @@ stack = true
 title = "The table runs over the sim, or without it"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "The tabletop is complete without the sim. A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed."
-draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "processes.2", "schema.1", "schema.4"]
+summary = "The tabletop is complete without the sim. Preserve recipes and hand edits through reshaping. A campaign still writes assertions. With simulation, maps edit the volume, moves batch per tick, the lattice is fixed and destroying owned matter is a deed."
+draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "1439", "processes.2", "schema.1", "schema.4"]
 
 [statements."vtt.2"]
 title = "Roles are traded seats; time at the table is consent"
@@ -11526,7 +11659,7 @@ title = "The map's words"
 source = "design_docs/doctrine.md"
 area = "World generation"
 summary = "Site, region, location, wilderness, biome and environment; locations nest by one composable mechanism, allocated as generated."
-draws_on = ["72", "74", "88", "996", "997", "1004"]
+draws_on = ["72", "74", "88", "996", "997", "1004", "daily-settlement D4"]
 
 [statements."world.4"]
 title = "The world is a generative entity"
@@ -11539,8 +11672,8 @@ draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010", "127
 title = "Founding and authoring"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it."
-draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257", "1260", "1275"]
+summary = "Found from a seed and details. Separate generated settlement facts from elapsed history. Authoring displaces generation. The founder sets history depth, presets and a compatible worldset, rules and instance."
+draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257", "1260", "1275", "1441"]
 
 [statements."world.6"]
 title = "Sites are lifted to volume"
@@ -11567,15 +11700,15 @@ draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "113
 title = "Places carry quality and alignment"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Glyph presence makes divine places; placement and rooms have quality; alignment runs through tenets. Parked."
-draws_on = ["48"]
+summary = "Room uses depend on current conditions. Repair and redress can come apart. Impressiveness, glyph placement, divinity and alignment remain parked."
+draws_on = ["48", "1440"]
 
 [statements."world.10"]
 title = "People grow out of the world; towns are read off them"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "People grow out of a deep-time world (a quick-start world is modded and shared, its founders authored); places read as hamlet, town or city, never stored."
-draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2", "naming.3", "processes.6", "schema.12"]
+summary = "Population emerges in deep time; quick starts can be authored and settlements founded directly. Derive the tier from occupation in each case."
+draws_on = ["54", "63", "1017", "1023", "1025", "1027", "1441", "ecology.4", "naming.2", "naming.3", "processes.6", "schema.12"]
 
 [statements."world.11"]
 title = "What is written is what to generate"

@@ -1,5 +1,7 @@
 # Wing construction, embodiment and continuity
 
+**Status · 2026-12-24:** P1 to P3 propose component addresses, change records and revision checks. The mappings are not implemented.
+
 **Status:** 2026-10-28: cut from `2026-07-31_wing_phenotype_contract_plan.md`, which is archived in
 `archive_docs/2026-10-28/`. The shared v0 body and chronicle formats are extracted (`shared/wing-formats`, `shared/wing-integration`); the native sim carries `body_revision` on its entities and drives a scene through `SubjectKey`; `wing-glyphs::Journey` holds reincarnation inside its progression kernel. Open: the shared construction description, continuing-subject and incarnation storage, configured condition carryover, the v1 identity contract (W0 to W6) and the creator and generator lanes (C0 to C5), none of which is built on native Cosmograph. The old plan marked its done-conditions "not authoritative" until rewritten (W1 verdict, 2026-09-18); this plan re-expresses them without changing them.
 
@@ -32,24 +34,86 @@ From: `archive_docs/2026-10-28/2026-07-31_wing_phenotype_contract_plan.md` the s
 
 ### P1. The shared construction description and its source-to-part mappings
 Define one construction description, and the mappings from accepted source to parts, that is coherent across modes, generation and history before implementation slices are chosen. Coordinate with `functional-generation`'s construction composition (405, 407) and the sim's capability, repertoire and proficiency model.
-- Done when: not stated beyond coherence across modes, generation and history; owed.
 - Needs: `functional-generation`; `sim`; `wing-organs`
 - Rulings: 405, 407
 - From: `archive_docs/2026-10-28/2026-07-31_wing_phenotype_contract_plan.md` "Work still required", lines 91-100.
 
+#### Component correspondence
+
+**Reading, not ruled.** [F6](2026-10-28_functional_generation_plan.md#from-a-design-to-occupied-space)
+owns expansion, fit and material quantities. P1 owns the address book for
+what was accepted. Keep these keys distinct:
+
+| Key | What it names |
+| --- | --- |
+| Source | Definition version and named occurrence, or the accepted edit, growth or repair that introduced a part. The same recipe can be used many times. |
+| Occurrence | Construction instance and stable component ID. For lives retain subject and incarnation. An address does not change because siblings are sorted, paged out or reparented. |
+| Binding at a revision | Occurrence, local frame and one or more targets: a `BodyDocument` and `PartId`, a site and occupied spans, or a detached hunk and its local spans. Include material allocation and attachment port references where relevant. |
+| Derived reading | Measurement or use, input addresses and revisions, rules, frame and extent. A room read from `Places` belongs here. Its `PlaceId` can change after a cut or a merge. |
+
+For [reshaping](../../design_docs/2026-12-24_tabletop_application_plan.md#generated-pieces-and-places)
+(1439), distinguish a removed occurrence from an occurrence whose base
+has not yet been loaded. Match edits using the old and new local frames;
+a missing or ambiguous match is a conflict. Detachment ends the relationship
+to the design without inventing a new building or undoing the work.
+
+Map in both directions. A roof has several slopes; a beam may support two of
+them. Record each occupied contribution once, with references from both uses.
+A compound assembly can have just children. Picks return the contributing
+component at that revision and may walk to the assembly. A cut through a
+piece of ground without a construction binding remains an ordinary ground edit.
+Regenerable geometry is indexed, not kept as a second mutable copy of the
+body, ground or inventory.
+
+- Done when: trace an authored, grown and manufactured part from its source
+  to all of its occupied targets and back after save, reload and subdivision.
+  Duplicating a design creates distinct occurrences. Splitting a room changes
+  the reading without relabelling its surviving walls.
+
 ### P2. Body revisions and incarnations
 Define the relation between body revisions and incarnations; continuing-subject and incarnation storage; and multi-part correspondence for contextual adaptations. A first same-body adapter must not claim to settle these.
-- Done when: not stated; owed.
 - Needs: P1; `wing-organs` (journey)
 - Rulings: 405, 406, 407
 - From: `archive_docs/2026-10-28/2026-07-31_wing_phenotype_contract_plan.md` lines 93-94 and 202-205.
 
+**Proposed change record:** expected revision, cause and time, retained,
+added and retired occurrences, old-to-new links with reason (split, join,
+replacement, detachment or adaptation), changed connections and occupied bounds
+before and after. Keep the cause pointable in the record. A repaired member can
+retain its identity; a replacement inherits the role, not the old damage. A
+fallen beam can move from site to hunk and remain the same beam. Distinguish a
+new incarnation under P4 from all of these. Reject a stale edit or branch it
+through the existing ordered authority.
+
+- Done when: injury follows a surviving part through reattachment, replacement
+  preserves the predecessor's history without inheriting the injury, and
+  split, join, death, new life and descendant remain distinguishable on replay.
+
 ### P3. Revision invalidation for derived consumers
 Geometry, collision, animation and functional readings identify the source revision they reflect, and a consumer learns when it is stale.
-- Done when: not stated; owed.
 - Needs: P1
 - Rulings: 405
 - From: `archive_docs/2026-10-28/2026-07-31_wing_phenotype_contract_plan.md` lines 43-47 and 93-95.
+
+**Proposed invalidation rule:** index dependencies in reverse, including
+empty space that was tested. Invalidate against the union of old and new
+extents, touched neighbour faces and changed connections. Carry a frontier
+through connected spaces or support paths until their boundary answers agree;
+a local cut can connect two large basins. Refresh the exact affected queries
+before using them for play. Publish a picture only if its source and disclosure
+still match. A missed revision forces a fresh read of the affected scope.
+
+| Change | Reconsider | Keep |
+| --- | --- | --- |
+| Door swing or wall cut | Occupied and swept spans, clearance, adjoining places, [room uses](2026-10-28_sim_plan.md#rooms-and-facilities), access, affected cover and pictures | Unrelated buildings, unchanged materials |
+| Lost supply connection | Downstream availability and dependent operations | Unchanged contact geometry |
+| Growth, displacement or lost support | Affected frames, loads, movement, exposure and dependent parts, including earlier bounds | Unchanged source identities |
+| Palette, camera or presentation budget | Relevant [appearance and draw products](../../design_docs/2026-12-20_isometer_landscape_plan.md#procedural-appearance) | Physical revision, holdings, measurements and random streams |
+
+- Done when: incremental and cold results agree on either side of a site
+  seam after closing a passage, removing a support and moving a detached part.
+  Inject a late bake and a missed update. Neither may restore a removed part
+  or allow a stale pick. An unrelated remote edit leaves the local readings reusable.
 
 ### P4. Condition adaptation and carryover into a new life (ruling 406)
 A new life selects which old conditions to carry forward, granularly, randomized or configured, with a coarse keep-all optional; omitting a condition leaves its history intact. Proposed record shape, not yet ruled or implemented: each candidate cites its source incident and condition, the proposed destination expression and the adaptation rule revision; the transition records what was selected, omitted or transformed and whether configured or drawn; an old part address stays a source reference, not an assumed address in the new body; if several expressions fit, expose the alternatives rather than silently inventing an equivalence; the player-facing choice explains the consequence, not internal IDs. Carryover is distinct from restoration of acquired effects. Mark (406, as the wing organs plan records it): "i think practically it's like choosing what conditions to bring forward to the next life. That decision can be randomized or configured by the player. Or even just a blanket 'keep conditions?' prompt would be fine, though i would prefer the more granular choices." Exact restrictions, defaults and costs of selection remain open; so does the interaction with acquisition restoration.
@@ -152,6 +216,7 @@ Needs the world and history lane's small context contract; the archived plan nam
 - **Carryover details (P4)**: the restrictions, defaults and costs of selection, and its interaction with restoration of acquired effects, are still to be designed. From: `archive_docs/2026-10-28/2026-07-31_wing_phenotype_contract_plan.md` lines 63-89.
 
 ## Findings
+- **2026-12-24.** [BodyDocument](../../shared/isometer/crates/isometer-core/src/body.rs) has part IDs. [Places](../../shared/isometer/crates/isometer-space/src/places/mod.rs) derives place IDs from a site and cell. Neither is a durable construction address. [Site geometry](../../shared/cosmograph/src/spatial/site_geometry.rs) builds its cache key from the full site list, edits and hunks. Local dependency tracking below would change that.
 - 2026-10-28: `shared/wing-formats` and `shared/wing-integration` exist and hold the v0 formats; v1 is not built, and no `carryover` or incarnation storage exists outside `wing-glyphs` tests.
 - 2026-10-28: the body adapter (P5) is partly present: `Entity.body_revision` and `spatial.rs` placement exist in `shared/cosmograph`, `SubjectKey(u64)` and `PartAddress` are in `shared/isometer/src/bodies.rs`, and `mesocosm-genet/src/section/tenant.rs` caches by `SubjectKey`. No test with a source part ID above `u32::MAX` was found. The old status line says the sim-to-scene connection now exists.
 - 2026-10-28: nothing of the creator surface survives: the generator criteria, picker, drafts, held-body habitat comparison, `generate-start`, `--create` and `--draft` lived in the deleted `mesocosm-core` and `mesocosm-genet`; no `criteria` hit exists in the native tree, and `mesocosm-genet --start` now means a deep-time start. The old C0 to C2 implementation history is void on deleted code.
@@ -160,4 +225,5 @@ Needs the world and history lane's small context contract; the archived plan nam
 - 2026-10-28: `shared/cosmograph/src/graft` exists (W2's native graft).
 
 ## Progress
+- **2026-12-24.** Specified correspondence, survival and invalidation checks for P1 to P3, shared with F6. Design only.
 - 2026-10-28: cut from `2026-07-31_wing_phenotype_contract_plan.md`.

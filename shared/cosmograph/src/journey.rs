@@ -18,7 +18,7 @@ pub(crate) struct Journeys {
 impl Journeys {
     pub(crate) fn new(population: &Population) -> Self {
         let mut index = Self::default();
-        index.touch(population, population.groups.keys().copied());
+        index.touch(population, population.groups.iter().filter(|(_, g)| g.entity.journey.is_some()).map(|(first, _)| *first));
         index
     }
 

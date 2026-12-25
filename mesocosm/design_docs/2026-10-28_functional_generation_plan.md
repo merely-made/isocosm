@@ -1,5 +1,7 @@
 # Functional generation: magic as world operations
 
+**Status · 2026-12-24:** F6 proposes how to fit, measure and pay for constructed forms. The specification is open; the magic work retains its status below.
+
 **Status:** 2026-10-30: F10 to F12, the VTT's edition procedures, moved to `vtt-overlay`. Cut from `2026-09-09_functional_generation_plan.md` and its effects-remainders item from `2026-09-11_orthographic_voxel_presentation_plan.md`, which are archived in
 `archive_docs/2026-10-28/`. The first slice is built: `shared/wing-functions` (network, operators, generation, carriage) is shared and used by `shared/cosmograph` (`effects/functions.rs`, `systems/carry.rs`) and by Eponym. The composition design (rulings 404 to 407, case 1009) is written; no cost formula, script runtime or ruleset adapter is selected. F1 to F9 are not a priority (parked; `wing-organs` D1).
 
@@ -65,10 +67,100 @@ Schools and aspects are interpretations of effects and their relationships. Mark
 
 ### F6. Construction composition
 Nested assemblies with addressable internals, shared by critters, plants, props, equipment and buildings. Compatibility describes relationships and conditions, not a list of permitted finished designs. The same accepted construction and revision support functional readings, generated form, colliders, animation bindings and descriptions; structural attachment, resource transport and control relationships need not be one graph. Motion can use reusable stylized procedures that respect the construction. Mark (407): "capability, repertoire, proficiency. agreed"; perception and self-perception sit with belief and tenets, including believing oneself unable to do something actually possible.
-- Done when: not stated; owed
 - Needs: `wing-phenotype-contract` (identity and contextual embodiment); `sim` (capability, repertoire, proficiency); `bodies`
 - Rulings: 405, 407, 462, 492
 - From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:22-43`
+
+#### From a design to occupied space
+
+**Reading, not ruled.** This is the proposed construction contract for 405, 407
+and 462. The names describe data, not new crates. A design can be shared. Two
+things made to that design have different histories and can break differently.
+
+| Record | Contents and owner |
+| --- | --- |
+| Design | A versioned pack definition: named parameters with units and bounds, root role, allowed alternatives, repeat counts, attachment frames, required clearances, material substitutes, functions and their required measurements. Declare bounds on nesting, occupied extent and work before expansion. |
+| Choice | Cosmograph records the source (authored, drawn, grown or altered), design version, accepted parameters and branch choices. Draw by seed, stable parent, rule, occurrence and purpose. Changing a handle must not reroll the blade or the surrounding district. |
+| Component | A stable occurrence within this construction, parent, role, local frame, shape expression, stock or tissue references, and condition. Repeated occurrences have identities independent of list order. A group may organize children without itself occupying space or costing matter. |
+| Connection | Two component ports, relation, permitted movement, fit, capacity and applicable conditions. Keep containment acyclic. Support, articulation, access, fluid or power supply and control can cross that tree. A hinge can carry a door without supplying power to a lock. |
+| Realization | Isometer returns occupied spans or body parts, attachment frames, boundaries, clear and swept space, named measurements and the correspondence in [P1–P3](2026-10-28_wing_phenotype_contract_plan.md#component-correspondence). Cosmograph accepts the change and accounts for its matter and effects. |
+
+Case 1439 requires the [editor](../../design_docs/2026-12-24_tabletop_application_plan.md#generated-pieces-and-places)
+to preserve the placed recipe and manual edits. Return the chosen occurrences
+and parameters with the occupied result. For case 1440 expose facilities,
+working faces, required clearances and failure reasons to [room use](2026-10-28_sim_plan.md#rooms-and-facilities).
+An installation declares what it provides. A room qualifies by what is
+actually there, even if nobody generated it as a workshop.
+
+**A rule has to describe shape.** A label such as “workshop” cannot do it.
+A production matches a role and conditions, binds dimensions, emits children
+and ports, and returns demands it could not satisfy. For example, an enclosed
+run of wall can be specified as follows, in the pack's length unit:
+
+```text
+inputs     endpoints, floor, head height, thickness, span limit, opening intervals
+choose     feasible bay counts n with length / n <= span limit
+fit        stations along the run; keep each opening clear of posts
+emit       posts at shared stations; panels between them minus through cuts
+return     sill and head frames, roof seats, clear intervals, material quantities
+```
+
+Solve thickness, clear width and clear height independently. Compare remaining
+clear width *after* fitting the frame with the required passage. A change to
+the span limit can alter the number of bays. Preserve surviving named openings
+and fit the adjoining roof and floors again. Other productions can assemble
+a vault, tent or dug chamber around the same access requirement. The
+[body grammar](../../shared/cosmograph/src/rules/grammar.rs) remains the source
+of developmental choices for living parts; a wall rule does not replace it.
+
+**Solve in the object's own frame.** Fit anchors to the actual support, neighbouring
+work and intended users. Expand a bounded grammar by compatible ports. Solve
+shared dimensions once: a bay spacing constrains posts, openings, floor beams
+and roof seats. Preserve locked choices. Reject impossible ranges early. Backtrack
+over alternatives in reproducible order, reporting the unmet relation and conflicting
+parts; exhausting a search budget is different from proving an impossibility.
+
+Use CPU geometry in `isometer-core` for parts and `isometer-space` for occupied
+ground. A proposed shape vocabulary is section along a path (vary radius and
+orientation), filled footprint between levels, repeated bay, branch at a frame,
+union, cut and intersection. Give each operation a local origin, unit, bounds
+and boundary ownership. Resolve joins and voids before counting occupied material.
+At shared edges use the same world coordinates and half-open spans. An opening
+reserves negative space through every relevant layer. Test the **realized**
+threshold and swing after snapping to the destination grid. If rounding closes
+the doorway, refit or report the failure. A convincing image cannot repair it.
+
+| Design family | What controls the shape | What must be checked |
+| --- | --- | --- |
+| Bodies and plants | Existing lineage recipes, growth and expressed parts supply the branching and attachment decisions. | Preserve tissue, range of motion and attachment through growth, pruning and grafting. A visual spray of leaves cannot create edible stock. |
+| Buildings and works | Site envelopes and access from [S5](2026-10-28_sim_plan.md#settlement-and-manufactured-form), foundations, spans, floors, partitions, openings, roof and drainage. Paths, conduits and crossings use a profile along a graded route. | Trace support, headroom, routes between levels, inlets, outlets and the working envelope of each moving part. A bridge must land at both approaches. |
+| Furnishings, machines and tools | Fit work surfaces, storage, shafts, drive members, handles and edges around users, loads and connections. | Test reach, approach, grip, contact, transmission and service access in operating poses. A mill with a disconnected drive can stand but cannot grind by that drive. |
+| Clothes, armour and carried assemblies | Fit panels, joints, fastenings and layers to particular body frames. | Measure coverage, reach and overlap through the permitted poses. A change of wearer can require a refit without changing the design. |
+
+A declared function names the exact query, frames, units, pose or interval and
+conditions it needs. Return the value with its sources, or a reason it cannot
+be read. Check ability and available supply separately from the geometry.
+A hand-cut hole can pass someone through it. That alone neither fits a gate
+nor assigns a keeper.
+
+**Cost the accepted difference.** Distinguish stock needed, stock already in
+place, recoverable offcuts, waste and displaced matter by material and owner.
+For each material balance inputs plus removed matter against installed matter,
+returns, waste and explicit transfers or transformations. Shared joints count
+once. Geometry measures quantities; Cosmograph's ledger supplies actual mass.
+In play, authorize and reserve through the existing project and stock paths.
+Each completed operation publishes its occupied change, matter transfers,
+connections, revision and cause together. On a stale support or competing claim,
+refuse that operation and reconcile reservations. An interrupted job leaves
+the work already done. Founding and authorized table assertions record their
+source without fabricating labour. A preview spends nothing.
+
+**Done when** the same design and inputs yield the same choices, quantities and
+measurements in a headless query and the editor; every family above exercises
+fit, change and refusal. Test a valid movable gate against a blocked arc, a
+connected machine against a severed link, and a funded repair against the same
+repair short of stock. Replay must preserve partial work and failed attempts
+must leave balances, occupancy and identities intact.
 
 ### F7. Design completion and inspection
 Before any implementation slice is selected, complete the description of effect composition, context reads, resource exchange, ongoing actions and revision changes across the construction, sim and overlay contracts, and record which parts are authored, generated, derived once, invalidated by change, scheduled or continuously resolved. An examiner traces an action's support to parts, equipment, procedures and conditions, shows cost contributions and refusal reasons, and connects accepted outcomes to causes. Moirai (scheduled transitions, property-gated reactions, execution ancestry) was reviewed as comparison only: no benchmark, no dependency choice.
@@ -183,12 +275,16 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 
 ## Findings
 
+- **2026-12-24.** [generation.rs](../../shared/wing-functions/src/generation.rs) draws functional networks for two forms, Creature and Staff. [Quick-start ground](../../shared/cosmograph/src/quickstart/ground.rs) cuts a box and doorway from a solid and uses the same dimension for wall thickness and door width. It supplies neither a roof nor a general fit solver. [Projects](../../shared/cosmograph/src/projects/mod.rs) have reserve and work phases. Binding these paths to the same construction remains open.
+
 - 2026-10-28: `shared/wing-functions/src` holds carriage, generation, network and operators with tests. It is consumed by `shared/cosmograph/src/effects/functions.rs`, `shared/cosmograph/src/systems/carry.rs`, `eponym/crates/eponym-play` and `eponym-client`, and by `crates/isocosm-campaign`. The "first slice implemented" header and "no implementation lane open" describe two different things: the evaluator exists; the composition design is unbuilt.
 - 2026-10-28: Eponym owns deterministic limb actions over the shared router (`eponym/crates/eponym-play/src/timed_action.rs`: elapsed ticks, anatomical bindings, interruption, strike receipts). So F8's "directional gesture timing", "physical strike adjudication", "live Eponym session integration" and "native timed charging" are at least partly built there; which F8 items they close is not verified. The strike-quality policy choice is `eponym-overlay`'s (ep.12 there).
 - 2026-10-28: the first slice's consumer wiring named `mesocosm-core`'s body membership adapter, which no longer exists; the native equivalent is `shared/cosmograph/src/effects/functions.rs`. First-slice test counts and the batch receipts are not gates.
 - 2026-10-28: the registry carries fifteen functions in `rules::default_functions`, five bound to native processes; effects key on `function:<name>` (773). That is the existing hook between F3 scripts and the sim.
 
 ## Progress
+
+- **2026-12-24.** Specified the proposed F6 records, shape operations, measurement and accounting checks. Design only.
 
 - 2026-11-12: F13, typologies and traditions, written from Mark's rulings D2 to D6; design only, parked with F1 to F9.
 - 2026-10-30: F10 to F12 moved to `vtt-overlay`.

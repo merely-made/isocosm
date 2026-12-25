@@ -230,8 +230,15 @@ pub(crate) fn turn(state: &mut State, rules: &Rules, hosting: &Hosting) -> Resul
 impl Simulation {
     pub(crate) fn next_turn(&self) -> Option<Tick> {
         let period = self.genesis.rules.hosting.as_ref()?.period;
-        transport::stocks(&self.state).iter().any(|(at, identity)| matches!(identity, Identity::Surface(_)) && !asleep(&self.state, *at))
-            .then(|| (self.state.tick / period + 1).checked_mul(period)).flatten()
+        let s = &self.state;
+        let surface: Vec<Key> = s.spreads.identities.iter()
+            .filter(|identity| matches!(identity, Identity::Surface(_))).map(|identity| identity.key().clone()).collect();
+        let stocked = |ledger: &crate::schema::Ledger| surface.iter().any(|key| ledger.get(key).is_some_and(|n| *n != 0));
+        let turns = !surface.is_empty()
+            && (s.sites.iter().any(|(site, held)| !s.settled.contains(site) && stocked(&held.accounts))
+                || s.spreads.places.iter().any(|place| stocked(&place.accounts))
+                || s.population.groups.values().any(|g| stocked(&g.entity.accounts) && !self.settles(&g.entity)));
+        turns.then(|| (s.tick / period + 1).checked_mul(period)).flatten()
     }
 
     pub(crate) fn take_turn(&mut self, tick: Tick) -> Result<()> {

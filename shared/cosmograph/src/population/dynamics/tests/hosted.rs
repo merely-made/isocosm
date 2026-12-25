@@ -29,7 +29,7 @@ fn hosted(sim: &Simulation) -> BTreeMap<(Id, Key), (u64, u64, u64)> {
 }
 
 fn worlds(seed: u64) -> (Simulation, Simulation) {
-    let day = starter(seed, Daily { day: TURN, ..Daily::default() });
+    let day = starter(seed, Daily { day: TURN, rings: Vec::new(), ..Daily::default() });
     let mut founding = Founding::starter(seed);
     founding.real_time = true;
     let minute = Simulation::new(founding.generate().unwrap(), Execution::Grouped).unwrap();
@@ -53,7 +53,7 @@ fn a_stock_enters_the_same_bodies_by_the_day_as_by_the_minute() {
 
 #[test]
 fn a_stock_entering_some_of_a_group_leaves_the_rest_clean() {
-    let mut sim = starter(7, Daily { day: TURN, ..Daily::default() });
+    let mut sim = starter(7, Daily { day: TURN, rings: Vec::new(), ..Daily::default() });
     let rule = sim.genesis.rules.hosting.clone().unwrap();
     let has = |sim: &Simulation, key: &Key, gene: &Key| sim.state.lineages[key].traits.contains(gene);
     let key = sim.state.spreads.identities.iter().map(Identity::key).find(|k| has(&sim, k, &rule.enter)).expect("a stock that enters bodies");
@@ -125,7 +125,7 @@ fn the_dead_give_their_stocks_back_at_the_stocks_next_turn() {
 
 #[test]
 fn a_stock_that_leaks_into_a_reserve_sends_its_place_back_to_the_minute_scheduler() {
-    let mut sim = starter(7, Daily { day: TURN, ..Daily::default() });
+    let mut sim = starter(7, Daily { day: TURN, rings: Vec::new(), ..Daily::default() });
     let rule = sim.genesis.rules.hosting.clone().unwrap();
     let key = sim.state.spreads.identities.iter().map(Identity::key).next().expect("a hosted stock");
     assert!(sim.guests().iter().all(|g| !g.leaks()), "a world that founds no reserve has no leak to step");

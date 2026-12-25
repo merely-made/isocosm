@@ -813,6 +813,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/location_authoring.rs`
 - `shared/cosmograph/src/map/grid.rs`
 - `shared/cosmograph/src/map/mod.rs`
+- `shared/cosmograph/src/map/patch.rs`
 - `shared/cosmograph/src/map/sphere.rs`
 - `shared/cosmograph/src/material.rs`
 - `shared/cosmograph/src/material/finish.rs`
@@ -844,6 +845,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/pooling/rent_tests.rs`
 - `shared/cosmograph/src/population.rs`
 - `shared/cosmograph/src/population/dynamics/allocate.rs`
+- `shared/cosmograph/src/population/dynamics/bands.rs`
 - `shared/cosmograph/src/population/dynamics/commit.rs`
 - `shared/cosmograph/src/population/dynamics/compile.rs`
 - `shared/cosmograph/src/population/dynamics/compile/audit.rs`
@@ -857,10 +859,12 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/population/dynamics/hosting.rs`
 - `shared/cosmograph/src/population/dynamics/merge.rs`
 - `shared/cosmograph/src/population/dynamics/mod.rs`
+- `shared/cosmograph/src/population/dynamics/rings.rs`
 - `shared/cosmograph/src/population/dynamics/rows.rs`
 - `shared/cosmograph/src/population/dynamics/tests.rs`
 - `shared/cosmograph/src/population/dynamics/tests/day.rs`
 - `shared/cosmograph/src/population/dynamics/tests/hosted.rs`
+- `shared/cosmograph/src/population/dynamics/tests/rings.rs`
 - `shared/cosmograph/src/population/dynamics/tests/world.rs`
 - `shared/cosmograph/src/preset.rs`
 - `shared/cosmograph/src/probe/aggregate/doing.rs`

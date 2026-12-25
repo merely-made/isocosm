@@ -1,5 +1,7 @@
 # Isometer: voxel landscapes from hand to horizon
 
+**Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed.
+
 **Status · 2026-12-22:** in progress for the Isocosm table, Mesocosm and Eponym.
 Playable scale, memory priority, terrain inhabitants, a shared 3D look,
 sea height, a local follow cut, established ranges and the connections
@@ -143,6 +145,8 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-24.** The [mesh recipe](../shared/isometer/crates/isometer-mesh/src/bake/recipe.rs) carries layers, a palette and clips. [Glyph anchors](../shared/isometer/src/anchors.rs) and [spatial glyphs](../shared/isometer/src/glyphs.rs) already supply placement and three stroke choices. Those are distinct from the proposed material rules and illustrated surface cache. The scale calculation in A uses [Mill Ford](../shared/cosmograph/datasheets/quickstart/mill-ford.toml)'s base unit and plot width.
 
 - **2026-12-22 · Connectivity and flow cost different things.** The
   [regional comparison](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#incremental-connectivity-and-timed-transfers)
@@ -527,6 +531,102 @@ switch looks and back with identical native state, selected IDs and
 interaction. Compare live and baked views at all four facings under the
 same light. Catch a stale sprite after a palette edit, a double transfer
 curve and a surface pattern that swims during a one-pixel pan.
+
+#### Procedural appearance
+
+**Reading, not ruled.** Generate a view of the *particular* place that was
+made. Its skyline, gaps, crossings and large masses come from geography,
+growth and [settlement](../mesocosm/design_docs/2026-10-28_sim_plan.md#settlement-and-manufactured-form).
+A scene look can change how those read. It cannot move a building or
+plant an unrecorded tree to improve a composition. Use one grammar of
+visible features for bodies, terrain, loose objects and works.
+
+**Proposed input.** From the authorized view take a source and revision,
+material, exposed face or part, local frame and extent, disclosed neighbours,
+make, age or condition where known, and stable variation key. Resolve the
+shape, material, finish, style, wear, variation and explicit overrides in
+[the existing order](doctrine.md#vtt-7-a-look-is-derived-in-layers). A display
+pack can reinterpret a join, not invent the join's structural effect. Give
+each rule a domain, required facts, geometric operator or surface pattern,
+physical spacing and variation bounds, maximum relief, colour/value ramp,
+projected-size range, cost and coarser substitute.
+
+| Source | Shape at distance | Form nearby | Surface at inspection |
+| --- | --- | --- | --- |
+| Rock, earth and cuts | Ridge, scarp, terrace, talus apron and breaks in slope | Intersect the exposed face with the same bedding planes on both sides of a page; break faces along recorded contacts | Layer bands, chipped edges, bedding grain and damp margins. Expose the section through a new cut. |
+| Water and banks | Connected reach, floodplain and shoreline | Follow the wetted edge, bars, banks and obstructions at the current level | Directional glints, foam at actual drops, stains where recorded. Do not infer a flowing stream from blue material. |
+| Living cover | Distinct stands, glades, canopy heights and edges from E | Trunks, branch order, crown lobes and gaps from the held growth or patch description | Organ clusters follow shoot frames and exposure. Thin by persistent priority while retaining aggregate cover. |
+| Built work | Roof profile and pitch, yards, street gaps, bridge spans and towers | Expose bays, eaves, ridges, openings, framing and patched sections from [the construction](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#from-a-design-to-occupied-space) | Lay courses from the wall datum, boards along grain and shingles down the pitch. End courses at openings, continue over page boundaries and distinguish replacements by actual make. |
+| Bodies and goods | Pose, outline and carried masses | Attached panels, limbs, fastenings and moving joints | Grain, seams, markings and wear follow the part through motion, detachment and rebaking. |
+
+**Keep variation correlated.** Choose a range of stone and soil responses
+per geological source, a construction vocabulary per tradition and a
+compatible family of crowns per lineage. Vary a particular face, piece or
+shoot inside those bounds. For masonry, measure height above the wall datum,
+divide by the chosen course height and offset joints by course. Derive a
+block's tint from wall, course and position in that course. Clip its visible
+face where a window was cut without restarting the bond on the far jamb.
+For strata, intersect the underlying geological surface instead: a course
+follows the wall, a bed of rock continues across unrelated cuts. If the
+relevant datum is unknown use the base response.
+
+**Composition at each scale.** Give a region related material ramps and large
+light and dark groups. Within them vary the rhythm of edges and the balance
+of open and occupied ground according to local use and growth. Keep windows,
+paths and water legible by value before adding hue variation. Allocate fine
+contrast to boundaries, joins and accents rather than every face. Review
+silhouette, flat values and lit colour separately. A poor silhouette in every
+lighting condition is a question for the source grammar; random surface
+noise will not fix repeated boxes.
+
+**Realization.** Generate stable feature positions in terrain coordinates or
+a moving part's frame. Clip against exposure, actual openings and the view's
+disclosure mask before baking or aggregating. One owner emits a boundary
+feature. Use solid geometry for anything affecting clearance, collision,
+support or actual cover; route that change through the world. Bound visual
+relief by the nearest opening and the declared envelope. Give visible detail
+its source's pick and depth treatment under D. A discarded twig never removes
+a trunk from a movement query.
+
+Reduce the same features by projected footprint. Merge close bands into
+coverage and mean material response, preserve voids and the dominant outline,
+then quantize. Use C's budgets and Presentation 2's hysteresis. Under pressure
+drop fine variation before the large planes. A far bake depends on the source
+revisions it reduced, the look and the disclosure under which it was made.
+A camera pan may change sampling but not where a course begins.
+
+**Isometer and Netrender.** Isometer owns geometry, depth, occlusion, cuts,
+anchors and world picks. Netrender can draw lettering, linework, heraldry,
+patterns and illustrated marks into reusable transparent surfaces. Key them
+by admitted artwork, resolved look, size class and any disclosed content.
+Bind an in-world sign to its face and depth; place a map label in the map
+layer. Neither a texture nor an annotation adds a world object. A missing
+surface falls back to the underlying material or a permitted plain mark.
+
+**Landmarks on the map or minimap (1442).** A 75-cell-wide mill at 10.16 cm
+per cell spans 7.62 m, about nine pixels at 116 pixels per 100 m. Keep the
+physical scene to scale. Use a recognizable enlarged drawing on the map or
+minimap at the disclosed location. This is a projection of the same world,
+not another map for building.
+
+**Reading, not ruled.** Derive the mark from a permitted silhouette, roof
+profile or other identifying feature. Keep the world anchor, graphic bounds
+and physical extent separate. Resolve competing marks by grouping or
+decluttering, preserving anchors. Selecting the mark locates its subject;
+ranging, firing and navigation use the actual geometry. A remembered place
+uses only remembered features. Check crowded marks, a hidden alteration,
+a changed landmark after rediscovery and the return to a near view.
+
+**Done when** review sheets from a fixed, varied seed set show the same
+places at regional, site, street, interior and hand scales in all principal
+facings. Include sparse country, dense settlement, cut rock, water, a mixed
+canopy and a repaired ruin. Compare unlit silhouettes, value groups and
+finished frames. Check an identical source after changing only style, then
+change the source with style held fixed. Cross a page seam, open a roof,
+replace a beam, drain a reach, prune a crown and revoke knowledge. Compare
+cold and cached draws. Reject swimming patterns, plugged openings, phantom
+stock, stale shadows or marks that disclose the withdrawn feature. Report
+cost by feature family and size class against C's configured limits.
 
 ### B. Generate, play in and reopen a 2³⁰-cell world
 
@@ -1138,6 +1238,8 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-24.** Specified §A's proposed visual rules from landscape masses to surface grain, their inputs, rendering responsibilities and comparison views. Applied case 1442 to landmark drawings. These are not render results.
 
 - **2026-12-22.** The shared geography contract distinguishes geometric
   access for each process from the stocks and timing Cosmograph owns.

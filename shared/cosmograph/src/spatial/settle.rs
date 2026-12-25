@@ -3,6 +3,9 @@ use crate::spatial::embodiment;
 
 impl Simulation {
     pub(crate) fn settle_drifted(&mut self) {
+        if self.state.spatial_poses.is_empty() {
+            return;
+        }
         let Some(t) = self.genesis.rules.spatial_templates.clone() else {
             return;
         };

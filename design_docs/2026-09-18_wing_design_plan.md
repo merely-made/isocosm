@@ -15979,6 +15979,48 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Naming · draws on 1253 · plans tabletop-cleanup · summary A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened.
 
+1439. **Keep the design and the hand edits on a placed piece.**
+      2026-12-24. The editor has fifteen ready-made kinds and saves block copies. Asked whether a placed piece keeps its recipe and edits, becomes a stamp or follows a shared design, Mark: "(Recommended) Keep the recipe and hand edits. Preview conflicts when reshaping, and let me resolve them or detach the work."
+      Outcome: refines 1437. Preserve the accepted design and local changes, including removals. Reshaping previews conflicts before changing the world. Detachment keeps the made thing. The proposal for matching parts lives in the phenotype contract, P1 to P3.
+
+      Links: area The VTT · draws on 405, 407, 1437, 1438, vtt.1 · plans tabletop-application, functional-generation, wing-phenotype-contract · summary A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment.
+
+1440. **A room qualifies by what is there. Losing a use can prompt repair and a grievance.**
+      2026-12-24. Mill Ford has four dwellings at the ford but gives each a separate site for tenancy. Asked whether a home or workshop persists as a holding, parcel or building, Mark reframed the choice: "1 is like saying the home or workshop is a zone. i think these things are rooms with characteristics, like in rimworld. a workshop is a workshop because of the facilities in it; a bedroom is a bedroom because it has a bed or sleeping spot. this is all eponym stuff anyway, but somewhere between rimworld and caves of qud is kinda what i'm shooting for there. if that makes sense. plus, if it's a building under a character's ownership, and you blow a hole in it such that it's now not a workshop, surely fulfilling the conditions of making it a workshop again would be something the npc could prioritize, like repairing what's needed over time (maybe next time you come back, if you don't fix it, it will be fixed, but the npc will be mad still because they did it themselves and demand money or whatever. could be a quest trigger among many)"
+      Outcome: refines 48. Read current use from the room and facilities, independently of ownership. Restore the missing conditions through work that can continue while the player is away. Repair can leave a grievance, a demand or an occasion for a quest in Eponym. These are possibilities, not automatic reactions. The answer does not choose a universal tenancy rule or decide impressiveness or divine alignment.
+
+      Links: area World generation · draws on 48, 405, 771, 1025, schema.11, schema.12, processes.2, world.9 · amends 48 · plans sim, functional-generation, eponym-overlay · summary Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest.
+
+1441. **Found a settlement directly or let it develop through time.**
+      2026-12-24. Asked whether a generator may supply founding facts as well as run a history, must leave past causes unknown or must always run a past, Mark: "(Recommended) Allow both. Generate a coherent starting state with explicit founding facts, or run a history. Keep generated facts distinguishable from events that played out."
+      Outcome: refines World 5 and World 10. A founder can accept a generated initial arrangement as facts. Simulation produces events through the ordinary record. A founded fact is not evidence that its generating process ran in world time. This leaves authored quick starts and the emergence of people in deep time intact.
+
+      Links: area World generation · draws on 89, 1023, 1025, 1027, 1425, 1433, world.5, world.10 · plans sim, tabletop-application · summary Accept generated founding facts or run a settlement history. Keep the two origins distinct.
+
+1442. **Distant landmarks can be enlarged on a map, not in the landscape.**
+      2026-12-24. At 116 pixels per 100 metres, Mill Ford's 7.62 metre mill house spans about nine pixels. Asked about enlarged atlas drawings at real anchors, literal scale with labels or exaggerated landscape silhouettes, Mark chose the first: "1, but honestly sounds like a job for a minimap-like thing."
+      Outcome: applies Presentation 1, 2 and 7. Preserve physical scale in the scene. Put enlarged recognizable landmarks on a map or minimap at their real positions under the same disclosure rules. This does not require a permanent panel or a second map editor.
+
+      Links: area Presentation · draws on 1408, 1437, presentation.1, presentation.2, presentation.7 · plans isometer-landscape, tabletop-application · summary Keep the landscape to scale and use map or minimap drawings for landmarks too small to read.
+
+1443. **Following a lead in Eponym's journal promises nothing.**
+      2026-12-24. Cosmograph records adoption, participation and ending. Asked whether the journal follows leads, requests and commitments, only explicit undertakings or just the player's own entries, Mark: "(Recommended) Keep a journal of leads, requests and commitments. Let me follow any of them without that promising anything."
+      Outcome: new, Eponym 5. Following changes what is in view. It neither adopts a goal nor accepts a request. Stopping following cannot release anyone. Read the journal from the particular life and its evidence.
+
+      Links: area Eponym · draws on 103, 866, 1010, 1346, 1440, directing.1, directing.7 · plans eponym-overlay, everyday-life · summary Follow leads, requests and commitments independently of accepting a promise.
+
+1444. **An agreement says what counts and who judges.**
+      2026-12-24. The four numeric work terms do not establish delivery. Asked whether the agreement names the test and judge, the parties must always acknowledge performance or the world always settles measurable promises, Mark: "(Recommended) Let the agreement specify what counts and who judges it. Physical results, payment and personal satisfaction can disagree."
+      Outcome: new, Directing 9. The promised test and authority belong to the terms. Widen the vocabulary beyond grade, danger, share and danger cap for that purpose. Distinguish performance, judgment, settlement and people's later views. An ending reason alone cannot establish production.
+
+      Links: area Directing and play · draws on 63, 67, 1349, 1352, 1440, directing.7 · plans everyday-life, eponym-overlay · summary Agreements specify performance and judgment. Results, payment and satisfaction can disagree.
+
+1445. **Requests travel through people and institutions.**
+      2026-12-24. The existing offer names one recipient. Asked about personal requests, word of mouth and public calls, private conversations and referrals alone, or an additional regional list, Mark: "(Recommended) Support direct requests, word of mouth and public calls through actual people and institutions. Each can carry different terms."
+      Outcome: refines Directing 9. An audience need not be a party. Publication, reporting, learning and accepting are distinct acts. An institution acts by its existing authority. Hearing different terms need not amend an agreement already made.
+
+      Links: area Directing and play · draws on 63, 67, 1443, 1444, processes.12, processes.19, record.3 · plans everyday-life, eponym-overlay · summary Direct asks, reports and public calls travel in the world and can carry different terms.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

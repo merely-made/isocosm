@@ -8,7 +8,8 @@ fn arg(n: usize, default: u64) -> u64 {
 fn main() {
     let (seed, day, days, every) = (arg(1, 1403), arg(2, 1440), arg(3, 30), arg(4, 5));
     let mut founding = Founding::starter(seed);
-    let daily = Daily { day, groups: arg(5, 48) as u32, refuge: arg(10, 0), search: arg(11, 0) as u32 };
+    let rings = Daily::default().rings.into_iter().filter(|r| arg(14, 1) == 1 && r.step < day && day % r.step == 0).collect();
+    let daily = Daily { day, groups: arg(5, 48) as u32, refuge: arg(10, 0), search: arg(11, 0) as u32, rings };
     founding.daily = (arg(7, 1) == 1).then_some(daily);
     founding.real_time = arg(6, 1) == 1;
     let genesis = founding.generate().unwrap();

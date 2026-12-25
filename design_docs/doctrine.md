@@ -358,16 +358,21 @@ threshold against unattended fine runs within world bounds (initially 0.2
 per reading). Include controls, odd states and fold-lift crossings. Fail
 arms above 1% refused draws. Certify each reading at uncorrected alpha;
 Holm-correct the difference family.
+Everyone in a followed life's site is an individual; the sites around it are
+a tier between, and more tiers may follow; elsewhere is population. An
+unfollowed population acts on what its line knows and learns by evolving;
+nothing stands in for a player's teaching.
 
 *Implementation status.* A1 ecology can band populations and
 [count eligible reactive births](../shared/cosmograph/src/schedule/births.rs)
-without creating personal histories. Advancing whole regions over a span by
-certified cohort rates remains open in execution E4 and E6. The speed and
+without creating personal histories. Unfollowed sites
+[settle by the hour and the day](2026-12-24_daily_settlement_plan.md), off by
+default; certifying their rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, 1397, 1398, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11 · summary Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, 1397, 1398, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5 · summary Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual.
 
-*Refined 2026-12-20 from cases 1397–1398. Mark: "players probably should drive what's kept and preserved with the lineages they play."*
+*Refined 2026-12-24 from daily-settlement D3 and D5. Mark: "the stuff in the site really is the stuff that should be individuals, because that's the stuff that you can interact with".*
 
 ### Processes 7. Time
 
@@ -761,11 +766,15 @@ table of pairs. An ordinary coat can carry pollen if it catches, retains
 and releases it. Specialization can improve a relationship already possible
 by accident. What a thing is made of is a note, and a sophont with no note
 on a lineage cannot use it; a rare material is a rare critter, and an
-extinction ends a material.
+extinction ends a material. Microbes die all the time and leave their matter
+in the ground.
 
-Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420 · summary Materials keep distinct stocks. Their properties can support incidental interactions before specialization.
+*Not yet built:* microbes giving matter back; the rule is tried in the daily
+settlement plan (S6) and awaits its ruling.
 
-*Refined 2026-12-21 from case 1420. Mark: "Let the physical properties do it. A new relationship can start accidentally. Specialization can make it much more effective."*
+Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6 · summary Materials keep distinct stocks. Their properties can support incidental interactions before specialization.
+
+*Refined 2026-12-24 from daily-settlement D6. Mark: "Microbes are dying all the time, right?"*
 
 ### Ecology 7. Routes to an ability
 
@@ -1344,11 +1353,12 @@ yet of note; a highway is a location that is also a route. Nesting is the
 sim's, one composable mechanism, its levels fixed in neither order nor number,
 each step saying how the finer map is generated, reads from above, crosses its
 edges and how much finer it is; a scope is a game's window over it, each game
-its own, the VTT's four (world, region, area, battlemap) its defaults.
+its own, the VTT's four (world, region, area, battlemap) its defaults. Every
+site has an address of three words, made from the world's seed.
 
-Links: draws on 72, 88, 74, 996, 997, 1004 · summary Site, region, location, wilderness, biome and environment; locations nest by one composable mechanism, allocated as generated.
+Links: draws on 72, 88, 74, 996, 997, 1004, daily-settlement D4 · summary Site, region, location, wilderness, biome and environment; locations nest by one composable mechanism, allocated as generated.
 
-*Refined 2026-10-22 from cases 996, 997 and 1004 (Mark: "Both as drafted").*
+*Refined 2026-12-24 from daily-settlement D4. Mark: "every like a patch has an address that is like 3 random words."*
 
 ### World 4. The world is a generative entity
 
@@ -1380,11 +1390,12 @@ Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010, 1273, 1274, 1426, 
 
 ### World 5. Founding and authoring
 
-Founding takes crucial details and a seed. Authors may fill or displace
-generated content to any depth. The founder sets history depth. The timeline
-shows legend first; replay returns to a checkpoint and asserting a fact in
-the past forks it. Realignment to another ruleset takes a generative round
-that advances time at a world-scale epoch boundary and may add nesting steps.
+Founding takes a seed and key details. The founder sets history depth.
+Authors may add or replace content at any depth. Distinguish generated
+settlement facts from events in a run. The timeline shows legend first.
+Replay returns to a checkpoint. Asserting a past fact forks it. Realignment
+to another ruleset takes a generative round that advances time at a
+world-scale epoch boundary and may add nesting steps.
 Presets (pressures, bodies, named rate sets) are founding choices, never
 generator defaults. Making a worldset and drawing an instance are two acts:
 a worldset defines a world for campaigns; another seed draws another
@@ -1406,7 +1417,9 @@ worldsets.
 maps and enters a preview at its selected tick. The general editor for
 asserting, replacing and removing placed world content remains open in sim S5.
 
-Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257, 1260, 1275 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it.
+Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257, 1260, 1275, 1441 · summary Found from a seed and details. Separate generated settlement facts from elapsed history. Authoring displaces generation. The founder sets history depth, presets and a compatible worldset, rules and instance.
+
+*Refined 2026-12-24 from case 1441. Mark: "Keep generated facts distinguishable from events that played out."*
 
 *Refined 2026-10-22 from cases 1002 and 1003 (Mark: "Both as drafted").*
 
@@ -1490,13 +1503,21 @@ Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 
 
 ### World 9. Places carry quality and alignment
 
+A room's uses follow from its current characteristics and facilities. A
+bed or sleeping spot makes a bedroom. Losing a required facility or part
+of the enclosure can cost a workshop its use. In Eponym an owner may
+prioritize restoring it, even while the player is away. The repair need
+not settle the grievance. A demand or quest can arise from the loss.
+
 A place where all the world's glyphs exist is a divine environment; a
 glyph's placement influences its place by how durable and how fine it is.
-Rooms and buildings are judged for kind and impressiveness. Alignment relates
+Judge building kind and the impressiveness of rooms and buildings. Alignment relates
 things to glyphs, factions and polities, for and against, through the tenets
-their effects carry. Parked with divinity under 279.
+their effects carry. This paragraph remains parked with divinity under 279.
 
-Links: draws on 48 · summary Glyph presence makes divine places; placement and rooms have quality; alignment runs through tenets. Parked.
+Links: draws on 48, 1440 · summary Room uses depend on current conditions. Repair and redress can come apart. Impressiveness, glyph placement, divinity and alignment remain parked.
+
+*Refined 2026-12-24 from case 1440. Mark: "a workshop is a workshop because of the facilities in it".*
 
 *Reviewed 2026-10-22, new. Mark: "A parked World statement".*
 
@@ -1507,7 +1528,8 @@ spread where conditions hold them, and named individuals, kin, households,
 factions and polities are read up the ladder from them, individuals lifted
 where play attends. A quick-start world is a modded, shared world whose
 founders are authored and enter by the founding door at its first tick.
-Either way a place is a hamlet, town or city, read off its dwellings,
+A settlement drawn directly starts from founding facts (World 5).
+In every case a place is a hamlet, town or city, read off its dwellings,
 tenancies, work and institutions and never stored, its tier counting
 residents against thresholds set from measured draws; its history explains it, and factions and polities act
 through its residents.
@@ -1518,7 +1540,9 @@ mill-ford quick start supplies an authored population. Generating inhabited
 regions from sapient lineage populations and lifting their residents into
 individual play remain open in sim S5(d).
 
-Links: draws on 54, 63, 1017, 1023, 1025, 1027, naming.2, naming.3, processes.6, ecology.4, schema.12 · summary People grow out of a deep-time world (a quick-start world is modded and shared, its founders authored); places read as hamlet, town or city, never stored.
+Links: draws on 54, 63, 1017, 1023, 1025, 1027, 1441, naming.2, naming.3, processes.6, ecology.4, schema.12 · summary Population emerges in deep time; quick starts can be authored and settlements founded directly. Derive the tier from occupation in each case.
+
+*Refined 2026-12-24 from case 1441. Mark: "Allow both."*
 
 *Refined 2026-10-30 from cases 1023 and 1025 (Mark: "3 for sure. A quick
 start world is a modded, shared world!").*
@@ -1820,6 +1844,22 @@ Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, mordial D6, processes.
 
 *Refined 2026-12-24 from mordial D6. Mark: "derive rules from how the player behaves, to describe and define cellular automata that can run without the player."*
 
+### Directing 9. Requests and agreements
+
+One person may ask another directly. Requests also travel by word of mouth
+and by public calls through people and institutions. Each can carry different
+terms. The agreement says what counts as performance and who judges it.
+What happened, the finding under those terms, what was paid and how people
+feel about it can disagree. Ending an agreement is not evidence that the
+promised work happened.
+
+*Status:* directed offers and standing agreements exist. General circulation,
+tests of performance and named judges are design work.
+
+Links: draws on 63, 67, 1349, 1352, 1444, 1445, directing.7, processes.12, processes.19 · summary Requests travel through people and institutions. Terms specify performance and judgment, separately from payment and opinion.
+
+*New and refined 2026-12-24, cases 1444 and 1445. Mark: "Let the agreement specify what counts and who judges it." "Each can carry different terms."*
+
 ## Presentation
 
 ### Presentation 1. One default view
@@ -1917,12 +1957,16 @@ Links: draws on 970, 22, 749, ecology.5 · summary The sun is the sim's light fi
 ### Presentation 7. Maps and remains
 
 Faction claims and biomes are independent, configurable layers over known
-regions. Undisclosed edges clip sharply in every view, and every backdrop,
+regions. Keep landmarks to scale in the scene. A map or minimap may show
+enlarged drawings anchored to their actual locations.
+Undisclosed edges clip sharply in every view, and every backdrop,
 baked thumbnails included, respects the clip. A resident corpse is seen by
 whoever is aware of its place, an in-transit one by no one, and seeing it
 gives no command over it. Each follows from Directing 1.
 
-Links: draws on 847, 868, 869, 870, directing.1 · summary Map meanings are independent layers; undisclosed edges clip sharply; remains are seen as their place is known.
+Links: draws on 847, 868, 869, 870, 1442, directing.1 · summary Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command.
+
+*Applied 2026-12-24 from case 1442. Mark: "1, but honestly sounds like a job for a minimap-like thing."*
 
 *Reviewed 2026-10-22, new: the specifics left here when Mark widened the principle into Directing 1.*
 
@@ -2487,15 +2531,30 @@ Links: draws on 816, 818, 819, 825, 835, 1128 · summary Native recipes develop 
 *Reviewed 2026-10-22, new. Mark: "Structure only"; the first picks'
 numbers (818, 819) stay in their cases, awaiting native measurement.*
 
+### Eponym 5. The journal
+
+Follow leads, requests and commitments in the life being played. Following
+one of them is a choice of attention. It promises nothing. The character
+can investigate, accept, decline or already owe something whether or not
+the player follows it. Eponym draws the account from what that person can
+know about the world and the people involved.
+
+*Status:* the journal and its connection to native goals remain design work.
+
+Links: draws on 1443, 1444, 1445, directing.1, directing.7, directing.9 · summary The journal follows known leads, requests and commitments. Tracking them neither undertakes nor releases an obligation.
+
+*New 2026-12-24, case 1443. Mark: "Let me follow any of them without that promising anything."*
+
 ## The VTT
 
 
 ### VTT 1. The table runs over the sim, or without it
 
 Isocosm is first a complete voxel tabletop that friends share: they build
-the world, make characters, play and run the campaign together. Mesocosm,
-Eponym and the running sim enrich it and are never required. The table keeps
-the state its rules need, and a character's identity and history survive a
+the world, make characters, play and run the campaign together. Generated
+pieces keep their recipe and hand edits. Reshaping previews conflicts for
+resolution or detachment. Mesocosm, Eponym and the running sim are optional.
+The table keeps the state its rules need. Character identity and history survive a
 change of control or a move between games.
 A campaign may run with the sim off, as a plain board. Its session still
 carries its facts as assertions (Schema 1), so the sim can be switched on
@@ -2510,7 +2569,9 @@ table's note kinds (reveal, narration, history) are declared in its world's
 founding rules; an event's handle is the adapter's reading of its native key,
 one mapping shared and checked.
 
-Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, schema.1, processes.2, schema.4 · summary The tabletop is complete without the sim. A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed.
+Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, 1439, schema.1, processes.2, schema.4 · summary The tabletop is complete without the sim. Preserve recipes and hand edits through reshaping. A campaign still writes assertions. With simulation, maps edit the volume, moves batch per tick, the lattice is fixed and destroying owned matter is a deed.
+
+*Refined 2026-12-24 from case 1439. Mark: "Keep the recipe and hand edits."*
 
 *Refined 2026-12-23 from case 1433. Mark: "a lightweight, collaborative
 voxel-based virtual tabletop that can work over Reticulum". Refined

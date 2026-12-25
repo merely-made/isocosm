@@ -96,6 +96,8 @@ pub struct State {
     pub cells: crate::cells::Cells,
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub settled: BTreeSet<Id>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub through: BTreeMap<Id, Tick>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -227,6 +229,7 @@ impl Simulation {
                 stepped: genesis.started,
             },
             settled: BTreeSet::new(),
+            through: BTreeMap::new(),
         };
         if let Some(rule) = &genesis.rules.continuity {
             crate::lineage::continuity::initialize(&mut state, rule)?;

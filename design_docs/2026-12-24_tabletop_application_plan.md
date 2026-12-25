@@ -1,6 +1,6 @@
 # The tabletop as an application
 
-**Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open.
+**Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open. A2 records how hand edits survive reshaping (1439). The generated editor operations remain open.
 
 **For:** Isocosm as a complete voxel tabletop that friends share (case 1433): making a campaign, building its world, making characters, playing, running the campaign together, playing over a network, and moving things in and out as files.
 Not here: the simulation (`sim`, `cosmograph-simplification`), the campaign over a drawn world and edition procedures in depth (`vtt-overlay`), the session layer's own protocol (`session-network`), pack terms and distribution (`content-packs`), and the modules as games (`one-product`).
@@ -24,6 +24,65 @@ The start screen makes a campaign from a name, an edition, a kind of land and a 
 `vtt:map` and the map screen: blocks, floors, walls and rooms by size, painting, land shaping, water, ready-made pieces with chosen sizes and materials, copies saved and placed again, catalog items as loose objects, undo and redo by whoever made the change, and building rights by player and region.
 - Done when: two people build in the same region at once, each undoing only their own work, and a third without the right is refused.
 - Open: sculpting finer than a block, and generated pieces beyond the ready-made list.
+
+#### Generated pieces and places
+
+**Reading, not ruled.** Extend the same map action and preview used for pieces.
+A request names the design or [settlement needs](../mesocosm/design_docs/2026-10-28_sim_plan.md#settlement-and-manufactured-form),
+seed, target frame and bounds, units, materials, fixed choices and expected
+source revision. The host resolves admitted definitions and checks size and
+work limits **before** expansion. Show the footprint, section, access,
+changes to existing work, quantities and conflicts in the player's words.
+Allow fixing choices and redrawing the rest. A guest preview must not reveal
+an undisclosed cellar, even as a specific failure reason.
+
+Use [F6](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#from-a-design-to-occupied-space)
+for the fit. Convert from design units to the actual destination grid once.
+Show the snapped build, including its narrowest clear passage. On acceptance
+the host checks current rights over every affected region, intervening edits
+and the resulting fit. Apply the authorized difference once or return an
+updated preview. Keep unrelated players' changes through undo and redo.
+The table can place ordinary ground, works and contents without running a
+population. Enabling simulation reads accepted facts; it cannot infer an
+inhabitant, ownership or a working mechanism from a pattern of voxels.
+
+**Keep the design and the edits (1439).** Reshape a placed instance without
+losing local work. Preview conflicts and allow resolution or detachment.
+**Reading, not ruled:** keep the admitted version, parameters, resolved base,
+[component correspondence](../mesocosm/design_docs/2026-10-28_wing_phenotype_contract_plan.md#component-correspondence)
+and local differences, including deliberate gaps. A base may be reproducible
+from pinned inputs. Opening a save must not redraw with a later library version.
+
+Compare the accepted base, the current work and the proposed base in the
+component's frame. Treat damage and repairs since placement as
+changes too: reshaping cannot silently cure damage or erase paid work.
+Keep a local change where the design did not change;
+take a design change where the builder did not intervene. Apply identical
+changes once. Flag differing changes to the same feature, loss of an anchor
+or a new obstruction, even if the changed cells do not overlap. Show which
+opening, surface or attachment is affected. Let the builder keep, replace
+or refit the work, then check the combined fit. Detach by retaining present
+geometry, objects, rights and history while ending recipe-driven reshaping.
+Undo covers that association as well as the visible blocks.
+
+A7 distinguishes a complete saved world from an exported shape. Carry
+accepted decisions and references needed to reopen the work in `.cosm`.
+When a format can only carry geometry, describe that loss before export.
+Importing the result must not fabricate missing occupants or history.
+
+On founding (1441) show what was generated as an initial fact and what
+happened in elapsed history. For distant identification use the [same
+map or minimap projection](2026-12-20_isometer_landscape_plan.md#procedural-appearance)
+as the landscape (1442). It grants neither an edit right nor extra knowledge.
+
+**Done when** a resized house retains a hand-cut opening, a deliberately
+removed wall stays removed, overlapping changes can be resolved and a
+detached copy remains intact on reload. Have two builders edit neighbouring
+work while a third lacks rights.
+Compare preview, accepted map, save and reopen, copy, undo and redo. Try an
+overlapping intervening edit, a crossing into a forbidden region, a denied
+guest preview, an absent definition and a shape-only round trip. Verify
+identical occupied ground with simulation off and immediately after enabling it.
 
 ### A3. Characters and rules
 Sheets made and changed through forms in every edition, a bestiary, items, spells, checks, attacks, damage and healing. The Ars Magica catalog in `packs/ars5-open-catalog` supplies abilities, Virtues, Flaws, spells, equipment, templates and creatures from the open text.
@@ -57,6 +116,8 @@ Characters, creatures, items, regions, boxes of ground, journals and whole campa
 
 ## Findings
 
+- **2026-12-24.** [Piece](../crates/isocosm-core/src/table_map/pieces.rs) builds blocks from a kind, size, main and trim materials for 15 kinds. [Structure](../crates/isocosm-core/src/table_map.rs) stores named runs, dimensions, author and sharing. A saved copy of blocks is not an editable construction history.
+
 - **2026-12-24.** The map projection reads one window of ground at a time in 16-foot chunks and keeps unchanged chunks, so an edit costs the chunks it touched.
 - **2026-12-24.** A hostile review of the new code found that a player could add a character in a region they had never seen, that one oversized shape was expanded before it was measured, and that an accepted change was bound by the network's frame limit. Each is fixed at the host with a test (`crates/isocosm-native/tests`, `crates/isonetry/src/family`).
 - **2026-12-24.** Playing the real application found what tests on made-up cards could not: the host named cards by instance number while the screens looked for `sheet:<body>`, so no sheet or fight ever opened beside the map. Cards now carry their own source id everywhere (`family_view.rs`).
@@ -71,5 +132,7 @@ Characters, creatures, items, regions, boxes of ground, journals and whole campa
 - **2026-12-24.** Two characters could stand in one spot, and nobody could leave the region they were made in, though a small campaign has four. Both are fixed at the host.
 
 ## Progress
+
+- **2026-12-24.** Connected A2 to construction, settlement and exchange under cases 1439, 1441 and 1442. The generated preview and acceptance checks are proposed.
 
 - **2026-12-24.** A1 to A7 landed together, with scripted play-throughs in `testing/table/` that drive the real application (`ISOCOSM_SCENARIO`, `ISOCOSM_CAPTURE_DIR`).

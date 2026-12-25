@@ -210,3 +210,35 @@ finished without error, `isocosm-native` and `isonetry` being two of the
 four crates main had changed. The other two, `isocosm-views` and
 `isocosm-genet`, do not build here (above); main's changes to them add
 or remove no line naming `Founding`, `Rules` or `State`.
+
+## Tiers, addresses and learned roads (S5)
+
+On main at `1bfbbb92` with S5 in the working tree, from
+`shared/cosmograph`, builds in `C:\t\cargo-targets\isocosm`.
+
+One followed life, seed 1403, `daily_days` in release, seconds a world
+day and the hash at the end:
+
+| Build | Rings | Days | Seconds | Hash |
+| --- | --- | --- | --- | --- |
+| before | none | 2 | 6.6, 5.75 | `ef826f5b0d190340` |
+| after | none | 2 | 1.5, 1.2 | `ef826f5b0d190340` |
+| after | none | 3 | 4.03 in all | `91faf16f29ee4be1` |
+| after | default | 3 | 4.04 in all | `7f6a3701fdb69bfd` |
+
+The last two end at the same 749 living. With the default ring, seeds 7
+and 42 take 5.2 and 6.0 s for three days.
+
+Nobody followed, no rings: thirty days of seed 1403 give
+`c066f4cc2561965b` in 0.64 s, and sixteen days of seeds 7 and 42 end at
+27 living of 11 lines and 462 of 7, all as recorded above.
+
+### What a hosted stock gives back, tried (S6)
+
+`instruments/stock_death_trial.patch` over the S5 tree, `zz_days <seed>
+1440 1095 365 48 1 1 1440 0 0 0 0 0 0` with `ZZ_STOCK` 23 (proposed), 21
+(soil still eaten), 15 (whole units only) and 7 (at least one unit), and
+`ZZ_DIE` 20 or 40. Total matter was asserted unchanged at each report.
+Outputs in `Code/testing/isocosm/daily-settlement-2026-12-24/stock_death_trial`.
+The trial code is not in the tree.
+

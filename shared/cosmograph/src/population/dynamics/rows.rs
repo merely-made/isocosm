@@ -13,6 +13,7 @@ pub(super) struct Row {
     pub bite: [u64; 2],
     pub lit: Option<Arc<Canopy>>,
     pub mood: Mood,
+    pub knows: Vec<(Key, i64)>,
     pub turns: u64,
     pub meal: u64,
     pub matter: u64,
@@ -75,6 +76,14 @@ pub(super) fn residents(sim: &Simulation) -> BTreeMap<Id, Vec<Id>> {
     at
 }
 
+fn roads(sim: &Simulation, plan: &Plan, group: &Cohort, life: Life) -> Vec<(Key, i64)> {
+    if life != Life::Active || plan.moves.is_empty() {
+        return Vec::new();
+    }
+    let mut known = sim.acts_known(&group.entity);
+    plan.moves.iter().filter_map(|m| known.remove_entry(m.name())).filter(|(_, weight)| *weight != 0).collect()
+}
+
 pub(super) fn read(
     sim: &Simulation,
     plan: &mut Plan,
@@ -104,6 +113,7 @@ pub(super) fn read(
             bite: seen.bite,
             lit: seen.lit,
             mood: seen.mood,
+            knows: roads(sim, plan, group, seen.life),
             turns: 0,
             meal: 0,
             matter,

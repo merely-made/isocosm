@@ -33,15 +33,17 @@ pub(in crate::simulation) struct State<'a> {
     movement: &'a Movement,
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     settled: &'a BTreeSet<Id>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    through: &'a BTreeMap<Id, Tick>,
 }
 impl<'a> From<&'a simulation::State> for State<'a> {
     fn from(value: &'a simulation::State) -> Self {
         let simulation::State { tick, next_action, population, sites, lineages,
             locations, polities, relations, notes, roots, released, record, events,
-            reach, edits, nudges, laws, agreements, asserted, attention, movement, spreads: _, projects: _, institutions: _, spatial_poses: _, turn: _, stores: _, hunks: _, books: _, conjured: _, parts: _, sections: _, emitters: _, pushes: _, cells: _, settled } = value;
+            reach, edits, nudges, laws, agreements, asserted, attention, movement, spreads: _, projects: _, institutions: _, spatial_poses: _, turn: _, stores: _, hunks: _, books: _, conjured: _, parts: _, sections: _, emitters: _, pushes: _, cells: _, settled, through } = value;
         Self { tick:*tick, next_action:*next_action, population, sites, lineages,
             locations, polities, relations, notes, roots, released, record,
             events:Events(events), reach, edits, nudges, laws, agreements, asserted,
-            attention, movement, settled }
+            attention, movement, settled, through }
     }
 }

@@ -8,7 +8,7 @@ mod meals;
 pub(super) struct Place<'a> {
     pub plan: &'a Plan,
     pub rules: &'a Rules,
-    pub daily: Daily,
+    pub daily: &'a Daily,
     pub key: u64,
     pub from: Tick,
     pub now: Tick,

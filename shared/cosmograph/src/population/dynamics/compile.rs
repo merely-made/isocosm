@@ -114,6 +114,10 @@ pub(super) struct Move {
 }
 
 impl Move {
+    pub(super) fn name(&self) -> &Key {
+        &self.name
+    }
+
     fn of(id: &Key, p: &Process) -> Self {
         let origin = p.requires.iter().find_map(|q| match q {
             Query::Condition { key, .. } if key.starts_with("site:") => Some(key.clone()),
