@@ -29,7 +29,7 @@ not prohibit shared libraries or atomic changes across products.
 | `design_docs/2026-07-30_games_wing_founding.md` | Vessels, care granularity (§1), the pipeline laws (§3), vocabulary (§7) |
 | `design_docs/DOC_README.md` and each product's | Indexes, working principles |
 | `design_docs/DOC_POLICY.md` | How docs and decisions are kept (one policy for all three) |
-| each product's `design_docs/PROJECT_DESCRIPTION.md` | Goals and pillars (maintainer-owned) |
+| each product's `design_docs/PROJECT_DESCRIPTION.md` | What the product is (maintainer-owned) |
 | each product's `LICENSES.md` | The license grants (doctrine, Licensing 3) |
 
 `responsa` (eidetic's decisions tool; install it with `cargo install --locked
@@ -70,8 +70,8 @@ register current, and checks the 600-line ceiling and pack formats.
 
 A pixel-art isometric virtual tabletop and living-world game over the
 Cosmograph sim (doctrine, VTT 1, VTT 8, Naming 1;
-`design_docs/2026-11-28_one_product_brief.md`, cases 1253-1256, which shelved
-`PROJECT_DESCRIPTION.md`'s earlier substrate-only framing). Ordinary play
+`design_docs/2026-11-28_one_product_brief.md`, cases 1253-1256;
+`design_docs/PROJECT_DESCRIPTION.md`). Ordinary play
 needs neither module (case 1433); the application itself is planned in
 `design_docs/2026-12-24_tabletop_application_plan.md`. Out of a fight,
 play is real-time exploration and directing alongside Mesocosm ecology; when

@@ -55,7 +55,7 @@ Copied verbatim from the old plan's section 5.
   Presentation 1). Other lenses need their own plan.
 - **Tileset-as-stylesheet is the modding contract.** The class vocabulary
   `tile-<kind>`, `token-<sprite>`, `prop-<kind>`, `cond-*`, `beat-*` is what a
-  tileset targets (PROJECT_DESCRIPTION pillar 3). The scene board must keep
+  tileset targets (the description's pillar 3 until 2026-12-25). The scene board must keep
   the stylesheet deciding looks.
 - **Selectable means** what the clip receipt
   `board_tile_clips_its_hit_area_to_the_visible_diamond` defines.
@@ -156,7 +156,7 @@ tileset).
 - Ruled 2026-10-30, case 1019 (Mark: "Voxel source, classes bind"): a look is an isometer `Appearance` recipe; packs bind class names to layers and palettes; the preview and the board read one recipe (doctrine VTT 7).
 - Done when: ruled 2026-10-30 (case 1019); the look editor, its live preview and `AppearanceSet` are built (Progress 2026-10-30), and item looks (Progress 2026-10-31).
 - Needs: BD4
-- Rulings: PROJECT_DESCRIPTION pillar 3, 1019
+- Rulings: 1019, and the description's pillar 3 until 2026-12-25
 - From: `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:332-334`
   (the "Owed" row of its section 6).
 
