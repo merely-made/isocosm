@@ -56,6 +56,7 @@ pub struct Crowd<'w> {
     relations: std::collections::BTreeSet<(Id, Key, Id)>,
     young: BTreeMap<Id, Key>,
     next_kin: Id,
+    next_birth: Id,
     pub lineages: BTreeMap<Key, Lineage>,
     pub work: Work,
     journeys: journeys::Journeys,
@@ -80,7 +81,12 @@ impl<'w> Crowd<'w> {
             return Err("partitioned intake is outside independent crowd support; use the native runner".into());
         }
         let mut bins = BTreeMap::new();
-        for group in world.genesis.population.groups.values() {
+        let mut lineages = world.genesis.lineages.clone();
+        let mut founders = world.genesis.population.clone();
+        if let Some(rule) = &world.genesis.rules.continuity {
+            crate::lineage::continuity::seed(&mut founders, &mut lineages, world.genesis.started, rule)?;
+        }
+        for group in founders.groups.values() {
             *bins.entry(normalize(group.entity.as_ref().clone())).or_default() += group.count;
         }
         let mut crowd = Self {
@@ -97,7 +103,8 @@ impl<'w> Crowd<'w> {
             relations: Default::default(),
             young: BTreeMap::new(),
             next_kin: 0,
-            lineages: world.genesis.lineages.clone(),
+            lineages,
+            next_birth: founders.next_id,
             work: Work::default(),
             journeys: Default::default(),
             shortfalls: 0,
@@ -175,6 +182,18 @@ impl<'w> Crowd<'w> {
         Ok(())
     }
 
+    fn record_child(&mut self, child: &mut Entity, site: Option<Id>) -> Result<()> {
+        let rule = self.world.genesis.rules.continuity.as_ref();
+        let Some(depth) = rule.and_then(|r| r.isolation_depth) else { return Ok(()); };
+        let at = BirthEvent { tick: self.tick, order: self.next_birth };
+        self.next_birth = self.next_birth.checked_add(1).ok_or("birth order exhausted")?;
+        if child.alive && let Some(parent) = child.ancestry.take() {
+            let line = self.lineages.get_mut(&child.lineage).ok_or("unregistered parent")?;
+            crate::lineage::continuity::descend(line, &parent, site, child, at, depth);
+        }
+        Ok(())
+    }
+
     fn hatch(
         &mut self,
         born: Vec<aggregate::Pending>,
@@ -229,6 +248,12 @@ impl<'w> Crowd<'w> {
                     },
                     aggregate::Pending::Fragment { child } => children.push(child.clone()),
                 }
+                let site = match &birth {
+                    aggregate::Pending::Hatch { parent, .. } |
+                    aggregate::Pending::Seedling { parent, .. } => parent.resident_site(),
+                    aggregate::Pending::Fragment { child } => child.resident_site(),
+                };
+                for child in &mut children { self.record_child(child, site)?; }
                 match &bonds {
                     Some(young) => self.bond((&who, after), young, children),
                     None => {
@@ -290,6 +315,7 @@ impl<'w> Crowd<'w> {
             if !journeys::route_ready(p, &e, e.place, site) { continue; }
             acting.push((e, n, who));
         }
+        acting.sort_by_key(|(e, ..)| e.ancestry.as_ref().and_then(|a| a.births.last().copied()));
         if harm::harms(p) {
             return self.harms(p, acting);
         }

@@ -58,6 +58,64 @@ pub(super) fn replay(s: &Session) {
 }
 
 #[test]
+fn scatter_does_not_turn_a_birth_into_a_migrant_exchange() {
+    let (mut g, id) = fixture(1);
+    g.rules.continuity = Some(Continuity::natural());
+    g.rules.conditions.insert("test:wind".into());
+    g.sites.get_mut(&0).unwrap().conditions.insert("test:wind".into(), 100);
+    add(&mut g, "test:birth", Causation::Transition, vec![Effect::Birth {
+        provision: Ledger::from([(OWN.into(), 8)]), scatter: Some("test:wind".into()),
+    }], None, 40);
+    let child = g.population.next_id;
+    let mut s = Session::new(g, Execution::Grouped).unwrap();
+    assert!(act(&mut s, id, None, "test:birth").accepted());
+    let state = s.sim.state();
+    let e = state.population.get(child).unwrap();
+    assert_ne!(e.place, 0);
+    assert_eq!(e.ancestry.as_ref().unwrap().home, 0);
+    let local = state.lineages["lineage:0"].registry.as_ref().unwrap().local(None).unwrap();
+    assert_eq!(local.isolation.established.len(), 1);
+    assert!(local.isolation.exchanges.is_empty());
+    replay(&s);
+}
+
+#[test]
+fn only_an_accepted_migrant_birth_connects_homes_and_rollback_removes_it() {
+    let (mut g, id) = fixture(1);
+    g.rules.continuity = Some(Continuity::natural());
+    for (key, amount) in [("test:birth", 8), ("test:blocked", 80)] {
+        add(&mut g, key, Causation::Transition,
+            vec![Effect::Birth { provision: Ledger::from([(OWN.into(), amount)]), scatter: None }],
+            None, 40);
+    }
+    let mut s = Session::new(g, Execution::Grouped).unwrap();
+    s.advance(1).unwrap();
+    assert!(act(&mut s, id, None, "test:first").accepted());
+    s.advance(3).unwrap();
+    let before = s.sim.state().lineages.clone();
+    assert!(!act(&mut s, id, None, "test:blocked").accepted());
+    assert_eq!(s.sim.state().lineages, before);
+    let mut trial = s.sim.clone();
+    let initial = trial.state_hash();
+    trial.journal = Some(crate::journal::Journal::new(trial.state(), trial.conserved));
+    assert!(trial.execute(id, None, "test:birth", None).accepted());
+    assert_ne!(trial.state().lineages, before);
+    trial.journal.take().unwrap().rollback(&mut trial.state);
+    assert_eq!(trial.state_hash(), initial);
+
+    let child = s.sim.state().population.next_id;
+    assert!(act(&mut s, id, None, "test:birth").accepted());
+    let state = s.sim.state();
+    let at = BirthEvent { tick: 4, order: child };
+    let local = state.lineages["lineage:0"].registry.as_ref().unwrap().local(None).unwrap();
+    assert_eq!(local.isolation.exchanges, vec![Exchange { homes: [0, 1], last: at }]);
+    let ancestry = |who| state.population.get(who).unwrap().ancestry.as_ref().unwrap();
+    assert_eq!(ancestry(id).home, 0);
+    assert_eq!(ancestry(child), &Ancestry { home: 1, births: vec![at] });
+    replay(&s);
+}
+
+#[test]
 fn a_travelling_founder_and_its_paid_young_keep_their_branch_at_the_new_site() {
     use crate::lineage::branch::{Branch, selection};
 

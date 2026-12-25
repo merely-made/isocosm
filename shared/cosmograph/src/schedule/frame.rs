@@ -415,6 +415,8 @@ pub(crate) fn merge(live: &mut Entity, base: &Entity, new: Entity) {
         alive,
         tenets,
         disposition,
+        ancestry,
+        work,
         spent
     );
 }

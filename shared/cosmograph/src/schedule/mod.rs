@@ -179,7 +179,7 @@ impl Simulation {
         let counted_births = done?;
         self.state.tick = end;
         self.refresh_attention();
-        if self.mode == Execution::Grouped && !quiet {
+        if (self.mode == Execution::Grouped || self.genesis.rules.cohort_births) && !quiet {
             let roots = self.kept();
             let population = &mut self.state.population;
             match &mut self.journal {

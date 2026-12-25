@@ -79,16 +79,30 @@ impl BoundaryInput {
 }
 
 pub(crate) fn initialize(state: &mut State, rules: &Continuity) -> Result<()> {
+    seed(
+        &mut state.population,
+        &mut state.lineages,
+        state.tick,
+        rules,
+    )
+}
+
+pub(crate) fn seed(
+    population: &mut crate::population::Population,
+    lineages: &mut BTreeMap<Key, Lineage>,
+    tick: Tick,
+    rules: &Continuity,
+) -> Result<()> {
     if !rules.development {
         return Ok(());
     }
-    let founder = BirthEvent {
-        tick: state.tick,
-        order: 0,
-    };
+    let founder = BirthEvent { tick, order: 0 };
     let mut scopes: BTreeMap<Key, BTreeMap<Option<Subclade>, Isolation>> = BTreeMap::new();
-    for group in state.population.groups.values_mut() {
-        if !group.entity.alive || group.entity.method == Method::Inert {
+    for group in population.groups.values_mut() {
+        if !group.entity.alive
+            || group.entity.method == Method::Inert
+            || group.entity.place == crate::directing::PLACELESS
+        {
             continue;
         }
         let e = Arc::make_mut(&mut group.entity);
@@ -106,7 +120,7 @@ pub(crate) fn initialize(state: &mut State, rules: &Continuity) -> Result<()> {
             isolation.established.insert(home, founder);
         }
     }
-    for (key, line) in &mut state.lineages {
+    for (key, line) in lineages {
         let mut branch = scopes.remove(key).unwrap_or_default();
         branch.entry(None).or_default();
         let locals = branch
@@ -130,6 +144,28 @@ pub(crate) fn initialize(state: &mut State, rules: &Continuity) -> Result<()> {
         return Err("founding a subclade requires a known lineage".into());
     }
     Ok(())
+}
+
+pub(crate) fn descend(
+    line: &mut Lineage,
+    parent: &Ancestry,
+    site: Option<Id>,
+    child: &mut Entity,
+    at: BirthEvent,
+    depth: u16,
+) {
+    let local = line
+        .registry
+        .as_mut()
+        .and_then(|r| r.local_mut(child.branch()))
+        .expect("the accepted parent belongs to a registered scope");
+    child.ancestry = Some(super::branch::isolation::record(
+        &mut local.isolation,
+        parent,
+        site,
+        at,
+        depth,
+    ));
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -47,6 +47,8 @@ impl Simulation {
             credit(&mut accounts, key, *amount)?;
         }
         let tick = self.state.tick;
+        let founder = self.genesis.rules.continuity.as_ref()
+            .is_some_and(|r| r.isolation_depth.is_some()) && a.method != Method::Inert;
         let entity = Entity {
             drawn: None,
             lineage: a.lineage.clone(),
@@ -79,7 +81,9 @@ impl Simulation {
             learned: None,
             died: None,
             places: None,
-            switched: Vec::new(), ancestry: None, work: None,
+            switched: Vec::new(),
+            ancestry: founder.then(|| Ancestry { home: a.site, births: vec![] }),
+            work: None,
         };
         let conserved = self.conserved.checked_add(issued).ok_or("matter overflow")?;
         let total = self.issued.checked_add(issued).ok_or("matter overflow")?;
@@ -100,6 +104,12 @@ impl Simulation {
                 id
             },
         };
+        if founder {
+            let local = self.state.lineages.get_mut(&a.lineage)
+                .and_then(|line| line.registry.as_mut())
+                .and_then(|r| r.local_mut(None)).expect("every lineage has an unassigned scope");
+            local.isolation.established.entry(a.site).or_insert(BirthEvent { tick, order: id });
+        }
         self.state.roots.insert(id);
         self.issued = total;
         Ok(id)
