@@ -8126,6 +8126,39 @@ summary = "A saved Cosmograph world is a .cosm file in every game; the tabletop 
 draws_on = ["1253"]
 plans = ["tabletop-cleanup"]
 
+[cases."1439"]
+title = "Keep the design and the hand edits on a placed piece"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment."
+draws_on = ["405", "407", "1437", "1438", "vtt.1"]
+plans = ["functional-generation", "tabletop-application", "wing-phenotype-contract"]
+
+[cases."1440"]
+title = "A room qualifies by what is there. Losing a use can prompt repair and a grievance"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest."
+draws_on = ["48", "405", "771", "1025", "processes.2", "schema.11", "schema.12", "world.9"]
+amends = ["48"]
+plans = ["eponym-overlay", "functional-generation", "sim"]
+
+[cases."1441"]
+title = "Found a settlement directly or let it develop through time"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Accept generated founding facts or run a settlement history. Keep the two origins distinct."
+draws_on = ["89", "1023", "1025", "1027", "1425", "1433", "world.5", "world.10"]
+plans = ["sim", "tabletop-application"]
+
+[cases."1442"]
+title = "Distant landmarks can be enlarged on a map, not in the landscape"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "Keep the landscape to scale and use map or minimap drawings for landmarks too small to read."
+draws_on = ["1408", "1437", "presentation.1", "presentation.2", "presentation.7"]
+plans = ["isometer-landscape", "tabletop-application"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -11138,8 +11171,8 @@ draws_on = ["22", "749", "970", "ecology.5"]
 title = "Maps and remains"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "Map meanings are independent layers; undisclosed edges clip sharply; remains are seen as their place is known."
-draws_on = ["847", "868", "869", "870", "directing.1"]
+summary = "Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command."
+draws_on = ["847", "868", "869", "870", "1442", "directing.1"]
 
 [statements."processes.1"]
 title = "The foreground resolves; the sim keeps count"
@@ -11503,8 +11536,8 @@ stack = true
 title = "The table runs over the sim, or without it"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "The tabletop is complete without the sim. A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed."
-draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "processes.2", "schema.1", "schema.4"]
+summary = "The tabletop is complete without the sim. Preserve recipes and hand edits through reshaping. A campaign still writes assertions. With simulation, maps edit the volume, moves batch per tick, the lattice is fixed and destroying owned matter is a deed."
+draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "1439", "processes.2", "schema.1", "schema.4"]
 
 [statements."vtt.2"]
 title = "Roles are traded seats; time at the table is consent"
@@ -11580,8 +11613,8 @@ draws_on = ["99", "101", "102", "120", "121", "122", "140", "1008", "1010", "127
 title = "Founding and authoring"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it."
-draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257", "1260", "1275"]
+summary = "Found from a seed and details. Separate generated settlement facts from elapsed history. Authoring displaces generation. The founder sets history depth, presets and a compatible worldset, rules and instance."
+draws_on = ["89", "90", "91", "272", "907", "935", "1002", "1003", "1255", "1257", "1260", "1275", "1441"]
 
 [statements."world.6"]
 title = "Sites are lifted to volume"
@@ -11608,15 +11641,15 @@ draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "113
 title = "Places carry quality and alignment"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Glyph presence makes divine places; placement and rooms have quality; alignment runs through tenets. Parked."
-draws_on = ["48"]
+summary = "Room uses depend on current conditions. Repair and redress can come apart. Impressiveness, glyph placement, divinity and alignment remain parked."
+draws_on = ["48", "1440"]
 
 [statements."world.10"]
 title = "People grow out of the world; towns are read off them"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "People grow out of a deep-time world (a quick-start world is modded and shared, its founders authored); places read as hamlet, town or city, never stored."
-draws_on = ["54", "63", "1017", "1023", "1025", "1027", "ecology.4", "naming.2", "naming.3", "processes.6", "schema.12"]
+summary = "Population emerges in deep time; quick starts can be authored and settlements founded directly. Derive the tier from occupation in each case."
+draws_on = ["54", "63", "1017", "1023", "1025", "1027", "1441", "ecology.4", "naming.2", "naming.3", "processes.6", "schema.12"]
 
 [statements."world.11"]
 title = "What is written is what to generate"

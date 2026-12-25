@@ -1,5 +1,7 @@
 # Eponym overlay: driving on Cosmograph and the played loop
 
+**Status · 2026-12-24:** E3.2 covers repair and redress (1440). The room and response contracts are design, not played acceptance.
+
 **Status · 2026-12-20:** B4 and J2 replace the current injury handoff and per-step world construction. Proposed engineering, not a new strike policy.
 
 **Status:** 2026-10-28: cut from `2026-09-25_eponym_overlay_plan.md` and
@@ -94,6 +96,51 @@ and `knowing.rs` now exist, and whether they cover it is to be confirmed here.
 - Rulings: 60, 63, 67, 116, 117, 118, 127, 130, 221 to 223, 241, 767 to 771, 778, 779
 - From: `archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:24`;
   `archive_docs/2026-10-28/2026-10-08_families_reexpression_plan.md:190-192`.
+
+#### Repair and redress
+
+**Case 1440.** A workshop can stop qualifying as a workshop. Its owner can
+prioritize restoring it, including while the player is elsewhere. Coming
+back to find the work finished does not mean the owner forgave the damage.
+They might ask for money or help. This is one source of quests among many.
+
+**Reading, not ruled.** Use [Cosmograph's room readings](../../mesocosm/design_docs/2026-10-28_sim_plan.md#rooms-and-facilities),
+projects, knowledge, deeds and agreements. Eponym makes the owner's reasons,
+asks and choices playable. A quest is a way of presenting an unresolved
+situation, not the authority for the state of the room.
+
+- **Notice a loss.** Connect the prior use, missing conditions, affected
+  work or shelter, location, affected parties and cause if known. Distinguish
+  discovering a breach from knowing who made it. A witness can report a
+  culprit and be wrong. Keep the owner's belief separate from the world
+  record and from what the player has learned.
+- **Choose a response.** Weigh the interrupted need, urgency, commitments,
+  safety, available labour and materials, alternatives and relations. A
+  repair competes with other work. Compare closing a breach, replacing a
+  facility, moving the work, hiring help, asking the responsible party or
+  tolerating the loss. A remedy names the conditions it means to restore,
+  not a pristine copy of the old building.
+- **Do the work.** Reserve and spend through the same projects as anyone
+  else. Recheck the shortfall before each commitment and on resumption.
+  If someone else fixed it, stop redundant work and release unused inputs.
+  If a different repair suffices, recover the use without erasing hand
+  edits. Unattended progress belongs to elapsed world time. Coming back
+  reads the result; it never triggers an instant repair.
+- **Settle separately.** Track the incident, evidence, actual contributors,
+  losses, costs, demands, offers and any accepted obligations. Repair can
+  satisfy a request for work while compensation or resentment remains.
+  A demand alone creates neither an agreed debt nor certain guilt. Payment
+  need not repair the building. Update or withdraw affected asks when their
+  premises change; do not charge twice for one repair. Show the reasons
+  available to this character, including refusals and corrections.
+
+**Done when** the same damage can lead to player repair, owner repair during
+absence, a delayed job for lack of stock or an alternative arrangement.
+Compare with damage that preserves the use and with an unknown culprit.
+Return after partial and completed work. Verify the actual expense, current
+use, owner's knowledge, remaining grievance and any ask separately after
+reload. A wrongly blamed character can contest the account. A stale request
+must not spend resources again. Wider agreement terms remain open below.
 
 ### E3.3. Folded loops and memory (ruling 801)
 Ruling 801 folded the functional-loops and memory plans into E3; their lanes follow. Also here:
@@ -442,6 +489,8 @@ Acceptance of the session host with a real keyboard and mouse.
 
 ## Findings
 
+- **2026-12-24.** [Sortie tests](../crates/eponym-sortie/tests/sortie.rs) already ask whether a deed explains a later answer. [Projects](../../shared/cosmograph/src/projects/mod.rs) track reserved and installed inputs. The new connection from a lost room use to a choice of remedy and a later demand is proposed.
+
 - **2026-12-20.** `eponym-play/src/combat/precision.rs` intersects visible parts, but `contract/mode/actions/combat.rs::injury` sees only total harm and severed IDs. Ordinary harm can call `shared/cosmograph/src/harm.rs::wound` without a part; any sever suppresses the generic branch. `eponym-motion/src/solver.rs` constructs `BodyWorld` inside movement and inspects 7 × 9 × 7 cells. These are source findings.
 
 - 2026-10-28: `eponym/crates/` holds `eponym-client`, `eponym-motion`, `eponym-play` and
@@ -466,6 +515,8 @@ Acceptance of the session host with a real keyboard and mouse.
   movement were carried from this plan to `sim` and `bodies`.
 
 ## Progress
+
+- **2026-12-24.** Applied case 1440 to E3.2. The wider agreement vocabulary and E4 acceptance remain open.
 
 - **2026-12-20.** B4. [Native release](../crates/eponym-play/src/contract/mode/actions/combat.rs)
   reads resolved hits in strike order. The body's living cell count at release

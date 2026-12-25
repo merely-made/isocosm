@@ -15979,6 +15979,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Naming · draws on 1253 · plans tabletop-cleanup · summary A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened.
 
+1439. **Keep the design and the hand edits on a placed piece.**
+      2026-12-24. The editor has fifteen ready-made kinds and saves block copies. Asked whether a placed piece keeps its recipe and edits, becomes a stamp or follows a shared design, Mark: "(Recommended) Keep the recipe and hand edits. Preview conflicts when reshaping, and let me resolve them or detach the work."
+      Outcome: refines 1437. Preserve the accepted design and local changes, including removals. Reshaping previews conflicts before changing the world. Detachment keeps the made thing. The proposal for matching parts lives in the phenotype contract, P1 to P3.
+
+      Links: area The VTT · draws on 405, 407, 1437, 1438, vtt.1 · plans tabletop-application, functional-generation, wing-phenotype-contract · summary A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment.
+
+1440. **A room qualifies by what is there. Losing a use can prompt repair and a grievance.**
+      2026-12-24. Mill Ford has four dwellings at the ford but gives each a separate site for tenancy. Asked whether a home or workshop persists as a holding, parcel or building, Mark reframed the choice: "1 is like saying the home or workshop is a zone. i think these things are rooms with characteristics, like in rimworld. a workshop is a workshop because of the facilities in it; a bedroom is a bedroom because it has a bed or sleeping spot. this is all eponym stuff anyway, but somewhere between rimworld and caves of qud is kinda what i'm shooting for there. if that makes sense. plus, if it's a building under a character's ownership, and you blow a hole in it such that it's now not a workshop, surely fulfilling the conditions of making it a workshop again would be something the npc could prioritize, like repairing what's needed over time (maybe next time you come back, if you don't fix it, it will be fixed, but the npc will be mad still because they did it themselves and demand money or whatever. could be a quest trigger among many)"
+      Outcome: refines 48. Read current use from the room and facilities, independently of ownership. Restore the missing conditions through work that can continue while the player is away. Repair can leave a grievance, a demand or an occasion for a quest in Eponym. These are possibilities, not automatic reactions. The answer does not choose a universal tenancy rule or decide impressiveness or divine alignment.
+
+      Links: area World generation · draws on 48, 405, 771, 1025, schema.11, schema.12, processes.2, world.9 · amends 48 · plans sim, functional-generation, eponym-overlay · summary Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest.
+
+1441. **Found a settlement directly or let it develop through time.**
+      2026-12-24. Asked whether a generator may supply founding facts as well as run a history, must leave past causes unknown or must always run a past, Mark: "(Recommended) Allow both. Generate a coherent starting state with explicit founding facts, or run a history. Keep generated facts distinguishable from events that played out."
+      Outcome: refines World 5 and World 10. A founder can accept a generated initial arrangement as facts. Simulation produces events through the ordinary record. A founded fact is not evidence that its generating process ran in world time. This leaves authored quick starts and the emergence of people in deep time intact.
+
+      Links: area World generation · draws on 89, 1023, 1025, 1027, 1425, 1433, world.5, world.10 · plans sim, tabletop-application · summary Accept generated founding facts or run a settlement history. Keep the two origins distinct.
+
+1442. **Distant landmarks can be enlarged on a map, not in the landscape.**
+      2026-12-24. At 116 pixels per 100 metres, Mill Ford's 7.62 metre mill house spans about nine pixels. Asked about enlarged atlas drawings at real anchors, literal scale with labels or exaggerated landscape silhouettes, Mark chose the first: "1, but honestly sounds like a job for a minimap-like thing."
+      Outcome: applies Presentation 1, 2 and 7. Preserve physical scale in the scene. Put enlarged recognizable landmarks on a map or minimap at their real positions under the same disclosure rules. This does not require a permanent panel or a second map editor.
+
+      Links: area Presentation · draws on 1408, 1437, presentation.1, presentation.2, presentation.7 · plans isometer-landscape, tabletop-application · summary Keep the landscape to scale and use map or minimap drawings for landmarks too small to read.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -1390,11 +1390,12 @@ Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010, 1273, 1274, 1426, 
 
 ### World 5. Founding and authoring
 
-Founding takes crucial details and a seed. Authors may fill or displace
-generated content to any depth. The founder sets history depth. The timeline
-shows legend first; replay returns to a checkpoint and asserting a fact in
-the past forks it. Realignment to another ruleset takes a generative round
-that advances time at a world-scale epoch boundary and may add nesting steps.
+Founding takes a seed and key details. The founder sets history depth.
+Authors may add or replace content at any depth. Distinguish generated
+settlement facts from events in a run. The timeline shows legend first.
+Replay returns to a checkpoint. Asserting a past fact forks it. Realignment
+to another ruleset takes a generative round that advances time at a
+world-scale epoch boundary and may add nesting steps.
 Presets (pressures, bodies, named rate sets) are founding choices, never
 generator defaults. Making a worldset and drawing an instance are two acts:
 a worldset defines a world for campaigns; another seed draws another
@@ -1416,7 +1417,9 @@ worldsets.
 maps and enters a preview at its selected tick. The general editor for
 asserting, replacing and removing placed world content remains open in sim S5.
 
-Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257, 1260, 1275 · summary Founding is details plus a seed; authoring displaces generation; history depth is the founder's; presets are choices; a worldset is made or generated, its settings fixed or bounded, and a seed draws an instance within it.
+Links: draws on 89, 90, 91, 272, 907, 935, 1002, 1003, 1255, 1257, 1260, 1275, 1441 · summary Found from a seed and details. Separate generated settlement facts from elapsed history. Authoring displaces generation. The founder sets history depth, presets and a compatible worldset, rules and instance.
+
+*Refined 2026-12-24 from case 1441. Mark: "Keep generated facts distinguishable from events that played out."*
 
 *Refined 2026-10-22 from cases 1002 and 1003 (Mark: "Both as drafted").*
 
@@ -1500,13 +1503,21 @@ Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 
 
 ### World 9. Places carry quality and alignment
 
+A room's uses follow from its current characteristics and facilities. A
+bed or sleeping spot makes a bedroom. Losing a required facility or part
+of the enclosure can cost a workshop its use. In Eponym an owner may
+prioritize restoring it, even while the player is away. The repair need
+not settle the grievance. A demand or quest can arise from the loss.
+
 A place where all the world's glyphs exist is a divine environment; a
 glyph's placement influences its place by how durable and how fine it is.
-Rooms and buildings are judged for kind and impressiveness. Alignment relates
+Judge building kind and the impressiveness of rooms and buildings. Alignment relates
 things to glyphs, factions and polities, for and against, through the tenets
-their effects carry. Parked with divinity under 279.
+their effects carry. This paragraph remains parked with divinity under 279.
 
-Links: draws on 48 · summary Glyph presence makes divine places; placement and rooms have quality; alignment runs through tenets. Parked.
+Links: draws on 48, 1440 · summary Room uses depend on current conditions. Repair and redress can come apart. Impressiveness, glyph placement, divinity and alignment remain parked.
+
+*Refined 2026-12-24 from case 1440. Mark: "a workshop is a workshop because of the facilities in it".*
 
 *Reviewed 2026-10-22, new. Mark: "A parked World statement".*
 
@@ -1517,7 +1528,8 @@ spread where conditions hold them, and named individuals, kin, households,
 factions and polities are read up the ladder from them, individuals lifted
 where play attends. A quick-start world is a modded, shared world whose
 founders are authored and enter by the founding door at its first tick.
-Either way a place is a hamlet, town or city, read off its dwellings,
+A settlement drawn directly starts from founding facts (World 5).
+In every case a place is a hamlet, town or city, read off its dwellings,
 tenancies, work and institutions and never stored, its tier counting
 residents against thresholds set from measured draws; its history explains it, and factions and polities act
 through its residents.
@@ -1528,7 +1540,9 @@ mill-ford quick start supplies an authored population. Generating inhabited
 regions from sapient lineage populations and lifting their residents into
 individual play remain open in sim S5(d).
 
-Links: draws on 54, 63, 1017, 1023, 1025, 1027, naming.2, naming.3, processes.6, ecology.4, schema.12 · summary People grow out of a deep-time world (a quick-start world is modded and shared, its founders authored); places read as hamlet, town or city, never stored.
+Links: draws on 54, 63, 1017, 1023, 1025, 1027, 1441, naming.2, naming.3, processes.6, ecology.4, schema.12 · summary Population emerges in deep time; quick starts can be authored and settlements founded directly. Derive the tier from occupation in each case.
+
+*Refined 2026-12-24 from case 1441. Mark: "Allow both."*
 
 *Refined 2026-10-30 from cases 1023 and 1025 (Mark: "3 for sure. A quick
 start world is a modded, shared world!").*
@@ -1927,12 +1941,16 @@ Links: draws on 970, 22, 749, ecology.5 · summary The sun is the sim's light fi
 ### Presentation 7. Maps and remains
 
 Faction claims and biomes are independent, configurable layers over known
-regions. Undisclosed edges clip sharply in every view, and every backdrop,
+regions. Keep landmarks to scale in the scene. A map or minimap may show
+enlarged drawings anchored to their actual locations.
+Undisclosed edges clip sharply in every view, and every backdrop,
 baked thumbnails included, respects the clip. A resident corpse is seen by
 whoever is aware of its place, an in-transit one by no one, and seeing it
 gives no command over it. Each follows from Directing 1.
 
-Links: draws on 847, 868, 869, 870, directing.1 · summary Map meanings are independent layers; undisclosed edges clip sharply; remains are seen as their place is known.
+Links: draws on 847, 868, 869, 870, 1442, directing.1 · summary Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command.
+
+*Applied 2026-12-24 from case 1442. Mark: "1, but honestly sounds like a job for a minimap-like thing."*
 
 *Reviewed 2026-10-22, new: the specifics left here when Mark widened the principle into Directing 1.*
 
@@ -2503,9 +2521,10 @@ numbers (818, 819) stay in their cases, awaiting native measurement.*
 ### VTT 1. The table runs over the sim, or without it
 
 Isocosm is first a complete voxel tabletop that friends share: they build
-the world, make characters, play and run the campaign together. Mesocosm,
-Eponym and the running sim enrich it and are never required. The table keeps
-the state its rules need, and a character's identity and history survive a
+the world, make characters, play and run the campaign together. Generated
+pieces keep their recipe and hand edits. Reshaping previews conflicts for
+resolution or detachment. Mesocosm, Eponym and the running sim are optional.
+The table keeps the state its rules need. Character identity and history survive a
 change of control or a move between games.
 A campaign may run with the sim off, as a plain board. Its session still
 carries its facts as assertions (Schema 1), so the sim can be switched on
@@ -2520,7 +2539,9 @@ table's note kinds (reveal, narration, history) are declared in its world's
 founding rules; an event's handle is the adapter's reading of its native key,
 one mapping shared and checked.
 
-Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, schema.1, processes.2, schema.4 · summary The tabletop is complete without the sim. A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed.
+Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, 1439, schema.1, processes.2, schema.4 · summary The tabletop is complete without the sim. Preserve recipes and hand edits through reshaping. A campaign still writes assertions. With simulation, maps edit the volume, moves batch per tick, the lattice is fixed and destroying owned matter is a deed.
+
+*Refined 2026-12-24 from case 1439. Mark: "Keep the recipe and hand edits."*
 
 *Refined 2026-12-23 from case 1433. Mark: "a lightweight, collaborative
 voxel-based virtual tabletop that can work over Reticulum". Refined

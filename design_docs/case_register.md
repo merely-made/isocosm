@@ -690,6 +690,8 @@ three design docs that cite it. The record holds the words.
 | 1428 | Let water and living cover affect rain downwind and the ecology it supports. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1429 | Found a region with the sources and populations that affect it. Preserve them on arrival. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1431 | Fit optional kinds, ranges and proportions to local support. Preserve the seed, geography, requirements and explicit settings. Explain conflicts. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1440 | Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest. | [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [DOC README](../eponym/design_docs/DOC_README.md) |
+| 1441 | Accept generated founding facts or run a settlement history. Keep the two origins distinct. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -822,6 +824,7 @@ three design docs that cite it. The record holds the words.
 | 1188 | An optional [presentation] table in pack data sets scene defaults; player flags override. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1300 | Presentation may run idle channels that never move a planted sole or the root and that the sim never reads; a setting turns them off. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1408 | A small moving cut keeps the followed creature visible in the overview without removing cover or revealing hidden information. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1442 | Keep the landscape to scale and use map or minimap drawings for landmarks too small to read. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md) |
 
 ## Stack and engine
 
@@ -1165,6 +1168,7 @@ three design docs that cite it. The record holds the words.
 | 1433 | Isocosm is first a complete, shared voxel tabletop: building, campaigns, play, networking and portable assets. Simulation modules enrich it and are never required. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [tabletop application](2026-12-24_tabletop_application_plan.md) |
 | 1434 | Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did. | [tabletop application](2026-12-24_tabletop_application_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
 | 1437 | The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
+| 1439 | A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
 
 ## Naming
 
