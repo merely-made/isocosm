@@ -1,11 +1,9 @@
 # Playing and running a campaign
 
-
-A voxel tabletop you share with friends. You build a world out of blocks
-together, make characters in it, walk around it in third person, and play
-your campaign there. Anyone at the table can help build, write and run it. The
-world is one saved file, and it works over an ordinary network, the internet
-or Reticulum.
+Isocosm is a peer-to-peer isometric voxel tabletop. You connect with friends
+directly, build a world out of blocks, make characters and play a campaign in
+it. Whoever hosts can make any friend a GM. The world is one saved file. It
+works over a local network, the internet or Reticulum.
 
 ```sh
 cargo run --release -p isocosm-genet

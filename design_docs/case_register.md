@@ -668,8 +668,8 @@ three design docs that cite it. The record holds the words.
 | 1115 | World-time plants are founded with one or two stretches of four to eight segments and one seed a seeding. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1138 | Rarity sets a lineage's founding count, from one to common; a player's lineage may found below the floor. | [denizen](2026-11-02_denizen_plan.md) |
 | 1252 | A worldset is the whole of a world's settings, its conditions and rules; a seed picks one world out of a worldset; only the starter is written. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
-| 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
-| 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
+| 1255 | Making a worldset and drawing an instance of it are two acts; a campaign's founding picks the world's configuration, the rules, and a generated instance that works for both. | [one product](2026-11-28_one_product_plan.md) |
+| 1256 | The product writes what to generate (schema, grammar, bounds, an edition's rules) and never a world's content; dialogue, towns, people, assets and animation are generated. | [one product](2026-11-28_one_product_plan.md) |
 | 1257 | A worldset fixes some settings and bounds the rest; a seed draws an instance within the bounds; the edition paired at founding may fix or narrow them. | none |
 | 1258 | A world's shape is a worldset setting, fixed or chosen among the shapes it allows; the starter's undeclared seed-drawn sphere odds are a defect. | none |
 | 1260 | A worldset may be generated within bounds over its settings as well as configured; allowed, not built; worldsets stay plain data. | none |
@@ -973,8 +973,8 @@ three design docs that cite it. The record holds the words.
 | 1335 | Bind the exact author cut to the signed Gemot removal or write-losing demotion, without exposing another scope's draft list. | [session network](2026-10-28_session_network_plan.md) |
 | 1336 | Isocosm stages scoped acknowledgement lists; the authorized Gemot manager approves and signs the exact revision. | [session network](2026-10-28_session_network_plan.md) |
 | 1409 | For a live click, recheck the same target and terms instead of expiring it on every world change. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
-| 1435 | The current host may invite players, including one who took the table over. | [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
-| 1436 | Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none. | [tabletop application](2026-12-24_tabletop_application_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
+| 1435 | The current host may invite players, including one who took the table over. | none |
+| 1436 | Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none. | [tabletop application](2026-12-24_tabletop_application_plan.md) |
 
 ## Mesocosm
 
@@ -1161,7 +1161,7 @@ three design docs that cite it. The record holds the words.
 | 1157 | Isocosm's first person uses the selected token, else the seat's own; its eye is the top of the root. | [denizen](2026-11-02_denizen_plan.md) |
 | 1158 | Isocosm's close views face the token's grid facing; V cycles them. | [denizen](2026-11-02_denizen_plan.md) |
 | 1190 | The VTT adopts isometer-core's style table now, a baseline tag on every class. | [board on isometer](2026-10-28_board_on_isometer_plan.md) |
-| 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
+| 1254 | Out of a fight a player directs their character by pointing in real time; at initiative the voxel ground is the edition's grid; tactical turns are the base and other fighting is a mod. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1267 | Outside seats keep acting while the encounter sets the increments of the single world clock. | [session network](2026-10-28_session_network_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1270 | Edition-led exploration runs printed activities on the common clock, with explicit adaptations available by profile. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
 | 1272 | The GM selects a site, reviews its local characters and confirms who rolls Pathfinder initiative. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
@@ -1181,7 +1181,7 @@ three design docs that cite it. The record holds the words.
 | 1395 | A world binds its ruleset for every eligible subject; instantiating a sheet cannot change exposure. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1412 | The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1433 | Isocosm is first a complete, shared voxel tabletop: building, campaigns, play, networking and portable assets. Simulation modules enrich it and are never required. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [tabletop application](2026-12-24_tabletop_application_plan.md) |
-| 1434 | Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did. | [tabletop application](2026-12-24_tabletop_application_plan.md), [PROJECT DESCRIPTION.proposed](PROJECT_DESCRIPTION.proposed.md) |
+| 1434 | Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did. | [tabletop application](2026-12-24_tabletop_application_plan.md) |
 | 1437 | The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
 | 1439 | A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
 
