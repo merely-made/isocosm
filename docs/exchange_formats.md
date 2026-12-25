@@ -46,7 +46,8 @@ empty.
 | --- | --- | --- |
 | `id` | string | the character's identity, kept across campaigns and games; letters, digits, `:`, `-`, `_`, up to 128 |
 | `name` | string | up to the table's name limit |
-| `tags` | array of strings, optional | up to 32, each up to 128 bytes; a tag starting `look:` names an appearance |
+| `tags` | array of strings, optional | up to 32, each up to 128 bytes; a tag starting `look:` names the look the character starts from |
+| `appearance` | object, optional | what was changed from that look: `layers` maps a slot (`body`, `hair`) to a layer name, or to an empty string for none, up to 16 entries with names of letters, digits, `:`, `-`, `_` up to 48 bytes; `palette` maps a colour index, written as a string, to `[r, g, b]`, up to 32 entries. A layer the receiving table's packs do not have is left out when the character is drawn. |
 | `body` | object, optional | `lineage` (the name of the kind of body) and `seed` (unsigned 64-bit). The body is regrown from these where the receiving world has that lineage; otherwise the character arrives in that world's ordinary body. |
 | `sheet` | object, optional | `edition` (a pack set's edition id), `sheet` (`system` and `fields`), and `creation` where the edition keeps a creation draft |
 | `inventory` | object, optional | an `items` record |
@@ -58,7 +59,7 @@ A sheet field's value is one of `{"Int": n}`, `{"Text": s}`, `{"Bool": b}`,
 `{"Float": x}`, `{"List": [...]}` or `{"Map": {...}}`.
 
 A file saved by someone who does not play the character holds only `id`,
-`name`, the `look:` tags and a chronicle with no deeds.
+`name`, the `look:` tags, `appearance` and a chronicle with no deeds.
 
 ### `items`
 

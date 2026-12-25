@@ -43,6 +43,8 @@ pub use map_people::{
     JoinMap, join_map, NewCharacter, OPEN_TAG, create_character,
     open_to_players, person_lineage, standing};
 pub(crate) use map_people::keep_standing;
+pub mod appearance;
+pub use appearance::{Appearances, CharacterAppearance, set_appearance};
 mod map_moves;
 pub use map_moves::{MoveCharacter, move_character, set_aside};
 #[cfg(feature = "endpoint")]

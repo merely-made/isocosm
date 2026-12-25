@@ -58,6 +58,16 @@ impl TokenBodies {
         }
     }
 
+    pub fn wear(
+        &mut self,
+        id: TokenId,
+        tags: &[String],
+        appearance: Option<&isocosm_core::TokenAppearance>,
+    ) -> Option<u64> {
+        let look = self.library.person(tags, appearance);
+        self.sync(id, &look)
+    }
+
     pub fn sync(&mut self, id: TokenId, look: &LookInput) -> Option<u64> {
         if let Some((held, key)) = self.keys.get(&id) {
             if held == look {

@@ -4,7 +4,9 @@ use std::hash::{Hash, Hasher};
 use isometer_mesh::bake::Palette;
 use isometer_mesh::voxel::{Rgb, Voxels};
 use isocosm_core::TokenAppearance;
-use isometer_core::{Style, StyleTable};
+#[cfg(test)]
+use isometer_core::Style;
+use isometer_core::StyleTable;
 use serde::Deserialize;
 
 mod creator;
@@ -12,11 +14,14 @@ mod items;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use creator::{Bakes, LookDraft, bake_facing_of};
+pub(crate) use creator::{Bakes, LookDraft};
 pub(crate) use items::ItemLook;
 use items::ItemTables;
 
 pub(crate) const PROP_CLASS: &str = "prop-";
+pub(crate) const LOOK_TAG: &str = "look:";
+pub(crate) const LOOKS: [&str; 8] =
+    ["traveler", "hero", "knight", "scavenger", "goblin", "orc", "skeleton", "wolf"];
 
 const CORE: &str = include_str!("../../isocosm-system/examples/packs/core/appearance.toml");
 
@@ -48,15 +53,6 @@ pub(crate) struct LookInput {
     pub(crate) items: Vec<ItemLook>,
 }
 
-impl LookInput {
-    pub(crate) fn class(sprite: &str) -> Self {
-        Self {
-            sprite: sprite.to_owned(),
-            ..Self::default()
-        }
-    }
-
-}
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct LayerSource {
@@ -258,6 +254,7 @@ impl Library {
         self.classes.keys().map(String::as_str)
     }
 
+    #[cfg(test)]
     pub(crate) fn style(&self, sprite: &str) -> Style {
         self.classes
             .get(sprite)
@@ -292,6 +289,40 @@ impl Library {
         }
         let class = self.classes.get(sprite)?;
         self.palette(&class.palette, 0).ok()?.get(index as usize).copied()
+    }
+
+    pub(crate) fn looks(&self) -> Vec<&str> {
+        let bound = |look: &&str| self.classes.contains_key(*look);
+        let more = self.classes().filter(|class| {
+            !class.starts_with(PROP_CLASS) && !LOOKS.contains(class)
+        });
+        LOOKS.iter().copied().filter(bound).chain(more).collect()
+    }
+
+    pub(crate) fn person(&self, tags: &[String], appearance: Option<&TokenAppearance>) -> LookInput {
+        let named = tags.iter().filter_map(|tag| tag.strip_prefix(LOOK_TAG));
+        let class = named.filter(|look| self.classes.contains_key(*look)).next();
+        self.worn(class.unwrap_or(LOOKS[0]), appearance)
+    }
+
+    pub(crate) fn worn(&self, sprite: &str, appearance: Option<&TokenAppearance>) -> LookInput {
+        let known = |slot: &String, layer: &String| {
+            self.slots.contains(slot) && (layer.is_empty() || self.layers.contains_key(layer))
+        };
+        let fitted = appearance.map(|held| TokenAppearance {
+            layers: held
+                .layers
+                .iter()
+                .filter(|(slot, layer)| known(slot, layer))
+                .map(|(slot, layer)| (slot.clone(), layer.clone()))
+                .collect(),
+            palette: held.palette.clone(),
+        });
+        LookInput {
+            sprite: sprite.to_owned(),
+            appearance: fitted.filter(|held| !held.is_empty()),
+            items: Vec::new(),
+        }
     }
 
     pub(crate) fn resolve(

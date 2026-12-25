@@ -512,3 +512,45 @@ fn an_original_is_left_alone_while_their_copy_plays() {
     table.act(&hurt(copy)).unwrap();
     assert_eq!((table.hp(ada), table.hp(copy)), (before, before - 3));
 }
+
+fn look(hair: &str, skin: [u8; 3]) -> Value {
+    json!({"layers": {"hair": hair}, "palette": {"0": skin}})
+}
+
+#[test]
+fn a_character_looks_as_whoever_plays_them_last_chose() {
+    let mut table = Table::new();
+    let (ada, site, floor) = (table.ada, table.site, table.floor);
+    assert_eq!(table.person(ada).appearance, None);
+    let hooded = look("hair:hood", [90, 58, 40]);
+    done(&mut table.bo, "vtt.map-appearance", json!({"body": ada, "appearance": hooded}));
+    let worn = table.person(ada).appearance.unwrap();
+    assert_eq!((worn.layers["hair"].as_str(), worn.palette[&0]), ("hair:hood", [90, 58, 40]));
+    assert_eq!(table.save(ada).appearance, Some(worn));
+
+    let bram = json!({"name": "Bram", "site": site, "at": [O + 4, floor + 1, O],
+        "appearance": look("hair:long", [1, 2, 3])});
+    done(&mut table.gm, "vtt.map-add", bram);
+    let bram = map(&mut table.gm).people.into_iter().find(|person| person.name == "Bram").unwrap();
+    assert_eq!(bram.appearance.unwrap().layers["hair"], "hair:long");
+    refused(&mut table.bo, "vtt.map-appearance", json!({"body": bram.body, "appearance": hooded}));
+    let unreadable = json!({"layers": {"hair": "no such thing!"}});
+    refused(&mut table.bo, "vtt.map-appearance", json!({"body": ada, "appearance": unreadable}));
+
+    done(&mut table.gm, "vtt.map-appearance", json!({"body": ada, "appearance": {}}));
+    assert_eq!(table.person(ada).appearance, None);
+}
+
+#[test]
+fn a_copy_wears_what_the_character_wore_and_hands_back_what_changed() {
+    let mut table = Table::new();
+    let ada = table.ada;
+    let hooded = look("hair:hood", [90, 58, 40]);
+    done(&mut table.bo, "vtt.map-appearance", json!({"body": ada, "appearance": hooded}));
+    let copy = table.copy();
+    assert_eq!(table.person(copy).appearance, table.person(ada).appearance);
+    let cropped = look("hair:crop", [90, 58, 40]);
+    done(&mut table.gm, "vtt.map-appearance", json!({"body": copy, "appearance": cropped}));
+    done(&mut table.bo, "vtt.map-settle", json!({"copy": copy, "keep": true}));
+    assert_eq!(table.person(ada).appearance.unwrap().layers["hair"], "hair:crop");
+}

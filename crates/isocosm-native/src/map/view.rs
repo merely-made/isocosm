@@ -145,6 +145,7 @@ fn player_name(session: &Session, game: &GameBindings, participant: Id) -> Strin
 pub(super) fn people(view: &View, volume: &Volume, cx: &super::super::Cx, state: Option<&State>)
     -> Result<Vec<MapPerson>, String> {
     let handoffs = native::handoff::Handoffs::read(view.session)?;
+    let appearances = native::Appearances::read(view.session)?;
     let sim = &view.session.sim;
     let (gm, me) = (view.access.seat == Seat::Dm, view.access.participant.0);
     let mut out = Vec::new();
@@ -197,6 +198,7 @@ pub(super) fn people(view: &View, volume: &Volume, cx: &super::super::Cx, state:
             copy_of: handoffs.copy(recipe.entity).map(|held| held.of),
             players,
             tags: authored.map(|a| a.tags.iter().cloned().collect()).unwrap_or_default(),
+            appearance: appearances.of(recipe.entity).cloned(),
             movable: gm || mine && at.is_some(),
             fighting: fight::holds(state, recipe.entity),
         });

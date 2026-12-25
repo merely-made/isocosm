@@ -176,9 +176,13 @@ impl Library {
             return Err(format!("the sort `{sort_name}` has no shapes"));
         }
         let layer = sort.shapes[(item.seed % sort.shapes.len() as u64) as usize].as_str();
+        let made_of = |key: &&str| {
+            sort.materials.is_empty() || sort.materials.iter().any(|held| held == key)
+        };
         let material = item
             .material
             .as_deref()
+            .filter(made_of)
             .and_then(|key| self.items.materials.get(key))
             .or_else(|| sort.material.as_deref().and_then(|key| self.items.materials.get(key)))
             .map(|text| parse_colour(text))

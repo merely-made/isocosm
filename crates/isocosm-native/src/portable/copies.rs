@@ -124,9 +124,17 @@ pub(super) fn copy(cx: &Ctx, session: &mut Session, sections: &mut Sections, inp
         },
         None => native::arrivals(session, &game, None)?,
     };
+    let appearance = native::Appearances::read(session)?.of(body).cloned();
     let mut made = Err("there is no open ground for the copy to stand on".to_owned());
     for at in spots {
-        let new = NewCharacter { name: name.clone(), tags: tags.clone(), site, at, player: None };
+        let new = NewCharacter {
+            name: name.clone(),
+            tags: tags.clone(),
+            site,
+            at,
+            player: None,
+            appearance: appearance.clone(),
+        };
         let shape = Some((recipe.lineage.clone(), recipe.seed));
         made = native::create_character_as(session, game.encode()?, cx.access, &new, shape);
         if made.is_ok() {
@@ -207,6 +215,11 @@ pub(super) fn settle(cx: &Ctx, session: &mut Session, sections: &mut Sections, i
         }
     }
     repoint(session, copy, kept.then_some(body))?;
+    if kept {
+        let mut looks = native::Appearances::read(session)?;
+        let worn = looks.of(copy).cloned().unwrap_or_default();
+        looks.set(session, body, cx.me(), &worn)?;
+    }
     let mut game = bindings(sections)?;
     let stood = spot(session, &game, &copy_key);
     let players: Vec<Id> = holders(session, copy).collect();

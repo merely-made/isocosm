@@ -1,7 +1,6 @@
 use super::{Shown, build::Tool, palette};
 use crate::{
     UiState,
-    appearance::LookInput,
     scene::TokenBodies,
 };
 use isocosm_core::{TokenId, table_map::Cell};
@@ -101,7 +100,7 @@ impl Pass {
         for person in &self.shown.map.people {
             let Some(at) = person.at.filter(|at| self.shown.seen(*at)) else { continue };
             let id = TokenId(person.body as u32);
-            self.tokens.sync(id, &LookInput::class(super::page::look_of(person)));
+            self.tokens.wear(id, &person.tags, person.appearance.as_ref());
             let body = self.tokens.body(id).0;
             let aabb = body.document.aabb();
             let tall = (aabb.max[1] - aabb.min[1]).max(1) as f32;

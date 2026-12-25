@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 mod build;
 mod fight;
 mod files;
+mod look;
 mod muster;
 mod people;
 pub(super) mod results;
@@ -24,8 +25,6 @@ pub use story::StoryUi;
 
 pub(crate) const SIDE_W: f32 = 288.;
 pub(crate) const TOP_H: f32 = 40.;
-pub(crate) const LOOKS: [&str; 8] =
-    ["traveler", "hero", "knight", "scavenger", "goblin", "orc", "skeleton", "wolf"];
 
 pub(crate) const CSS: &str = r#"
 .map-top { position: absolute; left: 0; top: 0; right: 0; height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background-color: #1b1e27; border-bottom: 1px solid #2c3347; }
@@ -49,6 +48,9 @@ pub(crate) const CSS: &str = r#"
 .map-swatch { display: flex; align-items: center; gap: 6px; width: 122px; box-sizing: border-box; font-size: 12px; color: #cfd3dd; padding: 4px 6px; border: 1px solid #232734; border-radius: 3px; cursor: pointer; }
 .map-swatch-on { border-color: #d6b36a; color: #fff; background-color: #232734; }
 .map-chip { width: 16px; height: 16px; border-radius: 2px; border: 1px solid #0c0e13; }
+.map-look { width: 96px; height: 120px; background-color: #14161c; background-position: center; background-repeat: no-repeat; background-size: contain; image-rendering: pixelated; border: 1px solid #2c3347; border-radius: 3px; }
+.map-colour { width: 22px; height: 22px; padding: 0; border: 2px solid #0c0e13; border-radius: 3px; cursor: pointer; }
+.map-colour-on { border-color: #d6b36a; }
 .map-person { display: block; width: 100%; box-sizing: border-box; text-align: left; font-size: 13px; color: #cfd3dd; padding: 6px 8px; border: 1px solid #2c3347; border-radius: 3px; margin: 4px 0; cursor: pointer; background-color: #151923; }
 .map-person-on { border-color: #d6b36a; color: #fff; }
 .map-person-sub { font-size: 11px; color: #8a90a0; }
@@ -78,11 +80,6 @@ pub(crate) const CSS: &str = r#"
 .map-fight-left { font-size: 12px; color: #d6b36a; }
 .map-sheet { position: absolute; right: 12px; top: 48px; max-height: 86%; width: 284px; box-sizing: border-box; overflow-y: auto; padding: 10px 12px; background-color: rgba(27,30,39,0.96); border: 1px solid #2c3347; border-radius: 4px; }
 "#;
-
-pub(crate) fn look_of(person: &MapPerson) -> &str {
-    let named = person.tags.iter().find_map(|tag| tag.strip_prefix("look:"));
-    named.filter(|look| LOOKS.contains(look)).unwrap_or(LOOKS[0])
-}
 
 fn button(
     label: impl Into<String>,

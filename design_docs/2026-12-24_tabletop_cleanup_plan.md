@@ -86,7 +86,10 @@ A saved Cosmograph world is a `.cosm` file (1438).
 - 2026-12-24. Building near someone could leave them unable to move: a roof over a standing character changed which clear space their cell belonged to, and the place the game held for them stopped matching. An edit now stands such a character again where they are (`native/map_people.rs`, `keep_standing`), and an undo entry is the edit's own, not the last one written.
 - 2026-12-24. `isocosm-native` did not compile without its `endpoint` feature: `native/map_people.rs` and `native/map_moves.rs` use `isocosm-core`, which was optional. It is a plain dependency now.
 - 2026-12-24. The desktop app subtracted the flat board's 228-pixel side panel from the window's width and the map added it back (`table_map/pointer.rs`). The map takes the window's width.
-- 2026-12-24. The look designer (a layer per slot, colours from swatches) was reachable only from the flat board. Its model is kept (`appearance/creator.rs`, `Library::{slots, choices, swatches, colour}`); a character on the campaign map has one of eight looks until the designer is on the People page. Open.
+- 2026-12-24. The look designer (a layer per slot, colours from swatches) was reachable only from the flat board, and a character on the campaign map had one of eight fixed looks. It is on the People page now. A character's tags are written once in the world, so what was changed from the starting look is a dated record about the character (`native/appearance.rs`), set by `vtt.map-appearance`.
+- 2026-12-25. A map with number keys does not read back inside a flattened or tagged record, which is how the `.isocosm` envelope holds its asset. `TokenAppearance` writes its colour indexes as strings itself (`isocosm-core/src/appearance.rs`).
+- 2026-12-25. A pack's class names a display style, and nothing on the campaign map applies it. Open.
+- 2026-12-25. An item sort's `materials` list was read by nothing; an item's stated material now applies only when its sort lists it.
 
 ## Progress
 
@@ -95,3 +98,4 @@ A saved Cosmograph world is a `.cosm` file (1438).
 - 2026-12-24. K6, the desktop app: the flat board's routing, panels, saves and generators, the earlier session bridge and the self-tests are gone from `isocosm-genet` (24,000 lines to 12,000). `FamilyTable::open` opens a saved campaign; seating a table from a founded world is test code (`bench.rs`).
 - 2026-12-24. K6, the views: `isocosm-views` holds the start screen, the campaign map and its pages, the encounter picture, forms and the stylesheet those use (29,000 lines to 12,000). `UiState` has 20 fields where it had 151. The crate no longer depends on `isocosm-native`, `isonetry`, `cosmograph`, `sceno` or `muniment`.
 - 2026-12-24. K6: `isocosm-graphshell`, whose endpoint served a fixture of the flat board, is removed. The table's cards reach Graphshell through `VttEndpoint` in `isocosm-native`.
+- 2026-12-25. The look designer is on the People page for a new character and for one already on the map; the look is kept by the authority, drawn on the map, written into `.glb` and `.isocosm` files, and copied to a stand-in. The looks offered come from the packs.

@@ -22,6 +22,7 @@ impl UiState {
         read.extend([
             ("revision", shown.cut.1.to_string()),
             ("people", shown.map.people.len().to_string()),
+            ("designed", shown.map.people.iter().filter(|p| p.appearance.is_some()).count().to_string()),
             ("objects", shown.objects.len().to_string()),
             ("blocks", self.table_map.chunks.values().map(|c| c.cells().count()).sum::<usize>().to_string()),
             ("inside", shown.lid.map_or_else(|| "no".into(), |lid| lid.to_string())),

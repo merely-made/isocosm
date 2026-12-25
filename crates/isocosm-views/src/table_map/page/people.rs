@@ -12,7 +12,7 @@ pub(super) fn people(ui: &UiState, shown: &Shown) -> Vec<UiChild> {
         for person in people {
             out.push(entry(ui, shown, person));
             if ui.table_map.selected == Some(person.body) {
-                out.extend(orders(shown, person));
+                out.extend(orders(ui, shown, person));
             }
         }
     };
@@ -125,7 +125,7 @@ fn player_name(shown: &Shown, id: u64) -> String {
     known.map_or_else(|| "another player".to_owned(), |player| player.name.clone())
 }
 
-fn orders(shown: &Shown, person: &MapPerson) -> Vec<UiChild> {
+fn orders(ui: &UiState, shown: &Shown, person: &MapPerson) -> Vec<UiChild> {
     let body = person.body;
     let mine = person.players.contains(&shown.map.me);
     let mut out = Vec::new();
@@ -163,6 +163,9 @@ fn orders(shown: &Shown, person: &MapPerson) -> Vec<UiChild> {
         out.push(ask("Set aside", "vtt.map-set-aside", json!(body)));
     }
     let mut rows = vec![row(out)];
+    if (mine || shown.map.gm) && shown.offers("vtt.map-appearance") {
+        rows.extend(look::worn(ui, person));
+    }
     if mine {
         let lend = json!({ "body": body, "lend": !person.lent });
         rows.push(row(vec![button("A GM may play them too", person.lent, move |ui| {
@@ -244,12 +247,7 @@ pub(super) fn newcomer(ui: &UiState, shown: Option<&Shown>) -> Vec<UiChild> {
             .attr("aria-label", "Name"),
         ) as UiChild,
     ];
-    let looks = LOOKS.iter().enumerate().map(|(index, look)| {
-        button(palette::label(look), ui.table_map.look == index, move |ui| {
-            ui.table_map.look = index;
-        })
-    });
-    out.push(row(looks.collect()));
+    out.extend(look::chosen(ui));
     let mut ends = Vec::new();
     if gm {
         let mine = ui.table_map.mine;

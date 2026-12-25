@@ -53,8 +53,12 @@ people's alone. The GM chooses who may build, and where.
 
 ## People and rules
 
-**People** adds characters and creatures and says who plays them. A character's
-sheet opens beside the map when you pick them. **Make a character** fills it
+**People** adds characters and creatures and says who plays them. Before you
+choose a spot, pick a look to start from; **Body, hair and colours** opens the
+choices that change it. The picture shows the result and **Turn them** shows the
+other sides. **Change how they look** does the same for a character you play, or for
+any character if you are a GM, and the look travels in the character's file. A
+character's sheet opens beside the map when you pick them. **Make a character** fills it
 in from the edition's own choices, **Use a creature** takes one from the
 bestiary, and the sheet's buttons roll its checks, attacks and spells. Every
 roll goes into the table's log.

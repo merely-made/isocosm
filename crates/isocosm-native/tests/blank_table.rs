@@ -49,6 +49,7 @@ fn a_blank_campaign_founds_for_every_bundled_edition_and_holds_a_character() {
             site,
             at,
             player: None,
+            appearance: None,
         };
         let (key, entity, game) =
             create_character(&mut session, sections.remove("vtt").unwrap(), who, &new).unwrap();

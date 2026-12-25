@@ -3,6 +3,7 @@ use crate::{VttActionView, VttCardValue};
 use isocosm_core::table_map::MapRegion;
 
 mod finer;
+mod looks;
 mod walking;
 
 const FLOOR: i64 = 40;
@@ -64,7 +65,7 @@ fn view(revision: u64, blocks: &[(Cell, u16)]) -> VttProjectionView {
     };
     let edits = [
         "build", "paint", "undo", "add", "move", "look", "object", "place", "keep", "land",
-        "water",
+        "water", "appearance",
     ];
     let actions = edits.iter().map(|edit| action(&format!("vtt.map-{edit}"))).collect();
     let mut cards = vec![card("0", MAP_VALUE, serde_json::to_string(&map).unwrap(), actions)];

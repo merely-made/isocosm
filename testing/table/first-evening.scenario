@@ -18,6 +18,19 @@ log the GM adds a hero and a neighbour
 click .map-name-field
 settle 4
 type Wren
+click role:button Hero
+settle 4
+click role:button Body, hair and colours
+settle 6
+click role:button Hair: Hood
+settle 4
+click role:button Skin colour 4
+settle 4
+click role:button Turn them
+settle 6
+capture 02a-a-look-designed
+click role:button Body, hair and colours
+settle 6
 click role:button Choose a spot
 settle 4
 tap 0 0
@@ -33,7 +46,23 @@ tap 6 4
 settle 30
 wait 300
 assert snap people == 2
+assert snap designed == 1
 capture 03-two-people
+
+log Old Tam is dressed again
+click role:button Old Tam
+settle 6
+click role:button Change how they look
+settle 6
+click role:button Body: Robe
+settle 4
+click role:button Hair: Long
+settle 4
+click role:button Keep this look
+settle 30
+wait 300
+assert snap designed == 2
+capture 03a-dressed-again
 
 log building by hand
 click role:button Build

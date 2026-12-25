@@ -11,7 +11,7 @@ use cosmograph::{
     spatial::embodiment::site_window,
 };
 use cosmograph_overlay::{OrdinaryAccess, Seat};
-use isocosm_core::table_story::NAME_LIMIT;
+use isocosm_core::{TokenAppearance, table_story::NAME_LIMIT};
 use isometer_space::places::PlaceId;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -110,6 +110,8 @@ pub struct NewCharacter {
     pub at: [i64; 3],
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub player: Option<Id>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<TokenAppearance>,
 }
 
 pub fn free_key(session: &Session, name: &str) -> Key {
@@ -283,6 +285,9 @@ pub fn create_character_as(
     super::movement::current_access(session, access)?;
     super::seats::require_held(&game, access)?;
     let name = named(&new.name)?;
+    if let Some(appearance) = &new.appearance {
+        appearance.check()?;
+    }
     let held = GameBindings::decode(&game)?;
     may_add(session, &held, access, new)?;
     in_region(session, new.at)?;
@@ -362,6 +367,10 @@ pub fn create_character_as(
     }
     bindings.validate(&candidate)?;
     let game = bindings.encode()?;
+    if let Some(appearance) = &new.appearance {
+        let by = access.participant.0;
+        super::Appearances::read(&candidate)?.set(&mut candidate, entity, by, appearance)?;
+    }
     *session = candidate;
     Ok((key, entity, game))
 }
@@ -372,6 +381,8 @@ pub struct JoinMap {
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub look: Option<Key>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<TokenAppearance>,
 }
 
 pub(crate) fn arrivals(
@@ -437,6 +448,7 @@ pub fn join_map(
         site: 0,
         at: [0; 3],
         player: Some(access.participant.0),
+        appearance: input.appearance.clone(),
     };
     arrive(session, game, access, &new)
 }

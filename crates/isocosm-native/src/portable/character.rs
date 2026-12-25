@@ -153,6 +153,7 @@ pub(super) fn gather(
         .as_ref()
         .map(|a| a.tags.clone())
         .unwrap_or_default();
+    let appearance = native::Appearances::read(session)?.of(body).cloned();
     if !mine {
         tags.retain(|tag| tag.starts_with(LOOK));
         let public = Kept {
@@ -164,6 +165,7 @@ pub(super) fn gather(
             id: kept.id,
             name,
             tags,
+            appearance,
             chronicle,
             ..CharacterFile::default()
         });
@@ -192,6 +194,7 @@ pub(super) fn gather(
         id: kept.id.clone(),
         name,
         tags,
+        appearance,
         body: Some(shape),
         sheet,
         inventory: state.as_ref().and_then(|state| carried_items(state, token)),
@@ -367,6 +370,7 @@ fn create(
             site,
             at,
             player: (!cx.gm()).then(|| cx.me()),
+            appearance: file.appearance.clone(),
         };
         match native::create_character_as(session, game.clone(), cx.access, &new, shape.clone()) {
             Ok((key, entity, game)) => {
@@ -389,6 +393,7 @@ fn sound(file: &CharacterFile) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, ':' | '-' | '_'))
         && file.tags.len() <= 32
         && file.tags.iter().all(|tag| tag.len() <= 128)
+        && file.appearance.as_ref().is_none_or(|look| look.check().is_ok())
         && file.bonds.len() <= MOST_ENTRIES
         && file
             .bonds
@@ -461,6 +466,9 @@ pub(super) fn admit(
             of: entity,
             name: file.name.trim().to_owned(),
         })?;
+    }
+    if let (Some(_), Some(appearance)) = (&update, &file.appearance) {
+        native::Appearances::read(session)?.set(session, entity, cx.me(), appearance)?;
     }
     let held = update.is_some() && !cx.gm();
     let mut change = Waiting::default();

@@ -1,7 +1,7 @@
 use super::{Act, Built, VttEndpoint};
 use crate::native::{
-    self, AnswerAsk, AssignCharacter, EditInput, GameBindings, JoinMap, LendCharacter, MoveCharacter,
-    NewCharacter, TableEdit,
+    self, AnswerAsk, AssignCharacter, CharacterAppearance, EditInput, GameBindings, JoinMap,
+    LendCharacter, MoveCharacter, NewCharacter, TableEdit,
 };
 use std::rc::Rc;
 use chirograph::IntentEffect;
@@ -34,7 +34,7 @@ mod works;
 
 pub(crate) use files::{AREA_SIDE, Cells, glimpses, region, solid, stamp};
 pub(crate) use ground::Cached;
-pub use works::{Keep, Land, ObjectChange, ObjectEdit, Place, Placing, Sculpt, Water};
+pub use works::{Keep, Land, ObjectChange, ObjectEdit, Place, Placing, Sculpt, ShareCopy, Water};
 
 pub(crate) const HEAD: &str = "map";
 const DOMAIN: IntentEffect = IntentEffect::DomainTruth;
@@ -65,13 +65,6 @@ pub struct Builder {
     pub site: Option<Id>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ShareCopy {
-    pub name: String,
-    pub shared: bool,
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Edit {
     Look,
@@ -86,6 +79,7 @@ pub(crate) enum Edit {
     Assign,
     Answer,
     Lend,
+    Appearance,
     Builder,
     Object,
     Place,
@@ -96,7 +90,7 @@ pub(crate) enum Edit {
     Water,
 }
 
-const EDITS: [(Edit, &str, &str, &str); 20] = [
+const EDITS: [(Edit, &str, &str, &str); 21] = [
     (Edit::Look, "vtt.map-look", "Look elsewhere", OBJECT),
     (Edit::Build, "vtt.map-build", "Build", OBJECT),
     (Edit::Paint, "vtt.map-paint", "Paint", OBJECT),
@@ -109,6 +103,7 @@ const EDITS: [(Edit, &str, &str, &str); 20] = [
     (Edit::Assign, "vtt.map-assign", "Hand to a player", OBJECT),
     (Edit::Answer, "vtt.map-answer", "Answer a request for a character", OBJECT),
     (Edit::Lend, "vtt.map-lend", "Let a GM play your character", OBJECT),
+    (Edit::Appearance, "vtt.map-appearance", "Change how a character looks", OBJECT),
     (Edit::Builder, "vtt.map-builder", "Let a player build", OBJECT),
     (Edit::Object, "vtt.map-object", "Change an object", OBJECT),
     (Edit::Place, "vtt.map-place", "Put something down", OBJECT),
@@ -134,6 +129,7 @@ pub(crate) fn payload(intent: &str, json: &[u8]) -> Option<Result<Vec<u8>, Strin
         Edit::Assign => typed::<AssignCharacter>(json),
         Edit::Answer => typed::<AnswerAsk>(json),
         Edit::Lend => typed::<LendCharacter>(json),
+        Edit::Appearance => typed::<CharacterAppearance>(json),
         Edit::Builder => typed::<Builder>(json),
         Edit::Object => typed::<ObjectEdit>(json),
         Edit::Place => typed::<Place>(json),
@@ -243,6 +239,9 @@ pub(crate) fn act(endpoint: &mut VttEndpoint, edit: Edit, payload: &[u8]) -> Res
             },
             Edit::Lend => {
                 native::lend_character(session, &game, access, &read(payload)?)?;
+            },
+            Edit::Appearance => {
+                native::set_appearance(session, &game, access, &read(payload)?)?;
             },
             Edit::Look | Edit::Builder => return Err("unknown map action".into()),
         }
@@ -585,7 +584,7 @@ fn offer(
             Edit::Redo => build && redo.is_some(),
             Edit::Builder | Edit::Share => gm,
             Edit::Add | Edit::Move | Edit::SetAside | Edit::Assign | Edit::Answer | Edit::Lend
-            | Edit::Object => !observer,
+            | Edit::Appearance | Edit::Object => !observer,
         };
         if open {
             item.actions.push(action(id, label, "", schema, DOMAIN));

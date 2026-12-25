@@ -205,8 +205,10 @@ impl UiState {
     fn new_person(&mut self, site: u64, at: Cell, gm: Option<u64>) -> serde_json::Value {
         let name = self.table_map.name.text().trim().to_owned();
         self.table_map.name = Default::default();
-        let look = page::LOOKS[self.table_map.look % page::LOOKS.len()];
-        let mut tags = vec![format!("look:{look}")];
+        let look = self.table_map.look.clone();
+        self.table_map.look = crate::appearance::LookDraft::new(&look.sprite);
+        let appearance = look.chosen();
+        let mut tags = vec![format!("{}{}", crate::appearance::LOOK_TAG, look.sprite)];
         let me = self.table_map.shown.as_ref().map(|shown| shown.map.me);
         let player = match gm {
             Some(me) => self.table_map.mine.then_some(me),
@@ -216,7 +218,8 @@ impl UiState {
             tags.push("player-character".into());
         }
         serde_json::json!({
-            "name": name, "tags": tags, "site": site, "at": at, "player": player
+            "name": name, "tags": tags, "site": site, "at": at, "player": player,
+            "appearance": appearance,
         })
     }
 
@@ -235,9 +238,13 @@ impl UiState {
             self.status = "Give them a name first.".into();
             return;
         }
-        let look = page::LOOKS[self.table_map.look % page::LOOKS.len()];
+        let look = self.table_map.look.clone();
+        self.table_map.look = crate::appearance::LookDraft::new(&look.sprite);
+        let joining = serde_json::json!({
+            "name": name, "look": look.sprite, "appearance": look.chosen(),
+        });
         self.table_map.name = Default::default();
-        self.request_map("vtt.map-join", serde_json::json!({ "name": name, "look": look }));
+        self.request_map("vtt.map-join", joining);
     }
 
     pub fn map_name_entered(&mut self) {

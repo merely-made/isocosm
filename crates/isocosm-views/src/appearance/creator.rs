@@ -4,36 +4,42 @@ use std::rc::Rc;
 
 use isometer_mesh::bake::{BakeParams, bake_facing};
 use isocosm_campaign::{PackPin, bundled_pack};
-use isocosm_core::{Facing, TokenAppearance, TokenId};
+use isocosm_core::TokenAppearance;
 
 use super::{Library, LookInput};
 
+const FRONT: u8 = 2;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct LookDraft {
-    pub(crate) token: Option<TokenId>,
     pub(crate) sprite: String,
     pub(crate) appearance: TokenAppearance,
-    pub(crate) items: Vec<super::ItemLook>,
-    pub(crate) facing: Facing,
+    pub(crate) facing: u8,
 }
 
 impl LookDraft {
     pub(crate) fn new(sprite: &str) -> Self {
+        Self::worn(sprite, None)
+    }
+
+    pub(crate) fn worn(sprite: &str, appearance: Option<&TokenAppearance>) -> Self {
         Self {
-            token: None,
             sprite: sprite.to_owned(),
-            appearance: TokenAppearance::default(),
-            items: Vec::new(),
-            facing: Facing::South,
+            appearance: appearance.cloned().unwrap_or_default(),
+            facing: FRONT,
         }
     }
 
     pub(crate) fn input(&self) -> LookInput {
         LookInput {
             sprite: self.sprite.clone(),
-            appearance: (!self.appearance.is_empty()).then(|| self.appearance.clone()),
-            items: self.items.clone(),
+            appearance: self.chosen(),
+            items: Vec::new(),
         }
+    }
+
+    pub(crate) fn chosen(&self) -> Option<TokenAppearance> {
+        (!self.appearance.is_empty()).then(|| self.appearance.clone())
     }
 
     pub(crate) fn set_layer(&mut self, library: &Library, slot: &str, layer: &str) {
@@ -53,21 +59,7 @@ impl LookDraft {
     }
 
     pub(crate) fn turn(&mut self) {
-        self.facing = match self.facing {
-            Facing::South => Facing::East,
-            Facing::East => Facing::North,
-            Facing::North => Facing::West,
-            Facing::West => Facing::South,
-        };
-    }
-}
-
-pub(crate) fn bake_facing_of(facing: Facing) -> u8 {
-    match facing {
-        Facing::North => 0,
-        Facing::East => 1,
-        Facing::South => 2,
-        Facing::West => 3,
+        self.facing = (self.facing + 1) % 4;
     }
 }
 
@@ -116,9 +108,8 @@ impl Bakes {
         if resolved.voxels.filled() == 0 {
             return None;
         }
-        let facing = bake_facing_of(Facing::South);
         let uri: Rc<str> =
-            bake_facing(&resolved.voxels, &resolved.palette, facing, params).to_png_data_uri().into();
+            bake_facing(&resolved.voxels, &resolved.palette, FRONT, params).to_png_data_uri().into();
         let mut held = self.items.borrow_mut();
         if held.len() > 512 {
             held.clear();
