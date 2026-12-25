@@ -34,10 +34,10 @@ three design docs that cite it. The record holds the words.
 | 158 | A mind's mood is fed by what it remembers, needs and lives through; personality traits are an inheritable, developable class of traits of their own. | none |
 | 159 | Mood is read on demand from its sources; strain is a kept level that builds while mood stays low and eases with rest or relief. | none |
 | 160 | Personality traits are discrete features grown on top of the five-factor continuous temperament, their seeds drawn from the factors. | none |
-| 165 | A culture is read from its people, with no state of its own, and named when noted. | none |
+| 165 | A culture is read from its people, with no state of its own, and named when noted. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 166 | Languages divide: understanding needs a shared tongue learned like a skill, and interpreters matter. | none |
-| 170 | Art and ritual are crafts, and any craft or pursuit can be politicized or ritualized. | none |
-| 171 | Technology is both a world's generated tree and what is known, read from minds and bearers; an unheld technique is lost and can be refound. | none |
+| 170 | Art and ritual are crafts, and any craft or pursuit can be politicized or ritualized. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 171 | Technology is both a world's generated tree and what is known, read from minds and bearers; an unheld technique is lost and can be refound. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 218 | Each reading's bound and the competition's definition move into the world's rules now. | none |
 | 270 | The flow record (per-tick matter receipts) is buffered outside the state hash. | none |
 | 320 | The sim core keeps its observation hook, Simulation::watch. | [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
@@ -124,10 +124,10 @@ three design docs that cite it. The record holds the words.
 | 162 | Breaking does not spread; each mind breaks alone and a riot is many minds breaking for the same reasons. | none |
 | 163 | Whether a break goes down or up turns on traits, the moment, and seeded chance. | none |
 | 164 | What a mind can bear is set by its traits, its support, and what it has been through. | none |
-| 167 | Tongues and cultures descend like lineages, splitting into dialects when speakers part and drifting over deep time. | none |
+| 167 | Tongues and cultures descend like lineages, splitting into dialects when speakers part and drifting over deep time. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 168 | Names come from the tongue, from tales, and from the namer. | none |
-| 169 | Culture spreads by contact, prestige and imposition, and drifts apart out of touch. | none |
-| 173 | Invention is driven by need, contact, temperament and mastery. | none |
+| 169 | Culture spreads by contact, prestige and imposition, and drifts apart out of touch. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 173 | Invention is driven by need, contact, temperament and mastery. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 206 | When food is short, the sim resolves the crowd's choices in pairwise encounters: contesters take from yielders, sharers split, two contesters size up by reserve. (amended by 217) | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 207 | The crowd runner keeps a histogram of exact states, with random count draws; the pairing draw is the only approximation. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
 | 208 | What later processes read is the rules' own thresholds, read mechanically from the process definitions, plus a distribution per field for anything inspection shows. | none |
@@ -692,6 +692,12 @@ three design docs that cite it. The record holds the words.
 | 1431 | Fit optional kinds, ranges and proportions to local support. Preserve the seed, geography, requirements and explicit settings. Explain conflicts. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1440 | Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest. | [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [DOC README](../eponym/design_docs/DOC_README.md) |
 | 1441 | Accept generated founding facts or run a settlement history. Keep the two origins distinct. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1446 | Grow exterior forms within authored families. Express proportion, rhythm and composition in the rules. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1447 | Grow the footprint or fit a supplied silhouette with its locked edges and gaps intact. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1448 | Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1449 | Grow by individual works or by a plan. An authorized community or builder can reserve ground ahead of construction. | [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1450 | Actual traffic can wear a path and disuse can erase it. Improvements require work. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1451 | Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 

@@ -16021,6 +16021,42 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on 63, 67, 1443, 1444, processes.12, processes.19, record.3 · plans everyday-life, eponym-overlay · summary Direct asks, reports and public calls travel in the world and can carry different terms.
 
+1446. **Grow building shells within authored families of form.**
+      2026-12-24. On combining constrained generation with authored composition, Mark: "yeah, 1+3. let's flesh out the shape vocabulary and form grammars." He narrowed the subject: "i was just talking about the buildings shell, not the interior" and "the most promising thing is probably the growth grammar..."
+      Outcome: new, World 12. Authors can express related forms, including their proportions, rhythms and composition. Generate fitting variations by growth. This concerns the shell. A growth rule does not choose a room plan. The evaluator, measures of fit and possible placement editor are design proposals.
+
+      Links: area World generation · draws on 405, 407, 1202, bodies.6, world.11 · plans functional-generation, sim, isometer-landscape · summary Grow exterior forms within authored families. Express proportion, rhythm and composition in the rules.
+
+1447. **Grow a footprint or fit a supplied outline.**
+      2026-12-24. Asked whether to allow both directions, grow only within a limit or always begin with an outline, Mark: "(Recommended) Both. Let the grammar grow a footprint, or accept a supplied silhouette and preserve its locked edges and gaps."
+      Outcome: refines World 12. A supplied footprint can constrain the result itself. A buildable area alone cannot express this. Preserve locks on refitting and expose a conflict when they cannot be met.
+
+      Links: area World generation · draws on 1439, 1446, world.12 · plans functional-generation, sim, tabletop-application · summary Grow the footprint or fit a supplied silhouette with its locked edges and gaps intact.
+
+1448. **Use the same growth rules for additions, with real work in play.**
+      2026-12-24. Asked whether to reuse the rules, allow only independent pieces later or require a sequence of construction events even at founding, Mark: "(Recommended) Yes. Use the rules for both initial form and later additions, with actual building work required during simulated play."
+      Outcome: refines World 12 and applies 1439 and 1441. A later proposal begins from the surviving work and respects changes since placement. During simulation an accepted design does not stand in for its construction. The order of growth decisions is not evidence of a lived history.
+
+      Links: area World generation · draws on 1439, 1441, 1446, 1447, world.5, world.12 · plans functional-generation, sim, tabletop-application · summary Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known.
+
+1449. **Settlements can grow piecemeal or by deliberate plans.**
+      2026-12-24. Mill Ford has two named routes and four plots at the ford. Asked whether to allow advance reservations, leave all ground open until individual projects or impose a common plan on every settlement, Mark: "(Recommended) Allow both piecemeal growth and deliberate plans. A community or builder with the right to do so can reserve ground before construction."
+      Outcome: refines World 12. Planned and individual work can meet in the same place. Distinguish a layout being tried from an authorized reservation and from completed work. An unbuilt street can constrain the next builder without yet providing passage.
+
+      Links: area World generation · draws on 63, 1441, 1446, 1448, processes.12, world.3, world.10, world.12 · plans sim, functional-generation, tabletop-application · summary Grow by individual works or by a plan. An authorized community or builder can reserve ground ahead of construction.
+
+1450. **Traffic can wear paths that fade with disuse.**
+      2026-12-24. A learned journey is distinct from physical passage. Asked whether journeys can change the ground, should only suggest routes to builders or have no part in forming streets, Mark: "(Recommended) Let repeated traffic wear paths where the ground permits, and let them fade. Deliberately improved roads still require work."
+      Outcome: refines World 12 and applies World 7. Repeated use can modify the going without a project. A learned way, a worn trail, a right to cross and improvements can each persist without the others. An intended journey does not wear the ground.
+
+      Links: area World generation · draws on 696, 702, 1291, 1410, 1448, 1449, processes.16, world.7, world.12 · plans sim, isometer-landscape, daily-settlement · summary Actual traffic can wear a path and disuse can erase it. Improvements require work.
+
+1451. **Neighbours can borrow forms without sharing a plan.**
+      2026-12-24. Asked whether three houses on one frontage borrow locally, are composed together regardless of their builders or draw independently unless planned together, Mark: "(Recommended) Let ordinary neighbours borrow from each other. Reserve exact coordination for a shared design, custom or actual building rule."
+      Outcome: refines World 12. Ordinary resemblance can arise through available examples and techniques. A coordinated row has a source for the dimensions or details it shares. Fitting many shells at once does not itself entitle the generator to coordinate their appearance.
+
+      Links: area World generation · draws on 1446, 1447, 1449, processes.13, processes.14, world.12 · plans sim, functional-generation, tabletop-application · summary Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
