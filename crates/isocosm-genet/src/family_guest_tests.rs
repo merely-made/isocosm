@@ -91,7 +91,7 @@ mod handoff;
 
 #[test]
 fn ordinary_guest_follows_seat_changes_and_acts_without_receiving_a_replica() {
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let handoff = handoff();
     let owner = Arc::new(InMemoryProvider::from_seed([41; 32]));
     let player = InMemoryProvider::from_seed([42; 32]);
@@ -197,7 +197,7 @@ fn ordinary_guest_follows_seat_changes_and_acts_without_receiving_a_replica() {
 
 #[test]
 fn explicitly_granted_replica_follows_the_signed_world_only_when_requested() {
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let handoff = handoff();
     let owner = InMemoryProvider::from_seed([51; 32]);
     let player = Arc::new(InMemoryProvider::from_seed([52; 32]));

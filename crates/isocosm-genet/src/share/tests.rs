@@ -251,7 +251,7 @@ fn opening_the_table_leaves_a_run_out_invitation_run_out() {
     let root = scratch("expired");
     let owner = memory(81);
     let friend = memory(82);
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let hosting = Hosting {
         folder: host::folder(&root, &table),
         way: ShareWay::ThisNetwork,
@@ -280,7 +280,7 @@ fn removing_a_friend_while_closed_takes_their_files_away() {
     let root = scratch("closed");
     let owner = memory(83);
     let friend = memory(84);
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let hosting = Hosting {
         folder: host::folder(&root, &table),
         way: ShareWay::ThisNetwork,
@@ -337,7 +337,7 @@ fn opening_and_joining_do_not_wait_for_the_connection() {
     let root = scratch("connecting");
     let owner = memory(89);
     let friend = memory(90);
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let hosting = Hosting {
         folder: host::folder(&root, &table),
         way: ShareWay::ThisNetwork,

@@ -90,7 +90,7 @@ fn full_refetch_bytes(folder: &std::path::Path) -> usize {
 }
 
 fn sit_down(seed: u8, folder: &std::path::Path, host_reach: Reach, guest_reach: Reach) -> Sitting {
-    let table = crate::campaign_store::bench_family_table();
+    let table = crate::bench::bench_family_table();
     sit_at(table, seed, folder, host_reach, guest_reach)
 }
 

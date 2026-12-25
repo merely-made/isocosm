@@ -16,7 +16,7 @@ fn principal(subject: [u8; 32], table: &FamilyTable) -> notochord::AdmittedPrinc
 
 #[test]
 fn an_admitted_transport_cannot_open_a_saved_seat_without_its_table_grant() {
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let owner = InMemoryProvider::from_seed([35; 32]);
     let guest = InMemoryProvider::from_seed([36; 32]);
     let contact = Contact::create(&guest, &TERMS).unwrap();
@@ -117,7 +117,7 @@ fn a_signed_successor_requires_the_last_record_and_the_right_holder_and_seat() {
         std::env::temp_dir().join(format!("isocosm-successor-{}-{now}", std::process::id()));
     std::fs::create_dir(&folder).unwrap();
     let old_path = folder.join("original.cosm");
-    let (mut table, _) = crate::campaign_store::bench_family_table_at(
+    let (mut table, _) = crate::bench::bench_family_table_at(
         isocosm_native::founding::default_edition(),
         None,
         Some(&old_path),
@@ -273,7 +273,7 @@ fn a_signed_successor_requires_the_last_record_and_the_right_holder_and_seat() {
 
 #[test]
 fn an_owner_selected_player_binding_is_exclusive_and_cannot_replace_a_saved_seat() {
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let owner = InMemoryProvider::from_seed([21; 32]);
     let guest = Contact::create(&InMemoryProvider::from_seed([22; 32]), &TERMS).unwrap();
     let used = table.access.peers[0].participant;
@@ -327,7 +327,7 @@ fn an_owner_selected_player_binding_is_exclusive_and_cannot_replace_a_saved_seat
 
 #[test]
 fn a_seat_without_a_saved_vtt_window_attaches_once_and_restores_its_handle() {
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let owner = InMemoryProvider::from_seed([61; 32]);
     let guest = InMemoryProvider::from_seed([62; 32]);
     let (_, participant) = table
@@ -364,7 +364,7 @@ fn a_seat_without_a_saved_vtt_window_attaches_once_and_restores_its_handle() {
 
 #[test]
 fn an_invited_guest_is_admitted_as_the_participant_its_invitation_bound() {
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let owner = InMemoryProvider::from_seed([31; 32]);
     let guest = InMemoryProvider::from_seed([32; 32]);
     let stranger = InMemoryProvider::from_seed([33; 32]);

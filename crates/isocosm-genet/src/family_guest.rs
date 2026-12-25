@@ -14,7 +14,7 @@ use isonetry::family_network::{
     FamilyCheckpointDescriptor, FamilyRecordAccess, FamilyReplicaNetwork,
     handoff::{HandoffRequest, SignedHandoff},
     invited,
-    reach::{self, CardAddress, Reach, TableCarrier, TableStream, Traffic},
+    reach::{self, CardAddress, Reach, TableCarrier, TableStream},
 };
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
@@ -27,7 +27,8 @@ mod worker;
 
 type Records = FamilyReplicaNetwork<muniment::MemoryBackend>;
 type CarrierSlot = Arc<Mutex<Option<TableCarrier>>>;
-type Meters = Arc<Mutex<Vec<Arc<Traffic>>>>;
+#[cfg(test)]
+type Meters = Arc<Mutex<Vec<Arc<isonetry::family_network::reach::Traffic>>>>;
 
 enum Command {
     Invoke(VttActionRequest),
@@ -59,6 +60,7 @@ pub(crate) struct FamilyGuest {
     runtime: tokio::runtime::Runtime,
     commands: command::UnboundedSender<Command>,
     carrier: CarrierSlot,
+    #[cfg(test)]
     meters: Meters,
     #[cfg(test)]
     reach: Reach,
@@ -208,6 +210,7 @@ impl FamilyGuest {
             _ => None,
         };
         let carrier: CarrierSlot = Arc::new(Mutex::new(carrier));
+        #[cfg(test)]
         let meters = Meters::default();
         let (commands, command_rx) = command::unbounded_channel();
         let (event_tx, events) = mpsc::channel();
@@ -229,6 +232,7 @@ impl FamilyGuest {
             author_topic: authoring.as_ref().map(AuthoringPort::topic),
             peer: contact.peer(),
             carrier: Arc::clone(&carrier),
+            #[cfg(test)]
             meters: Arc::clone(&meters),
         };
         let worker = std::thread::Builder::new()
@@ -249,6 +253,7 @@ impl FamilyGuest {
                 commands,
                 events,
                 carrier,
+                #[cfg(test)]
                 meters,
                 #[cfg(test)]
                 reach: reach_started,
@@ -276,6 +281,7 @@ impl FamilyGuest {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn bytes_moved(&self) -> u64 {
         self.meters
             .lock()
@@ -372,6 +378,7 @@ impl FamilyGuest {
         self.authoring.as_mut().and_then(AuthoringPort::take_drafts)
     }
 
+    #[cfg(test)]
     pub(crate) fn sequence(&self) -> Option<u64> {
         self.replica.as_ref().map(FamilyReplica::sequence)
     }
@@ -450,6 +457,7 @@ impl FamilyGuest {
         self.peer
     }
 
+    #[cfg(test)]
     pub(crate) fn close(self) {
         self.stopping()();
     }

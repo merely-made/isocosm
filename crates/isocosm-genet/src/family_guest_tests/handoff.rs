@@ -12,7 +12,7 @@ fn willing_replica_reuses_its_carrier_and_live_and_offline_players_rejoin() {
     }
     let path = root.join("old.cosm");
     let successor_path = root.join("new.cosm");
-    let (mut table, _) = crate::campaign_store::bench_family_table_at(
+    let (mut table, _) = crate::bench::bench_family_table_at(
         isocosm_native::founding::default_edition(),
         None,
         Some(&path),

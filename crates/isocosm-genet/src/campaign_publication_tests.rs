@@ -75,7 +75,7 @@ store = "authors.redb"
     let handoff = root.join("handoff");
     let ledger = root.join("table.cosm");
     let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-    let (mut table, _) = crate::campaign_store::bench_family_table_at(
+    let (mut table, _) = crate::bench::bench_family_table_at(
         isocosm_native::founding::default_edition(),
         None,
         Some(&ledger),
@@ -184,7 +184,7 @@ store = "authors.redb"
     host.close();
     drop(table);
 
-    let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+    let mut table = FamilyTable::open(&ledger).unwrap();
     assert!(
         label(&table.projections().unwrap()),
         "the accepted baseline did not survive reopening"
@@ -351,13 +351,13 @@ store = "authors.redb"
     .unwrap();
     let handoff = path.join("handoff");
     let ledger = path.join("table.cosm");
-    let (table, _) = crate::campaign_store::bench_family_table_at(
+    let (table, _) = crate::bench::bench_family_table_at(
         isocosm_native::founding::default_edition(),
         None,
         Some(&ledger),
     );
     drop(table);
-    let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+    let mut table = FamilyTable::open(&ledger).unwrap();
     let revision = table.revision().unwrap();
     let before = table.sequence();
     let review = path.join("binding.toml");

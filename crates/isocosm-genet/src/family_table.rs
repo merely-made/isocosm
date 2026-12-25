@@ -10,11 +10,11 @@ use cosmograph_host::world::World;
 use cosmograph_overlay::{ParticipantHandle, Seat};
 use graphshell_endpoint::{IntentSink, PresentationSource, ProjectionCatalog, ProjectionSource};
 use isocosm_native::VttEndpoint;
-use isocosm_native::founding::{Content, GenerationOrigin, NativeWorld};
+use isocosm_native::founding::{Content, GenerationOrigin};
 use isocosm_views::{
     VttActionRequest, VttActionView, VttCardValue, VttCardView, VttProjectionView,
 };
-use isonetry::family::{AcceptedRecord, FamilyHost, FamilyLedgerLimits, FamilyLimits, SessionId};
+use isonetry::family::{FamilyHost, FamilyLedgerLimits, FamilyLimits, SessionId};
 use isonetry::family_network::{
     AdmittedEndpointRequest, AdmittedRequestPump, AuthenticatedPeerKey, BridgeEndpoint,
     EndpointAnswer, EndpointBridgeLimits, EndpointCall,
@@ -61,8 +61,6 @@ pub(crate) struct FamilyTable {
     host: FamilyHost,
     endpoint: VttEndpoint,
     local_invited_peer: Option<[u8; 32]>,
-    content: Content,
-    origin: Option<GenerationOrigin>,
     access: TableAccess,
     durable: bool,
     founded_here: bool,
@@ -78,68 +76,46 @@ pub(crate) struct FamilyTable {
 }
 
 impl FamilyTable {
-    pub(crate) fn open(
-        initial: Option<&NativeWorld>,
-        native_table: Option<&isonetry::NativeTable>,
+    pub(crate) fn open(path: &Path) -> Result<Self, String> {
+        if !path.exists() {
+            return Err("no campaign is saved there".into());
+        }
+        let limits = (FamilyLimits::default(), FamilyLedgerLimits::default());
+        let host = FamilyHost::resume_file(path, Execution::Grouped, limits.0, limits.1)?;
+        let mut table = Self::from_host(host, true, true, None)?;
+        table.ledger = Some(path.to_path_buf());
+        Ok(table)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn seated(
+        initial: &isocosm_native::founding::NativeWorld,
+        seats: &isonetry::NativeTable,
         ledger_path: Option<&Path>,
     ) -> Result<Self, String> {
-        let durable = ledger_path.is_some();
-        let resumed = ledger_path.is_some_and(|path| path.exists());
-        let host = match ledger_path {
-            Some(path) if path.exists() => FamilyHost::resume_file(
-                path,
-                Execution::Grouped,
-                FamilyLimits::default(),
-                FamilyLedgerLimits::default(),
-            )?,
-            path => {
-                let initial = initial.ok_or(
-                    "this table has no accepted native world; family hosting requires a native campaign",
-                )?;
-                let campaign = initial
-                    .load(Execution::Grouped)
-                    .map_err(|error| error.to_string())?;
-                let saved = campaign.save();
-                let metadata = CampaignMetadata {
-                    content: saved.content,
-                    origin: saved.origin,
-                };
-                let table = native_table
-                    .ok_or("family hosting requires explicit native table participant bindings")?;
-                let access = TableAccess {
-                    host_participant: table.host_participant,
-                    peers: table.peers.clone(),
-                    invitations: Vec::new(),
-                };
-                let mut sections = BTreeMap::new();
-                sections.insert(VTT_SECTION.to_owned(), table.game.clone());
-                sections.insert(
-                    ACCESS_SECTION.to_owned(),
-                    serde_json::to_vec(&access).map_err(|error| error.to_string())?,
-                );
-                sections.insert(
-                    CAMPAIGN_SECTION.to_owned(),
-                    serde_json::to_vec(&metadata).map_err(|error| error.to_string())?,
-                );
-                let world = World::with_sections(
-                    Session::load(saved.native, Execution::Grouped)?,
-                    sections,
-                );
-                let session = family_session_id(&campaign.save().native)?;
-                match path {
-                    Some(path) => FamilyHost::create_file(
-                        path,
-                        session,
-                        world,
-                        FamilyLimits::default(),
-                        FamilyLedgerLimits::default(),
-                    )?,
-                    None => FamilyHost::new(session, world)?,
-                }
-            },
+        if let Some(path) = ledger_path.filter(|path| path.exists()) {
+            return Self::open(path);
+        }
+        let campaign = initial.load(Execution::Grouped).map_err(|error| error.to_string())?;
+        let saved = campaign.save();
+        let metadata = CampaignMetadata { content: saved.content, origin: saved.origin };
+        let access = TableAccess {
+            host_participant: seats.host_participant,
+            peers: seats.peers.clone(),
+            invitations: Vec::new(),
         };
-
-        let mut table = Self::from_host(host, native_table, durable, resumed, None)?;
+        let mut sections = BTreeMap::new();
+        sections.insert(VTT_SECTION.to_owned(), seats.game.clone());
+        sections.insert(ACCESS_SECTION.to_owned(), serde_json::to_vec(&access).unwrap());
+        sections.insert(CAMPAIGN_SECTION.to_owned(), serde_json::to_vec(&metadata).unwrap());
+        let world = World::with_sections(Session::load(saved.native, Execution::Grouped)?, sections);
+        let session = family_session_id(&campaign.save().native)?;
+        let limits = (FamilyLimits::default(), FamilyLedgerLimits::default());
+        let host = match ledger_path {
+            Some(path) => FamilyHost::create_file(path, session, world, limits.0, limits.1)?,
+            None => FamilyHost::new(session, world)?,
+        };
+        let mut table = Self::from_host(host, ledger_path.is_some(), false, None)?;
         table.ledger = ledger_path.map(Path::to_path_buf);
         Ok(table)
     }
@@ -173,7 +149,7 @@ impl FamilyTable {
         }
         let limits = (FamilyLimits::default(), FamilyLedgerLimits::default());
         let host = FamilyHost::create_file(path, session, world, limits.0, limits.1)?;
-        let mut table = Self::from_host(host, None, true, false, None)?;
+        let mut table = Self::from_host(host, true, false, None)?;
         table.ledger = Some(path.to_path_buf());
         Ok(table)
     }
@@ -183,18 +159,17 @@ impl FamilyTable {
     }
 
     pub(super) fn successor(host: FamilyHost, peer: [u8; 32]) -> Result<Self, String> {
-        Self::from_host(host, None, true, true, Some(peer))
+        Self::from_host(host, true, true, Some(peer))
     }
 
     fn from_host(
         host: FamilyHost,
-        native_table: Option<&isonetry::NativeTable>,
         durable: bool,
         resumed: bool,
         successor: Option<[u8; 32]>,
     ) -> Result<Self, String> {
-        let (metadata, access) = host.read(|session, sections| {
-            let metadata = sections
+        let access = host.read(|session, sections| {
+            sections
                 .get(CAMPAIGN_SECTION)
                 .ok_or_else(|| "family ledger has no VTT campaign content section".to_owned())
                 .and_then(|bytes| {
@@ -206,16 +181,13 @@ impl FamilyTable {
                 .ok_or_else(|| "family ledger has no VTT game section".to_owned())?;
             let bindings = isocosm_native::native::GameBindings::decode(table)?;
             bindings.validate(session)?;
-            let access = if let Some(access) = sections.get(ACCESS_SECTION) {
-                serde_json::from_slice::<TableAccess>(access).map_err(|error| error.to_string())?
-            } else {
-                let table = native_table.ok_or(
-                    "family ledger has no saved peer bindings; reopen from its native table metadata",
-                )?;
-                TableAccess { host_participant: table.host_participant, peers: table.peers.clone(),
-                    invitations: Vec::new() }
-            };
-            Ok::<_, String>((metadata, access))
+            let access = sections
+                .get(ACCESS_SECTION)
+                .ok_or_else(|| "this campaign file does not say who sits at its table".to_owned())
+                .and_then(|access| {
+                    serde_json::from_slice::<TableAccess>(access).map_err(|error| error.to_string())
+                })?;
+            Ok::<_, String>(access)
         })??;
         let session = host.world().session()?;
         let access_game = host
@@ -251,9 +223,8 @@ impl FamilyTable {
         drop(session);
         if std::env::var_os("ISOCOSM_PROFILE").is_some() {
             eprintln!(
-                "[isocosm-family] {} durable={} sequence={} revision={} native={}",
+                "[isocosm-family] {} sequence={} revision={} native={}",
                 if resumed { "resumed" } else { "created" },
-                durable,
                 host.sequence(),
                 host.revision()?,
                 host.read(|session, _| cosmograph::digest(&session.save()))?,
@@ -277,8 +248,6 @@ impl FamilyTable {
             host,
             endpoint,
             local_invited_peer: successor,
-            content: metadata.content,
-            origin: metadata.origin,
             access,
             durable,
             founded_here: !resumed,
@@ -344,31 +313,19 @@ impl FamilyTable {
         })
     }
 
-    pub(crate) fn drain_records(&self) -> Vec<AcceptedRecord> {
-        self.host.drain_records()
-    }
-
     pub(crate) fn sequence(&self) -> u64 {
         self.host.sequence()
     }
 
-    pub(crate) fn checkpoint(&mut self) -> Result<isonetry::family::Checkpoint, String> {
-        self.host.checkpoint()
-    }
-
+    #[cfg(test)]
     pub(crate) fn persisted_suffix_after(
         &self,
         sequence: u64,
-    ) -> Result<Vec<AcceptedRecord>, String> {
+    ) -> Result<Vec<isonetry::family::AcceptedRecord>, String> {
         self.host.persisted_suffix_after(sequence)
     }
 
-    pub(crate) fn replication_snapshot(
-        &self,
-    ) -> Result<cosmograph_host::world::ReplicationSnapshot, String> {
-        self.host.world().replication_snapshot()
-    }
-
+    #[cfg(test)]
     pub(crate) fn revision(&self) -> Result<u64, String> {
         self.host.revision()
     }
@@ -380,6 +337,7 @@ impl FamilyTable {
             .ok_or_else(|| "VTT game section is absent".into())
     }
 
+    #[cfg(test)]
     pub(crate) fn edition_state(&self) -> Result<Option<isocosm_native::ruleset::State>, String> {
         self.host
             .read(|_, sections| isocosm_native::ruleset::State::read(sections))?
@@ -398,16 +356,6 @@ impl FamilyTable {
         self.snapshots.get(projection)
     }
 
-    pub(crate) fn native_world(&self) -> Result<NativeWorld, String> {
-        self.host.read(|session, _| {
-            NativeWorld::from_session(session, self.content.clone(), self.origin.clone())
-        })?
-    }
-
-    pub(crate) fn has_pending_records(&self) -> bool {
-        self.host.outbox_bytes() > 0
-    }
-
     pub(crate) fn participant_for_peer(&self, key: [u8; 32]) -> Option<cosmograph::schema::Id> {
         self.access
             .peers
@@ -416,9 +364,6 @@ impl FamilyTable {
             .map(|peer| peer.participant)
     }
 
-    pub(crate) fn is_durable(&self) -> bool {
-        self.durable
-    }
 }
 
 fn table_endpoint(

@@ -164,7 +164,7 @@ fn card_resource(snapshot: &ProjectionSnapshot, matches: impl Fn(&str) -> bool) 
 fn invited_seat_plays_selected_book_content_without_a_pack_download() {
     let edition = PackSet::with_supplements("ars5", &["ars5-covenants".into()].into()).unwrap();
     let (mut table, player_id) =
-        crate::campaign_store::bench_family_table_with_edition(edition, None);
+        crate::bench::bench_family_table_with_edition(edition, None);
     let mut draft = table
         .test_player_endpoint(ParticipantHandle(player_id))
         .unwrap();
@@ -412,7 +412,7 @@ fn covenants_guest_process() {
 
 #[test]
 fn portable_cards_refuse_substituted_session_content_and_length() {
-    let (table, player) = crate::campaign_store::bench_family_table_with_edition(
+    let (table, player) = crate::bench::bench_family_table_with_edition(
         PackSet::bundled("ars5").unwrap(),
         None,
     );

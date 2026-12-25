@@ -60,7 +60,7 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     let owner = Arc::new(InMemoryProvider::from_seed([21; 32]));
     let player = Arc::new(InMemoryProvider::from_seed([22; 32]));
     let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-    let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+    let mut table = FamilyTable::open(&ledger).unwrap();
     let game = GameBindings::decode(&table.vtt_section().unwrap()).unwrap();
     let actor = game.characters()["arden"].entity;
     let target = game.characters()["brisa"].entity;
@@ -246,7 +246,7 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     host.close();
     drop(table);
 
-    let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+    let mut table = FamilyTable::open(&ledger).unwrap();
     assert_eq!(table.sequence(), accepted_sequence);
     assert_eq!(table.edition_state().unwrap().unwrap(), state);
     assert_eq!(table.participant_for_peer(contact.peer()), Some(seat));
@@ -319,7 +319,7 @@ mod fleet {
         let handoff = dir.join("handoff");
         let owner = Arc::new(InMemoryProvider::from_seed([21; 32]));
         let contact = Contact::create(&InMemoryProvider::from_seed([22; 32]), &TERMS).unwrap();
-        let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+        let mut table = FamilyTable::open(&ledger).unwrap();
         let game = GameBindings::decode(&table.vtt_section().unwrap()).unwrap();
         let actor = game.characters()["arden"].entity;
         let target = game.characters()["brisa"].entity;
@@ -412,7 +412,7 @@ mod fleet {
             let hurt = hp(&table);
             assert!(hurt < full && seq >= initial + 2);
             drop(table);
-            table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+            table = FamilyTable::open(&ledger).unwrap();
             assert_eq!(table.world_save().unwrap(), world);
             assert_eq!(table.sequence(), seq);
             assert_eq!(table.participant_for_peer(contact.peer()), Some(seat));

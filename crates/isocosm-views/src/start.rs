@@ -51,7 +51,6 @@ pub enum StartRequest {
     PutAway(String),
     BringBack(String),
     Join,
-    FlatBoard,
 }
 
 #[derive(Default)]
@@ -306,8 +305,6 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
     held.push(line("start-head start-join", "Join a friend's table"));
     held.push(line("start-sub", "A friend is hosting. You will need the invitation they sent you."));
     held.push(choice("Join a friend's table", StartRequest::Join));
-    held.push(line("start-label", "Just want a quick board?"));
-    held.push(choice("Open the flat board", StartRequest::FlatBoard));
     let name = el(
         "div",
         lens(

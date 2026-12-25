@@ -2,7 +2,7 @@ use super::*;
 use crate::boot::{campaign_folder, family_path};
 use isocosm_core::table_files::file_stem;
 use crate::family_table::FamilyTable;
-use isocosm_native::founding::{Blank, Land, NativeWorld, PackSet, Quickstart};
+use isocosm_native::founding::{Blank, Land, PackSet, Quickstart};
 use isocosm_views::{SavedCampaign, StartRequest, StartScreen};
 use std::path::{Path, PathBuf};
 
@@ -114,17 +114,29 @@ fn books(edition: &str) -> Result<PackSet, String> {
 }
 
 impl App {
-    pub(crate) fn wants_start(&self, ui: &UiState) -> bool {
-        let driven = std::env::vars_os().any(|(name, _)| {
-            let name = name.to_string_lossy();
-            name == "ISOCOSM_SYNTH" || name.starts_with("ISOCOSM_") && name.ends_with("_SELFTEST")
-        });
-        !driven
-            && self.net_intent.is_none()
-            && self.family_table.is_none()
-            && self.terrain_receipt.is_none()
-            && ui.native.world.is_none()
-            && crate::boot::parse_campaign().is_none()
+    pub(crate) fn open_named(&mut self, ui: &mut UiState, name: &str) {
+        let kept = family_path(name);
+        let earlier = kept.with_extension(isocosm_core::table_files::EARLIER_WORLD_FILE);
+        let file = if kept.exists() { kept } else { earlier };
+        let opened = if file.exists() {
+            crate::exchange::adopted(&file)
+                .and_then(|file| FamilyTable::open(&file))
+                .and_then(|mut table| Ok((table.projections()?, table)))
+        } else {
+            Err("there is no campaign of that name".to_owned())
+        };
+        match opened {
+            Ok((projections, table)) => {
+                self.family_table = Some(table);
+                ui.net_mode = NetMode::Remote;
+                ui.name_campaign(campaign_name(&file));
+                ui.set_vtt_projections(projections);
+            },
+            Err(error) => {
+                self.offer_start(ui);
+                ui.status = format!("{name} did not open: {error}");
+            },
+        }
     }
 
     pub(crate) fn offer_start(&self, ui: &mut UiState) {
@@ -175,23 +187,10 @@ impl App {
                 self.begin_joining(ctx);
                 return true;
             },
-            Some(StartRequest::FlatBoard) => {
-                ctx.runner.update(|ui| {
-                    ui.start = None;
-                    ui.status.clear();
-                    if self.scene_board.is_none() && scene_board::enabled() {
-                        ui.scene_board = true;
-                        let board = scene_board::SceneBoard::new(ui);
-                        ui.board_pick = Some(board.pick());
-                        self.scene_board = Some(board);
-                    }
-                });
-                return true;
-            },
             Some(StartRequest::Open(file)) => {
                 called = campaign_name(Path::new(&file));
                 crate::exchange::adopted(Path::new(&file))
-                    .and_then(|file| FamilyTable::open(None::<&NativeWorld>, None, Some(&file)))
+                    .and_then(|file| FamilyTable::open(&file))
             },
             Some(StartRequest::Create { name, edition, land, regions }) => {
                 called.clone_from(&name);
@@ -218,7 +217,6 @@ impl App {
             Ok((projections, table)) => {
                 self.family_table = Some(table);
                 ui.start = None;
-                ui.scene_board = false;
                 ui.net_mode = NetMode::Remote;
                 ui.name_campaign(called);
                 ui.set_vtt_projections(projections);
@@ -298,7 +296,7 @@ mod tests {
         std::fs::remove_file(folder.join("Harrow's Vale.cosm.history")).unwrap();
         assert_eq!(campaign_name(Path::new("goblin_s_road.cosm")), "Goblin S Road");
         let ledger = folder.join("Harrow's Vale.cosm");
-        let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+        let mut table = FamilyTable::open(&ledger).unwrap();
         assert!(!table.projections().unwrap().is_empty());
         drop(table);
         assert!(moved(&folder, &StartRequest::Join).is_none());
@@ -325,7 +323,7 @@ mod tests {
         assert_eq!(std::fs::read(&history).unwrap(), b"kept");
         std::fs::remove_file(history).unwrap();
         assert_eq!(crate::exchange::adopted(&kept).unwrap(), kept);
-        let mut table = FamilyTable::open(None, None, Some(&kept)).unwrap();
+        let mut table = FamilyTable::open(&kept).unwrap();
         assert!(!table.projections().unwrap().is_empty());
         drop(table);
 

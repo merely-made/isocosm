@@ -127,6 +127,7 @@ impl<'a> Session<'a> {
         let successors = SuccessorCards::read(&settings.route_path)?;
         let card = seat_card(settings, &invitation, &successors)?;
         let (carrier, owner, stream) = connect(settings, &invitation, &card)?;
+        #[cfg(test)]
         if let Ok(mut meters) = settings.meters.lock() {
             meters.push(stream.traffic());
         }

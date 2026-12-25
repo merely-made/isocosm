@@ -23,7 +23,7 @@ fn compacted_campaign_without_history(folder: &Path, owner: &InMemoryProvider) -
         FamilyLedgerLimits { max_bytes: 4 },
     )
     .unwrap();
-    let mut table = FamilyTable::from_host(host, None, true, true, None).unwrap();
+    let mut table = FamilyTable::from_host(host, true, true, None).unwrap();
     for seed in [101, 102] {
         let friend = Contact::create(&InMemoryProvider::from_seed([seed; 32]), &TERMS).unwrap();
         let now = now_ms();
@@ -33,7 +33,7 @@ fn compacted_campaign_without_history(folder: &Path, owner: &InMemoryProvider) -
     }
     drop(table);
     std::fs::remove_file(folder.join("vale.cosm.history")).unwrap();
-    FamilyTable::open(None, None, Some(&ledger)).unwrap()
+    FamilyTable::open(&ledger).unwrap()
 }
 
 #[test]

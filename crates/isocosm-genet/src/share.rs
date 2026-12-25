@@ -26,7 +26,7 @@ pub(crate) struct Sharing {
 }
 
 fn root() -> Result<PathBuf, String> {
-    terrain_preferences::app_folder("Isocosm", "isocosm")
+    crate::boot::app_folder("Isocosm", "isocosm")
         .ok_or_else(|| "This computer has no folder for Isocosm to keep its files in.".into())
 }
 

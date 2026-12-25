@@ -108,7 +108,7 @@ updates = "membership-update.json"
     let guest_options =
         AuthoringOptions::read(&config("reader"), None, Some(output.clone()), None).unwrap();
     let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let initial = table.sequence();
     let mut host = table
         .host_peers_with_authoring(

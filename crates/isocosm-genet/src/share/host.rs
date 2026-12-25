@@ -1,7 +1,7 @@
 use super::codes::{FriendCode, InviteCode, Way};
 use crate::family_table::FamilyTable;
 use crate::family_table::host_net::{
-    Bound, CARD_FILE, HostNet, INVITATION_LIFETIME_MS, bind, read_json, replica_file, write_json,
+    Bound, CARD_FILE, HostNet, INVITATION_LIFETIME_MS, read_json, replica_file, write_json,
 };
 use crate::family_table::invite::{TERMS, now_ms};
 use crate::peer_session::custody::TableIdentity;
@@ -49,6 +49,7 @@ pub(super) struct Hosting {
 }
 
 impl Hosting {
+    #[cfg(test)]
     pub(super) fn open(
         &self,
         table: &mut FamilyTable,
@@ -58,7 +59,7 @@ impl Hosting {
         wake: Arc<dyn Fn() + Send + Sync>,
     ) -> Result<HostNet, String> {
         let reach = reach(self.way, listen, connect)?;
-        let bound = bind(&reach, &identity.signer, false)?;
+        let bound = crate::family_table::host_net::bind(&reach, &identity.signer, false)?;
         self.finish(table, identity, bound, wake)
     }
 

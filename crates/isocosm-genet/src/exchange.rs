@@ -239,7 +239,7 @@ fn bring_in(from: &Path, staged: &Path, path: &Path) -> Result<(), String> {
     std::fs::File::open(from)
         .and_then(|mut source| stage(&mut source, staged))
         .map_err(uncopied)?;
-    crate::family_table::FamilyTable::open(None, None, Some(staged))
+    crate::family_table::FamilyTable::open(staged)
         .map(drop)
         .map_err(|_| "that is not a campaign this game can open".to_owned())?;
     let history = publish_history(from, path).map_err(uncopied)?;

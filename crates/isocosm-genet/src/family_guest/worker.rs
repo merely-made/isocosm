@@ -19,6 +19,7 @@ pub(super) struct Settings {
     pub author_topic: Option<[u8; 32]>,
     pub peer: [u8; 32],
     pub carrier: CarrierSlot,
+    #[cfg(test)]
     pub meters: Meters,
 }
 
