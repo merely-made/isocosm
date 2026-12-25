@@ -278,12 +278,17 @@ Everything below D6's words is a proposed implementation.
 
 #### One rule at every tier
 
-| | A followed life on Mordial's board | A member at a site by the minute | A group in a settled place |
+| | A followed life on Mordial's board | A member at a site by the minute | A group settled by a ring or by the day |
 | --- | --- | --- | --- |
 | A step | A square or height next to its own | A road from the site | A road from the place |
-| When | Its movement trait is due and the beat is played | Its own turn, when a `move:` choice is due | Each due turn in the window |
+| When | Its movement trait is due and the beat is played | Its own turn, when a `move:` choice is due | Its members' due turns in the window: an hour in the default ring, else a day |
 | Who chooses | The player, or the rule for a descendant | The rule | The rule, over a sample of the group's members |
-| Commit | Everyone's claims resolve together (D4, D5) | The scheduler's existing order | Arrivals stand as the step ends |
+| Commit | Everyone's claims resolve together (D4, D5) | The scheduler's existing order | Arrivals stand as the step ends; a member crosses once a window |
+
+The last column is one tier to the rule. A ring's step is the day step over
+a shorter window, and a world may set more rings
+([Tiers](2026-12-24_daily_settlement_plan.md#the-model)). A shorter window
+changes how often a member can cross, never where the rule prefers to go.
 
 **Bodies act; ground does not.** Held ground feeds, costs upkeep and gives
 birth to bodies. A held square has no turn of its own. Running every square
@@ -337,9 +342,10 @@ pub struct Step<To> {
 
 The lineage's policy still decides whether to move at all, against feeding,
 resting or fighting. The movement rule orders the moves once moving is on
-the table. It replaces the draw among tied `move:` choices
-(`MovementTies::Seeded` in `directing/choice.rs`) and leaves the policy's
-own scores alone. Standing advice, a remembered bite and a remembered meal
+the table. Learned weights narrow the due moves first, as they do in every
+tier today. The rule then replaces the draw among those still tied
+(`MovementTies::Seeded` in `directing/choice.rs`, `favoured` and the draw
+after it in `day/crossing.rs`) and leaves the policy's own scores alone. Standing advice, a remembered bite and a remembered meal
 keep their votes. A lineage with no movement rule keeps the tie draw, so an
 existing world hashes and steps as before.
 
@@ -434,8 +440,8 @@ go, read through whatever senses the new body has.
 - two rules with different habits and the same final territory earn
   different offers, and one habit on two different maps earns the same offer
   at different prices;
-- a settled place and the same place on the minute scheduler send members
-  down each road in agreement across seeds, with movement rules in force.
+- the same place by the minute, in a ring and by the day sends members down
+  each road in agreement across seeds, with movement rules in force.
 
 ## Open design work
 
@@ -477,8 +483,9 @@ offer; and whether a player may read or edit their own rule during a run.
   senses already credits a move with the pressing needs its destination
   would meet (`directing/offers.rs`); kin, rivals and heading are not read.
   `Phrase` stores a toggle's conditions as its caller supplies them.
-  Descendants are not yet scheduled on the pulse, and the day step breaks
-  ties between roads by draw (`population/dynamics/day/crossing.rs`).
+  Descendants are not yet scheduled on the pulse. The day step, in a ring
+  or by the day, keeps the due roads its body's learned weights favour and
+  breaks the ties left by draw (`population/dynamics/day/crossing.rs`).
 
 - **2026-12-21 · paid pulses and admission.** Connect performed inputs
   directly to the native session history. Bind played seats once, validate
