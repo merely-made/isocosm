@@ -140,6 +140,15 @@ impl Simulation {
         Ok(())
     }
 
+    pub(crate) fn passage_due(&self, p: &crate::rules::Process, standing: Option<&Site>, born: Tick) -> bool {
+        let [effect @ crate::rules::Effect::Cross { .. }] = p.effects.as_slice() else { return true };
+        if p.period != Some(1) { return true; }
+        let Some(site) = standing else { return false };
+        let Some(route) = effect.passage(site).and_then(|(to, via)| route(site, to, via)) else { return false };
+        let tick = self.state.tick;
+        route.travel <= 1 || (tick > born && (tick - born).is_multiple_of(route.travel))
+    }
+
     pub(crate) fn route_ready(&self, actor: Id, p: &crate::rules::Process) -> bool {
         if self.state.movement.immediate() { return true; }
         let mut moves = p.departures().peekable();

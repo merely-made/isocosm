@@ -89,6 +89,7 @@ fn windows(session: &Session) -> Vec<(u64, [i64; 2], [i64; 2])> {
                 Shape::Sphere { centre, .. } => *centre,
                 Shape::Box { min, .. } => *min,
                 Shape::Route { points, .. } => points[0],
+                Shape::Content { at, .. } => *at,
                 other => panic!("no drawn edit is {other:?}"),
             };
             let [x, z] = [x, z].map(|v| v.clamp(10, side - 14));

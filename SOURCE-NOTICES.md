@@ -974,6 +974,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/schedule/filed/kept.rs`
 - `shared/cosmograph/src/schedule/frame.rs`
 - `shared/cosmograph/src/schedule/frame/meals.rs`
+- `shared/cosmograph/src/schedule/memo_tests.rs`
 - `shared/cosmograph/src/schedule/mod.rs`
 - `shared/cosmograph/src/schedule/pass.rs`
 - `shared/cosmograph/src/schedule/turn.rs`
@@ -1182,7 +1183,6 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/tests/edits.rs`
 - `shared/cosmograph/tests/effects.rs`
 - `shared/cosmograph/tests/epoch.rs`
-- `shared/cosmograph/tests/exact_memo.rs`
 - `shared/cosmograph/tests/feeding.rs`
 - `shared/cosmograph/tests/flows.rs`
 - `shared/cosmograph/tests/flows/draws.rs`

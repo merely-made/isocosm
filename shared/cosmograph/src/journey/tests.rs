@@ -429,3 +429,24 @@ fn v4_witnesses_movement_and_keeps_explicit_v3_semantics() {
         assert!(s.merge(&other).is_err());
     }
 }
+
+#[test]
+fn every_creature_keeps_to_a_routes_pace() {
+    use crate::{directing::Played, map::{Grid, Layout}};
+    let g = Founding { seed: 9, population: 256, sites: 6, ecology: true,
+        map: Some(Layout::Grid(Grid { width: 3, height: 2, ..Grid::drawn(9) })),
+        played: Some(Played { lineage: 1, region_sites: 2 }), ..Default::default() }.generate().unwrap();
+    let mut s = Session::new(g, Execution::Individuals).unwrap();
+    let mut slow = [0u64; 2];
+    for _ in 0..40 {
+        s.advance(1).unwrap();
+        let state = s.sim.state();
+        for e in state.population.groups.values().map(|g| &g.entity) {
+            let Some(j) = e.journey.as_ref().filter(|j| j.departed == state.tick) else { continue };
+            let travel = j.arrives - j.departed;
+            assert_eq!((j.departed - e.born) % travel, 0, "{:?} set off on a route of {travel}", e.method);
+            slow[usize::from(e.method == Method::Deliberative)] += u64::from(travel > 1);
+        }
+    }
+    assert!(slow.iter().all(|n| *n > 0), "both kinds take a slow route: {slow:?}");
+}

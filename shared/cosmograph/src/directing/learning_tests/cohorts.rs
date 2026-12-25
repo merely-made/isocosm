@@ -100,11 +100,12 @@ fn a_learning_run_saves_and_replays_to_the_same_hash_in_both_modes() {
 
 #[test]
 fn an_advance_refused_part_way_puts_what_was_learned_back() {
-    let tight = |g: &mut crate::simulation::Genesis| g.rules.limits.events_per_advance = 150;
-    let (_, mut s) = fed_seed(|seed| build(seed, Setup::new(Some(slow()), 20), tight));
+    let (_, mut s) = fed_seed(|seed| build(seed, Setup::new(Some(slow()), 20), |_| {}));
+    let spent = s.clone().advance(3).unwrap().evaluations;
+    std::sync::Arc::make_mut(&mut s.sim.genesis).rules.limits.events_per_advance = spent as usize;
     s.advance(3).unwrap();
     let (hash, learned) = (s.sim.state_hash(), s.sim.state().population.groups.values().filter(|g| g.entity.learned.is_some()).count());
     assert!(learned > 0, "someone learned in the first advance");
-    assert!(s.advance(30).is_err(), "the budget refuses the advance");
+    assert!(s.advance(30).unwrap_err().contains("operation budget"), "the budget refuses the advance");
     assert_eq!(s.sim.state_hash(), hash, "and what it learned goes back with it");
 }
