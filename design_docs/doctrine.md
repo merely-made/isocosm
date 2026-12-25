@@ -237,6 +237,27 @@ Links: draws on 14, 41, 69, 70 · summary A world is its seed, rules and asserte
 *Reviewed 2026-10-22, new: from the design record's §1, ruled with the
 record; split from the four rules at Mark's word ("Split them").*
 
+### Schema 13. Traditions across crafts
+
+Factions and polities can acquire a customary look and deliberately
+adopt or change one. What people make and teach has a different history
+from what they decide to use together (Processes 12). Where identity
+matters they can seek distinction in the form itself, a motif or a mark.
+Ordinary work can blend in. People can reinterpret memorable history
+available to them or follow everyday practice. Related choices can pass
+together or a single relation can travel between buildings, clothing,
+weapons, heraldry and other crafts. Makers can invent and teach new
+arrangements of available operations within their knowledge, tools
+and physical limits. The issuer of a device specifies what must survive,
+which variants count and where. Recognition can differ from authority.
+
+*Not yet built:* transmission and realization across crafts.
+
+Links: draws on 1452, 1453, 1454, 1455, 1456, 1457, schema.5, schema.7, processes.12, processes.13, processes.14, record.3, world.12 · summary Custom and adoption differ. People can reinterpret history, carry patterns between crafts and teach new arrangements. Issuers define valid variants.
+
+*Refined 2026-12-25, cases 1452 to 1457. Mark: "history repetition with a twist?"
+"A recognizable imitation can still be unofficial."*
+
 ## Processes and rules
 
 
