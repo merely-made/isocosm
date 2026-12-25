@@ -21,7 +21,7 @@ fn pretty(value: &impl serde::Serialize) -> Result<String, String> {
 
 pub(crate) fn quote(endpoint: &VttEndpoint, kind: u8, payload: &[u8]) -> Result<String, String> {
     let access = endpoint.window.projection()?.access;
-    if access.seat != Seat::Dm { return Err("Native authoring requires the DM seat.".into()); }
+    if access.seat != Seat::Dm { return Err("Authoring requires the GM seat.".into()); }
     endpoint.read(|session, game| match kind {
         0 => pretty(&institutions::prepare_institution(session, access, &input(payload)?)?),
         1 => pretty(&physical_map::prepare_physical_map(session, game, access, &input(payload)?)?),
@@ -40,7 +40,7 @@ pub(crate) fn quote(endpoint: &VttEndpoint, kind: u8, payload: &[u8]) -> Result<
 pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     let mut built = Built::new();
     let access = cx.cut.access;
-    let context = if access.seat != Seat::Dm { Err("Native authoring context requires the DM seat.".to_string()) }
+    let context = if access.seat != Seat::Dm { Err("Authoring context requires the GM seat.".to_string()) }
         else { endpoint.read(|session, game| {
             let institutions = session.sim.state().polities.keys().map(|id|
                 session.sim.institution_reading(cosmograph::institutions::PolityId(*id))).collect::<Result<Vec<_>, _>>()?;
@@ -55,7 +55,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     let context = match context {
         Ok(context) => context,
         Err(reason) => {
-            built.push(Item { id: "authoring".into(), card: card("Native operation authoring",
+            built.push(Item { id: "authoring".into(), card: card("World tools",
                 vec![value("Note", reason)], &["note"]), actions: Vec::new() }, Vec::new());
             return Ok(built);
         },
@@ -73,16 +73,16 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     actions.push(action("vtt.assert", "Assert table contract", "Submit these contract assertions to the shared world.",
         ASSERTIONS, IntentEffect::DomainTruth));
     acts.push(Act::Assert);
-    built.push(Item { id: "authoring".into(), card: card("Native operation authoring", values, &["authoring"]), actions },
+    built.push(Item { id: "authoring".into(), card: card("World tools", values, &["authoring"]), actions },
         acts);
     if let Some(quote) = cx.quote {
         built.push(Item { id: "quote".into(), card: card("Last preview", vec![value("Quote", quote)], &["quote"]),
             actions: Vec::new() }, Vec::new());
     }
-    built.push(Item {id:"ruleset-scale".into(),card:card("Ruleset physical scale",vec![value("Scale","Native cells per five-foot square")],&["authoring"]),
+    built.push(Item {id:"ruleset-scale".into(),card:card("Map scale",vec![value("Scale","Cells per five-foot square")],&["authoring"]),
         actions:vec![action("vtt.ruleset-scale","Set ruleset physical scale","Declare scale for measured weapon reach.",
             r#"{"type":"object","properties":{"cells_per_square":{"type":"integer","minimum":1}},"required":["cells_per_square"],"additionalProperties":false}"#,
-            IntentEffect::DomainTruth),action("vtt.ruleset-rulings","Use DM reach rulings","Use your recorded reach decisions for this table.",cosmograph_host::endpoint::disclosure::NULL,IntentEffect::DomainTruth)]},
+            IntentEffect::DomainTruth),action("vtt.ruleset-rulings","Use GM reach rulings","Use your recorded reach decisions for this table.",cosmograph_host::endpoint::disclosure::NULL,IntentEffect::DomainTruth)]},
             vec![Act::Ruleset(crate::ruleset::Action::Calibrate),Act::Ruleset(crate::ruleset::Action::UseRulings)]);
     super::edition_controls::catalog(endpoint, &mut built)?;
     super::ars_rule_editor::append(endpoint, &mut built)?;

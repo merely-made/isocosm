@@ -62,6 +62,7 @@ where
     let mut records = Vec::new();
     let mut expected_sequence = u64::from(first_sequence);
     let mut used_bytes = 0usize;
+    let mut through_sequence = after_sequence;
     for (operation, encoded_header) in found.unwrap_or_default() {
         if u64::from(operation.header.seq_num) != expected_sequence {
             return Err("stored accepted-record log contains a sequence gap".into());
@@ -87,13 +88,10 @@ where
         verify_parent_link(&record, previous_record.as_ref())?;
         previous_hash = Some(operation.hash);
         previous_record = Some(record.clone());
+        through_sequence = Some(operation.header.seq_num);
         records.push(record);
         expected_sequence += 1;
     }
-    let through_sequence = records
-        .last()
-        .map(|record| u32::try_from(record.sequence - 1).expect("verified log sequence"))
-        .or(after_sequence);
     let latest = store
         .get_latest_entry(host, &log_id)
         .await

@@ -1,6 +1,6 @@
 use super::{GameBindings,PositionBinding};
-use cosmograph::{Command,Session,projects::{Acted,Change,DebitSelection,OwnedActed,OwnedProjectActed},schema::{Id,Key}};
-use cosmograph_overlay::{EntityHandle,OrdinaryAccess,Seat};
+use cosmograph::{Command,Session,projects::{Change,DebitSelection,OwnedActed,OwnedProjectActed},schema::{Id,Key}};
+use cosmograph_overlay::{OrdinaryAccess,Seat};
 mod types;
 mod placement;
 mod records;
@@ -11,7 +11,7 @@ mod project_carry;
 pub use types::{EntityRef,ItemPlacement,ItemBindingInput,ItemAction,ItemInput,BoundItem,
     ProjectPosition,PhysicalItemRecord,ItemPreview,ItemCustodyInput,ItemMount,ItemDrop,ItemPose,
     ProjectCarryPolicy,ProjectCarryConfig,ProjectCustodyWitness,ProjectLocation};
-pub use project_carry::{current_project,submit_project_carry_config,validate_policies};
+pub use project_carry::{submit_project_carry_config,validate_policies};
 pub use records::validate_item_records;
 pub use current::current_item;
 pub use metadata::unmarked_inventory;
@@ -23,8 +23,8 @@ pub(super) fn configure_project_carry(session:&Session,game:&mut GameBindings,dm
 
 fn actor_position(session:&Session,game:&GameBindings,actor:Id)->Result<PositionBinding,String> {
     let (key,_)=game.characters().iter().find(|(_,binding)|binding.entity==actor)
-        .ok_or("item actor has no admitted native character recipe")?;
-    let position=game.positions().get(key).ok_or("item actor has no supplied current native position")?;
+        .ok_or("item actor has no admitted character recipe")?;
+    let position=game.positions().get(key).ok_or("item actor has no supplied current position")?;
     position.current(session)?;
     Ok(position.clone())
 }
@@ -42,7 +42,7 @@ fn check(session:&Session,game:&[u8],access:OrdinaryAccess,input:&ItemInput)
         return Err("item actor is dead, travelling or has a changed body revision".into());
     }
     if matches!(input.action,ItemAction::AuthorBind(_)|ItemAction::AuthorOwn(_)) && access.seat!=Seat::Dm {
-        return Err("item physical binding requires the actual DM author".into());
+        return Err("item physical binding requires the actual GM author".into());
     }
     if let ItemAction::Act {process,..}=&input.action {
         if session.sim.genesis().rules.item_custody.as_ref().is_some_and(|catalogue|
@@ -53,7 +53,7 @@ fn check(session:&Session,game:&[u8],access:OrdinaryAccess,input:&ItemInput)
         let process=session.sim.genesis().rules.processes.get(process).ok_or("item process is absent")?;
         if process.requires.iter().any(|query|matches!(query,
             cosmograph::rules::Query::Project {..}|cosmograph::rules::Query::ProjectDecision)) {
-            return Err("native project phases and consent use their exact typed item/project doors".into());
+            return Err("project phases and consent use their exact typed item/project doors".into());
         }
     }
     let bindings=GameBindings::decode(game)?;
@@ -72,14 +72,14 @@ fn target_here(session:&Session,game:&GameBindings,access:OrdinaryAccess,positio
     if let ItemAction::Custody(carry)=&input.action {
         if access.seat==Seat::Player && !cosmograph::directing::readings::view(&session.sim,input.actor,
             cosmograph::directing::readings::Mode::Survival).shows(carry.item) {
-            return Err("custody item is outside actual native awareness".into());
+            return Err("custody item is outside actual awareness".into());
         }
     }
     let target=match &input.action {ItemAction::Project {target,..}|ItemAction::Act {target,..}=>*target,_=>None};
     let Some(target)=target.filter(|target|*target!=input.actor) else {return Ok(());};
     if access.seat==Seat::Player && !cosmograph::directing::readings::view(&session.sim,input.actor,
         cosmograph::directing::readings::Mode::Survival).shows(target) {
-        return Err("item target is outside actual native awareness".into());
+        return Err("item target is outside actual awareness".into());
     }
     let at=position.current(session)?;
     let pose=current_item(session,game,target)?;
@@ -122,7 +122,7 @@ fn project_position(session:&Session,game:&GameBindings,position:&PositionBindin
         ProjectPosition {project:id,site:held.site,at:held.at,created_site:held.created_site,created_at:held.created_at}}
         else {ProjectPosition {project:id,site:position.placement.site,at,
             created_site:position.placement.site,created_at:at}};
-    let project=session.sim.state().projects.get(id).ok_or("selected native project is absent")?;
+    let project=session.sim.state().projects.get(id).ok_or("selected project is absent")?;
     if session.sim.project_site(project)!=Some(place.site) || place.site!=position.placement.site || place.at!=at {
         return Err("project work is not at its actual fixed or carried resident point".into());
     }
@@ -147,7 +147,7 @@ fn perform(session:&mut Session,game:&GameBindings,access:OrdinaryAccess,input:&
             let owned:OwnedProjectActed=serde_json::from_str(&outcome).map_err(|error|error.to_string())?;
             let acted=owned.acted;
             preview.project=Some(acted.clone());
-            let id=acted.project.ok_or("accepted project process produced no native project")?;
+            let id=acted.project.ok_or("accepted project process produced no project")?;
             let place=if let Some(place)=prior {if place.project!=id {return Err("work selected a different project".into());} place}
                 else {project_position(session,game,position,id,false)?};
             let binding=match (acted.output,output) {
@@ -169,7 +169,7 @@ fn perform(session:&mut Session,game:&GameBindings,access:OrdinaryAccess,input:&
             let outcome=session.command(Command::ActOwned {participant,actor:input.actor,target:*target,
                 process:process.clone(),cause:cause.clone(),selections:selections.clone()})?;
             let acted:OwnedActed=serde_json::from_str(&outcome).map_err(|error|error.to_string())?;
-            if !acted.receipt.accepted() {return Err(format!("native item act was not admitted: {:?}",acted.receipt.outcome));}
+            if !acted.receipt.accepted() {return Err(format!("item act was not admitted: {:?}",acted.receipt.outcome));}
             Ok((None,None,None,None))
         },
         ItemAction::Custody(_)=>{
@@ -217,10 +217,10 @@ pub fn submit_item(session:&mut Session,game:Vec<u8>,access:OrdinaryAccess,input
     let (bindings,position)=check(session,&game,access,input)?;
     let debits=debit_quote(session,access,input)?;
     if debits.as_ref().is_some_and(|quote|!selections(quote,selected(input))) {
-        return Err("item action needs its exact native debit requests and explicit quantity-lot selections".into());
+        return Err("item action needs its exact debit requests and explicit quantity-lot selections".into());
     }
     let mut preview=ItemPreview {debits,complete:false,refusal:None,project:None,binding:None,custody:None};
     let (next,game)=candidate(session,bindings,access,input,position,&mut preview)?;
     *session=next;
-    Ok(("accepted native item/project input".into(),game))
+    Ok(("accepted item/project input".into(),game))
 }

@@ -24,6 +24,9 @@ const COMPOSED_STORYLET_VERSION: u32 = 14;
 const SPATIAL_VERSION: u32 = 15;
 const SEATS_VERSION: u32 = 16;
 const PASSAGE_VERSION: u32 = 17;
+const ADDED_VERSION: u32 = 18;
+const ASIDE_VERSION: u32 = 19;
+mod added;
 mod passages;
 pub use passages::Passage;
 const SPATIAL_ADMISSION_VERSION: u32 = 4;
@@ -94,6 +97,10 @@ pub struct GameBindings {
     seats: Option<super::seats::Seats>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     closed_passages: BTreeMap<String, Passage>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    added: BTreeMap<Id, Id>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    aside: BTreeMap<Key, (Id, [i64; 3])>,
 }
 
 fn is_zero(value: &u64) -> bool { *value == 0 }
@@ -105,7 +112,9 @@ impl GameBindings {
             game.controls = std::mem::take(&mut game.controls).into_values()
                 .map(|binding| (binding.entity, binding)).collect();
             if !matches!(game.version, VERSION | PLACEMENT_VERSION | TIME_VERSION | HOLD_VERSION | SHARED_VERSION | JOURNEY_VERSION
-                | OVERMAP_VERSION | HOOK_VERSION | CATALOGUE_VERSION | PHYSICAL_VERSION | ITEM_VERSION | CUSTODY_VERSION | PROJECT_CARRY_VERSION | COMPOSED_STORYLET_VERSION | SPATIAL_VERSION | SEATS_VERSION | PASSAGE_VERSION)
+                | OVERMAP_VERSION | HOOK_VERSION | CATALOGUE_VERSION | PHYSICAL_VERSION | ITEM_VERSION | CUSTODY_VERSION | PROJECT_CARRY_VERSION | COMPOSED_STORYLET_VERSION | SPATIAL_VERSION | SEATS_VERSION | PASSAGE_VERSION | ADDED_VERSION | ASIDE_VERSION)
+                || game.version < ASIDE_VERSION && !game.aside.is_empty()
+                || game.version < ADDED_VERSION && !game.added.is_empty()
                 || game.version < PASSAGE_VERSION && !game.closed_passages.is_empty()
                 || game.closed_passages.iter().any(|(key,gate)| key.trim().is_empty() || !gate.valid())
                 || game.version == VERSION && (!game.positions.is_empty() || !game.controls.is_empty())
@@ -138,7 +147,7 @@ impl GameBindings {
                 controls:BTreeMap::new(), payload:bytes.to_vec(), downtime:BTreeMap::new(),
                 time_holds:Vec::new(), roster_revision:0, shared_players:None, journeys:BTreeMap::new(),
                 overmap:None, hooks:Vec::new(), catalogue:None, physical_edits:Vec::new(), item_records:Vec::new(),
-                project_carry:BTreeMap::new(), composed_storylets:Vec::new(), seats:None, closed_passages:BTreeMap::new() })
+                project_carry:BTreeMap::new(), composed_storylets:Vec::new(), seats:None, closed_passages:BTreeMap::new(), added:BTreeMap::new(), aside:BTreeMap::new() })
         }
     }
 
@@ -163,7 +172,6 @@ impl GameBindings {
     pub fn physical_edits(&self) -> &[super::physical_map::PhysicalMapRecord] { &self.physical_edits }
     pub fn item_records(&self) -> &[super::items::PhysicalItemRecord] { &self.item_records }
     pub fn project_carry(&self) -> &BTreeMap<Key, super::items::ProjectCarryPolicy> { &self.project_carry }
-    pub fn composed_storylets(&self) -> &[super::storylets::ComposedStoryletRecord] { &self.composed_storylets }
     pub fn seats(&self) -> Option<&super::seats::Seats> { self.seats.as_ref() }
     pub(super) fn record_seats(&mut self, seats: super::seats::Seats) {
         self.version = self.version.max(SEATS_VERSION);
@@ -207,42 +215,9 @@ impl GameBindings {
         self.version = self.version.max(CATALOGUE_VERSION);
         self.catalogue = Some(catalogue);
     }
-    pub(super) fn same_except_hooks(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.journeys == other.journeys && self.overmap == other.overmap && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits && self.item_records == other.item_records
-    }
-    pub(super) fn same_except_catalogue(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.journeys == other.journeys && self.overmap == other.overmap && self.hooks == other.hooks
-            && self.physical_edits == other.physical_edits && self.item_records == other.item_records
-    }
-    pub(super) fn same_except_physical_edits(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.journeys == other.journeys && self.overmap == other.overmap && self.hooks == other.hooks
-            && self.catalogue == other.catalogue && self.item_records == other.item_records
-    }
-    pub(super) fn same_except_items(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.journeys == other.journeys && self.overmap == other.overmap && self.hooks == other.hooks
-            && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits
-    }
     pub(super) fn record_journey(&mut self, key: Key, proposal: super::joint_journey::Proposal) {
         self.version = self.version.max(JOURNEY_VERSION);
         self.journeys.insert(key,proposal);
-    }
-    pub(super) fn same_except_journeys(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.overmap == other.overmap && self.hooks == other.hooks && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits && self.item_records == other.item_records
     }
 
     pub fn shared_roster(&self) -> Option<super::time::Roster> {
@@ -252,16 +227,11 @@ impl GameBindings {
 
     pub(super) fn record_shared_players(&mut self, players: BTreeSet<Id>) -> Result<(), String> {
         if self.shared_players.as_ref().is_some_and(|prior| prior != &players) {
-            self.roster_revision = self.roster_revision.checked_add(1).ok_or("native time roster revision overflow")?;
+            self.roster_revision = self.roster_revision.checked_add(1).ok_or("time roster revision overflow")?;
         }
         self.version = self.version.max(SHARED_VERSION);
         self.shared_players = Some(players);
         Ok(())
-    }
-
-    pub fn record_roster_revision(&mut self, revision: u64) {
-        if revision != 0 { self.version = self.version.max(HOLD_VERSION); }
-        self.roster_revision = revision;
     }
 
     pub(super) fn record_hold(&mut self, hold: super::time::Hold) {
@@ -274,30 +244,33 @@ impl GameBindings {
         self.downtime.insert(key, proposal);
     }
 
-    pub(super) fn same_except_time(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions
-            && self.controls == other.controls && self.payload == other.payload
-            && self.roster_revision == other.roster_revision
-            && self.shared_players == other.shared_players
-            && self.journeys == other.journeys
-            && self.overmap == other.overmap && self.hooks == other.hooks && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits && self.item_records == other.item_records
-    }
-
     pub(super) fn record_character(&mut self, character: Key, recipe: RecipeBinding) {
         self.characters.insert(character, recipe);
     }
 
     pub(super) fn record_position(&mut self, character: Key, position: PositionBinding) {
         self.version = self.version.max(if position.spatial.is_some() {SPATIAL_VERSION} else {PLACEMENT_VERSION});
+        self.aside.remove(&character);
         self.positions.insert(character, position);
     }
+
+    pub(super) fn forget_position(&mut self, character: &str) -> bool {
+        self.positions.remove(character).is_some()
+    }
+
+    pub(super) fn record_control(&mut self, control: ControlBinding) {
+        self.version = self.version.max(PLACEMENT_VERSION);
+        self.controls.insert(control.entity, control);
+    }
+
+    pub(super) fn forget_control(&mut self, body: Id) { self.controls.remove(&body); }
 
     pub fn validate(&self, session: &Session) -> Result<(), String> {
         super::storylets::validate_composed_records(session, &self.composed_storylets,
             &self.physical_edits, &self.item_records)?;
         if self.shared_players.as_ref().is_some_and(|players| players.iter().any(|id|
             !session.sim.state().population.get(*id).is_some_and(cosmograph::directing::is_participant))) {
-            return Err("saved shared table roster names no actual native participant".into());
+            return Err("saved shared table roster names no actual participant".into());
         }
         if self.closed_passages.values().any(|p| !session.sim.state().sites.contains_key(&p.site)) {
             return Err("a closed passage belongs to an absent site".into());
@@ -339,7 +312,7 @@ pub fn submit_game(session: &mut Session, game: Vec<u8>, bytes: &[u8])
 pub fn submit_game_as(session: &mut Session, game: Vec<u8>, bytes: &[u8], dm: Id)
     -> Result<(String, Vec<u8>), String> {
     if !session.sim.state().population.get(dm).is_some_and(cosmograph::directing::is_participant) {
-        return Err("VTT admission caller is not a native participant".into());
+        return Err("VTT admission caller is not a participant".into());
     }
     submit(session, game, bytes, Some(dm))
 }
@@ -354,17 +327,12 @@ pub fn submit_game_access_with_roster(session: &mut Session, game: Vec<u8>, byte
     submit_access(session, game, bytes, access, roster, roster.is_none())
 }
 
-pub fn submit_external_table_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: OrdinaryAccess)
-    -> Result<(String, Vec<u8>), String> {
-    submit_access(session, game, bytes, access, None, false)
-}
-
 fn submit_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: OrdinaryAccess,
     roster: Option<&super::time::Roster>, shared: bool) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;
     super::seats::require_held(&game, access)?;
     let input: Input = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
-    let accepted = dispatch(session, game, input, access, roster, shared)?;
+    let accepted = super::unforged(session, |session| dispatch(session, game, input, access, roster, shared))?;
     super::hunks::settle(session)?;
     Ok(accepted)
 }
@@ -386,7 +354,7 @@ pub(crate) fn submit_game_input(session: &mut Session, sections: &BTreeMap<Strin
     {
         return Err("encounter rounds own the clock until the encounter ends".into());
     }
-    let accepted = dispatch(session, game, input, access, None, true)?;
+    let accepted = super::unforged(session, |session| dispatch(session, game, input, access, None, true))?;
     super::hunks::settle(session)?;
     Ok(accepted)
 }
@@ -399,7 +367,7 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
         Input::Edit(input) => super::submit_edit(session, game, access, &input, true),
         Input::Location(input) => super::party::submit_location(session, game, access, &input),
         Input::Statement(input) => super::party::submit_statement_source(session, game, access, &input),
-        Input::ProjectCarry(input) => Ok(("configured native project carry providers".into(),
+        Input::ProjectCarry(input) => Ok(("configured project carry providers".into(),
             super::items::submit_project_carry_config(session, game, access, &input)?)),
         Input::Graft(input) => super::graft::submit_graft(session, game, access, &input),
         Input::Item(input) => super::items::submit_item(session, game, access, &input),
@@ -414,7 +382,7 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
             let roster = if let Some(roster) = roster { roster }
                 else if shared {
                     local = GameBindings::decode(&game)?.shared_roster()
-                        .ok_or("DM must explicitly configure the saved native-player roster before joint travel")?;
+                        .ok_or("GM must explicitly configure the saved native-player roster before joint travel")?;
                     &local
                 } else { return Err("standalone joint travel requires its actual saved endpoint roster".into()); };
             super::joint_journey::submit_journey(session,game,access,roster,&envelope)
@@ -425,9 +393,9 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
                 let roster = if let Some(roster) = roster { roster }
                     else if shared {
                         local = GameBindings::decode(&game)?.shared_roster()
-                            .ok_or("DM must explicitly configure the saved shared table player roster")?;
+                            .ok_or("GM must explicitly configure the saved shared table player roster")?;
                         &local
-                    } else { return Err("standalone native time requires its actual external table roster".into()); };
+                    } else { return Err("standalone time requires its actual external table roster".into()); };
                 super::submit_time(session, game, access, roster, &envelope)
             },
         Input::Play(envelope) if matches!(&envelope.intent,
@@ -438,8 +406,8 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
             super::hooks::submit_hook(session, game, access, &envelope),
         Input::Play(envelope) => super::submit_table(session, game, access, &envelope),
         Input::SharedRoster(input) if shared => super::shared_roster::submit(session, game, access, &input),
-        Input::SharedRoster(_) => Err("standalone native table players are authored through its endpoint bindings".into()),
-        _ if access.seat != Seat::Dm => Err("native table assertions and admissions require the DM seat".into()),
+        Input::SharedRoster(_) => Err("standalone table players are authored through its endpoint bindings".into()),
+        _ if access.seat != Seat::Dm => Err("table assertions and admissions require the GM seat".into()),
         input => submit_decoded(session, game, input, Some(access.participant.0)),
     }
 }
@@ -447,7 +415,7 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
 fn submit(session: &mut Session, game: Vec<u8>, bytes: &[u8], dm: Option<Id>)
     -> Result<(String, Vec<u8>), String> {
     let input: Input = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
-    submit_decoded(session, game, input, dm)
+    super::unforged(session, |session| submit_decoded(session, game, input, dm))
 }
 
 fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option<Id>)
@@ -458,22 +426,22 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
             return Ok(("asserted".into(), game));
         },
         Input::Admissions(batch) => batch,
-        Input::Play(_) => return Err("table play requires a resolved native seat cut".into()),
-        Input::SharedRoster(_) => return Err("shared roster authoring requires the actual DM seat cut".into()),
-        Input::Journey(_) => return Err("joint journey requires actual native seat and player-roster admission".into()),
-        Input::Overmap(_) => return Err("overmap presentation authoring requires the actual DM seat cut".into()),
-        Input::Pack(_) => return Err("pack activation requires the actual DM seat cut".into()),
-        Input::Storylet(_) => return Err("storylet activation requires the actual DM seat cut".into()),
-        Input::ComposedStorylet(_) => return Err("storylet composition requires the actual DM seat cut".into()),
-        Input::Statement(_) => return Err("statement sources require the actual DM assertion seat cut".into()),
-        Input::Location(_) => return Err("Location authoring requires the actual DM seat cut".into()),
-        Input::Seat(_) => return Err("seat grants require an actual native seat cut".into()),
-        Input::Edit(_) => return Err("table edits require an actual native seat cut".into()),
-        Input::Physical(_) => return Err("physical map edits require the actual native seat and played body".into()),
-        Input::Institution(_) => return Err("institution operations require the actual native seat and played body".into()),
-        Input::Item(_) => return Err("physical item operations require the actual native seat and played body".into()),
-        Input::Graft(_) => return Err("graft carrying requires the actual native seat and played body".into()),
-        Input::ProjectCarry(_) => return Err("project carry configuration requires the actual DM seat cut".into()),
+        Input::Play(_) => return Err("table play requires a resolved seat cut".into()),
+        Input::SharedRoster(_) => return Err("shared roster authoring requires the actual GM seat cut".into()),
+        Input::Journey(_) => return Err("joint journey requires actual seat and player-roster admission".into()),
+        Input::Overmap(_) => return Err("overmap presentation authoring requires the actual GM seat cut".into()),
+        Input::Pack(_) => return Err("pack activation requires the actual GM seat cut".into()),
+        Input::Storylet(_) => return Err("storylet activation requires the actual GM seat cut".into()),
+        Input::ComposedStorylet(_) => return Err("storylet composition requires the actual GM seat cut".into()),
+        Input::Statement(_) => return Err("statement sources require the actual GM assertion seat cut".into()),
+        Input::Location(_) => return Err("Location authoring requires the actual GM seat cut".into()),
+        Input::Seat(_) => return Err("seat grants require an actual seat cut".into()),
+        Input::Edit(_) => return Err("table edits require an actual seat cut".into()),
+        Input::Physical(_) => return Err("physical map edits require the actual seat and played body".into()),
+        Input::Institution(_) => return Err("institution operations require the actual seat and played body".into()),
+        Input::Item(_) => return Err("physical item operations require the actual seat and played body".into()),
+        Input::Graft(_) => return Err("graft carrying requires the actual seat and played body".into()),
+        Input::ProjectCarry(_) => return Err("project carry configuration requires the actual GM seat cut".into()),
     };
     if !matches!(batch.version, VERSION | PLACEMENT_VERSION | TIME_VERSION | SPATIAL_ADMISSION_VERSION)
         || batch.version == VERSION && (!batch.placements.is_empty() || !batch.controls.is_empty())
@@ -481,7 +449,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
         || batch.version < SPATIAL_ADMISSION_VERSION && !batch.spatial.is_empty()
     { return Err("unsupported VTT admission input version".into()); }
     if (!batch.controls.is_empty() || batch.project_carry.is_some() || !batch.spatial.is_empty()) && dm.is_none() {
-        return Err("native character control needs the admitted DM participant".into());
+        return Err("character control needs the admitted GM participant".into());
     }
     let mut candidate = session.clone();
     let configured=if let Some(config)=&batch.project_carry {
@@ -489,7 +457,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
         if config.expected_game!=cosmograph::digest(&game) {return Err("project carry admission has a stale game cut".into());}
         bindings.validate(session)?;
         super::items::configure_project_carry(session,&mut bindings,
-            dm.ok_or("project carry configuration has no actual DM participant")?,config)?;
+            dm.ok_or("project carry configuration has no actual GM participant")?,config)?;
         Some(bindings)
     } else {None};
     submit_contract_assertions(&mut candidate, &batch.assertions).map_err(|error| error.to_string())?;
@@ -526,7 +494,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
     for (index, spatial) in batch.spatial.iter().enumerate() {
         let key=&spatial.placement.character;
         if !positioned.insert(key) {return Err("duplicate plain/spatial character placement".into());}
-        let recipe=bindings.characters.get(key).ok_or("spatial placement needs an explicitly admitted native character")?;
+        let recipe=bindings.characters.get(key).ok_or("spatial placement needs an explicitly admitted character")?;
         let binding=super::placement::place_spatial_character(&mut candidate,spatial,recipe)
             .map_err(|reason|format!("spatial placement {index} ({key}): {reason}"))?;
         accepted.push(format!("placed spatial {key}"));
@@ -535,8 +503,8 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
     for (index, control) in batch.controls.iter().enumerate() {
         let recipe = bindings.characters.get(&control.character)
             .ok_or("control needs an explicitly admitted character")?;
-        let binding = take_character(&mut candidate, control, recipe,
-            dm.ok_or("native control has no admitted DM participant")?)
+        dm.ok_or("control has no admitted GM participant")?;
+        let binding = take_character(&mut candidate, control, recipe)
             .map_err(|reason| format!("control {index} ({}): {reason}", control.character))?;
         accepted.push(format!("participant:{} took {}", binding.participant, control.character));
         bindings.controls.insert(binding.entity, binding);
@@ -545,7 +513,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
     bindings.validate(&candidate)?;
     let next = bindings.encode()?;
     *session = candidate;
-    if batch.project_carry.is_some() {accepted.push("configured native project carry providers".into());}
+    if batch.project_carry.is_some() {accepted.push("configured project carry providers".into());}
     let label = if batch.placements.is_empty() && batch.controls.is_empty() && batch.project_carry.is_none()
         && batch.spatial.is_empty() { "developed" } else { "accepted" };
     Ok((format!("{label}: {}", accepted.join(", ")), next))

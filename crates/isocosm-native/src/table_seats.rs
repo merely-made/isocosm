@@ -7,8 +7,12 @@ use super::{Act, Built, Cx};
 
 const DOMAIN: IntentEffect = IntentEffect::DomainTruth;
 
-fn ids<'a>(ids: impl IntoIterator<Item = &'a u64>) -> String {
-    let list: Vec<String> = ids.into_iter().map(u64::to_string).collect();
+fn player(names: &std::collections::BTreeMap<u64, String>, id: u64) -> String {
+    names.get(&id).cloned().unwrap_or_else(|| format!("Player {id}"))
+}
+
+fn players<'a>(names: &std::collections::BTreeMap<u64, String>, ids: impl IntoIterator<Item = &'a u64>) -> String {
+    let list: Vec<String> = ids.into_iter().map(|id| player(names, *id)).collect();
     if list.is_empty() { "none".into() } else { list.join(", ") }
 }
 
@@ -41,8 +45,8 @@ pub(crate) fn build(built: &mut Built, cx: &Cx, game: &GameBindings) {
             "Ask the GMs seated, or the table when none is, for the GM grant.", NULL, DOMAIN));
         acts.push(Act::Seat(SeatAction::Claim));
     }
-    built.push(Item { id: "seats".into(), card: card("Seats", vec![value("GM grants", ids(&seats.gms)),
-        value("Bound players", ids(game.shared_players().into_iter().flatten())),
+    built.push(Item { id: "seats".into(), card: card("Seats", vec![value("GM grants", players(&seats.names, &seats.gms)),
+        value("Bound players", players(&seats.names, game.shared_players().into_iter().flatten())),
         value("Revision", seats.revision)], &["seats"]), actions }, acts);
     for (claimant, claim) in &seats.claims {
         let current = seats.current(claim, game.roster_revision());
@@ -52,8 +56,8 @@ pub(crate) fn build(built: &mut Built, cx: &Cx, game: &GameBindings) {
             (vec![action("vtt.seat-consent", "Give my yes", "Consent to this GM claim.", NULL, DOMAIN)],
                 vec![Act::Seat(SeatAction::Consent { claimant: *claimant })])
         } else { (Vec::new(), Vec::new()) };
-        built.push(Item { id: format!("claim:{claimant}"), card: card(format!("GM claim by {claimant}"),
-            vec![value("Needs", ids(&claim.consenters)), value("Yes from", ids(&claim.yeses)),
+        built.push(Item { id: format!("claim:{claimant}"), card: card(format!("GM claim by {}", player(&seats.names, *claimant)),
+            vec![value("Needs", players(&seats.names, &claim.consenters)), value("Yes from", players(&seats.names, &claim.yeses)),
                 value("Status", if current { "open" } else { "stale: claim again" })], &["claim"]),
             actions }, acts);
     }

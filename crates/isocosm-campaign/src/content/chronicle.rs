@@ -64,6 +64,11 @@ impl Arrival {
         Ok(Self { chronicle })
     }
 
+    pub fn founded(chronicle: Chronicle) -> Result<Self, ChronicleError> {
+        wing_formats::validate_chronicle(&chronicle).map_err(|_| ChronicleError::Inconsistent)?;
+        Ok(Self { chronicle })
+    }
+
     pub fn chronicle(&self) -> &Chronicle {
         &self.chronicle
     }

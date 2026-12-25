@@ -46,7 +46,7 @@ fn areas_measure_in_the_editions_feet() {
         let cps = 4 * (1 + u32::try_from(draw(seed, 1, 4)).expect("small"));
         let feet = 5 * (1 + u32::try_from(draw(seed, 2, 8)).expect("small"));
         let a = aim(seed);
-        for edition in [Edition::Srd5e, Edition::Pf2e] {
+        for edition in [Edition::Dnd5, Edition::Pathfinder2] {
             let c = ctx(edition, cps, &none);
             let cells = i64::from(feet) * i64::from(cps) / 5;
             let s = shapes_of(
@@ -134,7 +134,7 @@ fn cones_stand_as_tall_as_the_editions_spread() {
     for seed in 0..6 {
         let cps = 4 * (1 + u32::try_from(draw(seed, 1, 4)).expect("small"));
         let a = aim(seed);
-        for (edition, tall) in [(Edition::Srd5e, 15), (Edition::Pf2e, 30)] {
+        for (edition, tall) in [(Edition::Dnd5, 15), (Edition::Pathfinder2, 30)] {
             let c = ctx(edition, cps, &none);
             let s = shapes_of(
                 &effect(
@@ -283,7 +283,7 @@ fn an_action_naming_a_world_record_emits_on_a_hit() {
             let world = WorldRecords::bundled("5e-srd").expect("5e");
             let m = materials(&world);
             let out = world
-                .emit(e, &aim(1), &ctx(Edition::Srd5e, 8, &m))
+                .emit(e, &aim(1), &ctx(Edition::Dnd5, 8, &m))
                 .expect("emits");
             assert!(matches!(out[0], WorldEffect::Strike { damage, .. } if damage == e.damage));
             assert!(matches!(&out[1], WorldEffect::Emit { channel, .. } if channel == FIRE));

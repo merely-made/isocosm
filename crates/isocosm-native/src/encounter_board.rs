@@ -1,4 +1,5 @@
 use super::{Act, Built, Cx, sheets_pf2e};
+use crate::ruleset::fight;
 use crate::native::{GameBindings, PositionBinding, eye};
 use crate::ruleset::{self, Action, State, pathfinder::play};
 use chirograph::{AdvertisedAction, IntentEffect};
@@ -6,10 +7,15 @@ use cosmograph::Session;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use isocosm_core::encounter_board::{BADGE, BoardCell, BoardToken, EncounterBoard, VALUE};
-use isocosm_system::pf2e::{combat, records};
+use isocosm_core::table_sheet::FIGHT_VALUE;
+use isocosm_system::Edition;
 use std::collections::BTreeMap;
 
+#[path = "encounter_board/offers.rs"]
+mod offers;
+
 struct Board {
+    pathfinder: bool,
     site: u64,
     spacing: u32,
     cells: BTreeMap<[i64; 3], Option<String>>,
@@ -27,16 +33,18 @@ impl Board {
 
     fn stride(&mut self, actor: u64, at: [i64; 3], ruled: bool) {
         let [x, y, z] = at;
-        let id = format!("vtt.pf2e-board-stride-{actor}-{x}-{y}-{z}");
+        let id = format!("vtt.board-move-{actor}-{x}-{y}-{z}");
         self.cells.insert(at, Some(id.clone()));
+        let (verb, why) = match (self.pathfinder, ruled) {
+            (true, true) => ("Stride", "Spend an action on a GM-ruled move."),
+            (true, false) => ("Stride", "Spend an action to move within Speed."),
+            (false, true) => ("Move", "Move as the GM rules."),
+            (false, false) => ("Move", "Move with the movement you have left."),
+        };
         self.offer(
             &id,
-            &format!("Stride to ({x}, {y}, {z})"),
-            if ruled {
-                "Spend an action on a GM-ruled move."
-            } else {
-                "Spend an action to move within Speed."
-            },
+            &format!("{verb} to ({x}, {y}, {z})"),
+            why,
             if ruled {
                 Action::RuleStride { actor, to: at }
             } else {
@@ -47,12 +55,25 @@ impl Board {
 
     #[allow(clippy::too_many_arguments)]
     fn push(mut self, built: &mut Built, state: &State, access: OrdinaryAccess, session: &Session,
-        sections: &BTreeMap<String, Vec<u8>>, game: &GameBindings, pathfinder: bool) -> Result<(), String> {
+        sections: &BTreeMap<String, Vec<u8>>, game: &GameBindings, edition: Edition) -> Result<(), String> {
+        let pathfinder = self.pathfinder;
         let mut values = Vec::new();
+        let edition_key = ruleset::edition(sections)?;
+        let map = state.current_map(session)?;
         if let Some(turn) = state.encounter.as_ref().and_then(|e| e.current())
             && self.tokens.iter().any(|t| t.body == u64::from(turn.token))
         {
-            values.push(value("Actions remaining", turn.actions));
+            if pathfinder {
+                values.push(value("Actions remaining", turn.actions));
+            } else if map.sheet(isocosm_core::TokenId(turn.token)).is_some() {
+                let left = fight::left(&edition_key, state, &map, u64::from(turn.token));
+                values.push(value("Movement left", format!("{left} ft")));
+            }
+        }
+        if let Some(view) = fight::view(&edition_key, state, &map, session,
+            |body| self.tokens.iter().any(|token| token.body == body))
+        {
+            values.push(value(FIGHT_VALUE, serde_json::to_string(&view).map_err(|e| e.to_string())?));
         }
         if let Some(result) = last_strike(state, &self.tokens, access) {
             values.push(value("Last Strike", result));
@@ -76,14 +97,13 @@ impl Board {
             values.push(value(isocosm_core::encounter_board::HUNK_VALUE,
                 serde_json::to_string(layer).map_err(|e| e.to_string())?));
         }
-        if !pathfinder {
+        if edition == Edition::Dnd5 {
             super::edition_controls::casts(&board, layer.as_ref(), state, session, access,
                 &mut self.actions, &mut self.acts, &mut values)?;
         }
-        let edition = if pathfinder { "pf2e" } else { "5e" };
         built.push(
             Item {
-                id: format!("{edition}-board:{}", self.site),
+                id: format!("encounter-board:{}", self.site),
                 card: card("Encounter board", values, &[BADGE]),
                 actions: self.actions,
             },
@@ -101,8 +121,13 @@ fn last_strike(state: &State, tokens: &[BoardToken], access: OrdinaryAccess) -> 
         !matches!(entry.action, Action::StartEncounter | Action::StartEncounterAt { .. } | Action::EndEncounter)
     });
     entries.find_map(|entry| {
-        let (Action::Attack { actor, target } | Action::RuleAttack { actor, target }) = entry.action
-            else { return None };
+        let (actor, target) = match entry.action {
+            Action::Attack { actor, target }
+            | Action::RuleAttack { actor, target }
+            | Action::Strike { actor, target, .. }
+            | Action::Dnd(crate::ruleset::Deed::Strike { actor, target, .. }) => (actor, target),
+            _ => return None,
+        };
         if access.seat != Seat::Dm && !access.subject.is_some_and(|eye| eye.0 == actor || eye.0 == target) {
             return None;
         }
@@ -110,9 +135,10 @@ fn last_strike(state: &State, tokens: &[BoardToken], access: OrdinaryAccess) -> 
         let defender = tokens.iter().find(|t| t.body == target)?;
         let (_, name) = entry.note.split(';').next()?.rsplit_once(": ")?;
         let degree = [CriticalFailure, Failure, Success, CriticalSuccess]
-            .into_iter().find(|degree| degree.name() == name)?;
+            .into_iter().map(|degree| degree.name()).chain(["miss", "hit", "critical hit"])
+            .find(|degree| *degree == name)?;
         let roll = entry.rolls.first()?;
-        let mut result = format!("{} → {} · {} (roll {})", attacker.name, defender.name, degree.name(), roll.total);
+        let mut result = format!("{} → {} · {} (roll {})", attacker.name, defender.name, degree, roll.total);
         if let Some(damage) = entry.rolls.get(1) {
             result.push_str(&format!(" · {} damage rolled", damage.total));
         }
@@ -127,14 +153,21 @@ pub(super) fn append(
     sections: &BTreeMap<String, Vec<u8>>,
     game: &GameBindings,
 ) -> Result<(), String> {
-    let Some(edition) = isocosm_system::lattice::Edition::from_pack(&ruleset::edition(sections)?) else {
+    let edition_name = ruleset::edition(sections)?;
+    let Some(edition) = Edition::from_pack(&edition_name) else {
         return Ok(());
     };
-    let pathfinder = edition == isocosm_system::lattice::Edition::Pf2e;
     let state = State::read(sections)?.unwrap_or_else(|| State::new(session.sim.genesis().seed));
+    if edition == Edition::Ars5 && state.encounter.is_none() {
+        return Ok(());
+    }
+    let pathfinder = edition == Edition::Pathfinder2;
     let access = cx.cut.access;
-    let observer = access.subject.map(|body| body.0);
     let player = access.seat == Seat::Player;
+    let active = state.encounter.as_ref().and_then(|e| e.current());
+    let acting = active.map(|turn| u64::from(turn.token))
+        .filter(|body| player && session.sim.plays_body(access.participant.0, *body));
+    let observer = acting.or(access.subject.map(|body| body.0));
     let here = observer
         .and_then(|id| session.sim.state().population.get(id))
         .and_then(|body| body.resident_site());
@@ -159,11 +192,10 @@ pub(super) fn append(
             sites.entry(p.site).or_default();
             residents.entry(p.site).or_default().push(BoardToken {
                 body: id, at: p.pose.at, active: false,
-                name: body.authored.as_ref().map_or_else(||format!("Character {id}"),|a|a.name.clone()),
+                name: session.sim.name_of(id).map_or_else(||format!("Character {id}"),str::to_owned),
             });
         }
     }
-    let active = state.encounter.as_ref().and_then(|e| e.current());
     let encounter_sites = if pathfinder && access.seat == Seat::Dm {
         super::encounter_roster::available(&state, session)?
     } else {
@@ -181,6 +213,7 @@ pub(super) fn append(
             None
         };
         let mut board = Board {
+            pathfinder,
             site,
             spacing: if pathfinder { state.cells_per_square.unwrap_or(1) }
                 else { ruleset::world::lattice(&state,session,site,edition).cells_per_square },
@@ -200,8 +233,7 @@ pub(super) fn append(
             }
             board.tokens.push(BoardToken {
                 body: p.entity,
-                name: session.sim.state().population.get(p.entity)
-                    .and_then(|body| body.authored.as_ref()).map(|author| author.name.trim())
+                name: session.sim.name_of(p.entity).map(str::trim)
                     .filter(|name| !name.is_empty()).unwrap_or(&p.placement.character).to_owned(),
                 at,
                 active: active.is_some_and(|t| u64::from(t.token) == p.entity),
@@ -233,8 +265,9 @@ pub(super) fn append(
         {
             if !player || eye.is_some() {
                 let [x, _, z] = p.placement.at;
-                for dx in -5..=5i64 {
-                    for dz in -5..=5i64 {
+                let window = if pathfinder { 5 } else { 6 };
+                for dx in -window..=window {
+                    for dz in -window..=window {
                         let Some(x) = x.checked_add(dx * i64::from(board.spacing)) else {
                             continue;
                         };
@@ -252,115 +285,31 @@ pub(super) fn append(
                 }
             }
         }
-        if let Some(turn) = active
+        if active.is_some()
             && let Some(actor) = active_id
-            && ruleset::controls(session, access, actor)
             && state.pending.is_none()
+            && let control = ruleset::controls(session, access, actor)
+            && (control || access.seat == Seat::Dm)
         {
-            board.offer(
-                "vtt.pf2e-end-turn",
-                "End turn",
-                "Pass to the next in initiative order.",
-                Action::EndTurn(actor),
-            );
+            board.offer("vtt.end-turn", "End turn", "Pass to the next in initiative order.", Action::EndTurn(actor));
             let token = ruleset::token(actor)?;
             let map = state.current_map(session)?;
-            if turn.actions > 0
-                && !play::down(&map, token)
-                && let Some(p) = positions.iter().find(|p| p.entity == actor)
-                && let Some(build) = state
-                    .drafts
-                    .get(&token)
-                    .and_then(|d| d.finished(records::builtin()).ok())
-            {
-                let gm = access.seat == Seat::Dm;
-                let gear = play::gear(&state, token);
-                let speed = play::speed(&build, &gear) as u64;
-                let ruled = state.cells_per_square.is_none();
-                let choices: Vec<_> = if (player && eye.is_none()) || ruled {
-                    sheets_pf2e::strides(&state, session, sections, actor, token, gm)
-                        .into_iter()
-                        .map(|(_, at, _)| at)
-                        .filter(|at| eye.is_none() || board.cells.contains_key(at))
-                        .collect()
+            let gm = access.seat == Seat::Dm;
+            let ruled = state.cells_per_square.is_none();
+            let sighted = !player || eye.is_some();
+            if let Some(p) = positions.iter().find(|p| control && p.entity == actor) {
+                let turn = offers::TurnAt { state: &state, session, sections, access, game, eye: eye.as_ref(),
+                    map: &map, p, actor, token, gm, ruled, sighted };
+                if pathfinder {
+                    if active.is_some_and(|turn| turn.actions > 0) {
+                        offers::pathfinder(&mut board, &turn);
+                    }
                 } else {
-                    board
-                        .cells
-                        .keys()
-                        .copied()
-                        .filter(|at| combat::feet(p.placement.at, *at, board.spacing) <= speed)
-                        .collect()
-                };
-                if let Some(ground) = play::ground(session, p) {
-                    for at in choices {
-                        if at != p.placement.at
-                            && !game.blocked(site, p.placement.at, at)
-                            && ground.landing(at[0], at[2]) == Some(at)
-                            && ground.fits_eye(p, at)
-                            && at.iter().all(|v| i32::try_from(*v).is_ok())
-                        {
-                            board.stride(actor, at, ruled);
-                        }
-                    }
-                }
-                let weapon = gear
-                    .weapon
-                    .cloned()
-                    .unwrap_or_else(isocosm_system::pf2e::play::fist);
-                for target in board.tokens.clone() {
-                    let Some(sheet) = ruleset::token(target.body).ok().and_then(|t| map.sheet(t))
-                    else {
-                        continue;
-                    };
-                    if target.body == actor
-                        || sheet.int("dead").unwrap_or(0) != 0
-                        || !ruleset::token(target.body).ok().is_some_and(|target|
-                            state.encounter.as_ref().is_some_and(|encounter| encounter.turn(target.0).is_some()))
-                        || (ruled && !gm)
-                        || play::strike_reach(
-                            &state,
-                            session,
-                            sections,
-                            access,
-                            actor,
-                            target.body,
-                            &weapon,
-                            ruled,
-                            &[],
-                        )
-                        .is_err()
-                    {
-                        continue;
-                    }
-                    let (prefix, label, act) = if ruled {
-                        (
-                            "vtt.pf2e-rule-strike",
-                            "Rule within reach and Strike",
-                            Action::RuleAttack {
-                                actor,
-                                target: target.body,
-                            },
-                        )
-                    } else {
-                        (
-                            "vtt.pf2e-strike",
-                            "Strike",
-                            Action::Attack {
-                                actor,
-                                target: target.body,
-                            },
-                        )
-                    };
-                    board.offer(
-                        &format!("{prefix}-{}", target.body),
-                        &format!("{label} {}", target.name),
-                        "Spend an action to attack this character.",
-                        act,
-                    );
+                    offers::others(&mut board, &turn, &edition_name);
                 }
             }
         }
-        board.push(built, &state, access, session, sections, game, pathfinder)?;
+        board.push(built, &state, access, session, sections, game, edition)?;
     }
     if pathfinder && access.seat == Seat::Dm {
         super::encounter_roster::append(built, cx, session, &encounter_sites, state.encounter.is_some());

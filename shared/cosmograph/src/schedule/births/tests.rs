@@ -148,3 +148,24 @@ fn a_record_holder_keeps_scheduled_family_identity() {
     assert!(state.population.get(child).is_some());
     assert_eq!(state.population.groups[&parent].count, 1);
 }
+
+#[test]
+fn counted_births_number_members_alike_in_both_modes() {
+    for continuity in [false, true] {
+        let mut genesis = founding(60, true);
+        genesis.rules.continuity = continuity.then(crate::schema::Continuity::natural);
+        let run = |mode| {
+            let mut session = Session::new(genesis.clone(), mode).unwrap();
+            session.advance(3).unwrap();
+            session
+        };
+        let modes = [Execution::Grouped, Execution::Individuals];
+        let [grouped, individuals] = modes.map(run);
+        assert!(newborns(&grouped) > 0);
+        assert_eq!(grouped.sim.state().population.normalized(), individuals.sim.state().population.normalized());
+        for (session, mode) in [(&grouped, modes[1]), (&individuals, modes[0])] {
+            let loaded = Session::load(session.save(), mode).unwrap();
+            assert_eq!(loaded.sim.state_hash(), session.sim.state_hash());
+        }
+    }
+}

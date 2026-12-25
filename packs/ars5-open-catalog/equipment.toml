@@ -1,0 +1,581 @@
+version = 1
+
+[[weapon]]
+id = "fist"
+name = "Fist"
+ability = "brawl"
+init = 0
+attack = 0
+defense = 0
+damage = 0
+strength = 0
+load = 0
+cost = "n/a"
+range = 0
+text = "This includes any unarmed attacks made with the hands"
+source = "Definitive Edition, lines 17981-17981"
+
+[[weapon]]
+id = "kick"
+name = "Kick"
+ability = "brawl"
+init = -1
+attack = 0
+defense = -1
+damage = 3
+strength = 0
+load = 0
+cost = "n/a"
+range = 0
+text = "Unarmed attacks made with the feet are more powerful, but less accurate. Characters may kick standing opponents but most often this attack is used against prone enemies."
+source = "Definitive Edition, lines 17982-17982"
+
+[[weapon]]
+id = "gauntlet"
+name = "Gauntlet"
+ability = "brawl"
+init = 0
+attack = 0
+defense = 1
+damage = 2
+strength = -3
+load = 0
+cost = "Inexp."
+range = 0
+text = "This is a heavy glove of hardened leather or chain mail. It does more damage than a bare fist, and is more effective at blocking attacks. Full armor always includes gauntlets and partial armor sometimes does (troupe's option)."
+source = "Definitive Edition, lines 17983-17983"
+
+[[weapon]]
+id = "bludgeon"
+name = "Bludgeon"
+ability = "brawl"
+init = 0
+attack = 2
+defense = 0
+damage = 2
+strength = -2
+load = 1
+cost = "Inexp."
+range = 0
+text = "This could be a sap (a leather bag filled with lead shot) or any heavy object like a stone or a small hammer."
+source = "Definitive Edition, lines 17984-17984"
+
+[[weapon]]
+id = "dagger"
+name = "Dagger"
+ability = "brawl"
+init = 0
+attack = 2
+defense = 0
+damage = 3
+strength = -3
+load = 0
+cost = "Inexp."
+range = 0
+text = "For the purposes of this table, a dagger is any knife-like weapon of length between about 6 inches and 14 inches. Daggers are commonly carried as tools, as well as for self-defense."
+source = "Definitive Edition, lines 17985-17985"
+
+[[weapon]]
+id = "knife"
+name = "Knife"
+ability = "brawl"
+init = 0
+attack = 1
+defense = 0
+damage = 2
+strength = -6
+load = 0
+cost = "Inexp."
+range = 0
+text = "Any sharp knife of 6 inches or lesser length. Knives are even more common than daggers; they are everyday tools."
+source = "Definitive Edition, lines 17986-17986"
+
+[[weapon]]
+id = "axe"
+name = "Axe"
+ability = "single-weapon"
+init = 1
+attack = 4
+defense = 0
+damage = 6
+strength = 0
+load = 1
+cost = "Std."
+range = 0
+text = "This could be a common woodcutter's axe or a heavier battle weapon. It is small enough to wield in one hand, albeit sometimes awkwardly."
+source = "Definitive Edition, lines 17987-17987"
+
+[[weapon]]
+id = "club"
+name = "Club"
+ability = "single-weapon"
+init = 1
+attack = 2
+defense = 1
+damage = 3
+strength = -2
+load = 1
+cost = "Inexp."
+range = 0
+text = "A club could be simply a heavy stick, or an iron-shod weapon."
+source = "Definitive Edition, lines 17988-17988"
+
+[[weapon]]
+id = "hatchet"
+name = "Hatchet"
+ability = "single-weapon"
+init = 0
+attack = 3
+defense = 0
+damage = 4
+strength = -2
+load = 1
+cost = "Inexp."
+range = 0
+text = "Any axe with a haft shorter than about 18 inches. It does less damage than a longer axe because of poor leverage. Some hatchets are suitable for throwing."
+source = "Definitive Edition, lines 17989-17989"
+
+[[weapon]]
+id = "lance"
+name = "Lance"
+ability = "single-weapon"
+init = 2
+attack = 4
+defense = 0
+damage = 5
+strength = 0
+load = 2
+cost = "Std."
+range = 0
+text = "The lance may only be used from horseback, where it is a Single weapon. If the rider is dismounted, he may wield the lance two-handed as a Long Spear."
+source = "Definitive Edition, lines 17990-17990"
+
+[[weapon]]
+id = "mace"
+name = "Mace"
+ability = "single-weapon"
+init = 1
+attack = 3
+defense = 0
+damage = 8
+strength = 0
+load = 2
+cost = "Std."
+range = 0
+text = "The mace is any heavy, bludgeoning weapon with a weighted head, usually made of iron. The head is usually spiked or flanged. Other weighted, one-handed bludgeoning weapons, like hammers, are treated identically to maces."
+source = "Definitive Edition, lines 17991-17991"
+
+[[weapon]]
+id = "mace-and-chain"
+name = "Mace and Chain"
+ability = "single-weapon"
+init = 2
+attack = 3
+defense = 0
+damage = 7
+strength = 0
+load = 2
+cost = "Std."
+range = 0
+text = "One or more weighted, spiked or flanged heads connected to a haft by a length of stout chain. Sometimes called a \"morning star.\""
+source = "Definitive Edition, lines 17992-17992"
+
+[[weapon]]
+id = "spear-short"
+name = "Spear, Short"
+ability = "single-weapon"
+init = 2
+attack = 2
+defense = 0
+damage = 5
+strength = -1
+load = 1
+cost = "Inexp."
+range = 0
+text = "A spear short enough to wield in one hand, from 4–7 feet in length. This is a very common battlefield weapon, often used by warriors who cannot afford a sword."
+source = "Definitive Edition, lines 17993-17993"
+
+[[weapon]]
+id = "sword-short"
+name = "Sword, Short"
+ability = "single-weapon"
+init = 1
+attack = 3
+defense = 1
+damage = 5
+strength = -1
+load = 1
+cost = "Std."
+range = 0
+text = "Any bladed weapon from 14 inches to about 28 inches long. Short swords in the Middle Ages were not uncommon and could be single- or double-edged, usually with a sharp point for thrusting. Large woodsman's knives are big enough to count as short swords."
+source = "Definitive Edition, lines 17994-17994"
+
+[[weapon]]
+id = "sword-long"
+name = "Sword, Long"
+ability = "single-weapon"
+init = 2
+attack = 4
+defense = 1
+damage = 6
+strength = 0
+load = 1
+cost = "Exp."
+range = 0
+text = "Any sword over 28 inches long. These swords are typically used by horsemen because they are long enough to reach opponents on foot. Long swords are typically straight, even in Arabia: the curved sword was introduced later than the 13th century."
+source = "Definitive Edition, lines 17995-17995"
+
+[[weapon]]
+id = "shield-buckler"
+name = "Shield, Buckler"
+ability = "single-weapon"
+init = 0
+attack = 0
+defense = 1
+damage = 0
+strength = -2
+load = 1
+cost = "Std."
+range = 0
+shield = true
+text = "A small shield that buckles to the forearm; usually made of metal. It is light enough that other objects can be held in the shield hand."
+source = "Definitive Edition, lines 17996-17996"
+
+[[weapon]]
+id = "shield-round"
+name = "Shield, Round"
+ability = "single-weapon"
+init = 0
+attack = 0
+defense = 2
+damage = 0
+strength = -1
+load = 2
+cost = "Inexp."
+range = 0
+shield = true
+text = "A wooden shield that is cheap and easy to make."
+source = "Definitive Edition, lines 17997-17997"
+
+[[weapon]]
+id = "shield-heater"
+name = "Shield, Heater"
+ability = "single-weapon"
+init = 0
+attack = 0
+defense = 3
+damage = 0
+strength = 0
+load = 2
+cost = "Std."
+range = 0
+shield = true
+text = "Often made of a combination of wood and metal, this shield tapers to a point at the bottom. The outer surface is not flat, but convex to better deflect blows."
+source = "Definitive Edition, lines 17998-17998"
+
+[[weapon]]
+id = "cudgel"
+name = "Cudgel"
+ability = "great-weapon"
+init = 1
+attack = 4
+defense = 1
+damage = 7
+strength = 1
+load = 2
+cost = "Inexp."
+range = 0
+text = "A heavy, two-handed club."
+source = "Definitive Edition, lines 17999-17999"
+
+[[weapon]]
+id = "farm-implement"
+name = "Farm Implement"
+ability = "great-weapon"
+init = 1
+attack = 3
+defense = 1
+damage = 5
+strength = 0
+load = 2
+cost = "Inexp."
+range = 0
+text = "Many farm implements such as rakes, scythes, and mattocks can be used as improvised weapons. They are characterized by awkwardness and a tendency to break under the rigors of combat. As improvised weapons, farm implements are less effective even than other Inexpensive weapons."
+source = "Definitive Edition, lines 18000-18000"
+
+[[weapon]]
+id = "flail"
+name = "Flail"
+ability = "great-weapon"
+init = 1
+attack = 3
+defense = 1
+damage = 8
+strength = 0
+load = 2
+cost = "Inexp."
+range = 0
+text = "A two-handed, heavier version of the common threshing flail, this weapon is effective and easy to make. Treat a smaller, one-handed flail as a \"mace and chain.\""
+source = "Definitive Edition, lines 18001-18001"
+
+[[weapon]]
+id = "pole-arm"
+name = "Pole Arm"
+ability = "great-weapon"
+init = 3
+attack = 4
+defense = 1
+damage = 8
+strength = 0
+load = 2
+cost = "Std."
+range = 0
+text = "A number of bladed, long-handled weapons were in use during the Middle Ages, from the continental guisarme to the English \"brown bill.\" They vary in details but are characterized by a long cutting blade. For simplicity, they all have the same statistics."
+source = "Definitive Edition, lines 18002-18002"
+
+[[weapon]]
+id = "pole-axe"
+name = "Pole Axe"
+ability = "great-weapon"
+init = 1
+attack = 5
+defense = 0
+damage = 11
+strength = 1
+load = 2
+cost = "Std."
+range = 0
+text = "Any axe that is too large to wield one-handed. Length typically varies from four to six feet."
+source = "Definitive Edition, lines 18003-18003"
+
+[[weapon]]
+id = "spear-long"
+name = "Spear, Long"
+ability = "great-weapon"
+init = 3
+attack = 3
+defense = 1
+damage = 7
+strength = 0
+load = 3
+cost = "Inexp."
+range = 0
+text = "Any spear too long to use one-handed, from about 8' to 15' or longer."
+source = "Definitive Edition, lines 18004-18004"
+
+[[weapon]]
+id = "sword-great"
+name = "Sword, Great"
+ability = "great-weapon"
+init = 2
+attack = 5
+defense = 2
+damage = 9
+strength = 1
+load = 2
+cost = "Exp."
+range = 0
+text = "A heavy, two-handed sword, designed to penetrate heavy armor"
+source = "Definitive Edition, lines 18005-18005"
+
+[[weapon]]
+id = "staff"
+name = "Staff"
+ability = "great-weapon"
+init = 2
+attack = 3
+defense = 3
+damage = 2
+strength = -1
+load = 2
+cost = "Inexp."
+range = 0
+text = "A common, inexpensive weapon often carried about the countryside for self-defense."
+source = "Definitive Edition, lines 18006-18006"
+
+[[weapon]]
+id = "warhammer"
+name = "Warhammer"
+ability = "great-weapon"
+init = 0
+attack = 6
+defense = 0
+damage = 12
+strength = 2
+load = 3
+cost = "Std."
+range = 0
+text = "Includes other weighted, bludgeoning weapons such as a two-handed mace."
+source = "Definitive Edition, lines 18007-18007"
+
+[[weapon]]
+id = "axe-throwing"
+name = "Axe, Throwing"
+ability = "thrown-weapon"
+init = 0
+attack = 2
+defense = 0
+damage = 6
+strength = 0
+load = 1
+cost = "Std."
+range = 5
+missile = true
+text = "Can be wielded in melee as a hatchet."
+source = "Definitive Edition, lines 18028-18028"
+
+[[weapon]]
+id = "javelin"
+name = "Javelin"
+ability = "thrown-weapon"
+init = 0
+attack = 2
+defense = 0
+damage = 5
+strength = 0
+load = 1
+cost = "Std."
+range = 10
+missile = true
+text = "Can be wielded in melee as a short spear."
+source = "Definitive Edition, lines 18029-18029"
+
+[[weapon]]
+id = "thrown-knife"
+name = "Knife"
+ability = "thrown-weapon"
+init = 0
+attack = 1
+defense = 0
+damage = 2
+strength = -2
+load = 0
+cost = "Inexp."
+range = 5
+missile = true
+text = "Any sharp knife of 6 inches or lesser length. Knives are even more common than daggers; they are everyday tools."
+source = "Definitive Edition, lines 18030-18030"
+
+[[weapon]]
+id = "sling"
+name = "Sling"
+ability = "thrown-weapon"
+init = -3
+attack = 1
+defense = 0
+damage = 4
+strength = -3
+load = 0
+cost = "Inexp."
+range = 20
+missile = true
+text = "Although the sling uses the Thrown Weapon skill, it has much greater range than a hand-hurled weapon."
+source = "Definitive Edition, lines 18031-18031"
+
+[[weapon]]
+id = "stone"
+name = "Stone"
+ability = "thrown-weapon"
+init = 0
+attack = 1
+defense = 0
+damage = 2
+strength = -1
+load = 1
+cost = "Inexp."
+range = 5
+missile = true
+text = "A stone heavy enough to hurt someone, about the size of a fist."
+source = "Definitive Edition, lines 18032-18032"
+
+[[weapon]]
+id = "bow-long"
+name = "Bow, Long"
+ability = "bows"
+init = -2
+attack = 4
+defense = 0
+damage = 8
+strength = 2
+load = 2
+cost = "Exp."
+range = 30
+missile = true
+text = "The famous English longbow, which equally famously required years of training and physical conditioning to use."
+source = "Definitive Edition, lines 18033-18033"
+
+[[weapon]]
+id = "bow-short"
+name = "Bow, Short"
+ability = "bows"
+init = -1
+attack = 3
+defense = 0
+damage = 6
+strength = -1
+load = 2
+cost = "Std."
+range = 15
+missile = true
+text = "The name makes it sound weak compared to the long bow, but the short bow is still powerful enough to use on the battlefield or to hunt large game."
+source = "Definitive Edition, lines 18034-18034"
+
+[[armor]]
+id = "quilted-fur"
+name = "Quilted/Fur"
+partial_protection = 1
+partial_load = 2
+full_protection = 0
+full_load = 0
+cost = "Inexp."
+source = "Definitive Edition, lines 17965-17965"
+
+[[armor]]
+id = "heavy-leather"
+name = "Heavy Leather"
+partial_protection = 2
+partial_load = 3
+full_protection = 0
+full_load = 0
+cost = "Inexp."
+source = "Definitive Edition, lines 17966-17966"
+
+[[armor]]
+id = "metal-reinf-leather"
+name = "Metal Reinf Leather"
+partial_protection = 2
+partial_load = 2
+full_protection = 4
+full_load = 4
+cost = "Std."
+source = "Definitive Edition, lines 17967-17967"
+
+[[armor]]
+id = "leather-scale"
+name = "Leather Scale"
+partial_protection = 3
+partial_load = 3
+full_protection = 5
+full_load = 5
+cost = "Std."
+source = "Definitive Edition, lines 17968-17968"
+
+[[armor]]
+id = "metal-scale"
+name = "Metal Scale"
+partial_protection = 4
+partial_load = 4
+full_protection = 7
+full_load = 7
+cost = "Std"
+source = "Definitive Edition, lines 17969-17969"
+
+[[armor]]
+id = "chain-mail"
+name = "Chain Mail"
+partial_protection = 6
+partial_load = 4
+full_protection = 9
+full_load = 6
+cost = "Exp."
+source = "Definitive Edition, lines 17970-17970"

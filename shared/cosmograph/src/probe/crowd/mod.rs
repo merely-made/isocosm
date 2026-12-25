@@ -288,7 +288,7 @@ impl<'w> Crowd<'w> {
         let rules = &self.world.genesis.rules;
         let gates = crate::schedule::Gates::of(p, &self.world.genesis.rules);
         let (sites, lineages) = (std::collections::BTreeMap::new(), std::collections::BTreeMap::new());
-        let world = crate::schedule::World { tick: self.tick, rules, sites: &sites, lineages: &lineages };
+        let world = crate::schedule::World { tick: self.tick, rules, sites: &sites, lineages: &lineages, settled: &crate::population::dynamics::NOWHERE };
         let bins = self.bins.iter().map(|(e, &n)| (e.clone(), n, Who::Bin));
         let kin = self.kin.iter().map(|(id, e)| (e.clone(), 1, Who::Kin(*id)));
         let snapshot: Vec<(Entity, u64, Who)> = bins.chain(kin).collect();
@@ -315,6 +315,7 @@ impl<'w> Crowd<'w> {
             if !journeys::route_ready(p, &e, e.place, site) { continue; }
             acting.push((e, n, who));
         }
+        acting.sort_by_key(|(e, ..)| e.ancestry.as_ref().and_then(|a| a.births.last().copied()));
         if harm::harms(p) {
             return self.harms(p, acting);
         }

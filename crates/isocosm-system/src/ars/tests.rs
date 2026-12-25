@@ -78,3 +78,35 @@ fn a_season_with_a_summa_raises_the_score_to_its_level() {
     assert_eq!(s.int("ars:corpus"), Some(i64::from(rules::score(u32::try_from(before).unwrap() + 10, rules::art_xp))));
     assert!(study(r, &mut s, "corpus", 2, 10).is_err(), "a summa below the score teaches nothing");
 }
+
+#[test]
+fn a_saved_magus_keeps_a_spell_that_is_now_past_the_limit_but_nobody_new_may_take_it() {
+    let r = builtin();
+    let mut choices = Vec::new();
+    let mut terram = 0;
+    for (slot, value) in BONISAGUS_MAGUS {
+        let value = match (*slot, *value) {
+            ("spell", _) => break,
+            ("char-int", _) => "0",
+            ("apprenticeship", "terram") => {
+                terram += 1;
+                match terram {
+                    1 => "terram",
+                    2 => "rego",
+                    _ => continue,
+                }
+            },
+            (_, value) => value,
+        };
+        choices.push(draft::Choice { slot: (*slot).into(), value: value.into() });
+    }
+    let mut saved = Draft { choices };
+    let mut fresh = saved.clone();
+    let refusal = choose(r, &mut fresh, "spell", "the-crystal-dart").unwrap_err();
+    assert!(refusal.contains("limit"), "{refusal}");
+    assert_eq!(fresh, saved);
+    for (slot, value) in [("spell", "the-crystal-dart"), ("spell", "done")] {
+        saved.choices.push(draft::Choice { slot: slot.into(), value: value.into() });
+    }
+    assert_eq!(finished(r, &saved).unwrap().spells, ["the-crystal-dart"]);
+}

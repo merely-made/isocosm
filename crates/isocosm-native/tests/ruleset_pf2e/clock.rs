@@ -1,4 +1,4 @@
-use super::{DWARF_FIGHTER, click, founded, state, table};
+use super::{DWARF_FIGHTER, click, founded, table};
 use chirograph::{IntentInvocation, IntentResult, ProjectionSnapshot};
 use cosmograph::{Execution, Session};
 use cosmograph_host::world::{CommitGate, World};
@@ -96,12 +96,12 @@ fn table_request(endpoint: &mut VttEndpoint, card: &str, intent: &str) -> Intent
 fn start(gm: &mut VttEndpoint, site: u64) {
     for (card, intent) in [
         (
-            format!("pf2e-encounter-site:{site}"),
-            "vtt.pf2e-start-encounter",
+            format!("encounter-site:{site}"),
+            "vtt.encounter-start",
         ),
         (
-            format!("pf2e-encounter-roster:{site}"),
-            "vtt.pf2e-confirm-encounter",
+            format!("encounter-roster:{site}"),
+            "vtt.encounter-confirm",
         ),
     ] {
         let invoke = table_request(gm, &card, intent);
@@ -201,7 +201,7 @@ fn pending_downtime_and_stale_solo_turns_cannot_advance_the_clock() {
     assert_eq!(host.world().save().unwrap(), initial);
     assert_eq!(host.sequence(), sequence);
 
-    let turn = "vtt.pf2e-end-turn";
+    let turn = "vtt.end-turn";
     let before = host.world().cut().unwrap();
     let here = request(&projection(&mut gm, SHEETS), &sheet, turn);
     let there = request(&projection(&mut other, SHEETS), &sheet, turn);
@@ -285,7 +285,7 @@ fn legacy_encounter_resumes_and_a_failed_round_rolls_back_both_parts_of_time() {
     );
     let gate = Rc::new(RejectRound(Cell::new(true)));
     resumed.install_commit_gate(gate.clone()).unwrap();
-    let end = request(&projection(&mut gm, SHEETS), &sheet, "vtt.pf2e-end-turn");
+    let end = request(&projection(&mut gm, SHEETS), &sheet, "vtt.end-turn");
     assert_eq!(
         gm.invoke(end.clone()).unwrap(),
         IntentResult::Rejected {
@@ -303,7 +303,7 @@ fn legacy_encounter_resumes_and_a_failed_round_rolls_back_both_parts_of_time() {
     assert_eq!(read_clock(&reopened), (tick + 1, 2_000_000, Some(4)));
     let mut gm = VttEndpoint::open(&reopened, dm, Seat::Dm).unwrap();
     assert_eq!(
-        click(&mut gm, "pf2e-table", "vtt.pf2e-end-encounter"),
+        click(&mut gm, "pf2e-table", "vtt.encounter-end"),
         IntentResult::Accepted
     );
     assert_eq!(read_clock(&reopened), (tick + 1, 2_000_000, None));

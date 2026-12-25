@@ -2,7 +2,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::appearance::TokenAppearance;
 use crate::grid::TileGrid;
 use crate::iso::TileCoord;
 use crate::sheet::{FieldValue, SheetData};
@@ -20,12 +19,6 @@ pub enum Facing {
     North,
     East,
     West,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Layer {
-    Ground,
-    Prop,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,8 +41,6 @@ pub struct MapDocument {
     #[serde(default)]
     pub sheets: BTreeMap<TokenId, SheetData>,
     #[serde(default)]
-    pub appearances: BTreeMap<TokenId, TokenAppearance>,
-    #[serde(default)]
     pub defeated: BTreeSet<TokenId>,
     #[serde(default)]
     pub conditions: BTreeMap<TokenId, BTreeMap<String, i64>>,
@@ -57,8 +48,6 @@ pub struct MapDocument {
     pub mobility: BTreeMap<TokenId, (u32, u32)>,
     #[serde(default)]
     pub turn_counters: BTreeMap<TokenId, BTreeMap<String, i64>>,
-    #[serde(default)]
-    pub stances: BTreeMap<TokenId, String>,
     #[serde(default)]
     pub system_data: BTreeMap<String, FieldValue>,
 }
@@ -73,12 +62,10 @@ impl MapDocument {
             elevation: TileGrid::new(width, height, 0),
             tokens: Vec::new(),
             sheets: BTreeMap::new(),
-            appearances: BTreeMap::new(),
             defeated: BTreeSet::new(),
             conditions: BTreeMap::new(),
             mobility: BTreeMap::new(),
             turn_counters: BTreeMap::new(),
-            stances: BTreeMap::new(),
             system_data: BTreeMap::new(),
         }
     }
@@ -111,77 +98,8 @@ impl MapDocument {
         }
     }
 
-    pub fn set_mobility(&mut self, id: TokenId, mobility: Option<(u32, u32)>) {
-        match mobility {
-            Some(m) => {
-                self.mobility.insert(id, m);
-            }
-            None => {
-                self.mobility.remove(&id);
-            }
-        }
-    }
-
-    pub fn turn_counter(&self, id: TokenId, key: &str) -> i64 {
-        self.turn_counters
-            .get(&id)
-            .and_then(|c| c.get(key))
-            .copied()
-            .unwrap_or(0)
-    }
-
-    pub fn bump_turn_counter(&mut self, id: TokenId, key: &str, delta: i64) {
-        let entry = self.turn_counters.entry(id).or_default();
-        let v = entry.entry(key.to_owned()).or_insert(0);
-        *v += delta;
-        if *v == 0 {
-            entry.remove(key);
-        }
-        if entry.is_empty() {
-            self.turn_counters.remove(&id);
-        }
-    }
-
-    pub fn clear_turn_counters(&mut self, id: TokenId) {
-        self.turn_counters.remove(&id);
-    }
-
-    pub fn stance(&self, id: TokenId) -> Option<&str> {
-        self.stances.get(&id).map(String::as_str)
-    }
-
-    pub fn set_stance(&mut self, id: TokenId, stance: &str) {
-        if stance.is_empty() {
-            self.stances.remove(&id);
-        } else {
-            self.stances.insert(id, stance.to_owned());
-        }
-    }
-
-    pub fn effective_mobility(&self, id: TokenId, defaults: (u32, u32)) -> (u32, u32) {
-        if let Some(&m) = self.mobility.get(&id) {
-            return m;
-        }
-        let sheet = self.sheet(id);
-        let read = |key: &str, default: u32| {
-            sheet
-                .and_then(|s| s.int(key))
-                .map(|v| v.max(0) as u32)
-                .unwrap_or(default)
-        };
-        (read("speed", defaults.0), read("sight", defaults.1))
-    }
-
     pub fn is_defeated(&self, id: TokenId) -> bool {
         self.defeated.contains(&id)
-    }
-
-    pub fn set_defeated(&mut self, id: TokenId, down: bool) {
-        if down {
-            self.defeated.insert(id);
-        } else {
-            self.defeated.remove(&id);
-        }
     }
 
     pub fn sheet(&self, id: TokenId) -> Option<&SheetData> {
@@ -192,45 +110,12 @@ impl MapDocument {
         self.sheets.insert(id, sheet);
     }
 
-    pub fn set_appearance(
-        &mut self,
-        id: TokenId,
-        sprite: &str,
-        appearance: TokenAppearance,
-    ) -> Result<(), crate::EventError> {
-        let token = self.token_mut(id).ok_or(crate::EventError::UnknownToken(id))?;
-        token.sprite = sprite.to_owned();
-        if appearance.is_empty() {
-            self.appearances.remove(&id);
-        } else {
-            self.appearances.insert(id, appearance);
-        }
-        Ok(())
-    }
-
-    pub fn apply_delta(&mut self, delta: &crate::sheet::SheetDelta) -> bool {
-        match self.sheets.get_mut(&delta.token) {
-            Some(sheet) => {
-                sheet.add_int(&delta.key, delta.add);
-                true
-            }
-            None => false,
-        }
-    }
-
     pub fn intern_tile_kind(&mut self, name: &str) -> TileKindId {
         if let Some(i) = self.tile_kinds.iter().position(|k| k == name) {
             TileKindId(i as u16)
         } else {
             self.tile_kinds.push(name.to_owned());
             TileKindId((self.tile_kinds.len() - 1) as u16)
-        }
-    }
-
-    pub fn layer_mut(&mut self, layer: Layer) -> &mut TileGrid<TileKindId> {
-        match layer {
-            Layer::Ground => &mut self.ground,
-            Layer::Prop => &mut self.props,
         }
     }
 
@@ -246,27 +131,6 @@ impl MapDocument {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn turn_counters_bump_read_and_clear() {
-        let mut m = MapDocument::new("t", 4, 4);
-        let a = TokenId(1);
-        assert_eq!(m.turn_counter(a, "actions_spent"), 0, "unset reads zero");
-
-        m.bump_turn_counter(a, "actions_spent", 1);
-        m.bump_turn_counter(a, "actions_spent", 1);
-        m.bump_turn_counter(a, "strikes", 3);
-        assert_eq!(m.turn_counter(a, "actions_spent"), 2);
-        assert_eq!(m.turn_counter(a, "strikes"), 3);
-
-        m.bump_turn_counter(a, "actions_spent", -2);
-        assert_eq!(m.turn_counter(a, "actions_spent"), 0);
-        assert!(m.turn_counters[&a].get("actions_spent").is_none());
-
-        m.clear_turn_counters(a);
-        assert_eq!(m.turn_counter(a, "strikes"), 0);
-        assert!(m.turn_counters.get(&a).is_none());
-    }
 
     #[test]
     fn conditions_carry_a_magnitude() {
@@ -288,19 +152,6 @@ mod tests {
     }
 
     #[test]
-    fn stance_is_single_valued_and_clears() {
-        let mut m = MapDocument::new("t", 4, 4);
-        let a = TokenId(1);
-        assert_eq!(m.stance(a), None, "no stance by default");
-        m.set_stance(a, "scout");
-        assert_eq!(m.stance(a), Some("scout"));
-        m.set_stance(a, "search");
-        assert_eq!(m.stance(a), Some("search"));
-        m.set_stance(a, "");
-        assert_eq!(m.stance(a), None);
-    }
-
-    #[test]
     fn intern_reuses_existing_kinds() {
         let mut m = MapDocument::new("t", 4, 4);
         let grass = m.intern_tile_kind("grass");
@@ -308,32 +159,6 @@ mod tests {
         assert_eq!(m.intern_tile_kind("grass"), grass);
         assert_ne!(grass, tree);
         assert_eq!(m.tile_kinds[0], "empty");
-    }
-
-    #[test]
-    fn a_save_from_before_appearances_loads_and_takes_one() {
-        let mut m = MapDocument::new("old", 4, 4);
-        m.tokens.push(Token {
-            id: TokenId(1),
-            at: (1, 1),
-            facing: Facing::South,
-            sprite: "goblin".to_owned(),
-            owner: None,
-        });
-        let mut json: serde_json::Value = serde_json::to_value(&m).unwrap();
-        json.as_object_mut().unwrap().remove("appearances");
-        let mut loaded: MapDocument = serde_json::from_value(json).unwrap();
-        assert!(loaded.appearances.is_empty());
-        assert_eq!(loaded.tokens[0].sprite, "goblin", "the sprite is the class");
-
-        let mut look = TokenAppearance::default();
-        look.layers.insert("hair".to_owned(), "hair:long".to_owned());
-        loaded.set_appearance(TokenId(1), "knight", look.clone()).unwrap();
-        assert_eq!(loaded.tokens[0].sprite, "knight");
-        assert_eq!(loaded.appearances.get(&TokenId(1)), Some(&look));
-        loaded.set_appearance(TokenId(1), "knight", TokenAppearance::default()).unwrap();
-        assert!(loaded.appearances.is_empty());
-        assert!(loaded.set_appearance(TokenId(9), "knight", look).is_err());
     }
 
     #[test]

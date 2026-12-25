@@ -962,12 +962,22 @@ checks that adding a trait alone does not install a work process.
 
 2026-12-24, row 1 integration. The code that records descent at births,
 arrivals and living fragments, and reprices transport inside a pass, is on
-branch `continuity-row-1`, not on main. Two of its tests failed before and
-after the merge with main: `cohort_births_without_kin_records_keep_ordered_descent`
-(a save made in grouped execution diverges at population when replayed as
-individuals) and `isolation_counts_a_travelling_birth_without_connecting_the_destination`
-(the crowd orders births within a tick differently from the native run).
-Both turn on `BirthEvent.order`. The row 1 entry below describes the branch.
+branch `continuity-row-1`, not on main. Its two failing tests had separate
+causes, both now fixed on the branch:
+
+- `cohort_births_without_kin_records_keep_ordered_descent`: worlds with
+  counted births numbered members differently in the two execution modes,
+  with or without the continuity rule. Individual execution left identical
+  neighbours as separate rows, so the age band fold gathered and renumbered
+  them. Those worlds now join identical rows at the end of a span in both
+  modes. Grouped numbering is unchanged. A counted world saved in individual
+  execution before this fix may no longer load.
+- `isolation_counts_a_travelling_birth_without_connecting_the_destination`:
+  the crowd visited parents by value, the native run by identity. The crowd
+  now visits founders first, then members by their own birth event. Founders
+  in different rows still go by value, because the crowd keeps no identities.
+
+The row 1 entry below describes the branch.
 
 2026-12-13, B5–B6 / row 1. I0 landed in `7da884df`, W1 in
 `5150c5c9`, P1 in `5ab9d07a` and A1 in `31742cb0`.

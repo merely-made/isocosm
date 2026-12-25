@@ -1,7 +1,8 @@
 use super::work::Worked;
 use crate::{Result, schema::*, simulation::Simulation, terrain::View};
-use isometer_core::hunk::{ActId, HunkId};
+use isometer_core::hunk::{ActId, HunkContent, HunkId};
 use isometer_space::table::{self, Receipt, Seen, TableAct};
+use isometer_space::{Atlas, Shape};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -15,6 +16,48 @@ pub struct TableNeeds {
     pub materials: BTreeSet<Key>,
     pub hunks: BTreeSet<(Id, HunkId)>,
     pub cells: BTreeSet<[i64; 3]>,
+    pub beyond: BTreeMap<Id, BTreeSet<[i64; 3]>>,
+}
+
+pub const TABLE_CELLS: u64 = 1 << 21;
+pub const TABLE_HEIGHT: i64 = 1 << 16;
+const TABLE_DISTANCE: i64 = 1 << 24;
+
+fn too_big<T>() -> Result<T> {
+    Err("that shape is too big to build at once".into())
+}
+
+fn placed(low: [i64; 3], high: [i64; 3]) -> Result<()> {
+    let far = [TABLE_DISTANCE, TABLE_HEIGHT, TABLE_DISTANCE];
+    if (0..3).any(|k| low[k] < -far[k] || high[k] > far[k]) {
+        return Err("that is too far away to build".into());
+    }
+    Ok(())
+}
+
+fn counted(size: [u64; 3]) -> Result<()> {
+    let cells = size
+        .iter()
+        .try_fold(1u64, |total, side| total.checked_mul((*side).max(1)));
+    match cells {
+        Some(cells) if cells <= TABLE_CELLS => Ok(()),
+        _ => too_big(),
+    }
+}
+
+fn held_fits(content: &HunkContent, at: [i64; 3]) -> Result<()> {
+    counted(content.size.map(u64::from))?;
+    placed(at, at)
+}
+
+fn shape_fits(base: &View<'_>, shape: &Shape) -> Result<()> {
+    let [low, high] = shape.extent(base)?;
+    let span = [0, 1, 2].map(|k| high[k].abs_diff(low[k]));
+    if span.iter().any(|v| *v >= base.footprint().side) {
+        return too_big();
+    }
+    counted(span)?;
+    placed(low, high)
 }
 
 fn written(receipt: &Receipt) -> BTreeMap<Id, BTreeMap<[i64; 3], u8>> {
@@ -51,6 +94,7 @@ impl Simulation {
             return Err("a table act is a table hand's".into());
         }
         let base = View::over(&self.genesis, &self.state.sites)?;
+        self.bounded(&base, act)?;
         let reach = table::reach(&base, site, act, &self.state.hunks)?;
         if let TableAct::Weld { hunk } | TableAct::Remove { hunk } = act
             && self.part(site, *hunk)
@@ -59,7 +103,7 @@ impl Simulation {
         }
         let mut w = match act {
             TableAct::Brush { edit, content, to } => {
-                self.admit(site, edit)?;
+                self.admit_holding(site, edit, content.as_ref())?;
                 if !matches!(
                     to,
                     isometer_space::hunks::MatterTo::Carver | isometer_space::hunks::MatterTo::Heap
@@ -113,8 +157,26 @@ impl Simulation {
         Ok(receipt)
     }
 
+    fn bounded(&self, base: &View<'_>, act: &TableAct) -> Result<()> {
+        match act {
+            TableAct::Brush { edit, content, .. } => match (content, &edit.shape) {
+                (Some(content), Shape::Content { at, .. }) => held_fits(content, *at),
+                (Some(content), shape) => {
+                    counted(content.size.map(u64::from))?;
+                    shape_fits(base, shape)
+                },
+                (None, shape) => shape_fits(base, shape),
+            },
+            TableAct::Lift { shape } => shape_fits(base, shape),
+            TableAct::Spawn { content, at, .. } => held_fits(content, *at),
+            TableAct::Arrange { at, .. } => placed(*at, *at),
+            TableAct::Weld { .. } | TableAct::Remove { .. } => Ok(()),
+        }
+    }
+
     pub fn preview_table(&self, site: Id, act: &TableAct, by: EditBy) -> Result<Seen> {
         let base = View::over(&self.genesis, &self.state.sites)?;
+        self.bounded(&base, act)?;
         let reach = table::reach(&base, site, act, &self.state.hunks)?;
         let receipt = self.clone().table(site, act, by, None)?;
         Seen::of(
@@ -161,10 +223,12 @@ impl Simulation {
 
     pub fn table_needs(&self, site: Id, act: &TableAct) -> Result<TableNeeds> {
         let base = View::over(&self.genesis, &self.state.sites)?;
-        let reach = table::reach(&base, site, act, &self.state.hunks)?;
+        self.bounded(&base, act)?;
+        let mut reach = table::reach(&base, site, act, &self.state.hunks)?;
         let mut n = TableNeeds {
             site,
-            cells: reach.get(&site).cloned().unwrap_or_default(),
+            cells: reach.remove(&site).unwrap_or_default(),
+            beyond: reach,
             ..TableNeeds::default()
         };
         let none = isometer_space::hunks::HunkTable::default();
@@ -246,6 +310,8 @@ impl Simulation {
             for (at, value) in cells {
                 if s == site {
                     n.cells.insert(at);
+                } else {
+                    n.beyond.entry(s).or_default().insert(at);
                 }
                 if Some(value) != air {
                     n.carve = true;

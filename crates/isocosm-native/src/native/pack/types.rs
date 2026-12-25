@@ -1,5 +1,5 @@
 use super::*;
-use isocosm_campaign::{GenerationRecord, GenValue, RoleSlot, SecretFact, StoryletRequirements};
+use isocosm_campaign::{GenerationRecord, GenValue, RoleSlot, StoryletRequirements};
 use cosmograph::asserted::Assertion;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -16,24 +16,6 @@ pub struct Definition {
 }
 
 impl Definition {
-    pub fn from_generation(record: &GenerationRecord, requirements: StoryletRequirements,
-        roles: Vec<RoleSlot>, choreography: Vec<Choreography>, max_depth: usize)
-        -> Result<(Self, Vec<SecretFact>), String> {
-        record.validate(max_depth).map_err(|e| e.to_string())?;
-        let GenValue::Campaign { campaign } = &record.proposal else {
-            return Err("adventure generation needs an actual campaign draft".into());
-        };
-        campaign.validate().map_err(|e| format!("adventure draft: {e:?}"))?;
-        let content = crate::founding::Content::from_draft(campaign).map_err(|e| e.to_string())?;
-        let mut public = record.clone();
-        if let GenValue::Campaign { campaign } = &mut public.proposal { campaign.secrets.clear(); }
-        let definition = Self { key:campaign.id.clone(), name:campaign.name.clone(),
-            source:record.request.generator.clone(), requirements, roles,
-            assertions:campaign.world.assertions().to_vec(), content:Some(content),
-            generation:Some(public), choreography };
-        definition.validate()?;
-        Ok((definition, campaign.secrets.clone()))
-    }
 
     pub fn validate(&self) -> Result<(), String> {
         if self.key.trim().is_empty() || self.name.trim().is_empty() || self.source.trim().is_empty() {

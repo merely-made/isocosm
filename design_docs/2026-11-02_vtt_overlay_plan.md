@@ -1,5 +1,7 @@
 # The VTT over the sim
 
+**Status · 2026-12-24:** the desktop application over this contract, from making a campaign to playing it, is the [tabletop application plan](2026-12-24_tabletop_application_plan.md) (case 1433).
+
 **Status · 2026-12-20:** RS2 proposes a common outcome requirement across edition procedures without replacing their separate rules. D1 replaces sheet-dependent coverage. GM authority and declared hybrid policies remain.
 
 **Status:** 2026-11-02: cut from `2026-10-28_vtt_overlay_plan.md`, which is archived whole in `archive_docs/2026-11-02/` (DOC_POLICY §8: its Findings and Progress had grown past its open work; the run evidence they held is appended to `archive_docs/receipts/2026-10-28_vtt_overlay_plan_receipts.md`). V0 (the profile ruled) and V1 (the contract's VTT side, `shared/cosmograph-overlay/src/vtt/`) are done. V2 is partly placed in code: native founding, journeys, items, disclosure and the session protocol exist, and since 2026-11-01 telling (case 1066), several bodies per participant (cases 1062, 1065) and the wait ladder (cases 1072, 1073, 1075). The sim-off `CampaignWorld` reading with `party_known`, the inline `TravelResolved` event and the sim-on lifted-site battlemap remain. V2 as a whole, V3 and V4 are open. RS has built Pathfinder 2e creation, GM review of the site roster (1272), shared six-second rounds (1267), Stride and ordinary combat, and Ars Magica's first slice (the `ars5` pack). F10 to F12 are built except F10c and F11c.

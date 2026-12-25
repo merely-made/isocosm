@@ -163,7 +163,7 @@ pub fn cover(
         .map(|o| (space(edition, lattice, *o), o.size))
         .collect();
     match edition {
-        Edition::Srd5e => {
+        Edition::Dnd5 | Edition::Ars5 => {
             let lines = Lines {
                 view,
                 others,
@@ -193,7 +193,7 @@ pub fn cover(
             }
             best.grade()
         },
-        Edition::Pf2e => {
+        Edition::Pathfinder2 => {
             let hand = [
                 [a[0][0] - 1, a[0][1], a[0][2] - 1],
                 [a[1][0] + 1, a[1][1], a[1][2] + 1],

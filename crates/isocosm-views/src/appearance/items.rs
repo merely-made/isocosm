@@ -1,38 +1,17 @@
 use super::*;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
-pub struct ItemLook {
-    pub template: String,
-    pub kind: Option<String>,
-    pub hand: String,
-    pub material: Option<String>,
-    pub grade: Option<String>,
-    pub condition: Option<String>,
-    pub seed: u64,
+pub(crate) struct ItemLook {
+    pub(crate) template: String,
+    pub(crate) kind: Option<String>,
+    pub(crate) hand: String,
+    pub(crate) material: Option<String>,
+    pub(crate) grade: Option<String>,
+    pub(crate) condition: Option<String>,
+    pub(crate) seed: u64,
 }
 
 impl ItemLook {
-    pub fn of(item: &isocosm_campaign::ItemInstance, slot: isocosm_campaign::EquipmentSlot) -> Self {
-        use isocosm_campaign::EquipmentSlot;
-        let hand = match slot {
-            EquipmentSlot::MainHand => "main",
-            EquipmentSlot::OffHand => "off",
-            EquipmentSlot::Body => "body",
-            _ => "other",
-        };
-        let mut hasher = std::collections::hash_map::DefaultHasher::new();
-        item.id.0.hash(&mut hasher);
-        Self {
-            template: item.template.clone(),
-            kind: item.tags.first().cloned(),
-            hand: hand.to_owned(),
-            material: item.material.clone(),
-            grade: item.make.as_ref().and_then(|make| make.grade.clone()),
-            condition: item.condition.clone(),
-            seed: hasher.finish(),
-        }
-    }
-
     pub(super) fn order(&self) -> u8 {
         match self.hand.as_str() {
             "body" => 0,
@@ -103,10 +82,6 @@ impl ItemTables {
         self.makes.extend(other.makes);
         self.conditions.extend(other.conditions);
     }
-
-    pub(super) fn material_keys(&self) -> Vec<&str> {
-        self.materials.keys().map(String::as_str).collect()
-    }
 }
 
 pub(super) struct ItemDraw<'a> {
@@ -119,7 +94,7 @@ pub(super) struct ItemDraw<'a> {
 }
 
 impl Library {
-    pub fn resolve_item(&self, item: &ItemLook) -> Result<Resolved, String> {
+    pub(crate) fn resolve_item(&self, item: &ItemLook) -> Result<Resolved, String> {
         let [dx, dy, dz] = self.size;
         let mut voxels = Voxels::new(dx, dy, dz);
         let mut colours = Vec::new();
@@ -131,28 +106,6 @@ impl Library {
             palette: Palette::new(colours),
             key: hasher.finish(),
         })
-    }
-
-    pub fn item_variants(&self, item: &ItemLook, count: usize) -> Vec<ItemLook> {
-        let materials = self.variant_materials(item);
-        let makes: Vec<&str> = self.items.makes.keys().map(String::as_str).collect();
-        let conditions: Vec<Option<&str>> = std::iter::once(None)
-            .chain(self.items.conditions.keys().map(|key| Some(key.as_str())))
-            .collect();
-        let mut out = vec![item.clone()];
-        for i in 1..count {
-            let mut variant = item.clone();
-            if !materials.is_empty() {
-                variant.material = Some(materials[i % materials.len()].to_owned());
-            }
-            if !makes.is_empty() {
-                variant.grade = Some(makes[i % makes.len()].to_owned());
-            }
-            variant.condition = conditions[i % conditions.len()].map(str::to_owned);
-            variant.seed = item.seed.wrapping_add((i as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
-            out.push(variant);
-        }
-        out
     }
 
     pub(super) fn draw_items(
@@ -202,15 +155,7 @@ pub(super) fn hand_base(hand: &str) -> u8 {
 const ITEM_PALETTE: usize = 26;
 
 impl Library {
-    pub(super) fn variant_materials(&self, item: &ItemLook) -> Vec<&str> {
-        let sort = self.item_sort(item).and_then(|name| self.items.sorts.get(name));
-        match sort {
-            Some(sort) if !sort.materials.is_empty() => sort.materials.iter().map(String::as_str).collect(),
-            _ => self.items.material_keys(),
-        }
-    }
-
-    pub fn item_sort(&self, item: &ItemLook) -> Option<&str> {
+    pub(crate) fn item_sort(&self, item: &ItemLook) -> Option<&str> {
         self.items
             .item_sorts
             .get(&item.template)
@@ -231,9 +176,13 @@ impl Library {
             return Err(format!("the sort `{sort_name}` has no shapes"));
         }
         let layer = sort.shapes[(item.seed % sort.shapes.len() as u64) as usize].as_str();
+        let made_of = |key: &&str| {
+            sort.materials.is_empty() || sort.materials.iter().any(|held| held == key)
+        };
         let material = item
             .material
             .as_deref()
+            .filter(made_of)
             .and_then(|key| self.items.materials.get(key))
             .or_else(|| sort.material.as_deref().and_then(|key| self.items.materials.get(key)))
             .map(|text| parse_colour(text))
@@ -297,7 +246,7 @@ mod colour {
     use super::*;
     use serde::Deserializer;
 
-    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Rgb, D::Error> {
+    pub(crate) fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Rgb, D::Error> {
         let text = String::deserialize(d)?;
         parse_colour(&text).map_err(serde::de::Error::custom)
     }

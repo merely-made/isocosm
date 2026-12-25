@@ -45,7 +45,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     let read = match read {
         Ok(read) => read,
         Err(reason) => {
-            built.push(Item { id: "overmap".into(), card: card("Disclosed overmap", vec![value("Note", reason)], &["note"]),
+            built.push(Item { id: "overmap".into(), card: card("Overmap", vec![value("Note", reason)], &["note"]),
                 actions: Vec::new() }, Vec::new());
             return Ok(built);
         },
@@ -67,7 +67,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
             NULL, IntentEffect::DomainTruth));
         acts.push(Act::Examine(None));
     }
-    built.push(Item { id: "overmap".into(), card: card("Disclosed overmap", values, &["overmap"]), actions }, acts);
+    built.push(Item { id: "overmap".into(), card: card("Overmap", values, &["overmap"]), actions }, acts);
     let layers = read.settings.clone().unwrap_or(ViewSettings { biomes: false, factions: false, thumbnails: None,
         disclosure: None });
     for cell in &read.cells {

@@ -11,6 +11,7 @@ pub use contract::ContractError;
 
 mod borrowed;
 pub use borrowed::{WindowReading, submit_contract_assertions};
+pub(crate) use borrowed::unforged;
 
 mod characters;
 pub use characters::{CharacterAdmission, RecipeBinding, admit_character};
@@ -21,19 +22,36 @@ pub use placement::{CharacterControl, CharacterPlacement, ControlBinding, Partic
 pub mod standing;
 pub mod eye;
 mod game;
-pub use game::{AdmissionBatch, Passage, GameBindings, submit_game, submit_game_as, submit_game_access,
-    submit_game_access_with_roster, submit_external_table_access};
+pub use game::{AdmissionBatch, Passage, GameBindings, submit_game, submit_game_as, submit_game_access};
 #[cfg(feature = "endpoint")]
 pub(crate) use game::{Input, submit_game_input};
 mod shared_roster;
-pub use shared_roster::SharedRosterInput;
+pub use shared_roster::{SharedRosterInput, bind_shared_player};
+pub(crate) use shared_roster::at_the_table;
 pub mod seats;
-pub use seats::{SeatAction, SeatInput, Seats};
+pub use seats::{NAME_LIMIT, SeatAction, SeatInput, Seats};
 pub mod edit_rights;
-pub use edit_rights::{EditRight, Ops, Scope};
+pub use edit_rights::{EditRight, Hand, Ops, Scope};
 pub mod edits;
 pub mod hunks;
 pub use edits::{EditInput, TableEdit, submit_edit};
+mod footing;
+pub use footing::cells_per_foot;
+mod map_people;
+pub use map_people::{
+    JoinMap, join_map, NewCharacter, OPEN_TAG, create_character,
+    open_to_players, standing};
+pub(crate) use map_people::keep_standing;
+pub mod appearance;
+pub use appearance::{Appearances, CharacterAppearance, set_appearance};
+mod map_moves;
+pub use map_moves::{MoveCharacter, move_character, set_aside};
+#[cfg(feature = "endpoint")]
+pub(crate) use map_moves::settle_in;
+#[cfg(feature = "endpoint")]
+pub(crate) use map_people::{HIGHEST, arrivals, create_character_as, in_region, lift, stand};
+pub mod handoff;
+pub use handoff::{AnswerAsk, AssignCharacter, LendCharacter, answer_ask, assign_character, lend_character};
 mod movement;
 pub use movement::{seat_controls, submit_table};
 pub(crate) use movement::current_access;
@@ -44,14 +62,13 @@ pub mod time;
 pub use time::submit_time;
 pub mod overmap;
 pub mod hooks;
-pub use hooks::{goal_hooks, submit_hook};
+pub use hooks::goal_hooks;
 pub mod pack;
 pub mod storylets;
 pub mod physical_map;
 pub mod institutions;
 pub mod items;
-pub use items::{ProjectCarryPolicy,ProjectCarryConfig,ProjectCustodyWitness,ProjectLocation,
-    submit_project_carry_config,current_project};
+pub use items::{ProjectCarryPolicy,ProjectCarryConfig,ProjectLocation};
 pub mod graft;
 
 mod reading;
@@ -88,13 +105,6 @@ pub struct Replay {
 }
 
 impl Replay {
-    pub fn from_assertions(
-        genesis: Genesis,
-        assertions: &[Assertion],
-        mode: Execution,
-    ) -> Result<Self, ReplayError> {
-        Self::from_assertions_for(genesis, assertions, mode, Purpose::Head, None)
-    }
 
     pub fn from_bench_assertions(
         genesis: Genesis, assertions: &[Assertion], mode: Execution,

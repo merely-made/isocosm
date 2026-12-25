@@ -12,6 +12,21 @@ use std::{
 mod meals;
 pub(crate) use meals::{MealShare, MealSpec};
 
+#[cfg(test)]
+thread_local! {
+    pub(crate) static FORGETFUL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(test)]
+pub(crate) fn remembers() -> bool {
+    !FORGETFUL.get()
+}
+
+#[cfg(not(test))]
+pub(crate) const fn remembers() -> bool {
+    true
+}
+
 #[derive(Debug, Default)]
 struct BooksCache(Mutex<BTreeMap<Id, Arc<Ledger>>>);
 
@@ -23,6 +38,9 @@ impl Clone for BooksCache {
 
 impl BooksCache {
     fn get_or_insert(&self, id: Id, make: impl FnOnce() -> Ledger) -> Arc<Ledger> {
+        if !remembers() {
+            return Arc::new(make());
+        }
         if let Some(ledger) = self
             .0
             .lock()
@@ -144,10 +162,16 @@ impl Frame {
         &self,
         make: impl FnOnce() -> std::collections::BTreeSet<Key>,
     ) -> Arc<std::collections::BTreeSet<Key>> {
+        if !remembers() {
+            return Arc::new(make());
+        }
         let mut cache = self.plants.0.lock().unwrap_or_else(|p| p.into_inner());
         cache.lineages.get_or_insert_with(|| Arc::new(make())).clone()
     }
     pub(crate) fn plant_readings(&self, site: Id, make: impl FnOnce() -> Option<[u64; 3]>) -> Option<[u64; 3]> {
+        if !remembers() {
+            return make();
+        }
         if let Some(r) = self.plants.0.lock().unwrap_or_else(|p| p.into_inner()).sites.get(&site) {
             return Some(*r);
         }
@@ -156,6 +180,9 @@ impl Frame {
         Some(*cache.sites.entry(site).or_insert(made))
     }
     pub(crate) fn edible(&self, key: EdibleKey, make: impl FnOnce() -> u128) -> u128 {
+        if !remembers() {
+            return make();
+        }
         if let Some(v) = self.edible.0.lock().unwrap_or_else(|p| p.into_inner()).get(&key) {
             return *v;
         }
@@ -169,6 +196,9 @@ impl Frame {
     pub(crate) fn members(
         &self, site: Id, among: &BTreeSet<Key>, make: impl FnOnce() -> u64,
     ) -> u64 {
+        if !remembers() {
+            return make();
+        }
         let cache = &self.members.0;
         if let Some(&count) = cache.lock().unwrap_or_else(|p| p.into_inner())
             .get(&site).and_then(|counts| counts.get(among))

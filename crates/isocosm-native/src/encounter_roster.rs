@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Act, Built, Cx, VttEndpoint, game};
-use crate::ruleset::{self, Action, State, pathfinder::play};
+use crate::ruleset::{Action, State, pathfinder::play};
 use chirograph::{AdvertisedAction, IntentEffect};
 use cosmograph::Session;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
@@ -27,17 +27,14 @@ pub(super) fn edit(endpoint: &mut VttEndpoint, edit: Edit) -> Result<(), String>
     let sites = endpoint.world.read_sections(|session, sections| {
         crate::native::current_access(session, access)?;
         crate::native::seats::require_held(&game(sections), access)?;
-        if ruleset::edition(sections)? != isocosm_system::pf2e::SYSTEM {
-            return Err("encounter rosters require Pathfinder 2e".into());
-        }
-        let state = State::read(sections)?.ok_or("there are no Pathfinder sheets to review")?;
+        let state = State::read(sections)?.ok_or("there are no character sheets to review")?;
         Ok::<_, String>(available(&state, session)?)
     })??;
     match edit {
         Edit::Review(site) => {
             let local = sites
                 .get(&site)
-                .ok_or("the encounter site has no living Pathfinder characters")?;
+                .ok_or("nobody with a character sheet is standing there")?;
             endpoint.encounter_draft = Some(Draft {
                 site,
                 included: local.iter().copied().collect(),
@@ -47,16 +44,13 @@ pub(super) fn edit(endpoint: &mut VttEndpoint, edit: Edit) -> Result<(), String>
             let draft = endpoint
                 .encounter_draft
                 .as_mut()
-                .ok_or("review a site before editing its roster")?;
+                .ok_or("choose a region before editing who is in the fight")?;
             if include {
                 if !sites
                     .get(&draft.site)
                     .is_some_and(|locals| locals.contains(&body))
                 {
-                    return Err(format!(
-                        "character {body} is no longer eligible at site {}",
-                        draft.site
-                    ));
+                    return Err("that character is no longer standing there".into());
                 }
                 draft.included.insert(body);
             } else {
@@ -82,9 +76,9 @@ pub(super) fn available(state: &State, session: &Session) -> Result<BTreeMap<u64
 pub(super) fn review_action(site: u64, joining: bool) -> (AdvertisedAction, Act) {
     (
         action(
-            if joining { "vtt.pf2e-join-encounter" } else { "vtt.pf2e-start-encounter" },
+            if joining { "vtt.encounter-join" } else { "vtt.encounter-start" },
             if joining { "Review reinforcements" } else { "Review encounter roster" },
-            "Check who rolls initiative at this site.",
+            "Check who joins the fight there.",
             NULL,
             IntentEffect::Curation,
         ),
@@ -109,7 +103,7 @@ pub(super) fn append(
             .sites
             .get(&site)
             .and_then(|site| site.authored.as_ref())
-            .map_or_else(|| format!("Site {site}"), |place| place.name.clone())
+            .map_or_else(|| "A region".to_owned(), |place| place.name.clone())
     };
     if let Some(draft) = cx.encounter_draft {
         let local: BTreeSet<_> = sites
@@ -118,14 +112,11 @@ pub(super) fn append(
             .flatten()
             .copied()
             .collect();
-        let mut values = vec![value("Site", site_name(draft.site))];
+        let mut values = vec![value("Region", site_name(draft.site))];
         let mut actions = Vec::new();
         let mut acts = Vec::new();
         for body in local.union(&draft.included).copied() {
-            let name = session.sim.name_of(body).map_or_else(
-                || format!("Character {body}"),
-                |name| format!("{name} ({body})"),
-            );
+            let name = crate::ruleset::character_name(session, body);
             let included = draft.included.contains(&body);
             let eligible = local.contains(&body);
             values.push(value(
@@ -138,7 +129,7 @@ pub(super) fn append(
             ));
             let verb = if included { "Exclude" } else { "Include" };
             actions.push(action(
-                &format!("vtt.pf2e-encounter-{}-{body}", verb.to_ascii_lowercase()),
+                &format!("vtt.encounter-{}-{body}", verb.to_ascii_lowercase()),
                 &format!("{verb} {name}"),
                 "Change this character's place in the proposed roster.",
                 NULL,
@@ -151,10 +142,10 @@ pub(super) fn append(
         }
         if !draft.included.is_empty() && draft.included.is_subset(&local) {
             actions.push(action(
-                if joining { "vtt.pf2e-confirm-join" } else { "vtt.pf2e-confirm-encounter" },
+                if joining { "vtt.encounter-confirm-join" } else { "vtt.encounter-confirm" },
                 if joining { "Join encounter" } else { "Start encounter" },
                 if joining { "Roll only the newcomers. A place already passed waits for the next round." }
-                    else { "Roll Perception for the confirmed characters. Outside characters keep acting." },
+                    else { "Roll initiative for the confirmed characters. Outside characters keep acting." },
                 NULL,
                 IntentEffect::DomainTruth,
             ));
@@ -172,16 +163,16 @@ pub(super) fn append(
             ));
         }
         actions.push(action(
-            "vtt.pf2e-cancel-encounter",
+            "vtt.encounter-cancel",
             "Cancel review",
-            "Return to site selection.",
+            "Go back to choosing a region.",
             NULL,
             IntentEffect::Curation,
         ));
         acts.push(Act::EncounterRoster(Edit::Cancel));
         built.push(
             Item {
-                id: format!("pf2e-encounter-roster:{}", draft.site),
+                id: format!("encounter-roster:{}", draft.site),
                 card: card("Encounter roster", values, &[]),
                 actions,
             },
@@ -193,7 +184,7 @@ pub(super) fn append(
         let (action, act) = review_action(site, joining);
         built.push(
             Item {
-                id: format!("pf2e-encounter-site:{site}"),
+                id: format!("encounter-site:{site}"),
                 card: card(
                     site_name(site),
                     vec![value("Eligible characters", bodies.len())],

@@ -1,6 +1,6 @@
 use super::*;
 
-fn shield_key(item: &ItemId) -> String {
+pub(crate) fn shield_key(item: &ItemId) -> String {
     format!("shield_hp:{}", item.0)
 }
 

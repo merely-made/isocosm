@@ -1,0 +1,460 @@
+version = 1
+
+[[spell]]
+id = "restore-the-faded-threads"
+name = "Restore the Faded Threads"
+technique = "creo"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Diam"
+target = "Circle"
+base = "Base, +1 Touch, +1 Dia"
+summary = "Once a spell trace has been found or suspected, this spell is used to make it examinable."
+text = "Once a spell trace has been found or suspected, this spell is used to make it examinable. This spell temporarily restores spell traces to a fresh state (as if they had just expired). The spell will restore spell traces of negative magnitude up to the magnitude of this spell –3. The trace must still be existent to be affected (magnitude –9 or greater). Versions of this spell also exist for all standard Targets. Diameter duration is normally long enough to conduct Intellego Vim investigations of the spell traces."
+source = "Definitive Edition, lines 16564-16568"
+
+[[spell]]
+id = "shell-of-false-determinations"
+name = "Shell of False Determinations"
+technique = "creo"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base effect, +1 Touch"
+summary = "Creates a \"shell\" of magic on an item, helping to shield it from investigation by other magi."
+text = "Creates a \"shell\" of magic on an item, helping to shield it from investigation by other magi. All attempts to investigate the magic item give false information about its powers unless half of the level of the shell is exceeded by the magus's Investigation roll."
+source = "Definitive Edition, lines 16569-16573"
+
+[[spell]]
+id = "shell-of-opaque-mysteries"
+name = "Shell of Opaque Mysteries"
+technique = "creo"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base effect, +1 Touch"
+summary = "This spell is similar to Shell of False Determinations (above), but it causes all attempts to investigate the magic item to utterly fail, unless the level of the ritual is …"
+text = "This spell is similar to Shell of False Determinations (above), but it causes all attempts to investigate the magic item to utterly fail, unless the level of the ritual is exceeded by the magus's Investigation roll. Once a magus determines the presence of a particular shell (that is, by overcoming it), it has no more power against him or her."
+source = "Definitive Edition, lines 16574-16578"
+
+[[spell]]
+id = "the-phantom-gift"
+name = "The Phantom Gift"
+technique = "creo"
+form = "vim"
+level = 15
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +2 Voice, +2 Sun"
+summary = "The target of the spell becomes tainted with magic as most magi are."
+text = "The target of the spell becomes tainted with magic as most magi are. Beasts and people react to the target as though he were a magus. Those who normally associate with the victim do not become hostile, but do give him or her a wider berth. The spell has no effect on those who already have The Gift, including those blessed with the Gentle Gift."
+source = "Definitive Edition, lines 16581-16585"
+
+[[spell]]
+id = "the-enigma-s-gift"
+name = "The Enigma's Gift"
+technique = "creo"
+form = "vim"
+level = 30
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 20, +2 Voice"
+summary = "The target of the spell gains four Warping Points (plus the normal one for being affected by a powerful supernatural effect, in most cases) and, if a Hermetic magus, must check to …"
+text = "The target of the spell gains four Warping Points (plus the normal one for being affected by a powerful supernatural effect, in most cases) and, if a Hermetic magus, must check to see whether he enters Twilight in the normal way. Although the burst of magic that causes the Warping lasts but a moment, the resulting Warping is permanent."
+source = "Definitive Edition, lines 16588-16594"
+
+[[spell]]
+id = "the-invisible-eye-revealed"
+name = "The Invisible Eye Revealed"
+technique = "intellego"
+form = "vim"
+level = 0
+general = true
+range = "Per"
+duration = "Conc"
+target = "Touch"
+base = "Base effect"
+summary = "The caster can feel any magical means currently being used to spy on him."
+text = "The caster can feel any magical means currently being used to spy on him. The representation varies in a way that depends on the spell, but it often feels like something touching the magus's back. For example, a magus being spied upon with Enchantment of the Scrying Pool might feel wet fingers, while a magus who is being tracked by The Inexorable Search might feel a finger running over his skin. This spell detects the use of Intellego spells of up to double the level of this spell. A special spell is required because most Intellego spells are designed to be subtle, and they are more subtle at higher levels."
+source = "Definitive Edition, lines 16626-16630"
+
+[[spell]]
+id = "sense-of-magical-power"
+name = "Sense of Magical Power"
+technique = "intellego"
+form = "vim"
+level = 2
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 1, +1 Touch"
+summary = "This spell tells the caster whether he is currently in a Magic aura."
+text = "This spell tells the caster whether he is currently in a Magic aura. It does not give any further information. Other spells do the same for other kinds of aura."
+source = "Definitive Edition, lines 16633-16637"
+
+[[spell]]
+id = "scales-of-the-magical-weight"
+name = "Scales of the Magical Weight"
+technique = "intellego"
+form = "vim"
+level = 5
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +1 Touch"
+summary = "When casting this spell, you typically hold your hands straight out from your body, place a known amount of Vim vis in your left hand (usually one pawn), and then place an unknown …"
+text = "When casting this spell, you typically hold your hands straight out from your body, place a known amount of Vim vis in your left hand (usually one pawn), and then place an unknown amount of vis in your right hand. After casting the spell, you may sense how heavy the unknown vis is in relation to the known, determining the number of pawns present. If you cast the spell without anything to measure the unknown vis against, you only have a very general idea of how valuable it is. The spell cannot be used to determine the amount of raw vis invested in an enchanted item."
+source = "Definitive Edition, lines 16640-16646"
+
+[[spell]]
+id = "sense-the-nature-of-vis"
+name = "Sense the Nature of Vis"
+technique = "intellego"
+form = "vim"
+level = 5
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +1 Touch"
+summary = "You can tell what Art a supply of raw vis is connected to."
+text = "You can tell what Art a supply of raw vis is connected to. To you, the vis appears to glow with an aura that is appropriate to the Technique or Form that the vis is associated with. Creo is white, Intellego gold, Muto constantly fluctuating, Perdo black, Rego purple, Animal brown, Aquam blue, Auram violet, Corpus dark red, Herbam green, Imaginem pearly blue, Ignem bright red, Mentem orange, Terram dark brown, and Vim silver. Some of the colors are very similar, but are easy to distinguish if the item is held steadily and studied for a few seconds."
+source = "Definitive Edition, lines 16647-16651"
+
+[[spell]]
+id = "piercing-the-faerie-veil"
+name = "Piercing the Faerie Veil"
+technique = "intellego"
+form = "vim"
+level = 20
+range = "Per"
+duration = "Conc"
+target = "Vision"
+base = "Base 3, +1 Conc, +4 Vision"
+summary = "This spell allows the caster to see through the boundaries of Faerie regiones, and therefore divine the path to the next level (more details about regiones are given on page 420)."
+text = "This spell allows the caster to see through the boundaries of Faerie regiones, and therefore divine the path to the next level (more details about regiones are given on page 420). There are separate but related spells for Divine, Magical and Infernal regiones."
+source = "Definitive Edition, lines 16654-16658"
+
+[[spell]]
+id = "sense-of-the-lingering-magic"
+name = "Sense of the Lingering Magic"
+technique = "intellego"
+form = "vim"
+level = 30
+range = "Per"
+duration = "Conc"
+target = "Hearing"
+base = "Base 10, +1 Conc, +3 Hearing"
+summary = "This spell can detect the presence of many magical residues, even from weak spells, as well as giving the presence and power of active spells."
+text = "This spell can detect the presence of many magical residues, even from weak spells, as well as giving the presence and power of active spells. It does not grant any information apart from the power, however. The residue must be of at least zero magnitude."
+source = "Definitive Edition, lines 16661-16665"
+
+[[spell]]
+id = "sight-of-the-active-magics"
+name = "Sight of the Active Magics"
+technique = "intellego"
+form = "vim"
+level = 40
+range = "Per"
+duration = "Conc"
+target = "Vision"
+base = "Base 5, +1 Conc, +4 Vision, +2 Techniques and Forms"
+summary = "You can see spells as \"auras\" around things and people."
+text = "You can see spells as \"auras\" around things and people. The color of the aura indicates the Form of the spell working on a subject, the color matching the appropriate one described in Sense the Nature of Vis (page 367). The Technique of a spell working on the subject is recognized by the aura's shape, not color. Creo and Rego are both very orderly auras. Muto is constantly shifting, and Intellego usually is as well, but more slowly. A Perdo aura is usually in fragments. Thus, a magus with both Endurance of the Berserkers and The Invisible Eye Revealed upon him has a very controlled, orderly aura of deep red around his or her entire body, and the magus's eyes are surrounded with slowly shifting auras of a silvery hue. You should be warned: Imaginem or Vim spells may be used to disguise auras. Also note that this spell will detect the residues of some spells."
+source = "Definitive Edition, lines 16668-16674"
+
+[[spell]]
+id = "mirror-of-opposition-form"
+name = "Mirror of Opposition (Form)"
+technique = "muto"
+form = "vim"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base effect, +2 Voice"
+summary = "Cast on another spell while the other spell is being cast, this causes the targeted spell to have the exact opposite of its normal effects."
+text = "Cast on another spell while the other spell is being cast, this causes the targeted spell to have the exact opposite of its normal effects. This effect works on spells up to half the (level – 5) of the Mirror of Opposition spell. The effects of the inversion are up to the storyguide to determine, but the target of the inverted spell usually remains the same as that of the original spell. The inverted spell cannot overcome any limitations of Hermetic magic. For example, if a Momentary Perdo Corpus spell is cast, the inversion is probably a Creo Corpus spell of Sun duration. There are ten versions of this spell, each affecting spells of one of the Hermetic forms."
+source = "Definitive Edition, lines 16725-16729"
+
+[[spell]]
+id = "shroud-magic"
+name = "Shroud Magic"
+technique = "muto"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base effect, +1 Touch"
+summary = "This spell allows a magus to suppress or alter the sigil in a spell that is currently being cast."
+text = "This spell allows a magus to suppress or alter the sigil in a spell that is currently being cast. The spell to be shrouded can be up to double the Shroud's level, and Shroud Magic has the same sigil (or lack of) as that given to the shrouded spell."
+source = "Definitive Edition, lines 16730-16734"
+
+[[spell]]
+id = "the-sorcerer-s-fork"
+name = "The Sorcerer's Fork"
+technique = "muto"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base effect, +1 Touch"
+summary = "This spell splits another spell (whose level must be less than or equal to the level of this spell) into two or more identical spells of reduced power, which may be cast against …"
+text = "This spell splits another spell (whose level must be less than or equal to the level of this spell) into two or more identical spells of reduced power, which may be cast against two or more separate targets. Each resulting spell has the same Range and Target (target category, that is — the actual target may be different) as the original spell, but the power of the effect is divided by the number of resulting split spells. The precise effect is at storyguide discretion. One casting die is rolled, and the Penetration total is split between the spells. The Sorcerer's Fork must be equal to or greater than the level of the spell that is to be split. The split spell has a targeting penalty as for multiple casting (see page 225). If the casting magus is not cooperating, all the split spells will strike the original target."
+source = "Definitive Edition, lines 16735-16739"
+
+[[spell]]
+id = "wizard-s-boost-form"
+name = "Wizard's Boost (Form)"
+technique = "muto"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base effect, +1 Touch"
+summary = "You cast this spell as another spell of a level less than or equal to this one is cast."
+text = "You cast this spell as another spell of a level less than or equal to this one is cast. The effect of the other spell increases 5 levels in power, but not past the level of the Wizard's Boost. The effects of the extra 5 levels of power are for the storyguide to determine. A Wizard's Boost may never affect a single spell more than once. There are ten versions of this spell, one for each Hermetic Form."
+source = "Definitive Edition, lines 16740-16746"
+
+[[spell]]
+id = "wizard-s-communion"
+name = "Wizard's Communion"
+technique = "muto"
+form = "vim"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Group"
+base = "Base effect"
+summary = "This spell lets magi combine their power to cast spells."
+text = "This spell lets magi combine their power to cast spells. The group of magi work together to cast a specified spell through the unified power of the Communion. Only one extra magus may join the Communion for each 5 levels of the specified spell being cast. One of the magi in the group must also know the specified spell, or cast it from a Casting Tablet (page 263).\nOnly one magus in the group needs to cast the spell. The magus who casts the Wizard's Communion need not be the one who casts the main spell, and normally it is better for them to be different. More than one magus in the group may cast this spell. In this case, add the total levels of successfully cast Wizard's Communion to get the effective level of the Wizard's Communion for this casting. This combined total must be at least twice the level of the specified spell being cast."
+source = "Definitive Edition, lines 16747-16757"
+
+[[spell]]
+id = "wizard-s-reach-form"
+name = "Wizard's Reach (Form)"
+technique = "muto"
+form = "vim"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base effect, +2 Voice"
+summary = "The range of the targeted spell increases by one category."
+text = "The range of the targeted spell increases by one category. You may not affect a single spell more than once with this spell, and the targeted spell must be at least one magnitude lower in level than this spell. There are ten versions of Wizard's Reach, one for each Form."
+source = "Definitive Edition, lines 16758-16764"
+
+[[spell]]
+id = "wizard-s-vigil"
+name = "Wizard's Vigil"
+technique = "muto"
+form = "vim"
+level = 0
+general = true
+range = "Voice"
+duration = "Sun"
+target = "Group"
+summary = "This spell functions as Wizard's Communion, except that the longer duration allows it to be used with Ritual spells."
+text = "This spell functions as Wizard's Communion, except that the longer duration allows it to be used with Ritual spells. For the purposes of its effect, treat it as a Wizard's Communion of two magnitudes lower."
+source = "Definitive Edition, lines 16765-16768"
+
+[[spell]]
+id = "demon-s-eternal-oblivion"
+name = "Demon's Eternal Oblivion"
+technique = "perdo"
+form = "vim"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base effect, +2 Voice"
+summary = "Weakens and possibly destroys a creature with Infernal Might."
+text = "Weakens and possibly destroys a creature with Infernal Might. If the spell penetrates the creature's Magic Resistance, the creature loses Might Score equal to the spell's level."
+source = "Definitive Edition, lines 16787-16791"
+
+[[spell]]
+id = "disenchant"
+name = "Disenchant"
+technique = "perdo"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base effect, +1 Touch"
+summary = "You make a Hermetic magic item lose all its powers permanently if the level of this spell + a stress die (no botch) equals or exceeds the highest level of the enchantments in the …"
+text = "You make a Hermetic magic item lose all its powers permanently if the level of this spell + a stress die (no botch) equals or exceeds the highest level of the enchantments in the item. The enchantment is utterly destroyed, as is all of the vis that was used in the magic item. The object left is in all ways a mundane item, but could be invested with enchantments again at a later time."
+source = "Definitive Edition, lines 16792-16796"
+
+[[spell]]
+id = "masking-the-odor-of-magic"
+name = "Masking the Odor of Magic"
+technique = "perdo"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base effect, +1 Touch, +2 Sun"
+summary = "Prevents the detection of a magic spell, or of a magic power in an item or being, by InVi magic, unless the level of the InVi spell exceeds twice the level of this spell – 5 (for …"
+text = "Prevents the detection of a magic spell, or of a magic power in an item or being, by InVi magic, unless the level of the InVi spell exceeds twice the level of this spell – 5 (for example, exceeds 20 for a level 15 version)."
+source = "Definitive Edition, lines 16797-16801"
+
+[[spell]]
+id = "unravelling-the-fabric-of-form"
+name = "Unravelling the Fabric of (Form)"
+technique = "perdo"
+form = "vim"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base effect, +2 Voice"
+summary = "This spell will cancel the effects of any one spell of a specified Form whose level is less than or equal to (spell level + 10 + stress die (no botch))."
+text = "This spell will cancel the effects of any one spell of a specified Form whose level is less than or equal to (spell level + 10 + stress die (no botch)). There are 10 variants that cover each Hermetic Form, and a number of much rarer variants for different kinds of non-Hermetic magic."
+source = "Definitive Edition, lines 16802-16806"
+
+[[spell]]
+id = "wind-of-mundane-silence"
+name = "Wind of Mundane Silence"
+technique = "perdo"
+form = "vim"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Room"
+base = "Base effect, +2 Voice, +2 Room"
+summary = "You raise a metaphorical \"breeze\" that blows the magic away from an area, canceling the effects of any spell there."
+text = "You raise a metaphorical \"breeze\" that blows the magic away from an area, canceling the effects of any spell there. You can cancel the effects of any spell if, with this spell, you can double the level of the spell on a stress die + the level of your spell. The spell must Penetrate to affect effects on a creature with Magic Resistance, including Parma Magica. If the spell penetrates, and its level + the stress die is double Parma Magica x 5, then this spell dispels the Parma Magica. Wind of Mundane Silence does not affect spells of Momentary duration. Magical things near the area of the Wind wave slightly from the \"breeze.\""
+source = "Definitive Edition, lines 16807-16811"
+
+[[spell]]
+id = "aegis-of-the-hearth"
+name = "Aegis of the Hearth"
+technique = "rego"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Year"
+target = "Bound"
+ritual = true
+summary = "This ritual protects a covenant in a way similar to the way in which a Parma Magica protects a magus."
+text = "This ritual protects a covenant in a way similar to the way in which a Parma Magica protects a magus. It provides very strong protection against supernatural effects and creatures that originate from outside the boundary of the Aegis, and much weaker and less consistent protection against supernatural effects originating within the Aegis. The ritual also allows certain individuals to be excluded from the effects of the Aegis, so that it does not hinder their supernatural powers at all. These individuals are referred to as \"natives\" of the Aegis in this description, and other individuals, and the effects they create, are referred to as \"foreign\". \"Native\" and \"foreign\" are determined for a particular casting of an Aegis."
+source = "Definitive Edition, lines 16829-16854"
+
+[[spell]]
+id = "circular-ward-against-demons"
+name = "Circular Ward against Demons"
+technique = "rego"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Ring"
+target = "Circle"
+base = "Base spell"
+summary = "All creatures with Infernal Might equal to or less than the level of the spell are unable to enter the circle or harm those within it."
+text = "All creatures with Infernal Might equal to or less than the level of the spell are unable to enter the circle or harm those within it. If you cast the spell again, the stronger ring dispels the weaker, regardless of the order of casting. Some magi cast this spell before going to sleep at night. At night, from certain angles, the ring may be seen as a silver-hued dome."
+source = "Definitive Edition, lines 16855-16859"
+
+[[spell]]
+id = "maintaining-the-demanding-spell"
+name = "Maintaining the Demanding Spell"
+technique = "rego"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Diam"
+target = "Ind"
+base = "Base effect, +1 Touch, +1 Diam"
+summary = "You cast this spell on a spell that you have already cast and are maintaining through concentration."
+text = "You cast this spell on a spell that you have already cast and are maintaining through concentration. The spell that requires concentration is then automatically maintained for the duration of this spell, whether you concentrate or not. You cannot change the effects of the first spell without concentrating on it again. For instance, you can use The Unseen Arm (ReTe 5) to hold an object in the air without concentrating, but to move the object still requires concentration. A Stamina + Concentration stress roll against an Ease Factor of 6 must be made in order to cast this spell while keeping the first one going (a lower roll than normal because this is what the spell is designed for). This spell only works on spells of equal or lower level."
+source = "Definitive Edition, lines 16860-16864"
+
+[[spell]]
+id = "opening-the-intangible-tunnel"
+name = "Opening the Intangible Tunnel"
+technique = "rego"
+form = "vim"
+level = 0
+general = true
+range = "Arc"
+duration = "Conc"
+target = "Ind"
+base = "Base effect, +4 Arc, +1 Conc"
+summary = "You can open a magical channel from yourself to some target, allowing you to cast any spell with a range greater than Personal on that target."
+text = "You can open a magical channel from yourself to some target, allowing you to cast any spell with a range greater than Personal on that target. The tunnel does not, of itself, grant any sense impressions of the target — you must cast appropriate spells through it if you wish to see.\nSpells cast through the tunnel cannot be of higher level than that of this spell. You must make standard Concentration rolls to maintain concentration on the Opening spell as you cast other spells.\nA magus who magically recognizes the tunnel (through The Invisible Eye Revealed or a similar spell) may cast spells through the tunnel back at you, and he need not concentrate on keeping the tunnel open. If this magus is the target of the tunneling spell, he is considered to be touching you. Otherwise, his effective range to you is his range to the target of the tunneling spell."
+source = "Definitive Edition, lines 16865-16875"
+
+[[spell]]
+id = "suppressing-the-wizard-s-handiwork"
+name = "Suppressing the Wizard's Handiwork"
+technique = "rego"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base, +1 Touch, +1 Conc"
+summary = "Cancels one spell that you have cast, but only as long as you concentrate."
+text = "Cancels one spell that you have cast, but only as long as you concentrate. When concentration is broken the effects of the spell return. The level of the spell to be suppressed must be less than or equal to the level of this spell. The effects of the spell being suppressed take about one round to fade out, and then another round to return after concentration is broken. The spell to be affected must be active to be suppressed — in particular, it may not be of Momentary duration.\nCommon uses of this spell include providing access to some place normally blocked by magic (for example, having a MuTe blocking the door to your lab, and then suppressing it to enter), and avoiding traps (such as suppressing a Watching Ward [ReVi Gen] on your rear door). This spell is designed to be held while you do something else, so the magus gets a +3 bonus to all Concentration rolls."
+source = "Definitive Edition, lines 16876-16882"
+
+[[spell]]
+id = "watching-ward"
+name = "Watching Ward"
+technique = "rego"
+form = "vim"
+level = 0
+general = true
+range = "Touch"
+duration = "Spec"
+target = "Ind"
+ritual = true
+base = "Base effect, +1 Touch, Duration is non-standard"
+summary = "Watching Ward puts another spell on a given target on hold until that spell is triggered by a simple condition, which is determined when this ritual is cast."
+text = "Watching Ward puts another spell on a given target on hold until that spell is triggered by a simple condition, which is determined when this ritual is cast. The target of the Watching Ward must be present for the entire casting ritual. When the conditions you specify come to pass, the suspended spell takes effect.\nOnly one Watching Ward can be placed on any one person or object. The level of the Watching Ward must at least equal the level of the spell held in suspension. You can put multiple spells in the Ward, provided that its level at least equals the sum of the levels of the contained spells. If Intellego spells are included in a Watching Ward, they may be used to trigger the other spells. Thus, if you put Frosty Breath of the Spoken Lie (InMe 20) into the Watching Ward, you can also put in a spell that is cast when someone lies."
+source = "Definitive Edition, lines 16883-16895"
+
+[[spell]]
+id = "gather-the-essence-of-the-beast"
+name = "Gather the Essence of the Beast"
+technique = "rego"
+form = "vim"
+level = 15
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +1 Touch"
+summary = "Concentrates the raw vis in a corpse into one part of that corpse, which can then be removed."
+text = "Concentrates the raw vis in a corpse into one part of that corpse, which can then be removed. This spell lets you gather all the raw vis you find without lugging around entire corpses of beasts. Note that the vis in many magical creatures is already concentrated in this manner in some specific organ, though this spell will allow you to relocate that vis if you wish.\n---"
+source = "Definitive Edition, lines 16898-16912"

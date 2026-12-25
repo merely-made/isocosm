@@ -6,7 +6,7 @@ mod skeleton;
 pub(crate) mod tests;
 
 pub use clip::{Bone, Clip, JointPose, Pose};
-pub use export::glb;
+pub use export::{glb, glb_coloured};
 pub use mesh::{SkinnedMesh, SkinnedVertex};
 pub use skeleton::{Joint, Skeleton};
 

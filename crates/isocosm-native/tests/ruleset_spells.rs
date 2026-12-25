@@ -271,7 +271,7 @@ fn only_gm_edits_and_grants_follow_the_sheet_until_overridden() {
             inorganic: true,
         },
     ] {
-        g.refuse(g.player, a, "DM");
+        g.refuse(g.player, a, "GM");
     }
     g.gm(change);
     let (attack, dc) = read(&g);

@@ -39,7 +39,6 @@ pub struct SiteBoard {
     pub rows: u32,
     pub squares: Vec<Square>,
     pub terrain: Key,
-    pub materials: Vec<Key>,
     window: PlacementWindow,
     rules: Rules,
     ground: Rc<PlacementGeometry>,
@@ -52,7 +51,7 @@ impl std::fmt::Debug for SiteBoard {
 }
 
 #[derive(PartialEq, Eq)]
-struct BoardKey { site: Id, terrain: Key, grid: SectionGrid, matter: Option<u64> }
+struct BoardKey { site: Id, terrain: Key, grid: SectionGrid, matter: u64 }
 
 std::thread_local! {
     static BOARDS: std::cell::RefCell<Vec<(BoardKey, Rc<SiteBoard>)>> = const { std::cell::RefCell::new(Vec::new()) };
@@ -123,7 +122,7 @@ impl SiteBoard {
         let terrain = session.sim.terrain_revision();
         let matter = matter(session, site);
         let key = BoardKey { site, terrain: terrain.clone(), grid, matter };
-        if matter.is_some() && let Some(hit) = BOARDS.with_borrow(|held| held.iter().find(|(k, _)| *k == key).map(|(_, b)| b.clone())) {
+        if let Some(hit) = BOARDS.with_borrow(|held| held.iter().find(|(k, _)| *k == key).map(|(_, b)| b.clone())) {
             return Ok(Some(hit));
         }
         let window = PlacementWindow { min: [0, 0], max: [extent, extent], depth: WINDOW_DEPTH };
@@ -139,10 +138,8 @@ impl SiteBoard {
         }
         keep_reachable(&mut squares, held[0] as usize, side / 2);
         let board = Rc::new(Self { site, grid, first, columns: held[0] as u32, rows: held[1] as u32,
-            squares, terrain, materials, window, rules, ground });
-        if matter.is_some() {
-            BOARDS.with_borrow_mut(|held| { held.insert(0, (key, board.clone())); held.truncate(HELD_BOARDS); });
-        }
+            squares, terrain, window, rules, ground });
+        BOARDS.with_borrow_mut(|held| { held.insert(0, (key, board.clone())); held.truncate(HELD_BOARDS); });
         Ok(Some(board))
     }
 
@@ -162,8 +159,6 @@ impl SiteBoard {
         self.squares.iter().enumerate()
             .map(|(i, square)| ([i as u32 % self.columns, i as u32 / self.columns], square))
     }
-
-    pub fn volume(&self) -> &Volume { &self.ground.volume }
 
     fn patch(&self, at: [i64; 3]) -> Option<PlaceId> { self.ground.places.place_at(at) }
 
@@ -186,7 +181,7 @@ fn place(session: &mut Session, board: &SiteBoard, character: &Key, recipe: &Rec
     -> Result<PositionBinding, String> {
     let body_revision = session.sim.state().population.get(recipe.entity).ok_or("standing character is absent")?.body_revision;
     place_character(session, &CharacterPlacement { character: character.clone(), site: board.site,
-        patch: board.patch(at).ok_or("standing square has no native patch")?, body_revision,
+        patch: board.patch(at).ok_or("standing square has no patch")?, body_revision,
         terrain_revision: board.terrain.clone(), at, window: board.window.clone(), places: board.rules }, recipe)
 }
 

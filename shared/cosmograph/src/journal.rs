@@ -69,6 +69,8 @@ pub(crate) struct Journal {
     institutions: crate::institutions::Records,
     spatial_poses: BTreeMap<Id, crate::spatial::foraging::Resident>,
     space: Option<Space>,
+    settled: BTreeSet<Id>,
+    through: BTreeMap<Id, Tick>,
     #[cfg(debug_assertions)]
     before: Box<State>,
 }
@@ -97,6 +99,8 @@ impl Journal {
             institutions: state.institutions.clone(),
             spatial_poses: state.spatial_poses.clone(),
             space: None,
+            settled: state.settled.clone(),
+            through: state.through.clone(),
             #[cfg(debug_assertions)]
             before: Box::new(state.clone()),
         }
@@ -148,6 +152,8 @@ impl Journal {
     pub(crate) fn rollback(self, s: &mut State) {
         s.tick = self.tick;
         s.spatial_poses = self.spatial_poses;
+        s.settled = self.settled;
+        s.through = self.through;
         s.attention = self.attention;
         s.spreads = self.spreads;
         s.projects = self.projects;

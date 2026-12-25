@@ -10,6 +10,6 @@ impl Reading<'_> {
 
 pub fn polity_readings(session: &Session, access: OrdinaryAccess) -> Result<Vec<PolityReading>,String> {
     super::super::movement::current_access(session,access)?;
-    if access.seat != Seat::Dm { return Err("live polity member readings require the actual DM seat".into()); }
+    if access.seat != Seat::Dm { return Err("live polity member readings require the actual GM seat".into()); }
     session.sim.state().polities.keys().map(|id| session.sim.polity_reading(*id)).collect()
 }

@@ -6,9 +6,10 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Isocosm's pure substrate model: tile grids, isometric projection math, map documents, session events. No UI, no I/O, no network."
+description = "Isocosm's pure model: the map's records, sheets, story, file envelopes, the fight grid and dice. No UI, no I/O, no network."
 
 [dependencies]
+base64 = ">=0.22.1"
 serde = { workspace = true }
 
 [dev-dependencies]

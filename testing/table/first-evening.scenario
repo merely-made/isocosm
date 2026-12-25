@@ -1,0 +1,183 @@
+log a new campaign from the start screen
+settle 30
+assert snap screen == start
+capture 01-start
+click .start-name
+settle 4
+type Thornwick
+settle 4
+click role:button Make campaign
+settle 60
+wait 600
+assert snap screen == map
+assert snap gm == yes
+assert snap builds == yes
+capture 02-new-map
+
+log the GM adds a hero and a neighbour
+click .map-name-field
+settle 4
+type Wren
+click role:button Hero
+settle 4
+click role:button Body, hair and colours
+settle 6
+click role:button Hair: Hood
+settle 4
+click role:button Skin colour 4
+settle 4
+click role:button Turn them
+settle 6
+capture 02a-a-look-designed
+click role:button Body, hair and colours
+settle 6
+click role:button Choose a spot
+settle 4
+tap 0 0
+settle 30
+wait 300
+assert snap people == 1
+click .map-name-field
+settle 4
+type Old Tam
+click role:button Choose a spot
+settle 4
+tap 6 4
+settle 30
+wait 300
+assert snap people == 2
+assert snap designed == 1
+capture 03-two-people
+
+log Old Tam is dressed again
+click role:button Old Tam
+settle 6
+click role:button Change how they look
+settle 6
+click role:button Body: Robe
+settle 4
+click role:button Hair: Long
+settle 4
+click role:button Keep this look
+settle 30
+wait 300
+assert snap designed == 2
+capture 03a-dressed-again
+
+log building by hand
+click role:button Build
+settle 6
+capture 04-build-panel
+click role:button Pieces
+settle 6
+capture 05-make-panel
+click role:button House
+settle 6
+tap -20 -16
+settle 40
+wait 300
+capture 06-a-house
+click role:button Undo
+settle 30
+wait 300
+click role:button Redo
+settle 30
+wait 300
+capture 07-after-undo-and-redo
+
+log following the hero
+click role:button People
+settle 6
+click role:button Wren
+settle 10
+capture 08-hero-chosen
+click role:button Follow
+settle 30
+assert snap following == yes
+capture 09-following
+click role:button Follow
+settle 10
+
+log looking inside the house
+press c
+settle 20
+capture 09a-the-house-cut-open
+press ]
+press ]
+settle 20
+capture 09b-the-house-cut-higher
+press c
+settle 20
+assert snap inside == no
+
+log bringing the hero into another region and back
+click role:button Region 2
+settle 60
+wait 300
+assert text In other regions
+click role:button Wren
+settle 10
+click role:button Bring them here
+settle 10
+tap 0 0
+settle 60
+wait 300
+capture 09c-another-region
+click role:button Region 1
+settle 60
+wait 300
+
+log talk at the table
+click role:button Story
+settle 6
+click .field-box @data-field=story:say
+settle 4
+type The door stands open.
+click role:button Say
+settle 30
+wait 300
+assert text The door stands open.
+click .field-box @data-field=story:dice
+settle 4
+type 2d6+3
+click role:button Roll
+settle 30
+wait 300
+capture 10-story
+
+log friends and files
+click role:button Friends
+settle 6
+capture 11-friends
+click role:button Files
+settle 6
+click role:button Look for files
+settle 20
+capture 12-files
+
+log leaving, renaming and putting away
+click role:button Campaigns
+settle 30
+wait 300
+assert snap screen == start
+click role:button Rename Thornwick
+settle 6
+click .field-box
+settle 4
+type shire
+settle 4
+click role:button Save the new name of Thornwick
+settle 20
+wait 300
+assert text Renamed to Thornwickshire.
+capture 13-renamed
+click role:button Put away Thornwickshire
+settle 20
+wait 300
+assert text Thornwickshire is put away.
+click role:button Show campaigns put away
+settle 6
+click role:button Bring back Thornwickshire
+settle 20
+wait 300
+capture 14-back

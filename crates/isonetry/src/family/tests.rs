@@ -268,7 +268,7 @@ fn bounded_outbox_refuses_publication_and_hosted_world_refuses_replica_writes() 
         SessionId([9; 16]),
         world(),
         FamilyLimits {
-            wire: WireLimits::default(),
+            max_record_bytes: DEFAULT_MAX_RECORD_BYTES,
             max_outbox_bytes: 1,
         },
     )

@@ -120,11 +120,16 @@ fn a_grazer_with_grinding_is_not_harmed() {
 
 #[test]
 fn soft_tissue_is_eaten_as_before() {
-    let seen = run(world(Some(RULE), Some(false)), "lineage:3", 40);
+    let still = |rule| {
+        let mut g = world(rule, Some(false));
+        g.rules.processes.retain(|id, _| !["ecology:birth-0", "ecology:produce-0"].contains(&id.as_str()));
+        g
+    };
+    let seen = run(still(Some(RULE)), "lineage:3", 40);
     assert!(seen.of("lineage:0") > 0 && seen.harms.is_empty());
     assert_eq!(seen.tough("lineage:0"), 0);
     assert!(seen.closed);
-    let plain = run(world(None, Some(false)), "lineage:3", 40);
+    let plain = run(still(None), "lineage:3", 40);
     assert_eq!(plain.took, seen.took);
 }
 

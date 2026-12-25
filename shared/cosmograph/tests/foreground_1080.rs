@@ -3,11 +3,15 @@ use cosmograph::{
     attention::{Region, WindowAttention},
     bodied::Bodies,
     directing::Played,
-    map::{Grid, Layout},
+    map::{Grid, Layout, Sea},
     schema::{Id, Method},
     spatial::{ArrivalGeometry, BirthResolution, Handback, Publication, SpatialAdvance, embodiment},
 };
 use std::collections::BTreeMap;
+
+fn dry(seed: u64) -> Grid {
+    Grid { width: 3, height: 2, sea: Sea::Height { sea_height: 0 }, ..Grid::drawn(seed) }
+}
 
 fn framed(cap: Option<u32>) -> (Session, Id, Id) {
     framed_with(cap, false)
@@ -20,7 +24,7 @@ fn framed_with(cap: Option<u32>, habitat: bool) -> (Session, Id, Id) {
 fn framed_ruled(cap: Option<u32>, habitat: bool, rule: impl FnOnce(&mut cosmograph::simulation::Genesis)) -> (Session, Id, Id) {
     let mut g = Founding {
         seed: 8, population: 256, sites: 6, ecology: true, bodies: Some(Bodies::default()),
-        map: Some(Layout::Grid(Grid { width: 3, height: 2, ..Grid::drawn(8) })),
+        map: Some(Layout::Grid(dry(8))),
         played: Some(Played { lineage: 1, region_sites: 2 }), ..Default::default()
     }.generate().unwrap();
     if habitat { embodiment::declare_site(&mut g).unwrap() } else { embodiment::declare(&mut g).unwrap() }
@@ -125,12 +129,15 @@ fn a_refused_handback_leaves_the_source_unchanged_and_is_recorded() {
 #[test]
 fn an_older_spatial_save_keeps_its_bytes_and_hash() {
     let bytes = include_bytes!("fixtures/spatial_minutes_before_1080.json");
-    let saved: cosmograph::history::Saved = serde_json::from_slice(bytes).unwrap();
+    let mut saved: cosmograph::history::Saved = serde_json::from_slice(bytes).unwrap();
     assert!(saved.entries.iter().all(|e| matches!(&e.command,
         Command::AdvanceBirthSpatial { handbacks, .. } if handbacks.is_empty())));
     let s = Session::load_json(bytes, Execution::Grouped).unwrap();
     assert_eq!(s.sim.state_hash(), saved.state_hash);
-    assert_eq!(serde_json::to_vec(&s.save()).unwrap(), bytes.to_vec(), "saving again writes the same bytes");
+    assert_eq!(serde_json::to_vec(&saved).unwrap(), bytes.to_vec(), "the save reads back whole");
+    saved.version = cosmograph::history::SAVE_VERSION;
+    assert_eq!(serde_json::to_vec(&s.save()).unwrap(), serde_json::to_vec(&saved).unwrap(),
+        "saving again changes the version and nothing else");
 }
 
 #[test]
@@ -186,7 +193,7 @@ fn step_cost() {
 fn a_first_handback_poses_a_patched_body_at_cell_grain() {
     let g = Founding {
         seed: 8, population: 256, sites: 6, ecology: true, bodies: Some(Bodies::default()),
-        map: Some(Layout::Grid(Grid { width: 3, height: 2, ..Grid::drawn(8) })),
+        map: Some(Layout::Grid(dry(8))),
         ..Default::default()
     }.generate().unwrap();
     let t = g.rules.spatial_templates.clone().unwrap();

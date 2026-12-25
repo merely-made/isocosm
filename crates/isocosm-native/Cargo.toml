@@ -13,7 +13,7 @@ categories = ["games"]
 [features]
 default = []
 ars-rules = ["dep:isocosm-system"]
-endpoint = ["dep:chirograph", "dep:graphshell-endpoint", "cosmograph-host/endpoint", "ars-rules", "dep:isocosm-core"]
+endpoint = ["dep:chirograph", "dep:graphshell-endpoint", "cosmograph-host/endpoint", "ars-rules"]
 
 [dependencies]
 chirograph = { workspace = true, optional = true }
@@ -22,9 +22,10 @@ cosmograph = { workspace = true }
 cosmograph-host = { path = "../../cosmograph-host", features = ["society"] }
 cosmograph-overlay = { workspace = true }
 isocosm-campaign = { workspace = true }
-isocosm-core = { workspace = true, optional = true }
+isocosm-core = { workspace = true }
 isocosm-system = { workspace = true, optional = true }
 isometer-core = { workspace = true }
+isometer-mesh = { workspace = true }
 isometer-space = { path = "../../shared/isometer/crates/isometer-space" }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -51,6 +52,22 @@ name = "ars_table"
 required-features = ["endpoint"]
 
 [[test]]
+name = "sheets_sight"
+required-features = ["endpoint"]
+
+[[test]]
+name = "tabletop"
+required-features = ["endpoint"]
+
+[[test]]
+name = "blank_table"
+required-features = ["endpoint"]
+
+[[test]]
+name = "map_projection"
+required-features = ["endpoint"]
+
+[[test]]
 name = "endpoint"
 required-features = ["endpoint"]
 
@@ -64,6 +81,22 @@ required-features = ["endpoint"]
 
 [[test]]
 name = "multi_body"
+required-features = ["endpoint"]
+
+[[test]]
+name = "story"
+required-features = ["endpoint"]
+
+[[test]]
+name = "long_campaign"
+required-features = ["endpoint"]
+
+[[test]]
+name = "portable"
+required-features = ["endpoint"]
+
+[[test]]
+name = "handoffs"
 required-features = ["endpoint"]
 
 [lints]

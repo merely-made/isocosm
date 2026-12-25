@@ -20,11 +20,11 @@ pub(super) fn mounted(session:&Session,record:&PhysicalItemRecord,position:&Posi
         || !provider.mounts.contains(&mount.attachment)
         || !session.sim.state().relations.iter().any(|relation|relation.subject==record.input.actor
             && relation.object==input.item && relation.kind==provider.relation) {
-        return Err("item mount differs from its current native bodies, custody or authored provider".into());
+        return Err("item mount differs from its current characters, custody or authored provider".into());
     }
     let root=position.current_pose(session)?;
     if actor.resident_site()!=item.resident_site() || item.patch.is_some() {
-        return Err("held item does not share its carrier's actual native residence".into());
+        return Err("held item does not share its carrier's actual residence".into());
     }
     let local=cosmograph::custody::mount_pose(actor,&mount.attachment)?;
     let offset=super::super::placement::rotate(root.yaw,local.at)?;
@@ -49,17 +49,17 @@ pub(super) fn from_records(session:&Session,records:&[PhysicalItemRecord],entity
                     return Ok(pose);
                 }
                 let drop=input.drop.as_ref().ok_or("dropped item has no exact supplied geometry")?;
-                let binding=record.binding.as_ref().ok_or("dropped item has no native patch witness")?;
+                let binding=record.binding.as_ref().ok_or("dropped item has no patch witness")?;
                 let at=binding.current(session)?;
                 let pose=ItemPose {item:binding.item.clone(),entity,site:binding.placement.site,at,yaw:drop.yaw,
                     window:binding.placement.window.clone(),places:binding.placement.places,carrier:None,worn:false};
-                if session.sim.item_carrier(entity)?.is_some() {return Err("ground item still has native custody".into());}
+                if session.sim.item_carrier(entity)?.is_some() {return Err("ground item still has custody".into());}
                 clearance(session,&pose)?;
                 return Ok(pose);
             }
         }
         if let Some(binding)=record.binding.as_ref().filter(|binding|binding.entity==entity) {
-            if session.sim.item_carrier(entity)?.is_some() {return Err("item native custody has no exact physical mount record".into());}
+            if session.sim.item_carrier(entity)?.is_some() {return Err("item custody has no exact physical mount record".into());}
             let pose=ItemPose {item:binding.item.clone(),entity,site:binding.placement.site,at:binding.current(session)?,
                 yaw:Yaw::Zero,window:binding.placement.window.clone(),places:binding.placement.places,carrier:None,worn:false};
             clearance(session,&pose)?;

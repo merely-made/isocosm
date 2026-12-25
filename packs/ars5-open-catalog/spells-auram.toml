@@ -1,0 +1,459 @@
+version = 1
+
+[[spell]]
+id = "air-s-ghostly-form"
+name = "Air's Ghostly Form"
+technique = "creo"
+form = "auram"
+level = 5
+range = "Touch"
+duration = "Diam"
+target = "Ind"
+base = "Base 2, +1 Touch, +1 Diam, +1 unnatural (the spell can be cast indoors"
+summary = "A thick fog forms around the magus, extending outwards for several paces."
+text = "A thick fog forms around the magus, extending outwards for several paces. A breeze can push the fog around. The fog dissipates at its natural rate, and may be too thin to restrict sight within a minute."
+source = "Definitive Edition, lines 13907-13911"
+
+[[spell]]
+id = "chamber-of-spring-breezes"
+name = "Chamber of Spring Breezes"
+technique = "creo"
+form = "auram"
+level = 5
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 1, +1 Touch, +2 Sun, +1 unnatural"
+summary = "Creates a breeze of fresh air that continually moves throughout a room, keeping the air continuously breathable even if the room is airtight."
+text = "Creates a breeze of fresh air that continually moves throughout a room, keeping the air continuously breathable even if the room is airtight. Rose of Jerbiton's version of this spell always causes the air to smell of roses. The breeze can be created outdoors, but there it has little effect."
+source = "Definitive Edition, lines 13912-13918"
+
+[[spell]]
+id = "jupiter-s-resounding-blow"
+name = "Jupiter's Resounding Blow"
+technique = "creo"
+form = "auram"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 unnatural (the spell functions indoors"
+summary = "Creates a thunderclap; anyone directly underneath must make a Stamina stress roll against an Ease Factor of 9 or be deafened."
+text = "Creates a thunderclap; anyone directly underneath must make a Stamina stress roll against an Ease Factor of 9 or be deafened. If deafened, the target gets another Stamina simple roll each minute against the same Ease Factor and recovers on a success. If the first roll botches, the victim is rendered deaf for a month."
+source = "Definitive Edition, lines 13921-13925"
+
+[[spell]]
+id = "stench-of-the-twenty-corpses"
+name = "Stench of the Twenty Corpses"
+technique = "creo"
+form = "auram"
+level = 10
+range = "Voice"
+duration = "Diam"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 Diam"
+summary = "Creates a horrible stench of rotting corpses."
+text = "Creates a horrible stench of rotting corpses. All those within fifty paces of the target point must make Stamina stress rolls against an Ease Factor of 6 or act with a –3 penalty on all rolls. Anyone who botches the roll vomits and is incapacitated for (10 – Stamina) rounds."
+source = "Definitive Edition, lines 13926-13930"
+
+[[spell]]
+id = "wreaths-of-foul-smoke"
+name = "Wreaths of Foul Smoke"
+technique = "creo"
+form = "auram"
+level = 10
+range = "Voice"
+duration = "Diam"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 Diam"
+summary = "Thick, yellow, sulfurous smoke rises up from the spot you designate, spreading and thinning naturally, but thick enough to block sight in a radius of about five paces around the …"
+text = "Thick, yellow, sulfurous smoke rises up from the spot you designate, spreading and thinning naturally, but thick enough to block sight in a radius of about five paces around the point of origin. For each round anyone breathes the smoke, a Stamina stress roll against an Ease Factor of 3 must be made or a Fatigue level is lost. Once a character is Unconscious, further failed rolls result in the character taking a Light Wound each time. The area where the spell is cast will be damaged: small plants wilt and die, and tree growth is stunted. A faint stench of sulfur clings for days to anything exposed to the smoke."
+source = "Definitive Edition, lines 13931-13935"
+
+[[spell]]
+id = "broom-of-the-winds"
+name = "Broom of the Winds"
+technique = "creo"
+form = "auram"
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 Voice, +2 unnatural"
+summary = "Whips up violent, swirling winds around the target."
+text = "Whips up violent, swirling winds around the target. The target must make a Size stress roll against an Ease Factor of 9 to remain standing. If the target is braced or holding onto some support, he may also make a Strength stress roll against an Ease Factor of 9. If both rolls fail, the target is knocked in a random direction. The target may be damaged, depending on whether he strikes anything."
+source = "Definitive Edition, lines 13938-13942"
+
+[[spell]]
+id = "charge-of-the-angry-winds"
+name = "Charge of the Angry Winds"
+technique = "creo"
+form = "auram"
+level = 15
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 Conc, +1 unnatural"
+summary = "A wall of wind roars away from you, starting up to 10 paces away and continuing until it dissipates naturally."
+text = "A wall of wind roars away from you, starting up to 10 paces away and continuing until it dissipates naturally. The wind is confined by any existing barriers, but if unconfined it can be up to a hundred paces wide. All within the area must make a Dexterity + Size stress roll against an Ease Factor of 9 or fall down and be blown along by the winds. The rolls must be made at the start of the gale and each subsequent round that the wind is maintained. You must concentrate on the gale. Missile fire into or out of the gale is futile, and marching against the gale requires a Strength + Size stress roll against an Ease Factor of 15. Failure in this attempt mandates another Dexterity + Size stress roll against an Ease Factor of 12 to keep from falling."
+source = "Definitive Edition, lines 13943-13947"
+
+[[spell]]
+id = "circling-winds-of-protection"
+name = "Circling Winds of Protection"
+technique = "creo"
+form = "auram"
+requisites = ["rego"]
+level = 20
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 3, +1 Touch, +1 Conc, +2 unnatural, +1 Rego effect"
+summary = "Surrounds you with winds that circle at great speed."
+text = "Surrounds you with winds that circle at great speed. Since the wind picks up dust and other small, loose objects, you may be obscured. Anyone standing near enough to attack you with a hand weapon must make a Size stress roll against an Ease Factor of 9 at the beginning of each round or be blown back. Melee Attack rolls against you are at –3, and missile or thrown attacks are at –9."
+source = "Definitive Edition, lines 13950-13955"
+
+[[spell]]
+id = "clouds-of-rain-and-thunder"
+name = "Clouds of Rain and Thunder"
+technique = "creo"
+form = "auram"
+level = 25
+range = "Sight"
+duration = "Conc"
+target = "Group"
+base = "Base 3, +3 Sight, +1 Conc, +2 Group"
+summary = "Creates a small but severe rainstorm, including lightning and winds."
+text = "Creates a small but severe rainstorm, including lightning and winds. The storm gathers and breaks in a few seconds as the caster concentrates, and dissipates with similar speed when he stops doing so.\nNote that reducing the Range for this spell makes the storm increasingly unnatural, so versions of this spell with lower Range still have the same level."
+source = "Definitive Edition, lines 13958-13963"
+
+[[spell]]
+id = "clouds-of-summer-snow"
+name = "Clouds of Summer Snow"
+technique = "creo"
+form = "auram"
+level = 25
+range = "Sight"
+duration = "Conc"
+target = "Group"
+base = "Base 2, +3 Sight, +1 Conc, +2 Group, +1 Size"
+summary = "Creates clouds that drop snow over an area about half a mile across."
+text = "Creates clouds that drop snow over an area about half a mile across. The clouds gather over a few seconds at the beginning of the spell, and dissipate over the same sort of time when the caster stops concentrating. The spell does not affect temperature."
+source = "Definitive Edition, lines 13964-13968"
+
+[[spell]]
+id = "pull-of-the-skybound-winds"
+name = "Pull of the Skybound Winds"
+technique = "creo"
+form = "auram"
+level = 30
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 5, +2 Voice, +1 Conc, +2 unnatural"
+summary = "Makes winds rise upward, pulling one object, creature, or person up to 50 feet into the sky before letting that target drop."
+text = "Makes winds rise upward, pulling one object, creature, or person up to 50 feet into the sky before letting that target drop. Even a small building can be torn from its foundation, though such a building can be no larger than 20 feet to a side, and cannot be built out of a material heavier than stout wood. Uprooted objects fall randomly, unless you make a Finesse stress roll against an Ease Factor of 12 to choose where the objects will fall."
+source = "Definitive Edition, lines 13971-13975"
+
+[[spell]]
+id = "wings-of-the-soaring-wind"
+name = "Wings of the Soaring Wind"
+technique = "creo"
+form = "auram"
+requisites = ["rego"]
+level = 30
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 5, +1 Touch, +1 Conc, +2, highly unnatural, +1 Rego requisite"
+summary = "Generates a massive gust of air around you that supports and pushes you along through the air at speeds up to 40 miles per hour."
+text = "Generates a massive gust of air around you that supports and pushes you along through the air at speeds up to 40 miles per hour. Hovering in place is difficult, and requires a Finesse roll against an Ease Factor of 9 per round. It is dangerous for extended travel, because if you lose concentration, you are likely to sustain serious injuries (+15 damage, on average, although it may be more if the magus was very high up)."
+source = "Definitive Edition, lines 13976-13983"
+
+[[spell]]
+id = "the-incantation-of-lightning"
+name = "The Incantation of Lightning"
+technique = "creo"
+form = "auram"
+level = 35
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +2 Voice, +4 unnatural"
+summary = "A lightning bolt shoots forth from your outstretched hand in the direction you are pointing, doing +30 damage to a single target it hits."
+text = "A lightning bolt shoots forth from your outstretched hand in the direction you are pointing, doing +30 damage to a single target it hits. There must be nothing between you and the target. Those near the target must make Size stress rolls against an Ease Factor of 6 to remain standing."
+source = "Definitive Edition, lines 13986-13990"
+
+[[spell]]
+id = "breath-of-the-open-sky"
+name = "Breath of the Open Sky"
+technique = "creo"
+form = "auram"
+level = 40
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+ritual = true
+base = "Base 5, +1 Touch, +1 Conc, +4 size, +1 unnatural, ritual because of spectacular effect"
+summary = "You can call up a wind capable of devastating the countryside."
+text = "You can call up a wind capable of devastating the countryside. You must stand under the open sky to cast this spell. While you cast the spell, a breeze picks up, blowing from you in the direction you are facing. When the ritual is completed, the wind strengthens to a gale roaring over the visible countryside and beyond, strong enough to topple wooden structures and knock down trees. The wind does not weaken while it is within your sight, but loses its force naturally where you cannot see it. If you turn away from your original facing for more than a few seconds, you have to make a Concentration roll against an Ease Factor of 12 to maintain the spell. If you turn away for a minute or more, the spell ends. The air behind you is still."
+source = "Definitive Edition, lines 13993-13997"
+
+[[spell]]
+id = "wrath-of-whirling-winds-and-water"
+name = "Wrath of Whirling Winds and Water"
+technique = "creo"
+form = "auram"
+level = 65
+range = "Sight"
+duration = "Sun"
+target = "Group"
+ritual = true
+base = "Base 5, +3 Sight, +2 Sun, +2 Group, +5 size"
+summary = "This spell creates an immense storm, 40 or more miles wide, of hurricane intensity."
+text = "This spell creates an immense storm, 40 or more miles wide, of hurricane intensity. The storm builds up while you cast the ritual, and dissipates in a few seconds when the spell's duration ends. The gale-force winds and lashing waves cause immense damage along shorelines, and the winds, rain, and lightning cause extensive damage inland as well. Visibility is reduced to a few paces, missile fire is futile, and travel is nearly suicidal. Weak structures are blown over, and all but the most seaworthy ships are certain to founder unless they can be beached before the storm reaches full intensity.\nThe storm is not under the caster's control, and moves normally."
+source = "Definitive Edition, lines 14000-14005"
+
+[[spell]]
+id = "sailor-s-foretaste-of-the-morrow"
+name = "Sailor's Foretaste of the Morrow"
+technique = "intellego"
+form = "auram"
+level = 15
+range = "Touch"
+duration = "Mom"
+target = "Group"
+base = "Base 4, +1 Touch, +2 Group"
+summary = "You know precisely what tomorrow's weather will be, and you gain a general impression about the weather for the week ahead."
+text = "You know precisely what tomorrow's weather will be, and you gain a general impression about the weather for the week ahead. This intuition only applies to the place where you cast the spell, and is based on extrapolating current conditions, so it is occasionally wrong (precise, but inaccurate). Still, it would take something like an interfering magical being, or a volcanic eruption, to throw the prediction off."
+source = "Definitive Edition, lines 14021-14025"
+
+[[spell]]
+id = "true-sight-of-the-air"
+name = "True Sight of the Air"
+technique = "intellego"
+form = "auram"
+level = 15
+range = "Per"
+duration = "Sun"
+target = "Vision"
+base = "Base 1, +2 Sun, +4 Vision"
+summary = "Lets you see clearly through all manner of obfuscation in the air nearby, including smoke, fog, and dust, even if the obfuscation is magical."
+text = "Lets you see clearly through all manner of obfuscation in the air nearby, including smoke, fog, and dust, even if the obfuscation is magical."
+source = "Definitive Edition, lines 14026-14030"
+
+[[spell]]
+id = "whispering-winds"
+name = "Whispering Winds"
+technique = "intellego"
+form = "auram"
+level = 15
+range = "Sight"
+duration = "Conc"
+target = "Ind"
+summary = "The winds bear their tidings to your ears, allowing you to hear words spoken by any group of people within your line of sight, provided no solid barrier (including glass) …"
+text = "The winds bear their tidings to your ears, allowing you to hear words spoken by any group of people within your line of sight, provided no solid barrier (including glass) intervenes. This spell is an adaptation of an effect known to Bjornaer the Founder, and fits poorly into the normal framework of Hermetic magic.\n(Unique spell)"
+source = "Definitive Edition, lines 14031-14035"
+
+[[spell]]
+id = "eyes-of-the-bat"
+name = "Eyes of the Bat"
+technique = "intellego"
+form = "auram"
+level = 25
+range = "Per"
+duration = "Sun"
+target = "Hearing"
+base = "Base 4, +2 Sun, +3 Hearing"
+summary = "You can move about confidently in complete darkness by sensing air and its boundaries (for example, where solid objects are)."
+text = "You can move about confidently in complete darkness by sensing air and its boundaries (for example, where solid objects are). You 'hear' the boundaries of the air, so it does not permit fine discriminations. On the other hand, you can 'hear' boundaries behind you."
+source = "Definitive Edition, lines 14038-14044"
+
+[[spell]]
+id = "rain-of-stones"
+name = "Rain of Stones"
+technique = "muto"
+form = "auram"
+requisites = ["terram"]
+level = 20
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +2 Voice, +2 Sun"
+summary = "Turns rain into stones as it falls, causing +0 damage every two rounds (they're small stones), and maybe less if the rain is very light."
+text = "Turns rain into stones as it falls, causing +0 damage every two rounds (they're small stones), and maybe less if the rain is very light. People under cover are not affected. The stones revert to water when the spell expires. If it stops raining before the spell ends, no more rain is transformed, even if a different rain storm starts."
+source = "Definitive Edition, lines 14063-14068"
+
+[[spell]]
+id = "talons-of-the-winds"
+name = "Talons of the Winds"
+technique = "muto"
+form = "auram"
+requisites = ["rego"]
+level = 20
+range = "Voice"
+duration = "Diam"
+target = "Ind"
+base = "Base 4, +2 Voice, +1 Diam, +1 Rego requisite (additional effect: protect the caster"
+summary = "Transforms a wind into an abrasive medium that tears and claws at everything in its path."
+text = "Transforms a wind into an abrasive medium that tears and claws at everything in its path. Soft materials like leaves and cloth are shredded, and people take +4 damage from innumerable bloody cuts and abrasions. This spell cannot be cast if there is not a breeze of some sort blowing, thus making it difficult to use effectively indoors. The caster is not affected by the spell, even if the wind is blowing directly at him.\nIn Ossium of Bjornaer's version of this spell a strange keening can be heard in the air as it cuts through targets. Ossium's wizard's sigil manifests by making many of his spells eerie or frightening."
+source = "Definitive Edition, lines 14069-14075"
+
+[[spell]]
+id = "infernal-smoke-of-death"
+name = "Infernal Smoke of Death"
+technique = "muto"
+form = "auram"
+level = 40
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 25, +2 Voice, +1 Conc"
+summary = "Turns normal smoke from a fire into a thick, corrosive cloud."
+text = "Turns normal smoke from a fire into a thick, corrosive cloud. Anyone immersed in the cloud of smoke takes +25 corrosion damage, against which armor provides only half its normal Protection value. Soft materials like cloth, fur, paper, and leather are charred and ruined by exposure to the noxious vapor. While you concentrate, any new smoke becomes corrosive. The smoke is heavier than air, so rolls along the ground, pooling in low spots. The damage represents normal exposure to the vapor, and may be modified if characters spend unusually short or long times within it."
+source = "Definitive Edition, lines 14078-14082"
+
+[[spell]]
+id = "fog-of-confusion"
+name = "Fog of Confusion"
+technique = "muto"
+form = "auram"
+requisites = ["imaginem", "rego"]
+level = 45
+range = "Touch"
+duration = "Year"
+target = "Ind"
+ritual = true
+base = "Base 2, +1 Touch, +4 Year, +4 Size, +1 Imaginem requisite, +1 Rego requisite"
+summary = "Turns a bank of fog up to six miles across into a silvery mist too thick to see through."
+text = "Turns a bank of fog up to six miles across into a silvery mist too thick to see through. Random screams, thumps, hisses, and other noises harass and confuse anyone within the fog, perhaps even leading them into danger. People have extreme difficulty navigating through the fog, especially through unknown territory. No more than seven people, who must be present at the ritual, can see normally through the fog. The fog does not dissipate until the spell expires."
+source = "Definitive Edition, lines 14085-14092"
+
+[[spell]]
+id = "rain-of-oil"
+name = "Rain of Oil"
+technique = "muto"
+form = "auram"
+requisites = ["aquam"]
+level = 50
+range = "Sight"
+duration = "Sun"
+target = "Ind"
+ritual = true
+base = "Base 4, +3 Sight, +2 Sun, +5 size"
+summary = "Turns rain into droplets of oil."
+text = "Turns rain into droplets of oil. Within the spell's duration, the rain of oil continues as long as the storm does, drenching the landscape with flammable liquid. The oil will evaporate at a natural rate after the rain ceases. A Creo Ignem spell can ignite the storm so that the oil burns as it falls, but this requires a Group target large enough to catch all the raindrops. Lighting the oil after it has landed is much easier."
+source = "Definitive Edition, lines 14095-14100"
+
+[[spell]]
+id = "room-of-stale-air"
+name = "Room of Stale Air"
+technique = "perdo"
+form = "auram"
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Room"
+base = "Base 3, +2 Voice, +2 Room"
+summary = "Makes the air in a room stuffy and uncomfortable."
+text = "Makes the air in a room stuffy and uncomfortable. Any creatures that breathe air suffer a –3 penalty on all rolls involving physical exertion. In addition, for each round of exertion a character must make a simple Stamina roll against an Ease Factor of 6 or lose a Fatigue level. This may cause panic in some creatures or people. The speed at which the air refreshes itself depends on how well ventilated the room is."
+source = "Definitive Edition, lines 14118-14122"
+
+[[spell]]
+id = "quiet-the-raging-winds"
+name = "Quiet the Raging Winds"
+technique = "perdo"
+form = "auram"
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Group"
+base = "Base 5, +1 Touch, +2 Group"
+summary = "Stops all wind from blowing, leaving only calm air."
+text = "Stops all wind from blowing, leaving only calm air. This spell is not powerful enough to affect winds caused by Ritual magic, and only affects winds blowing on the caster when it is cast. Under normal circumstances, the winds will not pick up again for at least an hour or so."
+source = "Definitive Edition, lines 14125-14129"
+
+[[spell]]
+id = "the-cloudless-sky-returned"
+name = "The Cloudless Sky Returned"
+technique = "perdo"
+form = "auram"
+level = 45
+range = "Sight"
+duration = "Mom"
+target = "Group"
+base = "Base 10, +3 Sight, +2 Group, +2 size"
+summary = "This spell clears the sky within your vision of any clouds or other meteorological activity short of a hurricane or tornado, either naturally occurring or caused by magic."
+text = "This spell clears the sky within your vision of any clouds or other meteorological activity short of a hurricane or tornado, either naturally occurring or caused by magic. The clouds take a few seconds to clear, during which time you must concentrate on them. This spell only affects meteorological activity in progress at the moment of casting, and is not powerful enough to dispel a weather condition caused by Ritual magic.\nIn Ferramentum's version of this spell, the clouds clear from the sky in an orderly manner, as if they were soldiers marching on parade."
+source = "Definitive Edition, lines 14132-14139"
+
+[[spell]]
+id = "ward-against-faeries-of-the-air"
+name = "Ward against Faeries of the Air"
+technique = "rego"
+form = "auram"
+level = 0
+general = true
+range = "Touch"
+duration = "Ring"
+target = "Circle"
+base = "Base effect"
+summary = "As Ward Against Faeries of the Water (ReAq Gen), but for faeries of the air."
+text = "As Ward Against Faeries of the Water (ReAq Gen), but for faeries of the air. The faerie cannot directly or indirectly break the magic circle, nor can they use ranged attacks or magic to affect those within it. From some angles at night, the ring may be seen as a violet-hued dome."
+source = "Definitive Edition, lines 14160-14164"
+
+[[spell]]
+id = "wind-at-the-back"
+name = "Wind at the Back"
+technique = "rego"
+form = "auram"
+level = 5
+range = "Touch"
+duration = "Spec"
+target = "Ind"
+base = "Base 2, +1 Touch, +2 Special (based on Concentration"
+summary = "An existing breeze follows you until you stop traveling for more than ten minutes."
+text = "An existing breeze follows you until you stop traveling for more than ten minutes. It causes phenomena you pass through (fog, haze) to follow you."
+source = "Definitive Edition, lines 14167-14171"
+
+[[spell]]
+id = "ward-against-rain"
+name = "Ward against Rain"
+technique = "rego"
+form = "auram"
+level = 10
+range = "Per"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +2 Sun"
+summary = "No rain falls on the caster, no matter how bad the weather."
+text = "No rain falls on the caster, no matter how bad the weather."
+source = "Definitive Edition, lines 14174-14178"
+
+[[spell]]
+id = "clouds-of-thunderous-might"
+name = "Clouds of Thunderous Might"
+technique = "rego"
+form = "auram"
+level = 30
+range = "Sight"
+duration = "Conc"
+target = "Group"
+base = "Base 4, +3 Sight, +1 Conc, +2 Group"
+summary = "Gathers pre-existing clouds and winds into a small storm."
+text = "Gathers pre-existing clouds and winds into a small storm. The storm gathers at a normal speed, but is under the caster's control as long as he can see it. The caster may use the control granted by this spell to dissipate small storms as well. If the caster does not dissipate the storm before stopping concentrating, the storm continues as normal."
+source = "Definitive Edition, lines 14181-14185"
+
+[[spell]]
+id = "gathering-of-the-stormy-might"
+name = "Gathering of the Stormy Might"
+technique = "rego"
+form = "auram"
+level = 40
+range = "Sight"
+duration = "Conc"
+target = "Group"
+base = "Base 4, +3 Sight, +1 Conc, +2 Group, +2 size"
+summary = "As for Clouds of Thunderous Might, but the storm is larger, possibly covering the entire visible sky."
+text = "As for Clouds of Thunderous Might, but the storm is larger, possibly covering the entire visible sky. Again, it is under the caster's control.\n---"
+source = "Definitive Edition, lines 14188-14194"

@@ -5,28 +5,27 @@ use chirograph::{
     IntentInvocation, IntentResult, PortableCardV1, ProjectionSnapshot, ResourceRequest, Revision,
     SceneEpoch,
 };
-use graphshell_endpoint::{IntentSink, PresentationSource, ProjectionCatalog, ProjectionSource};
 use cosmograph::{Execution, Session};
 use cosmograph_host::world::World;
 use cosmograph_overlay::{ParticipantHandle, Seat};
+use graphshell_endpoint::{IntentSink, PresentationSource, ProjectionCatalog, ProjectionSource};
 use isocosm_native::VttEndpoint;
-use isocosm_native::founding::{Content, GenerationOrigin, NativeWorld};
+use isocosm_native::founding::{Content, GenerationOrigin};
 use isocosm_views::{
     VttActionRequest, VttActionView, VttCardValue, VttCardView, VttProjectionView,
 };
-use isonetry::family::{AcceptedRecord, FamilyHost, FamilyLedgerLimits, FamilyLimits, SessionId};
+use isonetry::family::{FamilyHost, FamilyLedgerLimits, FamilyLimits, SessionId};
 use isonetry::family_network::{
     AdmittedEndpointRequest, AdmittedRequestPump, AuthenticatedPeerKey, BridgeEndpoint,
-    EndpointAnswer, EndpointCall, EndpointBridgeLimits,
+    EndpointAnswer, EndpointBridgeLimits, EndpointCall,
 };
 use notochord::AdmittedSession;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
-const MAX_ADMITTED_FAMILY_STREAMS: usize = 8;
+const MAX_ADMITTED_FAMILY_STREAMS: usize = isonetry::family_network::invited::MAX_SESSIONS as usize;
 
-const VTT_SECTION: &str = "vtt";
-const CAMPAIGN_SECTION: &str = "isocosm-native:campaign";
+use isocosm_native::{MODE as VTT_SECTION, founding::CAMPAIGN_SECTION};
 const ACCESS_SECTION: &str = "isocosm-native:table-access";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -35,119 +34,146 @@ struct CampaignMetadata {
     origin: Option<GenerationOrigin>,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PeerParticipant {
+    pub(crate) endpoint: [u8; 32],
+    pub(crate) participant: cosmograph::schema::Id,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct TableAccess {
     host_participant: cosmograph::schema::Id,
-    peers: Vec<isonetry::native_table::PeerParticipant>,
+    peers: Vec<PeerParticipant>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     invitations: Vec<graphshell_host::invitation::Invitation>,
 }
 
-#[path = "family_invite.rs"]
-pub(crate) mod invite;
-#[path = "family_view.rs"]
-pub(crate) mod view;
-#[path = "family_ground.rs"]
-mod ground;
-pub(crate) use ground::TableGround;
+#[path = "family_friends.rs"]
+pub(crate) mod friends;
 #[path = "family_host_net.rs"]
 pub(crate) mod host_net;
+#[path = "family_invite.rs"]
+pub(crate) mod invite;
+#[path = "family_peers.rs"]
+mod peers;
 #[path = "family_redirect.rs"]
 pub(crate) mod redirect;
+#[path = "family_view.rs"]
+pub(crate) mod view;
 
 pub(crate) struct FamilyTable {
+    ledger: Option<std::path::PathBuf>,
     host: FamilyHost,
     endpoint: VttEndpoint,
     local_invited_peer: Option<[u8; 32]>,
-    content: Content,
-    origin: Option<GenerationOrigin>,
     access: TableAccess,
     durable: bool,
     founded_here: bool,
     snapshots: BTreeMap<String, ProjectionSnapshot>,
-    peer_endpoints: BTreeMap<[u8; 32], VttEndpoint>,
+    peer_endpoints: BTreeMap<[u8; 32], peers::PeerView>,
+    local_seat: (cosmograph::schema::Id, Seat),
+    sequencer: Option<[u8; 32]>,
     publication_wake: Option<Arc<dyn Fn() + Send + Sync>>,
-    checkpoint: Option<(isonetry::family_network::FamilyRecordAccess, isonetry::family_network::FamilyCheckpointResource)>,
+    checkpoint: Option<(
+        isonetry::family_network::FamilyRecordAccess,
+        isonetry::family_network::FamilyCheckpointResource,
+    )>,
 }
 
 impl FamilyTable {
-    pub(crate) fn open(
-        initial: Option<&NativeWorld>,
-        native_table: Option<&isonetry::NativeTable>,
+    pub(crate) fn open(path: &Path) -> Result<Self, String> {
+        if !path.exists() {
+            return Err("no campaign is saved there".into());
+        }
+        let limits = (FamilyLimits::default(), FamilyLedgerLimits::default());
+        let host = FamilyHost::resume_file(path, Execution::Grouped, limits.0, limits.1)?;
+        let mut table = Self::from_host(host, true, true, None)?;
+        table.ledger = Some(path.to_path_buf());
+        Ok(table)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn seated(
+        initial: &isocosm_native::founding::NativeWorld,
+        game: Vec<u8>,
+        host_participant: cosmograph::schema::Id,
+        peers: Vec<PeerParticipant>,
         ledger_path: Option<&Path>,
     ) -> Result<Self, String> {
-        let durable = ledger_path.is_some();
-        let resumed = ledger_path.is_some_and(|path| path.exists());
+        if let Some(path) = ledger_path.filter(|path| path.exists()) {
+            return Self::open(path);
+        }
+        let campaign = initial.load(Execution::Grouped).map_err(|error| error.to_string())?;
+        let saved = campaign.save();
+        let metadata = CampaignMetadata { content: saved.content, origin: saved.origin };
+        let access = TableAccess { host_participant, peers, invitations: Vec::new() };
+        let mut sections = BTreeMap::new();
+        sections.insert(VTT_SECTION.to_owned(), game);
+        sections.insert(ACCESS_SECTION.to_owned(), serde_json::to_vec(&access).unwrap());
+        sections.insert(CAMPAIGN_SECTION.to_owned(), serde_json::to_vec(&metadata).unwrap());
+        let world = World::with_sections(Session::load(saved.native, Execution::Grouped)?, sections);
+        let session = family_session_id(&campaign.save().native)?;
+        let limits = (FamilyLimits::default(), FamilyLedgerLimits::default());
         let host = match ledger_path {
-            Some(path) if path.exists() => FamilyHost::resume_file(
-                path,
-                Execution::Grouped,
-                FamilyLimits::default(),
-                FamilyLedgerLimits::default(),
-            )?,
-            path => {
-                let initial = initial.ok_or(
-                    "this table has no accepted native world; family hosting requires a native campaign",
-                )?;
-                let campaign = initial
-                    .load(Execution::Grouped)
-                    .map_err(|error| error.to_string())?;
-                let saved = campaign.save();
-                let metadata = CampaignMetadata {
-                    content: saved.content,
-                    origin: saved.origin,
-                };
-                let table = native_table
-                    .ok_or("family hosting requires explicit native table participant bindings")?;
-                let access = TableAccess {
-                    host_participant: table.host_participant,
-                    peers: table.peers.clone(),
-                    invitations: Vec::new(),
-                };
-                let mut sections = BTreeMap::new();
-                sections.insert(VTT_SECTION.to_owned(), table.game.clone());
-                sections.insert(
-                    ACCESS_SECTION.to_owned(),
-                    serde_json::to_vec(&access).map_err(|error| error.to_string())?,
-                );
-                sections.insert(
-                    CAMPAIGN_SECTION.to_owned(),
-                    serde_json::to_vec(&metadata).map_err(|error| error.to_string())?,
-                );
-                let world = World::with_sections(
-                    Session::load(saved.native, Execution::Grouped)?,
-                    sections,
-                );
-                let session = family_session_id(&campaign.save().native)?;
-                match path {
-                    Some(path) => FamilyHost::create_file(
-                        path,
-                        session,
-                        world,
-                        FamilyLimits::default(),
-                        FamilyLedgerLimits::default(),
-                    )?,
-                    None => FamilyHost::new(session, world)?,
-                }
-            },
+            Some(path) => FamilyHost::create_file(path, session, world, limits.0, limits.1)?,
+            None => FamilyHost::new(session, world)?,
         };
+        let mut table = Self::from_host(host, ledger_path.is_some(), false, None)?;
+        table.ledger = ledger_path.map(Path::to_path_buf);
+        Ok(table)
+    }
 
-        Self::from_host(host, native_table, durable, resumed, None)
+    pub(crate) fn create(
+        blank: &isocosm_native::founding::Blank,
+        path: &Path,
+    ) -> Result<Self, String> {
+        Self::found(path, || blank.found())
+    }
+
+    pub(crate) fn found(
+        path: &Path,
+        found: impl FnOnce() -> Result<isocosm_native::founding::BlankTable, String>,
+    ) -> Result<Self, String> {
+        if path.exists() {
+            return Err("a campaign with that name is already saved here".into());
+        }
+        let mut founded = found()?;
+        let access = TableAccess {
+            host_participant: founded.host,
+            peers: Vec::new(),
+            invitations: Vec::new(),
+        };
+        let access = serde_json::to_vec(&access).map_err(|error| error.to_string())?;
+        founded.sections.insert(ACCESS_SECTION.to_owned(), access);
+        let session = family_session_id(&founded.session.save())?;
+        let world = World::with_sections(founded.session, founded.sections);
+        if let Some(folder) = path.parent() {
+            std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
+        }
+        let limits = (FamilyLimits::default(), FamilyLedgerLimits::default());
+        let host = FamilyHost::create_file(path, session, world, limits.0, limits.1)?;
+        let mut table = Self::from_host(host, true, false, None)?;
+        table.ledger = Some(path.to_path_buf());
+        Ok(table)
+    }
+
+    pub(crate) fn ledger(&self) -> Option<&Path> {
+        self.ledger.as_deref()
     }
 
     pub(super) fn successor(host: FamilyHost, peer: [u8; 32]) -> Result<Self, String> {
-        Self::from_host(host, None, true, true, Some(peer))
+        Self::from_host(host, true, true, Some(peer))
     }
 
     fn from_host(
         host: FamilyHost,
-        native_table: Option<&isonetry::NativeTable>,
         durable: bool,
         resumed: bool,
         successor: Option<[u8; 32]>,
     ) -> Result<Self, String> {
-        let (metadata, access) = host.read(|session, sections| {
-            let metadata = sections
+        let access = host.read(|session, sections| {
+            sections
                 .get(CAMPAIGN_SECTION)
                 .ok_or_else(|| "family ledger has no VTT campaign content section".to_owned())
                 .and_then(|bytes| {
@@ -159,16 +185,13 @@ impl FamilyTable {
                 .ok_or_else(|| "family ledger has no VTT game section".to_owned())?;
             let bindings = isocosm_native::native::GameBindings::decode(table)?;
             bindings.validate(session)?;
-            let access = if let Some(access) = sections.get(ACCESS_SECTION) {
-                serde_json::from_slice::<TableAccess>(access).map_err(|error| error.to_string())?
-            } else {
-                let table = native_table.ok_or(
-                    "family ledger has no saved peer bindings; reopen from its native table metadata",
-                )?;
-                TableAccess { host_participant: table.host_participant, peers: table.peers.clone(),
-                    invitations: Vec::new() }
-            };
-            Ok::<_, String>((metadata, access))
+            let access = sections
+                .get(ACCESS_SECTION)
+                .ok_or_else(|| "this campaign file does not say who sits at its table".to_owned())
+                .and_then(|access| {
+                    serde_json::from_slice::<TableAccess>(access).map_err(|error| error.to_string())
+                })?;
+            Ok::<_, String>(access)
         })??;
         let session = host.world().session()?;
         let access_game = host
@@ -204,32 +227,38 @@ impl FamilyTable {
         drop(session);
         if std::env::var_os("ISOCOSM_PROFILE").is_some() {
             eprintln!(
-                "[isocosm-family] {} durable={} sequence={} revision={} native={}",
-                if resumed { "resumed" } else { "created" }, durable,
-                host.sequence(), host.revision()?,
+                "[isocosm-family] {} sequence={} revision={} native={}",
+                if resumed { "resumed" } else { "created" },
+                host.sequence(),
+                host.revision()?,
                 host.read(|session, _| cosmograph::digest(&session.save()))?,
             );
         }
-        let (participant, seat) = match successor {
-            None => (access.host_participant, Seat::Dm),
+        let participant = match successor {
+            None => access.host_participant,
             Some(peer) => {
-                let binding = access.peers.iter().find(|binding| binding.endpoint == peer)
-                    .ok_or("the successor's local window needs its own saved participant binding")?;
-                (binding.participant, Seat::Player)
+                access
+                    .peers
+                    .iter()
+                    .find(|binding| binding.endpoint == peer)
+                    .ok_or("the successor's local window needs its own saved participant binding")?
+                    .participant
             },
         };
+        let seat = peers::held_seat(host.world(), participant, access.host_participant)?;
         let endpoint = table_endpoint(host.world(), ParticipantHandle(participant), seat)?;
         Ok(Self {
+            ledger: None,
             host,
             endpoint,
             local_invited_peer: successor,
-            content: metadata.content,
-            origin: metadata.origin,
             access,
             durable,
             founded_here: !resumed,
             snapshots: BTreeMap::new(),
             peer_endpoints: BTreeMap::new(),
+            local_seat: (participant, seat),
+            sequencer: None,
             publication_wake: None,
             checkpoint: None,
         })
@@ -241,6 +270,7 @@ impl FamilyTable {
             self.snapshots.clear();
             return Ok(Vec::new());
         }
+        self.follow_local_seat()?;
         let offers = self.endpoint.describe().projections;
         let mut views = Vec::with_capacity(offers.len());
         let mut snapshots = BTreeMap::new();
@@ -262,11 +292,15 @@ impl FamilyTable {
 
     pub(crate) fn invoke(&mut self, request: VttActionRequest) -> Result<IntentResult, String> {
         self.host.ensure_confirmed()?;
-        if !self.local_seat_live() { return Err("the successor's local seat invitation expired".into()); }
+        if !self.local_seat_live() {
+            return Err("the successor's local seat invitation expired".into());
+        }
         let invocation = view::invocation(&self.snapshots, request)?;
         let result = self.endpoint.invoke(invocation)?;
         if result == IntentResult::Accepted {
-            if let Some(wake) = &self.publication_wake { wake(); }
+            if let Some(wake) = &self.publication_wake {
+                wake();
+            }
         }
         Ok(result)
     }
@@ -274,38 +308,28 @@ impl FamilyTable {
     fn local_seat_live(&self) -> bool {
         let now = invite::now_ms();
         self.local_invited_peer.is_none_or(|peer| {
-            self.access.invitations.iter().any(|grant| grant.guest.peer() == peer
-                && grant.grant.certificate.not_before_ms <= now
-                && grant.check(&invite::TERMS).is_ok()
-                && grant.guest_access(peer, false, false, now).is_ok())
+            self.access.invitations.iter().any(|grant| {
+                grant.guest.peer() == peer
+                    && grant.grant.certificate.not_before_ms <= now
+                    && grant.check(&invite::TERMS).is_ok()
+                    && grant.guest_access(peer, false, false, now).is_ok()
+            })
         })
-    }
-
-    pub(crate) fn drain_records(&self) -> Vec<AcceptedRecord> {
-        self.host.drain_records()
     }
 
     pub(crate) fn sequence(&self) -> u64 {
         self.host.sequence()
     }
 
-    pub(crate) fn checkpoint(&mut self) -> Result<isonetry::family::Checkpoint, String> {
-        self.host.checkpoint()
-    }
-
+    #[cfg(test)]
     pub(crate) fn persisted_suffix_after(
         &self,
         sequence: u64,
-    ) -> Result<Vec<AcceptedRecord>, String> {
+    ) -> Result<Vec<isonetry::family::AcceptedRecord>, String> {
         self.host.persisted_suffix_after(sequence)
     }
 
-    pub(crate) fn replication_snapshot(
-        &self,
-    ) -> Result<cosmograph_host::world::ReplicationSnapshot, String> {
-        self.host.world().replication_snapshot()
-    }
-
+    #[cfg(test)]
     pub(crate) fn revision(&self) -> Result<u64, String> {
         self.host.revision()
     }
@@ -317,28 +341,23 @@ impl FamilyTable {
             .ok_or_else(|| "VTT game section is absent".into())
     }
 
-    pub(crate) fn edition_state(&self)->Result<Option<isocosm_native::ruleset::State>,String> {
-        self.host.read(|_,sections|isocosm_native::ruleset::State::read(sections))?
+    #[cfg(test)]
+    pub(crate) fn edition_state(&self) -> Result<Option<isocosm_native::ruleset::State>, String> {
+        self.host
+            .read(|_, sections| isocosm_native::ruleset::State::read(sections))?
     }
 
     #[cfg(test)]
-    pub(crate) fn test_player_endpoint(&self, participant: ParticipantHandle) -> Result<VttEndpoint, String> {
+    pub(crate) fn test_player_endpoint(
+        &self,
+        participant: ParticipantHandle,
+    ) -> Result<VttEndpoint, String> {
         table_endpoint(self.host.world(), participant, Seat::Player)
     }
 
     #[cfg(test)]
     pub(crate) fn test_host_snapshot(&self, projection: &str) -> Option<&ProjectionSnapshot> {
         self.snapshots.get(projection)
-    }
-
-    pub(crate) fn native_world(&self) -> Result<NativeWorld, String> {
-        self.host.read(|session, _| {
-            NativeWorld::from_session(session, self.content.clone(), self.origin.clone())
-        })?
-    }
-
-    pub(crate) fn has_pending_records(&self) -> bool {
-        self.host.outbox_bytes() > 0
     }
 
     pub(crate) fn participant_for_peer(&self, key: [u8; 32]) -> Option<cosmograph::schema::Id> {
@@ -349,126 +368,6 @@ impl FamilyTable {
             .map(|peer| peer.participant)
     }
 
-    pub(crate) fn is_durable(&self) -> bool {
-        self.durable
-    }
-
-    pub(crate) fn admitted_endpoint<S>(
-        &mut self,
-        session: &AdmittedSession<S>,
-        wake: Arc<dyn Fn() + Send + Sync>,
-    ) -> Result<(BridgeEndpoint, AdmittedRequestPump), String> {
-        self.host.ensure_confirmed()?;
-        let peer_key = AuthenticatedPeerKey::from_admitted_session(session)
-            .map_err(|error| error.to_string())?;
-        if session.principal.subject != *peer_key.as_bytes() {
-            return Err("the admitted subject is not the authenticated transport key".into());
-        }
-        let participant = self.admits(&session.principal, &session.claims.delegations, invite::now_ms())?;
-        let mut descriptor = self.peer_endpoint(*peer_key.as_bytes(), participant)?.describe();
-        descriptor.projections.push(redirect::offer());
-        BridgeEndpoint::for_admitted_session_with_wake(
-            session,
-            descriptor,
-            EndpointBridgeLimits::default(),
-            wake,
-        )
-        .map_err(|error| error.to_string())
-    }
-
-    pub(crate) fn pump_admitted_requests(
-        &mut self,
-        pump: &AdmittedRequestPump,
-        budget: usize,
-    ) -> Result<usize, String> {
-        let mut consumed = 0;
-        while consumed < budget {
-            self.host.ensure_confirmed()?;
-            if !pump.grant_is_live(invite::now_ms()) {
-                return Err("the admitted table grant expired".into());
-            }
-            let Some(request) = pump.try_next().map_err(|error| error.to_string())? else {
-                break;
-            };
-            consumed += 1;
-            if request.is_cancelled() {
-                continue;
-            }
-            let answer = self.answer_admitted_request(&request);
-            let _ = request.respond(answer);
-        }
-        let sequence = self.sequence();
-        let route_notice = redirect::frozen_notice(&self.host)?;
-        if let Some(endpoint) = self.peer_endpoints.get_mut(pump.peer_key().as_bytes()) {
-            pump.update_notices(sequence, || {
-                let mut notices = endpoint.notices()?;
-                notices.extend(route_notice);
-                Ok(notices)
-            })?;
-        }
-        Ok(consumed)
-    }
-
-    fn peer_endpoint(&mut self, peer: [u8; 32], participant: cosmograph::schema::Id)
-    -> Result<&mut VttEndpoint, String> {
-        use std::collections::btree_map::Entry;
-        Ok(match self.peer_endpoints.entry(peer) {
-            Entry::Occupied(entry) => entry.into_mut(),
-            Entry::Vacant(entry) => entry.insert(table_endpoint(self.host.world(), ParticipantHandle(participant), Seat::Player)?),
-        })
-    }
-
-    fn answer_admitted_request(
-        &mut self,
-        request: &AdmittedEndpointRequest,
-    ) -> Result<EndpointAnswer, String> {
-        let peer_key = *request.peer_key.as_bytes();
-        let participant = self
-            .participant_for_peer(peer_key)
-            .ok_or_else(|| "admitted peer has no native table participant binding".to_owned())?;
-        if let Some(answer) = redirect::answer(&self.host, &request.call)? {
-            return Ok(answer);
-        }
-        if let Some(answer) = self.checkpoint_answer(peer_key, &request.call) {
-            return answer;
-        }
-        let endpoint = self.peer_endpoint(peer_key, participant)?;
-        match &request.call {
-            EndpointCall::Snapshot(projection) => endpoint
-                .snapshot(projection.clone())
-                .map(EndpointAnswer::Snapshot),
-            EndpointCall::Resource(resource) => endpoint
-                .resource(resource.clone())
-                .map(EndpointAnswer::Resource),
-            EndpointCall::ResourceChunk(chunk) => {
-                let whole = endpoint.resource(ResourceRequest {
-                    session: chunk.session.clone(),
-                    resource: chunk.resource,
-                })?;
-                Ok(EndpointAnswer::ResourceChunk(
-                    chirograph::ResourceChunkResponse::slice(&whole, chunk.offset, chunk.length),
-                ))
-            },
-            EndpointCall::Intent(intent) => {
-                let result = endpoint.invoke(intent.clone())?;
-                if result == IntentResult::Accepted {
-                    if let Some(wake) = &self.publication_wake { wake(); }
-                }
-                Ok(EndpointAnswer::Intent(result))
-            },
-            EndpointCall::Resume(resume) => {
-                let offer = endpoint
-                    .describe()
-                    .projections
-                    .into_iter()
-                    .find(|offer| offer.request.session == resume.session)
-                    .ok_or_else(|| "resume names an unknown VTT projection".to_owned())?;
-                endpoint.snapshot(offer.request).map(|snapshot| {
-                    EndpointAnswer::Resume(chirograph::ResumeReply::Snapshot(Box::new(snapshot)))
-                })
-            },
-        }
-    }
 }
 
 fn table_endpoint(
@@ -476,8 +375,9 @@ fn table_endpoint(
     participant: ParticipantHandle,
     seat: Seat,
 ) -> Result<VttEndpoint, String> {
-    VttEndpoint::for_table(world, participant, seat)
-        .map(|endpoint| endpoint.with_published_table(crate::campaign_authoring::published_table_cards))
+    VttEndpoint::for_table(world, participant, seat).map(|endpoint| {
+        endpoint.with_published_table(crate::campaign_authoring::published_table_cards)
+    })
 }
 
 fn family_session_id(saved: &cosmograph::history::Saved) -> Result<SessionId, String> {
@@ -490,4 +390,3 @@ fn family_session_id(saved: &cosmograph::history::Saved) -> Result<SessionId, St
     }
     Ok(SessionId(id))
 }
-

@@ -34,10 +34,10 @@ three design docs that cite it. The record holds the words.
 | 158 | A mind's mood is fed by what it remembers, needs and lives through; personality traits are an inheritable, developable class of traits of their own. | none |
 | 159 | Mood is read on demand from its sources; strain is a kept level that builds while mood stays low and eases with rest or relief. | none |
 | 160 | Personality traits are discrete features grown on top of the five-factor continuous temperament, their seeds drawn from the factors. | none |
-| 165 | A culture is read from its people, with no state of its own, and named when noted. | none |
+| 165 | A culture is read from its people, with no state of its own, and named when noted. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 166 | Languages divide: understanding needs a shared tongue learned like a skill, and interpreters matter. | none |
-| 170 | Art and ritual are crafts, and any craft or pursuit can be politicized or ritualized. | none |
-| 171 | Technology is both a world's generated tree and what is known, read from minds and bearers; an unheld technique is lost and can be refound. | none |
+| 170 | Art and ritual are crafts, and any craft or pursuit can be politicized or ritualized. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 171 | Technology is both a world's generated tree and what is known, read from minds and bearers; an unheld technique is lost and can be refound. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 218 | Each reading's bound and the competition's definition move into the world's rules now. | none |
 | 270 | The flow record (per-tick matter receipts) is buffered outside the state hash. | none |
 | 320 | The sim core keeps its observation hook, Simulation::watch. | [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
@@ -79,6 +79,12 @@ three design docs that cite it. The record holds the words.
 | 1345 | Experience supplies the parts of an ambition. Their combination can be unprecedented. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1348 | Repeated choices and exceptions can support a description for a familiar observer. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1351 | Known acts ground local roots, compounds and semantic drift. English glosses remain separate. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1452 | Keep the history of practice distinct from what a faction or polity adopts. | [DOC README](DOC_README.md) |
+| 1453 | People can seek deliberate contrast where identity matters. Ordinary work can blend in. | [DOC README](DOC_README.md) |
+| 1454 | A tradition can be expressed in architecture, clothing, weapons, heraldry and other crafts. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1455 | People may reinterpret history they know, pass on a group of choices or extract one relation. Ordinary practice can spread too. | [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1456 | Makers can compose and teach new rules from available operations within the limits of knowledge, tools and physical fit. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1457 | The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Processes and rules
 
@@ -124,10 +130,10 @@ three design docs that cite it. The record holds the words.
 | 162 | Breaking does not spread; each mind breaks alone and a riot is many minds breaking for the same reasons. | none |
 | 163 | Whether a break goes down or up turns on traits, the moment, and seeded chance. | none |
 | 164 | What a mind can bear is set by its traits, its support, and what it has been through. | none |
-| 167 | Tongues and cultures descend like lineages, splitting into dialects when speakers part and drifting over deep time. | none |
+| 167 | Tongues and cultures descend like lineages, splitting into dialects when speakers part and drifting over deep time. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 168 | Names come from the tongue, from tales, and from the namer. | none |
-| 169 | Culture spreads by contact, prestige and imposition, and drifts apart out of touch. | none |
-| 173 | Invention is driven by need, contact, temperament and mastery. | none |
+| 169 | Culture spreads by contact, prestige and imposition, and drifts apart out of touch. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 173 | Invention is driven by need, contact, temperament and mastery. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 206 | When food is short, the sim resolves the crowd's choices in pairwise encounters: contesters take from yielders, sharers split, two contesters size up by reserve. (amended by 217) | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 207 | The crowd runner keeps a histogram of exact states, with random count draws; the pairing draw is the only approximation. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
 | 208 | What later processes read is the rules' own thresholds, read mechanically from the process definitions, plus a distribution per field for anything inspection shows. | none |
@@ -226,17 +232,17 @@ three design docs that cite it. The record holds the words.
 | 1123 | A handback is refused beyond a tick's walk across the ground plus a cell; no version gate. | none |
 | 1163 | The coarse tier is the one sim's cohort form, demography by the mass law, encounters mass-derived after the field's models; fits only where checks fail; a prototype measured against the unwatched fine sim. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
 | 1164 | No speed bar for the coarse step until its first steps are built and measured. | none |
-| 1165 | The coarse tier is certified by same-start spreads over planted odd states, the fold-lift seam and EB7's pick within tolerance, against the unwatched fine sim. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
+| 1165 | The coarse tier is certified by same-start spreads over planted odd states, the fold-lift seam and EB7's pick within tolerance, against the unwatched fine sim. | [daily settlement](2026-12-24_daily_settlement_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 1174 | The fine sim is profiled and sped up, outcomes unchanged, before the two-year bar's long runs. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1180 | The two-year bar runs on today's hazard draws after the exact speed-ups; drawing death once at maturity waits. | none |
 | 1181 | E7b first: death drawn once at maturity, redrawn when its odds change, checked in distribution; the comparator and the bar then rerun on the new draws. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1184 | Death is drawn once where its odds can't change; any hazard that could need a redraw keeps the per-tick draw. | none |
 | 1245 | Mesocosm's fantastical systems are the ruled ones: composed effects, collected glyphs and earned divinity, the world's shapes and kinds, and the editions a world may lead with. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1262 | Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count. | [biological continuity](2026-12-13_biological_continuity_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
+| 1262 | Learned deltas fold into a lineage's policy at the boundary only at the share a world's culture mechanism sets, zero by default; seeded draws always count. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mordial](2026-12-20_mordial_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1266 | The probe certifies each reading's equivalence at alpha with no correction, an intersection-union test; its difference family, a union test, stays Holm-corrected. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1295 | Appearance gives each observer sensory evidence. Belief and reporting follow the observer, except where an effect explicitly changes belief. | [one product](2026-11-28_one_product_plan.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1311 | Stored conditions are a fourth field class: integer, stored, hashed and bit-equal; cell-grain heat and fluid amounts are sim state inside the witness, fluid in ledger units; the class's name is pending. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
-| 1340 | Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1340 | Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mordial](2026-12-20_mordial_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 1352 | Inference offers evidenced alternatives for a person. Only checked effects establish what happened. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1354 | Branch members set their own policy and cultural baseline. A practice change counts once. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1365 | Only deliberate changes to unspecialized inherited weights cross branch boundaries. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
@@ -676,7 +682,7 @@ three design docs that cite it. The record holds the words.
 | 1289 | A queued suggestion applies to its prepared scene. Earlier dependencies resolve from the world independently, and the GM can revise material overtaken by play. | none |
 | 1294 | A campaign can admit a designed lineage through chargen. One local arrival can be the last survivor or have kin elsewhere as its accepted background requires. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1316 | Water the lift lays under a site's water level is a level the site holds: always full, uncounted, issuing what flows out from the ground; poured, conjured and settled water is finite. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
-| 1403 | The founder controls sea height. The world reports the flooded area. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1403 | The founder controls sea height. The world reports the flooded area. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [daily settlement](2026-12-24_daily_settlement_plan.md) |
 | 1413 | When no height is specified, suggest the smoothed elevation of a seed-chosen site. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1414 | Set the density of suitable habitat at founding and show the resulting population. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1416 | Population scales with usable area, not the number of sites. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
@@ -690,6 +696,14 @@ three design docs that cite it. The record holds the words.
 | 1428 | Let water and living cover affect rain downwind and the ecology it supports. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1429 | Found a region with the sources and populations that affect it. Preserve them on arrival. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1431 | Fit optional kinds, ranges and proportions to local support. Preserve the seed, geography, requirements and explicit settings. Explain conflicts. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1440 | Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest. | [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [DOC README](../eponym/design_docs/DOC_README.md) |
+| 1441 | Accept generated founding facts or run a settlement history. Keep the two origins distinct. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1446 | Grow exterior forms within authored families. Express proportion, rhythm and composition in the rules. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1447 | Grow the footprint or fit a supplied silhouette with its locked edges and gaps intact. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1448 | Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1449 | Grow by individual works or by a plan. An authorized community or builder can reserve ground ahead of construction. | [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1450 | Actual traffic can wear a path and disuse can erase it. Improvements require work. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1451 | Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 
@@ -745,7 +759,7 @@ three design docs that cite it. The record holds the words.
 | 1051 | A lineage's small integer policy scores the chooser's offered processes from its terms and recurrent state; deliberative fauna carry one, non-choosers grow by grammar. | [sim host](2026-11-12_sim_host_brief.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md) |
 | 1054 | Under each bond a creature keeps trust per kind of direction, learned from outcomes; it speeds, slows or refuses directions and carries as the bond does. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1055 | Sapience is read from behaviour (novel directions, imitation, tool use); a lineage is sapient by a share of passing members, and any passing individual may be driven. | [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
-| 1056 | A driven sapient creature learns from its player by imitation in every game that drives, passing it on as culture. | [sim host](2026-11-12_sim_host_brief.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md) |
+| 1056 | A driven sapient creature learns from its player by imitation in every game that drives, passing it on as culture. | [sim host](2026-11-12_sim_host_brief.md), [mordial](2026-12-20_mordial_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 1058 | A third of each parent's delta passes at birth; a lineage turns sapient at the epoch boundary once half its adults pass and stays so until under a third. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md) |
 | 1065 | A window views as one played body and acts for any; TakeAlso adds a body, Release puts one down, Take unchanged; products set their limits. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1142 | Orders are in-world asks under a companion agreement, weighed by willingness; an accepted one becomes the companion's own goal. | [denizen](2026-11-02_denizen_plan.md) |
@@ -756,7 +770,7 @@ three design docs that cite it. The record holds the words.
 | 1247 | Mesocosm runs to sapience and culture; civilisations are Eponym's and the VTT's, reached by inheritance. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1265 | Isocosm is one living world played at chosen levels of control: every fight runs the edition's turns, clocked or held, each body on habit, asked or directed, with table call rules holding the clock; habits carry re-keyed over shared inputs; a seat may play any body. | [one product](2026-11-28_one_product_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1268 | The campaign grants creature play and lineage review to seats and carries a request to advance world time through table consent. | [session network](2026-10-28_session_network_plan.md), [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md) |
-| 1341 | A repeated phrase checks the descendant’s current senses and living functions at each toggle. | [mordial](2026-11-15_mordial_brief.md), [biological continuity](2026-12-13_biological_continuity_plan.md) |
+| 1341 | A repeated phrase checks the descendant’s current senses and living functions at each toggle. | [mordial](2026-11-15_mordial_brief.md), [biological continuity](2026-12-13_biological_continuity_plan.md), [mordial](2026-12-20_mordial_plan.md) |
 | 1343 | Isocosm and Soothsayer use one account of everyday action with different settings and play. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
 | 1346 | The holder acts on the wish, even privately, for it to become a commitment. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1347 | A blocked route calls for reconsideration. It does not dictate a goal ending. | [everyday life](2026-12-13_everyday_life_plan.md) |
@@ -769,6 +783,8 @@ three design docs that cite it. The record holds the words.
 | 1406 | On a Mordial pulse resolve movement for everyone before checking trait reach. | [mordial](2026-12-20_mordial_plan.md) |
 | 1415 | Equally matched swimmers tied for the last space both stay put. Their other traits remain available. | [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
 | 1421 | Choices and their consequences produce apparent tactics. Review does not prescribe the sequence or assume common interests. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1444 | Agreements specify performance and judgment. Results, payment and satisfaction can disagree. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
+| 1445 | Direct asks, reports and public calls travel in the world and can carry different terms. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 
 ## Presentation
 
@@ -822,6 +838,7 @@ three design docs that cite it. The record holds the words.
 | 1188 | An optional [presentation] table in pack data sets scene defaults; player flags override. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1300 | Presentation may run idle channels that never move a planted sole or the root and that the sim never reads; a setting turns them off. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1408 | A small moving cut keeps the followed creature visible in the overview without removing cover or revealing hidden information. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1442 | Keep the landscape to scale and use map or minimap drawings for landmarks too small to read. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md) |
 
 ## Stack and engine
 
@@ -956,6 +973,8 @@ three design docs that cite it. The record holds the words.
 | 1335 | Bind the exact author cut to the signed Gemot removal or write-losing demotion, without exposing another scope's draft list. | [session network](2026-10-28_session_network_plan.md) |
 | 1336 | Isocosm stages scoped acknowledgement lists; the authorized Gemot manager approves and signs the exact revision. | [session network](2026-10-28_session_network_plan.md) |
 | 1409 | For a live click, recheck the same target and terms instead of expiring it on every world change. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
+| 1435 | The current host may invite players, including one who took the table over. | none |
+| 1436 | Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none. | [tabletop application](2026-12-24_tabletop_application_plan.md) |
 
 ## Mesocosm
 
@@ -1069,6 +1088,7 @@ three design docs that cite it. The record holds the words.
 | 1130 | Players order companions, who weigh and may refuse; where a companion agrees, the player may drive it directly. | [denizen](2026-11-02_denizen_plan.md), [creature baseline](2026-11-14_creature_baseline_brief.md), [DOC README](DOC_README.md) |
 | 1132 | Eponym's acceptance asserts the severed share stays after rest, as the wound doctrine has it. | none |
 | 1135 | The creator opens for outsiders, quick-start founders and VTT characters; births stay drawn with look overrides. | [denizen](2026-11-02_denizen_plan.md) |
+| 1443 | Follow leads, requests and commitments independently of accepting a promise. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 
 ## The VTT
 
@@ -1133,7 +1153,7 @@ three design docs that cite it. The record holds the words.
 | 1047 | PF2e Stride and reach use Player Core's alternating 5/10-foot diagonals; ranged Strikes, conditions, Shield Block and healing come next. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1050 | PF2e ammo is spent per ranged Strike; Shield Block pauses for the defender's seat; healing by toolkit, Battle Medicine, and consented time; flanking allies are party members. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1059 | Seats are per-participant grants; a GM-less table decides by declared policy with a recognition vote behind it; claiming GM needs consent. | [session network](2026-10-28_session_network_plan.md), [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md) |
-| 1060 | Table identity and invitations are lifted from Graphshell co-op into the stack; GMs edit any sheet, acting stays with each body's controller. | [session network](2026-10-28_session_network_plan.md) |
+| 1060 | Table identity and invitations are lifted from Graphshell co-op into the stack; GMs edit any sheet, acting stays with each body's controller. | [session network](2026-10-28_session_network_plan.md), [tabletop application](2026-12-24_tabletop_application_plan.md) |
 | 1062 | A participant may play several bodies at once, any edition, GMs alike; each product sets its own limit. | [denizen](2026-11-02_denizen_plan.md), [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1063 | Ars's first slice is magus and grog with study from a summa; every Ars Wound wounds the body; age from the body, covenant in edition state. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
 | 1069 | Ars age starts in the draft, its birth dated in the timeline before founding; Ars Wounds cost cells scaled by body size. | [vtt overlay](2026-11-02_vtt_overlay_plan.md) |
@@ -1160,6 +1180,10 @@ three design docs that cite it. The record holds the words.
 | 1371 | Bind the last motion hint to the admitted result and clip it to the seat. | none |
 | 1395 | A world binds its ruleset for every eligible subject; instantiating a sheet cannot change exposure. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1412 | The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
+| 1433 | Isocosm is first a complete, shared voxel tabletop: building, campaigns, play, networking and portable assets. Simulation modules enrich it and are never required. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [tabletop application](2026-12-24_tabletop_application_plan.md) |
+| 1434 | Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did. | [tabletop application](2026-12-24_tabletop_application_plan.md) |
+| 1437 | The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
+| 1439 | A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
 
 ## Naming
 
@@ -1180,7 +1204,7 @@ three design docs that cite it. The record holds the words.
 | 1036 | The products are Isocosm (the VTT), Mesocosm and Eponym as peers; the sim is Cosmograph; the repository stays isocosm. | [games wing founding](2026-07-30_games_wing_founding.md), [sim host](2026-11-12_sim_host_brief.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md) |
 | 1037 | Sim crates become cosmograph*, the VTT's isometry-* become isocosm-*, isocosm-vtt becomes isocosm-native; isonetry and isomere stay; paths and visible strings follow. | [games wing founding](2026-07-30_games_wing_founding.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 1039 | Env vars become ISOCOSM_* (VTT) and COSMOGRAPH_* (sim); persisted and wire identifiers are renamed under one version bump with a one-time migration. | none |
-| 1040 | Renamed stored names migrate at load, one version step per container; the chronicle moves to v1; 1030's nemeses are relation-based entity tracking, not rival-hierarchy promotion. | none |
+| 1040 | Renamed stored names migrate at load, one version step per container; the chronicle moves to v1; 1030's nemeses are relation-based entity tracking, not rival-hierarchy promotion. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md) |
 | 1091 | The site account of dead matter awaiting decomposers is world:detritus. | [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md) |
 | 1156 | The per-head member comparison is named MembersPer. | none |
 | 1218 | The five kingdoms are named plant, animal, fungus, microbe and world-class; the sim's keys are unchanged. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
@@ -1194,6 +1218,7 @@ three design docs that cite it. The record holds the words.
 | 1315 | The fourth field class, for stored conditions, is named Stored. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1376 | Use subclade for ecological descent without breaking historical names. | [biological continuity](2026-12-13_biological_continuity_plan.md) |
 | 1396 | The rhythm game has the same module standing as Mesocosm and Eponym. The shipping name remains open. | [mordial](2026-11-15_mordial_brief.md), [one product](2026-11-28_one_product_plan.md), [mordial](2026-12-20_mordial_plan.md) |
+| 1438 | A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened. | [tabletop application](2026-12-24_tabletop_application_plan.md), [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
 
 ## Licensing and sources
 

@@ -48,7 +48,7 @@ fn read(v: &Volume) -> Readings {
     Readings::read(
         v,
         lattice(g),
-        Edition::Pf2e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default()),
+        Edition::Pathfinder2.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default()),
         AREA,
     )
 }
@@ -140,7 +140,7 @@ fn only_squares_over_dirty_bricks_are_read_again_and_they_equal_a_whole_read() {
         let mut v = window(&grid, &[]);
         let g = ground(&v);
         let rule =
-            Edition::Srd5e.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
+            Edition::Dnd5.rule(Size::Medium, CPS, &isometer_core::hunk::Settings::default());
         let mut kept = Readings::read(&v, lattice(g), rule, AREA);
         let pairs: Vec<(Square, Square)> = (0..16u64)
             .map(|i| {

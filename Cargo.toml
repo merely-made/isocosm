@@ -3,7 +3,6 @@ resolver = "2"
 members = [
     "crates/isocosm-core",
     "crates/isocosm-campaign",
-    "crates/isocosm-graphshell",
     "crates/isocosm-views",
     "crates/isocosm-genet",
     "crates/isonetry",
@@ -60,7 +59,6 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 postcard = { version = "1", features = ["alloc"], default-features = false }
 muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-armillary = { git = "https://github.com/merely-made/armillary.git", branch = "main" }
 personae = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 notochord = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 mooting = { git = "https://github.com/merely-made/gemot.git", branch = "main" }
@@ -72,14 +70,11 @@ p2panda-store = { package = "p2mere-store", version = ">=0.13.0", default-featur
 thiserror = "2"
 
 sceno = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
-scenomise = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
-scenotime = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
 graphshell-endpoint = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 chirograph = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 
 cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
-sprigging = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 
 layout-dom-api = { git = "https://github.com/merely-made/genet.git", branch = "main", version = ">=0.1.1" }
 genet-scripted-dom = { git = "https://github.com/merely-made/genet.git", branch = "main", version = ">=0.1.2" }
@@ -87,7 +82,6 @@ taproot = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 
 [patch.crates-io]
 didgeridoo = { git = "https://github.com/merely-made/didgeridoo", branch = "main" }
-armillary = { git = "https://github.com/merely-made/armillary.git", branch = "main" }
 fieldbook = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 hodograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 periplus = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
@@ -116,10 +110,10 @@ oxttl = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 [profile.dev.package.cosmograph]
 opt-level = 1
 
-[profile.dev.package.isometer-space]
+[profile.dev.package.isometer-core]
 opt-level = 2
 
-[profile.dev.package.isometer-core]
+[profile.dev.package.isometer-space]
 opt-level = 2
 
 [profile.dev.package.nisus]

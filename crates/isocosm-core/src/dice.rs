@@ -85,7 +85,11 @@ pub fn roll_scaled_dice(expr: &str, dice_scale: u32, rng: &mut Rng) -> Option<(i
         } else {
             body.parse::<i32>().ok()?
         };
-        total += if neg { -value } else { value };
+        total = if neg {
+            total.checked_sub(value)?
+        } else {
+            total.checked_add(value)?
+        };
     }
     Some((total, dice))
 }
@@ -141,6 +145,15 @@ mod tests {
         assert_eq!(roll("hello", &mut rng), None);
         assert_eq!(roll("999d6", &mut rng), None);
         assert_eq!(roll("1d0", &mut rng), None);
+    }
+
+    #[test]
+    fn arithmetic_past_the_largest_number_is_refused() {
+        let mut rng = Rng::new(1);
+        assert_eq!(roll("2147483647+1", &mut rng), None);
+        assert_eq!(roll("-2147483647-2", &mut rng), None);
+        assert_eq!(roll("1d4+2147483647", &mut rng), None);
+        assert_eq!(roll("2147483646+1", &mut rng), Some((i32::MAX, vec![])));
     }
 
     #[test]

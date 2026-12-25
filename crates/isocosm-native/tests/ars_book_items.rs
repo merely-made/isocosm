@@ -235,7 +235,7 @@ fn exercise(with_supplement: bool) {
     content.validate().unwrap();
     let bytes =
         serde_json::to_vec(&serde_json::json!({"content": content, "origin": null})).unwrap();
-    world.put_section("isocosm-native:campaign", bytes).unwrap();
+    world.put_section(isocosm_native::founding::CAMPAIGN_SECTION, bytes).unwrap();
     let actor = characters[1];
     let (entity, placement) = inert_book(&world, actor);
     let mut host = FamilyHost::new(SessionId([92; 16]), world).unwrap();

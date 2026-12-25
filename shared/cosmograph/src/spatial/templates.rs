@@ -89,6 +89,10 @@ impl Templates {
     pub fn declare(genesis: &mut Genesis) -> Result<()> {
         let Some(founding) = genesis.founding.as_ref() else { return Ok(()); };
         if founding.map.is_none() || founding.bodies.is_none() { return Ok(()); }
+        Self::declare_footprint(genesis)
+    }
+
+    pub fn declare_footprint(genesis: &mut Genesis) -> Result<()> {
         let seed = genesis.seed;
         let places = PlaceRules::default();
         let view = View::of(genesis)?;

@@ -15943,6 +15943,156 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 259, 284, 454, 1163, 1366 · amends 285 · plans cosmograph-simplification, sim-execution · summary Count lives separately from work. A busy moment takes longer to finish. Publish once and keep explicit runaway guards.
 
+1433. **The VTT is a complete application first.**
+      2026-12-23. Mark, setting the direction unasked: "I want to return to the original purpose of Isocosm: a lightweight, collaborative voxel-based virtual tabletop that can work over Reticulum. Think Minecraft-like creative worldbuilding combined with a third-person tabletop RPG, where friends can build maps, design characters, explore together, and share the work of running a campaign rather than relying on a single DM to author everything." "Mesocosm, Eponym and the other simulation systems should enrich the VTT without becoming mandatory dependencies for ordinary tabletop play. The VTT should track the state it actually needs to adjudicate its rules; richer ecological and behavioral simulation can operate on compatible world data where enabled. A character's identity and history should survive changes in control mode or movement between games."
+      Outcome: refines vtt.1 and vtt.2. Amends 1253 and 1254 in order of precedence: the modules stay, and ordinary play never waits on them. The world editor, campaign management, play, networking and portability are the application's own work. Characters, creatures, maps and items each leave and enter a campaign by themselves in open formats. Existing systems are connected before new ones are written.
+
+      Links: area The VTT · draws on 188, 1253, 1254, 1267, 1268, 1285, 1308 · amends 1253, 1254 · plans one-product, vtt-overlay, session-network, content-packs · summary Isocosm is first a complete, shared voxel tabletop: building, campaigns, play, networking and portable assets. Simulation modules enrich it and are never required.
+
+1434. **A player's character changes hands with their yes; an absent player's is played as a copy.**
+      2026-12-24. Asked how far a GM's hand reaches over a character someone else plays. Mark: "a player can preapprove letting a gm play their character. Otherwise you are waiting for the absence, which is also when the absent wouldn't be able to offer the right. It's probably a handoff. If the player goes unexpectedly absent with no handoff, the table can fork the character but it wouldn't have the same id as the original, and the returning player would be able to decide whether to merge the fork into their character's history. If not, the gap is treated as unplayed downtime for that character, the diff is discarded, and you continue. It is quite possible to cheat one way or another, the point is to let them take the fork or forfeit the experience but be able to continue the adventure".
+      Outcome: refines vtt.2; applies 1059 and 1060. A GM still moves anyone, sets them aside and changes any sheet. Taking a character over, releasing them or giving them to someone else asks each player who holds them. A player may lend a character beforehand and take the loan back; the character stays theirs. A copy has its own identity and stands where the character stood while the original waits off the map. Its player keeps everything the copy lived through, including a death, or drops it all; either way the character comes back where the copy was. If nobody plays the original any more, a GM settles it.
+
+      Links: area The VTT · draws on 1059, 1060, vtt.2 · plans tabletop-application · summary Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did.
+
+1435. **Whoever is hosting may invite.**
+      2026-12-24. Asked whether someone who took over hosting may invite new players. Mark: "Yes, whoever is hosting".
+      Outcome: refines host.5; applies 1325. Inviting comes with the running table, not with having founded it. Ownership, private saves and replica rights stay separate, as 1325 has them.
+
+      Links: area Host and network · draws on 1325, 1327, host.5 · plans session-network, tabletop-application · summary The current host may invite players, including one who took the table over.
+
+1436. **Sharing a table uses the Djinn identity; the app keeps no keys of its own.**
+      2026-12-24. Asked whether 962 stops the tabletop from being shared without Djinn. Mark: "the chain is not meant to prevent anything from doing anything, or to necessarily be the only thing that does it. It's more like these apps that are part of this framework are using this networking capability, use that because it's simpler." "Indeed, it should, you know, work with the stack and use the stack's capabilities." "It's more about saying that, like, well, if you're not building it on the stack, then what's the point? What are you doing? Why are you building an alternate capability? Why are you duplicating effort?" Asked then where the identity comes from when Djinn is not running, since nothing in the stack keeps one for an app: Djinn only, a keeper added to personae, or Djinn now and personae later. Mark: "Djinn only now, personae later".
+      Outcome: refines 962 and host.5. 962 says to build on the stack rather than beside it; it is not a list of what an app may not do. Making a world, playing alone and files need no identity. Hosting and joining ask Djinn and say what it needs. The keeper is a proposal in dramatis, `identity_without_djinn`, to be ruled on there.
+
+      Links: area Host and network · draws on 962, host.5 · amends 962 · plans tabletop-application, session-network · summary Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none.
+
+1437. **The voxel map is the tabletop's one map.**
+      2026-12-24. The desktop app held two map screens over one campaign: the block-built voxel map and the scene board with the flat board behind it. Asked which is the tabletop's map, Mark chose the voxel map. Asked whether saves of the flat board (`maps/*.json`, `.redb`) must still open, he chose to drop them. Asked whether the self-tests switched on by environment variables stay, he chose to delete them. Asked about `PROJECT_DESCRIPTION.md`, which disagrees with the product, he asked for a draft to review.
+      Outcome: applies 1433. Founded worlds and blank campaigns open on the voxel map from the start screen. The flat board, its panels, its saves, the earlier session protocol and reducer, and the self-tests are removed once nothing the voxel map needs depends on them. The scene board's drawing of a founded site moves onto the voxel map or goes with the rest.
+
+      Links: area The VTT · draws on 1433, vtt.1 · plans tabletop-cleanup, tabletop-application, board-on-isometer, campaign-retirement · summary The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed.
+
+1438. **A saved world is a `.cosm` file.**
+      2026-12-24. Asked about old saves, Mark answered about the campaign file instead: "for an extension name .family is a lil broad. Perhaps .cosm? Or just a general format!" Asked which he meant, he chose `.cosm` for any saved world.
+      Outcome: a naming ruling. The tabletop's campaign is `<name>.cosm` with `<name>.cosm.history` beside it. A `.family` campaign is renamed the first time it is opened. A saved Cosmograph world carries the same extension in Mesocosm and Eponym, each under its own plan.
+
+      Links: area Naming · draws on 1253 · plans tabletop-cleanup · summary A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened.
+
+1439. **Keep the design and the hand edits on a placed piece.**
+      2026-12-24. The editor has fifteen ready-made kinds and saves block copies. Asked whether a placed piece keeps its recipe and edits, becomes a stamp or follows a shared design, Mark: "(Recommended) Keep the recipe and hand edits. Preview conflicts when reshaping, and let me resolve them or detach the work."
+      Outcome: refines 1437. Preserve the accepted design and local changes, including removals. Reshaping previews conflicts before changing the world. Detachment keeps the made thing. The proposal for matching parts lives in the phenotype contract, P1 to P3.
+
+      Links: area The VTT · draws on 405, 407, 1437, 1438, vtt.1 · plans tabletop-application, functional-generation, wing-phenotype-contract · summary A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment.
+
+1440. **A room qualifies by what is there. Losing a use can prompt repair and a grievance.**
+      2026-12-24. Mill Ford has four dwellings at the ford but gives each a separate site for tenancy. Asked whether a home or workshop persists as a holding, parcel or building, Mark reframed the choice: "1 is like saying the home or workshop is a zone. i think these things are rooms with characteristics, like in rimworld. a workshop is a workshop because of the facilities in it; a bedroom is a bedroom because it has a bed or sleeping spot. this is all eponym stuff anyway, but somewhere between rimworld and caves of qud is kinda what i'm shooting for there. if that makes sense. plus, if it's a building under a character's ownership, and you blow a hole in it such that it's now not a workshop, surely fulfilling the conditions of making it a workshop again would be something the npc could prioritize, like repairing what's needed over time (maybe next time you come back, if you don't fix it, it will be fixed, but the npc will be mad still because they did it themselves and demand money or whatever. could be a quest trigger among many)"
+      Outcome: refines 48. Read current use from the room and facilities, independently of ownership. Restore the missing conditions through work that can continue while the player is away. Repair can leave a grievance, a demand or an occasion for a quest in Eponym. These are possibilities, not automatic reactions. The answer does not choose a universal tenancy rule or decide impressiveness or divine alignment.
+
+      Links: area World generation · draws on 48, 405, 771, 1025, schema.11, schema.12, processes.2, world.9 · amends 48 · plans sim, functional-generation, eponym-overlay · summary Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest.
+
+1441. **Found a settlement directly or let it develop through time.**
+      2026-12-24. Asked whether a generator may supply founding facts as well as run a history, must leave past causes unknown or must always run a past, Mark: "(Recommended) Allow both. Generate a coherent starting state with explicit founding facts, or run a history. Keep generated facts distinguishable from events that played out."
+      Outcome: refines World 5 and World 10. A founder can accept a generated initial arrangement as facts. Simulation produces events through the ordinary record. A founded fact is not evidence that its generating process ran in world time. This leaves authored quick starts and the emergence of people in deep time intact.
+
+      Links: area World generation · draws on 89, 1023, 1025, 1027, 1425, 1433, world.5, world.10 · plans sim, tabletop-application · summary Accept generated founding facts or run a settlement history. Keep the two origins distinct.
+
+1442. **Distant landmarks can be enlarged on a map, not in the landscape.**
+      2026-12-24. At 116 pixels per 100 metres, Mill Ford's 7.62 metre mill house spans about nine pixels. Asked about enlarged atlas drawings at real anchors, literal scale with labels or exaggerated landscape silhouettes, Mark chose the first: "1, but honestly sounds like a job for a minimap-like thing."
+      Outcome: applies Presentation 1, 2 and 7. Preserve physical scale in the scene. Put enlarged recognizable landmarks on a map or minimap at their real positions under the same disclosure rules. This does not require a permanent panel or a second map editor.
+
+      Links: area Presentation · draws on 1408, 1437, presentation.1, presentation.2, presentation.7 · plans isometer-landscape, tabletop-application · summary Keep the landscape to scale and use map or minimap drawings for landmarks too small to read.
+
+1443. **Following a lead in Eponym's journal promises nothing.**
+      2026-12-24. Cosmograph records adoption, participation and ending. Asked whether the journal follows leads, requests and commitments, only explicit undertakings or just the player's own entries, Mark: "(Recommended) Keep a journal of leads, requests and commitments. Let me follow any of them without that promising anything."
+      Outcome: new, Eponym 5. Following changes what is in view. It neither adopts a goal nor accepts a request. Stopping following cannot release anyone. Read the journal from the particular life and its evidence.
+
+      Links: area Eponym · draws on 103, 866, 1010, 1346, 1440, directing.1, directing.7 · plans eponym-overlay, everyday-life · summary Follow leads, requests and commitments independently of accepting a promise.
+
+1444. **An agreement says what counts and who judges.**
+      2026-12-24. The four numeric work terms do not establish delivery. Asked whether the agreement names the test and judge, the parties must always acknowledge performance or the world always settles measurable promises, Mark: "(Recommended) Let the agreement specify what counts and who judges it. Physical results, payment and personal satisfaction can disagree."
+      Outcome: new, Directing 9. The promised test and authority belong to the terms. Widen the vocabulary beyond grade, danger, share and danger cap for that purpose. Distinguish performance, judgment, settlement and people's later views. An ending reason alone cannot establish production.
+
+      Links: area Directing and play · draws on 63, 67, 1349, 1352, 1440, directing.7 · plans everyday-life, eponym-overlay · summary Agreements specify performance and judgment. Results, payment and satisfaction can disagree.
+
+1445. **Requests travel through people and institutions.**
+      2026-12-24. The existing offer names one recipient. Asked about personal requests, word of mouth and public calls, private conversations and referrals alone, or an additional regional list, Mark: "(Recommended) Support direct requests, word of mouth and public calls through actual people and institutions. Each can carry different terms."
+      Outcome: refines Directing 9. An audience need not be a party. Publication, reporting, learning and accepting are distinct acts. An institution acts by its existing authority. Hearing different terms need not amend an agreement already made.
+
+      Links: area Directing and play · draws on 63, 67, 1443, 1444, processes.12, processes.19, record.3 · plans everyday-life, eponym-overlay · summary Direct asks, reports and public calls travel in the world and can carry different terms.
+
+1446. **Grow building shells within authored families of form.**
+      2026-12-24. On combining constrained generation with authored composition, Mark: "yeah, 1+3. let's flesh out the shape vocabulary and form grammars." He narrowed the subject: "i was just talking about the buildings shell, not the interior" and "the most promising thing is probably the growth grammar..."
+      Outcome: new, World 12. Authors can express related forms, including their proportions, rhythms and composition. Generate fitting variations by growth. This concerns the shell. A growth rule does not choose a room plan. The evaluator, measures of fit and possible placement editor are design proposals.
+
+      Links: area World generation · draws on 405, 407, 1202, bodies.6, world.11 · plans functional-generation, sim, isometer-landscape · summary Grow exterior forms within authored families. Express proportion, rhythm and composition in the rules.
+
+1447. **Grow a footprint or fit a supplied outline.**
+      2026-12-24. Asked whether to allow both directions, grow only within a limit or always begin with an outline, Mark: "(Recommended) Both. Let the grammar grow a footprint, or accept a supplied silhouette and preserve its locked edges and gaps."
+      Outcome: refines World 12. A supplied footprint can constrain the result itself. A buildable area alone cannot express this. Preserve locks on refitting and expose a conflict when they cannot be met.
+
+      Links: area World generation · draws on 1439, 1446, world.12 · plans functional-generation, sim, tabletop-application · summary Grow the footprint or fit a supplied silhouette with its locked edges and gaps intact.
+
+1448. **Use the same growth rules for additions, with real work in play.**
+      2026-12-24. Asked whether to reuse the rules, allow only independent pieces later or require a sequence of construction events even at founding, Mark: "(Recommended) Yes. Use the rules for both initial form and later additions, with actual building work required during simulated play."
+      Outcome: refines World 12 and applies 1439 and 1441. A later proposal begins from the surviving work and respects changes since placement. During simulation an accepted design does not stand in for its construction. The order of growth decisions is not evidence of a lived history.
+
+      Links: area World generation · draws on 1439, 1441, 1446, 1447, world.5, world.12 · plans functional-generation, sim, tabletop-application · summary Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known.
+
+1449. **Settlements can grow piecemeal or by deliberate plans.**
+      2026-12-24. Mill Ford has two named routes and four plots at the ford. Asked whether to allow advance reservations, leave all ground open until individual projects or impose a common plan on every settlement, Mark: "(Recommended) Allow both piecemeal growth and deliberate plans. A community or builder with the right to do so can reserve ground before construction."
+      Outcome: refines World 12. Planned and individual work can meet in the same place. Distinguish a layout being tried from an authorized reservation and from completed work. An unbuilt street can constrain the next builder without yet providing passage.
+
+      Links: area World generation · draws on 63, 1441, 1446, 1448, processes.12, world.3, world.10, world.12 · plans sim, functional-generation, tabletop-application · summary Grow by individual works or by a plan. An authorized community or builder can reserve ground ahead of construction.
+
+1450. **Traffic can wear paths that fade with disuse.**
+      2026-12-24. A learned journey is distinct from physical passage. Asked whether journeys can change the ground, should only suggest routes to builders or have no part in forming streets, Mark: "(Recommended) Let repeated traffic wear paths where the ground permits, and let them fade. Deliberately improved roads still require work."
+      Outcome: refines World 12 and applies World 7. Repeated use can modify the going without a project. A learned way, a worn trail, a right to cross and improvements can each persist without the others. An intended journey does not wear the ground.
+
+      Links: area World generation · draws on 696, 702, 1291, 1410, 1448, 1449, processes.16, world.7, world.12 · plans sim, isometer-landscape, daily-settlement · summary Actual traffic can wear a path and disuse can erase it. Improvements require work.
+
+1451. **Neighbours can borrow forms without sharing a plan.**
+      2026-12-24. Asked whether three houses on one frontage borrow locally, are composed together regardless of their builders or draw independently unless planned together, Mark: "(Recommended) Let ordinary neighbours borrow from each other. Reserve exact coordination for a shared design, custom or actual building rule."
+      Outcome: refines World 12. Ordinary resemblance can arise through available examples and techniques. A coordinated row has a source for the dimensions or details it shares. Fitting many shells at once does not itself entitle the generator to coordinate their appearance.
+
+      Links: area World generation · draws on 1446, 1447, 1449, processes.13, processes.14, world.12 · plans sim, functional-generation, tabletop-application · summary Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule.
+
+1452. **Factions and polities can both develop and adopt a look.**
+      2026-12-25. Mark: "I think it's probably something we would associate with polities and or factions to distinguish their aesthetics". Asked whether both can choose, only a polity can adopt, or every group gets a founding style, Mark: "yeah, 1 for both." First choice: "(Recommended) Both factions and polities can develop a customary look and deliberately adopt or change one. Keep those two histories distinct."
+      Outcome: new, Schema 13. A custom can precede a decision, survive it or differ from it. A faction acts through people by consent. A polity can also act under its constitution. Neither declaration nor membership establishes who made or learned what.
+
+      Links: area The sim's schema and saves · draws on 63, 165, 170, 1024, 1451, schema.5, schema.7, processes.12, world.12 · plans sim, functional-generation · summary Keep the history of practice distinct from what a faction or polity adopts.
+
+1453. **Groups can choose where to stand out.**
+      2026-12-25. Asked whether two groups in one town can cultivate differences, can differ only through practice and contact, or must have distinct signatures, Mark: "yeah, 1 for both." First choice: "(Recommended) Let groups deliberately distinguish themselves through form, motifs or marks where identity matters. Ordinary work can blend in."
+      Outcome: refines Schema 13. Scope the choice to the work and occasion. Groups sharing a town can commission distinctive gates and still use the same local roofing. Deliberate contrast need not succeed or be recognized.
+
+      Links: area The sim's schema and saves · draws on 170, 1451, 1452, processes.14 · plans sim, functional-generation, isometer-landscape · summary People can seek deliberate contrast where identity matters. Ordinary work can blend in.
+
+1454. **An aesthetic can travel between crafts.**
+      2026-12-25. On whether a relation learned in one craft can apply to another, Mark: "let's flesh out how a faction's aesthetic could carry across architecture, clothing, weapons, heraldry etc. how would we actually encode traits (or relate them to traditions, rather) that translate across all those different things?"
+      Outcome: refines Schema 13 and applies Schema 7. Let different crafts express related features of a tradition. Carrying a likeness across does not grant the source technique. How to encode, learn and fit the relation is design work.
+
+      Links: area The sim's schema and saves · draws on 170, 171, 1446, 1451, 1452, 1453, schema.7, processes.13, processes.14 · plans sim, functional-generation, isometer-landscape · summary A tradition can be expressed in architecture, clothing, weapons, heraldry and other crafts.
+
+1455. **Available history can recur with a twist.**
+      2026-12-25. Asked whether to transmit related choices, independent traits or whole examples, Mark: "1? randomized available history as source for factions, tied to when exceptional things happened? history repetition with a twist?" Asked whether meaning too can change, whether only form can vary, or a precedent must travel whole unless explicitly taught or adopted, Mark: "(Recommended) Draw from memorable history available to the people involved. Let them reinterpret it, pass on related choices together or borrow just one relation. Ordinary craft habits can spread too."
+      Outcome: refines Schema 13 and applies Record 2 and 3. A memorable event can supply a model without being equally known or understood. Its interpretation can change without altering the event. A single relation can outlive the story. A custom need not have an exceptional origin.
+
+      Links: area The sim's schema and saves · draws on 4, 131, 165, 170, 1441, 1454, record.2, record.3, processes.11, processes.14, world.5 · plans sim, functional-generation · summary People may reinterpret history they know, pass on a group of choices or extract one relation. Ordinary practice can spread too.
+
+1456. **Makers can invent and teach new arrangements.**
+      2026-12-25. Asked whether a craft can gain a new arrangement through invention or only through a pack, Mark: "(Recommended) Let makers invent and teach new arrangements from the available operations, subject to their knowledge, tools and physical fit."
+      Outcome: refines Schema 13 and applies Processes 13. Known operations can compose a rule the author never wrote. A maker can try, revise and teach it. Seeing the effect does not confer the means or establish that an untried arrangement works.
+
+      Links: area The sim's schema and saves · draws on 142, 171, 173, 1053, 1446, 1454, processes.13, processes.14 · plans functional-generation, sim · summary Makers can compose and teach new rules from available operations within the limits of knowledge, tools and physical fit.
+
+1457. **The issuer sets the terms for an official device.**
+      2026-12-25. Asked whether the group specifies variants in context, only an exact copy counts, or recognition settles it, Mark: "(Recommended) Let the issuing group specify what must survive, permitted variants and where each is valid. A recognizable imitation can still be unofficial."
+      Outcome: refines Schema 13. A permitted reduction for a clasp need not count on a shield. Distinguish whether a design conforms, whether this use is authorized and what an observer thinks it is.
+
+      Links: area The sim's schema and saves · draws on 1024, 1452, 1453, 1454, processes.11, processes.12 · plans sim, functional-generation, isometer-landscape · summary The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

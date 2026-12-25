@@ -15,18 +15,34 @@ pub(crate) struct Scale {
 
 mod actions;
 pub mod ars;
+mod bounds;
+mod copies;
+pub(crate) mod dnd;
 mod elapsed;
+pub(crate) mod fight;
+pub(crate) mod forms;
 mod frame;
 pub mod initiative;
+#[cfg(test)]
+mod log_tests;
+mod names;
+pub(crate) mod sight;
 pub(crate) mod pathfinder;
 pub mod spells;
 pub mod world;
 
+pub use dnd::{Deed, Lean, Stats, TurnUse};
 pub use elapsed::{ElapsedClock, elapsed_clock};
+pub use names::{character_name, named};
+
+const LOG_LIMIT: usize = 4096;
+const LOG_KEPT: usize = 3072;
+const LOG_BYTE_LIMIT: usize = 768 * 1024;
+const LOG_BYTES_KEPT: usize = 512 * 1024;
 
 pub const SECTION: &str = "isocosm-native:edition";
 pub(crate) const ARS_RULES: &str = "isocosm-native:ars-rules";
-const CAMPAIGN: &str = "isocosm-native:campaign";
+use crate::founding::CAMPAIGN_SECTION as CAMPAIGN;
 
 pub use crate::founding::{PackSet, default_edition, editions};
 
@@ -47,6 +63,7 @@ pub fn pack_set(sections: &BTreeMap<String, Vec<u8>>) -> Result<PackSet, String>
     let founded: Founded =
         serde_json::from_slice(bytes).map_err(|e| format!("campaign founding: {e}"))?;
     let mut set = founded.content.edition;
+    ars::add_books(&mut set, sections)?;
     if let Some(bytes) = sections.get(ARS_RULES) {
         set.rules = serde_json::from_slice(bytes).map_err(|e| format!("campaign rule choices: {e}"))?;
     }
@@ -58,11 +75,52 @@ pub fn edition(sections: &BTreeMap<String, Vec<u8>>) -> Result<String, String> {
     Ok(pack_set(sections)?.edition)
 }
 
+pub(crate) use frame::playing;
 pub use crate::founding::edition_label as label;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Action {
     Create(u64),
+    Make {
+        actor: u64,
+        stats: Stats,
+    },
+    Creature {
+        actor: u64,
+        creature: String,
+    },
+    EditSheet {
+        actor: u64,
+        numbers: BTreeMap<String, i64>,
+        flags: BTreeMap<String, bool>,
+    },
+    GiveItem {
+        actor: u64,
+        item: String,
+        count: u32,
+    },
+    Teach {
+        actor: u64,
+        spell: String,
+        ability: String,
+    },
+    Heal {
+        target: u64,
+        amount: u32,
+    },
+    Strike {
+        actor: u64,
+        target: u64,
+        with: String,
+    },
+    Roll {
+        dice: String,
+    },
+    CombatGear {
+        actor: u64,
+        weapon_initiative: i64,
+        burden: i64,
+    },
     Adjust {
         actor: u64,
         field: String,
@@ -152,6 +210,8 @@ pub enum Action {
         actor: u64,
         spell: String,
     },
+    Ars(ars::Deed),
+    Dnd(dnd::Deed),
     AddSumma,
     BindSumma { copy: ItemId },
     Study {
@@ -211,6 +271,8 @@ pub struct State {
     pub next_item: u64,
     pub cells_per_square: Option<u32>,
     pub log: Vec<Log>,
+    #[serde(default, skip_serializing_if = "cosmograph::schema::is_zero_tick")]
+    pub folded: u64,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub drafts: BTreeMap<TokenId, Draft>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -231,6 +293,10 @@ pub struct State {
     pub covenant: Option<ars::Covenant>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub materials: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub conditions: BTreeMap<TokenId, BTreeMap<String, i64>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub turns: BTreeMap<TokenId, TurnUse>,
 }
 
 impl State {
@@ -246,6 +312,7 @@ impl State {
             next_item: 1,
             cells_per_square: None,
             log: Vec::new(),
+            folded: 0,
             drafts: BTreeMap::new(),
             encounter: None,
             events: Vec::new(),
@@ -256,25 +323,28 @@ impl State {
             immunities: Vec::new(),
             covenant: None,
             materials: BTreeMap::new(),
+            conditions: BTreeMap::new(),
+            turns: BTreeMap::new(),
         }
     }
     pub fn read(sections: &BTreeMap<String, Vec<u8>>) -> Result<Option<Self>, String> {
         sections
             .get(SECTION)
             .map(|bytes| {
-                let state: Self =
+                let mut state: Self =
                     serde_json::from_slice(bytes).map_err(|e| format!("edition state: {e}"))?;
+                bounds::settle(&mut state);
                 let set = pack_set(sections)?;
                 let edition = set.edition.as_str();
                 if state.version != 1
                     || !state.experimental
                     || state.next_item == 0
-                    || state.log.len() > 4096
+                    || state.log.iter().filter(|entry| !keeps(&entry.action)).count() > LOG_LIMIT
                     || state.cells_per_square == Some(0)
                     || state.sheets.values().any(|sheet| sheet.system != edition)
                     || (edition != pf2e::SYSTEM
-                        && (state.encounter.is_some() || !state.events.is_empty() || state.check_dc.is_some()
-                            || state.pending.is_some() || !state.activities.is_empty() || !state.immunities.is_empty()))
+                        && (!state.events.is_empty() || state.pending.is_some() || !state.activities.is_empty()
+                            || !state.immunities.is_empty()))
                     || (edition != pf2e::SYSTEM && edition != isocosm_system::ars::SYSTEM && !state.drafts.is_empty())
                     || (edition != isocosm_system::ars::SYSTEM && state.covenant.is_some())
                 {
@@ -284,16 +354,42 @@ impl State {
                     ars::check(&state, &ars::catalog(&set)?.records)?;
                 } else {
                     pathfinder::check(&state)?;
-                    if edition == pf2e::SYSTEM { initiative::check(&state, sections)?; }
                 }
+                initiative::check(&state, sections)?;
                 Records::read(&state.map())?;
                 Ok(state)
             })
             .transpose()
     }
+    pub fn entries_made(&self) -> u64 {
+        self.folded + self.log.len() as u64
+    }
+    fn fold_log(&mut self) {
+        let before = self.log.len();
+        let sizes: Vec<usize> = self.log.iter().map(stored_bytes).collect();
+        let mut bytes: usize = sizes.iter().sum();
+        if before < LOG_LIMIT && bytes < LOG_BYTE_LIMIT {
+            return;
+        }
+        let most_entries = if before < LOG_LIMIT { before } else { LOG_KEPT };
+        let most_bytes = if bytes < LOG_BYTE_LIMIT { bytes } else { LOG_BYTES_KEPT };
+        let mut left = before;
+        let mut sizes = sizes.into_iter();
+        self.log.retain(|entry| {
+            let size = sizes.next().unwrap_or(0);
+            let dropped = (left > most_entries || bytes > most_bytes) && !keeps(&entry.action);
+            if dropped {
+                left -= 1;
+                bytes -= size;
+            }
+            !dropped
+        });
+        self.folded += (before - self.log.len()) as u64;
+    }
     pub fn map(&self) -> MapDocument {
         let mut map = MapDocument::new("Edition rules input", 1, 1);
         map.sheets = self.sheets.clone();
+        map.conditions = self.conditions.clone();
         map.system_data = self.system_data.clone();
         map.tokens = self
             .sheets
@@ -316,15 +412,26 @@ impl State {
     }
     fn take_map(&mut self, map: MapDocument) {
         self.sheets = map.sheets;
+        self.conditions = map.conditions;
+        let sheets = &self.sheets;
+        self.conditions.retain(|id, _| sheets.get(id).is_some_and(|sheet| sheet.system == "5e-srd"));
         self.system_data = map.system_data;
     }
-    fn store(&self, sections: &mut BTreeMap<String, Vec<u8>>) -> Result<(), String> {
+    pub(crate) fn store(&self, sections: &mut BTreeMap<String, Vec<u8>>) -> Result<(), String> {
         sections.insert(
             SECTION.into(),
             serde_json::to_vec(self).map_err(|e| e.to_string())?,
         );
         Ok(())
     }
+}
+
+fn stored_bytes(entry: &Log) -> usize {
+    serde_json::to_vec(entry).map_or(0, |bytes| bytes.len())
+}
+
+fn keeps(action: &Action) -> bool {
+    matches!(action, Action::ScheduleEvent(_))
 }
 
 fn experimental() -> bool {
@@ -334,7 +441,7 @@ fn experimental() -> bool {
 pub fn token(id: u64) -> Result<TokenId, String> {
     u32::try_from(id)
         .map(TokenId)
-        .map_err(|_| "native ID exceeds this edition adapter's token range".into())
+        .map_err(|_| "ID exceeds this edition adapter's token range".into())
 }
 
 pub fn clock(session: &Session) -> Clock {
@@ -347,17 +454,18 @@ pub fn clock(session: &Session) -> Clock {
 }
 
 pub fn typical_part_cells(session: &Session, body: u64, percent: u64) -> Result<u32, String> {
-    let entity = session.sim.state().population.get(body).ok_or("no native body")?;
+    let entity = session.sim.state().population.get(body).ok_or("no character")?;
     let (cells, parts) = entity.living().fold((0u64, 0u64), |(cells, parts), (id, _)|
         (cells + u64::from(cosmograph::anatomy::capacity(entity.extent(id))), parts + 1));
     if parts == 0 {
-        return Err("the native body has no cells to wound".into());
+        return Err("the character has no cells to wound".into());
     }
     u32::try_from((cells * percent).div_ceil(parts * 100).max(1)).map_err(|_| "wound cells overflow".into())
 }
 
 pub fn controls(session: &Session, access: OrdinaryAccess, actor: u64) -> bool {
     crate::native::seat_controls(session, access, actor).is_ok()
+        && !crate::native::handoff::waits(session, actor)
         && session
             .sim
             .state()
@@ -380,6 +488,19 @@ pub fn measured_reach(
     frame::reach(state, session, sections, access, actor, target, &[]).map(|_| ())
 }
 
+pub(crate) fn free_roll(
+    session: &Session,
+    sections: &mut BTreeMap<String, Vec<u8>>,
+    expr: &str,
+) -> Result<(i32, Vec<u16>), String> {
+    let mut state =
+        State::read(sections)?.unwrap_or_else(|| State::new(session.sim.genesis().seed));
+    let rolled = isocosm_core::roll(expr, &mut state.rng)
+        .ok_or("the dice do not understand that; try 2d6+3")?;
+    state.store(sections)?;
+    Ok(rolled)
+}
+
 pub fn settle(session: &Session, sections: &mut BTreeMap<String, Vec<u8>>) -> Result<(), String> {
     if let Some(mut state) = State::read(sections)? {
         let mut map = state.current_map(session)?;
@@ -399,13 +520,15 @@ pub fn apply(
 ) -> Result<(), String> {
     crate::native::current_access(session, access)?;
     crate::native::seats::require_held(sections.get(crate::MODE).map_or(&[][..], Vec::as_slice), access)?;
+    if let Some(body) = action.lands_on(payload) {
+        playing(session, body)?;
+    }
+    sight::require(session, sections, access, action, payload)?;
     let set = pack_set(sections)?;
     let edition = set.edition.as_str();
     let mut state =
         State::read(sections)?.unwrap_or_else(|| State::new(session.sim.genesis().seed));
-    if state.log.len() >= 4096 {
-        return Err("edition history limit reached".into());
-    }
+    state.fold_log();
     let mut map = state.current_map(session)?;
     let poses = if matches!(action, Action::RuleUse { .. } | Action::CastNative { .. }) {
         let game = crate::native::GameBindings::decode(sections.get(crate::MODE).map_or(&[],Vec::as_slice))?;
@@ -414,6 +537,8 @@ pub fn apply(
     } else { None };
     let (note, rolls) = if let Some(ruled) = world::rule(&set, &mut state, session, sections, access, action)? {
         ruled
+    } else if let Some(done) = fight::apply(edition, &mut state, &mut map, session, sections, access, action, payload)? {
+        done
     } else if edition == pf2e::SYSTEM {
         pathfinder::apply(&mut state, &mut map, session, sections, access, action, payload)?
     } else if edition == isocosm_system::ars::SYSTEM {
@@ -422,11 +547,14 @@ pub fn apply(
         actions::apply(&mut state, &mut map, session, sections, access, action, payload)?
     };
     crate::endpoint::board_hunks::settle(session, sections)?;
-    if let Some((mut game, current)) = poses && game.recheck_positions(session, current) {
+    if let Some((mut game, current)) = poses && crate::native::keep_standing(session, &mut game, current) {
         sections.insert(crate::MODE.into(), game.encode()?);
     }
     initiative::settle(&mut state, &mut map, session, sections)?;
+    names::name_sheets(&mut map, session);
     state.take_map(map);
+    let note = named(&note, session);
+    let rolls = rolls.into_iter().map(|roll| RollRecord { by: names::roller(&roll.by, session), ..roll }).collect();
     state.log.push(Log {
         by: access.participant.0,
         tick: session.sim.state().tick,

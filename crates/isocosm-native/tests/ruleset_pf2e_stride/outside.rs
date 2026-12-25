@@ -163,12 +163,12 @@ fn outside_seat_travels_while_initiative_advances_one_shared_clock() {
     let checkpoint = host.checkpoint().unwrap();
     host.drain_records();
     let start = time(&host);
-    accepted(&mut gm, TABLE, &board_card, "vtt.pf2e-start-encounter");
+    accepted(&mut gm, TABLE, &board_card, "vtt.encounter-start");
     accepted(
         &mut gm,
         TABLE,
-        &format!("pf2e-encounter-roster:{}", board.site),
-        "vtt.pf2e-confirm-encounter",
+        &format!("encounter-roster:{}", board.site),
+        "vtt.encounter-confirm",
     );
     assert_eq!(state(&host).encounter.unwrap().order.len(), 2);
     let outside_card = format!("sheet:{traveller}");
@@ -177,7 +177,7 @@ fn outside_seat_travels_while_initiative_advances_one_shared_clock() {
             &mut outside,
             SHEETS,
             &outside_card,
-            "vtt.pf2e-end-turn",
+            "vtt.end-turn",
             &[]
         ),
         IntentResult::Accepted
@@ -267,9 +267,9 @@ fn outside_seat_travels_while_initiative_advances_one_shared_clock() {
     assert_eq!(at(&host, current), destination.at);
     assert_eq!(time(&host), start);
     for round in 1..=10 {
-        accepted(&mut gm, TABLE, &board_card, "vtt.pf2e-end-turn");
+        accepted(&mut gm, TABLE, &board_card, "vtt.end-turn");
         assert_eq!(time(&host), start + (round - 1) * 6_000_000);
-        accepted(&mut gm, TABLE, &board_card, "vtt.pf2e-end-turn");
+        accepted(&mut gm, TABLE, &board_card, "vtt.end-turn");
         assert_eq!(time(&host), start + round * 6_000_000);
         if round < 10 {
             assert_eq!(location(&host), None);
@@ -280,8 +280,8 @@ fn outside_seat_travels_while_initiative_advances_one_shared_clock() {
         Some(to),
         "native arrival occurs at the first complete minute"
     );
-    accepted(&mut gm, TABLE, &board_card, "vtt.pf2e-end-turn");
-    accepted(&mut gm, TABLE, &board_card, "vtt.pf2e-end-turn");
+    accepted(&mut gm, TABLE, &board_card, "vtt.end-turn");
+    accepted(&mut gm, TABLE, &board_card, "vtt.end-turn");
     accepted(&mut outside, SHEETS, &outside_card, "vtt.pf2e-rest");
     assert_eq!(state(&host).activities[0].until_microseconds, 6_000_000);
     assert_ne!(
@@ -294,7 +294,7 @@ fn outside_seat_travels_while_initiative_advances_one_shared_clock() {
         ),
         IntentResult::Accepted
     );
-    accepted(&mut gm, SHEETS, "pf2e-table", "vtt.pf2e-end-encounter");
+    accepted(&mut gm, SHEETS, "pf2e-table", "vtt.encounter-end");
     assert_eq!(time(&host), start + 66_000_000);
 
     let mut replica = FamilyReplica::install(checkpoint, &[], Execution::Individuals).unwrap();
@@ -323,7 +323,7 @@ fn outside_rest_completes_on_its_exact_deadline_during_combat() {
     fighter(&mut gm, bodies[0]);
     fighter(&mut outside, bodies[1]);
     let resting = format!("sheet:{}", bodies[1]);
-    accepted(&mut gm, SHEETS, &resting, "vtt.sheet-damage-1");
+    assert_eq!(click(&mut gm, SHEETS, &resting, "vtt.hurt", br#"{"amount":1}"#), IntentResult::Accepted);
     accepted(&mut outside, SHEETS, &resting, "vtt.pf2e-rest");
     accepted(
         &mut gm,
@@ -354,20 +354,20 @@ fn outside_rest_completes_on_its_exact_deadline_during_combat() {
                 .unwrap()
         })
         .unwrap();
-    let roster = format!("pf2e-encounter-roster:{site}");
+    let roster = format!("encounter-roster:{site}");
     accepted(
         &mut gm,
         SHEETS,
-        &format!("pf2e-encounter-site:{site}"),
-        "vtt.pf2e-start-encounter",
+        &format!("encounter-site:{site}"),
+        "vtt.encounter-start",
     );
     accepted(
         &mut gm,
         SHEETS,
         &roster,
-        &format!("vtt.pf2e-encounter-exclude-{}", bodies[1]),
+        &format!("vtt.encounter-exclude-{}", bodies[1]),
     );
-    accepted(&mut gm, SHEETS, &roster, "vtt.pf2e-confirm-encounter");
+    accepted(&mut gm, SHEETS, &roster, "vtt.encounter-confirm");
     let before = world.save().unwrap();
     assert_ne!(
         click(&mut outside, SHEETS, &resting, "vtt.pf2e-complete", &[]),
@@ -378,7 +378,7 @@ fn outside_rest_completes_on_its_exact_deadline_during_combat() {
         &mut gm,
         SHEETS,
         &format!("sheet:{}", bodies[0]),
-        "vtt.pf2e-end-turn",
+        "vtt.end-turn",
     );
     accepted(&mut outside, SHEETS, &resting, "vtt.pf2e-complete");
     world

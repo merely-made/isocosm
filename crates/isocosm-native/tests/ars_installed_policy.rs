@@ -29,7 +29,7 @@ const WIDE: &str = "ars-test-wide-wounds";
 const AGREEMENT: &str = "ars-test-wound-reconciliation";
 const TARGET: &str = "play.wounds.first_band";
 const EDITOR: &str = "ars-rules";
-const CAMPAIGN: &str = "isocosm-native:campaign";
+const CAMPAIGN: &str = isocosm_native::founding::CAMPAIGN_SECTION;
 
 fn rule_id(pack: &str) -> String {
     format!("{pack}:band")
@@ -156,7 +156,7 @@ fn installed_pack_worker() {
 }
 
 fn test_saved_winner(founder: &Campaign) {
-    let path = Path::new("saved-winner.family");
+    let path = Path::new("saved-winner.cosm");
     let campaign = founder.with_packs(selected(&[NARROW, WIDE])).unwrap();
     let admitted::Admitted { world, dm, .. } = admitted::admitted_table();
     let host = open_new(path, world, &campaign, 88);
@@ -198,7 +198,7 @@ fn test_saved_winner(founder: &Campaign) {
 }
 
 fn test_selected_reconciliation(founder: &Campaign) {
-    let path = Path::new("selected-reconciliation.family");
+    let path = Path::new("selected-reconciliation.cosm");
     let mut selection = selected(&[NARROW, WIDE, AGREEMENT]);
     enabled_choice(&mut selection, WIDE);
     let campaign = founder.with_packs(selection.clone()).unwrap();

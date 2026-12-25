@@ -61,7 +61,6 @@ SPDX-License-Identifier: MPL-2.0
 - `cosmograph-host/src/world/replication.rs`
 - `cosmograph-host/src/world/replication/tests.rs`
 - `cosmograph-host/src/world/revision_tests.rs`
-- `crates/isocosm-campaign/src/content/construction.rs`
 - `eponym/crates/eponym-client/src/bin/session.rs`
 - `eponym/crates/eponym-client/src/bin/session/actions.rs`
 - `eponym/crates/eponym-client/src/bin/session/founding.rs`
@@ -472,6 +471,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph-overlay/tests/mesocosm_roundtrip.rs`
 - `shared/cosmograph-overlay/tests/vtt_roundtrip.rs`
 - `shared/cosmograph-overlay/tests/window_attention.rs`
+- `shared/cosmograph/examples/daily_days.rs`
 - `shared/cosmograph/examples/ecologies.rs`
 - `shared/cosmograph/examples/export_creature_motion.rs`
 - `shared/cosmograph/examples/lineage_preview.rs`
@@ -672,6 +672,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/ecology/nutrients_tests.rs`
 - `shared/cosmograph/src/ecology/pocket.rs`
 - `shared/cosmograph/src/ecology/rates.rs`
+- `shared/cosmograph/src/ecology/real_time.rs`
 - `shared/cosmograph/src/ecology/rot.rs`
 - `shared/cosmograph/src/ecology/rot_tests.rs`
 - `shared/cosmograph/src/ecology/run.rs`
@@ -811,6 +812,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/location_authoring.rs`
 - `shared/cosmograph/src/map/grid.rs`
 - `shared/cosmograph/src/map/mod.rs`
+- `shared/cosmograph/src/map/patch.rs`
 - `shared/cosmograph/src/map/sphere.rs`
 - `shared/cosmograph/src/material.rs`
 - `shared/cosmograph/src/material/finish.rs`
@@ -841,6 +843,28 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/pooling/rent.rs`
 - `shared/cosmograph/src/pooling/rent_tests.rs`
 - `shared/cosmograph/src/population.rs`
+- `shared/cosmograph/src/population/dynamics/allocate.rs`
+- `shared/cosmograph/src/population/dynamics/bands.rs`
+- `shared/cosmograph/src/population/dynamics/commit.rs`
+- `shared/cosmograph/src/population/dynamics/compile.rs`
+- `shared/cosmograph/src/population/dynamics/compile/audit.rs`
+- `shared/cosmograph/src/population/dynamics/compile/canopy.rs`
+- `shared/cosmograph/src/population/dynamics/compile/traits.rs`
+- `shared/cosmograph/src/population/dynamics/day.rs`
+- `shared/cosmograph/src/population/dynamics/day/crossing.rs`
+- `shared/cosmograph/src/population/dynamics/day/fates.rs`
+- `shared/cosmograph/src/population/dynamics/day/growth.rs`
+- `shared/cosmograph/src/population/dynamics/day/meals.rs`
+- `shared/cosmograph/src/population/dynamics/hosting.rs`
+- `shared/cosmograph/src/population/dynamics/merge.rs`
+- `shared/cosmograph/src/population/dynamics/mod.rs`
+- `shared/cosmograph/src/population/dynamics/rings.rs`
+- `shared/cosmograph/src/population/dynamics/rows.rs`
+- `shared/cosmograph/src/population/dynamics/tests.rs`
+- `shared/cosmograph/src/population/dynamics/tests/day.rs`
+- `shared/cosmograph/src/population/dynamics/tests/hosted.rs`
+- `shared/cosmograph/src/population/dynamics/tests/rings.rs`
+- `shared/cosmograph/src/population/dynamics/tests/world.rs`
 - `shared/cosmograph/src/preset.rs`
 - `shared/cosmograph/src/probe/aggregate/doing.rs`
 - `shared/cosmograph/src/probe/aggregate/doing/harm.rs`
@@ -953,6 +977,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/schedule/filed/kept.rs`
 - `shared/cosmograph/src/schedule/frame.rs`
 - `shared/cosmograph/src/schedule/frame/meals.rs`
+- `shared/cosmograph/src/schedule/memo_tests.rs`
 - `shared/cosmograph/src/schedule/mod.rs`
 - `shared/cosmograph/src/schedule/pass.rs`
 - `shared/cosmograph/src/schedule/turn.rs`
@@ -1162,7 +1187,6 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/tests/edits.rs`
 - `shared/cosmograph/tests/effects.rs`
 - `shared/cosmograph/tests/epoch.rs`
-- `shared/cosmograph/tests/exact_memo.rs`
 - `shared/cosmograph/tests/feeding.rs`
 - `shared/cosmograph/tests/flows.rs`
 - `shared/cosmograph/tests/flows/draws.rs`
@@ -1231,6 +1255,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/tests/scheduled_meals/eligible.rs`
 - `shared/cosmograph/tests/seed_bank_assessment.rs`
 - `shared/cosmograph/tests/senses_1071.rs`
+- `shared/cosmograph/tests/settled_days.rs`
 - `shared/cosmograph/tests/shapes.rs`
 - `shared/cosmograph/tests/shares.rs`
 - `shared/cosmograph/tests/shares/parts.rs`
@@ -1716,6 +1741,9 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/isometer/crates/isometer-mesh/src/profile.rs`
 - `shared/isometer/crates/isometer-mesh/src/token.rs`
 - `shared/isometer/crates/isometer-mesh/src/volume.rs`
+- `shared/isometer/crates/isometer-mesh/src/vox.rs`
+- `shared/isometer/crates/isometer-mesh/src/vox/parse.rs`
+- `shared/isometer/crates/isometer-mesh/src/vox/tests.rs`
 - `shared/isometer/crates/isometer-mesh/src/voxel.rs`
 - `shared/isometer/crates/isometer-mesh/tests/attachment.rs`
 - `shared/isometer/crates/isometer-mesh/tests/ground_projection.rs`
@@ -1778,28 +1806,6 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 ```
 
 - `crates/isocosm-campaign/src/content/edition.rs`
-- `crates/isocosm-genet/src/generators/foundings.rs`
-- `crates/isocosm-genet/src/native_composed_storylet.rs`
-- `crates/isocosm-genet/src/native_events.rs`
-- `crates/isocosm-genet/src/native_institutions.rs`
-- `crates/isocosm-genet/src/native_items.rs`
-- `crates/isocosm-genet/src/native_journey.rs`
-- `crates/isocosm-genet/src/native_pack.rs`
-- `crates/isocosm-genet/src/native_party.rs`
-- `crates/isocosm-genet/src/native_physical.rs`
-- `crates/isocosm-genet/src/native_scene.rs`
-- `crates/isocosm-genet/src/native_table.rs`
-- `crates/isocosm-genet/src/native_time.rs`
-- `crates/isocosm-genet/src/net/commands.rs`
-- `crates/isocosm-genet/src/net/composed_storylet.rs`
-- `crates/isocosm-genet/src/net/institutions.rs`
-- `crates/isocosm-genet/src/net/items.rs`
-- `crates/isocosm-genet/src/net/messages.rs`
-- `crates/isocosm-genet/src/net/native.rs`
-- `crates/isocosm-genet/src/net/packs.rs`
-- `crates/isocosm-genet/src/net/party.rs`
-- `crates/isocosm-genet/src/net/physical.rs`
-- `crates/isocosm-genet/src/quickstart.rs`
 - `crates/isocosm-native/examples/vtt_endpoint.rs`
 - `crates/isocosm-native/src/adventure.rs`
 - `crates/isocosm-native/src/authoring.rs`
@@ -1920,52 +1926,6 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - `crates/isocosm-native/tests/table_hunks.rs`
 - `crates/isocosm-system/tests/campaign_assertions.rs`
 - `crates/isocosm-system/tests/native_campaign_packs.rs`
-- `crates/isocosm-views/src/generator/founding.rs`
-- `crates/isocosm-views/src/native_composed_storylet.rs`
-- `crates/isocosm-views/src/native_events.rs`
-- `crates/isocosm-views/src/native_hooks.rs`
-- `crates/isocosm-views/src/native_institutions.rs`
-- `crates/isocosm-views/src/native_items.rs`
-- `crates/isocosm-views/src/native_journey.rs`
-- `crates/isocosm-views/src/native_overmap.rs`
-- `crates/isocosm-views/src/native_pack.rs`
-- `crates/isocosm-views/src/native_party.rs`
-- `crates/isocosm-views/src/native_party/knowledge.rs`
-- `crates/isocosm-views/src/native_scene.rs`
-- `crates/isocosm-views/src/scene/board/hybrid.rs`
-- `crates/isocosm-views/src/scene/board/hybrid/tests.rs`
-- `crates/isocosm-views/src/scene/board/native.rs`
-- `crates/isocosm-views/src/scene/board/native/source.rs`
-- `crates/isocosm-views/src/state/native.rs`
-- `crates/isocosm-views/tests/native_selection.rs`
-- `crates/isocosm-views/tests/synthetic_campaign.rs`
-- `crates/isonetry/src/iroh_link/composed_storylet.rs`
-- `crates/isonetry/src/iroh_link/native.rs`
-- `crates/isonetry/src/iroh_link/peers.rs`
-- `crates/isonetry/src/mode_game.rs`
-- `crates/isonetry/src/native_table.rs`
-- `crates/isonetry/src/session/connection.rs`
-- `crates/isonetry/src/session/native.rs`
-- `crates/isonetry/src/session/native_composed_storylet.rs`
-- `crates/isonetry/src/session/native_edit.rs`
-- `crates/isonetry/src/session/native_hook.rs`
-- `crates/isonetry/src/session/native_host.rs`
-- `crates/isonetry/src/session/native_institutions.rs`
-- `crates/isonetry/src/session/native_item_metadata.rs`
-- `crates/isonetry/src/session/native_items.rs`
-- `crates/isonetry/src/session/native_journey.rs`
-- `crates/isonetry/src/session/native_pack.rs`
-- `crates/isonetry/src/session/native_party.rs`
-- `crates/isonetry/src/session/native_physical.rs`
-- `crates/isonetry/src/session/native_secret.rs`
-- `crates/isonetry/src/session/native_storylet.rs`
-- `crates/isonetry/src/session/native_table.rs`
-- `crates/isonetry/src/session/native_time.rs`
-- `crates/isonetry/src/source_time/native.rs`
-- `crates/isonetry/tests/native_mode_game.rs`
-- `crates/isonetry/tests/native_publication.rs`
-- `crates/isonetry/tests/native_setup.rs`
-- `crates/isonetry/tests/native_site_history.rs`
 
 ## Notice 4
 
@@ -2102,7 +2062,6 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - `crates/isocosm-views/src/encounter/display.rs`
 - `crates/isocosm-views/src/encounter/scene.rs`
 - `crates/isocosm-views/src/encounter/tests.rs`
-- `crates/isocosm-views/src/scene/board/family.rs`
 
 ## Notice 7
 
@@ -2356,3 +2315,33 @@ SPDX-License-Identifier: MPL-2.0
 ```
 
 - `mesocosm/packs/mesocosm/expression/gland.lua`
+
+## Notice 28
+
+```text
+SPDX-License-Identifier: CC-BY-SA-4.0
+Generated by scripts/extract_ars_records.py from reviewed/Ars Magica - Definitive Edition (Core Rules).md
+at revision 5384ec89ff2c9c201157b1df346f5d84b9452272 of OriginalMadman/Ars-Magica-Open-License.
+Rules data is transcribed and shortened; each record names its source lines.
+Based on the material for Ars Magica, copyright 1993-2024, licensed by
+Trident, Inc. d/b/a Atlas Games, under CC BY-SA 4.0.
+```
+
+- `packs/ars5-open-catalog/abilities.toml`
+- `packs/ars5-open-catalog/creatures.toml`
+- `packs/ars5-open-catalog/equipment.toml`
+- `packs/ars5-open-catalog/flaws.toml`
+- `packs/ars5-open-catalog/houses.toml`
+- `packs/ars5-open-catalog/isocosm-pack.toml`
+- `packs/ars5-open-catalog/spells-animal.toml`
+- `packs/ars5-open-catalog/spells-aquam.toml`
+- `packs/ars5-open-catalog/spells-auram.toml`
+- `packs/ars5-open-catalog/spells-corpus.toml`
+- `packs/ars5-open-catalog/spells-herbam.toml`
+- `packs/ars5-open-catalog/spells-ignem.toml`
+- `packs/ars5-open-catalog/spells-imaginem.toml`
+- `packs/ars5-open-catalog/spells-mentem.toml`
+- `packs/ars5-open-catalog/spells-terram.toml`
+- `packs/ars5-open-catalog/spells-vim.toml`
+- `packs/ars5-open-catalog/templates.toml`
+- `packs/ars5-open-catalog/virtues.toml`

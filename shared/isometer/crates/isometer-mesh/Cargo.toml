@@ -14,11 +14,9 @@ wing-formats = { path = "../../../wing-formats" }
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 postcard = { version = "1", default-features = false, features = ["alloc"] }
 blake3 = "1.8.5"
-dot_vox = { version = "5", optional = true }
 
 [features]
 default = []
-vox = ["dep:dot_vox"]
 
 [dev-dependencies]
 isometer-core = { path = "../isometer-core", features = ["fixtures"] }

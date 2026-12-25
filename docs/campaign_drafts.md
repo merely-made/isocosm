@@ -29,11 +29,11 @@ updates = "membership-update.json"
 
 ## Reviewing, publishing, and retraction rules
 
-Open **Drafts** in the native table window. A local host with Write or Manage
+Open **More → Drafts** in the campaign window. A local host with Write or Manage
 access on a `campaign` or `branch` scope can select facts and competing map,
 dialogue, pack, or inventory drafts and click **Publish selected** (`facts`
 channels stay private and omit publish controls). Published selections appear
-in **Table time and party** without executing live actions or installing packs.
+in **More → Table** without executing live actions or installing packs.
 
 To recognize retractions from other authors, supply separate voting and
 proposal stores in `scope.toml`:

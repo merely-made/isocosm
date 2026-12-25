@@ -88,7 +88,7 @@ pub(super) fn disclosure(session: &Session, key: &str) -> Result<cosmograph::par
     let party = match &entry.command {
         cosmograph::Command::Party(cosmograph::party::Change::Disclose { party, .. }
             | cosmograph::party::Change::DiscloseDetails { party, .. }) => party,
-        _ => return Err("overmap source is not an accepted native party disclosure".into()),
+        _ => return Err("overmap source is not an accepted party disclosure".into()),
     };
     let map = cosmograph::party::shared_map(session, party)?;
     if !map.records.iter().any(|id| id == key) { return Err("overmap disclosure is not retained".into()); }

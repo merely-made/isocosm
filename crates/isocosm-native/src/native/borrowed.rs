@@ -2,6 +2,25 @@ use cosmograph::{Session, Command, directing::readings::View, schema::Id};
 use cosmograph_overlay::vtt::Assertion;
 use super::ContractError;
 
+const OWN: [&str; 2] = [super::handoff::PREFIX, "journal:"];
+
+fn own_notes(session: &Session) -> usize {
+    let notes = session.sim.state().notes.iter();
+    notes.filter(|note| OWN.iter().any(|prefix| note.core.object.starts_with(prefix))).count()
+}
+
+pub(crate) fn unforged<T>(
+    session: &mut Session,
+    change: impl FnOnce(&mut Session) -> Result<T, String>,
+) -> Result<T, String> {
+    let before = own_notes(session);
+    let done = change(session)?;
+    if own_notes(session) != before {
+        return Err("the table writes its journal and handoffs itself".into());
+    }
+    Ok(done)
+}
+
 pub struct WindowReading<'a> { session: &'a Session, visible: &'a View }
 
 impl<'a> WindowReading<'a> {
@@ -18,7 +37,6 @@ impl<'a> WindowReading<'a> {
             self.visible.sites.contains(id).then(|| (authored.key.clone(), *id))
         }).collect()
     }
-    pub fn events(&self) -> Vec<String> { self.visible.events.iter().cloned().collect() }
 }
 
 pub fn submit_contract_assertions(session: &mut Session,

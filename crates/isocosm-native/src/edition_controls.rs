@@ -7,7 +7,6 @@ use crate::ruleset::{
 use chirograph::IntentEffect::DomainTruth;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use isocosm_core::SheetData;
-use isocosm_system::lattice::Edition;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, sync::Arc};
 
@@ -34,6 +33,7 @@ pub(crate) struct Aim {
 
 #[derive(Clone, Debug)]
 pub(crate) enum Edit {
+    Form(crate::ruleset::forms::Form),
     Schedule,
     Map(String),
     Rule {
@@ -58,6 +58,7 @@ impl Edit {
             chirograph::wire::decode(payload).map_err(|e| e.to_string())
         }
         Ok(match self {
+            Self::Form(form) => form.resolve(payload)?,
             Self::Schedule => Action::ScheduleEvent(read(payload)?),
             Self::Map(name) => Action::MapMaterial {
                 name,
@@ -111,28 +112,21 @@ impl Edit {
 pub(super) fn catalog(endpoint: &VttEndpoint, built: &mut Built) -> Result<(), String> {
     endpoint
         .world
-        .read_sections(|session, sections| catalog_at(built, session, sections))?
+        .read_sections(|_, sections| catalog_at(built, sections))?
 }
 
 fn catalog_at(
     built: &mut Built,
-    session: &cosmograph::Session,
     sections: &std::collections::BTreeMap<String, Vec<u8>>,
 ) -> Result<(), String> {
     let set = ruleset::pack_set(sections)?;
-    if Edition::from_pack(&set.edition).is_none() {
+    if ruleset::world::edition(&set).is_none() {
         return Ok(());
     }
     let (pack, _) = ruleset::world::records(&set)?;
     let state = State::read(sections)?;
     let mut materials = BTreeSet::new();
-    let mut values = vec![
-        value("Use", r#"{"actor":1,"aim":{"to":[0,1,0]},"damage":"3d8"}"#),
-        value(
-            "Aim",
-            "Use native x, height, z on the actor's site. Add option, points or drawn inside aim as needed. Damage is a dice expression for a rolled strike only. This ruling edits the world, not creature HP or slots.",
-        ),
-    ];
+    let mut values = Vec::new();
     let mut actions = Vec::new();
     let mut acts = Vec::new();
     let mut intents = BTreeSet::new();
@@ -187,22 +181,7 @@ fn catalog_at(
         acts,
     );
     if !materials.is_empty() {
-        let keys = session
-            .sim
-            .genesis()
-            .world
-            .materials
-            .iter()
-            .map(|m| m.key.as_str())
-            .collect::<Vec<_>>()
-            .join(", ");
-        let mut values = vec![
-            value("Available material keys", keys),
-            value(
-                "Mapping",
-                r#"{"key":"world:rock"} or {"key":null} to restore automatic matching"#,
-            ),
-        ];
+        let mut values = Vec::new();
         let mut actions = Vec::new();
         let mut acts = Vec::new();
         for name in materials {
@@ -246,29 +225,6 @@ pub(super) fn sheet(built: &mut Built, actor: u64, title: &str, sheet: &SheetDat
     )];
     let mut actions = Vec::new();
     let mut acts = Vec::new();
-    for key in ["level", "prof", "str", "dex", "con", "int", "wis", "cha"] {
-        let Some(n) = sheet.int(key) else { continue };
-        values.push(value(key, n));
-        if edit && !matches!(key, "str" | "con") {
-            for delta in [-1, 1] {
-                if delta < 0 && n <= 1 {
-                    continue;
-                }
-                actions.push(action(
-                    &format!("vtt.sheet-{key}-{delta}"),
-                    &format!("{key} {delta:+}"),
-                    "Recalculate spells using this sheet.",
-                    NULL,
-                    DomainTruth,
-                ));
-                acts.push(Act::Ruleset(Action::Adjust {
-                    actor,
-                    field: key.into(),
-                    delta,
-                }));
-            }
-        }
-    }
     let focus =
         sheet.fields.get("material_or_focus") == Some(&isocosm_core::FieldValue::Bool(true));
     values.push(value(
@@ -306,7 +262,6 @@ pub(super) fn sheet(built: &mut Built, actor: u64, title: &str, sheet: &SheetDat
             actor,
             inorganic: !inorganic,
         }));
-        values.push(value("Grant or change",r#"{"ability":"int"} · optional attack_override and dc_override. Omit overrides to use current proficiency and ability."#));
     }
     for (spell, key, label) in [
         (Spell::FireBolt, "fire-bolt", "Fire Bolt"),
@@ -343,7 +298,7 @@ pub(super) fn sheet(built: &mut Built, actor: u64, title: &str, sheet: &SheetDat
                 &format!("vtt.grant-{key}"),
                 &format!("Set {label}"),
                 "Grant or replace this spell's casting ability and exceptions.",
-                r#"{"type":"object","required":["ability"]}"#,
+                r#"{"type":"object","x-order":["ability","attack_override","dc_override"],"required":["ability"],"properties":{"ability":{"type":"string","title":"Casting ability","enum":["int","wis","cha"],"x-labels":["Intelligence","Wisdom","Charisma"]},"attack_override":{"type":"integer","title":"Fixed attack bonus"},"dc_override":{"type":"integer","title":"Fixed save difficulty"}}}"#,
                 DomainTruth,
             ));
             acts.push(Act::Edition(Edit::Grant { actor, spell }));
@@ -390,7 +345,7 @@ pub(super) fn casts(
         u64::from(board.cells_per_square) < atlas.footprint().side
     });
     if !measured {
-        values.push(value("Object and burst scale", "The physical square spans this site. Ask the GM to set cells per five-foot square in Native operation authoring."));
+        values.push(value("Object and burst scale", "The physical square spans this site. Ask the GM to set cells per five-foot square in operation authoring."));
     }
     let mut objects = BTreeSet::new();
     if let Some(layer) = layer {
@@ -487,7 +442,7 @@ pub(super) fn casts(
     {
         values.push(value(
             "Target",
-            r#"Pick a settled location or enter {"to":[x,y,z]} using native cells (y is height)."#,
+            r#"Pick a settled location or enter {"to":[x,y,z]} using cells (y is height)."#,
         ));
     }
     if let Some(last) = state.log.last()

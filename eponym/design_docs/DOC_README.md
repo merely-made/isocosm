@@ -36,7 +36,7 @@ are its modules (1253, 1267, 1268 and 1285). The native Eponym client package is
 | --- | --- | --- |
 | [DOC_POLICY.md](DOC_POLICY.md) | A link to the repository's one documentation policy. | Since 2026-10-06 (ruling 615). |
 | [PROJECT_DESCRIPTION.md](PROJECT_DESCRIPTION.md) | Eponym's goals and pillars: one named life in a persistent generated world. | Maintainer-owned; revised 2026-08-13. |
-| [2026-10-28_eponym_overlay_plan.md](2026-10-28_eponym_overlay_plan.md) | Eponym's overlay (W5): driving a sophont on Cosmograph (E3), the played loop (E4), and the founding charter's open questions. | 2026-12-20: B4: ordered native strike payments at the hit part. J2 retains the physical neighbourhood. |
+| [2026-10-28_eponym_overlay_plan.md](2026-10-28_eponym_overlay_plan.md) | Eponym's overlay (W5): driving a sophont on Cosmograph (E3), the played loop (E4), and the founding charter's open questions. | 2026-12-20: B4: ordered native strike payments at the hit part. J2 retains the physical neighbourhood. 2026-12-24: [E3.2: repair and redress](2026-10-28_eponym_overlay_plan.md#repair-and-redress) (1440), [quests in the journal](2026-10-28_eponym_overlay_plan.md#quests-in-the-journal) (1443–1445). |
 
 ## Archive
 

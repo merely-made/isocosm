@@ -1,14 +1,10 @@
 use super::*;
-use crate::native::{GameBindings, PositionBinding, submit_table};
-use cosmograph_overlay::{
-    EntityHandle, Intent, PlaceHandle, Tick, WorldPoint,
-    vtt::{Cell, TableAct, TableActKind, TableBatch, VttIntent},
-};
+use crate::native::{GameBindings, PositionBinding};
 
 pub(crate) fn position(sections: &BTreeMap<String, Vec<u8>>, entity: u64) -> Result<PositionBinding, String> {
-    let game = GameBindings::decode(sections.get("vtt").map_or(&[], Vec::as_slice))?;
+    let game = GameBindings::decode(sections.get(crate::endpoint::MODE).map_or(&[], Vec::as_slice))?;
     let (key, _) = game.characters().iter().find(|(_, recipe)| recipe.entity == entity)
-        .ok_or("Stride moves admitted characters only; this body has no native recipe admission")?;
+        .ok_or("Stride moves admitted characters only; this body has no recipe admission")?;
     game.positions().get(key).cloned()
         .ok_or_else(|| "Stride moves placed characters only; this body has no table position".into())
 }
@@ -58,6 +54,11 @@ pub(super) fn stride(state: &mut State, map: &MapDocument, session: &mut Session
     }
     let from = position(sections, actor)?;
     let start = from.current(session)?;
+    if GameBindings::decode(sections.get(crate::MODE).map_or(&[], Vec::as_slice))?
+        .blocked(from.placement.site, start, to)
+    {
+        return Err("a closed passage blocks that move".into());
+    }
     let feet = speed(&build(state, id)?, &gear(state, id));
     let measure = match (state.cells_per_square, ruled) {
         (Some(scale), false) => {
@@ -75,17 +76,6 @@ pub(super) fn stride(state: &mut State, map: &MapDocument, session: &mut Session
         },
     };
     spend(state, id, 1)?;
-    let to32 = to.map(|v| i32::try_from(v).map_err(|_| "destination out of range")).map(|v| v.unwrap_or(i32::MAX));
-    let envelope = cosmograph_overlay::vtt::VttIntentEnvelope {
-        tick: Tick(session.sim.state().tick),
-        participant: access.participant,
-        intent: Intent::Game(VttIntent::Table(TableBatch { acts: vec![TableAct {
-            actor: EntityHandle(actor),
-            kind: TableActKind::Move { to: Cell { site: PlaceHandle(from.placement.site), at: WorldPoint(to32) } },
-        }] })),
-    };
-    let game = sections.get("vtt").cloned().unwrap_or_default();
-    let (moved, next) = submit_table(session, game, access, &envelope)?;
-    sections.insert("vtt".into(), next);
+    let moved = crate::ruleset::fight::move_body(session, sections, access, actor, from.placement.site, to)?;
     Ok(format!("Character {actor} Strides: {moved}; {measure}"))
 }

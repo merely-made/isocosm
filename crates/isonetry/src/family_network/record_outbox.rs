@@ -1,7 +1,7 @@
 use crate::family::{AcceptedRecord, FamilyHost};
 
 pub const MAX_FAMILY_RECORD_BATCHES: usize = 16;
-pub const MAX_FAMILY_RECORD_BATCH_BYTES: usize = 16 * 1_048_576;
+pub const MAX_FAMILY_RECORD_BATCH_BYTES: usize = 64 * 1_048_576;
 
 #[derive(Debug)]
 pub struct FamilyRecordBatch {
@@ -20,6 +20,29 @@ impl FamilyRecordBatch {
 
     pub fn into_records(self) -> Vec<AcceptedRecord> {
         self.records
+    }
+
+    pub fn persisted_batches(records: Vec<AcceptedRecord>) -> Result<Vec<Self>, String> {
+        Self::split(records, MAX_FAMILY_RECORD_BATCH_BYTES)
+    }
+
+    fn split(records: Vec<AcceptedRecord>, most_bytes: usize) -> Result<Vec<Self>, String> {
+        let mut batches = Vec::new();
+        let mut batch = Vec::new();
+        let mut bytes = 0usize;
+        for record in records {
+            let length = record.encode()?.len();
+            if !batch.is_empty() && bytes.saturating_add(length) > most_bytes {
+                batches.push(Self::persisted(std::mem::take(&mut batch))?);
+                bytes = 0;
+            }
+            bytes = bytes.saturating_add(length);
+            batch.push(record);
+        }
+        if !batch.is_empty() {
+            batches.push(Self::persisted(batch)?);
+        }
+        Ok(batches)
     }
 
     pub fn persisted(records: Vec<AcceptedRecord>) -> Result<Self, String> {
@@ -162,6 +185,28 @@ mod tests {
         assert_eq!(outbox.try_forward(&host).unwrap(), 1);
         let second = receiver.try_recv().unwrap();
         assert_eq!(second.records().len(), 1);
+    }
+
+    #[test]
+    fn a_long_saved_history_is_sent_in_contiguous_batches() {
+        let mut host = host();
+        for value in 0..6 {
+            update(&mut host, value);
+        }
+        let records = host.drain_records();
+        let largest = records
+            .iter()
+            .map(|record| record.encode().unwrap().len())
+            .max()
+            .unwrap();
+        let batches = FamilyRecordBatch::split(records.clone(), largest * 2).unwrap();
+        assert!(batches.len() >= 3);
+        assert!(batches.iter().all(|batch| batch.encoded_bytes() <= largest * 2));
+        let sent: Vec<_> = batches
+            .into_iter()
+            .flat_map(FamilyRecordBatch::into_records)
+            .collect();
+        assert_eq!(sent, records);
     }
 
     #[test]

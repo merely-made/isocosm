@@ -24,7 +24,7 @@ fn physical_point(
             || body.arrived != resident.arrived
             || body.patch.is_none()
         {
-            return Err("native pose belongs to a different residence".into());
+            return Err("pose belongs to a different residence".into());
         }
         let template = session
             .sim
@@ -32,7 +32,7 @@ fn physical_point(
             .rules
             .spatial_templates
             .as_ref()
-            .ok_or("native pose has no spatial declaration")?;
+            .ok_or("pose has no spatial declaration")?;
         return Ok(PhysicalPoint {
             pose: resident.pose.clone(),
             window: cosmograph::spatial::embodiment::site_window(template, resident.pose.at),
@@ -43,7 +43,7 @@ fn physical_point(
         .positions()
         .values()
         .find(|p| p.entity == id)
-        .ok_or("body has no native physical placement")?;
+        .ok_or("body has no physical placement")?;
     let pose = position.current_pose(session)?;
     let window = &position.placement.window;
     Ok(PhysicalPoint {
@@ -93,7 +93,7 @@ pub(super) fn reach(
         }
         Ok((
             u32::try_from(span.div_ceil(u64::from(scale))).map_err(|_| "distance overflow")?,
-            format!("native root reach: {span} cells, scale {scale} cells per square"),
+            format!("root reach: {span} cells, scale {scale} cells per square"),
         ))
     })
 }
@@ -124,19 +124,19 @@ pub(super) fn reach_with(
         .get(target)
         .ok_or("target is absent")?;
     if !a.alive || !b.alive {
-        return Err("native bodies must be alive".into());
+        return Err("characters must be alive".into());
     }
     if a.resident_site().is_none() || a.resident_site() != b.resident_site() {
-        return Err("attack requires bodies at the same native site".into());
+        return Err("attack requires bodies at the same site".into());
     }
     if let Some(scale) = state.cells_per_square {
-        let game = GameBindings::decode(sections.get("vtt").map_or(&[], Vec::as_slice))?;
+        let game = GameBindings::decode(sections.get(crate::endpoint::MODE).map_or(&[], Vec::as_slice))?;
         game.validate(session)?;
         let source = physical_point(session, &game, actor)?;
         let target = physical_point(session, &game, target)?;
         let start = source.pose.at;
         let end = target.pose.at;
-        if game.blocked(a.resident_site().ok_or("no native site")?, start, end) {
+        if game.blocked(a.resident_site().ok_or("no site")?, start, end) {
             return Err("a closed passage blocks reach".into());
         }
         let measured = limit(start, end, scale)?;
@@ -164,12 +164,12 @@ pub(super) fn reach_with(
             .places
             .sees(&geometry.volume, start, end, ray_range.max(1))
         {
-            return Err("native terrain blocks the weapon attack".into());
+            return Err("terrain blocks the weapon attack".into());
         }
         return Ok(measured);
     }
     if access.seat != Seat::Dm {
-        return Err("uncalibrated reach needs the DM's recorded ruling".into());
+        return Err("uncalibrated reach needs the GM's recorded ruling".into());
     }
     let ruling: ReachRuling = chirograph::wire::decode(payload)
         .map_err(|_| "enter squares and a reason for the reach ruling")?;
@@ -179,7 +179,7 @@ pub(super) fn reach_with(
     Ok((
         ruling.squares,
         format!(
-            "DM reach ruling: {} squares; {}",
+            "GM reach ruling: {} squares; {}",
             ruling.squares, ruling.reason
         ),
     ))
@@ -191,22 +191,33 @@ pub(super) fn authorize(
     actor: u64,
 ) -> Result<TokenId, String> {
     if !controls(session, access, actor) {
-        return Err("this seat does not control the living native body".into());
+        return Err("this seat does not control the living character".into());
     }
     token(actor)
+}
+
+pub(super) fn make(session: &Session, access: OrdinaryAccess, actor: u64) -> Result<TokenId, String> {
+    authorize(session, access, actor).or_else(|refused| edit(session, access, actor).map_err(|_| refused))
 }
 
 pub(super) fn edit(session: &Session, access: OrdinaryAccess, actor: u64) -> Result<TokenId, String> {
     dm(access)?;
     if !session.sim.state().population.get(actor).is_some_and(|body| body.alive) {
-        return Err("a GM edits only a living native body's sheet".into());
+        return Err("a GM edits only a living character's sheet".into());
+    }
+    playing(session, actor)
+}
+
+pub(crate) fn playing(session: &Session, actor: u64) -> Result<TokenId, String> {
+    if crate::native::handoff::waits(session, actor) {
+        return Err("a copy of that character is playing; change the copy instead".into());
     }
     token(actor)
 }
 
 pub(super) fn dm(access: OrdinaryAccess) -> Result<(), String> {
     if access.seat != Seat::Dm {
-        Err("this edit requires the DM seat".into())
+        Err("this edit requires the GM seat".into())
     } else {
         Ok(())
     }
@@ -217,12 +228,12 @@ pub(super) fn unmarked(
     inventory: &Inventory,
     item: &ItemId,
 ) -> Result<(), String> {
-    let game = GameBindings::decode(sections.get("vtt").map_or(&[], Vec::as_slice))?;
+    let game = GameBindings::decode(sections.get(crate::endpoint::MODE).map_or(&[], Vec::as_slice))?;
     if !crate::native::items::unmarked_inventory(&game, inventory)
         .items
         .contains_key(item)
     {
-        return Err("a native physical item requires its own edition binding; do not count it again as table equipment".into());
+        return Err("a physical item requires its own edition binding; do not count it again as table equipment".into());
     }
     Ok(())
 }
@@ -241,6 +252,7 @@ pub(super) fn hurt(
         .ok_or("damage target has no edition sheet")?;
     let hp = sheet.int("hp_current").ok_or("HP is undeclared")?;
     sheet.set_int("hp_current", hp.saturating_sub(i64::from(amount)).max(0));
+    let fall = super::dnd::wounded(map, target, hp, amount);
     if let Some(check) =
         effects::concentration_check(map, target, amount, clock(session), &mut state.rng)?
     {
@@ -251,13 +263,13 @@ pub(super) fn hurt(
             total: i32::try_from(check.total)
                 .map_err(|_| "concentration total overflows roll record")?,
         });
-        Ok(format!("; concentration {} vs {}", check.total, check.dc))
+        Ok(format!("{fall}; concentration {} vs {}", check.total, check.dc))
     } else {
-        Ok(String::new())
+        Ok(fall.to_owned())
     }
 }
 
 pub(super) fn point(session: &Session, sections: &BTreeMap<String, Vec<u8>>, id: u64) -> Result<[i64; 3], String> {
-    let game = GameBindings::decode(sections.get("vtt").map_or(&[], Vec::as_slice))?;
+    let game = GameBindings::decode(sections.get(crate::endpoint::MODE).map_or(&[], Vec::as_slice))?;
     Ok(physical_point(session, &game, id)?.pose.at)
 }

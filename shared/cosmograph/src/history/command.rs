@@ -179,6 +179,7 @@ pub enum Command {
         lineage: Key,
         genome: crate::lineage::form::FormGenome,
     },
+    Relocate { entity: Id, to: Id },
 }
 
 pub(crate) fn carver(to: &isometer_space::hunks::MatterTo) -> bool {

@@ -1,4 +1,5 @@
 use super::*;
+use isonetry::family_network::reach::Reach;
 use crate::family_guest::FamilyGuest;
 use gemot::moot::{MootAccessLevel, MootMember, MootMembershipAction};
 use personae::{IdentityProvider, InMemoryProvider};
@@ -107,13 +108,14 @@ updates = "membership-update.json"
     let guest_options =
         AuthoringOptions::read(&config("reader"), None, Some(output.clone()), None).unwrap();
     let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-    let mut table = crate::campaign_store::bench_family_table();
+    let mut table = crate::bench::bench_family_table();
     let initial = table.sequence();
     let mut host = table
         .host_peers_with_authoring(
             owner.clone(),
             handoff.clone(),
             None,
+            Reach::ThisNetwork,
             wake.clone(),
             Some(host_options),
         )
@@ -126,6 +128,7 @@ updates = "membership-update.json"
     let (mut guest, _) = FamilyGuest::start_with_authoring(
         reader,
         handoff,
+        Reach::ThisNetwork,
         false,
         None,
         wake.clone(),

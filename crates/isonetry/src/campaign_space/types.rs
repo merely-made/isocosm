@@ -76,25 +76,6 @@ pub enum CampaignCollaborationEvent {
     },
 }
 
-impl CampaignCollaborationEvent {
-    pub(crate) fn at_ms(&self) -> u64 {
-        match self {
-            Self::Proposed { at_ms, .. }
-            | Self::Endorsed { at_ms, .. }
-            | Self::GovernanceProposed { at_ms, .. }
-            | Self::GovernanceClaimed { at_ms, .. }
-            | Self::GovernanceResolutionProposed { at_ms, .. }
-            | Self::GovernanceResolutionClaimed { at_ms, .. }
-            | Self::RecognitionClaimed { at_ms, .. }
-            | Self::FactAuthored { at_ms, .. }
-            | Self::FactRetracted { at_ms, .. }
-            | Self::DraftProposed { at_ms, .. }
-            | Self::CounterChanged { at_ms, .. } => *at_ms,
-            #[cfg(feature = "campaign-p2p-net")]
-            Self::AuthorRevoked { at_ms, .. } => *at_ms,
-        }
-    }
-}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CampaignGovernanceBinding {

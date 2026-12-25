@@ -1,0 +1,484 @@
+version = 1
+
+[[spell]]
+id = "seal-the-earth"
+name = "Seal the Earth"
+technique = "creo"
+form = "terram"
+level = 15
+range = "Voice"
+duration = "Sun"
+target = "Group"
+base = "Base 1, +2 Voice, +2 Sun, +2 Group"
+summary = "Creates enough dirt to fill in a pit of up to 6 paces across and 3 paces deep."
+text = "Creates enough dirt to fill in a pit of up to 6 paces across and 3 paces deep."
+source = "Definitive Edition, lines 16172-16176"
+
+[[spell]]
+id = "touch-of-midas"
+name = "Touch of Midas"
+technique = "creo"
+form = "terram"
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 15, +1 Touch"
+summary = "This spell creates a roughly spherical lump of gold about six inches across."
+text = "This spell creates a roughly spherical lump of gold about six inches across. This weighs about eighty pounds, and is enough money to keep a peasant family in comfort for about three hundred years."
+source = "Definitive Edition, lines 16179-16183"
+
+[[spell]]
+id = "wall-of-protecting-stone"
+name = "Wall of Protecting Stone"
+technique = "creo"
+form = "terram"
+level = 25
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +2 Voice, +2 Sun, +2 size"
+summary = "Makes a wall of granite up to 25 paces wide, 4 paces high, and 1 pace thick."
+text = "Makes a wall of granite up to 25 paces wide, 4 paces high, and 1 pace thick. One needs miner's tools to break through it, though it can be toppled if it is not connected to a support on its side or top."
+source = "Definitive Edition, lines 16186-16190"
+
+[[spell]]
+id = "conjuring-the-mystic-tower"
+name = "Conjuring the Mystic Tower"
+technique = "creo"
+form = "terram"
+level = 35
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 3, +1 Touch, +4 size, +3 elaborate design"
+summary = "An elaborately carved tower, formed from a single block of stone, rises out of the ground."
+text = "An elaborately carved tower, formed from a single block of stone, rises out of the ground. The tower stands 80 feet high and is 30 feet wide, with a foundation set 20 feet into the ground. You determine the design of the chambers within."
+source = "Definitive Edition, lines 16193-16197"
+
+[[spell]]
+id = "probe-for-pure-silver"
+name = "Probe for Pure Silver"
+technique = "intellego"
+form = "terram"
+level = 4
+range = "Per"
+duration = "Mom"
+target = "Smell"
+base = "Base 2, +2 Smell"
+summary = "You can smell silver, and follow the scent."
+text = "You can smell silver, and follow the scent."
+source = "Definitive Edition, lines 16221-16225"
+
+[[spell]]
+id = "eyes-of-the-eons"
+name = "Eyes of the Eons"
+technique = "intellego"
+form = "terram"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "Determines the age of any nonliving target to within 10% of its actual age."
+text = "Determines the age of any nonliving target to within 10% of its actual age."
+source = "Definitive Edition, lines 16228-16232"
+
+[[spell]]
+id = "eyes-of-the-treacherous-terrain"
+name = "Eyes of the Treacherous Terrain"
+technique = "intellego"
+form = "terram"
+level = 15
+range = "Per"
+duration = "Conc"
+target = "Vision"
+base = "Base 2, +1 Conc, +4 Vision"
+summary = "You can tell intuitively if any natural terrain you see is treacherous, such as if a rock field is prone to sliding."
+text = "You can tell intuitively if any natural terrain you see is treacherous, such as if a rock field is prone to sliding."
+source = "Definitive Edition, lines 16235-16241"
+
+[[spell]]
+id = "the-miner-s-keen-eye"
+name = "The Miner's Keen Eye"
+technique = "intellego"
+form = "terram"
+level = 20
+range = "Per"
+duration = "Conc"
+target = "Vision"
+base = "Base 2, +1 Conc, +4 Vision, +1 see through intervening material"
+summary = "You can see any one type of mineral (gold, diamond, sand), specified at the time of casting, through up to 3 paces of intervening material."
+text = "You can see any one type of mineral (gold, diamond, sand), specified at the time of casting, through up to 3 paces of intervening material. You have a good idea of how much is there and how pure it is, if appropriate."
+source = "Definitive Edition, lines 16244-16248"
+
+[[spell]]
+id = "tracks-of-the-faerie-glow"
+name = "Tracks of the Faerie Glow"
+technique = "intellego"
+form = "terram"
+level = 25
+range = "Per"
+duration = "Conc"
+target = "Vision"
+base = "Base 4, +1 Conc, +4 Vision"
+summary = "Causes even faintly perceptible tracks of a specific being to glow with a faint magic light, making them stand out when you are within 30 paces of them."
+text = "Causes even faintly perceptible tracks of a specific being to glow with a faint magic light, making them stand out when you are within 30 paces of them. The glow provides a bonus to Tracking rolls, which depends on the relationship between the target being tracked and the terrain. If the target is magically related to the terrain, +2; native to the terrain, +4; neutral to the terrain, +6; inimical to the terrain, +8. Tracking at night without a light source doubles the bonus. The more faint the tracks are, the more dimly they glow, so the storyguide may also modify the bonus based on the length of time since the target passed."
+source = "Definitive Edition, lines 16251-16255"
+
+[[spell]]
+id = "stone-tell-of-the-mind-that-sits"
+name = "Stone Tell of the Mind That Sits"
+technique = "intellego"
+form = "terram"
+level = 30
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 20, +1 Touch, +1 Conc"
+summary = "Allows you to talk with natural stone."
+text = "Allows you to talk with natural stone. A stone's answers feel slow and ponderous, but do not actually take any longer than a normal conversation. Though a stone is usually willing to talk, its direction sense and awareness of quickly moving things (such as people) are limited."
+source = "Definitive Edition, lines 16258-16262"
+
+[[spell]]
+id = "sense-the-feet-that-tread-the-earth"
+name = "Sense the Feet That Tread the Earth"
+technique = "intellego"
+form = "terram"
+level = 30
+range = "Touch"
+duration = "Conc"
+target = "Part"
+base = "Base 4, +1 Touch, +1 Conc, +1 Part, +3 size"
+summary = "You touch the earth and feel what is moving along the ground within a mile of where you stand."
+text = "You touch the earth and feel what is moving along the ground within a mile of where you stand. You can tell the direction, distance, weight, number, and manner of movement of moving things. For instance, you might sense \"a single 50-stone creature slithering toward us, a hundred rods in that direction.\" This spell is derived from the Terram tradition from which Guernicus the Founder came, and does not fit well into Hermetic theory."
+source = "Definitive Edition, lines 16265-16269"
+
+[[spell]]
+id = "dream-of-the-mind-that-sits"
+name = "Dream of the Mind That Sits"
+technique = "intellego"
+form = "terram"
+requisites = ["creo"]
+level = 50
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 30, +1 Touch, +2 Sun, +1 Creo effect"
+summary = "Allows you to probe the memories of a spirit within a natural stone object."
+text = "Allows you to probe the memories of a spirit within a natural stone object. The spell also perfects those memories. Probing the memories of such a spirit is extremely slow. A typical session lasts between six and twelve hours, during which the caster is oblivious to the outside world. The spell allows the caster to perceive the memories of the spirit. The spirit's senses are limited and slow, but its memory of them is very long. Using this spell the caster can relive events witnessed by the spirit, as it recalls them. Larger stone objects have more powerful spirits and so have better perceptions. Precisely what level of detail an individual spirit can perceive is up to the storyguide."
+source = "Definitive Edition, lines 16272-16277"
+
+[[spell]]
+id = "fist-of-shattering"
+name = "Fist of Shattering"
+technique = "perdo"
+form = "terram"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +1 stone, +2 Voice"
+summary = "An object of stone or weaker material up to a pace across breaks apart."
+text = "An object of stone or weaker material up to a pace across breaks apart. The appropriate Form for the target is a casting requisite."
+source = "Definitive Edition, lines 16361-16365"
+
+[[spell]]
+id = "rusted-decay-of-ten-score-years"
+name = "Rusted Decay of Ten-score Years"
+technique = "perdo"
+form = "terram"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 2, +2 metal, +2 Voice"
+summary = "After the spell is cast, the metal of the target becomes so thoroughly rusted that it breaks if used in any demanding way (for example, used to strike a blow in combat or to pry …"
+text = "After the spell is cast, the metal of the target becomes so thoroughly rusted that it breaks if used in any demanding way (for example, used to strike a blow in combat or to pry open a door). It also loses any sharpness it might once have had."
+source = "Definitive Edition, lines 16366-16370"
+
+[[spell]]
+id = "pit-of-the-gaping-earth"
+name = "Pit of the Gaping Earth"
+technique = "perdo"
+form = "terram"
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 3, +2 Voice, +1 Part, +1 size"
+summary = "The dirt in a circle 6 paces across recedes into the ground, leaving a pit 9 feet deep."
+text = "The dirt in a circle 6 paces across recedes into the ground, leaving a pit 9 feet deep. If the target area contains material other than dirt, that material is not affected."
+source = "Definitive Edition, lines 16373-16377"
+
+[[spell]]
+id = "obliteration-of-the-metallic-barrier"
+name = "Obliteration of the Metallic Barrier"
+technique = "perdo"
+form = "terram"
+requisites = ["rego"]
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 metal, +1 Touch, +1 size, +1 Rego to fling the fragments away"
+summary = "Shatters a barrier of metal or stone up to one foot thick."
+text = "Shatters a barrier of metal or stone up to one foot thick. Those within one pace of the barrier, on the opposite side from you, take +10 Damage. Alchemically refined and magical metals may be able to withstand this spell."
+source = "Definitive Edition, lines 16380-16387"
+
+[[spell]]
+id = "stone-to-falling-dust"
+name = "Stone to Falling Dust"
+technique = "perdo"
+form = "terram"
+level = 20
+range = "Sight"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 metal/gems, +3 Sight"
+summary = "One solid non-living object turns to a pile of dust."
+text = "One solid non-living object turns to a pile of dust. The object must be a base Individual or smaller, so a stone item can be a pace across while a metal item can only be one tenth that size in total. A casting requisite may be required, of the Form appropriate to the target."
+source = "Definitive Edition, lines 16388-16392"
+
+[[spell]]
+id = "end-of-the-mighty-castle"
+name = "End of the Mighty Castle"
+technique = "perdo"
+form = "terram"
+level = 25
+range = "Voice"
+duration = "Mom"
+target = "Str"
+base = "Base 3, +1 stone, +2 Voice, +3 Str"
+summary = "A single stone structure, such as a castle keep or manor house, crumbles to dust and small pebbles."
+text = "A single stone structure, such as a castle keep or manor house, crumbles to dust and small pebbles. Anyone inside at the time takes +10 damage from falling and having stones land on them, possibly more if the structure is particularly large."
+source = "Definitive Edition, lines 16395-16399"
+
+[[spell]]
+id = "cascade-of-rocks"
+name = "Cascade of Rocks"
+technique = "perdo"
+form = "terram"
+level = 40
+range = "Sight"
+duration = "Mom"
+target = "Part"
+base = "Base 3, +1 stone, +3 Sight, +1 Part, +4 size"
+summary = "Makes a cliff collapse, causing an avalanche."
+text = "Makes a cliff collapse, causing an avalanche. The effects depend on the size of the cliff and what lies below it."
+source = "Definitive Edition, lines 16402-16406"
+
+[[spell]]
+id = "ward-against-faeries-of-the-mountain"
+name = "Ward against Faeries of the Mountain"
+technique = "rego"
+form = "terram"
+level = 0
+general = true
+range = "Touch"
+duration = "Ring"
+target = "Circle"
+summary = "As Ward Against Faeries of the Waters (ReAq Gen), but for faeries of earth and stone."
+text = "As Ward Against Faeries of the Waters (ReAq Gen), but for faeries of earth and stone. At some angles at night, the ring may be seen as a dark brown dome."
+source = "Definitive Edition, lines 16428-16431"
+
+[[spell]]
+id = "unseen-arm"
+name = "Unseen Arm"
+technique = "rego"
+form = "terram"
+level = 5
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 2, +2 Voice, +1 Conc"
+summary = "Slowly moves a nonliving thing, like a mug, instrument, or small pouch of coins; it cannot oppose intentional resistance."
+text = "Slowly moves a nonliving thing, like a mug, instrument, or small pouch of coins; it cannot oppose intentional resistance. Magi use this spell to manipulate things at a distance, but the spell cannot be used to pull something from a person's hand or to move something that is held. Casting requisites of an appropriate Form for the target are required."
+source = "Definitive Edition, lines 16434-16438"
+
+[[spell]]
+id = "trackless-step"
+name = "Trackless Step"
+technique = "rego"
+form = "terram"
+level = 10
+range = "Touch"
+duration = "Spec"
+target = "Part"
+base = "Base 2, +1 Touch, +2 Special (based on Concentration), +1 Part"
+summary = "You leave no tracks in the earth until you come to a stop, such as to rest or fight."
+text = "You leave no tracks in the earth until you come to a stop, such as to rest or fight. This spell draws on pre-Hermetic traditions, and does not perfectly fit the categories of Hermetic magic."
+source = "Definitive Edition, lines 16443-16448"
+
+[[spell]]
+id = "invisible-sling-of-vilano"
+name = "Invisible Sling of Vilano"
+technique = "rego"
+form = "terram"
+level = 10
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +1 Touch"
+summary = "Hurl a stone (of a size that could be thrown with a mundane sling) at a target within range."
+text = "Hurl a stone (of a size that could be thrown with a mundane sling) at a target within range. Unlike Wielding the Invisible Sling, this spell hurls the stone as a projectile. An aiming roll is required to hit the intended target, but if it succeeds, Magic Resistance offers no protection. The stone inflicts +5 damage on impact and has a range increment of 20 paces."
+source = "Definitive Edition, lines 16449-16453"
+
+[[spell]]
+id = "wielding-the-invisible-sling"
+name = "Wielding the Invisible Sling"
+technique = "rego"
+form = "terram"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "Hurls any nearby object that could normally be thrown by a person at any target within range."
+text = "Hurls any nearby object that could normally be thrown by a person at any target within range. The object must not be held down or otherwise restrained. Damage depends on the object thrown, up to +5 for a fist-sized stone. The object always hits, but it is resisted by Magic Resistance. Casting requisites of an appropriate Form for the target are required."
+source = "Definitive Edition, lines 16454-16458"
+
+[[spell]]
+id = "the-forgiving-earth"
+name = "The Forgiving Earth"
+technique = "rego"
+form = "terram"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 2, +2 Voice, +1 Part, +1 size"
+summary = "Loosens earth in a 15-pace-by-15-pace area to a depth of one foot, making packed dirt as loose as plowed ground."
+text = "Loosens earth in a 15-pace-by-15-pace area to a depth of one foot, making packed dirt as loose as plowed ground."
+source = "Definitive Edition, lines 16459-16463"
+
+[[spell]]
+id = "the-unseen-porter"
+name = "The Unseen Porter"
+technique = "rego"
+form = "terram"
+level = 10
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 Conc"
+summary = "Like Unseen Arm (ReTe 5), but it can carry large objects such as crates."
+text = "Like Unseen Arm (ReTe 5), but it can carry large objects such as crates. Roughly speaking, it has the capabilities of a very strong person (Str +5). The heavier the object is, the slower the unseen porter moves. If delicacy is required, high Finesse stress rolls (Ease Factor 12 or so) are needed. The spell can only carry inanimate objects, and cannot carry you. It also cannot lift things more than 6 feet above the ground. Casting requisites of an appropriate Form for the target are required."
+source = "Definitive Edition, lines 16464-16468"
+
+[[spell]]
+id = "unyielding-earth"
+name = "Unyielding Earth"
+technique = "rego"
+form = "terram"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 2, +2 Voice, +1 Part, +1 size"
+summary = "Compacts the surface of the ground in a 15-pace-by-15-pace area to a depth of one foot, making it more solid."
+text = "Compacts the surface of the ground in a 15-pace-by-15-pace area to a depth of one foot, making it more solid. Mud becomes as soft earth, and soft earth becomes as packed dirt."
+source = "Definitive Edition, lines 16469-16473"
+
+[[spell]]
+id = "the-earth-s-carbuncle"
+name = "The Earth's Carbuncle"
+technique = "rego"
+form = "terram"
+requisites = ["muto"]
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 3, +2 Voice, +1 Part, +1 Muto requisite"
+summary = "Causes a 1-pace circle of ground to become jagged stone, just under the surface, and those fragments burst into the air."
+text = "Causes a 1-pace circle of ground to become jagged stone, just under the surface, and those fragments burst into the air. Anyone standing on the circle is thrown into the air and hit with flying debris. Damage is +10."
+source = "Definitive Edition, lines 16476-16481"
+
+[[spell]]
+id = "hands-of-the-grasping-earth"
+name = "Hands of the Grasping Earth"
+technique = "rego"
+form = "terram"
+requisites = ["muto"]
+level = 15
+range = "Voice"
+duration = "Diam"
+target = "Part"
+base = "Base 3, +2 Voice, +1 Diam, +1 Part, requisite free"
+summary = "Earthen hands from beneath the target rise out of the ground, and grasp the target's ankles."
+text = "Earthen hands from beneath the target rise out of the ground, and grasp the target's ankles. To break free requires a Strength stress roll of 15+. (One attempt is allowed per round, and each requires a Fatigue roll.) Each hand can be destroyed by beating its +25 Soak roll (hacking weapons do double normal damage) and inflicting a Light Wound."
+source = "Definitive Edition, lines 16482-16487"
+
+[[spell]]
+id = "crest-of-the-earth-wave"
+name = "Crest of the Earth Wave"
+technique = "rego"
+form = "terram"
+level = 20
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 3, +2 Voice, +1 Part, +2 size"
+summary = "Creates a wave in the earth that starts at your feet and travels out to the range of your Voice in a designated direction."
+text = "Creates a wave in the earth that starts at your feet and travels out to the range of your Voice in a designated direction. It starts as a narrow ripple and within 5 paces reaches its full size of 5 feet high and 30 paces wide. It moves about 50 paces per round. Those caught in its path must make Dexterity stress rolls against an Ease Factor of 12 to leap over the wave, or they are tossed aside and take +10 Damage. The wave overturns trees and damages buildings in its path."
+source = "Definitive Edition, lines 16490-16494"
+
+[[spell]]
+id = "creeping-chasm"
+name = "Creeping Chasm"
+technique = "rego"
+form = "terram"
+level = 30
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 3, +2 Voice, +1 Part, +3 size, +1 fancy effect"
+summary = "Creates a chasm that runs from the ground in front of your feet towards some target within range that you designate."
+text = "Creates a chasm that runs from the ground in front of your feet towards some target within range that you designate. The chasm travels about 4 paces per round, growing wider as it travels, reaching a maximum width of 20 feet at a distance of 30 paces. The chasm is 20 to 30 feet deep, and the sides are likely to collapse, so any caught in it are in a bit of a bind. To avoid the growing chasm, a target must make a Quickness stress roll against an Ease Factor of 9. The spell effect lasts a moment, creating the stresses that then open the chasm over a few rounds. The normal forces of the earth tend to close the chasm in a week or so, but may not in some locations."
+source = "Definitive Edition, lines 16497-16501"
+
+[[spell]]
+id = "earth-shock"
+name = "Earth Shock"
+technique = "rego"
+form = "terram"
+level = 30
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 3, +2 Voice, +1 Part, +4 size"
+summary = "Shakes the ground in a 100 pace radius."
+text = "Shakes the ground in a 100 pace radius. All affected by this spell must make a Quickness – Encumbrance stress roll against an Ease Factor of 10 or fall. Apply these modifiers: standing still, +2; on solid stone, +2; moving slowly, +0; on earth, +0; running, –2; standing on a narrow bridge, –6."
+source = "Definitive Edition, lines 16502-16508"
+
+[[spell]]
+id = "the-earth-split-asunder"
+name = "The Earth Split Asunder"
+technique = "rego"
+form = "terram"
+level = 30
+range = "Voice"
+duration = "Spec"
+target = "Part"
+base = "Base 3, +2 Voice, +1 Special based on Mom, +1 Part, +2 size, +1 fancy effect"
+summary = "Creates a 5-foot-wide, 60-foot-long, 10-foot-deep crack in the ground."
+text = "Creates a 5-foot-wide, 60-foot-long, 10-foot-deep crack in the ground. It opens on one round, stays open for another round, and closes at the start of a third round, crushing all within it for +25 damage. You must maintain concentration for all three rounds, or the pit slowly closes, over an hour's time, rather than shutting quickly and violently. To avoid the pit, those in its vicinity other than the caster must make a Quickness stress roll against an Ease Factor of 9. Falling in incurs +5 damage. To escape, another such roll is made. Unless outside help is provided, people in the pit only get one chance to escape."
+source = "Definitive Edition, lines 16509-16513"
+
+[[spell]]
+id = "hermes-portal"
+name = "Hermes' Portal"
+technique = "rego"
+form = "terram"
+level = 75
+range = "Arc"
+duration = "Year"
+target = "Ind"
+ritual = true
+base = "Mercurian Ritual"
+summary = "Creates a magical portal through which people, animals, and objects can travel almost instantaneously."
+text = "Creates a magical portal through which people, animals, and objects can travel almost instantaneously. The ritual must be cast twice, simultaneously at two different locations, and after the rituals are performed, there is a magical connection between them. The magi conducting each ritual must have an Arcane Connection (such as a clod of dirt) to the other location when they are conducting the ritual. The portal is activated by some command word or ritual determined when the portal is enchanted. Inanimate things and unwilling creatures may be transmitted if someone else says the command word, and pushes the subject through.\n---"
+source = "Definitive Edition, lines 16516-16522"

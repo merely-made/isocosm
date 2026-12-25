@@ -42,13 +42,13 @@ fn gm_click(table: &mut FamilyTable, intent: &str) {
 }
 
 #[test]
-#[ignore = "requires a fresh pf2e_table --combat ledger at ISOCOSM_PF2E_TRIAL_DIR/seed.family"]
+#[ignore = "requires a fresh pf2e_table --combat ledger at ISOCOSM_PF2E_TRIAL_DIR/seed.cosm"]
 fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     let dir = PathBuf::from(
         std::env::var_os("ISOCOSM_PF2E_TRIAL_DIR").expect("supply the trial directory"),
     );
-    let ledger = dir.join("played.family");
-    let mut input = std::fs::File::open(dir.join("seed.family")).unwrap();
+    let ledger = dir.join("played.cosm");
+    let mut input = std::fs::File::open(dir.join("seed.cosm")).unwrap();
     let mut output = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -60,27 +60,39 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     let owner = Arc::new(InMemoryProvider::from_seed([21; 32]));
     let player = Arc::new(InMemoryProvider::from_seed([22; 32]));
     let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(|| {});
-    let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+    let mut table = FamilyTable::open(&ledger).unwrap();
     let game = GameBindings::decode(&table.vtt_section().unwrap()).unwrap();
     let actor = game.characters()["arden"].entity;
     let target = game.characters()["brisa"].entity;
     let seat = game.controls()[&actor].participant;
     let mut host = table
-        .host_peers(owner.clone(), handoff.clone(), None, wake.clone())
+        .host_peers(
+            owner.clone(),
+            handoff.clone(),
+            None,
+            Reach::ThisNetwork,
+            wake.clone(),
+        )
         .unwrap();
-    let (mut guest, contact) =
-        FamilyGuest::start(player.clone(), handoff.clone(), false, wake.clone()).unwrap();
+    let (mut guest, contact) = FamilyGuest::start(
+        player.clone(),
+        handoff.clone(),
+        Reach::ThisNetwork,
+        false,
+        wake.clone(),
+    )
+    .unwrap();
     let contact: Contact = read_json(&contact).unwrap();
     let now = now_ms();
     let (_, bound) = table
         .invite_player(&*owner, contact.clone(), Some(seat), now, now + 3_600_000)
         .unwrap();
     assert_eq!(bound, seat);
-    gm_click(&mut table, "vtt.pf2e-start-encounter");
-    gm_click(&mut table, "vtt.pf2e-confirm-encounter");
+    gm_click(&mut table, "vtt.encounter-start");
+    gm_click(&mut table, "vtt.encounter-confirm");
     let turn = table.edition_state().unwrap().unwrap().encounter.unwrap();
     if u64::from(turn.current().unwrap().token) != actor {
-        gm_click(&mut table, "vtt.pf2e-end-turn");
+        gm_click(&mut table, "vtt.end-turn");
     }
     let (mut pumps, mut seen) = (Vec::new(), Vec::new());
     turns(
@@ -191,11 +203,11 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
             let action = if turn.actions > 0 {
                 &strike
             } else {
-                "vtt.pf2e-end-turn"
+                "vtt.end-turn"
             };
             guest.invoke(request(&seen, action));
         } else {
-            gm_click(&mut table, "vtt.pf2e-end-turn");
+            gm_click(&mut table, "vtt.end-turn");
         }
         turns(
             &mut table,
@@ -234,14 +246,21 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
     host.close();
     drop(table);
 
-    let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+    let mut table = FamilyTable::open(&ledger).unwrap();
     assert_eq!(table.sequence(), accepted_sequence);
     assert_eq!(table.edition_state().unwrap().unwrap(), state);
     assert_eq!(table.participant_for_peer(contact.peer()), Some(seat));
     let mut host = table
-        .host_peers(owner, handoff.clone(), None, wake.clone())
+        .host_peers(
+            owner,
+            handoff.clone(),
+            None,
+            Reach::ThisNetwork,
+            wake.clone(),
+        )
         .unwrap();
-    let (mut guest, _) = FamilyGuest::start(player, handoff, false, wake).unwrap();
+    let (mut guest, _) =
+        FamilyGuest::start(player, handoff, Reach::ThisNetwork, false, wake).unwrap();
     let (mut pumps, mut seen) = (Vec::new(), Vec::new());
     turns(
         &mut table,
@@ -288,8 +307,8 @@ mod fleet {
     #[ignore = "run with scripts/pf2e-guest.py and a prepared combat save"]
     fn host() {
         let dir = trial();
-        let ledger = dir.join("played.family");
-        let mut input = std::fs::File::open(dir.join("seed.family")).unwrap();
+        let ledger = dir.join("played.cosm");
+        let mut input = std::fs::File::open(dir.join("seed.cosm")).unwrap();
         let mut output = std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -300,7 +319,7 @@ mod fleet {
         let handoff = dir.join("handoff");
         let owner = Arc::new(InMemoryProvider::from_seed([21; 32]));
         let contact = Contact::create(&InMemoryProvider::from_seed([22; 32]), &TERMS).unwrap();
-        let mut table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+        let mut table = FamilyTable::open(&ledger).unwrap();
         let game = GameBindings::decode(&table.vtt_section().unwrap()).unwrap();
         let actor = game.characters()["arden"].entity;
         let target = game.characters()["brisa"].entity;
@@ -322,16 +341,22 @@ mod fleet {
             )
             .unwrap();
         assert_eq!(bound, seat);
-        gm_click(&mut table, "vtt.pf2e-start-encounter");
-        gm_click(&mut table, "vtt.pf2e-confirm-encounter");
+        gm_click(&mut table, "vtt.encounter-start");
+        gm_click(&mut table, "vtt.encounter-confirm");
         let turn = table.edition_state().unwrap().unwrap().encounter.unwrap();
         if u64::from(turn.current().unwrap().token) != actor {
-            gm_click(&mut table, "vtt.pf2e-end-turn");
+            gm_click(&mut table, "vtt.end-turn");
         }
         let initial = table.sequence();
         for round in 0..2 {
             let mut host = table
-                .host_peers(owner.clone(), handoff.clone(), None, Arc::new(|| {}))
+                .host_peers(
+                    owner.clone(),
+                    handoff.clone(),
+                    None,
+                    Reach::ThisNetwork,
+                    Arc::new(|| {}),
+                )
                 .unwrap();
             let ticket = std::fs::read_to_string(handoff.join(CARD_FILE)).unwrap();
             let invitation = format!("guest-{}.invitation.json", hex(&contact.peer()));
@@ -374,7 +399,7 @@ mod fleet {
                     assert_eq!(round, 0, "reconnecting must not advance the encounter");
                     let turn = table.edition_state().unwrap().unwrap().encounter.unwrap();
                     if u64::from(turn.current().unwrap().token) != actor && hp(&table) == full {
-                        gm_click(&mut table, "vtt.pf2e-end-turn");
+                        gm_click(&mut table, "vtt.end-turn");
                     }
                     observed = table.sequence();
                 }
@@ -387,7 +412,7 @@ mod fleet {
             let hurt = hp(&table);
             assert!(hurt < full && seq >= initial + 2);
             drop(table);
-            table = FamilyTable::open(None, None, Some(&ledger)).unwrap();
+            table = FamilyTable::open(&ledger).unwrap();
             assert_eq!(table.world_save().unwrap(), world);
             assert_eq!(table.sequence(), seq);
             assert_eq!(table.participant_for_peer(contact.peer()), Some(seat));
@@ -405,8 +430,14 @@ mod fleet {
         let receipt = dir.join("player-view.json");
         let rejoin = std::env::var("ISOCOSM_PF2E_REJOIN").unwrap() == "1";
         let player = Arc::new(InMemoryProvider::from_seed([22; 32]));
-        let (mut guest, _) =
-            FamilyGuest::start(player, dir.join("handoff"), false, Arc::new(|| {})).unwrap();
+        let (mut guest, _) = FamilyGuest::start(
+            player,
+            dir.join("handoff"),
+            Reach::ThisNetwork,
+            false,
+            Arc::new(|| {}),
+        )
+        .unwrap();
         let deadline = Instant::now() + Duration::from_secs(65);
         let mut destination = None;
         let mut acted = None;
@@ -458,7 +489,7 @@ mod fleet {
             let action = if let Some(at) = destination {
                 assert_eq!(at, actor.at);
                 if actions == "0" {
-                    "vtt.pf2e-end-turn".to_owned()
+                    "vtt.end-turn".to_owned()
                 } else {
                     format!("vtt.pf2e-strike-{}", target.body)
                 }

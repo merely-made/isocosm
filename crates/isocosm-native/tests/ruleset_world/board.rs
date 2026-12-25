@@ -112,7 +112,7 @@ fn family(mut b: Base) -> FamilyHost {
         edition: ruleset::pack_set(&b.sections).unwrap(),
     };
     b.sections.insert(
-        "isocosm-native:campaign".into(),
+        isocosm_native::founding::CAMPAIGN_SECTION.into(),
         serde_json::to_vec(&json!({"content":content,"origin":null})).unwrap(),
     );
     b.sections.insert(
@@ -161,22 +161,6 @@ fn catalog_is_edition_bound_and_gm_only() {
     }
 }
 
-fn export(host: &FamilyHost, var: &str) {
-    if let Some(path) = std::env::var_os(var) {
-        let world = host
-            .read(|session, sections| World::with_sections(session.clone(), sections.clone()))
-            .unwrap();
-        FamilyHost::create_file(
-            path,
-            SessionId([83; 16]),
-            world,
-            Default::default(),
-            Default::default(),
-        )
-        .unwrap();
-    }
-}
-
 #[test]
 fn family_cast_removes_support_and_discloses_settled_aim() {
     cast_at_structure(true);
@@ -192,7 +176,7 @@ fn cast_at_structure(overhang: bool) {
     let (actor, dm) = (b.body, b.dm.participant);
     let site = b.session.sim.state().spatial_poses[&actor].site;
     let (board, sheet, casting) = (
-        format!("5e-board:{site}"),
+        format!("encounter-board:{site}"),
         format!("sheet:{actor}"),
         format!("casting:{actor}"),
     );
@@ -265,15 +249,12 @@ fn cast_at_structure(overhang: bool) {
         "vtt.grant-fire-bolt",
         json!({"ability":"cha","attack_override":12}),
     );
-    click(&mut ep, SHEETS, &sheet, "vtt.slot-9-1", json!(null));
+    click(&mut ep, SHEETS, &sheet, "vtt.sheet-edit", json!({"slot_9": 1}));
     let cast = format!("vtt.shatter-{actor}-9");
     assert!(!card(&mut ep, TABLE, &board).unwrap().1.contains(&cast));
     click(&mut ep, SHEETS, &casting, "vtt.spell-focus", json!(null));
     let (_, choices, _) = card(&mut ep, TABLE, &board).unwrap();
     assert!(choices.contains(&format!("vtt.fire-bolt-body-{actor}-{other}")));
-    if overhang {
-        export(&host, "ISOCOSM_BOARD_READY");
-    }
     let before = layer(&mut ep, &board);
     assert!(
         before.terrain.iter().any(|t| t.at == aim),
@@ -335,7 +316,6 @@ fn cast_at_structure(overhang: bool) {
         replica.snapshot().unwrap().save,
         host.world().save().unwrap()
     );
-    export(&host, "ISOCOSM_BOARD_FIXTURE");
     let bolt = format!("vtt.fire-bolt-object-{actor}");
     click(&mut ep, TABLE, &board, &bolt, json!({"to":moved.at}));
 }
@@ -362,7 +342,7 @@ fn only_the_current_eye_can_target_a_disclosed_surface() {
         isocosm_native::native::GameBindings::decode(&world.section("vtt").unwrap().unwrap())
             .unwrap();
     let p = &game.positions()["arden"].placement;
-    let board = format!("5e-board:{}", p.site);
+    let board = format!("encounter-board:{}", p.site);
     click(
         &mut gm,
         SHEETS,

@@ -35,6 +35,10 @@ pub(super) fn gm(access: OrdinaryAccess) -> Result<(), String> {
 
 pub(super) const ITEM: &str = "pf2e:";
 
+fn character_build(state: &State, id: TokenId) -> Result<pf2e::draft::Build, String> {
+    state.drafts.get(&id).ok_or("no Pathfinder 2e character")?.finished(records::builtin())
+}
+
 pub(super) fn apply(
     state: &mut State,
     map: &mut MapDocument,
@@ -53,7 +57,7 @@ pub(super) fn apply(
                 return Err("this body already has a character or a draft".into());
             }
             state.drafts.insert(id, Draft::default());
-            format!("Pathfinder 2e draft started for native body {actor}; experimental ruleset facts")
+            format!("Character {actor} starts a Pathfinder character")
         },
         Action::Choose { actor, slot, value } => {
             let id = authorize(session, access, *actor)?;
@@ -105,7 +109,61 @@ pub(super) fn apply(
             state.drafts.remove(&id);
             format!("Character {actor}'s unfinished draft was discarded")
         },
+        Action::GiveItem { actor, item, count } => {
+            gm(access)?;
+            let id = token(*actor)?;
+            if map.sheet(id).is_none() {
+                return Err("finish the character first".into());
+            }
+            let given = give(state, id, item, *count)?;
+            format!("Character {actor} received {given} x{count}")
+        },
+        Action::Heal { target, amount } => {
+            gm(access)?;
+            let id = token(*target)?;
+            if *amount == 0 {
+                return Err("healing needs a positive amount".into());
+            }
+            let most = derive(r, &character_build(state, id)?).hp_max;
+            let sheet = map.sheets.get_mut(&id).ok_or("finish the character first")?;
+            if sheet.int("dead").unwrap_or(0) > 0 {
+                return Err("healing cannot bring back the dead".into());
+            }
+            let healed = sheet.int("hp_current").unwrap_or(0).saturating_add(i64::from(*amount)).min(most);
+            sheet.set_int("hp_current", healed);
+            if sheet.int("dying").unwrap_or(0) > 0 {
+                sheet.set_int("wounded", sheet.int("wounded").unwrap_or(0) + 1);
+            }
+            sheet.set_int("dying", 0);
+            sheet.set_int("unconscious", 0);
+            format!("Character {target} heals to {healed} Hit Points")
+        },
         _ => return play::apply(state, map, session, sections, access, action, payload),
     };
     Ok((note, Vec::new()))
+}
+
+fn give(state: &mut State, id: TokenId, key: &str, count: u32) -> Result<String, String> {
+    let item = records::builtin().items.get(key).ok_or("that item is not in the equipment list")?;
+    if !(1..=999).contains(&count) {
+        return Err("give between 1 and 999".into());
+    }
+    let template = format!("{ITEM}{key}");
+    let inventory = state.inventories.entry(id).or_default();
+    if let Some(held) = inventory.items.values_mut().find(|held| held.template == template) {
+        held.quantity = held.quantity.checked_add(count).ok_or("too many of those")?;
+        return Ok(item.name.clone());
+    }
+    let item_id = ItemId(format!("ruleset:pf2e:{}", state.next_item));
+    state.next_item = state.next_item.checked_add(1).ok_or("item identity overflow")?;
+    state.inventories.entry(id).or_default().items.insert(item_id.clone(), ItemInstance {
+        id: item_id,
+        template,
+        name: item.name.clone(),
+        quantity: count,
+        tags: vec![item.kind.clone()],
+        modifiers: vec![],
+        appearance_layers: vec![], material: None, make: None, condition: None,
+    });
+    Ok(item.name.clone())
 }

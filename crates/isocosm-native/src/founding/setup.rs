@@ -75,7 +75,7 @@ impl Setup {
     fn install_authored(&self, genesis: &mut Genesis) -> Result<(), String> {
         for (name, process) in &self.authored_processes {
             if name != &process.id || genesis.rules.processes.contains_key(name) {
-                return Err(format!("authored process key differs or replaces existing native process: {name}"));
+                return Err(format!("authored process key differs or replaces existing process: {name}"));
             }
         }
         genesis.rules.note_kinds.extend(self.authored_note_kinds.clone());
@@ -97,10 +97,6 @@ impl Setup {
 }
 
 impl Campaign {
-    pub fn from_setup(setup: &Setup, record: &GenerationRecord, depth: usize)
-        -> Result<Prepared, FoundingError> {
-        Self::from_setup_for(setup, record, depth, Purpose::Head, None)
-    }
 
     pub fn from_setup_for(setup: &Setup, record: &GenerationRecord, depth: usize,
         purpose: Purpose, offered: Option<Offered<'_>>) -> Result<Prepared, FoundingError> {
@@ -130,7 +126,7 @@ impl Campaign {
         if let Some(catalogue) = &setup.item_custody {
             if genesis.rules.item_custody.is_some() {
                 return Err(FoundingError::Native(ReplayError { phase: Phase::Founding,
-                    reason: "custody profile replaces existing native declarations".into() }));
+                    reason: "custody profile replaces existing declarations".into() }));
             }
             genesis.rules.item_custody = Some(catalogue.clone());
         }

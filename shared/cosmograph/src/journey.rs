@@ -18,7 +18,7 @@ pub(crate) struct Journeys {
 impl Journeys {
     pub(crate) fn new(population: &Population) -> Self {
         let mut index = Self::default();
-        index.touch(population, population.groups.keys().copied());
+        index.touch(population, population.groups.iter().filter(|(_, g)| g.entity.journey.is_some()).map(|(first, _)| *first));
         index
     }
 
@@ -90,6 +90,27 @@ pub(crate) fn leave(entity: &mut Entity, journey: Journey) {
 }
 
 impl Simulation {
+    pub fn relocate(&mut self, id: Id, to: Id) -> Result<()> {
+        let member = self.state.population.get(id).ok_or("unknown entity")?;
+        let from = member.resident_site().ok_or("only a body standing in a region can go to another")?;
+        if from == to { return Err("that body is already in that region".into()); }
+        if self.item_carrier(id)?.is_some() { return Err("a carried item goes where its carrier goes".into()); }
+        let mut next = self.clone();
+        next.retain_site(to)?;
+        let tick = next.state.tick;
+        let body = next.state.population.lift(id)?;
+        if body.arrived < tick {
+            body.visits.push(Visit { place: from, from: body.arrived, until: tick });
+        }
+        body.place = to;
+        body.arrived = tick;
+        body.patch = None;
+        next.state.spatial_poses.remove(&id);
+        next.overflow_resolved(&self.state)?;
+        *self = next;
+        Ok(())
+    }
+
     pub fn paced_journey(&self, actor: Id, process: &str, to: Id) -> Result<Journey> {
         self.paced_passage(actor, process, to).map(|(journey, _)| journey)
     }
@@ -138,6 +159,15 @@ impl Simulation {
             }
         }
         Ok(())
+    }
+
+    pub(crate) fn passage_due(&self, p: &crate::rules::Process, standing: Option<&Site>, born: Tick) -> bool {
+        let [effect @ crate::rules::Effect::Cross { .. }] = p.effects.as_slice() else { return true };
+        if p.period != Some(1) { return true; }
+        let Some(site) = standing else { return false };
+        let Some(route) = effect.passage(site).and_then(|(to, via)| route(site, to, via)) else { return false };
+        let tick = self.state.tick;
+        route.travel <= 1 || (tick > born && (tick - born).is_multiple_of(route.travel))
     }
 
     pub(crate) fn route_ready(&self, actor: Id, p: &crate::rules::Process) -> bool {

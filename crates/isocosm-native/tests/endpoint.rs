@@ -56,7 +56,7 @@ fn projections_answer_at_both_seats_and_dm_panels_refuse_a_player() {
     let t = table();
     let mut dm = VttEndpoint::open(&t.world, t.dm, Seat::Dm).unwrap();
     let mut player = VttEndpoint::open(&t.world, t.player, Seat::Player).unwrap();
-    assert_eq!(dm.describe().projections.len(), 7);
+    assert_eq!(dm.describe().projections.len(), 9);
     for offer in dm.describe().projections {
         let session = offer.request.session.0;
         assert!(!read(&mut dm, &session).is_empty() && !read(&mut player, &session).is_empty(), "{session} reads");
@@ -91,7 +91,7 @@ fn the_dm_keeps_the_roster_and_proposes_time_and_a_rostered_player_consents() {
     let cards = read(&mut player, TABLE);
     assert_eq!(card(&cards, "time").2, ["vtt.hold"]);
     let (proposal, _, intents) = cards.iter().find(|(id, _, _)| id.starts_with("proposal:"))
-        .expect("the DM's proposal is recorded");
+        .expect("the GM's proposal is recorded");
     assert_eq!(intents, &["vtt.consent"]);
     let proposal = proposal.clone();
     assert_eq!(act(&mut player, TABLE, &proposal, "vtt.consent", b""), IntentResult::Accepted);
@@ -164,7 +164,7 @@ fn the_endpoint_survives_the_wire_encoding() {
     let mut carrier = LocalCarrier::new(endpoint, |_, _| Err("resume is not used".to_string()));
     let CarrierResponseBody::Descriptor(descriptor) = carrier.request(CarrierRequestBody::Discover).unwrap()
         else { panic!("discovery answers a descriptor") };
-    assert_eq!(descriptor.projections.len(), 7);
+    assert_eq!(descriptor.projections.len(), 9);
     let request = descriptor.projections.into_iter().find(|offer| offer.request.session.0 == TABLE).unwrap().request;
     let CarrierResponseBody::Snapshot(first) = carrier.request(CarrierRequestBody::Snapshot(request)).unwrap()
         else { panic!("a snapshot request answers a snapshot") };
@@ -184,7 +184,7 @@ fn a_dm_change_stales_a_players_open_snapshot() {
     assert_eq!(act(&mut dm, TABLE, "roster", "vtt.roster-empty", b""), IntentResult::Accepted);
     assert_eq!(t.world.cut().unwrap(), before, "the roster lives in the game section");
     assert!(matches!(player.invoke(invoke(&open, &party, "vtt.read-party", b"")).unwrap(),
-        IntentResult::Stale { .. }), "the player's snapshot predates the DM's change");
+        IntentResult::Stale { .. }), "the player's snapshot predates the GM's change");
     assert_eq!(act(&mut player, TABLE, &party, "vtt.read-party", b""), IntentResult::Accepted);
 }
 

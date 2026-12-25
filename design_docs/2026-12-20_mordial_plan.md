@@ -1,9 +1,11 @@
 # Mordial: rhythm, territory and descendants
 
-**Status · 2026-12-21:** in progress. Mordial is a working title, not an approved
+**Status · 2026-12-24:** in progress. Mordial is a working title, not an approved
 shipping name. Cosmograph now records paid play on the native board.
 Host controls, audible output, succession, epochs and the founder handoff
-remain open. This plan activates the decisions in the
+remain open. D6 adds a [movement rule](#f-a-lineages-movement-rule) derived
+from play, shared with the population solver and not built. This plan
+activates the decisions in the
 [November brief](2026-11-15_mordial_brief.md), including answer 12.
 The source answers and examples remain there. This is an Isocosm module alongside Mesocosm and Eponym (D2).
 Its rhythm and progression distinguish it, not a separate product or engine.
@@ -31,6 +33,10 @@ Its rhythm and progression distinguish it, not a separate product or engine.
 - **D5, equal contenders (2026-12-21), refines D4; promoted to case 1415.** If physical and trait claims for the last space tie, block both swimmers. Their other enabled traits still sound.
 
   Links: area Directing and play · draws on 1415 · summary A tied swim leaves both contenders in place before checking other traits.
+
+- **D6, a lineage's movement rule comes from play (2026-12-24), refines directing.8.** Mark: "when a player acts using their behavior as an input into a neural net to figure out how to behave and to derive rules from how the player behaves, to describe and define cellular automata that can run without the player." "[W]hat you become as you go up around is defined by how you did before, the territory you conquered." Shown a recommendation to share one rule with the population solver, let bodies act and leave a descendant ignorant of what its player never met: "the lineage movement rule should go into Mordil's plan." The same day, on populations nobody follows: "we don't have to generate the equivalent of a player providing input to teach essentially the neural net of the lineage [...] That's the thing that makes your species special."
+
+  Links: area Directing and play · draws on 1056, 1262, 1340, 1341, 1391, cosmograph-simplification D8 · summary A played life's steps teach its lineage where to go next. The rule runs without the player. Unplayed lineages keep founded rules and evolve them.
 
 Cases 1391–1394 promote the founding answers: one played body with succession, a common
 one-part start, total population with a cap, three adjustable epochs by
@@ -210,7 +216,9 @@ reproduction, material and descent. Preserve deeds and their conditions.
 Map the demonstrated ways of living to eligible **growth operators** and
 traits. Repeated fronts, reliable exchanges, sustained support and defensive
 contacts can constrain repetition, transport, attachment and costly
-specialization. The deed earns the offer, not the material that pays for it.
+specialization. Read the lineage's habit of movement separately, from its
+[rule run alone](#what-the-rule-becomes-at-the-next-scale). The deed earns
+the offer, not the material that pays for it.
 Allow a preview explaining the earned options and their price. Validate the
 resulting grammar with the same growth, transfer and placement rules as the
 receiving world. Record explicit transfers between scales, not free duplicate
@@ -228,8 +236,8 @@ epoch count, including the default cell, colony and body transitions.
 ### E. A founder, not a screenshot
 
 Store a versioned record of founding seed, growth grammar and permitted
-bounds, lineage, trait meters, actual descent, deeds, choices and phrase
-conditions. Carry rules and catalogue versions with the run's provenance.
+bounds, lineage, movement rule (F), trait meters, actual descent, deeds,
+choices and phrase conditions. Carry rules and catalogue versions with the run's provenance.
 Keep earned and edited copies distinguishable. Validate an edited record
 as designed, never merely as an earned record with a modified label.
 Respect an earned-only world's admission policy. Export a companion
@@ -254,6 +262,187 @@ strategy and the shown provenance. Unknown versions or a missing catalogue
 entry get an actionable diagnosis. A forged earned label, empty picture,
 different host clock and missing sense are required controls.
 
+### F. A lineage's movement rule
+
+A phrase (B4) says when a trait sounds. The movement rule says where a life
+goes when its movement sounds. It belongs to the lineage and scores each
+step open to one of its members, including staying, from what that member
+senses here and next door. "Movement rule" is a description, not a name.
+
+Cosmograph owns the rule, beside `directing`. Mordial supplies the
+demonstrations, the pulse and the boards. The
+[day step](2026-12-24_daily_settlement_plan.md) is to read the same rule for
+places nobody follows. Neither keeps a second copy.
+
+Everything below D6's words is a proposed implementation.
+
+#### One rule at every tier
+
+| | A followed life on Mordial's board | A member at a site by the minute | A group settled by a ring or by the day |
+| --- | --- | --- | --- |
+| A step | A square or height next to its own | A road from the site | A road from the place |
+| When | Its movement trait is due and the beat is played | Its own turn, when a `move:` choice is due | Its members' due turns in the window: an hour in the default ring, else a day |
+| Who chooses | The player, or the rule for a descendant | The rule | The rule, over a sample of the group's members |
+| Commit | Everyone's claims resolve together (D4, D5) | The scheduler's existing order | Arrivals stand as the step ends; a member crosses once a window |
+
+The last column is one tier to the rule. A ring's step is the day step over
+a shorter window, and a world may set more rings
+([Tiers](2026-12-24_daily_settlement_plan.md#the-model)). A shorter window
+changes how often a member can cross, never where the rule prefers to go.
+
+**Bodies act; ground does not.** Held ground feeds, costs upkeep and gives
+birth to bodies. A held square has no turn of its own. Running every square
+erased the differences between styles in the trial (Findings).
+
+#### What it reads
+
+Each input is a small signed whole number for one possible step, or
+*unsensed*. An unsensed input is left out of the score and its own flag is
+set. It is never read as zero (1341).
+
+| Input | Meaning for a step | Needs |
+| --- | --- | --- |
+| Kin | More or less of its own line around the destination | Contact, or a sense that reaches it |
+| Food | Something its living functions can eat there, and whether the smell rises that way | A bite; smell for the slope |
+| Light, soil | Destination against here | `function:fix` or a sense |
+| Rivals | Another line at the destination, and whether their density rises that way | Contact; Sense beyond it |
+| Heading | Ahead, back, left, right, up or down against its last step | None |
+| Need | A pressing need this step's end would meet | As `directing/offers.rs` reads it |
+| Condition | The member's own reserves and crowding, the same for every step | None |
+| Stay | This is the choice to hold | None |
+
+Left, right, up and down exist on a board and not between places joined by
+roads, where they are unsensed. Ahead and back come from the member's last
+road. The rule reads nothing from the player's screen, sight past the fog or
+a rival's private state. Record only what the played body could sense.
+
+The inputs are a versioned list. A world may add one through its rules. An
+old rule reads a new input at weight zero.
+
+#### Its form
+
+Whole-number weights, a direct weight per input and one small hidden layer
+to express conditions such as "hold still unless a rival is near". This is
+the arithmetic `LineagePolicy` already uses. Illustrative, not compile-ready:
+
+```rust
+pub struct MovementRule {
+    pub inputs: u16,               // version of the input list
+    pub direct: Vec<i8>,
+    pub hidden: Vec<Vec<i8>>,
+    pub out: Vec<i8>,
+    pub source: Source,            // Founded, Demonstrated { digest }, Edited
+}
+
+pub struct Step<To> {
+    pub to: Option<To>,            // None is to stay
+    pub inputs: Vec<Option<i16>>,  // None is unsensed
+}
+```
+
+The lineage's policy still decides whether to move at all, against feeding,
+resting or fighting. The movement rule orders the moves once moving is on
+the table. Learned weights narrow the due moves first, as they do in every
+tier today. The rule then replaces the draw among those still tied
+(`MovementTies::Seeded` in `directing/choice.rs`, `favoured` and the draw
+after it in `day/crossing.rs`) and leaves the policy's own scores alone. Standing advice, a remembered bite and a remembered meal
+keep their votes. A lineage with no movement rule keeps the tie draw, so an
+existing world hashes and steps as before.
+
+**Choosing.** Add to each score one whole-number draw keyed by world seed,
+member, tick and step, then take the highest. Large weights make a steady
+life and small ones a wandering life, so a player's consistency carries
+over with their taste. A group samples its members' own expressed rules
+(cosmograph-simplification D8), counts their choices and scales to the
+group with the remainder settled by the existing draw. A group and the same
+members stepped singly therefore choose in the same proportions.
+
+**Written by hand.** An author writes the same rule as a short list, "if
+food is smelled, go to it; otherwise hold the heading", and it compiles to
+the same weights. Founded rivals, bestiary creatures and played lineages
+share one format. The readable form of any rule is a table of what it does
+in named situations, produced by asking it, never a paraphrase of weights.
+
+#### Learning it from play
+
+A demonstration is one played beat on which movement was due: every step
+then open, its inputs, and the step taken. A blocked step still counts,
+since the player chose it. Holding still with movement enabled counts as
+staying. A missed beat, an unpaid beat and a relinquished seat show nothing.
+
+Fit the rule to the life's demonstrations so that the step taken outscores
+the others, starting from the rule that life inherited and pulled back
+toward it. Few demonstrations move it little, and many can replace it.
+Generations compound. An input that never varied in the life's play keeps
+the inherited weight, which is zero from the first cell. That is the
+**inherited blind spot**: descendants of a player who never met a rival
+have no leaning about rivals until one of their players does.
+
+Refit at a birth, at succession and at an epoch shift. A descendant holds
+the rule as it stood when it was born. The fit uses whole-number arithmetic
+throughout and reads its record in order, so another machine can repeat it
+exactly. It enters the world as a command carrying the weights and the
+digest of its record. Replay reads the command and never fits again. An
+earned founder (E) can be checked by refitting; a rule whose weights do not
+follow from its record is *edited*.
+
+What a played life learned passes to its young as other learning does, and
+reaches the lineage only through its culture setting (1262), credited once
+(1340). Any driven creature can teach this way (1056), so Mesocosm and
+Eponym use the same path. Lineages nobody plays hold a founded rule. They
+vary it at birth and keep what survives. They do not get a simulated player.
+
+#### What the rule becomes at the next scale
+
+At a shift, run the lineage's rule without its player on a fixed set of
+standard boards: open ground, scattered food, a light slope, a rival front,
+a narrow passage. The boards ship with the rules version, and the result
+does not depend on the map the player happened to get. Read the habit off
+what it does and offer the growth rule it matches in
+`shared/cosmograph/src/rules/grammar.rs`:
+
+| Habit when run alone | Growth rule offered |
+| --- | --- |
+| Long unbroken runs | `Repeat` |
+| Regular forks | `Branch`, its interval and depth from the forks |
+| Close, layered ground | `Accrete` |
+| Spreading evenly on all sides | `Radiate`; on two sides, `Symmetry` |
+| Acting differently at the front and behind | `Differentiate` |
+| Changing course on a condition | `Switch`, where a growth condition matches |
+| Keeping beside a living partner | `Partner`; between its own bodies, `Fuse` |
+
+The habit makes the offer. The territory held and what was done there (D)
+decide what can be paid for. A habit that matches nothing offers nothing,
+and says so. The rule itself goes on as the creature's instinct for where to
+go, read through whatever senses the new body has.
+
+**Done when**
+
+- the same rule, readings and draws give the same step on every platform,
+  after save and load, and with steps and members listed in any order;
+- a world with no movement rules matches its previous hashes;
+- ten thousand like members stepped singly and as one group leave by each
+  road in proportions that agree within sampling error, on several seeds;
+- a record refitted on another machine gives the same weights, and one
+  altered demonstration breaks the digest;
+- a hand-written rule survives compiling, saving and reading back as a table
+  of situations;
+- rules fitted to recorded human play, run without the player on boards that
+  player never saw, are matched to their player more often than chance and
+  than the lineage's founded rule. Report it by length of play and against a
+  repeat session by the same player;
+- a descendant lacking a sense leaves that input unsensed; one whose player
+  never met a rival has no leaning about rivals; and a player who only turns
+  left has descendants who turn left;
+- bodies moving under a rule with no births, and births with no movement,
+  each change held ground as their own accounts say, and no held square acts
+  by itself;
+- two rules with different habits and the same final territory earn
+  different offers, and one habit on two different maps earns the same offer
+  at different prices;
+- the same place by the minute, in a ring and by the day sends members down
+  each road in agreement across seeds, with movement rules in force.
+
 ## Open design work
 
 Module placement is settled by D2. Answer 31 reserves the shipping name.
@@ -267,7 +456,36 @@ shipping name for the naming round. The game depends on the shared growth
 operators and [lineage work](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md);
 it does not acquire a second simulator or renderer.
 
+For the movement rule (F): how strongly few demonstrations pull against an
+inherited rule; how far a birth varies it; how many members of a group to
+sample; the standard boards and the thresholds that turn a habit into an
+offer; and whether a player may read or edit their own rule during a run.
+
 ## Findings
+
+- **2026-12-24 · a rule derived from play, tried outside the simulator.** Six
+  scripted players each took one step a beat on a flat board. A small rule
+  was fitted to their steps and then run alone on new boards. After 256
+  steps its ground was matched to the right player 75 percent of the time,
+  against 86 for the player's true script and 17 for chance; after 64 steps
+  57, after 16 steps 46. Letting every held square act dropped the 256-step
+  figure to 38 and turned every style to a blob. A hidden layer copied the
+  conditional players better than direct weights alone. An exact table of
+  situations had met 43 percent of those it later faced, so the rule has to
+  generalize. A player who always turned left could not be copied, because
+  no input showed turning; F adds one. These are scripts, not people. The
+  fit used floating point, and rhythm, upkeep and births were left out.
+  Numbers are in the [receipts](archive_docs/receipts/2026-12-20_mordial_plan_receipts.md).
+- **2026-12-24 · what exists to build on.** `LineagePolicy`
+  (`directing/policy.rs`) is a whole-number net per lineage, varied by draw
+  and moved by practice. Nothing fits it to demonstrated play, and
+  its inputs are needs, mood, priority and the act's kind. A creature that
+  senses already credits a move with the pressing needs its destination
+  would meet (`directing/offers.rs`); kin, rivals and heading are not read.
+  `Phrase` stores a toggle's conditions as its caller supplies them.
+  Descendants are not yet scheduled on the pulse. The day step, in a ring
+  or by the day, keeps the due roads its body's learned weights favour and
+  breaks the ties left by draw (`population/dynamics/day/crossing.rs`).
 
 - **2026-12-21 · paid pulses and admission.** Connect performed inputs
   directly to the native session history. Bind played seats once, validate
@@ -295,6 +513,8 @@ it does not acquire a second simulator or renderer.
 
 ## Progress
 
+- **2026-12-24 · D6.** Added the movement rule (F) as the piece shared with
+  the population solver. Design only.
 - **2026-12-21 · native play, D3–5.** Use
   [Session::perform](../shared/cosmograph/src/directing/rhythm/pulse.rs)
   with `Action::Open(Score)` once after acquiring the played seats. Give

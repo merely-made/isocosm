@@ -1,5 +1,7 @@
 # The family session layer
 
+**Status · 2026-12-24:** inviting, joining, presence and actions kept while the host is away are used from the interface in the [tabletop application plan](2026-12-24_tabletop_application_plan.md), A6.
+
 **Status · 2026-12-20:** H7e replaces repeated state histories as the persistent representation. H7d, AU1–AU2, membership, sealed delivery and satellite authority still apply.
 
 **Status:** 2026-10-28: cut from `mesocosm/design_docs/archive_docs/2026-10-28/2026-10-14_sim_host_plan.md` (H7),
@@ -7,7 +9,7 @@
 `2026-07-09_shared_authority_and_collaborative_building_plan.md` and
 `2026-10-15_campaign_retirement_plan.md` (the H7 follow-on), which are archived
 in their products' `archive_docs/2026-10-28/`. `isonetry` has begun its remake:
-`family`, `family_network` and `source_time` modules exist, with a host-signed
+`family` and `family_network` modules exist, with a host-signed
 record lane over `JoinedSpace` and in-process and loopback tests. 2026-11-01: the
 working table's invite and join flow is built (case 1060; `1f1d38f4` and after),
 and that initial headed run stopped at custody. The ordinary table now serves

@@ -41,14 +41,6 @@ pub fn active_content(session: &Session, game: &[u8], access: OrdinaryAccess) ->
     merge_content(bindings.catalogue().unwrap_or(&Catalogue::default()))
 }
 
-pub fn accepted_choreography(session: &Session, game: &[u8]) -> Result<Vec<Choreography>, String> {
-    let bindings = GameBindings::decode(game)?;
-    bindings.validate(session)?;
-    Ok(bindings.catalogue().into_iter().flat_map(|catalogue| catalogue.packs.values())
-        .filter(|pack| pack.activation.is_some())
-        .flat_map(|pack| pack.definition.choreography.iter().cloned()).collect())
-}
-
 pub(super) fn apply_definition(session: &mut Session, definition: &Definition, force: bool) -> Result<(), String> {
     if force {
         session.command(Command::Assert(Assertion::PackForced(Applied { key:definition.key.clone(),
@@ -103,14 +95,14 @@ pub(super) fn current(session: &Session, game: &GameBindings, private: &BTreeSet
         || preview.after_native != cosmograph::digest(&session.save())
         || session.entries.last().map(|entry| &entry.id) != Some(&preview.witness.entry)
         || session.sim.state().tick != preview.witness.tick {
-        return Err("native world or game changed since pack preview; preview again".into());
+        return Err("world or game changed since pack preview; preview again".into());
     }
     let pack = previous.catalogue().ok_or("no catalogue")?.packs.get(key).ok_or("unknown pack")?;
     let required: BTreeSet<_> = pack.definition.requirements.hidden_facts.iter()
         .filter(|key| private.contains(*key)).cloned().collect();
     if required != preview.prepared.private_requirements
         || probe(session,&pack.definition,private,preview.prepared.forced) != preview.prepared.probe {
-        return Err("pack requirements, cast or native admission changed since preview".into());
+        return Err("pack requirements, cast or admission changed since preview".into());
     }
     Ok(())
 }

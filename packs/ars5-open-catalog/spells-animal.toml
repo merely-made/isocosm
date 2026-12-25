@@ -1,0 +1,425 @@
+version = 1
+
+[[spell]]
+id = "soothe-pains-of-the-beast"
+name = "Soothe Pains of the Beast"
+technique = "creo"
+form = "animal"
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base level 15, +1 Touch"
+summary = "This spell looks much like a ritualistic \"laying on of hands\" seen in many churches."
+text = "This spell looks much like a ritualistic \"laying on of hands\" seen in many churches. You kneel and press your hands to the wound while reciting a quiet incantation. The spell cures one Light Wound suffered by the animal.\nAsaron of Flambeau believes his mission in life is to repopulate the world so there will be more to kill, and thus spends seasons healing animals and people throughout Europe. In his version of this spell, a black patch in the shape of a tongue of fire is left where the wound was. A symbolic flame is seen in almost all of Asaron's spells, making it his wizard's sigil."
+source = "Definitive Edition, lines 13240-13245"
+
+[[spell]]
+id = "true-rest-of-the-injured-brute"
+name = "True Rest of the Injured Brute"
+technique = "creo"
+form = "animal"
+level = 20
+range = "Touch"
+duration = "Moon"
+target = "Ind"
+base = "Base 4, +1 Touch, +3 Moon"
+summary = "The injured target gets a +9 bonus to all Recovery rolls made while the spell is in effect."
+text = "The injured target gets a +9 bonus to all Recovery rolls made while the spell is in effect."
+source = "Definitive Edition, lines 13246-13250"
+
+[[spell]]
+id = "weaver-s-trap-of-webs"
+name = "Weaver's Trap of Webs"
+technique = "creo"
+form = "animal"
+level = 35
+range = "Voice"
+duration = "Sun"
+target = "Group"
+base = "Base 5, +2 Voice, +2 Sun, +2 Group (total mass of the spiderwebs is still less than ten basic Individuals, so no size adjustment"
+summary = "In casting this spell, you point and from the indicated initial location, a huge net of spider webs grows, filling an area 5 paces by 5 paces by 6 feet high."
+text = "In casting this spell, you point and from the indicated initial location, a huge net of spider webs grows, filling an area 5 paces by 5 paces by 6 feet high. With supports, the webs can hang vertically, forming a wall; otherwise they act like a net. When the webs are through growing after a few seconds, they are as thick as string and as strong as iron. Everyone caught in the area of the webs is immobilized. Getting free requires a Strength stress roll of 12+, or someone who is not trapped may use an edged weapon to free a victim, which takes three rounds. Contrary to widespread rumor, fire is ineffective against these webs. Webs may continue to trap victims in the future, as long as the spell lasts and they aren't completely hacked apart."
+source = "Definitive Edition, lines 13253-13257"
+
+[[spell]]
+id = "the-wizard-s-mount"
+name = "The Wizard's Mount"
+technique = "creo"
+form = "animal"
+level = 35
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 15, +1 Touch, +2 Sun, +1 size"
+summary = "Creates a horse, which is normal in every way except that it is not disturbed by The Gift."
+text = "Creates a horse, which is normal in every way except that it is not disturbed by The Gift."
+source = "Definitive Edition, lines 13258-13262"
+
+[[spell]]
+id = "curse-of-the-ravenous-swarm"
+name = "Curse of the Ravenous Swarm"
+technique = "creo"
+form = "animal"
+requisites = ["rego"]
+level = 50
+range = "Touch"
+duration = "Moon"
+target = "Group"
+ritual = true
+base = "Base 5, +1 Touch, +3 Moon, +2 Group, +2 size, for a swarm weighing as much as one thousand pigs, +1 extra effect from requisite, ritual because it has a really major effect"
+summary = "Calls a swarm of locusts or other destructive insects upon an area, which destroys wild plant life and fields."
+text = "Calls a swarm of locusts or other destructive insects upon an area, which destroys wild plant life and fields. When the spell's duration ends, all the insects disappear, leaving nothing but the damage. The Rego requisite ensures that the insects only devastate the area desired by the caster."
+source = "Definitive Edition, lines 13265-13270"
+
+[[spell]]
+id = "image-of-the-beast"
+name = "Image of the Beast"
+technique = "intellego"
+form = "animal"
+level = 5
+range = "Arc"
+duration = "Mom"
+target = "Ind"
+base = "Base 1, +4 Arcane Connection"
+summary = "Gives you a hazy mental image of an animal you have an Arcane Connection to."
+text = "Gives you a hazy mental image of an animal you have an Arcane Connection to. Wounds caused by an animal are an Arcane Connection to that animal with a lifetime of a few hours. This spell can thus be used to find out what was responsible for an attack. All spells cast by Chavin of Tytalus can be recognized because they promote or advocate war or violence. In his version of this spell, the claws and teeth of the beast appear more dangerous."
+source = "Definitive Edition, lines 13295-13301"
+
+[[spell]]
+id = "shiver-of-the-lycanthrope"
+name = "Shiver of the Lycanthrope"
+technique = "intellego"
+form = "animal"
+level = 10
+range = "Per"
+duration = "Conc"
+target = "Touch"
+base = "Base 4, +1 Concentration, +1 Touch"
+summary = "You feel a sudden shiver if you are touching a person or beast that is actually a lycanthrope."
+text = "You feel a sudden shiver if you are touching a person or beast that is actually a lycanthrope. Variants of this spell detect other types of shapechanger, but not Bjornaer with Heartbeasts."
+source = "Definitive Edition, lines 13304-13308"
+
+[[spell]]
+id = "opening-the-tome-of-the-animal-s-mind"
+name = "Opening the Tome of the Animal's Mind"
+technique = "intellego"
+form = "animal"
+level = 25
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 15, +1 Touch, +1 Concentration"
+summary = "You touch the head of the animal in question and read its memories of the past day."
+text = "You touch the head of the animal in question and read its memories of the past day. The further the animal is from human, the harder it is to read its memories accurately. If you simply scan the beast's memories, not looking for anything special, you get the memories the beast thinks are most important. If you are trying to get a specific fact, you need a Perception + Finesse stress roll against an Ease Factor of 6, or 12 if the fact is obscure. Since normal animals are sensitive to magic, they resist your touch and try to shy away from you both when the spell is cast and while the spell continues to function. This can be quite a problem with larger animals."
+source = "Definitive Edition, lines 13311-13315"
+
+[[spell]]
+id = "hunter-s-sense"
+name = "Hunter's Sense"
+technique = "intellego"
+form = "animal"
+level = 30
+range = "Per"
+duration = "Sun"
+target = "Hearing"
+base = "Base 4, +2 Sun, +3 Hearing, +1 for shape and primary motivation"
+summary = "You sense the shapes and primary motivations of all animals above a certain size that you can hear, or could hear if they were making a noise."
+text = "You sense the shapes and primary motivations of all animals above a certain size that you can hear, or could hear if they were making a noise. You decide the size threshold when you cast the spell, such as \"all animals larger than a fox.\" The 'noise' of an animal's shape is louder the larger it is, while the 'noise' of its motivations increases depending on how intense the motivation is. A rabbit fleeing from a fox would sound fearful, very loudly. The fox's motivation might be fairly quiet, especially if recent hunting had been good."
+source = "Definitive Edition, lines 13318-13322"
+
+[[spell]]
+id = "beast-of-outlandish-size"
+name = "Beast of Outlandish Size"
+technique = "muto"
+form = "animal"
+level = 15
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun"
+summary = "Changes the Size of an animal by +1."
+text = "Changes the Size of an animal by +1. This change modifies Strength by +2, the range for each wound level increases by one, and Quickness falls by one. The new beast is of huge size, and looks much more impressive than its former self. Townspeople may run in fear of it, and there is little doubt among them that it is a creature of magic."
+source = "Definitive Edition, lines 13346-13352"
+
+[[spell]]
+id = "doublet-of-impenetrable-silk"
+name = "Doublet of Impenetrable Silk"
+technique = "muto"
+form = "animal"
+level = 15
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun"
+summary = "Change an item made of animal material — silk, wool, or leather — so it cannot be cut or penetrated by weapons."
+text = "Change an item made of animal material — silk, wool, or leather — so it cannot be cut or penetrated by weapons. A simple cloth doublet becomes the equivalent of armor with no Load and a +3 Soak bonus. Armor made of quilted material or any kind of leather improves its Protection by an additional +3. The magic does not make the armor better at absorbing shock, so this +3 bonus is the limit that can be bestowed without changing the material into something completely different. At the storyguide's option, the bonus given by this spell may not apply against strictly blunt weapons like clubs and staves."
+source = "Definitive Edition, lines 13353-13357"
+
+[[spell]]
+id = "growth-of-the-creeping-things"
+name = "Growth of the Creeping Things"
+technique = "muto"
+form = "animal"
+level = 15
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun"
+summary = "Causes an insect, mouse, toad, or other small (Size –8 or smaller) creature to grow to four times its normal size."
+text = "Causes an insect, mouse, toad, or other small (Size –8 or smaller) creature to grow to four times its normal size. If it was venomous before, it is even more venomous now. Semi-venomous creatures, like most spiders, have poison with an Ease Factor of 6 that does a Light Wound."
+source = "Definitive Edition, lines 13358-13362"
+
+[[spell]]
+id = "beast-of-minuscule-proportions"
+name = "Beast of Minuscule Proportions"
+technique = "muto"
+form = "animal"
+level = 20
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +2 Voice, +2 Sun"
+summary = "Reduces the size of an animal by 2."
+text = "Reduces the size of an animal by 2. This modifies Strength by –4, reduces the range for each wound type by two points, and increases Quickness by +2. The beast appears to be the runt of its litter."
+source = "Definitive Edition, lines 13365-13369"
+
+[[spell]]
+id = "the-beast-remade"
+name = "The Beast Remade"
+technique = "muto"
+form = "animal"
+requisites = ["corpus"]
+level = 25
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 10, +1 Touch, +2 Sun, no addition for requisite"
+summary = "Gives one land beast a human form, though its intellect remains the same."
+text = "Gives one land beast a human form, though its intellect remains the same. Some feature of the animal is retained in the human form. A former dog might have an exceptionally hairy human body, and a former cat might let loose an occasional \"meow.\" Once transformed, the beast is disoriented for a while before it becomes used to its new body."
+source = "Definitive Edition, lines 13372-13377"
+
+[[spell]]
+id = "transformation-of-the-ravenous-beast-to-the-torpid-toad"
+name = "Transformation of the Ravenous Beast to the Torpid Toad"
+technique = "muto"
+form = "animal"
+level = 25
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 5, +2 Voice, +2 Sun"
+summary = "Turns any animal into a toad."
+text = "Turns any animal into a toad. A newly created toad will hold a certain terror for peasants and serfs, because many believe toads exude a poisonous substance from their skin."
+source = "Definitive Edition, lines 13378-13382"
+
+[[spell]]
+id = "steed-of-vengeance"
+name = "Steed of Vengeance"
+technique = "muto"
+form = "animal"
+level = 35
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 15, +1 Touch, +2 Sun, +1 size"
+summary = "Turns a horse into a ferocious magical mount."
+text = "Turns a horse into a ferocious magical mount. Its coat becomes a deep black and its eyes a fiery red, its teeth transform into fangs, its hooves become razor-sharp, and it occasionally breathes steam from its mouth — the horse seems a creature from Hell itself. All its Attack rolls get a +5 bonus. The horse tolerates a magus rider. When the spell wears off, the horse must make a Stamina stress roll against an Ease Factor of 9 or die from shock."
+source = "Definitive Edition, lines 13385-13389"
+
+[[spell]]
+id = "decay-fur-and-hide"
+name = "Decay Fur and Hide"
+technique = "perdo"
+form = "animal"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "Destroys an object made of animal fur or hide, including wool and leather."
+text = "Destroys an object made of animal fur or hide, including wool and leather. Marius of Tremere's version of this spell has the target disappear in an impressive puff of smoke."
+source = "Definitive Edition, lines 13416-13420"
+
+[[spell]]
+id = "agony-of-the-beast"
+name = "Agony of the Beast"
+technique = "perdo"
+form = "animal"
+level = 15
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 4, +2 Voice, +1 Concentration"
+summary = "After you point at the beast and cast this spell, it begins lashing wildly about, upsetting any nearby objects, and howling in great pain."
+text = "After you point at the beast and cast this spell, it begins lashing wildly about, upsetting any nearby objects, and howling in great pain. In order to do anything else, the beast must make a Stamina + Size stress roll against an Ease Factor of 9 each round."
+source = "Definitive Edition, lines 13423-13429"
+
+[[spell]]
+id = "blunt-the-viper-s-fangs"
+name = "Blunt the Viper's Fangs"
+technique = "perdo"
+form = "animal"
+level = 20
+range = "Voice"
+duration = "Momentary"
+target = "Individual"
+base = "Base 5, +2 Voice, +1 size"
+summary = "Blunt the claws, teeth, talons, or other natural weapons of a beast."
+text = "Blunt the claws, teeth, talons, or other natural weapons of a beast. Only sharp weapons may be affected: this spell does not affect a weapon such as a horse's hoof or a giant snake's coils. The blunted weapon has its total damage (including Attack Advantage) reduced to half (round up). The beast may recover from the effect as if it were a Light Wound. The spell may affect animals of size up to +4."
+source = "Definitive Edition, lines 13432-13436"
+
+[[spell]]
+id = "the-falcon-s-hood"
+name = "The Falcon's Hood"
+technique = "perdo"
+form = "animal"
+level = 25
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 20, +1 Touch"
+summary = "Destroys an animal's vision."
+text = "Destroys an animal's vision. The blindness heals as if it is a Medium Wound. The title refers to the hood used to cover a falcon's eyes when it is not hunting.\nWhen cast by Asaron of Flambeau, this spell causes the animals it targets to bear a faint silhouette of a flame in their eyes."
+source = "Definitive Edition, lines 13439-13444"
+
+[[spell]]
+id = "cripple-the-howling-wolf"
+name = "Cripple the Howling Wolf"
+technique = "perdo"
+form = "animal"
+level = 25
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 15, +2 Voice"
+summary = "When casting this spell, you commonly make an abrupt snapping motion with your hands."
+text = "When casting this spell, you commonly make an abrupt snapping motion with your hands. One of the target's legs breaks cleanly. The animal cannot walk on that leg, but the damage heals as a Medium Wound. Note that the target need not be a wolf, and that you cannot choose which leg."
+source = "Definitive Edition, lines 13445-13449"
+
+[[spell]]
+id = "ward-against-the-beasts-of-legend"
+name = "Ward against the Beasts of Legend"
+technique = "rego"
+form = "animal"
+level = 0
+general = true
+range = "Touch"
+duration = "Ring"
+target = "Circle"
+summary = "No magical beast whose Magic Might is equal to or less than the level can affect anyone within the Circle or, if it is within the Circle, affect those outside."
+text = "No magical beast whose Magic Might is equal to or less than the level can affect anyone within the Circle or, if it is within the Circle, affect those outside. When a magus is making this and most other wards, a common gesture employed is the Fig Sign. The magus balls his or her right hand into a fist, placing the thumb between the index and middle fingers. A magus traveling to Italy should be warned that this sign is a deadly insult in that country.\n(As ward guideline)"
+source = "Definitive Edition, lines 13473-13477"
+
+[[spell]]
+id = "disguise-of-the-putrid-aroma"
+name = "Disguise of the Putrid Aroma"
+technique = "rego"
+form = "animal"
+level = 5
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 2, +2 Voice, +1 Concentration"
+summary = "The target takes no interest in you as long as you continue to concentrate, and do not threaten it."
+text = "The target takes no interest in you as long as you continue to concentrate, and do not threaten it. A carnivore treats you as if you were simply something it does not eat. It retains normal interest, however, in anyone else nearby."
+source = "Definitive Edition, lines 13480-13484"
+
+[[spell]]
+id = "circle-of-beast-warding"
+name = "Circle of Beast Warding"
+technique = "rego"
+form = "animal"
+level = 5
+range = "Touch"
+duration = "Ring"
+target = "Circle"
+base = "Base 2, +1 Touch, +2 Ring"
+summary = "The caster inscribes a circle that no normal beast will cross."
+text = "The caster inscribes a circle that no normal beast will cross."
+source = "Definitive Edition, lines 13485-13489"
+
+[[spell]]
+id = "soothe-the-ferocious-bear"
+name = "Soothe the Ferocious Bear"
+technique = "rego"
+form = "animal"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "Calms an animal until it is threatened or aroused again."
+text = "Calms an animal until it is threatened or aroused again. You must speak soothingly or musically to it, and something as simple as approaching it may arouse it again."
+source = "Definitive Edition, lines 13492-13496"
+
+[[spell]]
+id = "panic-of-the-elephant-s-mouse"
+name = "Panic of the Elephant's Mouse"
+technique = "rego"
+form = "animal"
+level = 15
+range = "Eye"
+duration = "Conc"
+target = "Ind"
+base = "Base 5, +1 Eye, +1 Concentration"
+summary = "Makes an animal afraid of the target by preying upon its instinctive fears, causing it to attempt escape by the quickest, most feasible means possible."
+text = "Makes an animal afraid of the target by preying upon its instinctive fears, causing it to attempt escape by the quickest, most feasible means possible. The animal may make a Size stress roll against an Ease Factor of 9 to resist. (The title refers to the elephant's legendary fear of mice, but note that this spell cannot actually affect elephants, as they are too large.)"
+source = "Definitive Edition, lines 13499-13505"
+
+[[spell]]
+id = "viper-s-gaze"
+name = "Viper's Gaze"
+technique = "rego"
+form = "animal"
+level = 15
+range = "Eye"
+duration = "Conc"
+target = "Ind"
+base = "Base 5, +1 Eye, +1 Concentration"
+summary = "Holds an animal rigid as long as you maintain eye contact with it and concentrate on it."
+text = "Holds an animal rigid as long as you maintain eye contact with it and concentrate on it."
+source = "Definitive Edition, lines 13506-13510"
+
+[[spell]]
+id = "the-gentle-beast"
+name = "The Gentle Beast"
+technique = "rego"
+form = "animal"
+level = 25
+range = "Eye"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +1 Eye, +1 Concentration, +1 size"
+summary = "Calms an animal, making it nearly fearless."
+text = "Calms an animal, making it nearly fearless. It does not resist being ridden, shaved, or whatever else you can think of. If the animal enters combat, is extremely frightened, or incurs any kind of wound, the spell ends. The animal must be Size +4 or less."
+source = "Definitive Edition, lines 13513-13517"
+
+[[spell]]
+id = "mastering-the-unruly-beast"
+name = "Mastering the Unruly Beast"
+technique = "rego"
+form = "animal"
+level = 25
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 15, +1 Touch, +1 Concentration"
+summary = "You can make an animal perform any act it is capable of."
+text = "You can make an animal perform any act it is capable of. You can only issue new commands while touching the animal, but the animal will carry them out without requiring constant contact. Further, the animal will allow you to touch it throughout the duration of the spell. It is difficult to maintain control of particularly stubborn or fierce animals, such as mules or boars — creatures with appropriate Personality Traits may roll against an Ease Factor of 12 each round. When Chavin of Tytalus casts this spell, the creature acts surly and unfriendly while going about its tasks, even when Chavin doesn't specifically tell it to act that way."
+source = "Definitive Edition, lines 13518-13522"
+
+[[spell]]
+id = "commanding-the-harnessed-beast"
+name = "Commanding the Harnessed Beast"
+technique = "rego"
+form = "animal"
+level = 30
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 15, +1 Touch, +2 Sun"
+summary = "You implant a complicated command into an animal, which it carries out to the best of its abilities."
+text = "You implant a complicated command into an animal, which it carries out to the best of its abilities. The command must involve completing a certain task, such as finding a certain person. Vague orders, like \"protect me,\" do not work. If the animal does not complete the task before the end of the spell approaches, it becomes desperately ferocious, especially at night.\n---"
+source = "Definitive Edition, lines 13525-13531"

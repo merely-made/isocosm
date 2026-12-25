@@ -13,8 +13,8 @@ fn item(template: &str, hand: &str) -> ItemLook {
     }
 }
 
-fn look(slot: &str, layer: &str, index: u8, colour: Rgb) -> TokenAppearance {
-    let mut look = TokenAppearance::default();
+fn look(slot: &str, layer: &str, index: u8, colour: Rgb) -> Look {
+    let mut look = Look::default();
     look.layers.insert(slot.to_owned(), layer.to_owned());
     look.palette.insert(index, colour);
     look
@@ -187,4 +187,25 @@ fn a_class_tag_resolves_and_an_unknown_tag_is_refused() {
     assert_eq!(library.fingerprint(), before);
     assert_eq!(library.style("orc"), Style::default());
     assert!(library.overlay("[styles.sepia]\ndisplay = \"sepia\"\n", &no_files).is_err());
+}
+
+#[test]
+fn a_designed_person_is_drawn_in_what_they_chose_and_parts_no_pack_has_are_left_out() {
+    let library = Library::core();
+    let tags = vec!["look:knight".to_owned()];
+    let plain = library.person(&tags, None);
+    assert_eq!((plain.sprite.as_str(), &plain.appearance), ("knight", &None));
+    let mut chosen = Look::default();
+    chosen.layers.insert("hair".into(), "hair:hood".into());
+    chosen.layers.insert("tail".into(), "hair:hood".into());
+    chosen.layers.insert("body".into(), "body:nothing".into());
+    chosen.palette.insert(0, [1, 2, 3]);
+    let worn = library.person(&tags, Some(&chosen));
+    let kept = worn.appearance.clone().unwrap();
+    assert_eq!(kept.layers.keys().collect::<Vec<_>>(), ["hair"]);
+    let drawn = |look: &LookInput| library.resolve(&look.sprite, look.appearance.as_ref(), &[]).unwrap().key;
+    assert_ne!(drawn(&plain), drawn(&worn));
+    assert_eq!(library.person(&["look:nobody".to_owned()], None).sprite, LOOKS[0]);
+    assert_eq!(library.looks()[..LOOKS.len()], LOOKS);
+    assert!(library.looks().iter().all(|look| !look.starts_with(PROP_CLASS)));
 }

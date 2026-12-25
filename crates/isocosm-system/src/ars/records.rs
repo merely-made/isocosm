@@ -3,6 +3,9 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use isocosm_campaign::EditionPack;
+
+mod entries;
+pub use entries::*;
 use crate::active_effects::{Definitions, Edition};
 use std::collections::BTreeSet;
 
@@ -90,8 +93,26 @@ pub struct House {
     pub id: String,
     pub name: String,
     pub summary: String,
+    #[serde(default)]
     pub benefit: String,
+    #[serde(default)]
     pub targets: Vec<String>,
+    #[serde(default)]
+    pub picks: Vec<Pick>,
+    #[serde(default)]
+    pub text: String,
+    #[serde(default)]
+    pub source: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pick {
+    pub title: String,
+    pub weight: String,
+    pub kind: String,
+    #[serde(default)]
+    pub flaw: bool,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -128,6 +149,36 @@ pub struct Trait {
     pub max: Option<usize>,
     #[serde(default)]
     pub refused: Option<String>,
+    #[serde(default)]
+    pub text: String,
+    #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
+    pub grants: Vec<String>,
+    #[serde(default)]
+    pub size: i64,
+    #[serde(default)]
+    pub soak: i64,
+    #[serde(default)]
+    pub confidence: Option<u32>,
+    #[serde(default)]
+    pub confidence_points: Option<u32>,
+    #[serde(default)]
+    pub later_life: Option<u32>,
+    #[serde(default)]
+    pub characteristic_points: i64,
+    #[serde(default)]
+    pub characteristic_bonus: BTreeMap<String, i64>,
+    #[serde(default)]
+    pub apprenticeship_xp: i64,
+    #[serde(default)]
+    pub spell_levels: i64,
+    #[serde(default)]
+    pub penalty_relief: i64,
+    #[serde(default)]
+    pub book_bonus: u32,
+    #[serde(default)]
+    pub teaching_bonus: u32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -140,6 +191,12 @@ pub struct Ability {
     pub childhood: bool,
     #[serde(default)]
     pub gift: bool,
+    #[serde(default)]
+    pub specialties: Vec<String>,
+    #[serde(default)]
+    pub text: String,
+    #[serde(default)]
+    pub source: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -152,6 +209,12 @@ pub struct Spell {
     #[serde(default)]
     pub requisites: Vec<String>,
     pub level: u32,
+    #[serde(default)]
+    pub general: bool,
+    #[serde(default)]
+    pub base: Option<String>,
+    #[serde(default)]
+    pub text: String,
     pub range: String,
     pub duration: String,
     pub target: String,
@@ -207,6 +270,28 @@ struct CreationFile {
     step: BTreeMap<String, String>,
 }
 
+#[derive(Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+struct EquipmentFile {
+    version: u32,
+    weapon: Vec<Weapon>,
+    armor: Vec<Armor>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+struct TemplateFile {
+    version: u32,
+    template: Vec<Template>,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+struct CreatureFile {
+    version: u32,
+    creature: Vec<Creature>,
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct SpellFile {
@@ -234,6 +319,10 @@ pub struct Records {
     pub flaws: Vec<Trait>,
     pub abilities: Vec<Ability>,
     pub spells: Vec<Spell>,
+    pub weapons: Vec<Weapon>,
+    pub armor: Vec<Armor>,
+    pub templates: Vec<Template>,
+    pub creatures: Vec<Creature>,
     pub steps: BTreeMap<String, String>,
     pub time: Time,
     pub study: Study,
@@ -244,7 +333,18 @@ pub struct Records {
 impl Records {
     pub fn from_packs(packs: &[&EditionPack]) -> Result<Self, String> {
         use super::compose::read;
-        Self::from_files(read(packs, "creation")?, read(packs, "spells")?, read(packs, "play")?)
+        let mut records = Self::from_files(read(packs, "creation")?, read(packs, "spells")?, read(packs, "play")?)?;
+        let equipment: EquipmentFile = read(packs, "equipment")?;
+        let templates: TemplateFile = read(packs, "templates")?;
+        let creatures: CreatureFile = read(packs, "creatures")?;
+        if [equipment.version, templates.version, creatures.version] != [1, 1, 1] {
+            return Err("unsupported Ars record version".into());
+        }
+        records.weapons = equipment.weapon;
+        records.armor = equipment.armor;
+        records.templates = templates.template;
+        records.creatures = creatures.creature;
+        Ok(records)
     }
 
     pub fn parse(creation: &str, spells: &str, play: &str) -> Result<Self, String> {
@@ -262,6 +362,7 @@ impl Records {
             rules: c.rules, characteristics: c.characteristic, arts: c.art, houses: c.house,
             virtues: c.virtue, flaws: c.flaw, abilities: c.ability, spells: s.spell, steps: c.step,
             time: p.time, study: p.study, wounds: p.wounds, fatigue: p.fatigue,
+            weapons: Vec::new(), armor: Vec::new(), templates: Vec::new(), creatures: Vec::new(),
         };
         records.check()?;
         Ok(records)
@@ -291,7 +392,9 @@ impl Records {
             }
         }
         for house in &self.houses {
-            self.trait_(&house.benefit).ok_or_else(|| format!("House {} grants unknown {}", house.id, house.benefit))?;
+            if !house.benefit.is_empty() {
+                self.trait_(&house.benefit).ok_or_else(|| format!("House {} grants unknown {}", house.id, house.benefit))?;
+            }
         }
         if self.time.seasons_per_year == 0 || self.wounds.first_band <= 0 {
             return Err("Ars play numbers out of range".into());
@@ -310,6 +413,18 @@ impl Records {
     }
     pub fn spell(&self, id: &str) -> Option<&Spell> {
         self.spells.iter().find(|s| s.id == id)
+    }
+    pub fn weapon(&self, id: &str) -> Option<&Weapon> {
+        self.weapons.iter().find(|w| w.id == id)
+    }
+    pub fn armour(&self, id: &str) -> Option<&Armor> {
+        self.armor.iter().find(|a| a.id == id)
+    }
+    pub fn template(&self, id: &str) -> Option<&Template> {
+        self.templates.iter().find(|t| t.id == id)
+    }
+    pub fn creature(&self, id: &str) -> Option<&Creature> {
+        self.creatures.iter().find(|c| c.id == id)
     }
     pub fn house(&self, id: &str) -> Option<&House> {
         self.houses.iter().find(|h| h.id == id)

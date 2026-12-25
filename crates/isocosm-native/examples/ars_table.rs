@@ -32,9 +32,9 @@ fn click(endpoint: &mut VttEndpoint, projection: &str, id: &str, intent: &str, p
 
 fn main() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
-    let path = args.next().ok_or("supply a new .family ledger path")?;
+    let path = args.next().ok_or("supply a new .cosm ledger path")?;
     if path == "--inspect" {
-        return inspect(&args.next().ok_or("supply the saved .family ledger path")?);
+        return inspect(&args.next().ok_or("supply the saved .cosm ledger path")?);
     }
     let mut ready = false;
     let mut books = std::collections::BTreeSet::new();
@@ -59,7 +59,7 @@ fn main() -> Result<(), String> {
     };
     content.validate().map_err(|e| e.to_string())?;
     sections.entry("vtt".into()).or_insert(GameBindings::decode(&[])?.encode()?);
-    sections.insert("isocosm-native:campaign".into(),
+    sections.insert(isocosm_native::founding::CAMPAIGN_SECTION.into(),
         serde_json::to_vec(&serde_json::json!({"content": content, "origin": null})).map_err(|e| e.to_string())?);
     sections.insert("isocosm-native:table-access".into(),
         serde_json::to_vec(&serde_json::json!({"host_participant": a.dm.0, "peers": []})).map_err(|e| e.to_string())?);

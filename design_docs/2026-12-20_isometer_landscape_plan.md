@@ -1,5 +1,9 @@
 # Isometer: voxel landscapes from hand to horizon
 
+**Status · 2026-12-25:** §A relates realized forms and marks to their visible projections across crafts (1452 to 1457). The rendering contract is proposed.
+
+**Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed. The shell comparisons below apply 1446 to 1448. The regional contract adds proposed path wear (1450).
+
 **Status · 2026-12-22:** in progress for the Isocosm table, Mesocosm and Eponym.
 Playable scale, memory priority, terrain inhabitants, a shared 3D look,
 sea height, a local follow cut, established ranges and the connections
@@ -59,6 +63,10 @@ The replacements below are engineering recommendations.
 - **D13, regional starts (2026-12-21), refines world.1; promoted to case 1429.** Mark: "Found the connected country. Give the river a real source and let relevant upstream water, habitats and populations act in aggregate. I can travel there. Unrelated continents needn’t be settled yet."
 
   Links: area World generation · draws on 1429 · summary Found a region with the sources and populations that affect it. Preserve them on arrival.
+
+- **D14, worn paths (2026-12-24), refines world.12; promoted to case 1450.** Mark: "Let repeated traffic wear paths where the ground permits, and let them fade. Deliberately improved roads still require work."
+
+  Links: area World generation · draws on 1450, world.7, world.12 · plans isometer-landscape, sim · summary Passage can wear a recoverable trail. Deliberate road improvements take work.
 
 ## Which architecture to build
 
@@ -143,6 +151,14 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-25.** All 15 existing mesh bake tests passed, including [palette and silhouette, layer composition and round trips](../shared/isometer/crates/isometer-mesh/src/bake/tests.rs). The palette control preserves an existing silhouette. This does not establish a shared grammar for making new shapes.
+
+- **2026-12-24.** [Isometer passage fit](../shared/isometer/crates/isometer-space/src/places/route.rs) checks width, height, step and wading and uses passage cost. The 23 tests under [places](../shared/isometer/crates/isometer-space/src/places/mod.rs) passed, including local rederivation after edits and a cliff blocking travel. Routing over passages alone does not identify every contacted surface.
+
+- **2026-12-24.** The [table house](../crates/isocosm-core/src/table_map/pieces.rs) steps each roof layer in from both sides. The roof shape is decided before the [appearance recipe](../shared/isometer/crates/isometer-mesh/src/bake/recipe.rs) can choose layers and colours.
+
+- **2026-12-24.** The [mesh recipe](../shared/isometer/crates/isometer-mesh/src/bake/recipe.rs) carries layers, a palette and clips. [Glyph anchors](../shared/isometer/src/anchors.rs) and [spatial glyphs](../shared/isometer/src/glyphs.rs) already supply placement and three stroke choices. Those are distinct from the proposed material rules and illustrated surface cache. The scale calculation in A uses [Mill Ford](../shared/cosmograph/datasheets/quickstart/mill-ford.toml)'s base unit and plot width.
 
 - **2026-12-22 · Connectivity and flow cost different things.** The
   [regional comparison](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#incremental-connectivity-and-timed-transfers)
@@ -450,6 +466,58 @@ through sleep, save and reopen. An aborted edit must change none of them.
 Measure tiles relabelled, graph edges revisited and real recipients
 separately. A fresh world flood per shovel stroke fails the cost test.
 
+#### Traffic and worn paths
+
+**Case 1450.** Repeated passage can wear a path on susceptible ground
+and disuse can let it fade. Improvement still takes work. A road known by
+a traveller, a right to cross, a worn strip and a constructed surface are
+different things. [Settlement growth](../mesocosm/design_docs/2026-10-28_sim_plan.md#recursive-settlement-growth)
+reads their effects separately.
+
+**Reading, not ruled.** Isometer identifies the actual supporting surface
+and the strip in contact with the mover. Key it by source feature, face or
+ground patch and local interval, with the revision used to locate it.
+Distinguish a bridge deck from the bank below. Cosmograph owns passage
+counts, load, elapsed time, material response and recovery. Charge a
+crossing once, only as far as travelled. Queries, rejected proposals, a
+remembered course and a camera following a journey contribute nothing.
+
+A proposed update per patch and simulation interval, in pack units:
+
+```text
+exposure = sum(actual contacts × load factor × share on patch) / patch area
+response = surface rule(material, moisture, cover, condition, exposure, elapsed)
+return   = new condition, visible trace, change in travel cost, affected stocks
+```
+
+Split a contact across patches by area once. In a coarse passage use
+committed flow on the actual corridor, not the volume predicted by a planner.
+If alternatives remain geographically unresolved, retain only the supported
+reach totals until the allocation matters; resolve before any path-specific
+consequence. Carry the time and surface evidence needed for recovery.
+Refinement replaces an aggregate by its shares and never replays a second
+set of contacts. A group that only knows two site names cannot wear a
+precise diagonal across a farm. Use the [settlement clocks](2026-12-24_daily_settlement_plan.md)
+and the same dated changes for a region that nobody visits.
+
+Let firm ground become easier to cross, saturated ground turn to ruts or
+a rock face show little change, according to the material rule. Record
+cover loss, soil displacement or an actual height change through the
+owning processes and [edit accounting](#regional-geography-and-voxel-edits).
+A visual trace by itself cannot remove stock or change clearance. Apply
+simultaneous contributions together. Publish changed travel costs even
+where connectivity stays the same. Bound recovery by the current conditions;
+a lost topsoil layer cannot simply appear as a timer expires. A path can
+fade while an embankment or grant of passage remains.
+
+**Done when** repeated travel and a control that only queries the same
+route diverge on susceptible ground. Compare dry, wet and resistant patches,
+the deck and bank, a journey cut short, two equal destinations by different
+routes and an idle season. Preserve contact totals, surface condition,
+stocks and travel choices across border splits, off-screen travel, changes
+of detail, save and replay. Check a cheaper but still impassable path and
+a faded trail with a surviving right to cross.
+
 ### Exchange and presentation
 
 **Voxel exchange (16, reading not ruled).** Keep the region addressed
@@ -527,6 +595,154 @@ switch looks and back with identical native state, selected IDs and
 interaction. Compare live and baked views at all four facings under the
 same light. Catch a stale sprite after a palette edit, a double transfer
 curve and a surface pattern that swims during a one-pixel pan.
+
+#### Procedural appearance
+
+**Reading, not ruled.** Generate a view of the *particular* place that was
+made. Its skyline, gaps, crossings and large masses come from geography,
+growth and [settlement](../mesocosm/design_docs/2026-10-28_sim_plan.md#settlement-and-manufactured-form).
+A scene look can change how those read. It cannot move a building or
+plant an unrecorded tree to improve a composition. Use one grammar of
+visible features for bodies, terrain, loose objects and works.
+
+**Proposed input.** From the authorized view take a source and revision,
+material, exposed face or part, local frame and extent, disclosed neighbours,
+make, age or condition where known, and stable variation key. Resolve the
+shape, material, finish, style, wear, variation and explicit overrides in
+[the existing order](doctrine.md#vtt-7-a-look-is-derived-in-layers). A display
+pack can reinterpret a join, not invent the join's structural effect. Give
+each rule a domain, required facts, geometric operator or surface pattern,
+physical spacing and variation bounds, maximum relief, colour/value ramp,
+projected-size range, cost and coarser substitute.
+
+| Source | Shape at distance | Form nearby | Surface at inspection |
+| --- | --- | --- | --- |
+| Rock, earth and cuts | Ridge, scarp, terrace, talus apron and breaks in slope | Intersect the exposed face with the same bedding planes on both sides of a page; break faces along recorded contacts | Layer bands, chipped edges, bedding grain and damp margins. Expose the section through a new cut. |
+| Water and banks | Connected reach, floodplain and shoreline | Follow the wetted edge, bars, banks and obstructions at the current level | Directional glints, foam at actual drops, stains where recorded. Do not infer a flowing stream from blue material. |
+| Living cover | Distinct stands, glades, canopy heights and edges from E | Trunks, branch order, crown lobes and gaps from the held growth or patch description | Organ clusters follow shoot frames and exposure. Thin by persistent priority while retaining aggregate cover. |
+| Built work | Roof profile and pitch, yards, street gaps, bridge spans and towers | Expose bays, eaves, ridges, openings, framing and patched sections from [the construction](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#from-a-design-to-occupied-space) | Lay courses from the wall datum, boards along grain and shingles down the pitch. End courses at openings, continue over page boundaries and distinguish replacements by actual make. |
+| Bodies and goods | Pose, outline and carried masses | Attached panels, limbs, fastenings and moving joints | Grain, seams, markings and wear follow the part through motion, detachment and rebaking. |
+
+**Keep variation correlated.** Choose a range of stone and soil responses
+per geological source, a construction vocabulary per tradition and a
+compatible family of crowns per lineage. Vary a particular face, piece or
+shoot inside those bounds. For masonry, measure height above the wall datum,
+divide by the chosen course height and offset joints by course. Derive a
+block's tint from wall, course and position in that course. Clip its visible
+face where a window was cut without restarting the bond on the far jamb.
+For strata, intersect the underlying geological surface instead: a course
+follows the wall, a bed of rock continues across unrelated cuts. If the
+relevant datum is unknown use the base response.
+
+**Composition at each scale.** Give a region related material ramps and large
+light and dark groups. Within them vary the rhythm of edges and the balance
+of open and occupied ground according to local use and growth. Keep windows,
+paths and water legible by value before adding hue variation. Allocate fine
+contrast to boundaries, joins and accents rather than every face. Review
+silhouette, flat values and lit colour separately. A poor silhouette in every
+lighting condition is a question for the source grammar; random surface
+noise will not fix repeated boxes.
+
+**Reading a generated shell (1446 to 1448).** The
+[family](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#building-shell-growth)
+owns the actual silhouette. **Reading, not ruled.** Keep its named masses,
+bays, roof edges, through cuts and material boundaries addressable in the
+realization. Isometer can return projected outlines and intervals from
+specified directions at a fixed scale for design review. Do not depend
+on the active viewer, camera or display pack to choose world geometry.
+
+Compare a straight run, return and court with identical finishes. Hold the
+footprint fixed and exchange high and low roof joins. Hold the masses fixed
+and exchange regular, paired and interrupted openings. In silhouette check
+the dominant ridge, subordinate steps and visible gaps. At flat values
+check whether the accent survives the neighbouring run. At street distance
+check that paired openings remain pairs where pixels permit. At smaller
+sizes combine marks by bay or run, preserving the larger breaks. Inspect
+both the whole group and each approach. A court can be occluded from one
+side without being filled in the construction.
+
+**Done when** a failure can be located: a lost gap in occupied spans is a fit
+failure; a gap lost only by a coarse mesh belongs to simplification; contrast
+lost only with a finish belongs to that look. Compare the same revision
+before and after an extension, rotating the view and changing the look.
+Check stable part correspondence and unchanged physical dimensions across
+views. Include broken controls for a roof crossing a window, repeat marks
+sliding after a repair and a false doorway painted over a blank wall.
+
+**Realization.** Generate stable feature positions in terrain coordinates or
+a moving part's frame. Clip against exposure, actual openings and the view's
+disclosure mask before baking or aggregating. One owner emits a boundary
+feature. Use solid geometry for anything affecting clearance, collision,
+support or actual cover; route that change through the world. Bound visual
+relief by the nearest opening and the declared envelope. Give visible detail
+its source's pick and depth treatment under D. A discarded twig never removes
+a trunk from a movement query.
+
+Reduce the same features by projected footprint. Merge close bands into
+coverage and mean material response, preserve voids and the dominant outline,
+then quantize. Use C's budgets and Presentation 2's hysteresis. Under pressure
+drop fine variation before the large planes. A far bake depends on the source
+revisions it reduced, the look and the disclosure under which it was made.
+A camera pan may change sampling but not where a course begins.
+
+**Isometer and Netrender.** Isometer owns geometry, depth, occlusion, cuts,
+anchors and world picks. Netrender can draw lettering, linework, heraldry,
+patterns and illustrated marks into reusable transparent surfaces. Key them
+by admitted artwork, resolved look, size class and any disclosed content.
+Bind an in-world sign to its face and depth; place a map label in the map
+layer. Neither a texture nor an annotation adds a world object. A missing
+surface falls back to the underlying material or a permitted plain mark.
+
+**A tradition in several crafts (1452 to 1457).** [S5](../mesocosm/design_docs/2026-10-28_sim_plan.md#faction-and-polity-aesthetics)
+distinguishes a custom, an adopted device and an observer's recognition.
+[F6](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#translating-a-tradition-across-crafts)
+binds a pattern to parts in the work. **Reading, not ruled.** Give
+Isometer the realized parts, material and finish, occurrence anchors,
+local frames and field divisions. A profile that changes a silhouette
+belongs to geometry. A painted border follows a surface, a seam follows
+the posed garment and an engraved figure can be partly worn away. Use
+the corresponding revision of the realized mark, not the issuer's current
+preferred design. Apply cuts, wear, lighting and occlusion to it there.
+
+A clasp made to an authorized simplified pattern is different from a
+shield reduced to a handful of pixels by the camera. The former is a
+choice in the world. The latter is a projection. At distance retain the
+large divisions as sampling permits. Never substitute a legible emblem
+or reveal a faction from private provenance. A map key or an inspector's
+close view obeys its own disclosure. Recolouring the view cannot authorize
+a use, teach the method or repair a missing figure.
+
+**Done when** gate roofs, shoulder panels, guard ends and shield figures
+can show one relation through different parts. Compare a change of profile
+with a change of palette at fixed camera and pose. Cover the badge, remove
+colour, pose the coat, chip one figure and compare live, cached, cut and
+distant views. A forged device can look identical to an authorized one.
+Varying hidden provenance alone must leave the visible work unchanged.
+
+**Landmarks on the map or minimap (1442).** A 75-cell-wide mill at 10.16 cm
+per cell spans 7.62 m, about nine pixels at 116 pixels per 100 m. Keep the
+physical scene to scale. Use a recognizable enlarged drawing on the map or
+minimap at the disclosed location. This is a projection of the same world,
+not another map for building.
+
+**Reading, not ruled.** Derive the mark from a permitted silhouette, roof
+profile or other identifying feature. Keep the world anchor, graphic bounds
+and physical extent separate. Resolve competing marks by grouping or
+decluttering, preserving anchors. Selecting the mark locates its subject;
+ranging, firing and navigation use the actual geometry. A remembered place
+uses only remembered features. Check crowded marks, a hidden alteration,
+a changed landmark after rediscovery and the return to a near view.
+
+**Done when** review sheets from a fixed, varied seed set show the same
+places at regional, site, street, interior and hand scales in all principal
+facings. Include sparse country, dense settlement, cut rock, water, a mixed
+canopy and a repaired ruin. Compare unlit silhouettes, value groups and
+finished frames. Check an identical source after changing only style, then
+change the source with style held fixed. Cross a page seam, open a roof,
+replace a beam, drain a reach, prune a crown and revoke knowledge. Compare
+cold and cached draws. Reject swimming patterns, plugged openings, phantom
+stock, stale shadows or marks that disclose the withdrawn feature. Report
+cost by feature family and size class against C's configured limits.
 
 ### B. Generate, play in and reopen a 2³⁰-cell world
 
@@ -1138,6 +1354,14 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-25.** Added comparison conditions for related silhouettes, surface marks, simplified devices and distance. No change to the renderer.
+
+- **2026-12-24.** Added the proposed contact, recovery and cost contract for case 1450. Existing routing tests do not verify wear.
+
+- **2026-12-24.** Added controlled comparisons of massing, rhythm and finish to §A. This specifies checks, not an Isometer rendering result.
+
+- **2026-12-24.** Specified §A's proposed visual rules from landscape masses to surface grain, their inputs, rendering responsibilities and comparison views. Applied case 1442 to landmark drawings. These are not render results.
 
 - **2026-12-22.** The shared geography contract distinguishes geometric
   access for each process from the stocks and timing Cosmograph owns.

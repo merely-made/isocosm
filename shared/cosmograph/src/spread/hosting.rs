@@ -14,7 +14,7 @@ const SOIL: &str = "world:soil";
 
 type Taken = (Key, u64, Vec<(PartId, u64)>);
 
-pub(super) fn share(held: u64, [n, d]: [u32; 2]) -> u64 {
+pub(crate) fn share(held: u64, [n, d]: [u32; 2]) -> u64 {
     if n == 0 {
         return 0;
     }
@@ -175,6 +175,16 @@ fn holders(host: Id, n: u64, parts: &[(PartId, u64)]) -> Vec<(Holder, u64)> {
     }
 }
 
+fn asleep(state: &State, at: Substrate) -> bool {
+    let settled = &state.settled;
+    !settled.is_empty()
+        && match at {
+            Substrate::Site(site) => settled.contains(&site),
+            Substrate::Host(host) => state.population.get(host).and_then(|e| e.resident_site()).is_some_and(|s| settled.contains(&s)),
+            Substrate::Place(_) => false,
+        }
+}
+
 pub(crate) fn turn(state: &mut State, rules: &Rules, hosting: &Hosting) -> Result<Vec<Kinded>> {
     let mut turn = Turn { rules, hosting, moves: Vec::new() };
     let mut stocks: Vec<(Key, Substrate)> = transport::stocks(state).into_iter()
@@ -182,6 +192,9 @@ pub(crate) fn turn(state: &mut State, rules: &Rules, hosting: &Hosting) -> Resul
         .map(|(at, identity)| (identity.key(), at)).collect();
     stocks.sort();
     for (key, at) in stocks {
+        if asleep(state, at) {
+            continue;
+        }
         let m = held_at(state, at, &key);
         let traits = state.lineages.get(&key).map(|l| l.traits.clone()).unwrap_or_default();
         if m == 0 {
@@ -217,8 +230,15 @@ pub(crate) fn turn(state: &mut State, rules: &Rules, hosting: &Hosting) -> Resul
 impl Simulation {
     pub(crate) fn next_turn(&self) -> Option<Tick> {
         let period = self.genesis.rules.hosting.as_ref()?.period;
-        transport::stocks(&self.state).iter().any(|(_, identity)| matches!(identity, Identity::Surface(_)))
-            .then(|| (self.state.tick / period + 1).checked_mul(period)).flatten()
+        let s = &self.state;
+        let surface: Vec<Key> = s.spreads.identities.iter()
+            .filter(|identity| matches!(identity, Identity::Surface(_))).map(|identity| identity.key().clone()).collect();
+        let stocked = |ledger: &crate::schema::Ledger| surface.iter().any(|key| ledger.get(key).is_some_and(|n| *n != 0));
+        let turns = !surface.is_empty()
+            && (s.sites.iter().any(|(site, held)| !s.settled.contains(site) && stocked(&held.accounts))
+                || s.spreads.places.iter().any(|place| stocked(&place.accounts))
+                || s.population.groups.values().any(|g| stocked(&g.entity.accounts) && !self.settles(&g.entity)));
+        turns.then(|| (s.tick / period + 1).checked_mul(period)).flatten()
     }
 
     pub(crate) fn take_turn(&mut self, tick: Tick) -> Result<()> {

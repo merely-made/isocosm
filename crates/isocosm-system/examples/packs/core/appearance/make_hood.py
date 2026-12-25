@@ -2,6 +2,7 @@ import os
 import struct
 
 CLOTH = 9 + 1
+SIZE = (10, 24, 8)
 
 FILLS = [
     (2, 8, 22, 24, 2, 7),
@@ -29,10 +30,11 @@ def chunk(name, content, children=b""):
 
 def write(path):
     cells = voxels()
-    size = struct.pack("<iii", 10, 8, 24)
+    wide, high, deep = SIZE
+    size = struct.pack("<iii", wide, deep, high)
     body = struct.pack("<i", len(cells))
     for (x, y, z), slot in sorted(cells.items()):
-        body += struct.pack("<BBBB", x, z, y, slot)
+        body += struct.pack("<BBBB", x, deep - 1 - z, y, slot)
     palette = [(0x4a, 0x5a, 0x3a, 0xff)] * 256
     rgba = b"".join(struct.pack("<BBBB", *c) for c in palette)
     children = chunk(b"SIZE", size) + chunk(b"XYZI", body) + chunk(b"RGBA", rgba)

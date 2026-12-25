@@ -59,6 +59,14 @@ fn click(endpoint: &mut VttEndpoint, card: &str, action: &str) {
         "{card} {action}"
     );
 }
+fn send(endpoint: &mut VttEndpoint, card: &str, action: &str, input: serde_json::Value) -> IntentResult {
+    let mut call = request(endpoint, SHEETS, card, action);
+    call.payload = isocosm_native::vtt_payload(action, input.to_string().as_bytes()).unwrap();
+    endpoint.invoke(call).unwrap()
+}
+fn fill(endpoint: &mut VttEndpoint, card: &str, action: &str, input: serde_json::Value) {
+    assert_eq!(send(endpoint, card, action, input), IntentResult::Accepted, "{card} {action}");
+}
 fn state(host: &FamilyHost) -> State {
     host.read(|_, sections| State::read(sections).unwrap().unwrap())
         .unwrap()
@@ -66,12 +74,19 @@ fn state(host: &FamilyHost) -> State {
 fn cast_setup(endpoint: &mut VttEndpoint, body: u64) -> String {
     let sheet = format!("sheet:{body}");
     click(endpoint, &sheet, "vtt.sheet-create");
-    click(endpoint, &sheet, "vtt.sheet-learn");
-    click(endpoint, &sheet, "vtt.sheet-give-longsword");
+    fill(endpoint, &sheet, "vtt.sheet-teach", serde_json::json!({"spell": "magic-weapon"}));
+    fill(endpoint, &sheet, "vtt.sheet-item", serde_json::json!({"item": "longsword"}));
     let weapon = format!("weapon:{body}:ruleset:weapon:1");
     click(endpoint, &weapon, "vtt.weapon-equip");
-    click(endpoint, &format!("slots:{body}:2"), "vtt.slot-2-1");
+    fill(endpoint, &sheet, "vtt.sheet-edit", serde_json::json!({"slot_2": 1}));
     weapon
+}
+
+fn cast_setup_unwielded(endpoint: &mut VttEndpoint, sheet: &str) {
+    click(endpoint, sheet, "vtt.sheet-create");
+    fill(endpoint, sheet, "vtt.sheet-teach", serde_json::json!({"spell": "magic-weapon"}));
+    fill(endpoint, sheet, "vtt.sheet-item", serde_json::json!({"item": "longsword"}));
+    fill(endpoint, sheet, "vtt.sheet-edit", serde_json::json!({"slot_2": 1}));
 }
 
 #[test]
@@ -122,7 +137,7 @@ fn casting_attack_concentration_save_and_family_replay_use_one_authority() {
         &format!("vtt.weapon-rule-attack-{}", bodies[1]),
     );
     let attack = state(&host).log.last().unwrap().clone();
-    assert!(attack.note.contains("DM reach ruling"));
+    assert!(attack.note.contains("GM reach ruling"));
     assert_eq!(
         attack.rolls[0].total,
         i32::from(attack.rolls[0].dice[0]) + 3
@@ -132,11 +147,7 @@ fn casting_attack_concentration_save_and_family_replay_use_one_authority() {
         if !effects::weapon(&current.map(), item).unwrap().magical {
             break;
         }
-        click(
-            &mut endpoint,
-            &format!("sheet:{}", bodies[0]),
-            "vtt.sheet-damage-1",
-        );
+        fill(&mut endpoint, &format!("sheet:{}", bodies[0]), "vtt.hurt", serde_json::json!({"amount": 1}));
     }
     let current = state(&host);
     assert!(!effects::weapon(&current.map(), item).unwrap().magical);
@@ -192,16 +203,8 @@ fn native_time_expires_the_spell_and_refusals_publish_no_prefix() {
     let weapon = cast_setup(&mut endpoint, bodies[0]);
     click(&mut endpoint, &weapon, "vtt.weapon-cast-2");
     let before = (host.sequence(), host.world().save().unwrap(), state(&host));
-    let bad = request(
-        &mut endpoint,
-        SHEETS,
-        &format!("sheet:{}", bodies[0]),
-        "vtt.sheet-damage-0",
-    );
-    assert!(matches!(
-        endpoint.invoke(bad).unwrap(),
-        IntentResult::Rejected { .. }
-    ));
+    let bad = send(&mut endpoint, &format!("sheet:{}", bodies[0]), "vtt.hurt", serde_json::json!({"amount": 0}));
+    assert!(matches!(bad, IntentResult::Rejected { .. }));
     assert_eq!(
         (host.sequence(), host.world().save().unwrap(), state(&host)),
         before
@@ -259,24 +262,14 @@ fn a_player_can_cast_but_cannot_grant_slots_edit_sheets_or_override_reach() {
     let host = FamilyHost::new(SessionId([74; 16]), world).unwrap();
     let mut dm_endpoint = VttEndpoint::open(host.world(), dm, Seat::Dm).unwrap();
     let sheet = format!("sheet:{}", bodies[1]);
-    for action in ["vtt.sheet-create", "vtt.sheet-learn", "vtt.sheet-give-longsword"] {
-        click(&mut dm_endpoint, &sheet, action);
-    }
-    click(&mut dm_endpoint, &format!("slots:{}:2", bodies[1]), "vtt.slot-2-1");
+    cast_setup_unwielded(&mut dm_endpoint, &sheet);
     let weapon = format!("weapon:{}:ruleset:weapon:1", bodies[1]);
     let mut endpoint = VttEndpoint::open(host.world(), player, Seat::Player).unwrap();
     click(&mut endpoint, &weapon, "vtt.weapon-equip");
     let before = host.world().save().unwrap();
-    let edit = request(
-        &mut endpoint,
-        SHEETS,
-        &format!("sheet:{}", bodies[1]),
-        "vtt.sheet-learn",
-    );
-    assert!(matches!(
-        endpoint.invoke(edit).unwrap(),
-        IntentResult::Rejected { .. }
-    ));
+    let edit = send(&mut endpoint, &format!("sheet:{}", bodies[1]), "vtt.sheet-teach",
+        serde_json::json!({"spell": "magic-weapon"}));
+    assert!(matches!(edit, IntentResult::Rejected { .. }));
     assert_eq!(host.world().save().unwrap(), before);
     click(&mut endpoint, &weapon, "vtt.weapon-cast-2");
     let current = state(&host);
@@ -397,7 +390,7 @@ fn measured_attacks_read_paid_native_poses_and_share_the_terrain_cache() {
             .last()
             .unwrap()
             .note
-            .contains("native root reach")
+            .contains("feet away")
     );
     if span > 1 {
         let mut calibrate = request(

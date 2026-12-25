@@ -3,8 +3,10 @@ use std::hash::{Hash, Hasher};
 
 use isometer_mesh::bake::Palette;
 use isometer_mesh::voxel::{Rgb, Voxels};
-use isocosm_core::TokenAppearance;
-use isometer_core::{Style, StyleTable};
+use isocosm_core::Look;
+#[cfg(test)]
+use isometer_core::Style;
+use isometer_core::StyleTable;
 use serde::Deserialize;
 
 mod creator;
@@ -12,11 +14,14 @@ mod items;
 #[cfg(test)]
 mod tests;
 
-pub use creator::{Bakes, LookDraft, bake_facing_of};
-pub use items::ItemLook;
+pub(crate) use creator::{Bakes, LookDraft};
+pub(crate) use items::ItemLook;
 use items::ItemTables;
 
-pub const PROP_CLASS: &str = "prop-";
+pub(crate) const PROP_CLASS: &str = "prop-";
+pub(crate) const LOOK_TAG: &str = "look:";
+pub(crate) const LOOKS: [&str; 8] =
+    ["traveler", "hero", "knight", "scavenger", "goblin", "orc", "skeleton", "wolf"];
 
 const CORE: &str = include_str!("../../isocosm-system/examples/packs/core/appearance.toml");
 
@@ -27,61 +32,30 @@ const CORE_FILES: &[(&str, &[u8])] = &[(
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Swatch {
-    pub index: u8,
-    pub label: String,
+pub(crate) struct Swatch {
+    pub(crate) index: u8,
+    pub(crate) label: String,
     #[serde(deserialize_with = "colours::deserialize")]
-    pub colours: Vec<Rgb>,
+    pub(crate) colours: Vec<Rgb>,
 }
 
 #[derive(Clone, Debug)]
-pub struct Resolved {
-    pub voxels: Voxels,
-    pub palette: Palette,
-    pub key: u64,
+pub(crate) struct Resolved {
+    pub(crate) voxels: Voxels,
+    pub(crate) palette: Palette,
+    pub(crate) key: u64,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
-pub struct LookInput {
-    pub sprite: String,
-    pub appearance: Option<TokenAppearance>,
-    pub items: Vec<ItemLook>,
+pub(crate) struct LookInput {
+    pub(crate) sprite: String,
+    pub(crate) appearance: Option<Look>,
+    pub(crate) items: Vec<ItemLook>,
 }
 
-impl LookInput {
-    pub fn class(sprite: &str) -> Self {
-        Self {
-            sprite: sprite.to_owned(),
-            ..Self::default()
-        }
-    }
-
-    pub fn of(ui: &crate::state::UiState, token: &isocosm_core::Token) -> Self {
-        let items = ui
-            .inventories
-            .get(&token.id)
-            .map(|inventory| {
-                inventory
-                    .equipped
-                    .iter()
-                    .filter_map(|(slot, id)| Some(ItemLook::of(inventory.items.get(id)?, *slot)))
-                    .collect()
-            })
-            .unwrap_or_default();
-        Self {
-            sprite: token.sprite.clone(),
-            appearance: ui.map.appearances.get(&token.id).cloned(),
-            items,
-        }
-    }
-
-    pub fn is_bare(&self) -> bool {
-        self.appearance.is_none() && self.items.is_empty()
-    }
-}
 
 #[derive(Clone, Debug, Default)]
-struct LayerSource {
+pub(crate) struct LayerSource {
     fills: Vec<[i32; 7]>,
     points: Vec<[i32; 4]>,
     loaded: Option<Voxels>,
@@ -268,23 +242,20 @@ impl Library {
         Ok(())
     }
 
-    pub fn skin_rules(&self) -> isometer::SkinRules {
-        isometer::SkinRules { matter: self.matter.clone(), ..isometer::SkinRules::default() }
-    }
-
-    pub fn fingerprint(&self) -> u64 {
+    pub(crate) fn fingerprint(&self) -> u64 {
         self.fingerprint
     }
 
-    pub fn slots(&self) -> &[String] {
+    pub(crate) fn slots(&self) -> &[String] {
         &self.slots
     }
 
-    pub fn classes(&self) -> impl Iterator<Item = &str> {
+    pub(crate) fn classes(&self) -> impl Iterator<Item = &str> {
         self.classes.keys().map(String::as_str)
     }
 
-    pub fn style(&self, sprite: &str) -> Style {
+    #[cfg(test)]
+    pub(crate) fn style(&self, sprite: &str) -> Style {
         self.classes
             .get(sprite)
             .and_then(|class| class.style.as_deref())
@@ -292,22 +263,18 @@ impl Library {
             .unwrap_or_default()
     }
 
-    pub fn has_class(&self, sprite: &str) -> bool {
-        self.classes.contains_key(sprite)
-    }
-
-    pub fn choices(&self, slot: &str) -> &[String] {
+    pub(crate) fn choices(&self, slot: &str) -> &[String] {
         self.choices.get(slot).map(Vec::as_slice).unwrap_or(&[])
     }
 
-    pub fn swatches(&self) -> &[Swatch] {
+    pub(crate) fn swatches(&self) -> &[Swatch] {
         &self.swatches
     }
 
-    pub fn slot_layer<'a>(
+    pub(crate) fn slot_layer<'a>(
         &'a self,
         sprite: &str,
-        overrides: Option<&'a TokenAppearance>,
+        overrides: Option<&'a Look>,
         slot: &str,
     ) -> Option<&'a str> {
         overrides
@@ -316,7 +283,7 @@ impl Library {
             .map(String::as_str)
     }
 
-    pub fn colour(&self, sprite: &str, overrides: Option<&TokenAppearance>, index: u8) -> Option<Rgb> {
+    pub(crate) fn colour(&self, sprite: &str, overrides: Option<&Look>, index: u8) -> Option<Rgb> {
         if let Some(colour) = overrides.and_then(|look| look.palette.get(&index)) {
             return Some(*colour);
         }
@@ -324,10 +291,44 @@ impl Library {
         self.palette(&class.palette, 0).ok()?.get(index as usize).copied()
     }
 
-    pub fn resolve(
+    pub(crate) fn looks(&self) -> Vec<&str> {
+        let bound = |look: &&str| self.classes.contains_key(*look);
+        let more = self.classes().filter(|class| {
+            !class.starts_with(PROP_CLASS) && !LOOKS.contains(class)
+        });
+        LOOKS.iter().copied().filter(bound).chain(more).collect()
+    }
+
+    pub(crate) fn person(&self, tags: &[String], appearance: Option<&Look>) -> LookInput {
+        let named = tags.iter().filter_map(|tag| tag.strip_prefix(LOOK_TAG));
+        let class = named.filter(|look| self.classes.contains_key(*look)).next();
+        self.worn(class.unwrap_or(LOOKS[0]), appearance)
+    }
+
+    pub(crate) fn worn(&self, sprite: &str, appearance: Option<&Look>) -> LookInput {
+        let known = |slot: &String, layer: &String| {
+            self.slots.contains(slot) && (layer.is_empty() || self.layers.contains_key(layer))
+        };
+        let fitted = appearance.map(|held| Look {
+            layers: held
+                .layers
+                .iter()
+                .filter(|(slot, layer)| known(slot, layer))
+                .map(|(slot, layer)| (slot.clone(), layer.clone()))
+                .collect(),
+            palette: held.palette.clone(),
+        });
+        LookInput {
+            sprite: sprite.to_owned(),
+            appearance: fitted.filter(|held| !held.is_empty()),
+            items: Vec::new(),
+        }
+    }
+
+    pub(crate) fn resolve(
         &self,
         sprite: &str,
-        overrides: Option<&TokenAppearance>,
+        overrides: Option<&Look>,
         items: &[ItemLook],
     ) -> Result<Resolved, String> {
         let class = self
@@ -465,7 +466,7 @@ fn load_layer(path: &str, bytes: &[u8]) -> Result<Voxels, String> {
     Ok(voxels)
 }
 
-pub fn parse_colour(text: &str) -> Result<Rgb, String> {
+pub(crate) fn parse_colour(text: &str) -> Result<Rgb, String> {
     let hex = text.strip_prefix('#').unwrap_or(text);
     let channel = |i: usize| {
         hex.get(i..i + 2)
@@ -478,7 +479,7 @@ pub fn parse_colour(text: &str) -> Result<Rgb, String> {
     Ok([channel(0)?, channel(2)?, channel(4)?])
 }
 
-pub fn colour_hex([r, g, b]: Rgb) -> String {
+pub(crate) fn colour_hex([r, g, b]: Rgb) -> String {
     format!("#{r:02x}{g:02x}{b:02x}")
 }
 
@@ -486,7 +487,7 @@ mod colours {
     use super::*;
     use serde::Deserializer;
 
-    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<Rgb>, D::Error> {
+    pub(crate) fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<Rgb>, D::Error> {
         let texts = Vec::<String>::deserialize(d)?;
         texts
             .iter()

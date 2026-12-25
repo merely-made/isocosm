@@ -31,7 +31,7 @@ fn founded(world: &World) {
         storylets: draft.world.storylets, rewards: vec![], starting_map: draft.starting_map,
         final_storylet: draft.final_storylet, table: TableMetadata::default(), edition: "pf2e-srd".into() };
     let bytes = serde_json::to_vec(&serde_json::json!({"content": content, "origin": null})).unwrap();
-    world.put_section("isocosm-native:campaign", bytes).unwrap();
+    world.put_section(isocosm_native::founding::CAMPAIGN_SECTION, bytes).unwrap();
 }
 
 fn click(endpoint: &mut VttEndpoint, projection: &str, card: &str, intent: &str, payload: &[u8]) -> IntentResult {
@@ -39,7 +39,7 @@ fn click(endpoint: &mut VttEndpoint, projection: &str, card: &str, intent: &str,
     let snap = endpoint.snapshot(offer.request).unwrap();
     let target = snap.scene.active_items_in_order().into_iter()
         .find(|(_, item)| snap.scene.tables.sources[item.source.0 as usize].as_ref().unwrap().id == card)
-        .unwrap().0;
+        .unwrap_or_else(|| panic!("no card {card} for {intent}")).0;
     endpoint.invoke(IntentInvocation { session: snap.session, target, observed_epoch: snap.scene.epoch,
         observed_revision: snap.scene.revision, intent: intent.into(), payload: payload_cbor(payload) }).unwrap()
 }
@@ -100,13 +100,13 @@ fn stride_carries_the_native_move_ruled_then_measured() {
         assert_eq!(click(endpoint, SHEETS, &card, "vtt.draft-finish", &[]), IntentResult::Accepted);
     }
     let (site_card, board, start, _) = boards(&mut gm).pop().unwrap();
-    assert!(start.iter().any(|id| id == "vtt.pf2e-start-encounter"));
-    assert_ne!(click(&mut seat, TABLE, &site_card, "vtt.pf2e-start-encounter", &[]), IntentResult::Accepted);
-    assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.pf2e-start-encounter", &[]), IntentResult::Accepted);
+    assert!(start.iter().any(|id| id == "vtt.encounter-start"));
+    assert_ne!(click(&mut seat, TABLE, &site_card, "vtt.encounter-start", &[]), IntentResult::Accepted);
+    assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.encounter-start", &[]), IntentResult::Accepted);
     assert!(state(&host).encounter.is_none());
-    assert_eq!(click(&mut gm, TABLE, &format!("pf2e-encounter-roster:{}", board.site), "vtt.pf2e-confirm-encounter", &[]), IntentResult::Accepted);
+    assert_eq!(click(&mut gm, TABLE, &format!("encounter-roster:{}", board.site), "vtt.encounter-confirm", &[]), IntentResult::Accepted);
     if state(&host).encounter.unwrap().current().unwrap().token == characters[0] as u32 {
-        assert_eq!(click(&mut seat, TABLE, &site_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+        assert_eq!(click(&mut seat, TABLE, &site_card, "vtt.end-turn", &[]), IntentResult::Accepted);
     }
     let gm_card = format!("sheet:{}", characters[1]);
     let before = at(&host, characters[1]);
@@ -114,11 +114,11 @@ fn stride_carries_the_native_move_ruled_then_measured() {
     assert_ne!(at(&host, characters[1]), before, "the native position moved");
     assert_eq!(state(&host).encounter.unwrap().current().unwrap().actions, 2);
     assert!(state(&host).log.last().unwrap().note.contains("GM ruled the move within Speed"));
-    assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+    assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.end-turn", &[]), IntentResult::Accepted);
     assert_eq!(click(&mut gm, AUTHORING, "ruleset-scale", "vtt.ruleset-scale", br#"{"cells_per_square":4}"#),
         IntentResult::Accepted);
     if state(&host).encounter.unwrap().current().unwrap().token != characters[0] as u32 {
-        assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+        assert_eq!(click(&mut gm, TABLE, &site_card, "vtt.end-turn", &[]), IntentResult::Accepted);
     }
     let before = at(&host, characters[0]);
     let (card, board, offers, values) = boards(&mut seat).pop().unwrap();
@@ -132,10 +132,10 @@ fn stride_carries_the_native_move_ruled_then_measured() {
     assert_eq!(distance(destination.at), 20);
     let stride = destination.stride.as_deref().unwrap();
     assert!(offers.iter().any(|offered| offered == stride));
-    assert!(offers.iter().any(|id| id == "vtt.pf2e-end-turn"));
+    assert!(offers.iter().any(|id| id == "vtt.end-turn"));
     let (_, gm_board, gm_offers, _) = boards(&mut gm).pop().unwrap();
     assert!(gm_board.cells.iter().all(|cell| cell.stride.is_none()) && !gm_offers.iter().any(|id| id == stride));
-    assert_ne!(click(&mut gm, TABLE, &card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+    assert!(gm_offers.iter().any(|id| id == "vtt.end-turn"), "a GM may pass an absent player's turn");
     assert_ne!(click(&mut gm, TABLE, &card, stride, &[]), IntentResult::Accepted);
     assert_eq!(at(&host, characters[0]), before);
     assert_eq!(click(&mut seat, TABLE, &card, stride, &[]), IntentResult::Accepted);

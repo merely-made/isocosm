@@ -10,7 +10,7 @@ impl Witness {
     pub(super) fn validate(&self, session: &Session, record: &Record) -> Result<(), String> {
         let entry = session.entries.iter().find(|e| e.id == self.entry).ok_or("pack witness entry is absent")?;
         let Command::Assert(Assertion::History(line)) = &entry.command else {
-            return Err("pack witness is not an accepted native history record".into());
+            return Err("pack witness is not an accepted history record".into());
         };
         let event = session.sim.state().events.get(&self.event_key).ok_or("pack witness event is absent")?;
         if line.key != format!("vtt:pack:{}:{}", entry.order, self.tick)
@@ -49,25 +49,25 @@ pub fn validate_bindings(session: &Session, catalogue: Option<&Catalogue>) -> Re
     let participant = |id| session.sim.state().population.get(id).is_some_and(cosmograph::directing::is_participant);
     if let Some(content) = &catalogue.content {
         content.content.validate().map_err(|e| e.to_string())?;
-        if !participant(content.participant) { return Err("pack content has no real native author participant".into()); }
+        if !participant(content.participant) { return Err("pack content has no real author participant".into()); }
         content.witness.validate(session,&Record::Content { participant:content.participant,content:content.content.clone() })?;
     }
     for (key,pack) in &catalogue.packs {
         pack.definition.validate()?;
         if key != &pack.definition.key || !participant(pack.participant) {
-            return Err("pack catalogue key or native author differs".into());
+            return Err("pack catalogue key or author differs".into());
         }
         pack.witness.validate(session,&Record::Registered { participant:pack.participant,definition:pack.definition.clone() })?;
         let mut order = pack.witness.order(session)?;
         for preview in &pack.previews {
             if !participant(preview.participant) || preview.prepared.definition != cosmograph::digest(&pack.definition)
                 || preview.after_native.is_empty() {
-                return Err("pack preview definition or native participant differs".into());
+                return Err("pack preview definition or participant differs".into());
             }
             preview.witness.validate(session,&Record::Previewed { participant:preview.participant,key:key.clone(),
                 prepared:preview.prepared.clone() })?;
             let next = preview.witness.order(session)?;
-            if next <= order { return Err("pack previews are not in accepted native order".into()); }
+            if next <= order { return Err("pack previews are not in accepted order".into()); }
             order = next;
         }
         if let Some(done) = &pack.activation {
@@ -77,7 +77,7 @@ pub fn validate_bindings(session: &Session, catalogue: Option<&Catalogue>) -> Re
                 || preview.prepared.probe.native_refusal.is_some()
                 || !done.forced && !preview.prepared.probe.compatible
                 || done.witness.tick != preview.witness.tick {
-                return Err("pack activation differs from its preview or native admission".into());
+                return Err("pack activation differs from its preview or admission".into());
             }
             done.witness.validate(session,&Record::Activated { participant:done.participant,key:key.clone(),
                 preview:done.preview,forced:done.forced })?;
@@ -88,7 +88,7 @@ pub fn validate_bindings(session: &Session, catalogue: Option<&Catalogue>) -> Re
             let start = usize::try_from(order.checked_add(1).ok_or("pack order overflow")?).map_err(|_| "pack order overflow")?;
             let end = start.checked_add(commands.len()).ok_or("pack order overflow")?;
             if done.witness.order(session)? != end as u64
-                || session.entries.get(start..end).ok_or("pack native assertion entries are absent")?.iter()
+                || session.entries.get(start..end).ok_or("pack assertion entries are absent")?.iter()
                     .zip(commands).any(|(entry,command)| entry.command != command || entry.tick != done.witness.tick) {
                 return Err("pack activation is not immediately after its exact admitted assertions".into());
             }

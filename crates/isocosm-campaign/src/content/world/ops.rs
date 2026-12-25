@@ -80,14 +80,6 @@ impl CampaignWorld {
         }
     }
 
-    pub fn faction_sheet(&self, faction: &str) -> Option<&BTreeMap<String, i64>> {
-        self.faction_sheets.get(faction)
-    }
-
-    pub fn faction_controller(&self, faction: &str) -> Option<&str> {
-        self.faction_control.get(faction).map(String::as_str)
-    }
-
     pub fn overmap(&self) -> Overmap {
         let mut overmap = Overmap::new(String::new());
         overmap.nodes = self
@@ -125,26 +117,6 @@ impl CampaignWorld {
         let (_, weight) = self.overmap().route(from, to)?;
         let pct = self.pace(party).max(1) as u64;
         Some(((weight as u64 * pct) / 100).max(1))
-    }
-
-    pub fn party_resource(&self, party: &str, key: &str) -> i64 {
-        self.party_resources
-            .get(party)
-            .and_then(|store| store.get(key))
-            .copied()
-            .unwrap_or(0)
-    }
-
-    pub fn add_party_resource(&mut self, party: &str, key: &str, delta: i64) {
-        let store = self.party_resources.entry(party.to_owned()).or_default();
-        let amount = store.entry(key.to_owned()).or_insert(0);
-        *amount += delta;
-        if *amount <= 0 {
-            store.remove(key);
-        }
-        if store.is_empty() {
-            self.party_resources.remove(party);
-        }
     }
 
     pub fn knows(&self, party: &str, node: &str) -> bool {

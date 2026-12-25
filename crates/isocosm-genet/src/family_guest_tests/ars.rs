@@ -24,7 +24,7 @@ impl GuestInstall {
             let runner =
                 PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../scripts/ars-guest.py");
             self.child = Some(
-                std::process::Command::new("python")
+                std::process::Command::new("python3")
                     .arg(runner)
                     .arg(peer)
                     .arg(handoff)
@@ -164,7 +164,7 @@ fn card_resource(snapshot: &ProjectionSnapshot, matches: impl Fn(&str) -> bool) 
 fn invited_seat_plays_selected_book_content_without_a_pack_download() {
     let edition = PackSet::with_supplements("ars5", &["ars5-covenants".into()].into()).unwrap();
     let (mut table, player_id) =
-        crate::campaign_store::bench_family_table_with_edition(edition, None);
+        crate::bench::bench_family_table_with_edition(edition, None);
     let mut draft = table
         .test_player_endpoint(ParticipantHandle(player_id))
         .unwrap();
@@ -206,6 +206,7 @@ fn invited_seat_plays_selected_book_content_without_a_pack_download() {
             owner.clone(),
             handoff.clone(),
             Some(replica_contact.clone()),
+            Reach::ThisNetwork,
             Arc::new(|| {}),
         )
         .unwrap();
@@ -271,8 +272,14 @@ fn invited_seat_plays_selected_book_content_without_a_pack_download() {
             .values()
             .any(|draft| draft.choices.iter().any(|entry| entry.value == SPELL))
     );
-    let (mut replica, _) =
-        FamilyGuest::start(Arc::new(replica_identity), handoff, true, Arc::new(|| {})).unwrap();
+    let (mut replica, _) = FamilyGuest::start(
+        Arc::new(replica_identity),
+        handoff,
+        Reach::ThisNetwork,
+        true,
+        Arc::new(|| {}),
+    )
+    .unwrap();
     turns(
         &mut table,
         &mut host,
@@ -309,8 +316,14 @@ fn covenants_guest_process() {
     assert!(!local_root.join("ars5-covenants").exists());
     assert!(isocosm_campaign::bundled_pack("ars5-covenants").is_err());
     let reader = Arc::new(InMemoryProvider::from_seed([92; 32]));
-    let (mut first, _) =
-        FamilyGuest::start(reader.clone(), handoff.clone(), false, Arc::new(|| {})).unwrap();
+    let (mut first, _) = FamilyGuest::start(
+        reader.clone(),
+        handoff.clone(),
+        Reach::ThisNetwork,
+        false,
+        Arc::new(|| {}),
+    )
+    .unwrap();
     wait_for("the initial disclosed Covenants choice", || {
         first
             .tick()
@@ -319,8 +332,14 @@ fn covenants_guest_process() {
     });
     assert!(first.replica().is_none());
     first.close();
-    let (mut guest, _) =
-        FamilyGuest::start(reader, handoff.clone(), false, Arc::new(|| {})).unwrap();
+    let (mut guest, _) = FamilyGuest::start(
+        reader,
+        handoff.clone(),
+        Reach::ThisNetwork,
+        false,
+        Arc::new(|| {}),
+    )
+    .unwrap();
     let mut seen = Vec::new();
     wait_for("the Covenants draft choice", || {
         if let Some(views) = guest.tick().projections {
@@ -331,7 +350,7 @@ fn covenants_guest_process() {
     assert!(!has_action(&seen, "vtt.book-open") && !has_action(&seen, "vtt.book-keep"));
     assert!(guest.replica().is_none());
     let mut guest_ui =
-        isocosm_views::UiState::new(isocosm_core::MapDocument::new("Invited seat", 1, 1));
+        isocosm_views::UiState::default();
     guest_ui.set_vtt_projections(seen.clone());
     let (_, option) = guest_ui
         .vtt_projections
@@ -384,7 +403,7 @@ fn covenants_guest_process() {
         guest
             .tick()
             .status
-            .is_some_and(|status| status == "Action accepted")
+            .is_some_and(|status| status.is_empty())
     });
     assert!(guest.replica().is_none());
     eprintln!("CP6: base-only seat rejoined, five undisclosed resources refused, spell accepted");
@@ -393,7 +412,7 @@ fn covenants_guest_process() {
 
 #[test]
 fn portable_cards_refuse_substituted_session_content_and_length() {
-    let (table, player) = crate::campaign_store::bench_family_table_with_edition(
+    let (table, player) = crate::bench::bench_family_table_with_edition(
         PackSet::bundled("ars5").unwrap(),
         None,
     );
@@ -418,7 +437,7 @@ fn portable_cards_refuse_substituted_session_content_and_length() {
                 }
                 Ok(response)
             },
-            "Character sheets",
+            "Characters",
             SHEETS,
             &snapshot,
         );

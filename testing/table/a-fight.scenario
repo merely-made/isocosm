@@ -1,0 +1,94 @@
+log two sides made ready
+settle 30
+assert snap screen == start
+click .start-name
+settle 4
+type Goblin Road
+click role:button D&D SRD 5.1
+settle 4
+click role:button Make campaign
+settle 60
+wait 600
+assert snap screen == map
+click .map-name-field
+settle 4
+type Wren
+click role:button I will play them
+settle 4
+click role:button Choose a spot
+settle 4
+tap 0 0
+settle 30
+wait 300
+assert snap people == 1
+click .map-name-field
+settle 4
+type Snag
+click role:button Goblin
+settle 4
+click role:button I will play them
+settle 4
+click role:button Choose a spot
+settle 4
+tap 4 0
+settle 30
+wait 300
+assert snap people == 2
+
+log a sheet for the hero
+click .map-person Wren
+settle 10
+capture 21-no-sheet-yet
+click .vtt-action Make a character
+settle 10
+capture 22-character-form
+click .vtt-send Make a character
+settle 30
+wait 300
+capture 23-hero-sheet
+
+log a sheet for the goblin
+click .map-person Snag
+settle 10
+click .vtt-action Use a creature
+settle 10
+click .field-box @aria-label=Search
+settle 4
+type goblin
+settle 10
+capture 24-creature-search
+click .vtt-choice Goblin
+settle 6
+click .vtt-send Use a creature
+settle 30
+wait 300
+capture 25-goblin-sheet
+
+log the fight
+click role:button Start a fight
+settle 30
+wait 300
+capture 26-who-fights
+click role:button Roll initiative
+settle 30
+wait 300
+capture 27-round-one
+log the goblin strikes
+click .vtt-action Attack with Scimitar
+settle 10
+click .vtt-choice Wren
+settle 6
+click .vtt-send Attack with Scimitar
+settle 30
+wait 300
+assert text Snag attacks Wren
+capture 28-the-blow
+click role:button End turn
+settle 30
+wait 300
+capture 29-next-turn
+click role:button End the fight
+settle 30
+wait 300
+assert snap turn == none
+capture 30-after-the-fight

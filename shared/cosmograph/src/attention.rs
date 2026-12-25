@@ -115,6 +115,26 @@ impl Windows {
         self.released.iter().filter(|(_, until)| **until > tick).map(|(id, _)| *id).collect()
     }
 
+    pub(crate) fn places(&self, locations: &BTreeMap<Id, crate::schema::Location>) -> BTreeSet<Id> {
+        let within = |id: &Id| locations.get(id).into_iter().flat_map(|l| l.sites.iter().copied());
+        let mut places = BTreeSet::new();
+        for window in self.active.values().map(|c| &c.attention) {
+            match &window.examined {
+                Some(Region::Site(site) | Region::Frame { site, .. }) => drop(places.insert(*site)),
+                Some(Region::Location(id)) => places.extend(within(id)),
+                None => {},
+            }
+            for target in &window.pinned {
+                match target {
+                    Target::Site(site) => drop(places.insert(*site)),
+                    Target::Location(id) => places.extend(within(id)),
+                    _ => {},
+                }
+            }
+        }
+        places
+    }
+
     pub(crate) fn frames(&self) -> Vec<Region> {
         self.active.values().filter_map(|c| c.attention.examined.clone())
             .filter(|r| matches!(r, Region::Frame { .. })).collect()

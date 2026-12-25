@@ -2,39 +2,96 @@ use super::*;
 use cosmograph::Command;
 use cosmograph::asserted::{Assertion, HistoryLine};
 use isocosm_system::active_effects::{CastContext, Target, cast, Cast};
-use isocosm_system::ars::{self, draft, records};
-use std::{cell::RefCell, sync::Arc};
+use isocosm_system::ars::{self, draft, records, rules};
+use std::{collections::BTreeSet, sync::{Arc, Mutex}};
 
+mod charter;
+mod combat;
+mod deed;
 mod library;
+mod magic;
+mod params;
+mod people;
+mod seasons;
+pub use charter::{Charter, FOUNDING_YEAR, Work};
+pub use deed::{Deed, Verb, soak_of};
+use deed::{Table, perform};
+pub(crate) use params::Params;
 pub use library::{Covenant, Study, Summa};
 
+const KEPT_CATALOGS: usize = 3;
+
 pub(crate) fn catalog(set: &PackSet) -> Result<Arc<records::Catalog>, String> {
-    thread_local! {
-        static LAST: RefCell<Option<(PackSet, Arc<records::Catalog>)>> = const { RefCell::new(None) };
+    static KEPT: Mutex<Vec<(PackSet, Arc<records::Catalog>)>> = Mutex::new(Vec::new());
+    let mut kept = KEPT.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some((_, catalog)) = kept.iter().find(|(previous, _)| previous == set) {
+        return Ok(Arc::clone(catalog));
     }
-    LAST.with(|last| {
-        if let Some((previous, catalog)) = last.borrow().as_ref() {
-            if previous == set {
-                return Ok(Arc::clone(catalog));
-            }
+    let catalog = Arc::new(records::Catalog::configured(&set.resolve()?, &set.rules.enabled, &set.rules.resolutions)?);
+    if kept.len() >= KEPT_CATALOGS {
+        kept.remove(0);
+    }
+    kept.push((set.clone(), Arc::clone(&catalog)));
+    Ok(catalog)
+}
+
+pub(crate) const BOOKS: &str = "isocosm-native:ars-books";
+
+pub fn supplements() -> Result<Vec<&'static isocosm_campaign::EditionPack>, String> {
+    let mut packs: Vec<_> = isocosm_campaign::bundled()?.iter()
+        .filter(|p| p.edition().extends.as_deref() == Some(ars::SYSTEM)).collect();
+    packs.sort_by(|a, b| a.id().cmp(b.id()));
+    Ok(packs)
+}
+
+pub fn every_book() -> Result<PackSet, String> {
+    let ids = supplements()?.into_iter().map(|p| p.id().to_owned()).collect();
+    PackSet::with_supplements(ars::SYSTEM, &ids)
+}
+
+pub(crate) fn added_books(sections: &BTreeMap<String, Vec<u8>>) -> Result<BTreeSet<String>, String> {
+    sections.get(BOOKS).map_or_else(|| Ok(BTreeSet::new()),
+        |bytes| serde_json::from_slice(bytes).map_err(|e| format!("campaign books: {e}")))
+}
+
+pub(super) fn add_books(set: &mut PackSet, sections: &BTreeMap<String, Vec<u8>>) -> Result<(), String> {
+    let added = added_books(sections)?;
+    if added.is_empty() {
+        return Ok(());
+    }
+    if set.edition != ars::SYSTEM {
+        return Err("only an Ars Magica campaign takes Ars books".into());
+    }
+    if set.packs.is_empty() {
+        set.packs = PackSet::bundled(ars::SYSTEM)?.packs;
+    }
+    for id in added {
+        if !set.packs.iter().any(|pin| pin.id == id) {
+            set.packs.push(isocosm_campaign::bundled_pack(&id)?.pin());
         }
-        let catalog = Arc::new(records::Catalog::configured(&set.resolve()?, &set.rules.enabled, &set.rules.resolutions)?);
-        last.replace(Some((set.clone(), Arc::clone(&catalog))));
-        Ok(catalog)
-    })
+    }
+    Ok(())
 }
 
 pub(super) fn check(state: &State, r: &records::Records) -> Result<(), String> {
     if let Some(covenant) = &state.covenant {
         covenant.validate(r)?;
     }
-    for d in state.drafts.values() {
-        draft::walk(r, d)?;
-    }
-    for id in state.sheets.keys() {
-        draft::finished(r, state.drafts.get(id).ok_or("an Ars sheet has no creation record")?)?;
+    for (id, sheet) in &state.sheets {
+        if !state.drafts.contains_key(id) && sheet.text(&ars::field("source")).is_none() {
+            return Err("an Ars sheet has no creation record".into());
+        }
     }
     Ok(())
+}
+
+pub(crate) const UNREADABLE_DRAFT: &str =
+    "This character's saved choices no longer fit the rules. Discard the draft and start again.";
+pub(crate) const UNREADABLE_HISTORY: &str =
+    "The record of how this character was made no longer fits the rules. The sheet still works.";
+
+pub(crate) fn readable(r: &records::Records, d: &draft::Draft) -> Result<draft::Walked, String> {
+    draft::walk(r, d).map_err(|_| UNREADABLE_DRAFT.into())
 }
 
 pub fn season_ticks(session: &Session) -> u64 {
@@ -57,7 +114,7 @@ pub fn age(sheet: &isocosm_core::SheetData, session: &Session) -> i64 {
 }
 
 fn native(session: &mut Session, command: Command) -> Result<(), String> {
-    session.command(command).map(|_| ()).map_err(|e| format!("native body refused: {e}"))
+    session.command(command).map(|_| ()).map_err(|e| format!("character refused: {e}"))
 }
 
 fn unfinished<'a>(state: &'a mut State, map: &MapDocument, id: TokenId) -> Result<&'a mut draft::Draft, String> {
@@ -101,7 +158,6 @@ pub(super) fn apply(
 ) -> Result<(String, Vec<RollRecord>), String> {
     use frame::authorize;
     let r = &catalog.records;
-    let mut rolls = Vec::new();
     let note = match action {
         Action::Create(actor) => {
             let id = authorize(session, access, *actor)?;
@@ -109,23 +165,27 @@ pub(super) fn apply(
                 return Err("this body already has a character or a draft".into());
             }
             state.drafts.insert(id, draft::Draft::default());
-            format!("Ars Magica draft started for native body {actor}; experimental ruleset facts")
+            format!("Ars Magica draft started for character {actor}; experimental ruleset facts")
         },
         Action::Choose { actor, slot, value } => {
             let id = authorize(session, access, *actor)?;
-            let made = draft::choose(r, unfinished(state, map, id)?, slot, value)?;
+            let d = unfinished(state, map, id)?;
+            readable(r, d)?;
+            let made = draft::choose(r, d, slot, value)?;
             format!("Character {actor} chose {} for {}", made.label, made.title)
         },
         Action::Undo(actor) => {
             let id = authorize(session, access, *actor)?;
             let d = unfinished(state, map, id)?;
-            let last = draft::walk(r, d)?.made.pop().ok_or("nothing to take back")?;
+            let last = readable(r, d)?.made.pop().ok_or("nothing to take back")?;
             d.choices.pop();
             format!("Character {actor} took back {} for {}", last.label, last.title)
         },
         Action::Finish(actor) => {
             let id = authorize(session, access, *actor)?;
-            let build = draft::finished(r, unfinished(state, map, id)?)?;
+            let d = unfinished(state, map, id)?;
+            readable(r, d)?;
+            let build = draft::finished(r, d)?;
             let now = session.sim.state().tick;
             let mut sheet = ars::sheet(r, &build, &format!("Character {actor}"));
             sheet.set_int(ars::field("made"), i64::try_from(now).map_err(|_| "clock overflow")?);
@@ -142,7 +202,7 @@ pub(super) fn apply(
                 native(session, Command::Assert(Assertion::History(line)))?;
             }
             let house = build.house.as_deref().and_then(|h| r.house(h)).map_or(String::new(), |h| format!(" of House {}", h.name));
-            format!("Character {actor} finished as a {}{house}, {} years old", if build.magus() { "magus" } else { "grog" }, build.age)
+            format!("Character {actor} finished as a {}{house}, {} years old", build.kind, build.age)
         },
         Action::Discard(actor) => {
             let id = authorize(session, access, *actor)
@@ -151,68 +211,23 @@ pub(super) fn apply(
             state.drafts.remove(&id);
             format!("Character {actor}'s unfinished draft was discarded")
         },
+        Action::Ars(deed) => {
+            let mut table = Table { catalog, state, map, session, sections, access, rolls: Vec::new() };
+            let note = perform(&mut table, deed, payload)?;
+            return Ok((note, table.rolls));
+        },
         Action::CastSpell { actor, spell } => {
-            let id = authorize(session, access, *actor)?;
-            let sheet = map.sheet(id).ok_or("no finished Ars character")?;
-            if sheet.fields.get(&ars::field(&format!("spell:{spell}"))) != Some(&FieldValue::Bool(true)) {
-                return Err("this magus has not learned that spell".into());
-            }
-            let s = r.spell(spell).ok_or("unknown spell")?;
-            let procedure = s.procedure.clone()
-                .ok_or_else(|| format!("{} is learned, but its procedure is not built at this table", s.name))?;
-            let defs = &catalog.effects;
-            let kind = defs.get(&procedure)?.kind;
-            if kind == isocosm_system::active_effects::Kind::Weapon {
-                return Err(format!("{} needs a wielded metal weapon; Ars equipment is not in this slice", s.name));
-            }
-            let request = Cast {
-                request_id: format!("table:{}:{}:{}", session.sim.state().tick, access.participant.0, state.log.len()),
-                definition: procedure,
-                caster: id,
-                target: Target::Creature(id),
-                rank: u8::try_from(s.level).map_err(|_| "spell level")?,
-                size_change: if kind == isocosm_system::active_effects::Kind::Size { 1 } else { 0 },
-                willing: true,
-                ruling: None,
-                resisted: false,
-            };
-            let context = CastContext { clock: clock(session), feet_per_tile: 5, in_combat: false, line_of_effect: &|_, _| true };
-            let receipt = cast(map, &state.inventories, defs, &request, &context, &mut state.rng)?;
-            let by = cosmograph::schema::EditBy::Effect { effect: super::world::use_id(session, state), caster: *actor };
-            let world = super::world::emitted(session, sections, state, *actor, *actor, &receipt.world, by)?;
-            let total = receipt.casting_total.unwrap_or(0);
-            rolls.push(RollRecord { by: format!("{actor} {}", s.name), expr: format!("casting total vs level {}", s.level),
-                dice: receipt.dice.clone(), total: i32::try_from(total).unwrap_or(i32::MAX) });
-            format!("Character {actor} casts {} (casting total {total} against level {}): {}{world}", s.name, s.level, receipt.outcome)
+            let mut table = Table { catalog, state, map, session, sections, access, rolls: Vec::new() };
+            let deed = Deed::of(Verb::Cast, *actor).about(spell.clone());
+            let note = perform(&mut table, &deed, payload)?;
+            return Ok((note, table.rolls));
         },
         Action::Damage { target, amount } => {
-            pathfinder::gm(access)?;
-            let id = token(*target)?;
-            let sheet = map.sheets.get_mut(&id).ok_or("target has no Ars sheet")?;
-            if sheet.int("ars:dead").unwrap_or(0) > 0 {
-                return Err("the target is already dead".into());
-            }
-            let soak = sheet.int("ars:sta").unwrap_or(0);
-            let size = sheet.int("ars:size").unwrap_or(0);
-            let excess = i64::from(*amount) - soak;
-            match isocosm_system::ars::rules::wound(r, excess, size) {
-                None => format!("GM ruling: {amount} damage against Soak {soak}; no Wound"),
-                Some(level) => {
-                    let name = r.wounds.order[level].clone();
-                    if name == "dead" {
-                        sheet.set_int("ars:dead", 1);
-                        native(session, Command::Kill { entity: *target })?;
-                        format!("GM ruling: {amount} damage against Soak {soak}; dead, and the native body dies")
-                    } else {
-                        let key = format!("ars:wounds:{name}");
-                        sheet.set_int(&key, sheet.int(&key).unwrap_or(0) + 1);
-                        let share = r.wounds.typical_part_share_percent.get(&name).copied().ok_or("Wound share undeclared")?;
-                        let cells = typical_part_cells(session, *target, share)?;
-                        native(session, Command::Wound { entity: *target, part: None, cells })?;
-                        format!("GM ruling: {amount} damage against Soak {soak}; a {name} Wound, which takes {cells} native cells")
-                    }
-                },
-            }
+            let mut table = Table { catalog, state, map, session, sections, access, rolls: Vec::new() };
+            table.gm()?;
+            let soak = table.soak(token(*target)?).map_err(|_| "target has no Ars sheet")?;
+            let note = table.hurt(*target, i64::from(*amount), soak)?;
+            return Ok((format!("GM ruling: {note}"), table.rolls));
         },
         Action::AddSumma => {
             pathfinder::gm(access)?;
@@ -239,7 +254,7 @@ pub(super) fn apply(
             let book = covenant.library.get_mut(copy).ok_or("unknown library copy")?;
             if book.item.is_some() { return Err("the copy already has a physical item".into()); }
             book.item = Some(item.clone());
-            format!("Summa {} bound to item {} (native body {})", copy.0, item.0, pose.entity)
+            format!("Summa {} bound to item {} (character {})", copy.0, item.0, pose.entity)
         },
         Action::Study { actor, .. } | Action::StudyCopy { actor, .. } => {
             let id = authorize(session, access, *actor)?;
@@ -251,30 +266,36 @@ pub(super) fn apply(
                 _ => unreachable!(),
             };
             let book = covenant.library.get(&copy).ok_or("no such summa in the library")?;
-            if covenant.studies.contains_key(&id) {
+            if covenant.studies.contains_key(&id) || covenant.charter.works.contains_key(&id) {
                 return Err("one source a season: this character is already studying".into());
             }
             let now = session.sim.state().tick;
             let until = now.checked_add(season_ticks_for(session, r)).ok_or("clock overflow")?;
             covenant.studies.insert(id, Study { copy, until });
-            format!("Character {actor} begins a season studying the summa on {}; completes after native tick {until}", r.name(&book.subject))
+            format!("Character {actor} begins a season studying the summa on {}; completes after tick {until}", r.name(&book.subject))
         },
         Action::Complete(actor) => {
             let id = authorize(session, access, *actor)?;
             let now = session.sim.state().tick;
+            if state.covenant.as_ref().is_some_and(|c| c.charter.works.contains_key(&id)) {
+                let mut table = Table { catalog, state, map, session, sections, access, rolls: Vec::new() };
+                let note = seasons::complete(&mut table, *actor, id)?;
+                return Ok((note, table.rolls));
+            }
             let covenant = state.covenant.as_mut().ok_or("no study under way")?;
             let study = covenant.studies.get(&id).ok_or("no study under way")?.clone();
             if now < study.until {
-                return Err(format!("{} native ticks of the season remain; propose downtime first", study.until - now));
+                return Err(format!("{} ticks of the season remain; propose downtime first", study.until - now));
             }
             let book = covenant.library.get(&study.copy).ok_or("the reserved copy is missing")?.clone();
             covenant.studies.remove(&id);
             let sheet = map.sheets.get_mut(&id).ok_or("no finished Ars character")?;
-            let gain = ars::study(r, sheet, &book.subject, book.level, book.quality)?;
+            let better = u32::try_from(sheet.int(&ars::field("book_bonus")).unwrap_or(0)).unwrap_or(0);
+            let gain = ars::study(r, sheet, &book.subject, book.level, book.quality.saturating_add(better))?;
             let score = sheet.int(&ars::field(&book.subject)).unwrap_or(0);
             format!("Character {actor} completes a season of study: {gain} experience in {}, now {score}", r.name(&book.subject))
         },
-        _ => return Err("this action is not part of Ars Magica's first slice".into()),
+        _ => return Err("this action is not part of Ars Magica".into()),
     };
-    Ok((note, rolls))
+    Ok((note, Vec::new()))
 }

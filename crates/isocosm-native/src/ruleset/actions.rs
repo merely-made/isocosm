@@ -1,8 +1,8 @@
 use super::*;
 use effects::{Cast, CastContext, Definitions, Target};
-use isocosm_campaign::{EquipmentSlot, ItemInstance};
+use isocosm_campaign::EquipmentSlot;
 use cosmograph::schema::EditBy;
-use isocosm_system::{srd_5e, srd_items};
+use isocosm_system::srd_5e;
 
 pub(super) fn apply(
     state: &mut State,
@@ -20,47 +20,30 @@ pub(super) fn apply(
             let id = edit(session, access, *actor)?;
             let sheet = map.sheets.get_mut(&id).ok_or("no edition sheet")?;
             spells::set_grant(sheet, *spell, grant.as_ref())?;
-            format!("GM {} {} for {actor}", if grant.is_some() { "granted" } else { "revoked" }, spell.name())
+            format!("GM {} {} for Character {actor}", if grant.is_some() { "granted" } else { "revoked" }, spell.name())
         }
         Action::Inorganic { actor, inorganic } => {
             let id = edit(session, access, *actor)?;
             let sheet = map.sheets.get_mut(&id).ok_or("no edition sheet")?;
             spells::set_inorganic(sheet, *inorganic);
-            format!("GM set {actor} inorganic: {inorganic}")
+            format!("GM set Character {actor} inorganic: {inorganic}")
         }
         Action::SpellFocus { actor, available } => {
             let id = edit(session, access, *actor)?;
             let sheet = map.sheets.get_mut(&id).ok_or("no edition sheet")?;
             sheet.fields.insert("material_or_focus".into(), FieldValue::Bool(*available));
-            format!("GM set {actor} material or focus available: {available}")
+            format!("GM set Character {actor} material or focus available: {available}")
         }
         Action::CastNative { actor, spell, target, rank } => {
+            let id = authorize(session, access, *actor)?;
+            let name = super::character_name(session, *actor);
+            dnd::require_able(map, id, &name)?;
+            dnd::spend_action(state, access, id, &name)?;
             return spells::cast(state, map, session, sections, access, (*actor, *spell, *target, *rank));
         }
-        Action::Create(id) => {
-            edit(session, access, *id)?;
-            let token = token(*id)?;
-            if map.sheets.contains_key(&token) {
-                return Err("character already has an edition sheet".into());
-            }
-            let mut sheet = srd_5e().default_sheet();
-            sheet.set_text("name", format!("Character {id}"));
-            sheet.set_int("con_save_bonus", 0);
-            for rank in 2..=9 {
-                sheet.set_int(format!("slot:{rank}"), 0);
-            }
-            for key in ["can_speak", "can_manipulate"] {
-                sheet.fields.insert(key.into(), FieldValue::Bool(true));
-            }
-            map.set_sheet(token, sheet);
-            map.tokens.push(isocosm_core::Token {
-                id: token,
-                at: (0, 0),
-                facing: Default::default(),
-                sprite: String::new(),
-                owner: None,
-            });
-            format!("D&D SRD 5.1 sheet created for native body {id}; experimental ruleset facts")
+        Action::Create(_) | Action::Make { .. } | Action::Creature { .. } | Action::EditSheet { .. }
+        | Action::GiveItem { .. } | Action::Teach { .. } | Action::Heal { .. } => {
+            return dnd::apply(state, map, session, access, action);
         },
         Action::Adjust {
             actor,
@@ -73,7 +56,7 @@ pub(super) fn apply(
                 .iter()
                 .any(|f| f.key == *field && matches!(f.default, FieldValue::Int(_)))
                 || field == "con_save_bonus"
-                || (2..=9).any(|r| *field == format!("slot:{r}"));
+                || (1..=9).any(|r| *field == format!("slot:{r}"));
             if !allowed || ![-1, 1].contains(delta) {
                 return Err("invalid sheet adjustment".into());
             }
@@ -91,7 +74,7 @@ pub(super) fn apply(
             }
             sheet.set_int(field, value);
             effects::advance(map, clock(session))?;
-            format!("DM adjusted {actor} {field} by {delta:+}")
+            format!("GM adjusted Character {actor} {field} by {delta:+}")
         },
         Action::Learn(actor) => {
             let id = edit(session, access, *actor)?;
@@ -100,49 +83,11 @@ pub(super) fn apply(
                 .ok_or("no edition sheet")?
                 .fields
                 .insert("known:dnd5:magic-weapon".into(), FieldValue::Bool(true));
-            format!("DM granted Magic Weapon to {actor}")
+            format!("GM granted Magic Weapon to Character {actor}")
         },
         Action::Give { actor, template } => {
-            let id = edit(session, access, *actor)?;
-            if !["longsword", "club"].contains(&template.as_str()) {
-                return Err("this tranche supports one-handed longsword and club attacks".into());
-            }
-            if map.sheet(id).is_none() {
-                return Err("weapon bearer has no sheet".into());
-            }
-            let item = srd_items()
-                .into_iter()
-                .find(|i| i.key == *template && i.category == "Weapon")
-                .ok_or("SRD weapon is absent")?;
-            let damage = item
-                .detail
-                .split_whitespace()
-                .next()
-                .ok_or("weapon damage is absent")?
-                .to_string();
-            if isocosm_core::roll(&damage, &mut Rng::new(1)).is_none() {
-                return Err("weapon damage is unsupported".into());
-            }
-            let item_id = ItemId(format!("ruleset:weapon:{}", state.next_item));
-            state.next_item = state
-                .next_item
-                .checked_add(1)
-                .ok_or("item identity overflow")?;
-            let inventory = state.inventories.entry(id).or_default();
-            inventory.items.insert(
-                item_id.clone(),
-                ItemInstance {
-                    id: item_id.clone(),
-                    template: format!("srd5e:{template}"),
-                    name: item.name,
-                    quantity: 1,
-                    tags: vec!["weapon".into()],
-                    modifiers: vec![],
-                    appearance_layers: vec![], material: None, make: None, condition: None,
-                },
-            );
-            state.weapon_damage.insert(item_id, damage);
-            format!("Character {actor} received a {template} as table equipment")
+            let give = Action::GiveItem { actor: *actor, item: template.clone(), count: 1 };
+            return dnd::apply(state, map, session, access, &give);
         },
         Action::Equip { actor, item } => {
             let id = authorize(session, access, *actor)?;
@@ -151,14 +96,7 @@ pub(super) fn apply(
                 state.inventories.get(&id).ok_or("no inventory")?,
                 item,
             )?;
-            let inventory = state.inventories.get_mut(&id).ok_or("no inventory")?;
-            if !inventory.items.contains_key(item) {
-                return Err("weapon is not in this character's inventory".into());
-            }
-            let name = inventory.items[item].name.clone();
-            inventory
-                .equipped
-                .insert(EquipmentSlot::MainHand, item.clone());
+            let name = dnd::equip(state, id, item)?;
             format!("Character {actor} wielded {name}")
         },
         Action::Cast { actor, item, rank } => {
@@ -169,12 +107,14 @@ pub(super) fn apply(
             }
             frame::unmarked(sections, inv, item)?;
             let name = inv.items[item].name.clone();
+            let caster = super::character_name(session, *actor);
+            dnd::spend_bonus(state, access, id, &caster)?;
             let request = Cast {
                 request_id: format!(
                     "table:{}:{}:{}",
                     session.sim.state().tick,
                     access.participant.0,
-                    state.log.len()
+                    state.entries_made()
                 ),
                 definition: "dnd5:magic-weapon".into(),
                 caster: id,
@@ -205,129 +145,44 @@ pub(super) fn apply(
             )
         },
         Action::Attack { actor, target } | Action::RuleAttack { actor, target } => {
-            let a = authorize(session, access, *actor)?;
-            let b = token(*target)?;
-            if map
-                .sheet(a)
-                .is_none_or(|s| s.int("hp_current").unwrap_or(0) <= 0)
-            {
-                return Err("attacker cannot act".into());
-            }
             let ruled = matches!(action, Action::RuleAttack { .. });
-            let built;
-            let ruling_payload = if ruled {
-                dm(access)?;
-                if state.cells_per_square.is_some() {
-                    return Err("calibrated physical reach uses the native placement".into());
-                }
-                built = frame::ruling(1, "DM ruled the bodies within five feet with a clear path by choosing Rule within reach and attack");
-                built.as_slice()
-            } else {
-                payload
-            };
-            let (distance, ruling) = frame::reach(
-                state,
-                session,
-                sections,
-                access,
-                *actor,
-                *target,
-                ruling_payload,
-            )?;
-            let inventory = state.inventories.get(&a).ok_or("attacker has no weapon")?;
-            let item = inventory
-                .equipped
-                .get(&EquipmentSlot::MainHand)
-                .ok_or("attacker has no wielded weapon")?;
-            frame::unmarked(sections, inventory, item)?;
-            let damage = state
-                .weapon_damage
-                .get(item)
-                .ok_or("weapon has no accepted damage definition")?;
-            let mut system = srd_5e();
-            system
-                .actions
-                .iter_mut()
-                .find(|a| a.key == "attack")
-                .unwrap()
-                .target
-                .as_mut()
-                .unwrap()
-                .damage = damage.clone();
-            let actor_sheet = system.effective_map_sheet(
-                map,
-                a,
-                map.sheet(a).ok_or("attacker has no sheet")?,
-                Some(inventory),
-            )?;
-            let target_sheet = system.effective_map_sheet(
-                map,
-                b,
-                map.sheet(b).ok_or("target has no sheet")?,
-                state.inventories.get(&b),
-            )?;
-            let result = system
-                .resolve_action(
-                    "attack",
-                    a,
-                    &actor_sheet,
-                    (0, 0),
-                    b,
-                    &target_sheet,
-                    (i32::try_from(distance).map_err(|_| "distance overflow")?, 0),
-                    &mut state.rng,
-                )
-                .map_err(|e| format!("attack refused: {e:?}"))?;
-            rolls.push(result.attack.clone());
-            let mut extra = String::new();
-            if let Some(damage) = result.damage {
-                extra = frame::hurt(
-                    state,
-                    map,
-                    session,
-                    b,
-                    u32::try_from(damage.total).map_err(|_| "negative attack damage")?,
-                    &mut rolls,
-                )?;
-                rolls.push(damage);
-            }
-            let by = EditBy::Actor(*actor);
-            extra.push_str(&world::emitted(session, sections, state, *actor, *target, &result.world, by)?);
-            format!(
-                "{actor} attacked {target}: {}{extra}; {ruling}",
-                if result.hit { "hit" } else { "miss" }
-            )
+            return dnd::strike(state, map, session, sections, access, *actor, *target, "", ruled, Default::default(), payload);
         },
+        Action::Strike { actor, target, with } => {
+            let ruled = state.cells_per_square.is_none();
+            return dnd::strike(state, map, session, sections, access, *actor, *target, with, ruled, Default::default(), payload);
+        },
+        Action::Roll { .. } | Action::CombatGear { .. } => return Err("this action is resolved by the table".into()),
         Action::Damage { target, amount } => {
             dm(access)?;
             if *amount == 0 {
                 return Err("damage needs a positive amount".into());
             }
             let extra = frame::hurt(state, map, session, token(*target)?, *amount, &mut rolls)?;
-            format!("DM adjudicated {amount} external damage to {target}{extra}")
+            format!("GM adjudicated {amount} external damage to Character {target}{extra}")
         },
         Action::Dismiss { actor, effect } => {
             let id = authorize(session, access, *actor)?;
             effects::dismiss(map, *effect, id, clock(session))?;
-            format!("{actor} ended concentration on effect {effect}")
+            format!("Character {actor} ended concentration on effect {effect}")
         },
         Action::Calibrate => {
             dm(access)?;
             let scale: crate::ruleset::Scale = chirograph::wire::decode(payload)
-                .map_err(|_| "enter native cells per five-foot square")?;
+                .map_err(|_| "enter cells per five-foot square")?;
             if scale.cells_per_square == 0 {
                 return Err("physical scale must be positive".into());
             }
             state.cells_per_square = Some(scale.cells_per_square);
             format!(
-                "DM calibrated {} native cells per five-foot square",
+                "GM calibrated {} cells per five-foot square",
                 scale.cells_per_square
             )
         },
         Action::UseRulings => {
             dm(access)?;
             state.cells_per_square = None;
-            "DM selected explicit reach rulings".into()
+            "GM selected explicit reach rulings".into()
         },
         Action::Choose { .. } | Action::Undo(_) | Action::Finish(_) | Action::Discard(_)
         | Action::ScheduleEvent(_) | Action::CancelEvent(_) | Action::ReopenPassage(_) | Action::JoinEncounterAt { .. }
@@ -336,7 +191,8 @@ pub(super) fn apply(
         | Action::Block { .. } | Action::BattleMedicine { .. } | Action::Begin { .. } | Action::Complete(_) => {
             return Err("this action belongs to the Pathfinder 2e edition".into());
         },
-        Action::CastSpell { .. } | Action::AddSumma | Action::BindSumma { .. } | Action::Study { .. } | Action::StudyCopy { .. } => {
+        Action::Dnd(_) => return Err("this action is resolved by the table".into()),
+        Action::CastSpell { .. } | Action::Ars(_) | Action::AddSumma | Action::BindSumma { .. } | Action::Study { .. } | Action::StudyCopy { .. } => {
             return Err("this action belongs to the Ars Magica edition".into());
         },
         Action::RuleUse { .. } | Action::MapMaterial { .. } => {

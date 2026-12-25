@@ -83,11 +83,12 @@ impl Simulation {
     }
 
     pub(crate) fn arrive_travellers(&mut self) {
-        let Some(t) = self.genesis.rules.spatial_templates.clone() else { return };
-        if !self.travels() || !self.tiering() {
+        let tick = self.state.tick;
+        if !self.state.spatial_poses.values().any(|r| r.travel.as_ref().is_some_and(|v| v.arrives <= tick))
+            || !self.travels() || !self.tiering() {
             return;
         }
-        let tick = self.state.tick;
+        let Some(t) = self.genesis.rules.spatial_templates.clone() else { return };
         let due: Vec<(Id, Id, isometer_core::Yaw, Travel)> = self.state.spatial_poses.iter()
             .filter_map(|(&id, r)| Some((id, r.site, r.pose.yaw, r.travel.clone().filter(|v| v.arrives <= tick)?)))
             .collect();

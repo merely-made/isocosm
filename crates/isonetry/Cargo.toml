@@ -6,22 +6,14 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Wing-wide accepted-record replication with an optional VTT session layer and transport features."
+description = "Wing-wide accepted-record replication, its network and the campaign authoring space."
 
 [features]
-default = ["vtt"]
-vtt = [
-    "dep:isocosm-core",
+default = []
+campaign-p2p = [
     "dep:isocosm-campaign",
-    "dep:isocosm-native",
     "dep:cosmograph-overlay",
     "dep:muniment",
-    "dep:postcard",
-    "cosmograph/society",
-]
-iroh = ["vtt", "dep:iroh", "dep:iroh-tickets", "dep:tokio", "dep:tracing"]
-campaign-p2p = [
-    "vtt",
     "dep:insigne",
     "dep:personae",
     "dep:mooting",
@@ -47,6 +39,9 @@ family-net = [
     "dep:p2panda-core",
     "dep:p2panda-store",
     "dep:transport",
+    "transport?/reticulum",
+    "dep:iroh",
+    "dep:murm-overlay",
     "dep:tokio",
     "dep:graphshell-native",
     "dep:graphshell-endpoint",
@@ -59,9 +54,7 @@ family-net = [
 
 [dependencies]
 murm-sync = { workspace = true, optional = true }
-isocosm-core = { workspace = true, optional = true }
 isocosm-campaign = { workspace = true, optional = true }
-isocosm-native = { workspace = true, optional = true, default-features = false }
 cosmograph = { path = "../../shared/cosmograph", default-features = false }
 cosmograph-host = { path = "../../cosmograph-host" }
 graphshell-native = { package = "graphshell-host", git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["native"], optional = true }
@@ -73,9 +66,9 @@ notochord = { git = "https://github.com/merely-made/dramatis.git", branch = "mai
 cosmograph-overlay = { workspace = true, optional = true }
 muniment = { workspace = true, optional = true }
 serde = { workspace = true }
+base64 = ">=0.22.1"
 serde_json = { workspace = true }
 uuid = { version = "1", optional = true }
-postcard = { version = "1", features = ["alloc"], optional = true }
 personae = { workspace = true, optional = true }
 mooting = { workspace = true, optional = true }
 murm-replication = { workspace = true, optional = true }
@@ -84,50 +77,14 @@ p2panda-core = { workspace = true, optional = true }
 p2panda-store = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
 transport = { workspace = true, optional = true }
+murm-overlay = { git = "https://github.com/merely-made/murm.git", branch = "main", optional = true }
 
 iroh = { version = "1.0", optional = true }
-iroh-tickets = { version = "1.0", optional = true }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "sync", "macros", "io-util", "time"], optional = true }
-tracing = { version = "0.1", optional = true }
 
 [dev-dependencies]
-isometer-space = { workspace = true }
-isocosm-core = { workspace = true }
-isocosm-system = { workspace = true }
 personae = { workspace = true }
 pollster = "1"
-
-[[example]]
-name = "session_smoke"
-required-features = ["iroh"]
-
-[[example]]
-name = "forest_session"
-required-features = ["iroh"]
-
-[[test]]
-name = "native_mode_game"
-required-features = ["vtt"]
-
-[[test]]
-name = "native_publication"
-required-features = ["vtt"]
-
-[[test]]
-name = "native_setup"
-required-features = ["vtt"]
-
-[[test]]
-name = "native_site_history"
-required-features = ["vtt"]
-
-[[test]]
-name = "protocol_envelope"
-required-features = ["vtt"]
-
-[[test]]
-name = "transition_resolution"
-required-features = ["vtt"]
 
 [lints]
 workspace = true

@@ -49,7 +49,7 @@ fn a_pinned_founding_plays_its_edition_and_a_stale_pin_refuses() {
     assert!(text.contains("\"hash\""), "the founding record carries the pin");
 
     let table::Table { world, dm, bodies, .. } = table::table_with_sites(1);
-    world.put_section("isocosm-native:campaign", saved).unwrap();
+    world.put_section(isocosm_native::founding::CAMPAIGN_SECTION, saved).unwrap();
     let host = FamilyHost::new(SessionId([83; 16]), world).unwrap();
     let sections = host.world().save().unwrap().sections;
     assert_eq!(ruleset::edition(&sections).unwrap(), "pf2e-srd");

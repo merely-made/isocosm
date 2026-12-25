@@ -101,6 +101,10 @@ impl Simulation {
     }
 
     pub(crate) fn draw_into_frames(&mut self) -> bool {
+        let frames = self.state.attention.frames();
+        if frames.is_empty() {
+            return false;
+        }
         let Some(t) = self.genesis.rules.spatial_templates.clone() else {
             return false;
         };
@@ -108,7 +112,7 @@ impl Simulation {
             return false;
         }
         let mut retry = false;
-        for frame in self.state.attention.frames() {
+        for frame in frames {
             let Region::Frame { site, min, max } = frame else { continue };
             let area = |a: [i64; 2], b: [i64; 2]| ((b[0] - a[0]).max(0) * (b[1] - a[1]).max(0)) as u128;
             let (whole, seen) = (area(t.window.min, t.window.max), area(min, max));

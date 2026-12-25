@@ -37,7 +37,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     for view in views {
         let proposal = &view.proposal;
         let event = proposal.witness.event;
-        let mut values = vec![value("Party", &proposal.declaration.party), value("Native tick", proposal.declaration.tick),
+        let mut values = vec![value("Party", &proposal.declaration.party), value("Tick", proposal.declaration.tick),
             value("Approvals", proposal.approvals.len())];
         for departure in &proposal.declaration.departures {
             let input = &departure.input;
@@ -55,7 +55,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
             for result in &completed.departures {
                 values.push(value("Result", match result {
                     DepartureResult::Departed { body, journey, .. } => format!(
-                        "Body {body} departed {} for {}; arrival at native tick {}", journey.from, journey.to, journey.arrives),
+                        "Body {body} departed {} for {}; arrival at tick {}", journey.from, journey.to, journey.arrives),
                     DepartureResult::Goal { body, .. } => format!(
                         "Body {body} received its travel goal; its own choice determines departure"),
                 }));

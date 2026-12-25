@@ -5,6 +5,7 @@ use std::{
     fs,
     path::PathBuf,
     process::{Command as Process, Stdio},
+    sync::atomic::{AtomicU64, Ordering},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
@@ -13,14 +14,17 @@ use crate::family_network::test_key::TestKey;
 
 struct TestDirectory(PathBuf);
 
+static DIRECTORIES: AtomicU64 = AtomicU64::new(0);
+
 impl TestDirectory {
     fn new() -> Self {
+        let made = DIRECTORIES.fetch_add(1, Ordering::Relaxed);
         let nonce = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .expect("clock after epoch")
             .as_nanos();
         let path = std::env::temp_dir().join(format!(
-            "isonetry-family-ledger-{}-{nonce}",
+            "isonetry-family-ledger-{}-{nonce}-{made}",
             std::process::id()
         ));
         fs::create_dir(&path).expect("create unique family ledger test directory");
@@ -300,33 +304,82 @@ fn atomic_replacement_failure_leaves_world_revision_and_sequence_unchanged() {
 }
 
 #[test]
-fn ledger_byte_cap_refuses_before_replacing_prior_checkpoint() {
+fn a_long_campaign_checkpoints_past_the_byte_limit_and_keeps_every_record() {
     let directory = TestDirectory::new();
     let path = directory.ledger();
-    let initial_limit = 128 * 1024;
+    let limits = FamilyLedgerLimits {
+        max_bytes: 8 * 1024,
+    };
     let host = FamilyHost::create_file(
         &path,
         SessionId([47; 16]),
         initial_world(),
         FamilyLimits::default(),
-        FamilyLedgerLimits {
-            max_bytes: initial_limit,
-        },
+        limits,
     )
-    .expect("initial checkpoint fits configured cap");
-    let before = host.world().save().unwrap();
-    let bytes = fs::read(&path).unwrap();
-    assert!(bytes.len() <= initial_limit);
-    let error = host
-        .world()
-        .put_section("opaque", vec![42; initial_limit])
-        .unwrap_err();
-    assert!(error.contains("byte limit"), "got {error}");
-    assert_eq!(fs::read(&path).unwrap(), bytes);
-    assert_eq!(host.world().save().unwrap(), before);
-    assert_eq!(host.sequence(), 0);
-    assert!(host.persisted_suffix_after(0).unwrap().is_empty());
+    .unwrap();
+    for turn in 0..24_u8 {
+        host.world().put_section("opaque", vec![turn; 512]).unwrap();
+    }
+    let save = host.world().save().unwrap();
+    let everything = host.persisted_suffix_after(0).unwrap();
+    assert_eq!(everything.len(), 24);
+    assert!(path.with_file_name("host.ledger.history").is_file());
     drop(host);
+
+    let mut torn = fs::read(&path).unwrap();
+    torn.extend_from_slice(b"{\"format\":");
+    fs::write(&path, torn).unwrap();
+    let mut resumed = FamilyHost::resume_file(
+        &path,
+        Execution::Individuals,
+        FamilyLimits::default(),
+        limits,
+    )
+    .unwrap();
+    assert_eq!(resumed.sequence(), 24);
+    assert_eq!(resumed.world().save().unwrap(), save);
+    assert_eq!(resumed.persisted_suffix_after(0).unwrap(), everything);
+    assert_eq!(append_join(&mut resumed).sequence, 25);
+}
+
+#[test]
+fn a_whole_file_ledger_still_opens_and_then_appends() {
+    let directory = TestDirectory::new();
+    let path = directory.ledger();
+    let mut host = FamilyHost::create_file(
+        &path,
+        SessionId([49; 16]),
+        initial_world(),
+        FamilyLimits::default(),
+        file_limits(),
+    )
+    .unwrap();
+    let first = append_join(&mut host);
+    drop(host);
+    let text = fs::read_to_string(&path).unwrap();
+    let mut lines = text.lines();
+    let mut whole: serde_json::Value = serde_json::from_str(lines.next().unwrap()).unwrap();
+    whole["format"] = 1.into();
+    whole["records"] = lines
+        .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
+        .collect();
+    fs::write(&path, serde_json::to_vec(&whole).unwrap()).unwrap();
+
+    let mut resumed = FamilyHost::resume_file(
+        &path,
+        Execution::Individuals,
+        FamilyLimits::default(),
+        file_limits(),
+    )
+    .unwrap();
+    let second = append_join(&mut resumed);
+    assert_eq!(
+        resumed.persisted_suffix_after(0).unwrap(),
+        vec![first, second]
+    );
+    drop(resumed);
+    assert_eq!(fs::read_to_string(&path).unwrap().lines().count(), 3);
 }
 
 #[cfg(feature = "family-net")]

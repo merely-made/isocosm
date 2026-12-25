@@ -13,6 +13,7 @@ mod shield;
 mod stride;
 mod strike;
 pub(crate) use stride::{ground, position, speed};
+pub(crate) use shield::shield_key;
 pub(crate) use strike::strike_reach;
 
 const DEFAULT_DC: i64 = 15;
@@ -23,9 +24,11 @@ fn build(state: &State, id: TokenId) -> Result<Build, String> {
 
 pub(crate) fn encounter_sites(map: &MapDocument, session: &Session) -> BTreeMap<u64, Vec<u64>> {
     let mut sites = BTreeMap::<u64, Vec<u64>>::new();
+    let handoffs = crate::native::handoff::Handoffs::read(session).unwrap_or_default();
     for (id, sheet) in &map.sheets {
         let id = u64::from(id.0);
-        if sheet.system == pf2e::SYSTEM && sheet.int("dead").unwrap_or(0) == 0
+        if handoffs.copy_of(id).is_some() { continue; }
+        if sheet.int("dead").unwrap_or(0) == 0
             && let Some(body) = session.sim.state().population.get(id)
             && body.alive && let Some(site) = body.resident_site()
             && session.sim.state().sites.contains_key(&site)
@@ -99,7 +102,7 @@ fn spend(state: &mut State, id: TokenId, cost: u8) -> Result<(), String> {
 }
 
 fn native(session: &mut Session, command: Command) -> Result<String, String> {
-    session.command(command).map_err(|e| format!("native body refused: {e}"))
+    session.command(command).map_err(|e| format!("character refused: {e}"))
 }
 
 fn hurt(state: &mut State, map: &mut MapDocument, session: &mut Session, id: TokenId, amount: i64,
@@ -114,7 +117,7 @@ fn hurt(state: &mut State, map: &mut MapDocument, session: &mut Session, id: Tok
     if critical {
         let cells = typical_part_cells(session, entity, records::wound_share_percent()?)?;
         native(session, Command::Wound { entity, part: None, cells })?;
-        notes.push("the critical hit wounds the native body".to_owned());
+        notes.push("the critical hit wounds the character".to_owned());
     }
     let sheet = map.sheets.get_mut(&id).ok_or("target has no sheet")?;
     let hp = sheet.int("hp_current").unwrap_or(0);
@@ -138,12 +141,12 @@ fn hurt(state: &mut State, map: &mut MapDocument, session: &mut Session, id: Tok
         if dying == 0 && hp > 0 {
             let cells = typical_part_cells(session, entity, records::wound_share_percent()?)?;
             native(session, Command::Wound { entity, part: None, cells })?;
-            notes.push("going dying wounds the native body".into());
+            notes.push("going dying wounds the character".into());
         }
     }
     if new_dying >= derived.dying_max {
         die(map, session, id)?;
-        notes.push("dead; the native body dies with them".into());
+        notes.push("dead; the character dies with them".into());
     }
     Ok(notes.join("; "))
 }
@@ -180,14 +183,14 @@ fn begin_turn(state: &mut State, map: &mut MapDocument, session: &mut Session, r
             note.push_str("; stable, wounded rises");
         } else if after >= derived.dying_max {
             die(map, session, id)?;
-            note.push_str("; dead, and the native body dies");
+            note.push_str("; dead, and the character dies");
         }
     }
     let actions = if down(map, id) { 0 } else { 3 };
     let encounter = state.encounter.as_mut().ok_or("no encounter")?;
     let current = encounter.current;
     let turn = &mut encounter.order[current];
-    *turn = Turn { actions, reaction: actions > 0, attacks: 0, shield_raised: false, ..turn.clone() };
+    *turn = Turn { actions, reaction: actions > 0, attacks: 0, shield_raised: false, moved: 0, ..turn.clone() };
     Ok(note)
 }
 
@@ -223,12 +226,12 @@ pub(super) fn apply(
         Action::RuleStride { actor, to } => stride::stride(state, map, session, sections, access, *actor, *to, true)?,
         Action::Calibrate => {
             gm(access)?;
-            let scale: crate::ruleset::Scale = chirograph::wire::decode(payload).map_err(|_| "enter native cells per five-foot square")?;
+            let scale: crate::ruleset::Scale = chirograph::wire::decode(payload).map_err(|_| "enter cells per five-foot square")?;
             if scale.cells_per_square == 0 {
                 return Err("physical scale must be positive".into());
             }
             state.cells_per_square = Some(scale.cells_per_square);
-            format!("GM set {} native cells per five-foot square", scale.cells_per_square)
+            format!("GM set {} cells per five-foot square", scale.cells_per_square)
         },
         Action::UseRulings => {
             gm(access)?;
@@ -261,7 +264,7 @@ pub(super) fn apply(
             inventory.equipped.insert(slot, item.clone());
             format!("Character {actor} readied {}", record.name)
         },
-        Action::StartEncounter => return Err("choose the encounter's native site and confirm its roster".into()),
+        Action::StartEncounter => return Err("choose the encounter's site and confirm its roster".into()),
         Action::ScheduleEvent(trigger) => {
             gm(access)?;
             initiative::schedule(state, session, sections, trigger)?
@@ -290,7 +293,7 @@ pub(super) fn apply(
                 rolls.push(RollRecord { by: format!("{} initiative", id.0),
                     expr: format!("Perception 1d20{modifier:+}"), dice: vec![face], total: (die + modifier) as i32 });
                 order.push(Turn { token: id.0, initiative: die + modifier, actions: 3, reaction: true,
-                    attacks: 0, shield_raised: false });
+                    attacks: 0, shield_raised: false, moved: 0 });
             }
             if let Some(encounter) = state.encounter.as_mut() {
                 initiative::join(encounter, order)?;
@@ -307,12 +310,7 @@ pub(super) fn apply(
             "Encounter ends".into()
         },
         Action::EndTurn(actor) => {
-            let id = if !session.sim.state().population.get(*actor).is_some_and(|body| body.alive) {
-                gm(access)?;
-                token(*actor)?
-            } else {
-                authorize(session, access, *actor)?
-            };
+            let id = if gm(access).is_ok() { token(*actor)? } else { authorize(session, access, *actor)? };
             initiative::end_turn(id.0, state, map, session, sections)?;
             format!("Character {actor} ends the turn; {}", begin_turn(state, map, session, &mut rolls)?)
         },

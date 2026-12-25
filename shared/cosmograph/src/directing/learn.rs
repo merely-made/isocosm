@@ -62,8 +62,18 @@ impl Simulation {
     }
 
     pub(super) fn act_bonuses(&self, actor: Id) -> std::collections::BTreeMap<Key, i64> {
+        self.body_at_start(actor).map(|e| self.known_acts(e)).unwrap_or_default()
+    }
+
+    pub(crate) fn acts_known(&self, e: &Entity) -> std::collections::BTreeMap<Key, i64> {
+        if rule(&self.genesis.rules).is_none() || self.member_policy(e).is_none() {
+            return Default::default();
+        }
+        self.known_acts(e)
+    }
+
+    fn known_acts(&self, e: &Entity) -> std::collections::BTreeMap<Key, i64> {
         let rules = &self.genesis.rules;
-        let Some(e) = self.body_at_start(actor) else { return Default::default() };
         let mut acts = self.learned_of(e).map(|k| k.acts).unwrap_or_default();
         if let Some(policy) = self.member_policy(e) {
             for (key, &weight) in &policy.acts {

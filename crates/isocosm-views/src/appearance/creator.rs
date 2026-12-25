@@ -4,39 +4,45 @@ use std::rc::Rc;
 
 use isometer_mesh::bake::{BakeParams, bake_facing};
 use isocosm_campaign::{PackPin, bundled_pack};
-use isocosm_core::{Facing, TokenAppearance, TokenId};
+use isocosm_core::Look;
 
 use super::{Library, LookInput};
 
+const FRONT: u8 = 2;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct LookDraft {
-    pub token: Option<TokenId>,
-    pub sprite: String,
-    pub appearance: TokenAppearance,
-    pub items: Vec<super::ItemLook>,
-    pub facing: Facing,
+pub(crate) struct LookDraft {
+    pub(crate) sprite: String,
+    pub(crate) appearance: Look,
+    pub(crate) facing: u8,
 }
 
 impl LookDraft {
-    pub fn new(sprite: &str) -> Self {
+    pub(crate) fn new(sprite: &str) -> Self {
+        Self::worn(sprite, None)
+    }
+
+    pub(crate) fn worn(sprite: &str, appearance: Option<&Look>) -> Self {
         Self {
-            token: None,
             sprite: sprite.to_owned(),
-            appearance: TokenAppearance::default(),
-            items: Vec::new(),
-            facing: Facing::South,
+            appearance: appearance.cloned().unwrap_or_default(),
+            facing: FRONT,
         }
     }
 
-    pub fn input(&self) -> LookInput {
+    pub(crate) fn input(&self) -> LookInput {
         LookInput {
             sprite: self.sprite.clone(),
-            appearance: (!self.appearance.is_empty()).then(|| self.appearance.clone()),
-            items: self.items.clone(),
+            appearance: self.chosen(),
+            items: Vec::new(),
         }
     }
 
-    pub fn set_layer(&mut self, library: &Library, slot: &str, layer: &str) {
+    pub(crate) fn chosen(&self) -> Option<Look> {
+        (!self.appearance.is_empty()).then(|| self.appearance.clone())
+    }
+
+    pub(crate) fn set_layer(&mut self, library: &Library, slot: &str, layer: &str) {
         if library.slot_layer(&self.sprite, None, slot) == Some(layer) {
             self.appearance.layers.remove(slot);
         } else {
@@ -44,7 +50,7 @@ impl LookDraft {
         }
     }
 
-    pub fn set_colour(&mut self, library: &Library, index: u8, colour: [u8; 3]) {
+    pub(crate) fn set_colour(&mut self, library: &Library, index: u8, colour: [u8; 3]) {
         if library.colour(&self.sprite, None, index) == Some(colour) {
             self.appearance.palette.remove(&index);
         } else {
@@ -52,34 +58,20 @@ impl LookDraft {
         }
     }
 
-    pub fn turn(&mut self) {
-        self.facing = match self.facing {
-            Facing::South => Facing::East,
-            Facing::East => Facing::North,
-            Facing::North => Facing::West,
-            Facing::West => Facing::South,
-        };
-    }
-}
-
-pub fn bake_facing_of(facing: Facing) -> u8 {
-    match facing {
-        Facing::North => 0,
-        Facing::East => 1,
-        Facing::South => 2,
-        Facing::West => 3,
+    pub(crate) fn turn(&mut self) {
+        self.facing = (self.facing + 1) % 4;
     }
 }
 
 #[derive(Default)]
-pub struct Bakes {
+pub(crate) struct Bakes {
     held: RefCell<HashMap<(LookInput, u8, i32, u64), Rc<str>>>,
     items: RefCell<HashMap<(super::ItemLook, i32, u64), Rc<str>>>,
     campaign_libraries: RefCell<HashMap<(String, String, String, u64), Library>>,
 }
 
 impl Bakes {
-    pub fn uri(
+    pub(crate) fn uri(
         &self,
         library: &Library,
         look: &LookInput,
@@ -102,7 +94,7 @@ impl Bakes {
         Some(uri)
     }
 
-    pub fn item_uri(
+    pub(crate) fn item_uri(
         &self,
         library: &Library,
         item: &super::ItemLook,
@@ -116,9 +108,8 @@ impl Bakes {
         if resolved.voxels.filled() == 0 {
             return None;
         }
-        let facing = bake_facing_of(Facing::South);
         let uri: Rc<str> =
-            bake_facing(&resolved.voxels, &resolved.palette, facing, params).to_png_data_uri().into();
+            bake_facing(&resolved.voxels, &resolved.palette, FRONT, params).to_png_data_uri().into();
         let mut held = self.items.borrow_mut();
         if held.len() > 512 {
             held.clear();

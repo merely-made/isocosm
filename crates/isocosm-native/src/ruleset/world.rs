@@ -7,7 +7,7 @@ use cosmograph::{
 use cosmograph_overlay::OrdinaryAccess;
 use isocosm_core::RollRecord;
 use isocosm_core::lattice::{Lattice, Spot};
-use isocosm_system::lattice::Edition;
+use isocosm_system::Edition;
 use isocosm_system::world_effects::{Aim, Emission, Instancing, Scale, WorldRecords, read_strike};
 use isometer_space::{Atlas, Edit, Op, Shape};
 use serde::{Deserialize, Serialize};
@@ -38,7 +38,7 @@ fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
     let cell = |p: &[i64; 3]| p.iter().all(|&v| i32::try_from(v).is_ok());
     for p in std::iter::once(&aim.to).chain(&aim.points) {
         if !cell(p) || [p[0], p[2]].iter().any(|&v| v < 0 || v as u64 >= side) {
-            return Err("aim outside the caster's site or native section range".into());
+            return Err("aim outside the caster's site or section range".into());
         }
     }
     let Some(shape) = &aim.drawn else {
@@ -58,7 +58,7 @@ fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
         Shape::Content { .. } => false,
     };
     if !bounded {
-        return Err("invalid drawn shape or native section range".into());
+        return Err("invalid drawn shape or section range".into());
     }
     Edit {
         op: Op::Carve,
@@ -75,8 +75,12 @@ fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
     Ok(())
 }
 
+pub(crate) fn edition(set: &PackSet) -> Option<Edition> {
+    Edition::from_pack(&set.edition).filter(|edition| *edition != Edition::Ars5)
+}
+
 pub(crate) fn records(set: &PackSet) -> Result<(WorldRecords, Edition), String> {
-    let edition = Edition::from_pack(&set.edition)
+    let edition = edition(set)
         .ok_or_else(|| format!("{} measures no board for world effects", set.edition))?;
     let primary = *set.resolve()?.first().ok_or("an edition with no pack")?;
     Ok((WorldRecords::from_pack(primary)?, edition))
@@ -235,7 +239,7 @@ pub(super) fn admit(
         .population
         .get(actor)
         .filter(|b| b.alive)
-        .ok_or("a use needs a living native body")?;
+        .ok_or("a use needs a living character")?;
     let site = body
         .resident_site()
         .ok_or("a use needs a body standing in a site")?;
@@ -396,7 +400,7 @@ pub(super) fn use_id(session: &Session, state: &State) -> Id {
     cosmograph::draw(
         session.sim.genesis().seed,
         "vtt:use",
-        &[session.sim.state().tick, state.log.len() as u64],
+        &[session.sim.state().tick, state.entries_made()],
     )
 }
 

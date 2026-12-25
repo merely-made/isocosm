@@ -2,6 +2,8 @@ use crate::{Result, schema::*};
 use serde::{Deserialize, Serialize};
 use std::{collections::{BTreeMap, BTreeSet}, sync::Arc};
 
+pub mod dynamics;
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cohort {
     pub count: u64,
@@ -185,26 +187,31 @@ impl Population {
             }
             let _ = self.lift(id);
         }
-        let mut merged: BTreeMap<Id, Cohort> = BTreeMap::new();
-        for (first, group) in std::mem::take(&mut self.groups) {
-            if let Some((&previous, last)) = merged.last_key_value()
-                && previous + last.count == first
-                && last.entity == group.entity
-                && last.pool.is_empty()
+        let mut joins: Vec<(Id, Id)> = Vec::new();
+        let mut last: Option<(Id, Id, &Cohort)> = None;
+        for (&first, group) in &self.groups {
+            if let Some((previous, end, head)) = &mut last
+                && *end == first
+                && head.pool.is_empty()
                 && group.pool.is_empty()
-                && !protected.contains(&previous)
+                && head.entity == group.entity
+                && !protected.contains(previous)
                 && !protected.contains(&first)
             {
-                log(previous, Some(last));
-                log(first, Some(&group));
-                let last = merged.get_mut(&previous).unwrap();
-                last.count += group.count;
-                crate::lineage::offspring::merge(&mut last.offspring, group.offspring.as_ref());
+                joins.push((*previous, first));
+                *end += group.count;
                 continue;
             }
-            merged.insert(first, group);
+            last = Some((first, first + group.count, group));
         }
-        self.groups = merged;
+        for (previous, first) in joins {
+            log(previous, self.groups.get(&previous));
+            log(first, self.groups.get(&first));
+            let group = self.groups.remove(&first).expect("a group to join");
+            let last = self.groups.get_mut(&previous).expect("a group to join to");
+            last.count += group.count;
+            crate::lineage::offspring::merge(&mut last.offspring, group.offspring.as_ref());
+        }
     }
     pub fn normalized(&self) -> Self {
         let mut result = self.clone();

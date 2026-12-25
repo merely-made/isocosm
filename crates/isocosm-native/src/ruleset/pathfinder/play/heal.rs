@@ -16,7 +16,7 @@ fn same_site(session: &Session, healer: u64, patient: u64) -> Result<(), String>
         .filter(|body| body.alive).and_then(|body| body.resident_site());
     let site = resident(healer);
     if site.is_none() || site != resident(patient) {
-        return Err("the healer and patient must be at the same native site".into());
+        return Err("the healer and patient must be at the same site".into());
     }
     Ok(())
 }

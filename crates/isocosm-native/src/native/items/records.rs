@@ -16,7 +16,7 @@ fn native_binding(session:&mut Session,input:&ItemBindingInput,output:Option<Id>
     placement::check(session,entity,&input.placement,false)?;
     session.command(Command::Patch {entity,patch:Some(input.placement.patch)})?;
     if session.entries.last().is_none_or(|entry|entry.id!=bound.patch_entry) {
-        return Err("physical item patch witness differs from native history".into());
+        return Err("physical item patch witness differs from history".into());
     }
     bound.current(session)?;
     Ok(())
@@ -29,14 +29,14 @@ pub fn validate_item_records(session:&Session,records:&[PhysicalItemRecord])->Re
     let mut last_order=None;
     for (index,record) in records.iter().enumerate() {
         let input=&record.input;
-        let first=record.entries.first().ok_or("physical item record has no native entry")?;
+        let first=record.entries.first().ok_or("physical item record has no entry")?;
         let mut before=session.before_entry(first)?;
         let body=before.sim.state().population.get(input.actor).ok_or("historical item actor is absent")?;
         let version=input_version(&input.action);
         if input.version!=version || record.entries.len()!=record.outcomes.len() || input.expected_native!=source(&before)
             || !before.sim.plays_body(record.participant,input.actor) || !body.alive
             || body.body_revision!=input.body_revision || record.actor_position.entity!=input.actor {
-            return Err("physical item record differs from its actual native source, actor or control".into());
+            return Err("physical item record differs from its actual source, actor or control".into());
         }
         let actor_at=record.actor_position.current(&before)?;
         if !matches!(&input.action,ItemAction::ProjectCarry {..}) && record.project_custody.is_some()
@@ -126,7 +126,7 @@ pub fn validate_item_records(session:&Session,records:&[PhysicalItemRecord])->Re
                 let (binding,_)=custody::perform(&mut before,&records[..index],&record.actor_position,
                     input,record.participant)?;
                 if binding!=record.binding || record.project.is_some() {
-                    return Err("custody record changes its exact native drop binding or unrelated project position".into());
+                    return Err("custody record changes its exact drop binding or unrelated project position".into());
                 }
             },
             ItemAction::ProjectCarry {project,..}=>{
@@ -140,19 +140,19 @@ pub fn validate_item_records(session:&Session,records:&[PhysicalItemRecord])->Re
             },
         }
         let generated=&before.entries[start..];
-        if generated.len()!=record.entries.len() {return Err("item record changes its actual native command count".into());}
+        if generated.len()!=record.entries.len() {return Err("item record changes its actual command count".into());}
         for ((entry,key),outcome) in generated.iter().zip(&record.entries).zip(&record.outcomes) {
-            let actual=session.entries.iter().find(|native|&native.id==key).ok_or("item native entry is absent")?;
+            let actual=session.entries.iter().find(|native|&native.id==key).ok_or("item entry is absent")?;
             if !used.insert(key) || entry!=actual || &entry.outcome!=outcome
                 || last_order.is_some_and(|prior|entry.order<=prior) {
-                return Err("item record changes native entries, outcomes or accepted order".into());
+                return Err("item record changes entries, outcomes or accepted order".into());
             }
             last_order=Some(entry.order);
         }
         if let Some(binding)=&record.binding {
             if items.values().any(|old|old.item==binding.item && old.entity!=binding.entity)
                 || items.get(&binding.entity).is_some_and(|old|old.item!=binding.item) {
-                return Err("physical item identity names two native entities or items".into());
+                return Err("physical item identity names two entities or items".into());
             }
             items.insert(binding.entity,binding.clone());
         }

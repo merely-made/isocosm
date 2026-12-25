@@ -15,7 +15,13 @@ pub struct Seats {
     pub revision: u64,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub edits: BTreeMap<Id, Vec<super::edit_rights::EditRight>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub names: BTreeMap<Id, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<Id>,
 }
+
+pub const NAME_LIMIT: usize = 40;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -44,6 +50,9 @@ pub enum SeatAction {
     Release,
     GrantEdit { to: Id, right: super::edit_rights::EditRight },
     RevokeEdits { from: Id },
+    GrantGm { to: Id },
+    RevokeGm { from: Id },
+    Name { of: Id, name: String },
 }
 
 impl SeatInput {
@@ -61,12 +70,16 @@ impl Seats {
 
     pub fn validate(&self, session: &Session) -> Result<(), String> {
         let native = |id: &Id| session.sim.state().population.get(*id).is_some_and(cosmograph::directing::is_participant);
-        if !self.gms.iter().all(native) || !self.claims.keys().all(native) || !self.edits.keys().all(native) {
-            return Err("saved seats name no actual native participant".into());
+        if !self.gms.iter().all(native) || !self.claims.keys().all(native) || !self.edits.keys().all(native)
+            || !self.names.keys().all(native) || !self.owner.iter().all(native) {
+            return Err("saved seats name no actual participant".into());
         }
         if self.claims.iter().any(|(claimant, claim)| self.gms.contains(claimant)
             || !claim.yeses.is_subset(&claim.consenters) || claim.consenters.contains(claimant)) {
             return Err("saved GM claim is held, self-consented or has a stray yes".into());
+        }
+        if !self.names.values().all(|name| is_name(name)) {
+            return Err("a saved player name is empty, untrimmed or too long".into());
         }
         Ok(())
     }
@@ -91,10 +104,10 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess, i
     let players = bindings.shared_players().cloned().unwrap_or_default();
     let Some(mut seats) = bindings.seats().cloned() else {
         if input.action != SeatAction::Configure || access.seat != Seat::Dm || input.expected_revision != 0 {
-            return Err("this table keeps no seats yet; its DM window configures them first".into());
+            return Err("this table keeps no seats yet; its GM window configures them first".into());
         }
         bindings.record_seats(Seats { gms: BTreeSet::from([me]), claims: BTreeMap::new(), revision: 1,
-            edits: BTreeMap::new() });
+            edits: BTreeMap::new(), names: BTreeMap::new(), owner: Some(me) });
         bindings.validate(session)?;
         return Ok(("seats configured; this participant holds the GM grant".into(), bindings.encode()?));
     };
@@ -150,6 +163,44 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess, i
             seats.revision = seats.revision.checked_add(1).ok_or("seat revision overflow")?;
             "edit rights taken back".to_string()
         },
+        SeatAction::GrantGm { to } => {
+            if access.seat != Seat::Dm || !seats.holds_gm(me) {
+                return Err("only a GM window shares the GM grant".into());
+            }
+            if !players.contains(to) || seats.holds_gm(*to) {
+                return Err("the GM grant goes to a bound player who does not hold it".into());
+            }
+            if seats.owner.is_none() && seats.gms.len() == 1 {
+                seats.owner = Some(me);
+            }
+            seats.edits.remove(to);
+            grant(&mut seats, *to);
+            "GM grant shared".to_string()
+        },
+        SeatAction::RevokeGm { from } => {
+            if access.seat != Seat::Dm || !seats.holds_gm(me) {
+                return Err("only a GM window takes back the GM grant".into());
+            }
+            if seats.owner == Some(*from) {
+                return Err("whoever founded this table keeps their GM grant until they release it".into());
+            }
+            if *from == me || !seats.gms.remove(from) {
+                return Err("the GM grant is taken back from another GM".into());
+            }
+            seats.revision = seats.revision.checked_add(1).ok_or("seat revision overflow")?;
+            "GM grant taken back".to_string()
+        },
+        SeatAction::Name { of, name } => {
+            if *of != me && (access.seat != Seat::Dm || !seats.holds_gm(me)) {
+                return Err("only a GM window names another player".into());
+            }
+            let name = name.trim();
+            if !is_name(name) {
+                return Err("a name is one to forty characters".into());
+            }
+            seats.names.insert(*of, name.to_owned());
+            "name recorded".to_string()
+        },
         SeatAction::Release => {
             if access.seat != Seat::Dm || !seats.gms.remove(&me) {
                 return Err("only a GM window releases its own GM grant".into());
@@ -161,6 +212,11 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess, i
     bindings.record_seats(seats);
     bindings.validate(session)?;
     Ok((note, bindings.encode()?))
+}
+
+fn is_name(name: &str) -> bool {
+    !name.is_empty() && name == name.trim() && name.chars().count() <= NAME_LIMIT
+        && !name.chars().any(char::is_control)
 }
 
 fn grant(seats: &mut Seats, claimant: Id) {

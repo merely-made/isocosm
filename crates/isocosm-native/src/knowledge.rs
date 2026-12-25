@@ -8,7 +8,7 @@ use super::{Act, Built, Cx, VttEndpoint};
 pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     let mut built = Built::new();
     let note = |built: &mut Built, text: String| built.push(Item { id: "knowledge".into(),
-        card: card("Held map knowledge", vec![value("Note", text)], &["note"]), actions: Vec::new() }, Vec::new());
+        card: card("What you know", vec![value("Note", text)], &["note"]), actions: Vec::new() }, Vec::new());
     let access = cx.cut.access;
     if access.seat != Seat::Player {
         note(&mut built, "The player's body learns and discloses these records.".into());

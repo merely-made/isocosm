@@ -6,7 +6,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Isocosm's desktop application over the shared Cambium desktop host: state, hooks, the net bridge, and the self-tests. The native host itself is genet's."
+description = "Isocosm's desktop application over the shared Cambium desktop host: the campaign table, its start screen, sharing and files. The native host itself is genet's."
 
 [package.metadata.packager]
 product-name = "Isocosm"
@@ -27,7 +27,7 @@ cosmograph = { workspace = true }
 cosmograph-host = { path = "../../cosmograph-host" }
 cosmograph-overlay = { workspace = true }
 isocosm-views = { workspace = true }
-isonetry = { workspace = true, features = ["iroh", "family-net", "campaign-p2p-net"] }
+isonetry = { workspace = true, features = ["family-net", "campaign-p2p-net"] }
 gemot = { workspace = true }
 mooting = { workspace = true }
 toml = "1"
@@ -38,6 +38,8 @@ castellan-client = { git = "https://github.com/merely-made/dramatis.git", branch
 personae = { workspace = true }
 insigne = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 uuid = "1"
+base64 = ">=0.22.1"
+flate2 = "1"
 transport = { workspace = true }
 murm-sync = { workspace = true }
 murm-replication = { workspace = true }
@@ -51,29 +53,16 @@ cambium = { workspace = true }
 sceno = { workspace = true }
 cambium-desktop = { workspace = true }
 isomere = { workspace = true, features = ["host"] }
-sprigging = { workspace = true }
+mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+taproot = { workspace = true }
 layout-dom-api = { workspace = true }
 genet-scripted-dom = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }
 muniment = { workspace = true, features = ["redb"] }
-armillary = { workspace = true }
-pollster = "1"
-ab_glyph = "0.2"
 
 [dev-dependencies]
 graphshell-host = { git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["test-signer"] }
-taproot = { workspace = true }
-isometer = { workspace = true }
-wgpu = { version = "30.0.2", default-features = false, features = [
-    "std",
-    "wgsl",
-    "dx12",
-    "vulkan",
-    "metal",
-    "gles",
-    "webgpu",
-] }
 
 [lints]
 workspace = true

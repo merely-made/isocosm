@@ -33,9 +33,7 @@ and site assignment belong to the construction rules used by the caller.
 Use `NetworkSnapshot::validate` after loading; execution also validates its
 network. The consumer chooses storage, identity lifetimes and migration rules.
 Never substitute a saved live-part set for current body authority. Mesocosm's
-`functions` module supplies that reading. Isocosm's `ConstructionProposal`
-carries the accepted network and operation requests inside its existing
-`GenValue` envelope and binary generation record, without rerunning generation.
+`functions` module supplies that reading.
 
 The abstract charge units here do not modify Mesocosm's existing matter ledger.
 An ecology adapter must explicitly account for any conversion or replenishment.

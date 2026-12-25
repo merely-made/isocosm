@@ -2,7 +2,7 @@ use super::*;
 use cosmograph::hunks::SectionGrid;
 use isocosm_core::lattice::Lattice;
 use isocosm_system::{
-    lattice::Edition,
+    Edition,
     world_effects::{Scale, WorldRecords},
 };
 use isometer_space::{Atlas, Edit, Op, Shape};
@@ -36,7 +36,7 @@ impl Site {
         actor: u64,
     ) -> Result<Self, String> {
         let (records, edition) = world::records(&pack_set(sections)?)?;
-        if edition != Edition::Srd5e {
+        if edition != Edition::Dnd5 {
             return Err("this cast requires 5e".into());
         }
         let id = session
@@ -103,7 +103,7 @@ impl Site {
             return Err(format!("spell target is beyond {feet} feet"));
         }
         if !self.clear(session, self.from, to)? {
-            return Err("native terrain blocks the spell".into());
+            return Err("terrain blocks the spell".into());
         }
         Ok(())
     }

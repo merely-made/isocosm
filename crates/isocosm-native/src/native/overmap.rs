@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod read;
 mod types;
-pub use read::{OvermapReading, CellReading, BiomeReading, ClaimReading, RouteReading, read_overmap};
+pub use read::{CellReading, read_overmap};
 pub use types::{Presentation, ViewSettings, Cell, Biome, Thumbnail, OvermapInput, Color};
 
 pub fn validate_presentation(session: &Session, presentation: &Presentation) -> Result<(), String> {
@@ -26,7 +26,7 @@ pub fn submit_presentation(session: &mut Session, game: Vec<u8>, access: Ordinar
     input: &OvermapInput) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;
     if access.seat != Seat::Dm || input.version != 1 {
-        return Err("overmap presentation requires an explicit current DM input".into());
+        return Err("overmap presentation requires an explicit current GM input".into());
     }
     validate_presentation(session, &input.presentation)?;
     let mut bindings = super::GameBindings::decode(&game)?;

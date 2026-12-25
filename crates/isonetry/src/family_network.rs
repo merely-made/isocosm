@@ -21,6 +21,12 @@ pub use bootstrap::{
 pub struct FamilyRecordExt {
     pub session: SessionId,
     pub format: u16,
+    #[serde(default, skip_serializing_if = "starts_the_history")]
+    pub after: u64,
+}
+
+fn starts_the_history(after: &u64) -> bool {
+    *after == 0
 }
 
 impl Default for FamilyRecordExt {
@@ -28,6 +34,7 @@ impl Default for FamilyRecordExt {
         Self {
             session: SessionId([0; 16]),
             format: 0,
+            after: 0,
         }
     }
 }
@@ -43,7 +50,23 @@ pub fn sign_record(
     backlink: Option<[u8; 32]>,
     limits: WireLimits,
 ) -> Result<Operation<FamilyRecordExt>, String> {
-    if record.format != FAMILY_FORMAT_VERSION || record.sequence != u64::from(sequence) + 1 {
+    sign_record_after(record, key, 0, sequence, backlink, limits)
+}
+
+fn log_position_holds(record: u64, after: u64, position: u32) -> bool {
+    after.checked_add(u64::from(position) + 1) == Some(record)
+}
+
+fn sign_record_after(
+    record: &AcceptedRecord,
+    key: &dyn WriterKey,
+    after: u64,
+    sequence: u32,
+    backlink: Option<[u8; 32]>,
+    limits: WireLimits,
+) -> Result<Operation<FamilyRecordExt>, String> {
+    if record.format != FAMILY_FORMAT_VERSION || !log_position_holds(record.sequence, after, sequence)
+    {
         return Err("family and host log sequences do not match".into());
     }
     let bytes = record.encode_with_limits(limits)?;
@@ -55,6 +78,7 @@ pub fn sign_record(
     let extensions = FamilyRecordExt {
         session: record.session,
         format: FAMILY_FORMAT_VERSION,
+        after,
     };
     let header = header_by(key, builder, extensions).map_err(|error| error.to_string())?;
     let hash = header.hash();
@@ -98,12 +122,11 @@ pub fn verify_host_record(
     if record.format != FAMILY_FORMAT_VERSION || record.session != session {
         return Err("accepted record body names another family session".into());
     }
-    if record.sequence != u64::from(signed_operation.header.seq_num) + 1 {
+    let header = &signed_operation.header;
+    if !log_position_holds(record.sequence, header.extensions.after, header.seq_num) {
         return Err("accepted record sequence does not match its signed log position".into());
     }
-    let mut unsigned = record.clone();
-    let digest = std::mem::take(&mut unsigned.digest);
-    if digest.is_empty() || digest != cosmograph::digest(&unsigned) {
+    if !record.authentic() {
         return Err("accepted record digest mismatch".into());
     }
     Ok(record)
@@ -317,6 +340,7 @@ pub use record_outbox::{
     FamilyRecordBatch, FamilyRecordOutbox, MAX_FAMILY_RECORD_BATCH_BYTES, MAX_FAMILY_RECORD_BATCHES,
 };
 pub mod invited;
+pub mod reach;
 pub mod handoff;
 mod lifecycle;
 pub use lifecycle::{FamilyHostNetwork, FamilyReplicaNetwork, MAX_REPLICA_RECORD_QUEUE};

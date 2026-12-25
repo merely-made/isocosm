@@ -98,7 +98,7 @@ fn a_kept_source_is_gm_only_idempotent_and_survives_family_replay() {
     content.validate().unwrap();
     world
         .put_section(
-            "isocosm-native:campaign",
+            isocosm_native::founding::CAMPAIGN_SECTION,
             serde_json::to_vec(&serde_json::json!({"content": content, "origin": null})).unwrap(),
         )
         .unwrap();
@@ -184,7 +184,7 @@ fn gm_rule_edits_commit_together_and_old_windows_cannot_replace_them() {
     };
     world
         .put_section(
-            "isocosm-native:campaign",
+            isocosm_native::founding::CAMPAIGN_SECTION,
             serde_json::to_vec(&serde_json::json!({
                 "content": content, "origin": null
             }))
@@ -236,8 +236,8 @@ fn gm_rule_edits_commit_together_and_old_windows_cannot_replace_them() {
     let saved = host.world().save().unwrap();
     assert_eq!(saved.native, before.native);
     assert_eq!(
-        saved.sections["isocosm-native:campaign"],
-        before.sections["isocosm-native:campaign"]
+        saved.sections[isocosm_native::founding::CAMPAIGN_SECTION],
+        before.sections[isocosm_native::founding::CAMPAIGN_SECTION]
     );
     assert_eq!(
         ruleset::pack_set(&saved.sections).unwrap().rules.enabled,

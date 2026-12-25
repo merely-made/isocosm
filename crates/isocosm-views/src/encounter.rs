@@ -37,13 +37,11 @@ impl Target {
         serde_json::json!({"to": self.at}).to_string()
     }
 
-    fn description(self) -> String {
-        let name = self
-            .id
-            .map_or_else(|| "Terrain".into(), |id| format!("Object {id}"));
-        match self.material {
-            Some(material) => format!("{name} · material {material} · {:?}", self.at),
-            None => format!("Shatter point · {:?}", self.at),
+    fn description(self) -> &'static str {
+        match (self.id, self.material) {
+            (Some(_), _) => "the object",
+            (None, Some(_)) => "the ground",
+            (None, None) => "this spot",
         }
     }
 }
@@ -302,5 +300,45 @@ impl UiState {
 
     pub fn encounter_keys(&self, keys: &mut Vec<u64>) {
         keys.extend(self.visible_pictures().map(|p| p.key));
+        keys.extend(self.table_map_leaf());
+    }
+
+    pub(crate) fn encounter_steps(&self, site: u64) -> Vec<(Cell, String, String)> {
+        let Some(view) = self.vtt_projections.iter().find(|view| view.id == TABLE) else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for card in &view.cards {
+            let Some(held) = card.values.iter().find(|value| value.label == VALUE) else {
+                continue;
+            };
+            let Ok(board) = serde_json::from_str::<EncounterBoard>(&held.value) else {
+                continue;
+            };
+            if board.site != site {
+                continue;
+            }
+            for cell in board.cells {
+                let offered = |id: &String| card.actions.iter().any(|action| action.id == *id);
+                if let Some(step) = cell.stride.filter(offered) {
+                    out.push((cell.at, card.id.clone(), step));
+                }
+            }
+        }
+        out
+    }
+
+    pub(crate) fn request_encounter(&mut self, card: String, action: String) {
+        let Some(view) = self.vtt_projections.iter().find(|view| view.id == TABLE) else {
+            return;
+        };
+        self.vtt_action_request = Some(crate::VttActionRequest {
+            projection: TABLE.into(),
+            card,
+            action,
+            payload: Vec::new(),
+            epoch: view.epoch,
+            revision: view.revision,
+        });
     }
 }

@@ -73,9 +73,9 @@ const DWARF_FIGHTER: &[&str] = &[
 
 fn main() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
-    let path = args.next().ok_or("supply a new .family ledger path")?;
+    let path = args.next().ok_or("supply a new .cosm ledger path")?;
     if path == "--inspect" {
-        return inspect(&args.next().ok_or("supply the saved .family ledger path")?);
+        return inspect(&args.next().ok_or("supply the saved .cosm ledger path")?);
     }
     let mode = args.next();
     let admitted_mode = matches!(mode.as_deref(), Some("--stride" | "--combat" | "--board"));
@@ -106,7 +106,7 @@ fn main() -> Result<(), String> {
         sections.insert("vtt".into(), GameBindings::decode(&[])?.encode()?);
     }
     sections.insert(
-        "isocosm-native:campaign".into(),
+        isocosm_native::founding::CAMPAIGN_SECTION.into(),
         serde_json::to_vec(&serde_json::json!({"content":content,"origin":null}))
             .map_err(|e| e.to_string())?,
     );
@@ -189,7 +189,7 @@ fn inspect(path: &str) -> Result<(), String> {
             "drafts": state.drafts.iter().map(|(id, draft)| serde_json::json!({
                 "body": id.0, "choices": draft.choices.len()
             })).collect::<Vec<_>>(),
-            "positions": GameBindings::decode(sections.get("vtt").map_or(&[], Vec::as_slice))?.positions().values()
+            "positions": GameBindings::decode(sections.get(isocosm_native::MODE).map_or(&[], Vec::as_slice))?.positions().values()
                 .map(|p| format!("{} {:?}", p.entity, p.current(session))).collect::<Vec<_>>(),
             "scale": state.cells_per_square,
             "log": state.log.iter().map(|entry| entry.note.clone()).collect::<Vec<_>>(),

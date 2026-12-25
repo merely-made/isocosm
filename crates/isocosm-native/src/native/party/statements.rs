@@ -41,11 +41,11 @@ pub fn statement_admission(session: &Session, game: &[u8], access: OrdinaryAcces
     if access.seat != Seat::Dm || input.kind != "vtt:statement-source" || input.version != 1
         || input.expected_native != super::super::physical_map::physical_source(session)
         || input.expected_game != cosmograph::digest(&game) {
-        return Err("statement authoring requires the actual DM and exact native/game source".into());
+        return Err("statement authoring requires the actual GM and exact native/game source".into());
     }
     if !session.sim.state().population.get(input.holder).is_some()
         || !session.sim.genesis().rules.note_kinds.contains(statements::SOURCE) {
-        return Err("statement source needs its existing native holder and explicitly declared kind".into());
+        return Err("statement source needs its existing holder and explicitly declared kind".into());
     }
     input.statement.validate(&session.sim)?;
     let fact = input.statement.fact(input.holder, input.key.clone())?;
@@ -68,7 +68,7 @@ pub fn submit_location(session: &mut Session, game: Vec<u8>, access: OrdinaryAcc
     if access.seat != Seat::Dm || input.kind != "vtt:location" || input.version != 1
         || input.expected_native != super::super::physical_map::physical_source(session)
         || input.expected_game != cosmograph::digest(&game) {
-        return Err("Location authoring requires the actual DM and exact native/game source".into());
+        return Err("Location authoring requires the actual GM and exact native/game source".into());
     }
     let mut candidate = session.clone();
     let accepted = candidate.command(cosmograph::Command::Location { location: input.location.clone() })?;
